@@ -14,6 +14,7 @@
   },
   "scripts": {
     "dev": "node --watch src/main.ts",
+    "db:generate": "drizzle-kit generate",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

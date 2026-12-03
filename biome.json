@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!!**/node_modules",
+      "!!**/drizzle/meta",
       "!!docs",
       "!!AGENTS.md",
       "!!CLAUDE.md",
