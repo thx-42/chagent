@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export * from "./agent.ts";
 export * from "./setup.ts";
+export * from "./sidebar.ts";
 export * from "./workspace.ts";
 
 export const healthSchema = z.object({

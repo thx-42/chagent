@@ -1,4 +1,7 @@
 import { randomBytes } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createApp } from "../app.ts";
 import { createAuth } from "../auth/auth.ts";
 import { createSetup } from "../auth/setup.ts";
@@ -16,6 +19,7 @@ export const testOrigin = "https://chagent.example.test";
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp() {
   const database = await createTestDatabase();
+  const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
   const { db } = database;
   const setup = createSetup(db);
   const auth = createAuth({
@@ -24,7 +28,11 @@ export async function createSignedInApp() {
     secret: randomBytes(32).toString("base64"),
     registration: setup.gate,
   });
-  const app = createApp({ auth, setup, api: { auth, db, origin: testOrigin } });
+  const app = createApp({
+    auth,
+    setup,
+    api: { auth, db, origin: testOrigin, dataDir },
+  });
   const browser = createBrowser(app, testOrigin);
   const started = await browser.post("/api/setup", {
     token: issueToken(db, "setup"),
@@ -37,5 +45,17 @@ export async function createSignedInApp() {
   if (!registered.ok) {
     throw new AppError("TEST_SETUP", `Inscription : ${registered.status}`);
   }
-  return { app, db, browser, cleanup: database.cleanup };
+  return {
+    app,
+    db,
+    browser,
+    dataDir,
+    async cleanup() {
+      try {
+        await database.cleanup();
+      } finally {
+        await rm(dataDir, { recursive: true, force: true });
+      }
+    },
+  };
 }

@@ -33,7 +33,7 @@ try {
         auth,
         setup,
         trustProxy,
-        api: { auth, db, origin },
+        api: { auth, db, origin, dataDir },
         logger,
       }).fetch,
       hostname: listen.host,

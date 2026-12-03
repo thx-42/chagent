@@ -1,0 +1,198 @@
+import {
+  type AgentDetail,
+  type AgentSummary,
+  createAgentSchema,
+  type Sidebar,
+  type SidebarMember,
+  type SidebarRoom,
+  updateAgentSchema,
+} from "@chagent/shared";
+import { and, asc, eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { readAgentFile } from "../agents/agent-store.ts";
+import {
+  createAgent,
+  loadAgentForUser,
+  updateAgent,
+} from "../agents/create-agent.ts";
+import type { Database } from "../db/database.ts";
+import { agent, channel, member, thread, user } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+import { jsonBody } from "./validate.ts";
+
+async function listAgents(
+  db: Database,
+  userId: string,
+): Promise<AgentSummary[]> {
+  const rows = db
+    .select({
+      id: agent.id,
+      workspaceId: agent.workspaceId,
+      filePath: agent.filePath,
+    })
+    .from(agent)
+    .innerJoin(
+      member,
+      and(eq(member.workspaceId, agent.workspaceId), eq(member.userId, userId)),
+    )
+    .orderBy(asc(agent.id))
+    .all();
+  return Promise.all(
+    rows.map(async (row) => {
+      const file = await readAgentFile(row.filePath);
+      return {
+        id: row.id,
+        workspaceId: row.workspaceId,
+        handle: file.header.handle,
+        name: file.header.name,
+        description: file.header.description,
+        appearance: file.header.appearance,
+        provider: file.header.provider,
+        model: file.header.model,
+      };
+    }),
+  );
+}
+
+function roomRows(db: Database, workspaceId: string): SidebarRoom[] {
+  return db
+    .select()
+    .from(channel)
+    .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
+    .orderBy(asc(channel.id))
+    .all()
+    .map((room) => ({
+      id: room.id,
+      name: room.name,
+      principalAgentMemberId: room.principalAgentMemberId,
+      threads: db
+        .select({ id: thread.id, title: thread.title })
+        .from(thread)
+        .where(eq(thread.channelId, room.id))
+        .orderBy(asc(thread.createdAt), asc(thread.id))
+        .all(),
+    }));
+}
+
+async function memberRows(
+  db: Database,
+  workspaceId: string,
+): Promise<SidebarMember[]> {
+  const rows = db
+    .select({
+      id: member.id,
+      userId: member.userId,
+      agentId: member.agentId,
+      userHandle: user.handle,
+      userDisplayName: user.name,
+      agentFilePath: agent.filePath,
+    })
+    .from(member)
+    .leftJoin(user, eq(user.id, member.userId))
+    .leftJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.workspaceId, workspaceId))
+    .orderBy(asc(member.id))
+    .all();
+  return Promise.all(rows.map((row) => toSidebarMember(row)));
+}
+
+async function toSidebarMember(row: {
+  id: string;
+  userId: string | null;
+  agentId: string | null;
+  userHandle: string | null;
+  userDisplayName: string | null;
+  agentFilePath: string | null;
+}): Promise<SidebarMember> {
+  if (row.userId && row.userHandle && row.userDisplayName) {
+    return {
+      id: row.id,
+      kind: "human",
+      handle: row.userHandle,
+      displayName: row.userDisplayName,
+    };
+  }
+  if (row.agentId && row.agentFilePath) {
+    const { header } = await readAgentFile(row.agentFilePath);
+    return {
+      id: row.id,
+      kind: "agent",
+      handle: header.handle,
+      displayName: header.name,
+      agentId: row.agentId,
+      appearance: header.appearance,
+      description: header.description,
+    };
+  }
+  throw new AppError(
+    "MEMBER_INVALID",
+    "Un membre de l'espace de travail n'a ni utilisateur ni agent valide. Vérifiez la base de données.",
+  );
+}
+
+async function sidebar(db: Database, workspaceId: string): Promise<Sidebar> {
+  return {
+    rooms: roomRows(db, workspaceId),
+    members: await memberRows(db, workspaceId),
+  };
+}
+
+async function agentDetail(
+  db: Database,
+  userId: string,
+  agentId: string,
+): Promise<AgentDetail> {
+  const row = loadAgentForUser(db, userId, agentId);
+  return {
+    id: row.id,
+    workspaceId: row.workspaceId,
+    file: await readAgentFile(row.filePath),
+  };
+}
+
+export function agentRoutes(db: Database, dataDir: string) {
+  return new Hono<SessionEnv>()
+    .get("/agents", async (context) =>
+      context.json({
+        agents: await listAgents(db, context.var.userId),
+      }),
+    )
+    .get("/agents/:id", async (context) =>
+      context.json(
+        await agentDetail(db, context.var.userId, context.req.param("id")),
+      ),
+    )
+    .put("/agents/:id", jsonBody(updateAgentSchema), async (context) =>
+      context.json(
+        await updateAgent(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+          context.req.valid("json"),
+        ),
+      ),
+    )
+    .post(
+      "/workspaces/:ws/agents",
+      jsonBody(createAgentSchema),
+      async (context) => {
+        const workspaceId = context.req.param("ws");
+        requireMember(db, context.var.userId, workspaceId);
+        return context.json(
+          await createAgent(
+            db,
+            dataDir,
+            workspaceId,
+            context.req.valid("json"),
+          ),
+          201,
+        );
+      },
+    )
+    .get("/workspaces/:ws/sidebar", async (context) => {
+      const workspaceId = context.req.param("ws");
+      requireMember(db, context.var.userId, workspaceId);
+      return context.json(await sidebar(db, workspaceId));
+    });
+}
