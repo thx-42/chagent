@@ -72,25 +72,22 @@
   .rail .association { background: var(--accent-soft); color: var(--ink); }
   .rail .add { margin-top: auto; }
   .rail .avatar { --avatar-size: var(--s-8); background: transparent; }
+  .rail .private-shortcut .avatar { border-radius: var(--r-full); background: var(--avatar-bg); }
   .rail .avatar::before { content: none; }
   .avatar {
     --avatar-size: var(--s-8); width: var(--avatar-size); height: var(--avatar-size);
     display: inline-grid; place-items: center; flex: none; position: relative; isolation: isolate;
-    overflow: hidden; border-radius: var(--r-sm); background: var(--sunken);
+    overflow: hidden; border-radius: var(--r-sm); background: var(--avatar-bg);
+    --avatar-bg: light-dark(var(--sunken), color-mix(in srgb, var(--surface) 86%, var(--ink)));
   }
   .avatar img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-full); }
   .avatar:has(img), .members .avatar, .member-profile .avatar, .my-profile .avatar, .photo-row .avatar { border-radius: var(--r-full); }
-  .cat-ginger, .cat-tabby { --cat-coat: var(--accent); }
-  .cat-gray { --cat-coat: color-mix(in srgb, var(--ink) 50%, var(--surface)); }
-  .cat-black {
-    --cat-coat: light-dark(var(--ink), color-mix(in srgb, var(--sunken) 82%, var(--ink)));
-    --cat-features: light-dark(var(--surface), var(--ink));
+  .cat-agent, .profile-card {
+    --cat-light: light-dark(oklch(.78 .13 var(--cat-hue)), oklch(.88 .11 var(--cat-hue)));
+    --cat-coat: light-dark(oklch(.63 .15 var(--cat-hue)), oklch(.72 .15 var(--cat-hue)));
+    --cat-dark: light-dark(oklch(.28 .07 var(--cat-hue)), oklch(.33 .08 var(--cat-hue)));
   }
-  .cat-cream { --cat-coat: color-mix(in srgb, var(--warn) 52%, var(--surface)); }
-  .cat-tabby {
-    --cat-markings: color-mix(in srgb, var(--accent) 45%, var(--sunken));
-    --cat-marking-opacity: 1;
-  }
+  .cat-agent { --cat-features: var(--cat-dark); --cat-markings: var(--cat-dark); }
   .cat-human {
     --cat-coat: var(--human);
     --cat-features: light-dark(var(--surface), var(--sunken));
@@ -112,7 +109,7 @@
     to { transform: translateX(1px); }
   }
   .avatar svg { position: relative; width: 75%; height: 75%; }
-  .avatar::before, .weave, .run-bar::after, .steps [aria-current]::before, .setup::before {
+  .avatar::before, .weave, .steps [aria-current]::before, .setup::before {
     content: ""; position: absolute; inset: 0; background: var(--accent);
     -webkit-mask-image: var(--pattern); mask-image: var(--pattern);
     -webkit-mask-size: 8px 8px; mask-size: 8px 8px;
@@ -153,9 +150,7 @@
   .directory-row[hidden] { display: none; }
   .directory-row .member { padding: 0; }
   .directory-row .avatar, .private-list .avatar, .private-profile .avatar { border-radius: var(--r-full); }
-  .private-profile { padding: var(--s-4); background: var(--bg); border-left: 1px solid var(--line); }
-  .private-profile .identity .avatar { --avatar-size: var(--s-12); }
-  .private-profile .identity { border-bottom: 1px solid var(--line); margin-bottom: var(--s-3); }
+  .private-profile { padding: var(--s-3); background: var(--bg); border-left: 1px solid var(--line); overflow: auto; }
   .private-copy { min-width: 0; flex: 1; }
   .private-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
   .private-list .threads { margin-bottom: var(--s-2); }
@@ -211,29 +206,36 @@
     overflow: auto; background: var(--sunken); border: 1px solid var(--line);
     border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); font: var(--text-xs)/1.5 var(--font-pixel);
   }
-  .stream {
-    padding: var(--s-3); background: var(--bg); border: 1px solid var(--line);
-    border-left: 2px solid var(--accent); border-radius: var(--r-sm);
-  }
   .cursor {
     display: inline-block; background: var(--accent); width: var(--s-2); height: var(--s-3);
     margin-left: var(--s-1); animation: blink 1s steps(1) infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
-  .run-bar { position: relative; overflow: hidden; height: var(--s-2); background: var(--sunken); margin-top: var(--s-2); }
-  .run-bar::after {
-    --pattern: var(--dither-25); inset-inline-end: auto; width: 40%; animation: activity 1.6s linear infinite;
+  .run-meta { display: none; }
+  .message:is(:hover, :focus-within, :focus) .run-meta { display: inline; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .activity[hidden] { display: none; }
+  .activity {
+    display: flex; flex: none; align-items: center; gap: var(--s-1);
+    min-height: 22px; padding-inline: var(--s-6); color: var(--muted);
+    font-size: var(--text-xs); background: var(--surface);
   }
-  @keyframes activity {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(250%); }
+  .activity-avatars { display: flex; flex: none; padding-right: var(--s-1); }
+  .activity-avatars .avatar {
+    --avatar-size: var(--s-4); border-radius: var(--r-full); box-shadow: 0 0 0 1px var(--surface);
   }
+  .activity-avatars .avatar + .avatar { margin-left: calc(-1 * var(--s-1)); }
+  .activity > svg { width: var(--s-3); height: var(--s-3); flex: none; }
+  .activity-dots { display: flex; align-items: center; gap: 2px; margin-left: 2px; }
+  .activity-dots i { width: 3px; height: 3px; background: currentColor; animation: pulse 1.2s infinite; }
+  .activity-dots i:nth-child(2) { animation-delay: .15s; }
+  .activity-dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes pulse { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+  .activity button { margin-left: auto; padding-block: 0; color: var(--danger); flex: none; }
+  .activity-specimen { padding: var(--s-1) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); }
   @media (prefers-reduced-motion: reduce) {
-    .cursor, .run-bar::after, .cat-eyes, .cat-ear, .is-writing .cat-gaze { animation: none; }
-    .run-bar::after { transform: translateX(75%); }
+    .cursor, .activity-dots i, .cat-eyes, .cat-ear, .is-writing .cat-gaze { animation: none; }
   }
-  .run-status { display: flex; gap: var(--s-2); justify-content: space-between; align-items: center; margin-top: var(--s-2); }
-  .run-status button { color: var(--danger); flex: none; }
   .composer {
     display: flex; flex: none; align-items: center; gap: var(--s-2); background: var(--surface);
     border-top: 1px solid var(--line); padding: var(--s-3) var(--s-6) var(--s-4);
@@ -248,9 +250,6 @@
   .identity p { margin-top: var(--s-2); }
   .card { padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
   .settings .card h4 { margin-bottom: var(--s-2); }
-  .lock { display: flex; gap: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-2); }
-  .lock svg { flex: none; width: var(--s-4); height: var(--s-4); }
-
   .members { position: relative; background: var(--bg); border-left: 1px solid var(--line); padding: var(--s-4); }
   .members h4 { color: var(--muted); font-size: var(--text-sm); margin-bottom: var(--s-2); }
   .members h4:not(:first-child) { margin-top: var(--s-6); }
@@ -259,16 +258,87 @@
   .member small { display: block; font-weight: 400; color: var(--muted); }
   .member-profile {
     position: absolute; z-index: 1; width: 300px; inset: var(--s-8) calc(100% + var(--s-3)) auto auto;
-    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
     box-shadow: var(--shadow-hard);
   }
-  .profile-banner { position: relative; height: calc(2 * var(--s-12)); background: var(--accent-soft); }
-  .profile-banner .weave { --pattern: var(--dither-25); }
+  .profile-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+    --profile-light: var(--cat-light); --profile-color: var(--cat-coat);
+  }
+  .profile-card[data-human] { --profile-light: var(--human-soft); --profile-color: var(--human); }
+  .profile-banner {
+    position: relative; height: 96px;
+    background: linear-gradient(125deg, var(--profile-light), var(--profile-color));
+  }
+  .profile-banner .weave { --pattern: var(--dither-25); background: var(--ink); opacity: .23; }
   .profile-banner button { position: absolute; top: var(--s-2); right: var(--s-2); }
-  .member-profile .identity { position: relative; padding: 0 var(--s-4) var(--s-4); }
-  .member-profile .avatar { margin-top: calc(-1 * var(--s-8)); }
-  .member-profile .model { width: 100%; margin-block: var(--s-2); background: var(--bg); }
-  .member-profile .model h4 { color: var(--ink); }
+  .profile-body { position: relative; padding: 0 var(--s-3) var(--s-3); font-size: var(--text-sm); }
+  .profile-portrait { position: relative; display: inline-flex; margin-top: calc(-1 * var(--s-8)); }
+  .profile-portrait .avatar {
+    --avatar-size: 80px; border: 5px solid var(--surface); border-radius: var(--r-full);
+  }
+  .profile-status {
+    position: absolute; inset: auto var(--s-1) var(--s-1) auto; width: var(--s-4); height: var(--s-4);
+    background: var(--ok); border: 3px solid var(--surface); border-radius: var(--r-full);
+  }
+  .profile-status.busy { background: var(--warn); }
+  .profile-body h3 { font-size: var(--text-xl); font-weight: 700; }
+  .profile-badges { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-block: var(--s-2); }
+  .profile-badges span { padding: 2px var(--s-2); border-radius: var(--r-full); background: var(--sunken); }
+  .profile-details { display: grid; gap: var(--s-2); border-top: 1px solid var(--line); padding-block: var(--s-2); }
+  .profile-card .profile-details h4 {
+    margin: 0; color: var(--muted); font-size: var(--text-xs);
+  }
+  .profile-model { display: flex; align-items: flex-start; gap: var(--s-1); }
+  .profile-model svg { width: var(--s-4); height: var(--s-4); flex: none; color: var(--muted); }
+  .profile-actions { display: grid; gap: var(--s-2); }
+  .profile-actions input { width: 100%; }
+  .profile-actions input::placeholder { color: var(--muted); }
+  .profile-dialog:has([data-preview-profile]:not([hidden])) { padding: 0; border: 0; }
+  .profile-dialog:has([data-preview-profile]:not([hidden])) > form[method="dialog"] { display: none; }
+  .profile-dialog [data-preview-message] { padding: var(--s-3); }
+  .rail { position: relative; }
+  .question-card { width: 360px; }
+  .question-card .profile-banner { height: 72px; }
+  .question-card .profile-portrait .avatar { --avatar-size: 56px; }
+  .question-card .profile-body { padding-inline: var(--s-4); }
+  .question-examples { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-6); }
+  .question-examples .question-card { max-width: 100%; }
+  .question-popover {
+    position: absolute; z-index: 5; left: calc(100% + var(--s-2));
+    border-radius: var(--r-md); box-shadow: var(--shadow-hard);
+  }
+  .private-shortcut[aria-expanded="true"] { border-color: var(--warn); }
+  .private-shortcut[aria-expanded="true"] .shortcut-tooltip { display: none; }
+  .phone .question-popover { width: 100%; }
+  .phone .question-popover .question-card { width: 100%; }
+  .question-form {
+    display: grid; gap: var(--s-2); margin-block: var(--s-3);
+    font-size: var(--text-sm); accent-color: var(--accent);
+  }
+  .question-form fieldset { display: grid; gap: var(--s-1); min-width: 0; margin: 0; padding: 0; border: 0; }
+  .question-form legend { padding: 0; margin-bottom: var(--s-2); font-weight: 700; }
+  .question-option {
+    display: flex; align-items: center; gap: var(--s-2); min-height: var(--touch);
+    padding-inline: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer;
+  }
+  .question-option:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .question-form :is(textarea, input[type="text"]) { width: 100%; padding: var(--s-2); }
+  .question-actions { display: flex; gap: var(--s-2); }
+  .question-form [type="submit"] { min-height: var(--touch); justify-self: start; }
+  .question-link {
+    display: inline-flex; align-items: center; min-height: var(--touch); color: var(--ink);
+    font-weight: 700; text-underline-offset: .2em;
+  }
+  .question-thread { max-width: 720px; }
+  [data-travel-questions] { display: grid; gap: var(--s-4); }
+  .question-inline { border-inline-start: var(--s-1) solid var(--warn); margin-top: var(--s-2); }
+  .question-inline .question-form { margin: 0; }
+  .question-answer { font-weight: 700; overflow-wrap: anywhere; }
+  [data-pixel-open] > :is(.sidebar, .conversation, .members, .directory, .private-profile, [data-template="sidebar"]):not(.shortcut-dm),
+  [data-pixel-open] > :is(.phone-scroll, [data-template="tabs"]),
+  .shortcut-dm[hidden] { display: none; }
+  .desktop .shortcut-dm { grid-column: 2 / -1; }
+  .phone .shortcut-dm { min-height: 0; }
   .screens { display: flex; flex-wrap: wrap; gap: var(--s-6); }
   .phone-screens { overflow-x: auto; }
   .phone-screens figure { margin: 0; flex: 0 0 390px; }
@@ -307,17 +377,17 @@
   .phone .conversation-head { padding: var(--s-2); }
   .phone .history { padding: var(--s-3); }
   .phone .composer { padding: var(--s-3) var(--s-3) calc(var(--s-3) + var(--phone-safe-bottom)); }
-  .phone .stream { padding: var(--s-2); }
-  .phone .run-status { align-items: flex-start; }
+  .phone .activity { padding-inline: var(--s-3); }
   .phone .sheet {
-    inset: auto 0 0; z-index: 2; width: 100%; height: 62%; overflow-y: auto;
+    background: var(--surface);
+    inset: auto 0 0; z-index: 2; width: 100%; max-height: 78%; overflow-y: auto;
     overscroll-behavior: contain; border-radius: calc(2 * var(--r-md)) calc(2 * var(--r-md)) 0 0;
     padding-bottom: var(--phone-safe-bottom); box-shadow: none;
   }
   .scrim { position: absolute; inset: 0; z-index: 1; background: light-dark(var(--ink), var(--sunken)); opacity: .68; }
   .sheet::before {
     content: ""; display: block; width: var(--s-8); height: var(--s-1); border-radius: var(--r-full);
-    margin: 0 auto var(--s-2); background: var(--muted);
+    margin: var(--s-2) auto; background: var(--muted);
   }
   .tab-bar {
     display: grid; grid-template-columns: repeat(5, minmax(var(--touch), 1fr));
@@ -438,7 +508,7 @@
         <div class="conversation" data-template="conversation"></div>
         <aside class="members" aria-label="Membres de Maison">
           <div data-template="members"></div>
-          <article class="member-profile" aria-label="Profil de Minou" data-template="agent">
+          <article class="member-profile" aria-label="Profil de Minou" data-profile-card="minou">
           </article>
         </aside>
       </div>
@@ -493,11 +563,12 @@
                 <p>Tu peux préparer la liste pour les soupes et les petits-déjeuners de la semaine&nbsp;?</p>
               </div>
             </article>
-            <article class="message">
+            <article class="message" tabindex="0">
               <span class="avatar" data-cat="@minou"></span>
               <div class="markdown">
                 <header class="byline">
                   <strong class="agent-text">Minou</strong><span class="badge pixel meta agent-text">AGENT</span><time datetime="10:14">10:14</time>
+                  <span class="run-meta pixel meta muted">deepseek-v4.1-flash · 1 284 tokens</span>
                 </header>
                 <p data-minou-preview>J’ai regroupé les courses par rayon pour que tu puisses faire le tour du magasin en une fois.</p>
                 <ul>
@@ -508,21 +579,41 @@
               </div>
             </article>
           </div>
+          <div data-activity="computer"></div>
           <div class="composer">
             <textarea rows="1" aria-label="Écrire à Minou" placeholder="Écrire à Minou…"></textarea>
             <button class="primary icon" type="button" aria-label="Envoyer">↑</button>
           </div>
         </div>
         <aside class="private-profile" aria-label="Profil de Minou">
-          <div class="identity">
-            <span class="avatar" data-cat="@minou"></span>
-            <h3>Minou</h3>
-            <p class="small muted">@minou · Maison</p>
-            <p class="small muted">● Occupé</p>
-          </div>
-          <p class="small">Assistant généraliste de Maison.</p>
-          <p class="meta muted">OpenCode Go · deepseek-v4.1-flash</p>
+          <div data-profile-card="minou"></div>
         </aside>
+      </div>
+    </div>
+  </section>
+
+
+  <section aria-labelledby="questions-title">
+    <h2 class="section-heading" id="questions-title">Questions des agents</h2>
+    <div class="question-examples" data-question-examples></div>
+  </section>
+
+  <section aria-labelledby="travel-title">
+    <h2 class="section-heading" id="travel-title">Message privé · Voyage Thaïlande</h2>
+    <div class="frame conversation question-thread">
+      <header class="conversation-head">
+        <span class="avatar" data-cat="@archiviste"></span>
+        <div><h3>Archiviste › Voyage Thaïlande</h3><p class="small muted">Message privé</p></div>
+      </header>
+      <div class="history" role="region" aria-label="Messages du fil">
+        <article class="message">
+          <span class="avatar" data-cat="@teo"></span>
+          <div>
+            <header class="byline"><strong class="human">Teo</strong><time datetime="08:45">08:45</time></header>
+            <p>Tu peux m’aider à préparer mon arrivée en Thaïlande&nbsp;?</p>
+          </div>
+        </article>
+        <div data-travel-questions></div>
       </div>
     </div>
   </section>
@@ -551,13 +642,16 @@
       </figure>
       <figure>
         <div class="frame phone"><div class="conversation" data-template="conversation" data-mobile></div></div>
-        <figcaption>Conversation</figcaption>
+        <figcaption>
+          Conversation
+          <div data-activity="group" class="activity-specimen"></div>
+        </figcaption>
       </figure>
       <figure>
         <div class="frame phone">
           <div class="conversation" data-template="conversation" data-mobile inert></div>
           <div class="scrim"></div>
-          <aside class="member-profile sheet" aria-label="Profil de Minou" data-template="agent"></aside>
+          <aside class="member-profile sheet" aria-label="Profil de Minou" data-profile-card="minou"></aside>
         </div>
         <figcaption>Profil de Minou</figcaption>
       </figure>
@@ -725,7 +819,7 @@
 
 <dialog class="card profile-dialog" id="agent-preview" aria-label="Agent">
   <form method="dialog"><button class="icon" type="submit" aria-label="Fermer">×</button></form>
-  <div class="identity"></div>
+  <div data-preview-profile hidden></div>
   <form data-picker hidden>
     <label class="field small">Écrire à<select name="agent"></select></label>
     <button class="primary" type="submit">Ouvrir la conversation</button>
@@ -753,23 +847,23 @@
 
 <template id="members">
   <h4>Agents — 2</h4>
-  <button class="member" type="button" data-profile-toggle data-desktop-only aria-expanded="true">
+  <button class="member" type="button" data-profile-toggle data-desktop-only aria-expanded="false">
     <span class="avatar is-writing" data-cat="@minou"></span>
     <span>Minou<small>Écrit…</small></span>
   </button>
-  <div class="member" data-mobile-only>
+  <button class="member" type="button" data-mobile-only data-agent-profile="minou">
     <span class="avatar is-writing" data-cat="@minou"></span>
     <span><strong>Minou</strong><small>Écrit…</small></span>
-  </div>
-  <div class="member">
+  </button>
+  <button class="member" type="button" data-agent-profile="pixel">
     <span class="avatar" data-cat="@pixel"></span>
     <span><strong>Pixel</strong><small>Au repos</small></span>
-  </div>
+  </button>
   <h4>Humains — 1</h4>
-  <div class="member">
+  <button class="member" type="button" data-agent-profile="teo">
     <span class="avatar" data-cat="@teo"></span>
     <span><strong>Teo</strong><small>En ligne</small></span>
-  </div>
+  </button>
 </template>
 
 <template id="agent-sidebar">
@@ -837,7 +931,8 @@
       <h3># général › Voyage à Bangkok</h3>
       <p class="small muted">Agent principal <strong class="agent-text">Minou</strong></p>
     </div>
-    <button class="icon" type="button" aria-label="Ouvrir la fiche de Minou"><span class="avatar is-writing" data-cat="@minou"></span></button>
+    <button class="icon" type="button" data-desktop-only aria-label="Ouvrir la fiche de Minou"><span class="avatar is-writing" data-cat="@minou"></span></button>
+    <button class="icon" type="button" data-mobile-only data-agent-profile="minou" aria-label="Ouvrir la fiche de Minou"><span class="avatar is-writing" data-cat="@minou"></span></button>
   </header>
   <div class="history" role="region" aria-label="Messages du fil" tabindex="0">
     <p class="date meta muted" data-desktop-only>Aujourd’hui</p>
@@ -875,48 +970,21 @@
         <p>Et s’il pleut le deuxième jour&nbsp;?</p>
       </div>
     </article>
-    <article class="message stream" data-stream>
+    <article class="message" data-stream>
       <span class="avatar is-writing" data-cat="@minou"></span>
       <div>
         <header class="byline">
           <strong class="agent-text">Minou</strong><span class="badge pixel meta agent-text">AGENT</span><time datetime="09:43">09:43</time>
         </header>
         <p>Je commencerais par un café à Talat Noi. Si l’averse dure, prends le métro jusqu’à<span class="cursor" aria-hidden="true"></span></p>
-        <div class="run-bar" aria-hidden="true"></div>
-        <div class="run-status">
-          <p class="pixel meta agent-text">deepseek-v4.1-flash · 1 284 tokens</p>
-          <button type="button">Arrêter</button>
-        </div>
       </div>
     </article>
   </div>
+  <div data-activity="writing" data-desktop-only></div>
+  <div data-activity="pair" data-mobile-only></div>
   <div class="composer">
     <textarea rows="1" aria-label="Écrire à #général" placeholder="Écrire à #général…"></textarea>
     <button class="primary icon" type="button" aria-label="Envoyer">↑</button>
-  </div>
-</template>
-
-<template id="agent">
-  <div class="profile-banner">
-    <span class="weave"></span>
-    <button class="icon" type="button" data-profile-close aria-label="Fermer le profil de Minou">×</button>
-  </div>
-  <div class="identity">
-    <span class="avatar is-writing" data-cat="@minou"></span>
-    <h3>Minou</h3>
-    <div><span class="agent-text">@minou</span> <span class="badge pixel meta agent-text">AGENT</span></div>
-    <p>Assistant généraliste de Maison. Il organise les idées et prépare les petites escapades.</p>
-    <div class="card model">
-      <h4>Modèle</h4>
-      <p class="small">OpenCode Go · deepseek-v4.1-flash</p>
-      <p class="lock small muted">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-          <path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3" y="7" width="10" height="7"/>
-        </svg>
-        <span>Zone de pouvoir&nbsp;: modifiable par un humain</span>
-      </p>
-    </div>
-    <button type="button">Modifier minou.md</button>
   </div>
 </template>
 
@@ -960,25 +1028,36 @@
 </template>
 
 <script>
-  const catCoats = ['cat-ginger', 'cat-black', 'cat-cream', 'cat-tabby', 'cat-gray'];
+  function handleHash(seed) {
+    return [...seed].reduce((value, char) => Math.imul(value ^ char.codePointAt(0), 16777619) >>> 0, 2166136261);
+  }
+
+  function catHue(hash) {
+    return (Math.imul(hash, 175) >>> 0) % 360;
+  }
 
   function catHead(seed, size) {
     const hash = [...seed].reduce((value, char) => (Math.imul(value, 31) + char.codePointAt(0)) >>> 0, 0);
     const ear = hash & 1 ? 'M9 2h2v5H7V4h1V3h1Z' : 'M10 1h1v6H6V5h1V4h1V3h1V2h1Z';
     const eyes = hash & 2 ? 'M3 6h2v2H3Zm4 0h2v2H7Z' : 'M3 6h1v2H3Zm5 0h1v2H8Z';
-    const timing = [...seed].reduce((value, char) => Math.imul(value ^ char.codePointAt(0), 16777619) >>> 0, 2166136261);
-    const coat = seed === '@teo' ? 'cat-human' : seed.startsWith('@') ? catCoats[timing % catCoats.length] : '';
-    const markings = coat === 'cat-tabby'
-      ? 'M4 4h1v2H4Zm3 0h1v2H7ZM1 7h2v1H1Zm8 0h2v1H9ZM1 9h3v1H1Zm7 0h3v1H8Z'
-      : hash & 4 ? 'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z' : 'M4 3h1v2H4Zm2 0h1v2H6ZM2 8h2v1H2Zm6 0h2v1H8Z';
+    const timing = handleHash(seed);
+    const coat = seed === '@teo' ? 'cat-human' : seed.startsWith('@') ? 'cat-agent' : '';
+    const patterns = [
+      '',
+      'M4 4h1v2H4Zm3 0h1v2H7ZM1 7h2v1H1Zm8 0h2v1H9ZM1 9h3v1H1Zm7 0h3v1H8Z',
+      'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z',
+    ];
+    const markings = coat === 'cat-agent' ? patterns[(timing >>> 16) % patterns.length]
+      : hash & 4 ? patterns[2] : 'M4 3h1v2H4Zm2 0h1v2H6ZM2 8h2v1H2Zm6 0h2v1H8Z';
     const color = 'var(--cat-coat, var(--accent))';
     const features = 'var(--cat-features, var(--sunken))';
     const periods = `--blink-period:${3000 + timing % 4001}ms; --ear-period:${8000 + (timing >>> 8) % 5000}ms; --look-period:${650 + timing % 350}ms; --cat-delay:-${timing % 7000}ms`;
-    return `<svg class="${coat}" style="${periods}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+    return `<svg class="${coat}" style="--cat-hue:${catHue(timing)}; ${periods}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
       <g><path fill="${color}" d="M1 1h1v1h1v1h1v1h1v1H1Z"/></g>
       <g class="cat-ear"><path fill="${color}" d="${ear}"/></g>
       <path fill="${color}" d="M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/>
-      <path fill="var(--cat-markings, ${features})" opacity="var(--cat-marking-opacity, .42)" d="${markings}"/>
+      ${coat === 'cat-agent' ? '<path fill="var(--cat-light)" d="M2 5h1v1H2Zm7 0h1v1H9ZM4 8h4v2H4Z"/>' : ''}
+      ${markings ? `<path fill="var(--cat-markings, ${features})" opacity=".42" d="${markings}"/>` : ''}
       <g class="cat-gaze"><g class="cat-eyes"><path fill="${features}" d="${eyes}"/></g></g>
       <path fill="${features}" d="M5 8h2v1H6v1H5Z"/>
     </svg>`;
@@ -998,16 +1077,94 @@
     mount.append(view);
   }
 
+  const questions = {
+    approval: { prompt: 'Archiviste veut ouvrir le formulaire TDAC sur thailand-tdac.go.th dans son ordinateur.' },
+    choice: { prompt: 'Quel est le motif de ton séjour ?' },
+    text: { prompt: "Quelle est l'adresse de ton premier hôtel à Bangkok ?" },
+  };
+
   const directoryAgents = [
     { name: 'Minou', handle: 'minou', workspace: 'Maison', status: 'busy',
       preview: document.querySelector('[data-minou-preview]').textContent, time: '10:14', unread: 0 },
     { name: 'Pixel', handle: 'pixel', workspace: 'Maison', status: 'available',
       preview: 'Je t’ai laissé deux variantes.', time: '09:32', unread: 2 },
     { name: 'Archiviste', handle: 'archiviste', workspace: 'Boulot', status: 'available',
-      preview: 'Où dois-je classer le compte rendu ?', time: '08:47', unread: 1, question: true },
+      preview: questions.choice.prompt, time: '08:47', unread: 1, question: true },
   ];
 
-  const statusLabel = { available: 'Disponible', busy: 'Occupé' };
+  const statusLabel = { available: 'Disponible', busy: 'Occupé', online: 'En ligne' };
+  const humanProfile = { name: 'Teo', handle: 'teo', workspace: 'Maison', status: 'online', human: true };
+  const profileMembers = [...directoryAgents, humanProfile];
+
+  function profileCard(member, { close = false, expanded = false } = {}) {
+    const { name, handle, workspace, status, human } = member;
+    const provider = 'OpenCode Go';
+    const about = {
+      minou: 'Assistant généraliste de Maison. Il organise les idées et prépare les petites escapades.',
+      pixel: 'Propose des variantes et recherche des références.',
+      archiviste: 'Classe les documents et les comptes rendus de Boulot.',
+      teo: 'Membre de Maison.',
+    };
+    return `<div class="profile-card" ${human ? 'data-human' : ''} style="--cat-hue:${catHue(handleHash('@' + handle))}">
+      <div class="profile-banner">
+        <span class="weave" aria-hidden="true"></span>
+        ${close ? `<button class="icon" type="button" data-profile-close aria-label="Fermer le profil de ${name}">×</button>` : ''}
+      </div>
+      <div class="profile-body">
+        <div class="profile-portrait">
+          <span class="avatar${status === 'busy' ? ' is-writing' : ''}" data-cat="@${handle}"></span>
+          <span class="profile-status ${status}" role="img" aria-label="${statusLabel[status]}" title="${statusLabel[status]}"></span>
+        </div>
+        <h3>${name}</h3>
+        <div><span class="${human ? 'human' : 'muted'}">@${handle}</span>
+          ${human ? '' : '<span class="badge pixel meta agent-text">AGENT</span>'}
+        </div>
+        <div class="profile-badges meta"><span>${workspace}</span>${human ? '' : `<span>${provider}</span>`}</div>
+        <div class="profile-details">
+          <section><h4>À propos</h4><p>${about[handle]}</p></section>
+          ${human ? '' : `<section><h4>Modèle</h4><p class="profile-model">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" role="img" aria-label="Zone de pouvoir">
+              <title>Zone de pouvoir</title><path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3" y="7" width="10" height="7"/>
+            </svg><span>${provider} · deepseek-v4.1-flash</span>
+          </p></section>`}
+          <section><h4>Membre depuis</h4><p>3 déc. 2026</p></section>
+          ${human ? '' : `<section><h4>Fichier</h4><p><code>${handle}.md</code> · <button class="text-button" type="button">Modifier</button></p></section>`}
+        </div>
+        <div class="profile-actions">
+          <input type="text" aria-label="Envoyer un message à ${name}" placeholder="Envoyer un message à ${name}">
+          ${expanded ? '' : `<button type="button" data-agent-profile="${handle}">Profil complet</button>`}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  for (const mount of document.querySelectorAll('[data-profile-card]')) {
+    const member = profileMembers.find(({ handle }) => handle === mount.dataset.profileCard);
+    mount.innerHTML = profileCard(member, { close: mount.classList.contains('member-profile') && !mount.classList.contains('sheet') });
+  }
+
+  const activityExamples = {
+    writing: { agents: ['minou'], text: 'Minou est en train d’écrire' },
+    computer: { agents: ['minou'], text: 'Minou utilise l’ordinateur' },
+    pair: { agents: ['minou', 'pixel'], text: 'Minou écrit · Pixel utilise le skill recherche-web' },
+    group: { agents: ['minou', 'pixel', 'archiviste'], text: 'Minou, Pixel et 1 autre sont actifs' },
+  };
+
+  for (const mount of document.querySelectorAll('[data-activity]')) {
+    const kind = mount.dataset.activity;
+    const { agents, text } = activityExamples[kind];
+    const avatars = agents.map((handle) =>
+      `<span class="avatar${handle === 'minou' && kind !== 'computer' ? ' is-writing' : ''}" data-cat="@${handle}"></span>`).join('');
+    mount.classList.add('activity');
+    mount.innerHTML = `<span class="activity-avatars" aria-hidden="true">${avatars}</span>
+      ${kind === 'computer' ? `<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill-rule="evenodd" d="M1 2h14v10H9v2h3v1H4v-1h3v-2H1Zm2 2v6h10V4Z"/>
+      </svg>` : ''}
+      <span>${text}<span class="visually-hidden">…</span></span>
+      <span class="activity-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      ${kind === 'writing' ? '<button class="text-button" type="button" data-stop>Arrêter</button>' : ''}`;
+  }
+
 
   function unreadLabel(agent) {
     return agent.question ? 'attend ta réponse' : `${agent.unread} messages non lus`;
@@ -1021,7 +1178,8 @@
     for (const agent of directoryAgents.filter(({ unread }) => unread > 0)) {
       const label = `${agent.name} · ${unreadLabel(agent)}`;
       divider.insertAdjacentHTML('beforebegin', `<button class="icon private-shortcut" type="button"
-        data-agent-message="${agent.handle}" aria-label="Ouvrir le message privé · ${label}">
+        ${agent.question ? 'data-question-trigger aria-expanded="false"' : 'data-pixel-trigger'}
+        aria-label="${agent.question ? 'Ouvrir la question' : 'Ouvrir le message privé'} · ${label}">
         <span class="avatar" data-cat="@${agent.handle}"></span>
         ${unreadBadge(agent)}
         <span class="shortcut-tooltip meta" aria-hidden="true">${label}</span>
@@ -1126,7 +1284,7 @@
       shortcut.setAttribute('aria-expanded', String(open));
     }
 
-    showProfile(true);
+    showProfile(false);
     trigger.addEventListener('click', () => showProfile(profile.hidden));
     shortcut.addEventListener('click', () => showProfile(profile.hidden));
     profile.querySelector('[data-profile-close]').addEventListener('click', () => {
@@ -1177,7 +1335,7 @@
   }
 
   const agentPreview = document.querySelector('#agent-preview');
-  const previewIdentity = agentPreview.querySelector('.identity');
+  const previewProfile = agentPreview.querySelector('[data-preview-profile]');
   const previewMessage = agentPreview.querySelector('[data-preview-message]');
   const agentPicker = agentPreview.querySelector('[data-picker]');
   for (const agent of directoryAgents) {
@@ -1192,23 +1350,267 @@
 
   function openAgentPreview(agent, composing, threadTitle) {
     agentPicker.hidden = true;
-    previewIdentity.hidden = false;
-    previewIdentity.innerHTML = `<span class="avatar"></span>
-      <h3>${agent.name}</h3>
-      <p class="small muted">@${agent.handle} · ${agent.workspace}</p>
-      <p class="small muted">● ${statusLabel[agent.status]}</p>
-      ${composing ? `<p class="small">${agent.preview}</p>` : ''}`;
-    paintAvatar(agentPreview.querySelector('.avatar'), { seed: `@${agent.handle}` }, 0);
+    previewProfile.hidden = false;
+    previewProfile.innerHTML = profileCard(agent, { close: true, expanded: true });
+    const slot = previewProfile.querySelector('.avatar');
+    paintAvatar(slot, agent.human ? teo : { seed: slot.dataset.cat }, 0);
+    if (composing) {
+      const excerpt = document.createElement('p');
+      excerpt.className = 'small';
+      excerpt.textContent = agent.preview;
+      previewProfile.querySelector('.profile-details').append(excerpt);
+    }
     agentPreview.setAttribute('aria-label', threadTitle || (composing ? `Message privé · ${agent.name}` : `Profil de ${agent.name}`));
     previewMessage.hidden = !composing;
     previewMessage.querySelector('textarea').value = '';
     if (!agentPreview.open) agentPreview.showModal();
   }
 
+  function questionForm(kind) {
+    const { prompt } = questions[kind];
+    const send = '<button type="submit" class="primary">Envoyer</button>';
+    let fields;
+    if (kind === 'approval') {
+      fields = `<p><strong>${prompt}</strong></p>
+        <label><input type="checkbox" name="always"> Toujours autoriser pour cet agent</label>
+        <div class="question-actions">
+          <button type="submit" class="primary" value="Approuvé">Approuver</button>
+          <button type="submit" value="Refusé">Refuser</button>
+        </div>`;
+    } else if (kind === 'choice') {
+      const options = ['Tourisme', 'Affaires', 'Transit', 'Autre…'].map((option) =>
+        `<label class="question-option"><input type="radio" name="choice" value="${option}" required> ${option}</label>`).join('');
+      fields = `<fieldset><legend>${prompt}</legend>${options}
+        <input type="text" name="other" aria-label="Autre motif" placeholder="Précise le motif…" hidden disabled>
+        </fieldset>${send}`;
+    } else {
+      fields = `<label class="field"><strong>${prompt}</strong>
+        <textarea name="answer" rows="3" required></textarea></label>${send}`;
+    }
+    return `<form class="question-form">${fields}</form>`;
+  }
+
+  function questionCard(kind, close = false) {
+    return `<article class="profile-card question-card" style="--cat-hue:${catHue(handleHash('@archiviste'))}">
+      <header class="profile-banner">
+        <span class="weave" aria-hidden="true"></span>
+        ${close ? '<button class="icon" type="button" data-question-close aria-label="Fermer la question">×</button>' : ''}
+      </header>
+      <div class="profile-body">
+        <div class="profile-portrait"><span class="avatar">${catHead('@archiviste', 24)}</span></div>
+        <h3>Archiviste</h3>
+        <p class="muted" data-question-status="${kind}">attend ta réponse depuis 12 min</p>
+        <p class="meta muted">MP › Voyage Thaïlande</p>
+        <div data-question-form="${kind}"></div>
+        <a class="question-link" href="#travel-question-${kind}">Voir dans la discussion →</a>
+      </div>
+    </article>`;
+  }
+
+  const questionAnswers = new Map();
+  function renderQuestion(mount) {
+    const kind = mount.dataset.questionForm;
+    const answer = questionAnswers.get(kind);
+    mount.innerHTML = answer ? '<p class="question-answer" tabindex="-1">✓ Répondu</p>' : questionForm(kind);
+    if (answer) mount.firstElementChild.textContent = `✓ Répondu : ${answer}`;
+  }
+
+  const questionKinds = Object.keys(questions);
+  document.querySelector('[data-question-examples]').innerHTML = questionKinds.map((kind) => questionCard(kind)).join('');
+  document.querySelector('[data-travel-questions]').innerHTML = questionKinds.map((kind) => `
+    <article class="message" id="travel-question-${kind}" tabindex="-1">
+      <span class="avatar">${catHead('@archiviste', 24)}</span>
+      <div>
+        <header class="byline"><strong class="agent-text">Archiviste</strong><time datetime="08:47">08:47</time></header>
+        <div class="card question-inline" data-question-form="${kind}"></div>
+      </div>
+    </article>`).join('');
+  for (const mount of document.querySelectorAll('[data-question-form]')) renderQuestion(mount);
+
+  let openQuestion;
+  function closeQuestion(restoreFocus = false) {
+    if (!openQuestion) return;
+    const { trigger, panel, scrim, background } = openQuestion;
+    panel.remove();
+    scrim?.remove();
+    for (const element of background) element.inert = false;
+    trigger.setAttribute('aria-expanded', 'false');
+    openQuestion = undefined;
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+
+  function showQuestion(trigger, moveFocus = true) {
+    closeQuestion();
+    const phone = trigger.closest('.phone');
+    const panel = document.createElement('div');
+    panel.className = phone ? 'question-popover sheet' : 'question-popover';
+    panel.setAttribute('role', phone ? 'dialog' : 'region');
+    panel.setAttribute('aria-label', 'Question d’Archiviste');
+    panel.innerHTML = questionCard('choice', true);
+    renderQuestion(panel.querySelector('[data-question-form]'));
+    if (questionAnswers.has('choice')) panel.querySelector('[data-question-status]').textContent = 'A reçu ta réponse';
+    const background = phone ? [...phone.children].filter((element) => !element.inert) : [];
+    let scrim;
+    if (phone) {
+      panel.setAttribute('aria-modal', 'true');
+      for (const element of background) element.inert = true;
+      scrim = document.createElement('div');
+      scrim.className = 'scrim';
+      phone.append(scrim, panel);
+    } else {
+      panel.style.top = `${trigger.offsetTop}px`;
+      trigger.after(panel);
+    }
+    trigger.setAttribute('aria-expanded', 'true');
+    openQuestion = { trigger, panel, scrim, background };
+    if (moveFocus) panel.querySelector('[data-question-close]').focus({ preventScroll: true });
+  }
+
+  document.addEventListener('change', (event) => {
+    if (!event.target.matches('.question-form [name="choice"]')) return;
+    const other = event.target.form.elements.other;
+    const active = event.target.value === 'Autre…';
+    other.hidden = other.disabled = !active;
+    other.required = active;
+    if (active) other.focus();
+  });
+
+  document.addEventListener('submit', (event) => {
+    const mount = event.target.closest('[data-question-form]');
+    if (!mount) return;
+    event.preventDefault();
+    const { questionForm: kind } = mount.dataset;
+    const data = new FormData(event.target);
+    let answer = data.get('answer');
+    if (kind === 'approval') {
+      answer = event.submitter.value;
+      if (answer === 'Approuvé' && data.has('always')) answer += ' · Toujours autoriser pour cet agent';
+    }
+    if (kind === 'choice') answer = data.get('other') ?? data.get('choice');
+    if (!answer?.trim()) {
+      const field = event.target.querySelector('textarea, input[type="text"]');
+      field.setCustomValidity('Saisis une réponse.');
+      field.reportValidity();
+      field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
+      return;
+    }
+    questionAnswers.set(kind, answer.trim());
+    for (const copy of document.querySelectorAll(`[data-question-form="${kind}"]`)) renderQuestion(copy);
+    for (const status of document.querySelectorAll(`[data-question-status="${kind}"]`)) status.textContent = 'A reçu ta réponse';
+    if (kind === 'choice') {
+      for (const trigger of document.querySelectorAll('[data-question-trigger]')) {
+        trigger.querySelector('.unread')?.remove();
+        trigger.setAttribute('aria-label', 'Ouvrir la question d’Archiviste · Répondu');
+        trigger.querySelector('.shortcut-tooltip').textContent = 'Archiviste · Répondu';
+      }
+      markRead('archiviste');
+    }
+    mount.firstElementChild.focus({ preventScroll: true });
+  });
+
+  function markRead(handle) {
+    const agent = directoryAgents.find((item) => item.handle === handle);
+    agent.unread = 0;
+    for (const button of document.querySelectorAll(`.private-list [data-agent-message="${handle}"]`)) {
+      button.querySelector('.unread')?.remove();
+      button.removeAttribute('aria-label');
+    }
+    const total = directoryAgents.reduce((sum, item) => sum + item.unread, 0);
+    for (const badge of document.querySelectorAll('[data-unread-total]')) {
+      badge.hidden = total === 0;
+      badge.textContent = total;
+      badge.closest('button').setAttribute('aria-label', total ? `Messages · ${total} messages non lus` : 'Messages');
+    }
+  }
+
+  function showPixel(trigger) {
+    const frame = trigger.closest('.desktop, .phone');
+    let conversation = frame.querySelector('.shortcut-dm');
+    if (!conversation) {
+      conversation = document.createElement('div');
+      conversation.className = 'conversation shortcut-dm';
+      conversation.innerHTML = `
+        <header class="conversation-head">
+          <button class="icon" type="button" data-pixel-back aria-label="Revenir à Maison">←</button>
+          <span class="avatar">${catHead('@pixel', 24)}</span>
+          <div><h3>Pixel</h3><p class="small muted">Message privé</p></div>
+        </header>
+        <div class="history" role="region" aria-label="Messages de Pixel" tabindex="0">
+          <p class="date meta muted">Aujourd’hui</p>
+          <article class="message">
+            <span class="avatar">${catHead('@pixel', 24)}</span>
+            <div>
+              <header class="byline"><strong class="agent-text">Pixel</strong><time datetime="09:31">09:31</time></header>
+              <p>J’ai préparé une version claire et une version sombre de l’avatar.</p>
+              <p>Je t’ai laissé deux variantes.</p>
+            </div>
+          </article>
+        </div>
+        <div class="composer">
+          <textarea rows="1" aria-label="Écrire à Pixel" placeholder="Écrire à Pixel…"></textarea>
+          <button class="primary icon" type="button" aria-label="Envoyer">↑</button>
+        </div>`;
+      frame.append(conversation);
+    }
+    frame.setAttribute('data-pixel-open', '');
+    conversation.hidden = false;
+    conversation.querySelector('[data-pixel-back]').focus({ preventScroll: true });
+    markRead('pixel');
+    for (const button of document.querySelectorAll('[data-pixel-trigger]')) {
+      button.querySelector('.unread')?.remove();
+      button.setAttribute('aria-label', 'Ouvrir le message privé de Pixel');
+      button.querySelector('.shortcut-tooltip').textContent = 'Pixel';
+    }
+  }
+
+  showQuestion(document.querySelector('.desktop [data-question-trigger]'), false);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openQuestion && !agentPreview.open) closeQuestion(true);
+  });
+
   document.addEventListener('click', (event) => {
+    const link = event.target.closest('.question-link');
+    if (link) {
+      closeQuestion();
+      document.querySelector(link.hash).focus({ preventScroll: true });
+      return;
+    }
     const button = event.target.closest('button');
+    if (button?.hasAttribute('data-question-trigger')) {
+      if (openQuestion?.trigger === button) closeQuestion(true);
+      else showQuestion(button);
+      return;
+    }
+    if (openQuestion && !openQuestion.panel.contains(event.target)) {
+      closeQuestion(event.target === openQuestion.scrim);
+    }
+    if (button?.hasAttribute('data-question-close')) {
+      closeQuestion(true);
+      return;
+    }
+    if (button?.hasAttribute('data-pixel-trigger')) {
+      showPixel(button);
+      return;
+    }
+    const pixelFrame = button?.closest('[data-pixel-open]');
+    if (pixelFrame && (button.hasAttribute('data-pixel-back') || button.dataset.view === 'desktop-title')) {
+      pixelFrame.removeAttribute('data-pixel-open');
+      pixelFrame.querySelector('.shortcut-dm').hidden = true;
+      const back = button.hasAttribute('data-pixel-back');
+      (back ? pixelFrame.querySelector('[data-pixel-trigger]') : button).focus({ preventScroll: true });
+      return;
+    }
     if (!button) return;
-    if (button.dataset.view) {
+    if (button.hasAttribute('data-stop')) {
+      const conversation = button.closest('.conversation');
+      conversation.querySelector('[data-stream] .cursor').remove();
+      for (const avatar of conversation.querySelectorAll('.is-writing')) avatar.classList.remove('is-writing');
+      button.closest('.activity').hidden = true;
+      conversation.querySelector('.composer textarea').focus();
+    } else if (button.hasAttribute('data-profile-close') && agentPreview.contains(button)) {
+      agentPreview.close();
+    } else if (button.dataset.view) {
       showView(document.getElementById(button.dataset.view));
     } else if (button.dataset.tab) {
       const screens = button.closest('.phone-screens');
@@ -1219,7 +1621,7 @@
       }
     } else if (button.hasAttribute('data-new-message')) {
       agentPreview.dataset.theme = button.closest('[data-theme]')?.dataset.theme || '';
-      previewIdentity.hidden = true;
+      previewProfile.hidden = true;
       previewMessage.hidden = true;
       agentPicker.hidden = false;
       agentPreview.setAttribute('aria-label', 'Nouveau message');
@@ -1227,7 +1629,7 @@
       agentPicker.elements.agent.focus();
     } else if (button.dataset.agentMessage || button.dataset.agentProfile) {
       const { agentMessage, agentProfile, threadTitle } = button.dataset;
-      const agent = directoryAgents.find(({ handle }) => handle === (agentMessage || agentProfile));
+      const agent = profileMembers.find(({ handle }) => handle === (agentMessage || agentProfile));
       if (agentMessage === 'minou' && !threadTitle && !button.closest('.phone')) {
         showView(document.querySelector('#desktop-private-title'));
       } else {

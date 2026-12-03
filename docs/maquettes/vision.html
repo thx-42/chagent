@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · vision</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: var(--text-md)/1.4 var(--font-text); }
+  h1, h2, h3, h4, p, ul, figure { margin: 0; }
+  button, input, select { font: inherit; color: inherit; }
+  button, select, input[type="search"] { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: var(--s-2) var(--s-3); }
+  button, select { cursor: pointer; }
+  button { font-weight: 600; }
+  button:hover, a:hover { border-color: var(--accent); color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: inherit; }
+  .pixel, code { font-family: var(--font-pixel); font-weight: 400; }
+  small, .meta { font-size: var(--text-xs); color: var(--muted); }
+  .muted { color: var(--muted); }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead > div, main { width: min(100% - var(--s-8), 1280px); margin-inline: auto; }
+  .masthead > div { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-2); }
+  .masthead h1 { font-size: var(--text-md); }
+  .masthead select { min-height: var(--touch); }
+  main { padding-block: var(--s-6) var(--s-12); }
+  main > section { margin-top: var(--s-8); }
+  .section-heading { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); font-size: var(--text-xl); }
+  .section-heading::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .woven { position: relative; isolation: isolate; overflow: hidden; background: var(--accent-soft); }
+  .woven::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--accent); mask: var(--dither-25) 0 0 / 8px 8px; opacity: .24; }
+  .notice { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-sm); font-size: var(--text-sm); }
+  .navigation { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: var(--s-4); }
+  .navigation > div { padding: var(--s-4); border: 1px solid var(--line); background: var(--surface); }
+  .navigation h3 { font-size: var(--text-md); margin-bottom: var(--s-2); }
+  .navigation .space-links { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: var(--s-3) 0; }
+  .navigation .space-links a { border: 1px solid var(--line); }
+  .wide { overflow-x: auto; padding: var(--s-1) var(--s-1) var(--s-2); margin: calc(-1 * var(--s-1)); }
+  .frame { background: var(--surface); outline: 1px solid var(--line); box-shadow: var(--shadow-hard); }
+  .desktop { width: 1280px; height: 800px; display: grid; grid-template-columns: 64px 240px minmax(0, 1fr); }
+  .rail { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding-block: var(--s-4); background: var(--sunken); border-right: 1px solid var(--line); }
+  .rail-item { display: grid; place-items: center; position: relative; width: var(--touch); height: var(--touch); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); text-decoration: none; }
+  .rail-item.current { border-color: var(--accent); background: var(--accent-soft); }
+  .rail-item.current::before { content: ""; position: absolute; left: calc(-1 * var(--s-3)); height: var(--s-8); width: var(--s-1); border-radius: var(--r-full); background: var(--accent); }
+  .rail-item.work { background: var(--human-soft); color: var(--human); }
+  .rail-item.private { border-radius: var(--r-full); }
+  .rail .divider { width: var(--s-8); border-top: 1px solid var(--line); }
+  .rail .self { margin-top: auto; }
+  .unread { position: absolute; right: calc(-1 * var(--s-1)); bottom: calc(-1 * var(--s-1)); padding: 1px var(--s-1); border: 2px solid var(--sunken); border-radius: var(--r-full); background: var(--accent); color: var(--accent-ink); font-size: var(--text-xs); }
+  .sidebar { display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); }
+  .workspace { padding: var(--s-4); border-bottom: 1px solid var(--line); }
+  .workspace strong { display: block; font-size: var(--text-lg); }
+  .side-group { padding: var(--s-4) var(--s-3) 0; }
+  .side-group > h4 { padding-inline: var(--s-2); margin-bottom: var(--s-2); font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .side-group > span { display: block; padding: var(--s-2); color: var(--muted); }
+  .space-links a { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); border: 1px solid transparent; border-radius: var(--r-sm); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+  .space-links a[aria-current], .tab-bar a[aria-current], .selected { color: var(--ink); background: var(--accent-soft); border-color: var(--accent); }
+  .glyph { width: var(--s-4); height: var(--s-4); flex: none; fill: currentColor; shape-rendering: crispEdges; }
+  .rail .glyph { width: var(--s-6); height: var(--s-6); }
+  .person { display: inline-flex; gap: var(--s-2); align-items: center; font-size: var(--text-sm); }
+  .person .avatar { --avatar-size: var(--s-6); }
+  .person .avatar, .private .avatar, .self .avatar { border-radius: var(--r-full); }
+  .panel { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: auto; }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex: none; min-height: 84px; padding: var(--s-4) var(--s-6); border-bottom: 1px solid var(--line); }
+  .banner h3 { font-size: var(--text-2xl); }
+  .banner small { color: var(--ink); }
+  .content { padding: var(--s-6); }
+  .toolbar { min-height: var(--touch); display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-bottom: var(--s-4); }
+  .badge { display: inline-block; padding: var(--s-1) var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-xs); }
+  .warn { color: var(--warn); }
+  .danger { color: var(--danger); }
+  .ok { color: var(--ok); }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
+  .lane { min-height: 455px; padding: var(--s-3); background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--lane-color, var(--line)); border-radius: var(--r-md); }
+  .lane:nth-child(2) { --lane-color: var(--accent); }
+  .lane:nth-child(3) { --lane-color: var(--warn); }
+  .lane:nth-child(4) { --lane-color: var(--ok); }
+  .lane > h4 { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-3); }
+  .card { display: grid; justify-items: start; gap: var(--s-2); margin-bottom: var(--s-2); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-sm); }
+  .goal { border-color: var(--accent); box-shadow: var(--shadow-hard-sm); }
+  .goal-label { background: var(--accent-soft); }
+  .goal .progress { display: flex; align-items: center; gap: var(--s-2); width: 100%; }
+  .goal progress { min-width: 0; flex: 1; accent-color: var(--accent); }
+  .goal button { min-height: var(--touch); width: 100%; }
+  .calendar { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+  .calendar-head, .calendar-grid { display: grid; grid-template-columns: 54px repeat(7, minmax(0, 1fr)); }
+  .calendar-head { background: var(--bg); border-bottom: 1px solid var(--line); text-align: center; }
+  .calendar-head > div { padding: var(--s-2) var(--s-1); border-left: 1px solid var(--line); }
+  .calendar-head strong { display: block; }
+  .calendar-head .today { background: var(--accent-soft); }
+  .calendar-grid { height: 512px; grid-template-rows: repeat(8, 1fr); }
+  .hour { grid-column: 1; padding: var(--s-1); text-align: center; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); font-size: var(--text-xs); }
+  .cal-cell { border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .event { z-index: 1; align-self: start; display: block; min-width: 0; margin: 3px; padding: var(--s-1); border-left: 2px solid var(--human); border-radius: var(--r-sm); background: var(--human-soft); font-size: var(--text-xs); }
+  .event small { display: block; color: var(--ink); }
+  .event.routine { border-color: var(--accent); background: var(--accent-soft); }
+  .event.flight { border-color: var(--warn); background: var(--bg); }
+  .event .person { font-size: inherit; gap: var(--s-1); }
+  .event .avatar { --avatar-size: var(--s-4); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+  .library, .workflow { flex: 1; display: grid; align-items: stretch; grid-template-columns: 176px minmax(0, 1fr) 216px; }
+  .library-search { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+  .library-search input { width: 100%; min-height: var(--touch); background: var(--bg); }
+  .shelf { padding: var(--s-4) var(--s-3); background: var(--bg); border-right: 1px solid var(--line); }
+  .shelf h4 { margin-bottom: var(--s-3); }
+  .shelf ul { padding-left: var(--s-4); font-size: var(--text-sm); }
+  .shelf li { margin-block: var(--s-2); }
+  .shelf .selected { padding: var(--s-1); border-radius: var(--r-sm); }
+  .note { padding: var(--s-6); overflow-wrap: anywhere; }
+  .note h4 { margin-bottom: var(--s-1); font-size: var(--text-xl); }
+  .note .person { margin-bottom: var(--s-4); }
+  .note h5 { margin: var(--s-6) 0 var(--s-2); font-size: var(--text-md); }
+  .note label { display: block; margin-block: var(--s-2); }
+  .note input { accent-color: var(--accent); }
+  .wiki { color: var(--accent); text-underline-offset: 3px; }
+  .backlinks { padding: var(--s-4); background: var(--bg); border-left: 1px solid var(--line); }
+  .backlinks ul { margin-block: var(--s-3) var(--s-6); padding-left: var(--s-4); font-size: var(--text-sm); }
+  .graph { width: 100%; height: auto; margin-block: var(--s-2); border: 1px solid var(--line); background: var(--surface); }
+  .graph path { fill: none; stroke: var(--muted); }
+  .graph circle { fill: var(--accent); }
+  .graph text { fill: var(--ink); font: 10px var(--font-text); }
+  .workflow { grid-template-columns: 216px minmax(0, 1fr); }
+  .workflow .shelf p { padding: var(--s-2); font-size: var(--text-sm); }
+  .workflow .content { padding-block: var(--s-4); }
+  .switch { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); cursor: pointer; }
+  .switch input { appearance: none; width: var(--s-8); height: var(--s-4); margin: 0; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-full); }
+  .switch input::before { content: ""; display: block; width: var(--s-3); height: var(--s-3); margin: 1px; border-radius: var(--r-full); background: var(--muted); }
+  .switch input:checked { background: var(--human-soft); border-color: var(--human); }
+  .switch input:checked::before { transform: translateX(16px); background: var(--human); }
+  .blocks { padding: 0; list-style: none; }
+  .blocks li { position: relative; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-sm); background: var(--bg); }
+  .blocks li + li { margin-top: var(--s-4); }
+  .blocks li + li::before { content: ""; position: absolute; bottom: 100%; left: var(--s-4); height: calc(var(--s-4) + 1px); border-left: 2px solid var(--accent); }
+  .blocks li > strong { display: block; font-size: var(--text-sm); }
+  .history { margin-top: var(--s-4); }
+  .history table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--text-sm); }
+  .history td, .history th { padding: var(--s-2); border-bottom: 1px solid var(--line); }
+  .org { position: relative; width: 820px; height: 480px; margin: var(--s-4) auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .org svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--muted); stroke-width: 2; }
+  .org .direct { stroke: var(--accent); stroke-dasharray: 6 5; }
+  .org-node { position: absolute; display: flex; align-items: center; gap: var(--s-2); width: 152px; min-height: 64px; padding: var(--s-3); transform: translate(-50%, -50%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-hard-sm); }
+  .org-node small { display: block; }
+  .org .urgent { position: absolute; top: 41%; left: 17%; }
+  .phones { display: flex; flex-wrap: wrap; gap: var(--s-6); }
+  .phones figcaption { margin-bottom: var(--s-2); font-weight: 600; }
+  .phone { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; }
+  .phone .banner { min-height: 76px; padding-inline: var(--s-4); }
+  .phone .banner h3 { font-size: var(--text-xl); }
+  .phone .content, .phone .note { padding: var(--s-4); }
+  .phone .panel { flex: 1; }
+  .phone .back { display: flex; align-items: center; gap: var(--s-2); min-height: var(--touch); padding: var(--s-2) var(--s-4); background: var(--bg); border-bottom: 1px solid var(--line); font-size: var(--text-sm); text-decoration: none; }
+  .tab-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--line); }
+  .tab-bar > * { position: relative; min-height: 64px; display: grid; place-content: center; justify-items: center; gap: var(--s-1); padding: var(--s-1); font-size: var(--text-xs); text-decoration: none; text-align: center; }
+  .tab-bar .glyph { width: var(--s-6); height: var(--s-6); }
+  .tab-bar .avatar { --avatar-size: var(--s-6); }
+  .tab-bar .unread { top: var(--s-1); right: var(--s-2); bottom: auto; }
+  .nav-preview .tab-bar { margin-top: var(--s-2); }
+  .phone .board { grid-template-columns: repeat(4, 246px); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--s-1) var(--s-1) var(--s-3); }
+  .phone .lane { scroll-snap-align: start; }
+  .day-event { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: var(--s-2); padding-block: var(--s-2); border-top: 1px solid var(--line); }
+  .day-event time { padding-top: var(--s-2); }
+  .day-event .event { margin: 0; padding: var(--s-2); font-size: var(--text-sm); }
+  .phone .backlinks { border: 1px solid var(--line); border-radius: var(--r-sm); margin-top: var(--s-4); }
+  .phone .backlinks ul { margin-bottom: 0; }
+  .frame-title { margin: var(--s-6) 0 var(--s-3); font-size: var(--text-lg); }
+  .vision-frame { width: 1280px; }
+  .computer-chat { grid-template-columns: 64px 204px minmax(0, 1fr) 480px; }
+  .computer-chat.panel-closed { grid-template-columns: 64px 204px minmax(0, 1fr); }
+  .computer-chat .sidebar .space-links .avatar { --avatar-size: var(--s-6); }
+  .chat-history { display: grid; align-content: end; gap: var(--s-6); flex: 1; padding: var(--s-6); }
+  .chat-history article p { margin: var(--s-2) 0 0 var(--s-8); }
+  .chat-footer { padding: var(--s-4); border-top: 1px solid var(--line); background: var(--bg); }
+  .chat-footer p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); font-size: var(--text-sm); }
+  .composer { display: flex; gap: var(--s-2); }
+  .composer input { flex: 1; min-width: 0; }
+  .computer-panel { display: flex; flex-direction: column; min-width: 0; background: var(--bg); border-left: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+  .computer-header, .takeover-bar, .settings-heading, .setting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  }
+  .computer-header { padding: var(--s-3); border-bottom: 1px solid var(--line); background: var(--surface); }
+  .computer-header h4 { font-size: var(--text-sm); }
+  .live { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--ok); }
+  .live.warn { color: var(--warn); }
+  .live::before { content: ""; width: var(--s-2); height: var(--s-2); border-radius: var(--r-full); background: currentColor; }
+  .screen-tools { display: flex; gap: var(--s-1); }
+  .screen-tools > * { display: grid; place-items: center; width: var(--touch); height: var(--touch); padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .screen-tools svg { width: var(--s-4); height: var(--s-4); fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .computer-panel .screen-slot { margin: var(--s-3); }
+  .linux-screen { position: relative; display: flex; flex-direction: column; aspect-ratio: 16 / 10; overflow: hidden; background: var(--human-soft); color: var(--ink); }
+  .linux-screen:fullscreen .tdac { padding: var(--s-6); }
+  .linux-screen:fullscreen .tdac input { padding: var(--s-2); font-size: var(--text-sm); }
+  .linux-screen::before { content: ""; position: absolute; inset: 0; background: var(--human); mask: var(--dither-25) 0 0 / 8px 8px; opacity: .25; }
+  .linux-bar, .linux-dock { z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-1) var(--s-2); background: var(--ink); color: var(--surface); font-size: var(--text-xs); }
+  .linux-dock { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); border-radius: var(--r-sm) var(--r-sm) 0 0; }
+  .linux-browser { z-index: 1; width: min(86%, 740px); margin: auto; overflow: hidden; border: 1px solid var(--ink); border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-hard); }
+  .browser-tab, .browser-address { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); background: var(--sunken); font-size: var(--text-xs); }
+  .browser-tab { justify-content: space-between; }
+  .browser-address span { flex: 1; padding-inline: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .tdac { padding: var(--s-2) var(--s-3) var(--s-3); }
+  .tdac h4 { font-size: var(--text-sm); }
+  .tdac .field-grid { gap: var(--s-1) var(--s-2); margin-top: var(--s-1); }
+  .tdac label { font-size: var(--text-xs); }
+  .tdac input { width: 100%; padding: 1px var(--s-1); font-size: var(--text-xs); }
+  .agent-pointer { position: absolute; z-index: 2; top: 72%; left: 66%; display: flex; align-items: flex-start; pointer-events: none; }
+  .agent-pointer svg { width: var(--s-4); height: var(--s-6); fill: var(--ink); stroke: var(--surface); shape-rendering: crispEdges; }
+  .agent-pointer span { margin-top: var(--s-3); background: var(--accent-soft); }
+  .computer-log { padding: var(--s-3); }
+  .computer-log ul { margin-top: var(--s-2); padding: 0; list-style: none; }
+  .computer-log li { display: flex; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+  .computer-status { display: flex; gap: var(--s-4); margin-top: auto; padding: var(--s-3); border-top: 1px solid var(--line); background: var(--sunken); font-size: var(--text-xs); }
+  .takeover { height: 800px; display: flex; flex-direction: column; background: var(--sunken); }
+  .takeover-bar { padding: var(--s-3) var(--s-4); border-bottom: 3px solid var(--warn); background: var(--surface); color: var(--warn); }
+  .takeover-bar p { color: var(--ink); font-size: var(--text-sm); }
+  .takeover .screen-slot { flex: 1; min-height: 0; }
+  .takeover .linux-screen { height: 100%; }
+  .takeover .linux-browser { width: 60%; }
+  .takeover .tdac { padding: var(--s-6); }
+  .takeover .tdac h4 { font-size: var(--text-xl); }
+  .takeover .tdac .field-grid { gap: var(--s-4); margin-top: var(--s-4); }
+  .takeover .tdac input { padding: var(--s-2); font-size: var(--text-sm); }
+  .takeover .agent-pointer, .screen-slot:has(.paused) .agent-pointer { display: none; }
+  .computer-phone { position: relative; display: grid; place-items: center; background: var(--sunken); }
+  .phone-landscape { position: absolute; width: 844px; height: 390px; transform: rotate(90deg); }
+  .phone-landscape .linux-screen { height: 100%; }
+  .phone-landscape .linux-browser { width: 60%; }
+  .phone-input { position: absolute; z-index: 2; bottom: calc(var(--s-12) + var(--s-6)); inset-inline: var(--s-4); display: grid; padding: var(--s-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-hard-sm); }
+  .floating-tools { position: absolute; bottom: var(--s-4); z-index: 2; padding: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-hard-sm); }
+  .settings { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+  .settings-home { height: 800px; }
+  .settings-nav { padding: var(--s-4); border-right: 1px solid var(--line); background: var(--bg); }
+  .settings-nav h4 { margin: var(--s-3) var(--s-2) var(--s-1); color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; }
+  .settings-nav h4:first-child { margin-top: 0; }
+  .settings-nav a { padding-block: var(--s-1); }
+  .settings-content { padding: var(--s-6); background: var(--bg); }
+  .settings-home .settings-content { overflow: auto; }
+  .settings-heading { margin-bottom: var(--s-4); }
+  .settings-heading h4 { font-size: var(--text-xl); }
+  .setting-grid, .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .setting-card { display: grid; align-content: start; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--text-sm); }
+  .setting-card h5 { margin: 0; font-size: var(--text-md); }
+  .settings-content > .setting-card + .setting-card, .settings-content > .setting-grid + .setting-card { margin-top: var(--s-3); }
+  .setting-row > :first-child { min-width: 0; }
+  .setting-row small, .field-grid label, .setting-card label > small { display: block; }
+  .field-grid input, .field-grid select { display: block; width: 100%; }
+  input:not([type]), input[type="number"], textarea {
+    color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); padding: var(--s-2);
+  }
+  .settings input, .settings progress { accent-color: var(--accent); }
+  .quota { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--s-2); }
+  .quota progress, .quota small { grid-column: 1 / -1; width: 100%; }
+  .setting-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .setting-table th, .setting-table td { padding: var(--s-2); border-bottom: 1px solid var(--line); }
+  .setting-table tbody tr:last-child > * { border-bottom: 0; }
+  .setting-table select { padding: var(--s-1); }
+  .segment { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0; }
+  .segment legend { margin-bottom: var(--s-2); font-weight: 600; }
+  .segment label { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2); border: 1px solid var(--line); cursor: pointer; }
+  .segment label + label { border-left: 0; }
+  .segment label:has(:checked) { background: var(--accent-soft); }
+  .permission-warning { display: none; border-left-color: var(--warn); color: var(--warn); }
+  .setting-card:has([value="accept"]:checked) .permission-warning { display: block; }
+  .agent-file { min-height: 260px; width: 100%; resize: vertical; font: var(--text-sm)/1.6 var(--font-pixel); }
+  .leader-picker { display: flex; align-items: center; gap: var(--s-2); }
+  .command { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-2); padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); }
+  .settings summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1><span class="pixel">chagent</span> · vision</h1>
+    <select id="theme" aria-label="Thème">
+      <option value="system">Système</option>
+      <option value="light">Clair</option>
+      <option value="dark">Sombre</option>
+    </select>
+  </div>
+</header>
+<main>
+  <p class="notice woven">Vision : ces écrans seront détaillés quand leur tranche arrivera.</p>
+  <section id="navigation">
+    <h2 class="section-heading">Où vivent les choses</h2>
+    <div class="navigation">
+      <div>
+        <h3>Bureau · Maison</h3>
+        <p>Les espaces du workspace se trouvent dans la colonne de gauche, au-dessus des salons.</p>
+        <nav class="space-links" data-space-links aria-label="Espaces du workspace"></nav>
+        <p class="meta">Salons · # général · # voyages</p>
+      </div>
+      <div class="nav-preview">
+        <h3>Téléphone · Salons</h3>
+        <p>Agenda a son propre onglet. Les autres espaces apparaissent en tête de Salons.</p>
+        <nav class="space-links" data-space-links="phone" aria-label="Espaces dans Salons"></nav>
+        <p class="meta">Salons · # général · # voyages</p>
+        <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
+      </div>
+    </div>
+  </section>
+  <section id="taches">
+    <h2 class="section-heading">Tâches</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="taches">
+      <div class="panel">
+        <header class="banner woven"><h3>Tâches</h3><span class="badge">Tableau</span></header>
+        <div class="content">
+          <div class="toolbar"><strong>Tableau de Maison</strong><small>7 cartes · 4 GOALS</small></div>
+          <div class="board" data-board></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="agenda">
+    <h2 class="section-heading">Agenda</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="agenda">
+      <div class="panel">
+        <header class="banner woven"><h3>Agenda</h3><span class="badge">Semaine</span></header>
+        <div class="content">
+          <div class="toolbar"><strong>Du 7 au 13 décembre 2026</strong><small>Heure de Paris</small></div>
+          <div class="calendar">
+            <div class="calendar-head">
+              <div></div>
+              <div>Lun. <strong class="pixel">07</strong></div><div>Mar. <strong class="pixel">08</strong></div>
+              <div>Mer. <strong class="pixel">09</strong></div><div>Jeu. <strong class="pixel">10</strong></div>
+              <div class="today">Ven. <strong class="pixel">11</strong></div><div>Sam. <strong class="pixel">12</strong></div>
+              <div>Dim. <strong class="pixel">13</strong></div>
+            </div>
+            <div class="calendar-grid" id="week-grid"></div>
+          </div>
+          <div class="legend"><span class="badge">Calendrier · CalDAV</span><span class="badge">Routines et heartbeats</span><span class="badge">Détections par mail</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="bibliotheque">
+    <h2 class="section-heading">Bibliothèque</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="bibliotheque">
+      <div class="panel">
+        <header class="banner woven"><h3>Bibliothèque</h3></header>
+        <div class="library-search"><input type="search" aria-label="Recherche plein texte" placeholder="Rechercher dans toutes les notes…"></div>
+        <div class="library">
+          <nav class="shelf" aria-label="Arbre des notes">
+            <h4>Notes</h4>
+            <ul>
+              <li>Journal</li><li>Personnes</li>
+              <li>Voyages<ul><li class="selected" aria-current="page">Thaïlande</li><li>Portugal</li></ul></li>
+              <li>Mémoire des agents<ul><li>Minou</li><li>Archiviste</li></ul></li>
+            </ul>
+          </nav>
+          <article class="note" data-note></article>
+          <aside class="backlinks">
+            <h4>Rétroliens</h4>
+            <ul><li>Journal du 10 décembre</li><li>Itinéraire Bangkok</li></ul>
+            <h4>Graphe de liens</h4>
+            <svg class="graph" viewBox="0 0 180 148" role="img" aria-label="Thaïlande est reliée au Journal, à Bangkok et à Formalités">
+              <path d="M88 70 40 34 M88 70l59-33 M88 70l1 48"/>
+              <circle cx="88" cy="70" r="6"/><circle cx="40" cy="34" r="4"/><circle cx="147" cy="37" r="4"/><circle cx="89" cy="118" r="4"/>
+              <text x="21" y="24">Journal</text><text x="124" y="27">Bangkok</text><text x="98" y="74">Thaïlande</text><text x="66" y="136">Formalités</text>
+            </svg>
+          </aside>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="workflows">
+    <h2 class="section-heading">Workflows</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="workflows">
+      <div class="panel">
+        <header class="banner woven"><h3>Workflows</h3></header>
+        <div class="workflow">
+          <nav class="shelf" aria-label="Automatisations">
+            <h4>Automatisations</h4>
+            <p class="selected" aria-current="page">Formalités d’entrée</p><p>Revue du matin</p><p>Classement des reçus</p>
+          </nav>
+          <div class="content">
+            <div class="toolbar">
+              <div><h4>Formalités d’entrée</h4><small>Modifié par Teo</small></div>
+              <label class="switch"><input type="checkbox" role="switch" checked> Actif</label>
+            </div>
+            <ol class="blocks">
+              <li><strong>Déclencheur</strong>Nouveau mail <span class="badge pixel">IMAP</span> <span class="badge warn">contenu externe : en quarantaine</span></li>
+              <li><strong>Condition</strong>Contient un billet d’avion</li>
+              <li><strong>Agent</strong><span class="person"><span class="avatar" data-cat="@archiviste"></span><span>Archiviste : prépare les formalités d’entrée</span></span></li>
+              <li><strong>Action</strong>M’envoyer le PDF et un compte rendu</li>
+            </ol>
+            <div class="history">
+              <h4>Dernières exécutions</h4>
+              <table>
+                <thead><tr><th>Date</th><th>Entrée</th><th>Résultat</th></tr></thead>
+                <tbody>
+                  <tr><td>10 déc. · 18:42</td><td>Billet pour Bangkok</td><td class="warn">En attente d’informations</td></tr>
+                  <tr><td>9 déc. · 09:11</td><td>Confirmation d’hôtel</td><td>Condition non remplie</td></tr>
+                  <tr><td>2 déc. · 16:05</td><td>Billet pour Lisbonne</td><td class="ok">Compte rendu envoyé</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="organigramme">
+    <h2 class="section-heading">Organigramme</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="organigramme">
+      <div class="panel">
+        <header class="banner woven"><h3>Organigramme</h3></header>
+        <div class="content">
+          <figure class="org" aria-label="Teo supervise Minou, qui supervise Archiviste et Pixel. Archiviste peut joindre Teo en urgence.">
+            <svg class="lines" viewBox="0 0 820 480" aria-hidden="true">
+              <path d="M410 102v86m0 64v54H205v46m205-46h205v46"/>
+              <path class="direct" d="M205 352V70h129m-9-5 9 5-9 5"/>
+            </svg>
+            <div class="org-node" style="left:50%;top:70px"><span class="avatar" data-cat="@teo"></span><div><strong>Teo</strong><small>Humain</small></div></div>
+            <div class="org-node" style="left:50%;top:220px"><span class="avatar" data-cat="@minou"></span><div><strong>Minou</strong><small>Agent · chef</small></div></div>
+            <div class="org-node" style="left:25%;top:384px"><span class="avatar" data-cat="@archiviste"></span><div><strong>Archiviste</strong><small>Agent</small></div></div>
+            <div class="org-node" style="left:75%;top:384px"><span class="avatar" data-cat="@pixel"></span><div><strong>Pixel</strong><small>Agent</small></div></div>
+            <span class="badge urgent">Urgent</span>
+          </figure>
+          <div class="legend"><span class="badge">Trait plein · lien hiérarchique</span><span class="badge">Pointillé · ligne directe</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="telephone">
+    <h2 class="section-heading">Téléphone</h2>
+    <div class="wide"><div class="phones">
+      <figure id="agenda-mobile">
+        <figcaption>Agenda · jour</figcaption>
+        <div class="frame phone">
+          <div class="panel">
+            <header class="banner woven"><div><small>Maison</small><h3>Agenda</h3></div><span class="badge">Jour</span></header>
+            <div class="content">
+              <div class="toolbar"><strong>Vendredi 11 décembre</strong><small>Heure de Paris</small></div>
+              <div id="day-list"></div>
+            </div>
+          </div>
+          <nav class="tab-bar" data-tabs="agenda" aria-label="Onglets du téléphone"></nav>
+        </div>
+      </figure>
+      <figure id="bibliotheque-mobile">
+        <figcaption>Bibliothèque · note ouverte</figcaption>
+        <div class="frame phone">
+          <div class="panel">
+            <a class="back" href="#navigation">‹ Salons / Bibliothèque</a>
+            <header class="banner woven"><div><small>Maison · Voyages</small><h3>Bibliothèque</h3></div></header>
+            <article class="note" data-note></article>
+          </div>
+          <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
+        </div>
+      </figure>
+      <figure id="taches-mobile">
+        <figcaption>Tâches · tableau horizontal</figcaption>
+        <div class="frame phone">
+          <div class="panel">
+            <a class="back" href="#navigation">‹ Salons / Tâches</a>
+            <header class="banner woven"><div><small>Maison</small><h3>Tâches</h3></div><span class="badge">Tableau</span></header>
+            <div class="content">
+              <div class="toolbar"><strong>Tableau de Maison</strong><small>7 cartes</small></div>
+              <div class="board" tabindex="0" aria-label="Colonnes du tableau, défilement horizontal" data-board></div>
+            </div>
+          </div>
+          <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
+        </div>
+      </figure>
+    </div></div>
+  </section>
+  <section id="computer">
+    <h2 class="section-heading">Computer d’un agent <span class="badge">Tranche 2</span></h2>
+    <div class="wide"><div class="frame desktop computer-chat" id="computer-chat">
+      <nav class="rail" aria-label="Agents et workspaces" data-computer-rail></nav>
+      <aside class="sidebar">
+        <div class="workspace woven"><strong>Messages privés</strong><small>Maison</small></div>
+        <div class="side-group">
+          <h4>Agents</h4>
+          <nav class="space-links" aria-label="Messages privés">
+            <a href="#computer" aria-current="page"><span class="avatar" data-cat="@archiviste"></span>Archiviste</a>
+            <a href="#param-agents"><span class="avatar" data-cat="@minou"></span>Minou</a>
+          </nav>
+        </div>
+      </aside>
+      <div class="panel">
+        <header class="banner woven"><div><small>Message privé</small><h3>Archiviste</h3></div><span class="badge pixel">AGENT</span></header>
+        <div class="chat-history">
+          <article><strong class="person"><span class="avatar" data-cat="@teo"></span>Teo</strong> <small>14:18</small>
+            <p>Tu peux préparer ma déclaration d’arrivée en Thaïlande ?</p></article>
+          <article><strong class="person"><span class="avatar" data-cat="@archiviste"></span>Archiviste</strong> <small>14:20</small>
+            <p>J’ai commencé à remplir la déclaration. Quel motif de séjour dois-je indiquer ?</p></article>
+        </div>
+        <footer class="chat-footer">
+          <p><span class="avatar" data-cat="@archiviste"></span>Archiviste utilise l’ordinateur… <a class="wiki" href="#computer-panel" id="show-screen" aria-controls="computer-panel" aria-expanded="true">Voir l’écran</a></p>
+          <div class="composer"><input aria-label="Message à Archiviste" placeholder="Écrire à Archiviste…"><button type="button">Envoyer</button></div>
+        </footer>
+      </div>
+      <aside class="computer-panel" id="computer-panel" tabindex="-1" aria-label="Ordinateur d’Archiviste">
+        <header class="computer-header">
+          <div><h4>Ordinateur d’Archiviste · <code>arch-01</code></h4><small class="live" id="screen-status">en direct</small></div>
+          <div class="screen-tools">
+            <button type="button" title="Plein écran" aria-label="Plein écran" id="fullscreen-screen" data-screen-icon="expand"></button>
+            <a href="#prise-de-main" title="Prendre la main" aria-label="Prendre la main" data-screen-icon="hand" data-takeover></a>
+            <button type="button" title="Fermer" aria-label="Fermer" id="close-screen" data-screen-icon="close"></button>
+          </div>
+        </header>
+        <div class="screen-slot" data-linux></div>
+        <div class="computer-log">
+          <h4>Dernières actions</h4>
+          <ul>
+            <li><time class="pixel meta">14:19:03</time> ouvre thailand-tdac.go.th</li>
+            <li><time class="pixel meta">14:19:28</time> remplit Nom</li>
+            <li><time class="pixel meta">14:20:02</time> <span class="warn">attend : motif du séjour</span></li>
+          </ul>
+        </div>
+        <footer class="computer-status pixel"><span>CPU 12 %</span><span>Mém. 1,3 / 4 Gio</span><span>Uptime 02:14:08</span></footer>
+      </aside>
+    </div></div>
+    <h3 class="frame-title" id="prise-de-main">Prise de main</h3>
+    <div class="wide"><div class="frame vision-frame takeover">
+      <header class="takeover-bar">
+        <div><strong id="takeover-title">Tu as la main · l’agent est en pause</strong>
+          <p id="takeover-privacy">Tes saisies ne sont pas vues par le modèle, par exemple quand tu te connectes à un compte.</p></div>
+        <button type="button" id="return-screen">Rendre la main</button>
+      </header>
+      <div class="screen-slot" data-linux data-controlled></div>
+    </div></div>
+    <h3 class="frame-title" id="computer-mobile">Téléphone · plein écran</h3>
+    <div class="wide"><div class="frame phone computer-phone">
+      <div class="phone-landscape screen-slot" data-linux></div>
+      <label class="phone-input" id="phone-input" hidden>Motif du séjour <input placeholder="Saisir le motif"></label>
+      <nav class="screen-tools floating-tools" aria-label="Commandes de l’ordinateur">
+        <button type="button" title="Clavier" aria-label="Clavier" aria-expanded="false" aria-controls="phone-input" id="phone-keyboard" data-screen-icon="keyboard"></button>
+        <a href="#prise-de-main" title="Prendre la main" aria-label="Prendre la main" data-screen-icon="hand" data-takeover></a>
+        <a href="#computer" title="Quitter" aria-label="Quitter" data-screen-icon="close"></a>
+      </nav>
+    </div></div>
+  </section>
+  <section id="parametres">
+    <h2 class="section-heading">Paramètres</h2>
+    <div class="wide"><div class="frame vision-frame settings settings-home">
+      <nav class="settings-nav space-links" data-settings-nav="profil" aria-label="Paramètres"></nav>
+      <div class="panel">
+        <header class="banner woven"><div><small>Maison</small><h3>Paramètres</h3></div><span class="badge">Teo</span></header>
+        <div class="settings-content">
+          <div class="settings-heading"><h4>Mon compte</h4></div>
+          <div class="setting-grid">
+            <article class="setting-card" id="param-profil"><h5>Profil</h5>
+              <label>Pseudo <input value="Teo"></label><div class="setting-row"><span class="avatar" data-cat="@teo"></span><button type="button">Changer la photo</button></div>
+            </article>
+            <article class="setting-card" id="param-securite"><h5>Sécurité</h5>
+              <div class="setting-row"><span>Passkey · Ce Mac</span><button type="button">Ajouter une passkey</button></div>
+              <small>2 appareils connectés · Ce Mac et iPhone</small>
+            </article>
+            <article class="setting-card" id="param-apparence"><h5>Apparence</h5>
+              <label>Thème <select id="settings-theme"><option value="system">Système</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+            </article>
+            <article class="setting-card" id="param-notifications"><h5>Notifications</h5>
+              <label class="switch"><input type="checkbox" role="switch" checked> Messages privés et demandes d’approbation</label>
+            </article>
+          </div>
+          <div class="settings-heading legend"><h4>Workspace</h4></div>
+          <div class="setting-grid">
+            <article class="setting-card" id="param-general"><h5>Général</h5><label>Nom du workspace <input value="Maison"></label></article>
+            <article class="setting-card" id="param-membres"><h5>Membres et invitations</h5>
+              <div class="setting-row"><span>Teo · propriétaire</span><button type="button">Inviter</button></div>
+            </article>
+            <article class="setting-card" id="param-mcp"><h5>MCP</h5>
+              <div class="setting-row"><span>Bibliothèque · connecté</span><button type="button">Ajouter un serveur</button></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-fournisseurs">Fournisseurs et abonnements</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="fournisseurs" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <div class="settings-heading"><h4>Fournisseurs</h4><button type="button">+ Ajouter</button></div>
+        <div class="setting-grid">
+          <article class="setting-card">
+            <div class="setting-row"><h5>Claude</h5><span class="badge ok">Connecté · Max</span></div>
+            <p class="muted">Abonnement via le CLI officiel Claude Code</p>
+            <div class="quota"><span>Session 5 h</span><code>62 %</code><progress max="100" value="62" aria-label="Quota session Claude utilisé"></progress><small>Réinitialisation aujourd’hui à 17:00</small></div>
+            <div class="quota"><span>Semaine</span><code>31 %</code><progress max="100" value="31" aria-label="Quota hebdomadaire Claude utilisé"></progress><small>Réinitialisation lundi à 09:00</small></div>
+          </article>
+          <article class="setting-card">
+            <div class="setting-row"><h5>Codex</h5><span class="badge ok">Connecté · ChatGPT Plus</span></div>
+            <p class="muted">Abonnement via le CLI officiel Codex</p>
+            <div class="quota"><span>Session 5 h</span><code>24 %</code><progress max="100" value="24" aria-label="Quota session Codex utilisé"></progress><small>Réinitialisation aujourd’hui à 18:30</small></div>
+          </article>
+          <article class="setting-card"><div class="setting-row"><h5>OpenCode Go</h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:opencode-go}}</code></p></article>
+          <article class="setting-card"><div class="setting-row"><h5>DeepSeek</h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:deepseek}}</code></p><p>Crédit restant · <code>8,40 $ US</code></p></article>
+        </div>
+        <article class="setting-card">
+          <div class="setting-row"><h5>Catalogue de modèles</h5><small>Source · models.dev · mis à jour le 11 décembre 2026 à 09:20</small></div>
+          <table class="setting-table"><thead><tr><th>Modèle</th><th>Fournisseur</th></tr></thead><tbody>
+            <tr><td>Claude Sonnet</td><td>Claude</td></tr><tr><td>GPT-5.2-Codex</td><td>Codex</td></tr>
+            <tr><td>DeepSeek V4.1 Flash</td><td>OpenCode Go</td></tr><tr><td>DeepSeek Chat</td><td>DeepSeek</td></tr>
+          </tbody></table>
+        </article>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-permissions">Permissions</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="permissions" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <article class="setting-card">
+          <fieldset class="segment">
+            <legend>Règle globale</legend>
+            <label><input type="radio" name="global-policy" value="ask"> Tout demander</label>
+            <label><input type="radio" name="global-policy" value="sensitive" checked> Demander pour les actions sensibles</label>
+            <label><input type="radio" name="global-policy" value="accept"> Tout accepter</label>
+          </fieldset>
+          <p class="notice permission-warning">Les actions couvertes par cette règle peuvent s’exécuter sans confirmation, même si elles modifient des données ou engagent une dépense.</p>
+        </article>
+        <article class="setting-card">
+          <h5>Règles par agent et par action</h5>
+          <table class="setting-table">
+            <thead><tr><th scope="col">Agent</th><th scope="col">Shell</th><th scope="col">Fichiers</th><th scope="col">Navigateur</th><th scope="col">Mails</th><th scope="col">Paiements</th></tr></thead>
+            <tbody id="policy-table"></tbody>
+          </table>
+        </article>
+        <article class="setting-card"><label class="switch"><input type="checkbox" role="switch" checked> Accepter aussi les demandes des CLI (Claude Code, Codex)</label></article>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-agents">Agents › Archiviste</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="agents" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <div class="settings-heading"><h4 class="leader-picker"><span class="avatar" data-cat="@archiviste"></span>Archiviste</h4><code>@archiviste</code></div>
+        <div class="setting-grid">
+          <article class="setting-card">
+            <div class="setting-row"><h5>Zone de pouvoir</h5><span class="badge warn">modifiable par un humain seulement</span></div>
+            <div class="field-grid">
+              <label>Fournisseur <select><option>Claude</option><option>Codex</option></select></label>
+              <label>Modèle <select><option>Claude Sonnet</option><option>Claude Haiku</option></select></label>
+              <label>Computer attribué <select><option>arch-01</option><option>Aucun</option></select></label>
+              <label>Serveurs MCP <select><option>Bibliothèque</option><option>Aucun</option></select></label>
+              <div><label for="agent-leader">Responsable · <code>reports_to</code></label>
+                <div class="leader-picker"><span class="avatar" data-cat="@minou" id="leader-avatar"></span>
+                  <select id="agent-leader"><option value="@minou">Minou</option><option value="@teo">Teo</option></select></div>
+              </div>
+              <label>Ligne directe <select><option>Teo · urgences</option><option>Aucune</option></select></label>
+              <label>Budget d’appels <input type="number" min="0" value="90"></label>
+              <label>Budget des workers <input type="number" min="0" value="50"></label>
+            </div>
+            <label>Heartbeat <input value="Toutes les 30 min, de 8:00 à 22:00"></label>
+            <div class="field-grid">
+              <label>Clé SSH · empreinte publique <input readonly value="SHA256:7p4nKq…jR3E"></label>
+              <label>Hôtes SSH autorisés <input value="nas-salon.local"></label>
+            </div>
+          </article>
+          <article class="setting-card">
+            <div class="setting-row"><h5><code>archiviste.md</code></h5><span class="badge">modifiable par l’agent</span></div>
+            <label for="archiviste-file">Zone de texte · aperçu Markdown</label>
+            <textarea class="agent-file" id="archiviste-file" spellcheck="false">Nom : Archiviste
+Description : Garde les dossiers de Maison à jour.
+
+# Rôle
+Classe les notes et les documents du workspace.
+
+Demande les informations manquantes avant de finaliser un dossier. Consigne les décisions dans la Bibliothèque.</textarea>
+          </article>
+        </div>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-coffre">Coffre</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="coffre" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <article class="setting-card">
+          <p class="notice">Les agents ne voient que les références.</p>
+          <table class="setting-table">
+            <thead><tr><th>Nom</th><th>Référence</th><th>Utilisé par</th><th>Dernière rotation</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">OpenCode Go</th><td><code>{{vault:opencode-go}}</code></td><td>Fournisseurs · OpenCode Go</td><td>2 décembre 2026</td><td><button type="button">Remplacer</button></td></tr>
+              <tr><th scope="row">DeepSeek</th><td><code>{{vault:deepseek}}</code></td><td>Fournisseurs · DeepSeek</td><td>4 décembre 2026</td><td><button type="button">Remplacer</button></td></tr>
+              <tr><th scope="row">Boîte perso</th><td><code>{{vault:imap-perso}}</code></td><td>Capteurs · Mail</td><td>7 décembre 2026</td><td><button type="button">Remplacer</button></td></tr>
+              <tr><th scope="row">Webhooks Maison</th><td><code>{{vault:webhooks-maison}}</code></td><td>Capteurs · Webhooks</td><td>9 décembre 2026</td><td><button type="button">Remplacer</button></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-machines">Machines et computers</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="machines" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <article class="setting-card">
+          <h5>Machines enrôlées</h5>
+          <table class="setting-table">
+            <thead><tr><th>Machine</th><th>Connexion</th><th>État</th><th>Mémoire</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ce Mac · local</th><td>Sortante</td><td><span class="badge ok">En ligne</span></td><td><code>5,2 / 8 Gio</code></td></tr>
+              <tr><th scope="row">NAS salon</th><td>Connexion sortante</td><td><span class="badge ok">En ligne</span></td><td><code>3,1 / 16 Gio</code></td></tr>
+            </tbody>
+          </table>
+          <details><summary>Enrôler une machine</summary>
+            <p class="muted">Commande d’exemple à lancer sur la machine à enrôler.</p>
+            <div class="command"><code>chagent spawner enroll --server https://chagent.exemple.fr --token JETON_EXEMPLE</code><button type="button" data-copy>Copier</button></div>
+          </details>
+        </article>
+        <article class="setting-card">
+          <h5>Computers</h5>
+          <table class="setting-table">
+            <thead><tr><th>Computer</th><th>Machine</th><th>Image</th><th>État</th><th>Agent attribué</th><th>Mémoire</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a class="wiki" href="#computer"><code>arch-01</code></a></th><td>Ce Mac</td><td><code>chagent:desktop</code></td><td><span class="badge ok">En cours</span></td><td><span class="person"><span class="avatar" data-cat="@archiviste"></span>Archiviste</span></td><td><code>1,3 / 4 Gio</code></td><td><button type="button" data-power>Arrêter</button></td></tr>
+              <tr><th scope="row"><code>minou-01</code></th><td>NAS salon</td><td><code>chagent:desktop</code></td><td><span class="badge">Arrêté</span></td><td><span class="person"><span class="avatar" data-cat="@minou"></span>Minou</span></td><td><code>0 / 2 Gio</code></td><td><button type="button" data-power>Démarrer</button></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-capteurs">Capteurs</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="capteurs" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <div class="setting-grid">
+          <article class="setting-card">
+            <div class="setting-row"><h5>Mail · IMAP</h5><span class="badge ok">Actif</span></div>
+            <div class="field-grid">
+              <label>Boîte <input value="perso"></label><label>Dossier <input value="INBOX"></label>
+              <label>Fréquence <select><option>Toutes les 5 min</option><option>Toutes les 15 min</option></select></label>
+            </div>
+            <p><span class="badge warn">quarantaine : lu par un modèle sans outils</span></p>
+          </article>
+          <article class="setting-card">
+            <div class="setting-row"><h5>Calendrier · CalDAV</h5><span class="badge ok">Actif</span></div>
+            <div class="field-grid">
+              <label>Calendrier <input value="Maison"></label>
+              <label>Fréquence <select><option>Toutes les 15 min</option><option>Toutes les 30 min</option></select></label>
+            </div>
+          </article>
+        </div>
+        <article class="setting-card">
+          <div class="setting-row"><h5>Webhooks</h5><span class="badge ok">Actif</span></div>
+          <div class="command"><code>https://chagent.exemple.fr/webhooks/maison</code><button type="button" data-copy>Copier l’URL</button></div>
+          <p>Secret · <code>{{vault:webhooks-maison}}</code></p>
+        </article>
+      </div>
+    </div></div>
+
+    <h3 class="frame-title" id="param-amelioration">Auto-amélioration et mode verbeux</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="amelioration" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <article class="setting-card">
+          <h5>Auto-amélioration</h5>
+          <label class="switch"><input type="checkbox" role="switch" checked> <span>Créer des skills après les runs<small>Propose des skills à partir des procédures qui ont fonctionné.</small></span></label>
+          <label class="switch"><input type="checkbox" role="switch" checked> <span>Évaluations<small>Mesure la qualité des résultats sur des cas de référence.</small></span></label>
+        </article>
+        <article class="setting-card" id="param-verbeux">
+          <h5>Journal des runs</h5>
+          <label class="switch"><input type="checkbox" role="switch"> <span>Mode verbeux (développement)<small>Affiche les événements détaillés des runs et les appels d’outils dans le journal.</small></span></label>
+        </article>
+      </div>
+    </div></div>
+  </section>
+</main>
+<template id="rail">
+  <nav class="rail" aria-label="Agents et workspaces">
+    <button class="rail-item" aria-label="Agents" title="Agents"><span data-icon="agents"></span></button>
+    <button class="rail-item private" aria-label="Pixel, 2 messages non lus" title="Pixel · 2 messages non lus">
+      <span class="avatar" data-cat="@pixel"></span><span class="unread pixel">2</span>
+    </button>
+    <button class="rail-item private" aria-label="Archiviste attend une réponse" title="Archiviste attend une réponse">
+      <span class="avatar" data-cat="@archiviste"></span><span class="unread pixel">?</span>
+    </button>
+    <span class="divider"></span>
+    <button class="rail-item current" aria-current="true" aria-label="Maison" title="Maison"><span class="avatar" data-cat="Maison"></span></button>
+    <button class="rail-item work" aria-label="Boulot" title="Boulot">B</button>
+    <button class="rail-item self" aria-label="Teo" title="Teo"><span class="avatar" data-cat="@teo"></span></button>
+  </nav>
+  <aside class="sidebar">
+    <div class="workspace woven"><strong>Maison</strong><small>Workspace</small></div>
+    <div class="side-group">
+      <h4>Espaces</h4>
+      <nav class="space-links" data-space-links aria-label="Espaces du workspace"></nav>
+    </div>
+    <div class="side-group">
+      <h4>Salons</h4>
+      <span># général</span><span># voyages</span><span># idées</span>
+    </div>
+  </aside>
+</template>
+<template id="note">
+  <h4>Thaïlande</h4>
+  <span class="person"><span class="avatar" data-cat="@minou"></span><small>modifié par Minou il y a 2 h</small></span>
+  <p>Arrivée à <a class="wiki" href="#agenda">[[Bangkok]]</a> vendredi. Garder le dossier complet à portée de main.</p>
+  <h5>Avant le départ</h5>
+  <label><input type="checkbox" checked> Ajouter le vol à l’agenda</label>
+  <label><input type="checkbox"> Compléter la fiche <a class="wiki" href="#taches">[[Formalités]]</a></label>
+  <label><input type="checkbox"> Enregistrer le PDF dans le dossier du voyage</label>
+  <h5>Sur place</h5>
+  <p>Reporter les confirmations et les adresses dans le <a class="wiki" href="#bibliotheque">[[Journal]]</a>.</p>
+</template>
+<template id="linux-desktop">
+  <div class="linux-screen">
+    <div class="linux-bar"><span>▦ Applications · XFCE</span><span class="pixel">▴ ▪ 14:20</span></div>
+    <div class="linux-browser">
+      <div class="browser-tab"><span>◈ Thailand Digital Arrival Card</span><span aria-hidden="true">− □ ×</span></div>
+      <div class="browser-address"><b aria-hidden="true">‹ › ↻</b><span>♙ thailand-tdac.go.th</span></div>
+      <div class="tdac">
+        <h4 lang="en">Thailand Digital Arrival Card</h4><small>Voyageur · Informations de séjour</small>
+        <div class="field-grid">
+          <label>Nom <input value="Martin" readonly></label><label>Prénom <input value="Teo" readonly></label>
+          <label>Date d’arrivée <input value="11/12/2026" readonly></label><label>Motif du séjour <input placeholder="À renseigner" data-purpose readonly></label>
+        </div>
+      </div>
+    </div>
+    <div class="agent-pointer" aria-hidden="true">
+      <svg viewBox="0 0 16 24"><path d="M1 1h2v2h2v2h2v2h2v2h2v2h2v2H8v2h2v4H7v-2H5v-4H3v2H1Z"/></svg><span class="badge">Archiviste</span>
+    </div>
+    <div class="linux-dock" aria-hidden="true"><span>▣</span><span>▤</span><span>›_</span></div>
+  </div>
+</template>
+<script src="commun.js"></script>
+<script>
+  const shapes = {
+    taches: 'M1 2h10v8H1z M2 3v6h2V3z M5 3v6h2V3z M8 3v6h2V3z',
+    agenda: 'M1 2h2V1h1v1h4V1h1v1h2v9H1z M2 5v5h8V5z M3 6h2v2H3z M7 6h2v2H7z',
+    bibliotheque: 'M1 2h4v1h2V2h4v8H7v1H5v-1H1z M2 3v6h3v1h1V4H5V3z M7 4v5h3V3H7z',
+    workflows: 'M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z',
+    organigramme: 'M4 1h4v3H4z M5 4h2v2h3v2H9V7H3v1H2V6h3z M1 8h3v3H1z M8 8h3v3H8z',
+    salons: 'M4 1h1v3h3V1h1v3h2v1H9v2h2v1H9v3H8V8H5v3H4V8H1V7h3V5H1V4h3z M5 5v2h3V5z',
+    messages: 'M1 2h10v7H5l-3 2V9H1z M3 4v1h6V4z M3 6v1h4V6z',
+    activite: 'M1 6h2V4h2V2h2v6h2V6h2v1h-1v2H6V4H5v2H4v1H1z',
+    agents: 'M1 1h2v1h1v2h4V2h1V1h2v5h1v3h-1v2H1V9H0V6h1z M3 6v2h2V6z M7 6v2h2V6z',
+  };
+
+  const spaces = [
+    ['taches', 'Tâches'], ['agenda', 'Agenda'], ['bibliotheque', 'Bibliothèque'],
+    ['workflows', 'Workflows'], ['organigramme', 'Organigramme'],
+  ];
+
+  function icon(name) {
+    return `<svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="${shapes[name]}"/></svg>`;
+  }
+
+  function person(name) {
+    return `<span class="person"><span class="avatar" data-cat="@${name.toLowerCase()}"${name === 'Minou' ? ' data-writing' : ''}></span>${name}</span>`;
+  }
+
+  function fillNavigation() {
+    const rail = document.querySelector('#rail');
+    document.querySelectorAll('[data-desktop]').forEach((frame) => frame.prepend(rail.content.cloneNode(true)));
+    document.querySelector('[data-computer-rail]').replaceChildren(
+      ...rail.content.querySelector('.rail').cloneNode(true).children,
+    );
+    document.querySelectorAll('[data-icon]').forEach((slot) => { slot.innerHTML = icon(slot.dataset.icon); });
+    document.querySelectorAll('[data-space-links]').forEach((nav) => {
+      const current = nav.closest('[data-desktop]')?.dataset.desktop;
+      const phone = nav.dataset.spaceLinks === 'phone';
+      const available = phone ? spaces.filter(([id]) => id !== 'agenda') : spaces;
+      nav.innerHTML = available.map(([id, name]) => {
+        const target = phone && ['taches', 'bibliotheque'].includes(id) ? `${id}-mobile` : id;
+        return `<a href="#${target}"${id === current ? ' aria-current="page"' : ''}>${icon(id)}${name}</a>`;
+      }).join('');
+    });
+    const tabs = [
+      ['salons', 'Salons', 'navigation'], ['messages', 'Messages'], ['agenda', 'Agenda', 'agenda-mobile'],
+      ['activite', 'Activité'], ['moi', 'Moi'],
+    ];
+    document.querySelectorAll('[data-tabs]').forEach((nav) => {
+      nav.innerHTML = tabs.map(([id, name, target]) => {
+        const current = nav.dataset.tabs === id ? ' aria-current="page"' : '';
+        const graphic = id === 'moi' ? '<span class="avatar" data-cat="@teo"></span>' : icon(id);
+        const unread = id === 'messages' ? '<span class="unread pixel" aria-label="3 messages non lus">3</span>' : '';
+        return target ? `<a href="#${target}"${current}>${graphic}${name}${unread}</a>` : `<span>${graphic}${name}${unread}</span>`;
+      }).join('');
+    });
+  }
+
+  const lanes = [
+    ['À faire', [
+      ['Classer les reçus de novembre', 'Archiviste'],
+      ['Comparer les trajets depuis BKK', 'Pixel'],
+    ]],
+    ['En cours', [
+      ['Organiser le séjour à Bangkok', 'Minou', 'En cours', 'ok', 2, 8],
+    ]],
+    ['Bloqué', [
+      ['Préparer l’entrée en Thaïlande (TDAC)', 'Archiviste', 'Besoin d’informations', 'warn', 4, 10],
+      ['Récupérer la réservation d’hôtel', 'Pixel', 'Bloqué', 'danger', 3, 6],
+      ['Comparer les assurances voyage', 'Minou', 'Budget épuisé', 'danger', 6, 6],
+    ]],
+    ['Fait', [
+      ['Ajouter le vol à l’agenda', 'Archiviste'],
+    ]],
+  ];
+
+  function taskCard([title, agent, status, tone, iteration, limit]) {
+    const badge = status ? '<span class="badge pixel goal-label">GOAL</span>' : '';
+    const details = status ? `<span class="badge ${tone}">${status}</span>
+      <div class="progress"><progress value="${iteration}" max="${limit}" aria-label="Itérations"></progress><span class="pixel">${iteration}/${limit}</span></div>
+      <button type="button">Relancer un tour</button>` : '';
+    return `<article class="card${status ? ' goal' : ''}">${badge}<strong>${title}</strong>${person(agent)}${details}</article>`;
+  }
+
+  const events = [
+    { day: 0, hour: 9, time: '9:30', title: 'Point projets', source: 'CalDAV' },
+    { day: 1, hour: 10, time: '10:00', title: 'Veille documentaire', agent: 'Archiviste', type: 'routine', source: 'Routine' },
+    { day: 2, hour: 12, time: '12:00', title: 'Déjeuner', source: 'CalDAV' },
+    { day: 3, hour: 15, time: '15:00', title: 'Vérification des notes', agent: 'Pixel', type: 'routine', source: 'Heartbeat' },
+    { day: 4, hour: 8, time: '8:00', title: 'Revue du matin', agent: 'Minou', type: 'routine', source: 'Routine' },
+    { day: 4, hour: 11, time: '11:00', title: 'Départ pour l’aéroport', source: 'CalDAV' },
+    { day: 4, hour: 12, time: '12:00', title: 'Suivi du dossier', agent: 'Archiviste', type: 'routine', source: 'Heartbeat' },
+    { day: 4, hour: 14, time: '14:20', title: 'BKK', type: 'flight', source: 'détecté par Archiviste' },
+  ];
+
+  function calendarEvent(event, position = '') {
+    const heading = event.agent ? person(event.agent) : `<strong>${event.title}</strong>`;
+    const detail = event.agent ? `${event.title.toLowerCase()} ${event.time} · ${event.source}` : event.source;
+    const time = event.agent ? '' : ` <span class="pixel">${event.time}</span>`;
+    return `<article class="event ${event.type ?? ''}"${position}>${heading}${time}<small>${detail}</small></article>`;
+  }
+
+  function fillCalendar() {
+    const week = document.querySelector('#week-grid');
+    for (let row = 1; row <= 8; row += 1) {
+      week.insertAdjacentHTML('beforeend', `<time class="hour pixel" style="grid-row:${row}">${row + 7}:00</time>`);
+      for (let column = 2; column <= 8; column += 1) {
+        week.insertAdjacentHTML('beforeend', `<div class="cal-cell" style="grid-area:${row}/${column}"></div>`);
+      }
+    }
+    events.forEach((event) => {
+      week.insertAdjacentHTML('beforeend', calendarEvent(event, ` style="grid-area:${event.hour - 7}/${event.day + 2}"`));
+    });
+    document.querySelector('#day-list').innerHTML = events.filter((event) => event.day === 4).map((event) =>
+      `<div class="day-event"><time class="pixel">${event.time}</time>${calendarEvent(event)}</div>`).join('');
+  }
+
+  function fillSettings() {
+    const groups = [
+      ['Mon compte', [['profil', 'Profil'], ['securite', 'Sécurité'], ['apparence', 'Apparence'], ['notifications', 'Notifications']]],
+      ['Workspace', [
+        ['general', 'Général'], ['membres', 'Membres et invitations'], ['agents', 'Agents'], ['permissions', 'Permissions'],
+        ['coffre', 'Coffre'], ['fournisseurs', 'Fournisseurs'], ['machines', 'Machines et computers'], ['mcp', 'MCP'],
+        ['capteurs', 'Capteurs'], ['amelioration', 'Auto-amélioration'], ['verbeux', 'Mode verbeux'],
+      ]],
+    ];
+    document.querySelectorAll('[data-settings-nav]').forEach((nav) => {
+      nav.innerHTML = groups.map(([title, links]) => `<h4>${title}</h4>${links.map(([id, label]) => {
+        const current = nav.dataset.settingsNav === id ? ' aria-current="location"' : '';
+        return `<a href="#param-${id}"${current}>${label}</a>`;
+      }).join('')}`).join('');
+    });
+    const actions = ['Shell', 'Fichiers', 'Navigateur', 'Mails', 'Paiements'];
+    const rules = ['Autoriser', 'Demander', 'Refuser'];
+    const policies = [['Archiviste', 1, 0, 0, 1, 2], ['Minou', 1, 0, 1, 1, 2], ['Pixel', 2, 1, 0, 2, 2]];
+    document.querySelector('#policy-table').innerHTML = policies.map(([agent, ...choices]) =>
+      `<tr><th scope="row">${person(agent)}</th>${choices.map((choice, index) =>
+        `<td><select aria-label="${agent} · ${actions[index]}">${rules.map((rule, position) =>
+          `<option${position === choice ? ' selected' : ''}>${rule}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+  }
+
+  function fillComputer() {
+    const template = document.querySelector('#linux-desktop');
+    document.querySelectorAll('[data-linux]').forEach((slot) => {
+      slot.append(template.content.cloneNode(true));
+      if (slot.hasAttribute('data-controlled')) slot.querySelectorAll('input').forEach((input) => { input.readOnly = false; });
+    });
+    const symbols = {
+      expand: 'M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4',
+      hand: 'M5 8V3a1 1 0 0 1 2 0v4-4a1 1 0 0 1 2 0v4-2a1 1 0 0 1 2 0v3-1a1 1 0 0 1 2 0v3c0 3-2 4-4 4H7l-4-4a1 1 0 0 1 2-1l1 1',
+      close: 'M3 3l10 10M13 3 3 13',
+      keyboard: 'M1 4h14v8H1zM3 7h1m1 0h1m1 0h1m1 0h1m1 0h2M4 10h8',
+    };
+    document.querySelectorAll('[data-screen-icon]').forEach((control) => {
+      control.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${symbols[control.dataset.screenIcon]}"/></svg>`;
+    });
+  }
+
+  function wireComputer() {
+    const panel = document.querySelector('#computer-panel');
+    const chat = document.querySelector('#computer-chat');
+    const show = document.querySelector('#show-screen');
+    const screen = panel.querySelector('.linux-screen');
+    const controlled = document.querySelector('[data-controlled]');
+    const mobile = document.querySelector('.phone-landscape');
+    const status = document.querySelector('#screen-status');
+    const title = document.querySelector('#takeover-title');
+    const privacy = document.querySelector('#takeover-privacy');
+    const release = document.querySelector('#return-screen');
+    const setControl = (active) => {
+      controlled.querySelectorAll('input').forEach((input) => { input.readOnly = !active; });
+      release.disabled = !active;
+      title.textContent = active ? 'Tu as la main · l’agent est en pause' : 'Archiviste a repris la main';
+      privacy.hidden = !active;
+      status.textContent = active ? 'agent en pause' : 'en direct';
+      status.classList.toggle('warn', active);
+      screen.classList.toggle('paused', active);
+      mobile.classList.toggle('paused', active);
+      if (!active) {
+        document.querySelector('#phone-input').hidden = true;
+        document.querySelector('#phone-keyboard').setAttribute('aria-expanded', 'false');
+      }
+    };
+    show.addEventListener('click', () => {
+      panel.hidden = false;
+      chat.classList.remove('panel-closed');
+      show.setAttribute('aria-expanded', 'true');
+      panel.focus({ preventScroll: true });
+    });
+    document.querySelector('#close-screen').addEventListener('click', () => {
+      panel.hidden = true;
+      chat.classList.add('panel-closed');
+      show.setAttribute('aria-expanded', 'false');
+      show.focus({ preventScroll: true });
+    });
+    document.querySelector('#fullscreen-screen').addEventListener('click', async () => {
+      try {
+        await screen.requestFullscreen();
+      } catch {
+        screen.scrollIntoView({ block: 'center' });
+      }
+    });
+    document.querySelectorAll('[data-takeover]').forEach((link) => {
+      link.addEventListener('click', () => setControl(true));
+    });
+    release.addEventListener('click', () => {
+      setControl(false);
+      show.click();
+    });
+    const keyboard = document.querySelector('#phone-keyboard');
+    const phoneInput = document.querySelector('#phone-input');
+    const phoneField = phoneInput.querySelector('input');
+    keyboard.addEventListener('click', () => {
+      phoneInput.hidden = !phoneInput.hidden;
+      keyboard.setAttribute('aria-expanded', String(!phoneInput.hidden));
+      if (!phoneInput.hidden) {
+        setControl(true);
+        phoneField.focus({ preventScroll: true });
+      }
+    });
+    phoneField.addEventListener('input', () => {
+      controlled.querySelector('[data-purpose]').value = phoneField.value;
+      mobile.querySelector('[data-purpose]').value = phoneField.value;
+    });
+  }
+
+  function wireSettings(paintAvatar) {
+    const leader = document.querySelector('#agent-leader');
+    leader.addEventListener('change', () => {
+      paintAvatar(document.querySelector('#leader-avatar'), { seed: leader.value }, 0);
+    });
+    document.querySelectorAll('[data-power]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const running = button.textContent === 'Démarrer';
+        const cells = button.closest('tr').cells;
+        const state = cells[3].querySelector('.badge');
+        const memory = cells[5].querySelector('code');
+        const capacity = memory.textContent.split(' / ')[1];
+        const used = capacity === '4 Gio' ? '1,3' : '0,8';
+        state.classList.toggle('ok', running);
+        state.textContent = running ? 'En cours' : 'Arrêté';
+        memory.textContent = `${running ? used : '0'} / ${capacity}`;
+        button.textContent = running ? 'Arrêter' : 'Démarrer';
+      });
+    });
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const label = button.textContent;
+        const value = button.parentElement.querySelector('code');
+        button.disabled = true;
+        try {
+          await navigator.clipboard.writeText(value.textContent);
+          button.textContent = 'Copié';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(value);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          button.textContent = 'Texte sélectionné';
+        }
+        setTimeout(() => {
+          button.textContent = label;
+          button.disabled = false;
+        }, 1600);
+      });
+    });
+  }
+
+  fillNavigation();
+  fillSettings();
+  fillComputer();
+  wireComputer();
+  fillCalendar();
+  document.querySelectorAll('[data-board]').forEach((board) => {
+    board.innerHTML = lanes.map(([title, cards]) => `<section class="lane"><h4>${title}<span class="badge pixel">${cards.length}</span></h4>
+      ${cards.map(taskCard).join('')}</section>`).join('');
+  });
+  const note = document.querySelector('#note');
+  document.querySelectorAll('[data-note]').forEach((slot) => slot.append(note.content.cloneNode(true)));
+
+  const { paintAvatar } = window.chagentAvatars;
+  document.querySelectorAll('[data-cat]').forEach((slot, index) => {
+    if (slot.hasAttribute('data-writing')) slot.classList.add('is-writing');
+    paintAvatar(slot, { seed: slot.dataset.cat }, index);
+  });
+
+  wireSettings(paintAvatar);
+
+  const theme = document.querySelector('#theme');
+  const settingsTheme = document.querySelector('#settings-theme');
+  function applyTheme() {
+    settingsTheme.value = theme.value;
+    if (theme.value === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme.value;
+  }
+  settingsTheme.addEventListener('change', () => {
+    theme.value = settingsTheme.value;
+    applyTheme();
+  });
+  theme.addEventListener('change', applyTheme);
+  applyTheme();
+</script>
+</body>
+</html>

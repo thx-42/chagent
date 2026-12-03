@@ -13,6 +13,10 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 5 | **Proactivité** : déclencheurs, heartbeat, mails IMAP en quarantaine, **scénario TDAC de bout en bout** | ⬜ |
 | 6+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · hiérarchie, goals, tâches · mémoire, skills, auto-amélioration · voix · app Mac, mini-apps iPhone · studio d'avatars | ⬜ |
 
+La maquette `docs/maquettes/vision.html` esquisse les écrans des tranches suivantes (tâches,
+agenda, bibliothèque, workflows, organigramme, paramètres, computer) pour fixer la navigation ;
+chaque écran sera retravaillé quand sa tranche arrivera.
+
 **Changement par rapport au prompt de départ** : le computer passe avant les abonnements
 (décision D-010). Claude Code et Codex sont des agents qui agissent sur un shell et des fichiers :
 ils doivent tourner dans un computer isolé, pas dans le serveur. Les permissions et `ask_user`

@@ -120,8 +120,8 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 yeux, motif de pelage, couleur), déterministes à partir du handle, et **animées** : clignement des
 yeux et frémissement d'oreille au repos (décalés pour ne jamais être synchrones), regard qui
 bouge quand l'agent écrit. Animations CSS sur des groupes SVG, coupées par `prefers-reduced-motion`.
-Les agents ont une robe déterministe (roux, gris, noir, crème, tigré) pour qu'on les reconnaisse
-d'un coup d'œil ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur.
+Les agents ont une teinte **libre**, même irréelle (bleu, vert, violet…), dérivée du handle et
+modifiable, et un motif (uni, rayures, taches), pour qu'on les reconnaisse d'un coup d'œil ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur.
 Un humain peut remplacer sa tête de chat par une **photo**.
 
 **Thème** : suit le système par défaut (`prefers-color-scheme`), avec un choix explicite
