@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export * from "./agent.ts";
+export * from "./chat.ts";
 export * from "./provider.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
