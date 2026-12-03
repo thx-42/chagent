@@ -1,0 +1,189 @@
+import {
+  type CreateProvider,
+  createProviderSchema,
+  type Provider,
+  providerModelsSchema,
+  providerSchema,
+  providerTestSchema,
+} from "@chagent/shared";
+import { and, asc, eq } from "drizzle-orm";
+import { type Context, Hono } from "hono";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { provider } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { listModels } from "../providers/list-models.ts";
+import { resolveBaseUrl } from "../providers/presets.ts";
+import { parseVaultRef } from "../vault/refs.ts";
+import type { createVault } from "../vault/vault.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+import { jsonBody } from "./validate.ts";
+
+type Vault = ReturnType<typeof createVault>;
+type ProviderRow = typeof provider.$inferSelect;
+type ProviderContext = Context<SessionEnv>;
+
+function requiredParam(context: ProviderContext, name: string): string {
+  const value = context.req.param(name);
+  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  return value;
+}
+
+function publicProvider(row: ProviderRow): Provider {
+  return providerSchema.parse({
+    id: row.id,
+    preset: row.preset,
+    name: row.name,
+    baseUrl: row.baseUrl,
+    apiKeyRef: row.apiKeyRef,
+  });
+}
+
+function findProvider(db: Database, id: string): ProviderRow {
+  const row = db.select().from(provider).where(eq(provider.id, id)).get();
+  if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
+  return row;
+}
+
+/** A provider readable by the user: outsiders get the same NOT_FOUND. */
+function ownedProvider(db: Database, userId: string, id: string): ProviderRow {
+  const row = findProvider(db, id);
+  requireMember(db, userId, row.workspaceId);
+  return row;
+}
+
+async function providerModels(
+  vault: Vault,
+  row: ProviderRow,
+): Promise<string[]> {
+  const apiKey = vault.resolve(row.workspaceId, row.apiKeyRef);
+  return listModels({ baseUrl: row.baseUrl, apiKey });
+}
+
+function listProviders(db: Database, context: ProviderContext) {
+  const workspaceId = requiredParam(context, "ws");
+  requireMember(db, context.var.userId, workspaceId);
+  const rows = db
+    .select()
+    .from(provider)
+    .where(eq(provider.workspaceId, workspaceId))
+    .orderBy(asc(provider.name))
+    .all();
+  return context.json(rows.map(publicProvider));
+}
+
+async function createProvider(
+  db: Database,
+  vault: Vault,
+  context: ProviderContext,
+  input: CreateProvider,
+) {
+  const workspaceId = requiredParam(context, "ws");
+  requireMember(db, context.var.userId, workspaceId);
+  const duplicate = db
+    .select({ id: provider.id })
+    .from(provider)
+    .where(
+      and(eq(provider.workspaceId, workspaceId), eq(provider.name, input.name)),
+    )
+    .get();
+  if (duplicate) {
+    throw new AppError(
+      "PROVIDER_EXISTS",
+      "Un fournisseur porte déjà ce nom. Choisissez-en un autre.",
+    );
+  }
+  const baseUrl = resolveBaseUrl(input.preset, input.baseUrl);
+  await listModels({ baseUrl, apiKey: input.apiKey });
+  const id = newId();
+  const secretName = `provider_${id.replaceAll("-", "")}`;
+  const apiKeyRef = vault.set(workspaceId, secretName, input.apiKey);
+  try {
+    db.insert(provider)
+      .values({
+        id,
+        workspaceId,
+        preset: input.preset,
+        name: input.name,
+        baseUrl,
+        apiKeyRef,
+      })
+      .run();
+  } catch (cause) {
+    vault.remove(workspaceId, secretName);
+    throw cause;
+  }
+  const created = providerSchema.parse({
+    id,
+    preset: input.preset,
+    name: input.name,
+    baseUrl,
+    apiKeyRef,
+  });
+  return context.json(created, 201);
+}
+
+function deleteProvider(db: Database, vault: Vault, context: ProviderContext) {
+  const workspaceId = requiredParam(context, "ws");
+  requireMember(db, context.var.userId, workspaceId);
+  const row = db
+    .select()
+    .from(provider)
+    .where(
+      and(
+        eq(provider.id, requiredParam(context, "id")),
+        eq(provider.workspaceId, workspaceId),
+      ),
+    )
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
+  vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
+  db.delete(provider).where(eq(provider.id, row.id)).run();
+  return context.body(null, 204);
+}
+
+async function testProvider(
+  db: Database,
+  vault: Vault,
+  context: ProviderContext,
+) {
+  const row = ownedProvider(
+    db,
+    context.var.userId,
+    requiredParam(context, "id"),
+  );
+  const models = await providerModels(vault, row);
+  return context.json(providerTestSchema.parse({ ok: true, models }));
+}
+
+async function listProviderModels(
+  db: Database,
+  vault: Vault,
+  context: ProviderContext,
+) {
+  const row = ownedProvider(
+    db,
+    context.var.userId,
+    requiredParam(context, "id"),
+  );
+  const models = await providerModels(vault, row);
+  return context.json(providerModelsSchema.parse({ models }));
+}
+
+export function providerRoutes(db: Database, vault: Vault) {
+  return new Hono<SessionEnv>()
+    .get("/workspaces/:ws/providers", (context) => listProviders(db, context))
+    .post(
+      "/workspaces/:ws/providers",
+      jsonBody(createProviderSchema),
+      (context) =>
+        createProvider(db, vault, context, context.req.valid("json")),
+    )
+    .delete("/workspaces/:ws/providers/:id", (context) =>
+      deleteProvider(db, vault, context),
+    )
+    .post("/providers/:id/test", (context) => testProvider(db, vault, context))
+    .get("/providers/:id/models", (context) =>
+      listProviderModels(db, vault, context),
+    );
+}

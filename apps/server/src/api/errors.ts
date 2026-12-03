@@ -3,13 +3,15 @@ import { HTTPException } from "hono/http-exception";
 import type { Logger } from "pino";
 import { AppError } from "../errors.ts";
 
-const statusByCode: Record<string, 401 | 403 | 404 | 409 | 422 | 502> = {
+const statusByCode: Record<string, 400 | 401 | 403 | 404 | 409 | 422 | 502> = {
+  INVALID_REQUEST: 400,
   UNAUTHENTICATED: 401,
   REGISTRATION_CLOSED: 403,
   INVALID_TOKEN: 403,
   NOT_FOUND: 404,
   NO_ACCOUNT: 409,
   HANDLE_TAKEN: 409,
+  PROVIDER_EXISTS: 409,
   AGENT_FILE_INVALID: 422,
   UNKNOWN_PROVIDER: 422,
   PROVIDER_REJECTED: 422,

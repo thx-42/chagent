@@ -13,6 +13,8 @@ import {
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
+import { createVault } from "../vault/vault.ts";
 
 export const testOrigin = "https://chagent.example.test";
 
@@ -28,10 +30,15 @@ export async function createSignedInApp() {
     secret: randomBytes(32).toString("base64"),
     registration: setup.gate,
   });
+  const vault = createVault({
+    db,
+    key: randomBytes(32),
+    registry: createSecretRegistry(),
+  });
   const app = createApp({
     auth,
     setup,
-    api: { auth, db, origin: testOrigin, dataDir },
+    api: { auth, db, origin: testOrigin, dataDir, vault },
   });
   const browser = createBrowser(app, testOrigin);
   const started = await browser.post("/api/setup", {
@@ -50,6 +57,7 @@ export async function createSignedInApp() {
     db,
     browser,
     dataDir,
+    vault,
     async cleanup() {
       try {
         await database.cleanup();

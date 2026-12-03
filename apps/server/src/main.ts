@@ -11,16 +11,25 @@ import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
+import { createVault } from "./vault/vault.ts";
+import { loadVaultKey } from "./vault/vault-key.ts";
 
 const registry = createSecretRegistry();
 const logger = createLogger({ registry });
 
 try {
-  const { listen, dataDir, origin, trustProxy } = parseEnv(process.env);
+  const { listen, dataDir, origin, trustProxy, vaultKey } = parseEnv(
+    process.env,
+  );
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "chagent.db"));
+  const vault = createVault({
+    db,
+    key: await loadVaultKey({ vaultKey, dataDir }),
+    registry,
+  });
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   if (!setup.isInstalled()) {
@@ -33,7 +42,7 @@ try {
         auth,
         setup,
         trustProxy,
-        api: { auth, db, origin, dataDir },
+        api: { auth, db, origin, dataDir, vault },
         logger,
       }).fetch,
       hostname: listen.host,
