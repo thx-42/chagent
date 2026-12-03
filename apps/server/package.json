@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@better-auth/passkey": "~1.7.29",
     "@chagent/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "better-auth": "~1.7.29",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
