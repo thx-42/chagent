@@ -191,3 +191,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Raison** : un jeton ne doit pas finir dans le journal d'un proxy ; un échec entre la
   création du compte et celle de la passkey ne doit pas bloquer l'instance.
 - **À revoir** avec « plusieurs humains » : la récupération devra désigner un compte.
+
+## D-022 · Le front parle à l'API par `fetch` et les schémas partagés, pas par `hc` (2026-12-04)
+- **Décision** : chaque réponse est validée par son schéma zod de `packages/shared`.
+- **Raison** : zod à chaque frontière donne les types et le contrôle à l'exécution ; `hc` ferait
+  vérifier les types du serveur par le `tsc` du front.
