@@ -1,0 +1,40 @@
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "type-enum": [
+      2,
+      "always",
+      [
+        "feat",
+        "fix",
+        "refactor",
+        "test",
+        "docs",
+        "chore",
+        "build",
+        "ci",
+        "perf",
+        "style",
+      ],
+    ],
+    "scope-enum": [
+      2,
+      "always",
+      [
+        "server",
+        "web",
+        "shared",
+        "auth",
+        "vault",
+        "agents",
+        "runs",
+        "chat",
+        "providers",
+        "docker",
+        "docs",
+        "tooling",
+      ],
+    ],
+    "subject-case": [0],
+  },
+};
