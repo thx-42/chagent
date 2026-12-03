@@ -163,3 +163,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : la branche d'intégration reste `tranche-<n>` ; les branches de tâche deviennent
   `tache-<n>/<tâche>`.
 - **Raison** : changement minimal de la convention.
+
+## D-019 · Front-matter des agents lu avec `yaml` (2026-12-03)
+- **Contexte** : les fichiers d'agent ont un en-tête YAML à lire, valider et réécrire.
+- **Décision** : `yaml` 2.9 (ISC) pour l'en-tête, validé par zod ; la découpe autour des `---` reste
+  de la colle de quelques lignes.
+- **Écarté** : `gray-matter`, plus publié depuis des années et non typé en interne.
+- **Note** : `better-sqlite3` 13.2 fonctionne sur Node 26 (macOS arm64) : le risque de T1 est levé
+  en local, il reste à vérifier dans l'image Docker (T10).
