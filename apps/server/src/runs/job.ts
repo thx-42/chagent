@@ -1,0 +1,40 @@
+import { eq } from "drizzle-orm";
+import type { Logger } from "pino";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { run } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import type { SecretRegistry } from "../secret-registry.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
+import { threadContext } from "./prompt.ts";
+
+export type RunServiceDeps = Omit<ExecuteDeps, "notify"> & {
+  registry: SecretRegistry;
+  logger?: Logger;
+};
+
+export function createJob(db: Database, threadId: string, agent: string): Job {
+  const { workspace } = threadContext(db, threadId);
+  const runId = newId();
+  db.insert(run)
+    .values({
+      id: runId,
+      threadId,
+      agentMemberId: agent,
+      status: "running",
+      // Both are filled in once the agent file has been read.
+      providerId: "",
+      model: "",
+      startedAt: new Date(),
+    })
+    .run();
+  return { runId, threadId, workspaceId: workspace.id, agentMemberId: agent };
+}
+
+export function jobOf(db: Database, runId: string) {
+  const row = db.select().from(run).where(eq(run.id, runId)).get();
+  if (!row) throw new AppError("NOT_FOUND", "Réponse introuvable.");
+  const { workspace } = threadContext(db, row.threadId);
+  const { threadId, agentMemberId, status } = row;
+  return { runId, threadId, agentMemberId, workspaceId: workspace.id, status };
+}

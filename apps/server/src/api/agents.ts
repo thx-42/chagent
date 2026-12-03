@@ -18,6 +18,7 @@ import {
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -151,7 +152,7 @@ async function agentDetail(
   };
 }
 
-export function agentRoutes(db: Database, dataDir: string) {
+export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
   return new Hono<SessionEnv>()
     .get("/agents", async (context) =>
       context.json({
@@ -179,15 +180,15 @@ export function agentRoutes(db: Database, dataDir: string) {
       async (context) => {
         const workspaceId = context.req.param("ws");
         requireMember(db, context.var.userId, workspaceId);
-        return context.json(
-          await createAgent(
-            db,
-            dataDir,
-            workspaceId,
-            context.req.valid("json"),
-          ),
-          201,
+        const created = await createAgent(
+          db,
+          dataDir,
+          workspaceId,
+          context.req.valid("json"),
         );
+        // The first agent opens #général by introducing itself.
+        if (created.threadId) runs.respond(created.threadId);
+        return context.json(created, 201);
       },
     )
     .get("/workspaces/:ws/sidebar", async (context) => {

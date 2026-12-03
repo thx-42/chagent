@@ -10,6 +10,8 @@ import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { openAiCompatibleModel } from "./runs/model.ts";
+import { createRunService } from "./runs/service.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
 import { createVault } from "./vault/vault.ts";
 import { loadVaultKey } from "./vault/vault-key.ts";
@@ -30,6 +32,14 @@ try {
     key: await loadVaultKey({ vaultKey, dataDir }),
     registry,
   });
+  const runs = createRunService({
+    db,
+    vault,
+    registry,
+    logger,
+    modelFactory: openAiCompatibleModel,
+  });
+  runs.recover();
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   if (!setup.isInstalled()) {
@@ -42,7 +52,7 @@ try {
         auth,
         setup,
         trustProxy,
-        api: { auth, db, origin, dataDir, vault },
+        api: { auth, db, origin, dataDir, vault, runs },
         logger,
       }).fetch,
       hostname: listen.host,

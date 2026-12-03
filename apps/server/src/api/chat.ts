@@ -7,45 +7,42 @@ import { Hono } from "hono";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { postMessage } from "../chat/post-message.ts";
-import {
-  createThread,
-  listMessages,
-  markRead,
-  threadMember,
-} from "../chat/threads.ts";
+import { createThread, markRead, threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
+import { threadContext } from "../runs/prompt.ts";
+import type { RunService } from "../runs/service.ts";
+import { threadState } from "../runs/state.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-export function chatRoutes(db: Database) {
+export function chatRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .post("/channels/:id/threads", jsonBody(createThreadSchema), (context) =>
-      context.json(
-        createThread(
-          db,
-          context.var.userId,
-          context.req.param("id"),
-          context.req.valid("json"),
-        ),
-        201,
-      ),
-    )
+    .post("/channels/:id/threads", jsonBody(createThreadSchema), (context) => {
+      const created = createThread(
+        db,
+        context.var.userId,
+        context.req.param("id"),
+        context.req.valid("json"),
+      );
+      runs.signals.notify(threadContext(db, created.id).workspace.id);
+      return context.json(created, 201);
+    })
     .get("/threads/:id/messages", (context) =>
-      context.json({
-        messages: listMessages(db, context.var.userId, context.req.param("id")),
-      }),
+      context.json(
+        threadState(db, context.var.userId, context.req.param("id")),
+      ),
     )
     .post("/threads/:id/messages", jsonBody(postMessageSchema), (context) => {
       const threadId = context.req.param("id");
       const author = threadMember(db, context.var.userId, threadId);
-      return context.json(
-        postMessage(db, {
-          threadId,
-          authorMemberId: author.id,
-          bodyMd: context.req.valid("json").bodyMd,
-        }),
-        201,
-      );
+      const posted = postMessage(db, {
+        threadId,
+        authorMemberId: author.id,
+        bodyMd: context.req.valid("json").bodyMd,
+      });
+      runs.signals.notify(author.workspaceId);
+      runs.respond(threadId);
+      return context.json(posted, 201);
     })
     .post("/threads/:id/read", jsonBody(markReadSchema), (context) => {
       markRead(

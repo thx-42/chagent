@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.98",
     "@better-auth/passkey": "~1.7.29",
     "@chagent/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "ai": "^7.0.188",
     "better-auth": "~1.7.29",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
@@ -21,6 +23,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@ai-sdk/provider": "^4.0.40",
     "@simplewebauthn/server": "~13.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "drizzle-kit": "^0.31.11"

@@ -13,13 +13,20 @@ import {
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
+import type { ModelFactory } from "../runs/model.ts";
+import { createRunService } from "../runs/service.ts";
+import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
 
 export const testOrigin = "https://chagent.example.test";
 
 /** A real server on a temporary database, with the first account signed in. */
-export async function createSignedInApp() {
+export async function createSignedInApp({
+  modelFactory = () => scriptedModel(["Bonjour !"]),
+}: {
+  modelFactory?: ModelFactory;
+} = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
   const { db } = database;
@@ -30,15 +37,13 @@ export async function createSignedInApp() {
     secret: randomBytes(32).toString("base64"),
     registration: setup.gate,
   });
-  const vault = createVault({
-    db,
-    key: randomBytes(32),
-    registry: createSecretRegistry(),
-  });
+  const registry = createSecretRegistry();
+  const vault = createVault({ db, key: randomBytes(32), registry });
+  const runs = createRunService({ db, vault, registry, modelFactory });
   const app = createApp({
     auth,
     setup,
-    api: { auth, db, origin: testOrigin, dataDir, vault },
+    api: { auth, db, origin: testOrigin, dataDir, vault, runs },
   });
   const browser = createBrowser(app, testOrigin);
   const started = await browser.post("/api/setup", {
@@ -58,8 +63,10 @@ export async function createSignedInApp() {
     browser,
     dataDir,
     vault,
+    runs,
     async cleanup() {
       try {
+        await runs.idle();
         await database.cleanup();
       } finally {
         await rm(dataDir, { recursive: true, force: true });

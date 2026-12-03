@@ -4,6 +4,7 @@ export { z } from "zod";
 export * from "./agent.ts";
 export * from "./chat.ts";
 export * from "./provider.ts";
+export * from "./run.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
 export * from "./workspace.ts";

@@ -1,0 +1,109 @@
+import type { AgentFile } from "@chagent/shared";
+import type { ModelMessage } from "ai";
+import { asc, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import {
+  agent,
+  channel,
+  member,
+  message,
+  thread,
+  user,
+  workspace,
+} from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+
+export function threadContext(db: Database, threadId: string) {
+  const row = db
+    .select({ thread, channel, workspace })
+    .from(thread)
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .innerJoin(workspace, eq(workspace.id, channel.workspaceId))
+    .where(eq(thread.id, threadId))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  return row;
+}
+
+function memberHandles(db: Database, workspaceId: string) {
+  const rows = db
+    .select({ id: member.id, human: user.handle, bot: agent.handle })
+    .from(member)
+    .leftJoin(user, eq(user.id, member.userId))
+    .leftJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.workspaceId, workspaceId))
+    .all();
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        handle: row.human ?? row.bot ?? "inconnu",
+        kind: row.human ? "humain" : "agent",
+      },
+    ]),
+  );
+}
+
+type Handles = ReturnType<typeof memberHandles>;
+
+function instructions(
+  context: ReturnType<typeof threadContext>,
+  file: AgentFile,
+  handles: Handles,
+): string {
+  const { workspace: space, channel: room, thread: topic } = context;
+  const members = [...handles.values()]
+    .map(({ handle, kind }) => `@${handle} (${kind})`)
+    .join(", ");
+  const place =
+    room.kind === "dm" ? "message privé" : `salon « #${room.name ?? ""} »`;
+  return [
+    file.body.trim(),
+    "---",
+    `Tu es @${file.header.handle} dans le workspace « ${space.name} » (langue ${space.locale}, fuseau ${space.timezone}).`,
+    `Conversation : ${place}, fil « ${topic.title} ». Membres : ${members}.`,
+    "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
+  ].join("\n");
+}
+
+function history(
+  db: Database,
+  threadId: string,
+  agentMemberId: string,
+  handles: Handles,
+): ModelMessage[] {
+  return db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, threadId))
+    .orderBy(asc(message.id))
+    .all()
+    .map((row) => {
+      if (row.authorMemberId === agentMemberId) {
+        return { role: "assistant", content: row.bodyMd };
+      }
+      const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
+      return { role: "user", content: `@${author} : ${row.bodyMd}` };
+    });
+}
+
+/** The whole thread is sent: compaction comes in a later slice. */
+export function buildPrompt(
+  db: Database,
+  input: { threadId: string; agentMemberId: string; file: AgentFile },
+): { instructions: string; messages: ModelMessage[] } {
+  const context = threadContext(db, input.threadId);
+  const handles = memberHandles(db, context.workspace.id);
+  const messages = history(db, input.threadId, input.agentMemberId, handles);
+  const last = messages.at(-1);
+  if (!last) {
+    messages.push({
+      role: "user",
+      content:
+        "(Le fil vient d’être créé. Présente-toi en quelques phrases et pose une seule question.)",
+    });
+  } else if (last.role === "assistant") {
+    messages.push({ role: "user", content: "(Reprends ta réponse.)" });
+  }
+  return { instructions: instructions(context, input.file, handles), messages };
+}
