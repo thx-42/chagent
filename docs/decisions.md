@@ -180,3 +180,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   exige un). `/update-user` désactivé : le profil passe par notre API.
 - **Dépendances** : `better-auth` et `@better-auth/passkey` 1.7 (MIT) ; `@simplewebauthn/server`
   en développement, pour les tests de cérémonie.
+
+## D-021 · Jetons d'installation et de récupération (2026-12-04)
+- **Décision** : le jeton voyage dans le fragment du lien (`/installation#…`,
+  `/recuperation#…`) ; seule son empreinte est en base. `POST /api/setup` ou `/api/recovery`
+  l'échange contre un contexte de 10 minutes, en mémoire, passé à la cérémonie. Le jeton
+  d'installation (24 h, régénéré à chaque démarrage) reste valable tant qu'aucune passkey
+  n'existe ; celui de récupération (30 min) est consommé à la vérification et vise le seul
+  compte de l'instance.
+- **Raison** : un jeton ne doit pas finir dans le journal d'un proxy ; un échec entre la
+  création du compte et celle de la passkey ne doit pas bloquer l'instance.
+- **À revoir** avec « plusieurs humains » : la récupération devra désigner un compte.

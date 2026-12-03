@@ -16,6 +16,7 @@
   },
   "scripts": {
     "dev": "node --watch src/main.ts",
+    "admin:recovery-link": "node src/admin/recovery-link.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc -p tsconfig.json"
   },

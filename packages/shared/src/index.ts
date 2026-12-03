@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export * from "./agent.ts";
+export * from "./setup.ts";
 
 export const healthSchema = z.object({
   status: z.literal("ok"),

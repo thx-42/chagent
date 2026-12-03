@@ -9,7 +9,7 @@ import {
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
-import { createRegistrant, type RegistrationGate } from "./registration.ts";
+import type { RegistrationGate } from "./registration.ts";
 
 async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
   try {
@@ -26,11 +26,7 @@ async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-function registrationPasskey(
-  db: Database,
-  origin: string,
-  registration: RegistrationGate,
-) {
+function registrationPasskey(origin: string, registration: RegistrationGate) {
   return passkey({
     rpID: new URL(origin).hostname,
     rpName: "chagent",
@@ -59,7 +55,7 @@ function registrationPasskey(
               "Les informations d’inscription ont changé. Recommencez l’inscription.",
             );
           }
-          createRegistrant(db, registration, context, registrant);
+          registration.commit(context, registrant);
         }),
     },
   });
@@ -97,7 +93,7 @@ export function createAuth(options: {
         }
       }),
     },
-    plugins: [registrationPasskey(db, origin, registration)],
+    plugins: [registrationPasskey(origin, registration)],
   });
 }
 

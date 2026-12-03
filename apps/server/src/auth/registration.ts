@@ -10,11 +10,13 @@ export type Registrant = {
 };
 
 export type RegistrationGate = {
+  /** Who may register a passkey in this context. Throws when nobody may. */
   resolve(context: string | null): Promise<Registrant>;
-  complete(context: string | null, registrant: Registrant): void;
+  /** Called once the passkey is verified, just before it is saved. */
+  commit(context: string | null, registrant: Registrant): void;
 };
 
-function rejectRegistration(): never {
+export function rejectRegistration(): never {
   throw new AppError(
     "REGISTRATION_CLOSED",
     "L’inscription est fermée. Contactez l’administrateur de l’instance.",
@@ -25,17 +27,20 @@ export const closedRegistration: RegistrationGate = {
   async resolve() {
     return rejectRegistration();
   },
-  complete: rejectRegistration,
+  commit: rejectRegistration,
 };
 
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** Creates the account and reserves its handle, atomically with `prepare`. */
 export function createRegistrant(
   db: Database,
-  registration: RegistrationGate,
-  context: string | null,
   registrant: Registrant,
+  prepare?: (tx: Transaction) => void,
 ): void {
   db.transaction(
     (tx) => {
+      prepare?.(tx);
       const nameTaken = tx
         .select()
         .from(handle)
@@ -66,7 +71,6 @@ export function createRegistrant(
       tx.insert(handle)
         .values({ handle: registrant.handle, userId: registrant.userId })
         .run();
-      registration.complete(context, registrant);
     },
     { behavior: "immediate" },
   );

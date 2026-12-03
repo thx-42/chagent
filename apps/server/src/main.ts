@@ -2,7 +2,9 @@ import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
-import { closedRegistration } from "./auth/registration.ts";
+import { tokenLink } from "./auth/links.ts";
+import { createSetup } from "./auth/setup.ts";
+import { issueToken } from "./auth/setup-token.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
@@ -19,15 +21,15 @@ try {
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "chagent.db"));
-  const auth = createAuth({
-    db,
-    origin,
-    secret,
-    registration: closedRegistration,
-  });
+  const setup = createSetup(db);
+  const auth = createAuth({ db, origin, secret, registration: setup.gate });
+  if (!setup.isInstalled()) {
+    const link = tokenLink(origin, "setup", issueToken(db, "setup"));
+    logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);
+  }
   serve(
     {
-      fetch: createApp({ auth }).fetch,
+      fetch: createApp({ auth, setup }).fetch,
       hostname: listen.host,
       port: listen.port,
     },
