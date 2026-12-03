@@ -37,7 +37,7 @@
   h1 .pixel, .pixel.meta { font-weight: 400; }
   .masthead > div, .page-controls { flex-wrap: wrap; }
   .page-controls { display: flex; align-items: center; gap: var(--s-2); }
-  .theme, .page-controls button { min-height: var(--touch); padding-inline: var(--s-3); }
+  .page-controls select, .page-controls button { min-height: var(--touch); padding-inline: var(--s-3); }
   main { padding-block: var(--s-8) var(--s-12); }
   main > section + section { margin-top: var(--s-12); }
   .section-heading {
@@ -52,8 +52,10 @@
     background: var(--sunken); border-right: 1px solid var(--line); display: flex;
     align-items: center; flex-direction: column; gap: var(--s-3); padding-block: var(--s-4);
   }
-  .rail .icon { position: relative; border-radius: var(--r-full); }
-  .rail .current { border-color: var(--accent); background: var(--accent-soft); border-radius: calc(2 * var(--r-md)); }
+  .rail .icon { position: relative; border-radius: var(--r-md); }
+  .rail-divider { width: var(--s-8); border-top: 1px solid var(--line); }
+  .icon svg { width: var(--s-6); height: var(--s-6); }
+  .rail .current { border-color: var(--accent); background: var(--accent-soft); }
   .rail .current::before {
     content: ""; position: absolute; left: calc(-1 * var(--s-3)); height: var(--s-8);
     width: var(--s-1); border-radius: var(--r-full); background: var(--accent);
@@ -113,6 +115,40 @@
   .nav .channel { background: var(--sunken); }
   .threads { margin-left: var(--s-4); padding-left: var(--s-1); border-left: 1px solid var(--line); }
   .nav .active { background: var(--accent-soft); border-left: 2px solid var(--accent); }
+  .directory { grid-column: span 2; min-width: 0; overflow: auto; }
+  .directory-head { padding: var(--s-4) var(--s-6); border-bottom: 1px solid var(--line); }
+  .directory-head h3, .inbox-head h3 { font-size: var(--text-xl); }
+  .directory-filters { display: flex; gap: var(--s-2); margin-top: var(--s-3); }
+  .directory-filters [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .directory-body { padding: var(--s-4) var(--s-6); }
+  .directory-body input { width: 100%; margin-bottom: var(--s-3); }
+  .directory-list, .private-list { list-style: none; padding: 0; }
+  .directory-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px auto auto;
+    align-items: center; gap: var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--line);
+  }
+  .directory-row[hidden] { display: none; }
+  .directory-row .member { padding: 0; }
+  .directory-row .avatar, .private-list .avatar, .private-profile .avatar { border-radius: var(--r-full); }
+  .private-profile { padding: var(--s-4); background: var(--bg); border-left: 1px solid var(--line); }
+  .private-profile .identity .avatar { --avatar-size: var(--s-12); }
+  .private-profile .identity { border-bottom: 1px solid var(--line); margin-bottom: var(--s-3); }
+  .private-copy { min-width: 0; flex: 1; }
+  .private-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
+  .private-list .threads { margin-bottom: var(--s-2); }
+  .inbox-head { padding: var(--s-4); border-bottom: 1px solid var(--line); }
+  .inbox-list { padding: 0 var(--s-3) calc(2 * var(--touch)); }
+  .inbox-list li + li { border-top: 1px solid var(--line); }
+  .inbox-list .member { padding: var(--s-3) var(--s-1); border: 0; background: none; }
+  .inbox-list .avatar { --avatar-size: var(--touch); }
+  .inbox-list .private-copy small { font-size: var(--text-sm); }
+  .inbox-meta { display: grid; gap: var(--s-1); justify-items: end; }
+  .unread { min-width: var(--s-4); text-align: center; border-radius: var(--r-full); background: var(--accent); color: var(--accent-ink); }
+  .new-message { position: absolute; right: var(--s-4); bottom: calc(56px + var(--phone-safe-bottom) + var(--s-4)); }
+  .profile-dialog { width: min(320px, 100% - var(--s-8)); }
+  .profile-dialog textarea, .profile-dialog select { width: 100%; }
+  .profile-dialog [data-picker] button { margin-top: var(--s-3); }
+  .profile-dialog::backdrop { background: var(--sunken); opacity: .68; }
   .profile {
     margin-top: auto; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3);
     background: var(--sunken); border-top: 1px solid var(--line);
@@ -176,6 +212,7 @@
   textarea, input:not([type="radio"]) { padding: var(--s-2) var(--s-3); min-height: var(--touch); background: var(--sunken); }
   textarea { min-width: 0; flex: 1; resize: none; }
   textarea::placeholder { color: var(--muted); }
+  .identity[hidden] { display: none; }
   .identity { display: grid; justify-items: start; gap: var(--s-1); padding-block: var(--s-4); }
   .identity .avatar { --avatar-size: calc(2 * var(--s-12)); border: 1px solid var(--accent); }
   .identity h3 { font-size: var(--text-xl); font-weight: 700; margin-top: var(--s-2); }
@@ -226,9 +263,9 @@
     flex-direction: row; overflow-x: auto; justify-content: flex-start; border: 0;
     border-bottom: 1px solid var(--line); padding: var(--s-3) var(--s-4);
   }
-  .phone .rail .icon { flex: none; border-radius: var(--r-full); }
+  .phone .rail .icon { flex: none; }
   .phone .rail .current { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .phone .rail .current::before { content: none; }
+  .phone .rail .current::before { left: calc(-1 * var(--s-2)); }
   .phone .rail .add { margin-top: 0; }
   .phone .sidebar { border: 0; }
   .phone .workspace { padding-block: var(--s-2); }
@@ -354,6 +391,14 @@
         <option value="light">Clair</option>
         <option value="dark">Sombre</option>
       </select>
+      <label class="small">Police
+        <select id="text-font">
+          <option>Rubik</option>
+          <option>Geist</option>
+          <option>IBM Plex Sans</option>
+          <option>Nunito</option>
+        </select>
+      </label>
       <button type="button" data-choose-photo>Essayer ma photo</button>
       <input type="file" id="photo" accept="image/*" hidden>
       <span class="small" id="photo-status" role="status"></span>
@@ -377,6 +422,88 @@
     </div>
   </section>
 
+  <section aria-labelledby="desktop-agents-title">
+    <h2 class="section-heading" id="desktop-agents-title">Bureau · agents</h2>
+    <div class="wide">
+      <div class="frame desktop" data-agent-screen>
+        <div class="rail-mount" data-template="workspaces"></div>
+        <aside class="sidebar" data-template="agent-sidebar"></aside>
+        <div class="directory">
+          <header class="directory-head">
+            <h3>Tous les agents</h3>
+            <div class="directory-filters" role="group" aria-label="Filtrer par statut">
+              <button type="button" data-filter="available" aria-pressed="false">Disponibles</button>
+              <button type="button" data-filter="all" aria-pressed="true">Tous</button>
+              <button type="button" data-filter="busy" aria-pressed="false">Occupés</button>
+            </div>
+          </header>
+          <div class="directory-body">
+            <input id="agent-search" type="search" aria-label="Rechercher un agent" placeholder="Rechercher un agent…">
+            <ul class="directory-list"></ul>
+            <p class="muted small" id="empty-agents" role="status" hidden>Aucun agent trouvé.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="desktop-private-title">
+    <h2 class="section-heading" id="desktop-private-title">Bureau · message privé</h2>
+    <div class="wide">
+      <div class="frame desktop" data-agent-screen>
+        <div class="rail-mount" data-template="workspaces"></div>
+        <aside class="sidebar" data-template="agent-sidebar" data-private-thread></aside>
+        <div class="conversation">
+          <header class="conversation-head">
+            <span class="avatar" data-cat="@minou"></span>
+            <div>
+              <h3>Minou › Courses de la semaine</h3>
+              <p class="small muted">Message privé</p>
+            </div>
+          </header>
+          <div class="history" role="region" aria-label="Messages du fil" tabindex="0">
+            <p class="date meta muted">Aujourd’hui</p>
+            <article class="message">
+              <span class="avatar" data-cat="@teo"></span>
+              <div>
+                <header class="byline"><strong class="human">Teo</strong><time datetime="10:12">10:12</time></header>
+                <p>Tu peux préparer la liste pour les soupes et les petits-déjeuners de la semaine&nbsp;?</p>
+              </div>
+            </article>
+            <article class="message">
+              <span class="avatar" data-cat="@minou"></span>
+              <div class="markdown">
+                <header class="byline">
+                  <strong class="agent-text">Minou</strong><span class="badge pixel meta agent-text">AGENT</span><time datetime="10:14">10:14</time>
+                </header>
+                <p data-minou-preview>J’ai regroupé les courses par rayon pour que tu puisses faire le tour du magasin en une fois.</p>
+                <ul>
+                  <li><strong>Fruits et légumes.</strong> Poireaux, carottes, pommes de terre et pommes.</li>
+                  <li><strong>Épicerie.</strong> Lentilles corail et flocons d’avoine.</li>
+                  <li><strong>Frais.</strong> Yaourts nature et lait.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <div class="composer">
+            <textarea rows="1" aria-label="Écrire à Minou" placeholder="Écrire à Minou…"></textarea>
+            <button class="primary icon" type="button" aria-label="Envoyer">↑</button>
+          </div>
+        </div>
+        <aside class="private-profile" aria-label="Profil de Minou">
+          <div class="identity">
+            <span class="avatar" data-cat="@minou"></span>
+            <h3>Minou</h3>
+            <p class="small muted">@minou · Maison</p>
+            <p class="small muted">● Occupé</p>
+          </div>
+          <p class="small">Assistant généraliste de Maison.</p>
+          <p class="meta muted">OpenCode Go · deepseek-v4.1-flash</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="desktop-dark-title">
     <h2 class="section-heading" id="desktop-dark-title">Bureau · sombre</h2>
     <div class="wide" id="desktop-dark" data-theme="dark"></div>
@@ -385,7 +512,7 @@
   <section aria-labelledby="phone-title">
     <h2 class="section-heading" id="phone-title">Téléphone</h2>
     <div class="wide screens phone-screens" id="phone-screens">
-      <figure>
+      <figure data-phone-view="rooms">
         <div class="frame phone">
           <div class="phone-scroll">
             <div data-template="workspaces"></div>
@@ -411,7 +538,18 @@
         </div>
         <figcaption>Profil de Minou</figcaption>
       </figure>
-      <figure>
+      <figure data-phone-view="messages">
+        <div class="frame phone">
+          <div class="phone-scroll">
+            <header class="inbox-head"><h3>Messages</h3></header>
+            <div class="inbox-list" data-private-list></div>
+          </div>
+          <button class="primary new-message" type="button" data-new-message>+ Nouveau message</button>
+          <div data-template="tabs" data-active-tab="messages"></div>
+        </div>
+        <figcaption>Messages</figcaption>
+      </figure>
+      <figure data-phone-view="me">
         <div class="frame phone">
           <div class="phone-scroll my-profile">
             <h3>Moi</h3>
@@ -433,7 +571,7 @@
         <figcaption>Moi</figcaption>
       </figure>
     </div>
-    <p class="phone-note small muted">Messages, Agenda et Activité arrivent avec leur tranche.</p>
+    <p class="phone-note small muted">Agenda et Activité arrivent avec leur tranche.</p>
   </section>
 
   <section aria-labelledby="phone-dark-title">
@@ -562,9 +700,28 @@
   </section>
 </main>
 
+<dialog class="card profile-dialog" id="agent-preview" aria-label="Agent">
+  <form method="dialog"><button class="icon" type="submit" aria-label="Fermer">×</button></form>
+  <div class="identity"></div>
+  <form data-picker hidden>
+    <label class="field small">Écrire à<select name="agent"></select></label>
+    <button class="primary" type="submit">Ouvrir la conversation</button>
+  </form>
+  <div data-preview-message hidden>
+    <textarea rows="3" aria-label="Écrire un message" placeholder="Écrire un message…"></textarea>
+  </div>
+</dialog>
+
 <template id="workspaces">
   <nav class="rail" aria-label="Workspaces">
-    <button class="icon current" type="button" aria-label="Maison" title="Maison" aria-current="true"><span class="avatar" data-cat="Maison"></span></button>
+    <button class="icon" type="button" aria-label="Agents" title="Agents" data-agents data-desktop-only data-view="desktop-agents-title">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="var(--accent)" d="M3 4h1v1h1v1h6V5h1V4h1v9H3Z"/>
+        <path fill="var(--ink)" d="M5 1h6v1h2v1h1v3h1v5h-2v2h-2v1H8v-2h3v-1h2V4h-1V3h-1V2H5v1H4v1H3v7H1V6h1V3h1V2h2ZM5 8h1v2H5Zm5 0h1v2h-1Z"/>
+      </svg>
+    </button>
+    <span class="rail-divider" data-desktop-only aria-hidden="true"></span>
+    <button class="icon current" type="button" aria-label="Maison" title="Maison" aria-current="true" data-view="desktop-title"><span class="avatar" data-cat="Maison"></span></button>
     <button class="icon work" type="button" aria-label="Boulot" title="Boulot">B</button>
     <button class="icon association" type="button" aria-label="Asso" title="Asso">A</button>
     <button class="icon add" type="button" aria-label="Ajouter un workspace">+</button>
@@ -590,6 +747,39 @@
     <span class="avatar" data-cat="@teo"></span>
     <span><strong>Teo</strong><small>En ligne</small></span>
   </div>
+</template>
+
+<template id="agent-sidebar">
+  <header class="workspace">
+    <span class="weave dense"></span><span class="weave medium"></span><span class="weave light"></span>
+    <h3>Agents</h3>
+  </header>
+  <nav class="nav" aria-label="Agents et messages privés">
+    <button class="channel" type="button" data-directory-link data-view="desktop-agents-title">Tous les agents</button>
+    <h4 class="meta muted">MESSAGES PRIVÉS</h4>
+    <div data-private-list></div>
+  </nav>
+</template>
+
+<template id="private-threads">
+  <div class="threads small">
+    <button type="button" data-thread-link data-view="desktop-private-title">↳ Courses de la semaine</button>
+    <button type="button" data-agent-message="minou" data-thread-title="Réviser mon CV">↳ Réviser mon CV</button>
+    <button class="muted" type="button" data-agent-message="minou" data-thread-title="Nouveau fil">+ Nouveau fil</button>
+  </div>
+</template>
+
+<template id="directory-actions">
+  <button class="icon" type="button" title="Message privé" aria-label="Message privé" data-agent-message>
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+      <path d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z" fill-rule="evenodd"/>
+    </svg>
+  </button>
+  <button class="icon" type="button" title="Profil" aria-label="Profil" data-agent-profile>
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+      <path d="M6 2h4v1h1v4h-1v1H6V7H5V3h1Zm0 2v2h1v1h2V6h1V4H9V3H7v1ZM5 9h6v1h2v1h1v3H2v-3h1v-1h2Zm0 2v1H4v1h8v-1h-1v-1Z" fill-rule="evenodd"/>
+    </svg>
+  </button>
 </template>
 
 <template id="sidebar">
@@ -715,7 +905,7 @@
       </svg>
       Salons
     </button>
-    <button type="button" disabled>
+    <button type="button" data-tab="messages">
       <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
         <path d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z" fill-rule="evenodd"/>
       </svg>
@@ -765,10 +955,97 @@
     const view = document.getElementById(mount.dataset.template).content.cloneNode(true);
     const omitted = mount.hasAttribute('data-mobile') ? '[data-desktop-only]' : '[data-mobile-only]';
     for (const element of view.querySelectorAll(omitted)) element.remove();
+    if (mount.dataset.template === 'workspaces' && !mount.closest('.desktop')) {
+      for (const element of view.querySelectorAll('[data-desktop-only]')) element.remove();
+      view.querySelector('[data-view]').removeAttribute('data-view');
+    }
     if (mount.dataset.activeTab) {
       view.querySelector(`[data-tab="${mount.dataset.activeTab}"]`).setAttribute('aria-current', 'page');
     }
     mount.append(view);
+  }
+
+  const directoryAgents = [
+    { name: 'Minou', handle: 'minou', workspace: 'Maison', status: 'busy',
+      preview: document.querySelector('[data-minou-preview]').textContent, time: '10:14', unread: 2 },
+    { name: 'Pixel', handle: 'pixel', workspace: 'Maison', status: 'available',
+      preview: 'Je t’ai laissé deux variantes.', time: '09:32', unread: 1 },
+    { name: 'Archiviste', handle: 'archiviste', workspace: 'Boulot', status: 'available',
+      preview: 'Le compte rendu est classé.', time: '08:47', unread: 0 },
+  ];
+
+  const statusLabel = { available: 'Disponible', busy: 'Occupé' };
+
+  for (const mount of document.querySelectorAll('[data-private-list]')) {
+    const mobile = mount.classList.contains('inbox-list');
+    const list = document.createElement('ul');
+    list.className = 'private-list';
+    for (const agent of directoryAgents) {
+      const row = list.appendChild(document.createElement('li'));
+      const unread = agent.unread ? `<span class="unread meta" aria-label="${agent.unread} non lus">${agent.unread}</span>` : '';
+      row.innerHTML = `<button class="member" type="button" data-agent-message="${agent.handle}">
+        <span class="avatar" data-cat="@${agent.handle}"></span>
+        <span class="private-copy">${agent.name}<small>${agent.preview}</small></span>
+        ${mobile ? `<span class="inbox-meta"><time datetime="${agent.time}">${agent.time}</time>${unread}</span>` : ''}
+      </button>`;
+      if (!mobile && agent.handle === 'minou') {
+        row.append(document.querySelector('#private-threads').content.cloneNode(true));
+      }
+    }
+    mount.append(list);
+  }
+
+  for (const screen of document.querySelectorAll('[data-agent-screen]')) {
+    const workspace = screen.querySelector('.rail .current');
+    workspace.classList.remove('current');
+    workspace.removeAttribute('aria-current');
+    const agents = screen.querySelector('[data-agents]');
+    agents.classList.add('current');
+    agents.setAttribute('aria-current', 'page');
+    const selected = screen.querySelector(screen.querySelector('[data-private-thread]') ? '[data-thread-link]' : '[data-directory-link]');
+    selected.classList.add('active');
+    selected.setAttribute('aria-current', 'page');
+  }
+
+  const directoryRows = directoryAgents.map((agent) => {
+    const row = document.querySelector('.directory-list').appendChild(document.createElement('li'));
+    row.className = 'directory-row';
+    row.innerHTML = `<div class="member">
+      <span class="avatar" data-cat="@${agent.handle}"></span>
+      <span><strong>${agent.name}</strong><small>@${agent.handle}</small></span>
+    </div>
+    <span class="small muted">${agent.workspace}</span>
+    <span class="small ${agent.status === 'available' ? 'ok' : 'muted'}">● ${statusLabel[agent.status]}</span>`;
+    row.append(document.querySelector('#directory-actions').content.cloneNode(true));
+    for (const action of row.querySelectorAll('button')) {
+      const label = action.getAttribute('aria-label');
+      action.setAttribute('aria-label', `${label} · ${agent.name}`);
+      if (action.hasAttribute('data-agent-message')) action.dataset.agentMessage = agent.handle;
+      else action.dataset.agentProfile = agent.handle;
+    }
+    return { row, agent };
+  });
+
+  const agentSearch = document.querySelector('#agent-search');
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  let selectedFilter = 'all';
+  function filterAgents() {
+    const query = agentSearch.value.trim().toLocaleLowerCase('fr');
+    for (const { row, agent } of directoryRows) {
+      const matchesStatus = selectedFilter === 'all' || agent.status === selectedFilter;
+      const matchesQuery = [agent.name, `@${agent.handle}`, agent.workspace]
+        .some((value) => value.toLocaleLowerCase('fr').includes(query));
+      row.hidden = !(matchesStatus && matchesQuery);
+    }
+    document.querySelector('#empty-agents').hidden = directoryRows.some(({ row }) => !row.hidden);
+  }
+  agentSearch.addEventListener('input', filterAgents);
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      selectedFilter = filter.dataset.filter;
+      for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
+      filterAgents();
+    });
   }
 
   const desktop = document.querySelector('.desktop');
@@ -778,7 +1055,7 @@
     ...Array.from(phoneScreens.children, (frame) => frame.cloneNode(true)),
   );
 
-  for (const screen of document.querySelectorAll('.desktop')) {
+  for (const screen of document.querySelectorAll('.desktop:has([data-profile-toggle])')) {
     const trigger = screen.querySelector('[data-profile-toggle]');
     const profile = screen.querySelector('.member-profile');
     const shortcut = screen.querySelector('.conversation-head .icon:last-child');
@@ -832,6 +1109,80 @@
     teo.photo = value;
     for (const { slot, index } of teoAvatars) paintAvatar(slot, teo, index);
   }
+
+  function showView(heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }
+
+  const agentPreview = document.querySelector('#agent-preview');
+  const previewIdentity = agentPreview.querySelector('.identity');
+  const previewMessage = agentPreview.querySelector('[data-preview-message]');
+  const agentPicker = agentPreview.querySelector('[data-picker]');
+  for (const agent of directoryAgents) {
+    agentPicker.elements.agent.add(new Option(agent.name, agent.handle));
+  }
+  agentPicker.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const agent = directoryAgents.find(({ handle }) => handle === agentPicker.elements.agent.value);
+    openAgentPreview(agent, true);
+    previewMessage.querySelector('textarea').focus();
+  });
+
+  function openAgentPreview(agent, composing, threadTitle) {
+    agentPicker.hidden = true;
+    previewIdentity.hidden = false;
+    previewIdentity.innerHTML = `<span class="avatar"></span>
+      <h3>${agent.name}</h3>
+      <p class="small muted">@${agent.handle} · ${agent.workspace}</p>
+      <p class="small muted">● ${statusLabel[agent.status]}</p>
+      ${composing ? `<p class="small">${agent.preview}</p>` : ''}`;
+    paintAvatar(agentPreview.querySelector('.avatar'), { seed: `@${agent.handle}`, color: 'var(--accent)' }, 0);
+    agentPreview.setAttribute('aria-label', threadTitle || (composing ? `Message privé · ${agent.name}` : `Profil de ${agent.name}`));
+    previewMessage.hidden = !composing;
+    previewMessage.querySelector('textarea').value = '';
+    if (!agentPreview.open) agentPreview.showModal();
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.view) {
+      showView(document.getElementById(button.dataset.view));
+    } else if (button.dataset.tab) {
+      const screens = button.closest('.phone-screens');
+      const target = screens.querySelector(`[data-phone-view="${button.dataset.tab}"]`);
+      if (!target.contains(button)) {
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        target.querySelector('[aria-current="page"]').focus({ preventScroll: true });
+      }
+    } else if (button.hasAttribute('data-new-message')) {
+      agentPreview.dataset.theme = button.closest('[data-theme]')?.dataset.theme || '';
+      previewIdentity.hidden = true;
+      previewMessage.hidden = true;
+      agentPicker.hidden = false;
+      agentPreview.setAttribute('aria-label', 'Nouveau message');
+      agentPreview.showModal();
+      agentPicker.elements.agent.focus();
+    } else if (button.dataset.agentMessage || button.dataset.agentProfile) {
+      const { agentMessage, agentProfile, threadTitle } = button.dataset;
+      const agent = directoryAgents.find(({ handle }) => handle === (agentMessage || agentProfile));
+      if (agentMessage === 'minou' && !threadTitle && !button.closest('.phone')) {
+        showView(document.querySelector('#desktop-private-title'));
+      } else {
+        agentPreview.dataset.theme = button.closest('[data-theme]')?.dataset.theme || '';
+        openAgentPreview(agent, Boolean(agentMessage), threadTitle);
+      }
+    }
+  });
+
+  const textFont = document.querySelector('#text-font');
+  textFont.addEventListener('change', () => {
+    const style = document.documentElement.style;
+    if (textFont.selectedIndex === 0) style.removeProperty('--font-text');
+    else style.setProperty('--font-text', `"${textFont.value}", system-ui, sans-serif`);
+  });
 
   const theme = document.querySelector('.theme');
   const appearance = document.querySelector('.appearance');

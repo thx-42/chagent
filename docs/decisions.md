@@ -96,3 +96,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Raison** : historique lisible (un commit par tâche), parallélisme sans conflit, relecture
   obligatoire avant tout commit. Les délégués tournent dans un bac à sable qui n'écrit pas
   toujours dans `.git` d'un worktree.
+
+## D-013 · Messages privés avec les agents dès la tranche 1 (2026-12-03)
+- **Contexte** : Teo veut parler directement à ses agents, comme aux amis sur Discord.
+- **Décision** : un MP est un `channel` de `kind = dm` dans le workspace de l'agent, dont l'agent
+  est l'agent principal (il répond donc à chaque message). Un espace « Agents » transversal liste
+  tous les agents et les MP. Aucun nouveau mécanisme : mêmes fils, mêmes runs.
+- **Raison** : tout reste rattaché à un workspace (charpente § 2) pour presque aucun code de plus.

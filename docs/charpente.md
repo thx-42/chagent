@@ -107,7 +107,7 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 
 | Token | Valeur |
 |---|---|
-| Polices | `Atkinson Hyperlegible Next` pour presque tout (texte, noms, titres, méta). `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
+| Polices | `Rubik` pour presque tout (texte, noms, titres, méta) ; choix provisoire, la maquette compare Rubik, Geist, IBM Plex Sans et Nunito. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
 | Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
 | Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
 | Rayons | `--r-sm` 3 px, `--r-md` 6 px, `--r-full` (avatars, pastilles) |
