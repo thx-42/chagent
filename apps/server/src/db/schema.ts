@@ -10,6 +10,16 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+import { user } from "./auth-schema.ts";
+
+export {
+  account,
+  passkey,
+  session,
+  user,
+  verification,
+} from "./auth-schema.ts";
+
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();
 
@@ -17,7 +27,7 @@ export const handle = sqliteTable(
   "handle",
   {
     handle: text("handle").primaryKey(),
-    userId: text("user_id"),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     agentId: text("agent_id"),
   },
   (t) => [
@@ -56,7 +66,7 @@ export const member = sqliteTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
-    userId: text("user_id"),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     agentId: text("agent_id"),
     role: text("role").notNull(),
   },

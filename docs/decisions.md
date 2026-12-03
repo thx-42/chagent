@@ -171,3 +171,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Écarté** : `gray-matter`, plus publié depuis des années et non typé en interne.
 - **Note** : `better-sqlite3` 13.2 fonctionne sur Node 26 (macOS arm64) : le risque de T1 est levé
   en local, il reste à vérifier dans l'image Docker (T10).
+
+## D-020 · Inscription directement par passkey, derrière une « porte » (2026-12-04)
+- **Contexte** : risque noté en T4, l'inscription sans mot de passe avec Better Auth 1.7.
+- **Décision** : l'extension passkey le permet (`registration.requireSession: false`,
+  `resolveUser`, `afterVerification`). Une `RegistrationGate` dit qui a le droit de créer un
+  compte ; fermée par défaut. E-mail synthétique `<id>@users.chagent.invalid` (Better Auth en
+  exige un). `/update-user` désactivé : le profil passe par notre API.
+- **Dépendances** : `better-auth` et `@better-auth/passkey` 1.7 (MIT) ; `@simplewebauthn/server`
+  en développement, pour les tests de cérémonie.
