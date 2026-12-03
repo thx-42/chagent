@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · premier agent</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1, h2, h3, p, pre, fieldset { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, input:not([type="range"]), select, textarea {
+    min-height: var(--touch); padding: var(--s-2) var(--s-3);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm);
+  }
+  button, summary, select { cursor: pointer; }
+  button { font-weight: 700; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  :disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary {
+    border: 2px solid var(--ink); background: var(--accent); color: var(--accent-ink);
+    box-shadow: var(--shadow-hard);
+  }
+  .primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+  .muted { color: var(--muted); }
+  .small { font-size: var(--text-sm); }
+  .pixel, pre { font-family: var(--font-pixel); }
+  .eyebrow { font: var(--text-xs)/1.4 var(--font-pixel); letter-spacing: .04em; }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead > div, main { width: min(1280px, 100% - var(--s-8)); margin-inline: auto; }
+  .masthead > div {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: var(--s-3); padding-block: var(--s-2);
+  }
+  h1 { font-size: var(--text-md); }
+  h1 .pixel { font-weight: 400; }
+  main { width: min(1280px, 100%); padding-block: var(--s-6) var(--s-12); }
+  .frame { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-hard); }
+  .wizard {
+    display: grid; grid-template-columns: 520px minmax(0, 1fr);
+    grid-template-areas: "intro preview" "question preview" "actions preview";
+    grid-template-rows: auto minmax(0, 1fr) auto; height: 800px;
+  }
+  .intro {
+    grid-area: intro; display: grid; gap: var(--s-3); padding: var(--s-8) var(--s-8) var(--s-4);
+  }
+  .installation { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); }
+  .segments { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-1); }
+  .segments span { height: 8px; border-radius: var(--r-sm); background: var(--accent-soft); }
+  .segments .current { background: var(--accent); position: relative; }
+  .segments .current::after, .profile-banner::before, .portrait-stage::before, .preview::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: var(--ink); mask: var(--dither-25) repeat 0 0 / 8px 8px; opacity: .2;
+  }
+  .question { grid-area: question; min-height: 0; overflow: auto; padding: var(--s-4) var(--s-8) var(--s-6); }
+  .question h2 { font-size: var(--text-2xl); line-height: 1.12; margin-block: var(--s-2) var(--s-6); }
+  .fields, .field { display: grid; gap: var(--s-2); }
+  .fields { gap: var(--s-4); }
+  label, legend { font-weight: 600; }
+  input:not([type="radio"], [type="checkbox"]), textarea { width: 100%; }
+  textarea { min-height: 160px; resize: vertical; }
+  .handle-field { display: flex; align-items: center; position: relative; }
+  .handle-field span { position: absolute; left: var(--s-3); }
+  .handle-field input { padding-inline-start: var(--s-8); }
+  .availability { color: var(--ok); }
+  .availability[data-invalid] { color: var(--danger); }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--s-2); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .choices label, .model {
+    position: relative; display: inline-flex; align-items: center; min-height: var(--touch);
+    padding: var(--s-2) var(--s-3); cursor: pointer;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm);
+  }
+  .choices input, .model input { position: absolute; opacity: 0; }
+  .choices label:has(:checked), .model:has(:checked) {
+    background: var(--accent-soft); border-color: var(--accent);
+  }
+  .choices label:has(:focus-visible), .model:has(:focus-visible) {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .choices label:hover, .model:hover { border-color: var(--accent); }
+  .chips label { border-radius: var(--r-full); gap: var(--s-2); }
+  .chips label::before { content: "+"; color: var(--muted); }
+  .chips label:has(:checked)::before { content: "✓"; color: var(--ink); }
+  .joined { gap: 0; }
+  .joined label + label { margin-left: -1px; }
+  .joined label:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .joined label:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .joined label:has(:checked), .joined label:focus-within { z-index: 1; }
+  .initiative label { flex: 1 1 0; text-align: center; justify-content: center; line-height: 1.15; }
+  .model { display: grid; gap: var(--s-1); padding: var(--s-3); }
+  .model-title, .appearance-label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+  .provider { margin-bottom: var(--s-3); }
+  .provider::before { content: "●"; color: var(--ok); margin-right: var(--s-2); }
+  .badge { padding: 2px var(--s-2); border-radius: var(--r-full); background: var(--sunken); font-size: var(--text-xs); }
+  .agent-badge { background: var(--accent-soft); color: var(--ink); }
+  .portrait-stage {
+    display: grid; place-items: center; position: relative;
+    min-height: 192px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken);
+  }
+  .portrait-stage::before { opacity: .1; }
+  .portrait-stage .avatar { --avatar-size: 160px; background: transparent; }
+  .portrait-stage .avatar::before { display: none; }
+  .portrait-stage .avatar svg { width: 90%; height: 90%; }
+  input[type="range"] {
+    appearance: none; margin: 0; height: var(--touch); cursor: pointer; background: transparent;
+  }
+  input[type="range"] {
+    --hue-spectrum: linear-gradient(90deg, oklch(.68 .15 0), oklch(.68 .15 60), oklch(.68 .15 120),
+      oklch(.68 .15 180), oklch(.68 .15 240), oklch(.68 .15 300), oklch(.68 .15 360));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 12px; border-radius: var(--r-full); border: 1px solid var(--line);
+    background: var(--hue-spectrum);
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 12px; border-radius: var(--r-full); border: 1px solid var(--line);
+    background: var(--hue-spectrum);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none; width: 22px; height: 22px; margin-top: -6px;
+    background: var(--cat-coat); border: 2px solid var(--ink); border-radius: var(--r-full);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: var(--cat-coat);
+    border: 2px solid var(--ink); border-radius: var(--r-full);
+  }
+  .actions {
+    grid-area: actions; display: flex; justify-content: space-between; gap: var(--s-3);
+    padding: var(--s-4) var(--s-8); border-top: 1px solid var(--line);
+  }
+</style>
+<style>
+  .preview {
+    grid-area: preview; min-width: 0; position: relative; isolation: isolate;
+    overflow: auto; background: var(--sunken); border-left: 1px solid var(--line);
+  }
+  .preview::before { opacity: .09; z-index: -1; }
+  .preview-inner { width: min(100% - 64px, 560px); margin-inline: auto; padding-block: var(--s-8); }
+  .preview-heading {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--s-4); color: var(--muted);
+  }
+  .live-dot { height: 8px; width: 8px; background: var(--ok); border-radius: var(--r-full); }
+  .compact, .summary-preview { display: none; }
+  .profile-card, .file {
+    min-width: 0; overflow: hidden; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-hard);
+  }
+  .profile-banner { position: relative; height: 96px; background: linear-gradient(125deg, var(--cat-light), var(--cat-coat)); }
+  .profile-body { position: relative; padding: 0 var(--s-4) var(--s-4); overflow-wrap: anywhere; }
+  .profile-portrait { position: relative; display: inline-flex; margin-top: calc(-1 * var(--s-8)); }
+  .profile-portrait .avatar {
+    --avatar-size: 80px; border: 5px solid var(--surface); border-radius: var(--r-full);
+  }
+  .profile-status {
+    position: absolute; inset: auto var(--s-1) var(--s-1) auto;
+    width: var(--s-4); height: var(--s-4); background: var(--ok);
+    border: 3px solid var(--surface); border-radius: var(--r-full);
+  }
+  .profile-body h3 { font-size: var(--text-xl); }
+  .profile-badges { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-1) var(--s-3); }
+  .profile-details { border-top: 1px solid var(--line); padding-top: var(--s-2); }
+  .file { margin-top: var(--s-4); }
+  .file-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+    padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); background: var(--bg);
+  }
+  pre {
+    font-size: var(--text-xs); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+    padding: var(--s-3) 0; user-select: text;
+  }
+  .file-line { display: block; min-height: 1lh; padding-inline: var(--s-3); }
+  .file-line[data-yaml] { color: var(--muted); }
+  .file-line.changed { animation: highlight 1.15s ease-out; }
+  @keyframes highlight { from { background: var(--accent-soft); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    .file-line.changed { animation-timing-function: steps(1, end); }
+  }
+  .created-items { padding: var(--s-4); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .created-items p + p { margin-top: var(--s-2); }
+  .phone-heading { display: flex; align-items: center; gap: var(--s-3); margin-block: var(--s-12) var(--s-4); }
+  .phone-heading::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .phone-screens { display: grid; grid-template-columns: repeat(3, 390px); gap: var(--s-6); overflow-x: auto; padding: var(--s-1) var(--s-1) var(--s-2); }
+  .phone { width: 390px; height: 844px; container-type: inline-size; }
+  .phone .wizard { height: 100%; }
+  .desktop { container-type: inline-size; }
+  @container (max-width: 820px) {
+    .wizard {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "preview" "question" "actions";
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+    .intro, .question, .actions { padding-inline: var(--s-4); }
+    .actions .primary { overflow-wrap: anywhere; }
+    .intro { padding-top: var(--s-4); }
+    .question h2 { font-size: var(--text-xl); margin-bottom: var(--s-4); }
+    .preview { border-left: 0; border-block: 1px solid var(--line); max-height: 300px; }
+    .preview-inner { width: 100%; padding: 0 var(--s-4); }
+    .preview-heading { display: none; }
+    .compact {
+      display: flex; align-items: center; gap: var(--s-2); text-align: left;
+      width: 100%; padding-block: var(--s-2); padding-inline: 0; border: 0; background: transparent;
+    }
+    .compact .avatar { border-radius: var(--r-full); }
+    .compact .disclosure { margin-left: auto; }
+    .compact[aria-expanded="false"] + .preview-content { display: none; }
+    .preview-content { padding-bottom: var(--s-4); }
+    .summary-preview { display: block; margin-top: var(--s-4); }
+    .portrait-stage { min-height: 180px; }
+  }
+  @media (max-width: 430px) {
+    main, .masthead > div { width: calc(100% - var(--s-4)); }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1><span class="pixel">chagent</span> · premier agent</h1>
+    <select aria-label="Thème" data-theme-picker>
+      <option value="system">Système</option>
+      <option value="light">Clair</option>
+      <option value="dark">Sombre</option>
+    </select>
+  </div>
+</header>
+<main>
+  <div class="frame desktop" data-start="0"></div>
+  <section aria-labelledby="phone-heading">
+    <h2 class="phone-heading" id="phone-heading">Téléphone</h2>
+    <div class="phone-screens">
+      <div class="frame phone" data-start="1" aria-label="Téléphone · missions"></div>
+      <div class="frame phone" data-start="5" aria-label="Téléphone · apparence"></div>
+      <div class="frame phone" data-start="6" aria-label="Téléphone · récapitulatif"></div>
+    </div>
+  </section>
+</main>
+
+<template id="wizard">
+  <form class="wizard">
+    <header class="intro">
+      <div class="installation">
+        <span class="small muted">Installation</span>
+        <span class="eyebrow">Étape 5/5</span>
+      </div>
+      <div class="segments" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="current"></span></div>
+    </header>
+    <aside class="preview" aria-label="Aperçu en direct">
+      <div class="preview-inner">
+        <p class="preview-heading eyebrow">Aperçu en direct <span class="live-dot" aria-hidden="true"></span></p>
+        <button type="button" class="compact" aria-expanded="false">
+          <span class="avatar" data-cat></span>
+          <span data-name></span>
+          <span class="disclosure small muted">Voir l’aperçu ▾</span>
+        </button>
+        <div class="preview-content"></div>
+      </div>
+    </aside>
+    <div class="question">
+      <p class="eyebrow muted" data-progress></p>
+      <section data-step>
+        <h2 tabindex="-1">Comment s’appelle ton agent ?</h2>
+        <div class="fields">
+          <label class="field">Pseudo
+            <input name="name" value="Minou" maxlength="40" autocomplete="off">
+          </label>
+          <div class="field">
+            <label class="field">Identifiant
+              <span class="handle-field"><span aria-hidden="true">@</span>
+                <input name="handle" value="minou" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </span>
+            </label>
+            <p class="availability small" data-availability role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">À quoi doit-il t’aider ?</h2>
+        <div class="fields">
+          <fieldset>
+            <legend>Choisis autant de missions que tu veux.</legend>
+            <div class="choices chips" data-choices="missions"></div>
+          </fieldset>
+          <label class="field">Autre…
+            <input name="other" placeholder="Par exemple, préparer mes repas" maxlength="160">
+          </label>
+        </div>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">Sa personnalité</h2>
+        <div class="fields">
+          <fieldset><legend>Ton</legend><div class="choices joined" data-choices="tone"></div></fieldset>
+          <fieldset><legend>Réponses</legend><div class="choices joined" data-choices="length"></div></fieldset>
+          <fieldset><legend>Façon de te parler</legend><div class="choices joined" data-choices="address"></div></fieldset>
+          <fieldset>
+            <legend>Initiative</legend>
+            <div class="choices joined initiative" data-choices="initiative"></div>
+            <p class="muted small">La proactivité arrivera avec les déclencheurs.</p>
+          </fieldset>
+          <fieldset><legend>Langue</legend><div class="choices joined" data-choices="language"></div></fieldset>
+        </div>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">Ce qu’il doit savoir sur toi</h2>
+        <label class="field">À propos de toi <span class="muted small">(facultatif)</span>
+          <textarea name="context" placeholder="Je vis à Lyon, je voyage souvent en Asie…" maxlength="2000"></textarea>
+        </label>
+        <p class="muted small">Ces informations vont dans son fichier ; plus tard, dans sa mémoire.</p>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">Son modèle</h2>
+        <fieldset>
+          <legend class="provider">OpenCode Go <span class="muted small">· connecté</span></legend>
+          <div class="fields" data-models></div>
+        </fieldset>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">Son apparence</h2>
+        <div class="fields cat-agent">
+          <div class="portrait-stage"><span class="avatar" data-cat></span></div>
+          <label class="field">
+            <span class="appearance-label"><span class="eyebrow">Teinte</span><output class="pixel small" data-hue></output></span>
+            <input type="range" name="hue" min="0" max="360" step="1">
+          </label>
+          <fieldset><legend>Motif</legend><div class="choices joined" data-choices="pattern"></div></fieldset>
+          <div><button type="button" data-random>Aléatoire</button></div>
+        </div>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">Récapitulatif</h2>
+        <div class="created-items">
+          <p><strong>Ce qui va être créé</strong></p>
+          <p>L’agent <strong data-handle></strong> · le salon <strong># général</strong> dont il est l’agent principal.</p>
+        </div>
+        <div class="summary-preview"></div>
+      </section>
+      <section data-complete hidden>
+        <h2 tabindex="-1">Ton premier agent est prêt</h2>
+        <p>Dans cette maquette, <strong data-handle></strong> rejoint le salon <strong># général</strong>.</p>
+      </section>
+    </div>
+    <footer class="actions">
+      <button type="button" data-previous>‹ Précédent</button>
+      <button type="submit" class="primary" data-next>Suivant ›</button>
+    </footer>
+  </form>
+</template>
+
+<template id="agent-preview">
+  <article class="profile-card cat-agent">
+    <div class="profile-banner"></div>
+    <div class="profile-body">
+      <div class="profile-portrait">
+        <span class="avatar" data-cat></span>
+        <span class="profile-status" aria-hidden="true"></span>
+      </div>
+      <h3 data-name></h3>
+      <p class="small muted" data-handle></p>
+      <div class="profile-badges">
+        <span class="badge agent-badge pixel">AGENT</span>
+        <span class="badge">OpenCode Go</span>
+        <span class="badge" data-model></span>
+      </div>
+      <div class="profile-details small">
+        <strong class="muted">À propos</strong>
+        <p data-about></p>
+      </div>
+    </div>
+  </article>
+  <section class="file">
+    <div class="file-heading">
+      <h3 class="eyebrow" data-filename></h3>
+      <span class="small muted">YAML + Markdown</span>
+    </div>
+    <pre tabindex="0" aria-label="Contenu du fichier"><code></code></pre>
+  </section>
+</template>
+
+<script src="commun.js"></script>
+<script>
+  const { handleHash, catHue, paintAvatar } = window.chagentAvatars;
+  const choices = {
+    missions: ['Organisation du quotidien', 'Voyages et démarches', 'Mails', 'Agenda',
+      'Écriture', 'Recherche', 'Code', 'Finances perso', 'Apprendre'],
+    tone: ['Chaleureux', 'Neutre', 'Pince-sans-rire'],
+    length: ['Courtes', 'Équilibrées', 'Détaillées'],
+    address: ['Tutoiement', 'Vouvoiement'],
+    initiative: ['Attend qu’on lui demande', 'Propose des idées', 'Prend les devants'],
+    language: ['Français'],
+    pattern: ['Uni', 'Rayures', 'Taches'],
+  };
+  const models = [
+    ['deepseek-v4.1-flash', 'rapide · économique'],
+    ['kimi-k2.5', 'puissant'],
+    ['glm-5.3', 'puissant'],
+  ];
+  const markings = [
+    '',
+    'M4 4h1v2H4Zm3 0h1v2H7ZM1 7h2v1H1Zm8 0h2v1H9ZM1 9h3v1H1Zm7 0h3v1H8Z',
+    'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z',
+  ];
+
+  function addChoices(form) {
+    for (const group of form.querySelectorAll('[data-choices]')) {
+      const key = group.dataset.choices;
+      choices[key].forEach((value, index) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = key === 'missions' ? 'checkbox' : 'radio';
+        input.name = key;
+        input.value = value;
+        input.checked = input.type === 'radio' && index === (key === 'length' || key === 'pattern' ? 1 : 0);
+        label.append(input, value);
+        group.append(label);
+      });
+    }
+    form.querySelector('[data-models]').replaceChildren(...models.map(([model, badges], index) => {
+      const label = document.createElement('label');
+      label.className = 'model';
+      label.innerHTML = '<input type="radio" name="model"><span class="model-title"><span></span><span class="tags"></span></span>';
+      const input = label.querySelector('input');
+      input.value = model;
+      input.checked = index === 0;
+      label.querySelector('.model-title > span').textContent = model;
+      for (const tag of badges.split(' · ')) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = tag;
+        label.querySelector('.tags').append(badge, ' ');
+      }
+      if (index === 0) {
+        const recommendation = document.createElement('span');
+        recommendation.className = 'small muted';
+        recommendation.textContent = 'Recommandé pour commencer';
+        label.append(recommendation);
+      }
+      return label;
+    }));
+  }
+
+  function slug(value) {
+    return value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+      .replace(/œ/g, 'oe').replace(/æ/g, 'ae').trim()
+      .replace(/[^a-z0-9]+/g, '-').slice(0, 32).replace(/^-|-$/g, '');
+  }
+
+  function identity(form) {
+    const name = form.elements.namedItem('name').value.trim();
+    const handle = form.elements.namedItem('handle').value.trim().replace(/^@/, '');
+    const valid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle);
+    return { name: name || 'Minou', handle: valid ? handle : '', valid: valid && Boolean(name) };
+  }
+
+  function blueprint(form, agent) {
+    const values = new FormData(form);
+    const missions = [...values.getAll('missions'), values.get('other').trim()].filter(Boolean);
+    const description = missions.length ? missions.join(' · ') : 'Assistant généraliste du workspace';
+    const model = values.get('model');
+    const context = values.get('context').trim();
+    const yaml = {
+      handle: agent.handle, provider: 'opencode-go', model, name: agent.name, description,
+      hue: Number(values.get('hue')), pattern: values.get('pattern'),
+    };
+    const lines = [
+      ['open', '---'],
+      ...Object.entries(yaml).map(([key, value]) => [key, `${key}: ${JSON.stringify(value)}`]),
+      ['close', '---'],
+      ['role-heading', '## Rôle'],
+      ['role', `Tu es ${agent.name}, l’agent principal de # général.`],
+      ...missions.map((mission, index) => [`mission-${index}`, `- ${mission}`]),
+      ['space', ''],
+      ['personality', '## Personnalité'],
+      ['tone', `Ton : ${values.get('tone')}.`],
+      ['length', `Réponses : ${values.get('length')}.`],
+      ['address', `${values.get('address')} · ${values.get('language')}.`],
+      ['initiative', `Initiative : ${values.get('initiative')}.`],
+    ];
+    if (context) {
+      lines.push(['context-space', ''], ['context-title', '## Ce que tu sais sur moi']);
+      context.split('\n').forEach((line, index) => lines.push([`context-${index}`, line]));
+    }
+    return { model, description, lines };
+  }
+
+  function paintFile(code, lines) {
+    const previous = new Map([...code.children].map(node => [node.dataset.line, node]));
+    const nodes = lines.map(([key, line], index) => {
+      let node = previous.get(key);
+      if (node?.textContent === line + '\n') return node;
+      node = document.createElement('span');
+      node.className = previous.size ? 'file-line changed' : 'file-line';
+      node.dataset.line = key;
+      node.toggleAttribute('data-yaml', index < 9);
+      node.textContent = line + '\n';
+      return node;
+    });
+    let cursor = code.firstChild;
+    for (const node of nodes) {
+      if (node === cursor) cursor = cursor.nextSibling;
+      else code.insertBefore(node, cursor);
+    }
+    while (cursor) {
+      const next = cursor.nextSibling;
+      cursor.remove();
+      cursor = next;
+    }
+  }
+
+  function paintCats(form, seed, hue, pattern) {
+    form.style.setProperty('--cat-hue', hue);
+    form.querySelectorAll('[data-cat]').forEach((slot, index) => {
+      if (slot.dataset.seed !== seed) {
+        paintAvatar(slot, { seed }, index);
+        slot.dataset.seed = seed;
+      }
+      const svg = slot.firstElementChild;
+      svg.style.setProperty('--cat-hue', hue);
+      svg.querySelector('[opacity=".42"]')?.remove();
+      if (pattern === 0) return;
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', markings[pattern]);
+      path.setAttribute('fill', 'var(--cat-markings)');
+      path.setAttribute('opacity', '.42');
+      svg.insertBefore(path, svg.querySelector('.cat-gaze'));
+    });
+  }
+
+  function render(form) {
+    const agent = identity(form);
+    const { model, description, lines } = blueprint(form, agent);
+    const update = (key, value) => {
+      for (const node of form.querySelectorAll(`[data-${key}]`)) node.textContent = value;
+    };
+    update('name', agent.name);
+    update('handle', agent.handle ? '@' + agent.handle : '—');
+    update('filename', agent.handle ? agent.handle + '.md' : 'agent.md');
+    update('model', model);
+    update('about', description);
+    const hue = form.elements.namedItem('hue').value;
+    update('hue', hue + '°');
+    const availability = form.querySelector('[data-availability]');
+    availability.toggleAttribute('data-invalid', !agent.handle);
+    const handleStatus = agent.handle ? '✓ disponible' : 'Utilise des lettres minuscules, des chiffres ou des tirets entre les mots.';
+    if (availability.textContent !== handleStatus) availability.textContent = handleStatus;
+    form.elements.namedItem('handle').setAttribute('aria-invalid', String(!agent.handle));
+    const next = form.querySelector('[data-next]');
+    next.disabled = !agent.valid;
+    if (next.dataset.create === 'true') next.textContent = `Créer ${agent.name} et commencer`;
+    const pattern = choices.pattern.indexOf(form.elements.namedItem('pattern').value);
+    paintCats(form, '@' + (agent.handle || 'minou'), hue, pattern);
+    for (const code of form.querySelectorAll('pre code')) paintFile(code, lines);
+  }
+
+  function showStep(form, steps, step, focus) {
+    const complete = step === steps.length;
+    const recap = step === steps.length - 1;
+    steps.forEach((section, index) => { section.hidden = index !== step; });
+    const destination = form.querySelector('[data-complete]');
+    destination.hidden = !complete;
+    const progress = form.querySelector('[data-progress]');
+    progress.hidden = complete;
+    progress.textContent = `Question ${step + 1}/${steps.length}`;
+    const next = form.querySelector('[data-next]');
+    next.hidden = complete;
+    next.dataset.create = String(recap);
+    next.textContent = recap ? `Créer ${identity(form).name} et commencer` : 'Suivant ›';
+    const previous = form.querySelector('[data-previous]');
+    previous.disabled = step === 0;
+    previous.textContent = complete ? 'Revenir au récapitulatif' : '‹ Précédent';
+    form.querySelector('.question').scrollTop = 0;
+    if (focus) (complete ? destination : steps[step]).querySelector('h2').focus({ preventScroll: true });
+  }
+
+  function mount(frame, index) {
+    const preview = document.querySelector('#agent-preview');
+    frame.append(document.querySelector('#wizard').content.cloneNode(true));
+    const form = frame.querySelector('form');
+    form.querySelector('.preview-content').append(preview.content.cloneNode(true));
+    form.querySelector('.summary-preview').append(preview.content.cloneNode(true));
+    const content = form.querySelector('.preview-content');
+    content.id = `preview-${index}`;
+    const compact = form.querySelector('.compact');
+    compact.setAttribute('aria-controls', content.id);
+    compact.addEventListener('click', () => {
+      const open = compact.getAttribute('aria-expanded') === 'true';
+      compact.setAttribute('aria-expanded', String(!open));
+      compact.querySelector('.disclosure').textContent = open ? 'Voir l’aperçu ▾' : 'Replier ▴';
+    });
+    addChoices(form);
+    const steps = [...form.querySelectorAll('[data-step]')];
+    let step = Number(frame.dataset.start);
+    let customHandle = false;
+    let customHue = false;
+    const handle = form.elements.namedItem('handle');
+    const hue = form.elements.namedItem('hue');
+    const updateHue = () => { hue.value = catHue(handleHash('@' + (identity(form).handle || 'minou'))); };
+    updateHue();
+    form.addEventListener('input', ({ target }) => {
+      if (target.name === 'handle') customHandle = Boolean(target.value.trim());
+      if (target.name === 'name' && !customHandle) handle.value = slug(target.value);
+      if (target.name === 'hue') customHue = true;
+      if (!customHue && (target.name === 'name' || target.name === 'handle')) updateHue();
+      render(form);
+    });
+    form.querySelector('[data-random]').addEventListener('click', () => {
+      customHue = true;
+      hue.value = (Number(hue.value) + 1 + Math.floor(Math.random() * 360)) % 361;
+      const options = choices.pattern.filter(value => value !== form.elements.namedItem('pattern').value);
+      form.elements.namedItem('pattern').value = options[Math.floor(Math.random() * options.length)];
+      render(form);
+    });
+    form.querySelector('[data-previous]').addEventListener('click', () => showStep(form, steps, --step, true));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (identity(form).valid && step < steps.length) showStep(form, steps, ++step, true);
+    });
+    showStep(form, steps, step, false);
+    render(form);
+  }
+
+  document.querySelectorAll('[data-start]').forEach(mount);
+  document.querySelector('[data-theme-picker]').addEventListener('change', ({ target }) => {
+    if (target.value === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = target.value;
+  });
+</script>
+</body>
+</html>

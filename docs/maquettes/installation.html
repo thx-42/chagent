@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>chagent · installation et connexion</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: var(--text-md)/1.4 var(--font-text); }
+  h1, h2, h3, h4, p, ul, ol, figure, pre, fieldset { margin: 0; }
+  h1 { font-size: var(--text-md); }
+  h2, h3 { font-size: var(--text-xl); }
+  h4 { font-size: var(--text-md); }
+  a { color: inherit; text-underline-offset: .18em; }
+  button, input, select { font: inherit; color: inherit; }
+  button, select, input:not([type="checkbox"]) {
+    min-height: var(--touch); padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  }
+  input:not([type="checkbox"]), .field select { width: 100%; min-width: 0; font-weight: 400; }
+  input[type="checkbox"] { accent-color: var(--accent); }
+  button, summary { cursor: pointer; }
+  button { font-weight: 700; }
+  button:hover, a.button:hover { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .pixel, code, pre { font-family: var(--font-pixel); }
+  .muted, figcaption { color: var(--muted); }
+  .small { font-size: var(--text-sm); }
+  .meta, figcaption { font-size: var(--text-xs); }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .danger { color: var(--danger); }
+  .stack { display: grid; gap: var(--s-3); }
+  .row { display: flex; align-items: center; gap: var(--s-2); }
+  .wrap { flex-wrap: wrap; }
+  .split { justify-content: space-between; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead > div, main { width: min(100% - var(--s-8), 1710px); margin-inline: auto; }
+  .masthead > div { padding-block: var(--s-2); }
+  main { padding-block: var(--s-8) var(--s-12); }
+  .index { margin-bottom: var(--s-8); }
+  .index a { display: inline-flex; align-items: center; min-height: var(--touch); }
+  .journey + .journey { margin-top: var(--s-12); }
+  .journey > h2 { margin-bottom: var(--s-6); }
+  .screen + .screen { margin-top: var(--s-8); }
+  .screen > h3 {
+    display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2);
+    font-size: var(--text-lg);
+  }
+  .screen > h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .previews { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-6); }
+  figure { flex: none; }
+  figcaption { margin-top: var(--s-2); }
+  .viewport { overflow-x: auto; padding: var(--s-1) var(--s-1) var(--s-3); margin-inline: calc(-1 * var(--s-1)); }
+  .frame {
+    position: relative; isolation: isolate; display: flex; flex-direction: column;
+    padding: var(--s-6); width: 1280px; height: 720px; overflow: auto;
+    background: var(--bg); outline: 1px solid var(--line); box-shadow: var(--shadow-hard);
+  }
+  .frame::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--accent); mask: var(--dither-12) 0 0 / 8px 8px; opacity: .16;
+  }
+  .phone { width: 390px; height: 844px; padding: var(--s-4); }
+  .phone::after {
+    content: ""; position: absolute; inset: auto 0 var(--s-2); width: 100px; height: 4px;
+    margin-inline: auto; border-radius: var(--r-full); background: var(--ink); opacity: .5;
+    pointer-events: none;
+  }
+  .column { width: min(100%, 440px); margin: auto; }
+  .card {
+    min-width: 0; padding: var(--s-6); border: 1px solid var(--line);
+    border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-hard);
+  }
+  .phone .card { padding: var(--s-4); }
+  .compact, .phone .compact { padding: var(--s-3); }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch);
+    padding: var(--s-2) var(--s-3); text-decoration: none; font-weight: 700; text-align: center;
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  }
+  .upload { position: relative; }
+  .upload input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+  .upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary {
+    border: 2px solid var(--ink); background: var(--accent); color: var(--accent-ink);
+    box-shadow: var(--shadow-hard);
+  }
+  .primary:active { transform: translate(2px, 2px); box-shadow: none; }
+  .field { display: grid; gap: var(--s-1); font-size: var(--text-sm); font-weight: 700; }
+  .intro { text-align: center; justify-items: center; }
+  .hero { --avatar-size: 88px !important; }
+  .cat-large { --avatar-size: 48px !important; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-1); padding: 0; list-style: none; }
+  .steps li { position: relative; height: var(--s-1); background: var(--line); }
+  .steps .done { background: var(--accent); }
+  .steps [aria-current]::before {
+    content: ""; position: absolute; inset: 0; background: var(--accent);
+    mask: var(--dither-50) 0 0 / 8px 8px;
+  }
+  .progress { display: grid; gap: var(--s-1); }
+  .checklist { padding-left: var(--s-4); }
+  .address, .notice, .success {
+    padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--line);
+    background: var(--sunken); overflow-wrap: anywhere;
+  }
+  .notice { border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); }
+  .success { border-left: 3px solid var(--ok); }
+  .terminal { background: var(--ink); color: var(--bg); font-family: var(--font-pixel); }
+  .terminal::before { background: var(--bg); opacity: .08; }
+  .terminal .column { gap: var(--s-4); }
+  .terminal h4 { font-weight: 400; }
+  .terminal pre {
+    white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--s-4); line-height: 1.65;
+    border: 1px solid currentColor; border-radius: var(--r-sm);
+  }
+  .terminal .output { padding: var(--s-3); background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
+  .system-sheet { background: var(--surface); }
+  .desktop .system-sheet {
+    position: absolute; width: 280px; inset: 50% auto auto calc(50% + 244px);
+    transform: translateY(-50%);
+  }
+  .phone .system-sheet { margin-top: var(--s-4); }
+  [data-workspace-icon] { background: var(--workspace-tone, var(--human-soft)); }
+  [data-workspace-icon]::before { opacity: .16; }
+  [data-workspace-icon] > b { z-index: 1; }
+  .provider-form { gap: var(--s-2); }
+  .provider-form > h4 { margin-top: var(--s-1); }
+  .provider {
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  }
+  .provider[open] { border-color: var(--accent); }
+  .provider summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--touch); padding: var(--s-1) var(--s-2); }
+  .desktop .provider summary { min-height: 32px; }
+  .provider summary::after { content: "+"; margin-left: auto; color: var(--muted); }
+  .provider[open] summary::after { content: "−"; }
+  .provider > div { padding: var(--s-2); border-top: 1px solid var(--line); gap: var(--s-2); }
+  .brand { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; }
+  .brand svg { width: 100%; height: 100%; }
+  .badge { padding-inline: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-sm); white-space: nowrap; }
+  .device-code { width: fit-content; padding: var(--s-1) var(--s-2); background: var(--sunken); }
+  .channel { padding: 0; overflow: hidden; }
+  .phone .channel { padding: 0; }
+  .channel header, .channel footer { padding: var(--s-3) var(--s-4); background: var(--sunken); }
+  .channel header { border-bottom: 1px solid var(--line); }
+  .channel footer { border-top: 1px solid var(--line); }
+  .channel-body { padding: var(--s-4); }
+  .message { display: flex; align-items: flex-start; gap: var(--s-3); }
+  .message .badge { color: var(--accent); border-color: var(--accent); }
+  .next { border: 1px solid var(--line); border-radius: var(--r-sm); padding-inline: var(--s-3); }
+  .next summary { padding-block: var(--s-3); font-weight: 700; }
+  .next ul { display: grid; gap: var(--s-2); padding: 0 0 var(--s-3) var(--s-4); }
+  .errors .card { align-content: start; gap: var(--s-2); overflow-wrap: anywhere; }
+  .qr { display: block; width: 140px; height: 140px; margin-inline: auto; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+  .passkeys { list-style: none; padding: 0; }
+  .passkeys li { padding-block: var(--s-2); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="row wrap split">
+    <h1><span class="pixel">chagent</span> · installation et connexion</h1>
+    <label class="row small">Thème
+      <select id="theme">
+        <option value="">Système</option>
+        <option value="light">Clair</option>
+        <option value="dark">Sombre</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main>
+  <nav class="index row wrap small" aria-label="Parcours">
+    <a href="#premier-lancement">Premier lancement</a>
+    <span aria-hidden="true">·</span>
+    <a href="#connexion-securite">Connexion et sécurité</a>
+  </nav>
+
+  <section class="journey" id="premier-lancement" aria-labelledby="launch-title">
+    <h2 id="launch-title">Parcours A · Premier lancement</h2>
+
+    <section class="screen" id="terminal">
+      <h3>A0 · Terminal</h3>
+      <template data-frame="terminal">
+        <div class="column stack small">
+          <div class="row"><span class="avatar" data-cat="chagent-terminal"></span><h4>Terminal</h4></div>
+          <pre>$ docker compose up
+[+] Running 1/1
+ ✔ Container chagent Started
+chagent  | Écoute sur 127.0.0.1:8787
+chagent  | Aucun compte sur cette instance.</pre>
+          <p class="output">Lien d'installation (usage unique, expire dans 1 h) : <a href="#bienvenue">https://chagent.exemple.fr/setup?token=…</a></p>
+        </div>
+      </template>
+    </section>
+
+    <section class="screen" id="bienvenue">
+      <h3>A1 · Bienvenue</h3>
+      <template data-phone>
+        <article class="column card stack">
+          <div data-step="1"></div>
+          <div class="intro stack">
+            <span class="avatar hero" data-cat="chagent-bienvenue"></span>
+            <h4>Ton instance chagent est prête.</h4>
+          </div>
+          <ul class="checklist">
+            <li>Tes agents, dans tes salons.</li>
+            <li>Tes données restent chez toi.</li>
+            <li>Une passkey, aucun mot de passe.</li>
+          </ul>
+          <p class="address small">Adresse publique : <strong>https://chagent.exemple.fr</strong> · <strong class="ok">✓ HTTPS</strong></p>
+          <a class="button primary" href="#compte">Commencer</a>
+          <aside class="notice small">
+            <p class="meta warn"><strong>Variante HTTP</strong></p>
+            <p>Adresse en HTTP : les passkeys ne marcheront pas hors de localhost. <a href="../tranches/1.md#exposer-linstance-et-sécurité-des-comptes">Voir comment exposer ton instance.</a></p>
+          </aside>
+        </article>
+      </template>
+    </section>
+
+    <section class="screen" id="compte">
+      <h3>A2 · Ton compte</h3>
+      <template data-phone>
+        <div class="column">
+          <article class="card stack">
+            <div data-step="2"></div>
+            <h4>Ton compte</h4>
+            <label class="field">Pseudo<input value="Teo" autocomplete="off"></label>
+            <label class="field">
+              <span class="row split"><span>@handle</span><span class="ok meta" data-availability aria-live="polite">✓ disponible</span></span>
+              <input value="@teo" data-handle autocomplete="off" spellcheck="false">
+            </label>
+            <div class="stack">
+              <span class="small"><strong>Photo</strong> <span class="muted">· facultative</span></span>
+              <div class="row split wrap">
+                <span class="avatar cat-large" data-cat="@teo" data-profile-avatar></span>
+                <label class="button small upload">
+                  Téléverser
+                  <input type="file" accept="image/*" data-photo aria-label="Téléverser une photo">
+                </label>
+                <button class="small" type="button" data-regenerate>Régénérer</button>
+              </div>
+            </div>
+            <button type="button" class="primary" data-action="show-sheet">Créer ma passkey</button>
+            <p class="success ok small" data-account-success aria-live="polite">✓ Passkey enregistrée sur cet appareil</p>
+            <a class="button small" href="#workspace">Continuer vers le workspace</a>
+          </article>
+          <aside class="system-sheet card stack compact" aria-label="Feuille système simulée">
+            <p class="meta muted">Feuille système simulée</p>
+            <h4>Enregistrer une clé d'accès pour chagent.exemple.fr&nbsp;?</h4>
+            <p class="small muted">Trousseau iCloud</p>
+            <div class="row wrap">
+              <button type="button" data-action="save-passkey">Continuer</button>
+              <button type="button" data-action="cancel-passkey">Annuler</button>
+            </div>
+          </aside>
+        </div>
+      </template>
+    </section>
+
+    <section class="screen" id="workspace">
+      <h3>A3 · Ton workspace</h3>
+      <template>
+        <article class="column card stack">
+          <div data-step="3"></div>
+          <h4>Ton workspace</h4>
+          <label class="field">Nom du workspace<input value="Maison" data-workspace-name></label>
+          <div class="row">
+            <span class="avatar cat-large" data-workspace-icon><b class="pixel">M</b></span>
+            <label class="field">Icône
+              <select data-icon-kind><option>Initiale</option><option>Tête de chat</option></select>
+            </label>
+            <label class="field">Couleur
+              <select data-icon-tone>
+                <option value="--human-soft">Sarcelle</option>
+                <option value="--accent-soft">Roux</option>
+                <option value="--sunken">Encre</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">Langue<select><option>Français</option></select></label>
+          <label class="field">Fuseau horaire <span class="meta muted">Détecté automatiquement</span>
+            <select><option>Europe/Paris</option></select>
+          </label>
+          <a class="button primary" href="#fournisseurs">Continuer</a>
+        </article>
+      </template>
+    </section>
+
+    <section class="screen" id="fournisseurs">
+      <h3>A4 · Tes fournisseurs</h3>
+      <template data-phone>
+        <article class="column card stack provider-form">
+          <div data-step="4"></div>
+          <div class="row split">
+            <h4>Tes fournisseurs</h4>
+            <span class="avatar" data-cat="fournisseurs"></span>
+          </div>
+          <p class="small muted">Choisis au moins un fournisseur. Tu pourras en ajouter d'autres.</p>
+          <h4 class="small">Clé API</h4>
+          <details class="provider" open>
+            <summary><span class="brand pixel" data-brand="opencode">▣</span><strong>OpenCode Go</strong></summary>
+            <div class="stack">
+              <div class="row">
+                <input type="password" aria-label="Clé API OpenCode Go" value="exemple-fictif" autocomplete="off">
+                <button class="small" type="button" data-action="test-key">Tester</button>
+              </div>
+              <p class="ok meta" aria-live="polite" data-key-result>✓ Clé valide · 14 modèles</p>
+              <p class="muted meta">Rangée dans le coffre&nbsp;; les agents n'en voient qu'une référence <code>{{vault:opencode-go}}</code>.</p>
+            </div>
+          </details>
+          <details class="provider">
+            <summary><span class="brand" data-brand="deepseek"></span><strong>DeepSeek</strong></summary>
+            <div class="stack">
+              <label class="field">Clé API<input type="password" autocomplete="off"></label>
+            </div>
+          </details>
+          <details class="provider">
+            <summary><span class="brand" data-brand="openai"></span><strong>Compatible OpenAI</strong></summary>
+            <div class="stack">
+              <label class="field">URL<input type="url" placeholder="https://api.exemple.fr/v1"></label>
+              <label class="field">Clé API<input type="password" autocomplete="off"></label>
+            </div>
+          </details>
+          <h4 class="small">Abonnements</h4>
+          <details class="provider" open>
+            <summary><span class="brand" data-brand="claude"></span><strong>Claude</strong><span class="badge meta muted">tranche 3 · bientôt</span></summary>
+            <div class="stack small">
+              <p>Connexion par le CLI officiel : ouvre <strong>claude.ai/device</strong> et saisis le code</p>
+              <div class="row wrap"><code class="device-code">WXYZ-1234</code><span class="muted">En attente…</span></div>
+            </div>
+          </details>
+          <details class="provider">
+            <summary><span class="brand" data-brand="openai"></span><strong>ChatGPT (Codex)</strong><span class="badge meta muted">tranche 3 · bientôt</span></summary>
+            <div class="small muted">Connexion par le CLI officiel prévue en tranche 3.</div>
+          </details>
+          <a class="button primary" href="#premier-agent">Continuer</a>
+        </article>
+      </template>
+    </section>
+
+    <section class="screen" id="premier-agent">
+      <h3>A5 · Premier agent</h3>
+      <template>
+        <div class="column card stack">
+          <div data-step="5"></div>
+          <span class="avatar cat-large" data-cat="@minou"></span>
+          <a class="button primary" href="premier-agent.html">→ Création du premier agent : voir premier-agent.html</a>
+        </div>
+      </template>
+    </section>
+
+    <section class="screen" id="arrivee">
+      <h3>A6 · Arrivée</h3>
+      <template data-phone>
+        <article class="column card channel">
+          <header class="row split">
+            <h4># général</h4>
+            <span class="muted small">Maison</span>
+          </header>
+          <div class="channel-body stack">
+            <div class="message">
+              <span class="avatar" data-cat="@minou"></span>
+              <div>
+                <p class="row wrap"><strong>Minou</strong><span class="pixel badge meta">AGENT</span><time class="muted meta">09:41</time></p>
+                <p>Salut Teo, je suis Minou. Je peux t'aider à organiser tes idées et à retrouver ce que tu as noté. Par quoi veux-tu commencer&nbsp;?</p>
+              </div>
+            </div>
+            <details class="next small" open>
+              <summary>Prochaines étapes</summary>
+              <ul>
+                <li><a href="#autre-appareil">Ajouter une passkey sur ton téléphone</a></li>
+                <li>Installer chagent sur l'écran d'accueil <span class="badge meta muted">bientôt</span></li>
+                <li>Inviter quelqu'un <span class="badge meta muted">bientôt</span></li>
+              </ul>
+            </details>
+          </div>
+          <footer class="row">
+            <input aria-label="Message dans général" placeholder="Écrire dans # général" readonly>
+          </footer>
+        </article>
+      </template>
+    </section>
+  </section>
+
+  <section class="journey" id="connexion-securite" aria-labelledby="security-title">
+    <h2 id="security-title">Parcours B · Connexion et sécurité</h2>
+
+    <section class="screen" id="connexion">
+      <h3>B1 · Connexion</h3>
+      <template data-phone>
+        <article class="column card stack">
+          <div class="intro stack">
+            <span class="avatar hero" data-cat="chagent-connexion"></span>
+            <h4 class="pixel">chagent</h4>
+          </div>
+          <button type="button" class="primary" data-action="sign-in">Se connecter avec une passkey</button>
+          <a class="button small" href="#autre-appareil" data-action="show-qr" aria-expanded="false">Utiliser une passkey d'un autre appareil (QR code)</a>
+          <div class="stack" data-sign-in-qr hidden>
+            <svg class="qr" data-qr role="img" aria-label="QR code simulé"></svg>
+            <p class="small">Scanne avec ton téléphone</p>
+          </div>
+          <p class="ok small" data-sign-in-result role="status" hidden>✓ Connexion réussie</p>
+          <p class="small muted">Pas de compte&nbsp;? L'inscription se fait sur invitation.</p>
+          <p class="small muted">Passkey perdue&nbsp;? L'administrateur de l'instance peut générer un lien de récupération.</p>
+        </article>
+      </template>
+    </section>
+
+    <section class="screen" id="erreurs">
+      <h3>B2 · États d'erreur</h3>
+      <template>
+        <div class="column stack errors">
+          <span class="avatar cat-large" data-cat="chagent-erreurs"></span>
+          <div class="pair">
+            <article class="card stack compact">
+              <h4>Connexion annulée</h4>
+              <a class="small" href="#connexion">Réessayer</a>
+            </article>
+            <article class="card stack compact">
+              <h4 class="danger">Cette passkey n'est pas reconnue sur cette instance</h4>
+              <p class="small">Essaie avec un appareil déjà enregistré.</p>
+            </article>
+            <article class="card notice stack compact">
+              <h4 class="warn">Trop de tentatives · réessaie dans 5 min</h4>
+            </article>
+            <article class="card stack compact">
+              <h4>Lien d'installation déjà utilisé ou expiré</h4>
+              <p class="small">Génère un nouveau lien sur le serveur.</p>
+              <code class="meta">docker compose exec chagent pnpm admin:setup-link</code>
+              <p class="meta muted">Commande proposée</p>
+            </article>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section class="screen" id="recuperation">
+      <h3>B3 · Récupération</h3>
+      <template data-phone>
+        <article class="column card stack">
+          <span class="avatar cat-large" data-cat="@teo"></span>
+          <h4>Récupérer ton compte</h4>
+          <p class="address small">Lien de récupération pour <strong>@teo</strong> · valable 15 min</p>
+          <label class="row small"><input type="checkbox" checked data-revoke>Révoquer mes autres passkeys et sessions</label>
+          <button type="button" class="primary" data-action="recover">Enregistrer une nouvelle passkey</button>
+          <div class="success small" aria-live="polite" data-recovery-result>
+            <strong class="ok">✓ Nouvelle passkey enregistrée</strong>
+            <p class="muted" data-revoked>Les autres passkeys et sessions ont été révoquées.</p>
+          </div>
+        </article>
+      </template>
+    </section>
+
+    <section class="screen" id="autre-appareil">
+      <h3>B4 · Ajouter une passkey sur un autre appareil</h3>
+      <template>
+        <article class="column card stack">
+          <div class="row split">
+            <p class="small muted">Paramètres › Sécurité</p>
+            <span class="avatar" data-cat="@teo"></span>
+          </div>
+          <h4>Ajouter une passkey sur un autre appareil</h4>
+          <figure class="address intro stack">
+            <svg class="qr" data-qr role="img" aria-label="QR code simulé"></svg>
+            <figcaption class="small">Scanne avec ton téléphone <span class="meta muted">· QR code simulé</span></figcaption>
+          </figure>
+          <h4>Tes passkeys</h4>
+          <ul class="passkeys small">
+            <li class="row split"><strong>MacBook Air</strong><span class="muted">Cet appareil</span></li>
+            <li class="row split"><strong>iPhone</strong><span class="muted">Ajoutée hier</span></li>
+          </ul>
+        </article>
+      </template>
+    </section>
+  </section>
+</main>
+
+<script src="commun.js"></script>
+<script src="icones.js"></script>
+<script>
+  const avatars = window.chagentAvatars;
+  const theme = document.querySelector('#theme');
+  theme.addEventListener('change', () => {
+    document.documentElement.dataset.theme = theme.value;
+  });
+
+  function mountFrame(template, device) {
+    const figure = document.createElement('figure');
+    const frame = document.createElement('div');
+    const phone = device === 'Téléphone';
+    frame.className = `frame ${phone ? 'phone' : 'desktop'} ${template.dataset.frame || ''}`;
+    frame.append(template.content.cloneNode(true));
+    const caption = document.createElement('figcaption');
+    caption.textContent = phone ? 'Téléphone · 390 × 844' : 'Bureau · 1280 × 720';
+    figure.append(frame, caption);
+    return figure;
+  }
+
+  for (const template of document.querySelectorAll('.screen > template')) {
+    const viewport = document.createElement('div');
+    viewport.className = 'viewport';
+    const previews = document.createElement('div');
+    previews.className = 'previews';
+    previews.append(mountFrame(template, 'Bureau'));
+    if (template.hasAttribute('data-phone')) previews.append(mountFrame(template, 'Téléphone'));
+    viewport.append(previews);
+    template.after(viewport);
+  }
+
+  for (const progress of document.querySelectorAll('[data-step]')) {
+    const current = Number(progress.dataset.step);
+    progress.className = 'progress';
+    const label = document.createElement('p');
+    label.className = 'pixel meta muted';
+    label.textContent = `Étape ${current}/5`;
+    const steps = document.createElement('ol');
+    steps.className = 'steps';
+    steps.setAttribute('aria-hidden', 'true');
+    for (let index = 1; index <= 5; index++) {
+      const segment = document.createElement('li');
+      if (index < current) segment.className = 'done';
+      if (index === current) segment.setAttribute('aria-current', 'step');
+      steps.append(segment);
+    }
+    progress.append(label, steps);
+  }
+
+  document.querySelectorAll('[data-cat]').forEach((slot, index) => {
+    avatars.paintAvatar(slot, { seed: slot.dataset.cat }, index);
+  });
+
+  for (const slot of document.querySelectorAll('[data-brand]')) {
+    const logo = window.BRAND_ICONS[slot.dataset.brand];
+    if (logo) slot.innerHTML = logo;
+  }
+
+  function qrPixel(x, y) {
+    for (const [left, top] of [[0, 0], [18, 0], [0, 18]]) {
+      const dx = x - left;
+      const dy = y - top;
+      if (dx < -1 || dy < -1 || dx > 7 || dy > 7) continue;
+      const ring = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+      return ring === 3 || ring <= 1;
+    }
+    return avatars.handleHash(`maquette:${x}:${y}`) % 7 < 3;
+  }
+
+  for (const qr of document.querySelectorAll('[data-qr]')) {
+    qr.setAttribute('viewBox', '-3 -3 31 31');
+    qr.setAttribute('shape-rendering', 'crispEdges');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    let pixels = '';
+    for (let y = 0; y < 25; y++) {
+      for (let x = 0; x < 25; x++) {
+        if (qrPixel(x, y)) pixels += `M${x} ${y}h1v1h-1Z`;
+      }
+    }
+    path.setAttribute('d', pixels);
+    path.setAttribute('fill', 'currentColor');
+    qr.append(path);
+  }
+
+  function wireAccount(frame, index) {
+    const handle = frame.querySelector('[data-handle]');
+    const availability = frame.querySelector('[data-availability]');
+    const profile = frame.querySelector('[data-profile-avatar]');
+    const upload = frame.querySelector('[data-photo]');
+    let photoUrl;
+    let variation = 0;
+
+    handle.addEventListener('input', () => {
+      const value = handle.value.toLowerCase();
+      const valid = /^@[a-z0-9][a-z0-9_-]*$/.test(value);
+      const available = valid && value !== '@minou';
+      availability.textContent = available ? '✓ disponible' : valid ? 'Déjà utilisé' : 'Format : @pseudo';
+      availability.classList.toggle('ok', available);
+      availability.classList.toggle('warn', !available);
+      frame.querySelector('[data-action="show-sheet"]').disabled = !available;
+    });
+
+    upload.addEventListener('change', () => {
+      const file = upload.files[0];
+      if (!file) return;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(file);
+      avatars.paintAvatar(profile, { photo: photoUrl }, index);
+    });
+
+    frame.querySelector('[data-regenerate]').addEventListener('click', () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = undefined;
+      upload.value = '';
+      avatars.paintAvatar(profile, { seed: `${handle.value}-${++variation}` }, index);
+    });
+  }
+
+  document.querySelectorAll('#compte .frame').forEach(wireAccount);
+
+  const workspace = document.querySelector('#workspace .frame');
+  const workspaceName = workspace.querySelector('[data-workspace-name]');
+  const icon = workspace.querySelector('[data-workspace-icon]');
+  const iconKind = workspace.querySelector('[data-icon-kind]');
+  const iconTone = workspace.querySelector('[data-icon-tone]');
+  function updateWorkspaceIcon() {
+    icon.style.setProperty('--workspace-tone', `var(${iconTone.value})`);
+    if (iconKind.selectedIndex) {
+      avatars.paintAvatar(icon, { seed: workspaceName.value }, 0);
+      return;
+    }
+    const initial = document.createElement('b');
+    initial.className = 'pixel';
+    initial.textContent = workspaceName.value.trim().slice(0, 1).toUpperCase() || '·';
+    icon.replaceChildren(initial);
+  }
+  workspaceName.addEventListener('input', updateWorkspaceIcon);
+  iconKind.addEventListener('change', updateWorkspaceIcon);
+  iconTone.addEventListener('change', updateWorkspaceIcon);
+
+  const actions = {
+    'show-sheet'(frame) {
+      const sheet = frame.querySelector('.system-sheet');
+      frame.querySelector('[data-account-success]').hidden = true;
+      sheet.hidden = false;
+      sheet.querySelector('button').focus();
+    },
+    'save-passkey'(frame) {
+      frame.querySelector('.system-sheet').hidden = true;
+      frame.querySelector('[data-account-success]').hidden = false;
+      frame.querySelector('a[href="#workspace"]').focus();
+    },
+    'cancel-passkey'(frame) {
+      frame.querySelector('.system-sheet').hidden = true;
+      frame.querySelector('[data-account-success]').hidden = true;
+      frame.querySelector('[data-action="show-sheet"]').focus();
+    },
+    'test-key'(frame) {
+      const key = frame.querySelector('.provider input');
+      const result = frame.querySelector('[data-key-result]');
+      const valid = Boolean(key.value.trim());
+      result.textContent = valid ? '✓ Clé valide · 14 modèles' : 'Saisis une clé pour lancer le test.';
+      result.classList.toggle('ok', valid);
+      result.classList.toggle('warn', !valid);
+    },
+    'sign-in'(frame) {
+      frame.querySelector('[data-sign-in-result]').hidden = false;
+    },
+    'show-qr'(frame) {
+      const panel = frame.querySelector('[data-sign-in-qr]');
+      panel.hidden = !panel.hidden;
+      frame.querySelector('[data-action="show-qr"]').setAttribute('aria-expanded', String(!panel.hidden));
+    },
+    recover(frame) {
+      frame.querySelector('[data-recovery-result]').hidden = false;
+      frame.querySelector('[data-revoked]').hidden = !frame.querySelector('[data-revoke]').checked;
+    },
+  };
+
+  for (const control of document.querySelectorAll('[data-action]')) {
+    control.addEventListener('click', (event) => {
+      event.preventDefault();
+      actions[control.dataset.action](control.closest('.frame'));
+    });
+  }
+</script>
+</body>
+</html>
