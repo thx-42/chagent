@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+
+export function AppShell({
+  rail,
+  sidebar,
+  main,
+  members,
+  tabBar,
+}: {
+  rail: ReactNode;
+  sidebar: ReactNode;
+  main: ReactNode;
+  members?: ReactNode;
+  tabBar: ReactNode;
+}) {
+  return (
+    <div className="flex h-dvh flex-col bg-bg text-ink">
+      <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[64px_240px_minmax(0,1fr)] lg:grid-cols-[64px_240px_minmax(0,1fr)_240px]">
+        <div className="hidden min-h-0 md:block">{rail}</div>
+        <div className="hidden min-h-0 flex-col overflow-y-auto border-r border-line md:flex">
+          {sidebar}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(var(--touch)+env(safe-area-inset-bottom))] md:pb-0">
+          {main}
+        </div>
+        {members === undefined ? null : (
+          <aside
+            aria-label="Membres"
+            className="hidden min-h-0 overflow-y-auto border-l border-line lg:block"
+          >
+            {members}
+          </aside>
+        )}
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        {tabBar}
+      </div>
+    </div>
+  );
+}

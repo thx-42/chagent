@@ -1,0 +1,74 @@
+import { cn } from "../lib/cn.ts";
+
+export type RailWorkspace = {
+  id: string;
+  name: string;
+};
+
+function AgentsIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      className="size-6"
+      aria-hidden="true"
+    >
+      <path fill="currentColor" d="M3 4h1v1h1v1h6V5h1V4h1v9H3Z" />
+      <path
+        fill="currentColor"
+        d="M5 8h1v2H5Zm5 0h1v2h-1ZM5 1h6v1h2v1h1v3h1v5h-2v2h-2v1H8v-2h3v-1h2V4h-1V3h-1V2H5v1H4v1H3v7H1V6h1V3h1V2h2Z"
+      />
+    </svg>
+  );
+}
+
+export function Rail({
+  workspaces,
+  activeWorkspaceId,
+}: {
+  workspaces: readonly RailWorkspace[];
+  activeWorkspaceId?: string;
+}) {
+  return (
+    <nav
+      aria-label="Workspaces"
+      className="flex h-full flex-col items-center gap-3 border-r border-line bg-sunken py-4"
+    >
+      <a
+        href="/agents"
+        aria-label="Agents"
+        title="Agents"
+        className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <AgentsIcon />
+      </a>
+      <span aria-hidden="true" className="w-8 border-t border-line" />
+      {workspaces.map((workspace) => {
+        const active = workspace.id === activeWorkspaceId;
+        return (
+          <a
+            key={workspace.id}
+            href="/"
+            aria-label={workspace.name}
+            title={workspace.name}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              active
+                ? "border-accent bg-accent-soft text-accent"
+                : "border-line bg-human-soft text-human hover:border-accent",
+            )}
+          >
+            {workspace.name.slice(0, 1).toUpperCase()}
+            {active ? (
+              <span
+                aria-hidden="true"
+                className="absolute -left-3 h-8 w-1 rounded-full bg-accent"
+              />
+            ) : null}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}

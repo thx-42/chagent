@@ -1,6 +1,7 @@
 import "./theme/app.css";
+import { RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
-import { App } from "./app.tsx";
+import { router } from "./router.tsx";
 import { applyThemeChoice, readThemeChoice } from "./theme/theme.ts";
 
 applyThemeChoice(
@@ -11,4 +12,4 @@ applyThemeChoice(
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Ajoutez l’élément #root à la page.");
-createRoot(root).render(<App />);
+createRoot(root).render(<RouterProvider router={router} />);
