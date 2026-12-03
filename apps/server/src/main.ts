@@ -16,7 +16,7 @@ const registry = createSecretRegistry();
 const logger = createLogger({ registry });
 
 try {
-  const { listen, dataDir, origin } = parseEnv(process.env);
+  const { listen, dataDir, origin, trustProxy } = parseEnv(process.env);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -29,7 +29,7 @@ try {
   }
   serve(
     {
-      fetch: createApp({ auth, setup }).fetch,
+      fetch: createApp({ auth, setup, trustProxy }).fetch,
       hostname: listen.host,
       port: listen.port,
     },

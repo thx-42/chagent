@@ -46,3 +46,13 @@ test("decodes the vault key without ever quoting it", () => {
   expect(parse).toThrow(/CHAGENT_VAULT_KEY/);
   expect(parse).not.toThrow(/c2hvcnQ/);
 });
+
+test("reads how far to trust the proxy", () => {
+  expect(parseEnv({}).trustProxy).toEqual({ kind: "none" });
+  expect(
+    parseEnv({ CHAGENT_TRUST_PROXY: "x-forwarded-for:2" }).trustProxy,
+  ).toEqual({ kind: "x-forwarded-for", hops: 2 });
+  expect(() => parseEnv({ CHAGENT_TRUST_PROXY: "all" })).toThrow(
+    /CHAGENT_TRUST_PROXY/,
+  );
+});

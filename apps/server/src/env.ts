@@ -44,18 +44,36 @@ const vaultKeySchema = z
   })
   .optional();
 
+export type TrustProxy =
+  | { kind: "none" }
+  | { kind: "cloudflare" }
+  | { kind: "x-forwarded-for"; hops: number };
+
+const trustProxySchema = z
+  .string()
+  .default("none")
+  .transform((value, context): TrustProxy => {
+    if (value === "none" || value === "cloudflare") return { kind: value };
+    const hops = /^x-forwarded-for:([1-9])$/.exec(value)?.[1];
+    if (hops) return { kind: "x-forwarded-for", hops: Number(hops) };
+    context.addIssue({ code: "custom", message: "invalid proxy trust" });
+    return z.NEVER;
+  });
+
 const envSchema = z
   .object({
     CHAGENT_LISTEN: listenSchema,
     CHAGENT_DATA_DIR: z.string().min(1).default(defaultDataDir),
     CHAGENT_ORIGIN: originSchema,
     CHAGENT_VAULT_KEY: vaultKeySchema,
+    CHAGENT_TRUST_PROXY: trustProxySchema,
   })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
     dataDir: resolve(env.CHAGENT_DATA_DIR),
     origin: env.CHAGENT_ORIGIN,
     vaultKey: env.CHAGENT_VAULT_KEY,
+    trustProxy: env.CHAGENT_TRUST_PROXY,
   }));
 
 export type Env = z.infer<typeof envSchema>;
@@ -68,6 +86,8 @@ const help: Record<string, string> = {
     "avec l'URL publique, sans chemin (par exemple https://chagent.exemple.fr)",
   CHAGENT_VAULT_KEY:
     "avec 32 octets en base64 (openssl rand -base64 32), ou retirez-la",
+  CHAGENT_TRUST_PROXY:
+    "avec none, cloudflare ou x-forwarded-for:<n> (n de 1 à 9 proxys de confiance)",
 };
 
 export function parseEnv(source: Record<string, string | undefined>): Env {

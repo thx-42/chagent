@@ -1,15 +1,15 @@
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import {
-  APIError,
-  createAuthMiddleware,
-  getSessionFromCtx,
-} from "better-auth/api";
+import { APIError } from "better-auth/api";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
+import { clientIpHeader } from "../http/client-ip.ts";
+import { passkeyHooks } from "./passkey-hooks.ts";
 import type { RegistrationGate } from "./registration.ts";
+
+const passkeyLimit = { window: 60, max: 20 };
 
 async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
   try {
@@ -77,22 +77,23 @@ export function createAuth(options: {
     // Profile changes go through our own API: a client must not set avatar_path.
     disabledPaths: ["/sign-up/email", "/sign-in/email", "/update-user"],
     telemetry: { enabled: false },
-    advanced: { database: { generateId: newId } },
+    advanced: {
+      database: { generateId: newId },
+      ipAddress: { ipAddressHeaders: [clientIpHeader] },
+    },
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 100,
+      // Read on every page load; it only checks a signed cookie.
+      customRules: { "/get-session": false, "/passkey/*": passkeyLimit },
+    },
     user: {
       additionalFields: {
         handle: { type: "string", unique: true, input: false },
       },
     },
-    hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === "/passkey/verify-registration") {
-          // Sign in the new account, without stacking sessions when a
-          // signed-in user adds a passkey.
-          const session = await getSessionFromCtx(ctx);
-          return { context: { body: { createSession: !session } } };
-        }
-      }),
-    },
+    hooks: { before: passkeyHooks(db) },
     plugins: [registrationPasskey(origin, registration)],
   });
 }

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { RecoveryRequest, SetupRequest } from "@chagent/shared";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { passkey, user } from "../db/schema.ts";
+import { passkey, user, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   createRegistrant,
@@ -27,9 +27,15 @@ type Pending = {
   expiresAt: number;
 };
 
-/** The instance is installed once an account owns a passkey. */
+/**
+ * The instance is installed once an account owns a passkey. A workspace proves it
+ * too, so that losing every passkey can never reopen the installation.
+ */
 export function isInstalled(db: Database | Transaction): boolean {
-  return db.select({ id: passkey.id }).from(passkey).get() !== undefined;
+  return (
+    db.select({ id: passkey.id }).from(passkey).get() !== undefined ||
+    db.select({ id: workspace.id }).from(workspace).get() !== undefined
+  );
 }
 
 function assertNotInstalled(db: Database | Transaction): void {
