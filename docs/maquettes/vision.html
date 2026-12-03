@@ -265,6 +265,54 @@
   .leader-picker { display: flex; align-items: center; gap: var(--s-2); }
   .command { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-2); padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); }
   .settings summary { cursor: pointer; font-weight: 600; }
+  .task-board-frame { position: relative; }
+  .task-board-frame:has(.task-drawer:not([hidden]))::after {
+    content: ""; position: absolute; inset: 0; background: var(--sunken); opacity: .73;
+  }
+  .task-drawer { position: absolute; z-index: 1; inset: 0 0 0 auto; width: 560px; border-left: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+  .task-detail { display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+  .task-detail > header { min-height: auto; padding-block: var(--s-3); }
+  .task-detail > header h3 { font-size: var(--text-md); }
+  .task-scroll { flex: 1; overflow: auto; padding: var(--s-4) var(--s-6); }
+  .task-scroll > section { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .task-detail label > :is(input:not([type]), input[type=date], select) { margin-top: var(--s-1); }
+  .task-title { display: block; font-size: var(--text-xs); }
+  .task-title input { display: block; width: 100%; font-size: var(--text-xl); font-weight: 600; }
+  .task-fields { margin-top: var(--s-3); font-size: var(--text-sm); }
+  .task-fields input[type=date] { padding: var(--s-2); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .task-labels { margin-top: var(--s-2); }
+  .task-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .task-row.spread { justify-content: space-between; }
+  .task-members { margin-block: var(--s-2); } .task-members .person { padding: var(--s-1) var(--s-2); background: var(--bg); border-radius: var(--r-full); }
+  .assign-picker summary { display: inline-block; cursor: pointer; color: var(--accent); font-weight: 600; }
+  .assign-menu { display: grid; width: min(100%, 248px); gap: var(--s-1); margin-top: var(--s-2); padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-hard-sm); background: var(--surface); }
+  .assign-menu input { min-width: 0; }
+  .assign-menu button { text-align: left; }
+  .task-description { font-size: var(--text-sm); }
+  .task-description ul { padding-left: var(--s-6); margin-top: var(--s-1); }
+  .task-detail textarea { width: 100%; font: inherit; resize: vertical; }
+  .task-detail .goal button { width: auto; min-height: auto; }
+  .task-detail input[type=radio], .task-detail progress { accent-color: var(--accent); }
+  .task-trigger { padding: 0; border: 0; background: none; text-align: left; }
+  .task-activity { display: grid; gap: var(--s-3); margin-top: var(--s-2); padding: 0; list-style: none; font-size: var(--text-sm); }
+  .task-activity li > p { margin: var(--s-1) 0 0 var(--s-8); }
+  .task-activity .task-event { margin-left: var(--s-8); padding-left: var(--s-2); border-left: 2px solid var(--line); }
+  .task-question { margin: var(--s-2) 0 0 var(--s-8); background: var(--bg); }
+  .task-question fieldset { margin: 0; padding: 0; border: 0; }
+  .task-question legend { margin-bottom: var(--s-1); font-weight: 600; }
+  .task-compose { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); background: var(--bg); }
+  .task-compose input { flex: 1; min-width: 0; }
+  .task-phone .task-scroll { padding-inline: var(--s-4); }
+  .task-phone .task-fields { grid-template-columns: 1fr; }
+  .task-phone .task-compose button { min-height: var(--touch); }
+  .mcp-official { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
+  .mcp-official .card { margin: 0; background: var(--accent-soft); }
+  .mcp-pane { display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+  .mcp-pane textarea { width: 100%; font-family: var(--font-pixel); font-size: var(--text-xs); resize: vertical; }
+  .mcp-pane label small { margin-top: var(--s-1); }
+  #mcp-add [aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  #mcp-access + .notice { margin-top: var(--s-3); }
+  .mcp-tools summary { padding-block: var(--s-2); cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -300,7 +348,7 @@
   </section>
   <section id="taches">
     <h2 class="section-heading">Tâches</h2>
-    <div class="wide"><div class="frame desktop" data-desktop="taches">
+    <div class="wide"><div class="frame desktop task-board-frame" data-desktop="taches">
       <div class="panel">
         <header class="banner woven"><h3>Tâches</h3><span class="badge">Tableau</span></header>
         <div class="content">
@@ -308,7 +356,12 @@
           <div class="board" data-board></div>
         </div>
       </div>
+      <aside class="task-detail task-drawer" data-task-detail aria-label="Détail de la carte TDAC"></aside>
     </div></div>
+    <details class="notice" id="tdac-rapport">
+      <summary>Rapport TDAC · Itération 4</summary>
+      <p>Le vol et l’hébergement sont renseignés. Le motif du séjour attend la réponse de Teo.</p>
+    </details>
   </section>
   <section id="agenda">
     <h2 class="section-heading">Agenda</h2>
@@ -462,6 +515,10 @@
           <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
         </div>
       </figure>
+      <figure id="detail-tache-mobile">
+        <figcaption>Tâches · détail de la carte</figcaption>
+        <div class="frame phone task-detail task-phone" data-task-detail></div>
+      </figure>
     </div></div>
   </section>
   <section id="computer">
@@ -561,8 +618,8 @@
             <article class="setting-card" id="param-membres"><h5>Membres et invitations</h5>
               <div class="setting-row"><span>Teo · propriétaire</span><button type="button">Inviter</button></div>
             </article>
-            <article class="setting-card" id="param-mcp"><h5>MCP</h5>
-              <div class="setting-row"><span>Bibliothèque · connecté</span><button type="button">Ajouter un serveur</button></div>
+            <article class="setting-card"><h5>MCP</h5>
+              <div class="setting-row"><span>Bibliothèque · connecté</span><a class="wiki" href="#mcp-add">Ajouter un serveur</a></div>
             </article>
           </div>
         </div>
@@ -715,6 +772,92 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
       </div>
     </div></div>
 
+    <h3 class="frame-title" id="param-mcp">MCP</h3>
+    <div class="wide"><div class="frame vision-frame settings">
+      <nav class="settings-nav space-links" data-settings-nav="mcp" aria-label="Paramètres"></nav>
+      <div class="settings-content">
+        <article class="setting-card">
+          <h5>Serveurs connectés</h5>
+          <table class="setting-table">
+            <thead><tr><th>Serveur</th><th>Type</th><th>État</th><th>Outils</th><th>Agents</th><th>Action</th></tr></thead><tbody id="mcp-connected"></tbody>
+          </table>
+        </article>
+        <article class="setting-card" id="mcp-add">
+          <h5>Ajouter un serveur</h5>
+          <div class="space-links task-row" role="tablist" aria-label="Ajouter un serveur">
+            <button type="button" role="tab" id="mcp-catalog-tab" aria-controls="mcp-catalog" aria-selected="true">Catalogue</button>
+            <button type="button" role="tab" id="mcp-custom-tab" aria-controls="mcp-custom" aria-selected="false" tabindex="-1">Personnalisé</button>
+            <button type="button" role="tab" id="mcp-import-tab" aria-controls="mcp-import" aria-selected="false" tabindex="-1">Importer</button>
+          </div>
+          <div class="mcp-pane" id="mcp-catalog" role="tabpanel" aria-labelledby="mcp-catalog-tab">
+            <input type="search" placeholder="Rechercher un serveur MCP…" aria-label="Rechercher un serveur MCP">
+            <h4>Officiels</h4>
+            <div class="mcp-official"><article class="card"><strong>GitHub</strong><span class="badge">officiel</span></article>
+              <article class="card"><strong>Google Workspace</strong><small>Gmail · Agenda · Drive</small><span class="badge">officiel</span></article>
+              <article class="card"><strong>Notion</strong><span class="badge">officiel</span></article>
+              <article class="card"><strong>Linear</strong><span class="badge">officiel</span></article>
+              <article class="card"><strong>Playwright</strong><span class="badge">officiel</span></article></div>
+            <div class="setting-row"><h4>Registre MCP officiel</h4><small><a href="https://registry.modelcontextprotocol.io/">registry.modelcontextprotocol.io</a> · Synchronisé il y a 2 h</small></div>
+            <table class="setting-table">
+              <thead><tr><th>Nom</th><th>Éditeur</th><th>Installation</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Sentry</th><td>Sentry</td><td>Distant</td><td><button type="button" data-install="Sentry">Installer</button></td></tr>
+                <tr><th scope="row">Playwright</th><td>Microsoft</td><td>npm</td><td><button type="button" data-install="Playwright" data-local>Installer</button></td></tr>
+                <tr><th scope="row">Fetch</th><td>Model Context Protocol</td><td>PyPI</td><td><button type="button" data-install="Fetch" data-local>Installer</button></td></tr>
+                <tr><th scope="row">Météo Maison <span class="badge warn">Non vérifié</span></th><td>Atelier Météo</td><td>Image Docker</td><td><button type="button" data-install="Météo Maison" data-local>Installer</button></td></tr>
+              </tbody>
+            </table>
+            <p class="muted">Les serveurs tiers non vérifiés sont signalés.</p>
+          </div>
+          <div class="mcp-pane" id="mcp-custom" role="tabpanel" aria-labelledby="mcp-custom-tab" hidden>
+            <div class="field-grid">
+              <label>Nom <input id="mcp-name" value="Notes de voyage"></label>
+              <label>Type <select id="mcp-type"><option>Distant</option><option>Local</option></select></label>
+            </div>
+            <div class="field-grid" id="mcp-remote-fields">
+              <label>URL <input value="https://notes.exemple.fr/mcp"></label>
+              <label>Authentification <select id="mcp-auth"><option>Aucune</option><option>OAuth</option><option selected>En-tête avec secret du coffre</option></select></label>
+              <label data-mcp-header>Nom de l’en-tête <input value="X-API-Key"></label>
+              <label data-mcp-header>Référence du coffre <input value="{{vault:notes-voyage}}"></label>
+            </div>
+            <div class="field-grid" id="mcp-local-fields" hidden>
+              <label>Commande <input placeholder="Commande du serveur"></label>
+              <label>Arguments <input placeholder="Arguments de lancement"></label>
+              <label>Variables d’environnement <input placeholder="API_TOKEN={{vault:notes-voyage}}"></label>
+              <label>Computer <select><option>arch-01</option><option>minou-01</option></select></label>
+            </div>
+            <div class="task-row"><button type="button" id="mcp-test">Tester la connexion</button><span class="ok" id="mcp-test-result" role="status" hidden>✓ 12 outils trouvés</span></div>
+          </div>
+          <div class="mcp-pane" id="mcp-import" role="tabpanel" aria-labelledby="mcp-import-tab" hidden>
+            <label>Configuration JSON <code>mcpServers</code><small>Claude Desktop, Cursor ou VS Code</small>
+              <textarea rows="9" spellcheck="false" id="mcp-json">{
+  "mcpServers": {
+    "github": { "url": "https://api.githubcopilot.com/mcp/" },
+    "playwright": { "command": "npx", "args": ["@playwright/mcp"] },
+    "notes": { "url": "https://notes.exemple.fr/mcp",
+               "headers": { "X-API-Key": "CLE_EXEMPLE" } }
+  }
+}</textarea>
+            </label>
+            <strong id="mcp-import-preview">3 serveurs détectés · 1 secret à ranger dans le coffre</strong>
+            <div class="task-row" id="mcp-import-options"></div>
+            <div class="task-row"><button type="button" id="mcp-import-button">Importer la sélection</button><span role="status" id="mcp-import-result"></span></div>
+          </div>
+        </article>
+        <article class="setting-card" id="mcp-access">
+          <h5>Accès par agent</h5>
+          <table class="setting-table" id="mcp-matrix"></table>
+          <details class="mcp-tools" open>
+            <summary>GitHub · Liste blanche des outils d’Archiviste</summary>
+            <table class="setting-table">
+              <thead><tr><th>Outil</th><th>Activé</th><th>Permission</th></tr></thead><tbody id="mcp-tools"></tbody>
+            </table>
+          </details>
+        </article>
+        <p class="notice">Recherche d’outils : quand un agent a beaucoup d’outils, il les cherche au lieu de tous les charger.</p>
+      </div>
+    </div></div>
+
     <h3 class="frame-title" id="param-capteurs">Capteurs</h3>
     <div class="wide"><div class="frame vision-frame settings">
       <nav class="settings-nav space-links" data-settings-nav="capteurs" aria-label="Paramètres"></nav>
@@ -761,6 +904,79 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     </div></div>
   </section>
 </main>
+<template id="task-detail">
+  <header class="banner woven"><h3>Détail de la carte</h3><button type="button" data-task-close aria-label="Retour au tableau">×</button></header>
+  <div class="task-scroll">
+    <label class="task-title">Titre <input data-task-title></label>
+    <div class="field-grid task-fields">
+      <label>Colonne <select data-task-lane></select></label>
+      <label>Échéance <input type="date" data-task-due></label>
+    </div>
+    <div class="task-labels task-row" data-tdac><small>Étiquettes</small><span class="badge">Voyage</span><span class="badge">Formalités</span></div>
+    <section>
+      <h4>Assignés</h4>
+      <div class="task-members task-row" data-task-members></div>
+      <details class="assign-picker" open>
+        <summary>+ Assigner</summary>
+        <div class="assign-menu">
+          <input type="search" placeholder="Rechercher un membre…" aria-label="Rechercher un membre">
+          <button type="button" data-assign></button>
+        </div>
+      </details>
+    </section>
+    <section data-tdac>
+      <div class="task-row spread"><h4>Description</h4><button type="button" data-edit-description>Modifier</button></div>
+      <div class="task-description"></div>
+      <textarea rows="4" aria-label="Description Markdown" hidden>Préparer le **formulaire d’arrivée TDAC** avant le départ pour Bangkok.
+- Rassembler les informations du vol et de l’hébergement.
+- Confirmer le motif du séjour avec Teo.</textarea>
+    </section>
+    <section>
+      <h4>Goal</h4>
+      <article class="card goal" data-tdac>
+        <p><strong>Objectif</strong> · Préparer la déclaration d’arrivée en Thaïlande.</p>
+        <p><strong>Critère de réussite</strong> · Tous les champs obligatoires sont vérifiés et le récapitulatif est prêt pour Teo.</p>
+        <div class="task-row"><strong>Responsable</strong> <span data-person="Archiviste"></span><span class="badge">10 itérations</span></div>
+        <div class="progress"><progress value="4" max="10" aria-label="Itérations"></progress><span class="pixel">4/10</span></div>
+        <span class="badge warn" data-goal-status>Besoin d’informations</span>
+        <div class="task-row"><button type="button" data-goal-retry>Relancer un tour</button><a class="wiki" href="#tdac-rapport">Voir le rapport</a></div>
+      </article>
+      <details data-add-goal hidden><summary>+ Ajouter un goal</summary><label>Objectif <input></label></details>
+    </section>
+    <section>
+      <h4>Activité et commentaires</h4>
+      <ol class="task-activity">
+        <li data-tdac><span data-person="Teo"></span> <time class="meta">09:12</time>
+          <p>Le vol est dans l’agenda. J’ajouterai l’adresse de l’hôtel ici.</p></li>
+        <li data-tdac><span data-person="Minou"></span> <time class="meta">09:24</time>
+          <p>J’ai retrouvé la réservation dans la Bibliothèque et transmis l’adresse à Archiviste.</p></li>
+        <li class="task-event muted" data-tdac><time class="meta">09:36</time> · Itération 4 terminée</li>
+        <li class="task-event muted" data-tdac><time class="meta">09:37</time> · Archiviste a passé la carte en Bloqué</li>
+        <li data-tdac><span data-person="Archiviste"></span> <time class="meta">09:38</time>
+          <p>Il me manque le motif du séjour pour terminer le formulaire.</p>
+          <form class="card task-question">
+            <fieldset>
+              <legend>Quel est le motif du séjour ?</legend>
+              <div class="task-row">
+                <label><input type="radio" name="purpose" value="Tourisme" required> Tourisme</label>
+                <label><input type="radio" name="purpose" value="Affaires"> Affaires</label>
+                <label><input type="radio" name="purpose" value="Transit"> Transit</label>
+                <label><input type="radio" name="purpose" value="Autre"> Autre…</label>
+              </div>
+            </fieldset>
+            <input name="other" placeholder="Préciser le motif…" aria-label="Autre motif" hidden>
+            <button type="submit">Répondre</button>
+          </form>
+        </li>
+      </ol>
+    </section>
+  </div>
+  <form class="task-compose task-row">
+    <input name="comment" aria-label="Écrire un commentaire" placeholder="Écrire un commentaire…" required>
+    <button type="button" data-mention aria-label="Mentionner un membre">@</button>
+    <button type="submit">Envoyer</button>
+  </form>
+</template>
 <template id="rail">
   <nav class="rail" aria-label="Agents et workspaces">
     <button class="rail-item" aria-label="Agents" title="Agents"><span data-icon="agents"></span></button>
@@ -893,12 +1109,12 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     ]],
   ];
 
-  function taskCard([title, agent, status, tone, iteration, limit]) {
+  function taskCard([title, agent, status, tone, iteration, limit], lane, index) {
     const badge = status ? '<span class="badge pixel goal-label">GOAL</span>' : '';
     const details = status ? `<span class="badge ${tone}">${status}</span>
       <div class="progress"><progress value="${iteration}" max="${limit}" aria-label="Itérations"></progress><span class="pixel">${iteration}/${limit}</span></div>
       <button type="button">Relancer un tour</button>` : '';
-    return `<article class="card${status ? ' goal' : ''}">${badge}<strong>${title}</strong>${person(agent)}${details}</article>`;
+    return `<article class="card${status ? ' goal' : ''}">${badge}<button type="button" class="task-trigger" data-open-task="${lane}-${index}">${title}</button>${person(agent)}${details}</article>`;
   }
 
   const events = [
@@ -1085,25 +1301,236 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     });
   }
 
+  function renderTaskDescription(output, markdown) {
+    output.replaceChildren();
+    let list;
+    for (const line of markdown.split('\n').filter((line) => line.trim())) {
+      const item = line.startsWith('- ');
+      if (item && !list) list = output.appendChild(document.createElement('ul'));
+      if (!item) list = undefined;
+      const block = (list ?? output).appendChild(document.createElement(item ? 'li' : 'p'));
+      (item ? line.slice(2) : line).split(/(\*\*[^*]+\*\*)/).forEach((part, index) => {
+        if (index % 2) block.appendChild(document.createElement('strong')).textContent = part.slice(2, -2);
+        else block.append(part);
+      });
+    }
+  }
+  function wireTaskComments(detail) {
+    const question = detail.querySelector('.task-question');
+    const other = question.elements.other;
+    question.addEventListener('change', () => {
+      other.hidden = question.elements.purpose.value !== 'Autre';
+      other.required = !other.hidden;
+    });
+    question.addEventListener('submit', (event) => {
+      event.preventDefault();
+      question.textContent = 'Réponse de Teo · ' + (other.hidden ? question.elements.purpose.value : other.value);
+    });
+    const composer = detail.querySelector('.task-compose');
+    const comment = composer.elements.comment;
+    composer.querySelector('[data-mention]').onclick = () => {
+      comment.value += comment.value ? ' @' : '@';
+      comment.focus();
+    };
+    composer.onsubmit = (event) => {
+      event.preventDefault();
+      if (!comment.value.trim()) return;
+      const entry = detail.querySelector('.task-activity').appendChild(document.createElement('li'));
+      entry.innerHTML = person('Teo') + ' <time class="meta">À l’instant</time><p></p>';
+      paintAvatar(entry.querySelector('.avatar'), { seed: '@teo' }, 0);
+      entry.querySelector('p').textContent = comment.value;
+      comment.value = '';
+      entry.scrollIntoView({ block: 'nearest' });
+    };
+  }
+  function wireTaskDetail(detail) {
+    detail.append(document.querySelector('#task-detail').content.cloneNode(true));
+    const find = (selector) => detail.querySelector(selector);
+    const frame = detail.closest('.task-board-frame');
+    const picker = find('.assign-picker'), suggest = find('[data-assign]');
+    const title = find('[data-task-title]'), column = find('[data-task-lane]');
+    column.replaceChildren(...lanes.map(([name]) => new Option(name, name)));
+    detail.querySelectorAll('[data-person]').forEach((slot) => { slot.innerHTML = person(slot.dataset.person); });
+    const show = (laneIndex, cardIndex) => {
+      const [lane, cards] = lanes[laneIndex];
+      const [name, agent] = cards[cardIndex];
+      const tdac = laneIndex === 2 && cardIndex === 0;
+      title.value = name;
+      column.value = lane;
+      find('[data-task-due]').value = tdac ? '2026-12-10' : '';
+      detail.querySelectorAll('[data-tdac]').forEach((part) => { part.hidden = !tdac; });
+      find('[data-add-goal]').hidden = tdac;
+      find('[data-task-members]').innerHTML = (tdac ? ['Archiviste', 'Minou', 'Teo'] : [agent]).map(person).join('');
+      suggest.innerHTML = person(agent === 'Pixel' ? 'Teo' : 'Pixel');
+      suggest.hidden = false;
+      picker.querySelector('input').value = '';
+      picker.open = tdac && Boolean(frame);
+      detail.hidden = false;
+      if (frame) [...frame.children].filter((child) => child !== detail).forEach((child) => { child.inert = true; });
+      detail.querySelectorAll('[data-cat]:empty').forEach((slot, index) => paintAvatar(slot, { seed: slot.dataset.cat }, index));
+      detail.querySelector('.task-scroll').scrollTop = 0;
+    };
+    find('[data-task-close]').onclick = () => {
+      if (!frame) { document.querySelector('#taches-mobile').scrollIntoView(); return; }
+      detail.hidden = true;
+      for (const child of frame.children) child.inert = false;
+      frame.querySelector('[data-open-task="2-0"]').focus({ preventScroll: true });
+    };
+    picker.querySelector('input').oninput = (event) => {
+      suggest.hidden = !suggest.textContent.toLowerCase().includes(event.target.value.trim().toLowerCase());
+    };
+    suggest.onclick = () => {
+      find('[data-task-members]').append(suggest.firstElementChild);
+      suggest.hidden = true;
+      picker.open = false;
+    };
+    const description = find('.task-description'), source = description.nextElementSibling;
+    renderTaskDescription(description, source.value);
+    find('[data-edit-description]').onclick = (event) => {
+      description.hidden = source.hidden;
+      source.hidden = !source.hidden;
+      event.target.textContent = source.hidden ? 'Modifier' : 'Enregistrer';
+      if (source.hidden) renderTaskDescription(description, source.value);
+      else source.focus();
+    };
+    find('[data-goal-retry]').onclick = () => { find('[data-goal-status]').textContent = 'Tour relancé'; };
+    find('a[href="#tdac-rapport"]').onclick = () => { document.querySelector('#tdac-rapport').open = true; };
+    wireTaskComments(detail);
+    const board = frame ?? document.querySelector('#taches-mobile');
+    board.querySelectorAll('[data-open-task]').forEach((button) => {
+      button.onclick = () => {
+        show(...button.dataset.openTask.split('-').map(Number));
+        if (frame) title.focus({ preventScroll: true });
+        else detail.scrollIntoView();
+      };
+    });
+    show(2, 0);
+  }
+  const mcpServers = [
+    ['GitHub', 'agents', 'distant · OAuth', true, 42, [0, 1], 'officiel'],
+    ['Gmail', 'messages', 'distant · OAuth', false, 12, [1], 'Google Workspace · aperçu'],
+    ['Bibliothèque', 'bibliotheque', 'distant · clé <code>{{vault:bibliotheque}}</code>', true, 8, [0, 1, 2], 'interne'],
+    ['Playwright', 'workflows', 'local · dans le computer <code>arch-01</code>', true, 21, [0]],
+  ];
+  const mcpAgents = ['Archiviste', 'Minou', 'Pixel'];
+  function fillMcpAccess() {
+    document.querySelector('#mcp-connected').innerHTML = mcpServers.map(([name, glyph, type, connected, count, access, note]) =>
+      `<tr><th scope="row"><span class="task-row">${icon(glyph)}${name}</span>${note ? `<small>${note}</small>` : ''}</th>
+      <td>${type}</td><td><span class="badge ${connected ? 'ok' : 'warn'}">${connected ? 'Connecté' : 'À reconnecter'}</span></td>
+      <td>${count}</td><td><div class="task-row">${access.map((i) => `<span class="avatar" data-cat="@${mcpAgents[i].toLowerCase()}" role="img" aria-label="${mcpAgents[i]}" title="${mcpAgents[i]}"></span>`).join('')}</div></td>
+      <td><a class="wiki" href="#mcp-access" aria-label="Gérer les accès à ${name}">Gérer</a></td></tr>`).join('');
+    document.querySelector('#mcp-matrix').innerHTML = `<thead><tr><th>Agent</th>${mcpServers.map(([name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+      <tbody>${mcpAgents.map((agent, index) => `<tr><th scope="row">${person(agent)}</th>
+      ${mcpServers.map(([name, , , , , access]) => `<td><input type="checkbox" aria-label="${agent} · ${name}"${access.includes(index) ? ' checked' : ''}></td>`).join('')}</tr>`).join('')}</tbody>`;
+    document.querySelector('#mcp-tools').innerHTML = ['search_repositories', 'create_issue', 'delete_file'].map((tool, selected) =>
+      `<tr><th scope="row"><code>${tool}</code></th><td><label class="switch"><input type="checkbox" role="switch" aria-label="Activer ${tool}"${selected < 2 ? ' checked' : ''}></label></td>
+      <td><select aria-label="Permission · ${tool}">${['Autoriser', 'Demander', 'Refuser'].map((label, index) => `<option${index === selected ? ' selected' : ''}>${label}</option>`).join('')}</select></td></tr>`).join('');
+  }
+  function wireMcpImport() {
+    const source = document.querySelector('#mcp-json');
+    const options = document.querySelector('#mcp-import-options');
+    const preview = document.querySelector('#mcp-import-preview'), result = document.querySelector('#mcp-import-result');
+    const submit = document.querySelector('#mcp-import-button');
+    const update = () => {
+      options.replaceChildren();
+      result.textContent = '';
+      submit.disabled = true;
+      try {
+        const { mcpServers: servers } = JSON.parse(source.value);
+        if (!servers || typeof servers !== 'object' || Array.isArray(servers)) throw new Error('Ajoute un objet « mcpServers ».');
+        for (const name of Object.keys(servers)) {
+          const label = options.appendChild(document.createElement('label'));
+          const check = label.appendChild(document.createElement('input'));
+          check.type = 'checkbox';
+          check.checked = true;
+          label.append(' ' + name);
+        }
+        const count = Object.keys(servers).length;
+        const secrets = Object.values(servers).flatMap((server) =>
+          [...Object.values(server?.headers ?? {}), ...Object.values(server?.env ?? {})],
+        ).filter((value) => typeof value === 'string' && !value.startsWith('{{vault:')).length;
+        preview.textContent = `${count} serveur${count === 1 ? ' détecté' : 's détectés'} · ${secrets} secret${secrets === 1 ? '' : 's'} à ranger dans le coffre`;
+        submit.disabled = count === 0;
+      } catch {
+        preview.textContent = 'Colle un JSON valide contenant un objet « mcpServers ».';
+      }
+    };
+    source.oninput = update;
+    options.onchange = () => { submit.disabled = !options.querySelector(':checked'); };
+    submit.onclick = () => {
+      const count = options.querySelectorAll(':checked').length;
+      result.textContent = `Sélection prête · ${count} serveur${count === 1 ? '' : 's'}`;
+    };
+    update();
+  }
+  function wireMcpTabs() {
+    const tabs = [...document.querySelectorAll('#mcp-add [role="tab"]')];
+    const selectTab = (next) => tabs.forEach((tab) => {
+      const active = tab === next;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+    tabs.forEach((tab, index) => {
+      tab.onclick = () => selectTab(tab);
+      tab.onkeydown = (event) => {
+        const shift = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!shift) return;
+        event.preventDefault();
+        const next = tabs[(index + shift + tabs.length) % tabs.length];
+        selectTab(next);
+        next.focus();
+      };
+    });
+    const type = document.querySelector('#mcp-type');
+    type.onchange = () => {
+      document.querySelector('#mcp-local-fields').hidden = type.value !== 'Local';
+      document.querySelector('#mcp-remote-fields').hidden = type.value === 'Local';
+    };
+    document.querySelector('#mcp-auth').onchange = (event) => {
+      document.querySelectorAll('[data-mcp-header]').forEach((label) => { label.hidden = event.target.selectedIndex !== 2; });
+    };
+    const custom = document.querySelector('#mcp-custom');
+    custom.oninput = () => { document.querySelector('#mcp-test-result').hidden = true; };
+    document.querySelector('#mcp-test').onclick = () => { document.querySelector('#mcp-test-result').hidden = false; };
+    const search = document.querySelector('#mcp-catalog input');
+    search.oninput = () => document.querySelectorAll('.mcp-official .card, #mcp-catalog tbody tr').forEach((item) => {
+      item.hidden = !item.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+    });
+    document.querySelectorAll('[data-install]').forEach((button) => {
+      button.onclick = () => {
+        selectTab(tabs[1]);
+        document.querySelector('#mcp-name').value = button.dataset.install;
+        type.value = button.hasAttribute('data-local') ? 'Local' : 'Distant';
+        type.onchange();
+        document.querySelector('#mcp-test-result').hidden = true;
+        document.querySelector('#mcp-name').focus();
+      };
+    });
+  }
   fillNavigation();
   fillSettings();
   fillComputer();
   wireComputer();
   fillCalendar();
   document.querySelectorAll('[data-board]').forEach((board) => {
-    board.innerHTML = lanes.map(([title, cards]) => `<section class="lane"><h4>${title}<span class="badge pixel">${cards.length}</span></h4>
-      ${cards.map(taskCard).join('')}</section>`).join('');
+    board.innerHTML = lanes.map(([title, cards], lane) => `<section class="lane"><h4>${title}<span class="badge pixel">${cards.length}</span></h4>
+      ${cards.map((card, index) => taskCard(card, lane, index)).join('')}</section>`).join('');
   });
   const note = document.querySelector('#note');
   document.querySelectorAll('[data-note]').forEach((slot) => slot.append(note.content.cloneNode(true)));
 
+  fillMcpAccess();
   const { paintAvatar } = window.chagentAvatars;
   document.querySelectorAll('[data-cat]').forEach((slot, index) => {
     if (slot.hasAttribute('data-writing')) slot.classList.add('is-writing');
     paintAvatar(slot, { seed: slot.dataset.cat }, index);
   });
 
+  document.querySelectorAll('[data-task-detail]').forEach(wireTaskDetail);
   wireSettings(paintAvatar);
+  wireMcpTabs();
+  wireMcpImport();
 
   const theme = document.querySelector('#theme');
   const settingsTheme = document.querySelector('#settings-theme');

@@ -103,3 +103,30 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   est l'agent principal (il répond donc à chaque message). Un espace « Agents » transversal liste
   tous les agents et les MP. Aucun nouveau mécanisme : mêmes fils, mêmes runs.
 - **Raison** : tout reste rattaché à un workspace (charpente § 2) pour presque aucun code de plus.
+
+## D-014 · Connecter des MCP : registre officiel, import JSON, serveurs personnalisés (2026-12-03, pour la tranche 4)
+- **Contexte** : Teo veut donner des accès à ses agents (Gmail, GitHub…), en important beaucoup de
+  MCP d'un coup, et pouvoir ajouter les siens.
+- **Décision** :
+  - **Catalogue** : le **registre MCP officiel** (`registry.modelcontextprotocol.io`, API REST v0.1
+    publique, fichiers `server.json` qui décrivent les installations `remotes` et `packages` npm,
+    PyPI ou OCI, avec leurs variables et en-têtes). chagent en garde une copie locale synchronisée
+    (la doc du registre demande aux hôtes de ne pas l'interroger en direct à chaque recherche).
+    Au-dessus, une courte liste **d'officiels** maintenue par nous (GitHub, Google Workspace,
+    Notion, Linear, Playwright…), car le registre contient beaucoup d'entrées tierces.
+  - **Import en masse** : coller un bloc `mcpServers` au format Claude Desktop, Cursor ou VS Code ;
+    les secrets détectés partent au coffre et sont remplacés par des références.
+  - **Personnalisé** : serveur distant (URL ; aucune auth, OAuth, ou en-tête avec `{{vault:…}}`) ou
+    local (commande, arguments, variables).
+  - **Exécution** : les serveurs distants sont appelés par le serveur chagent (SDK MCP officiel,
+    client HTTP avec OAuth) ; les serveurs locaux (npm, PyPI, image) tournent **dans le computer**
+    de l'agent, jamais dans le serveur (seul le spawner parle à Docker).
+  - **Accès** : serveurs attribués par agent (zone de pouvoir), liste blanche d'outils, chaque appel
+    passe par `authorize()` ; recherche d'outils quand ils sont nombreux.
+- **Écartés comme dépendance par défaut** : Docker MCP Gateway (MIT, mais encore en bêta et il
+  parlerait à Docker en dehors du spawner ; son catalogue d'images reste une source d'import
+  possible) ; agrégateurs hébergés (Composio, Smithery, Pipedream) : comptes tiers et
+  données qui transitent chez eux. Ils restent branchables comme serveurs distants personnalisés.
+- **Exemples officiels vérifiés** : Gmail et les autres produits Google Workspace ont des serveurs MCP
+  distants officiels (OAuth, en aperçu public depuis mai 2026, client OAuth à créer dans son propre
+  projet Google Cloud) ; GitHub a un serveur distant officiel.
