@@ -1,3 +1,4 @@
+import { meSchema } from "@chagent/shared";
 import {
   createRootRoute,
   createRoute,
@@ -11,6 +12,10 @@ import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
+import { api } from "./lib/api.ts";
+import { AgentWaitPage } from "./onboarding/agent-wait-page.tsx";
+import { ProvidersPage } from "./onboarding/providers-page.tsx";
+import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { AppShell } from "./shell/app-shell.tsx";
 import { Rail } from "./shell/rail.tsx";
 import { TabBar } from "./shell/tab-bar.tsx";
@@ -133,6 +138,10 @@ const appRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/",
+  beforeLoad: async () => {
+    const me = await api("/api/me", meSchema);
+    if (me.workspaces.length === 0) throw redirect({ to: "/bienvenue" });
+  },
   component: RoomsPage,
 });
 
@@ -152,6 +161,35 @@ const moiRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/moi",
   component: MePage,
+});
+
+/** First-run screens: session required, but no app shell around them. */
+const onboardingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "onboarding",
+  beforeLoad: async () => {
+    const session = await authClient.getSession();
+    if (!session.data) throw redirect({ to: "/connexion" });
+  },
+  component: () => <Outlet />,
+});
+
+const workspaceRoute = createRoute({
+  getParentRoute: () => onboardingRoute,
+  path: "/bienvenue",
+  component: WorkspacePage,
+});
+
+const providersRoute = createRoute({
+  getParentRoute: () => onboardingRoute,
+  path: "/bienvenue/$workspaceId/fournisseurs",
+  component: ProvidersPage,
+});
+
+const agentRoute = createRoute({
+  getParentRoute: () => onboardingRoute,
+  path: "/bienvenue/$workspaceId/agent",
+  component: AgentWaitPage,
 });
 
 const installationRoute = createRoute({
@@ -174,6 +212,7 @@ const loginRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   appRoute.addChildren([indexRoute, messagesRoute, agentsRoute, moiRoute]),
+  onboardingRoute.addChildren([workspaceRoute, providersRoute, agentRoute]),
   installationRoute,
   recoveryRoute,
   loginRoute,

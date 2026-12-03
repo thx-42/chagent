@@ -73,7 +73,7 @@ function AccountStep({ token }: { token: string }) {
         displayName: name,
       });
       await addThisDevicePasskey(context, "Passkey principale");
-      window.location.assign("/");
+      window.location.assign("/bienvenue");
     } catch (failure) {
       setError(errorText(failure));
       setBusy(false);
