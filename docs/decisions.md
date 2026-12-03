@@ -130,3 +130,29 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Exemples officiels vérifiés** : Gmail et les autres produits Google Workspace ont des serveurs MCP
   distants officiels (OAuth, en aperçu public depuis mai 2026, client OAuth à créer dans son propre
   projet Google Cloud) ; GitHub a un serveur distant officiel.
+
+## D-015 · L'agent chef gère ses subordonnés (2026-12-03, pour la tranche « hiérarchie »)
+- **Contexte** : Teo veut que l'agent principal, juste sous lui, crée, modifie et supprime les
+  agents placés sous lui.
+- **Décision** : capacité `manage_reports` accordée par un humain (zone de pouvoir). Périmètre :
+  les agents dont la chaîne `reports_to` mène au chef. Leur pouvoir doit rester inclus dans celui
+  du chef ; il ne modifie jamais sa propre zone de pouvoir ni celle de son chef. Chaque action
+  passe par `authorize()` (approbation par défaut, réglable jusqu'à « tout accepter »), est
+  journalisée et réversible (le `.md` précédent est gardé).
+- **Raison** : délégation réelle sans escalade de privilèges ; cohérent avec la règle
+  « un agent ne modifie jamais sa zone de pouvoir ».
+
+## D-016 · Mémoire injectée, bibliothèque consultée (2026-12-03)
+- **Décision** : deux systèmes distincts (charpente § 3 bis). Mémoire bornée en tokens et injectée ;
+  bibliothèque en Markdown au format Obsidian, consultée par outils, indexée par SQLite FTS5
+  (inclus dans SQLite, aucune dépendance).
+- **Raison** : le prompt reste petit et stable ; le savoir long ne coûte que quand on le cherche.
+  Le format Obsidian rend la bibliothèque lisible et modifiable hors de chagent.
+
+## D-017 · Logos des services : SVG Logos via Iconify (2026-12-03)
+- **Décision** : `@iconify-json/logos` (CC0, ~2 300 logos officiels en couleur, dont Gmail, GitHub,
+  OpenAI, Slack, Playwright). Seules les icônes utilisées sont embarquées (import à la compilation
+  ou servies à la demande, le jeu complet pèse 8,8 Mo). Repli : l'icône déclarée dans le
+  `server.json` du registre MCP, puis une icône pixel maison.
+- **Écarté** : Simple Icons seul (CC0, monochrome) : OpenAI, Slack et Playwright en ont été retirés à
+  la demande des marques.

@@ -142,6 +142,35 @@
   .org-node { position: absolute; display: flex; align-items: center; gap: var(--s-2); width: 152px; min-height: 64px; padding: var(--s-3); transform: translate(-50%, -50%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-hard-sm); }
   .org-node small { display: block; }
   .org .urgent { position: absolute; top: 41%; left: 17%; }
+  .org-layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; flex: 1; }
+  .org-layout .org { width: 100%; }
+  #org-minou { width: 184px; text-align: left; }
+  .org-node[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .org-node.proposed { border: 2px dashed var(--muted); box-shadow: none; }
+  .org .proposal-link { stroke-dasharray: 4 5; }
+  .org-details { display: grid; align-content: start; gap: var(--s-4); padding: var(--s-4); background: var(--bg); border-left: 1px solid var(--line); }
+  .org-details fieldset { margin: 0; padding: var(--s-2); border: 1px solid var(--line); }
+  .org-details .switch + .switch { margin-top: var(--s-2); }
+  .chief-inbox { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-4); }
+  .chief-inbox > div, .chief-queue { display: grid; align-content: start; gap: var(--s-3); }
+  .chief-card { gap: var(--s-3); border-left: 3px solid var(--accent); }
+  .chief-card.removal { border-left-color: var(--danger); }
+  .chief-card h4 { font-size: var(--text-md); }
+  .chief-profile { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
+  .chief-profile .woven { height: 68px; }
+  .chief-identity { position: relative; display: flex; align-items: flex-end; gap: var(--s-3); margin-top: -24px; padding: 0 var(--s-3) var(--s-3); }
+  .chief-identity .avatar { --avatar-size: 56px; border: 3px solid var(--bg); border-radius: var(--r-full); }
+  .chief-power { list-style: none; padding: 0; }
+  .chief-power li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-2); padding-block: var(--s-1); border-bottom: 1px solid var(--line); }
+  .chief-card pre { margin: var(--s-2) 0 0; padding: var(--s-2); background: var(--sunken); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chief-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .chief-actions .approve { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .chief-actions .danger { border-color: var(--danger); }
+  .chief-edit { display: grid; gap: var(--s-2); }
+  .chief-edit input[type="number"] { width: 6ch; }
+  .chief-diff { width: 100%; text-align: left; }
+  .chief-diff td, .chief-diff th { padding: var(--s-1); }
+
   .phones { display: flex; flex-wrap: wrap; gap: var(--s-6); }
   .phones figcaption { margin-bottom: var(--s-2); font-weight: 600; }
   .phone { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; }
@@ -313,6 +342,34 @@
   #mcp-add [aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
   #mcp-access + .notice { margin-top: var(--s-3); }
   .mcp-tools summary { padding-block: var(--s-2); cursor: pointer; font-weight: 600; }
+  .brand-label { display: inline-flex; align-items: center; gap: var(--s-2); vertical-align: middle; }
+  .brand-icon { display: inline-grid; place-items: center; width: var(--brand-size); height: var(--brand-size); flex: none; vertical-align: middle; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .brand-icon svg { width: 76%; height: 76%; color: var(--ink); fill: currentColor; }
+  .brand-icon:is([data-mark="github"], [data-mark="linear"], [data-mark="sentry"]) { color-scheme: light; }
+  .brand-icon[data-mark="linear"] svg { width: 90%; }
+  .brand-services { display: grid; gap: var(--s-1); }
+  .memory-intro { margin: var(--s-3) var(--s-4); background: var(--bg); }
+  .memory-grid { flex: 1; display: grid; grid-template-columns: 164px minmax(0, 1fr) 244px; min-height: 0; }
+  .memory-scope, .memory-main, .memory-preview { min-width: 0; overflow: auto; }
+  .memory-scope button { width: 100%; text-align: left; margin-bottom: var(--s-2); }
+  .memory-scope small { display: block; }
+  .memory-main, .memory-preview { padding: var(--s-4); }
+  .memory-preview { border-left: 1px solid var(--line); background: var(--bg); }
+  .memory-preview label { display: grid; gap: var(--s-1); margin-top: var(--s-3); font-size: var(--text-sm); }
+  .memory-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); font-size: var(--text-xs); }
+  .memory-budget { display: grid; gap: var(--s-1); margin: var(--s-3) 0; font-size: var(--text-sm); }
+  .memory-budget progress { width: 100%; accent-color: var(--accent); }
+  .memory-filter { display: flex; align-items: center; gap: var(--s-2); font-size: var(--text-sm); }
+  .memory-list { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+  .memory-list h5 { margin: 0 0 var(--s-1); color: var(--muted); font-size: var(--text-xs); }
+  .memory-entry { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-sm); }
+  .memory-source { max-width: min(440px, 90vw); padding: var(--s-4); color: var(--ink); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-hard); }
+  .memory-source p { margin-block: var(--s-3); }
+  .memory-entry + .memory-entry { margin-top: var(--s-2); }
+  .memory-entry small .person { font-size: inherit; gap: var(--s-1); }
+  .memory-entry small .avatar { --avatar-size: var(--s-4); }
+  .memory-entry button { padding: var(--s-1) var(--s-2); font-size: var(--text-xs); }
+  .phone .memory-entry button, .phone .memory-filter select { min-height: var(--touch); }
 </style>
 </head>
 <body>
@@ -415,6 +472,31 @@
       </div>
     </div></div>
   </section>
+  <section id="memoire">
+    <h2 class="section-heading">Mémoire</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="memoire">
+      <div class="panel">
+        <header class="banner woven"><h3>Mémoire</h3></header>
+        <p class="notice memory-intro">La mémoire est courte et injectée dans le prompt de l'agent. Les connaissances longues vont dans la <a class="wiki" href="#bibliotheque">Bibliothèque</a>.</p>
+        <div class="memory-grid">
+          <nav class="shelf memory-scope" aria-label="Mémoires">
+            <button type="button" class="selected" data-memory-scope="global" aria-pressed="true">Mémoire globale<small>Partagée par tous les agents</small></button>
+            <h4>Agents</h4>
+            <button type="button" data-memory-scope="Minou" aria-pressed="false"><span data-person="Minou"></span></button>
+            <button type="button" id="memoire-archiviste" data-memory-scope="Archiviste" aria-pressed="false"><span data-person="Archiviste"></span></button>
+            <button type="button" data-memory-scope="Pixel" aria-pressed="false"><span data-person="Pixel"></span></button>
+          </nav>
+          <div class="memory-main" data-memory-view></div>
+          <aside class="memory-preview">
+            <h4>Que voit l'agent ?</h4>
+            <label>Agent <select id="memory-agent"><option>Minou</option><option selected>Archiviste</option><option>Pixel</option></select></label>
+            <pre class="pixel" id="memory-prompt" aria-label="Extrait du bloc de mémoire injecté"></pre>
+            <small>Aperçu tronqué</small>
+          </aside>
+        </div>
+      </div>
+    </div></div>
+  </section>
   <section id="workflows">
     <h2 class="section-heading">Workflows</h2>
     <div class="wide"><div class="frame desktop" data-desktop="workflows">
@@ -431,7 +513,7 @@
               <label class="switch"><input type="checkbox" role="switch" checked> Actif</label>
             </div>
             <ol class="blocks">
-              <li><strong>Déclencheur</strong>Nouveau mail <span class="badge pixel">IMAP</span> <span class="badge warn">contenu externe : en quarantaine</span></li>
+              <li><strong>Déclencheur</strong><span class="brand-label"><span data-brand="gmail" data-size="22"></span>Nouveau mail Gmail</span> <span class="badge pixel">IMAP</span> <span class="badge warn">contenu externe : en quarantaine</span></li>
               <li><strong>Condition</strong>Contient un billet d’avion</li>
               <li><strong>Agent</strong><span class="person"><span class="avatar" data-cat="@archiviste"></span><span>Archiviste : prépare les formalités d’entrée</span></span></li>
               <li><strong>Action</strong>M’envoyer le PDF et un compte rendu</li>
@@ -457,19 +539,128 @@
     <div class="wide"><div class="frame desktop" data-desktop="organigramme">
       <div class="panel">
         <header class="banner woven"><h3>Organigramme</h3></header>
-        <div class="content">
-          <figure class="org" aria-label="Teo supervise Minou, qui supervise Archiviste et Pixel. Archiviste peut joindre Teo en urgence.">
-            <svg class="lines" viewBox="0 0 820 480" aria-hidden="true">
-              <path d="M410 102v86m0 64v54H205v46m205-46h205v46"/>
-              <path class="direct" d="M205 352V70h129m-9-5 9 5-9 5"/>
-            </svg>
-            <div class="org-node" style="left:50%;top:70px"><span class="avatar" data-cat="@teo"></span><div><strong>Teo</strong><small>Humain</small></div></div>
-            <div class="org-node" style="left:50%;top:220px"><span class="avatar" data-cat="@minou"></span><div><strong>Minou</strong><small>Agent · chef</small></div></div>
-            <div class="org-node" style="left:25%;top:384px"><span class="avatar" data-cat="@archiviste"></span><div><strong>Archiviste</strong><small>Agent</small></div></div>
-            <div class="org-node" style="left:75%;top:384px"><span class="avatar" data-cat="@pixel"></span><div><strong>Pixel</strong><small>Agent</small></div></div>
-            <span class="badge urgent">Urgent</span>
-          </figure>
-          <div class="legend"><span class="badge">Trait plein · lien hiérarchique</span><span class="badge">Pointillé · ligne directe</span></div>
+        <div class="org-layout">
+          <div class="content">
+            <figure class="org" aria-label="Hiérarchie de Maison">
+              <svg class="lines" viewBox="0 0 650 480" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M325 102v86m0 64v54H117v46m208-46v46"/>
+                <path class="proposal-link" id="translator-link" d="M325 306h208v46"/>
+                <path class="direct" d="M117 352V70h128m-9-5 9 5-9 5"/>
+              </svg>
+              <div class="org-node" style="left:50%;top:70px"><span class="avatar" data-cat="@teo"></span><div><strong>Teo</strong><small>Humain</small></div></div>
+              <button type="button" class="org-node" id="org-minou" aria-expanded="true" aria-controls="minou-details" style="left:50%;top:220px">
+                <span class="avatar" data-cat="@minou"></span><span>Minou <small class="badge" id="chief-count">chef · gère 2 agents</small></span>
+              </button>
+              <div class="org-node" style="left:18%;top:384px"><span class="avatar" data-cat="@archiviste"></span><div><strong>Archiviste</strong><small>Agent</small></div></div>
+              <div class="org-node" style="left:50%;top:384px"><span class="avatar" data-cat="@pixel"></span><div><strong>Pixel</strong><small>Agent</small></div></div>
+              <a class="org-node proposed" id="translator-node" href="#creation-traducteur" style="left:82%;top:384px">
+                <span class="avatar" data-cat="@traducteur"></span><span><strong>Traducteur</strong><small id="translator-state">(proposé par Minou)</small></span>
+              </a>
+              <span class="badge urgent" style="left:9%">Urgent</span>
+            </figure>
+            <div class="legend"><span class="badge">Trait plein · lien hiérarchique</span><span class="badge">Pointillé roux · ligne directe vers Teo</span><span class="badge">Pointillé gris · proposition</span></div>
+          </div>
+          <aside class="org-details" id="minou-details" aria-labelledby="minou-details-title">
+            <h4 id="minou-details-title" class="person"><span class="avatar" data-cat="@minou"></span>Minou</h4>
+            <p><strong>Rend compte à :</strong> Teo</p>
+            <p><strong>Peut gérer :</strong> <span id="chief-reports">Archiviste, Pixel</span></p>
+            <p><strong>Limites :</strong> leurs permissions restent incluses dans celles de Minou. Minou ne modifie ni sa propre zone de pouvoir ni la tienne.</p>
+            <fieldset>
+              <legend>Approbation requise pour :</legend>
+              <label class="switch"><input type="checkbox" role="switch" checked> Créer</label>
+              <label class="switch"><input type="checkbox" role="switch" checked> Modifier</label>
+              <label class="switch"><input type="checkbox" role="switch" checked> Supprimer</label>
+            </fieldset>
+            <div>
+              <h4>Historique des changements</h4>
+              <p>Minou a modifié le budget de Pixel : 50 → 30 · <time datetime="2026-12-02">2 déc.</time> · <button type="button" id="undo-pixel-budget">Annuler</button></p>
+              <p class="ok" id="pixel-undo-result" role="status"></p>
+            </div>
+            <a class="wiki" href="#param-minou">Paramètres de Minou</a>
+          </aside>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section id="agent-chef">
+    <h2 class="section-heading">Agent chef</h2>
+    <div class="wide"><div class="frame desktop" data-desktop="agent-chef">
+      <div class="panel">
+        <header class="banner woven"><div><small>Message privé</small><h3>Minou</h3></div><span class="badge pixel">AGENT</span></header>
+        <div class="content chief-inbox">
+          <div>
+            <article>
+              <strong class="person"><span class="avatar" data-cat="@minou"></span>Minou</strong> <time class="meta">10:42</time>
+              <p>Je crée un agent Traducteur pour les documents en thaï.</p>
+            </article>
+            <article class="setting-card chief-card" id="creation-traducteur">
+              <h4>Minou veut créer un agent</h4>
+              <div class="chief-profile">
+                <div class="woven"></div>
+                <div class="chief-identity"><span class="avatar" data-cat="@traducteur"></span><div><strong>Traducteur</strong><br><code>@traducteur</code></div></div>
+              </div>
+              <p><strong>Rend compte à :</strong> Minou</p>
+              <h5>Zone de pouvoir proposée</h5>
+              <ul class="chief-power">
+                <li><span>Modèle · <code>deepseek-v4.1-flash</code></span><small class="ok">✓ inclus dans le pouvoir de Minou</small></li>
+                <li><span>MCP Bibliothèque · lecture</span><small class="ok">✓ inclus dans le pouvoir de Minou</small></li>
+                <li><span>Pas de computer</span><small class="ok">✓ inclus dans le pouvoir de Minou</small></li>
+                <li><span>Budget · <span data-chief-budget>30</span></span><small class="ok">✓ inclus dans le pouvoir de Minou</small></li>
+                <li class="danger"><s>Accès Gmail : refusé, Minou ne l’a pas</s></li>
+              </ul>
+              <details>
+                <summary>Aperçu de <code>traducteur.md</code></summary>
+                <pre><code>---
+handle: traducteur
+name: Traducteur
+reports_to: minou
+model: deepseek-v4.1-flash
+mcp: { bibliothèque: lecture }
+computer: null
+budget: <span data-chief-budget>30</span>
+---
+Traduis en français les documents rédigés en thaï.</code></pre>
+              </details>
+              <div class="chief-actions">
+                <button type="button" class="approve" data-chief-decision="created">Approuver</button>
+                <button type="button" data-chief-edit aria-expanded="false" aria-controls="edit-translator">Modifier avant d’approuver</button>
+                <button type="button" data-chief-decision="refused">Refuser</button>
+              </div>
+              <form class="chief-edit" id="edit-translator" hidden>
+                <label>Budget d’appels <input name="budget" type="number" min="0" max="30" value="30" required></label>
+                <div><button type="submit">Appliquer les modifications</button></div>
+              </form>
+              <p data-chief-status role="status" hidden></p>
+            </article>
+          </div>
+          <aside class="chief-queue" aria-label="Autres demandes de Minou">
+            <article class="setting-card chief-card">
+              <h4>Minou veut modifier Pixel</h4>
+              <table class="chief-diff">
+                <thead><tr><th scope="col">Champ</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Budget</th><td><del>50</del></td><td class="ok"><ins data-chief-budget>30</ins></td></tr>
+                  <tr><th scope="row">Skill</th><td>Aucun</td><td class="ok"><ins><code>recherche-web</code></ins></td></tr>
+                </tbody>
+              </table>
+              <div class="chief-actions">
+                <button type="button" class="approve" data-chief-decision="modified">Approuver</button>
+                <button type="button" data-chief-edit aria-expanded="false" aria-controls="edit-pixel">Modifier avant d’approuver</button>
+                <button type="button" data-chief-decision="refused">Refuser</button>
+              </div>
+              <form class="chief-edit" id="edit-pixel" hidden>
+                <label>Budget d’appels <input name="budget" type="number" min="0" max="30" value="30" required></label>
+                <div><button type="submit">Appliquer les modifications</button></div>
+              </form>
+              <p data-chief-status role="status" hidden></p>
+            </article>
+            <article class="setting-card chief-card removal">
+              <h4>Minou veut supprimer Ancien-Veilleur</h4>
+              <p>Sa mémoire et ses notes seront archivées</p>
+              <div class="chief-actions"><button type="button" class="danger" data-chief-decision="deleted">Supprimer</button></div>
+              <p data-chief-status role="status" hidden></p>
+            </article>
+          </aside>
         </div>
       </div>
     </div></div>
@@ -497,6 +688,17 @@
             <a class="back" href="#navigation">‹ Salons / Bibliothèque</a>
             <header class="banner woven"><div><small>Maison · Voyages</small><h3>Bibliothèque</h3></div></header>
             <article class="note" data-note></article>
+          </div>
+          <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
+        </div>
+      </figure>
+      <figure id="memoire-mobile">
+        <figcaption>Mémoire · souvenirs</figcaption>
+        <div class="frame phone">
+          <div class="panel">
+            <a class="back" href="#navigation">‹ Salons / Mémoire</a>
+            <header class="banner woven"><div><small>Maison</small><h3>Mémoire</h3></div></header>
+            <div class="content" data-memory-view></div>
           </div>
           <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
         </div>
@@ -619,7 +821,7 @@
               <div class="setting-row"><span>Teo · propriétaire</span><button type="button">Inviter</button></div>
             </article>
             <article class="setting-card"><h5>MCP</h5>
-              <div class="setting-row"><span>Bibliothèque · connecté</span><a class="wiki" href="#mcp-add">Ajouter un serveur</a></div>
+              <div class="setting-row"><span class="brand-label"><span data-brand="bibliotheque" data-size="22"></span>Bibliothèque · connecté</span><a class="wiki" href="#mcp-add">Ajouter un serveur</a></div>
             </article>
           </div>
         </div>
@@ -633,24 +835,24 @@
         <div class="settings-heading"><h4>Fournisseurs</h4><button type="button">+ Ajouter</button></div>
         <div class="setting-grid">
           <article class="setting-card">
-            <div class="setting-row"><h5>Claude</h5><span class="badge ok">Connecté · Max</span></div>
+            <div class="setting-row"><h5><span class="brand-label"><span data-brand="claude" data-size="28"></span>Claude</span></h5><span class="badge ok">Connecté · Max</span></div>
             <p class="muted">Abonnement via le CLI officiel Claude Code</p>
             <div class="quota"><span>Session 5 h</span><code>62 %</code><progress max="100" value="62" aria-label="Quota session Claude utilisé"></progress><small>Réinitialisation aujourd’hui à 17:00</small></div>
             <div class="quota"><span>Semaine</span><code>31 %</code><progress max="100" value="31" aria-label="Quota hebdomadaire Claude utilisé"></progress><small>Réinitialisation lundi à 09:00</small></div>
           </article>
           <article class="setting-card">
-            <div class="setting-row"><h5>Codex</h5><span class="badge ok">Connecté · ChatGPT Plus</span></div>
+            <div class="setting-row"><h5><span class="brand-label"><span data-brand="openai" data-size="28"></span>Codex</span></h5><span class="badge ok">Connecté · ChatGPT Plus</span></div>
             <p class="muted">Abonnement via le CLI officiel Codex</p>
             <div class="quota"><span>Session 5 h</span><code>24 %</code><progress max="100" value="24" aria-label="Quota session Codex utilisé"></progress><small>Réinitialisation aujourd’hui à 18:30</small></div>
           </article>
-          <article class="setting-card"><div class="setting-row"><h5>OpenCode Go</h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:opencode-go}}</code></p></article>
-          <article class="setting-card"><div class="setting-row"><h5>DeepSeek</h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:deepseek}}</code></p><p>Crédit restant · <code>8,40 $ US</code></p></article>
+          <article class="setting-card"><div class="setting-row"><h5><span class="brand-label"><span data-brand="opencode-go" data-size="28"></span>OpenCode Go</span></h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:opencode-go}}</code></p></article>
+          <article class="setting-card"><div class="setting-row"><h5><span class="brand-label"><span data-brand="deepseek" data-size="28"></span>DeepSeek</span></h5><span class="badge ok">Connecté</span></div><p>Clé API · <code>{{vault:deepseek}}</code></p><p>Crédit restant · <code>8,40 $ US</code></p></article>
         </div>
         <article class="setting-card">
           <div class="setting-row"><h5>Catalogue de modèles</h5><small>Source · models.dev · mis à jour le 11 décembre 2026 à 09:20</small></div>
           <table class="setting-table"><thead><tr><th>Modèle</th><th>Fournisseur</th></tr></thead><tbody>
-            <tr><td>Claude Sonnet</td><td>Claude</td></tr><tr><td>GPT-5.2-Codex</td><td>Codex</td></tr>
-            <tr><td>DeepSeek V4.1 Flash</td><td>OpenCode Go</td></tr><tr><td>DeepSeek Chat</td><td>DeepSeek</td></tr>
+            <tr><td>Claude Sonnet</td><td><span class="brand-label"><span data-brand="claude" data-size="20"></span>Claude</span></td></tr><tr><td>GPT-5.2-Codex</td><td><span class="brand-label"><span data-brand="openai" data-size="20"></span>Codex</span></td></tr>
+            <tr><td>DeepSeek V4.1 Flash</td><td><span class="brand-label"><span data-brand="opencode-go" data-size="20"></span>OpenCode Go</span></td></tr><tr><td>DeepSeek Chat</td><td><span class="brand-label"><span data-brand="deepseek" data-size="20"></span>DeepSeek</span></td></tr>
           </tbody></table>
         </article>
       </div>
@@ -685,6 +887,7 @@
       <nav class="settings-nav space-links" data-settings-nav="agents" aria-label="Paramètres"></nav>
       <div class="settings-content">
         <div class="settings-heading"><h4 class="leader-picker"><span class="avatar" data-cat="@archiviste"></span>Archiviste</h4><code>@archiviste</code></div>
+        <p><a class="wiki" href="#memoire-archiviste">Mémoire d'Archiviste (14)</a></p>
         <div class="setting-grid">
           <article class="setting-card">
             <div class="setting-row"><h5>Zone de pouvoir</h5><span class="badge warn">modifiable par un humain seulement</span></div>
@@ -701,6 +904,7 @@
               <label>Budget d’appels <input type="number" min="0" value="90"></label>
               <label>Budget des workers <input type="number" min="0" value="50"></label>
             </div>
+            <p><strong>Géré par :</strong> <span id="archiviste-manager">Minou (chef)</span></p>
             <label>Heartbeat <input value="Toutes les 30 min, de 8:00 à 22:00"></label>
             <div class="field-grid">
               <label>Clé SSH · empreinte publique <input readonly value="SHA256:7p4nKq…jR3E"></label>
@@ -719,6 +923,11 @@ Classe les notes et les documents du workspace.
 Demande les informations manquantes avant de finaliser un dossier. Consigne les décisions dans la Bibliothèque.</textarea>
           </article>
         </div>
+        <article class="setting-card" id="param-minou">
+          <div class="setting-row"><h5 class="person"><span class="avatar" data-cat="@minou"></span>Minou</h5><code>@minou</code></div>
+          <div class="setting-row"><h5>Zone de pouvoir</h5><span class="badge warn">modifiable par un humain seulement</span></div>
+          <label class="switch"><input type="checkbox" role="switch" checked> Peut gérer ses subordonnés</label>
+        </article>
       </div>
     </div></div>
 
@@ -760,7 +969,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
           </details>
         </article>
         <article class="setting-card">
-          <h5>Computers</h5>
+          <h5><span class="brand-label"><span data-brand="docker" data-size="28"></span>Computers · Docker</span></h5>
           <table class="setting-table">
             <thead><tr><th>Computer</th><th>Machine</th><th>Image</th><th>État</th><th>Agent attribué</th><th>Mémoire</th><th>Action</th></tr></thead>
             <tbody>
@@ -792,19 +1001,19 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
           <div class="mcp-pane" id="mcp-catalog" role="tabpanel" aria-labelledby="mcp-catalog-tab">
             <input type="search" placeholder="Rechercher un serveur MCP…" aria-label="Rechercher un serveur MCP">
             <h4>Officiels</h4>
-            <div class="mcp-official"><article class="card"><strong>GitHub</strong><span class="badge">officiel</span></article>
-              <article class="card"><strong>Google Workspace</strong><small>Gmail · Agenda · Drive</small><span class="badge">officiel</span></article>
-              <article class="card"><strong>Notion</strong><span class="badge">officiel</span></article>
-              <article class="card"><strong>Linear</strong><span class="badge">officiel</span></article>
-              <article class="card"><strong>Playwright</strong><span class="badge">officiel</span></article></div>
+            <div class="mcp-official"><article class="card"><strong><span class="brand-label"><span data-brand="github" data-size="22"></span>GitHub</span></strong><span class="badge">officiel</span></article>
+              <article class="card"><strong><span class="brand-label"><span data-brand="google" data-size="22"></span>Google Workspace</span></strong><small class="brand-services"><span class="brand-label"><span data-brand="gmail" data-size="16"></span>Gmail</span><span class="brand-label"><span data-brand="google-calendar" data-size="16"></span>Agenda</span><span class="brand-label"><span data-brand="google-drive" data-size="16"></span>Drive</span></small><span class="badge">officiel</span></article>
+              <article class="card"><strong><span class="brand-label"><span data-brand="notion" data-size="22"></span>Notion</span></strong><span class="badge">officiel</span></article>
+              <article class="card"><strong><span class="brand-label"><span data-brand="linear" data-size="22"></span>Linear</span></strong><span class="badge">officiel</span></article>
+              <article class="card"><strong><span class="brand-label"><span data-brand="playwright" data-size="22"></span>Playwright</span></strong><span class="badge">officiel</span></article></div>
             <div class="setting-row"><h4>Registre MCP officiel</h4><small><a href="https://registry.modelcontextprotocol.io/">registry.modelcontextprotocol.io</a> · Synchronisé il y a 2 h</small></div>
             <table class="setting-table">
               <thead><tr><th>Nom</th><th>Éditeur</th><th>Installation</th><th>Action</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Sentry</th><td>Sentry</td><td>Distant</td><td><button type="button" data-install="Sentry">Installer</button></td></tr>
-                <tr><th scope="row">Playwright</th><td>Microsoft</td><td>npm</td><td><button type="button" data-install="Playwright" data-local>Installer</button></td></tr>
+                <tr><th scope="row"><span class="brand-label"><span data-brand="sentry" data-size="22"></span>Sentry</span></th><td>Sentry</td><td>Distant</td><td><button type="button" data-install="Sentry">Installer</button></td></tr>
+                <tr><th scope="row"><span class="brand-label"><span data-brand="playwright" data-size="22"></span>Playwright</span></th><td>Microsoft</td><td>npm</td><td><button type="button" data-install="Playwright" data-local>Installer</button></td></tr>
                 <tr><th scope="row">Fetch</th><td>Model Context Protocol</td><td>PyPI</td><td><button type="button" data-install="Fetch" data-local>Installer</button></td></tr>
-                <tr><th scope="row">Météo Maison <span class="badge warn">Non vérifié</span></th><td>Atelier Météo</td><td>Image Docker</td><td><button type="button" data-install="Météo Maison" data-local>Installer</button></td></tr>
+                <tr><th scope="row">Météo Maison <span class="badge warn">Non vérifié</span></th><td>Atelier Météo</td><td><span class="brand-label"><span data-brand="docker" data-size="22"></span>Image Docker</span></td><td><button type="button" data-install="Météo Maison" data-local>Installer</button></td></tr>
               </tbody>
             </table>
             <p class="muted">Les serveurs tiers non vérifiés sont signalés.</p>
@@ -848,7 +1057,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
           <h5>Accès par agent</h5>
           <table class="setting-table" id="mcp-matrix"></table>
           <details class="mcp-tools" open>
-            <summary>GitHub · Liste blanche des outils d’Archiviste</summary>
+            <summary><span class="brand-label"><span data-brand="github" data-size="20"></span>GitHub</span> · Liste blanche des outils d’Archiviste</summary>
             <table class="setting-table">
               <thead><tr><th>Outil</th><th>Activé</th><th>Permission</th></tr></thead><tbody id="mcp-tools"></tbody>
             </table>
@@ -864,7 +1073,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
       <div class="settings-content">
         <div class="setting-grid">
           <article class="setting-card">
-            <div class="setting-row"><h5>Mail · IMAP</h5><span class="badge ok">Actif</span></div>
+            <div class="setting-row"><h5><span class="brand-label"><span data-brand="gmail" data-size="28"></span>Gmail · IMAP</span></h5><span class="badge ok">Actif</span></div>
             <div class="field-grid">
               <label>Boîte <input value="perso"></label><label>Dossier <input value="INBOX"></label>
               <label>Fréquence <select><option>Toutes les 5 min</option><option>Toutes les 15 min</option></select></label>
@@ -872,7 +1081,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
             <p><span class="badge warn">quarantaine : lu par un modèle sans outils</span></p>
           </article>
           <article class="setting-card">
-            <div class="setting-row"><h5>Calendrier · CalDAV</h5><span class="badge ok">Actif</span></div>
+            <div class="setting-row"><h5><span class="brand-label"><span data-brand="google-calendar" data-size="28"></span>Google Agenda · CalDAV</span></h5><span class="badge ok">Actif</span></div>
             <div class="field-grid">
               <label>Calendrier <input value="Maison"></label>
               <label>Fréquence <select><option>Toutes les 15 min</option><option>Toutes les 30 min</option></select></label>
@@ -904,6 +1113,11 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     </div></div>
   </section>
 </main>
+<dialog class="memory-source" id="memory-general-source" aria-labelledby="memory-general-title">
+  <h4 id="memory-general-title"># général · 3 déc.</h4>
+  <p><strong>Teo</strong> · Je préfère les réponses courtes, en français.</p>
+  <form method="dialog"><button type="submit">Fermer</button></form>
+</dialog>
 <template id="task-detail">
   <header class="banner woven"><h3>Détail de la carte</h3><button type="button" data-task-close aria-label="Retour au tableau">×</button></header>
   <div class="task-scroll">
@@ -1035,12 +1249,16 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
   </div>
 </template>
 <script src="commun.js"></script>
+<script src="icones.js"></script>
 <script>
   const shapes = {
     taches: 'M1 2h10v8H1z M2 3v6h2V3z M5 3v6h2V3z M8 3v6h2V3z',
     agenda: 'M1 2h2V1h1v1h4V1h1v1h2v9H1z M2 5v5h8V5z M3 6h2v2H3z M7 6h2v2H7z',
     bibliotheque: 'M1 2h4v1h2V2h4v8H7v1H5v-1H1z M2 3v6h3v1h1V4H5V3z M7 4v5h3V3H7z',
+    memoire: 'M2 1h8v10H2z M3 2v8h6V2z M4 4h4v1H4z M4 6h4v1H4z M4 8h3v1H4z',
+    'opencode-go': 'M1 2h10v8H1z M2 3v6h8V3z M3 4h1v1h1v2H4v1H3V7h1V5H3z M6 7h3v1H6z',
     workflows: 'M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z',
+    'agent-chef': 'M1 2h10v7H5l-3 2V9H1z M3 4v1h6V4z M3 6v1h4V6z',
     organigramme: 'M4 1h4v3H4z M5 4h2v2h3v2H9V7H3v1H2V6h3z M1 8h3v3H1z M8 8h3v3H8z',
     salons: 'M4 1h1v3h3V1h1v3h2v1H9v2h2v1H9v3H8V8H5v3H4V8H1V7h3V5H1V4h3z M5 5v2h3V5z',
     messages: 'M1 2h10v7H5l-3 2V9H1z M3 4v1h6V4z M3 6v1h4V6z',
@@ -1050,11 +1268,19 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
 
   const spaces = [
     ['taches', 'Tâches'], ['agenda', 'Agenda'], ['bibliotheque', 'Bibliothèque'],
-    ['workflows', 'Workflows'], ['organigramme', 'Organigramme'],
+    ['memoire', 'Mémoire'], ['workflows', 'Workflows'], ['organigramme', 'Organigramme'],
   ];
 
   function icon(name) {
     return `<svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><path fill-rule="evenodd" d="${shapes[name]}"/></svg>`;
+  }
+
+  let brandInstance = 0;
+  function brand(name, size = 24) {
+    const graphic = window.BRAND_ICONS[name];
+    const suffix = ++brandInstance;
+    const svg = graphic?.replace(/(id="|href="#|url\(#)([^")]+)/g, (_, prefix, id) => `${prefix}${id}-${suffix}`);
+    return `<span class="brand-icon" data-mark="${name}" style="--brand-size:${size}px" aria-hidden="true">${svg ?? icon(name)}</span>`;
   }
 
   function person(name) {
@@ -1073,7 +1299,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
       const phone = nav.dataset.spaceLinks === 'phone';
       const available = phone ? spaces.filter(([id]) => id !== 'agenda') : spaces;
       nav.innerHTML = available.map(([id, name]) => {
-        const target = phone && ['taches', 'bibliotheque'].includes(id) ? `${id}-mobile` : id;
+        const target = phone && ['taches', 'bibliotheque', 'memoire'].includes(id) ? `${id}-mobile` : id;
         return `<a href="#${target}"${id === current ? ' aria-current="page"' : ''}>${icon(id)}${name}</a>`;
       }).join('');
     });
@@ -1089,6 +1315,142 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
         return target ? `<a href="#${target}"${current}>${graphic}${name}${unread}</a>` : `<span>${graphic}${name}${unread}</span>`;
       }).join('');
     });
+  }
+
+
+  const memoryTypes = {
+    permanent: ['Permanent', 'Toujours injecté', 'ok'],
+    mentioned: ['Mentionné', '', ''],
+    inferred: ['Déduit', 'Confiance : probable', 'warn'],
+    temporary: ['Temporaire', 'Expire le 20 déc.', 'warn'],
+  };
+  const memories = {
+    global: [
+      { type: 'permanent', text: 'Teo préfère les réponses courtes, en français.', source: 'dans # général, 3 déc.', author: 'Teo', date: '3 déc.', pinned: true },
+      { type: 'mentioned', text: 'Teo a mentionné être allergique aux arachides.', source: 'MP avec Minou, 12 nov.', author: 'Minou', date: '12 nov.' },
+      { type: 'inferred', text: 'Teo voyage surtout en Asie du Sud-Est.', source: 'déduit de 4 conversations', author: 'Archiviste', date: '2 déc.' },
+      { type: 'temporary', text: 'Vol pour Bangkok le 11 déc. · expire le 20 déc.', source: 'Billet reçu par mail, 10 déc.', author: 'Archiviste', date: '10 déc.' },
+    ],
+    Minou: [{ type: 'mentioned', text: 'Teo préfère les rappels le matin.', source: 'MP avec Minou, 3 déc.', author: 'Minou', date: '3 déc.' }],
+    Archiviste: [{ type: 'permanent', text: 'Conserver les justificatifs dans la note Thaïlande.', source: 'dans # voyages, 3 déc.', author: 'Archiviste', date: '3 déc.', pinned: true }],
+    Pixel: [{ type: 'mentioned', text: 'Teo préfère les aperçus sur fond clair.', source: 'MP avec Pixel, 3 déc.', author: 'Pixel', date: '3 déc.' }],
+  };
+
+  function memoryEntry(entry, editable, update) {
+    const [label, hint, tone] = memoryTypes[entry.type];
+    const card = document.createElement('article');
+    card.className = 'memory-entry';
+    card.innerHTML = `<div class="task-row"><span class="badge ${tone}">${label}</span>
+      <small>${entry.pinned ? 'Épinglé' : ''}${entry.pinned && hint ? ' · ' : ''}${hint}</small></div>
+      <p></p><small class="task-row"><span data-source></span>${person(entry.author)}<time>${entry.date}</time></small>`;
+    card.querySelector('p').textContent = entry.text;
+    const source = card.querySelector('[data-source]');
+    if (entry.source === 'dans # général, 3 déc.') {
+      const link = document.createElement('a');
+      link.className = 'wiki';
+      link.href = '#memory-general-source';
+      link.textContent = entry.source;
+      link.onclick = (event) => {
+        event.preventDefault();
+        document.querySelector(link.hash).showModal();
+      };
+      source.append(link);
+    } else {
+      source.textContent = entry.source;
+    }
+    const avatar = card.querySelector('[data-cat]');
+    window.chagentAvatars.paintAvatar(avatar, { seed: avatar.dataset.cat }, 0);
+    if (!editable) return card;
+    const actions = document.createElement('div');
+    actions.className = 'task-row';
+    actions.innerHTML = `<button type="button" data-pin aria-pressed="${Boolean(entry.pinned)}">Épingler</button>
+      <button type="button" data-edit>Modifier</button><button type="button" data-forget>Oublier</button>`;
+    actions.querySelector('[data-pin]').disabled = entry.type === 'permanent';
+    actions.querySelector('[data-pin]').onclick = () => { entry.pinned = !entry.pinned; update(); };
+    actions.querySelector('[data-edit]').onclick = () => {
+      const edited = window.prompt('Modifier le souvenir', entry.text)?.trim();
+      if (edited) { entry.text = edited; update(); }
+    };
+    actions.querySelector('[data-forget]').onclick = () => update(entry);
+    card.append(actions);
+    return card;
+  }
+
+  function wireMemory() {
+    const [desktop, phone] = document.querySelectorAll('[data-memory-view]');
+    const scopes = [...document.querySelectorAll('[data-memory-scope]')];
+    const agent = document.querySelector('#memory-agent');
+    const prompt = document.querySelector('#memory-prompt');
+    let scope = 'global';
+    for (const view of [desktop, phone]) {
+      view.innerHTML = `<div class="task-row spread"><h4 data-memory-title></h4>
+        ${view === desktop ? '<button type="button" data-add-memory>+ Ajouter un souvenir</button>' : ''}</div>
+        <label class="memory-budget"><span>Injectée dans le prompt : <strong class="pixel">1 840 / 2 000</strong> tokens</span>
+          <progress value="1840" max="2000"></progress></label>
+        <label class="memory-filter">Type <select><option value="">Tous les types</option>
+          ${Object.entries(memoryTypes).map(([type, [label]]) => `<option value="${type}">${label}</option>`).join('')}</select></label>
+        <div class="memory-list"></div>`;
+      view.querySelector('select').onchange = render;
+    }
+    function render() {
+      renderMemoryView(desktop, scope, true, update);
+      renderMemoryView(phone, 'global', false, update);
+      const excerpt = (entries, limit) => [...entries]
+        .sort((first, second) => Number(Boolean(second.pinned)) - Number(Boolean(first.pinned)))
+        .slice(0, limit).map(({ text }) => `- ${text}`).join('\n');
+      prompt.textContent = `[Mémoire globale]\n${excerpt(memories.global, 3)}\n\n[Mémoire de ${agent.value}]\n${excerpt(memories[agent.value], 1)}\n…`;
+    }
+    function update(removed) {
+      if (removed) memories[scope] = memories[scope].filter((entry) => entry !== removed);
+      render();
+    }
+    function selectScope() {
+      scopes.forEach((button) => {
+        const selected = button.dataset.memoryScope === scope;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', selected);
+      });
+      desktop.querySelector('select').value = '';
+      if (scope !== 'global') agent.value = scope;
+      render();
+    }
+    for (const button of scopes) {
+      button.onclick = () => { scope = button.dataset.memoryScope; selectScope(); };
+    }
+    document.querySelector('a[href="#memoire-archiviste"]').addEventListener('click', () => {
+      scope = 'Archiviste';
+      selectScope();
+    });
+    desktop.querySelector('[data-add-memory]').onclick = () => {
+      const text = window.prompt('Ajouter un souvenir')?.trim();
+      if (!text) return;
+      const date = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date());
+      memories[scope].push({ type: 'mentioned', text, source: 'Ajout manuel', author: 'Teo', date });
+      desktop.querySelector('select').value = '';
+      render();
+    };
+    agent.onchange = render;
+    render();
+  }
+
+  function renderMemoryView(view, scope, editable, update) {
+    const global = scope === 'global';
+    view.querySelector('[data-memory-title]').textContent = global ? 'Mémoire globale' : `Mémoire de ${scope}`;
+    view.querySelector('.memory-budget').hidden = !global;
+    const filter = view.querySelector('select').value;
+    const list = view.querySelector('.memory-list');
+    list.replaceChildren();
+    for (const [type, [label]] of Object.entries(memoryTypes)) {
+      if (filter && type !== filter) continue;
+      const entries = memories[scope].filter((entry) => entry.type === type);
+      if (!entries.length) continue;
+      const group = document.createElement('section');
+      const heading = document.createElement('h5');
+      heading.textContent = label;
+      group.append(heading, ...entries.map((entry) => memoryEntry(entry, editable, update)));
+      list.append(group);
+    }
+    if (!list.childElementCount) list.textContent = 'Aucun souvenir.';
   }
 
   const lanes = [
@@ -1263,6 +1625,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     const leader = document.querySelector('#agent-leader');
     leader.addEventListener('change', () => {
       paintAvatar(document.querySelector('#leader-avatar'), { seed: leader.value }, 0);
+      document.querySelector('#archiviste-manager').textContent = leader.value === '@minou' ? 'Minou (chef)' : 'Teo';
     });
     document.querySelectorAll('[data-power]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1407,19 +1770,19 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     show(2, 0);
   }
   const mcpServers = [
-    ['GitHub', 'agents', 'distant · OAuth', true, 42, [0, 1], 'officiel'],
-    ['Gmail', 'messages', 'distant · OAuth', false, 12, [1], 'Google Workspace · aperçu'],
+    ['GitHub', 'github', 'distant · OAuth', true, 42, [0, 1], 'officiel'],
+    ['Gmail', 'gmail', 'distant · OAuth', false, 12, [1], 'Google Workspace · aperçu'],
     ['Bibliothèque', 'bibliotheque', 'distant · clé <code>{{vault:bibliotheque}}</code>', true, 8, [0, 1, 2], 'interne'],
-    ['Playwright', 'workflows', 'local · dans le computer <code>arch-01</code>', true, 21, [0]],
+    ['Playwright', 'playwright', 'local · dans le computer <code>arch-01</code>', true, 21, [0]],
   ];
   const mcpAgents = ['Archiviste', 'Minou', 'Pixel'];
   function fillMcpAccess() {
     document.querySelector('#mcp-connected').innerHTML = mcpServers.map(([name, glyph, type, connected, count, access, note]) =>
-      `<tr><th scope="row"><span class="task-row">${icon(glyph)}${name}</span>${note ? `<small>${note}</small>` : ''}</th>
+      `<tr><th scope="row"><span class="task-row">${brand(glyph)}${name}</span>${note ? `<small>${note}</small>` : ''}</th>
       <td>${type}</td><td><span class="badge ${connected ? 'ok' : 'warn'}">${connected ? 'Connecté' : 'À reconnecter'}</span></td>
       <td>${count}</td><td><div class="task-row">${access.map((i) => `<span class="avatar" data-cat="@${mcpAgents[i].toLowerCase()}" role="img" aria-label="${mcpAgents[i]}" title="${mcpAgents[i]}"></span>`).join('')}</div></td>
       <td><a class="wiki" href="#mcp-access" aria-label="Gérer les accès à ${name}">Gérer</a></td></tr>`).join('');
-    document.querySelector('#mcp-matrix').innerHTML = `<thead><tr><th>Agent</th>${mcpServers.map(([name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+    document.querySelector('#mcp-matrix').innerHTML = `<thead><tr><th>Agent</th>${mcpServers.map(([name, glyph]) => `<th scope="col"><span class="brand-label">${brand(glyph, 20)}${name}</span></th>`).join('')}</tr></thead>
       <tbody>${mcpAgents.map((agent, index) => `<tr><th scope="row">${person(agent)}</th>
       ${mcpServers.map(([name, , , , , access]) => `<td><input type="checkbox" aria-label="${agent} · ${name}"${access.includes(index) ? ' checked' : ''}></td>`).join('')}</tr>`).join('')}</tbody>`;
     document.querySelector('#mcp-tools').innerHTML = ['search_repositories', 'create_issue', 'delete_file'].map((tool, selected) =>
@@ -1508,6 +1871,75 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
       };
     });
   }
+  function updateTranslatorProposal(approved) {
+    const node = document.querySelector('#translator-node');
+    const link = document.querySelector('#translator-link');
+    node.hidden = !approved;
+    link.hidden = !approved;
+    if (!approved) return;
+    node.classList.remove('proposed');
+    link.classList.remove('proposal-link');
+    document.querySelector('#translator-state').textContent = 'Agent';
+    document.querySelector('#chief-count').textContent = 'chef · gère 3 agents';
+    document.querySelector('#chief-reports').textContent = 'Archiviste, Pixel, Traducteur';
+  }
+
+  function wireChiefCard(card) {
+    const editor = card.querySelector('.chief-edit');
+    const edit = card.querySelector('[data-chief-edit]');
+    const status = card.querySelector('[data-chief-status]');
+    const outcomes = {
+      created: 'Traducteur a été créé sous la responsabilité de Minou.',
+      modified: 'Les modifications de Pixel ont été approuvées.',
+      deleted: 'Ancien-Veilleur a été supprimé. Sa mémoire et ses notes ont été archivées.',
+      refused: 'Demande refusée par Teo.',
+    };
+    if (editor) {
+      edit.onclick = () => {
+        editor.hidden = !editor.hidden;
+        edit.setAttribute('aria-expanded', String(!editor.hidden));
+        if (!editor.hidden) editor.elements.budget.focus();
+      };
+      editor.onsubmit = (event) => {
+        event.preventDefault();
+        card.querySelectorAll('[data-chief-budget]').forEach((value) => {
+          value.textContent = editor.elements.budget.value;
+        });
+        editor.hidden = true;
+        edit.setAttribute('aria-expanded', 'false');
+        card.querySelector('.approve').focus();
+      };
+    }
+    card.querySelectorAll('[data-chief-decision]').forEach((button) => {
+      button.onclick = () => {
+        const decision = button.dataset.chiefDecision;
+        if (card.id === 'creation-traducteur') updateTranslatorProposal(decision === 'created');
+        card.querySelector('.chief-actions').hidden = true;
+        if (editor) editor.hidden = true;
+        status.textContent = outcomes[decision];
+        status.classList.add(decision === 'refused' ? 'danger' : 'ok');
+        status.hidden = false;
+        status.tabIndex = -1;
+        status.focus();
+      };
+    });
+  }
+
+  function wireChief() {
+    const minou = document.querySelector('#org-minou');
+    const details = document.querySelector('#minou-details');
+    minou.onclick = () => {
+      details.hidden = !details.hidden;
+      minou.setAttribute('aria-expanded', String(!details.hidden));
+    };
+    const undo = document.querySelector('#undo-pixel-budget');
+    undo.onclick = () => {
+      undo.disabled = true;
+      document.querySelector('#pixel-undo-result').textContent = 'Budget de Pixel rétabli à 50.';
+    };
+    document.querySelectorAll('.chief-card').forEach(wireChiefCard);
+  }
+
   fillNavigation();
   fillSettings();
   fillComputer();
@@ -1521,6 +1953,13 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
   document.querySelectorAll('[data-note]').forEach((slot) => slot.append(note.content.cloneNode(true)));
 
   fillMcpAccess();
+  document.querySelectorAll('.memory-scope [data-person]').forEach((slot) => {
+    slot.innerHTML = person(slot.dataset.person);
+  });
+  wireMemory();
+  document.querySelectorAll('[data-brand]').forEach((slot) => {
+    slot.outerHTML = brand(slot.dataset.brand, Number(slot.dataset.size));
+  });
   const { paintAvatar } = window.chagentAvatars;
   document.querySelectorAll('[data-cat]').forEach((slot, index) => {
     if (slot.hasAttribute('data-writing')) slot.classList.add('is-writing');
@@ -1529,6 +1968,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
 
   document.querySelectorAll('[data-task-detail]').forEach(wireTaskDetail);
   wireSettings(paintAvatar);
+  wireChief();
   wireMcpTabs();
   wireMcpImport();
 

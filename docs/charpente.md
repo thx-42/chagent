@@ -44,8 +44,25 @@ arrivent avec leur tranche.
   heartbeat, budget). Seul un humain les modifie, par l'interface.
 - **Zone de texte** : nom, description, corps. L'agent pourra la modifier (outil `edit_self`, plus tard).
 - Garantie : toute écriture d'un agent passe par `authorize()`, qui compare l'en-tête avant et
-  après et refuse tout changement de la zone de pouvoir. Le fichier n'est **jamais monté en
+  après et refuse tout changement de la zone de pouvoir.
+- **Agent chef** : un humain peut accorder à un agent la capacité de **gérer ses subordonnés**
+  (ceux dont la chaîne `reports_to` mène à lui) : en créer, les modifier (zone de pouvoir
+  comprise), les supprimer. Bornes : leur pouvoir reste **inclus dans le sien** (comme les
+  workers), il ne touche jamais à sa propre zone de pouvoir ni à celle de son chef, et chaque
+  changement passe par `authorize()` (demande d'approbation par défaut, réglable), laisse une
+  trace et peut être annulé. Le fichier n'est **jamais monté en
   écriture** dans un computer.
+
+## 3 bis. Mémoire et bibliothèque
+
+- **Mémoire** : courte, **injectée dans le prompt système**, avec un budget de tokens. Une mémoire
+  globale du workspace (lue par tous les agents) et une par agent. Chaque souvenir a un type
+  (permanent, mentionné, déduit avec un niveau de confiance, temporaire avec expiration), une
+  source (message d'origine), un auteur et une date. L'humain voit, corrige et efface tout.
+- **Bibliothèque** : le second cerveau, longue et structurée, **jamais injectée en bloc** : les
+  agents la consultent par outils (recherche plein texte, lecture, écriture). Des fichiers
+  Markdown avec `[[wikiliens]]` dans `data/workspaces/<ws>/library/`, au format d'un coffre
+  Obsidian (on peut l'ouvrir dans Obsidian), indexés par SQLite FTS5.
 
 ## 4. Un seul point de contrôle des permissions
 
