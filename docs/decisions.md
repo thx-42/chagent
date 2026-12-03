@@ -196,3 +196,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : chaque réponse est validée par son schéma zod de `packages/shared`.
 - **Raison** : zod à chaque frontière donne les types et le contrôle à l'exécution ; `hc` ferait
   vérifier les types du serveur par le `tsc` du front.
+
+## D-023 · Runs : le journal en base fait foi, un run à la fois par fil (2026-12-04)
+- **Décision** : le texte reçu est groupé en événements `run.text` ; le SSE relit la table `event`
+  et n'est réveillé que par un signal en mémoire. Un message envoyé pendant une réponse en
+  déclenche une autre ensuite. Un run arrêté ou interrompu garde son texte partiel. Le flux SSE
+  se ferme au bout de 5 minutes : la reconnexion revérifie la session.
+- **Raison** : reprise exacte après un rechargement (curseur), sans état à synchroniser.
+- **Dépendance** : `@ai-sdk/provider` en développement, pour typer les modèles simulés.
