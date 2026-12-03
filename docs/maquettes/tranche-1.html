@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>chagent · maquette tranche 1</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1, h2, h3, h4, h5, p, pre, ul { margin: 0; }
+  button, textarea, input, select { font: inherit; color: inherit; }
+  button, textarea, select, input:not([type="radio"]) {
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  }
+  button { cursor: pointer; padding: var(--s-2) var(--s-3); font-weight: 700; }
+  button:hover { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary {
+    border: 2px solid var(--ink); background: var(--accent); color: var(--accent-ink);
+    box-shadow: var(--shadow-hard);
+  }
+  .primary:active { transform: translate(2px, 2px); box-shadow: none; }
+  .pixel, code { font-family: var(--font-pixel); }
+  .muted, time { color: var(--muted); }
+  .small { font-size: var(--text-sm); }
+  .meta, time { font-size: var(--text-xs); }
+  .agent { color: var(--accent); }
+  .agent-text { color: color-mix(in srgb, var(--accent) 84%, var(--ink)); }
+  .human { color: var(--human); }
+  .ok { color: var(--ok); }
+  .icon { display: inline-grid; place-items: center; inline-size: var(--touch); min-block-size: var(--touch); padding: 0; }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead > div, main { width: min(100% - var(--s-8), 1280px); margin-inline: auto; }
+  .masthead > div { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-2); }
+  h1 { font-size: var(--text-md); }
+  h1 .pixel, .pixel.meta { font-weight: 400; }
+  .masthead > div, .page-controls { flex-wrap: wrap; }
+  .page-controls { display: flex; align-items: center; gap: var(--s-2); }
+  .theme, .page-controls button { min-height: var(--touch); padding-inline: var(--s-3); }
+  main { padding-block: var(--s-8) var(--s-12); }
+  main > section + section { margin-top: var(--s-12); }
+  .section-heading {
+    display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4);
+    font-size: var(--text-xl); font-weight: 700;
+  }
+  .section-heading::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .frame { background: var(--surface); outline: 1px solid var(--line); box-shadow: var(--shadow-hard); }
+  .wide { overflow-x: auto; padding: var(--s-1) var(--s-1) var(--s-2); margin: calc(-1 * var(--s-1)); }
+  .desktop { width: 1280px; height: 800px; display: grid; grid-template-columns: 64px 240px 1fr 240px; grid-template-rows: minmax(0, 1fr); }
+  .rail {
+    background: var(--sunken); border-right: 1px solid var(--line); display: flex;
+    align-items: center; flex-direction: column; gap: var(--s-3); padding-block: var(--s-4);
+  }
+  .rail .icon { position: relative; border-radius: var(--r-full); }
+  .rail .current { border-color: var(--accent); background: var(--accent-soft); border-radius: calc(2 * var(--r-md)); }
+  .rail .current::before {
+    content: ""; position: absolute; left: calc(-1 * var(--s-3)); height: var(--s-8);
+    width: var(--s-1); border-radius: var(--r-full); background: var(--accent);
+  }
+  .rail .work { background: var(--human-soft); color: var(--human); }
+  .rail .association { background: var(--accent-soft); color: var(--ink); }
+  .rail .add { margin-top: auto; }
+  .rail .avatar { --avatar-size: var(--s-8); background: transparent; }
+  .rail .avatar::before { content: none; }
+  .avatar {
+    --avatar-size: var(--s-8); width: var(--avatar-size); height: var(--avatar-size);
+    display: inline-grid; place-items: center; flex: none; position: relative; isolation: isolate;
+    overflow: hidden; border-radius: var(--r-sm); background: var(--sunken);
+  }
+  .avatar img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-full); }
+  .avatar:has(img), .members .avatar, .member-profile .avatar, .my-profile .avatar, .photo-row .avatar { border-radius: var(--r-full); }
+  .cat-eyes, .cat-gaze, .cat-ear { transform-box: fill-box; transform-origin: center; }
+  .cat-eyes { animation: cat-blink var(--blink-period) var(--cat-delay) infinite; }
+  .cat-ear { animation: cat-twitch var(--ear-period) var(--cat-delay) infinite; }
+  .is-writing .cat-gaze { animation: cat-look var(--look-period) var(--cat-delay) steps(2) infinite alternate; }
+  @keyframes cat-blink {
+    0%, 96%, 100% { transform: scaleY(1); }
+    98% { transform: scaleY(.1); }
+  }
+  @keyframes cat-twitch {
+    0%, 91%, 97%, 100% { transform: translateY(0); }
+    93%, 96% { transform: translateY(-1px); }
+  }
+  @keyframes cat-look {
+    from { transform: translateX(-1px); }
+    to { transform: translateX(1px); }
+  }
+  .avatar svg { position: relative; width: 75%; height: 75%; }
+  .avatar::before, .weave, .run-bar::after, .steps [aria-current]::before, .setup::before {
+    content: ""; position: absolute; inset: 0; background: var(--accent);
+    -webkit-mask-image: var(--pattern); mask-image: var(--pattern);
+    -webkit-mask-size: 8px 8px; mask-size: 8px 8px;
+    -webkit-mask-repeat: repeat; mask-repeat: repeat;
+  }
+  .avatar::before { --pattern: var(--dither-25); background: var(--ink); opacity: .14; }
+  .desktop > .rail-mount, .desktop > [data-template="sidebar"] { display: contents; }
+  .sidebar { display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); }
+  .workspace { position: relative; isolation: isolate; padding: var(--s-6) var(--s-4); border-bottom: 1px solid var(--line); }
+  .workspace h3 { font-size: var(--text-xl); font-weight: 700; }
+  .workspace .weave { z-index: -1; opacity: .24; }
+  .weave.dense { --pattern: var(--dither-50); inset-block-end: 67%; }
+  .weave.medium { --pattern: var(--dither-25); inset-block: 33% 33%; }
+  .weave.light { --pattern: var(--dither-12); inset-block-start: 67%; }
+  .nav { padding: var(--s-4) var(--s-3); }
+  .nav h4 { margin: var(--s-2) var(--s-2) var(--s-2); }
+  .nav h4:not(:first-child) { margin-top: var(--s-6); }
+  .nav button {
+    display: flex; align-items: center; gap: var(--s-2); width: 100%; text-align: left;
+    background: none; border-color: transparent; padding: var(--s-2);
+  }
+  .nav button:hover { border-color: var(--accent); }
+  .nav .channel { background: var(--sunken); }
+  .threads { margin-left: var(--s-4); padding-left: var(--s-1); border-left: 1px solid var(--line); }
+  .nav .active { background: var(--accent-soft); border-left: 2px solid var(--accent); }
+  .profile {
+    margin-top: auto; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3);
+    background: var(--sunken); border-top: 1px solid var(--line);
+  }
+  .profile button { margin-left: auto; }
+  .conversation { min-width: 0; min-height: 0; display: flex; flex-direction: column; height: 100%; }
+  .conversation-head {
+    display: flex; flex: none; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-6);
+    border-bottom: 1px solid var(--line); background: var(--surface);
+  }
+  .conversation-head h3 { font-size: var(--text-sm); font-weight: 700; }
+  .conversation-head .icon:last-child { margin-left: auto; }
+  .history {
+    flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-4) var(--s-6);
+    display: flex; flex-direction: column; gap: var(--s-3);
+  }
+  .history > * { flex: none; }
+  .date { display: flex; align-items: center; gap: var(--s-2); }
+  .date::before, .date::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .interruption {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2);
+    border-left: 2px solid var(--warn); background: var(--bg); padding: var(--s-1) var(--s-2);
+  }
+  .text-button { padding: var(--s-1); background: none; border-color: transparent; text-decoration: underline; }
+  .message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); }
+  .byline { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); margin-bottom: var(--s-1); }
+  .badge { display: inline-block; border: 1px solid var(--accent); border-radius: var(--r-sm); padding-inline: var(--s-1); }
+  .markdown h4 { margin-bottom: var(--s-1); font-size: var(--text-lg); }
+  .markdown ul { padding-left: var(--s-6); margin-block: var(--s-1) var(--s-2); }
+  pre {
+    overflow: auto; background: var(--sunken); border: 1px solid var(--line);
+    border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); font: var(--text-xs)/1.5 var(--font-pixel);
+  }
+  .stream {
+    padding: var(--s-3); background: var(--bg); border: 1px solid var(--line);
+    border-left: 2px solid var(--accent); border-radius: var(--r-sm);
+  }
+  .cursor {
+    display: inline-block; background: var(--accent); width: var(--s-2); height: var(--s-3);
+    margin-left: var(--s-1); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .run-bar { position: relative; overflow: hidden; height: var(--s-2); background: var(--sunken); margin-top: var(--s-2); }
+  .run-bar::after {
+    --pattern: var(--dither-25); inset-inline-end: auto; width: 40%; animation: activity 1.6s linear infinite;
+  }
+  @keyframes activity {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor, .run-bar::after, .cat-eyes, .cat-ear, .is-writing .cat-gaze { animation: none; }
+    .run-bar::after { transform: translateX(75%); }
+  }
+  .run-status { display: flex; gap: var(--s-2); justify-content: space-between; align-items: center; margin-top: var(--s-2); }
+  .run-status button { color: var(--danger); flex: none; }
+  .composer {
+    display: flex; flex: none; align-items: center; gap: var(--s-2); background: var(--surface);
+    border-top: 1px solid var(--line); padding: var(--s-3) var(--s-6) var(--s-4);
+  }
+  textarea, input:not([type="radio"]) { padding: var(--s-2) var(--s-3); min-height: var(--touch); background: var(--sunken); }
+  textarea { min-width: 0; flex: 1; resize: none; }
+  textarea::placeholder { color: var(--muted); }
+  .identity { display: grid; justify-items: start; gap: var(--s-1); padding-block: var(--s-4); }
+  .identity .avatar { --avatar-size: calc(2 * var(--s-12)); border: 1px solid var(--accent); }
+  .identity h3 { font-size: var(--text-xl); font-weight: 700; margin-top: var(--s-2); }
+  .identity p { margin-top: var(--s-2); }
+  .card { padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .settings .card h4 { margin-bottom: var(--s-2); }
+  .lock { display: flex; gap: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-2); }
+  .lock svg { flex: none; width: var(--s-4); height: var(--s-4); }
+
+  .members { position: relative; background: var(--bg); border-left: 1px solid var(--line); padding: var(--s-4); }
+  .members h4 { color: var(--muted); font-size: var(--text-sm); margin-bottom: var(--s-2); }
+  .members h4:not(:first-child) { margin-top: var(--s-6); }
+  .member { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); }
+  button.member { width: 100%; text-align: left; }
+  .member small { display: block; font-weight: 400; color: var(--muted); }
+  .member-profile {
+    position: absolute; z-index: 1; width: 300px; inset: var(--s-8) calc(100% + var(--s-3)) auto auto;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+    box-shadow: var(--shadow-hard);
+  }
+  .profile-banner { position: relative; height: calc(2 * var(--s-12)); background: var(--accent-soft); }
+  .profile-banner .weave { --pattern: var(--dither-25); }
+  .profile-banner button { position: absolute; top: var(--s-2); right: var(--s-2); }
+  .member-profile .identity { position: relative; padding: 0 var(--s-4) var(--s-4); }
+  .member-profile .avatar { margin-top: calc(-1 * var(--s-8)); }
+  .member-profile .model { width: 100%; margin-block: var(--s-2); background: var(--bg); }
+  .member-profile .model h4 { color: var(--ink); }
+  .screens { display: flex; flex-wrap: wrap; gap: var(--s-6); }
+  .phone-screens { overflow-x: auto; }
+  .phone-screens figure { margin: 0; flex: 0 0 390px; }
+  figcaption { margin-top: var(--s-3); font-size: var(--text-xs); color: var(--muted); }
+  .phone {
+    width: 100%; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column;
+    padding-top: max(var(--s-8), env(safe-area-inset-top));
+    padding-right: env(safe-area-inset-right); padding-left: env(safe-area-inset-left);
+    --phone-safe-bottom: max(var(--s-4), env(safe-area-inset-bottom));
+    border: 2px solid var(--ink); border-radius: calc(4 * var(--r-md)); background: var(--sunken);
+  }
+  .phone::before, .phone::after {
+    content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+    border-radius: var(--r-full); background: var(--ink); pointer-events: none; z-index: 3;
+  }
+  .phone::before { top: var(--s-2); width: calc(2 * var(--s-12)); height: var(--s-3); }
+  .phone::after { bottom: var(--s-1); width: calc(2 * var(--s-12)); height: var(--s-1); }
+  .phone button, .setup button, .login button { min-height: var(--touch); }
+  .phone-scroll { flex: 1; min-height: 0; overflow-y: auto; background: var(--bg); }
+  .phone .rail {
+    flex-direction: row; overflow-x: auto; justify-content: flex-start; border: 0;
+    border-bottom: 1px solid var(--line); padding: var(--s-3) var(--s-4);
+  }
+  .phone .rail .icon { flex: none; border-radius: var(--r-full); }
+  .phone .rail .current { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .phone .rail .current::before { content: none; }
+  .phone .rail .add { margin-top: 0; }
+  .phone .sidebar { border: 0; }
+  .phone .workspace { padding-block: var(--s-2); }
+  .phone .nav { padding-block: var(--s-2); }
+  .phone .members { border: 0; border-top: 1px solid var(--line); padding-block: var(--s-3); }
+  .phone .members h4 { margin-block: var(--s-2) var(--s-1); }
+  .phone .member { padding: var(--s-1) var(--s-2); }
+  .phone .conversation { flex: 1; background: var(--surface); }
+  .phone .conversation-head { padding: var(--s-2); }
+  .phone .history { padding: var(--s-3); }
+  .phone .composer { padding: var(--s-3) var(--s-3) calc(var(--s-3) + var(--phone-safe-bottom)); }
+  .phone .stream { padding: var(--s-2); }
+  .phone .run-status { align-items: flex-start; }
+  .phone .sheet {
+    inset: auto 0 0; z-index: 2; width: 100%; height: 62%; overflow-y: auto;
+    overscroll-behavior: contain; border-radius: calc(2 * var(--r-md)) calc(2 * var(--r-md)) 0 0;
+    padding-bottom: var(--phone-safe-bottom); box-shadow: none;
+  }
+  .scrim { position: absolute; inset: 0; z-index: 1; background: light-dark(var(--ink), var(--sunken)); opacity: .68; }
+  .sheet::before {
+    content: ""; display: block; width: var(--s-8); height: var(--s-1); border-radius: var(--r-full);
+    margin: 0 auto var(--s-2); background: var(--muted);
+  }
+  .tab-bar {
+    display: grid; grid-template-columns: repeat(5, minmax(var(--touch), 1fr));
+    background: var(--surface); box-shadow: inset 0 1px var(--line);
+    padding-bottom: var(--phone-safe-bottom);
+  }
+  .tab-bar button {
+    position: relative; height: 56px; padding: 0; display: grid; place-content: center;
+    justify-items: center; gap: var(--s-1); border: 0; background: none;
+    color: var(--muted); font: 700 var(--text-xs)/1 var(--font-text);
+  }
+  .tab-bar button:disabled { cursor: default; }
+  .tab-bar [aria-current] { color: var(--accent); }
+  .tab-bar [aria-current]::before {
+    content: ""; position: absolute; top: 0; left: 25%; width: 50%; height: var(--s-1);
+    background: var(--accent); mask: var(--dither-50) 0 0 / 8px 8px repeat;
+  }
+  .tab-bar svg, .tab-bar .avatar { width: var(--s-6); height: var(--s-6); }
+  .tab-bar .avatar { border-radius: var(--r-full); }
+  .tab-bar .avatar svg { width: 75%; height: 75%; }
+  .tab-icon { position: relative; display: flex; }
+  .tab-count {
+    position: absolute; top: calc(-1 * var(--s-1)); left: 75%;
+    padding: var(--s-1); min-width: var(--s-4); border-radius: var(--r-full);
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .my-profile { padding: var(--s-4); }
+  .my-profile .identity { justify-items: center; padding-bottom: var(--s-6); }
+  .my-profile .identity button { margin-top: var(--s-2); }
+  .my-links { display: grid; }
+  .my-links button {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--s-3); border-width: 1px 0 0; border-radius: 0;
+  }
+  .my-links button:last-child { border-bottom-width: 1px; }
+  .phone-note { margin-top: var(--s-4); }
+  .setup, .login { width: min(390px, 100%); position: relative; isolation: isolate; }
+  .setup {
+    height: 700px; padding: var(--s-6); display: flex; flex-direction: column;
+    justify-content: flex-start; align-items: stretch;
+  }
+  .setup::before { --pattern: var(--dither-12); z-index: -1; opacity: .2; }
+  .setup .avatar { --avatar-size: var(--s-12); }
+  .setup-card, .login { display: grid; gap: var(--s-3); padding: var(--s-6); }
+  .setup-card { box-shadow: var(--shadow-hard); }
+  .setup-card h3, .login h3 { font-size: var(--text-xl); font-weight: 700; }
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); list-style: none; padding: 0;
+  }
+  .steps li { position: relative; height: var(--s-2); background: var(--line); }
+  .steps .done { background: var(--accent); }
+  .steps [aria-current] { background: var(--sunken); }
+  .steps [aria-current]::before { --pattern: var(--dither-50); }
+  .field { display: grid; gap: var(--s-1); font-weight: 700; }
+  .field input { width: 100%; font-weight: 400; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .choice {
+    display: flex; align-items: center; gap: var(--s-1); border: 1px solid var(--line);
+    border-radius: var(--r-sm); padding: var(--s-1) var(--s-2); min-height: var(--touch);
+    cursor: pointer; font-weight: 700;
+  }
+  .choice:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  input[type="radio"] { accent-color: var(--accent); margin: 0; }
+  .login { margin-top: var(--s-6); }
+  .settings { width: 1280px; background: var(--bg); }
+  .settings header { border-bottom: 1px solid var(--line); background: var(--surface); padding: var(--s-4) var(--s-8); }
+  .settings h3 { font-size: var(--text-xl); font-weight: 700; }
+  .settings-body { display: grid; max-width: 940px; margin-inline: auto; gap: var(--s-6); padding: var(--s-8); }
+  .settings .card { box-shadow: var(--shadow-hard); padding: var(--s-6); }
+  .photo-row, .photo-actions { display: flex; align-items: center; gap: var(--s-3); }
+  .photo-row { margin-block: var(--s-3) var(--s-4); }
+  .photo-row .avatar { --avatar-size: calc(2 * var(--s-8)); }
+  .settings button { min-height: var(--touch); }
+  .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .security-list { list-style: none; padding: 0; margin: var(--s-2) 0 var(--s-4); }
+  .security-list li {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+    min-height: var(--touch); padding-block: var(--s-2); border-top: 1px solid var(--line);
+  }
+  .security-note { margin-top: var(--s-3); }
+  .provider {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--s-3);
+    padding-block: var(--s-3); margin-bottom: var(--s-3); border-block: 1px solid var(--line);
+  }
+  .provider p { margin-top: var(--s-1); }
+  .appearance { display: flex; gap: var(--s-2); }
+  .appearance .choice { padding-inline: var(--s-3); }
+  @media (max-width: 420px) {
+    .setup { padding: var(--s-3); }
+    .setup-card { padding: var(--s-4); }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1><span class="pixel">chagent</span> · maquette tranche 1</h1>
+    <div class="page-controls">
+      <select class="theme" aria-label="Thème">
+        <option value="system">Système</option>
+        <option value="light">Clair</option>
+        <option value="dark">Sombre</option>
+      </select>
+      <button type="button" data-choose-photo>Essayer ma photo</button>
+      <input type="file" id="photo" accept="image/*" hidden>
+      <span class="small" id="photo-status" role="status"></span>
+    </div>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="desktop-title">
+    <h2 class="section-heading" id="desktop-title">Bureau</h2>
+    <div class="wide">
+      <div class="frame desktop">
+        <div data-template="workspaces" class="rail-mount"></div>
+        <div data-template="sidebar"></div>
+        <div class="conversation" data-template="conversation"></div>
+        <aside class="members" aria-label="Membres de Maison">
+          <div data-template="members"></div>
+          <article class="member-profile" aria-label="Profil de Minou" data-template="agent">
+          </article>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="desktop-dark-title">
+    <h2 class="section-heading" id="desktop-dark-title">Bureau · sombre</h2>
+    <div class="wide" id="desktop-dark" data-theme="dark"></div>
+  </section>
+
+  <section aria-labelledby="phone-title">
+    <h2 class="section-heading" id="phone-title">Téléphone</h2>
+    <div class="wide screens phone-screens" id="phone-screens">
+      <figure>
+        <div class="frame phone">
+          <div class="phone-scroll">
+            <div data-template="workspaces"></div>
+            <div data-template="sidebar" data-mobile></div>
+            <section class="members" aria-label="Membres de Maison">
+              <h3>Membres</h3>
+              <div data-template="members" data-mobile></div>
+            </section>
+          </div>
+          <div data-template="tabs" data-active-tab="rooms"></div>
+        </div>
+        <figcaption>Salons et fils</figcaption>
+      </figure>
+      <figure>
+        <div class="frame phone"><div class="conversation" data-template="conversation" data-mobile></div></div>
+        <figcaption>Conversation</figcaption>
+      </figure>
+      <figure>
+        <div class="frame phone">
+          <div class="conversation" data-template="conversation" data-mobile inert></div>
+          <div class="scrim"></div>
+          <aside class="member-profile sheet" aria-label="Profil de Minou" data-template="agent"></aside>
+        </div>
+        <figcaption>Profil de Minou</figcaption>
+      </figure>
+      <figure>
+        <div class="frame phone">
+          <div class="phone-scroll my-profile">
+            <h3>Moi</h3>
+            <div class="identity">
+              <span class="avatar" data-cat="@teo"></span>
+              <h3>Teo</h3>
+              <p class="small muted">@teo</p>
+              <button type="button" data-choose-photo>Changer la photo</button>
+            </div>
+            <div class="my-links" aria-label="Réglages">
+              <button type="button">Profil <span aria-hidden="true">›</span></button>
+              <button type="button">Sécurité <span aria-hidden="true">›</span></button>
+              <button type="button">Fournisseurs <span aria-hidden="true">›</span></button>
+              <button type="button">Apparence <span aria-hidden="true">›</span></button>
+            </div>
+          </div>
+          <div data-template="tabs" data-active-tab="me"></div>
+        </div>
+        <figcaption>Moi</figcaption>
+      </figure>
+    </div>
+    <p class="phone-note small muted">Messages, Agenda et Activité arrivent avec leur tranche.</p>
+  </section>
+
+  <section aria-labelledby="phone-dark-title">
+    <h2 class="section-heading" id="phone-dark-title">Téléphone · sombre</h2>
+    <div class="wide screens phone-screens" id="phone-dark" data-theme="dark"></div>
+  </section>
+
+  <section aria-labelledby="settings-title">
+    <h2 class="section-heading" id="settings-title">Paramètres</h2>
+    <div class="wide">
+      <div class="frame settings">
+        <header><span class="meta muted">Maison</span><h3>Paramètres</h3></header>
+        <div class="settings-body">
+          <article class="card">
+            <h4>Profil</h4>
+            <div class="photo-row">
+              <span class="avatar" data-cat="@teo"></span>
+              <div class="photo-actions">
+                <button type="button" data-choose-photo>Changer la photo</button>
+                <button type="button" data-reset-photo>Revenir à la tête de chat</button>
+              </div>
+            </div>
+            <div class="profile-fields">
+              <label class="field small">Pseudo<input value="Teo" autocomplete="off"></label>
+              <div>
+                <label class="field small">@handle<input value="@teo" readonly aria-describedby="handle-note"></label>
+                <p class="small muted" id="handle-note">Le handle ne change pas</p>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <h4>Sécurité</h4>
+            <h5 class="small">Appareils connectés</h5>
+            <ul class="security-list">
+              <li><span><strong>MacBook Air</strong> · Safari · <span class="muted">cette session</span></span></li>
+              <li>
+                <span><strong>iPhone</strong> · Safari · <span class="muted">il y a 2 h</span></span>
+                <button type="button">Révoquer</button>
+              </li>
+            </ul>
+            <h5 class="small">Passkeys</h5>
+            <ul class="security-list">
+              <li><span><strong>Trousseau iCloud</strong> · <span class="muted">créée le 3 déc.</span></span></li>
+            </ul>
+            <button type="button">Ajouter une passkey</button>
+            <p class="security-note small muted">Pas de mot de passe. En cas de perte de toutes tes passkeys : commande de récupération sur la machine.</p>
+          </article>
+          <article class="card">
+            <h4>Fournisseurs</h4>
+            <div class="provider">
+              <div>
+                <strong>OpenCode Go</strong> <span class="meta ok">● Connecté</span>
+                <p class="meta muted">{{vault:opencode-go}} · 14 modèles</p>
+              </div>
+              <button type="button">Tester</button>
+              <button type="button">Retirer</button>
+            </div>
+            <button type="button">+ Ajouter un fournisseur</button>
+          </article>
+          <article class="card">
+            <h4>Apparence</h4>
+            <div class="appearance" role="group" aria-label="Apparence">
+              <label class="choice"><input type="radio" name="theme" value="system" checked> Système</label>
+              <label class="choice"><input type="radio" name="theme" value="light"> Clair</label>
+              <label class="choice"><input type="radio" name="theme" value="dark"> Sombre</label>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="setup-title">
+    <h2 class="section-heading" id="setup-title">Installation</h2>
+    <div class="screens">
+      <article class="frame setup">
+        <div class="card setup-card">
+          <span class="avatar" data-cat="@teo"></span>
+          <p class="pixel meta">ÉTAPE 1/3</p>
+          <ol class="steps" aria-hidden="true">
+            <li aria-current="step"></li><li></li><li></li>
+          </ol>
+          <h3>Créer ton compte</h3>
+          <p class="small muted">Ton lien d’installation est à usage unique.</p>
+          <label class="field small">@handle<input class="handle" value="@teo" autocomplete="off"></label>
+          <label class="field small">Pseudo<input value="Teo" autocomplete="off"></label>
+          <button class="primary" type="button">Créer ma passkey</button>
+        </div>
+      </article>
+      <article class="frame setup">
+        <div class="card setup-card">
+          <span class="avatar" data-cat="Maison"></span>
+          <p class="pixel meta">ÉTAPE 2/3</p>
+          <ol class="steps" aria-hidden="true">
+            <li class="done"></li><li aria-current="step"></li><li></li>
+          </ol>
+          <h3>Ton workspace</h3>
+          <label class="field small">Nom du workspace<input value="Maison" autocomplete="off"></label>
+          <button class="primary" type="button">Continuer</button>
+        </div>
+      </article>
+      <article class="frame setup">
+        <div class="card setup-card">
+          <span class="avatar" data-cat="@minou"></span>
+          <p class="pixel meta">ÉTAPE 3/3</p>
+          <ol class="steps" aria-hidden="true">
+            <li class="done"></li><li class="done"></li><li aria-current="step"></li>
+          </ol>
+          <h3>Un fournisseur</h3>
+          <div class="options small" role="group" aria-label="Fournisseur">
+            <label class="choice"><input type="radio" name="provider" checked> OpenCode Go</label>
+            <label class="choice"><input type="radio" name="provider"> DeepSeek</label>
+          </div>
+          <label class="field small">Clé API<input type="password" value="exemple-fictif" autocomplete="off"></label>
+          <button type="button">Tester la clé</button>
+          <p class="meta ok">✓ Clé valide · 14 modèles</p>
+          <p class="small muted">La clé est rangée dans le coffre&nbsp;; les agents n’en voient qu’une référence.</p>
+          <button class="primary" type="button">Ouvrir Maison</button>
+        </div>
+      </article>
+    </div>
+    <article class="frame card login">
+      <h3>Connexion</h3>
+      <button class="primary" type="button">Se connecter avec une passkey</button>
+    </article>
+  </section>
+</main>
+
+<template id="workspaces">
+  <nav class="rail" aria-label="Workspaces">
+    <button class="icon current" type="button" aria-label="Maison" title="Maison" aria-current="true"><span class="avatar" data-cat="Maison"></span></button>
+    <button class="icon work" type="button" aria-label="Boulot" title="Boulot">B</button>
+    <button class="icon association" type="button" aria-label="Asso" title="Asso">A</button>
+    <button class="icon add" type="button" aria-label="Ajouter un workspace">+</button>
+  </nav>
+</template>
+
+<template id="members">
+  <h4>Agents — 2</h4>
+  <button class="member" type="button" data-profile-toggle data-desktop-only aria-expanded="true">
+    <span class="avatar is-writing" data-cat="@minou"></span>
+    <span>Minou<small>Écrit…</small></span>
+  </button>
+  <div class="member" data-mobile-only>
+    <span class="avatar is-writing" data-cat="@minou"></span>
+    <span><strong>Minou</strong><small>Écrit…</small></span>
+  </div>
+  <div class="member">
+    <span class="avatar" data-cat="@pixel"></span>
+    <span><strong>Pixel</strong><small>Au repos</small></span>
+  </div>
+  <h4>Humains — 1</h4>
+  <div class="member">
+    <span class="avatar" data-cat="@teo"></span>
+    <span><strong>Teo</strong><small>En ligne</small></span>
+  </div>
+</template>
+
+<template id="sidebar">
+  <aside class="sidebar" aria-label="Navigation dans Maison">
+    <header class="workspace">
+      <span class="weave dense"></span><span class="weave medium"></span><span class="weave light"></span>
+      <h3>Maison</h3>
+    </header>
+    <nav class="nav" aria-label="Salons et fils">
+      <h4 class="meta muted">SALONS</h4>
+      <button class="channel" type="button"># général</button>
+      <div class="threads small">
+        <button class="active" type="button" aria-current="true">↳ Voyage à Bangkok</button>
+        <button type="button">↳ Idées de recettes</button>
+        <button class="muted" type="button">+ Nouveau fil</button>
+      </div>
+      <button class="channel" type="button"># voyages</button>
+      <button class="channel" type="button"># maison</button>
+    </nav>
+    <footer class="profile" data-desktop-only>
+      <span class="avatar" data-cat="@teo"></span>
+      <span class="handle human">Teo</span>
+      <button class="icon" type="button" aria-label="Paramètres">⚙</button>
+    </footer>
+  </aside>
+</template>
+
+<template id="conversation">
+  <header class="conversation-head">
+    <button class="icon" type="button" data-mobile-only aria-label="Retour aux salons">←</button>
+    <div>
+      <h3># général › Voyage à Bangkok</h3>
+      <p class="small muted">Agent principal <strong class="agent-text">Minou</strong></p>
+    </div>
+    <button class="icon" type="button" aria-label="Ouvrir la fiche de Minou"><span class="avatar is-writing" data-cat="@minou"></span></button>
+  </header>
+  <div class="history" role="region" aria-label="Messages du fil" tabindex="0">
+    <p class="date meta muted" data-desktop-only>Aujourd’hui</p>
+    <div class="interruption small" data-desktop-only>
+      <span>Run interrompu (redémarrage du serveur) ·</span>
+      <button class="text-button" type="button">Relancer un tour</button>
+    </div>
+    <article class="message">
+      <span class="avatar" data-cat="@teo"></span>
+      <div>
+        <header class="byline"><strong class="human">Teo</strong><time datetime="09:41">09:41</time></header>
+        <p>J’ai trois jours à Bangkok. Tu me proposes un itinéraire tranquille&nbsp;?</p>
+      </div>
+    </article>
+    <article class="message">
+      <span class="avatar" data-cat="@minou"></span>
+      <div class="markdown">
+        <header class="byline">
+          <strong class="agent-text">Minou</strong><span class="badge pixel meta agent-text">AGENT</span><time datetime="09:41">09:41</time>
+        </header>
+        <h4>Trois jours à Bangkok</h4>
+        <p>Un quartier à la fois, avec de la marge pour les pauses.</p>
+        <ul>
+          <li><strong>Jour 1.</strong> Wat Pho et une traversée vers Wat Arun.</li>
+          <li><strong>Jour 2.</strong> Talat Noi à pied, dîner à Chinatown.</li>
+          <li><strong>Jour 3.</strong> Une matinée au parc Lumphini.</li>
+        </ul>
+        <pre><code>Wat Pho → Tha Tien → Wat Arun</code></pre>
+      </div>
+    </article>
+    <article class="message">
+      <span class="avatar" data-cat="@teo"></span>
+      <div>
+        <header class="byline"><strong class="human">Teo</strong><time datetime="09:43">09:43</time></header>
+        <p>Et s’il pleut le deuxième jour&nbsp;?</p>
+      </div>
+    </article>
+    <article class="message stream" data-stream>
+      <span class="avatar is-writing" data-cat="@minou"></span>
+      <div>
+        <header class="byline">
+          <strong class="agent-text">Minou</strong><span class="badge pixel meta agent-text">AGENT</span><time datetime="09:43">09:43</time>
+        </header>
+        <p>Je commencerais par un café à Talat Noi. Si l’averse dure, prends le métro jusqu’à<span class="cursor" aria-hidden="true"></span></p>
+        <div class="run-bar" aria-hidden="true"></div>
+        <div class="run-status">
+          <p class="pixel meta agent-text">deepseek-v4.1-flash · 1 284 tokens</p>
+          <button type="button">Arrêter</button>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="composer">
+    <textarea rows="1" aria-label="Écrire à #général" placeholder="Écrire à #général…"></textarea>
+    <button class="primary icon" type="button" aria-label="Envoyer">↑</button>
+  </div>
+</template>
+
+<template id="agent">
+  <div class="profile-banner">
+    <span class="weave"></span>
+    <button class="icon" type="button" data-profile-close aria-label="Fermer le profil de Minou">×</button>
+  </div>
+  <div class="identity">
+    <span class="avatar is-writing" data-cat="@minou"></span>
+    <h3>Minou</h3>
+    <div><span class="agent-text">@minou</span> <span class="badge pixel meta agent-text">AGENT</span></div>
+    <p>Assistant généraliste de Maison. Il organise les idées et prépare les petites escapades.</p>
+    <div class="card model">
+      <h4>Modèle</h4>
+      <p class="small">OpenCode Go · deepseek-v4.1-flash</p>
+      <p class="lock small muted">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3" y="7" width="10" height="7"/>
+        </svg>
+        <span>Zone de pouvoir&nbsp;: modifiable par un humain</span>
+      </p>
+    </div>
+    <button type="button">Modifier minou.md</button>
+  </div>
+</template>
+
+<template id="tabs">
+  <nav class="tab-bar" aria-label="Navigation principale">
+    <button type="button" data-tab="rooms">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <path d="M5 2h2v3h3V2h2v3h3v2h-3v3h3v2h-3v3h-2v-3H7v3H5v-3H2v-2h3V7H2V5h3Zm2 5v3h3V7Z" fill-rule="evenodd"/>
+      </svg>
+      Salons
+    </button>
+    <button type="button" disabled>
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <path d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z" fill-rule="evenodd"/>
+      </svg>
+      Messages
+    </button>
+    <button type="button" disabled>
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <path d="M4 1h2v2h4V1h2v2h3v12H1V3h3ZM3 7v6h10V7Zm2 2h2v2H5Zm4 0h2v2H9Z" fill-rule="evenodd"/>
+      </svg>
+      Agenda
+    </button>
+    <button type="button" disabled aria-label="Activité, 1 nouveauté">
+      <span class="tab-icon">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+          <path d="M1 7h3V5h2V3h2v3h1v3h1v2h1V9h1V7h3v2h-2v2h-1v2H9v-2H8V8H7V6H6v2H5v1H1Z"/>
+        </svg>
+        <span class="tab-count badge pixel" aria-hidden="true">1</span>
+      </span>
+      Activité
+    </button>
+    <button type="button" data-tab="me">
+      <span class="avatar" data-cat="@teo"></span>
+      Moi
+    </button>
+  </nav>
+</template>
+
+<script>
+  function catHead(seed, color, size) {
+    const hash = [...seed].reduce((value, char) => (Math.imul(value, 31) + char.codePointAt(0)) >>> 0, 0);
+    const ear = hash & 1 ? 'M9 2h2v5H7V4h1V3h1Z' : 'M10 1h1v6H6V5h1V4h1V3h1V2h1Z';
+    const eyes = hash & 2 ? 'M3 6h2v2H3Zm4 0h2v2H7Z' : 'M3 6h1v2H3Zm5 0h1v2H8Z';
+    const markings = hash & 4 ? 'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z' : 'M4 3h1v2H4Zm2 0h1v2H6ZM2 8h2v1H2Zm6 0h2v1H8Z';
+    const timing = [...seed].reduce((value, char) => Math.imul(value ^ char.codePointAt(0), 16777619) >>> 0, 2166136261);
+    const periods = `--blink-period:${3000 + timing % 4001}ms; --ear-period:${8000 + (timing >>> 8) % 5000}ms; --look-period:${650 + timing % 350}ms; --cat-delay:-${timing % 7000}ms`;
+    return `<svg style="${periods}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+      <g><path fill="${color}" d="M1 1h1v1h1v1h1v1h1v1H1Z"/></g>
+      <g class="cat-ear"><path fill="${color}" d="${ear}"/></g>
+      <path fill="${color}" d="M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/>
+      <path fill="var(--sunken)" opacity=".42" d="${markings}"/>
+      <g class="cat-gaze"><g class="cat-eyes"><path fill="var(--sunken)" d="${eyes}"/></g></g>
+      <path fill="var(--sunken)" d="M5 8h2v1H6v1H5Z"/>
+    </svg>`;
+  }
+
+  for (const mount of document.querySelectorAll('[data-template]')) {
+    const view = document.getElementById(mount.dataset.template).content.cloneNode(true);
+    const omitted = mount.hasAttribute('data-mobile') ? '[data-desktop-only]' : '[data-mobile-only]';
+    for (const element of view.querySelectorAll(omitted)) element.remove();
+    if (mount.dataset.activeTab) {
+      view.querySelector(`[data-tab="${mount.dataset.activeTab}"]`).setAttribute('aria-current', 'page');
+    }
+    mount.append(view);
+  }
+
+  const desktop = document.querySelector('.desktop');
+  document.querySelector('#desktop-dark').append(desktop.cloneNode(true));
+  const phoneScreens = document.querySelector('#phone-screens');
+  document.querySelector('#phone-dark').replaceChildren(
+    ...Array.from(phoneScreens.children, (frame) => frame.cloneNode(true)),
+  );
+
+  for (const screen of document.querySelectorAll('.desktop')) {
+    const trigger = screen.querySelector('[data-profile-toggle]');
+    const profile = screen.querySelector('.member-profile');
+    const shortcut = screen.querySelector('.conversation-head .icon:last-child');
+
+    function showProfile(open) {
+      profile.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      shortcut.setAttribute('aria-expanded', String(open));
+    }
+
+    showProfile(true);
+    trigger.addEventListener('click', () => showProfile(profile.hidden));
+    shortcut.addEventListener('click', () => showProfile(profile.hidden));
+    profile.querySelector('[data-profile-close]').addEventListener('click', () => {
+      showProfile(false);
+      trigger.focus();
+    });
+  }
+
+  const teo = { seed: '@teo', color: 'var(--human)', photo: null };
+  function avatar(member) {
+    if (!member.photo) {
+      const template = document.createElement('template');
+      template.innerHTML = catHead(member.seed, member.color, 24);
+      return template.content.firstElementChild;
+    }
+    const image = document.createElement('img');
+    image.src = member.photo;
+    image.alt = '';
+    return image;
+  }
+
+  function paintAvatar(slot, member, index) {
+    const graphic = avatar(member);
+    if (!member.photo) {
+      const phase = Number.parseInt(graphic.style.getPropertyValue('--cat-delay'), 10);
+      graphic.style.setProperty('--cat-delay', `${phase - index * 197}ms`);
+    }
+    slot.replaceChildren(graphic);
+  }
+
+  const teoAvatars = [];
+  for (const [index, slot] of [...document.querySelectorAll('[data-cat]')].entries()) {
+    const seed = slot.dataset.cat;
+    const member = seed === teo.seed ? teo : { seed, color: 'var(--accent)' };
+    paintAvatar(slot, member, index);
+    if (member === teo) teoAvatars.push({ slot, index });
+  }
+
+  function updateTeoPhoto(value) {
+    teo.photo = value;
+    for (const { slot, index } of teoAvatars) paintAvatar(slot, teo, index);
+  }
+
+  const theme = document.querySelector('.theme');
+  const appearance = document.querySelector('.appearance');
+
+  function applyTheme(choice) {
+    if (choice === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = choice;
+    theme.value = choice;
+    appearance.querySelector(`[value="${choice}"]`).checked = true;
+  }
+
+  theme.addEventListener('change', () => applyTheme(theme.value));
+  appearance.addEventListener('change', (event) => applyTheme(event.target.value));
+  applyTheme(theme.value);
+
+  function readPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener('load', () => resolve(reader.result));
+      reader.addEventListener('error', () => reject(reader.error));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function squarePhoto(file) {
+    const image = new Image();
+    image.src = await readPhoto(file);
+    await image.decode();
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    canvas.getContext('2d').drawImage(image,
+      (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, 128, 128);
+    return canvas.toDataURL();
+  }
+
+  const photo = document.querySelector('#photo');
+  const photoStatus = document.querySelector('#photo-status');
+  let photoRequest = 0;
+  for (const button of document.querySelectorAll('[data-choose-photo]')) {
+    button.addEventListener('click', () => photo.click());
+  }
+  document.querySelector('[data-reset-photo]').addEventListener('click', () => {
+    photoRequest++;
+    updateTeoPhoto(null);
+    photoStatus.textContent = 'Tête de chat rétablie.';
+  });
+  photo.addEventListener('change', async () => {
+    const [file] = photo.files;
+    if (!file) return;
+    const request = ++photoRequest;
+    photoStatus.textContent = '';
+    photo.value = '';
+    try {
+      const cropped = await squarePhoto(file);
+      if (request !== photoRequest) return;
+      updateTeoPhoto(cropped);
+      photoStatus.textContent = 'Photo appliquée.';
+    } catch {
+      if (request === photoRequest) photoStatus.textContent = 'Photo illisible. Essaie une autre image.';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Décisions
+
+Une entrée par décision importante : contexte, décision, raison. La plus récente en bas.
+
+## D-001 · TypeScript sur Node 26, sans étape de compilation serveur (2026-12-03)
+- **Contexte** : la v0 en Rust devait tout réécrire faute de bibliothèques ; les builds ont saturé le disque.
+- **Décision** : TypeScript partout, Node 26 LTS, qui exécute le `.ts` directement. Option
+  `erasableSyntaxOnly`. pnpm (store partagé, liens physiques : peu de disque, worktrees bon marché).
+- **Raison** : écosystème complet, pas de dossier de build côté serveur, mémoire faible.
+
+## D-002 · Hono, Drizzle + SQLite, Better Auth (2026-12-03)
+- **Décision** : `hono` 4.13 + `@hono/node-server` ; `drizzle-orm` 0.45 + `better-sqlite3` ;
+  `better-auth` 1.7 + `@better-auth/passkey`.
+- **Raison** : légers, typés, très adoptés. Le client RPC de Hono donne une API typée sans
+  génération de code. Drizzle 1.0 (en RC) ajoute un pilote `node:sqlite` qui supprimera le module
+  natif : on migrera quand il sera stable. Better Auth couvre passkeys et, plus tard,
+  l'autorisation d'appareil (app Mac).
+
+## D-003 · Vercel AI SDK pour les clés API (2026-12-03)
+- **Décision** : `ai` 7 + `@ai-sdk/openai-compatible` pour OpenCode Go, DeepSeek et tout
+  fournisseur compatible OpenAI. La liste des modèles vient de `GET /models` du fournisseur ;
+  le catalogue models.dev (fenêtres de contexte, prix) arrivera avec la compaction.
+- **Raison** : boucle d'outils, streaming, budget d'étapes (`stopWhen`) et modèles simulés pour
+  les tests, déjà écrits.
+
+## D-004 · Biome, Vitest, une seule CI locale (2026-12-03)
+- **Décision** : Biome 2 (lint + format), `tsc` strict, Vitest 5 limité à 2 workers, script de
+  taille des fichiers. Tout dans `pnpm check`.
+- **Raison** : un seul outil rapide et sobre en mémoire ; OpenBot et agentes.chat font le même choix.
+
+## D-005 · Front : React, TanStack, shadcn/ui restylé, streamdown (2026-12-03)
+- **Décision** : React 19, Vite 8, TanStack Router et Query, Tailwind 4, composants shadcn/ui
+  copiés puis restylés par nos tokens ; `streamdown` pour le Markdown en streaming.
+- **Raison** : demandé, standard ; streamdown gère le Markdown incomplet pendant le flux.
+- **Note** : OpenBot est en SolidJS et agentes.chat en React maison : on ne leur emprunte
+  aucun composant, seulement des idées.
+
+## D-006 · Abonnements : la méthode d'OpenBot (2026-12-03, pour la tranche 3)
+- **Contexte** : étude du code d'OpenBot (`src/backend/claude-client.ts`, `app-server-client.ts`,
+  `acp-client.ts`).
+- **Décision** :
+  - **Claude** : `@anthropic-ai/claude-agent-sdk` (`query()`), qui lance le binaire Claude Code
+    officiel ; connexion par `claude auth login --claudeai` lancé par l'utilisateur ; permissions
+    via `canUseTool` ; quotas via les événements `rate_limit_event`.
+  - **Codex** : `codex app-server` (JSON-RPC sur stdio, protocole officiel d'OpenAI) ; connexion par
+    `account/login/start` (navigateur ou code d'appareil) ; quotas par `account/rateLimits/read`.
+  - **Gemini, OpenCode, Kimi, Copilot, Grok** : leur mode ACP natif, via `@agentclientprotocol/sdk`.
+  - Binaires officiels à version fixée (fichier de verrou avec empreintes), comme OpenBot.
+  - On s'annonce comme `chagent` (`clientInfo`) ; on ne lit **jamais** les fichiers de jetons des CLI.
+- **Raison** : les adaptateurs ACP de Claude et Codex (renommés `@agentclientprotocol/claude-agent-acp`
+  et `codex-acp`, les anciens paquets `@zed-industries/*` sont dépréciés) ne donnent ni la connexion,
+  ni les quotas, ni la voix. Une différence avec OpenBot : chez nous ces CLI tournent dans un computer.
+- **Point de vigilance (Claude)** : la doc d'Anthropic autorise un utilisateur à se connecter avec son
+  propre abonnement au binaire Claude Code non modifié, mais interdit aux développeurs tiers d'offrir
+  la connexion claude.ai dans leurs produits et leur demande une clé API, y compris avec l'Agent SDK.
+  Usage personnel auto-hébergé : chacun lance lui-même le login du CLI officiel, chagent ne touche
+  jamais aux identifiants. Si chagent est un jour distribué, le mode abonnement Claude devra être
+  présenté comme tel et la clé API recommandée.
+
+## D-007 · Voix : `codex app-server`, pas avant sa tranche (2026-12-03)
+- **Contexte** : OpenBot fait la voix continue par `thread/realtime/start` de `codex app-server`
+  (WebRTC, authentification par la connexion ChatGPT du CLI). Aucun appel direct à l'API Realtime,
+  aucun jeton lu à la main. La dictée et la lecture passent par ElevenLabs (clé API).
+- **Décision** : voie jugée **officielle** (protocole public du CLI officiel) ; on la reprendra.
+- **Réserves** : fonctionnalité expérimentale de l'app-server, signalée instable sur le forum
+  d'OpenAI. Sinon, l'API Realtime avec une clé API.
+
+## D-008 · Ne pas forker OpenBot ni agentes.chat (2026-12-03)
+- **Contexte** : « réutiliser avant d'écrire » pose la question du fork.
+- **Décision** : on part de zéro, en reprenant leurs idées.
+- **Raison** : ~1,9 million de lignes chacun ; agentes.chat est sous AGPL et sur Postgres, OpenBot
+  est une app Electron en SolidJS, sous licence propre. Un fork, c'est maintenir un code qu'on ne
+  connaît pas, l'inverse de la leçon de la v0. Aucune ligne de leur code n'est copiée.
+
+## D-009 · Un seul conteneur en tranche 1 (2026-12-03)
+- **Décision** : le serveur sert le front compilé. Pas de conteneur `web`, pas de `spawner` ni de
+  computer avant la tranche 2.
+- **Raison** : empreinte minimale, rien construit en avance.
+
+## D-010 · Le computer avant les abonnements (2026-12-03)
+- **Décision** : tranche 2 = computer (+ permissions, `ask_user`), tranche 3 = abonnements.
+- **Raison** : Claude Code et Codex agissent sur un shell et des fichiers ; les faire tourner dans le
+  serveur serait dangereux et alourdirait le serveur. agentes.chat les fait tourner dans le computer,
+  ce qui rend aussi les runs indépendants d'un redémarrage du serveur.
+
+## D-011 · Pas de tunnel ni de proxy embarqué (2026-12-03)
+- **Contexte** : Teo expose son instance par Cloudflare Tunnel ; d'autres utiliseront autre chose.
+- **Décision** : chagent n'embarque aucun service d'accès. Il se configure pour vivre derrière
+  (`CHAGENT_ORIGIN`, `CHAGENT_LISTEN`, `CHAGENT_TRUST_PROXY`) ; `docs/exposer.md` donne des exemples.
+- **Raison** : c'est l'infrastructure de l'utilisateur, pas la nôtre ; empreinte minimale.
+
+## D-012 · Git : Conventional Commits, worktrees, squash par tâche (2026-12-03)
+- **Décision** : `lefthook` (hooks rapides, binaire unique) + `@commitlint/config-conventional` ;
+  une branche et un worktree par tâche, fusionnés en `--squash` dans `tranche-<n>` ; `main` ne
+  reçoit que des tranches validées, en `--no-ff`. Les délégués ne commitent pas.
+- **Raison** : historique lisible (un commit par tâche), parallélisme sans conflit, relecture
+  obligatoire avant tout commit. Les délégués tournent dans un bac à sable qui n'écrit pas
+  toujours dans `.git` d'un worktree.

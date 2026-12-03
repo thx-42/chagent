@@ -1,0 +1,125 @@
+# chagent : règles pour tout agent qui code ici
+
+chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
+`docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
+
+## Langue
+
+- Identifiants, code, commentaires de code : **anglais**.
+- Doc, messages de commit, textes de l'interface : **français**.
+
+## Règles non négociables
+
+1. **Réutiliser avant d'écrire.** Avant de coder quoi que ce soit, cherche la dépendance
+   maintenue et largement utilisée qui le fait. N'écris que la colle. Une dépendance doit être
+   maintenue, adoptée, typée, de licence compatible (MIT, Apache-2.0, BSD, ISC ; jamais AGPL/GPL)
+   et de taille raisonnable. Toute nouvelle dépendance importante est notée dans `docs/decisions.md`.
+2. **Ne construis rien en avance.** Aucune table, option, abstraction ou interface pour une
+   fonctionnalité qui n'est pas dans la tranche en cours.
+3. **Un secret n'entre jamais dans le contexte d'un modèle ni dans les journaux.** Le code
+   manipule des références `{{vault:nom}}` ; la valeur n'est résolue qu'au moment de l'appel réseau.
+4. **Toutes les actions d'un agent passent par `authorize()`** (le point de contrôle unique des
+   permissions). Aucun contournement, même « temporaire ».
+5. **Un agent ne modifie jamais sa zone de pouvoir** (voir `docs/charpente.md`).
+6. **Seul le `spawner` parle à Docker.**
+7. **N'imite jamais un client officiel** (en-têtes, user-agent, identifiant OAuth, nom de client,
+   prompt système d'un autre produit). On s'annonce toujours comme `chagent`.
+
+## Normes de code (appliquées par l'outillage)
+
+- TypeScript `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+  `erasableSyntaxOnly` (Node exécute le TypeScript directement : pas d'`enum`, pas de `namespace`).
+- Aucun `any`. Un cas inévitable porte un commentaire `// biome-ignore …: <raison>`.
+- **zod à chaque frontière** : requêtes HTTP, variables d'environnement, fichiers lus, sorties
+  de modèles, messages entre processus. Les types se dérivent des schémas (`z.infer`).
+- **Erreurs** : jamais avalées. Un `catch` relance, journalise avec contexte ou convertit en
+  erreur typée (`AppError` avec un `code`). Les messages d'erreur disent quoi faire.
+- **Tailles** : 300 lignes max par fichier, 60 lignes max par fonction (vérifié par
+  `pnpm check`). Au-delà, découpe.
+- Pas de code mort, pas de `console.log` (utilise le logger), pas de `TODO` sans tranche.
+- Format et lint : **Biome**, bloquant.
+
+## Tests
+
+- On teste le **comportement réel** : vraie SQLite (fichier temporaire), vrai système de
+  fichiers (dossier temporaire), vrai serveur Hono appelé par `app.request()`, vrais processus
+  quand c'est possible.
+- **Mocks** : seulement pour ce qu'on ne contrôle pas (un modèle distant). Pour les modèles,
+  utilise les modèles simulés de `ai/test` et `simulateReadableStream` du Vercel AI SDK, pas un
+  mock maison.
+- Un test vérifie un résultat observable. Pas de test qui vérifie seulement que le code s'exécute,
+  pas de snapshot géant.
+- Visé : moins de lignes de tests que de code.
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `pnpm install` | Installe les dépendances (pnpm, store partagé : peu de disque) |
+| `pnpm dev` | Serveur et front en mode développement |
+| `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
+| `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
+| `docker compose up --build` | L'instance complète |
+| `pnpm clean` | Supprime tout ce qui se régénère (builds, caches, worktrees orphelins) |
+| `pnpm disk` | Affiche la place prise par le projet |
+
+## Contraintes de la machine
+
+MacBook Air 8 Go : **jamais plus de deux compilations ou suites de tests lourdes en même temps**.
+Pas de `--watch` laissé ouvert. Supprime ce que tu crées et qui ne sert plus (builds, dossiers
+temporaires, images Docker).
+
+## Git
+
+**Branches**
+- `main` : uniquement des tranches validées par Teo. **On ne pousse pas et on ne fusionne pas dans
+  `main` sans son accord explicite.**
+- `tranche-<n>` : branche d'intégration de la tranche en cours, créée depuis `main`.
+- `tranche-<n>/<tâche>` : une branche par tâche (ex. `tranche-1/t2-coffre`), créée depuis
+  `tranche-<n>`, dans un **worktree** `.worktrees/<tâche>` (ignoré par git).
+- Fusion d'une tâche : `git merge --squash` dans `tranche-<n>`, **un commit par tâche**. Fusion
+  d'une tranche validée : `git merge --no-ff tranche-<n>` dans `main`.
+- Après fusion : `git worktree remove .worktrees/<tâche>` puis `git branch -D tranche-<n>/<tâche>`.
+  Après fusion d'une tranche dans `main` : supprimer `tranche-<n>`.
+
+**Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/), vérifiés par
+commitlint au `commit-msg`.
+- Format : `type(portée): description`. Types et portées en anglais, description **en français**,
+  à l'impératif, sans majuscule ni point final. Ex. : `feat(vault): chiffre les secrets au repos`.
+- Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
+- Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
+  `docker`, `docs`, `tooling` (on en ajoute quand une tranche en crée le besoin).
+- Corps facultatif : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
+- Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
+  `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.
+
+**Délégués** : ils ne commitent pas. Ils laissent leurs changements dans le worktree ;
+l'orchestrateur relit, lance `pnpm check`, puis commite.
+
+Jamais de `--no-verify`, de `push --force` ni de réécriture d'un historique déjà poussé.
+
+## Disque
+
+Le disque est limité : **chaque agent nettoie ce qu'il crée dès que ça ne sert plus.**
+
+- **pnpm** seulement (store partagé, liens physiques) : un worktree ne copie pas les dépendances.
+  Jamais `npm install` ni `yarn`.
+- Pas de dossier de build pour le serveur (Node exécute le `.ts`). Le front ne se compile que pour
+  l'image Docker ou un test qui l'exige ; `dist/` est supprimé ensuite.
+- Fichiers temporaires des tests : dossiers créés par `fs.mkdtemp` sous `os.tmpdir()`, supprimés
+  dans `afterEach`/`afterAll`. Rien d'écrit dans le dépôt par un test.
+- Worktrees supprimés après fusion ; `git worktree prune` en cas de doute.
+- Docker : une seule image `chagent`, étapes multiples, base `node:26-slim`, objectif < 300 Mo.
+  Après un build : `docker image prune -f` ; cache de build limité
+  (`docker builder prune -f --keep-storage 2gb`).
+- `pnpm clean` supprime tout ce qui se régénère (`dist/`, `coverage/`, caches Vite et Vitest,
+  worktrees orphelins). `pnpm disk` affiche ce que prend le projet (dépôt, store pnpm, images
+  Docker). Objectif : dépôt et worktrees sous 1 Go, hors store pnpm et images.
+
+## Si tu es un agent délégué
+
+- Reste **strictement** dans le périmètre de ta tâche. Si quelque chose manque ou te semble
+  faux, arrête-toi et dis-le dans ta réponse au lieu d'improviser.
+- Termine par `pnpm check` et donne son résultat **réel**.
+- Ta réponse finale : fichiers créés ou modifiés, dépendances ajoutées (et pourquoi), résultat
+  de `pnpm check`, points d'attention.

@@ -1,0 +1,66 @@
+---
+name: reprendre
+description: Reprend la construction de chagent là où elle s'était arrêtée, dans une session neuve. À lancer au début de chaque nouvelle session (après /clear) quand Teo tape /reprendre, ou quand il demande de continuer, reprendre ou poursuivre le projet.
+---
+
+# /reprendre : reprendre le travail sur chagent
+
+Tu reprends un projet en cours **sans rien savoir de la session précédente**. Tout ce qu'il
+faut est dans le dépôt. Ne refais rien qui est marqué fait. Va vite : une session courte coûte
+moins cher qu'une longue.
+
+## 1. Retrouver l'état (lecture seule, en parallèle)
+
+1. `docs/feuille-de-route.md` : la tranche marquée 🟨 est la tranche en cours.
+2. `docs/tranches/<n>.md` de cette tranche, **en entier**, et surtout sa section **« État »**
+   (fait, en cours, prochaine action, points d'attente).
+3. `git status`, `git branch --show-current`, `git log --oneline -10`, `git worktree list`.
+4. `docs/charpente.md` et `docs/decisions.md` seulement si la prochaine action touche à
+   l'architecture ou à une dépendance.
+
+`CLAUDE.md` et `AGENTS.md` sont déjà chargés : applique-les (tu orchestres, tu délègues le
+volume à Codex et OpenCode, tâches de 300 s max).
+
+## 2. Vérifier la cohérence
+
+- Branches et worktrees suivent `AGENTS.md` (section Git) : `tranche-<n>`, `tranche-<n>/<tâche>`,
+  `.worktrees/<tâche>`.
+- Un worktree `.worktrees/*` existe encore : une délégation a été interrompue. Regarde son
+  `git status` et son dernier commit, puis décide : intégrer, reprendre ou supprimer.
+- Des modifications non commitées sur la branche courante : relis-les avant tout ; ne les
+  écrase jamais.
+- L'« État » contredit git (tâche marquée faite sans commit, ou l'inverse) : git fait foi ;
+  corrige l'« État ».
+
+## 3. Rendre compte en 5 lignes maximum
+
+À Teo, en français : tranche en cours, ce qui est fait, ce que tu vas faire maintenant.
+Si l'« État » indique **« attente de Teo »** (validation, retour sur une maquette, accord pour
+fusionner), **arrête-toi là** et pose la question en suspens. Ne la contourne pas.
+
+## 4. Avancer
+
+Exécute **la prochaine action** de l'« État », puis enchaîne les tâches suivantes de la tranche
+dans l'ordre du tableau des tâches (dépendances respectées, deux délégations parallèles max).
+
+Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
+1. Mets à jour la section « État » de `docs/tranches/<n>.md` : coche ce qui est fait, écris la
+   prochaine action précise (assez pour qu'une session neuve la lance sans réfléchir), note les
+   décisions prises en route (et ajoute-les à `docs/decisions.md` si elles sont importantes).
+2. Commite cette mise à jour avec la tâche (Conventional Commits, description en français).
+3. Nettoie : worktree et branche de tâche supprimés, rien de temporaire laissé (section Disque
+   d'`AGENTS.md`).
+
+## 5. Garder le contexte petit
+
+- Une session = quelques tâches. Après deux ou trois tâches, ou dès que la conversation
+  s'allonge (gros diffs relus, longues sorties), termine la tâche en cours, mets l'« État » à
+  jour, commite, puis dis à Teo : **« Bon moment pour /clear puis /reprendre. »**
+- Ne lis pas de gros fichiers en entier sans besoin ; délègue les lectures volumineuses.
+- Ne recopie pas les sorties des délégués dans ta réponse : résume.
+
+## 6. Fin de tranche
+
+Quand toutes les tâches sont faites : écris la procédure de test pour Teo dans la tranche,
+passe la ligne de la feuille de route en « à valider », et attends son retour. Ne pousse pas et
+ne fusionne pas dans `main` sans son accord explicite.

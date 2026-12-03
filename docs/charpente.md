@@ -1,0 +1,126 @@
+# Charpente
+
+Les décisions qui coûteraient cher à changer plus tard. Tout le reste se décide quand sa tranche
+arrive. Les raisons détaillées sont dans `decisions.md`.
+
+## 1. Pile
+
+- **TypeScript partout, Node 26 LTS**, monorepo **pnpm**. Node exécute le TypeScript directement
+  (suppression des types) : pas d'étape de compilation pour le serveur, `tsc` ne sert qu'à vérifier.
+- **Serveur** : Hono. **Base** : SQLite (un fichier) par Drizzle. **Comptes** : Better Auth.
+  **Modèles** : Vercel AI SDK. **Validation** : zod. **Tests** : Vitest. **Lint/format** : Biome.
+- **Front** : React, Vite, TanStack Router et Query, Tailwind, shadcn/ui restylé par nos tokens.
+- **Contrat client-serveur** : le client RPC typé de Hono (`hc`) et des schémas zod partagés.
+  Pas de génération de code, pas de protocole maison.
+- **Temps réel vers le navigateur** : un flux SSE par client, repris avec `Last-Event-ID`.
+  Les machines (plus tard) parlent au serveur en WebSocket.
+
+```
+apps/server     Hono : API, auth, runs, sert aussi le front compilé
+apps/web        React (navigateur, plus tard app Mac et mini-apps iPhone)
+packages/shared schémas zod et types partagés
+data/           volume : chagent.db, agents/, vault.key   (jamais commité)
+```
+
+En tranche 1, **un seul conteneur** : le serveur sert le front. Le `spawner` et les computers
+arrivent avec leur tranche.
+
+## 2. Tout appartient à un workspace ; les agents sont des membres
+
+- Chaque donnée (salon, fil, message, run, secret, fournisseur) porte un `workspace_id`.
+- Un **membre** relie une identité à un workspace. Une identité est un **humain** (`user`) ou un
+  **agent**. Les messages ont pour auteur un membre, jamais « l'utilisateur » ou « l'assistant ».
+- Les `@handle` forment **un seul espace de noms** pour humains et agents (table `handle`), unique
+  sur l'instance, comme sur Discord. Pseudo et avatar sont modifiables, le handle est stable.
+- Identifiants : UUID v7 (triables par date), en texte.
+
+## 3. Les agents sont des fichiers `.md`
+
+`data/workspaces/<ws>/agents/<handle>.md` : un en-tête YAML (validé par zod) et un corps Markdown
+(rôle, personnalité, consignes). Le fichier est la source de vérité ; la base n'en garde qu'un index.
+
+- **Zone de pouvoir** : les champs de l'en-tête qui donnent du pouvoir ou coûtent de l'argent
+  (handle, propriétaire, modèle et fournisseur, permissions, computer, MCP, `reports_to`,
+  heartbeat, budget). Seul un humain les modifie, par l'interface.
+- **Zone de texte** : nom, description, corps. L'agent pourra la modifier (outil `edit_self`, plus tard).
+- Garantie : toute écriture d'un agent passe par `authorize()`, qui compare l'en-tête avant et
+  après et refuse tout changement de la zone de pouvoir. Le fichier n'est **jamais monté en
+  écriture** dans un computer.
+
+## 4. Un seul point de contrôle des permissions
+
+`authorize(actor, action, resource) → allow | deny | ask`. Toute action d'un agent y passe :
+outils internes, et plus tard les demandes de permission des CLI (Claude Agent SDK `canUseTool`,
+approbations de `codex app-server`, `requestPermission` d'ACP). `ask` produit une carte
+d'approbation dans la conversation. **Les règles de l'utilisateur décident de tout**, y compris
+« tout accepter ».
+
+## 5. Un run diffuse des événements, et son état survit
+
+- Un **run** = un tour de travail d'un agent dans un fil. Il écrit des **événements** numérotés
+  dans un journal SQLite en ajout seul (`event`) : début, texte (regroupé toutes les ~100 ms),
+  outil, fin, erreur. Le navigateur s'y abonne en SSE et reprend où il en était après un
+  rechargement ou une coupure réseau.
+- Tranche 1 : le run s'exécute dans le processus serveur. Si le serveur redémarre, les runs
+  `running` passent en `interrupted`, avec « Relancer un tour ».
+- Quand les CLI arriveront, les runs s'exécuteront **dans les computers** : ils survivront
+  alors vraiment à un redémarrage du serveur (le computer garde le travail et renvoie ses
+  événements à la reconnexion).
+
+## 6. Secrets : des références au coffre
+
+- Les secrets sont chiffrés (AES-256-GCM, `node:crypto`) dans la table `vault_secret`, avec une
+  clé maîtresse dans `data/vault.key` (créée au premier démarrage) ou `CHAGENT_VAULT_KEY`.
+- Partout ailleurs (config, en-tête d'agent, base) on ne stocke que `{{vault:nom}}`. La valeur
+  n'est résolue qu'au moment de l'appel réseau, et **ne passe jamais** par le contexte d'un modèle.
+- Le logger (pino) masque les champs sensibles et toute valeur du coffre chargée en mémoire.
+
+## 7. Machines et computers (à partir de la tranche 2)
+
+- Les computers et Docker sont des **processus séparés**. **Seul le `spawner` parle à Docker.**
+- **Toute machine se connecte au serveur en sortant** (WebSocket), y compris la machine locale :
+  le local n'est pas un cas particulier, et une machine distante s'enrôle sans ouvrir de port.
+- Les CLI d'abonnement (Claude, Codex…) tournent **dans un computer**, pas dans le serveur :
+  ils agissent sur un vrai système de fichiers isolé, et le serveur reste léger.
+
+## 8. Thème
+
+Les tokens vivent dans `apps/web/src/theme/tokens.css` (variables CSS) et alimentent Tailwind
+(`@theme`) et shadcn/ui. Aucun composant n'utilise de couleur, rayon ou ombre en dur.
+
+**Direction** : papier chaud et encre, accent **roux** (le chat), touches pixel. Le dithering
+(trame de Bayer 4×4) sert de matière : fonds vides, bandeaux, barres de progression, avatars.
+Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, net, pas « SaaS ».
+
+| Token | Clair | Sombre | Usage |
+|---|---|---|---|
+| `--bg` | `#F3EFE6` | `#12110F` | fond de page |
+| `--surface` | `#FBF9F4` | `#1B1A17` | panneaux, cartes |
+| `--sunken` | `#E9E4D8` | `#0C0B0A` | rails, champs |
+| `--ink` | `#1C1A16` | `#EEE8DC` | texte |
+| `--muted` | `#615B50` | `#A39C8E` | texte secondaire (contraste AA) |
+| `--line` | `#D9D2C3` | `#2E2B26` | bordures |
+| `--accent` | `#C4501A` | `#FF7A33` | roux : actions, agents, focus |
+| `--accent-ink` | `#FFFFFF` | `#1C0E05` | texte sur accent |
+| `--human` | `#2F6E73` | `#6CC3C8` | sarcelle : marque des humains |
+| `--ok` / `--warn` / `--danger` | `#2E7D4A` / `#A86200` / `#B3261E` | `#6ACB8C` / `#F0B04A` / `#FF7B6E` | états |
+
+| Token | Valeur |
+|---|---|
+| Polices | `Atkinson Hyperlegible Next` pour presque tout (texte, noms, titres, méta). `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
+| Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
+| Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
+| Rayons | `--r-sm` 3 px, `--r-md` 6 px, `--r-full` (avatars, pastilles) |
+| Ombres | `--shadow-hard: 3px 3px 0 var(--ink)` (boutons, cartes saillantes) ; `--shadow-soft` pour les menus |
+| Trames | `--dither-12`, `--dither-25`, `--dither-50` : SVG 4×4 en `data:` URL, teinte `currentColor`, `image-rendering: pixelated` |
+| Tactile | cibles de 44 px minimum ; zones sûres iOS (`env(safe-area-inset-*)`) |
+| Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |
+
+**Têtes de chat** : icônes et avatars par défaut en pixel art procédural (grille 12×12 : oreilles,
+yeux, motif de pelage, couleur), déterministes à partir du handle, et **animées** : clignement des
+yeux et frémissement d'oreille au repos (décalés pour ne jamais être synchrones), regard qui
+bouge quand l'agent écrit. Animations CSS sur des groupes SVG, coupées par `prefers-reduced-motion`.
+Un humain peut remplacer sa tête de chat par une **photo**.
+
+**Thème** : suit le système par défaut (`prefers-color-scheme`), avec un choix explicite
+clair / sombre / système dans les paramètres. Les deux thèmes sont livrés dès la tranche 1.
