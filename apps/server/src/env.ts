@@ -1,6 +1,9 @@
 import { isIPv6 } from "node:net";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { AppError } from "./errors.ts";
+import { decodeKey } from "./key-file.ts";
 
 const hostAndPort = /^(\[[0-9a-f:.%\w-]+\]|[a-z0-9_][a-z0-9_.-]*):([0-9]+)$/i;
 const listenSchema = z
@@ -22,20 +25,60 @@ const listenSchema = z
     }),
   );
 
+const defaultDataDir = fileURLToPath(new URL("../../../data", import.meta.url));
+
+const originSchema = z
+  .url({ protocol: /^https?$/ })
+  .default("http://localhost:8787")
+  .transform((value) => new URL(value))
+  .refine((url) => url.href === `${url.origin}/`)
+  .transform((url) => url.origin);
+
+const vaultKeySchema = z
+  .string()
+  .transform((value, context) => {
+    const key = decodeKey(value);
+    if (key) return key;
+    context.addIssue({ code: "custom", message: "invalid key" });
+    return z.NEVER;
+  })
+  .optional();
+
 const envSchema = z
-  .object({ CHAGENT_LISTEN: listenSchema })
+  .object({
+    CHAGENT_LISTEN: listenSchema,
+    CHAGENT_DATA_DIR: z.string().min(1).default(defaultDataDir),
+    CHAGENT_ORIGIN: originSchema,
+    CHAGENT_VAULT_KEY: vaultKeySchema,
+  })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
+    dataDir: resolve(env.CHAGENT_DATA_DIR),
+    origin: env.CHAGENT_ORIGIN,
+    vaultKey: env.CHAGENT_VAULT_KEY,
   }));
 
 export type Env = z.infer<typeof envSchema>;
 
+const help: Record<string, string> = {
+  CHAGENT_LISTEN:
+    "au format hôte:port (par exemple 127.0.0.1:8787), avec un port de 1 à 65535",
+  CHAGENT_DATA_DIR: "avec le chemin du dossier de données",
+  CHAGENT_ORIGIN:
+    "avec l'URL publique, sans chemin (par exemple https://chagent.exemple.fr)",
+  CHAGENT_VAULT_KEY:
+    "avec 32 octets en base64 (openssl rand -base64 32), ou retirez-la",
+};
+
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
   if (!result.success) {
+    const names = new Set(
+      result.error.issues.map((issue) => String(issue.path[0])),
+    );
     throw new AppError(
       "INVALID_ENV",
-      "Définissez CHAGENT_LISTEN au format hôte:port (par exemple 127.0.0.1:8787), avec un port de 1 à 65535.",
+      [...names].map((name) => `Définissez ${name} ${help[name]}.`).join(" "),
     );
   }
   return result.data;
