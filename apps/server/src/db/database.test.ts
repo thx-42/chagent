@@ -22,7 +22,14 @@ async function withDatabase<T>(
 
 function seedConversation(db: Database, workspaceId: string) {
   db.insert(schema.workspace)
-    .values({ id: workspaceId, name: "Maison", createdAt: new Date() })
+    .values({
+      id: workspaceId,
+      name: "Maison",
+      icon: "M",
+      locale: "fr",
+      timezone: "UTC",
+      createdAt: new Date(),
+    })
     .run();
   const channelId = newId();
   db.insert(schema.channel)
@@ -69,7 +76,14 @@ test("keeps data across a close and reopen", async () => {
     const first = openDatabase(filePath);
     first.db
       .insert(schema.workspace)
-      .values({ id, name: "Maison", createdAt: new Date() })
+      .values({
+        id,
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "UTC",
+        createdAt: new Date(),
+      })
       .run();
     first.close();
 
@@ -107,7 +121,14 @@ test("refuses a member with both a user and an agent", async () => {
   await withDatabase((db) => {
     const workspaceId = newId();
     db.insert(schema.workspace)
-      .values({ id: workspaceId, name: "Maison", createdAt: new Date() })
+      .values({
+        id: workspaceId,
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "UTC",
+        createdAt: new Date(),
+      })
       .run();
     expect(() =>
       db

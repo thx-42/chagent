@@ -41,6 +41,9 @@ export const handle = sqliteTable(
 export const workspace = sqliteTable("workspace", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  icon: text("icon").notNull(),
+  locale: text("locale").notNull(),
+  timezone: text("timezone").notNull(),
   createdAt: createdAt(),
 });
 

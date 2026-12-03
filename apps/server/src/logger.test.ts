@@ -10,7 +10,14 @@ it("masks resolved values in messages, fields and serialized errors", async () =
   const { db, cleanup } = await createTestDatabase();
   try {
     db.insert(workspace)
-      .values({ id: "ws", name: "Test", createdAt: new Date() })
+      .values({
+        id: "ws",
+        name: "Test",
+        icon: "M",
+        locale: "fr",
+        timezone: "UTC",
+        createdAt: new Date(),
+      })
       .run();
     const key = randomBytes(32);
     const writer = createVault({ db, key, registry: createSecretRegistry() });

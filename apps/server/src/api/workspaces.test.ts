@@ -1,0 +1,47 @@
+import { meSchema, workspaceSchema } from "@chagent/shared";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { createBrowser } from "../auth/testing/passkey-client.ts";
+import { workspace } from "../db/schema.ts";
+import { createSignedInApp, testOrigin } from "./testing.ts";
+
+const input = {
+  name: "Maison",
+  icon: "M",
+  locale: "fr",
+  timezone: "Europe/Paris",
+};
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+
+beforeEach(async () => {
+  server = await createSignedInApp();
+});
+
+afterEach(async () => {
+  await server.cleanup();
+});
+
+test("creates a workspace and lists it for its owner", async () => {
+  const created = await server.browser.post("/api/workspaces", input);
+  expect(created.status).toBe(201);
+  const { id } = workspaceSchema.parse(await created.json());
+
+  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
+  expect(me.user).toMatchObject({ handle: "teo", displayName: "Teo" });
+  expect(me.workspaces).toEqual([{ id, ...input }]);
+});
+
+test("rejects an unknown time zone", async () => {
+  const response = await server.browser.post("/api/workspaces", {
+    ...input,
+    timezone: "Mars/Olympus",
+  });
+  expect(response.status).toBe(400);
+  expect(server.db.select().from(workspace).all()).toHaveLength(0);
+});
+
+test("refuses anonymous requests", async () => {
+  const anonymous = createBrowser(server.app, testOrigin);
+  expect((await anonymous.get("/api/me")).status).toBe(401);
+  const response = await anonymous.post("/api/workspaces", input);
+  expect(response.status).toBe(401);
+});

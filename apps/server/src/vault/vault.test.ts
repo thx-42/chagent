@@ -23,6 +23,9 @@ const testVault = it.extend("fixture", async ({ onTestFinished }) => {
       ["first", "second"].map((id) => ({
         id,
         name: id,
+        icon: "M",
+        locale: "fr",
+        timezone: "UTC",
         createdAt: new Date(),
       })),
     )

@@ -200,5 +200,8 @@ CREATE INDEX `verification_identifier_index` ON `verification` (`identifier`);--
 CREATE TABLE `workspace` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
+	`icon` text NOT NULL,
+	`locale` text NOT NULL,
+	`timezone` text NOT NULL,
 	`created_at` integer NOT NULL
 );

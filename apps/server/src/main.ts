@@ -29,7 +29,13 @@ try {
   }
   serve(
     {
-      fetch: createApp({ auth, setup, trustProxy }).fetch,
+      fetch: createApp({
+        auth,
+        setup,
+        trustProxy,
+        api: { auth, db, origin },
+        logger,
+      }).fetch,
       hostname: listen.host,
       port: listen.port,
     },

@@ -1,6 +1,9 @@
 import type { Health } from "@chagent/shared";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { type Context, Hono } from "hono";
+import type { Logger } from "pino";
+import { type ApiDeps, apiRoutes } from "./api/api.ts";
+import { errorHandler } from "./api/errors.ts";
 import type { Auth } from "./auth/auth.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
@@ -18,12 +21,17 @@ export function createApp({
   auth,
   setup,
   trustProxy = { kind: "none" },
+  api,
+  logger,
 }: {
   auth: Auth;
   setup: Setup;
   trustProxy?: TrustProxy;
+  api?: ApiDeps;
+  logger?: Logger;
 }) {
   const app = new Hono();
+  app.onError(errorHandler(logger));
   app.use(securityHeaders);
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),
@@ -33,5 +41,8 @@ export function createApp({
       withClientIp(context.req.raw, trustProxy, remoteAddress(context)),
     ),
   );
-  return app.route("/", setupRoutes(setup));
+  app.route("/", setupRoutes(setup));
+  // Mounted last: its session check applies to every remaining /api route.
+  if (api) app.route("/api", apiRoutes(api));
+  return app;
 }

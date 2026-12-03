@@ -1,0 +1,41 @@
+import { randomBytes } from "node:crypto";
+import { createApp } from "../app.ts";
+import { createAuth } from "../auth/auth.ts";
+import { createSetup } from "../auth/setup.ts";
+import { issueToken } from "../auth/setup-token.ts";
+import {
+  createBrowser,
+  registerPasskey,
+} from "../auth/testing/passkey-client.ts";
+import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
+import { createTestDatabase } from "../db/testing.ts";
+import { AppError } from "../errors.ts";
+
+export const testOrigin = "https://chagent.example.test";
+
+/** A real server on a temporary database, with the first account signed in. */
+export async function createSignedInApp() {
+  const database = await createTestDatabase();
+  const { db } = database;
+  const setup = createSetup(db);
+  const auth = createAuth({
+    db,
+    origin: testOrigin,
+    secret: randomBytes(32).toString("base64"),
+    registration: setup.gate,
+  });
+  const app = createApp({ auth, setup, api: { auth, db, origin: testOrigin } });
+  const browser = createBrowser(app, testOrigin);
+  const started = await browser.post("/api/setup", {
+    token: issueToken(db, "setup"),
+    handle: "teo",
+    displayName: "Teo",
+  });
+  const { context } = (await started.json()) as { context: string };
+  const authenticator = createSoftwareAuthenticator(testOrigin);
+  const registered = await registerPasskey(browser, authenticator, context);
+  if (!registered.ok) {
+    throw new AppError("TEST_SETUP", `Inscription : ${registered.status}`);
+  }
+  return { app, db, browser, cleanup: database.cleanup };
+}
