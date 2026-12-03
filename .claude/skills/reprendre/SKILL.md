@@ -23,7 +23,7 @@ volume à Codex et OpenCode, tâches de 300 s max).
 
 ## 2. Vérifier la cohérence
 
-- Branches et worktrees suivent `AGENTS.md` (section Git) : `tranche-<n>`, `tranche-<n>/<tâche>`,
+- Branches et worktrees suivent `AGENTS.md` (section Git) : `tranche-<n>`, `tache-<n>/<tâche>`,
   `.worktrees/<tâche>`.
 - Un worktree `.worktrees/*` existe encore : une délégation a été interrompue. Regarde son
   `git status` et son dernier commit, puis décide : intégrer, reprendre ou supprimer.

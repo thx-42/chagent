@@ -25,7 +25,7 @@ une tâche doit tenir dans ce temps (en pratique, un module et ses tests). Sinon
 En cas de doute : Codex. Si OpenCode rend un travail à refaire deux fois, la tâche passe à Codex.
 
 **Parallélisme** : au plus **deux** délégations en même temps, chacune dans son propre worktree
-(`git worktree add .worktrees/<tâche> -b tranche-<n>/<tâche> tranche-<n>`, puis
+(`git worktree add .worktrees/<tâche> -b tache-<n>/<tâche> tranche-<n>`, puis
 `pnpm install --offline` dedans), lancée depuis ce worktree. Les délégués ne commitent pas : je
 relis, je commite dans la branche de tâche, je fusionne en `--squash` dans `tranche-<n>`, puis je
 supprime worktree et branche (règles complètes : `AGENTS.md`, sections Git et Disque).

@@ -156,3 +156,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `server.json` du registre MCP, puis une icône pixel maison.
 - **Écarté** : Simple Icons seul (CC0, monochrome) : OpenAI, Slack et Playwright en ont été retirés à
   la demande des marques.
+
+## D-018 · Branches de tâche `tache-<n>/<tâche>` (2026-12-03)
+- **Contexte** : git refuse qu'une branche `tranche-1` et une branche `tranche-1/t0-squelette`
+  coexistent (une référence ne peut pas être à la fois un fichier et un dossier).
+- **Décision** : la branche d'intégration reste `tranche-<n>` ; les branches de tâche deviennent
+  `tache-<n>/<tâche>`.
+- **Raison** : changement minimal de la convention.
