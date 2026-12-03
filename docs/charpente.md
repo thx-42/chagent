@@ -107,7 +107,7 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 
 | Token | Valeur |
 |---|---|
-| Polices | `Rubik` pour presque tout (texte, noms, titres, méta) ; choix provisoire, la maquette compare Rubik, Geist, IBM Plex Sans et Nunito. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
+| Polices | `IBM Plex Sans` (variable) pour presque tout (texte, noms, titres, méta), choisie par Teo. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
 | Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
 | Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
 | Rayons | `--r-sm` 3 px, `--r-md` 6 px, `--r-full` (avatars, pastilles) |
@@ -120,6 +120,8 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 yeux, motif de pelage, couleur), déterministes à partir du handle, et **animées** : clignement des
 yeux et frémissement d'oreille au repos (décalés pour ne jamais être synchrones), regard qui
 bouge quand l'agent écrit. Animations CSS sur des groupes SVG, coupées par `prefers-reduced-motion`.
+Les agents ont une robe déterministe (roux, gris, noir, crème, tigré) pour qu'on les reconnaisse
+d'un coup d'œil ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur.
 Un humain peut remplacer sa tête de chat par une **photo**.
 
 **Thème** : suit le système par défaut (`prefers-color-scheme`), avec un choix explicite

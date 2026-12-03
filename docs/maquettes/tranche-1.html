@@ -53,6 +53,14 @@
     align-items: center; flex-direction: column; gap: var(--s-3); padding-block: var(--s-4);
   }
   .rail .icon { position: relative; border-radius: var(--r-md); }
+  .rail .private-shortcut { border-radius: var(--r-full); }
+  .private-shortcut .unread { position: absolute; right: calc(-1 * var(--s-1)); bottom: calc(-1 * var(--s-1)); border: 3px solid var(--sunken); }
+  .shortcut-tooltip { display: none; }
+  .desktop .private-shortcut:is(:hover, :focus-visible) .shortcut-tooltip {
+    display: block; position: absolute; z-index: 4; left: calc(100% + var(--s-2)); top: 50%;
+    transform: translateY(-50%); white-space: nowrap; padding: var(--s-1) var(--s-2);
+    border-radius: var(--r-sm); background: var(--ink); color: var(--surface); pointer-events: none;
+  }
   .rail-divider { width: var(--s-8); border-top: 1px solid var(--line); }
   .icon svg { width: var(--s-6); height: var(--s-6); }
   .rail .current { border-color: var(--accent); background: var(--accent-soft); }
@@ -72,6 +80,21 @@
   }
   .avatar img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-full); }
   .avatar:has(img), .members .avatar, .member-profile .avatar, .my-profile .avatar, .photo-row .avatar { border-radius: var(--r-full); }
+  .cat-ginger, .cat-tabby { --cat-coat: var(--accent); }
+  .cat-gray { --cat-coat: color-mix(in srgb, var(--ink) 50%, var(--surface)); }
+  .cat-black {
+    --cat-coat: light-dark(var(--ink), color-mix(in srgb, var(--sunken) 82%, var(--ink)));
+    --cat-features: light-dark(var(--surface), var(--ink));
+  }
+  .cat-cream { --cat-coat: color-mix(in srgb, var(--warn) 52%, var(--surface)); }
+  .cat-tabby {
+    --cat-markings: color-mix(in srgb, var(--accent) 45%, var(--sunken));
+    --cat-marking-opacity: 1;
+  }
+  .cat-human {
+    --cat-coat: var(--human);
+    --cat-features: light-dark(var(--surface), var(--sunken));
+  }
   .cat-eyes, .cat-gaze, .cat-ear { transform-box: fill-box; transform-origin: center; }
   .cat-eyes { animation: cat-blink var(--blink-period) var(--cat-delay) infinite; }
   .cat-ear { animation: cat-twitch var(--ear-period) var(--cat-delay) infinite; }
@@ -143,7 +166,13 @@
   .inbox-list .avatar { --avatar-size: var(--touch); }
   .inbox-list .private-copy small { font-size: var(--text-sm); }
   .inbox-meta { display: grid; gap: var(--s-1); justify-items: end; }
-  .unread { min-width: var(--s-4); text-align: center; border-radius: var(--r-full); background: var(--accent); color: var(--accent-ink); }
+  .unread {
+    display: inline-grid; place-items: center; flex: none; box-sizing: content-box;
+    min-width: var(--text-lg); min-height: var(--text-lg); border-radius: var(--r-full);
+    background: var(--danger); color: var(--accent-ink); font: 700 var(--text-xs)/1 var(--font-text);
+  }
+  .unread.question { background: var(--warn); }
+  .private-list .member:has(.unread) .private-copy small { font-weight: 700; }
   .new-message { position: absolute; right: var(--s-4); bottom: calc(56px + var(--phone-safe-bottom) + var(--s-4)); }
   .profile-dialog { width: min(320px, 100% - var(--s-8)); }
   .profile-dialog textarea, .profile-dialog select { width: 100%; }
@@ -264,6 +293,7 @@
     border-bottom: 1px solid var(--line); padding: var(--s-3) var(--s-4);
   }
   .phone .rail .icon { flex: none; }
+  .phone .rail-divider { flex: none; width: 0; height: var(--s-6); border-top: 0; border-left: 1px solid var(--line); }
   .phone .rail .current { outline: 2px solid var(--accent); outline-offset: 2px; }
   .phone .rail .current::before { left: calc(-1 * var(--s-2)); }
   .phone .rail .add { margin-top: 0; }
@@ -309,6 +339,7 @@
   .tab-bar .avatar { border-radius: var(--r-full); }
   .tab-bar .avatar svg { width: 75%; height: 75%; }
   .tab-icon { position: relative; display: flex; }
+  .tab-icon .unread { position: absolute; top: calc(-1 * var(--s-1)); left: 75%; }
   .tab-count {
     position: absolute; top: calc(-1 * var(--s-1)); left: 75%;
     padding: var(--s-1); min-width: var(--s-4); border-radius: var(--r-full);
@@ -391,14 +422,6 @@
         <option value="light">Clair</option>
         <option value="dark">Sombre</option>
       </select>
-      <label class="small">Police
-        <select id="text-font">
-          <option>Rubik</option>
-          <option>Geist</option>
-          <option>IBM Plex Sans</option>
-          <option>Nunito</option>
-        </select>
-      </label>
       <button type="button" data-choose-photo>Essayer ma photo</button>
       <input type="file" id="photo" accept="image/*" hidden>
       <span class="small" id="photo-status" role="status"></span>
@@ -720,7 +743,7 @@
         <path fill="var(--ink)" d="M5 1h6v1h2v1h1v3h1v5h-2v2h-2v1H8v-2h3v-1h2V4h-1V3h-1V2H5v1H4v1H3v7H1V6h1V3h1V2h2ZM5 8h1v2H5Zm5 0h1v2h-1Z"/>
       </svg>
     </button>
-    <span class="rail-divider" data-desktop-only aria-hidden="true"></span>
+    <span class="rail-divider" aria-hidden="true"></span>
     <button class="icon current" type="button" aria-label="Maison" title="Maison" aria-current="true" data-view="desktop-title"><span class="avatar" data-cat="Maison"></span></button>
     <button class="icon work" type="button" aria-label="Boulot" title="Boulot">B</button>
     <button class="icon association" type="button" aria-label="Asso" title="Asso">A</button>
@@ -906,9 +929,12 @@
       Salons
     </button>
     <button type="button" data-tab="messages">
-      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
-        <path d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z" fill-rule="evenodd"/>
-      </svg>
+      <span class="tab-icon">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+          <path d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z" fill-rule="evenodd"/>
+        </svg>
+        <span class="unread" data-unread-total aria-hidden="true"></span>
+      </span>
       Messages
     </button>
     <button type="button" disabled>
@@ -934,20 +960,27 @@
 </template>
 
 <script>
-  function catHead(seed, color, size) {
+  const catCoats = ['cat-ginger', 'cat-black', 'cat-cream', 'cat-tabby', 'cat-gray'];
+
+  function catHead(seed, size) {
     const hash = [...seed].reduce((value, char) => (Math.imul(value, 31) + char.codePointAt(0)) >>> 0, 0);
     const ear = hash & 1 ? 'M9 2h2v5H7V4h1V3h1Z' : 'M10 1h1v6H6V5h1V4h1V3h1V2h1Z';
     const eyes = hash & 2 ? 'M3 6h2v2H3Zm4 0h2v2H7Z' : 'M3 6h1v2H3Zm5 0h1v2H8Z';
-    const markings = hash & 4 ? 'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z' : 'M4 3h1v2H4Zm2 0h1v2H6ZM2 8h2v1H2Zm6 0h2v1H8Z';
     const timing = [...seed].reduce((value, char) => Math.imul(value ^ char.codePointAt(0), 16777619) >>> 0, 2166136261);
+    const coat = seed === '@teo' ? 'cat-human' : seed.startsWith('@') ? catCoats[timing % catCoats.length] : '';
+    const markings = coat === 'cat-tabby'
+      ? 'M4 4h1v2H4Zm3 0h1v2H7ZM1 7h2v1H1Zm8 0h2v1H9ZM1 9h3v1H1Zm7 0h3v1H8Z'
+      : hash & 4 ? 'M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z' : 'M4 3h1v2H4Zm2 0h1v2H6ZM2 8h2v1H2Zm6 0h2v1H8Z';
+    const color = 'var(--cat-coat, var(--accent))';
+    const features = 'var(--cat-features, var(--sunken))';
     const periods = `--blink-period:${3000 + timing % 4001}ms; --ear-period:${8000 + (timing >>> 8) % 5000}ms; --look-period:${650 + timing % 350}ms; --cat-delay:-${timing % 7000}ms`;
-    return `<svg style="${periods}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+    return `<svg class="${coat}" style="${periods}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
       <g><path fill="${color}" d="M1 1h1v1h1v1h1v1h1v1H1Z"/></g>
       <g class="cat-ear"><path fill="${color}" d="${ear}"/></g>
       <path fill="${color}" d="M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/>
-      <path fill="var(--sunken)" opacity=".42" d="${markings}"/>
-      <g class="cat-gaze"><g class="cat-eyes"><path fill="var(--sunken)" d="${eyes}"/></g></g>
-      <path fill="var(--sunken)" d="M5 8h2v1H6v1H5Z"/>
+      <path fill="var(--cat-markings, ${features})" opacity="var(--cat-marking-opacity, .42)" d="${markings}"/>
+      <g class="cat-gaze"><g class="cat-eyes"><path fill="${features}" d="${eyes}"/></g></g>
+      <path fill="${features}" d="M5 8h2v1H6v1H5Z"/>
     </svg>`;
   }
 
@@ -967,14 +1000,40 @@
 
   const directoryAgents = [
     { name: 'Minou', handle: 'minou', workspace: 'Maison', status: 'busy',
-      preview: document.querySelector('[data-minou-preview]').textContent, time: '10:14', unread: 2 },
+      preview: document.querySelector('[data-minou-preview]').textContent, time: '10:14', unread: 0 },
     { name: 'Pixel', handle: 'pixel', workspace: 'Maison', status: 'available',
-      preview: 'Je t’ai laissé deux variantes.', time: '09:32', unread: 1 },
+      preview: 'Je t’ai laissé deux variantes.', time: '09:32', unread: 2 },
     { name: 'Archiviste', handle: 'archiviste', workspace: 'Boulot', status: 'available',
-      preview: 'Le compte rendu est classé.', time: '08:47', unread: 0 },
+      preview: 'Où dois-je classer le compte rendu ?', time: '08:47', unread: 1, question: true },
   ];
 
   const statusLabel = { available: 'Disponible', busy: 'Occupé' };
+
+  function unreadLabel(agent) {
+    return agent.question ? 'attend ta réponse' : `${agent.unread} messages non lus`;
+  }
+
+  function unreadBadge(agent) {
+    return `<span class="unread${agent.question ? ' question' : ''}" aria-hidden="true">${agent.question ? '?' : agent.unread}</span>`;
+  }
+
+  for (const divider of document.querySelectorAll('.rail-divider')) {
+    for (const agent of directoryAgents.filter(({ unread }) => unread > 0)) {
+      const label = `${agent.name} · ${unreadLabel(agent)}`;
+      divider.insertAdjacentHTML('beforebegin', `<button class="icon private-shortcut" type="button"
+        data-agent-message="${agent.handle}" aria-label="Ouvrir le message privé · ${label}">
+        <span class="avatar" data-cat="@${agent.handle}"></span>
+        ${unreadBadge(agent)}
+        <span class="shortcut-tooltip meta" aria-hidden="true">${label}</span>
+      </button>`);
+    }
+  }
+
+  const unreadTotal = directoryAgents.reduce((total, agent) => total + agent.unread, 0);
+  for (const badge of document.querySelectorAll('[data-unread-total]')) {
+    badge.textContent = unreadTotal;
+    badge.closest('button').setAttribute('aria-label', `Messages · ${unreadTotal} messages non lus`);
+  }
 
   for (const mount of document.querySelectorAll('[data-private-list]')) {
     const mobile = mount.classList.contains('inbox-list');
@@ -982,11 +1041,12 @@
     list.className = 'private-list';
     for (const agent of directoryAgents) {
       const row = list.appendChild(document.createElement('li'));
-      const unread = agent.unread ? `<span class="unread meta" aria-label="${agent.unread} non lus">${agent.unread}</span>` : '';
-      row.innerHTML = `<button class="member" type="button" data-agent-message="${agent.handle}">
+      const unread = agent.unread ? unreadBadge(agent) : '';
+      const label = agent.unread ? ` aria-label="${agent.name} · ${unreadLabel(agent)} · ${agent.preview}"` : '';
+      row.innerHTML = `<button class="member" type="button" data-agent-message="${agent.handle}"${label}>
         <span class="avatar" data-cat="@${agent.handle}"></span>
         <span class="private-copy">${agent.name}<small>${agent.preview}</small></span>
-        ${mobile ? `<span class="inbox-meta"><time datetime="${agent.time}">${agent.time}</time>${unread}</span>` : ''}
+        ${mobile ? `<span class="inbox-meta"><time datetime="${agent.time}">${agent.time}</time>${unread}</span>` : unread}
       </button>`;
       if (!mobile && agent.handle === 'minou') {
         row.append(document.querySelector('#private-threads').content.cloneNode(true));
@@ -1075,11 +1135,11 @@
     });
   }
 
-  const teo = { seed: '@teo', color: 'var(--human)', photo: null };
+  const teo = { seed: '@teo', photo: null };
   function avatar(member) {
     if (!member.photo) {
       const template = document.createElement('template');
-      template.innerHTML = catHead(member.seed, member.color, 24);
+      template.innerHTML = catHead(member.seed, 24);
       return template.content.firstElementChild;
     }
     const image = document.createElement('img');
@@ -1100,7 +1160,7 @@
   const teoAvatars = [];
   for (const [index, slot] of [...document.querySelectorAll('[data-cat]')].entries()) {
     const seed = slot.dataset.cat;
-    const member = seed === teo.seed ? teo : { seed, color: 'var(--accent)' };
+    const member = seed === teo.seed ? teo : { seed };
     paintAvatar(slot, member, index);
     if (member === teo) teoAvatars.push({ slot, index });
   }
@@ -1138,7 +1198,7 @@
       <p class="small muted">@${agent.handle} · ${agent.workspace}</p>
       <p class="small muted">● ${statusLabel[agent.status]}</p>
       ${composing ? `<p class="small">${agent.preview}</p>` : ''}`;
-    paintAvatar(agentPreview.querySelector('.avatar'), { seed: `@${agent.handle}`, color: 'var(--accent)' }, 0);
+    paintAvatar(agentPreview.querySelector('.avatar'), { seed: `@${agent.handle}` }, 0);
     agentPreview.setAttribute('aria-label', threadTitle || (composing ? `Message privé · ${agent.name}` : `Profil de ${agent.name}`));
     previewMessage.hidden = !composing;
     previewMessage.querySelector('textarea').value = '';
@@ -1175,13 +1235,6 @@
         openAgentPreview(agent, Boolean(agentMessage), threadTitle);
       }
     }
-  });
-
-  const textFont = document.querySelector('#text-font');
-  textFont.addEventListener('change', () => {
-    const style = document.documentElement.style;
-    if (textFont.selectedIndex === 0) style.removeProperty('--font-text');
-    else style.setProperty('--font-text', `"${textFont.value}", system-ui, sans-serif`);
   });
 
   const theme = document.querySelector('.theme');
