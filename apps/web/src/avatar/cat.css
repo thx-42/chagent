@@ -1,0 +1,85 @@
+.cat-agent {
+  --cat-light: light-dark(
+    oklch(0.78 0.13 var(--cat-hue)),
+    oklch(0.88 0.11 var(--cat-hue))
+  );
+  --cat-coat: light-dark(
+    oklch(0.63 0.15 var(--cat-hue)),
+    oklch(0.72 0.15 var(--cat-hue))
+  );
+  --cat-dark: light-dark(
+    oklch(0.28 0.07 var(--cat-hue)),
+    oklch(0.33 0.08 var(--cat-hue))
+  );
+  --cat-features: var(--cat-dark);
+  --cat-markings: var(--cat-dark);
+}
+
+.cat-human {
+  --cat-coat: var(--human);
+  --cat-features: light-dark(var(--surface), var(--sunken));
+}
+
+.cat-eyes,
+.cat-gaze,
+.cat-ear {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cat-eyes {
+  animation: cat-blink var(--blink-period) var(--cat-delay) infinite;
+}
+
+.cat-ear {
+  animation: cat-twitch var(--ear-period) var(--cat-delay) infinite;
+}
+
+.is-writing .cat-gaze {
+  animation: cat-look var(--look-period) var(--cat-delay) steps(2) infinite
+    alternate;
+}
+
+@keyframes cat-blink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes cat-twitch {
+  0%,
+  91%,
+  97%,
+  100% {
+    transform: translateY(0);
+  }
+
+  93%,
+  96% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes cat-look {
+  from {
+    transform: translateX(-1px);
+  }
+
+  to {
+    transform: translateX(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-eyes,
+  .cat-ear,
+  .is-writing .cat-gaze {
+    animation: none;
+  }
+}
