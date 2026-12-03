@@ -1,0 +1,52 @@
+import { z } from "@chagent/shared";
+
+const errorSchema = z.object({ code: z.string(), message: z.string() });
+
+/** An error returned by chagent or by better-auth, with its user message. */
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(code: string, message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const payload = errorSchema.safeParse(
+    await response.json().catch(() => null),
+  );
+  if (payload.success) {
+    return new ApiError(
+      payload.data.code,
+      payload.data.message,
+      response.status,
+    );
+  }
+  return new ApiError(
+    "INTERNAL",
+    "Erreur du serveur. Réessayez dans un instant.",
+    response.status,
+  );
+}
+
+/** Calls a JSON endpoint and validates the response against its schema. */
+export async function api<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init?: { method?: string; body?: unknown },
+): Promise<T> {
+  const body = init?.body;
+  const hasBody = body !== undefined;
+  const response = await fetch(path, {
+    method: init?.method ?? (hasBody ? "POST" : "GET"),
+    credentials: "same-origin",
+    headers: hasBody ? { "content-type": "application/json" } : {},
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!response.ok) throw await toApiError(response);
+  return schema.parse(await response.json());
+}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export { z } from "zod";
 export * from "./agent.ts";
 export * from "./chat.ts";
 export * from "./provider.ts";

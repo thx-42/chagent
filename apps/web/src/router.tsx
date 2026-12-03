@@ -3,8 +3,14 @@ import {
   createRoute,
   createRouter,
   Outlet,
+  redirect,
 } from "@tanstack/react-router";
 import { HealthStatus } from "./app.tsx";
+import { authClient } from "./auth/client.ts";
+import { tokenFromHash } from "./auth/hash-token.ts";
+import { InstallPage } from "./auth/install-page.tsx";
+import { LoginPage } from "./auth/login-page.tsx";
+import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { AppShell } from "./shell/app-shell.tsx";
 import { Rail } from "./shell/rail.tsx";
 import { TabBar } from "./shell/tab-bar.tsx";
@@ -99,7 +105,7 @@ function MePage() {
   );
 }
 
-function RootLayout() {
+function AppLayout() {
   return (
     <AppShell
       rail={<Rail workspaces={[]} />}
@@ -111,37 +117,66 @@ function RootLayout() {
   );
 }
 
-const rootRoute = createRootRoute({ component: RootLayout });
+const rootRoute = createRootRoute({ component: () => <Outlet /> });
+
+/** Every app route requires a session; install, login and recovery do not. */
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "app",
+  beforeLoad: async () => {
+    const session = await authClient.getSession();
+    if (!session.data) throw redirect({ to: "/connexion" });
+  },
+  component: AppLayout,
+});
 
 const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: "/",
   component: RoomsPage,
 });
 
 const messagesRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: "/messages",
   component: MessagesPage,
 });
 
 const agentsRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: "/agents",
   component: AgentsPage,
 });
 
 const moiRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: "/moi",
   component: MePage,
 });
 
+const installationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/installation",
+  component: () => <InstallPage token={tokenFromHash(window.location.hash)} />,
+});
+
+const recoveryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/recuperation",
+  component: () => <RecoveryPage token={tokenFromHash(window.location.hash)} />,
+});
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/connexion",
+  component: LoginPage,
+});
+
 const routeTree = rootRoute.addChildren([
-  indexRoute,
-  messagesRoute,
-  agentsRoute,
-  moiRoute,
+  appRoute.addChildren([indexRoute, messagesRoute, agentsRoute, moiRoute]),
+  installationRoute,
+  recoveryRoute,
+  loginRoute,
 ]);
 
 export const router = createRouter({ routeTree });
