@@ -3,6 +3,8 @@ import {
   agentFileSchema,
   agentTaglineSchema,
   agentTitleSchema,
+  effortSchema,
+  fixedEffortSchema,
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
@@ -15,6 +17,8 @@ export const createAgentSchema = z.strictObject({
   appearance: agentAppearanceSchema,
   provider: z.string().min(1),
   model: z.string().min(1),
+  effort: effortSchema.optional(),
+  effortMax: fixedEffortSchema.optional(),
   body: z.string().max(20000),
 });
 
@@ -25,6 +29,8 @@ export const updateAgentSchema = z.strictObject({
   appearance: agentAppearanceSchema,
   provider: z.string().min(1),
   model: z.string().min(1),
+  effort: effortSchema.optional(),
+  effortMax: fixedEffortSchema.optional(),
   body: z.string().max(20000),
 });
 

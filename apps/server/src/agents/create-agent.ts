@@ -178,11 +178,20 @@ export async function createAgent(
 }
 
 function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
-  const { title: _previous, ...header } = current.header;
+  const {
+    title: _title,
+    effort: _effort,
+    effortMax: _effortMax,
+    ...header
+  } = current.header;
   return {
     header: {
       ...header,
       ...(input.title ? { title: input.title } : {}),
+      ...(input.effort ? { effort: input.effort } : {}),
+      ...(input.effort === "auto" && input.effortMax
+        ? { effortMax: input.effortMax }
+        : {}),
       name: input.name,
       description: input.description,
       appearance: input.appearance,

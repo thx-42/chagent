@@ -100,9 +100,12 @@ export type ScriptedStep = {
 export function sequenceModel(steps: ScriptedStep[]) {
   let index = 0;
   const prompts: string[] = [];
+  /** The reasoning effort each call asked for. */
+  const efforts: (string | undefined)[] = [];
   const model = new MockLanguageModelV4({
-    doStream: async ({ prompt }) => {
+    doStream: async ({ prompt, reasoning }) => {
       prompts.push(JSON.stringify(prompt));
+      efforts.push(reasoning);
       const step = steps[Math.min(index, steps.length - 1)] ?? {};
       index += 1;
       const parts: LanguageModelV4StreamPart[] = [
@@ -134,5 +137,5 @@ export function sequenceModel(steps: ScriptedStep[]) {
       return { stream: simulateReadableStream({ chunks: parts }) };
     },
   });
-  return { model, prompts };
+  return { model, prompts, efforts };
 }

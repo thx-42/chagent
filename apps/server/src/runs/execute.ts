@@ -1,3 +1,4 @@
+import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
   type Card,
@@ -13,6 +14,7 @@ import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
+import { effortFor } from "./effort.ts";
 import { appendEvent } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
@@ -143,12 +145,14 @@ function callModel(
   prompt: { instructions: string; messages: ModelMessage[] },
   tools: ToolSet,
   signal: AbortSignal,
+  reasoning: FixedEffort | undefined,
 ) {
   return streamText({
     model,
     ...prompt,
     tools,
     abortSignal: signal,
+    ...(reasoning === undefined ? {} : { reasoning }),
     // Errors also come through the stream, where they are rethrown.
     onError: () => undefined,
   });
@@ -209,7 +213,8 @@ export async function streamStep(
   const writer = createTextWriter(deps, job);
   try {
     const tools = toolsFor(prepared.file.header, deps.computers !== undefined);
-    const result = callModel(prepared.model, prompt, tools, signal);
+    const reasoning = effortFor(prepared.file.header, prompt.messages);
+    const result = callModel(prepared.model, prompt, tools, signal, reasoning);
     const agent = {
       memberId: job.agentMemberId,
       appearance: prepared.file.header.appearance,

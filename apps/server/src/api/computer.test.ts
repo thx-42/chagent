@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  type AgentHeader,
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
@@ -25,7 +26,12 @@ afterEach(async () => {
 });
 
 /** An agent with a computer, greeted, then driven by the given script. */
-async function setUp(steps: ScriptedStep[], access?: "ask", computer = true) {
+async function setUp(
+  steps: ScriptedStep[],
+  access?: "ask",
+  computer = true,
+  extra: Partial<AgentHeader> = {},
+) {
   root = await mkdtemp(join(tmpdir(), "chagent-computers-"));
   const computers = folderComputers(root);
   let script = sequenceModel([{ text: "Salut." }]);
@@ -83,6 +89,7 @@ async function setUp(steps: ScriptedStep[], access?: "ask", computer = true) {
       ...file.header,
       ...(computer && { computer: true }),
       ...(access && { access }),
+      ...extra,
     },
   });
   script = sequenceModel(steps);
@@ -233,4 +240,16 @@ test("a waiting run keeps waiting across a restart", async () => {
   const row = server.db.select().from(run).where(eq(run.id, runId)).get();
   expect(row?.status).toBe("waiting");
   expect((await state(threadId)).toolCalls[0]?.status).toBe("pending");
+});
+
+test("asks for the agent's effort, chosen per step when auto", async () => {
+  const { threadId, script } = await setUp(
+    [bash("ls"), { text: "Voilà." }],
+    undefined,
+    true,
+    { effort: "auto", effortMax: "medium" },
+  );
+  await say(threadId, "Analyse mes fichiers et propose un plan de rangement.");
+  // A deep request, capped at medium; then light, after the tool result.
+  expect(script().efforts).toEqual(["medium", "low"]);
 });

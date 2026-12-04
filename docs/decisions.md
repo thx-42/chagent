@@ -323,3 +323,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   interdit les images `data:`. Les logos d'une seule couleur prennent la couleur du texte, pour
   rester lisibles dans les deux thèmes.
 - **Rejeté** : `@lobehub/icons` (composants React), qui exige `@lobehub/ui` et `lucide-react`.
+
+## D-039 · Effort de réflexion par agent, fixe ou automatique (2026-12-04)
+
+- **Choix** : un réglage par agent, dans sa zone de pouvoir : « Par défaut du modèle » (rien
+  n'est envoyé), un niveau fixe (faible, moyen, élevé, très élevé), ou **Auto** avec un plafond.
+  Il passe par l'option `reasoning` du Vercel AI SDK, que chaque fournisseur traduit (`reasoning_effort`
+  pour les API compatibles OpenAI).
+- **Auto** : chagent choisit à chaque étape, par une règle simple et lisible : faible après le
+  résultat d'un outil ou pour une demande courte, moyen pour une demande de plusieurs lignes,
+  élevé pour une longue demande, du code ou une demande d'analyse, de plan ou de débogage ;
+  jamais au-dessus du plafond (élevé par défaut).
+- **Limite** : certains modèles ignorent ou refusent ce paramètre ; s'il est refusé, le tour
+  échoue avec l'erreur du fournisseur, et on repasse l'agent sur « Par défaut du modèle ».

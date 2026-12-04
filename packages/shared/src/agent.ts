@@ -13,10 +13,22 @@ export const agentTaglineSchema = z
   .max(120)
   .regex(/^[^\r\n]*$/, "La description tient sur une ligne.");
 
+/** Reasoning effort levels, lightest first. */
+export const fixedEfforts = ["low", "medium", "high", "xhigh"] as const;
+export const fixedEffortSchema = z.enum(fixedEfforts);
+/** A fixed level, or chosen per step by chagent up to `effortMax`. */
+export const effortSchema = z.enum([...fixedEfforts, "auto"]);
+export type FixedEffort = z.infer<typeof fixedEffortSchema>;
+export type Effort = z.infer<typeof effortSchema>;
+
 export const agentHeaderSchema = z.strictObject({
   handle: handleSchema,
   provider: z.string().min(1),
   model: z.string().min(1),
+  /** Power zone: reasoning effort; the model's default when absent. */
+  effort: effortSchema.optional(),
+  /** Power zone: the most `auto` may spend. */
+  effortMax: fixedEffortSchema.optional(),
   name: z.string().min(1).max(64),
   title: z.string().max(40).optional(),
   description: z.string().max(280),

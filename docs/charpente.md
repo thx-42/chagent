@@ -41,7 +41,7 @@ arrivent avec leur tranche.
 (rôle, personnalité, consignes). Le fichier est la source de vérité ; la base n'en garde qu'un index.
 
 - **Zone de pouvoir** : les champs de l'en-tête qui donnent du pouvoir ou coûtent de l'argent
-  (handle, propriétaire, modèle et fournisseur, permissions, computer, MCP, `reports_to`,
+  (handle, propriétaire, modèle, fournisseur et effort de réflexion, permissions, computer, MCP, `reports_to`,
   heartbeat, budget). Seul un humain les modifie, par l'interface.
 - **Zone de texte** : nom, description, corps. L'agent pourra la modifier (outil `edit_self`, plus tard).
 - Garantie : toute écriture d'un agent passe par `authorize()`, qui compare l'en-tête avant et

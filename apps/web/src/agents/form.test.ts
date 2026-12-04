@@ -11,6 +11,8 @@ test("builds a PUT body that satisfies updateAgentSchema", () => {
     description: "  Un chat agent  ",
     provider: "deepseek",
     model: "deepseek-chat",
+    effort: "",
+    effortMax: "high",
     body: "Tu es Miso.",
     appearance,
   });
@@ -28,6 +30,8 @@ test("rejects an empty name", () => {
     description: "",
     provider: "deepseek",
     model: "deepseek-chat",
+    effort: "",
+    effortMax: "high",
     body: "",
     appearance,
   });
@@ -41,8 +45,34 @@ test("keeps the description to one line", () => {
     description: "Une ligne\npuis une autre",
     provider: "deepseek",
     model: "deepseek-chat",
+    effort: "",
+    effortMax: "high",
     body: "",
     appearance,
   });
   expect(updateAgentSchema.safeParse(body).success).toBe(false);
+});
+
+test("sends the effort, and its cap only in auto", () => {
+  const form = {
+    name: "Miso",
+    title: "",
+    description: "",
+    provider: "deepseek",
+    model: "deepseek-chat",
+    body: "",
+    appearance,
+  };
+  const auto = buildUpdateInput({
+    ...form,
+    effort: "auto",
+    effortMax: "medium",
+  });
+  expect(auto).toMatchObject({ effort: "auto", effortMax: "medium" });
+  const fixed = buildUpdateInput({ ...form, effort: "high", effortMax: "low" });
+  expect(fixed.effort).toBe("high");
+  expect(fixed).not.toHaveProperty("effortMax");
+  const none = buildUpdateInput({ ...form, effort: "", effortMax: "low" });
+  expect(none).not.toHaveProperty("effort");
+  expect(updateAgentSchema.safeParse(auto).success).toBe(true);
 });
