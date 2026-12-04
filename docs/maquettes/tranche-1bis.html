@@ -43,7 +43,7 @@
   .pick:disabled { opacity: .6; }
   .sheet { margin: 0; display: grid; gap: var(--s-2); width: 100%; font-size: var(--text-sm); }
   .sheet dt { color: var(--muted); } .sheet dd { margin: 0 0 var(--s-2); }
-  @media (max-width: 860px) { .birth { grid-template-columns: 1fr; } .birth .stage { order: -1; grid-auto-flow: column; justify-content: start; align-items: center; } .birth .sheet { display: none; } .talk { height: 70dvh; } }
+  @media (max-width: 860px) { .birth { grid-template-columns: 1fr; } .birth .stage { order: -1; grid-auto-flow: column; justify-content: start; align-items: center; } .birth .sheet { display: none; } #born svg { width: 72px; height: 72px; } .birth .stage { padding: var(--s-2) var(--s-4); } .talk { height: 70dvh; } }
   @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } .stage { position: static; } }
 </style>
 </head>
