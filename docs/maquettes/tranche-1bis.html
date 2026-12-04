@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · naissance et apparence</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: var(--text-md)/1.45 var(--font-text); }
+  h1, h2, h3, p, fieldset { margin: 0; }
+  main { width: min(1440px, 100% - 24px); margin: 0 auto; padding: var(--s-6) 0 var(--s-12); display: grid; gap: var(--s-6); }
+  h1 { font-size: var(--text-2xl); } h2 { font-size: var(--text-xl); }
+  button, input { font: inherit; color: inherit; min-height: var(--touch); }
+  button { cursor: pointer; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); }
+  button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); box-shadow: var(--shadow-hard); }
+  input[type="text"] { width: 100%; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .muted { color: var(--muted); font-size: var(--text-sm); }
+  .frame { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-hard); border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-4); }
+  .cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+  fieldset { border: 0; padding: 0; display: grid; gap: var(--s-2); min-width: 0; }
+  legend { font-weight: 600; padding: 0 0 var(--s-1); }
+  .stage { display: grid; justify-items: center; gap: var(--s-3); background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-4); position: sticky; top: var(--s-3); }
+  .badge { font: var(--text-xs) var(--font-pixel); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: var(--r-sm); }
+  svg.cat { shape-rendering: crispEdges; display: block; flex: none; }
+  .chat { display: grid; gap: var(--s-4); }
+  .msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-3); }
+  .msg strong { color: var(--accent); } .msg.me strong { color: var(--human); }
+  .card { border: 2px solid var(--ink); border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-3); background: var(--bg); box-shadow: var(--shadow-hard); max-width: 520px; }
+  .card dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--s-2); margin: 0; align-items: center; }
+  .card dt { color: var(--muted); font-size: var(--text-sm); } .card dd { margin: 0; }
+  .birth { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-6); align-items: start; }
+  .talk { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s-3); height: calc(100dvh - 250px); min-height: 420px; }
+  #chat { overflow: auto; align-content: start; padding-right: var(--s-2); }
+  .pick { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .pick label { display: inline-flex; gap: var(--s-2); align-items: center; min-height: var(--touch); padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; background: var(--surface); font-weight: 600; font-size: var(--text-sm); }
+  .pick label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); }
+  .pick input { accent-color: var(--accent); min-height: 0; margin: 0; }
+  .pick:disabled { opacity: .6; }
+  .sheet { margin: 0; display: grid; gap: var(--s-2); width: 100%; font-size: var(--text-sm); }
+  .sheet dt { color: var(--muted); } .sheet dd { margin: 0 0 var(--s-2); }
+  @media (max-width: 860px) { .birth { grid-template-columns: 1fr; } .birth .stage { order: -1; grid-auto-flow: column; justify-content: start; align-items: center; } .birth .sheet { display: none; } .talk { height: 70dvh; } }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } .stage { position: static; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Naissance et apparence</h1>
+    <p class="muted">Maquette de la tranche 1 bis. Tout est factice : rien n’est enregistré.</p>
+    <div class="row">
+      <button data-view="studio" aria-pressed="true">1. Studio du chat</button>
+      <button data-view="birth" aria-pressed="false">2. Naissance d’un agent</button>
+    </div>
+  </header>
+
+  <section id="studio" class="frame">
+    <div class="row"><h2>Studio</h2>
+      <button data-who="agent" aria-pressed="true">Le chat de Minou</button>
+      <button data-who="me" aria-pressed="false">Mon chat</button>
+    </div>
+    <div class="cols">
+      <div class="stage">
+        <div id="big"></div>
+        <div class="row"><span id="mid"></span><span id="small"></span><strong id="who-name">Minou</strong><span class="badge" id="who-badge">AGENT</span></div>
+        <button id="random">Au hasard</button>
+        <button class="primary">Enregistrer</button>
+        <p class="muted" id="photo-note" hidden>Une photo reste possible à la place du chat.</p>
+      </div>
+      <div style="display:grid;gap:var(--s-4)">
+        <fieldset><legend>Couleur</legend><input id="hue" type="range" min="0" max="359" aria-label="Teinte"><div class="row" data-pick="tone"></div></fieldset>
+        <fieldset><legend>Motif</legend><div class="row" data-pick="pattern"></div></fieldset>
+        <fieldset><legend>Expression</legend><div class="row" data-pick="mood"></div></fieldset>
+        <fieldset><legend>Sur la tête</legend><div class="row" data-pick="head"></div></fieldset>
+        <fieldset><legend>Sur les yeux</legend><div class="row" data-pick="face"></div></fieldset>
+        <fieldset><legend>Au cou</legend><div class="row" data-pick="neck"></div></fieldset>
+        <fieldset><legend>Couleur des accessoires</legend><input id="acc" type="range" min="0" max="359" aria-label="Teinte des accessoires"></fieldset>
+      </div>
+    </div>
+  </section>
+
+  <section id="birth" class="frame" hidden>
+    <div class="row"><h2>Un nouvel agent</h2><span class="muted">Juste après le choix du fournisseur et du modèle. Coche, ou réponds avec tes mots.</span><button id="restart">Recommencer</button></div>
+    <div class="birth">
+      <div class="talk">
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form id="free" class="row" style="flex-wrap:nowrap"><input type="text" id="say" placeholder="Répondre librement, ou ajouter une précision…" aria-label="Répondre"><button>Envoyer</button></form>
+      </div>
+      <aside class="stage" aria-label="L’agent prend forme">
+        <div id="born"></div><strong id="born-name">Pas encore de nom</strong>
+        <dl class="sheet" id="sheet"></dl>
+      </aside>
+    </div>
+  </section>
+</main>
+<script>
+const options = {
+  tone: { vif: "Vif", pastel: "Pastel", gris: "Gris", noir: "Noir", creme: "Crème" },
+  pattern: { solid: "Uni", stripes: "Rayures", spots: "Taches", patch: "Masque" },
+  mood: { neutre: "Neutre", content: "Content", endormi: "Endormi", surpris: "Surpris", clin: "Clin d’œil", grognon: "Grognon" },
+  head: { none: "Rien", chapeau: "Chapeau", hautdeforme: "Haut-de-forme", couronne: "Couronne", bandeau: "Bandeau", fleur: "Fleur" },
+  face: { none: "Rien", lunettes: "Lunettes", soleil: "Soleil", monocle: "Monocle" },
+  neck: { none: "Rien", noeud: "Nœud papillon", collier: "Collier à grelot" },
+};
+const moods = {
+  neutre: ["M3 6h2v2H3ZM7 6h2v2H7Z", "M5 8h2v1H6v1H5Z"],
+  content: ["M3 7h1V6h1v1h1v1H5V7H4v1H3ZM6 7h1V6h1v1h1v1H8V7H7v1H6Z", "M4 8h1v1h2V8h1v1H7v1H5V9H4Z"],
+  endormi: ["M3 7h2v1H3ZM7 7h2v1H7Z", "M5 9h2v1H5Z"],
+  surpris: ["M3 5h2v3H3ZM7 5h2v3H7Z", "M5 8h2v2H5Z"],
+  clin: ["M3 6h2v2H3ZM7 7h2v1H7Z", "M4 8h1v1h2V8h1v1H7v1H5V9H4Z"],
+  grognon: ["M2 5h2v1h2v1H4V6H2ZM10 5H8v1H6v1h2V6h2ZM4 7h1v1H4ZM7 7h1v1H7Z", "M5 9h2v1h1v1H7v-1H5v1H4v-1h1Z"],
+};
+const patterns = { solid: "", stripes: "M4 4h1v2H4ZM7 4h1v2H7ZM1 7h2v1H1ZM9 7h2v1H9ZM1 9h3v1H1ZM8 9h3v1H8Z", spots: "M5 4h2v1H5ZM2 8h1v1H2ZM9 9h1v1H9Z", patch: "M6 4h5v1h1v4H9V8H6Z" };
+const tones = { vif: [.68, .15], pastel: [.85, .07], gris: [.65, .015], noir: [.3, .02], creme: [.9, .04] };
+
+function cat(c, size) {
+  const [l, k] = tones[c.tone];
+  if (c.tone === "creme") c = { ...c, hue: 85 };
+  const coat = `oklch(${l} ${k} ${c.hue})`, light = `oklch(${Math.min(l + .14, .97)} ${k * .7} ${c.hue})`;
+  const ink = c.tone === "noir" ? `oklch(.85 .12 ${c.hue})` : `oklch(.25 .05 ${c.hue})`;
+  const a = `oklch(.62 .17 ${c.acc})`, aDark = `oklch(.38 .1 ${c.acc})`, gold = "oklch(.82 .15 85)", black = "#171512";
+  const p = (fill, d, more = "") => d ? `<path fill="${fill}" d="${d}" ${more}/>` : "";
+  const heads = {
+    none: "",
+    chapeau: p(a, "M3 0h6v1h1v2H2V1h1Z") + p(aDark, "M0 3h12v1H0Z"),
+    hautdeforme: p(black, "M3-3h6v6H3ZM1 3h10v1H1Z") + p(a, "M3 1h6v1H3Z"),
+    couronne: p(gold, "M3 0h1v1h1V0h2v1h1V0h1v4H3Z") + p(a, "M4 2h1v1H4ZM7 2h1v1H7Z"),
+    bandeau: p(a, "M1 4h10v1H1ZM11 3h2v1h-2ZM12 5h1v2h-1Z"),
+    fleur: p(a, "M9 0h2v1H9ZM8 1h1v2H8ZM11 1h1v2h-1ZM9 3h2v1H9Z") + p(gold, "M9 1h2v2H9Z"),
+  };
+  const [eyes, mouth] = moods[c.mood];
+  const faces = {
+    none: "",
+    lunettes: p("#fff", "M2 5h3v4H2ZM7 5h3v4H7Z", 'opacity=".45"') + p(ink, eyes) + p(a, "M1.5 4.5h4v4.5h-4ZM2 5v3.5h3V5ZM6.5 4.5h4v4.5h-4ZM7 5v3.5h3V5ZM5.5 6h1v.5h-1ZM0 6h1.5v.5H0ZM10.5 6H12v.5h-1.5Z", 'fill-rule="evenodd"'),
+    soleil: p(black, "M1 5h10v1h-1v2H7V7H5v1H2V6H1Z") + p("#fff", "M3 6h1v1H3ZM8 6h1v1H8Z", 'opacity=".6"'),
+    monocle: p(gold, "M6 5h4v4H6ZM7 6v2h2V6Z", 'fill-rule="evenodd"') + p(gold, "M10 8h1v4h-1Z"),
+  };
+  const necks = {
+    none: "",
+    noeud: p(a, "M3 10h2v1h2v-1h2v3H7v-1H5v1H3Z") + p(aDark, "M5 11h2v1H5Z"),
+    collier: p(a, "M2 11h8v1H2Z") + p(gold, "M5 12h2v1H5Z"),
+  };
+  return `<svg class="cat" width="${size}" height="${size}" viewBox="-2.5 -3.5 17 17" role="img" aria-label="Tête de chat">
+    ${p(coat, "M1 1h1v1h1v1h1v1h1v1H1ZM10 1h1v4H7V4h1V3h1V2h1ZM2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z")}
+    ${p(light, "M2 5h1v1H2ZM9 5h1v1H9ZM4 8h4v2H4Z")}${p(ink, patterns[c.pattern], 'opacity=".4"')}
+    ${p(ink, eyes)}${p(ink, mouth)}${faces[c.face]}${necks[c.neck]}${heads[c.head]}</svg>`;
+}
+
+const cats = {
+  agent: { name: "Minou", hue: 24, acc: 250, tone: "vif", pattern: "stripes", mood: "content", head: "fleur", face: "none", neck: "collier" },
+  me: { name: "Teo", hue: 200, acc: 25, tone: "vif", pattern: "solid", mood: "neutre", head: "none", face: "lunettes", neck: "none" },
+};
+let who = "agent";
+const $ = (s) => document.querySelector(s);
+function paint() {
+  const c = cats[who];
+  $("#big").innerHTML = cat(c, 220); $("#mid").innerHTML = cat(c, 48); $("#small").innerHTML = cat(c, 28);
+  $("#who-name").textContent = c.name; $("#who-badge").hidden = who === "me"; $("#photo-note").hidden = who !== "me";
+  $("#hue").value = c.hue; $("#acc").value = c.acc;
+  document.querySelectorAll("[data-pick]").forEach((row) => {
+    const key = row.dataset.pick;
+    row.innerHTML = Object.entries(options[key]).map(([v, label]) => `<button data-key="${key}" data-value="${v}" aria-pressed="${c[key] === v}">${label}</button>`).join("");
+  });
+}
+$("#hue").oninput = (e) => { cats[who].hue = +e.target.value; paint(); };
+$("#acc").oninput = (e) => { cats[who].acc = +e.target.value; paint(); };
+$("#random").onclick = () => {
+  for (const [key, set] of Object.entries(options)) { const k = Object.keys(set); cats[who][key] = k[Math.random() * k.length | 0]; }
+  cats[who].hue = Math.random() * 360 | 0; cats[who].acc = Math.random() * 360 | 0; paint();
+};
+
+const blank = { hue: 150, acc: 320, tone: "pastel", pattern: "solid", mood: "surpris", head: "none", face: "none", neck: "none" };
+const looks = { "Roux": { hue: 45, tone: "vif" }, "Bleu": { hue: 240, tone: "vif" }, "Noir": { tone: "noir" }, "Crème": { hue: 80, tone: "creme" }, "Rayures": { pattern: "stripes" }, "Lunettes": { face: "lunettes" }, "Chapeau": { head: "chapeau" }, "Couronne": { head: "couronne" }, "Fleur": { head: "fleur" }, "Nœud papillon": { neck: "noeud" } };
+const script = [
+  { key: "Missions", multi: true, text: "Mrrp… bonjour ! Je viens d’arriver et je n’ai pas encore de nom. À quoi veux-tu que je t’aide ? Coche tout ce qui te parle.", options: ["Organisation du quotidien", "Voyages et démarches", "Mails", "Agenda", "Écriture", "Recherche", "Code", "Finances perso", "Apprendre"] },
+  { key: "Ton", text: "Compris. Quel ton veux-tu ?", options: ["Chaleureux", "Neutre", "Pince-sans-rire"] },
+  { key: "Façon de parler", multi: true, text: "Et pour le reste ?", options: ["Tutoiement", "Réponses courtes", "Réponses détaillées", "Propose des idées", "Attend qu’on lui demande"] },
+  { key: "Sur toi", text: "Qu’est-ce que je devrais savoir sur toi ? Écris-le avec tes mots.", options: ["Rien pour l’instant"] },
+  { key: "Apparence", multi: true, text: "À quoi je ressemble ?", options: Object.keys(looks) },
+  { key: "Nom", text: "Dernière question : comment veux-tu m’appeler ?", options: ["Pixel", "Moka", "Propose, toi"] },
+];
+let step = 0, born = { ...blank }, notes = {};
+function sheet() {
+  $("#born").innerHTML = cat(born, 180);
+  $("#sheet").innerHTML = Object.entries(notes).map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+  [...$("#sheet").querySelectorAll("dd")].forEach((dd, i) => (dd.textContent = Object.values(notes)[i]));
+}
+function bubble(mine, text) {
+  const el = document.createElement("div"); el.className = "msg" + (mine ? " me" : "");
+  el.innerHTML = `${cat(mine ? cats.me : born, 40)}<div><strong></strong> ${mine ? "" : '<span class="badge">AGENT</span>'}<p></p></div>`;
+  el.querySelector("strong").textContent = mine ? "Teo" : step > script.length ? "Pixel" : "Nouvel agent";
+  el.querySelector("p").textContent = text; $("#chat").append(el); $("#chat").scrollTop = 1e6; return el;
+}
+function ask() {
+  const q = script[step], el = bubble(false, q.text), box = document.createElement("fieldset");
+  box.className = "pick"; box.setAttribute("aria-label", q.key);
+  box.innerHTML = q.options.map((o) => `<label><input type="${q.multi ? "checkbox" : "radio"}" name="q${step}" value="${o}">${o}</label>`).join("") + (q.multi ? '<button type="button" class="primary">Valider</button>' : "");
+  el.lastElementChild.append(box); $("#chat").scrollTop = 1e6;
+  const chosen = () => [...box.querySelectorAll(":checked")].map((i) => i.value);
+  box.onchange = () => {
+    if (q.key === "Apparence") { born = Object.assign({ ...blank, mood: "content" }, ...chosen().map((o) => looks[o])); sheet(); }
+    if (!q.multi) answer(chosen()[0]);
+  };
+  box.querySelector("button")?.addEventListener("click", () => answer(chosen().join(", ") || "Comme tu veux"));
+}
+function propose() {
+  const name = notes.Nom === "Moka" ? "Moka" : "Pixel";
+  const el = bubble(false, "Voici ce que je te propose. Rien n’est enregistré tant que tu n’as pas cliqué.");
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<dl><dt>Pseudo</dt><dd><input type="text" value="${name}" aria-label="Pseudo"></dd>
+    <dt>Handle</dt><dd><input type="text" value="@${name.toLowerCase()}" aria-label="Handle"><span class="muted" style="color:var(--ok)">disponible</span></dd></dl>
+    <div class="row"><button class="primary" id="apply">Appliquer</button><button id="adjust">Changer quelque chose</button><button data-view="studio">Ouvrir le studio</button></div>`;
+  el.lastElementChild.append(card); $("#born-name").textContent = `${name} (proposé)`; $("#chat").scrollTop = 1e6;
+  card.querySelector("#apply").onclick = () => { card.querySelector(".row").innerHTML = `<strong style="color:var(--ok)">✓ Appliqué · #général est ouvert avec @${name.toLowerCase()}</strong>`; $("#born-name").textContent = name; step = script.length + 1; bubble(false, `Merci ! Je m’appelle ${name}. Par quoi on commence ?`); };
+  card.querySelector("#adjust").onclick = () => $("#say").focus();
+}
+function answer(text) {
+  $("#chat").querySelectorAll(".pick").forEach((b) => (b.disabled = true));
+  if (step < script.length) notes[script[step].key] = text;
+  bubble(true, text); step += 1; sheet();
+  if (step < script.length) ask(); else if (step === script.length) propose(); else bubble(false, "D’accord, je prépare une nouvelle proposition.");
+}
+function restart() { step = 0; born = { ...blank }; notes = {}; $("#chat").innerHTML = ""; $("#born-name").textContent = "Pas encore de nom"; sheet(); ask(); }
+$("#free").onsubmit = (e) => { e.preventDefault(); const t = $("#say").value.trim(); if (t) answer(t); $("#say").value = ""; };
+$("#restart").onclick = restart;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.key) { cats[who][b.dataset.key] = b.dataset.value; paint(); }
+  if (b.dataset.who) { who = b.dataset.who; document.querySelectorAll("[data-who]").forEach((x) => x.setAttribute("aria-pressed", x === b)); paint(); }
+  if (b.dataset.view) { for (const v of ["studio", "birth"]) $("#" + v).hidden = v !== b.dataset.view; document.querySelectorAll("header [data-view]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.view === b.dataset.view)); }
+});
+paint(); restart();
+</script>
+</body>
+</html>

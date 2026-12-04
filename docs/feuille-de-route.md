@@ -7,11 +7,12 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 |---|---|---|
 | 0 | **Cadrage** : recherche, normes, charpente, maquette de la tranche 1 | ✅ |
 | 1 | **Parler à un agent** : `docker compose up`, compte par passkey, un workspace, un agent `.md`, un salon, chat en streaming avec une clé API (OpenCode Go ou DeepSeek), plusieurs fils | 🟨 à valider |
+| 1 bis | **Naissance et apparence** : premier agent créé en discutant avec lui (choix à cocher dans le chat, il propose, on confirme), studio du chat avec couleurs, expressions et accessoires ; voir `tranches/1bis.md` | ⬜ maquette à valider |
 | 2 | **Un computer** : spawner, conteneur avec bash et fichiers, écran en direct (noVNC), prise de main ; outils de l'agent, `authorize()` avec cartes d'approbation, `ask_user` | ⬜ |
 | 3 | **Mes abonnements** : Claude (Claude Agent SDK) et Codex (`codex app-server`) dans le computer, connexion par leur propre login, quotas ; puis Gemini, OpenCode, Kimi, Copilot en ACP | ⬜ |
 | 4 | **MCP et navigateur** : client MCP (stdio, HTTP, OAuth), Playwright MCP dans le computer | ⬜ |
 | 5 | **Proactivité** : déclencheurs, heartbeat, mails IMAP en quarantaine, **scénario TDAC de bout en bout** | ⬜ |
-| 6+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · hiérarchie, goals, tâches · mémoire, skills, auto-amélioration · voix · app Mac, mini-apps iPhone · studio d'avatars | ⬜ |
+| 6+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · hiérarchie, goals, tâches · mémoire, skills, auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` esquisse les écrans des tranches suivantes (tâches,
 agenda, bibliothèque, workflows, organigramme, paramètres, computer) pour fixer la navigation ;

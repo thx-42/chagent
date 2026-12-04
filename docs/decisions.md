@@ -238,3 +238,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `x-opencode-session` = identifiant du fil, envoyé à OpenCode Go seulement ; on reste `chagent`.
 - **Risque** : Go est « conçu pour OpenCode et d'autres agents de code » ; chagent est plus large.
 - **Modèles gratuits** : réservés à OpenCode (HTTP 403 ailleurs, même avec une clé).
+
+## D-029 · L'agent propose son identité, l'humain confirme (2026-12-04)
+- **Contexte** : Teo veut qu'à sa naissance l'agent discute, demande son nom et mette à jour son
+  pseudo et son handle ; le handle est dans la zone de pouvoir.
+- **Décision** (Teo) : l'agent prépare une proposition affichée en carte ; l'écriture n'a lieu qu'au
+  clic de l'humain. Même principe pour les changements ultérieurs. Prévu en tranche 1 bis, avant le
+  computer, avec le studio d'avatars.
