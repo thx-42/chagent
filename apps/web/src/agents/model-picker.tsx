@@ -3,9 +3,7 @@ import { useModels, useProviders } from "../onboarding/queries.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
-
-/** The provider and model an agent file names. */
+  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 /** Readable names; the exact id when two would read the same. */
 function optionLabels(models: readonly string[]): [string, string][] {
@@ -16,6 +14,8 @@ function optionLabels(models: readonly string[]): [string, string][] {
     return [model, twice ? `${label} (${model})` : label];
   });
 }
+
+/** The provider and model an agent file names. */
 export function ModelPicker({
   workspaceId,
   provider,

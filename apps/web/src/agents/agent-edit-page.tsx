@@ -7,6 +7,7 @@ import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { AgentIdentity, Field } from "./agent-identity.tsx";
+import { EffortPicker } from "./effort-picker.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
 import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
@@ -29,42 +30,37 @@ function initialForm(detail: AgentDetail): AgentForm {
     model: header.model,
     body: detail.file.body,
     appearance: header.appearance,
+    effort: header.effort ?? "",
+    effortMax: header.effortMax ?? "high",
   };
 }
 
-function AgentFormFields({
-  detail,
-  form,
-  update,
-  error,
-  saved,
-  pending,
-  onSubmit,
-}: {
+type FieldsProps = {
   detail: AgentDetail;
   form: AgentForm;
   update: (patch: Partial<AgentForm>) => void;
-  error: string | undefined;
-  saved: boolean;
-  pending: boolean;
-  onSubmit: () => void;
-}) {
+};
+
+/** Left column: who the agent is and how it works. */
+function SettingsColumn({ detail, form, update }: FieldsProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <Field
-        id="agent-edit-name"
-        label="Nom"
-        value={form.name}
-        onChange={(name) => update({ name })}
-        maxLength={64}
-      />
-      <Field
-        id="agent-edit-title"
-        label="Titre (son rôle)"
-        value={form.title}
-        onChange={(title) => update({ title })}
-        maxLength={40}
-      />
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          id="agent-edit-name"
+          label="Nom"
+          value={form.name}
+          onChange={(name) => update({ name })}
+          maxLength={64}
+        />
+        <Field
+          id="agent-edit-title"
+          label="Titre (son rôle)"
+          value={form.title}
+          onChange={(title) => update({ title })}
+          maxLength={40}
+        />
+      </div>
       <Field
         id="agent-edit-description"
         label="Description (une ligne)"
@@ -72,16 +68,17 @@ function AgentFormFields({
         onChange={(description) => update({ description })}
         maxLength={120}
       />
-      <CatStudio
-        seed={detail.file.header.handle}
-        kind="agent"
-        appearance={form.appearance}
-        onChange={(appearance) => update({ appearance })}
-      />
-      <ModelPicker
-        workspaceId={detail.workspaceId}
-        provider={form.provider}
-        model={form.model}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ModelPicker
+          workspaceId={detail.workspaceId}
+          provider={form.provider}
+          model={form.model}
+          onChange={update}
+        />
+      </div>
+      <EffortPicker
+        effort={form.effort}
+        effortMax={form.effortMax}
         onChange={update}
       />
       <label htmlFor="agent-edit-body" className={fieldClass}>
@@ -91,10 +88,30 @@ function AgentFormFields({
           value={form.body}
           onChange={(event) => update({ body: event.target.value })}
           maxLength={20000}
-          rows={12}
+          rows={14}
           className="w-full rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
       </label>
+    </div>
+  );
+}
+
+function SaveBar({
+  error,
+  saved,
+  pending,
+  onSubmit,
+}: {
+  error: string | undefined;
+  saved: boolean;
+  pending: boolean;
+  onSubmit: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button onClick={onSubmit} disabled={pending}>
+        {pending ? "Enregistrement…" : "Enregistrer"}
+      </Button>
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -105,9 +122,6 @@ function AgentFormFields({
           Modifications enregistrées.
         </p>
       ) : null}
-      <Button onClick={onSubmit} disabled={pending} className="self-start">
-        {pending ? "Enregistrement…" : "Enregistrer"}
-      </Button>
     </div>
   );
 }
@@ -162,24 +176,32 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-4">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 p-4 lg:p-6">
       <AgentIdentity
         detail={detail}
         onSendDm={() => void sendDm()}
         sending={openDm.isPending}
       />
-      <AgentFormFields
-        detail={detail}
-        form={form}
-        update={update}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <SettingsColumn detail={detail} form={form} update={update} />
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <CatStudio
+            seed={detail.file.header.handle}
+            kind="agent"
+            appearance={form.appearance}
+            onChange={(appearance) => update({ appearance })}
+          />
+          <ComputerSettings
+            agentId={detail.id}
+            agentName={detail.file.header.name}
+          />
+        </div>
+      </div>
+      <SaveBar
         error={error}
         saved={saved}
         pending={mutation.isPending}
         onSubmit={() => void submit()}
-      />
-      <ComputerSettings
-        agentId={detail.id}
-        agentName={detail.file.header.name}
       />
     </section>
   );
