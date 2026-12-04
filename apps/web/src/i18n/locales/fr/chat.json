@@ -91,11 +91,13 @@
     "ask": {
       "bash": "{{name}} demande à lancer une commande",
       "read_file": "{{name}} demande à lire un fichier",
-      "write_file": "{{name}} demande à écrire un fichier"
+      "write_file": "{{name}} demande à écrire un fichier",
+      "mcp": "{{name}} demande à utiliser un outil"
     },
     "allow": "Autoriser",
     "always": "Passer en accès complet",
-    "deny": "Refuser"
+    "deny": "Refuser",
+    "alwaysTool": "Toujours autoriser cet outil"
   },
   "conversation": {
     "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",

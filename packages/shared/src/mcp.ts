@@ -60,12 +60,21 @@ export const mcpToolSchema = z.object({
   name: z.string().min(1).max(128),
   description: z.string().max(4000),
   readOnly: z.boolean(),
+  /** JSON Schema of the tool's arguments, as the server gives it. */
+  inputSchema: z.record(z.string(), z.unknown()),
 });
 
-/** Power zone of an agent: a server given to it, and the tools it may call (all when absent). */
+/** What a human decided for one tool of a server given to an agent. */
+export const toolPermissionSchema = z.enum(["allow", "ask", "deny"]);
+
+/**
+ * Power zone of an agent: a server given to it. A tool listed in `tools` has the
+ * permission written there (`deny` turns it off); the others follow the
+ * default: read-only ones run, the rest follow the agent's access.
+ */
 export const agentMcpSchema = z.strictObject({
   server: mcpServerNameSchema,
-  tools: z.array(z.string().min(1).max(128)).max(500).optional(),
+  tools: z.record(z.string().min(1).max(128), toolPermissionSchema).optional(),
 });
 
 /** One installable server of the official registry, as the catalog shows it. */
@@ -96,3 +105,18 @@ export type McpTool = z.infer<typeof mcpToolSchema>;
 export type AgentMcp = z.infer<typeof agentMcpSchema>;
 export type RegistryEntry = z.infer<typeof registryEntrySchema>;
 export type RegistrySearch = z.infer<typeof registrySearchSchema>;
+export type ToolPermission = z.infer<typeof toolPermissionSchema>;
+
+/** `<server> · <tool>`, as a line of the conversation shows it. */
+export function mcpToolLabel(name: string): string {
+  const [server, ...tool] = name.split("__");
+  return tool.length > 0 ? `${server} · ${tool.join("__")}` : name;
+}
+
+/** The tool that calls, by name, one found with `find_tools`. */
+export const foundToolCaller = "call_found_tool";
+
+/** Our own tools have no `__`: it marks a server's tool, `<server>__<tool>`. */
+export function isMcpToolName(name: string): boolean {
+  return name.includes("__") || name === foundToolCaller;
+}

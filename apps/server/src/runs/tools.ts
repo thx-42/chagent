@@ -18,8 +18,10 @@ import {
   defaultLocale,
   handleSchema,
   htmlMaxLength,
+  isMcpToolName,
   type Locale,
 } from "@chagent/shared";
+import type { Schema } from "ai";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -29,9 +31,12 @@ import {
   computerToolInputsFor,
   isComputerTool,
 } from "./computer-tools.ts";
+import type { McpRunTool } from "./mcp-catalog.ts";
+import { findToolsName, mcpSpecs, zodShape } from "./mcp-specs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
 
-type ToolSpec = { description: string; inputSchema: z.ZodType };
+/** Ours are validated with zod; a server's tools keep its own JSON Schema. */
+type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
 const degrees = z.number().int().min(0).max(359);
 
@@ -150,7 +155,7 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.useSkill"),
       inputSchema: useSkillInputFor(locale),
     },
-  } satisfies Record<string, ToolSpec>;
+  } satisfies Record<string, { description: string; inputSchema: z.ZodType }>;
 }
 
 const toolsByLocale = perLocale(buildTools);
@@ -171,32 +176,49 @@ function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
 
 const computerToolsByLocale = perLocale(buildComputerTools);
 
+export type ToolsOf = {
+  header: AgentHeader;
+  computersOnline: boolean;
+  locale: Locale;
+  /** The tools of the agent's MCP servers that it may be offered. */
+  mcp?: McpRunTool[] | undefined;
+};
+
 /** The tools an agent gets: its computer's only when it has one. */
-export function toolsFor(
-  header: AgentHeader,
-  computersOnline: boolean,
-  locale: Locale,
-) {
+export function toolsFor({
+  header,
+  computersOnline,
+  locale,
+  mcp = [],
+}: ToolsOf): Record<string, ToolSpec> {
   const withComputer = header.computer === true && computersOnline;
   return {
     ...toolsByLocale[locale],
     ...(withComputer ? computerToolsByLocale[locale] : {}),
-  } satisfies Record<string, ToolSpec>;
+    ...mcpSpecs(mcp, locale),
+  };
+}
+
+function asJsonSchema(spec: ToolSpec): unknown {
+  return spec.inputSchema instanceof z.ZodType
+    ? z.toJSONSchema(spec.inputSchema)
+    : spec.inputSchema.jsonSchema;
+}
+
+/** The properties of a tool's input, as the Claude SDK declares them. */
+export function shapeOf(spec: ToolSpec): Record<string, z.ZodType> {
+  const schema = spec.inputSchema;
+  if (schema instanceof z.ZodObject) return schema.shape;
+  return schema instanceof z.ZodType ? {} : zodShape(schema.jsonSchema);
 }
 
 /** The same tools, as JSON Schema for a subscription CLI (D-040, D-041). */
-export function cliToolSpecs(
-  header: AgentHeader,
-  computersOnline: boolean,
-  locale: Locale,
-) {
-  return Object.entries(toolsFor(header, computersOnline, locale)).map(
-    ([name, spec]: [string, ToolSpec]) => ({
-      name,
-      description: spec.description,
-      inputSchema: z.toJSONSchema(spec.inputSchema),
-    }),
-  );
+export function cliToolSpecs(of: ToolsOf) {
+  return Object.entries(toolsFor(of)).map(([name, spec]) => ({
+    name,
+    description: spec.description,
+    inputSchema: asJsonSchema(spec),
+  }));
 }
 
 /** Tools whose call only becomes a card under the message. */
@@ -206,8 +228,8 @@ export function isCardTool(name: string): boolean {
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
-  const inLoop = ["ask_user", "list_skills", "use_skill"];
-  return inLoop.includes(name) || isComputerTool(name);
+  const inLoop = ["ask_user", "list_skills", "use_skill", findToolsName];
+  return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
 }
 
 const actions: Record<ToolName, AgentAction> = {

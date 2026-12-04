@@ -693,3 +693,20 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   tranches suivantes, partir d'abord des maquettes Claude Design existantes.
 - **Conséquence** : permission par outil et par agent (Autoriser, Demander, Refuser), à porter
   dans l'en-tête `mcp` de l'agent.
+
+## D-072 · Outils MCP dans les runs (2026-12-04, tranche 4)
+
+- **Liste des outils** : lue au début de chaque run et gardée dans `mcp_server`. Un serveur local
+  déjà connu n'est pas relancé (ni son computer) tant qu'aucun de ses outils n'est appelé ; sa
+  liste est relue au bout d'un jour.
+- **Permission par outil** (maquette) : `mcp[].tools` de l'en-tête vaut `allow`, `ask` ou `deny`
+  par outil. Sans choix écrit, un outil « lecture seule » passe, les autres suivent l'accès de
+  l'agent. Sur une demande d'un outil MCP, le troisième bouton devient « Toujours autoriser cet
+  outil » (il n'ouvre pas l'accès complet).
+- **Plus de 40 outils** : `find_tools` puis `call_found_tool` ; la ligne d'action garde le vrai
+  nom de l'outil.
+- **Images** d'un résultat : rendues à Claude et Codex ; aux agents à clé API, seulement leur
+  nombre (beaucoup d'API compatibles refusent une image dans un résultat d'outil).
+- Tout résultat repasse par le masque des secrets du coffre avant le modèle.
+- Corrigé en route : l'import et l'ajout d'un serveur prenaient `Bearer {{vault:x}}` pour un
+  secret en clair et le remplaçaient.

@@ -53,7 +53,8 @@
     "cardRefusedBridge": "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.",
     "questionMalformed": "Question mal formée : {{detail}}",
     "noAnswer": "L’humain n’a pas répondu ; continue sans sa réponse.",
-    "noResult": "L’action n’a rendu aucun résultat."
+    "noResult": "L’action n’a rendu aucun résultat.",
+    "noToolFound": "Aucun outil ne correspond. Essaie d’autres mots (serveurs disponibles : {{servers}})."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -86,7 +87,13 @@
     "uiComponents": "Composants A2UI 1.0 à plat ; celui d’id « root » est la racine, les enfants sont désignés par leur id",
     "uiData": "Données de départ, lues par les liaisons {\"@path\": \"/champ\"}",
     "uiTooLarge": "Interface trop grosse : réduis-la.",
-    "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}"
+    "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}",
+    "mcpFrom": "[{{server}}]",
+    "browserHint": "Navigateur de ton ordinateur, que l’humain voit sur son écran : pour lire une page, utilise `browser_snapshot`.",
+    "findTools": "Cherche, par mots-clés, parmi les outils de tes serveurs MCP (trop nombreux pour être listés). Rend leur nom, leur description et leurs arguments.",
+    "callFoundTool": "Appelle un outil trouvé avec `find_tools`, par son nom et avec ses arguments.",
+    "images_one": "L’outil a aussi renvoyé {{count}} image.",
+    "images_other": "L’outil a aussi renvoyé {{count}} images."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -140,6 +147,7 @@
     "recapPartial": " (fin seulement)",
     "answer": "Réponse de l’humain à ta question : {{answer}}",
     "unknownAuthor": "inconnu",
-    "message": "@{{author}} : {{body}}"
+    "message": "@{{author}} : {{body}}",
+    "mcpUnreachable": "Serveurs MCP injoignables pour l’instant, sans leurs outils : {{servers}}. Dis-le à l’humain si ta tâche en a besoin."
   }
 }

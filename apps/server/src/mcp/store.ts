@@ -92,6 +92,9 @@ function insertServer(
     name: server.name,
     title: server.title,
     config: server.config,
+    tools: null,
+    error: null,
+    checkedAt: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

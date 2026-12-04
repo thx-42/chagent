@@ -149,3 +149,13 @@ test("two variables that slug alike get two secrets", () => {
     "mcp-api_x-api-key-2",
   ]);
 });
+
+test("keeps a header that already cites the vault around other text", () => {
+  const [server] = parseMcpImport(
+    '{"mcpServers":{"git":{"url":"https://example.test/mcp","headers":{"Authorization":"Bearer {{vault:git}}"}}}}',
+  );
+  expect(server?.config).toMatchObject({
+    headers: { Authorization: "Bearer {{vault:git}}" },
+  });
+  expect(server?.secrets).toEqual([]);
+});

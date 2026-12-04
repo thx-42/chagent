@@ -40,12 +40,19 @@ async function answer(
 ): Promise<unknown> {
   if (method === "item/tool/call") {
     const call = toolCall.parse(params);
-    const text = await runCliTool(deps, turn, {
+    const result = await runCliTool(deps, turn, {
       callId: call.callId,
       toolName: call.tool,
       input: call.arguments,
     });
-    return { contentItems: [{ type: "inputText", text }], success: true };
+    const images = (result.images ?? []).map((image) => ({
+      type: "inputImage",
+      imageUrl: `data:${image.mimeType};base64,${image.data}`,
+    }));
+    return {
+      contentItems: [{ type: "inputText", text: result.text }, ...images],
+      success: true,
+    };
   }
   // Codex's own shell and file edits never run on the server (D-041).
   if (

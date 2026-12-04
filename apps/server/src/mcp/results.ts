@@ -38,6 +38,7 @@ export async function fetchTools(client: Client): Promise<McpTool[]> {
         name: tool.name,
         description: (tool.description ?? "").slice(0, DESCRIPTION_LIMIT),
         readOnly: tool.annotations?.readOnlyHint === true,
+        inputSchema: tool.inputSchema,
       });
     }
     cursor = page.nextCursor;

@@ -164,9 +164,8 @@ export const toolCall = sqliteTable(
     threadId: text("thread_id").notNull(),
     /** The id the model gave the call, to send its result back. */
     callId: text("call_id").notNull(),
-    toolName: text("tool_name", {
-      enum: ["bash", "read_file", "write_file"],
-    }).notNull(),
+    /** A computer tool, or an MCP server's `<server>__<tool>`. */
+    toolName: text("tool_name").notNull(),
     inputJson: text("input_json", { mode: "json" }).$type<unknown>().notNull(),
     summary: text("summary").notNull(),
     /** What authorize() said: the decision journal. */

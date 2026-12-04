@@ -51,9 +51,11 @@ test("server names are lowercase", () => {
 test("the agent header carries its MCP power zone", () => {
   const parsed = agentHeaderSchema.parse({
     ...header,
-    mcp: [{ server: "github", tools: ["list_issues"] }],
+    mcp: [{ server: "github", tools: { list_issues: "ask" } }],
   });
-  expect(parsed.mcp).toEqual([{ server: "github", tools: ["list_issues"] }]);
+  expect(parsed.mcp).toEqual([
+    { server: "github", tools: { list_issues: "ask" } },
+  ]);
   expect(
     agentHeaderSchema.safeParse({
       ...header,

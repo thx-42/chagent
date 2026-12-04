@@ -7,7 +7,7 @@ import { run, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Verdict } from "../permissions/authorize.ts";
-import type { ComputerToolName, ToolOutcome } from "./computer-tools.ts";
+import type { ToolOutcome } from "./computer-tools.ts";
 import { threadContext } from "./prompt.ts";
 
 type Row = typeof toolCall.$inferSelect;
@@ -29,7 +29,7 @@ export function recordCall(
     runId: string;
     threadId: string;
     callId: string;
-    toolName: ComputerToolName;
+    toolName: string;
     input: unknown;
     summary: string;
     verdict: Verdict;

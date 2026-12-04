@@ -45,3 +45,24 @@ test("opens the computer in full access, and asks when set to", () => {
     "deny",
   );
 });
+
+test("an MCP tool needs the server to be given, and follows the human's word", () => {
+  const read = { server: "git", tool: "list", readOnly: true };
+  const write = { server: "git", tool: "push", readOnly: false };
+  const call = { ...self, action: "mcp.call" };
+  const asking = {
+    access: "ask" as const,
+    mcp: [{ server: "git" }],
+  };
+  expect(authorize({ ...call, mcp: write, powers: {} })).toBe("deny");
+  expect(authorize({ ...call, mcp: read, powers: asking })).toBe("allow");
+  expect(authorize({ ...call, mcp: write, powers: asking })).toBe("ask");
+  const chosen = {
+    mcp: [{ server: "git", tools: { list: "deny", push: "ask" } as const }],
+  };
+  expect(authorize({ ...call, mcp: read, powers: chosen })).toBe("deny");
+  expect(authorize({ ...call, mcp: write, powers: chosen })).toBe("ask");
+  const planning = { ...call, planning: true, powers: { mcp: asking.mcp } };
+  expect(authorize({ ...planning, mcp: write })).toBe("deny");
+  expect(authorize({ ...planning, mcp: read })).toBe("allow");
+});

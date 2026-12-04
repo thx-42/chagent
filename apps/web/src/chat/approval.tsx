@@ -1,4 +1,9 @@
-import type { ToolCall, ToolDecision } from "@chagent/shared";
+import {
+  isComputerToolName,
+  isMcpToolName,
+  type ToolCall,
+  type ToolDecision,
+} from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
@@ -30,7 +35,9 @@ export function Approval({
       className="mb-1 grid gap-2 rounded-sm border border-l-4 border-line border-l-warn bg-bg p-3"
     >
       <p className="text-sm font-bold text-warn">
-        {t(`approval.ask.${call.toolName}`, { name: agentName })}
+        {isComputerToolName(call.toolName)
+          ? t(`approval.ask.${call.toolName}`, { name: agentName })
+          : t("approval.ask.mcp", { name: agentName })}
       </p>
       <pre className="max-h-32 overflow-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs whitespace-pre-wrap">
         {toolSummary(call)}
@@ -44,7 +51,11 @@ export function Approval({
           disabled={busy}
           onClick={() => void decide("always")}
         >
-          {t("approval.always")}
+          {t(
+            isMcpToolName(call.toolName)
+              ? "approval.alwaysTool"
+              : "approval.always",
+          )}
         </Button>
         <Button
           variant="secondary"

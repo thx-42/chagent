@@ -14,6 +14,7 @@ import {
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -24,18 +25,42 @@ import { createVault } from "../vault/vault.ts";
 
 export const testOrigin = "https://chagent.example.test";
 
+function testMcp(deps: Omit<McpAccessDeps, "logger">) {
+  return createMcpAccess({ ...deps, logger: pino({ level: "silent" }) });
+}
+
+/** The first account, signed in with a passkey. */
+async function signIn(app: ReturnType<typeof createApp>, token: string) {
+  const browser = createBrowser(app, testOrigin);
+  const started = await browser.post("/api/setup", {
+    token,
+    handle: "teo",
+    displayName: "Teo",
+  });
+  const { context } = (await started.json()) as { context: string };
+  const authenticator = createSoftwareAuthenticator(testOrigin);
+  const registered = await registerPasskey(browser, authenticator, context);
+  if (!registered.ok) {
+    throw new Error(`Passkey registration failed: ${registered.status}`);
+  }
+  return browser;
+}
+
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   computers,
   claude,
   codexCommand,
+  mcpComputers,
 }: {
   modelFactory?: ModelFactory;
   computers?: ComputerAccess;
   claude?: ClaudeAccess;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
+  /** Where local MCP servers start, standing in for the spawner. */
+  mcpComputers?: McpAccessDeps["computers"];
 } = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
@@ -56,9 +81,11 @@ export async function createSignedInApp({
         command: codexCommand,
       })
     : undefined;
+  const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const runs = createRunService({
     db,
     vault,
+    mcp,
     registry,
     modelFactory,
     computers,
@@ -68,20 +95,19 @@ export async function createSignedInApp({
   const app = createApp({
     auth,
     setup,
-    api: { auth, db, origin: testOrigin, dataDir, vault, runs, claude, codex },
+    api: {
+      auth,
+      db,
+      origin: testOrigin,
+      dataDir,
+      vault,
+      runs,
+      mcp,
+      claude,
+      codex,
+    },
   });
-  const browser = createBrowser(app, testOrigin);
-  const started = await browser.post("/api/setup", {
-    token: issueToken(db, "setup"),
-    handle: "teo",
-    displayName: "Teo",
-  });
-  const { context } = (await started.json()) as { context: string };
-  const authenticator = createSoftwareAuthenticator(testOrigin);
-  const registered = await registerPasskey(browser, authenticator, context);
-  if (!registered.ok) {
-    throw new Error(`Passkey registration failed: ${registered.status}`);
-  }
+  const browser = await signIn(app, issueToken(db, "setup"));
   return {
     app,
     db,
@@ -92,6 +118,7 @@ export async function createSignedInApp({
     async cleanup() {
       try {
         await runs.idle();
+        await mcp.close();
         await codex?.stopAll();
         await database.cleanup();
       } finally {

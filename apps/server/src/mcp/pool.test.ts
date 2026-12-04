@@ -91,6 +91,7 @@ test("lists and calls tools through one local process", async () => {
       name: "echo",
       description: "Returns the text it was given.",
       readOnly: true,
+      inputSchema: expect.objectContaining({ type: "object" }),
     },
   ]);
 
@@ -150,6 +151,7 @@ test("lists and calls tools on a remote server with a vault header", async () =>
         name: "echo",
         description: "Returns the text it was given.",
         readOnly: true,
+        inputSchema: expect.objectContaining({ type: "object" }),
       },
     ]);
 

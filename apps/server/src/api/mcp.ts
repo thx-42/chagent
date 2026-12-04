@@ -11,6 +11,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import type { McpAccess } from "../mcp/agent-access.ts";
 import { parseMcpImport } from "../mcp/import.ts";
 import {
   countRegistry,
@@ -90,13 +91,20 @@ function searchCatalog(db: Database, context: McpContext) {
   );
 }
 
-function remove(db: Database, vault: Vault, context: McpContext) {
+async function remove(
+  db: Database,
+  vault: Vault,
+  mcp: McpAccess | undefined,
+  context: McpContext,
+) {
   const workspaceId = memberWorkspace(db, context);
-  removeServer(db, vault, workspaceId, requiredParam(context, "name"));
+  const name = requiredParam(context, "name");
+  removeServer(db, vault, workspaceId, name);
+  await mcp?.drop(workspaceId, name);
   return context.body(null, 204);
 }
 
-export function mcpRoutes(db: Database, vault: Vault) {
+export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/mcp-servers", (context) => list(db, context))
     .post(
@@ -110,7 +118,7 @@ export function mcpRoutes(db: Database, vault: Vault) {
       (context) => importServers(db, vault, context, context.req.valid("json")),
     )
     .delete("/workspaces/:ws/mcp-servers/:name", (context) =>
-      remove(db, vault, context),
+      remove(db, vault, mcp, context),
     )
     .get("/workspaces/:ws/mcp-registry", (context) =>
       searchCatalog(db, context),

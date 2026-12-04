@@ -3,6 +3,12 @@ import { z } from "zod";
 /** The tools an agent with a computer can call. */
 export const computerToolNames = ["bash", "read_file", "write_file"] as const;
 
+export type ComputerToolName = (typeof computerToolNames)[number];
+
+export function isComputerToolName(name: string): name is ComputerToolName {
+  return computerToolNames.some((known) => known === name);
+}
+
 export const toolCallStatusSchema = z.enum([
   /** Waiting for a human to allow or deny it. */
   "pending",
@@ -15,7 +21,8 @@ export const toolCallStatusSchema = z.enum([
 export const toolCallSchema = z.object({
   id: z.string(),
   runId: z.string(),
-  toolName: z.enum(computerToolNames),
+  /** A computer tool, or an MCP server's `<server>__<tool>`. */
+  toolName: z.string(),
   /** What the line shows: the command, or the path. */
   summary: z.string(),
   status: toolCallStatusSchema,

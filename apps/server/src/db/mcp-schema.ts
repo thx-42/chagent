@@ -1,4 +1,4 @@
-import type { McpServerConfig } from "@chagent/shared";
+import type { McpServerConfig, McpTool } from "@chagent/shared";
 import {
   integer,
   sqliteTable,
@@ -21,6 +21,11 @@ export const mcpServer = sqliteTable(
     config: text("config_json", { mode: "json" })
       .$type<McpServerConfig>()
       .notNull(),
+    /** The tools seen at the last connection; null before the first one. */
+    tools: text("tools_json", { mode: "json" }).$type<McpTool[]>(),
+    /** Error code of the last connection, when it failed. */
+    error: text("error"),
+    checkedAt: integer("checked_at", { mode: "timestamp_ms" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },

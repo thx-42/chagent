@@ -89,11 +89,13 @@
     "ask": {
       "bash": "{{name}} asks to run a command",
       "read_file": "{{name}} asks to read a file",
-      "write_file": "{{name}} asks to write a file"
+      "write_file": "{{name}} asks to write a file",
+      "mcp": "{{name}} asks to use a tool"
     },
     "allow": "Allow",
     "always": "Switch to full access",
-    "deny": "Deny"
+    "deny": "Deny",
+    "alwaysTool": "Always allow this tool"
   },
   "conversation": {
     "actionFailed": "The action failed. Check your connection and try again.",

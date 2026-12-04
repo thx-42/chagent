@@ -7,6 +7,7 @@
     "editorVariable": "Dans l’entrée MCP « {{name}} », « {{variable}} » contient une variable d’éditeur (${input:…} ou ${env:…}) : remplacez-la par sa valeur, puis importez à nouveau.",
     "serverExists": "Un serveur MCP s’appelle déjà « {{name}} ». Choisissez un autre nom.",
     "unreachable": "Le serveur MCP « {{name}} » ne répond pas. Vérifiez son adresse ou sa commande, assurez-vous qu’il est démarré, puis réessayez.",
-    "unauthorized": "Le serveur MCP « {{name}} » refuse l’authentification. Vérifiez le jeton ou l’en-tête d’autorisation dans le coffre, puis enregistrez à nouveau le serveur."
+    "unauthorized": "Le serveur MCP « {{name}} » refuse l’authentification. Vérifiez le jeton ou l’en-tête d’autorisation dans le coffre, puis enregistrez à nouveau le serveur.",
+    "toolGone": "L’outil « {{name}} » n’est plus disponible pour cet agent. Vérifiez ses accès MCP, puis demandez-lui de réessayer."
   }
 }

@@ -1,10 +1,17 @@
-import type { AgentAppearance, Locale } from "@chagent/shared";
+import {
+  type AgentAppearance,
+  type AgentHeader,
+  isMcpToolName,
+  type Locale,
+} from "@chagent/shared";
 import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
-import { isComputerTool } from "./computer-tools.ts";
+import { runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { type McpRunTool, resolveMcpCall } from "./mcp-catalog.ts";
+import { findTools, findToolsName } from "./mcp-specs.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
 import { cardFromCall, isCardTool } from "./tools.ts";
 
@@ -73,15 +80,26 @@ export async function ownResults(
   deps: ExecuteDeps,
   job: Job,
   steps: ModelMessage[],
-  agent: CardAgent,
+  agent: CardAgent & { header: AgentHeader; offered: McpRunTool[] },
 ): Promise<Map<string, string>> {
   const results = new Map<string, string>();
   const where = { ...deps, ...job };
   const locale = workspaceLocale(deps.db, job.workspaceId);
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName, input } = call;
-    if (toolName === "ask_user" || isComputerTool(toolName)) continue;
-    if (toolName === "list_skills") {
+    if (toolName === "ask_user") continue;
+    // An action gets its result from its journal line; a tool nobody has
+    // never reaches the journal.
+    if (
+      runsAction(toolName) &&
+      (!isMcpToolName(toolName) ||
+        resolveMcpCall(deps.db, { ...job, header: agent.header }, call))
+    ) {
+      continue;
+    }
+    if (toolName === findToolsName) {
+      results.set(toolCallId, findTools(agent.offered, input, locale));
+    } else if (toolName === "list_skills") {
       results.set(toolCallId, await listSkillsTool(where));
     } else if (toolName === "use_skill") {
       results.set(toolCallId, await useSkill(where, input));

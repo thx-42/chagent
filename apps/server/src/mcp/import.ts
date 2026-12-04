@@ -23,7 +23,8 @@ const SECRET_WORDS = [
   "bearer",
   "cookie",
 ];
-const VAULT_REF = /^\{\{vault:[^}]*\}\}$/;
+/** A value that already cites the vault, alone or as `Bearer {{vault:x}}`. */
+const VAULT_REF = /\{\{vault:[^}]*\}\}/;
 const EDITOR_VARIABLE = /\$\{(?:input|env):/;
 
 function invalidImport(key: TextKey, params?: TextParams): AppError {

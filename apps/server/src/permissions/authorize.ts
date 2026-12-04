@@ -1,4 +1,4 @@
-import type { AgentHeader } from "@chagent/shared";
+import type { AgentHeader, ToolPermission } from "@chagent/shared";
 
 export type AgentAction =
   | "choices.ask"
@@ -8,7 +8,8 @@ export type AgentAction =
   | "skill.read"
   | "computer.read"
   | "computer.write"
-  | "computer.exec";
+  | "computer.exec"
+  | "mcp.call";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -18,7 +19,9 @@ export type PermissionRequest = {
   /** The member the action is about. */
   targetMemberId: string;
   /** The power zone of the acting agent, as its file says. */
-  powers?: Pick<AgentHeader, "computer" | "access"> | undefined;
+  powers?: Pick<AgentHeader, "computer" | "access" | "mcp"> | undefined;
+  /** The server's tool an `mcp.call` is about. */
+  mcp?: { server: string; tool: string; readOnly: boolean } | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
 };
@@ -40,6 +43,27 @@ const changing: readonly string[] = [
 ] satisfies AgentAction[];
 
 /**
+ * A tool of a server a human gave to the agent. The human's word on the tool
+ * wins; otherwise a tool its server marks read-only runs, and the others follow
+ * the agent's access. A plan only lets read-only tools run (D-050).
+ */
+function mcpVerdict({ powers, mcp, planning }: PermissionRequest): Verdict {
+  const grant = powers?.mcp?.find((entry) => entry.server === mcp?.server);
+  if (!grant || !mcp) return "deny";
+  const chosen: ToolPermission | undefined = Object.hasOwn(
+    grant.tools ?? {},
+    mcp.tool,
+  )
+    ? grant.tools?.[mcp.tool]
+    : undefined;
+  if (chosen === "deny") return "deny";
+  if (planning === true && !mcp.readOnly) return "deny";
+  if (chosen) return chosen;
+  if (mcp.readOnly) return "allow";
+  return powers?.access === "ask" ? "ask" : "allow";
+}
+
+/**
  * The single permission check: every action of an agent goes through here.
  * An agent acts only on itself. Its computer, if it has one, is open to it in
  * full access, or asks a human first when the agent is set to "ask". All the
@@ -50,6 +74,7 @@ export function authorize(request: PermissionRequest): Verdict {
   const { action, powers } = request;
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
+  if (action === "mcp.call") return mcpVerdict(request);
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";
   if (request.planning === true) return "deny";

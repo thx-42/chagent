@@ -53,7 +53,8 @@
     "cardRefusedBridge": "Card refused: malformed answers or tool not allowed. Fix the call or write your question.",
     "questionMalformed": "Malformed question: {{detail}}",
     "noAnswer": "The human did not answer; continue without their answer.",
-    "noResult": "The action returned no result."
+    "noResult": "The action returned no result.",
+    "noToolFound": "No tool matches. Try other words (available servers: {{servers}})."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
@@ -86,7 +87,13 @@
     "uiComponents": "Flat A2UI 1.0 components; the one with id “root” is the root, children are referred to by their id",
     "uiData": "Initial data, read by the bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Interface too large: make it smaller.",
-    "uiRefused": "Interface refused, nothing is shown. Fix it and call `show_ui` again.\n{{problem}}"
+    "uiRefused": "Interface refused, nothing is shown. Fix it and call `show_ui` again.\n{{problem}}",
+    "mcpFrom": "[{{server}}]",
+    "browserHint": "Your computer’s browser, which the human sees on its screen: to read a page, use `browser_snapshot`.",
+    "findTools": "Searches, by keywords, the tools of your MCP servers (too many to be listed). Returns their name, description and arguments.",
+    "callFoundTool": "Calls a tool found with `find_tools`, by its name and with its arguments.",
+    "images_one": "The tool also returned {{count}} image.",
+    "images_other": "The tool also returned {{count}} images."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -139,6 +146,7 @@
     "recapPartial": " (end only)",
     "answer": "The human’s answer to your question: {{answer}}",
     "unknownAuthor": "unknown",
-    "message": "@{{author}}: {{body}}"
+    "message": "@{{author}}: {{body}}",
+    "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them."
   }
 }

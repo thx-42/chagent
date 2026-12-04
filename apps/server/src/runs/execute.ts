@@ -1,6 +1,7 @@
 import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
+  type AgentHeader,
   apiKeyPresetSchema,
   type Card,
   type RunUsage,
@@ -13,11 +14,13 @@ import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
+import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import type { ModelFactory } from "./model.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -34,6 +37,8 @@ export type ExecuteDeps = {
   /** Absent when no spawner is configured: agents then have no computer. */
   computers?: ComputerAccess | undefined;
   vault: ReturnType<typeof createVault>;
+  /** Absent in most tests: agents then have no MCP server. */
+  mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;
   /** Where subscriptions keep their CLI files; Claude runs need it. */
   dataDir?: string | undefined;
@@ -92,12 +97,26 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
     model: modelId,
   });
   deps.notify(workspaceId);
-  return { file, source };
+  return { file, source, mcp: await mcpOf(deps, job, file.header) };
+}
+
+export type RunMcp = { offered: McpRunTool[]; unreachable: McpUnreachable[] };
+
+/** Reads the tools of the agent's MCP servers, as they are now. */
+async function mcpOf(
+  deps: ExecuteDeps,
+  job: Job,
+  header: AgentHeader,
+): Promise<RunMcp> {
+  if (!deps.mcp) return { offered: [], unreachable: [] };
+  const agent = { ...job, header };
+  const unreachable = await deps.mcp.refresh(agent);
+  return { offered: offeredTools(deps.db, agent), unreachable };
 }
 
 /** An API-key run: the agent and the AI SDK model it talks to. */
 export async function prepare(deps: ExecuteDeps, job: Job) {
-  const { file, source } = await startRun(deps, job);
+  const { file, source, mcp } = await startRun(deps, job);
   const preset = apiKeyPresetSchema.parse(source.preset);
   const model = deps.modelFactory({
     providerName: source.name,
@@ -107,7 +126,7 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
     preset,
     headers: conversationHeaders(preset, job.threadId),
   });
-  return { model, file };
+  return { model, file, mcp };
 }
 
 /** Groups the text deltas, so the journal gets a few events per second. */
@@ -233,11 +252,12 @@ export async function streamStep(
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const tools = toolsFor(
-      prepared.file.header,
-      deps.computers !== undefined,
-      workspaceLocale(deps.db, job.workspaceId),
-    );
+    const tools = toolsFor({
+      header: prepared.file.header,
+      computersOnline: deps.computers !== undefined,
+      locale: workspaceLocale(deps.db, job.workspaceId),
+      mcp: prepared.mcp.offered,
+    });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(prepared.model, prompt, tools, signal, reasoning);
     const agent = {

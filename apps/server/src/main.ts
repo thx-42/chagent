@@ -12,6 +12,8 @@ import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { createMcpAccess } from "./mcp/agent-access.ts";
+import { computerProcess } from "./mcp/computer-process.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { apiKeyModel } from "./runs/model.ts";
@@ -60,9 +62,20 @@ try {
     logger,
     ...(env.codexCommand && { command: env.codexCommand }),
   });
+  const mcp = createMcpAccess({
+    db,
+    vault,
+    registry,
+    logger,
+    computers: spawner && {
+      computerOf: spawner.computers.computerOf,
+      openProcess: computerProcess(spawner.processes, spawner.link),
+    },
+  });
   const runs = createRunService({
     db,
     vault,
+    mcp,
     registry,
     logger,
     modelFactory: apiKeyModel,
@@ -100,6 +113,7 @@ try {
           dataDir,
           vault,
           runs,
+          mcp,
           computers: spawner?.computers,
           codex,
         },

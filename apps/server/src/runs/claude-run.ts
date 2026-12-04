@@ -11,7 +11,11 @@ import { apiKeyRefOf } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import type { CliTurn } from "./bridge.ts";
 import { followClaude } from "./claude-stream.ts";
-import { claudeServerName, claudeToolServer } from "./claude-tools.ts";
+import {
+  claudeServerName,
+  claudeToolServer,
+  claudeTurnTools,
+} from "./claude-tools.ts";
 import { cliBase } from "./cli-base.ts";
 import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
@@ -25,7 +29,6 @@ import {
 import { reportActivity } from "./journal.ts";
 import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
-import { toolsFor } from "./tools.ts";
 
 type Source = Awaited<ReturnType<typeof startRun>>["source"];
 
@@ -97,17 +100,11 @@ export async function runClaude(
   answer: string | undefined,
 ): Promise<LoopEnd> {
   if (!deps.dataDir) throw new AppError("NO_CLAUDE", "runs:errors.noClaude");
-  const { file, source } = await startRun(deps, job);
-  const toolsKey = Object.keys(
-    toolsFor(
-      file.header,
-      deps.computers !== undefined,
-      workspaceLocale(deps.db, job.workspaceId),
-    ),
-  ).join(",");
+  const { file, source, mcp } = await startRun(deps, job);
+  const turn: CliTurn = { job, header: file.header, mcp: mcp.offered, signal };
+  const toolsKey = Object.keys(claudeTurnTools(deps, turn)).join(",");
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });
-  const base = await cliBase(deps, job, { file, answer });
-  const turn: CliTurn = { job, header: file.header, signal };
+  const base = await cliBase(deps, job, { file, answer, mcp });
   const { workspace, thread } = threadContext(deps.db, job.threadId);
   const { timezone: timeZone } = workspace;
   const { temporary } = thread;
