@@ -3,6 +3,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
+import { Approval } from "./approval.tsx";
 import { Composer } from "./composer.tsx";
 import { type CardActions, MessageList } from "./message-list.tsx";
 import { useThread } from "./use-thread.ts";
@@ -55,6 +56,50 @@ function openChoices(state: ThreadState) {
   return card?.kind === "choices" ? card : undefined;
 }
 
+/** The activity line and the input, with what the agent waits for docked on it. */
+function ComposerArea({
+  state,
+  members,
+  title,
+  thread,
+  runAction,
+}: {
+  state: ThreadState;
+  members: readonly SidebarMember[];
+  title: string;
+  thread: ReturnType<typeof useThread>;
+  runAction: (action: () => Promise<void>) => Promise<void>;
+}) {
+  const pending = state.toolCalls.find((call) => call.status === "pending");
+  const run = state.runs.find((entry) => entry.id === pending?.runId);
+  const agent = members.find((member) => member.id === run?.agentMemberId);
+  return (
+    <>
+      <ActivityLine
+        runs={state.runs}
+        members={members}
+        onCancel={(runId) => runAction(() => thread.cancel(runId))}
+      />
+      <Composer
+        label={`Écrire à ${title}`}
+        choices={openChoices(state)}
+        approval={
+          pending === undefined ? undefined : (
+            <Approval
+              call={pending}
+              agentName={agent?.displayName ?? "L’agent"}
+              onDecide={(decision) =>
+                runAction(() => thread.decide(pending.id, decision))
+              }
+            />
+          )
+        }
+        onSend={thread.post}
+      />
+    </>
+  );
+}
+
 function ThreadBody({
   state,
   error,
@@ -75,6 +120,7 @@ function ThreadBody({
       <MessageList
         messages={state.messages}
         runs={state.runs}
+        toolCalls={state.toolCalls}
         members={members}
         onRetry={onRetry}
         cards={cards}
@@ -144,18 +190,13 @@ export function Conversation({
         </p>
       )}
       {state === undefined ? null : (
-        <>
-          <ActivityLine
-            runs={state.runs}
-            members={members}
-            onCancel={(runId) => runAction(() => thread.cancel(runId))}
-          />
-          <Composer
-            label={`Écrire à ${title}`}
-            choices={openChoices(state)}
-            onSend={thread.post}
-          />
-        </>
+        <ComposerArea
+          state={state}
+          members={members}
+          title={title}
+          thread={thread}
+          runAction={runAction}
+        />
       )}
     </section>
   );

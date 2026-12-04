@@ -18,8 +18,10 @@ function startRun(state: ThreadState, started: Run): ThreadState {
   if (!state.runs.some((run) => run.id === started.id)) {
     return { ...state, runs: [...state.runs, started] };
   }
+  // A waiting run that resumes starts again.
   return replaceRun(state, started.id, (run) => ({
     ...run,
+    status: "running",
     model: started.model,
   }));
 }
@@ -51,6 +53,18 @@ function applyRunEvent(
         })),
         stale: false,
       };
+    case "run.waiting":
+      // Its text so far became a message, which the reload brings.
+      return {
+        state: replaceRun(state, event.payload.runId, (run) => ({
+          ...run,
+          status: "waiting",
+          text: "",
+        })),
+        stale: true,
+      };
+    case "tool.updated":
+      return { state, stale: true };
     case "run.finished":
       return {
         state: replaceRun(state, event.payload.runId, (run) => ({

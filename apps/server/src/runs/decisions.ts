@@ -7,7 +7,7 @@ import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
-import { execute } from "./loop.ts";
+import { execute, toolTouched } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
 import { callOf, decideCall, runCalls } from "./tool-calls.ts";
 
@@ -99,8 +99,9 @@ export async function decide(
         toolName: target.toolName,
         input: target.inputJson,
       });
+    } else if (decided) {
+      toolTouched(deps, job, target.id);
     }
   }
-  deps.notify(job.workspaceId);
   if (pendingOf(db, row.runId).length === 0) resume(row.runId);
 }

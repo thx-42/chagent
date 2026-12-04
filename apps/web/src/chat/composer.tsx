@@ -1,5 +1,5 @@
 import type { ChoicesCard } from "@chagent/shared";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ChoicePicker, replyBody } from "./choice-picker.tsx";
@@ -40,14 +40,26 @@ function useDraft(
   return { text, setText, picked, setTicked, error, ready, submit };
 }
 
+function placeholder(
+  label: string,
+  choices: ChoicesCard | undefined,
+  approving: boolean,
+): string {
+  if (approving) return "Ou explique pourquoi tu refuses…";
+  return choices ? "Ou réponds avec tes mots…" : `${label}…`;
+}
+
 export function Composer({
   label,
   choices,
+  approval,
   onSend,
 }: {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
   choices?: ChoicesCard | undefined;
+  /** A request waiting for a decision; a message then explains a refusal. */
+  approval?: ReactNode;
   onSend: (bodyMd: string) => Promise<void>;
 }) {
   const draft = useDraft(choices, onSend);
@@ -76,7 +88,8 @@ export function Composer({
           {draft.error}
         </p>
       )}
-      {choices === undefined ? null : (
+      {approval}
+      {choices === undefined || approval ? null : (
         <ChoicePicker
           card={choices}
           picked={draft.picked}
@@ -90,7 +103,7 @@ export function Composer({
           onChange={(event) => draft.setText(event.target.value)}
           onKeyDown={onKeyDown}
           aria-label={label}
-          placeholder={choices ? "Ou réponds avec tes mots…" : `${label}…`}
+          placeholder={placeholder(label, choices, approval !== undefined)}
           className="min-h-[var(--touch)] w-full resize-none rounded-md border border-line bg-sunken px-3 py-2 text-md text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
         <Button

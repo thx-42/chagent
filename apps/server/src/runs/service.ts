@@ -7,7 +7,7 @@ import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
-import { interruptCalls } from "./tool-calls.ts";
+import { decideCall, interruptCalls, runCalls } from "./tool-calls.ts";
 
 export function createRunService(deps: RunServiceDeps) {
   const signals = createSignals();
@@ -30,7 +30,19 @@ export function createRunService(deps: RunServiceDeps) {
       decide(execution, input, queue.resume),
     idle: queue.idle,
     async cancel(runId: string): Promise<void> {
-      await queue.cancel(jobOf(deps.db, runId).threadId, runId);
+      const job = jobOf(deps.db, runId);
+      if (job.status === "waiting") {
+        // Nothing runs: the questions and requests it left are closed.
+        for (const row of runCalls(deps.db, runId)) {
+          if (row.status === "pending") {
+            decideCall(deps.db, { id: row.id, allow: false, userId: "" });
+          }
+        }
+        finishRun(deps.db, job, { status: "cancelled" });
+        signals.notify(job.workspaceId);
+        return;
+      }
+      await queue.cancel(job.threadId, runId);
     },
     retry(runId: string): string {
       const previous = jobOf(deps.db, runId);

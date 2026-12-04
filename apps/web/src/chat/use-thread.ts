@@ -2,6 +2,7 @@ import {
   messageSchema,
   runStartedSchema,
   type ThreadState,
+  type ToolDecision,
   threadStateSchema,
   type WorkspaceEvent,
   workspaceEventSchema,
@@ -110,6 +111,16 @@ export function useThread(workspaceId: string, threadId: string) {
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
 
+  async function decide(
+    toolCallId: string,
+    decision: ToolDecision["decision"],
+  ): Promise<void> {
+    await api(`/api/tool-calls/${encoded(toolCallId)}/decision`, okSchema, {
+      body: { decision },
+    });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+
   async function cancel(runId: string): Promise<void> {
     await api(`/api/runs/${encoded(runId)}/cancel`, okSchema, { body: {} });
   }
@@ -129,5 +140,6 @@ export function useThread(workspaceId: string, threadId: string) {
     post,
     cancel,
     retry,
+    decide,
   };
 }

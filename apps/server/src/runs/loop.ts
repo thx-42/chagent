@@ -17,6 +17,7 @@ import {
   streamStep,
   type ToolRequest,
 } from "./execute.ts";
+import { appendEvent } from "./journal.ts";
 import { loadSteps, pauseRun, saveSteps } from "./pause.ts";
 import { buildPrompt } from "./prompt.ts";
 import {
@@ -51,6 +52,16 @@ function addUsage(
   };
 }
 
+/** Tells the browsers a tool line changed. */
+export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
+  appendEvent(deps.db, job.workspaceId, "tool.updated", {
+    runId: job.runId,
+    threadId: job.threadId,
+    toolCallId,
+  });
+  deps.notify(job.workspaceId);
+}
+
 /** Records, authorizes and runs the computer calls of a step. */
 async function actOn(
   deps: ExecuteDeps,
@@ -77,7 +88,7 @@ async function actOn(
       summary: summarize(toolName, call.input),
       verdict,
     });
-    deps.notify(job.workspaceId);
+    toolTouched(deps, job, row.id);
     if (verdict === "allow") await execute(deps, job, row.id, call);
   }
 }
@@ -105,7 +116,7 @@ export async function execute(
     const reason = error instanceof Error ? error.message : String(error);
     failCall(db, callRowId, `Échec : ${reason}`);
   }
-  deps.notify(job.workspaceId);
+  toolTouched(deps, job, callRowId);
 }
 
 type Pending = { toolCallId: string; toolName: string };

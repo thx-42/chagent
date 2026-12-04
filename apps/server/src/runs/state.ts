@@ -22,7 +22,11 @@ function threadRuns(db: Database, threadId: string): Run[] {
       error: row.error,
       usage: row.usageJson ? runUsageSchema.parse(row.usageJson) : null,
       startedAt: row.startedAt.toISOString(),
-      text: row.status === "running" ? runText(db, row.id) : "",
+      // What is already in messages is not shown twice.
+      text:
+        row.status === "running"
+          ? runText(db, row.id).slice(row.postedChars)
+          : "",
     }));
 }
 

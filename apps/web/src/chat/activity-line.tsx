@@ -34,6 +34,40 @@ function nameOf(member: SidebarMember | undefined, fallback: string): string {
   return member?.displayName ?? fallback;
 }
 
+/** A task paused until the human allows an action or answers. */
+function WaitingLine({
+  runs,
+  members,
+  onCancel,
+}: {
+  runs: readonly Run[];
+  members: readonly SidebarMember[];
+  onCancel: (runId: string) => Promise<void>;
+}) {
+  const names = runs.map((run) =>
+    nameOf(
+      members.find((member) => member.id === run.agentMemberId),
+      "Un agent",
+    ),
+  );
+  return (
+    <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-warn">
+      <span className="min-w-0 truncate">
+        {names.join(", ")} {runs.length > 1 ? "attendent" : "attend"} ta réponse
+      </span>
+      <Button
+        variant="ghost"
+        className="ml-auto min-h-0 px-2 py-0 text-xs text-danger"
+        onClick={() => {
+          for (const run of runs) void onCancel(run.id);
+        }}
+      >
+        Arrêter la tâche
+      </Button>
+    </div>
+  );
+}
+
 export function ActivityLine({
   runs,
   members,
@@ -44,7 +78,12 @@ export function ActivityLine({
   onCancel: (runId: string) => Promise<void>;
 }) {
   const active = runs.filter((run) => run.status === "running");
-  if (active.length === 0) return null;
+  const waiting = runs.filter((run) => run.status === "waiting");
+  if (active.length === 0) {
+    return waiting.length === 0 ? null : (
+      <WaitingLine runs={waiting} members={members} onCancel={onCancel} />
+    );
+  }
 
   const byId = new Map(members.map((member) => [member.id, member]));
   const agents: ActiveAgent[] = active.map((run) => ({

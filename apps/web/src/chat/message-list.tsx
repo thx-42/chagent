@@ -1,10 +1,11 @@
-import type { Message, Run, SidebarMember } from "@chagent/shared";
+import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
 import { RunNotice } from "./run-notice.tsx";
+import { ToolLine } from "./tool-line.tsx";
 
 const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   hour: "2-digit",
@@ -158,6 +159,7 @@ type ThreadItem = { at: string; key: string; node: ReactNode };
 function threadItems(
   messages: readonly Message[],
   runs: readonly Run[],
+  toolCalls: readonly ToolCall[],
   membersById: Map<string, SidebarMember>,
   onRetry: Retry,
   cards: CardActions,
@@ -166,11 +168,11 @@ function threadItems(
   const covered = new Set(messages.map((message) => message.runId));
   // Only the latest turn of the thread can be run again.
   const latest = runs.at(-1)?.id;
-  const pending = runs.filter(
-    (run) =>
-      !covered.has(run.id) &&
-      run.status !== "done" &&
-      (run.status !== "running" || run.text.length > 0),
+  // A resumed run already has messages: its new text still shows live.
+  const pending = runs.filter((run) =>
+    run.status === "running"
+      ? run.text.length > 0
+      : !covered.has(run.id) && !["done", "waiting"].includes(run.status),
   );
   return [
     ...messages.map((message) => ({
@@ -186,6 +188,11 @@ function threadItems(
           cards={cards}
         />
       ),
+    })),
+    ...toolCalls.map((call) => ({
+      at: call.startedAt,
+      key: `tool-${call.id}`,
+      node: <ToolLine call={call} />,
     })),
     ...pending.map((run) => ({
       at: run.startedAt.length === 0 ? "9999" : run.startedAt,
@@ -205,18 +212,27 @@ function threadItems(
 export function MessageList({
   messages,
   runs,
+  toolCalls = [],
   members,
   onRetry,
   cards = noCards,
 }: {
   messages: readonly Message[];
   runs: readonly Run[];
+  toolCalls?: readonly ToolCall[];
   members: readonly SidebarMember[];
   onRetry: (runId: string) => Promise<void>;
   cards?: CardActions;
 }) {
   const membersById = new Map(members.map((member) => [member.id, member]));
-  const items = threadItems(messages, runs, membersById, onRetry, cards);
+  const items = threadItems(
+    messages,
+    runs,
+    toolCalls,
+    membersById,
+    onRetry,
+    cards,
+  );
   if (items.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-muted">
