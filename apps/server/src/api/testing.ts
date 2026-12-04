@@ -14,6 +14,7 @@ import { createSoftwareAuthenticator } from "../auth/testing/software-authentica
 import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
+import type { ClaudeAccess } from "../providers/claude/access.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
@@ -26,9 +27,11 @@ export const testOrigin = "https://chagent.example.test";
 export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   computers,
+  claude,
 }: {
   modelFactory?: ModelFactory;
   computers?: ComputerAccess;
+  claude?: ClaudeAccess;
 } = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
@@ -52,7 +55,7 @@ export async function createSignedInApp({
   const app = createApp({
     auth,
     setup,
-    api: { auth, db, origin: testOrigin, dataDir, vault, runs },
+    api: { auth, db, origin: testOrigin, dataDir, vault, runs, claude },
   });
   const browser = createBrowser(app, testOrigin);
   const started = await browser.post("/api/setup", {

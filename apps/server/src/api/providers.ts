@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import {
   type CreateProvider,
   createProviderSchema,
@@ -12,11 +13,13 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
+import { subscriptionDir } from "./subscriptions.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;
@@ -54,8 +57,17 @@ function ownedProvider(db: Database, userId: string, id: string): ProviderRow {
 
 async function providerModels(
   vault: Vault,
+  dataDir: string,
+  claude: ClaudeAccess,
   row: ProviderRow,
 ): Promise<string[]> {
+  if (row.preset === "claude") {
+    const token = vault.resolve(row.workspaceId, apiKeyRefOf(row));
+    return claude.models({
+      configDir: subscriptionDir(dataDir, row.id),
+      token,
+    });
+  }
   const apiKey = vault.resolve(row.workspaceId, apiKeyRefOf(row));
   return listModels({ baseUrl: row.baseUrl, apiKey });
 }
@@ -123,7 +135,12 @@ async function createProvider(
   return context.json(created, 201);
 }
 
-function deleteProvider(db: Database, vault: Vault, context: ProviderContext) {
+async function deleteProvider(
+  db: Database,
+  vault: Vault,
+  dataDir: string,
+  context: ProviderContext,
+) {
   const workspaceId = requiredParam(context, "ws");
   requireMember(db, context.var.userId, workspaceId);
   const row = db
@@ -139,12 +156,20 @@ function deleteProvider(db: Database, vault: Vault, context: ProviderContext) {
   if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
   if (row.apiKeyRef) vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
   db.delete(provider).where(eq(provider.id, row.id)).run();
+  if (row.preset === "chatgpt" || row.preset === "claude") {
+    await rm(subscriptionDir(dataDir, row.id), {
+      recursive: true,
+      force: true,
+    });
+  }
   return context.body(null, 204);
 }
 
 async function testProvider(
   db: Database,
   vault: Vault,
+  dataDir: string,
+  claude: ClaudeAccess,
   context: ProviderContext,
 ) {
   const row = ownedProvider(
@@ -152,13 +177,15 @@ async function testProvider(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, row);
+  const models = await providerModels(vault, dataDir, claude, row);
   return context.json(providerTestSchema.parse({ ok: true, models }));
 }
 
 async function listProviderModels(
   db: Database,
   vault: Vault,
+  dataDir: string,
+  claude: ClaudeAccess,
   context: ProviderContext,
 ) {
   const row = ownedProvider(
@@ -166,11 +193,16 @@ async function listProviderModels(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, row);
+  const models = await providerModels(vault, dataDir, claude, row);
   return context.json(providerModelsSchema.parse({ models }));
 }
 
-export function providerRoutes(db: Database, vault: Vault) {
+export function providerRoutes(
+  db: Database,
+  vault: Vault,
+  dataDir: string,
+  claude: ClaudeAccess,
+) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/providers", (context) => listProviders(db, context))
     .post(
@@ -180,10 +212,12 @@ export function providerRoutes(db: Database, vault: Vault) {
         createProvider(db, vault, context, context.req.valid("json")),
     )
     .delete("/workspaces/:ws/providers/:id", (context) =>
-      deleteProvider(db, vault, context),
+      deleteProvider(db, vault, dataDir, context),
     )
-    .post("/providers/:id/test", (context) => testProvider(db, vault, context))
+    .post("/providers/:id/test", (context) =>
+      testProvider(db, vault, dataDir, claude, context),
+    )
     .get("/providers/:id/models", (context) =>
-      listProviderModels(db, vault, context),
+      listProviderModels(db, vault, dataDir, claude, context),
     );
 }

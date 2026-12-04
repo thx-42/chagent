@@ -3,6 +3,7 @@ import { csrf } from "hono/csrf";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
@@ -13,6 +14,7 @@ import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
+import { subscriptionRoutes } from "./subscriptions.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -23,11 +25,13 @@ export type ApiDeps = {
   vault: ReturnType<typeof createVault>;
   runs: RunService;
   computers?: Computers | undefined;
+  claude?: ClaudeAccess | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */
 export function apiRoutes(deps: ApiDeps) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
+  const claude = deps.claude ?? claudeAccess;
   return new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
@@ -38,5 +42,6 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", chatRoutes(db, runs))
     .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", providerRoutes(db, vault));
+    .route("/", providerRoutes(db, vault, dataDir, claude))
+    .route("/", subscriptionRoutes(db, vault, dataDir, claude));
 }

@@ -1,0 +1,114 @@
+import {
+  type Options,
+  type Query,
+  query,
+  type SDKUserMessage,
+} from "@anthropic-ai/claude-agent-sdk";
+import { AppError } from "../../errors.ts";
+import { claudeEnv } from "./env.ts";
+
+const timeoutMs = 60_000;
+
+export type ClaudeAccess = {
+  /** One tiny real turn; throws AppError CLAUDE_TOKEN_REFUSED if Claude refuses the token. */
+  verify(input: { configDir: string; token: string }): Promise<void>;
+  /** Model aliases the CLI offers (no network call). */
+  models(input: { configDir: string; token: string }): Promise<string[]>;
+};
+
+function baseOptions(input: {
+  configDir: string;
+  token: string;
+  controller: AbortController;
+}): Options {
+  return {
+    cwd: input.configDir,
+    env: claudeEnv(input),
+    tools: [],
+    settingSources: [],
+    persistSession: false,
+    abortController: input.controller,
+  };
+}
+
+/**
+ * A prompt stream that stays open without emitting anything: `query()` keeps
+ * its CLI process alive for control requests such as `supportedModels()`.
+ */
+function silentPrompt(): AsyncIterable<SDKUserMessage> {
+  return {
+    [Symbol.asyncIterator]() {
+      let release: (() => void) | undefined;
+      return {
+        next: () =>
+          new Promise<IteratorResult<SDKUserMessage>>((resolve) => {
+            release = () => resolve({ done: true, value: undefined });
+          }),
+        return: async () => {
+          release?.();
+          return { done: true, value: undefined };
+        },
+      };
+    },
+  };
+}
+
+function refused(): AppError {
+  return new AppError(
+    "CLAUDE_TOKEN_REFUSED",
+    "Claude refuse ce jeton. Relancez « claude setup-token » sur votre machine, puis collez le nouveau jeton.",
+  );
+}
+
+export const claudeAccess: ClaudeAccess = {
+  async verify(input) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const q: Query = query({
+        prompt: "Réponds seulement : ok",
+        options: {
+          ...baseOptions({ ...input, controller }),
+          model: "haiku",
+          maxTurns: 1,
+        },
+      });
+      try {
+        for await (const message of q) {
+          if (message.type === "assistant" && message.error) throw refused();
+          if (message.type === "result" && message.is_error) throw refused();
+        }
+      } finally {
+        q.close();
+      }
+    } catch (cause) {
+      if (cause instanceof AppError) throw cause;
+      throw new AppError(
+        "CLAUDE_UNAVAILABLE",
+        "Claude n’a pas pu être joint. Vérifiez la connexion puis réessayez.",
+        { cause },
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+
+  async models(input) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let q: Query | undefined;
+    try {
+      q = query({
+        prompt: silentPrompt(),
+        options: baseOptions({ ...input, controller }),
+      });
+      const supported = await q.supportedModels();
+      return supported
+        .map((model) => model.value)
+        .filter((value) => value !== "default");
+    } finally {
+      q?.close();
+      clearTimeout(timer);
+    }
+  },
+};

@@ -22,6 +22,8 @@ const statusByCode: Record<
   UNKNOWN_PROVIDER: 422,
   PROVIDER_REJECTED: 422,
   PROVIDER_UNREACHABLE: 502,
+  CLAUDE_TOKEN_REFUSED: 422,
+  CLAUDE_UNAVAILABLE: 502,
 };
 
 /** Known errors become `{ code, message }`; anything else is logged. */
