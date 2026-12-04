@@ -49,7 +49,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   - On s'annonce comme `chagent` (`clientInfo`) ; on ne lit **jamais** les fichiers de jetons des CLI.
 - **Raison** : les adaptateurs ACP de Claude et Codex (renommés `@agentclientprotocol/claude-agent-acp`
   et `codex-acp`, les anciens paquets `@zed-industries/*` sont dépréciés) ne donnent ni la connexion,
-  ni les quotas, ni la voix. Une différence avec OpenBot : chez nous ces CLI tournent dans un computer.
+  ni les quotas, ni la voix. Une différence avec OpenBot : leurs outils intégrés sont coupés au profit des nôtres (D-036).
 - **Point de vigilance (Claude)** : la doc d'Anthropic autorise un utilisateur à se connecter avec son
   propre abonnement au binaire Claude Code non modifié, mais interdit aux développeurs tiers d'offrir
   la connexion claude.ai dans leurs produits et leur demande une clé API, y compris avec l'Agent SDK.
@@ -280,4 +280,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-035 · Chromium dans l'image du computer (2026-12-04, tranche 2)
 - **Décision** (Teo) : inclus dès la tranche 2, pour la prise de main puis pour que les agents
   agissent sur le web (tranche 4).
+
+## D-036 · La boucle et les identifiants restent dans le serveur (2026-12-04)
+- **Contexte** : il était prévu de lancer les CLI d'abonnement dans le computer (D-010).
+- **Décision** (Teo) : toute la logique d'un agent (boucle, appels au fournisseur, connexions des
+  CLI) tourne dans le serveur ; le computer n'est qu'un outil pour agir sur sa machine.
+- **Raison** : un agent ne peut ni lire ni faire fuiter ses jetons, même en accès complet.
+- **Conséquences** : les outils intégrés des CLI doivent être coupés, sinon leurs commandes
+  s'exécuteraient dans le conteneur de chagent, à côté de la base et de `vault.key`. Claude Agent
+  SDK le permet (liste d'outils et serveur MCP en processus) ; pour `codex app-server`, à vérifier
+  en tranche 3. Chaque CLI lancé pèse sur la mémoire du serveur.
 

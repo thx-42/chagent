@@ -19,5 +19,6 @@ chaque écran sera retravaillé quand sa tranche arrivera.
 
 **Changement par rapport au prompt de départ** : le computer passe avant les abonnements
 (décision D-010). Claude Code et Codex sont des agents qui agissent sur un shell et des fichiers :
-ils doivent tourner dans un computer isolé, pas dans le serveur. Les permissions et `ask_user`
+leurs commandes doivent s'exécuter dans un computer isolé ; leur boucle et leurs identifiants restent
+dans le serveur (D-036). Les permissions et `ask_user`
 arrivent avec le computer, car c'est là que l'agent reçoit ses premiers outils.

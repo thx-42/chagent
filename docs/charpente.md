@@ -84,9 +84,8 @@ profil ; tout le reste est refusé.
   rechargement ou une coupure réseau.
 - Tranche 1 : le run s'exécute dans le processus serveur. Si le serveur redémarre, les runs
   `running` passent en `interrupted`, avec « Relancer un tour ».
-- Quand les CLI arriveront, les runs s'exécuteront **dans les computers** : ils survivront
-  alors vraiment à un redémarrage du serveur (le computer garde le travail et renvoie ses
-  événements à la reconnexion).
+- Les CLI d'abonnement tourneront aussi **dans le serveur** (D-036) : un redémarrage interrompt
+  leurs runs comme les autres.
 
 ## 6. Secrets : des références au coffre
 
@@ -101,8 +100,10 @@ profil ; tout le reste est refusé.
 - Les computers et Docker sont des **processus séparés**. **Seul le `spawner` parle à Docker.**
 - **Toute machine se connecte au serveur en sortant** (WebSocket), y compris la machine locale :
   le local n'est pas un cas particulier, et une machine distante s'enrôle sans ouvrir de port.
-- Les CLI d'abonnement (Claude, Codex…) tournent **dans un computer**, pas dans le serveur :
-  ils agissent sur un vrai système de fichiers isolé, et le serveur reste léger.
+- **Le computer est un outil, pas l'agent** (D-036) : la boucle de l'agent, les appels au
+  fournisseur et les identifiants (clés et connexions des CLI) restent dans le serveur ; l'agent
+  n'y a jamais accès. Les outils intégrés des CLI (shell, fichiers) sont coupés et remplacés par
+  les nôtres, qui agissent dans le computer.
 
 ## 8. Thème
 
