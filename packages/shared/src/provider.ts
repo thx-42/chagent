@@ -4,6 +4,10 @@ import { z } from "zod";
 export const apiKeyPresetSchema = z.enum([
   "opencode-go",
   "deepseek",
+  "openai",
+  "anthropic",
+  "openrouter",
+  "inception",
   "openai-compatible",
 ]);
 

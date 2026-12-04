@@ -139,7 +139,7 @@
     "kinds": {
       "key": {
         "title": "API key",
-        "hint": "OpenCode Go, DeepSeek, OpenAI-compatible"
+        "hint": "OpenAI, Anthropic, OpenRouter, DeepSeek…"
       },
       "chatgpt": {
         "title": "Codex",

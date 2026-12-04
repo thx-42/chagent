@@ -40,6 +40,22 @@
         "label": "DeepSeek",
         "hint": "Official DeepSeek API."
       },
+      "openai": {
+        "label": "OpenAI",
+        "hint": "OpenAI API, pay per token."
+      },
+      "anthropic": {
+        "label": "Anthropic",
+        "hint": "Claude API, pay per token."
+      },
+      "openrouter": {
+        "label": "OpenRouter",
+        "hint": "Multi-model gateway."
+      },
+      "inception": {
+        "label": "Inception",
+        "hint": "Mercury models."
+      },
       "openai-compatible": {
         "label": "OpenAI-compatible",
         "hint": "Any compatible /v1 API."

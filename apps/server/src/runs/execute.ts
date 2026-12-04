@@ -1,8 +1,8 @@
 import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
+  apiKeyPresetSchema,
   type Card,
-  providerPresetSchema,
   type RunUsage,
 } from "@chagent/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
@@ -98,15 +98,14 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
 /** An API-key run: the agent and the AI SDK model it talks to. */
 export async function prepare(deps: ExecuteDeps, job: Job) {
   const { file, source } = await startRun(deps, job);
+  const preset = apiKeyPresetSchema.parse(source.preset);
   const model = deps.modelFactory({
     providerName: source.name,
     baseUrl: source.baseUrl,
     apiKey: deps.vault.resolve(job.workspaceId, apiKeyRefOf(source)),
     modelId: file.header.model,
-    headers: conversationHeaders(
-      providerPresetSchema.parse(source.preset),
-      job.threadId,
-    ),
+    preset,
+    headers: conversationHeaders(preset, job.threadId),
   });
   return { model, file };
 }

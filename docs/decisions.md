@@ -634,3 +634,27 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   modèles : langue du workspace. Règles complètes : `docs/i18n.md`.
 - **Langue de l'interface** : choix enregistré dans le navigateur, sinon celle du navigateur,
   sinon le français ; Paramètres › Apparence › Langue.
+
+## D-065 · Plus de fournisseurs par clé API (2026-12-04, tranche 3 bis)
+
+- **Choix** : OpenAI, Anthropic, OpenRouter et Inception s'ajoutent aux presets à clé.
+  OpenAI et Anthropic passent par leur propre API (`@ai-sdk/openai`, Responses ;
+  `@ai-sdk/anthropic`, Messages) ; OpenRouter et Inception par la couche compatible OpenAI.
+- **Vérification de la clé** : OpenRouter et Inception donnent leur liste de modèles sans clé.
+  La clé est essayée sur `/key` (OpenRouter) ou par un appel d'un jeton (Inception).
+
+## D-066 · Les CLI en ACP tournent dans le serveur, outils coupés (2026-12-04, tranche 3 bis)
+
+- **Contexte** : OpenBot laisse leurs outils aux CLI ; chez nous ils agiraient à côté du coffre.
+- **Décision** (Teo m'a laissé choisir) : comme Codex et Claude (D-036). Un CLI n'entre que si la
+  coupure de ses outils est prouvée sur le vrai binaire.
+- **Rejeté** : les lancer dans l'ordinateur de l'agent, qui pourrait alors lire leur connexion.
+
+## D-067 · Pas de moteur ACP tant qu'aucun abonnement ne l'attend (2026-12-04, tranche 3 bis)
+
+- **Contexte** : Teo n'a aucun des abonnements visés (Gemini, Copilot, Kimi, Cursor, Grok…).
+  Copilot, Cursor, Gemini et Devin ne se branchent pas sur un faux modèle : sans compte, la coupure
+  de leurs outils (D-066) ne se prouve pas.
+- **Décision** (Teo) : la tranche 3 bis se clôt sur les clés API (D-065) et la preuve faite sur
+  OpenCode. Le moteur ACP sera construit quand un abonnement réel l'attendra (règle « rien en
+  avance »), en rejouant la méthode de preuve de `docs/tranches/3bis.md`.

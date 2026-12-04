@@ -40,6 +40,22 @@
         "label": "DeepSeek",
         "hint": "API DeepSeek officielle."
       },
+      "openai": {
+        "label": "OpenAI",
+        "hint": "API OpenAI, au jeton."
+      },
+      "anthropic": {
+        "label": "Anthropic",
+        "hint": "API Claude, au jeton."
+      },
+      "openrouter": {
+        "label": "OpenRouter",
+        "hint": "Passerelle multi-modèles."
+      },
+      "inception": {
+        "label": "Inception",
+        "hint": "Modèles Mercury."
+      },
       "openai-compatible": {
         "label": "Compatible OpenAI",
         "hint": "Toute API /v1 compatible."

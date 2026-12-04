@@ -4,6 +4,10 @@ import { AppError } from "../errors.ts";
 const presetBaseUrls: Record<ApiKeyPreset, string | null> = {
   "opencode-go": "https://opencode.ai/inference/go/openai/v1",
   deepseek: "https://api.deepseek.com/v1",
+  openai: "https://api.openai.com/v1",
+  anthropic: "https://api.anthropic.com/v1",
+  openrouter: "https://openrouter.ai/api/v1",
+  inception: "https://api.inceptionlabs.ai/v1",
   "openai-compatible": null,
 };
 

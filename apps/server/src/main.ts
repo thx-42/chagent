@@ -13,7 +13,7 @@ import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
-import { openAiCompatibleModel } from "./runs/model.ts";
+import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
 import { createVault } from "./vault/vault.ts";
@@ -56,7 +56,7 @@ try {
     vault,
     registry,
     logger,
-    modelFactory: openAiCompatibleModel,
+    modelFactory: apiKeyModel,
     computers: spawner?.computers.access,
     codex,
     dataDir,

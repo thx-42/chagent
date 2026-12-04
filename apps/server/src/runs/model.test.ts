@@ -2,7 +2,7 @@ import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { streamText } from "ai";
 import { expect, test } from "vitest";
-import { openAiCompatibleModel } from "./model.ts";
+import { apiKeyModel } from "./model.ts";
 
 const chunk = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`;
 
@@ -24,7 +24,8 @@ test("calls a compatible API as chagent and streams its answer", async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   try {
     const { port } = server.address() as AddressInfo;
-    const model = openAiCompatibleModel({
+    const model = apiKeyModel({
+      preset: "openai-compatible",
       providerName: "local",
       baseUrl: `http://127.0.0.1:${port}/v1`,
       apiKey: "sk-test",

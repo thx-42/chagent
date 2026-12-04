@@ -17,7 +17,15 @@ import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 import { useModels, useProviders } from "./queries.ts";
 
-const presets = ["opencode-go", "deepseek", "openai-compatible"] as const;
+const presets = [
+  "opencode-go",
+  "deepseek",
+  "openai",
+  "anthropic",
+  "openrouter",
+  "inception",
+  "openai-compatible",
+] as const;
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
