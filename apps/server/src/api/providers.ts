@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import {
+  apiKeyPresetSchema,
   type CreateProvider,
   createProviderSchema,
   type Provider,
@@ -17,7 +18,7 @@ import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { listCodexModels } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { withCodex } from "../providers/codex/with-codex.ts";
-import { listModels } from "../providers/list-models.ts";
+import { checkApiKey, listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { parseVaultRef } from "../vault/refs.ts";
@@ -79,7 +80,8 @@ async function providerModels(
     });
   }
   const apiKey = vault.resolve(row.workspaceId, apiKeyRefOf(row));
-  return listModels({ baseUrl: row.baseUrl, apiKey });
+  const preset = apiKeyPresetSchema.parse(row.preset);
+  return listModels({ preset, baseUrl: row.baseUrl, apiKey });
 }
 
 function listProviders(db: Database, context: ProviderContext) {
@@ -116,7 +118,11 @@ async function createProvider(
     );
   }
   const baseUrl = resolveBaseUrl(input.preset, input.baseUrl);
-  await listModels({ baseUrl, apiKey: input.apiKey });
+  await checkApiKey({
+    preset: input.preset,
+    baseUrl,
+    apiKey: input.apiKey,
+  });
   const id = newId();
   const secretName = `provider_${id.replaceAll("-", "")}`;
   const apiKeyRef = vault.set(workspaceId, secretName, input.apiKey);

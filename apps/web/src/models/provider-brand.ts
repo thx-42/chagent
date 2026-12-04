@@ -14,6 +14,10 @@ const brands: Record<ProviderPreset, ProviderBrand> = {
     subscription: false,
   },
   deepseek: { brand: "deepseek", label: "DeepSeek", subscription: false },
+  openai: { brand: "openai", label: "OpenAI", subscription: false },
+  anthropic: { brand: "anthropic", label: "Anthropic", subscription: false },
+  openrouter: { brand: "openrouter", label: "OpenRouter", subscription: false },
+  inception: { brand: "inception", label: "Inception", subscription: false },
   "openai-compatible": {
     brand: null,
     label: "Compatible OpenAI",

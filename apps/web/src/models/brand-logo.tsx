@@ -4,8 +4,10 @@ import anthropic from "@lobehub/icons-static-svg/icons/anthropic.svg?no-inline";
 import claude from "@lobehub/icons-static-svg/icons/claude-color.svg?no-inline";
 import codex from "@lobehub/icons-static-svg/icons/codex-color.svg?no-inline";
 import deepseek from "@lobehub/icons-static-svg/icons/deepseek-color.svg?no-inline";
+import inception from "@lobehub/icons-static-svg/icons/inception.svg?no-inline";
 import openai from "@lobehub/icons-static-svg/icons/openai.svg?no-inline";
 import opencode from "@lobehub/icons-static-svg/icons/opencode.svg?no-inline";
+import openrouter from "@lobehub/icons-static-svg/icons/openrouter.svg?no-inline";
 import type { JSX } from "react";
 
 export type Brand =
@@ -14,7 +16,9 @@ export type Brand =
   | "claude"
   | "codex"
   | "opencode"
-  | "deepseek";
+  | "deepseek"
+  | "openrouter"
+  | "inception";
 
 const brands: Record<Brand, { url: string; mono: boolean }> = {
   openai: { url: openai, mono: true },
@@ -23,6 +27,8 @@ const brands: Record<Brand, { url: string; mono: boolean }> = {
   codex: { url: codex, mono: false },
   opencode: { url: opencode, mono: true },
   deepseek: { url: deepseek, mono: false },
+  openrouter: { url: openrouter, mono: true },
+  inception: { url: inception, mono: true },
 };
 
 /** A logo file at the text's size; mono logos take the text colour. */

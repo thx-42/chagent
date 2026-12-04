@@ -5,6 +5,10 @@ test.each([
   ["opencode-go", "opencode", "OpenCode Go", false],
   ["deepseek", "deepseek", "DeepSeek", false],
   ["openai-compatible", null, "Compatible OpenAI", false],
+  ["openai", "openai", "OpenAI", false],
+  ["anthropic", "anthropic", "Anthropic", false],
+  ["openrouter", "openrouter", "OpenRouter", false],
+  ["inception", "inception", "Inception", false],
   ["chatgpt", "openai", "Codex", true],
   ["claude", "claude", "Claude", true],
 ] as const)("%s → %s", (preset, brand, label, subscription) => {

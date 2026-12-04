@@ -19,6 +19,14 @@ import { useModels, useProviders } from "./queries.ts";
 const presets: { value: ProviderPreset; label: string; hint: string }[] = [
   { value: "opencode-go", label: "OpenCode Go", hint: "Passerelle OpenCode." },
   { value: "deepseek", label: "DeepSeek", hint: "API DeepSeek officielle." },
+  { value: "openai", label: "OpenAI", hint: "API OpenAI, au jeton." },
+  { value: "anthropic", label: "Anthropic", hint: "API Claude, au jeton." },
+  {
+    value: "openrouter",
+    label: "OpenRouter",
+    hint: "Passerelle multi-modèles.",
+  },
+  { value: "inception", label: "Inception", hint: "Modèles Mercury." },
   {
     value: "openai-compatible",
     label: "Compatible OpenAI",

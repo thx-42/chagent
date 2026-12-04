@@ -4,6 +4,8 @@
   "type": "module",
   "dependencies": {
     "@a2ui/web_core": "0.17.0",
+    "@ai-sdk/anthropic": "4.0.113",
+    "@ai-sdk/openai": "4.0.128",
     "@ai-sdk/openai-compatible": "^3.0.98",
     "@anthropic-ai/claude-agent-sdk": "0.3.335",
     "@better-auth/passkey": "~1.7.29",

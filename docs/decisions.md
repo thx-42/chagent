@@ -571,3 +571,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Markdown** : seul un `Text` (body) le rend ; titres, libellés, onglets et légendes sont
   dépouillés de leurs marques.
 - **Écran d'un agent** : seulement par clic droit sur l'agent.
+
+## D-063 · Plus de fournisseurs par clé API (2026-12-04, tranche 3 bis)
+
+- **Choix** : OpenAI, Anthropic, OpenRouter et Inception s'ajoutent aux presets à clé.
+  OpenAI et Anthropic passent par leur propre API (`@ai-sdk/openai`, Responses ;
+  `@ai-sdk/anthropic`, Messages) ; OpenRouter et Inception par la couche compatible OpenAI.
+- **Vérification de la clé** : OpenRouter et Inception donnent leur liste de modèles sans clé.
+  La clé est essayée sur `/key` (OpenRouter) ou par un appel d'un jeton (Inception).

@@ -16,7 +16,7 @@ const kinds: { id: Kind; brand: Brand | null; title: string; hint: string }[] =
       id: "key",
       brand: null,
       title: "Clé API",
-      hint: "OpenCode Go, DeepSeek, compatible OpenAI",
+      hint: "OpenAI, Anthropic, OpenRouter, DeepSeek…",
     },
     {
       id: "chatgpt",
