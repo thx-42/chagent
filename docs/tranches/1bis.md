@@ -27,9 +27,10 @@ Le formulaire en six questions de la tranche 1 est remplacé par ce chat.
 
 ## Dessin du chat
 
-Retour de Teo : la grille 12×12 est trop grossière. Nouveau dessin (`docs/maquettes/chat-hd.js`) :
-formes décrites géométriquement puis tramées, chat sur une grille de 48×48, **accessoires sur une
-grille deux fois plus fine**, yeux avec iris, pupille et reflet. La charpente (§ 8) sera mise à jour
+Retours de Teo : la grille 12×12 est trop grossière, la 48×48 trop détaillée. Dessin
+(`docs/maquettes/chat-hd.js`) : formes décrites géométriquement puis tramées, **accessoires sur une
+grille deux fois plus fine que le chat**, yeux avec iris, pupille et reflet, sans moustaches ni
+ombres. Deux finesses à choisir dans la maquette : A (24×24) ou B (32×32). La charpente (§ 8) sera mise à jour
 à la validation. Les animations actuelles (clignement, oreille, regard) sont à conserver à
 l'implémentation ; la maquette ne les montre pas. Sous 32 px, les détails des expressions et des
 accessoires se lisent mal.

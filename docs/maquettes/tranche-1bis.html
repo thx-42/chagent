@@ -67,6 +67,7 @@
       <div class="stage">
         <div id="big"></div>
         <div class="row"><span id="mid"></span><span id="small"></span><strong id="who-name">Minou</strong><span class="badge" id="who-badge">AGENT</span></div>
+        <div class="row" role="group" aria-label="Finesse du dessin"><button data-grid="24" aria-pressed="false">A · simple</button><button data-grid="32" aria-pressed="true">B · intermédiaire</button></div>
         <button id="random">Au hasard</button>
         <button class="primary">Enregistrer</button>
         <p class="muted" id="photo-note" hidden>Une photo reste possible à la place du chat.</p>
@@ -188,6 +189,7 @@ $("#free").onsubmit = (e) => { e.preventDefault(); const t = $("#say").value.tri
 $("#restart").onclick = restart;
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.grid) { window.catGrid = +b.dataset.grid; document.querySelectorAll("[data-grid]").forEach((x) => x.setAttribute("aria-pressed", x === b)); paint(); restart(); }
   if (b.dataset.key) { cats[who][b.dataset.key] = b.dataset.value; paint(); }
   if (b.dataset.who) { who = b.dataset.who; document.querySelectorAll("[data-who]").forEach((x) => x.setAttribute("aria-pressed", x === b)); paint(); }
   if (b.dataset.view) { for (const v of ["studio", "birth"]) $("#" + v).hidden = v !== b.dataset.view; document.querySelectorAll("header [data-view]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.view === b.dataset.view)); }
