@@ -132,6 +132,7 @@ async function writeAndInsert(
       provider: input.provider,
       model: input.model,
       name: input.name,
+      ...(input.title ? { title: input.title } : {}),
       description: input.description,
       appearance: input.appearance,
       ...(input.nascent && { nascent: true }),
@@ -177,9 +178,11 @@ export async function createAgent(
 }
 
 function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
+  const { title: _previous, ...header } = current.header;
   return {
     header: {
-      ...current.header,
+      ...header,
+      ...(input.title ? { title: input.title } : {}),
       name: input.name,
       description: input.description,
       appearance: input.appearance,

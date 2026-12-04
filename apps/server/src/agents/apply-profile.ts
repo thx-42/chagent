@@ -70,9 +70,11 @@ function newFile(
     (nascent
       ? `Tu es ${input.name}, un agent de ce workspace.\n`
       : current.body);
+  const title = proposal?.title || header.title;
   return {
     header: {
       ...header,
+      ...(title ? { title } : {}),
       handle: input.handle,
       name: input.name,
       appearance: input.appearance,

@@ -3,11 +3,22 @@ import { agentAppearanceSchema } from "./appearance.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
 
+/** The agent's role, shown under its name: « Assistant voyages ». */
+export const agentTitleSchema = z.string().trim().max(40);
+
+/** What it does, in one line, shown on its profile. */
+export const agentTaglineSchema = z
+  .string()
+  .trim()
+  .max(120)
+  .regex(/^[^\r\n]*$/, "La description tient sur une ligne.");
+
 export const agentHeaderSchema = z.strictObject({
   handle: handleSchema,
   provider: z.string().min(1),
   model: z.string().min(1),
   name: z.string().min(1).max(64),
+  title: z.string().max(40).optional(),
   description: z.string().max(280),
   appearance: agentAppearanceSchema,
   /** Set until a human applies the agent's first profile. */

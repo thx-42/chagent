@@ -3,6 +3,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useComputer } from "../computer/queries.ts";
+import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
@@ -28,9 +30,12 @@ function ProfileContent({
   pending,
   error,
   onSendDm,
+  onScreen,
   onClose,
 }: {
   member: SidebarMember;
+  /** Opens the agent's screen, when it has a computer. */
+  onScreen: (() => void) | undefined;
   agent: AgentSummary | undefined;
   workspaceName: string | undefined;
   canSendDm: boolean;
@@ -45,8 +50,13 @@ function ProfileContent({
       <span className="grid size-20 place-items-center rounded-full border border-line bg-surface">
         <MemberAvatar member={member} size={64} />
       </span>
-      <h2 className="text-xl font-semibold">{member.displayName}</h2>
-      <p className="font-mono text-sm text-muted">@{member.handle}</p>
+      <div>
+        <h2 className="text-xl font-semibold">{member.displayName}</h2>
+        {member.title ? (
+          <p className="text-sm font-medium text-accent">{member.title}</p>
+        ) : null}
+        <p className="font-mono text-sm text-muted">@{member.handle}</p>
+      </div>
       <div className="flex flex-wrap items-center justify-center gap-1">
         <Badge variant={isAgent ? "agent" : "human"}>
           {isAgent ? "AGENT" : "HUMAIN"}
@@ -77,6 +87,11 @@ function ProfileContent({
           {pending ? "Ouverture…" : "Envoyer un message"}
         </Button>
       ) : null}
+      {onScreen === undefined ? null : (
+        <Button variant="secondary" className="w-full" onClick={onScreen}>
+          Voir son écran
+        </Button>
+      )}
       {isAgent && member.agentId !== undefined ? (
         <Link
           to="/agents/$agentId"
@@ -139,6 +154,8 @@ export function ProfileCard({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const agentId = member.agentId;
+  const computer = useComputer(agentId).data;
+  const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
   const me = useMe();
   const agents = useAgents();
@@ -162,29 +179,43 @@ export function ProfileCard({
       ref={dialogRef}
       onClose={onClose}
       aria-label={`Profil de ${member.displayName}`}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
+      className={`m-auto ${screen && agentId ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(24rem,calc(100vw-2rem))]"} rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none`}
     >
-      <div
-        aria-hidden="true"
-        className="h-20 rounded-t-md border-b border-line bg-accent-soft max-md:rounded-none"
-        style={bannerStyle}
-      />
-      <ProfileContent
-        member={member}
-        agent={agent}
-        workspaceName={workspaceName}
-        canSendDm={
-          member.kind === "agent" &&
-          agentId !== undefined &&
-          workspaceId !== undefined
-        }
-        pending={pending}
-        error={error}
-        onSendDm={() => {
-          if (agentId !== undefined) void sendDm(agentId);
-        }}
-        onClose={onClose}
-      />
+      {screen && agentId !== undefined ? (
+        <ScreenPanel
+          agentId={agentId}
+          agentName={member.displayName}
+          onClose={() => setScreen(false)}
+          className="w-full"
+        />
+      ) : (
+        <>
+          <div
+            aria-hidden="true"
+            className="h-20 rounded-t-md border-b border-line bg-accent-soft max-md:rounded-none"
+            style={bannerStyle}
+          />
+          <ProfileContent
+            member={member}
+            agent={agent}
+            workspaceName={workspaceName}
+            canSendDm={
+              member.kind === "agent" &&
+              agentId !== undefined &&
+              workspaceId !== undefined
+            }
+            pending={pending}
+            error={error}
+            onSendDm={() => {
+              if (agentId !== undefined) void sendDm(agentId);
+            }}
+            onScreen={
+              computer?.enabled === true ? () => setScreen(true) : undefined
+            }
+            onClose={onClose}
+          />
+        </>
+      )}
     </dialog>
   );
 }

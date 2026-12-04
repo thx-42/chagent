@@ -158,6 +158,7 @@ test("lists every agent of the user and reads one back", async () => {
       workspaceId,
       handle: "minou",
       name: "Minou",
+      title: "",
       description: "Assistant généraliste",
       appearance,
       provider: "openrouter",

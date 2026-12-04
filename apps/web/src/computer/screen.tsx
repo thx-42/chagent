@@ -1,4 +1,4 @@
-import RFB from "@novnc/novnc";
+import type RFB from "@novnc/novnc";
 import { useEffect, useRef, useState } from "react";
 import { screenUrl } from "./queries.ts";
 
@@ -38,23 +38,33 @@ function ScreenView({
   const target = useRef<HTMLDivElement>(null);
   const rfb = useRef<RFB | undefined>(undefined);
   const [link, setLink] = useState<Link>("connecting");
+  const controlRef = useRef(control);
 
   useEffect(() => {
     const node = target.current;
     if (node === null) return;
-    const client = new RFB(node, screenUrl(agentId));
-    client.scaleViewport = true;
-    client.viewOnly = true;
-    client.addEventListener("connect", () => setLink("live"));
-    client.addEventListener("disconnect", () => setLink("closed"));
-    rfb.current = client;
+    let closed = false;
+    // noVNC reads the browser when it loads: only once a screen is shown.
+    import("@novnc/novnc")
+      .then(({ default: Client }) => {
+        if (closed) return;
+        const client = new Client(node, screenUrl(agentId));
+        client.scaleViewport = true;
+        client.viewOnly = !controlRef.current;
+        client.addEventListener("connect", () => setLink("live"));
+        client.addEventListener("disconnect", () => setLink("closed"));
+        rfb.current = client;
+      })
+      .catch(() => setLink("closed"));
     return () => {
+      closed = true;
+      rfb.current?.disconnect();
       rfb.current = undefined;
-      client.disconnect();
     };
   }, [agentId]);
 
   useEffect(() => {
+    controlRef.current = control;
     if (rfb.current) rfb.current.viewOnly = !control;
   }, [control]);
 

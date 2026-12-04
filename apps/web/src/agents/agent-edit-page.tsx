@@ -22,7 +22,9 @@ function initialForm(detail: AgentDetail): AgentForm {
   const { header } = detail.file;
   return {
     name: header.name,
-    description: header.description,
+    title: header.title ?? "",
+    // Older files could hold several lines; the profile shows one.
+    description: header.description.replace(/\s*\n\s*/g, " "),
     provider: header.provider,
     model: header.model,
     body: detail.file.body,
@@ -57,11 +59,18 @@ function AgentFormFields({
         maxLength={64}
       />
       <Field
+        id="agent-edit-title"
+        label="Titre (son rôle)"
+        value={form.title}
+        onChange={(title) => update({ title })}
+        maxLength={40}
+      />
+      <Field
         id="agent-edit-description"
-        label="Description"
+        label="Description (une ligne)"
         value={form.description}
         onChange={(description) => update({ description })}
-        maxLength={280}
+        maxLength={120}
       />
       <CatStudio
         seed={detail.file.header.handle}
@@ -122,7 +131,9 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
     setSaved(false);
     const parsed = parseUpdate(buildUpdateInput(form));
     if (!parsed.success) {
-      setError("Vérifiez le nom, le fournisseur, le modèle et l’apparence.");
+      setError(
+        "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
+      );
       return;
     }
     try {

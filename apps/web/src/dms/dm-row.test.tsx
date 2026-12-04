@@ -23,6 +23,7 @@ const agent: AgentSummary = {
   workspaceId: "maison",
   handle: "miso",
   name: "Miso",
+  title: "",
   description: "Un chat agent",
   appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
   provider: "deepseek",

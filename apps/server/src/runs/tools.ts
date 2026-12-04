@@ -2,6 +2,8 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type AppearanceChange,
+  agentTaglineSchema,
+  agentTitleSchema,
   appearanceChangeSchema,
   type Card,
   cardSchema,
@@ -53,7 +55,14 @@ const proposeInput = z.object({
   handle: handleSchema.describe(
     "Identifiant : minuscules, chiffres ou tirets bas, commence par une lettre",
   ),
-  description: z.string().max(280),
+  title: agentTitleSchema
+    .optional()
+    .describe(
+      "Ton rôle en quelques mots, affiché sous ton nom : « Assistant voyages »",
+    ),
+  description: agentTaglineSchema.describe(
+    "Ce que tu fais, en une ligne, affiché sur ton profil",
+  ),
   instructions: z
     .string()
     .max(20000)

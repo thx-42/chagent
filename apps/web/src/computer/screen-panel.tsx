@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Button } from "../ui/button.tsx";
 import { useComputer, useComputerControl } from "./queries.ts";
+
 import { Screen } from "./screen.tsx";
 
 const stateText = {
@@ -15,10 +16,13 @@ export function ScreenPanel({
   agentId,
   agentName,
   onClose,
+  className = "md:w-[520px] md:border-l",
 }: {
   agentId: string;
   agentName: string;
   onClose: () => void;
+  /** Its size and edges where it is placed: beside the messages by default. */
+  className?: string;
 }) {
   const status = useComputer(agentId).data;
   const control = useComputerControl(agentId);
@@ -27,7 +31,7 @@ export function ScreenPanel({
   return (
     <aside
       aria-label={`Ordinateur de ${agentName}`}
-      className="flex min-h-0 flex-none flex-col border-line bg-bg md:w-[520px] md:border-l"
+      className={`flex min-h-0 flex-none flex-col border-line bg-bg ${className}`}
     >
       <header
         className={`flex flex-wrap items-center gap-2 border-b px-3 py-2 ${held ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
