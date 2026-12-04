@@ -113,6 +113,13 @@
       "when": 1796403222125,
       "tag": "0015_password_two_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1796412645393,
+      "tag": "0016_mcp_servers",
+      "breakpoints": true
     }
   ]
 }

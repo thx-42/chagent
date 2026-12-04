@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+/** A server's name in a workspace, and the prefix of its tools: `<name>__<tool>`. */
+export const mcpServerNameSchema = z.string().regex(/^[a-z][a-z0-9-]{1,31}$/);
+
+/** A header or variable value: plain text or `{{vault:name}}` references. */
+const configValue = z.string().max(4000);
+
+const valueMap = z.record(
+  z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,127}$/),
+  configValue,
+);
+
+export const mcpRemoteConfigSchema = z.strictObject({
+  kind: z.literal("remote"),
+  url: z.url({ protocol: /^https?$/ }),
+  headers: valueMap.default({}),
+  /** OAuth of the MCP protocol; `clientId` when the server refuses dynamic registration. */
+  oauth: z
+    .strictObject({
+      clientId: z.string().min(1).max(500).optional(),
+      clientSecret: configValue.optional(),
+    })
+    .optional(),
+});
+
+export const mcpLocalConfigSchema = z.strictObject({
+  kind: z.literal("local"),
+  command: z.string().min(1).max(200),
+  args: z.array(z.string().max(2000)).max(64).default([]),
+  env: valueMap.default({}),
+});
+
+export const mcpServerConfigSchema = z.discriminatedUnion("kind", [
+  mcpRemoteConfigSchema,
+  mcpLocalConfigSchema,
+]);
+
+export const mcpServerSchema = z.object({
+  id: z.string(),
+  name: mcpServerNameSchema,
+  title: z.string().min(1).max(80),
+  config: mcpServerConfigSchema,
+});
+
+/** A tool a server offers, as the agent's settings list it. */
+export const mcpToolSchema = z.object({
+  name: z.string().min(1).max(128),
+  description: z.string().max(4000),
+  readOnly: z.boolean(),
+});
+
+/** Power zone of an agent: a server given to it, and the tools it may call (all when absent). */
+export const agentMcpSchema = z.strictObject({
+  server: mcpServerNameSchema,
+  tools: z.array(z.string().min(1).max(128)).max(500).optional(),
+});
+
+export type McpRemoteConfig = z.infer<typeof mcpRemoteConfigSchema>;
+export type McpLocalConfig = z.infer<typeof mcpLocalConfigSchema>;
+export type McpServerConfig = z.infer<typeof mcpServerConfigSchema>;
+export type McpServer = z.infer<typeof mcpServerSchema>;
+export type McpTool = z.infer<typeof mcpToolSchema>;
+export type AgentMcp = z.infer<typeof agentMcpSchema>;

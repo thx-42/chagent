@@ -289,6 +289,7 @@ export const provider = sqliteTable("provider", {
   apiKeyRef: text("api_key_ref"),
 });
 
+export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export {
   channel,
   channelMember,

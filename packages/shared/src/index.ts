@@ -8,6 +8,7 @@ export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./computer.ts";
 export * from "./locale.ts";
+export * from "./mcp.ts";
 export * from "./provider.ts";
 export * from "./room.ts";
 export * from "./run.ts";

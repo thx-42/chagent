@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { agentMcpSchema } from "./mcp.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
 
@@ -39,6 +40,8 @@ export const agentHeaderSchema = z.strictObject({
   computer: z.literal(true).optional(),
   /** Power zone: ask before each command and write; full access when absent. */
   access: z.literal("ask").optional(),
+  /** Power zone: MCP servers given to the agent. */
+  mcp: z.array(agentMcpSchema).max(64).optional(),
 });
 
 export const agentFileSchema = z.object({
