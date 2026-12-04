@@ -12,6 +12,7 @@
     "@chagent/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@hono/node-ws": "^1.3.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@openai/codex": "0.173.0",
     "ai": "^7.0.188",
     "better-auth": "~1.7.29",
