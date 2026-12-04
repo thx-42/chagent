@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
+import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
 
 export type RailWorkspace = {
@@ -29,10 +30,12 @@ export function Rail({
   workspaces,
   activeWorkspaceId,
   unreadByWorkspace = {},
+  unreadAgents = [],
 }: {
   workspaces: readonly RailWorkspace[];
   activeWorkspaceId?: string;
   unreadByWorkspace?: Readonly<Record<string, number>>;
+  unreadAgents?: readonly UnreadAgentEntry[];
 }) {
   return (
     <nav
@@ -48,6 +51,10 @@ export function Rail({
         <AgentsIcon />
       </Link>
       <span aria-hidden="true" className="w-8 border-t border-line" />
+      <UnreadStack entries={unreadAgents} />
+      {unreadAgents.length === 0 ? null : (
+        <span aria-hidden="true" className="w-8 border-t border-line" />
+      )}
       {workspaces.map((workspace) => {
         const active = workspace.id === activeWorkspaceId;
         const unread = unreadByWorkspace[workspace.id] ?? 0;

@@ -2,6 +2,7 @@ import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useAgents } from "../agents/queries.ts";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
+import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
@@ -51,6 +52,7 @@ export function AppLayout() {
         <Rail
           workspaces={workspaces}
           unreadByWorkspace={unreadByWorkspace(dmList)}
+          unreadAgents={unreadAgentStack(dmList, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
             ? {}
             : { activeWorkspaceId: workspaceId })}

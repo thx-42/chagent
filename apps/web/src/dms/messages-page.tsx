@@ -2,6 +2,7 @@ import type { AgentSummary } from "@chagent/shared";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { DmRow } from "./dm-row.tsx";
+import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
 
 function agentMap(agents: readonly AgentSummary[]): Map<string, AgentSummary> {
@@ -47,6 +48,7 @@ export function MessagesPage() {
                     ? {}
                     : { workspaceName: workspaceLabel })}
                 />
+                <DmThreadLinks dm={dm} />
               </li>
             );
           })}

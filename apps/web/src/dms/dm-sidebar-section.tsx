@@ -1,5 +1,6 @@
 import type { AgentSummary, Dm } from "@chagent/shared";
 import { DmRow } from "./dm-row.tsx";
+import { DmThreadLinks } from "./dm-threads.tsx";
 
 /** Private conversations of the active workspace, shown in its sidebar. */
 export function DmSidebarSection({
@@ -27,6 +28,7 @@ export function DmSidebarSection({
           {owned.map((dm) => (
             <li key={dm.channelId}>
               <DmRow dm={dm} agent={byId.get(dm.agentId)} />
+              <DmThreadLinks dm={dm} />
             </li>
           ))}
         </ul>

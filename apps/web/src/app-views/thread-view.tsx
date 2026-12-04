@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
+import { NewDmThreadForm } from "../dms/new-dm-thread-form.tsx";
 import { useDms } from "../dms/queries.ts";
 import { useSidebar } from "./queries.ts";
 
@@ -24,7 +25,14 @@ export function ThreadView({
   const dmAgent = agents.data?.agents.find(
     (candidate) => candidate.id === dm?.agentId,
   );
-  const title = thread?.title ?? dmAgent?.name ?? "Message privé";
+  const dmThread = dm?.threads.find((entry) => entry.id === threadId);
+  const dmName = dmAgent?.name ?? "Message privé";
+  const title =
+    dm !== undefined
+      ? dm.threads.length > 1 && dmThread !== undefined
+        ? `${dmName} · ${dmThread.title}`
+        : dmName
+      : (thread?.title ?? "Message privé");
   const loaded = data !== undefined && dms.data !== undefined;
 
   if (loaded && thread === undefined && dm === undefined) {
@@ -60,12 +68,20 @@ export function ThreadView({
           Chargement du fil…
         </p>
       ) : (
-        <Conversation
-          workspaceId={workspaceId}
-          threadId={threadId}
-          title={title}
-          members={data?.members ?? []}
-        />
+        <>
+          {dm === undefined ? null : (
+            <NewDmThreadForm
+              workspaceId={workspaceId}
+              channelId={dm.channelId}
+            />
+          )}
+          <Conversation
+            workspaceId={workspaceId}
+            threadId={threadId}
+            title={title}
+            members={data?.members ?? []}
+          />
+        </>
       )}
     </div>
   );
