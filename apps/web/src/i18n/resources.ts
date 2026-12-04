@@ -6,6 +6,7 @@ import en_chat from "./locales/en/chat.json" with { type: "json" };
 import en_common from "./locales/en/common.json" with { type: "json" };
 import en_computer from "./locales/en/computer.json" with { type: "json" };
 import en_dms from "./locales/en/dms.json" with { type: "json" };
+import en_mcp from "./locales/en/mcp.json" with { type: "json" };
 import en_models from "./locales/en/models.json" with { type: "json" };
 import en_onboarding from "./locales/en/onboarding.json" with { type: "json" };
 import en_rooms from "./locales/en/rooms.json" with { type: "json" };
@@ -19,6 +20,7 @@ import fr_chat from "./locales/fr/chat.json" with { type: "json" };
 import fr_common from "./locales/fr/common.json" with { type: "json" };
 import fr_computer from "./locales/fr/computer.json" with { type: "json" };
 import fr_dms from "./locales/fr/dms.json" with { type: "json" };
+import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_models from "./locales/fr/models.json" with { type: "json" };
 import fr_onboarding from "./locales/fr/onboarding.json" with { type: "json" };
 import fr_rooms from "./locales/fr/rooms.json" with { type: "json" };
@@ -35,6 +37,7 @@ const fr = {
   chat: fr_chat,
   computer: fr_computer,
   dms: fr_dms,
+  mcp: fr_mcp,
   models: fr_models,
   onboarding: fr_onboarding,
   settings: fr_settings,
@@ -51,6 +54,7 @@ const en = {
   chat: en_chat,
   computer: en_computer,
   dms: en_dms,
+  mcp: en_mcp,
   models: en_models,
   onboarding: en_onboarding,
   settings: en_settings,

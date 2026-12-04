@@ -5,6 +5,7 @@ import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
+import { McpPage } from "./mcp/mcp-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
@@ -102,6 +103,8 @@ export function SettingsScreen() {
             <ProvidersPage />
           ) : section === "skills" ? (
             <SkillsPage />
+          ) : section === "mcp" ? (
+            <McpPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

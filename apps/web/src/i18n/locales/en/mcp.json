@@ -1,0 +1,43 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "notice": "Tool search: when an agent has many tools, it searches them instead of loading them all.",
+    "connected": "“{{server}}” is connected.",
+    "failed": "Connecting to “{{server}}” failed. Check the client ID and secret, then try again.",
+    "expired": "This connection request has expired. Click “Connect” again."
+  },
+  "servers": {
+    "title": "Connected servers",
+    "empty": "No server yet. Add an access for your agents to use.",
+    "name": "Server",
+    "type": "Type",
+    "state": "State",
+    "tools": "Tools",
+    "agents": "Agents",
+    "action": "Action",
+    "remote": "Remote",
+    "local": "Local",
+    "states": {
+      "connected": "Connected",
+      "connect": "To connect",
+      "error": "To reconnect",
+      "unchecked": "Not used yet"
+    },
+    "manage": "Manage",
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "check": "Check",
+    "remove": "Remove",
+    "removeConfirm": "Remove “{{server}}”? Its agents will no longer be able to use it.",
+    "noTools": "Tools not read yet."
+  },
+  "add": {
+    "title": "Add a server",
+    "tabs": {
+      "catalog": "Catalog",
+      "custom": "Custom",
+      "import": "Import"
+    }
+  }
+}

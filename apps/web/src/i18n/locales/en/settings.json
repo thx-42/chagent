@@ -46,7 +46,8 @@
     "appearance": "Appearance",
     "chat": "My cat",
     "providers": "Providers",
-    "skills": "Skills"
+    "skills": "Skills",
+    "mcp": "MCP"
   },
   "groups": {
     "account": "My account",
