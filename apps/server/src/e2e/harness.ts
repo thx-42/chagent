@@ -98,6 +98,8 @@ export async function startServer(input: {
       CHAGENT_DATA_DIR: input.dataDir,
       CHAGENT_LISTEN: `127.0.0.1:${port}`,
       CHAGENT_ORIGIN: origin,
+      // No test reaches the public MCP registry.
+      CHAGENT_MCP_REGISTRY_URL: "",
       ...input.env,
     },
     stdio: ["ignore", "pipe", "pipe"],

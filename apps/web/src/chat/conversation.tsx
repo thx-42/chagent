@@ -1,11 +1,5 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
-import {
-  type ReactNode,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
@@ -26,35 +20,14 @@ import {
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
+import { usePinnedScroll } from "./pinned-scroll.ts";
 import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
 import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
 import { useThread } from "./use-thread.ts";
 
-const pinnedThreshold = 48;
-
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
   return i18n.t("chat:conversation.actionFailed");
-}
-
-/** Follows new content unless the reader has scrolled up. */
-function usePinnedScroll() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const pinnedRef = useRef(true);
-
-  useLayoutEffect(() => {
-    const node = scrollRef.current;
-    if (node !== null && pinnedRef.current) node.scrollTop = node.scrollHeight;
-  });
-
-  function onScroll(): void {
-    const node = scrollRef.current;
-    if (node === null) return;
-    const distance = node.scrollHeight - node.scrollTop - node.clientHeight;
-    pinnedRef.current = distance < pinnedThreshold;
-  }
-
-  return { scrollRef, onScroll };
 }
 
 function useActionError() {
@@ -253,7 +226,7 @@ export function Conversation({
   );
   const state = thread.state;
   const opening = useOpening(workspaceId, threadId);
-  const { scrollRef, onScroll } = usePinnedScroll();
+  const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
@@ -273,24 +246,26 @@ export function Conversation({
         aria-label={t("conversation.messagesLabel", { title })}
         className="min-h-0 flex-1 overflow-y-auto"
       >
-        <FilesContext.Provider value={filesById}>
-          <MessageActionsContext.Provider
-            value={
-              skippable && !temporary && state !== undefined
-                ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
-                : undefined
-            }
-          >
-            <ThreadBody
-              state={state}
-              error={thread.error}
-              members={members}
-              onRetry={(runId) => runAction(() => thread.retry(runId))}
-              onRefetch={() => void thread.refetch()}
-              cards={{ onApplied }}
-            />
-          </MessageActionsContext.Provider>
-        </FilesContext.Provider>
+        <div ref={contentRef}>
+          <FilesContext.Provider value={filesById}>
+            <MessageActionsContext.Provider
+              value={
+                skippable && !temporary && state !== undefined
+                  ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
+                  : undefined
+              }
+            >
+              <ThreadBody
+                state={state}
+                error={thread.error}
+                members={members}
+                onRetry={(runId) => runAction(() => thread.retry(runId))}
+                onRefetch={() => void thread.refetch()}
+                cards={{ onApplied }}
+              />
+            </MessageActionsContext.Provider>
+          </FilesContext.Provider>
+        </div>
       </section>
       {actionError === undefined ? null : (
         <p role="alert" className="px-4 py-1 text-xs text-danger">

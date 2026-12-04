@@ -81,6 +81,14 @@ async function handle(
     });
   } else if (path === "/.well-known/oauth-authorization-server") {
     json(response, metadata(state));
+  } else if (path === "/authorize") {
+    // The human who says yes at once, in a real browser.
+    const asked = new URL(request.url ?? "/", state.base).searchParams;
+    const back = new URL(asked.get("redirect_uri") ?? state.base);
+    state.challenge = asked.get("code_challenge") ?? "";
+    back.searchParams.set("code", "good-code");
+    back.searchParams.set("state", asked.get("state") ?? "");
+    response.writeHead(302, { location: back.href }).end();
   } else if (path === "/register" && state.registration) {
     const body = registrationSchema.parse(JSON.parse(await readText(request)));
     json(response, { ...body, client_id: "registered-client" }, 201);

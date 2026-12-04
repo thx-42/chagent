@@ -11,6 +11,7 @@ import {
   chromium,
   type Page,
 } from "playwright";
+import { startFakeRegistry } from "../../mcp/testing/registry-server.ts";
 import { type RunningServer, startServer } from "../harness.ts";
 import { createFakeProvider, type FakeProvider } from "../provider.ts";
 
@@ -35,6 +36,8 @@ export type World = {
   /** Console errors and uncaught exceptions seen by any page. */
   problems: string[];
   logs: string[];
+  /** Test servers a step started, closed with the world. */
+  cleanups: (() => Promise<void>)[];
   restart(whileDown?: () => void): Promise<void>;
   close(): Promise<void>;
 };
@@ -66,13 +69,16 @@ async function buildWeb(outDir: string): Promise<void> {
 export async function createWorld(): Promise<World> {
   const base = await mkdtemp(join(tmpdir(), "chagent-browser-"));
   const dataDir = join(base, "data");
-  const env = {
-    CHAGENT_WEB_DIR: join(base, "web"),
+  const webDir = join(base, "web");
+  const env: Record<string, string> = {
+    CHAGENT_WEB_DIR: webDir,
     // ChatGPT is played by the fake app-server: no account is used.
     CHAGENT_CODEX_COMMAND: JSON.stringify([process.execPath, fakeCodex]),
   };
-  await buildWeb(env.CHAGENT_WEB_DIR);
+  await buildWeb(webDir);
+  const mcpRegistry = await startFakeRegistry();
   const fake = await createFakeProvider();
+  env.CHAGENT_MCP_REGISTRY_URL = mcpRegistry.url;
   const server = await startServer({ dataDir, env, expectLink: true });
   const browser = await chromium.launch({
     args: [`--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`],
@@ -91,6 +97,7 @@ export async function createWorld(): Promise<World> {
     server,
     problems,
     logs: [],
+    cleanups: [mcpRegistry.close],
     restart: async (whileDown) => {
       world.logs.push(world.server.logs());
       const { port } = world.server;
@@ -101,6 +108,7 @@ export async function createWorld(): Promise<World> {
     close: async () => {
       await browser.close();
       await fake.close();
+      for (const cleanup of world.cleanups) await cleanup();
       await world.server.stop();
       await rm(base, { recursive: true, force: true });
     },
