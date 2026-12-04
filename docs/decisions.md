@@ -262,3 +262,22 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-032 · Silhouette fine et anguleuse (2026-12-04)
 - **Contexte** : vu dans l'interface, le chat de D-031 paraissait trop rond à Teo.
 - **Décision** (Teo) : variante A de `docs/maquettes/chat-angles.html` ; grille et aplats inchangés.
+
+## D-033 · Permissions du computer : accès complet par défaut (2026-12-04, tranche 2)
+- **Contexte** : Teo renvoie à OpenBot, qui offre « Workspace only », « Ask first » et
+  « Full access », avec l'accès complet et l'approbation automatique par défaut.
+- **Décision** : par agent, « Accès complet » (défaut) ou « Demander ». Chez nous le computer
+  isolé joue le rôle de la limite « workspace ».
+- **Conséquence** : un agent trompé par un contenu lu peut tout faire sur son computer, sessions
+  ouvertes comprises, sans demander.
+
+## D-034 · Écran par noVNC, pas la pile d'OpenBot (2026-12-04, tranche 2)
+- **Contexte** : OpenBot diffuse le bureau avec Sunshine et Moonlight Web (WebRTC) et son
+  navigateur par le screencast de Chromium. Sunshine est sous GPL, interdite ici.
+- **Décision** : `x11vnc` et `@novnc/novnc` ; MPL-2.0 acceptée pour ce paquet, utilisé tel quel.
+  Le bureau reprend ses paquets (`xvfb`, `openbox`, `lxterminal`, `pcmanfm`).
+
+## D-035 · Chromium dans l'image du computer (2026-12-04, tranche 2)
+- **Décision** (Teo) : inclus dès la tranche 2, pour la prise de main puis pour que les agents
+  agissent sur le web (tranche 4).
+

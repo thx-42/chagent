@@ -60,7 +60,7 @@
 <h1>Tranche 2 · Un computer</h1>
 <p class="muted">Maquette à valider. Le contenu de l'écran Linux est factice.</p>
 
-<h2>1. Une demande d'approbation, et l'écran à côté</h2>
+<h2>1. L'écran à côté, et une demande d'approbation (réglage « Demander »)</h2>
 <div class="frame split">
   <div class="col">
     <header class="bar"><div><small>Message privé</small><h3>Moka</h3></div><button>Écran</button></header>
@@ -76,7 +76,7 @@
       <div class="ask">
         <p><b class="warn">Moka demande à lancer une commande</b></p>
         <pre>$ rm ~/photos/voyage.zip</pre>
-        <div class="row"><button class="primary">Autoriser</button><button>Toujours autoriser le terminal</button><button class="danger">Refuser</button></div>
+        <div class="row"><button class="primary">Autoriser</button><button>Passer en accès complet</button><button class="danger">Refuser</button></div>
       </div>
       <div class="input"><span>Ou explique pourquoi tu refuses…</span><button class="primary">↑</button></div>
     </div>
@@ -110,10 +110,8 @@
 <h2>4. Fiche de l'agent · Computer et permissions</h2>
 <div class="frame settings">
   <div class="perm"><div><h3>Computer</h3><small>Éteint · 412 Mo de fichiers conservés</small></div><div class="row"><button>Allumer</button><button class="danger">Réinitialiser…</button><button class="danger">Retirer…</button></div></div>
-  <div class="perm"><div><b>Terminal</b><br><small>Lancer des commandes</small></div><div class="seg"><button>Autoriser</button><button class="on">Demander</button><button>Interdire</button></div></div>
-  <div class="perm"><div><b>Écrire des fichiers</b></div><div class="seg"><button>Autoriser</button><button class="on">Demander</button><button>Interdire</button></div></div>
-  <div class="perm"><div><b>Lire des fichiers</b></div><div class="seg"><button class="on">Autoriser</button><button>Demander</button><button>Interdire</button></div></div>
-  <small>Le terminal permet aussi de lire et d'écrire : l'autoriser sans demander revient à tout autoriser sur cet ordinateur.</small>
+  <div class="perm"><div><b>Permissions</b><br><small>Commandes et fichiers sur son ordinateur</small></div><div class="seg"><button class="on">Accès complet</button><button>Demander</button></div></div>
+  <small>Accès complet : l'agent agit sans demander, y compris avec les comptes ouverts sur cet ordinateur.</small>
 </div>
 
 <h2>5. Téléphone</h2>
@@ -121,7 +119,7 @@
   <div class="frame phone col">
     <header class="bar"><h3>Moka</h3><button>Écran</button></header>
     <div class="messages"><div class="msg"><i data-cat></i><div><b class="agent">Moka</b><p>Il me reste une archive à supprimer.</p></div></div></div>
-    <div class="composer"><div class="ask"><p><b class="warn">Lancer une commande ?</b></p><pre>$ rm ~/photos/voyage.zip</pre><div class="row"><button class="primary">Autoriser</button><button class="danger">Refuser</button><button>Toujours</button></div></div><div class="input"><span>Écrire…</span><button class="primary">↑</button></div></div>
+    <div class="composer"><div class="ask"><p><b class="warn">Lancer une commande ?</b></p><pre>$ rm ~/photos/voyage.zip</pre><div class="row"><button class="primary">Autoriser</button><button class="danger">Refuser</button><button>Accès complet</button></div></div><div class="input"><span>Écrire…</span><button class="primary">↑</button></div></div>
   </div>
   <div class="frame phone col">
     <header class="bar"><h3>Ordinateur de Moka</h3><button>×</button></header>
