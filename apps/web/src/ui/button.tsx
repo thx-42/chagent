@@ -8,11 +8,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border-ink bg-accent text-accent-ink shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+          "border-accent bg-accent text-accent-ink hover:brightness-110 active:brightness-95",
         secondary: "border-line bg-surface text-ink hover:bg-sunken",
         ghost: "border-transparent bg-transparent text-ink hover:bg-sunken",
         danger:
-          "border-ink bg-danger text-accent-ink shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+          "border-danger bg-danger text-accent-ink hover:brightness-110 active:brightness-95",
       },
       size: {
         md: "min-h-[var(--touch)] px-4 text-sm",

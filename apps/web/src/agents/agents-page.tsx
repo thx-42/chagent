@@ -25,7 +25,7 @@ function AgentCard({
 }) {
   return (
     <li>
-      <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4 shadow-hard">
+      <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4">
         <Link
           to="/agents/$agentId"
           params={{ agentId: agent.id }}

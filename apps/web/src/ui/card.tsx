@@ -4,10 +4,7 @@ import { cn } from "../lib/cn.ts";
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "rounded-md border border-line bg-surface p-4 shadow-hard",
-        className,
-      )}
+      className={cn("rounded-md border border-line bg-surface p-4", className)}
       {...props}
     />
   );

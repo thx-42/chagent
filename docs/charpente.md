@@ -114,7 +114,7 @@ Les tokens vivent dans `apps/web/src/theme/tokens.css` (variables CSS) et alimen
 
 **Direction** : papier chaud et encre, accent **roux** (le chat), touches pixel. Le dithering
 (trame de Bayer 4×4) sert de matière : fonds vides, bandeaux, barres de progression, avatars.
-Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, net, pas « SaaS ».
+Pas d'ombre sous les boutons ni les cartes, **un seul rayon** (3 px) partout : un aspect imprimé, net, pas « SaaS ».
 
 | Token | Clair | Sombre | Usage |
 |---|---|---|---|
@@ -134,8 +134,8 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 | Polices | `IBM Plex Sans` (variable) pour presque tout (texte, noms, titres, méta), choisie par Teo. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
 | Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
 | Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
-| Rayons | `--r-sm` 3 px, `--r-md` 6 px, `--r-full` (avatars, pastilles) |
-| Ombres | `--shadow-hard: 3px 3px 0 var(--ink)` (boutons, cartes saillantes) ; `--shadow-soft` pour les menus |
+| Rayons | `--r-sm` 3 px pour toutes les boîtes et commandes, `--r-full` (avatars, pastilles) |
+| Ombres | aucune sur les boutons et les cartes ; `--shadow-soft` pour les menus et fenêtres flottantes |
 | Trames | `--dither-12`, `--dither-25`, `--dither-50` : SVG 4×4 en `data:` URL, teinte `currentColor`, `image-rendering: pixelated` |
 | Tactile | cibles de 44 px minimum ; zones sûres iOS (`env(safe-area-inset-*)`) |
 | Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |
