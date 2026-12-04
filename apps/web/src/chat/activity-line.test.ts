@@ -15,6 +15,24 @@ describe("activityText", () => {
     );
   });
 
+  it("summarizes three or more active agents", () => {
+    expect(
+      activityText([
+        { name: "Minou", phase: "writing" },
+        { name: "Pixel", phase: "thinking" },
+        { name: "Câlin", phase: "writing" },
+      ]),
+    ).toBe("Minou, Pixel et 1 autre sont actifs…");
+    expect(
+      activityText([
+        { name: "Minou", phase: "writing" },
+        { name: "Pixel", phase: "thinking" },
+        { name: "Câlin", phase: "writing" },
+        { name: "Tigrou", phase: "writing" },
+      ]),
+    ).toBe("Minou, Pixel et 2 autres sont actifs…");
+  });
+
   it("lists several agents in a compact sentence", () => {
     expect(
       activityText([

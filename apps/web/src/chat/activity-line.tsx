@@ -14,6 +14,14 @@ export function activityText(agents: readonly ActiveAgent[]): string {
       ? `${agent.name} réfléchit…`
       : `${agent.name} est en train d’écrire…`;
   }
+  if (agents.length >= 3) {
+    const [first, second] = agents;
+    if (first === undefined || second === undefined) return "";
+    const others = agents.length - 2;
+    return `${first.name}, ${second.name} et ${others} ${
+      others > 1 ? "autres" : "autre"
+    } sont actifs…`;
+  }
   const parts = agents.map((agent) =>
     agent.phase === "thinking"
       ? `${agent.name} réfléchit`
