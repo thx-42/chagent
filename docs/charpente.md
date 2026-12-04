@@ -31,7 +31,8 @@ arrivent avec leur tranche.
 - Un **membre** relie une identité à un workspace. Une identité est un **humain** (`user`) ou un
   **agent**. Les messages ont pour auteur un membre, jamais « l'utilisateur » ou « l'assistant ».
 - Les `@handle` forment **un seul espace de noms** pour humains et agents (table `handle`), unique
-  sur l'instance, comme sur Discord. Pseudo et avatar sont modifiables, le handle est stable.
+  sur l'instance, comme sur Discord. Pseudo et avatar sont modifiables ; le handle d'un humain est
+  stable, celui d'un agent ne change que sur un clic humain (le fichier est alors renommé).
 - Identifiants : UUID v7 (triables par date), en texte.
 
 ## 3. Les agents sont des fichiers `.md`
@@ -71,6 +72,9 @@ outils internes, et plus tard les demandes de permission des CLI (Claude Agent S
 approbations de `codex app-server`, `requestPermission` d'ACP). `ask` produit une carte
 d'approbation dans la conversation. **Les règles de l'utilisateur décident de tout**, y compris
 « tout accepter ».
+
+Première version (tranche 1) : un agent peut seulement proposer des choix à cocher et son propre
+profil ; tout le reste est refusé.
 
 ## 5. Un run diffuse des événements, et son état survit
 
@@ -133,13 +137,14 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 | Tactile | cibles de 44 px minimum ; zones sûres iOS (`env(safe-area-inset-*)`) |
 | Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |
 
-**Têtes de chat** : icônes et avatars par défaut en pixel art procédural (grille 12×12 : oreilles,
-yeux, motif de pelage, couleur), déterministes à partir du handle, et **animées** : clignement des
-yeux et frémissement d'oreille au repos (décalés pour ne jamais être synchrones), regard qui
-bouge quand l'agent écrit. Animations CSS sur des groupes SVG, coupées par `prefers-reduced-motion`.
-Les agents ont une teinte **libre**, même irréelle (bleu, vert, violet…), dérivée du handle et
-modifiable, et un motif (uni, rayures, taches), pour qu'on les reconnaisse d'un coup d'œil ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur.
-Un humain peut remplacer sa tête de chat par une **photo**.
+**Têtes de chat** : icônes et avatars par défaut en pixel art, **aplats sans contour sur une grille
+16×16** (accessoires en demi-pixels), lisibles en petit : plus de détails les rend moins beaux.
+Apparence choisie au studio (couleur, pelage, motif, yeux, expression, accessoires), sinon
+déterministe à partir du handle. **Animées** : clignement des yeux et frémissement d'oreille au
+repos (décalés pour ne jamais être synchrones), regard qui bouge quand l'agent écrit. Animations CSS
+sur des groupes SVG, coupées par `prefers-reduced-motion`. Les agents ont une teinte **libre**, même
+irréelle ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur. Un humain peut
+remplacer sa tête de chat par une **photo**.
 
 **Thème** : suit le système par défaut (`prefers-color-scheme`), avec un choix explicite
 clair / sombre / système dans les paramètres. Les deux thèmes sont livrés dès la tranche 1.

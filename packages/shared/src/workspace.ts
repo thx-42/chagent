@@ -1,0 +1,51 @@
+import { z } from "zod";
+import { agentAppearanceSchema } from "./appearance.ts";
+import { isSingleIcon } from "./grapheme.ts";
+
+export const createWorkspaceSchema = z.strictObject({
+  name: z.string().trim().min(1).max(64),
+  icon: z.string().trim().refine(isSingleIcon, "one letter or emoji"),
+  locale: z.string().min(2).max(35),
+  timezone: z.string().refine(isTimeZone, "unknown time zone"),
+});
+
+export const workspaceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  icon: z.string(),
+  locale: z.string(),
+  timezone: z.string(),
+});
+
+export const updateProfileSchema = z.strictObject({
+  displayName: z.string().trim().min(1).max(64),
+});
+
+export const profileSchema = z.object({
+  id: z.string(),
+  handle: z.string(),
+  displayName: z.string(),
+  avatarUrl: z.string().nullable(),
+  /** The cat the person dressed; null until they choose one. */
+  appearance: agentAppearanceSchema.nullable(),
+});
+
+export const updateAppearanceSchema = z.strictObject({
+  appearance: agentAppearanceSchema,
+});
+
+export const meSchema = z.object({
+  user: profileSchema,
+  workspaces: z.array(workspaceSchema),
+});
+
+function isTimeZone(value: string): boolean {
+  return Intl.supportedValuesOf("timeZone").includes(value) || value === "UTC";
+}
+
+export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
+export type UpdateProfile = z.infer<typeof updateProfileSchema>;
+export type UpdateAppearance = z.infer<typeof updateAppearanceSchema>;
+export type Profile = z.infer<typeof profileSchema>;
+export type Workspace = z.infer<typeof workspaceSchema>;
+export type Me = z.infer<typeof meSchema>;

@@ -7,7 +7,7 @@ description: Reprend la construction de chagent là où elle s'était arrêtée,
 
 Tu reprends un projet en cours **sans rien savoir de la session précédente**. Tout ce qu'il
 faut est dans le dépôt. Ne refais rien qui est marqué fait. Va vite : une session courte coûte
-moins cher qu'une longue.
+moins cher qu'une longue. Puis **enchaîne sans t'arrêter** jusqu'à la limite de quota.
 
 ## 1. Retrouver l'état (lecture seule, en parallèle)
 
@@ -18,12 +18,12 @@ moins cher qu'une longue.
 4. `docs/charpente.md` et `docs/decisions.md` seulement si la prochaine action touche à
    l'architecture ou à une dépendance.
 
-`CLAUDE.md` et `AGENTS.md` sont déjà chargés : applique-les (tu orchestres, tu délègues le
-volume à Codex et OpenCode, tâches de 300 s max).
+`CLAUDE.md` et `AGENTS.md` sont déjà chargés : applique-les (tu orchestres et tu codes aussi ;
+le volume va à OpenCode, Codex avec parcimonie ; tâches de 300 s max).
 
 ## 2. Vérifier la cohérence
 
-- Branches et worktrees suivent `AGENTS.md` (section Git) : `tranche-<n>`, `tranche-<n>/<tâche>`,
+- Branches et worktrees suivent `AGENTS.md` (section Git) : `tranche-<n>`, `tache-<n>/<tâche>`,
   `.worktrees/<tâche>`.
 - Un worktree `.worktrees/*` existe encore : une délégation a été interrompue. Regarde son
   `git status` et son dernier commit, puis décide : intégrer, reprendre ou supprimer.
@@ -51,12 +51,14 @@ Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
 3. Nettoie : worktree et branche de tâche supprimés, rien de temporaire laissé (section Disque
    d'`AGENTS.md`).
 
-## 5. Garder le contexte petit
+## 5. Ne pas s'arrêter, garder le contexte petit
 
-- Une session = quelques tâches. Après deux ou trois tâches, ou dès que la conversation
-  s'allonge (gros diffs relus, longues sorties), termine la tâche en cours, mets l'« État » à
-  jour, commite, puis dis à Teo : **« Bon moment pour /clear puis /reprendre. »**
-- Ne lis pas de gros fichiers en entier sans besoin ; délègue les lectures volumineuses.
+- **N'arrête jamais la boucle** pour proposer `/new`, `/clear` ou `/reprendre`, et ne demande pas
+  la permission de continuer : enchaîne les tâches jusqu'à la limite de quota. Le contexte est
+  résumé automatiquement ; l'« État » à jour suffit à reprendre après une coupure.
+- Seule une vraie « attente de Teo » (validation de fin de tranche, décision qui lui revient)
+  arrête la boucle.
+- Ne lis pas de gros fichiers en entier sans besoin ; délègue les lectures volumineuses à OpenCode.
 - Ne recopie pas les sorties des délégués dans ta réponse : résume.
 
 ## 6. Fin de tranche

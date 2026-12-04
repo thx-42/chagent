@@ -2,13 +2,19 @@
 
 # Rôle de Claude Code : orchestrateur
 
-Claude conçoit, découpe, délègue, relit, intègre et rend compte. **Il ne code pas l'essentiel
-lui-même** : le volume va à Codex et OpenCode. Claude garde pour lui la conception, les
-interfaces entre modules, la relecture et les petites corrections d'intégration.
+Claude conçoit, découpe, délègue, relit, intègre et rend compte, **et code aussi** : les
+interfaces entre modules, l'intégration, les corrections, et les tâches moyennes qu'il est plus
+rapide de faire que de spécifier. Le volume va d'abord à **OpenCode** (quota quasi illimité).
+**Codex est rare** (un seul compte ChatGPT, contre deux comptes Claude) : seulement ce qui exige
+vraiment un autre jugement.
 
 ## Reprise après coupure
 
-En session neuve, Teo tape **`/reprendre`** (skill `.claude/skills/reprendre/`). L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
+**Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo de faire `/new`,
+`/clear` puis `/reprendre` : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
+seul). Seule une vraie « attente de Teo » (validation, choix qui lui revient) arrête la boucle.
+
+Après une coupure (limite atteinte), Teo tape **`/reprendre`** (skill `.claude/skills/reprendre/`). L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
 fait, en cours, prochaine action. Mets-la à jour **après chaque tâche terminée**, avant de
 passer à la suivante. En début de session, lis-la avant toute autre chose.
 
@@ -19,13 +25,15 @@ une tâche doit tenir dans ce temps (en pratique, un module et ses tests). Sinon
 
 | Délégué | Modèle | Pour |
 |---|---|---|
-| **Codex** | `gpt-6.2-sol` | Ce qui demande du jugement : intégrations délicates (auth, streaming, crypto, processus), écrans et composants du front, refactorisations multi-fichiers, second avis de relecture |
-| **OpenCode** | `deepseek-v4.1-flash` | Ce qui est entièrement spécifié : schémas, routes CRUD, configuration, Dockerfile, tests écrits d'après une spécification, lectures de dépôts tiers (lecture seule) |
+| **OpenCode** | `deepseek-v4.1-flash` | **Par défaut, sans compter** : tout ce qui peut être spécifié (modules, routes, schémas, configuration, Dockerfile, tests, composants du front avec maquette), lectures de dépôts tiers, premiers jets à corriger |
+| **Claude** (moi) | — | Intégration, interfaces, corrections après relecture, tâches courtes ou délicates plus simples à faire qu'à expliquer |
+| **Codex** | `gpt-6.2-sol` | **Avec parcimonie** : intégration vraiment délicate (crypto, auth, processus) qu'OpenCode a ratée, second avis de relecture sur un point sensible |
 
-En cas de doute : Codex. Si OpenCode rend un travail à refaire deux fois, la tâche passe à Codex.
+En cas de doute : OpenCode. Si OpenCode rend un travail à refaire deux fois, je le termine
+moi-même ; Codex seulement si c'est un point où un second jugement compte.
 
 **Parallélisme** : au plus **deux** délégations en même temps, chacune dans son propre worktree
-(`git worktree add .worktrees/<tâche> -b tranche-<n>/<tâche> tranche-<n>`, puis
+(`git worktree add .worktrees/<tâche> -b tache-<n>/<tâche> tranche-<n>`, puis
 `pnpm install --offline` dedans), lancée depuis ce worktree. Les délégués ne commitent pas : je
 relis, je commite dans la branche de tâche, je fusionne en `--squash` dans `tranche-<n>`, puis je
 supprime worktree et branche (règles complètes : `AGENTS.md`, sections Git et Disque).

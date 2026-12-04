@@ -1,0 +1,29 @@
+{
+  "name": "chagent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "^26.6.11",
+    "lefthook": "^2.2.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @chagent/server --filter @chagent/web --parallel run dev",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "admin:recovery-link": "pnpm --filter @chagent/server --silent run admin:recovery-link",
+    "check": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck && vitest run",
+    "clean": "node scripts/clean.ts",
+    "disk": "node scripts/disk.ts",
+    "prepare": "lefthook install"
+  }
+}

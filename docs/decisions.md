@@ -156,3 +156,105 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `server.json` du registre MCP, puis une icône pixel maison.
 - **Écarté** : Simple Icons seul (CC0, monochrome) : OpenAI, Slack et Playwright en ont été retirés à
   la demande des marques.
+
+## D-018 · Branches de tâche `tache-<n>/<tâche>` (2026-12-03)
+- **Contexte** : git refuse qu'une branche `tranche-1` et une branche `tranche-1/t0-squelette`
+  coexistent (une référence ne peut pas être à la fois un fichier et un dossier).
+- **Décision** : la branche d'intégration reste `tranche-<n>` ; les branches de tâche deviennent
+  `tache-<n>/<tâche>`.
+- **Raison** : changement minimal de la convention.
+
+## D-019 · Front-matter des agents lu avec `yaml` (2026-12-03)
+- **Contexte** : les fichiers d'agent ont un en-tête YAML à lire, valider et réécrire.
+- **Décision** : `yaml` 2.9 (ISC) pour l'en-tête, validé par zod ; la découpe autour des `---` reste
+  de la colle de quelques lignes.
+- **Écarté** : `gray-matter`, plus publié depuis des années et non typé en interne.
+- **Note** : `better-sqlite3` 13.2 fonctionne sur Node 26 (macOS arm64) : le risque de T1 est levé
+  en local, il reste à vérifier dans l'image Docker (T10).
+
+## D-020 · Inscription directement par passkey, derrière une « porte » (2026-12-04)
+- **Contexte** : risque noté en T4, l'inscription sans mot de passe avec Better Auth 1.7.
+- **Décision** : l'extension passkey le permet (`registration.requireSession: false`,
+  `resolveUser`, `afterVerification`). Une `RegistrationGate` dit qui a le droit de créer un
+  compte ; fermée par défaut. E-mail synthétique `<id>@users.chagent.invalid` (Better Auth en
+  exige un). `/update-user` désactivé : le profil passe par notre API.
+- **Dépendances** : `better-auth` et `@better-auth/passkey` 1.7 (MIT) ; `@simplewebauthn/server`
+  en développement, pour les tests de cérémonie.
+
+## D-021 · Jetons d'installation et de récupération (2026-12-04)
+- **Décision** : le jeton voyage dans le fragment du lien (`/installation#…`,
+  `/recuperation#…`) ; seule son empreinte est en base. `POST /api/setup` ou `/api/recovery`
+  l'échange contre un contexte de 10 minutes, en mémoire, passé à la cérémonie. Le jeton
+  d'installation (24 h, régénéré à chaque démarrage) reste valable tant qu'aucune passkey
+  n'existe ; celui de récupération (30 min) est consommé à la vérification et vise le seul
+  compte de l'instance.
+- **Raison** : un jeton ne doit pas finir dans le journal d'un proxy ; un échec entre la
+  création du compte et celle de la passkey ne doit pas bloquer l'instance.
+- **À revoir** avec « plusieurs humains » : la récupération devra désigner un compte.
+
+## D-022 · Le front parle à l'API par `fetch` et les schémas partagés, pas par `hc` (2026-12-04)
+- **Décision** : chaque réponse est validée par son schéma zod de `packages/shared`.
+- **Raison** : zod à chaque frontière donne les types et le contrôle à l'exécution ; `hc` ferait
+  vérifier les types du serveur par le `tsc` du front.
+
+## D-023 · Runs : le journal en base fait foi, un run à la fois par fil (2026-12-04)
+- **Décision** : le texte reçu est groupé en événements `run.text` ; le SSE relit la table `event`
+  et n'est réveillé que par un signal en mémoire. Un message envoyé pendant une réponse en
+  déclenche une autre ensuite. Un run arrêté ou interrompu garde son texte partiel. Le flux SSE
+  se ferme au bout de 5 minutes : la reconnexion revérifie la session.
+- **Raison** : reprise exacte après un rechargement (curseur), sans état à synchroniser.
+- **Dépendance** : `@ai-sdk/provider` en développement, pour typer les modèles simulés.
+
+## D-024 · Image Docker : taille et commande d'administration (2026-12-04)
+- **Constat** : `node:26-slim` pèse à elle seule 378 Mo décompressée sur arm64 (`docker image
+  inspect`) ; l'image `chagent` en fait 491. L'objectif « < 300 Mo » n'est donc pas atteignable
+  décompressé avec cette base.
+- **Décision** : garder la base ; retirer les dépendances jamais chargées (outils de build,
+  React) et remplacer pnpm par un script `pnpm admin:recovery-link`.
+- **À trancher par Teo** : changer de base (Alpine, distroless) ou relever l'objectif.
+
+## D-025 · `streamdown` pour le Markdown, sans HTML brut (2026-12-04)
+- **Décision** : `streamdown` 2.8 (prévu par D-005), avec `skipHtml`.
+- **Coût** : le paquet principal du front passe à environ 530 Ko (165 Ko compressés). À découper
+  si le chargement sur iPhone se révèle lent.
+
+## D-026 · Photos de profil : type lu dans les octets avec `file-type` (2026-12-04)
+- **Décision** : `file-type` (MIT) vérifie que les octets sont bien un PNG, JPEG ou WebP ; le
+  recadrage et la réduction se font dans le navigateur, le serveur limite à 512 Ko.
+
+## D-027 · `playwright` pour vérifier le parcours dans un vrai navigateur (2026-12-04)
+- **Contexte** : Teo attend que la tranche soit vérifiée par des tests, pas à la main ; l'essai
+  navigateur (T12) était un script jetable.
+- **Décision** : `playwright` (Apache-2.0, dépendance de développement du serveur), piloté par
+  Vitest, avec l'authentificateur virtuel de Chromium. Commande séparée `pnpm test:browser`, hors
+  de `pnpm check` : il compile le front et lance un navigateur (machine à 8 Go).
+- **Limite** : Chromium seulement ; ni Safari, ni iPhone réel, ni vraie clé d'API.
+
+## D-028 · OpenCode Go : adresse documentée et session par fil (2026-12-04)
+- **Constat** : aucune réponse ne passait avec une vraie clé (« Request is missing
+  x-opencode-session »). La doc demande aux clients tiers un user-agent propre, un
+  `x-opencode-session` stable par conversation et un trafic « typique d'un agent de code ».
+- **Décision** : adresse `https://opencode.ai/inference/go/openai/v1` ; en-tête
+  `x-opencode-session` = identifiant du fil, envoyé à OpenCode Go seulement ; on reste `chagent`.
+- **Risque** : Go est « conçu pour OpenCode et d'autres agents de code » ; chagent est plus large.
+- **Modèles gratuits** : réservés à OpenCode (HTTP 403 ailleurs, même avec une clé).
+
+## D-029 · L'agent propose son identité, l'humain confirme (2026-12-04)
+- **Contexte** : Teo veut qu'à sa naissance l'agent discute, demande son nom et mette à jour son
+  pseudo et son handle ; le handle est dans la zone de pouvoir.
+- **Décision** (Teo) : l'agent prépare une proposition affichée en carte ; l'écriture n'a lieu qu'au
+  clic de l'humain. Même principe pour les changements ultérieurs. Intégré à la tranche 1, avec le studio.
+
+## D-030 · Cartes dans le chat : deux outils sans exécution (2026-12-04)
+- **Décision** : `ask_choices` et `propose_profile` sont des outils du Vercel AI SDK sans
+  `execute` : un appel, autorisé par `authorize()`, devient une carte jointe au message et termine
+  le tour. La réponse de l'humain est un message ordinaire.
+- **Historique** : les cartes passées sont renvoyées au modèle en texte, sans rejouer les appels
+  d'outils (certains fournisseurs exigent alors de renvoyer le raisonnement).
+- **Risque** : non essayé avec un vrai modèle ; un modèle sans outils ne propose rien
+  (« Remplir moi-même » reste), un fournisseur qui les refuse ferait échouer ses réponses.
+
+## D-031 · Chat en aplats sur une grille 16×16 (2026-12-04)
+- **Contexte** : Teo voulait des accessoires plus jolis et des yeux visibles ; les grilles 48, 32
+  puis 24 avec contours ont été jugées trop détaillées et moins belles en petit.
+- **Décision** (Teo) : aplats dessinés à la main, grille 16×16, accessoires en demi-pixels.

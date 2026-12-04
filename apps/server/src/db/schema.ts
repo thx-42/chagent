@@ -1,0 +1,235 @@
+import { sql } from "drizzle-orm";
+import {
+  blob,
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+import { user } from "./auth-schema.ts";
+
+export {
+  account,
+  passkey,
+  session,
+  user,
+  verification,
+} from "./auth-schema.ts";
+
+const createdAt = () =>
+  integer("created_at", { mode: "timestamp_ms" }).notNull();
+
+export const handle = sqliteTable(
+  "handle",
+  {
+    handle: text("handle").primaryKey(),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    agentId: text("agent_id"),
+  },
+  (t) => [
+    check(
+      "handle_single_owner",
+      sql`((${t.userId} IS NOT NULL) + (${t.agentId} IS NOT NULL)) = 1`,
+    ),
+  ],
+);
+
+export const workspace = sqliteTable("workspace", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  icon: text("icon").notNull(),
+  locale: text("locale").notNull(),
+  timezone: text("timezone").notNull(),
+  createdAt: createdAt(),
+});
+
+export const agent = sqliteTable(
+  "agent",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    handle: text("handle")
+      .notNull()
+      .references(() => handle.handle),
+    filePath: text("file_path").notNull(),
+  },
+  (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
+);
+
+export const member = sqliteTable(
+  "member",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    agentId: text("agent_id"),
+    role: text("role").notNull(),
+  },
+  (t) => [
+    check(
+      "member_single_identity",
+      sql`((${t.userId} IS NOT NULL) + (${t.agentId} IS NOT NULL)) = 1`,
+    ),
+    uniqueIndex("member_workspace_user_unique").on(t.workspaceId, t.userId),
+    uniqueIndex("member_workspace_agent_unique").on(t.workspaceId, t.agentId),
+  ],
+);
+
+export const channel = sqliteTable(
+  "channel",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["room", "dm"] }).notNull(),
+    name: text("name"),
+    principalAgentMemberId: text("principal_agent_member_id"),
+    dmMemberId: text("dm_member_id"),
+  },
+  (t) => [check("channel_kind_valid", sql`${t.kind} IN ('room', 'dm')`)],
+);
+
+export const thread = sqliteTable("thread", {
+  id: text("id").primaryKey(),
+  channelId: text("channel_id")
+    .notNull()
+    .references(() => channel.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  createdByMemberId: text("created_by_member_id").notNull(),
+  createdAt: createdAt(),
+});
+
+export const run = sqliteTable(
+  "run",
+  {
+    id: text("id").primaryKey(),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => thread.id, { onDelete: "cascade" }),
+    agentMemberId: text("agent_member_id").notNull(),
+    status: text("status", {
+      enum: ["running", "done", "error", "cancelled", "interrupted"],
+    }).notNull(),
+    providerId: text("provider_id").notNull(),
+    model: text("model").notNull(),
+    usageJson: text("usage_json", { mode: "json" }).$type<
+      Record<string, unknown>
+    >(),
+    error: text("error"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    check(
+      "run_status_valid",
+      sql`${t.status} IN ('running', 'done', 'error', 'cancelled', 'interrupted')`,
+    ),
+  ],
+);
+
+export const message = sqliteTable(
+  "message",
+  {
+    id: text("id").primaryKey(),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => thread.id, { onDelete: "cascade" }),
+    authorMemberId: text("author_member_id").notNull(),
+    bodyMd: text("body_md").notNull(),
+    runId: text("run_id"),
+    card: text("card_json", { mode: "json" }).$type<unknown>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("message_thread_id_index").on(t.threadId, t.id)],
+);
+
+export const readMarker = sqliteTable(
+  "read_marker",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => thread.id, { onDelete: "cascade" }),
+    lastReadMessageId: text("last_read_message_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.threadId] })],
+);
+
+export const event = sqliteTable(
+  "event",
+  {
+    seq: integer("seq").primaryKey({ autoIncrement: true }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    runId: text("run_id"),
+    type: text("type", {
+      enum: [
+        "run.started",
+        "run.text",
+        "run.finished",
+        "run.failed",
+        "message.created",
+        "thread.created",
+      ],
+    }).notNull(),
+    payloadJson: text("payload_json", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check(
+      "event_type_valid",
+      sql`${t.type} IN ('run.started', 'run.text', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
+    ),
+    index("event_workspace_seq_index").on(t.workspaceId, t.seq),
+  ],
+);
+
+export const vaultSecret = sqliteTable(
+  "vault_secret",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    ciphertext: blob("ciphertext", { mode: "buffer" }).notNull(),
+    iv: blob("iv", { mode: "buffer" }).notNull(),
+    tag: blob("tag", { mode: "buffer" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("vault_secret_workspace_name_unique").on(t.workspaceId, t.name),
+  ],
+);
+
+export const provider = sqliteTable("provider", {
+  id: text("id").primaryKey(),
+  workspaceId: text("workspace_id")
+    .notNull()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  preset: text("preset").notNull(),
+  name: text("name").notNull(),
+  baseUrl: text("base_url").notNull(),
+  apiKeyRef: text("api_key_ref").notNull(),
+});
+
+export const setupToken = sqliteTable("setup_token", {
+  tokenHash: text("token_hash").primaryKey(),
+  purpose: text("purpose").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+});

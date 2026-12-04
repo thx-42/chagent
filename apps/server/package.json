@@ -1,0 +1,33 @@
+{
+  "name": "@chagent/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.98",
+    "@better-auth/passkey": "~1.7.29",
+    "@chagent/shared": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "ai": "^7.0.188",
+    "better-auth": "~1.7.29",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "file-type": "^22.3.0",
+    "hono": "^4.13.23",
+    "pino": "^10.4.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "dev": "CHAGENT_ORIGIN=${CHAGENT_ORIGIN:-http://localhost:5173} node --watch src/main.ts",
+    "admin:recovery-link": "node src/admin/recovery-link.ts",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider": "^4.0.40",
+    "@simplewebauthn/server": "~13.3.3",
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.11",
+    "playwright": "^1.65.2"
+  }
+}

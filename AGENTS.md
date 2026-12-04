@@ -59,7 +59,9 @@ chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute t�
 | `pnpm dev` | Serveur et front en mode développement |
 | `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
 | `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
+| `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @chagent/server exec playwright install chromium` |
 | `docker compose up --build` | L'instance complète |
+| `pnpm test:live` | Vraie IA sur OpenCode Go, avec `CHAGENT_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
 | `pnpm clean` | Supprime tout ce qui se régénère (builds, caches, worktrees orphelins) |
 | `pnpm disk` | Affiche la place prise par le projet |
 
@@ -75,11 +77,11 @@ temporaires, images Docker).
 - `main` : uniquement des tranches validées par Teo. **On ne pousse pas et on ne fusionne pas dans
   `main` sans son accord explicite.**
 - `tranche-<n>` : branche d'intégration de la tranche en cours, créée depuis `main`.
-- `tranche-<n>/<tâche>` : une branche par tâche (ex. `tranche-1/t2-coffre`), créée depuis
+- `tache-<n>/<tâche>` : une branche par tâche (ex. `tache-1/t2-coffre`), créée depuis
   `tranche-<n>`, dans un **worktree** `.worktrees/<tâche>` (ignoré par git).
 - Fusion d'une tâche : `git merge --squash` dans `tranche-<n>`, **un commit par tâche**. Fusion
   d'une tranche validée : `git merge --no-ff tranche-<n>` dans `main`.
-- Après fusion : `git worktree remove .worktrees/<tâche>` puis `git branch -D tranche-<n>/<tâche>`.
+- Après fusion : `git worktree remove .worktrees/<tâche>` puis `git branch -D tache-<n>/<tâche>`.
   Après fusion d'une tranche dans `main` : supprimer `tranche-<n>`.
 
 **Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/), vérifiés par

@@ -1,0 +1,38 @@
+import { Hono } from "hono";
+import { csrf } from "hono/csrf";
+import type { Auth } from "../auth/auth.ts";
+import type { Database } from "../db/database.ts";
+import type { RunService } from "../runs/service.ts";
+import type { createVault } from "../vault/vault.ts";
+import { agentRoutes } from "./agents.ts";
+import { chatRoutes } from "./chat.ts";
+import { identityRoutes } from "./identity.ts";
+import { profileRoutes } from "./profile.ts";
+import { providerRoutes } from "./providers.ts";
+import { runRoutes } from "./runs.ts";
+import { requireUser, type SessionEnv } from "./session.ts";
+import { workspaceRoutes } from "./workspaces.ts";
+
+export type ApiDeps = {
+  auth: Auth;
+  db: Database;
+  origin: string;
+  dataDir: string;
+  vault: ReturnType<typeof createVault>;
+  runs: RunService;
+};
+
+/** Everything under /api that needs a signed-in user. */
+export function apiRoutes(deps: ApiDeps) {
+  const { auth, db, origin, dataDir, vault, runs } = deps;
+  return new Hono<SessionEnv>()
+    .use(csrf({ origin }))
+    .use(requireUser(auth))
+    .route("/", workspaceRoutes(db))
+    .route("/", profileRoutes(db, dataDir))
+    .route("/", agentRoutes(db, dataDir, runs))
+    .route("/", identityRoutes(db, dataDir, runs))
+    .route("/", chatRoutes(db, runs))
+    .route("/", runRoutes(db, runs))
+    .route("/", providerRoutes(db, vault));
+}

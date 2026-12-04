@@ -1,0 +1,165 @@
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+import {
+  meSchema,
+  profileSchema,
+  sidebarSchema,
+  workspaceSchema,
+} from "@chagent/shared";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { createBrowser } from "../auth/testing/passkey-client.ts";
+import { user } from "../db/schema.ts";
+import { createSignedInApp, testOrigin } from "./testing.ts";
+
+// A real 1x1 PNG: the magic bytes are what matters here.
+const png = new Uint8Array(
+  Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+    "base64",
+  ),
+);
+
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+
+beforeEach(async () => {
+  server = await createSignedInApp();
+});
+
+afterEach(async () => {
+  await server.cleanup();
+});
+
+function putAvatar(
+  bytes: Uint8Array,
+  contentType = "image/png",
+): Promise<Response> {
+  return server.browser.get("/api/me/avatar", {
+    method: "PUT",
+    headers: { "content-type": contentType },
+    body: bytes,
+  });
+}
+
+async function avatarFiles(): Promise<string[]> {
+  return readdir(join(server.dataDir, "avatars"));
+}
+
+test("renames the signed-in user", async () => {
+  const response = await server.browser.get("/api/me", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ displayName: "  Teo Renommé  " }),
+  });
+  expect(response.status).toBe(200);
+  expect(profileSchema.parse(await response.json())).toMatchObject({
+    handle: "teo",
+    displayName: "Teo Renommé",
+    avatarUrl: null,
+  });
+  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
+  expect(me.user.displayName).toBe("Teo Renommé");
+});
+
+test("stores an avatar, serves it back byte for byte, and deletes it", async () => {
+  const saved = await putAvatar(png);
+  expect(saved.status).toBe(200);
+  const { avatarUrl } = profileSchema.parse(await saved.json());
+  expect(avatarUrl).toMatch(/^\/api\/avatars\/[A-Za-z0-9_-]+\.png$/);
+
+  const served = await server.browser.get(avatarUrl ?? "");
+  expect(served.status).toBe(200);
+  expect(served.headers.get("content-type")).toBe("image/png");
+  expect(served.headers.get("cache-control")).toContain("private");
+  expect(new Uint8Array(await served.arrayBuffer())).toEqual(png);
+
+  const account = server.db.select().from(user).get();
+  expect(account?.image).toBe(avatarUrl?.split("/").at(-1));
+  expect(account?.image).not.toContain("/");
+
+  const deleted = await server.browser.get("/api/me/avatar", {
+    method: "DELETE",
+  });
+  expect(deleted.status).toBe(200);
+  expect(profileSchema.parse(await deleted.json()).avatarUrl).toBeNull();
+  expect((await server.browser.get(avatarUrl ?? "")).status).toBe(404);
+  expect(await avatarFiles()).toEqual([]);
+});
+
+test("replacing an avatar removes the previous file", async () => {
+  const first = profileSchema.parse(await (await putAvatar(png)).json());
+  const second = await putAvatar(png);
+  const next = profileSchema.parse(await second.json());
+  expect(next.avatarUrl).not.toBe(first.avatarUrl);
+  expect((await server.browser.get(first.avatarUrl ?? "")).status).toBe(404);
+  expect((await server.browser.get(next.avatarUrl ?? "")).status).toBe(200);
+  expect(await avatarFiles()).toHaveLength(1);
+});
+
+test("refuses bytes that only claim to be a PNG", async () => {
+  const response = await putAvatar(new TextEncoder().encode("not a png"));
+  expect(response.status).toBe(422);
+  expect(await response.json()).toMatchObject({ code: "INVALID_IMAGE" });
+  expect(server.db.select().from(user).get()?.image).toBeNull();
+});
+
+test("refuses an image above 512 KiB", async () => {
+  const bytes = new Uint8Array(512 * 1024 + 1);
+  const response = await server.browser.get("/api/me/avatar", {
+    method: "PUT",
+    headers: {
+      "content-type": "image/png",
+      "content-length": String(bytes.length),
+    },
+    body: bytes,
+  });
+  expect(response.status).toBe(413);
+  expect(await response.json()).toMatchObject({ code: "IMAGE_TOO_LARGE" });
+});
+
+test("rejects traversal in avatar names", async () => {
+  const response = await server.browser.get(
+    "/api/avatars/..%2F..%2Fetc%2Fpasswd.png",
+  );
+  expect(response.status).toBe(404);
+});
+
+test("exposes the avatar to other members in the sidebar", async () => {
+  const workspace = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  );
+  const { avatarUrl } = profileSchema.parse(
+    await (await putAvatar(png)).json(),
+  );
+  const sidebar = sidebarSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${workspace.id}/sidebar`)
+    ).json(),
+  );
+  expect(sidebar.members.find((m) => m.kind === "human")?.avatarUrl).toBe(
+    avatarUrl,
+  );
+});
+
+test("refuses anonymous profile and avatar requests", async () => {
+  const anonymous = createBrowser(server.app, testOrigin);
+  expect((await anonymous.get("/api/me/avatar")).status).toBe(401);
+  const upload = await anonymous.get("/api/me/avatar", {
+    method: "PUT",
+    headers: { "content-type": "image/png" },
+    body: png,
+  });
+  expect(upload.status).toBe(401);
+  const rename = await anonymous.get("/api/me", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ displayName: "Intrus" }),
+  });
+  expect(rename.status).toBe(401);
+});

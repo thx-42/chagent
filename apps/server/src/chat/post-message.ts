@@ -1,0 +1,65 @@
+import type { Card, Message } from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { channel, event, message, thread } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+
+export type PostMessageInput = {
+  threadId: string;
+  authorMemberId: string;
+  bodyMd: string;
+  runId?: string;
+  card?: Card;
+};
+
+/**
+ * Stores a message and its event atomically. The workspace is looked up from
+ * the thread so every caller records the event in the right place.
+ */
+export function postMessage(db: Database, input: PostMessageInput): Message {
+  return db.transaction((tx) => {
+    const row = tx
+      .select({ workspaceId: channel.workspaceId })
+      .from(thread)
+      .innerJoin(channel, eq(channel.id, thread.channelId))
+      .where(eq(thread.id, input.threadId))
+      .get();
+    if (!row) {
+      throw new AppError("NOT_FOUND", "Fil introuvable.");
+    }
+
+    const id = newId();
+    const createdAt = new Date();
+    const runId = input.runId ?? null;
+    const card = input.card ?? null;
+    tx.insert(message)
+      .values({
+        id,
+        threadId: input.threadId,
+        authorMemberId: input.authorMemberId,
+        bodyMd: input.bodyMd,
+        runId,
+        card,
+        createdAt,
+      })
+      .run();
+    tx.insert(event)
+      .values({
+        workspaceId: row.workspaceId,
+        type: "message.created",
+        payloadJson: { messageId: id, threadId: input.threadId },
+        createdAt,
+      })
+      .run();
+
+    return {
+      id,
+      authorMemberId: input.authorMemberId,
+      bodyMd: input.bodyMd,
+      runId,
+      card,
+      createdAt: createdAt.toISOString(),
+    };
+  });
+}

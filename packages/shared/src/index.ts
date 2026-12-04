@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+export { z } from "zod";
+export * from "./agent.ts";
+export * from "./appearance.ts";
+export * from "./card.ts";
+export * from "./chat.ts";
+export * from "./provider.ts";
+export * from "./run.ts";
+export * from "./setup.ts";
+export * from "./sidebar.ts";
+export * from "./workspace.ts";
+
+export const healthSchema = z.object({
+  status: z.literal("ok"),
+  name: z.literal("chagent"),
+});
+
+export type Health = z.infer<typeof healthSchema>;
+export * from "./grapheme.ts";

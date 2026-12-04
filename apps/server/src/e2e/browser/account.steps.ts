@@ -1,0 +1,168 @@
+import type { Page } from "playwright";
+import { expect } from "vitest";
+import { runRecoveryLink } from "../harness.ts";
+import { answered, button, photo, sees, shot, write } from "./actions.ts";
+import {
+  addDevice,
+  type Device,
+  replaceDevice,
+  syncPasskeys,
+} from "./passkey.ts";
+import { type World, watch } from "./world.ts";
+
+export async function editsTheProfile(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(`${world.server.origin}/moi`);
+  await page.locator("#profile-name").fill("Théo");
+  await button(page, "Enregistrer").click();
+  await sees(page, "Pseudo enregistré.");
+  const picture = page.getByRole("img", { name: "Avatar de Théo" });
+  await picture.waitFor();
+  const before = await picture.getAttribute("src");
+  await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  await page
+    .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
+    .waitFor();
+  await button(page, "Sombre").click();
+  await page.reload();
+  await page.locator('html[data-theme="dark"]').waitFor();
+  await shot(page, "09-moi-sombre");
+}
+
+export async function dressesOwnCat(world: World): Promise<void> {
+  const { page } = world;
+  const crown = button(page, "Couronne");
+  await crown.click();
+  await button(page, "Enregistrer mon chat").click();
+  await sees(page, "Chat enregistré.");
+  await shot(page, "09-mon-chat");
+  await page.reload();
+  await page.getByRole("button", { name: "Couronne", pressed: true }).waitFor();
+}
+
+async function signIn(world: World, page: Page): Promise<void> {
+  await page.goto(`${world.server.origin}/connexion`);
+  await button(page, "Se connecter avec une passkey").click();
+  await page.waitForURL(/\/w\//);
+}
+
+export async function revokesASession(
+  world: World,
+  device: Device,
+): Promise<void> {
+  const context = await world.browser.newContext();
+  try {
+    const other = await watch(context, world.problems);
+    await syncPasskeys(device, await addDevice(other));
+    await signIn(world, other);
+    await world.page.reload();
+    const security = world.page.locator("#securite");
+    const close = security.getByRole("button", { name: "Fermer" });
+    await close.first().waitFor();
+    const open = await close.count();
+    expect(open).toBe(1);
+    await close.click();
+    await close.waitFor({ state: "hidden" });
+    await other.reload();
+    await other.waitForURL(/\/connexion/);
+  } finally {
+    await context.close();
+  }
+}
+
+export async function managesPasskeys(
+  world: World,
+  device: Device,
+): Promise<void> {
+  const { page } = world;
+  const security = page.locator("#securite");
+  const remove = security.getByRole("button", { name: "Supprimer" });
+  await remove.first().click();
+  await security.getByRole("alert").waitFor();
+  expect(await remove.count()).toBe(1);
+  await replaceDevice(device);
+  await button(page, "Ajouter une passkey").click();
+  await remove.nth(1).waitFor();
+  await shot(page, "10-securite");
+  await remove.first().click();
+  await remove.nth(1).waitFor({ state: "hidden" });
+  await button(page, "Se déconnecter").click();
+  await page.waitForURL(/\/connexion/);
+  await signIn(world, page);
+}
+
+export async function recoversALostPasskey(world: World): Promise<void> {
+  const { origin } = world.server;
+  const token = await runRecoveryLink({ dataDir: world.dataDir, origin });
+  const context = await world.browser.newContext();
+  try {
+    const page = await watch(context, world.problems);
+    await addDevice(page);
+    await page.goto(`${origin}/recuperation#${token}`);
+    await button(page, "Enregistrer une nouvelle passkey").click();
+    await page.waitForURL(/\/w\//);
+    await context.clearCookies();
+    await page.goto(`${origin}/recuperation#${token}`);
+    await page.reload();
+    await button(page, "Enregistrer une nouvelle passkey").click();
+    await page.getByRole("alert").waitFor();
+  } finally {
+    await context.close();
+  }
+}
+
+async function overflow(page: Page): Promise<number> {
+  return Number(
+    await page.evaluate("document.documentElement.scrollWidth - innerWidth"),
+  );
+}
+
+/** At least Apple's minimum touch target, the `--touch` token. */
+async function fingerSized(page: Page, name: string) {
+  const link = page.getByRole("link", { name }).locator("visible=true");
+  expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  return link;
+}
+
+async function tapThread(page: Page, name: string): Promise<void> {
+  await (await fingerSized(page, name)).tap();
+}
+
+export async function worksOnAPhone(world: World): Promise<void> {
+  const context = await world.browser.newContext({
+    locale: "fr-FR",
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    storageState: await world.desktop.storageState(),
+  });
+  try {
+    const page = await watch(context, world.problems);
+    await page.goto(world.server.origin);
+    const tabs = page.getByRole("navigation", {
+      name: "Navigation principale",
+    });
+    await tabs.waitFor();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await shot(page, "11-tel-salons");
+    await tapThread(page, "Japon");
+    world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
+    await write(page, "Depuis le téléphone.");
+    await answered(page, "Bien reçu sur le téléphone.");
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await shot(page, "12-tel-conversation");
+    await page
+      .getByRole("link", { name: /Salons/ })
+      .locator("visible=true")
+      .tap();
+    for (const label of ["Messages", "Moi"]) {
+      await tabs.getByRole("link", { name: label }).tap();
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      if (label === "Messages") await fingerSized(page, "Visa");
+      await shot(page, `13-tel-${label}`);
+    }
+  } finally {
+    await context.close();
+  }
+}

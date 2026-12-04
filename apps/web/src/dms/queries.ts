@@ -1,0 +1,21 @@
+import { dmResponseSchema, dmsSchema } from "@chagent/shared";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "../lib/api.ts";
+
+/** All private conversations, refreshed so unread badges stay current. */
+export function useDms() {
+  return useQuery({
+    queryKey: ["dms"],
+    queryFn: () => api("/api/dms", dmsSchema),
+    refetchInterval: 15_000,
+  });
+}
+
+export function useOpenDm() {
+  return useMutation({
+    mutationFn: (agentId: string) =>
+      api(`/api/agents/${encodeURIComponent(agentId)}/dm`, dmResponseSchema, {
+        body: {},
+      }),
+  });
+}

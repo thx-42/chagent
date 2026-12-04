@@ -1,0 +1,48 @@
+import { applyProfileSchema, birthSchema } from "@chagent/shared";
+import { Hono } from "hono";
+import { applyProfile } from "../agents/apply-profile.ts";
+import { giveBirth } from "../agents/birth.ts";
+import type { Database } from "../db/database.ts";
+import type { RunService } from "../runs/service.ts";
+import { agentDetail } from "./agents.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+import { jsonBody } from "./validate.ts";
+
+/** An agent born in a conversation, and the identity its human then accepts. */
+export function identityRoutes(
+  db: Database,
+  dataDir: string,
+  runs: RunService,
+) {
+  return new Hono<SessionEnv>()
+    .post(
+      "/workspaces/:ws/agents/birth",
+      jsonBody(birthSchema),
+      async (context) => {
+        const workspaceId = context.req.param("ws");
+        requireMember(db, context.var.userId, workspaceId);
+        const born = await giveBirth(db, dataDir, {
+          userId: context.var.userId,
+          workspaceId,
+          ...context.req.valid("json"),
+        });
+        runs.respond(born.threadId);
+        return context.json(born, 201);
+      },
+    )
+    .post(
+      "/agents/:id/profile",
+      jsonBody(applyProfileSchema),
+      async (context) => {
+        const agentId = context.req.param("id");
+        const applied = await applyProfile(db, dataDir, {
+          userId: context.var.userId,
+          agentId,
+          ...context.req.valid("json"),
+        });
+        // The first agent introduces itself in #général once it has a name.
+        for (const threadId of applied.threadsToGreet) runs.respond(threadId);
+        return context.json(await agentDetail(db, context.var.userId, agentId));
+      },
+    );
+}

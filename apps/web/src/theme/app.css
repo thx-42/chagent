@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "streamdown/styles.css";
+
+/* Streamdown ships Tailwind classes inside its compiled chunks. */
+@source "../../node_modules/streamdown/dist/*.js";
+
+/* Aliases keep the Tailwind theme keys from shadowing the source tokens in tokens.css. */
+:root {
+  --token-text-xs: var(--text-xs);
+  --token-text-sm: var(--text-sm);
+  --token-text-md: var(--text-md);
+  --token-text-lg: var(--text-lg);
+  --token-text-xl: var(--text-xl);
+  --token-text-2xl: var(--text-2xl);
+  --token-shadow-hard: var(--shadow-hard);
+  --token-shadow-hard-sm: var(--shadow-hard-sm);
+  --token-shadow-soft: var(--shadow-soft);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-human: var(--human);
+  --color-human-soft: var(--human-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  /* Streamdown (shadcn) aliases. */
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-sidebar: var(--surface);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-pixel);
+
+  --text-xs: var(--token-text-xs);
+  --text-sm: var(--token-text-sm);
+  --text-md: var(--token-text-md);
+  --text-lg: var(--token-text-lg);
+  --text-xl: var(--token-text-xl);
+  --text-2xl: var(--token-text-2xl);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-xl: var(--r-md);
+  --radius-full: var(--r-full);
+
+  --shadow-hard: var(--token-shadow-hard);
+  --shadow-hard-sm: var(--token-shadow-hard-sm);
+  --shadow-soft: var(--token-shadow-soft);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+/* Inside markdown, `muted` is a surface (code blocks, hovers), not the text colour. */
+.streamdown {
+  --color-muted: var(--sunken);
+}
