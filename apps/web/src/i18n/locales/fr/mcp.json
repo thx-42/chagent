@@ -59,5 +59,50 @@
       "ask": "Demander",
       "deny": "Refuser"
     }
+  },
+  "catalog": {
+    "search": "Rechercher un serveur MCP…",
+    "searchLabel": "Rechercher un serveur MCP",
+    "officials": "Officiels",
+    "official": "officiel",
+    "added": "Ajouté",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "install": "Installer",
+    "installing": "Installation…",
+    "loading": "Chargement…",
+    "empty": "Aucun serveur ne correspond.",
+    "registry": "Registre MCP officiel",
+    "synced": "Synchronisé {{when}}",
+    "neverSynced": "Pas encore synchronisé",
+    "unverified": "Non vérifié",
+    "unverifiedNote": "Les serveurs tiers non vérifiés sont signalés.",
+    "googleServices": "Gmail · Agenda · Drive",
+    "oauthHint": "« {{server}} » utilise OAuth : clique Gérer puis Connecter dans Serveurs connectés.",
+    "columns": {
+      "name": "Nom",
+      "publisher": "Éditeur",
+      "install": "Installation",
+      "action": "Action"
+    },
+    "installTypes": {
+      "remote": "Distant",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "help": {
+      "github": "GitHub n’accepte pas l’enregistrement automatique : utilise un jeton d’accès personnel ou ton propre client OAuth.",
+      "google": "Google demande ton propre client Google Cloud.",
+      "callback": "Adresse de retour à déclarer chez le service : {{url}}"
+    },
+    "form": {
+      "title": "Connecter {{name}}",
+      "token": "Jeton d’accès personnel",
+      "clientId": "ID client",
+      "clientSecret": "Secret client",
+      "tokenMethod": "Jeton d’accès personnel",
+      "clientMethod": "Client OAuth",
+      "submit": "Ajouter"
+    }
   }
 }

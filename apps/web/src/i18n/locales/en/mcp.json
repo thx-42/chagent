@@ -59,5 +59,50 @@
       "ask": "Ask",
       "deny": "Deny"
     }
+  },
+  "catalog": {
+    "search": "Search for an MCP server…",
+    "searchLabel": "Search for an MCP server",
+    "officials": "Official",
+    "official": "official",
+    "added": "Added",
+    "add": "Add",
+    "cancel": "Cancel",
+    "install": "Install",
+    "installing": "Installing…",
+    "loading": "Loading…",
+    "empty": "No matching server.",
+    "registry": "Official MCP registry",
+    "synced": "Synced {{when}}",
+    "neverSynced": "Not synced yet",
+    "unverified": "Unverified",
+    "unverifiedNote": "Unverified third-party servers are flagged.",
+    "googleServices": "Gmail · Calendar · Drive",
+    "oauthHint": "“{{server}}” uses OAuth: click Manage then Connect in Connected servers.",
+    "columns": {
+      "name": "Name",
+      "publisher": "Publisher",
+      "install": "Installation",
+      "action": "Action"
+    },
+    "installTypes": {
+      "remote": "Remote",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "help": {
+      "github": "GitHub does not accept automatic registration: use a personal access token or your own OAuth client.",
+      "google": "Google requires your own Google Cloud client.",
+      "callback": "Callback URL to declare with the service: {{url}}"
+    },
+    "form": {
+      "title": "Connect {{name}}",
+      "token": "Personal access token",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "tokenMethod": "Personal access token",
+      "clientMethod": "OAuth client",
+      "submit": "Add"
+    }
   }
 }
