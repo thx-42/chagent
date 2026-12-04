@@ -1,8 +1,15 @@
-import type { AgentFile, Card } from "@chagent/shared";
+import type { AgentFile, Card, UiCard } from "@chagent/shared";
+
+const showUi = [
+  '`show_ui` : quand une liste de choix ne suffit pas (formulaire, réglages, comparaison, démonstration). Composants A2UI 1.0 à plat, la racine a l’id « root », les enfants sont désignés par leur id. Une valeur est fixe, ou liée aux données par {"@path": "/champ"} ; ce que l’humain saisit met les données à jour.',
+  "Composants et propriétés : Column et Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs : [{title, child}]), Modal (trigger, content), Divider ; Text (text en Markdown, variant caption|body), Image (url, description), Icon (name), Video et AudioPlayer (url) ; Button (child : un Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options : [{label, value}], value : liste, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
+  'Bouton : action = {"event": {"name": "envoyer", "context": {"nom": {"@path": "/nom"}}}}. Son clic t’envoie l’événement et son context comme un message de l’humain : termine ton tour juste après `show_ui`.',
+];
 
 const tools = [
-  "Tu as deux outils. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
+  "Tes outils d’affichage. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
   "`propose_profile` : quand on te demande de changer de nom, de handle, de rôle, de ton ou d’apparence. L’humain doit cliquer sur « Appliquer » : ne dis jamais que c’est fait avant.",
+  ...showUi,
 ];
 
 const birth = [
@@ -28,6 +35,14 @@ export function cardAsText(card: Card): string {
       ? `${asked} — l’humain a passé cette question sans répondre.`
       : asked;
   }
+  if (card.kind === "ui") return uiAsText(card);
   const state = card.applied ? "appliquée" : "en attente de validation";
   return `Je propose : pseudo ${card.name}, handle @${card.handle} (${state}).`;
+}
+
+function uiAsText(card: UiCard): string {
+  const shown = `J’ai affiché une interface${card.title ? ` « ${card.title} »` : ""} (${card.components.length} composants).`;
+  return card.answer
+    ? `${shown} L’humain y a envoyé « ${card.answer.action} ».`
+    : shown;
 }

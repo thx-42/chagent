@@ -26,9 +26,61 @@ export const profileCardSchema = z.object({
   applied: z.boolean(),
 });
 
+/** The components of the A2UI 1.0 basic catalog (D-047). */
+export const uiComponentNames = [
+  "Row",
+  "Column",
+  "List",
+  "Card",
+  "Tabs",
+  "Modal",
+  "Divider",
+  "Text",
+  "Image",
+  "Icon",
+  "Video",
+  "AudioPlayer",
+  "Button",
+  "TextField",
+  "CheckBox",
+  "ChoicePicker",
+  "Slider",
+  "DateTimeInput",
+] as const;
+
+/** One A2UI component: its other properties depend on its kind. */
+export const uiComponentSchema = z.looseObject({
+  id: z.string().min(1).max(64),
+  component: z.enum(uiComponentNames),
+});
+
+/** What a human sent from an interface: the button's event and its data. */
+export const uiActionSchema = z.strictObject({
+  action: z.string().min(1).max(64),
+  context: z.record(z.string(), z.unknown()),
+});
+
+/** An interface an agent shows, in A2UI 1.0 (D-047). */
+export const uiCardSchema = z.object({
+  kind: z.literal("ui"),
+  title: z.string().min(1).max(120).optional(),
+  /** Flat list, `root` first; children are referred to by id. */
+  components: z
+    .array(uiComponentSchema)
+    .min(1)
+    .max(100)
+    .refine((list) => list.some((item) => item.id === "root"), {
+      message: "a component must have the id root",
+    }),
+  data: z.record(z.string(), z.unknown()),
+  /** The action a human sent from it, once sent. */
+  answer: uiActionSchema.optional(),
+});
+
 export const cardSchema = z.discriminatedUnion("kind", [
   choicesCardSchema,
   profileCardSchema,
+  uiCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({
@@ -51,6 +103,8 @@ export const applyProfileSchema = z.strictObject({
 
 export type ChoicesCard = z.infer<typeof choicesCardSchema>;
 export type ProfileCard = z.infer<typeof profileCardSchema>;
+export type UiCard = z.infer<typeof uiCardSchema>;
+export type UiAction = z.infer<typeof uiActionSchema>;
 export type Card = z.infer<typeof cardSchema>;
 export type Birth = z.infer<typeof birthSchema>;
 export type BirthResponse = z.infer<typeof birthResponseSchema>;

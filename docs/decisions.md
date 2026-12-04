@@ -462,3 +462,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   fournisseur de l'agent et jetons consommés ; `/stats` : chiffres du fil (messages, tours,
   jetons, actions, durée). `/usage` et `/stats` sont calculés par le serveur, ne passent pas par
   le modèle et ne sont vus que par celui qui les tape.
+
+## D-051 · happy-dom pour les tests du front qui ont besoin d'un DOM (2026-12-04, tranche 3)
+
+- **Contexte** : `A2uiSurface` s'abonne par `useSyncExternalStore` et ne se rend pas en HTML
+  statique ; le reste des tests du front s'en passe.
+- **Choix** : `happy-dom` (MIT) en dépendance de dev, activé fichier par fichier
+  (`// @vitest-environment happy-dom`). Les Custom Elements du catalogue A2UI ne s'y dessinent
+  pas : leur rendu est vérifié dans Chromium (`pnpm test:browser`).

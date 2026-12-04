@@ -20,6 +20,7 @@ import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
+import { uiActionRoutes } from "./ui-action.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -47,6 +48,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", skillRoutes(db, dataDir))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
+    .route("/", uiActionRoutes(db, runs))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))

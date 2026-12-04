@@ -16,6 +16,7 @@ import {
   catTones,
   computerToolNames,
   handleSchema,
+  uiComponentSchema,
 } from "@chagent/shared";
 import type { ToolSet } from "ai";
 import { z } from "zod";
@@ -85,7 +86,25 @@ export const askUserInput = z.object({
   multiple: z.boolean().optional(),
 });
 
-const names = ["ask_choices", "propose_profile"] as const;
+const showUiInput = z.object({
+  title: z.string().min(1).max(120).optional(),
+  components: z
+    .array(uiComponentSchema)
+    .min(1)
+    .max(100)
+    .describe(
+      "Composants A2UI 1.0 à plat ; celui d’id « root » est la racine, les enfants sont désignés par leur id",
+    ),
+  data: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .describe('Données de départ, lues par les liaisons {"@path": "/champ"}'),
+});
+
+/** Beyond this, an interface is too big to keep in a message. */
+const uiMaxBytes = 64_000;
+
+const names = ["ask_choices", "propose_profile", "show_ui"] as const;
 type ToolName = (typeof names)[number];
 
 /** No `execute`: a call only becomes a card for the human to answer. */
@@ -99,6 +118,11 @@ export const agentTools = {
     description:
       "Propose ton nom, ton handle, ton rôle et ton apparence. Rien ne change tant que l’humain n’a pas cliqué sur « Appliquer ».",
     inputSchema: proposeInput,
+  },
+  show_ui: {
+    description:
+      "Affiche sous ton message une interface faite de composants A2UI 1.0 (formulaire, choix, curseurs, onglets, cartes). Un bouton avec une `action` te renvoie son événement et les données liées.",
+    inputSchema: showUiInput,
   },
 } satisfies ToolSet;
 
@@ -158,7 +182,20 @@ export function runsInLoop(name: string): boolean {
 const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
+  show_ui: "ui.show",
 };
+
+function uiCard(input: unknown): Card | undefined {
+  const parsed = showUiInput.safeParse(input);
+  if (!parsed.success) return undefined;
+  const card = cardSchema.safeParse({
+    kind: "ui",
+    ...parsed.data,
+    data: parsed.data.data ?? {},
+  });
+  if (!card.success) return undefined;
+  return JSON.stringify(card.data).length <= uiMaxBytes ? card.data : undefined;
+}
 
 function merged(current: AgentAppearance, change: unknown): AgentAppearance {
   const parsed: AppearanceChange = appearanceChangeSchema.parse(change ?? {});
@@ -184,6 +221,7 @@ export function cardFromCall(
     targetMemberId: agent.memberId,
   });
   if (verdict !== "allow") return undefined;
+  if (name === "show_ui") return uiCard(call.input);
   if (name === "ask_choices") {
     const input = askInput.safeParse(call.input);
     return input.success

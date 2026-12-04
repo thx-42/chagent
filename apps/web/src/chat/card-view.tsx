@@ -1,5 +1,6 @@
 import type { Card } from "@chagent/shared";
 import { ProposalForm } from "./proposal-form.tsx";
+import { UiCardView } from "./ui-card.tsx";
 
 export type CardContext = {
   agentId: string | undefined;
@@ -18,6 +19,9 @@ export function CardView({
   // The answers sit on the input: the message only keeps the question.
   if (card.kind === "choices") {
     return <p className="mt-1 text-md">{card.question}</p>;
+  }
+  if (card.kind === "ui") {
+    return <UiCardView card={card} messageId={context.messageId} />;
   }
   if (card.applied) {
     return (

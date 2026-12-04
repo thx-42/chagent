@@ -24,6 +24,8 @@ const cardShown =
 const cardRefused =
   "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.";
 
+const cardTools = ["ask_choices", "propose_profile", "show_ui"];
+
 /** Waits for a human, the turn staying open; returns the answer, if any. */
 async function waitForHuman(deps: ExecuteDeps, turn: CliTurn) {
   deps.notify(turn.job.workspaceId);
@@ -91,7 +93,7 @@ export async function runCliTool(
     memberId: turn.job.agentMemberId,
     appearance: turn.header.appearance,
   };
-  if (call.toolName === "ask_choices" || call.toolName === "propose_profile") {
+  if (cardTools.includes(call.toolName)) {
     const card = cardFromCall(call, agent);
     if (!card) return cardRefused;
     turn.card ??= card;

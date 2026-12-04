@@ -61,7 +61,7 @@ function Byline({
   );
 }
 
-function Markdown({
+export function Markdown({
   text,
   streaming = false,
 }: {

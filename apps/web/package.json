@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@a2ui/react": "0.17.0",
+    "@a2ui/web_core": "0.17.0",
     "@better-auth/passkey": "~1.7.29",
     "@chagent/shared": "workspace:*",
     "@lobehub/icons-static-svg": "^1.107.0",
@@ -25,6 +27,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "happy-dom": "^21.0.4",
     "vite": "^8.4.1"
   },
   "scripts": {
