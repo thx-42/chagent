@@ -1,0 +1,16 @@
+# Maquettes
+
+Les maquettes sont réalisées avec Claude Design. Chacune existe en deux versions : le fichier
+HTML du dépôt (référence de la tranche) et la version publiée en privé sur claude.ai, à ouvrir
+pour la consulter ou la commenter.
+
+| Maquette | Fichier du dépôt | Version publiée | Contenu |
+|---|---|---|---|
+| **Tranche 1** : bureau et téléphone, chat, profil, sécurité | `tranche-1.html` (+ `tokens.css`) | https://claude.ai/artifact/Pfd9WzHJ44GLSmiY21XKQX | Référence visuelle de la tranche 1 : mise en page à la Discord, conversation, membres et cartes de profil, paramètres |
+| **Vision** : écrans des tranches suivantes | `vision.html` | https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm | Tâches, agenda, bibliothèque, workflows, organigramme, computer, paramètres complets ; fixe la navigation. Chaque écran sera retravaillé quand sa tranche arrivera |
+
+Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranche-2.html`,
+`tranche-3.html`, `chat-angles.html`, etc.) sont les maquettes des tranches et parcours précis ;
+la tranche qui les utilise les cite dans sa section « Écrans ».
+
+Les versions publiées ne sont pas à jour du dépôt : en cas d'écart, le fichier du dépôt fait foi.
