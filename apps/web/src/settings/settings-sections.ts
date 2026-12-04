@@ -7,6 +7,7 @@ export const settingsSections = [
   { id: "apparence", label: "Apparence", group: "Mon compte" },
   { id: "chat", label: "Mon chat", group: "Mon compte" },
   { id: "fournisseurs", label: "Fournisseurs", group: "Workspace" },
+  { id: "skills", label: "Skills", group: "Workspace" },
 ] as const;
 
 export type SettingsSection = (typeof settingsSections)[number]["id"];
@@ -20,11 +21,17 @@ export const meSearchSchema = z.object({
   section: settingsSectionSchema.optional().catch(undefined),
 });
 
-/** Which page a section lives on: « Mon compte », « Mon chat » or « Fournisseurs ». */
+/** Which page a section lives on: « Mon compte », « Mon chat », « Fournisseurs » or « Skills ». */
 export function settingsPage(
   search: unknown,
-): "compte" | "chat" | "fournisseurs" {
+): "compte" | "chat" | "fournisseurs" | "skills" {
   const section = meSearchSchema.parse(search ?? {}).section ?? "profil";
-  if (section === "chat" || section === "fournisseurs") return section;
+  if (
+    section === "chat" ||
+    section === "fournisseurs" ||
+    section === "skills"
+  ) {
+    return section;
+  }
   return "compte";
 }

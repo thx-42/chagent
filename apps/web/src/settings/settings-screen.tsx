@@ -1,9 +1,4 @@
-import {
-  Link,
-  useNavigate,
-  useRouter,
-  useSearch,
-} from "@tanstack/react-router";
+import { Link, useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
@@ -12,6 +7,7 @@ import { CatPage } from "./cat-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
+import { SkillsPage } from "./skills-page.tsx";
 
 const groups = [...new Set(settingsSections.map((entry) => entry.group))];
 
@@ -101,6 +97,8 @@ export function SettingsScreen() {
         <div className="flex flex-1 flex-col p-6 lg:p-10">
           {section === "fournisseurs" ? (
             <ProvidersPage />
+          ) : section === "skills" ? (
+            <SkillsPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

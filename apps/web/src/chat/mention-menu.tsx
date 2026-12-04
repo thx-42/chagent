@@ -1,7 +1,6 @@
-import { type SidebarMember, skillsSchema, type Upload } from "@chagent/shared";
-import { useQuery } from "@tanstack/react-query";
+import type { SidebarMember, Upload } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
-import { api } from "../lib/api.ts";
+import { useSkills } from "../settings/skill-queries.ts";
 import {
   applyToken,
   commands,
@@ -20,20 +19,6 @@ export type SuggestSource = {
 type Item = { key: string; token: string; hint: string; pick?: Pick };
 
 const limit = 8;
-
-function useSkillList(workspaceId: string, enabled: boolean) {
-  return useQuery({
-    queryKey: ["skills", workspaceId],
-    enabled,
-    queryFn: async () =>
-      (
-        await api(
-          `/api/workspaces/${encodeURIComponent(workspaceId)}/skills`,
-          skillsSchema,
-        )
-      ).skills,
-  });
-}
 
 function matches(query: string, ...fields: (string | undefined)[]) {
   const wanted = query.toLowerCase();
@@ -106,7 +91,7 @@ export function useMentionMenu(input: {
   const [active, setActive] = useState(0);
   const [closedAt, setClosedAt] = useState<string | undefined>(undefined);
   const trigger = source ? findTrigger(text, caret) : undefined;
-  const skills = useSkillList(source?.workspaceId ?? "", trigger?.char === "$");
+  const skills = useSkills(source?.workspaceId ?? "", trigger?.char === "$");
   const items =
     trigger && source && closedAt !== text
       ? itemsFor(trigger, source, skills.data ?? []).slice(0, limit)
