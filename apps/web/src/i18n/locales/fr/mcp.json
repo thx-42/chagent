@@ -39,5 +39,25 @@
       "custom": "Personnalisé",
       "import": "Importer"
     }
+  },
+  "access": {
+    "title": "Accès par agent",
+    "empty": "Ajoute un serveur pour le donner à un agent.",
+    "agent": "Agent",
+    "give": "Donner {{server}} à {{agent}}",
+    "needsComputer": "Ce serveur tourne dans un computer : donne d’abord un computer à cet agent.",
+    "tools": "Outils",
+    "toolsTitle": "{{server}} · outils de {{agent}}",
+    "noTools": "Outils pas encore lus : clique « Gérer » puis « Vérifier » dans les serveurs connectés.",
+    "tool": "Outil",
+    "enabled": "Activé",
+    "permission": "Permission",
+    "enable": "Activer {{tool}}",
+    "permissionOf": "Permission de {{tool}}",
+    "permissions": {
+      "allow": "Autoriser",
+      "ask": "Demander",
+      "deny": "Refuser"
+    }
   }
 }

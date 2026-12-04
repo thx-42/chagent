@@ -39,5 +39,25 @@
       "custom": "Custom",
       "import": "Import"
     }
+  },
+  "access": {
+    "title": "Access per agent",
+    "empty": "Add a server to give it to an agent.",
+    "agent": "Agent",
+    "give": "Give {{server}} to {{agent}}",
+    "needsComputer": "This server runs in a computer: give this agent a computer first.",
+    "tools": "Tools",
+    "toolsTitle": "{{server}} · {{agent}}’s tools",
+    "noTools": "Tools not read yet: click “Manage” then “Check” in the connected servers.",
+    "tool": "Tool",
+    "enabled": "Enabled",
+    "permission": "Permission",
+    "enable": "Enable {{tool}}",
+    "permissionOf": "Permission of {{tool}}",
+    "permissions": {
+      "allow": "Allow",
+      "ask": "Ask",
+      "deny": "Deny"
+    }
   }
 }
