@@ -34,6 +34,8 @@ export type ExecuteDeps = {
   computers?: ComputerAccess | undefined;
   vault: ReturnType<typeof createVault>;
   modelFactory: ModelFactory;
+  /** Where subscriptions keep their CLI files; Claude runs need it. */
+  dataDir?: string | undefined;
   /** Absent when Codex is not available, as in most tests. */
   codex?: CodexPool | undefined;
   /** Open CLI turns waiting on a human. */

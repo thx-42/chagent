@@ -53,6 +53,7 @@ try {
     modelFactory: openAiCompatibleModel,
     computers: spawner?.computers.access,
     codex: createCodexPool({ dataDir, logger }),
+    dataDir,
   });
   runs.recover();
   if (!setup.isInstalled()) {

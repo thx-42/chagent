@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { CodexLink, CodexPool } from "../providers/codex/pool.ts";
 import type { CliTurn } from "./bridge.ts";
-import { cliPrompt } from "./cli-prompt.ts";
+import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
 import { runCodexTurn } from "./codex-turn.ts";
@@ -11,20 +11,9 @@ import { effortFor } from "./effort.ts";
 import { type ExecuteDeps, type Job, startRun } from "./execute.ts";
 import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
-import { runCalls } from "./tool-calls.ts";
 import { cliToolSpecs } from "./tools.ts";
 
 const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
-
-/** A run relaunched after a restart tells the agent what its actions gave. */
-function interruptedNote(deps: ExecuteDeps, job: Job): string | undefined {
-  const calls = runCalls(deps.db, job.runId).filter((call) => call.resultText);
-  if (calls.length === 0) return undefined;
-  return [
-    "Ton tour a été interrompu par un redémarrage du serveur. Résultats de tes actions :",
-    ...calls.map((call) => `- ${call.summary} : ${call.resultText}`),
-  ].join("\n");
-}
 
 type Opened = {
   threadId: string;
@@ -45,7 +34,12 @@ async function openThread(
   const { file, providerId, answer } = input;
   const tools = cliToolSpecs(file.header, deps.computers !== undefined);
   const toolsKey = tools.map((tool) => tool.name).join(",");
-  const base = { ...job, file, answer, note: interruptedNote(deps, job) };
+  const base = {
+    ...job,
+    file,
+    answer,
+    note: interruptedNote(deps.db, job.runId),
+  };
   const settings = {
     model: file.header.model,
     cwd: link.workDir,

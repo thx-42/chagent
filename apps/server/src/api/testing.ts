@@ -64,6 +64,7 @@ export async function createSignedInApp({
     modelFactory,
     computers,
     codex,
+    dataDir,
   });
   const app = createApp({
     auth,

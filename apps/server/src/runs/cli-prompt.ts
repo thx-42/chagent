@@ -7,7 +7,21 @@ import {
   threadContext,
   transcript,
 } from "./prompt.ts";
+import { runCalls } from "./tool-calls.ts";
 import { openingLine } from "./tool-guide.ts";
+
+/** A run relaunched after a restart tells the agent what its actions gave. */
+export function interruptedNote(
+  db: Database,
+  runId: string,
+): string | undefined {
+  const calls = runCalls(db, runId).filter((call) => call.resultText);
+  if (calls.length === 0) return undefined;
+  return [
+    "Ton tour a été interrompu par un redémarrage du serveur. Résultats de tes actions :",
+    ...calls.map((call) => `- ${call.summary} : ${call.resultText}`),
+  ].join("\n");
+}
 
 /** A lost session gets at most this much of the thread back (D-037). */
 export const summaryChars = 32_000;
