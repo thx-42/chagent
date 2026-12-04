@@ -1,0 +1,113 @@
+import type { ThreadState, WorkspaceEvent } from "@chagent/shared";
+import { expect, test } from "vitest";
+import { applyEvent } from "./thread-reducer.ts";
+
+const base: ThreadState = { messages: [], runs: [], cursor: 4 };
+const threadId = "t1";
+
+function apply(event: WorkspaceEvent, state = base) {
+  return applyEvent(state, threadId, event);
+}
+
+test("ignores other threads and events at or before the cursor", () => {
+  const other = apply({
+    seq: 9,
+    type: "message.created",
+    payload: { messageId: "m1", threadId: "t2" },
+  });
+  const old = apply({
+    seq: 4,
+    type: "run.started",
+    payload: {
+      runId: "r1",
+      threadId,
+      agentMemberId: "a1",
+      model: "m",
+    },
+  });
+  expect(other.state).toBe(base);
+  expect(old.state).toBe(base);
+  expect(other.stale || old.stale).toBe(false);
+});
+
+test("adds a run then appends streamed text and advances the cursor", () => {
+  const started = apply({
+    seq: 5,
+    type: "run.started",
+    payload: {
+      runId: "r1",
+      threadId,
+      agentMemberId: "a1",
+      model: "deepseek",
+    },
+  });
+  const first = apply(
+    {
+      seq: 6,
+      type: "run.text",
+      payload: { runId: "r1", threadId, delta: "Bon" },
+    },
+    started.state,
+  );
+  const second = apply(
+    {
+      seq: 7,
+      type: "run.text",
+      payload: { runId: "r1", threadId, delta: "jour" },
+    },
+    first.state,
+  );
+  expect(second.state.cursor).toBe(7);
+  expect(second.state.runs[0]).toMatchObject({
+    id: "r1",
+    status: "running",
+    model: "deepseek",
+    text: "Bonjour",
+  });
+  expect(second.stale).toBe(false);
+});
+
+test("marks every run ending and message creation as stale", () => {
+  const running: ThreadState = {
+    ...base,
+    runs: [
+      {
+        id: "r1",
+        agentMemberId: "a1",
+        status: "running",
+        model: "m",
+        error: null,
+        usage: null,
+        startedAt: "",
+        text: "",
+      },
+    ],
+  };
+  const failed = apply(
+    {
+      seq: 5,
+      type: "run.failed",
+      payload: {
+        runId: "r1",
+        threadId,
+        messageId: null,
+        status: "interrupted",
+        error: "redémarrage",
+      },
+    },
+    running,
+  );
+  expect(failed.state.runs[0]).toMatchObject({
+    status: "interrupted",
+    error: "redémarrage",
+  });
+  expect(failed.stale).toBe(true);
+
+  const created = apply({
+    seq: 5,
+    type: "message.created",
+    payload: { messageId: "m1", threadId },
+  });
+  expect(created.stale).toBe(true);
+  expect(created.state.cursor).toBe(5);
+});

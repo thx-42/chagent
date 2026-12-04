@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "streamdown/styles.css";
+
+/* Streamdown ships Tailwind classes inside its compiled chunks. */
+@source "../../node_modules/streamdown/dist/*.js";
 
 /* Aliases keep the Tailwind theme keys from shadowing the source tokens in tokens.css. */
 :root {
@@ -30,6 +34,15 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
 
+  /* Streamdown (shadcn) aliases. */
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-sidebar: var(--surface);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+
   --font-sans: var(--font-text);
   --font-mono: var(--font-pixel);
 
@@ -42,6 +55,7 @@
 
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
+  --radius-xl: var(--r-md);
   --radius-full: var(--r-full);
 
   --shadow-hard: var(--token-shadow-hard);
@@ -54,4 +68,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
+}
+
+/* Inside markdown, `muted` is a surface (code blocks, hovers), not the text colour. */
+.streamdown {
+  --color-muted: var(--sunken);
 }
