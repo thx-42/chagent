@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · maquette tranche 3</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, h4, p { margin: 0; } h4 { font-size: var(--text-sm); } svg { display: block; shape-rendering: crispEdges; }
+  .muted, time, small { color: var(--muted); font-size: var(--text-xs); }
+  .pixel, code, pre { font-family: var(--font-pixel); font-size: var(--text-xs); }
+  button { font: 700 var(--text-sm) var(--font-text); color: inherit; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); }
+  button.danger { color: var(--danger); }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1240px; }
+  .cols { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); min-height: 460px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 520px; }
+  .col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-4); background: var(--bg); }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col.flush { padding: 0; gap: 0; }
+  header.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger-t { color: var(--danger); }
+  .row { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+  .card { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: var(--s-3); display: grid; gap: var(--s-2); }
+  .card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .prov { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); align-items: center; }
+  .code { font: 400 28px/1 var(--font-pixel); letter-spacing: .12em; padding: var(--s-3) var(--s-4); border: 2px dashed var(--accent); border-radius: var(--r-sm); text-align: center; background: var(--surface); }
+  .wait { display: flex; align-items: center; gap: var(--s-2); }
+  .wait i { width: 48px; height: 8px; background: var(--accent); mask: var(--dither-50) 0 0 / 8px 8px; }
+  .quota { display: grid; gap: 4px; }
+  .quota .bar { height: 12px; background: var(--sunken); border: 1px solid var(--line); position: relative; }
+  .quota .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .quota .bar i.hi { background: var(--warn); }
+  .quota .bar i::after { content: ""; position: absolute; inset: 0 -12px 0 100%; background: var(--accent); mask: var(--dither-25) 0 0 / 8px 8px; }
+  .quota .bar i.hi::after { background: var(--warn); }
+  .quota div.lbl { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--text-sm); } dt { color: var(--muted); } dd { margin: 0; }
+  .note { border-left: 4px solid var(--human); padding: var(--s-2) var(--s-3); background: var(--surface); font-size: var(--text-sm); }
+  .picker { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .group { display: grid; gap: var(--s-1); align-content: start; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-sm); }
+  .opt.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .seg { display: flex; } .seg button { border-radius: 0; } .seg button.on { background: var(--ink); color: var(--bg); }
+  .messages { flex: 1; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-4); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); }
+  .msg b.agent { color: var(--accent); }
+  details { margin-top: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  summary { cursor: pointer; padding: var(--s-2) var(--s-3); display: flex; gap: var(--s-2); align-items: center; }
+  summary code { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  pre { margin: 0; padding: var(--s-2) var(--s-3); background: var(--sunken); overflow-x: auto; }
+  .composer { padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: var(--s-2); }
+  .stop { border: 1px solid var(--line); border-left: 4px solid var(--danger); border-radius: var(--r-sm); padding: var(--s-3); display: grid; gap: var(--s-2); background: var(--bg); }
+  .input { display: flex; gap: var(--s-2); }
+  .input span { flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); color: var(--muted); }
+  .side { padding: var(--s-4); display: grid; gap: var(--s-4); align-content: start; }
+  @media (max-width: 1000px) { .cols, .split, .picker { grid-template-columns: 1fr; } .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<h1>Tranche 3 · Mes abonnements</h1>
+<p class="muted">Maquette à valider. Codex sur ton abonnement ChatGPT ; Claude par clé API (question 1 de la proposition).</p>
+
+<h2>1. Paramètres › Fournisseurs : connecter ChatGPT par un code</h2>
+<p class="muted">À gauche les fournisseurs, au milieu la connexion en cours, à droite la même carte une fois connectée.</p>
+<div class="frame cols">
+  <div class="col">
+    <h3>Fournisseurs</h3>
+    <div class="card prov"><b>OpenCode Go</b><span class="badge">CLÉ API</span><small>{{vault:opencode-go}} · 14 modèles</small></div>
+    <div class="card prov"><b>Anthropic</b><span class="badge">CLÉ API</span><small>{{vault:anthropic}} · 6 modèles</small></div>
+    <div class="card prov on"><b>ChatGPT</b><span class="badge">ABONNEMENT</span><small>Codex, sur ton forfait ChatGPT</small></div>
+    <button>+ Ajouter un fournisseur</button>
+  </div>
+  <div class="col">
+    <h3>Connecter ChatGPT</h3>
+    <p>1. Ouvre <b>auth.openai.com/codex/device</b> sur n'importe quel appareil.</p>
+    <p>2. Connecte-toi, puis saisis ce code :</p>
+    <div class="code">K7QF-2M9D</div>
+    <div class="row"><button>Copier le code</button><button>Ouvrir la page</button></div>
+    <div class="wait"><i></i><small>En attente de ta connexion chez OpenAI… (le code expire dans 14 min)</small></div>
+    <div class="note">chagent ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire.</div>
+    <button>Annuler</button>
+  </div>
+  <div class="col">
+    <div class="row" style="justify-content:space-between"><h3>ChatGPT</h3><span class="ok">● Connecté</span></div>
+    <dl><dt>Compte</dt><dd>teo@…</dd><dt>Forfait</dt><dd>Plus</dd><dt>Agents</dt><dd>Moka, Pixel</dd><dt>Processus</dt><dd>éteint, se relance au prochain tour</dd></dl>
+    <div class="quota"><div class="lbl"><b>5 heures</b><span>62 % utilisés</span></div><div class="bar"><i style="width:62%"></i></div><small>remis à zéro à 16:40</small></div>
+    <div class="quota"><div class="lbl"><b>Semaine</b><span>88 % utilisés</span></div><div class="bar"><i class="hi" style="width:88%"></i></div><small class="warn">bientôt atteint · remis à zéro lundi 09:12</small></div>
+    <div class="row" style="margin-top:auto"><button>Actualiser</button><button class="danger">Se déconnecter</button></div>
+  </div>
+</div>
+
+<h2>2. Fiche de l'agent › Modèle : clés et abonnements côte à côte</h2>
+<div class="frame split">
+  <div class="col">
+    <div class="picker">
+      <div class="group"><h4>Clés API</h4><small>payées au jeton</small>
+        <div class="opt"><span>DeepSeek v4.1 Flash</span><small>OpenCode Go</small></div>
+        <div class="opt"><span>Claude Sonnet 5.5</span><small>Anthropic</small></div>
+        <div class="opt"><span>Kimi K3</span><small>OpenCode Go</small></div>
+      </div>
+      <div class="group"><h4>Abonnement ChatGPT</h4><small>sur ton forfait · 38 % restant (5 h)</small>
+        <div class="opt on"><span>GPT-6.2 Sol</span><small>Codex</small></div>
+        <div class="opt"><span>GPT-6.2 Mini</span><small>Codex</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="col side">
+    <h4>Effort de réflexion</h4>
+    <div class="seg"><button>Défaut</button><button>Faible</button><button>Moyen</button><button>Élevé</button><button class="on">Auto</button></div>
+    <small>Avec Codex, Auto choisit le niveau à chaque tour (pas à chaque étape) : la boucle est celle de Codex.</small>
+    <h4>Outils</h4>
+    <p style="font-size:var(--text-sm)">Les mêmes qu'avec une clé : terminal et fichiers <b>dans son computer</b>, questions. Les outils propres à Codex (shell, édition, recherche web) sont coupés.</p>
+  </div>
+</div>
+
+<h2>3. Conversation : l'agent agit pareil, et s'arrête proprement au quota</h2>
+<div class="frame split">
+  <div class="col flush">
+    <header class="bar"><div><small>Message privé</small><h3>Moka</h3></div><div class="row"><small>GPT-6.2 Sol · ChatGPT</small><button>Écran</button></div></header>
+    <div class="messages">
+      <div class="msg"><i data-cat></i><div><b>Teo</b> <time>14:18</time><p>Écris un script qui liste les dix plus gros fichiers, et lance-le.</p></div></div>
+      <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>14:18</time><p>Je l'écris dans ~/outils puis je le lance.</p>
+        <details><summary><span class="ok">✓</span><code>write_file ~/outils/gros.sh</code><small>0,1 s</small></summary><pre>du -ah ~ | sort -rh | head -10</pre></details>
+        <details open><summary><span class="ok">✓</span><code>$ bash ~/outils/gros.sh</code><small>1,2 s</small></summary><pre>412M  /home/agent/photos
+ 88M  /home/agent/photos/voyage.zip
+ 12M  /home/agent/rapports</pre></details>
+        <p style="margin-top:var(--s-2)">Le plus gros est ton dossier photos, surtout voyage.zip. Je peux</p></div></div>
+    </div>
+    <div class="composer">
+      <div class="stop">
+        <p><b class="danger-t">Quota ChatGPT atteint</b> <small>· fenêtre de 5 heures, remise à zéro à 16:40</small></p>
+        <p style="font-size:var(--text-sm)">Le tour s'est arrêté. Il reprendra où il en était si tu relances après 16:40, ou tout de suite sur un autre modèle.</p>
+        <div class="row"><button class="primary">Relancer sur DeepSeek v4.1 Flash</button><button>Changer de modèle…</button><button>Attendre</button></div>
+      </div>
+      <div class="input"><span>Écrire à Moka…</span><button class="primary">↑</button></div>
+    </div>
+  </div>
+  <div class="col side">
+    <h4>Ce qui se passe en coulisse</h4>
+    <ul style="margin:0;padding-left:var(--s-4);font-size:var(--text-sm);display:grid;gap:var(--s-2)">
+      <li>Un fil = une session Codex ; elle est reprise au message suivant, même après 5 min d'extinction.</li>
+      <li>Serveur redémarré pendant un tour : le run passe « interrompu » ; si la session est perdue, une nouvelle reçoit un résumé du fil.</li>
+      <li>Toute tentative d'écrire hors de nos outils est refusée et le refus figure dans le journal.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const head = ["..#..........#..", "..##........##..", "..#p#......#p#..", "..#pp######pp#..", "..############..", "..############..",
+    "..##we####we##..", "..##ee####ee##..", ".####mmnnmm####.", "...##mmmmmm##...", "....#mmmmmm#....", ".....mmmmmm....."];
+  const fill = { "#": "oklch(.72 .14 240)", m: "oklch(.86 .08 240)", e: "oklch(.24 .04 240)", w: "#fff", p: "oklch(.74 .12 15)", n: "oklch(.74 .12 15)" };
+  const cat = head.flatMap((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill[c]}"/>`)).join("");
+  document.querySelectorAll("[data-cat]").forEach((el) => { el.innerHTML = `<svg width="32" height="32" viewBox="0 -2 16 16">${cat}</svg>`; });
+</script>
+</body>
+</html>
