@@ -1,0 +1,138 @@
+import {
+  chatgptConnectionSchema,
+  chatgptLoginSchema,
+  type SubscriptionStatus,
+  subscriptionStatusSchema,
+} from "@chagent/shared";
+import { and, eq } from "drizzle-orm";
+import { type Context, Hono } from "hono";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { provider } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { claudeQuotas } from "../providers/claude/quotas.ts";
+import { logout, readAccount, readQuotas } from "../providers/codex/account.ts";
+import type { CodexPool } from "../providers/codex/pool.ts";
+import { withCodex } from "../providers/codex/with-codex.ts";
+import { ownedProvider } from "./providers.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+
+type ChatgptContext = Context<SessionEnv>;
+
+function param(context: ChatgptContext, name: string): string {
+  const value = context.req.param(name);
+  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  return value;
+}
+
+function needPool(codex: CodexPool | undefined): CodexPool {
+  if (!codex) {
+    throw new AppError(
+      "NO_CODEX",
+      "Codex n’est pas disponible sur ce serveur.",
+    );
+  }
+  return codex;
+}
+
+/** Adds the ChatGPT subscription and starts its device-code login (D-041). */
+async function connect(
+  db: Database,
+  codex: CodexPool | undefined,
+  context: ChatgptContext,
+) {
+  const pool = needPool(codex);
+  const workspaceId = param(context, "ws");
+  requireMember(db, context.var.userId, workspaceId);
+  const taken = db
+    .select({ id: provider.id })
+    .from(provider)
+    .where(
+      and(eq(provider.workspaceId, workspaceId), eq(provider.name, "chatgpt")),
+    )
+    .get();
+  if (taken) {
+    throw new AppError(
+      "PROVIDER_EXISTS",
+      "Un abonnement ChatGPT existe déjà. Reconnectez-le depuis sa carte.",
+    );
+  }
+  const id = newId();
+  db.insert(provider)
+    .values({
+      id,
+      workspaceId,
+      preset: "chatgpt",
+      name: "chatgpt",
+      baseUrl: "",
+      apiKeyRef: null,
+    })
+    .run();
+  try {
+    const login = await pool.login(id);
+    return context.json(
+      chatgptConnectionSchema.parse({ providerId: id, login }),
+      201,
+    );
+  } catch (error) {
+    db.delete(provider).where(eq(provider.id, id)).run();
+    throw error;
+  }
+}
+
+/** Where a subscription stands: login waiting, signed in with its quotas, or out. */
+async function status(
+  codex: CodexPool | undefined,
+  row: { id: string; preset: string },
+) {
+  if (row.preset === "claude") {
+    return {
+      state: "connected",
+      email: null,
+      plan: null,
+      quotas: claudeQuotas(row.id),
+    } as const;
+  }
+  if (row.preset !== "chatgpt") {
+    throw new AppError(
+      "NOT_A_SUBSCRIPTION",
+      "Ce fournisseur n’est pas un abonnement.",
+    );
+  }
+  const pool = needPool(codex);
+  const login = pool.loginState(row.id);
+  if (login?.state === "pending")
+    return { state: "pending", login: login.login } as const;
+  if (login?.state === "error")
+    return { state: "error", message: login.message } as const;
+  return withCodex(pool, row.id, async (rpc): Promise<SubscriptionStatus> => {
+    const account = await readAccount(rpc);
+    if (!account) return { state: "disconnected" };
+    const quotas = pool.quotas(row.id) ?? (await readQuotas(rpc));
+    return { state: "connected", ...account, quotas };
+  });
+}
+
+export function chatgptRoutes(db: Database, codex: CodexPool | undefined) {
+  const owned = (context: ChatgptContext) =>
+    ownedProvider(db, context.var.userId, param(context, "id"));
+  return new Hono<SessionEnv>()
+    .post("/workspaces/:ws/subscriptions/chatgpt", (context) =>
+      connect(db, codex, context),
+    )
+    .get("/providers/:id/subscription", async (context) =>
+      context.json(
+        subscriptionStatusSchema.parse(await status(codex, owned(context))),
+      ),
+    )
+    .post("/providers/:id/subscription/login", async (context) => {
+      const row = owned(context);
+      const login = await needPool(codex).login(row.id);
+      return context.json(chatgptLoginSchema.parse(login));
+    })
+    .post("/providers/:id/subscription/logout", async (context) => {
+      const row = owned(context);
+      await withCodex(codex, row.id, logout);
+      return context.body(null, 204);
+    });
+}

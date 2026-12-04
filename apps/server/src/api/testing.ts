@@ -69,7 +69,7 @@ export async function createSignedInApp({
   const app = createApp({
     auth,
     setup,
-    api: { auth, db, origin: testOrigin, dataDir, vault, runs, claude },
+    api: { auth, db, origin: testOrigin, dataDir, vault, runs, claude, codex },
   });
   const browser = createBrowser(app, testOrigin);
   const started = await browser.post("/api/setup", {

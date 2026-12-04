@@ -1,12 +1,28 @@
 // A stand-in for `codex app-server` in tests: same JSON-RPC on stdio, turns
 // played from CODEX_HOME/fake-script.json, every message logged to
 // CODEX_HOME/fake-log.jsonl.
-import { appendFileSync, readFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { z } from "zod";
 
 const home = z.string().parse(process.env.CODEX_HOME);
+const authFile = join(home, "fake-auth.json");
+const authSchema = z.object({
+  email: z.string().nullable(),
+  plan: z.string(),
+});
+
+function readAuth(): z.infer<typeof authSchema> | null {
+  if (!existsSync(authFile)) return null;
+  return authSchema.parse(JSON.parse(readFileSync(authFile, "utf8")));
+}
 const step = z.union([
   z.object({ say: z.string() }),
   z.object({ tool: z.string(), arguments: z.unknown() }),
@@ -90,6 +106,89 @@ async function play(threadId: string, turnId: string): Promise<void> {
   end("completed");
 }
 
+function completeLogin(): void {
+  const failed = existsSync(join(home, "fake-login-fails"));
+  if (!failed) {
+    writeFileSync(
+      authFile,
+      JSON.stringify({ email: "teo@example.test", plan: "plus" }),
+    );
+  }
+  send({
+    method: "account/login/completed",
+    params: {
+      loginId: "login-1",
+      success: !failed,
+      error: failed ? "refusé" : null,
+    },
+  });
+}
+
+function handleAccount(id: number, method: string): boolean {
+  if (method === "account/login/start") {
+    send({
+      id,
+      result: {
+        type: "chatgptDeviceCode",
+        loginId: "login-1",
+        verificationUrl: "https://auth.openai.com/codex/device",
+        userCode: "K7QF-2M9D",
+      },
+    });
+    setTimeout(completeLogin, 100);
+  } else if (method === "account/read") {
+    const auth = readAuth();
+    send({
+      id,
+      result: {
+        account: auth
+          ? { type: "chatgpt", email: auth.email, planType: auth.plan }
+          : null,
+        requiresOpenaiAuth: true,
+      },
+    });
+  } else if (method === "account/rateLimits/read") {
+    send({
+      id,
+      result: {
+        rateLimits: {
+          primary: {
+            usedPercent: 62,
+            windowDurationMins: 300,
+            resetsAt: 1796400000,
+          },
+          secondary: {
+            usedPercent: 88,
+            windowDurationMins: 10080,
+            resetsAt: 1796900000,
+          },
+        },
+      },
+    });
+  } else if (method === "model/list") {
+    send({
+      id,
+      result: {
+        data: [
+          {
+            model: "gpt-6.2-sol",
+            displayName: "GPT-6.2 Sol",
+            hidden: false,
+          },
+          { model: "gpt-old", displayName: "Old", hidden: true },
+        ],
+        nextCursor: null,
+      },
+    });
+  } else if (method === "account/logout") {
+    rmSync(authFile, { force: true });
+    send({ id, result: {} });
+  } else {
+    return false;
+  }
+  return true;
+}
+
 function handle(
   id: number,
   method: string,
@@ -101,6 +200,8 @@ function handle(
       id,
       result: { userAgent: "fake", codexHome: home, platformOs: "test" },
     });
+  } else if (handleAccount(id, method)) {
+    return;
   } else if (method === "thread/start") {
     send({ id, result: { thread: { id: `th-${id}` } } });
   } else if (method === "thread/resume") {

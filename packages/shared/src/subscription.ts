@@ -41,6 +41,12 @@ export const connectClaudeSchema = z.strictObject({
     .regex(/^sk-ant-oat\d{2}-[\w-]{20,500}$/, "expected a claude setup-token"),
 });
 
+export const chatgptConnectionSchema = z.object({
+  providerId: z.string(),
+  login: chatgptLoginSchema,
+});
+
+export type ChatgptConnection = z.infer<typeof chatgptConnectionSchema>;
 export type QuotaWindow = z.infer<typeof quotaWindowSchema>;
 export type SubscriptionQuotas = z.infer<typeof subscriptionQuotasSchema>;
 export type ChatgptLogin = z.infer<typeof chatgptLoginSchema>;

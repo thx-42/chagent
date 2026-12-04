@@ -45,6 +45,7 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
         });
+  const codex = createCodexPool({ dataDir, logger });
   const runs = createRunService({
     db,
     vault,
@@ -52,7 +53,7 @@ try {
     logger,
     modelFactory: openAiCompatibleModel,
     computers: spawner?.computers.access,
-    codex: createCodexPool({ dataDir, logger }),
+    codex,
     dataDir,
   });
   runs.recover();
@@ -75,6 +76,7 @@ try {
           vault,
           runs,
           computers: spawner?.computers,
+          codex,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

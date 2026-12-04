@@ -4,10 +4,12 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
+import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
 import { chatRoutes } from "./chat.ts";
+import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { identityRoutes } from "./identity.ts";
 import { profileRoutes } from "./profile.ts";
@@ -26,6 +28,7 @@ export type ApiDeps = {
   runs: RunService;
   computers?: Computers | undefined;
   claude?: ClaudeAccess | undefined;
+  codex?: CodexPool | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */
@@ -42,6 +45,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", chatRoutes(db, runs))
     .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", providerRoutes(db, vault, dataDir, claude))
+    .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
+    .route("/", chatgptRoutes(db, deps.codex))
     .route("/", subscriptionRoutes(db, vault, dataDir, claude));
 }

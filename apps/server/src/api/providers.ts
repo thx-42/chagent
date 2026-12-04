@@ -14,6 +14,9 @@ import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
+import { listCodexModels } from "../providers/codex/account.ts";
+import type { CodexPool } from "../providers/codex/pool.ts";
+import { withCodex } from "../providers/codex/with-codex.ts";
 import { listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
@@ -49,7 +52,11 @@ function findProvider(db: Database, id: string): ProviderRow {
 }
 
 /** A provider readable by the user: outsiders get the same NOT_FOUND. */
-function ownedProvider(db: Database, userId: string, id: string): ProviderRow {
+export function ownedProvider(
+  db: Database,
+  userId: string,
+  id: string,
+): ProviderRow {
   const row = findProvider(db, id);
   requireMember(db, userId, row.workspaceId);
   return row;
@@ -59,8 +66,11 @@ async function providerModels(
   vault: Vault,
   dataDir: string,
   claude: ClaudeAccess,
+  codex: CodexPool | undefined,
   row: ProviderRow,
 ): Promise<string[]> {
+  if (row.preset === "chatgpt")
+    return withCodex(codex, row.id, listCodexModels);
   if (row.preset === "claude") {
     const token = vault.resolve(row.workspaceId, apiKeyRefOf(row));
     return claude.models({
@@ -170,6 +180,7 @@ async function testProvider(
   vault: Vault,
   dataDir: string,
   claude: ClaudeAccess,
+  codex: CodexPool | undefined,
   context: ProviderContext,
 ) {
   const row = ownedProvider(
@@ -177,7 +188,7 @@ async function testProvider(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, dataDir, claude, row);
+  const models = await providerModels(vault, dataDir, claude, codex, row);
   return context.json(providerTestSchema.parse({ ok: true, models }));
 }
 
@@ -186,6 +197,7 @@ async function listProviderModels(
   vault: Vault,
   dataDir: string,
   claude: ClaudeAccess,
+  codex: CodexPool | undefined,
   context: ProviderContext,
 ) {
   const row = ownedProvider(
@@ -193,7 +205,7 @@ async function listProviderModels(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, dataDir, claude, row);
+  const models = await providerModels(vault, dataDir, claude, codex, row);
   return context.json(providerModelsSchema.parse({ models }));
 }
 
@@ -202,6 +214,7 @@ export function providerRoutes(
   vault: Vault,
   dataDir: string,
   claude: ClaudeAccess,
+  codex?: CodexPool,
 ) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/providers", (context) => listProviders(db, context))
@@ -215,9 +228,9 @@ export function providerRoutes(
       deleteProvider(db, vault, dataDir, context),
     )
     .post("/providers/:id/test", (context) =>
-      testProvider(db, vault, dataDir, claude, context),
+      testProvider(db, vault, dataDir, claude, codex, context),
     )
     .get("/providers/:id/models", (context) =>
-      listProviderModels(db, vault, dataDir, claude, context),
+      listProviderModels(db, vault, dataDir, claude, codex, context),
     );
 }
