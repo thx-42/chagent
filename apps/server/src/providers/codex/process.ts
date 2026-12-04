@@ -38,13 +38,20 @@ export async function startAppServer(options: {
   codexHome: string;
   handlers: RpcHandlers;
   logger: Logger;
+  /** Another app-server to run, for tests; Codex itself by default. */
+  command?: string[] | undefined;
 }): Promise<AppServer> {
   await writeCodexConfig(options.codexHome);
   const version = readClientVersion();
   const codexBin = createRequire(import.meta.url).resolve(
     "@openai/codex/bin/codex.js",
   );
-  const child = spawn(process.execPath, [codexBin, "app-server"], {
+  const [file = process.execPath, ...args] = options.command ?? [
+    process.execPath,
+    codexBin,
+    "app-server",
+  ];
+  const child = spawn(file, args, {
     detached: true,
     env: {
       PATH: process.env.PATH ?? "",

@@ -11,6 +11,7 @@ import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { createCodexPool } from "./providers/codex/pool.ts";
 import { openAiCompatibleModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
@@ -51,6 +52,7 @@ try {
     logger,
     modelFactory: openAiCompatibleModel,
     computers: spawner?.computers.access,
+    codex: createCodexPool({ dataDir, logger }),
   });
   runs.recover();
   if (!setup.isInstalled()) {

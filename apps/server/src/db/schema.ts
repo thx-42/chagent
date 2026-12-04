@@ -19,6 +19,7 @@ export {
   user,
   verification,
 } from "./auth-schema.ts";
+export { cliSession } from "./cli-schema.ts";
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import pino from "pino";
 import { createApp } from "../app.ts";
 import { createAuth } from "../auth/auth.ts";
 import { createSetup } from "../auth/setup.ts";
@@ -15,6 +16,7 @@ import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
+import { createCodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
@@ -28,10 +30,13 @@ export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   computers,
   claude,
+  codexCommand,
 }: {
   modelFactory?: ModelFactory;
   computers?: ComputerAccess;
   claude?: ClaudeAccess;
+  /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
+  codexCommand?: string[];
 } = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
@@ -45,12 +50,20 @@ export async function createSignedInApp({
   });
   const registry = createSecretRegistry();
   const vault = createVault({ db, key: randomBytes(32), registry });
+  const codex = codexCommand
+    ? createCodexPool({
+        dataDir,
+        logger: pino({ level: "silent" }),
+        command: codexCommand,
+      })
+    : undefined;
   const runs = createRunService({
     db,
     vault,
     registry,
     modelFactory,
     computers,
+    codex,
   });
   const app = createApp({
     auth,
@@ -79,6 +92,7 @@ export async function createSignedInApp({
     async cleanup() {
       try {
         await runs.idle();
+        await codex?.stopAll();
         await database.cleanup();
       } finally {
         await rm(dataDir, { recursive: true, force: true });

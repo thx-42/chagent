@@ -2,10 +2,10 @@ import { eq } from "drizzle-orm";
 import { channel, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
+import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
-import { runLoop } from "./loop.ts";
 import { resumeRun } from "./pause.ts";
 
 type Active = { job: Job; controller: AbortController; done: Promise<void> };
@@ -25,7 +25,7 @@ async function drive(
 ): Promise<void> {
   let outcome: Outcome;
   try {
-    const end = await runLoop(execution, job, signal, answer);
+    const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
       execution.notify(job.workspaceId);
       return;
@@ -72,7 +72,14 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   /** Continues a waiting run, with the answer to its question if any. */
   function resume(runId: string, answer?: string): void {
     const job = jobOf(deps.db, runId);
-    if (job.status !== "waiting" || active.has(job.threadId)) return;
+    if (job.status !== "waiting") return;
+    if (execution.wakeups.has(runId)) {
+      // An open CLI turn waits on this run: it goes on where it stopped.
+      resumeRun(deps.db, runId);
+      execution.wakeups.wake(runId, answer);
+      return;
+    }
+    if (active.has(job.threadId)) return;
     resumeRun(deps.db, runId);
     launch(job, answer);
   }

@@ -45,7 +45,7 @@ export function finishRun(db: Database, job: Job, requested: Outcome): void {
         ? postMessage(db, {
             threadId,
             authorMemberId: job.agentMemberId,
-            bodyMd: text,
+            bodyMd: text.trim(),
             runId,
             ...(card && { card }),
           }).id

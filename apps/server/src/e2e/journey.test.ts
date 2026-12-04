@@ -47,7 +47,7 @@ test("parcours complet sur un vrai serveur, redémarrage compris", {
 
     server = await startServer({ dataDir, port, expectLink: false });
     const restarted = await state(browser, threadId);
-    expect(restarted.messages.at(-1)?.bodyMd).toBe("Je réfléchis ");
+    expect(restarted.messages.at(-1)?.bodyMd).toBe("Je réfléchis");
     expect(
       restarted.runs.find((entry) => entry.id === partial.id)?.status,
     ).toBe("interrupted");

@@ -1,5 +1,4 @@
 import { mkdir, rm } from "node:fs/promises";
-import { join } from "node:path";
 import {
   type ConnectClaude,
   connectClaudeSchema,
@@ -12,16 +11,13 @@ import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
+import { subscriptionDir } from "../providers/subscriptions.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;
 type SubscriptionContext = Context<SessionEnv>;
-
-export function subscriptionDir(dataDir: string, providerId: string): string {
-  return join(dataDir, "subscriptions", providerId);
-}
 
 function requiredParam(context: SubscriptionContext, name: string): string {
   const value = context.req.param(name);

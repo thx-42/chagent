@@ -8,7 +8,7 @@ import type { SecretRegistry } from "../secret-registry.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { threadContext } from "./prompt.ts";
 
-export type RunServiceDeps = Omit<ExecuteDeps, "notify"> & {
+export type RunServiceDeps = Omit<ExecuteDeps, "notify" | "wakeups"> & {
   registry: SecretRegistry;
   logger?: Logger;
 };

@@ -16,10 +16,10 @@ import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
+import { subscriptionDir } from "../providers/subscriptions.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
-import { subscriptionDir } from "./subscriptions.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;

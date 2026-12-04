@@ -88,7 +88,7 @@ const names = ["ask_choices", "propose_profile"] as const;
 type ToolName = (typeof names)[number];
 
 /** No `execute`: a call only becomes a card for the human to answer. */
-export const agentTools: ToolSet = {
+export const agentTools = {
   ask_choices: {
     description:
       "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -99,7 +99,7 @@ export const agentTools: ToolSet = {
       "Propose ton nom, ton handle, ton rôle et ton apparence. Rien ne change tant que l’humain n’a pas cliqué sur « Appliquer ».",
     inputSchema: proposeInput,
   },
-};
+} satisfies ToolSet;
 
 const askUser = {
   description:
@@ -107,7 +107,7 @@ const askUser = {
   inputSchema: askUserInput,
 };
 
-function computerTools(): ToolSet {
+function computerTools(): Record<string, ToolSpec> {
   return Object.fromEntries(
     computerToolNames.map((name) => [
       name,
@@ -119,6 +119,8 @@ function computerTools(): ToolSet {
   );
 }
 
+type ToolSpec = { description: string; inputSchema: z.ZodType };
+
 /** The tools an agent gets: its computer's only when it has one. */
 export function toolsFor(header: AgentHeader, computersOnline: boolean) {
   const withComputer = header.computer === true && computersOnline;
@@ -126,7 +128,18 @@ export function toolsFor(header: AgentHeader, computersOnline: boolean) {
     ...agentTools,
     ask_user: askUser,
     ...(withComputer ? computerTools() : {}),
-  } satisfies ToolSet;
+  } satisfies Record<string, ToolSpec>;
+}
+
+/** The same tools, as JSON Schema for a subscription CLI (D-040, D-041). */
+export function cliToolSpecs(header: AgentHeader, computersOnline: boolean) {
+  return Object.entries(toolsFor(header, computersOnline)).map(
+    ([name, spec]: [string, ToolSpec]) => ({
+      name,
+      description: spec.description,
+      inputSchema: z.toJSONSchema(spec.inputSchema),
+    }),
+  );
 }
 
 /** Tools whose call pauses or continues the run, instead of ending it. */

@@ -1,4 +1,4 @@
-import type { Card, RunUsage } from "@chagent/shared";
+import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
 import { authorize } from "../permissions/authorize.ts";
@@ -62,6 +62,35 @@ export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
   deps.notify(job.workspaceId);
 }
 
+/** Records, authorizes and, when allowed, runs one computer call. */
+export async function actOnCall(
+  deps: ExecuteDeps,
+  job: Job,
+  header: AgentHeader,
+  call: ToolRequest & { toolName: ComputerToolName },
+) {
+  const { computers, db } = deps;
+  const { toolName } = call;
+  const verdict = authorize({
+    actorMemberId: job.agentMemberId,
+    targetMemberId: job.agentMemberId,
+    action: computerToolActions[toolName],
+    powers: computers ? header : undefined,
+  });
+  const row = recordCall(db, {
+    runId: job.runId,
+    threadId: job.threadId,
+    callId: call.toolCallId,
+    toolName,
+    input: call.input,
+    summary: summarize(toolName, call.input),
+    verdict,
+  });
+  toolTouched(deps, job, row.id);
+  if (verdict === "allow") await execute(deps, job, row.id, call);
+  return row;
+}
+
 /** Records, authorizes and runs the computer calls of a step. */
 async function actOn(
   deps: ExecuteDeps,
@@ -69,27 +98,10 @@ async function actOn(
   prepared: Prepared,
   calls: ToolRequest[],
 ): Promise<void> {
-  const { computers, db } = deps;
   for (const call of calls) {
     if (!isComputerTool(call.toolName)) continue;
     const toolName: ComputerToolName = call.toolName;
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action: computerToolActions[toolName],
-      powers: computers ? prepared.file.header : undefined,
-    });
-    const row = recordCall(db, {
-      runId: job.runId,
-      threadId: job.threadId,
-      callId: call.toolCallId,
-      toolName,
-      input: call.input,
-      summary: summarize(toolName, call.input),
-      verdict,
-    });
-    toolTouched(deps, job, row.id);
-    if (verdict === "allow") await execute(deps, job, row.id, call);
+    await actOnCall(deps, job, prepared.file.header, { ...call, toolName });
   }
 }
 

@@ -27,7 +27,7 @@ export function threadContext(db: Database, threadId: string) {
   return row;
 }
 
-function memberHandles(db: Database, workspaceId: string) {
+export function memberHandles(db: Database, workspaceId: string) {
   const rows = db
     .select({ id: member.id, human: user.handle, bot: agent.handle })
     .from(member)
@@ -46,9 +46,9 @@ function memberHandles(db: Database, workspaceId: string) {
   );
 }
 
-type Handles = ReturnType<typeof memberHandles>;
+export type Handles = ReturnType<typeof memberHandles>;
 
-function instructions(
+export function instructions(
   context: ReturnType<typeof threadContext>,
   file: AgentFile,
   handles: Handles,
@@ -69,11 +69,18 @@ function instructions(
   ].join("\n");
 }
 
-function history(
+export type TranscriptLine = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
+/** The thread as the agent sees it, without the messages of this run. */
+export function transcript(
   db: Database,
   input: { threadId: string; agentMemberId: string; runId: string },
   handles: Handles,
-): ModelMessage[] {
+): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
   return db
     .select()
@@ -88,11 +95,26 @@ function history(
         const content = [row.bodyMd, ...(card ? [cardAsText(card)] : [])]
           .filter(Boolean)
           .join("\n\n");
-        return { role: "assistant", content };
+        return { id: row.id, role: "assistant", content };
       }
       const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
-      return { role: "user", content: `@${author} : ${row.bodyMd}` };
+      return {
+        id: row.id,
+        role: "user",
+        content: `@${author} : ${row.bodyMd}`,
+      };
     });
+}
+
+function history(
+  db: Database,
+  input: { threadId: string; agentMemberId: string; runId: string },
+  handles: Handles,
+): ModelMessage[] {
+  return transcript(db, input, handles).map(({ role, content }) => ({
+    role,
+    content,
+  }));
 }
 
 /**
