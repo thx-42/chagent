@@ -1,12 +1,13 @@
 import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createDockerDriver } from "./docker-driver.ts";
+import { mcpVolumeName, volumeName } from "./names.ts";
 
 const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
 const image = "chagent-spawner-test";
 const id = `test-${process.pid}`;
 
-/** A tiny image with the `agent` user the driver runs commands as. */
+/** A tiny image with the `agent` and `mcp` users the driver runs commands as. */
 async function buildImage(docker: Docker): Promise<void> {
   const base = docker.getContainer(`${id}-base`);
   await docker
@@ -18,12 +19,33 @@ async function buildImage(docker: Docker): Promise<void> {
   await docker.createContainer({
     name: `${id}-base`,
     Image: "debian:13-slim",
-    Cmd: ["useradd", "--create-home", "agent"],
+    Cmd: [
+      "sh",
+      "-c",
+      "useradd --create-home agent && useradd --uid 1001 --create-home mcp",
+    ],
   });
   await base.start();
   await base.wait();
   await base.commit({ repo: image, changes: ['CMD ["sleep", "infinity"]'] });
   await base.remove();
+}
+
+async function hasVolume(docker: Docker, name: string): Promise<boolean> {
+  try {
+    await docker.getVolume(name).inspect();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function cleanUp(
+  docker: Docker,
+  driver: ReturnType<typeof createDockerDriver>,
+): Promise<void> {
+  await driver.remove(id, false);
+  await docker.getImage(image).remove({ force: true });
 }
 
 describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
@@ -36,10 +58,7 @@ describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
   });
 
   beforeAll(buildImage.bind(null, docker), 180_000);
-  afterAll(async () => {
-    await driver.remove(id, false);
-    await docker.getImage(image).remove({ force: true });
-  });
+  afterAll(() => cleanUp(docker, driver));
 
   test("starts a computer and lists it", async () => {
     expect(await driver.start(id)).toEqual({ state: "running" });
@@ -47,6 +66,7 @@ describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
       computerId: id,
       state: "running",
     });
+    expect(await hasVolume(docker, mcpVolumeName(id))).toBe(true);
   });
 
   test("runs a command as the agent, with its output and exit code", async () => {
@@ -98,5 +118,7 @@ describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
     await driver.remove(id, false);
     const ids = (await driver.list()).map((entry) => entry.computerId);
     expect(ids).not.toContain(id);
+    expect(await hasVolume(docker, volumeName(id))).toBe(false);
+    expect(await hasVolume(docker, mcpVolumeName(id))).toBe(false);
   });
 });

@@ -18,8 +18,10 @@ import {
   computerLabels,
   containerName,
   isValidComputerId,
+  mcpVolumeName,
   volumeName,
 } from "./names.ts";
+import { openProcess } from "./process.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
@@ -69,7 +71,10 @@ function containerConfig(
     Labels: computerLabels(computerId),
     WorkingDir: HOME,
     HostConfig: {
-      Binds: [`${volumeName(computerId)}:${HOME}`],
+      Binds: [
+        `${volumeName(computerId)}:${HOME}`,
+        `${mcpVolumeName(computerId)}:/home/mcp`,
+      ],
       NetworkMode: options.network,
       Memory: options.memoryBytes,
       NanoCpus: options.nanoCpus,
@@ -80,15 +85,29 @@ function containerConfig(
   };
 }
 
-async function ensureVolume(docker: Docker, computerId: string): Promise<void> {
+async function ensureVolume(
+  docker: Docker,
+  computerId: string,
+  name: string,
+): Promise<void> {
   try {
     await docker.createVolume({
-      Name: volumeName(computerId),
+      Name: name,
       Labels: computerLabels(computerId),
     });
   } catch (error) {
     if (statusCodeOf(error) !== 409) {
       throw failed("creating the volume", error);
+    }
+  }
+}
+
+async function removeVolume(docker: Docker, name: string): Promise<void> {
+  try {
+    await docker.getVolume(name).remove({ force: true });
+  } catch (error) {
+    if (statusCodeOf(error) !== 404) {
+      throw failed("la suppression du volume", error);
     }
   }
 }
@@ -139,7 +158,10 @@ async function startComputer(
   computerId: string,
 ): StartResult {
   assertComputerId(computerId);
-  await ensureVolume(context.docker, computerId);
+  await Promise.all([
+    ensureVolume(context.docker, computerId, volumeName(computerId)),
+    ensureVolume(context.docker, computerId, mcpVolumeName(computerId)),
+  ]);
   const container = await ensureContainer(
     context.docker,
     computerId,
@@ -187,13 +209,10 @@ async function removeComputer(
     }
   }
   if (!keepFiles) {
-    try {
-      await docker.getVolume(volumeName(computerId)).remove({ force: true });
-    } catch (error) {
-      if (statusCodeOf(error) !== 404) {
-        throw failed("la suppression du volume", error);
-      }
-    }
+    await Promise.all([
+      removeVolume(docker, volumeName(computerId)),
+      removeVolume(docker, mcpVolumeName(computerId)),
+    ]);
   }
   return { state: "absent" };
 }
@@ -230,6 +249,8 @@ export function createDockerDriver(docker: Docker, options: DriverOptions) {
       readComputerFile(context.docker, input),
     writeFile: (input: Parameters<typeof writeComputerFile>[1]) =>
       writeComputerFile(context.docker, input),
+    openProcess: (input: Parameters<typeof openProcess>[1]) =>
+      openProcess(context.docker, input),
   };
 }
 

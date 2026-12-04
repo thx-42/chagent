@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import WebSocket from "ws";
 import { DriverError } from "./docker-driver.ts";
 import { containerName } from "./names.ts";
+import { serverSocket } from "./server-socket.ts";
 
 const vncPort = 5900;
 const vncWaitMs = 20_000;
@@ -34,24 +35,6 @@ async function vncOf(host: string): Promise<Socket> {
   }
 }
 
-/** The server's side of one screen session, opened with the spawner's token. */
-function serverSocket(url: string, token: string): Promise<WebSocket> {
-  return new Promise((resolve, reject) => {
-    const socket = new WebSocket(url, {
-      headers: { authorization: `Bearer ${token}` },
-    });
-    socket.once("open", () => resolve(socket));
-    socket.once("error", (error) =>
-      reject(
-        new DriverError(
-          "DOCKER_FAILED",
-          `Screen session refused: ${error.message}`,
-        ),
-      ),
-    );
-  });
-}
-
 function pipe(vnc: Socket, socket: WebSocket): void {
   vnc.on("data", (chunk: Buffer) => {
     if (socket.readyState === WebSocket.OPEN) socket.send(chunk);
@@ -81,7 +64,7 @@ export async function openScreen(input: {
   const vnc = await vncOf(containerName(input.computerId));
   const url = `${input.spawnerUrl}/screen/${encodeURIComponent(input.sessionId)}`;
   try {
-    pipe(vnc, await serverSocket(url, input.token));
+    pipe(vnc, await serverSocket(url, input.token, "Screen"));
   } catch (error) {
     vnc.destroy();
     throw error;

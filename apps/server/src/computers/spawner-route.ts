@@ -1,7 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { createNodeWebSocket } from "@hono/node-ws";
 import type { Context, Hono, Next } from "hono";
+import type { UpgradeWebSocket } from "hono/ws";
 import type { SpawnerLink } from "./link.ts";
+import type { ProcessRelay } from "./process-relay.ts";
 import type { ScreenRelay } from "./screen-relay.ts";
 import { bytesOf, screenEnd } from "./screen-route.ts";
 
@@ -25,11 +27,16 @@ function checkToken(token: string) {
 
 /**
  * The spawner's own entrances, with the shared token: its control link, and
- * one socket per screen session. Returns the WebSocket helpers.
+ * one socket per screen session and per process. Returns the WebSocket helpers.
  */
 export function mountSpawner(
   app: Hono,
-  input: { token: string; link: SpawnerLink; relay?: ScreenRelay },
+  input: {
+    token: string;
+    link: SpawnerLink;
+    relay?: ScreenRelay;
+    processes?: ProcessRelay;
+  },
 ) {
   const sockets = createNodeWebSocket({ app });
   const { upgradeWebSocket } = sockets;
@@ -76,5 +83,40 @@ export function mountSpawner(
       }),
     );
   }
+  if (input.processes) {
+    mountProcesses(app, upgradeWebSocket, input.token, input.processes);
+  }
   return sockets;
+}
+
+/** A process's socket: binary frames are its output, text frames its errors. */
+function mountProcesses(
+  app: Hono,
+  upgrade: UpgradeWebSocket,
+  token: string,
+  processes: ProcessRelay,
+) {
+  app.get(
+    "/spawner/process/:session",
+    checkToken(token),
+    upgrade((context) => {
+      const sessionId = context.req.param("session") ?? "";
+      return {
+        onOpen(_event, socket) {
+          if (!processes.join(sessionId, screenEnd(socket))) socket.close();
+        },
+        onMessage(event) {
+          if (typeof event.data === "string") {
+            processes.fromSpawnerText(sessionId, event.data);
+            return;
+          }
+          const bytes = bytesOf(event.data);
+          if (bytes) processes.fromSpawner(sessionId, bytes);
+        },
+        onClose() {
+          processes.end(sessionId);
+        },
+      };
+    }),
+  );
 }

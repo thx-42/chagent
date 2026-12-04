@@ -4,6 +4,7 @@
     "spawner": "L’ordinateur n’a pas pu faire l’action : {{detail}}",
     "badReply": "Réponse invalide du spawner.",
     "timeout": "Le spawner n’a pas répondu à temps.",
-    "noComputer": "Cet agent n’a pas d’ordinateur."
+    "noComputer": "Cet agent n’a pas d’ordinateur.",
+    "processTimeout": "Le processus n’a pas démarré dans l’ordinateur de l’agent. Vérifiez que son ordinateur tourne, puis réessayez."
   }
 }

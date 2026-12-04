@@ -1,0 +1,156 @@
+import { type Duplex, Writable } from "node:stream";
+import type Docker from "dockerode";
+import type { ContainerInspectInfo } from "dockerode";
+import WebSocket from "ws";
+import {
+  DriverError,
+  failed,
+  notFound,
+  statusCodeOf,
+} from "./docker-runtime.ts";
+import { containerName } from "./names.ts";
+import { serverSocket } from "./server-socket.ts";
+
+const MCP_USER = "mcp";
+const MCP_HOME = "/home/mcp";
+const MAX_TEXT_CHARS = 4000;
+const DESTROY_AFTER_MS = 5000;
+
+export type ProcessOpenInput = {
+  spawnerUrl: string;
+  token: string;
+  computerId: string;
+  sessionId: string;
+  command: string[];
+  env: Record<string, string>;
+};
+
+type Demux = (stream: Duplex, stdout: Writable, stderr: Writable) => void;
+
+function sink(write: (chunk: Buffer) => void): Writable {
+  return new Writable({
+    write(chunk: Buffer | string, _encoding, callback) {
+      write(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      callback();
+    },
+  });
+}
+
+/**
+ * Relays one process: its standard output becomes binary frames, its standard
+ * error text frames, and binary frames from the socket feed its standard input.
+ * The two ends stop each other; no frame or environment is ever logged.
+ */
+export function relayProcess(
+  stream: Duplex,
+  socket: WebSocket,
+  demux: Demux,
+): void {
+  const send = (data: Buffer | string) => {
+    if (socket.readyState === WebSocket.OPEN) socket.send(data);
+  };
+  const stdout = sink((chunk) => send(chunk));
+  const stderr = sink((chunk) => {
+    const text = chunk.toString("utf8");
+    for (let start = 0; start < text.length; start += MAX_TEXT_CHARS) {
+      send(text.slice(start, start + MAX_TEXT_CHARS));
+    }
+  });
+  demux(stream, stdout, stderr);
+
+  socket.on("message", (data, isBinary) => {
+    if (!isBinary) return;
+    const chunk = Array.isArray(data)
+      ? Buffer.concat(data)
+      : Buffer.isBuffer(data)
+        ? data
+        : Buffer.from(new Uint8Array(data));
+    stream.write(chunk);
+  });
+
+  stream.once("end", () => {
+    if (socket.readyState === WebSocket.OPEN) socket.close(1000);
+  });
+  stream.once("error", () => {
+    if (socket.readyState === WebSocket.OPEN) socket.close(1011, "process");
+  });
+
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return;
+    stopping = true;
+    if (stream.writableEnded || stream.destroyed) return;
+    stream.end();
+    const timer = setTimeout(() => {
+      if (!stream.destroyed) stream.destroy();
+    }, DESTROY_AFTER_MS);
+    timer.unref();
+    stream.once("close", () => clearTimeout(timer));
+    stream.once("end", () => clearTimeout(timer));
+  };
+  socket.on("close", stop);
+  socket.on("error", stop);
+}
+
+async function assertRunning(
+  docker: Docker,
+  computerId: string,
+): Promise<void> {
+  const container = docker.getContainer(containerName(computerId));
+  let info: ContainerInspectInfo;
+  try {
+    info = await container.inspect();
+  } catch (error) {
+    if (statusCodeOf(error) === 404) throw notFound(computerId);
+    throw failed("l'inspection du conteneur", error);
+  }
+  if (!info.State.Running) {
+    throw new DriverError(
+      "NOT_FOUND",
+      `Computer "${computerId}" is not running: start it before opening a process.`,
+    );
+  }
+}
+
+/**
+ * Starts a command in the computer as the `mcp` user, then joins its input and
+ * output to the socket the server waits for on `sessionId`.
+ */
+export async function openProcess(
+  docker: Docker,
+  input: ProcessOpenInput,
+): Promise<void> {
+  await assertRunning(docker, input.computerId);
+  const container = docker.getContainer(containerName(input.computerId));
+  const environment = [
+    `HOME=${MCP_HOME}`,
+    ...Object.entries(input.env).map(([key, value]) => `${key}=${value}`),
+  ];
+  let stream: Duplex;
+  try {
+    const exec = await container.exec({
+      Cmd: input.command,
+      User: MCP_USER,
+      WorkingDir: MCP_HOME,
+      Env: environment,
+      AttachStdin: true,
+      AttachStdout: true,
+      AttachStderr: true,
+      Tty: false,
+    });
+    stream = await exec.start({ hijack: true, stdin: true });
+  } catch (error) {
+    throw failed("opening the process", error);
+  }
+  const url = `${input.spawnerUrl}/process/${encodeURIComponent(input.sessionId)}`;
+  let socket: WebSocket;
+  try {
+    socket = await serverSocket(url, input.token, "Process");
+  } catch (error) {
+    stream.destroy();
+    throw error;
+  }
+  relayProcess(stream, socket, (source, stdout, stderr) =>
+    docker.modem.demuxStream(source, stdout, stderr),
+  );
+}

@@ -1,6 +1,6 @@
 import { type SpawnerMessage, spawnerRequestSchema } from "@chagent/shared";
 import WebSocket from "ws";
-import { dispatch } from "./dispatch.ts";
+import { dispatch, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";
 import { openScreen } from "./screen.ts";
 
@@ -27,13 +27,24 @@ type Link = { url: string; token: string; driver: DockerDriver; log: Log };
 
 function onMessage(socket: WebSocket, link: Link) {
   const { driver, log } = link;
-  const screens = (computerId: string, sessionId: string) =>
-    openScreen({
-      spawnerUrl: link.url,
-      token: link.token,
-      computerId,
-      sessionId,
-    });
+  const openers: Openers = {
+    screen: (computerId, sessionId) =>
+      openScreen({
+        spawnerUrl: link.url,
+        token: link.token,
+        computerId,
+        sessionId,
+      }),
+    process: (request) =>
+      driver.openProcess({
+        spawnerUrl: link.url,
+        token: link.token,
+        computerId: request.computerId,
+        sessionId: request.sessionId,
+        command: request.command,
+        env: request.env,
+      }),
+  };
   return (data: WebSocket.RawData) => {
     let raw: unknown;
     try {
@@ -47,7 +58,7 @@ function onMessage(socket: WebSocket, link: Link) {
       log("Invalid request from the server, ignored.", request.error.issues);
       return;
     }
-    void dispatch(driver, screens, request.data).then((reply) =>
+    void dispatch(driver, openers, request.data).then((reply) =>
       send(socket, reply),
     );
   };

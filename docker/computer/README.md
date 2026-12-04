@@ -14,6 +14,11 @@ visible à distance par VNC. L'image ne contient aucun code de chagent.
 - x11vnc sur le port 5900, sans mot de passe ;
 - les polices DejaVu, Liberation et Noto Emoji, plus bash, curl, git, python3,
   procps, less, unzip et tini.
+- Node (`npx`) et `uv` (`uvx`) pour les serveurs MCP locaux, et Playwright MCP
+  (`chagent-browser-mcp`, sur le Chromium de l'image et l'écran `:1`) ;
+- l'utilisateur `mcp` (uid 1001), sous lequel le spawner lance les serveurs MCP :
+  son dossier (`/home/mcp`, 0700, volume à part) et ses processus sont illisibles
+  pour l'agent, qui ne voit donc ni leurs secrets ni le profil du navigateur.
 
 ## Habillage (`theme/`)
 

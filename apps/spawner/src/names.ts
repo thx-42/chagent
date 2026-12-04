@@ -29,6 +29,11 @@ export function volumeName(id: string): string {
   return containerName(id);
 }
 
+/** The `mcp` user's home, kept apart from the agent's files. */
+export function mcpVolumeName(id: string): string {
+  return `${containerName(id)}-mcp`;
+}
+
 export function computerLabels(id: string): Record<string, string> {
   assertComputerId(id);
   return { [COMPUTER_LABEL]: id };
