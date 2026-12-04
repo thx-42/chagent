@@ -1,4 +1,8 @@
+import type { Provider } from "@chagent/shared";
+import { BrandLogo } from "../models/brand-logo.tsx";
+import { ModelIcon } from "../models/model-label.tsx";
 import { prettyModel } from "../models/model-name.ts";
+import { providerBrand } from "../models/provider-brand.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -13,6 +17,16 @@ function optionLabels(models: readonly string[]): [string, string][] {
     const twice = pretty.indexOf(label) !== pretty.lastIndexOf(label);
     return [model, twice ? `${label} (${model})` : label];
   });
+}
+
+function providerOption(entry: Provider) {
+  const { label } = providerBrand(entry.preset);
+  const named = [entry.preset, label].includes(entry.name);
+  return (
+    <option key={entry.id} value={entry.name}>
+      {named ? label : `${label} · ${entry.name}`}
+    </option>
+  );
 }
 
 /** The provider and model an agent file names. */
@@ -30,11 +44,22 @@ export function ModelPicker({
   const providers = useProviders(workspaceId);
   const list = providers.data ?? [];
   // The agent file names its provider; the models route takes its id.
-  const models = useModels(list.find((entry) => entry.name === provider)?.id);
+  const chosen = list.find((entry) => entry.name === provider);
+  const models = useModels(chosen?.id);
+  const brand = chosen ? providerBrand(chosen.preset).brand : null;
+  const paid = list.filter(
+    (entry) => !providerBrand(entry.preset).subscription,
+  );
+  const plans = list.filter(
+    (entry) => providerBrand(entry.preset).subscription,
+  );
   return (
     <>
       <label htmlFor="agent-provider" className={fieldClass}>
-        Fournisseur
+        <span className="flex items-center gap-1">
+          Fournisseur
+          {brand === null ? null : <BrandLogo brand={brand} />}
+        </span>
         <select
           id="agent-provider"
           value={provider}
@@ -44,11 +69,14 @@ export function ModelPicker({
           className={selectClass}
         >
           <option value="">Choisir un fournisseur…</option>
-          {list.map((entry) => (
-            <option key={entry.id} value={entry.name}>
-              {entry.name}
-            </option>
-          ))}
+          {paid.length === 0 ? null : (
+            <optgroup label="Clés API, payées au jeton">
+              {paid.map(providerOption)}
+            </optgroup>
+          )}
+          {plans.length === 0 ? null : (
+            <optgroup label="Abonnements">{plans.map(providerOption)}</optgroup>
+          )}
         </select>
       </label>
       {providers.isError ? (
@@ -62,7 +90,10 @@ export function ModelPicker({
         </p>
       ) : null}
       <label htmlFor="agent-model" className={fieldClass}>
-        Modèle
+        <span className="flex items-center gap-1">
+          Modèle
+          {model === "" ? null : <ModelIcon model={model} />}
+        </span>
         <select
           id="agent-model"
           value={model}

@@ -106,7 +106,12 @@ function RunMessage({
         {run.text.length === 0 ? null : (
           <Markdown text={run.text} streaming={streaming} />
         )}
-        <RunNotice run={run} retryable={retryable} onRetry={onRetry} />
+        <RunNotice
+          run={run}
+          retryable={retryable}
+          onRetry={onRetry}
+          agentId={member?.agentId}
+        />
       </div>
     </article>
   );
@@ -148,7 +153,12 @@ function MessageRow({
           />
         ) : null}
         {run === undefined ? null : (
-          <RunNotice run={run} retryable={retryable} onRetry={onRetry} />
+          <RunNotice
+            run={run}
+            retryable={retryable}
+            onRetry={onRetry}
+            agentId={member?.agentId}
+          />
         )}
       </div>
     </article>
