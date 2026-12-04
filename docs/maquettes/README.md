@@ -10,7 +10,7 @@ pour la consulter ou la commenter.
 | **Vision** : écrans des tranches suivantes | `vision.html` | https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm | Tâches, agenda, bibliothèque, workflows, organigramme, computer, paramètres complets ; fixe la navigation. Chaque écran sera retravaillé quand sa tranche arrivera |
 
 Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranche-2.html`,
-`tranche-3.html`, `tranche-4.html`, `chat-angles.html`, etc.) sont les maquettes des tranches et parcours précis ;
+`tranche-3.html`, `chat-angles.html`, etc.) sont les maquettes des tranches et parcours précis ;
 la tranche qui les utilise les cite dans sa section « Écrans ».
 
 Les versions publiées ne sont pas à jour du dépôt : en cas d'écart, le fichier du dépôt fait foi.

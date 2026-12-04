@@ -684,3 +684,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Supprimer un serveur ne retire du coffre que **ses** secrets (ce préfixe) : une configuration
   peut citer un autre secret du coffre, qui doit survivre.
 - Limite connue : un secret placé dans `args` ou dans l'URL n'est pas détecté.
+
+## D-071 · Les écrans de la tranche 4 viennent de la maquette Vision (2026-12-04)
+
+- **Contexte** : Claude a dessiné une maquette `tranche-4.html` sans reprendre l'écran MCP déjà
+  présent dans la maquette Claude Design « Vision » ; Teo l'a relevé.
+- **Décision** : la référence est `vision.html#param-mcp` ; le doublon est supprimé. Pour les
+  tranches suivantes, partir d'abord des maquettes Claude Design existantes.
+- **Conséquence** : permission par outil et par agent (Autoriser, Demander, Refuser), à porter
+  dans l'en-tête `mcp` de l'agent.
