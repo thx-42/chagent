@@ -4,6 +4,7 @@ import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
+import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { ToolLine } from "./tool-line.tsx";
@@ -141,6 +142,7 @@ function MessageRow({
       <div className="min-w-0">
         <Byline member={member} run={run} at={message.createdAt} />
         {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
+        <MessageFiles ids={message.mentions.files} />
         {message.card ? (
           <CardView
             card={message.card}

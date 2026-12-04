@@ -1,7 +1,18 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { replyBody } from "./choice-picker.tsx";
 import { Composer } from "./composer.tsx";
+
+// The composer reads the skills for `$` through the query client.
+function render(node: ReactNode): string {
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      {node}
+    </QueryClientProvider>,
+  );
+}
 
 test("sends the ticked answers and the free reply together", () => {
   expect(replyBody(["Voyages", "Agenda"], " Et mes factures. ")).toBe(
@@ -12,7 +23,7 @@ test("sends the ticked answers and the free reply together", () => {
 });
 
 test("offers the answers on the input, which stays free", () => {
-  const html = renderToStaticMarkup(
+  const html = render(
     <Composer
       label="Écrire à Moka"
       choices={{
@@ -36,7 +47,7 @@ test("a question can be passed, unless it must be answered", () => {
     multiple: false,
   };
   const send = async () => undefined;
-  const open = renderToStaticMarkup(
+  const open = render(
     <Composer
       label="Écrire à Moka"
       choices={card}
@@ -45,7 +56,7 @@ test("a question can be passed, unless it must be answered", () => {
     />,
   );
   expect(open).toContain('aria-label="Passer la question"');
-  const required = renderToStaticMarkup(
+  const required = render(
     <Composer label="Écrire à Moka" choices={card} onSend={send} />,
   );
   expect(required).not.toContain("Passer la question");

@@ -1,11 +1,25 @@
-import type { SidebarMember, ThreadState } from "@chagent/shared";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
+import {
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
+import { FilesContext } from "./attachments.tsx";
 import { Composer } from "./composer.tsx";
+import {
+  type Insight,
+  InsightsPanel,
+  threadAgents,
+} from "./insights-panel.tsx";
+import type { SuggestSource } from "./mention-menu.tsx";
 import { type CardActions, MessageList } from "./message-list.tsx";
+import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
 import { useThread } from "./use-thread.ts";
 
 const pinnedThreshold = 48;
@@ -71,14 +85,21 @@ function ComposerArea({
   thread,
   runAction,
   skippable,
+  onAttach,
+  suggest,
+  threadId,
 }: {
   state: ThreadState;
+  threadId: string;
   members: readonly SidebarMember[];
   title: string;
   thread: ReturnType<typeof useThread>;
   runAction: (action: () => Promise<void>) => Promise<void>;
   skippable: boolean;
+  onAttach: ((file: File) => Promise<Upload>) | undefined;
+  suggest: SuggestSource;
 }) {
+  const [insight, setInsight] = useState<Insight | undefined>(undefined);
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
@@ -89,6 +110,14 @@ function ComposerArea({
         members={members}
         onCancel={(runId) => runAction(() => thread.cancel(runId))}
       />
+      {insight === undefined ? null : (
+        <InsightsPanel
+          insight={insight}
+          threadId={threadId}
+          agents={threadAgents(state, members)}
+          onClose={() => setInsight(undefined)}
+        />
+      )}
       <Composer
         label={`Écrire à ${title}`}
         choices={openChoices(state)}
@@ -109,6 +138,9 @@ function ComposerArea({
           )
         }
         onSend={thread.post}
+        onAttach={onAttach}
+        suggest={suggest}
+        onCommand={setInsight}
       />
     </>
   );
@@ -181,6 +213,13 @@ export function Conversation({
   skippable?: boolean;
 }) {
   const thread = useThread(workspaceId, threadId);
+  // Files are not offered during an agent's birth, which cannot be skipped.
+  const upload = useUploadFile(workspaceId, threadId);
+  const files = useWorkspaceFiles(workspaceId).data;
+  const filesById = useMemo(
+    () => new Map((files ?? []).map((file) => [file.id, file])),
+    [files],
+  );
   const state = thread.state;
   const { scrollRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
@@ -196,14 +235,16 @@ export function Conversation({
         aria-label={`Messages de ${title}`}
         className="min-h-0 flex-1 overflow-y-auto"
       >
-        <ThreadBody
-          state={state}
-          error={thread.error}
-          members={members}
-          onRetry={(runId) => runAction(() => thread.retry(runId))}
-          onRefetch={() => void thread.refetch()}
-          cards={{ onApplied }}
-        />
+        <FilesContext.Provider value={filesById}>
+          <ThreadBody
+            state={state}
+            error={thread.error}
+            members={members}
+            onRetry={(runId) => runAction(() => thread.retry(runId))}
+            onRefetch={() => void thread.refetch()}
+            cards={{ onApplied }}
+          />
+        </FilesContext.Provider>
       </section>
       {actionError === undefined ? null : (
         <p role="alert" className="px-4 py-1 text-xs text-danger">
@@ -218,6 +259,9 @@ export function Conversation({
           thread={thread}
           runAction={runAction}
           skippable={skippable}
+          onAttach={skippable ? upload : undefined}
+          suggest={{ workspaceId, members, files: files ?? [] }}
+          threadId={threadId}
         />
       )}
     </section>

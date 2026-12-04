@@ -21,7 +21,11 @@ export const threadStatsSchema = z.object({
 
 /** What `/usage` shows besides its provider's quotas (D-050). */
 export const agentUsageSchema = z.object({
-  providerId: z.string(),
+  /** Null when the agent's provider is gone. */
+  providerId: z.string().nullable(),
+  providerName: z.string(),
+  /** A subscription has quotas to show (D-040, D-041). */
+  subscription: z.boolean(),
   model: z.string(),
   today: tokenTotalsSchema,
   week: tokenTotalsSchema,

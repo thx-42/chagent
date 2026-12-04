@@ -13,7 +13,7 @@ import { createSignedInApp } from "./testing.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
-test("les chiffres du fil et la consommation de l’agent", async () => {
+async function agentInThread() {
   server = await createSignedInApp();
   const ws = workspaceSchema.parse(
     await (
@@ -50,6 +50,11 @@ test("les chiffres du fil et la consommation de l’agent", async () => {
     ).json(),
   );
   await server.runs.idle();
+  return created;
+}
+
+test("les chiffres du fil et la consommation de l’agent", async () => {
+  const created = await agentInThread();
   await server.browser.post(`/api/threads/${created.threadId}/messages`, {
     bodyMd: "Bonjour",
   });
@@ -72,7 +77,12 @@ test("les chiffres du fil et la consommation de l’agent", async () => {
   const usage = agentUsageSchema.parse(
     await (await server.browser.get(`/api/agents/${created.id}/usage`)).json(),
   );
-  expect(usage.model).toBe("deepseek-chat");
+  expect(usage).toMatchObject({
+    model: "deepseek-chat",
+    providerName: "deepseek",
+    subscription: false,
+  });
+  expect(usage.providerId).not.toBeNull();
   expect(usage.week).toEqual(stats.totals);
   expect(usage.today.runs).toBe(2);
 

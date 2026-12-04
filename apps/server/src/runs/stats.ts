@@ -1,6 +1,7 @@
 import {
   type AgentUsage,
   runUsageSchema,
+  subscriptionPresetSchema,
   type ThreadStats,
   type TokenTotals,
 } from "@chagent/shared";
@@ -9,7 +10,15 @@ import { readAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member, message, run, thread, toolCall } from "../db/schema.ts";
+import {
+  agent,
+  member,
+  message,
+  provider,
+  run,
+  thread,
+  toolCall,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 type RunRow = Pick<
@@ -94,8 +103,20 @@ export async function agentUsage(
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(and(eq(agent.id, row.id), gte(run.startedAt, weekStart)))
     .all();
+  const source = db
+    .select({ id: provider.id, preset: provider.preset })
+    .from(provider)
+    .where(
+      and(
+        eq(provider.workspaceId, row.workspaceId),
+        eq(provider.name, header.provider),
+      ),
+    )
+    .get();
   return {
-    providerId: header.provider,
+    providerId: source?.id ?? null,
+    providerName: header.provider,
+    subscription: subscriptionPresetSchema.safeParse(source?.preset).success,
     model: header.model,
     today: totals(runs.filter((r) => r.startedAt >= dayStart)),
     week: totals(runs),

@@ -1,4 +1,5 @@
 import {
+  type Mentions,
   messageSchema,
   runStartedSchema,
   type ThreadState,
@@ -107,9 +108,9 @@ export function useThread(workspaceId: string, threadId: string) {
   );
   useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 
-  async function post(bodyMd: string): Promise<void> {
+  async function post(bodyMd: string, mentions?: Mentions): Promise<void> {
     await api(`/api/threads/${encoded(threadId)}/messages`, messageSchema, {
-      body: { bodyMd },
+      body: { bodyMd, ...(mentions && { mentions }) },
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }

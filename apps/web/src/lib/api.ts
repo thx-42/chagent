@@ -63,16 +63,21 @@ export async function apiVoid(
   if (!response.ok) throw await toApiError(response);
 }
 
-/** Sends raw bytes (an image) and validates the JSON response. */
+/** Sends raw bytes (an image, a file) and validates the JSON response. */
 export async function apiBinary<T>(
   path: string,
   schema: z.ZodType<T>,
-  init: { method: string; body: Blob; contentType: string },
+  init: {
+    method: string;
+    body: Blob;
+    contentType: string;
+    headers?: Record<string, string>;
+  },
 ): Promise<T> {
   const response = await fetch(path, {
     method: init.method,
     credentials: "same-origin",
-    headers: { "content-type": init.contentType },
+    headers: { ...init.headers, "content-type": init.contentType },
     body: init.body,
   });
   if (!response.ok) throw await toApiError(response);
