@@ -19,7 +19,7 @@ const brands: Record<ProviderPreset, ProviderBrand> = {
     label: "Compatible OpenAI",
     subscription: false,
   },
-  chatgpt: { brand: "openai", label: "ChatGPT", subscription: true },
+  chatgpt: { brand: "openai", label: "Codex", subscription: true },
   claude: { brand: "claude", label: "Claude", subscription: true },
 };
 

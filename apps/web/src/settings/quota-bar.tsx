@@ -1,52 +1,57 @@
 import type { QuotaWindow } from "@chagent/shared";
 import { cn } from "../lib/cn.ts";
 
-const resetFormat = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "short",
+const time = new Intl.DateTimeFormat("fr-FR", {
   hour: "2-digit",
   minute: "2-digit",
 });
+const weekday = new Intl.DateTimeFormat("fr-FR", { weekday: "long" });
+const date = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+});
 
-/** The French name of a subscription's usage window. */
+/** The French name of a subscription's usage window, as in the mockup. */
 export function quotaLabel(window: QuotaWindow): string {
   if (window.windowMinutes !== null && window.windowMinutes <= 300) {
-    return "5 heures";
+    return "Session 5 h";
   }
   return "Semaine";
 }
 
-/** When a usage window resets, in short French. */
-export function resetText(iso: string): string {
-  return `remis à zéro le ${resetFormat.format(new Date(iso))}`;
+/** « Réinitialisation aujourd'hui à 17:00 », « lundi à 09:00 »… */
+export function resetText(iso: string, now = new Date()): string {
+  const at = new Date(iso);
+  const days = Math.round(
+    (new Date(at).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) /
+      86_400_000,
+  );
+  const day =
+    days === 0
+      ? "aujourd’hui"
+      : days === 1
+        ? "demain"
+        : days < 7
+          ? weekday.format(at)
+          : `le ${date.format(at)}`;
+  return `Réinitialisation ${day} à ${time.format(at)}`;
 }
 
-/** One usage window: the share used, a bar, and its reset time. */
-export function QuotaBar({
-  label,
-  window,
-}: {
-  label?: string;
-  window: QuotaWindow;
-}) {
+/** One usage window: its name and share used, a bar, its reset time. */
+export function QuotaBar({ window }: { window: QuotaWindow }) {
   const high = window.usedPercent >= 80;
   const tint = high ? "bg-warn" : "bg-accent";
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-between gap-2 text-sm">
-        <span className="font-semibold">{label ?? quotaLabel(window)}</span>
-        <span>{window.usedPercent} % utilisés</span>
+        <span>{quotaLabel(window)}</span>
+        <span className="font-mono">{window.usedPercent} %</span>
       </div>
-      <div className="relative h-3 overflow-hidden rounded-sm border border-line bg-sunken">
+      <div className="h-1.5 overflow-hidden rounded-sm border border-line bg-sunken">
         <div
-          className={cn("absolute inset-y-0 left-0", tint)}
+          className={cn("h-full", tint)}
           style={{ width: `${window.usedPercent}%` }}
-        >
-          <span
-            aria-hidden="true"
-            className={cn("absolute inset-y-0 -right-3 w-3", tint)}
-            style={{ mask: "var(--dither-25) 0 0 / 8px 8px" }}
-          />
-        </div>
+        />
       </div>
       {window.resetsAt === null ? null : (
         <p className={cn("text-xs", high ? "text-warn" : "text-muted")}>

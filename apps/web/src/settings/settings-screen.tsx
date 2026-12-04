@@ -1,0 +1,112 @@
+import {
+  Link,
+  useNavigate,
+  useRouter,
+  useSearch,
+} from "@tanstack/react-router";
+import { useEffect } from "react";
+import { cn } from "../lib/cn.ts";
+import { useMe } from "../onboarding/queries.ts";
+import { AccountPage } from "./account-page.tsx";
+import { ProvidersPage } from "./providers-page.tsx";
+import { type SettingsSection, settingsSections } from "./settings-sections.ts";
+
+const groups = [...new Set(settingsSections.map((entry) => entry.group))];
+
+function SettingsNav({ current }: { current: SettingsSection }) {
+  return (
+    <nav
+      aria-label="Paramètres"
+      className="flex gap-1 overflow-x-auto border-b border-line bg-bg p-2 md:flex-col md:overflow-y-auto md:border-r md:border-b-0 md:p-4"
+    >
+      {groups.map((group) => (
+        <div key={group} className="flex gap-1 md:mb-3 md:flex-col">
+          <h2 className="hidden px-2 pb-1 text-xs font-semibold uppercase text-muted md:block">
+            {group}
+          </h2>
+          {settingsSections
+            .filter((entry) => entry.group === group)
+            .map((entry) => (
+              <Link
+                key={entry.id}
+                to="/moi"
+                search={{ section: entry.id }}
+                // Sections do not stack in history: closing goes back out.
+                replace
+                aria-current={entry.id === current ? "page" : undefined}
+                className={cn(
+                  "whitespace-nowrap rounded-sm border px-2 py-1 text-sm font-semibold",
+                  entry.id === current
+                    ? "border-accent bg-accent-soft"
+                    : "border-transparent hover:bg-sunken",
+                )}
+              >
+                {entry.label}
+              </Link>
+            ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** The mockup's settings: their own full screen, closed with « Fermer » or Échap. */
+export function SettingsScreen() {
+  const { section = "profil" } = useSearch({ from: "/app/moi" });
+  const me = useMe();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const close = () => {
+    if (window.history.length > 1) router.history.back();
+    else void navigate({ to: "/" });
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  const group = settingsSections.find((entry) => entry.id === section)?.group;
+  const workspace = me.data?.workspaces[0]?.name;
+  return (
+    <div className="flex h-dvh flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+      <SettingsNav current={section} />
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+        <header className="relative isolate flex min-h-[84px] flex-none items-center justify-between gap-3 overflow-hidden border-b border-line bg-accent-soft px-6 py-4 before:absolute before:inset-0 before:-z-10 before:bg-accent before:opacity-25 before:content-[''] before:[mask:var(--dither-25)_0_0/8px_8px]">
+          <div>
+            <small className="text-xs">
+              {group === "Workspace"
+                ? (workspace ?? "Workspace")
+                : "Mon compte"}
+            </small>
+            <h1 className="text-2xl font-semibold">Paramètres</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {me.data ? (
+              <span className="rounded-sm border border-line bg-surface px-2 py-0.5 text-xs">
+                {me.data.user.displayName}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Fermer les paramètres"
+              title="Fermer (Échap)"
+              className="grid size-[var(--touch)] place-items-center rounded-sm text-xl hover:bg-surface"
+            >
+              ×
+            </button>
+          </div>
+        </header>
+        <div className="p-6">
+          {section === "fournisseurs" ? (
+            <ProvidersPage />
+          ) : (
+            <AccountPage section={section} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

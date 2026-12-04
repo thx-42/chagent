@@ -8,8 +8,6 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
-import { meSearchSchema } from "../settings/settings-sections.ts";
-import { SettingsSidebar } from "../settings/settings-sidebar.tsx";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
@@ -45,9 +43,6 @@ function LayoutSidebar(props: {
   const { pathname, search, workspaceId } = props;
   const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
   const tab = agentSearchSchema.parse(search).onglet ?? "profil";
-  if (pathname === "/moi") {
-    return <SettingsSidebar section={meSearchSchema.parse(search).section} />;
-  }
   if (settingsOf !== undefined) {
     return <AgentSettingsSidebar agentId={settingsOf} tab={tab} />;
   }
@@ -85,6 +80,8 @@ export function AppLayout() {
   const isThread = /\/t\//.test(pathname);
   const search = useRouterState({ select: (state) => state.location.search });
 
+  // The settings take the whole screen, as in the mockup.
+  if (pathname === "/moi") return <Outlet />;
   return (
     <AppShell
       rail={

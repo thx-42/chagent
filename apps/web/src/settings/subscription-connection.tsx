@@ -1,21 +1,13 @@
-import type {
-  ChatgptLogin,
-  Provider,
-  SubscriptionPreset,
-  SubscriptionStatus,
-} from "@chagent/shared";
+import type { ChatgptLogin } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
-import {
-  useConnectChatgpt,
-  useConnectClaude,
-  useRestartChatgptLogin,
-} from "./subscription-queries.ts";
+import { useConnectClaude } from "./subscription-queries.ts";
 
-function PendingLogin({ login }: { login: ChatgptLogin }) {
+/** A ChatGPT device-code login waiting for the person (D-041). */
+export function PendingLogin({ login }: { login: ChatgptLogin }) {
   const [copyMessage, setCopyMessage] = useState<string>();
 
   async function copy() {
@@ -73,59 +65,6 @@ function PendingLogin({ login }: { login: ChatgptLogin }) {
   );
 }
 
-function ChatGPTConnection({
-  workspaceId,
-  provider,
-  status,
-}: {
-  workspaceId: string;
-  provider: Provider | undefined;
-  status: SubscriptionStatus | undefined;
-}) {
-  const connect = useConnectChatgpt(workspaceId);
-  const restart = useRestartChatgptLogin(workspaceId, provider?.id);
-  const failure = connect.error ?? restart.error;
-
-  if (provider !== undefined && status === undefined) {
-    return <p className="text-sm text-muted">Vérification de la connexion…</p>;
-  }
-  if (status?.state === "pending") return <PendingLogin login={status.login} />;
-  if (status?.state === "connected") {
-    return (
-      <p className="text-sm text-muted">
-        ChatGPT est connecté à ce workspace. La carte à droite montre son compte
-        et ses jauges.
-      </p>
-    );
-  }
-
-  const pending = connect.isPending || restart.isPending;
-  function start() {
-    if (provider === undefined) connect.mutate();
-    else restart.mutate();
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <BrandLogo brand="openai" />
-        {provider === undefined ? "Connecter ChatGPT" : "Reconnecter ChatGPT"}
-      </h3>
-      <p className="text-sm">
-        Codex tourne sur ton forfait ChatGPT, sans clé API.
-      </p>
-      <Button onClick={start} disabled={pending}>
-        {pending ? "Connexion…" : "Se connecter"}
-      </Button>
-      {failure === null ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(failure)}
-        </p>
-      )}
-    </div>
-  );
-}
-
 function AnthropicWarning() {
   return (
     <p className="border-l-4 border-warn bg-surface px-3 py-2 text-sm">
@@ -173,27 +112,11 @@ function ClaudeForm({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-function ClaudeConnection({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string;
-  provider: Provider | undefined;
-}) {
-  if (provider !== undefined) {
-    return (
-      <p className="text-sm text-muted">
-        Claude est connecté à ce workspace. La carte à droite montre son état.
-      </p>
-    );
-  }
+/** How to connect Claude: the warning, the command, the token (D-040). */
+export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <AnthropicWarning />
-      <h3 className="flex items-center gap-2 font-semibold">
-        <BrandLogo brand="claude" />
-        Connecter Claude
-      </h3>
       <p className="text-sm">
         1. Sur ton Mac, dans un terminal où Claude Code est installé :
       </p>
@@ -207,28 +130,4 @@ function ClaudeConnection({
       <ClaudeForm workspaceId={workspaceId} />
     </div>
   );
-}
-
-/** What the selected subscription still needs: a login, a token, or nothing. */
-export function SubscriptionConnection({
-  kind,
-  workspaceId,
-  provider,
-  status,
-}: {
-  kind: SubscriptionPreset;
-  workspaceId: string;
-  provider: Provider | undefined;
-  status: SubscriptionStatus | undefined;
-}) {
-  if (kind === "chatgpt") {
-    return (
-      <ChatGPTConnection
-        workspaceId={workspaceId}
-        provider={provider}
-        status={status}
-      />
-    );
-  }
-  return <ClaudeConnection workspaceId={workspaceId} provider={provider} />;
 }

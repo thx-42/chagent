@@ -392,6 +392,9 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 - **Choix** (Teo) : en bas de la colonne des salons, son avatar, son pseudo et son @handle ; un
   clic ouvre les paramètres sur « Profil », le bouton ⚙ à droite ouvre les paramètres.
-- **Paramètres** : une page, comme la maquette `vision.html` : la colonne de gauche liste les
-  sections (Mon compte : Profil, Mon chat, Sécurité, Apparence ; Workspace : Fournisseurs), la
-  page les montre en deux colonnes, la section demandée surlignée.
+- **Paramètres** : comme la maquette `vision.html` (publiée sur Claude) : un écran à eux, plein
+  écran, fermé par × ou Échap ; menu à gauche (Mon compte : Profil, Sécurité, Apparence, Mon
+  chat ; Workspace : Fournisseurs), bandeau tramé « Paramètres » ; « Mon compte » en cartes deux
+  par deux ; « Fournisseurs » est une page à part : « + Ajouter », une carte par fournisseur
+  (logo, pastille « Connecté · ChatGPT Plus », « Abonnement via le CLI officiel Codex », jauges
+  « Session 5 h » et « Semaine »). L'abonnement ChatGPT s'appelle « Codex » dans l'interface.

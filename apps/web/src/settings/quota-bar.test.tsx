@@ -2,27 +2,38 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { QuotaBar, quotaLabel, resetText } from "./quota-bar.tsx";
 
-test("names the short and the weekly windows", () => {
-  expect(
-    quotaLabel({ usedPercent: 0, windowMinutes: 300, resetsAt: null }),
-  ).toBe("5 heures");
-  expect(
-    quotaLabel({ usedPercent: 0, windowMinutes: 10080, resetsAt: null }),
-  ).toBe("Semaine");
+const window = (minutes: number) => ({
+  usedPercent: 88,
+  windowMinutes: minutes,
+  resetsAt: null,
 });
 
-test("formats the reset time in French", () => {
-  expect(resetText("2026-12-07T09:12:00.000Z")).toContain("remis à zéro le");
-  expect(resetText("2026-12-07T09:12:00.000Z")).toMatch(/\d{2}:\d{2}/);
+test("names the windows as the mockup does", () => {
+  expect(quotaLabel(window(300))).toBe("Session 5 h");
+  expect(quotaLabel(window(10_080))).toBe("Semaine");
 });
 
-test("shows the share used and warns from 80 %", () => {
-  const html = renderToStaticMarkup(
-    <QuotaBar
-      label="Semaine"
-      window={{ usedPercent: 88, windowMinutes: 10080, resetsAt: null }}
-    />,
+test("says when a window resets, relative to today", () => {
+  const now = new Date(2026, 11, 4, 12, 0);
+  expect(resetText(new Date(2026, 11, 4, 17, 0).toISOString(), now)).toBe(
+    "Réinitialisation aujourd’hui à 17:00",
   );
-  expect(html).toContain("88 % utilisés");
+  expect(resetText(new Date(2026, 11, 5, 9, 0).toISOString(), now)).toBe(
+    "Réinitialisation demain à 09:00",
+  );
+  expect(resetText(new Date(2026, 11, 7, 9, 0).toISOString(), now)).toBe(
+    "Réinitialisation lundi à 09:00",
+  );
+});
+
+test("a nearly spent window turns to the warning colour", () => {
+  const html = renderToStaticMarkup(<QuotaBar window={window(300)} />);
+  expect(html).toContain("88 %");
   expect(html).toContain("bg-warn");
+});
+
+test("names the plan as the mockup does", async () => {
+  const { planLabel } = await import("./provider-card.tsx");
+  expect(planLabel("chatgpt", "plus")).toBe("Connecté · ChatGPT Plus");
+  expect(planLabel("claude", null)).toBe("Connecté");
 });

@@ -24,8 +24,10 @@ export async function editsTheProfile(world: World): Promise<void> {
   await page.locator("#profile-description").fill("Je prépare des voyages.");
   await button(page, "Enregistrer").click();
   await sees(page, "Profil enregistré.");
-  await page.getByRole("link", { name: /@theo/ }).waitFor();
   await shot(page, "09-profil");
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: /@theo/ }).waitFor();
+  await page.getByRole("link", { name: /@theo/ }).click();
   const picture = page.getByRole("img", { name: "Avatar de Théo" });
   await picture.waitFor();
   const before = await picture.getAttribute("src");

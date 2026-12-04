@@ -7,17 +7,19 @@ import type { World } from "./world.ts";
 /** Tranche 3, parcours 1 : ChatGPT connecté par un code, quotas affichés. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
-  await page.goto(`${world.server.origin}/moi`);
-  await page
-    .getByRole("button", { name: /ChatGPT/ })
-    .first()
-    .click();
+  // The gear at the bottom left opens the settings.
+  await page.getByRole("link", { name: "Paramètres" }).click();
+  await page.getByRole("link", { name: "Fournisseurs", exact: true }).click();
+  await button(page, "+ Ajouter").click();
+  await page.getByRole("button", { name: /Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");
   await shot(page, "t3-01-code");
-  await sees(page, "62 % utilisés");
-  await sees(page, "teo@example.test");
+  await sees(page, "62 %");
+  await sees(page, /teo@example\.test/);
   await shot(page, "t3-02-connecte");
+  await page.keyboard.press("Escape");
+  await page.waitForURL((url) => !url.pathname.startsWith("/moi"));
 }
 
 /** Tranche 3, parcours 3 et 4 : un agent passe sur ChatGPT et répond par Codex. */

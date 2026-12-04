@@ -25,7 +25,7 @@ import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
-import { MePage } from "./settings/me-page.tsx";
+import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 
 function AgentDetailRoute() {
@@ -114,7 +114,7 @@ const moiRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/moi",
   validateSearch: (search) => meSearchSchema.parse(search),
-  component: MePage,
+  component: SettingsScreen,
 });
 
 /** First-run screens: session required, but no app shell around them. */
