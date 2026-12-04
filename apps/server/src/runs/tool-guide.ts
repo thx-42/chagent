@@ -2,7 +2,7 @@ import type { AgentFile, Card, HtmlCard, UiCard } from "@chagent/shared";
 
 const showUi = [
   '`show_ui` : quand une liste de choix ne suffit pas (formulaire, réglages, comparaison, démonstration). Composants A2UI 1.0 à plat, la racine a l’id « root », les enfants sont désignés par leur id. Une valeur est fixe, ou liée aux données par {"@path": "/champ"} ; ce que l’humain saisit met les données à jour.',
-  "Composants et propriétés : Column et Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs : [{title, child}]), Modal (trigger, content), Divider ; Text (text en Markdown, variant caption|body), Image (url, description), Icon (name), Video et AudioPlayer (url) ; Button (child : un Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options : [{label, value}], value : liste, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
+  "Composants et propriétés : Column et Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs : [{title, child}]), Modal (trigger, content), Divider ; Text (text en Markdown, variant caption|body), Image (url, description), Icon (name, uniquement parmi : accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video et AudioPlayer (url) ; Button (child : un Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options : [{label, value}], value : liste, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
   'Bouton : action = {"event": {"name": "envoyer", "context": {"nom": {"@path": "/nom"}}}}. Son clic t’envoie l’événement et son context comme un message de l’humain : termine ton tour juste après `show_ui`.',
 ];
 
@@ -16,6 +16,7 @@ const tools = [
   "`propose_profile` : quand on te demande de changer de nom, de handle, de rôle, de ton ou d’apparence. L’humain doit cliquer sur « Appliquer » : ne dis jamais que c’est fait avant.",
   ...showUi,
   ...showHtml,
+  "Les skills du workspace ne sont pas des fichiers de ton ordinateur : `list_skills` les donne avec leur description, `use_skill` en charge une. Ne les cherche jamais par des commandes.",
 ];
 
 const birth = [

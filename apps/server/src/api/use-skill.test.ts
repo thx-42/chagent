@@ -56,6 +56,7 @@ test("l’agent voit la liste des skills et en charge une", async () => {
   );
   await server.runs.idle();
   script = sequenceModel([
+    { tool: { name: "list_skills", input: {} } },
     { tool: { name: "use_skill", input: { name: "compte-rendu" } } },
     { text: "Voici le compte rendu." },
   ]);
@@ -66,5 +67,9 @@ test("l’agent voit la liste des skills et en charge une", async () => {
   expect(script.prompts[0]).toContain(
     "- compte-rendu : Écrire un compte rendu de réunion",
   );
-  expect(script.prompts[1]).toContain("décisions, actions, questions");
+  // The list is the tool's result, not only the line in the instructions.
+  expect(script.prompts[1]).toContain(
+    '"value":"- compte-rendu : Écrire un compte rendu de réunion"',
+  );
+  expect(script.prompts[2]).toContain("décisions, actions, questions");
 });

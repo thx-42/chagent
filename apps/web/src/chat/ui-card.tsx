@@ -1,14 +1,11 @@
 import { A2uiSurface, MarkdownComponentContext } from "@a2ui/react";
-import {
-  type ActionPayload,
-  MessageProcessor,
-  type ProcessableMessagePayload,
-} from "@a2ui/web_core";
+import { type ActionPayload, MessageProcessor } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
-import { messageSchema, type UiCard } from "@chagent/shared";
+import { a2uiMessages, messageSchema, type UiCard } from "@chagent/shared";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../lib/api.ts";
 import { Markdown } from "./message-list.tsx";
+import "@material-symbols/font-400/outlined.css";
 import "./ui-card.css";
 
 // The React package's own prop type avoids the zod 3 / zod 4 type clash.
@@ -16,35 +13,6 @@ type A2uiSurfaceModel = Parameters<typeof A2uiSurface>[0]["surface"];
 
 function UiMarkdown({ markdown }: { markdown: string }) {
   return <Markdown text={markdown} />;
-}
-
-function payloadFor(
-  card: UiCard,
-  surfaceId: string,
-): ProcessableMessagePayload {
-  return [
-    {
-      version: "1.0",
-      createSurface: {
-        surfaceId,
-        catalogId: basicCatalog.id,
-        sendDataModel: true,
-      },
-    },
-    {
-      version: "1.0",
-      updateComponents: { surfaceId, components: card.components },
-    },
-    {
-      version: "1.0",
-      // Once sent, the form shows what was sent.
-      updateDataModel: {
-        surfaceId,
-        path: "/",
-        value: { ...card.data, ...card.answer?.context },
-      },
-    },
-  ];
 }
 
 type Built = { processor: MessageProcessor } | "failed" | undefined;
@@ -63,7 +31,8 @@ function useProcessor(
       actionRef.current(payload),
     );
     try {
-      processor.processMessages(payloadFor(card, messageId));
+      const surface = { surfaceId: messageId, catalogId: basicCatalog.id };
+      processor.processMessages(a2uiMessages(card, surface));
     } catch {
       // Malformed components must not break the thread: the card says so.
       processor.dispose();

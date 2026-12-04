@@ -483,3 +483,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Trouvé en route** : le middleware des en-têtes de Hono écrasait ceux d'une route ; il ne
   les remplace plus (`overwrite: false`), ce qui rend aussi aux fichiers envoyés leur CSP
   `sandbox`.
+
+## D-053 · Les interfaces A2UI sont vérifiées par le serveur, icônes fournies (2026-12-04, tranche 3)
+
+- **Contexte** : une démo demandée par Teo a donné « Cette interface n’a pas pu s’afficher » : le
+  modèle avait nommé une icône hors du catalogue, ce que seul le navigateur voyait.
+- **Choix** : le serveur passe chaque `show_ui` dans le même validateur que le navigateur
+  (`@a2ui/web_core`, ajouté au serveur) ; un refus revient au modèle avec sa raison, et il
+  corrige dans le même tour. Les noms d'icônes sont écrits dans le guide de l'outil. La police
+  des icônes vient de `@material-symbols/font-400` (Apache-2.0, servie par chagent).
+- **Skills** : un outil `list_skills` les donne avec leur description, pour que l'agent ne les
+  cherche pas par des commandes.

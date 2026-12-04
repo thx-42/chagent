@@ -26,6 +26,34 @@ export function skillCatalog(skills: SkillSummary[]): string {
   ].join("\n");
 }
 
+function mayRead(where: { agentMemberId: string }): boolean {
+  const verdict = authorize({
+    actorMemberId: where.agentMemberId,
+    targetMemberId: where.agentMemberId,
+    action: "skill.read",
+  });
+  return verdict === "allow";
+}
+
+const unavailable = "Les skills ne sont pas disponibles ici.";
+
+export const listSkillsInput = z.object({});
+
+/** The workspace's skills, as the tool result the agent reads. */
+export async function listSkillsTool(
+  where: Where & { agentMemberId: string },
+): Promise<string> {
+  if (!mayRead(where) || where.dataDir === undefined) return unavailable;
+  try {
+    const skills = await listSkills(where.dataDir, where.workspaceId);
+    if (skills.length === 0) return "Le workspace n’a aucune skill.";
+    return skills.map((s) => `- ${s.name} : ${s.description}`).join("\n");
+  } catch (error) {
+    if (error instanceof AppError) return error.message;
+    throw error;
+  }
+}
+
 /** The body of a skill, as the tool result the agent reads (D-049). */
 export async function useSkill(
   where: Where & { agentMemberId: string },
@@ -33,14 +61,7 @@ export async function useSkill(
 ): Promise<string> {
   const parsed = useSkillInput.safeParse(input);
   if (!parsed.success) return "Appel mal formé : donne le `name` d’une skill.";
-  const verdict = authorize({
-    actorMemberId: where.agentMemberId,
-    targetMemberId: where.agentMemberId,
-    action: "skill.read",
-  });
-  if (verdict !== "allow" || where.dataDir === undefined) {
-    return "Les skills ne sont pas disponibles ici.";
-  }
+  if (!mayRead(where) || where.dataDir === undefined) return unavailable;
   try {
     const skill = await readSkill(
       where.dataDir,

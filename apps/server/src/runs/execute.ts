@@ -199,7 +199,9 @@ async function collect(
     } else if (part.type === "tool-call") {
       const card = cardFromCall(part, agent);
       step.card ??= card;
-      refused ||= card === undefined;
+      // A rejected interface goes back to the model, which can fix it.
+      if (!card && part.toolName === "show_ui") step.calls.push(part);
+      else refused ||= card === undefined;
     }
     if (part.type === "finish") {
       const { inputTokens, outputTokens } = part.totalUsage;

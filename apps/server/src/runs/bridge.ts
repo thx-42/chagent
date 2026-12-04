@@ -1,9 +1,10 @@
 import type { AgentHeader, Card } from "@chagent/shared";
-import { useSkill } from "../skills/use-skill.ts";
+import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { actOnCall } from "./loop.ts";
 import { pauseRun, postText } from "./pause.ts";
+import { shownUi, uiRefused } from "./show-ui.ts";
 import { callOf } from "./tool-calls.ts";
 import { askUserInput, cardFromCall } from "./tools.ts";
 
@@ -86,6 +87,9 @@ export async function runCliTool(
 ): Promise<string> {
   turn.signal.throwIfAborted();
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
+  if (call.toolName === "list_skills") {
+    return listSkillsTool({ ...deps, ...turn.job });
+  }
   if (call.toolName === "use_skill") {
     return useSkill({ ...deps, ...turn.job }, call.input);
   }
@@ -95,6 +99,10 @@ export async function runCliTool(
   };
   if (cardTools.includes(call.toolName)) {
     const card = cardFromCall(call, agent);
+    if (!card && call.toolName === "show_ui") {
+      const shown = shownUi(call.input);
+      if ("problem" in shown) return uiRefused(shown.problem);
+    }
     if (!card) return cardRefused;
     turn.card ??= card;
     return cardShown;

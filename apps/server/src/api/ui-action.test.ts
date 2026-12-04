@@ -116,6 +116,25 @@ test("une interface montrée renvoie son action à l’agent, qui répond", asyn
   expect(script.prompts.at(-1)).toContain("- nom : Teo");
 });
 
+test("une interface que le navigateur refuserait revient à l’agent", async () => {
+  const icon = (name: string) => ({
+    components: [{ id: "root", component: "Icon", name }],
+  });
+  const { threadId, script } = await setUp([
+    { tool: { name: "show_ui", input: icon("plane") } },
+    { tool: { name: "show_ui", input: icon("star") } },
+  ]);
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Montre.",
+  });
+  await server.runs.idle();
+  expect(script.prompts[1]).toContain("Interface refusée");
+  expect(script.prompts[1]).toContain("received 'plane'");
+  expect((await messages(threadId)).at(-1)?.card).toMatchObject({
+    components: [{ name: "star" }],
+  });
+});
+
 test("une interface sans racine n’est pas montrée", async () => {
   const { threadId } = await setUp([
     {

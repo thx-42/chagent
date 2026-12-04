@@ -2,7 +2,7 @@ import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
 import { authorize } from "../permissions/authorize.ts";
-import { useSkill, workspaceSkills } from "../skills/use-skill.ts";
+import { workspaceSkills } from "../skills/use-skill.ts";
 import {
   type ComputerToolName,
   computerToolActions,
@@ -23,6 +23,7 @@ import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { planning } from "./plan.ts";
 import { buildPrompt } from "./prompt.ts";
+import { openCalls, ownResults, type Pending } from "./step-results.ts";
 import {
   callsByModelId,
   completeCall,
@@ -135,40 +136,6 @@ export async function execute(
   toolTouched(deps, job, callRowId);
 }
 
-type Pending = { toolCallId: string; toolName: string; input: unknown };
-
-/** Tool calls of the last step that have no result yet. */
-function openCalls(steps: ModelMessage[]): Pending[] {
-  const last = steps.at(-1);
-  if (last?.role !== "assistant" || typeof last.content === "string") {
-    return [];
-  }
-  return last.content.flatMap((part) =>
-    part.type === "tool-call"
-      ? [
-          {
-            toolCallId: part.toolCallId,
-            toolName: part.toolName,
-            input: part.input,
-          },
-        ]
-      : [],
-  );
-}
-
-/** The skills the agent loaded in its last step, by call (D-049). */
-async function loadedSkills(deps: ExecuteDeps, job: Job, open: Pending[]) {
-  const loaded = new Map<string, string>();
-  for (const call of open) {
-    if (call.toolName !== "use_skill") continue;
-    loaded.set(
-      call.toolCallId,
-      await useSkill({ ...deps, ...job }, call.input),
-    );
-  }
-  return loaded;
-}
-
 /**
  * The results of the last step's calls, once all are settled; undefined while
  * a human still has to allow a call or answer a question.
@@ -179,7 +146,7 @@ async function settle(
   open: Pending[],
   answer: string | undefined,
 ): Promise<ModelMessage | undefined> {
-  const skills = await loadedSkills(deps, job, open);
+  const own = await ownResults(deps, job, open);
   const rows = callsByModelId(
     deps.db,
     job.runId,
@@ -191,7 +158,7 @@ async function settle(
     const value =
       call.toolName === "ask_user"
         ? answer
-        : (skills.get(call.toolCallId) ?? row?.resultText ?? undefined);
+        : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
     if (value === undefined) return undefined;
     content.push({
       type: "tool-result",
@@ -242,6 +209,8 @@ export async function runLoop(
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
+  // An interface shown beside other calls still ends up under the message.
+  let card: Card | undefined;
   for (let index = 0; index < maxSteps; index += 1) {
     const open = openCalls(steps);
     if (open.length > 0) {
@@ -267,9 +236,8 @@ export async function runLoop(
     });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
-    if (step.calls.length === 0) {
-      return { status: "done", usage, card: step.card };
-    }
+    card ??= step.card;
+    if (step.calls.length === 0) return { status: "done", usage, card };
     steps = [...steps, ...step.messages];
     saveSteps(deps.db, job.runId, steps);
     // A question keeps the words before it in its own message.

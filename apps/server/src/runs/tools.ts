@@ -17,17 +17,17 @@ import {
   computerToolNames,
   handleSchema,
   htmlMaxLength,
-  uiComponentSchema,
 } from "@chagent/shared";
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
-import { useSkillInput } from "../skills/use-skill.ts";
+import { listSkillsInput, useSkillInput } from "../skills/use-skill.ts";
 import {
   computerToolDescriptions,
   computerToolInputs,
   isComputerTool,
 } from "./computer-tools.ts";
+import { shownUi, showUiInput } from "./show-ui.ts";
 
 const degrees = z.number().int().min(0).max(359);
 
@@ -87,21 +87,6 @@ export const askUserInput = z.object({
   multiple: z.boolean().optional(),
 });
 
-const showUiInput = z.object({
-  title: z.string().min(1).max(120).optional(),
-  components: z
-    .array(uiComponentSchema)
-    .min(1)
-    .max(100)
-    .describe(
-      "Composants A2UI 1.0 à plat ; celui d’id « root » est la racine, les enfants sont désignés par leur id",
-    ),
-  data: z
-    .record(z.string(), z.unknown())
-    .optional()
-    .describe('Données de départ, lues par les liaisons {"@path": "/champ"}'),
-});
-
 const showHtmlInput = z.object({
   title: z.string().min(1).max(120).optional(),
   html: z
@@ -112,9 +97,6 @@ const showHtmlInput = z.object({
       "Le contenu de <body> : HTML, <style> et <script> ; pas de réseau, sauf scripts et styles de cdn.jsdelivr.net",
     ),
 });
-
-/** Beyond this, an interface is too big to keep in a message. */
-const uiMaxBytes = 64_000;
 
 const names = [
   "ask_choices",
@@ -154,6 +136,12 @@ const useSkill = {
   inputSchema: useSkillInput,
 };
 
+const listSkills = {
+  description:
+    "Liste les skills du workspace avec leur description. C’est le seul moyen de les consulter.",
+  inputSchema: listSkillsInput,
+};
+
 const askUser = {
   description:
     "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
@@ -180,6 +168,7 @@ export function toolsFor(header: AgentHeader, computersOnline: boolean) {
   return {
     ...agentTools,
     ask_user: askUser,
+    list_skills: listSkills,
     use_skill: useSkill,
     ...(withComputer ? computerTools() : {}),
   } satisfies Record<string, ToolSpec>;
@@ -198,7 +187,8 @@ export function cliToolSpecs(header: AgentHeader, computersOnline: boolean) {
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
-  return name === "ask_user" || name === "use_skill" || isComputerTool(name);
+  const inLoop = ["ask_user", "list_skills", "use_skill"];
+  return inLoop.includes(name) || isComputerTool(name);
 }
 
 const actions: Record<ToolName, AgentAction> = {
@@ -207,18 +197,6 @@ const actions: Record<ToolName, AgentAction> = {
   show_ui: "ui.show",
   show_html: "ui.show",
 };
-
-function uiCard(input: unknown): Card | undefined {
-  const parsed = showUiInput.safeParse(input);
-  if (!parsed.success) return undefined;
-  const card = cardSchema.safeParse({
-    kind: "ui",
-    ...parsed.data,
-    data: parsed.data.data ?? {},
-  });
-  if (!card.success) return undefined;
-  return JSON.stringify(card.data).length <= uiMaxBytes ? card.data : undefined;
-}
 
 function merged(current: AgentAppearance, change: unknown): AgentAppearance {
   const parsed: AppearanceChange = appearanceChangeSchema.parse(change ?? {});
@@ -244,7 +222,10 @@ export function cardFromCall(
     targetMemberId: agent.memberId,
   });
   if (verdict !== "allow") return undefined;
-  if (name === "show_ui") return uiCard(call.input);
+  if (name === "show_ui") {
+    const shown = shownUi(call.input);
+    return "card" in shown ? shown.card : undefined;
+  }
   if (name === "show_html") {
     const input = showHtmlInput.safeParse(call.input);
     return input.success ? { kind: "html", ...input.data } : undefined;
