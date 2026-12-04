@@ -1,5 +1,6 @@
 services:
   chagent:
+    image: chagent
     build: .
     restart: unless-stopped
     ports:
