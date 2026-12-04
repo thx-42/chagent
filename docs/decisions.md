@@ -619,3 +619,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `@ai-sdk/anthropic`, Messages) ; OpenRouter et Inception par la couche compatible OpenAI.
 - **Vérification de la clé** : OpenRouter et Inception donnent leur liste de modèles sans clé.
   La clé est essayée sur `/key` (OpenRouter) ou par un appel d'un jeton (Inception).
+
+## D-065 · Les CLI en ACP tournent dans le serveur, outils coupés (2026-12-04, tranche 3 bis)
+
+- **Contexte** : OpenBot laisse leurs outils aux CLI ; chez nous ils agiraient à côté du coffre.
+- **Décision** (Teo m'a laissé choisir) : comme Codex et Claude (D-036). Un CLI n'entre que si la
+  coupure de ses outils est prouvée sur le vrai binaire.
+- **Rejeté** : les lancer dans l'ordinateur de l'agent, qui pourrait alors lire leur connexion.

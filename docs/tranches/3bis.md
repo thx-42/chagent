@@ -18,13 +18,25 @@ et un agent ACP personnalisé ; des clés API en plus.
 - Plusieurs CLI ne peuvent pas être redistribués (Antigravity, Cursor, Copilot sauf inchangé) :
   OpenBot les télécharge à la demande, avec empreinte. Ils n'iraient pas dans l'image.
 
-## Question ouverte (à Teo) : où tournent ces CLI ?
+## Décision : dans le serveur, outils coupés (D-065)
 
-1. **Dans le serveur, outils coupés** (comme Codex et Claude, recommandé) : seuls entrent les CLI
-   dont la coupure est prouvée sur le vrai binaire. Certains resteront dehors.
-2. **Dans l'ordinateur de l'agent, outils gardés** (le plus proche d'OpenBot) : tous marchent,
-   mais l'agent peut lire la connexion de son fournisseur, et `authorize()` ne voit que les
-   demandes de permission du CLI. Contredit D-036 et les règles 3 et 4 d'`AGENTS.md`.
+### OpenCode : coupure prouvée (2026-12-04, binaire 2.4.3, `opencode acp`)
+
+Méthode, à rejouer pour chaque CLI : dossiers `HOME` et `XDG_*` temporaires, faux modèle
+compatible OpenAI sur la boucle locale qui note les outils reçus, faux serveur MCP `chagent`.
+Aucun compte ni crédit.
+
+| Règles de permission | Outils reçus par le modèle |
+|---|---|
+| aucune | `edit`, `glob`, `grep`, `question`, `read`, `shell`, `skill`, `subagent`, `webfetch`, `websearch`, `write`, `execute` |
+| `*` refusé | aucun (nos outils MCP disparaissent aussi) |
+| `*` refusé, `chagent_*` autorisé | `chagent_bash` seul |
+
+Pour le moteur : `mcpCapabilities.http` et `loadSession`/`resume` sont annoncés ; la
+configuration et le dossier de travail doivent être à nous (une config de projet peut ajouter des
+règles) ; tuer le groupe de processus (`opencode acp` lance `opencode serve --stdio`). Les règles
+ont été données sous les deux clés `permission` et `permissions` : à réduire à celle qui agit, et
+à couvrir par un test sur le vrai binaire.
 
 ## Parcours à tester (clés API)
 
@@ -42,5 +54,10 @@ ajoute encore des choses à `tranche-3` (D-061 à D-063) : à fusionner ici une 
 - [x] Clés API : OpenAI, Anthropic, OpenRouter, Inception (D-064). `pnpm check` passe ; pas essayé
   avec de vraies clés, `pnpm test:browser` pas relancé.
 
-**Prochaine action** : **attente de Teo** sur la question ci-dessus ; ensuite vérifier chaque CLI,
-puis proposition et maquette des abonnements.
+- [x] Teo : « fait le mieux » → option 1 (D-065).
+- [x] Coupure des outils prouvée pour OpenCode.
+
+**Prochaine action** : **attente de Teo** : quels abonnements il possède parmi Gemini, Copilot,
+Kimi, Grok, Cursor et les autres (on les vérifie et on les branche en premier). Ensuite : même
+preuve pour ceux-là, moteur ACP (`@agentclientprotocol/sdk`), écrans sur le modèle de ceux de
+Codex et Claude.
