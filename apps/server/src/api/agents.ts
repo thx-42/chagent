@@ -18,6 +18,7 @@ import {
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -87,6 +88,7 @@ async function memberRows(
       agentId: member.agentId,
       userHandle: user.handle,
       userDisplayName: user.name,
+      userImage: user.image,
       agentFilePath: agent.filePath,
     })
     .from(member)
@@ -104,6 +106,7 @@ async function toSidebarMember(row: {
   agentId: string | null;
   userHandle: string | null;
   userDisplayName: string | null;
+  userImage: string | null;
   agentFilePath: string | null;
 }): Promise<SidebarMember> {
   if (row.userId && row.userHandle && row.userDisplayName) {
@@ -112,6 +115,7 @@ async function toSidebarMember(row: {
       kind: "human",
       handle: row.userHandle,
       displayName: row.userDisplayName,
+      avatarUrl: toAvatarUrl(row.userImage),
     };
   }
   if (row.agentId && row.agentFilePath) {

@@ -7,18 +7,14 @@ import { asc, eq, getTableColumns } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { member, user, workspace } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
+import { member, workspace } from "../db/schema.ts";
+import { userProfile } from "../profile/avatar.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 const { createdAt: _, ...columns } = getTableColumns(workspace);
 
 function me(db: Database, userId: string): Me {
-  const account = db.select().from(user).where(eq(user.id, userId)).get();
-  if (!account) {
-    throw new AppError("UNAUTHENTICATED", "Connectez-vous pour continuer.");
-  }
   const workspaces = db
     .select(columns)
     .from(workspace)
@@ -26,8 +22,7 @@ function me(db: Database, userId: string): Me {
     .where(eq(member.userId, userId))
     .orderBy(asc(workspace.id))
     .all();
-  const { id, handle, name: displayName } = account;
-  return { user: { id, handle, displayName }, workspaces };
+  return { user: userProfile(db, userId), workspaces };
 }
 
 export function workspaceRoutes(db: Database) {

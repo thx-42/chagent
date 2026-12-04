@@ -15,12 +15,19 @@ export const workspaceSchema = z.object({
   timezone: z.string(),
 });
 
+export const updateProfileSchema = z.strictObject({
+  displayName: z.string().trim().min(1).max(64),
+});
+
+export const profileSchema = z.object({
+  id: z.string(),
+  handle: z.string(),
+  displayName: z.string(),
+  avatarUrl: z.string().nullable(),
+});
+
 export const meSchema = z.object({
-  user: z.object({
-    id: z.string(),
-    handle: z.string(),
-    displayName: z.string(),
-  }),
+  user: profileSchema,
   workspaces: z.array(workspaceSchema),
 });
 
@@ -29,5 +36,7 @@ function isTimeZone(value: string): boolean {
 }
 
 export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
+export type UpdateProfile = z.infer<typeof updateProfileSchema>;
+export type Profile = z.infer<typeof profileSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
 export type Me = z.infer<typeof meSchema>;

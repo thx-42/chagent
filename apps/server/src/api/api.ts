@@ -6,6 +6,7 @@ import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
 import { chatRoutes } from "./chat.ts";
+import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
@@ -27,6 +28,7 @@ export function apiRoutes(deps: ApiDeps) {
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
+    .route("/", profileRoutes(db, dataDir))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
     .route("/", runRoutes(db, runs))

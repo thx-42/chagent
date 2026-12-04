@@ -66,6 +66,7 @@ export const sidebarMemberSchema = z.object({
   kind: z.enum(["human", "agent"]),
   handle: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   agentId: z.string().optional(),
   appearance: agentAppearanceSchema.optional(),
   description: z.string().optional(),

@@ -217,3 +217,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : `streamdown` 2.8 (prévu par D-005), avec `skipHtml`.
 - **Coût** : le paquet principal du front passe à environ 530 Ko (165 Ko compressés). À découper
   si le chargement sur iPhone se révèle lent.
+
+## D-026 · Photos de profil : type lu dans les octets avec `file-type` (2026-12-04)
+- **Décision** : `file-type` (MIT) vérifie que les octets sont bien un PNG, JPEG ou WebP ; le
+  recadrage et la réduction se font dans le navigateur, le serveur limite à 512 Ko.
