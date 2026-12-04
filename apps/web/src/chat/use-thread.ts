@@ -3,13 +3,14 @@ import {
   runStartedSchema,
   type ThreadState,
   threadStateSchema,
+  type WorkspaceEvent,
   workspaceEventSchema,
   z,
 } from "@chagent/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";
-import { applyEvent } from "./thread-reducer.ts";
+import { applyEvent, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
 
@@ -26,6 +27,7 @@ function useWorkspaceEvents(
   threadId: string,
   cursorRef: { current: ThreadState | undefined },
   loaded: boolean,
+  receivedRef: { current: WorkspaceEvent[] },
 ) {
   const queryClient = useQueryClient();
   useEffect(() => {
@@ -37,6 +39,7 @@ function useWorkspaceEvents(
     source.onmessage = (message) => {
       const event = workspaceEventSchema.safeParse(JSON.parse(message.data));
       if (!event.success) return;
+      receivedRef.current.push(event.data);
       const current = queryClient.getQueryData<ThreadState>(key);
       if (current === undefined) return;
       const result = applyEvent(current, threadId, event.data);
@@ -48,7 +51,7 @@ function useWorkspaceEvents(
       }
     };
     return () => source.close();
-  }, [loaded, workspaceId, threadId, cursorRef, queryClient]);
+  }, [loaded, workspaceId, threadId, cursorRef, receivedRef, queryClient]);
 }
 
 function useMarkRead(lastMessageId: string | undefined, threadId: string) {
@@ -76,10 +79,17 @@ function useMarkRead(lastMessageId: string | undefined, threadId: string) {
  */
 export function useThread(workspaceId: string, threadId: string) {
   const queryClient = useQueryClient();
+  const receivedRef = useRef<WorkspaceEvent[]>([]);
   const query = useQuery({
     queryKey: threadKey(threadId),
-    queryFn: () =>
-      api(`/api/threads/${encoded(threadId)}/messages`, threadStateSchema),
+    queryFn: async () => {
+      const url = `/api/threads/${encoded(threadId)}/messages`;
+      const snapshot = await api(url, threadStateSchema);
+      receivedRef.current = receivedRef.current.filter(
+        (event) => event.seq > snapshot.cursor,
+      );
+      return catchUp(snapshot, threadId, receivedRef.current);
+    },
   });
 
   const cursorRef = useRef<ThreadState | undefined>(query.data);
@@ -89,6 +99,7 @@ export function useThread(workspaceId: string, threadId: string) {
     threadId,
     cursorRef,
     query.data !== undefined,
+    receivedRef,
   );
   useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 

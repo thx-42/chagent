@@ -1,6 +1,6 @@
 import type { ThreadState, WorkspaceEvent } from "@chagent/shared";
 import { expect, test } from "vitest";
-import { applyEvent } from "./thread-reducer.ts";
+import { applyEvent, catchUp } from "./thread-reducer.ts";
 
 const base: ThreadState = { messages: [], runs: [], cursor: 4 };
 const threadId = "t1";
@@ -110,4 +110,29 @@ test("marks every run ending and message creation as stale", () => {
   });
   expect(created.stale).toBe(true);
   expect(created.state.cursor).toBe(5);
+});
+
+const started: WorkspaceEvent = {
+  seq: 5,
+  type: "run.started",
+  payload: { runId: "r1", threadId, agentMemberId: "a1", model: "deepseek" },
+};
+const delta: WorkspaceEvent = {
+  seq: 6,
+  type: "run.text",
+  payload: { runId: "r1", threadId, delta: "Bon" },
+};
+
+test("keeps streamed text when a reload answers with an older snapshot", () => {
+  const reloaded = catchUp(base, threadId, [started, delta]);
+  expect(reloaded.cursor).toBe(6);
+  expect(reloaded.runs).toMatchObject([{ id: "r1", text: "Bon" }]);
+  const newer = { ...reloaded, cursor: 9 };
+  expect(catchUp(newer, threadId, [started, delta])).toEqual(newer);
+});
+
+test("does not duplicate a run the snapshot already lists", () => {
+  const listed = catchUp(base, threadId, [{ ...started, seq: 5 }]);
+  const again = apply({ ...started, seq: 8 }, listed);
+  expect(again.state.runs).toHaveLength(1);
 });

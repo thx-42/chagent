@@ -13,6 +13,17 @@ function replaceRun(
   };
 }
 
+/** The snapshot may already list a run whose start event is still to come. */
+function startRun(state: ThreadState, started: Run): ThreadState {
+  if (!state.runs.some((run) => run.id === started.id)) {
+    return { ...state, runs: [...state.runs, started] };
+  }
+  return replaceRun(state, started.id, (run) => ({
+    ...run,
+    model: started.model,
+  }));
+}
+
 function applyRunEvent(
   state: ThreadState,
   event: WorkspaceEvent,
@@ -20,22 +31,16 @@ function applyRunEvent(
   switch (event.type) {
     case "run.started":
       return {
-        state: {
-          ...state,
-          runs: [
-            ...state.runs,
-            {
-              id: event.payload.runId,
-              agentMemberId: event.payload.agentMemberId,
-              status: "running",
-              model: event.payload.model,
-              error: null,
-              usage: null,
-              startedAt: "",
-              text: "",
-            },
-          ],
-        },
+        state: startRun(state, {
+          id: event.payload.runId,
+          agentMemberId: event.payload.agentMemberId,
+          status: "running",
+          model: event.payload.model,
+          error: null,
+          usage: null,
+          startedAt: "",
+          text: "",
+        }),
         stale: false,
       };
     case "run.text":
@@ -85,4 +90,19 @@ export function applyEvent(
   if (event.type === "message.created") return { state: next, stale: true };
   if (event.type === "thread.created") return { state: next, stale: false };
   return applyRunEvent(next, event);
+}
+
+/**
+ * Replays on a freshly loaded snapshot the events the stream delivered while it
+ * was in flight: the stream never sends them twice.
+ */
+export function catchUp(
+  snapshot: ThreadState,
+  threadId: string,
+  received: readonly WorkspaceEvent[],
+): ThreadState {
+  return received.reduce(
+    (state, event) => applyEvent(state, threadId, event).state,
+    snapshot,
+  );
 }

@@ -20,9 +20,9 @@ export async function editsTheProfile(world: World): Promise<void> {
   await picture.waitFor();
   const before = await picture.getAttribute("src");
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
-  await page.waitForFunction(
-    `document.querySelector('img[alt="Avatar de Théo"]')?.getAttribute("src") !== ${JSON.stringify(before)}`,
-  );
+  await page
+    .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
+    .waitFor();
   await button(page, "Sombre").click();
   await page.reload();
   await page.locator('html[data-theme="dark"]').waitFor();
