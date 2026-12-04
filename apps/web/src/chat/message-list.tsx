@@ -1,65 +1,11 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { ModelLabel } from "../models/model-label.tsx";
-import { Badge } from "../ui/badge.tsx";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
+import { MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { ToolLine } from "./tool-line.tsx";
-
-const timeFormat = new Intl.DateTimeFormat("fr-FR", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-function timeOf(iso: string): string | undefined {
-  if (iso.length === 0) return undefined;
-  const date = new Date(iso);
-  return Number.isNaN(date.valueOf()) ? undefined : timeFormat.format(date);
-}
-
-function runTitle(run: Run | undefined): string | undefined {
-  if (run === undefined) return undefined;
-  const used = run.usage;
-  const tokens =
-    used === null
-      ? ""
-      : ` · ${used.inputTokens ?? 0} jetons d’entrée, ${used.outputTokens ?? 0} de sortie`;
-  return `${run.model}${tokens}`;
-}
-
-function Byline({
-  member,
-  run,
-  at,
-}: {
-  member: SidebarMember | undefined;
-  run?: Run | undefined;
-  at?: string | undefined;
-}) {
-  const agent = member?.kind === "agent";
-  const time = at === undefined ? undefined : timeOf(at);
-  return (
-    <header className="mb-1 flex flex-wrap items-center gap-2">
-      <strong className={agent ? "text-accent" : "text-human"}>
-        {member?.displayName ?? "Membre inconnu"}
-      </strong>
-      {agent ? <Badge variant="agent">AGENT</Badge> : null}
-      {run === undefined ? null : (
-        <span className="text-xs text-muted" title={runTitle(run)}>
-          <ModelLabel model={run.model} />
-        </span>
-      )}
-      {time === undefined ? null : (
-        <time className="text-xs text-muted" dateTime={at}>
-          {time}
-        </time>
-      )}
-    </header>
-  );
-}
 
 export function Markdown({
   text,
@@ -92,29 +38,33 @@ function RunMessage({
   member,
   retryable,
   onRetry,
+  continued,
 }: {
   run: Run;
   member: SidebarMember | undefined;
   retryable: boolean;
   onRetry: Retry;
+  continued: boolean;
 }) {
   const streaming = run.status === "running";
   return (
-    <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-      <MemberAvatar member={member} size={32} writing={streaming} />
-      <div className="min-w-0">
-        <Byline member={member} run={run} at={run.startedAt} />
-        {run.text.length === 0 ? null : (
-          <Markdown text={run.text} streaming={streaming} />
-        )}
-        <RunNotice
-          run={run}
-          retryable={retryable}
-          onRetry={onRetry}
-          agentId={member?.agentId}
-        />
-      </div>
-    </article>
+    <MessageFrame
+      member={member}
+      run={run}
+      at={run.startedAt}
+      continued={continued}
+      writing={streaming}
+    >
+      {run.text.length === 0 ? null : (
+        <Markdown text={run.text} streaming={streaming} />
+      )}
+      <RunNotice
+        run={run}
+        retryable={retryable}
+        onRetry={onRetry}
+        agentId={member?.agentId}
+      />
+    </MessageFrame>
   );
 }
 
@@ -125,6 +75,7 @@ function MessageRow({
   retryable,
   onRetry,
   cards,
+  continued,
 }: {
   message: Message;
   member: SidebarMember | undefined;
@@ -132,42 +83,49 @@ function MessageRow({
   retryable: boolean;
   onRetry: Retry;
   cards: CardActions;
+  continued: boolean;
 }) {
   return (
-    <article
-      className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
+    <MessageFrame
+      member={member}
+      run={run}
+      at={message.createdAt}
+      continued={continued}
       title={runTitle(run)}
     >
-      <MemberAvatar member={member} size={32} />
-      <div className="min-w-0">
-        <Byline member={member} run={run} at={message.createdAt} />
-        {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
-        <MessageFiles ids={message.mentions.files} />
-        {message.card ? (
-          <CardView
-            card={message.card}
-            context={{
-              ...cards,
-              agentId: member?.agentId,
-              currentHandle: member?.handle ?? "",
-              messageId: message.id,
-            }}
-          />
-        ) : null}
-        {run === undefined ? null : (
-          <RunNotice
-            run={run}
-            retryable={retryable}
-            onRetry={onRetry}
-            agentId={member?.agentId}
-          />
-        )}
-      </div>
-    </article>
+      {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
+      <MessageFiles ids={message.mentions.files} />
+      {message.card ? (
+        <CardView
+          card={message.card}
+          context={{
+            ...cards,
+            agentId: member?.agentId,
+            currentHandle: member?.handle ?? "",
+            messageId: message.id,
+          }}
+        />
+      ) : null}
+      {run === undefined ? null : (
+        <RunNotice
+          run={run}
+          retryable={retryable}
+          onRetry={onRetry}
+          agentId={member?.agentId}
+        />
+      )}
+    </MessageFrame>
   );
 }
 
-type ThreadItem = { at: string; key: string; node: ReactNode };
+type ThreadItem = {
+  at: string;
+  key: string;
+  /** The turn it belongs to; a human's message has none. */
+  runId: string | null;
+  /** `continued` when the same turn is just above. */
+  render: (continued: boolean) => ReactNode;
+};
 
 function threadItems(
   messages: readonly Message[],
@@ -191,7 +149,8 @@ function threadItems(
     ...messages.map((message) => ({
       at: message.createdAt,
       key: `message-${message.id}`,
-      node: (
+      runId: message.runId,
+      render: (continued: boolean) => (
         <MessageRow
           message={message}
           member={membersById.get(message.authorMemberId)}
@@ -199,14 +158,29 @@ function threadItems(
           retryable={message.runId === latest}
           onRetry={onRetry}
           cards={cards}
+          continued={continued}
         />
       ),
     })),
-    ...toolCalls.map((call) => ({
-      at: call.startedAt,
-      key: `tool-${call.id}`,
-      node: <ToolLine call={call} />,
-    })),
+    ...toolCalls.map((call) => {
+      const run = runsById.get(call.runId);
+      const member = run && membersById.get(run.agentMemberId);
+      return {
+        at: call.startedAt,
+        key: `tool-${call.id}`,
+        runId: call.runId,
+        render: (continued: boolean) => (
+          <MessageFrame
+            member={member}
+            run={run}
+            at={call.startedAt}
+            continued={continued}
+          >
+            <ToolLine call={call} />
+          </MessageFrame>
+        ),
+      };
+    }),
     ...pending.map((run) => ({
       // Text being written is always the newest thing in the thread.
       at:
@@ -214,12 +188,14 @@ function threadItems(
           ? "9999"
           : run.startedAt,
       key: `run-${run.id}`,
-      node: (
+      runId: run.id,
+      render: (continued: boolean) => (
         <RunMessage
           run={run}
           member={membersById.get(run.agentMemberId)}
           retryable={run.id === latest}
           onRetry={onRetry}
+          continued={continued}
         />
       ),
     })),
@@ -260,8 +236,12 @@ export function MessageList({
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      {items.map((item) => (
-        <Fragment key={item.key}>{item.node}</Fragment>
+      {items.map((item, index) => (
+        <Fragment key={item.key}>
+          {item.render(
+            item.runId !== null && items[index - 1]?.runId === item.runId,
+          )}
+        </Fragment>
       ))}
     </div>
   );

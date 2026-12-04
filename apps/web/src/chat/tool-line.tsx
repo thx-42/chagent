@@ -30,7 +30,7 @@ export function ToolLine({ call }: { call: ToolCall }) {
   const mark = marks[call.status];
   const took = duration(call);
   return (
-    <details className="ml-11 rounded-sm border border-line bg-surface">
+    <details className="rounded-sm border border-line bg-surface">
       <summary className="flex cursor-pointer items-center gap-2 px-3 py-2">
         <span className={mark.tone} role="img" aria-label={mark.label}>
           {mark.sign}
