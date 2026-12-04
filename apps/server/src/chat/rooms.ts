@@ -11,6 +11,8 @@ import { newId } from "../db/id.ts";
 import { channel, member, roomCategory, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
+import { inChannel } from "./access.ts";
+import { roomMemberIds, setRoomMembers } from "./room-members.ts";
 import { reordered } from "./room-order.ts";
 
 type Row = typeof channel.$inferSelect;
@@ -23,7 +25,10 @@ function roomFor(db: Database, userId: string, id: string): Row {
     .where(and(eq(channel.id, id), eq(channel.kind, "room")))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "Salon introuvable.");
-  requireMember(db, userId, row.workspaceId);
+  const reader = requireMember(db, userId, row.workspaceId);
+  if (!inChannel(db, row, reader.id)) {
+    throw new AppError("NOT_FOUND", "Salon introuvable.");
+  }
   return row;
 }
 
@@ -108,7 +113,7 @@ export function createRoom(
   workspaceId: string,
   input: CreateRoom,
 ): CreatedRoom {
-  requireMember(db, userId, workspaceId);
+  const author = requireMember(db, userId, workspaceId);
   assertCategory(db, workspaceId, input.categoryId);
   assertAgent(db, workspaceId, input.principalAgentMemberId);
   const id = newId();
@@ -131,10 +136,19 @@ export function createRoom(
         channelId: id,
         title: "Discussion",
         isMain: true,
-        createdByMemberId: requireMember(db, userId, workspaceId).id,
+        createdByMemberId: author.id,
         createdAt: new Date(),
       })
       .run();
+    setRoomMembers(
+      db,
+      { id, workspaceId },
+      {
+        memberIds: input.memberIds ?? null,
+        authorId: author.id,
+        principalId: input.principalAgentMemberId,
+      },
+    );
     return { id, threadId };
   });
 }
@@ -143,13 +157,32 @@ export function editRoom(
   db: Database,
   userId: string,
   id: string,
-  { name, description }: EditRoom,
+  { name, description, memberIds, principalAgentMemberId }: EditRoom,
 ): string {
   const room = roomFor(db, userId, id);
-  db.update(channel)
-    .set({ name, ...(description !== undefined && { description }) })
-    .where(eq(channel.id, id))
-    .run();
+  const { workspaceId } = room;
+  const principalId = principalAgentMemberId ?? room.principalAgentMemberId;
+  if (principalAgentMemberId !== undefined) {
+    assertAgent(db, workspaceId, principalAgentMemberId);
+  }
+  db.transaction(() => {
+    db.update(channel)
+      .set({
+        name,
+        principalAgentMemberId: principalId,
+        ...(description !== undefined && { description }),
+      })
+      .where(eq(channel.id, id))
+      .run();
+    // A new answering agent must also be in an already restricted room.
+    const current = room.restricted ? roomMemberIds(db, id) : null;
+    const wanted = memberIds === undefined ? current : memberIds;
+    setRoomMembers(db, room, {
+      memberIds: wanted,
+      authorId: requireMember(db, userId, workspaceId).id,
+      principalId,
+    });
+  });
   return room.workspaceId;
 }
 

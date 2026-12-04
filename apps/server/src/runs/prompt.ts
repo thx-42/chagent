@@ -1,6 +1,7 @@
 import type { AgentFile, SkillSummary } from "@chagent/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
+import { allowedIn } from "../chat/access.ts";
 import { readCard } from "../chat/card.ts";
 import { contextMessages } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
@@ -54,10 +55,14 @@ export function instructions(
   context: ReturnType<typeof threadContext>,
   file: AgentFile,
   handles: Handles,
-  skills: SkillSummary[] = [],
+  skills: SkillSummary[],
+  /** The members who are in this channel. */
+  present: string[],
 ): string {
   const { workspace: space, channel: room, thread: topic } = context;
-  const members = [...handles.values()]
+  const members = [...handles]
+    .filter(([id]) => present.includes(id))
+    .map(([, entry]) => entry)
     .map(({ handle, kind }) => `@${handle} (${kind})`)
     .join(", ");
   const place =
@@ -159,7 +164,13 @@ export function buildPrompt(
     messages.push({ role: "user", content: "(Reprends ta réponse.)" });
   }
   return {
-    instructions: instructions(context, input.file, handles, input.skills),
+    instructions: instructions(
+      context,
+      input.file,
+      handles,
+      input.skills ?? [],
+      allowedIn(db, input.threadId, [...handles.keys()]),
+    ),
     messages,
   };
 }

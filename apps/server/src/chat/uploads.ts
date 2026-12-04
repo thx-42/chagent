@@ -8,6 +8,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { upload } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { readsFile, threadPlace } from "./access.ts";
 import { threadMember } from "./threads.ts";
 
 type Row = typeof upload.$inferSelect;
@@ -80,6 +81,13 @@ export async function saveUpload(
   },
 ): Promise<Upload> {
   const sender = threadMember(db, input.userId, input.threadId);
+  // A file outlives its thread: a temporary one takes none.
+  if (threadPlace(db, input.threadId)?.thread.temporary) {
+    throw new AppError(
+      "MENTION_INVALID",
+      "Un fil temporaire ne prend pas de fichier.",
+    );
+  }
   const row: Row = {
     id: newId(),
     workspaceId: sender.workspaceId,
@@ -104,7 +112,7 @@ export function listUploads(
   workspaceId: string,
   query = "",
 ): Upload[] {
-  requireMember(db, userId, workspaceId);
+  const reader = requireMember(db, userId, workspaceId);
   const filter = query.trim()
     ? and(
         eq(upload.workspaceId, workspaceId),
@@ -118,6 +126,7 @@ export function listUploads(
     .orderBy(desc(upload.createdAt))
     .limit(50)
     .all()
+    .filter((row) => readsFile(db, row, reader.id))
     .map(summary);
 }
 
@@ -129,26 +138,31 @@ export async function readUpload(
 ): Promise<{ file: Upload; bytes: Buffer }> {
   const row = db.select().from(upload).where(eq(upload.id, input.id)).get();
   if (!row) throw new AppError("NOT_FOUND", "Fichier introuvable.");
-  requireMember(db, input.userId, row.workspaceId);
+  const reader = requireMember(db, input.userId, row.workspaceId);
+  if (!readsFile(db, row, reader.id)) {
+    throw new AppError("NOT_FOUND", "Fichier introuvable.");
+  }
   return {
     file: summary(row),
     bytes: await readFile(uploadPath(dataDir, row)),
   };
 }
 
-/** Checks that every named file belongs to the workspace (D-048). */
+/** Checks that the author may read every file they name (D-048). */
 export function checkUploads(
   db: Database,
-  workspaceId: string,
+  author: { id: string; workspaceId: string },
   ids: string[],
 ): void {
+  const { workspaceId } = author;
   const unique = [...new Set(ids)];
   if (unique.length === 0) return;
   const found = db
-    .select({ id: upload.id })
+    .select({ threadId: upload.threadId })
     .from(upload)
     .where(and(eq(upload.workspaceId, workspaceId), inArray(upload.id, unique)))
-    .all();
+    .all()
+    .filter((row) => readsFile(db, row, author.id));
   if (found.length !== unique.length) {
     throw new AppError(
       "MENTION_INVALID",

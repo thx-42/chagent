@@ -1,11 +1,13 @@
+import type { WorkspaceEvent } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { streamSSE } from "hono/streaming";
+import { readsThread, threadPlace } from "../chat/access.ts";
+import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { lastSeq, readEvents } from "../runs/journal.ts";
-import { threadContext } from "../runs/prompt.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 
@@ -16,7 +18,7 @@ const streamLifetimeMs = 5 * 60_000;
 function assertRunAccess(db: Database, userId: string, runId: string): void {
   const row = db.select().from(run).where(eq(run.id, runId)).get();
   if (!row) throw new AppError("NOT_FOUND", "Réponse introuvable.");
-  requireMember(db, userId, threadContext(db, row.threadId).workspace.id);
+  threadMember(db, userId, row.threadId);
 }
 
 function startingPoint(context: Context, fallback: number): number {
@@ -34,6 +36,12 @@ function eventStream(
   runs: RunService,
   workspaceId: string,
 ) {
+  const reader = requireMember(db, context.var.userId, workspaceId).id;
+  const readable = (entry: WorkspaceEvent) => {
+    if (!("threadId" in entry.payload)) return true;
+    const place = threadPlace(db, entry.payload.threadId);
+    return place !== undefined && readsThread(db, place, reader);
+  };
   let cursor = startingPoint(context, lastSeq(db, workspaceId));
   return streamSSE(context, async (stream) => {
     const closed = new AbortController();
@@ -44,6 +52,7 @@ function eventStream(
       const events = readEvents(db, workspaceId, cursor);
       for (const entry of events) {
         cursor = entry.seq;
+        if (!readable(entry)) continue;
         await stream.writeSSE({
           id: String(entry.seq),
           data: JSON.stringify(entry),

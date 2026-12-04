@@ -1,4 +1,5 @@
 import type { AgentFile, SkillSummary } from "@chagent/shared";
+import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import {
   instructions,
@@ -89,7 +90,13 @@ export function cliPrompt(
     text =
       lines.length === 0 ? openingLine(input.file) : "(Reprends ta réponse.)";
   return {
-    instructions: instructions(context, input.file, handles, input.skills),
+    instructions: instructions(
+      context,
+      input.file,
+      handles,
+      input.skills ?? [],
+      allowedIn(db, input.threadId, [...handles.keys()]),
+    ),
     text,
     seen: lines.at(-1)?.id ?? seen,
   };

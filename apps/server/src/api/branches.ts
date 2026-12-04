@@ -8,9 +8,11 @@ import {
   deleteMessage,
   deleteThread,
   forkMessage,
+  keepAlive,
   newThread,
   openThread,
   renameThread,
+  temporaryThread,
 } from "../chat/branch.ts";
 import type { Database } from "../db/database.ts";
 import { threadContext } from "../runs/prompt.ts";
@@ -33,6 +35,16 @@ export function branchRoutes(db: Database, runs: RunService) {
       const created = newThread(db, userId, context.req.param("id"), title);
       runs.signals.notify(threadContext(db, created.id).workspace.id);
       return context.json(created, 201);
+    })
+    .post("/threads/:id/temporary", (context) => {
+      const { userId } = context.var;
+      const created = temporaryThread(db, userId, context.req.param("id"));
+      runs.signals.notify(threadContext(db, created.id).workspace.id);
+      return context.json(created, 201);
+    })
+    .post("/threads/:id/alive", (context) => {
+      keepAlive(db, context.var.userId, context.req.param("id"));
+      return context.body(null, 204);
     })
     .post("/messages/:id/fork", jsonBody(forkMessageSchema), (context) => {
       const forked = forkMessage(db, runs, {

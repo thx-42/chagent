@@ -6,6 +6,7 @@ import {
   toolDecisionSchema,
 } from "@chagent/shared";
 import { Hono } from "hono";
+import { allowedIn } from "../chat/access.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
@@ -13,6 +14,7 @@ import { postMessage } from "../chat/post-message.ts";
 import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
 import { threadState } from "../runs/state.ts";
 import type { SessionEnv } from "./session.ts";
@@ -29,7 +31,13 @@ function postHumanMessage(
   const agents = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
-  if (mentions) checkUploads(db, author.workspaceId, mentions.files);
+  if (mentions) checkUploads(db, author, mentions.files);
+  if (allowedIn(db, threadId, agents).length !== agents.length) {
+    throw new AppError(
+      "MENTION_INVALID",
+      "Un agent nommé n’a pas accès à ce salon. Ajoute-le dans « Modifier » ou retire la mention.",
+    );
+  }
   const posted = postMessage(db, {
     threadId,
     authorMemberId: author.id,

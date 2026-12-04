@@ -33,6 +33,7 @@ export function Composer({
   suggest,
   onCommand,
   onNewThread,
+  onTemporary,
 }: {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
@@ -50,11 +51,14 @@ export function Composer({
   onCommand?: ((command: "usage" | "stats") => void) | undefined;
   /** `/new`; absent where no thread can be opened. */
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
+  /** `/temp`; absent where no thread can be opened. */
+  onTemporary?: (() => Promise<void>) | undefined;
 }) {
   const draft = useDraft(choices, onSend);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
     onNewThread,
+    onTemporary,
   });
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
@@ -200,7 +204,11 @@ function useInput(
   {
     onCommand,
     onNewThread,
-  }: Pick<Parameters<typeof Composer>[0], "onCommand" | "onNewThread">,
+    onTemporary,
+  }: Pick<
+    Parameters<typeof Composer>[0],
+    "onCommand" | "onNewThread" | "onTemporary"
+  >,
 ) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState(0);
@@ -218,10 +226,10 @@ function useInput(
     },
   });
   /** The typed command stays until the thread exists. */
-  async function open(title: string | undefined): Promise<void> {
+  async function open(create: () => Promise<void>): Promise<void> {
     draft.setError(undefined);
     try {
-      await onNewThread?.(title);
+      await create();
       draft.setText("");
     } catch (failure) {
       draft.setError(
@@ -234,7 +242,11 @@ function useInput(
   function submit(): void {
     const created = newThreadCommand(draft.text);
     if (created && onNewThread) {
-      void open(created.title);
+      void open(() => onNewThread(created.title));
+      return;
+    }
+    if (draft.text.trim() === "/temp" && onTemporary) {
+      void open(onTemporary);
       return;
     }
     const command = localCommand(draft.text);

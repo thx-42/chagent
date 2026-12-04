@@ -9,7 +9,9 @@ import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
+import { presentIn } from "./present.ts";
 import { useSidebar } from "./queries.ts";
+import { useTemporaryThread } from "./temporary.ts";
 
 type ScreenAgent = { id: string; name: string };
 
@@ -44,6 +46,8 @@ function AgentConversation({
   title: string;
   subtitle: string;
   members: SidebarMember[];
+  present: SidebarMember[];
+  temporary: boolean;
 }) {
   const navigate = useNavigate();
   const open = agents.find((agent) => agent.id === screen);
@@ -112,13 +116,13 @@ export function ThreadView({
   const dmAgent = agents.data?.agents.find(
     (candidate) => candidate.id === dm?.agentId,
   );
-  const { title, subtitle } = heading(
-    room,
-    thread,
-    dmAgent?.name,
-    dm?.threads.find((entry) => entry.id === threadId),
-  );
+  const dmThread = dm?.threads.find((entry) => entry.id === threadId);
+  const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
   const { ecran } = useSearch({ strict: false });
+  const temporary =
+    (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
+  useTemporaryThread(workspaceId, threadId, temporary);
+  const present = presentIn(room, data?.members ?? []);
   const loaded = data !== undefined && dms.data !== undefined;
 
   if (loaded && room === undefined && dm === undefined) {
@@ -158,7 +162,9 @@ export function ThreadView({
           key={threadId}
           screen={ecran}
           subtitle={subtitle}
-          agents={screenAgents(dmAgent, data?.members ?? [])}
+          agents={screenAgents(dmAgent, present)}
+          present={present}
+          temporary={temporary}
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}

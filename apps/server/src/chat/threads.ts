@@ -2,38 +2,29 @@ import type { Message, ThreadState } from "@chagent/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
-import {
-  channel,
-  type member,
-  message,
-  readMarker,
-  thread,
-} from "../db/schema.ts";
+import { type member, message, readMarker, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { readsThread, threadPlace } from "./access.ts";
 import { readCard } from "./card.ts";
 import { inheritedMessages } from "./lineage.ts";
 import { readMentions } from "./mentions.ts";
 
-function workspaceForThread(db: Database, threadId: string): string {
-  const row = db
-    .select({ workspaceId: channel.workspaceId })
-    .from(thread)
-    .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(eq(thread.id, threadId))
-    .get();
-  if (!row) {
-    throw new AppError("NOT_FOUND", "Fil introuvable.");
-  }
-  return row.workspaceId;
-}
-
-/** The user's membership of a thread's workspace, or NOT_FOUND. */
+/** The user's membership of a thread's workspace, if they may read it. */
 export function threadMember(
   db: Database,
   userId: string,
   threadId: string,
 ): typeof member.$inferSelect {
-  return requireMember(db, userId, workspaceForThread(db, threadId));
+  const place = threadPlace(db, threadId);
+  if (!place) {
+    throw new AppError("NOT_FOUND", "Fil introuvable.");
+  }
+  const found = requireMember(db, userId, place.channel.workspaceId);
+  // Outsiders learn nothing: a thread they may not read does not exist.
+  if (!readsThread(db, place, found.id)) {
+    throw new AppError("NOT_FOUND", "Fil introuvable.");
+  }
+  return found;
 }
 
 function toMessage(row: typeof message.$inferSelect): Message {

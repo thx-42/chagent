@@ -26,7 +26,9 @@ export function RoomDialog({
   switch (request.kind) {
     case "edit": {
       const room = sidebar.rooms.find((entry) => entry.id === request.roomId);
-      return room ? <EditRoomDialog {...common} room={room} /> : null;
+      return room ? (
+        <EditRoomDialog {...common} room={room} members={sidebar.members} />
+      ) : null;
     }
     case "room":
       return <NewRoomDialog {...common} categoryId={request.categoryId} />;

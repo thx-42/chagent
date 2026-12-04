@@ -47,6 +47,8 @@ export async function managesRooms(world: World): Promise<void> {
   await choose(page, "Créer", "Nouvelle catégorie de salon");
   await name(page, "Nom de la catégorie", "Voyages", "Créer la catégorie");
   await choose(page, "Actions de la catégorie Voyages", "Nouveau salon ici");
+  await page.getByLabel("Salon privé : choisir qui y a accès").check();
+  await shot(page, "19-salon-prive");
   await name(page, "Nom du salon", "japon", "Créer le salon");
   await inside("japon").waitFor();
   await page.waitForURL(/\/t\//);

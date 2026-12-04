@@ -68,6 +68,10 @@ async function openThread(
     {
       ...settings,
       developerInstructions: prompt.instructions,
+      // Codex writes nothing of a temporary conversation to disk.
+      ...(threadContext(deps.db, job.threadId).thread.temporary && {
+        ephemeral: true,
+      }),
       dynamicTools: tools.map((spec) => ({ type: "function", ...spec })),
     },
     threadOpened,
@@ -121,12 +125,15 @@ export async function runCodex(
       providerId: source.id,
       answer,
     });
-    saveSession(deps.db, job, {
-      providerId: source.id,
-      toolsKey: opened.toolsKey,
-      sessionId: opened.threadId,
-      seen: opened.prompt.seen,
-    });
+    // A temporary conversation is never resumed: it starts from a recap.
+    if (!threadContext(deps.db, job.threadId).thread.temporary) {
+      saveSession(deps.db, job, {
+        providerId: source.id,
+        toolsKey: opened.toolsKey,
+        sessionId: opened.threadId,
+        seen: opened.prompt.seen,
+      });
+    }
     const turn: CliTurn = { job, header: file.header, signal };
     const text = opened.prompt.text;
     const effort = effortFor(file.header, [{ role: "user", content: text }]);

@@ -1,8 +1,8 @@
 import type { ToolDecision } from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
-import { requireMember } from "../api/session.ts";
 import { readCard } from "../chat/card.ts";
+import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -79,7 +79,7 @@ export async function decide(
   const row = callOf(db, input.toolCallId);
   if (!row) throw new AppError("NOT_FOUND", "Action introuvable.");
   const job = jobOf(db, row.runId);
-  requireMember(db, input.userId, threadContext(db, job.threadId).workspace.id);
+  threadMember(db, input.userId, job.threadId);
   const { decision, reason } = input.decision;
   const allow = decision !== "deny";
   if (decision === "always") await grantFullAccess(db, job.agentMemberId);
@@ -122,7 +122,7 @@ export async function skipQuestion(
   resume: Resume,
 ): Promise<string> {
   const context = threadContext(db, input.threadId);
-  requireMember(db, input.userId, context.workspace.id);
+  threadMember(db, input.userId, input.threadId);
   const last = db
     .select()
     .from(message)

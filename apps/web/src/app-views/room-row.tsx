@@ -98,14 +98,16 @@ export function RoomRow({
         </div>
       </RightClickMenu>
       <ul className="flex flex-col gap-0.5 pl-4">
-        {room.threads.map((thread) => (
-          <ThreadRow
-            key={thread.id}
-            workspaceId={workspaceId}
-            thread={thread}
-            actions={actions}
-          />
-        ))}
+        {room.threads
+          .filter((thread) => !thread.temporary)
+          .map((thread) => (
+            <ThreadRow
+              key={thread.id}
+              workspaceId={workspaceId}
+              thread={thread}
+              actions={actions}
+            />
+          ))}
       </ul>
     </li>
   );

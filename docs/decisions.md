@@ -571,3 +571,22 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Markdown** : seul un `Text` (body) le rend ; titres, libellés, onglets et légendes sont
   dépouillés de leurs marques.
 - **Écran d'un agent** : seulement par clic droit sur l'agent.
+
+## D-061 · Salons privés (2026-12-04, tranche 3)
+
+- **Choix** : un salon est ouvert à tous (arrivants compris) ou « privé » avec une liste
+  (`channel_member`) d'agents et d'humains ; l'auteur et l'agent qui répond y sont toujours.
+- **Appliqué côté serveur** : conversation, fils, fichiers envoyés, flux d'événements, décisions
+  et runs passent par le même contrôle ; hors liste, le salon n'existe pas. Un agent hors liste
+  n'est ni réveillé ni cité dans les consignes. Les messages privés ne sont qu'à leurs deux membres.
+- **Limite** : l'instance n'a qu'un compte humain ; les invitations ne sont pas construites.
+
+## D-062 · Fils temporaires (2026-12-04, tranche 3)
+
+- **Choix** : `/temp` ou clic droit sur le salon. Jamais listé, lisible par son auteur seul,
+  effacé (messages, réponses, actions, événements) quand on le quitte : autre page, rechargement,
+  onglet fermé. Filet : sans nouvelle depuis 5 min, ou au redémarrage, le serveur l'efface.
+- **CLI** : aucune session gardée ; Codex en `ephemeral`, Claude en `persistSession: false`.
+- **Interdits** : joindre un fichier, forker ou ouvrir un fil depuis ses messages.
+- **Ce qui reste** : ce que l'agent a fait sur son ordinateur, ce que le fournisseur du modèle
+  garde selon ses règles ; la base n'est pas purgée au niveau disque.

@@ -86,3 +86,10 @@ export const passkey = sqliteTable(
   },
   (table) => [index("passkey_user_id_index").on(table.userId)],
 );
+
+export const setupToken = sqliteTable("setup_token", {
+  tokenHash: text("token_hash").primaryKey(),
+  purpose: text("purpose").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+});

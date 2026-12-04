@@ -1,5 +1,6 @@
 import { subscriptionPresetSchema } from "@chagent/shared";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import { allowedIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
@@ -39,6 +40,73 @@ async function cancelRun(
   signals.notify(job.workspaceId);
 }
 
+/** Stops whatever replies a thread still has open. */
+async function stopThread(
+  deps: RunServiceDeps,
+  queue: Queue,
+  signals: ReturnType<typeof createSignals>,
+  threadId: string,
+): Promise<void> {
+  const open = deps.db
+    .select({ id: run.id })
+    .from(run)
+    .where(
+      and(
+        eq(run.threadId, threadId),
+        inArray(run.status, ["running", "waiting"]),
+      ),
+    )
+    .all();
+  for (const { id } of open) await cancelRun(deps, queue, signals, id);
+}
+
+/** An agent removed from a room cannot be made to answer there again. */
+function assertStillThere(
+  db: RunServiceDeps["db"],
+  { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
+): void {
+  if (allowedIn(db, threadId, [agentMemberId]).length === 0) {
+    throw new AppError(
+      "RUN_NOT_RETRYABLE",
+      "Cet agent n’a plus accès à ce salon.",
+    );
+  }
+}
+
+/**
+ * At startup: runs left running by a stopped server are interrupted, and so
+ * are the calls they were running. Waiting runs keep waiting.
+ */
+function recover(deps: RunServiceDeps, queue: Queue): void {
+  const orphans = deps.db
+    .select({ id: run.id, status: run.status, preset: provider.preset })
+    .from(run)
+    .leftJoin(provider, eq(provider.id, run.providerId))
+    .where(inArray(run.status, ["running", "waiting"]))
+    .all();
+  for (const { id, status, preset } of orphans) {
+    const job = jobOf(deps.db, id);
+    if (queue.runningIn(job.threadId) === id) continue;
+    interruptCalls(deps.db, id);
+    // A CLI turn died with the server: the human's answer opens a new one.
+    if (
+      status === "waiting" &&
+      subscriptionPresetSchema.safeParse(preset).success
+    ) {
+      continue;
+    }
+    if (status === "waiting") {
+      // A call allowed just before the restart ended in error: go on.
+      queue.resume(id);
+      continue;
+    }
+    finishRun(deps.db, job, {
+      status: "interrupted",
+      error: "La réponse a été interrompue par un redémarrage.",
+    });
+  }
+}
+
 export function createRunService(deps: RunServiceDeps) {
   const signals = createSignals();
   const execution: ExecuteDeps = {
@@ -68,9 +136,12 @@ export function createRunService(deps: RunServiceDeps) {
       signals.notify(await skipQuestion(deps.db, input, queue.resume));
     },
     idle: queue.idle,
+    stopThread: (threadId: string) =>
+      stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
     retry(runId: string): string {
       const previous = jobOf(deps.db, runId);
+      assertStillThere(deps.db, previous);
       if (queue.runningIn(previous.threadId) || previous.status === "done") {
         throw new AppError(
           "RUN_NOT_RETRYABLE",
@@ -79,39 +150,7 @@ export function createRunService(deps: RunServiceDeps) {
       }
       return queue.start(previous.threadId, previous.agentMemberId);
     },
-    /**
-     * At startup: runs left running by a stopped server are interrupted, and
-     * so are the calls they were running. Waiting runs keep waiting.
-     */
-    recover(): void {
-      const orphans = deps.db
-        .select({ id: run.id, status: run.status, preset: provider.preset })
-        .from(run)
-        .leftJoin(provider, eq(provider.id, run.providerId))
-        .where(inArray(run.status, ["running", "waiting"]))
-        .all();
-      for (const { id, status, preset } of orphans) {
-        const job = jobOf(deps.db, id);
-        if (queue.runningIn(job.threadId) === id) continue;
-        interruptCalls(deps.db, id);
-        // A CLI turn died with the server: the human's answer opens a new one.
-        if (
-          status === "waiting" &&
-          subscriptionPresetSchema.safeParse(preset).success
-        ) {
-          continue;
-        }
-        if (status === "waiting") {
-          // A call allowed just before the restart ended in error: go on.
-          queue.resume(id);
-          continue;
-        }
-        finishRun(deps.db, job, {
-          status: "interrupted",
-          error: "La réponse a été interrompue par un redémarrage.",
-        });
-      }
-    },
+    recover: () => recover(deps, queue),
   };
 }
 

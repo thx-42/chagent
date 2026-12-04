@@ -9,6 +9,8 @@ export const createRoomSchema = z.strictObject({
   categoryId: z.string().nullable(),
   /** The agent that answers when a message names nobody. */
   principalAgentMemberId: z.string(),
+  /** Who is in the room; everyone, later arrivals included, when null. */
+  memberIds: z.array(z.string()).max(200).nullable().optional(),
 });
 
 export const createdRoomSchema = z.object({
@@ -22,6 +24,9 @@ export const editRoomSchema = z.strictObject({
   name: roomNameSchema,
   /** Shown under the room's name; unchanged when absent. */
   description: lineSchema(0, 300).optional(),
+  principalAgentMemberId: z.string().optional(),
+  /** Unchanged when absent, everyone when null. */
+  memberIds: z.array(z.string()).max(200).nullable().optional(),
 });
 
 /** Into a category (or none), before a sibling, or last. */
