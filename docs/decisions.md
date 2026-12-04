@@ -336,3 +336,40 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   jamais au-dessus du plafond (élevé par défaut).
 - **Limite** : certains modèles ignorent ou refusent ce paramètre ; s'il est refusé, le tour
   échoue avec l'erreur du fournisseur, et on repasse l'agent sur « Par défaut du modèle ».
+
+## D-040 · Abonnement Claude par le Claude Agent SDK, comme OpenBot (2026-12-04, tranche 3)
+
+- **Contexte** : la doc d'Anthropic réserve la connexion par abonnement (Pro, Max) à ses propres
+  applications et la refuse aux produits tiers ; le Claude Agent SDK relève de ses conditions
+  commerciales, pas d'une licence libre.
+- **Décision** (Teo, en connaissance de cause) : faire comme OpenBot. L'utilisateur lance
+  `claude setup-token` (le flux d'Anthropic) et colle le jeton ; il va au coffre et n'est résolu
+  en `CLAUDE_CODE_OAUTH_TOKEN` qu'au lancement du processus. `ANTHROPIC_API_KEY` et les
+  `CLAUDE_CODE_OAUTH_*` hérités sont retirés de son environnement. Le SDK et le CLI sont utilisés
+  tels quels : aucun en-tête, identifiant de client ni prompt imité (règle 7).
+- **Garde-fous** : l'interface prévient du risque de suspension au moment de connecter, et
+  conseille une clé API pour les agents partagés. Outils intégrés coupés (`tools: []`), nos
+  outils par MCP en processus, `settingSources: []`.
+- **Exception** : le SDK est admis malgré sa licence (seule exception à la liste d'`AGENTS.md`).
+- **Rejeté** : lire les identifiants pour interroger les quotas d'Anthropic à côté du SDK (ce que
+  fait OpenMausBot) ; pas de jauge de quota pour Claude.
+
+## D-041 · Codex par `codex app-server`, shell retiré, nos outils dynamiques (2026-12-04, tranche 3)
+
+- **Choix** : un `app-server` par connexion, `CODEX_HOME` à lui dans le volume, `config.toml`
+  écrit par chagent (`features.shell_tool = false`, `view_image = false`,
+  `web_search = "disabled"`, plugins, skills et MCP coupés). `apply_patch`, qui ne se retire
+  pas, est neutralisé : bac à sable `read-only`, politique `on-request`, toute demande
+  `item/fileChange/requestApproval` refusée. Nos outils passent par `dynamicTools` et
+  `item/tool/call` (API expérimentale : version de Codex épinglée). Connexion par code
+  d'appareil, quotas par `account/rateLimits/*`.
+- **Binaires** : Codex et le binaire du SDK de Claude (~410 Mo chacun décompressés) vont dans
+  l'image `chagent`, en version épinglée. L'objectif de 300 Mo est suspendu ; Teo : « on verra
+  plus tard ».
+
+## D-042 · Un logo partout où l'on nomme une marque ou un modèle (2026-12-04)
+
+- **Choix** (Teo) : chaque mention d'un fournisseur (OpenAI, Anthropic, OpenCode…), d'un
+  produit (ChatGPT, Codex, Claude) ou d'un modèle (GPT, Claude, DeepSeek, Kimi…) porte son logo,
+  dans les cartes, les listes, les en-têtes et les messages d'erreur. Logos de
+  `@lobehub/icons-static-svg` (D-038).
