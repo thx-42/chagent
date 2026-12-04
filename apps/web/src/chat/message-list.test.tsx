@@ -67,3 +67,10 @@ test("keeps only the question in the message, not its answers", () => {
   expect(html).toContain("Quel pelage ?");
   expect(html).not.toContain("Turquoise");
 });
+
+test("writes the text in progress under what the run already posted", () => {
+  const html = render([run({ status: "running", text: "Et maintenant" })]);
+  expect(html.indexOf("Je commence")).toBeLessThan(
+    html.indexOf("Et maintenant"),
+  );
+});

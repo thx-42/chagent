@@ -10,45 +10,79 @@ import { useDms } from "../dms/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { useSidebar } from "./queries.ts";
 
-/** A conversation, with the agent's screen beside it when it has a computer. */
-function AgentConversation({
+type ScreenAgent = { id: string; name: string };
+
+/** In a private thread, its agent; in a room, every agent of the workspace. */
+function screenAgents(
+  dmAgent: ScreenAgent | undefined,
+  members: readonly SidebarMember[],
+): ScreenAgent[] {
+  if (dmAgent !== undefined) return [{ id: dmAgent.id, name: dmAgent.name }];
+  return members.flatMap((member) =>
+    member.kind === "agent" && member.agentId
+      ? [{ id: member.agentId, name: member.displayName }]
+      : [],
+  );
+}
+
+/** Opens an agent's screen, once it has a computer. */
+function ScreenButton({
   agent,
+  named,
+  onOpen,
+}: {
+  agent: ScreenAgent;
+  named: boolean;
+  onOpen: () => void;
+}) {
+  const computer = useComputer(agent.id).data;
+  if (computer?.enabled !== true) return null;
+  return (
+    <Button variant="secondary" className="min-h-9 px-3" onClick={onOpen}>
+      {named ? `Écran de ${agent.name}` : "Écran"}
+    </Button>
+  );
+}
+
+/** A conversation, with the screen of one of its agents beside it. */
+function AgentConversation({
+  agents,
   ...props
 }: {
-  agent: { id: string; name: string } | undefined;
+  agents: ScreenAgent[];
   workspaceId: string;
   threadId: string;
   title: string;
   members: SidebarMember[];
 }) {
-  const computer = useComputer(agent?.id).data;
-  const [open, setOpen] = useState(false);
-  const shown = agent !== undefined && computer?.enabled === true;
+  const [openId, setOpenId] = useState<string>();
+  const open = agents.find((agent) => agent.id === openId);
   return (
     <Conversation
       {...props}
       actions={
-        shown && !open ? (
-          <Button
-            variant="secondary"
-            className="min-h-9 px-3"
-            onClick={() => setOpen(true)}
-          >
-            Écran
-          </Button>
-        ) : null
+        open === undefined
+          ? agents.map((agent) => (
+              <ScreenButton
+                key={agent.id}
+                agent={agent}
+                named={agents.length > 1}
+                onOpen={() => setOpenId(agent.id)}
+              />
+            ))
+          : null
       }
-      {...(shown && open
-        ? {
+      {...(open === undefined
+        ? {}
+        : {
             aside: () => (
               <ScreenPanel
-                agentId={agent.id}
-                agentName={agent.name}
-                onClose={() => setOpen(false)}
+                agentId={open.id}
+                agentName={open.name}
+                onClose={() => setOpenId(undefined)}
               />
             ),
-          }
-        : {})}
+          })}
     />
   );
 }
@@ -124,7 +158,7 @@ export function ThreadView({
             />
           )}
           <AgentConversation
-            agent={dmAgent}
+            agents={screenAgents(dmAgent, data?.members ?? [])}
             workspaceId={workspaceId}
             threadId={threadId}
             title={title}

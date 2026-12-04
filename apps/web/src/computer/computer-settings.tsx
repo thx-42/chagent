@@ -7,6 +7,7 @@ import {
   useComputerControl,
   useComputerSettings,
 } from "./queries.ts";
+import { ScreenPanel } from "./screen-panel.tsx";
 
 const stateText: Record<ComputerStatus["state"], string> = {
   absent: "Pas encore allumé : il démarre à la première action de l’agent",
@@ -124,8 +125,15 @@ function PowerButtons({
 }
 
 /** The computer section of an agent's page: power-zone settings and power. */
-export function ComputerSettings({ agentId }: { agentId: string }) {
+export function ComputerSettings({
+  agentId,
+  agentName,
+}: {
+  agentId: string;
+  agentName: string;
+}) {
   const status = useComputer(agentId).data;
+  const [screen, setScreen] = useState(false);
   const settings = useComputerSettings(agentId);
   const control = useComputerControl(agentId);
   const [error, setError] = useState<string>();
@@ -169,6 +177,19 @@ export function ComputerSettings({ agentId }: { agentId: string }) {
           />
         ) : null}
       </div>
+      {status.available && status.enabled ? (
+        screen ? (
+          <ScreenPanel
+            agentId={agentId}
+            agentName={agentName}
+            onClose={() => setScreen(false)}
+          />
+        ) : (
+          <Button variant="secondary" onClick={() => setScreen(true)}>
+            Voir son écran
+          </Button>
+        )
+      ) : null}
       {status.enabled ? (
         <AccessChoice
           status={status}

@@ -195,7 +195,11 @@ function threadItems(
       node: <ToolLine call={call} />,
     })),
     ...pending.map((run) => ({
-      at: run.startedAt.length === 0 ? "9999" : run.startedAt,
+      // Text being written is always the newest thing in the thread.
+      at:
+        run.status === "running" || run.startedAt.length === 0
+          ? "9999"
+          : run.startedAt,
       key: `run-${run.id}`,
       node: (
         <RunMessage

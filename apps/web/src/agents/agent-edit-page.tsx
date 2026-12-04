@@ -166,7 +166,10 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
         pending={mutation.isPending}
         onSubmit={() => void submit()}
       />
-      <ComputerSettings agentId={detail.id} />
+      <ComputerSettings
+        agentId={detail.id}
+        agentName={detail.file.header.name}
+      />
     </section>
   );
 }
