@@ -26,7 +26,7 @@
   legend { font-weight: 600; padding: 0 0 var(--s-1); }
   .stage { display: grid; justify-items: center; gap: var(--s-3); background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-4); position: sticky; top: var(--s-3); }
   .badge { font: var(--text-xs) var(--font-pixel); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: var(--r-sm); }
-  svg.cat { shape-rendering: crispEdges; display: block; flex: none; }
+  svg.cat { display: block; flex: none; }
   .chat { display: grid; gap: var(--s-4); }
   .msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-3); }
   .msg strong { color: var(--accent); } .msg.me strong { color: var(--human); }
@@ -74,6 +74,7 @@
       <div style="display:grid;gap:var(--s-4)">
         <fieldset><legend>Couleur</legend><input id="hue" type="range" min="0" max="359" aria-label="Teinte"><div class="row" data-pick="tone"></div></fieldset>
         <fieldset><legend>Motif</legend><div class="row" data-pick="pattern"></div></fieldset>
+        <fieldset><legend>Couleur des yeux</legend><div class="row" data-pick="eyes"></div></fieldset>
         <fieldset><legend>Expression</legend><div class="row" data-pick="mood"></div></fieldset>
         <fieldset><legend>Sur la tête</legend><div class="row" data-pick="head"></div></fieldset>
         <fieldset><legend>Sur les yeux</legend><div class="row" data-pick="face"></div></fieldset>
@@ -97,61 +98,19 @@
     </div>
   </section>
 </main>
+<script src="chat-hd.js"></script>
 <script>
 const options = {
   tone: { vif: "Vif", pastel: "Pastel", gris: "Gris", noir: "Noir", creme: "Crème" },
   pattern: { solid: "Uni", stripes: "Rayures", spots: "Taches", patch: "Masque" },
+  eyes: { ambre: "Ambre", vert: "Vert", bleu: "Bleu", cuivre: "Cuivre", violet: "Violet" },
   mood: { neutre: "Neutre", content: "Content", endormi: "Endormi", surpris: "Surpris", clin: "Clin d’œil", grognon: "Grognon" },
   head: { none: "Rien", chapeau: "Chapeau", hautdeforme: "Haut-de-forme", couronne: "Couronne", bandeau: "Bandeau", fleur: "Fleur" },
   face: { none: "Rien", lunettes: "Lunettes", soleil: "Soleil", monocle: "Monocle" },
   neck: { none: "Rien", noeud: "Nœud papillon", collier: "Collier à grelot" },
 };
-const moods = {
-  neutre: ["M3 6h2v2H3ZM7 6h2v2H7Z", "M5 8h2v1H6v1H5Z"],
-  content: ["M3 7h1V6h1v1h1v1H5V7H4v1H3ZM6 7h1V6h1v1h1v1H8V7H7v1H6Z", "M4 8h1v1h2V8h1v1H7v1H5V9H4Z"],
-  endormi: ["M3 7h2v1H3ZM7 7h2v1H7Z", "M5 9h2v1H5Z"],
-  surpris: ["M3 5h2v3H3ZM7 5h2v3H7Z", "M5 8h2v2H5Z"],
-  clin: ["M3 6h2v2H3ZM7 7h2v1H7Z", "M4 8h1v1h2V8h1v1H7v1H5V9H4Z"],
-  grognon: ["M2 5h2v1h2v1H4V6H2ZM10 5H8v1H6v1h2V6h2ZM4 7h1v1H4ZM7 7h1v1H7Z", "M5 9h2v1h1v1H7v-1H5v1H4v-1h1Z"],
-};
-const patterns = { solid: "", stripes: "M4 4h1v2H4ZM7 4h1v2H7ZM1 7h2v1H1ZM9 7h2v1H9ZM1 9h3v1H1ZM8 9h3v1H8Z", spots: "M5 4h2v1H5ZM2 8h1v1H2ZM9 9h1v1H9Z", patch: "M6 4h5v1h1v4H9V8H6Z" };
-const tones = { vif: [.68, .15], pastel: [.85, .07], gris: [.65, .015], noir: [.3, .02], creme: [.9, .04] };
-
-function cat(c, size) {
-  const [l, k] = tones[c.tone];
-  if (c.tone === "creme") c = { ...c, hue: 85 };
-  const coat = `oklch(${l} ${k} ${c.hue})`, light = `oklch(${Math.min(l + .14, .97)} ${k * .7} ${c.hue})`;
-  const ink = c.tone === "noir" ? `oklch(.85 .12 ${c.hue})` : `oklch(.25 .05 ${c.hue})`;
-  const a = `oklch(.62 .17 ${c.acc})`, aDark = `oklch(.38 .1 ${c.acc})`, gold = "oklch(.82 .15 85)", black = "#171512";
-  const p = (fill, d, more = "") => d ? `<path fill="${fill}" d="${d}" ${more}/>` : "";
-  const heads = {
-    none: "",
-    chapeau: p(a, "M3 0h6v1h1v2H2V1h1Z") + p(aDark, "M0 3h12v1H0Z"),
-    hautdeforme: p(black, "M3-3h6v6H3ZM1 3h10v1H1Z") + p(a, "M3 1h6v1H3Z"),
-    couronne: p(gold, "M3 0h1v1h1V0h2v1h1V0h1v4H3Z") + p(a, "M4 2h1v1H4ZM7 2h1v1H7Z"),
-    bandeau: p(a, "M1 4h10v1H1ZM11 3h2v1h-2ZM12 5h1v2h-1Z"),
-    fleur: p(a, "M9 0h2v1H9ZM8 1h1v2H8ZM11 1h1v2h-1ZM9 3h2v1H9Z") + p(gold, "M9 1h2v2H9Z"),
-  };
-  const [eyes, mouth] = moods[c.mood];
-  const faces = {
-    none: "",
-    lunettes: p("#fff", "M2 5h3v4H2ZM7 5h3v4H7Z", 'opacity=".45"') + p(ink, eyes) + p(a, "M1.5 4.5h4v4.5h-4ZM2 5v3.5h3V5ZM6.5 4.5h4v4.5h-4ZM7 5v3.5h3V5ZM5.5 6h1v.5h-1ZM0 6h1.5v.5H0ZM10.5 6H12v.5h-1.5Z", 'fill-rule="evenodd"'),
-    soleil: p(black, "M1 5h10v1h-1v2H7V7H5v1H2V6H1Z") + p("#fff", "M3 6h1v1H3ZM8 6h1v1H8Z", 'opacity=".6"'),
-    monocle: p(gold, "M6 5h4v4H6ZM7 6v2h2V6Z", 'fill-rule="evenodd"') + p(gold, "M10 8h1v4h-1Z"),
-  };
-  const necks = {
-    none: "",
-    noeud: p(a, "M3 10h2v1h2v-1h2v3H7v-1H5v1H3Z") + p(aDark, "M5 11h2v1H5Z"),
-    collier: p(a, "M2 11h8v1H2Z") + p(gold, "M5 12h2v1H5Z"),
-  };
-  return `<svg class="cat" width="${size}" height="${size}" viewBox="-2.5 -3.5 17 17" role="img" aria-label="Tête de chat">
-    ${p(coat, "M1 1h1v1h1v1h1v1h1v1H1ZM10 1h1v4H7V4h1V3h1V2h1ZM2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z")}
-    ${p(light, "M2 5h1v1H2ZM9 5h1v1H9ZM4 8h4v2H4Z")}${p(ink, patterns[c.pattern], 'opacity=".4"')}
-    ${p(ink, eyes)}${p(ink, mouth)}${faces[c.face]}${necks[c.neck]}${heads[c.head]}</svg>`;
-}
-
 const cats = {
-  agent: { name: "Minou", hue: 24, acc: 250, tone: "vif", pattern: "stripes", mood: "content", head: "fleur", face: "none", neck: "collier" },
+  agent: { name: "Minou", hue: 45, acc: 250, tone: "vif", pattern: "stripes", eyes: "vert", mood: "neutre", head: "fleur", face: "none", neck: "collier" },
   me: { name: "Teo", hue: 200, acc: 25, tone: "vif", pattern: "solid", mood: "neutre", head: "none", face: "lunettes", neck: "none" },
 };
 let who = "agent";

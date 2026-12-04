@@ -19,11 +19,20 @@ de ses agents.
    **« Appliquer »** enregistre ; sans ce clic, rien ne change.
 5. Plus tard, dans un fil, on peut lui demander de changer de nom, de handle, de ton ou
    d'apparence : même carte, même clic.
-6. Studio : couleur et teinte, motif, expression, accessoires (tête : chapeau, haut-de-forme,
+6. Studio : couleur et teinte, couleur des yeux, motif, expression, accessoires (tête : chapeau, haut-de-forme,
    couronne, bandeau, fleur ; yeux : lunettes, soleil, monocle ; cou : nœud, collier), couleur
    des accessoires, « Au hasard ». Pour ses agents et pour soi (la photo reste possible).
 
 Le formulaire en six questions de la tranche 1 est remplacé par ce chat.
+
+## Dessin du chat
+
+Retour de Teo : la grille 12×12 est trop grossière. Nouveau dessin (`docs/maquettes/chat-hd.js`) :
+formes décrites géométriquement puis tramées, chat sur une grille de 48×48, **accessoires sur une
+grille deux fois plus fine**, yeux avec iris, pupille et reflet. La charpente (§ 8) sera mise à jour
+à la validation. Les animations actuelles (clignement, oreille, regard) sont à conserver à
+l'implémentation ; la maquette ne les montre pas. Sous 32 px, les détails des expressions et des
+accessoires se lisent mal.
 
 ## Décisions de Teo
 
