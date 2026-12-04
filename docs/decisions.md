@@ -729,3 +729,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - « Installer » depuis le registre ne crée rien d'office : il prépare un brouillon que l'humain
   relit et complète (secrets, variables) dans « Personnalisé ». Un paquet npm ou PyPI se lance
   par `npx` ou `uvx` à la version publiée.
+
+## D-075 · Un computer suit les mises à jour de son image (2026-12-04, tranche 4)
+
+- **Constat** : un conteneur créé garde son image ; après une mise à jour, un agent existant
+  n'aurait ni Node ni le navigateur.
+- **Décision** : au démarrage d'un computer, le `spawner` recrée le conteneur si l'image a
+  changé (un computer resté allumé suit à son prochain démarrage). Les volumes (fichiers de
+  l'agent, profil du navigateur) restent ; seul `/tmp` et ce qui est hors de ces dossiers repart
+  de l'image.

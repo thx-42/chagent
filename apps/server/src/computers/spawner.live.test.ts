@@ -126,6 +126,6 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
         command: "true",
         timeoutMs: 1000,
       }),
-    ).rejects.toThrow("n'existe pas");
+    ).rejects.toThrow("does not exist");
   });
 });

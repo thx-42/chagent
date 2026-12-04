@@ -11,7 +11,13 @@ import {
   readComputerFile,
   writeComputerFile,
 } from "./docker-files.ts";
-import { failed, HOME, notFound, statusCodeOf } from "./docker-runtime.ts";
+import {
+  DriverError,
+  failed,
+  HOME,
+  notFound,
+  statusCodeOf,
+} from "./docker-runtime.ts";
 import {
   assertComputerId,
   COMPUTER_LABEL,
@@ -21,6 +27,7 @@ import {
   mcpVolumeName,
   volumeName,
 } from "./names.ts";
+import { removeIfOutdated } from "./outdated.ts";
 import { openProcess } from "./process.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
@@ -119,9 +126,11 @@ async function ensureContainer(
 ): Promise<Container> {
   const container = docker.getContainer(containerName(computerId));
   try {
-    await container.inspect();
-    return container;
+    const info = await container.inspect();
+    const gone = await removeIfOutdated(docker, container, info, options.image);
+    if (!gone) return container;
   } catch (error) {
+    if (error instanceof DriverError) throw error;
     if (statusCodeOf(error) !== 404) {
       throw failed("l'inspection du conteneur", error);
     }
