@@ -1,7 +1,7 @@
 # Maquettes
 
 Les maquettes sont réalisées avec Claude Design. Chacune existe en deux versions : le fichier
-HTML du dépôt (référence de la tranche) et la version publiée en privé sur claude.ai, à ouvrir
+HTML du dépôt (référence de la tranche) et la version publiée sur claude.ai, à ouvrir
 pour la consulter ou la commenter.
 
 | Maquette | Fichier du dépôt | Version publiée | Contenu |
