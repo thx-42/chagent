@@ -59,7 +59,7 @@ export function UnreadStack({
               title={label}
               className="block rounded-full ring-2 ring-transparent hover:ring-accent focus-visible:outline-none focus-visible:ring-accent"
             >
-              <span className="block overflow-hidden rounded-full">
+              <span className="grid size-[var(--touch)] place-items-center rounded-full border border-line bg-surface">
                 <CatAvatar
                   seed={entry.agent.handle}
                   kind="agent"
