@@ -37,7 +37,12 @@ function payloadFor(
     },
     {
       version: "1.0",
-      updateDataModel: { surfaceId, path: "/", value: card.data },
+      // Once sent, the form shows what was sent.
+      updateDataModel: {
+        surfaceId,
+        path: "/",
+        value: { ...card.data, ...card.answer?.context },
+      },
     },
   ];
 }
