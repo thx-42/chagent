@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import { type ApiDeps, apiRoutes } from "./api/api.ts";
 import { errorHandler } from "./api/errors.ts";
 import type { Auth } from "./auth/auth.ts";
+import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
 import type { TrustProxy } from "./env.ts";
@@ -42,12 +43,15 @@ export function createApp({
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),
   );
+  const toAuth: ToAuth = (context, request) =>
+    auth.handler(withClientIp(request, trustProxy, remoteAddress(context)));
+  // Only /api/sign-in/password reaches it, with the e-mail of a handle.
+  app.post("/api/auth/sign-in/email", (context) => context.notFound());
   app.on(["GET", "POST"], "/api/auth/*", (context) =>
-    auth.handler(
-      withClientIp(context.req.raw, trustProxy, remoteAddress(context)),
-    ),
+    toAuth(context, context.req.raw),
   );
   app.route("/", setupRoutes(setup));
+  app.route("/", passwordRoutes({ auth, setup, toAuth }));
   mount?.(app);
   // Mounted last: its session check applies to every remaining /api route.
   if (api) app.route("/api", apiRoutes(api));

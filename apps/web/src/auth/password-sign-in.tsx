@@ -1,0 +1,165 @@
+import { type FormEvent, useState } from "react";
+import { ApiError } from "../lib/api.ts";
+import { Button } from "../ui/button.tsx";
+import { Input } from "../ui/input.tsx";
+import {
+  type SecondFactor,
+  signInWithPassword,
+  verifySecondFactor,
+} from "./password-actions.ts";
+import { PasswordInput } from "./password-fields.tsx";
+
+function errorText(error: unknown): string {
+  if (error instanceof ApiError) return error.message;
+  return "Une erreur est survenue. Vérifiez votre connexion, puis réessayez.";
+}
+
+function Alert({ text }: { text: string | undefined }) {
+  if (text === undefined) return null;
+  return (
+    <p role="alert" className="text-sm text-danger">
+      {text}
+    </p>
+  );
+}
+
+/** Runs a form action, showing its error; navigates home when it succeeds. */
+function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  async function run(action: () => Promise<boolean>) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      if (await action()) window.location.assign("/");
+      else setBusy(false);
+    } catch (failure) {
+      setError(errorText(failure));
+      setBusy(false);
+    }
+  }
+  return { busy, error, run };
+}
+
+export function PasswordSignIn({ onCode }: { onCode: () => void }) {
+  const [handle, setHandle] = useState("");
+  const [password, setPassword] = useState("");
+  const { busy, error, run } = useAction();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      const needsCode = await signInWithPassword(handle.trim(), password);
+      if (needsCode) onCode();
+      return !needsCode;
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <label
+        htmlFor="login-handle"
+        className="flex flex-col gap-1 text-sm font-semibold"
+      >
+        @handle
+        <Input
+          id="login-handle"
+          value={handle}
+          onChange={(event) => setHandle(event.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="font-normal"
+        />
+      </label>
+      <PasswordInput
+        id="login-password"
+        label="Mot de passe"
+        value={password}
+        onChange={setPassword}
+        autoComplete="current-password"
+      />
+      <Alert text={error} />
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={busy || handle.trim() === "" || password === ""}
+      >
+        {busy ? "Connexion…" : "Se connecter avec un mot de passe"}
+      </Button>
+    </form>
+  );
+}
+
+const labels: Record<SecondFactor, { field: string; switchTo: string }> = {
+  totp: {
+    field: "Code de l’application d’authentification",
+    switchTo: "Utiliser un code de secours",
+  },
+  backup: {
+    field: "Code de secours",
+    switchTo: "Utiliser l’application d’authentification",
+  },
+};
+
+export function SecondFactorStep({ onBack }: { onBack: () => void }) {
+  const [kind, setKind] = useState<SecondFactor>("totp");
+  const [code, setCode] = useState("");
+  const [trust, setTrust] = useState(false);
+  const { busy, error, run } = useAction();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      await verifySecondFactor(kind, code, trust);
+      return true;
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <label
+        htmlFor="login-code"
+        className="flex flex-col gap-1 text-sm font-semibold"
+      >
+        {labels[kind].field}
+        <Input
+          id="login-code"
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          autoComplete="one-time-code"
+          inputMode={kind === "totp" ? "numeric" : "text"}
+          autoFocus
+          className="font-mono font-normal tracking-widest"
+        />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={trust}
+          onChange={(event) => setTrust(event.target.checked)}
+        />
+        Ne plus demander de code sur cet appareil pendant 30 jours
+      </label>
+      <Alert text={error} />
+      <Button type="submit" disabled={busy || code.trim() === ""}>
+        {busy ? "Vérification…" : "Valider"}
+      </Button>
+      <div className="flex justify-between gap-2">
+        <Button type="button" variant="ghost" onClick={onBack}>
+          Retour
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setCode("");
+            setKind(kind === "totp" ? "backup" : "totp");
+          }}
+        >
+          {labels[kind].switchTo}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@ai-sdk/provider": "^4.0.40",
+    "@better-auth/utils": "0.5.1",
     "@simplewebauthn/server": "~13.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "@types/ws": "^8.18.2",

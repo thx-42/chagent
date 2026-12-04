@@ -590,3 +590,24 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Interdits** : joindre un fichier, forker ou ouvrir un fil depuis ses messages.
 - **Ce qui reste** : ce que l'agent a fait sur son ordinateur, ce que le fournisseur du modèle
   garde selon ses règles ; la base n'est pas purgée au niveau disque.
+
+## D-063 · Mot de passe facultatif, double authentification par TOTP (2026-12-04, tranche 3)
+
+- **Demande de Teo** : créer un compte avec un simple mot de passe ; la passkey reste recommandée,
+  pas obligatoire ; double authentification par TOTP.
+- **Décision** : tout vient de Better Auth (`emailAndPassword`, plugin `twoFactor`, émetteur
+  « chagent ») ; on n'écrit que la colle. On se connecte par `@handle` : `POST
+  /api/sign-in/password` retrouve l'e-mail synthétique du handle et passe la requête au
+  routeur de Better Auth, pour que sa limite d'essais (10 par minute) et l'étape du code
+  s'appliquent. `/api/auth/sign-in/email` reste fermé de l'extérieur.
+- **Installation et récupération** : après le lien, l'humain choisit passkey (par défaut quand le
+  navigateur la permet) ou mot de passe (`POST /api/setup/password` avec le contexte). Une
+  récupération par mot de passe remplace l'ancien, **désactive le TOTP et ferme toutes les
+  sessions** : le lien prouve l'accès au serveur, pas au second facteur perdu.
+- **Règles** : 10 à 128 caractères ; le TOTP n'est proposé qu'avec un mot de passe (une passkey
+  est déjà une double preuve) et ne s'applique qu'à la connexion par mot de passe ; dix codes de
+  secours ; « ne plus demander sur cet appareil » 30 jours. La dernière passkey peut être
+  supprimée si le compte a un mot de passe. Pas de réinitialisation par e-mail (il n'y en a pas).
+- **Dépendances** : `uqr` 0.1.3 (MIT, sans dépendance) pour dessiner le QR code en SVG ;
+  `@better-auth/utils` (déjà tiré par Better Auth) en développement, pour calculer les codes
+  dans les tests.

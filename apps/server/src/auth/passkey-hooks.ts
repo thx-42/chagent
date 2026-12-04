@@ -6,6 +6,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { passkey } from "../db/schema.ts";
+import { hasPassword } from "./password-account.ts";
 
 export function passkeyHooks(db: Database) {
   return createAuthMiddleware(async (ctx) => {
@@ -23,11 +24,11 @@ export function passkeyHooks(db: Database) {
         .from(passkey)
         .where(eq(passkey.userId, session.user.id))
         .all();
-      if (owned.length <= 1) {
+      if (owned.length <= 1 && !hasPassword(db, session.user.id)) {
         throw APIError.from("CONFLICT", {
           code: "LAST_PASSKEY",
           message:
-            "C’est votre dernière passkey. Ajoutez-en une autre avant de la révoquer.",
+            "C’est votre dernière passkey et vous n’avez pas de mot de passe. Ajoutez l’un ou l’autre avant de la révoquer.",
         });
       }
     }

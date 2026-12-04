@@ -17,6 +17,7 @@ export {
   passkey,
   session,
   setupToken,
+  twoFactor,
   user,
   verification,
 } from "./auth-schema.ts";

@@ -16,10 +16,10 @@ export function NextStepsCard() {
         </li>
         <li>
           <a href="#securite" className={linkClass}>
-            Ajouter une seconde passkey
+            Ajouter une passkey
           </a>{" "}
-          sur un autre appareil : si vous perdez le premier, vous pourrez
-          toujours vous connecter.
+          sur un autre appareil : si vous perdez un appareil ou votre mot de
+          passe, vous pourrez toujours vous connecter.
         </li>
         <li>
           <strong>Installer sur l’écran d’accueil de l’iPhone :</strong> ouvrez
