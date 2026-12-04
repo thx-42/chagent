@@ -7,8 +7,10 @@ import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
+import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
-import { useMe } from "../onboarding/queries.ts";
+import { providerBrand } from "../models/provider-brand.ts";
+import { useMe, useProviders } from "../onboarding/queries.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
@@ -42,27 +44,41 @@ type ContentProps = {
   onClose: () => void;
 };
 
-/** Name, role and handle beside the avatar, as on Discord. */
-function Identity({ member, agent, workspaceName }: ContentProps) {
+/** Name with its tag, role and handle beside the avatar, as on Discord. */
+function Identity({ member, workspaceName }: ContentProps) {
   const isAgent = member.kind === "agent";
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
-      <h2 className="text-xl font-semibold">{member.displayName}</h2>
-      {member.title ? (
-        <p className="text-sm font-medium text-accent">{member.title}</p>
-      ) : null}
-      <p className="font-mono text-sm text-muted">@{member.handle}</p>
-      <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
+      <h2 className="flex items-center gap-2 text-xl font-semibold">
+        {member.displayName}
         <Badge variant={isAgent ? "agent" : "human"}>
           {isAgent ? "AGENT" : "HUMAIN"}
         </Badge>
-        {isAgent && workspaceName !== undefined ? (
-          <Badge>{workspaceName}</Badge>
-        ) : null}
-        {isAgent && agent !== undefined ? (
-          <Badge>{agent.provider}</Badge>
-        ) : null}
-      </div>
+      </h2>
+      {member.title ? (
+        <p className="text-sm font-medium text-accent">{member.title}</p>
+      ) : null}
+      <p className="text-sm text-muted">
+        <span className="font-mono">@{member.handle}</span>
+        {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
+      </p>
+    </div>
+  );
+}
+
+/** The model with its logo, and the provider it goes through. */
+function ModelLine({ agent }: { agent: AgentSummary }) {
+  const provider = useProviders(agent.workspaceId).data?.find(
+    (entry) => entry.name === agent.provider,
+  );
+  const brand = provider ? providerBrand(provider.preset) : undefined;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <ModelLabel model={agent.model} />
+      <span className="inline-flex items-center gap-1 text-xs text-muted">
+        via {brand?.brand ? <BrandLogo brand={brand.brand} /> : null}
+        {brand?.label ?? agent.provider}
+      </span>
     </div>
   );
 }
@@ -110,7 +126,7 @@ function ProfileContent(props: ContentProps) {
         variant="ghost"
         size="icon"
         aria-label="Fermer"
-        className="absolute -top-[4.5rem] right-2"
+        className="absolute -top-[4.5rem] right-2 bg-surface"
         onClick={onClose}
       >
         ×
@@ -131,7 +147,7 @@ function ProfileContent(props: ContentProps) {
         {isAgent ? (
           <>
             <InfoSection title="Modèle">
-              {agent === undefined ? "—" : <ModelLabel model={agent.model} />}
+              {agent === undefined ? "—" : <ModelLine agent={agent} />}
             </InfoSection>
             <InfoSection title="Fichier">{`${member.handle}.md`}</InfoSection>
           </>
