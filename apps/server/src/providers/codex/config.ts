@@ -7,6 +7,9 @@ approval_policy = "on-request"
 sandbox_mode = "read-only"
 web_search = "disabled"
 check_for_update_on_startup = false
+include_permissions_instructions = false
+include_environment_context = false
+include_collaboration_mode_instructions = false
 
 [features]
 shell_tool = false
@@ -36,10 +39,31 @@ daemon_auto_start = false
 daemon_updates = false
 in_app_updates = false
 shell_snapshot = false
+
+[skills]
+include_instructions = false
+
+[skills.bundled]
+enabled = false
+
+[tools.experimental_request_user_input]
+enabled = false
 `;
 
-/** Writes the config.toml that disables every Codex tool acting on the server machine (D-041). */
-export async function writeCodexConfig(codexHome: string): Promise<void> {
+/**
+ * Writes the config.toml that disables Codex's own tools, skills and prompts
+ * (D-041, D-055), pointing at our model catalog once it exists.
+ */
+export async function writeCodexConfig(
+  codexHome: string,
+  catalogPath?: string,
+): Promise<void> {
   await mkdir(codexHome, { recursive: true, mode: 0o700 });
-  await writeFile(join(codexHome, "config.toml"), configToml, { mode: 0o600 });
+  // A top-level key: it has to come before the first table.
+  const catalog = catalogPath
+    ? `model_catalog_json = ${JSON.stringify(catalogPath)}\n`
+    : "";
+  await writeFile(join(codexHome, "config.toml"), catalog + configToml, {
+    mode: 0o600,
+  });
 }

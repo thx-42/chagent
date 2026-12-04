@@ -34,7 +34,9 @@ async function openThread(
 ): Promise<Opened> {
   const { file, providerId, answer } = input;
   const tools = cliToolSpecs(file.header, deps.computers !== undefined);
-  const toolsKey = tools.map((tool) => tool.name).join(",");
+  // A thread keeps what it was opened with: "direct" replaces the sessions
+  // opened while Codex's own tools were still offered (D-055).
+  const toolsKey = ["direct", ...tools.map((tool) => tool.name)].join(",");
   const base = await cliBase(deps, job, { file, answer });
   const settings = {
     model: file.header.model,

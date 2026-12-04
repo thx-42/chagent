@@ -5,6 +5,7 @@ import type { Readable } from "node:stream";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../../errors.ts";
+import { writeModelCatalog } from "./catalog.ts";
 import { writeCodexConfig } from "./config.ts";
 import {
   createRpcConnection,
@@ -40,25 +41,37 @@ export async function startAppServer(options: {
   logger: Logger;
   /** Another app-server to run, for tests; Codex itself by default. */
   command?: string[] | undefined;
+  /** Extra command line settings for Codex, for tests. */
+  args?: string[] | undefined;
 }): Promise<AppServer> {
   await writeCodexConfig(options.codexHome);
   const version = readClientVersion();
   const codexBin = createRequire(import.meta.url).resolve(
     "@openai/codex/bin/codex.js",
   );
+  const env = {
+    PATH: process.env.PATH ?? "",
+    LANG: "C.UTF-8",
+    HOME: options.codexHome,
+    CODEX_HOME: options.codexHome,
+  };
+  if (!options.command) {
+    const catalog = await writeModelCatalog({
+      codexBin,
+      codexHome: options.codexHome,
+      env,
+    });
+    await writeCodexConfig(options.codexHome, catalog);
+  }
   const [file = process.execPath, ...args] = options.command ?? [
     process.execPath,
     codexBin,
     "app-server",
+    ...(options.args ?? []),
   ];
   const child = spawn(file, args, {
     detached: true,
-    env: {
-      PATH: process.env.PATH ?? "",
-      LANG: "C.UTF-8",
-      HOME: options.codexHome,
-      CODEX_HOME: options.codexHome,
-    },
+    env,
     stdio: ["pipe", "pipe", "pipe"],
   });
   const pid = child.pid;
