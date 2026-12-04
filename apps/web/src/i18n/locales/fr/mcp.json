@@ -104,5 +104,54 @@
       "clientMethod": "Client OAuth",
       "submit": "Ajouter"
     }
+  },
+  "custom": {
+    "name": "Nom",
+    "namePlaceholder": "Notes de voyage",
+    "type": "Type",
+    "remote": "Distant",
+    "local": "Local",
+    "nameHint": "Nom technique : {{name}}",
+    "nameProblem": "Minuscules, chiffres et tirets ; commence par une lettre (2 à 32).",
+    "url": "URL",
+    "auth": {
+      "title": "Authentification",
+      "none": "Aucune",
+      "oauth": "OAuth",
+      "header": "En-tête",
+      "clientId": "ID client (facultatif)",
+      "clientSecret": "Secret client (facultatif)",
+      "oauthHelp": "Laisse vides si le service les enregistre lui-même (Notion, Linear…).",
+      "callback": "Adresse de retour :",
+      "headerName": "Nom de l’en-tête",
+      "headerValue": "Valeur",
+      "headerHelp": "Une valeur ou une référence {{vault:nom}}."
+    },
+    "command": "Commande",
+    "args": "Arguments",
+    "argsHelp": "Séparés par des espaces ; les guillemets regroupent.",
+    "env": "Variables d’environnement",
+    "envHelp": "Une CLE=valeur par ligne.",
+    "computer": "Tourne dans le computer de l’agent qui s’en sert.",
+    "test": "Tester la connexion",
+    "found_one": "✓ {{count}} outil trouvé",
+    "found_other": "✓ {{count}} outils trouvés",
+    "add": "Ajouter",
+    "invalid": "Vérifie les champs : le nom technique et la configuration doivent être valides.",
+    "required": "requis",
+    "added": "« {{server}} » est ajouté."
+  },
+  "import": {
+    "label": "Configuration JSON",
+    "help": "Claude Desktop, Cursor ou VS Code",
+    "analyze": "Analyser",
+    "submit": "Importer la sélection",
+    "detected_one": "{{count}} serveur détecté",
+    "detected_other": "{{count}} serveurs détectés",
+    "secrets_one": "{{count}} secret à ranger dans le coffre",
+    "secrets_other": "{{count}} secrets à ranger dans le coffre",
+    "none": "Aucun serveur détecté.",
+    "imported_one": "{{count}} serveur importé",
+    "imported_other": "{{count}} serveurs importés"
   }
 }

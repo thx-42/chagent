@@ -1,3 +1,180 @@
-export function ImportTab(_props: { workspaceId: string }) {
-  return null;
+import type { PreviewMcpImport } from "@chagent/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../ui/button.tsx";
+import { errorText } from "../errors.ts";
+import { useImportMcpServers, usePreviewMcpImport } from "./form-queries.ts";
+
+const textClass =
+  "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+export type ImportPreviewProps = PreviewMcpImport & {
+  selected: string[];
+  onToggle: (name: string) => void;
+};
+
+/** What the pasted block holds: the count, the secrets, and one box per server. */
+export function ImportPreview({
+  servers,
+  secrets,
+  selected,
+  onToggle,
+}: ImportPreviewProps) {
+  const { t } = useTranslation("mcp");
+  return (
+    <div className="flex flex-col gap-3">
+      <p role="status" className="text-sm font-semibold">
+        {t("import.detected", { count: servers.length })} ·{" "}
+        {t("import.secrets", { count: secrets })}
+      </p>
+      {servers.length === 0 ? (
+        <p className="text-sm text-muted">{t("import.none")}</p>
+      ) : (
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {servers.map((server) => (
+            <label
+              key={server.name}
+              className="flex items-start gap-2 rounded-sm border border-line bg-sunken p-3 text-sm"
+            >
+              <input
+                type="checkbox"
+                checked={selected.includes(server.name)}
+                onChange={() => onToggle(server.name)}
+                className="mt-1"
+              />
+              <span className="flex flex-col">
+                <span className="font-semibold">{server.title}</span>
+                <span className="font-mono text-xs text-muted">
+                  {server.name}
+                </span>
+                <span className="text-xs text-muted">
+                  {t(`servers.${server.kind}`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The pasted JSON block, with its help. */
+function ImportSource({
+  text,
+  onChange,
+}: {
+  text: string;
+  onChange: (text: string) => void;
+}) {
+  const { t } = useTranslation("mcp");
+  return (
+    <label
+      htmlFor="mcp-import-json"
+      className="flex flex-col gap-1 text-sm font-semibold"
+    >
+      {t("import.label")} <code className="font-mono">mcpServers</code>
+      <span className="text-xs font-normal text-muted">{t("import.help")}</span>
+      <textarea
+        id="mcp-import-json"
+        rows={9}
+        value={text}
+        spellCheck={false}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={
+          '{\n  "mcpServers": {\n    "github": { "url": "https://api.githubcopilot.com/mcp/" }\n  }\n}'
+        }
+        className={textClass}
+      />
+    </label>
+  );
+}
+
+/** The mockup's "Importer" tab: paste a Claude Desktop / Cursor / VS Code block. */
+export function ImportTab({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("mcp");
+  const [text, setText] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [imported, setImported] = useState<number>();
+  const preview = usePreviewMcpImport(workspaceId);
+  const save = useImportMcpServers(workspaceId);
+  const error = preview.error ?? save.error;
+
+  function analyze() {
+    setImported(undefined);
+    preview.mutate(text, {
+      onSuccess: (data) => setSelected(data.servers.map((s) => s.name)),
+    });
+  }
+
+  function toggle(name: string) {
+    setSelected((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name],
+    );
+  }
+
+  function importSelection() {
+    save.mutate(
+      { text, names: selected },
+      {
+        onSuccess: (data) => {
+          setText("");
+          setSelected([]);
+          preview.reset();
+          setImported(data.servers.length);
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ImportSource
+        text={text}
+        onChange={(value) => {
+          setText(value);
+          preview.reset();
+          setSelected([]);
+          setImported(undefined);
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          disabled={text.trim() === "" || preview.isPending}
+          onClick={analyze}
+        >
+          {t("import.analyze")}
+        </Button>
+        {preview.data ? (
+          <Button
+            disabled={selected.length === 0 || save.isPending}
+            onClick={importSelection}
+          >
+            {t("import.submit")}
+          </Button>
+        ) : null}
+        {imported === undefined ? null : (
+          <span role="status" className="text-sm text-ok">
+            {t("import.imported", { count: imported })}
+          </span>
+        )}
+      </div>
+      {preview.data ? (
+        <ImportPreview
+          servers={preview.data.servers}
+          secrets={preview.data.secrets}
+          selected={selected}
+          onToggle={toggle}
+        />
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(error)}
+        </p>
+      ) : null}
+    </div>
+  );
 }

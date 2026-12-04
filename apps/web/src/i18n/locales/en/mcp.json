@@ -104,5 +104,54 @@
       "clientMethod": "OAuth client",
       "submit": "Add"
     }
+  },
+  "custom": {
+    "name": "Name",
+    "namePlaceholder": "Travel notes",
+    "type": "Type",
+    "remote": "Remote",
+    "local": "Local",
+    "nameHint": "Technical name: {{name}}",
+    "nameProblem": "Lowercase letters, digits and dashes; starts with a letter (2–32).",
+    "url": "URL",
+    "auth": {
+      "title": "Authentication",
+      "none": "None",
+      "oauth": "OAuth",
+      "header": "Header",
+      "clientId": "Client ID (optional)",
+      "clientSecret": "Client secret (optional)",
+      "oauthHelp": "Leave empty when the service registers them itself (Notion, Linear…).",
+      "callback": "Callback URL:",
+      "headerName": "Header name",
+      "headerValue": "Value",
+      "headerHelp": "A value or a {{vault:name}} reference."
+    },
+    "command": "Command",
+    "args": "Arguments",
+    "argsHelp": "Separated by spaces; quotes group them.",
+    "env": "Environment variables",
+    "envHelp": "One KEY=value per line.",
+    "computer": "Runs in the computer of the agent that uses it.",
+    "test": "Test connection",
+    "found_one": "✓ {{count}} tool found",
+    "found_other": "✓ {{count}} tools found",
+    "add": "Add",
+    "invalid": "Check the fields: the technical name and the configuration must be valid.",
+    "required": "required",
+    "added": "“{{server}}” is added."
+  },
+  "import": {
+    "label": "JSON configuration",
+    "help": "Claude Desktop, Cursor or VS Code",
+    "analyze": "Analyze",
+    "submit": "Import selection",
+    "detected_one": "{{count}} server detected",
+    "detected_other": "{{count}} servers detected",
+    "secrets_one": "{{count}} secret to store in the vault",
+    "secrets_other": "{{count}} secrets to store in the vault",
+    "none": "No server detected.",
+    "imported_one": "{{count}} server imported",
+    "imported_other": "{{count}} servers imported"
   }
 }
