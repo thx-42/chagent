@@ -212,3 +212,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : garder la base ; retirer les dépendances jamais chargées (outils de build,
   React) et remplacer pnpm par un script `pnpm admin:recovery-link`.
 - **À trancher par Teo** : changer de base (Alpine, distroless) ou relever l'objectif.
+
+## D-025 · `streamdown` pour le Markdown, sans HTML brut (2026-12-04)
+- **Décision** : `streamdown` 2.8 (prévu par D-005), avec `skipHtml`.
+- **Coût** : le paquet principal du front passe à environ 530 Ko (165 Ko compressés). À découper
+  si le chargement sur iPhone se révèle lent.
