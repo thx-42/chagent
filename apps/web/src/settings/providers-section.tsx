@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { api, apiVoid } from "../lib/api.ts";
+import { BrandLogo } from "../models/brand-logo.tsx";
+import { providerBrand } from "../models/provider-brand.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
@@ -19,6 +21,7 @@ function ProviderRow({
   onMessage: (message: string) => void;
 }) {
   const queryClient = useQueryClient();
+  const preset = providerBrand(provider.preset);
   const [models, setModels] = useState<number>();
   const test = useMutation({
     mutationFn: () =>
@@ -41,13 +44,19 @@ function ProviderRow({
 
   return (
     <li className="flex flex-wrap items-center gap-2 text-sm">
-      <Badge>{provider.preset}</Badge>
+      {preset.brand === null ? null : <BrandLogo brand={preset.brand} />}
       <span className="flex-1">
-        {provider.name}
-        <code className="ml-2 break-all font-mono text-xs text-muted">
-          {provider.apiKeyRef}
-        </code>
+        {preset.label}
+        {[provider.preset, preset.label].includes(provider.name) ? null : (
+          <span className="ml-2 text-muted">{provider.name}</span>
+        )}
+        {provider.apiKeyRef === null ? null : (
+          <code className="ml-2 break-all font-mono text-xs text-muted">
+            {provider.apiKeyRef}
+          </code>
+        )}
       </span>
+      <Badge>{preset.subscription ? "ABONNEMENT" : "CLÉ API"}</Badge>
       {models === undefined ? null : (
         <span className="text-xs text-ok">{models} modèles</span>
       )}
@@ -65,7 +74,8 @@ function ProviderRow({
         variant="ghost"
         disabled={remove.isPending}
         onClick={async () => {
-          const question = `Supprimer « ${provider.name} » et sa clé ? Les agents qui l’utilisent ne répondront plus.`;
+          const secret = preset.subscription ? "sa connexion" : "sa clé";
+          const question = `Supprimer « ${provider.name} » et ${secret} ? Les agents qui l’utilisent ne répondront plus.`;
           if (!window.confirm(question)) return;
           try {
             await remove.mutateAsync();

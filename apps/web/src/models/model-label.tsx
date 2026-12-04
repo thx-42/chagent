@@ -1,3 +1,4 @@
+import { Logo } from "./brand-logo.tsx";
 import { modelIcons } from "./model-icons.ts";
 import { modelFamily, prettyModel } from "./model-name.ts";
 
@@ -6,27 +7,7 @@ export function ModelIcon({ model }: { model: string }) {
   const family = modelFamily(model);
   if (family === undefined) return null;
   const icon = modelIcons[family];
-  if (icon.mono) {
-    return (
-      <span
-        aria-hidden="true"
-        className="inline-block size-[1.1em] flex-none bg-current"
-        style={{
-          maskImage: `url("${icon.url}")`,
-          maskSize: "contain",
-          maskRepeat: "no-repeat",
-        }}
-      />
-    );
-  }
-  return (
-    <img
-      src={icon.url}
-      alt=""
-      aria-hidden="true"
-      className="inline-block size-[1.1em] flex-none"
-    />
-  );
+  return <Logo url={icon.url} mono={icon.mono} />;
 }
 
 /** A model as people write it, with its logo; the exact id on hover. */
