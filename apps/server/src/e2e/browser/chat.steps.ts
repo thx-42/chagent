@@ -4,6 +4,7 @@ import {
   button,
   conversation,
   gone,
+  saveChanges,
   sees,
   shot,
   write,
@@ -104,8 +105,7 @@ export async function editsTheAgent(world: World): Promise<void> {
     .first()
     .click();
   await page.locator("#agent-edit-body").fill("Réponds en alexandrins.");
-  await button(page, "Enregistrer").click();
-  await sees(page, "Modifications enregistrées.");
+  await saveChanges(page);
   await page.reload();
   expect(await page.locator("#agent-edit-body").inputValue()).toContain(
     "alexandrins",

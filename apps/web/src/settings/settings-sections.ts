@@ -19,3 +19,12 @@ export const settingsSectionSchema = z.enum(
 export const meSearchSchema = z.object({
   section: settingsSectionSchema.optional().catch(undefined),
 });
+
+/** Which page a section lives on: « Mon compte », « Mon chat » or « Fournisseurs ». */
+export function settingsPage(
+  search: unknown,
+): "compte" | "chat" | "fournisseurs" {
+  const section = meSearchSchema.parse(search ?? {}).section ?? "profil";
+  if (section === "chat" || section === "fournisseurs") return section;
+  return "compte";
+}

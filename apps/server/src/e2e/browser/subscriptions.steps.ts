@@ -1,13 +1,14 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import { answered, button, sees, shot, write } from "./actions.ts";
+import { answered, button, saveChanges, sees, shot, write } from "./actions.ts";
 import type { World } from "./world.ts";
 
 /** Tranche 3, parcours 1 : ChatGPT connecté par un code, quotas affichés. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
   // The gear at the bottom left opens the settings.
+  await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Paramètres" }).click();
   await page.getByRole("link", { name: "Fournisseurs", exact: true }).click();
   await button(page, "+ Ajouter").click();
@@ -41,8 +42,7 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await page.locator("#agent-provider").selectOption("chatgpt");
   await page.locator("#agent-model").selectOption("gpt-6.2-sol");
   await shot(page, "t3-03-modele");
-  await button(page, "Enregistrer").click();
-  await sees(page, "Modifications enregistrées.");
+  await saveChanges(page);
   await button(page, "Envoyer un message").click();
   await page.waitForURL(/\/t\//);
   await write(page, "Bonjour Codex");

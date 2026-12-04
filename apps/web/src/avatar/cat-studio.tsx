@@ -1,5 +1,4 @@
 import { type AgentAppearance, catPalette } from "@chagent/shared";
-import { useState } from "react";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import type { CatKind } from "./cat.ts";
@@ -10,13 +9,11 @@ import { randomAppearance } from "./random-appearance.ts";
 type Change = (appearance: AgentAppearance) => void;
 type Look = { seed: string; kind: CatKind; appearance: AgentAppearance };
 
-const pages = [
-  { id: "coat", label: "Pelage", traits: ["tone", "pattern"] },
-  { id: "face", label: "Visage", traits: ["eyes", "mood"] },
-  { id: "wear", label: "Accessoires", traits: ["head", "face", "neck"] },
-] as const satisfies { id: string; label: string; traits: Trait[] }[];
-
-type Page = (typeof pages)[number]["id"];
+const groups = [
+  { label: "Pelage", traits: ["tone", "pattern"] },
+  { label: "Visage", traits: ["eyes", "mood"] },
+  { label: "Accessoires", traits: ["head", "face", "neck"] },
+] as const satisfies { label: string; traits: Trait[] }[];
 
 const option =
   "flex flex-col items-center gap-1 rounded-sm border p-1.5 text-xs transition-colors";
@@ -38,7 +35,7 @@ function Swatches({
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-semibold">{label}</legend>
-      <div className="grid grid-cols-[repeat(11,minmax(0,1fr))] gap-1.5">
+      <div className="grid grid-cols-[repeat(11,minmax(0,2.75rem))] gap-2">
         {catPalette.map((entry) => (
           <button
             key={entry.hue}
@@ -97,80 +94,67 @@ function TraitPreviews({
   );
 }
 
-/** Dresses a cat: used for one's own and for one's agents. */
+/** Dresses a cat: used for one's own and for one's agents. Every choice
+ * shows at once, no tabs: the studio takes the screen's width. */
 export function CatStudio({
   seed,
   kind,
   appearance,
   onChange,
 }: Look & { onChange: Change }) {
-  const [page, setPage] = useState<Page>("coat");
   const look = { seed, kind, appearance };
-  const current = pages.find((entry) => entry.id === page) ?? pages[0];
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-end justify-center gap-4 rounded-md border border-line bg-sunken p-4">
-        <CatAvatar {...look} size={144} />
-        <CatAvatar {...look} size={40} />
-        <CatAvatar {...look} size={24} />
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)]">
+      <div className="flex flex-col items-center gap-4 rounded-sm border border-line bg-sunken p-6 lg:sticky lg:top-4">
+        <CatAvatar {...look} size={176} />
+        <div className="flex items-end gap-4">
+          <CatAvatar {...look} size={48} />
+          <CatAvatar {...look} size={32} />
+          <CatAvatar {...look} size={20} />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => onChange(randomAppearance())}
+        >
+          Au hasard
+        </Button>
       </div>
-      <div
-        role="tablist"
-        aria-label="Apparence"
-        className="flex border-b border-line"
-      >
-        {pages.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            role="tab"
-            aria-selected={page === entry.id}
-            onClick={() => setPage(entry.id)}
-            className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm font-semibold",
-              page === entry.id
-                ? "border-accent text-ink"
-                : "border-transparent text-muted hover:text-ink",
-            )}
-          >
-            {entry.label}
-          </button>
+      <div className="flex min-w-0 flex-col gap-10">
+        {groups.map((group) => (
+          <section key={group.label} className="flex flex-col gap-5">
+            <h3 className="border-b border-line pb-1 text-lg font-semibold">
+              {group.label}
+            </h3>
+            {group.label === "Pelage" ? (
+              <Swatches
+                label="Couleur"
+                value={appearance.hue}
+                color={(hue) => `oklch(.72 .14 ${hue})`}
+                onChange={(hue) => onChange({ ...appearance, hue })}
+              />
+            ) : null}
+            <div className="grid gap-6 xl:grid-cols-2">
+              {group.traits.map((trait) => (
+                <TraitPreviews
+                  key={trait}
+                  trait={trait}
+                  look={look}
+                  onChange={onChange}
+                />
+              ))}
+            </div>
+            {group.label === "Accessoires" ? (
+              <Swatches
+                label="Couleur des accessoires"
+                value={appearance.accent}
+                color={(hue) => `oklch(.62 .18 ${hue})`}
+                onChange={(accent) => onChange({ ...appearance, accent })}
+              />
+            ) : null}
+          </section>
         ))}
       </div>
-      <div role="tabpanel" className="flex flex-col gap-4">
-        {page === "coat" ? (
-          <Swatches
-            label="Couleur"
-            value={appearance.hue}
-            color={(hue) => `oklch(.72 .14 ${hue})`}
-            onChange={(hue) => onChange({ ...appearance, hue })}
-          />
-        ) : null}
-        {current.traits.map((trait) => (
-          <TraitPreviews
-            key={trait}
-            trait={trait}
-            look={look}
-            onChange={onChange}
-          />
-        ))}
-        {page === "wear" ? (
-          <Swatches
-            label="Couleur des accessoires"
-            value={appearance.accent}
-            color={(hue) => `oklch(.62 .18 ${hue})`}
-            onChange={(accent) => onChange({ ...appearance, accent })}
-          />
-        ) : null}
-      </div>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={() => onChange(randomAppearance())}
-        className="self-start"
-      >
-        Au hasard
-      </Button>
     </div>
   );
 }

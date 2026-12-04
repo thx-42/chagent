@@ -8,6 +8,7 @@ export const agentTabs = [
   { id: "profil", label: "Profil", hint: "Nom, rôle, description" },
   { id: "modele", label: "Modèle", hint: "Fournisseur, modèle, effort" },
   { id: "instructions", label: "Instructions", hint: "Son fichier .md" },
+  { id: "apparence", label: "Apparence", hint: "Son chat, en grand" },
   { id: "ordinateur", label: "Ordinateur", hint: "Écran et permissions" },
 ] as const;
 

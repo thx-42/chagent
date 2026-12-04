@@ -398,3 +398,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   par deux ; « Fournisseurs » est une page à part : « + Ajouter », une carte par fournisseur
   (logo, pastille « Connecté · ChatGPT Plus », « Abonnement via le CLI officiel Codex », jauges
   « Session 5 h » et « Semaine »). L'abonnement ChatGPT s'appelle « Codex » dans l'interface.
+
+## D-045 · Enregistrer depuis une barre, comme sur Discord (2026-12-04)
+
+- **Choix** (Teo) : plus de bouton « Enregistrer » par carte. Dès qu'une modification n'est pas
+  enregistrée, une barre monte en bas de l'écran : « Réinitialiser » ou « Enregistrer les
+  modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
+  du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
+  agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
+- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
+  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+  Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
+  une colonne étroite à droite de chaque onglet).

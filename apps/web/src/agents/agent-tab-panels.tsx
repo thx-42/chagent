@@ -1,6 +1,5 @@
 import type { AgentDetail } from "@chagent/shared";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
-import { Button } from "../ui/button.tsx";
 import { Field } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
@@ -97,36 +96,6 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
       {tab === "profil" ? <ProfilePanel {...props} /> : null}
       {tab === "modele" ? <ModelPanel {...props} /> : null}
       {tab === "instructions" ? <InstructionsPanel {...props} /> : null}
-    </div>
-  );
-}
-
-export function SaveBar({
-  error,
-  saved,
-  pending,
-  onSubmit,
-}: {
-  error: string | undefined;
-  saved: boolean;
-  pending: boolean;
-  onSubmit: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button onClick={onSubmit} disabled={pending}>
-        {pending ? "Enregistrement…" : "Enregistrer"}
-      </Button>
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {saved ? (
-        <p role="status" className="text-sm text-accent">
-          Modifications enregistrées.
-        </p>
-      ) : null}
     </div>
   );
 }

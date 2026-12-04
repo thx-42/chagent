@@ -40,3 +40,9 @@ export async function photo(page: Page) {
   });
   return { name: "photo.png", mimeType: "image/png", buffer };
 }
+
+/** Saves from the unsaved-changes bar, as on Discord, and waits for it to go. */
+export async function saveChanges(page: Page): Promise<void> {
+  await button(page, "Enregistrer les modifications").click();
+  await gone(page.getByText("Tu as des modifications non enregistrées."));
+}

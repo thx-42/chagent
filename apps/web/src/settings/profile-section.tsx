@@ -8,7 +8,7 @@ import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
-import { ProfileForm } from "./profile-form.tsx";
+import { type ProfileDraft, ProfileFields } from "./profile-form.tsx";
 import { useProfileSaved } from "./profile-saved.ts";
 import { uploadAvatar } from "./upload-avatar.ts";
 
@@ -89,7 +89,7 @@ function Avatar({
   );
 }
 
-export function ProfileSection() {
+export function ProfileSection({ draft }: { draft: ProfileDraft }) {
   const me = useMe();
   const { upload, remove } = useAvatar();
   const [notice, setNotice] = useState<string>();
@@ -131,7 +131,7 @@ export function ProfileSection() {
         onFile={(file) => void chooseFile(file)}
         onRemove={() => remove.mutate()}
       />
-      <ProfileForm profile={profile} />
+      <ProfileFields draft={draft} />
       {notice === undefined ? null : (
         <p role="status" className="text-sm text-muted">
           {notice}

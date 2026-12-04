@@ -5,15 +5,24 @@ import {
   type UpdateProfile,
 } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
-import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { useProfileSaved } from "./profile-saved.ts";
 
 const labelClass = "flex flex-col gap-1 text-sm font-semibold";
+
+type Fields = { name: string; handle: string; description: string };
+
+function fieldsOf(profile: Profile): Fields {
+  return {
+    name: profile.displayName,
+    handle: profile.handle,
+    description: profile.description ?? "",
+  };
+}
 
 /** What the new handle says: free, taken, or badly written. */
 function handleHint(
@@ -29,54 +38,76 @@ function handleHint(
   return "Les anciens messages qui te mentionnent gardent l’ancien @.";
 }
 
-/** Pseudo, handle and one-line description, saved together (D-043). */
-export function ProfileForm({ profile }: { profile: Profile }) {
-  const [name, setName] = useState(profile.displayName);
-  const [handle, setHandle] = useState(profile.handle);
-  const [description, setDescription] = useState(profile.description ?? "");
-  const [notice, setNotice] = useState<string>();
+/**
+ * The profile being edited: pseudo, handle, description (D-043). Saved
+ * together from the unsaved-changes bar.
+ */
+export function useProfileDraft(profile: Profile) {
+  const [fields, setFields] = useState(() => fieldsOf(profile));
+  const [error, setError] = useState<string>();
   const onSuccess = useProfileSaved();
   const save = useMutation({
     mutationFn: (body: UpdateProfile) =>
       api("/api/me", profileSchema, { method: "PATCH", body }),
     onSuccess,
   });
-  const availability = useHandleAvailability(
-    handle === profile.handle ? "" : handle,
+  const free = useHandleAvailability(
+    fields.handle === profile.handle ? "" : fields.handle,
   );
   const patch: UpdateProfile = {
-    ...(name.trim() !== profile.displayName && { displayName: name.trim() }),
-    ...(handle !== profile.handle && { handle }),
-    ...(description.trim() !== (profile.description ?? "") && {
-      description: description.trim(),
+    ...(fields.name.trim() !== profile.displayName && {
+      displayName: fields.name.trim(),
+    }),
+    ...(fields.handle !== profile.handle && { handle: fields.handle }),
+    ...(fields.description.trim() !== (profile.description ?? "") && {
+      description: fields.description.trim(),
     }),
   };
   const handleOk =
-    handle === profile.handle ||
-    (handleSchema.safeParse(handle).success &&
-      availability.data?.available === true);
-  const ready = Object.keys(patch).length > 0 && name.trim() !== "" && handleOk;
+    fields.handle === profile.handle ||
+    (handleSchema.safeParse(fields.handle).success &&
+      free.data?.available === true);
+  return {
+    fields,
+    hint: handleHint(fields.handle, profile.handle, free.data?.available),
+    set: (change: Partial<Fields>) =>
+      setFields((current) => ({ ...current, ...change })),
+    dirty: Object.keys(patch).length > 0,
+    saving: save.isPending,
+    error,
+    reset: () => {
+      setError(undefined);
+      setFields(fieldsOf(profile));
+    },
+    async save() {
+      setError(undefined);
+      if (fields.name.trim() === "" || !handleOk) {
+        setError("Vérifie le pseudo et le handle avant d’enregistrer.");
+        return;
+      }
+      try {
+        await save.mutateAsync(patch);
+      } catch (failure) {
+        setError(errorText(failure));
+      }
+    },
+  };
+}
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNotice(undefined);
-    try {
-      await save.mutateAsync(patch);
-      setNotice("Profil enregistré.");
-    } catch (failure) {
-      setNotice(errorText(failure));
-    }
-  }
+export type ProfileDraft = ReturnType<typeof useProfileDraft>;
 
+/** Pseudo, handle and description; no button: the bar saves them. */
+export function ProfileFields({ draft }: { draft: ProfileDraft }) {
+  const { fields, set } = draft;
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label htmlFor="profile-name" className={labelClass}>
           Pseudo
           <Input
             id="profile-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={fields.name}
+            onChange={(e) => set({ name: e.target.value })}
             maxLength={64}
             autoComplete="nickname"
             className="font-normal"
@@ -88,38 +119,26 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             <span className="text-muted">@</span>
             <Input
               id="profile-handle"
-              value={handle}
-              onChange={(e) => setHandle(e.target.value.toLowerCase())}
+              value={fields.handle}
+              onChange={(e) => set({ handle: e.target.value.toLowerCase() })}
               maxLength={32}
               autoComplete="username"
             />
           </span>
-          <span className="text-xs font-normal text-muted">
-            {handleHint(handle, profile.handle, availability.data?.available)}
-          </span>
+          <span className="text-xs font-normal text-muted">{draft.hint}</span>
         </label>
       </div>
       <label htmlFor="profile-description" className={labelClass}>
         Description
         <Input
           id="profile-description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          value={fields.description}
+          onChange={(e) => set({ description: e.target.value })}
           maxLength={120}
           placeholder="Une ligne sur toi, montrée sur ton profil"
           className="font-normal"
         />
       </label>
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={save.isPending || !ready}>
-          {save.isPending ? "Enregistrement…" : "Enregistrer"}
-        </Button>
-        {notice === undefined ? null : (
-          <p role="status" className="text-sm text-muted">
-            {notice}
-          </p>
-        )}
-      </div>
-    </form>
+    </div>
   );
 }

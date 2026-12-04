@@ -1,7 +1,15 @@
 import type { Page } from "playwright";
 import { expect } from "vitest";
 import { runRecoveryLink } from "../harness.ts";
-import { answered, button, photo, sees, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  photo,
+  saveChanges,
+  sees,
+  shot,
+  write,
+} from "./actions.ts";
 import {
   addDevice,
   type Device,
@@ -22,8 +30,10 @@ export async function editsTheProfile(world: World): Promise<void> {
     "Les anciens messages qui te mentionnent gardent l’ancien @.",
   );
   await page.locator("#profile-description").fill("Je prépare des voyages.");
-  await button(page, "Enregistrer").click();
-  await sees(page, "Profil enregistré.");
+  // Leaving with unsaved changes is refused: the bar flashes.
+  await page.keyboard.press("Escape");
+  await sees(page, "Attention, il reste des modifications non enregistrées !");
+  await saveChanges(page);
   await shot(page, "09-profil");
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: /@theo/ }).waitFor();
@@ -43,15 +53,13 @@ export async function editsTheProfile(world: World): Promise<void> {
 
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
-  await page.getByRole("tab", { name: "Accessoires" }).click();
-  const crown = button(page, "Couronne");
-  await crown.click();
-  await button(page, "Enregistrer mon chat").click();
-  await sees(page, "Chat enregistré.");
+  await page.getByRole("link", { name: "Mon chat", exact: true }).click();
+  await button(page, "Couronne").click();
   await shot(page, "09-mon-chat");
+  await saveChanges(page);
   await page.reload();
-  await page.getByRole("tab", { name: "Accessoires" }).click();
   await page.getByRole("button", { name: "Couronne", pressed: true }).waitFor();
+  await page.getByRole("link", { name: "Sécurité", exact: true }).click();
 }
 
 async function signIn(world: World, page: Page): Promise<void> {

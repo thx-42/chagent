@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
+import { CatPage } from "./cat-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
 
@@ -99,9 +100,11 @@ export function SettingsScreen() {
             </button>
           </div>
         </header>
-        <div className="p-6">
+        <div className="flex flex-1 flex-col p-6 lg:p-10">
           {section === "fournisseurs" ? (
             <ProvidersPage />
+          ) : section === "chat" ? (
+            <CatPage />
           ) : (
             <AccountPage section={section} />
           )}
