@@ -12,6 +12,7 @@ import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { startRegistrySync } from "./mcp/registry.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
@@ -24,7 +25,15 @@ const logger = createLogger({ registry });
 
 try {
   const env = parseEnv(process.env);
-  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
+  const {
+    listen,
+    dataDir,
+    origin,
+    trustProxy,
+    vaultKey,
+    webDir,
+    mcpRegistryUrl,
+  } = env;
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -64,6 +73,9 @@ try {
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();
+  if (mcpRegistryUrl) {
+    startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
+  }
   setInterval(() => {
     const before = new Date(Date.now() - abandonedMs);
     sweepTemporary(db, runs, before).catch((error: unknown) => {

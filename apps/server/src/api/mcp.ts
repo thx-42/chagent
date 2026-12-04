@@ -5,11 +5,18 @@ import {
   importMcpServersSchema,
   mcpServerSchema,
   mcpServersSchema,
+  registrySearchSchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
+import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { parseMcpImport } from "../mcp/import.ts";
+import {
+  countRegistry,
+  registrySyncedAt,
+  searchRegistry,
+} from "../mcp/registry.ts";
 import { addServers, listServers, removeServer } from "../mcp/store.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -65,6 +72,24 @@ function importServers(
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }
 
+const registryQuerySchema = z.string().max(200).optional();
+
+function searchCatalog(db: Database, context: McpContext) {
+  memberWorkspace(db, context);
+  const parsed = registryQuerySchema.safeParse(context.req.query("q"));
+  if (!parsed.success) {
+    throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
+  }
+  const query = parsed.data ?? "";
+  return context.json(
+    registrySearchSchema.parse({
+      entries: searchRegistry(db, query),
+      syncedAt: registrySyncedAt(db),
+      total: countRegistry(db, query),
+    }),
+  );
+}
+
 function remove(db: Database, vault: Vault, context: McpContext) {
   const workspaceId = memberWorkspace(db, context);
   removeServer(db, vault, workspaceId, requiredParam(context, "name"));
@@ -86,5 +111,8 @@ export function mcpRoutes(db: Database, vault: Vault) {
     )
     .delete("/workspaces/:ws/mcp-servers/:name", (context) =>
       remove(db, vault, context),
+    )
+    .get("/workspaces/:ws/mcp-registry", (context) =>
+      searchCatalog(db, context),
     );
 }

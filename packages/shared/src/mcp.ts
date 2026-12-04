@@ -68,6 +68,23 @@ export const agentMcpSchema = z.strictObject({
   tools: z.array(z.string().min(1).max(128)).max(500).optional(),
 });
 
+/** One installable server of the official registry, as the catalog shows it. */
+export const registryEntrySchema = z.object({
+  name: z.string(),
+  title: z.string(),
+  description: z.string(),
+  version: z.string(),
+  /** How it installs: a remote URL, or a package run in the agent's computer. */
+  install: z.enum(["remote", "npm", "pypi"]),
+  publisher: z.string(), // the part of the name before "/"
+});
+
+export const registrySearchSchema = z.object({
+  entries: z.array(registryEntrySchema),
+  syncedAt: z.string().nullable(),
+  total: z.number().int(),
+});
+
 export type McpRemoteConfig = z.infer<typeof mcpRemoteConfigSchema>;
 export type McpLocalConfig = z.infer<typeof mcpLocalConfigSchema>;
 export type McpServerConfig = z.infer<typeof mcpServerConfigSchema>;
@@ -77,3 +94,5 @@ export type ImportMcpServers = z.infer<typeof importMcpServersSchema>;
 export type McpServers = z.infer<typeof mcpServersSchema>;
 export type McpTool = z.infer<typeof mcpToolSchema>;
 export type AgentMcp = z.infer<typeof agentMcpSchema>;
+export type RegistryEntry = z.infer<typeof registryEntrySchema>;
+export type RegistrySearch = z.infer<typeof registrySearchSchema>;

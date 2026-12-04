@@ -85,6 +85,18 @@ const codexCommandSchema = z
     return z.NEVER;
   });
 
+const registryUrlSchema = z
+  .string()
+  .default("https://registry.modelcontextprotocol.io")
+  .transform((value, context) => {
+    if (value === "") return undefined;
+    if (!z.url({ protocol: /^https?$/ }).safeParse(value).success) {
+      context.addIssue({ code: "custom", message: "invalid registry url" });
+      return z.NEVER;
+    }
+    return value.replace(/\/+$/, "");
+  });
+
 const envSchema = z
   .object({
     CHAGENT_LISTEN: listenSchema,
@@ -95,6 +107,7 @@ const envSchema = z
     CHAGENT_WEB_DIR: z.string().min(1).optional(),
     CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
     CHAGENT_CODEX_COMMAND: codexCommandSchema,
+    CHAGENT_MCP_REGISTRY_URL: registryUrlSchema,
   })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
@@ -107,6 +120,8 @@ const envSchema = z
     spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
     /** For tests only: another app-server than Codex. */
     codexCommand: env.CHAGENT_CODEX_COMMAND,
+    /** The official MCP registry; undefined disables the daily sync. */
+    mcpRegistryUrl: env.CHAGENT_MCP_REGISTRY_URL,
   }));
 
 export type Env = z.infer<typeof envSchema>;
@@ -120,6 +135,7 @@ const help: Record<string, TextKey> = {
   CHAGENT_TRUST_PROXY: "common:env.CHAGENT_TRUST_PROXY",
   CHAGENT_WEB_DIR: "common:env.CHAGENT_WEB_DIR",
   CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
+  CHAGENT_MCP_REGISTRY_URL: "common:env.CHAGENT_MCP_REGISTRY_URL",
 };
 
 /** Startup errors are read by the operator, in the default language. */

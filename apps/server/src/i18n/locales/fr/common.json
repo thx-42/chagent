@@ -32,6 +32,7 @@
     "CHAGENT_TRUST_PROXY": "avec none, cloudflare ou x-forwarded-for:<n> (n de 1 à 9 proxys de confiance)",
     "CHAGENT_WEB_DIR": "avec le dossier du front compilé (apps/web/dist), ou retirez-la",
     "CHAGENT_SPAWNER_TOKEN_FILE": "avec le chemin du jeton partagé avec le spawner, ou retirez-la",
+    "CHAGENT_MCP_REGISTRY_URL": "avec l'URL du registre MCP (https://registry.modelcontextprotocol.io par défaut), ou une chaîne vide pour désactiver la synchronisation",
     "unknown": "avec une valeur valide"
   }
 }

@@ -1,10 +1,12 @@
 import {
   mcpServerSchema,
   mcpServersSchema,
+  registrySearchSchema,
   workspaceSchema,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { mcpRegistry } from "../db/mcp-schema.ts";
 import { member } from "../db/schema.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -146,6 +148,84 @@ test("refuses a signed-in user who is not a member of the workspace", async () =
   expect((await response.json()) as { code: string }).toMatchObject({
     code: "NOT_FOUND",
   });
+});
+
+const registrySyncedAt = new Date("2026-12-04T10:00:00.000Z");
+
+function seedRegistry(): void {
+  server.db
+    .insert(mcpRegistry)
+    .values([
+      {
+        name: "acme/weather",
+        version: "1.0.0",
+        title: "Weather",
+        description: "Global forecasts",
+        server: {
+          name: "acme/weather",
+          version: "1.0.0",
+          description: "Global forecasts",
+          remotes: [{ type: "streamable-http", url: "https://w.test/mcp" }],
+        },
+        syncedAt: registrySyncedAt,
+      },
+      {
+        name: "acme/database",
+        version: "2.0.0",
+        title: "Database",
+        description: "Runs SQL queries",
+        server: {
+          name: "acme/database",
+          version: "2.0.0",
+          description: "Runs SQL queries",
+          packages: [
+            {
+              registryType: "npm",
+              identifier: "@acme/db",
+              transport: { type: "stdio" },
+            },
+          ],
+        },
+        syncedAt: registrySyncedAt,
+      },
+    ])
+    .run();
+}
+
+test("searches the local registry copy by title and by description", async () => {
+  seedRegistry();
+  const byTitle = registrySearchSchema.parse(
+    await (
+      await server.browser.get(
+        `/api/workspaces/${workspaceId}/mcp-registry?q=weath`,
+      )
+    ).json(),
+  );
+  expect(byTitle.entries).toMatchObject([
+    { name: "acme/weather", install: "remote", publisher: "acme" },
+  ]);
+  expect(byTitle.syncedAt).toBe(registrySyncedAt.toISOString());
+  expect(byTitle.total).toBe(1);
+
+  const byDescription = registrySearchSchema.parse(
+    await (
+      await server.browser.get(
+        `/api/workspaces/${workspaceId}/mcp-registry?q=SQL`,
+      )
+    ).json(),
+  );
+  expect(byDescription.entries).toMatchObject([
+    { name: "acme/database", install: "npm" },
+  ]);
+
+  const literal = registrySearchSchema.parse(
+    await (
+      await server.browser.get(
+        `/api/workspaces/${workspaceId}/mcp-registry?q=%25`,
+      )
+    ).json(),
+  );
+  expect(literal.entries).toEqual([]);
 });
 
 test("seals an OAuth client secret, and deleting keeps other secrets", async () => {
