@@ -12,7 +12,7 @@ import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { conversationHeaders } from "../providers/presets.ts";
+import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent } from "./journal.ts";
@@ -84,7 +84,7 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
   const model = modelFactory({
     providerName,
     baseUrl: source.baseUrl,
-    apiKey: vault.resolve(job.workspaceId, source.apiKeyRef),
+    apiKey: vault.resolve(job.workspaceId, apiKeyRefOf(source)),
     modelId,
     headers: conversationHeaders(
       providerPresetSchema.parse(source.preset),

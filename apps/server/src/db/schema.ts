@@ -280,7 +280,8 @@ export const provider = sqliteTable("provider", {
   preset: text("preset").notNull(),
   name: text("name").notNull(),
   baseUrl: text("base_url").notNull(),
-  apiKeyRef: text("api_key_ref").notNull(),
+  // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
+  apiKeyRef: text("api_key_ref"),
 });
 
 export const setupToken = sqliteTable("setup_token", {

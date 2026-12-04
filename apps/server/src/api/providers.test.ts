@@ -94,7 +94,8 @@ test("stores the key in the vault and never exposes it", async () => {
     baseUrl,
   });
   expect(created.apiKeyRef).toMatch(/^\{\{vault:provider_[0-9a-f]+\}\}$/);
-  expect(server.vault.resolve(workspaceId, created.apiKeyRef)).toBe(apiKey);
+  const apiKeyRef = String(created.apiKeyRef);
+  expect(server.vault.resolve(workspaceId, apiKeyRef)).toBe(apiKey);
 
   const rows = server.db.select().from(provider).all();
   expect(rows).toHaveLength(1);
@@ -140,9 +141,9 @@ test("lists models, then deletes the provider and its secret", async () => {
   expect(removed.status).toBe(204);
   expect(server.db.select().from(provider).all()).toHaveLength(0);
   expect(server.db.select().from(vaultSecret).all()).toHaveLength(0);
-  expect(() => server.vault.resolve(workspaceId, created.apiKeyRef)).toThrow(
-    expect.objectContaining({ code: "SECRET_NOT_FOUND" }),
-  );
+  expect(() =>
+    server.vault.resolve(workspaceId, String(created.apiKeyRef)),
+  ).toThrow(expect.objectContaining({ code: "SECRET_NOT_FOUND" }));
 });
 
 test("answers 404 for an unknown workspace", async () => {

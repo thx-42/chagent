@@ -13,7 +13,7 @@ import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { listModels } from "../providers/list-models.ts";
-import { resolveBaseUrl } from "../providers/presets.ts";
+import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -56,7 +56,7 @@ async function providerModels(
   vault: Vault,
   row: ProviderRow,
 ): Promise<string[]> {
-  const apiKey = vault.resolve(row.workspaceId, row.apiKeyRef);
+  const apiKey = vault.resolve(row.workspaceId, apiKeyRefOf(row));
   return listModels({ baseUrl: row.baseUrl, apiKey });
 }
 
@@ -137,7 +137,7 @@ function deleteProvider(db: Database, vault: Vault, context: ProviderContext) {
     )
     .get();
   if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
-  vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
+  if (row.apiKeyRef) vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
   db.delete(provider).where(eq(provider.id, row.id)).run();
   return context.body(null, 204);
 }
