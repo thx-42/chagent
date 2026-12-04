@@ -291,3 +291,24 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   SDK le permet (liste d'outils et serveur MCP en processus) ; pour `codex app-server`, à vérifier
   en tranche 3. Chaque CLI lancé pèse sur la mémoire du serveur.
 
+## D-037 · Les CLI d'abonnement, à la manière d'OpenBot (2026-12-04, pour la tranche 3)
+- **Contexte** : lecture de la doc d'architecture d'OpenBot (`providers.md`, `agents.md`,
+  `structure.md`, `workspace-sandbox.ts`).
+- **Ce que fait OpenBot** : les CLI tournent comme processus enfants de son backend, chacun dans
+  son groupe de processus (tué avec le CLI). Leurs connexions restent dans leurs dossiers
+  (`~/.claude`, `~/.codex`), qu'OpenBot ne lit pas. Leurs commandes s'exécutent sur la machine
+  hôte, dans le dossier de l'agent ; « Workspace only » les enferme (bubblewrap, bac à sable de
+  Codex), « Full access » non : un agent en accès complet peut donc lire ces connexions. La base
+  fait foi ; chaque fil garde l'identifiant de session du CLI. Une session sans tour est déchargée
+  (Claude et ACP après inactivité, Codex 5 min après le dernier tour) puis reprise au tour suivant,
+  sauf si une approbation ou une question attend. Un redémarrage pendant un tour le marque
+  interrompu ; le message suivant reprend la session du CLI, ou, si elle est perdue, en ouvre une
+  neuve avec un résumé des derniers messages (32 000 caractères au plus) et des outils pour relire
+  l'historique.
+- **Ce qu'on reprend** : processus dans le serveur, groupes de processus, identifiant de session par
+  fil, déchargement après inactivité et reprise, résumé si la session est perdue.
+- **Ce qui change chez nous** (D-036) : les connexions vivent dans le volume du serveur, jamais dans
+  un computer ; les outils intégrés des CLI sont coupés, et ils reçoivent nos outils (terminal,
+  fichiers, `ask_user`) par MCP, qui agissent dans le computer. Plus strict qu'OpenBot.
+- **À vérifier en tranche 3** : couper le shell de `codex app-server` (OpenBot ne le fait pas).
+
