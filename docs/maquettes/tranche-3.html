@@ -61,7 +61,7 @@
 </head>
 <body>
 <h1>Tranche 3 · Mes abonnements</h1>
-<p class="muted">Maquette à valider. Codex sur ton abonnement ChatGPT ; Claude par clé API (question 1 de la proposition).</p>
+<p class="muted">Maquette à valider. Codex sur ton abonnement ChatGPT, Claude sur ton abonnement Claude, à côté des clés API.</p>
 
 <h2>1. Paramètres › Fournisseurs : connecter ChatGPT par un code</h2>
 <p class="muted">À gauche les fournisseurs, au milieu la connexion en cours, à droite la même carte une fois connectée.</p>
@@ -69,7 +69,7 @@
   <div class="col">
     <h3>Fournisseurs</h3>
     <div class="card prov"><b>OpenCode Go</b><span class="badge">CLÉ API</span><small>{{vault:opencode-go}} · 14 modèles</small></div>
-    <div class="card prov"><b>Anthropic</b><span class="badge">CLÉ API</span><small>{{vault:anthropic}} · 6 modèles</small></div>
+    <div class="card prov"><b>Claude</b><span class="badge">ABONNEMENT</span><small>Pro ou Max, par un jeton Claude</small></div>
     <div class="card prov on"><b>ChatGPT</b><span class="badge">ABONNEMENT</span><small>Codex, sur ton forfait ChatGPT</small></div>
     <button>+ Ajouter un fournisseur</button>
   </div>
@@ -92,27 +92,53 @@
   </div>
 </div>
 
+<h2>1 bis. Paramètres › Fournisseurs : connecter Claude par un jeton</h2>
+<p class="muted">Le jeton vient du flux de connexion d'Anthropic, sur ton Mac ; chagent le range au coffre et ne le montre plus.</p>
+<div class="frame cols">
+  <div class="col">
+    <h3>Fournisseurs</h3>
+    <div class="card prov"><b>ChatGPT</b><span class="badge">ABONNEMENT</span><small class="ok">● Connecté</small></div>
+    <div class="card prov on"><b>Claude</b><span class="badge">ABONNEMENT</span><small>à connecter</small></div>
+  </div>
+  <div class="col">
+    <h3>Connecter Claude</h3>
+    <p>1. Sur ton Mac, dans un terminal où Claude Code est installé :</p>
+    <pre>claude setup-token</pre>
+    <p>2. Connecte-toi dans la page qui s'ouvre, puis colle ici le jeton affiché (valable un an) :</p>
+    <div class="input"><span>sk-ant-oat01-…</span><button class="primary">Vérifier et enregistrer</button></div>
+    <small>Rangé au coffre sous <code>{{vault:claude-subscription}}</code>, jamais visible par un agent ni dans son computer.</small>
+  </div>
+  <div class="col">
+    <div class="note" style="border-left-color:var(--warn)"><b class="warn">À savoir</b><br>Anthropic réserve l'abonnement à ses propres applications : utilisé ici, ton compte peut être suspendu. Pour des agents partagés avec d'autres, préfère une clé API.</div>
+    <div class="row" style="justify-content:space-between"><h3>Claude</h3><span class="ok">● Connecté</span></div>
+    <dl><dt>Jeton</dt><dd>expire le 4 déc. 2027</dd><dt>Agents</dt><dd>Pixel</dd><dt>Quotas</dt><dd>pas de jauge : chagent affiche l'arrêt et l'heure de remise à zéro quand Claude les signale</dd></dl>
+    <div class="row" style="margin-top:auto"><button>Remplacer le jeton</button><button class="danger">Se déconnecter</button></div>
+  </div>
+</div>
+
 <h2>2. Fiche de l'agent › Modèle : clés et abonnements côte à côte</h2>
 <div class="frame split">
   <div class="col">
     <div class="picker">
       <div class="group"><h4>Clés API</h4><small>payées au jeton</small>
         <div class="opt"><span>DeepSeek v4.1 Flash</span><small>OpenCode Go</small></div>
-        <div class="opt"><span>Claude Sonnet 5.5</span><small>Anthropic</small></div>
         <div class="opt"><span>Kimi K3</span><small>OpenCode Go</small></div>
       </div>
       <div class="group"><h4>Abonnement ChatGPT</h4><small>sur ton forfait · 38 % restant (5 h)</small>
         <div class="opt on"><span>GPT-6.2 Sol</span><small>Codex</small></div>
         <div class="opt"><span>GPT-6.2 Mini</span><small>Codex</small></div>
+        <h4 style="margin-top:var(--s-3)">Abonnement Claude</h4><small>sur ton forfait Pro ou Max</small>
+        <div class="opt"><span>Claude Opus 5.5</span><small>Claude</small></div>
+        <div class="opt"><span>Claude Sonnet 5.5</span><small>Claude</small></div>
       </div>
     </div>
   </div>
   <div class="col side">
     <h4>Effort de réflexion</h4>
     <div class="seg"><button>Défaut</button><button>Faible</button><button>Moyen</button><button>Élevé</button><button class="on">Auto</button></div>
-    <small>Avec Codex, Auto choisit le niveau à chaque tour (pas à chaque étape) : la boucle est celle de Codex.</small>
+    <small>Sur un abonnement, Auto choisit le niveau à chaque tour (pas à chaque étape) : la boucle est celle de Codex ou de Claude.</small>
     <h4>Outils</h4>
-    <p style="font-size:var(--text-sm)">Les mêmes qu'avec une clé : terminal et fichiers <b>dans son computer</b>, questions. Les outils propres à Codex (shell, édition, recherche web) sont coupés.</p>
+    <p style="font-size:var(--text-sm)">Les mêmes qu'avec une clé : terminal et fichiers <b>dans son computer</b>, questions. Les outils propres à Codex et à Claude (shell, édition, recherche web) sont coupés.</p>
   </div>
 </div>
 
@@ -141,7 +167,7 @@
   <div class="col side">
     <h4>Ce qui se passe en coulisse</h4>
     <ul style="margin:0;padding-left:var(--s-4);font-size:var(--text-sm);display:grid;gap:var(--s-2)">
-      <li>Un fil = une session Codex ; elle est reprise au message suivant, même après 5 min d'extinction.</li>
+      <li>Un fil = une session Codex ou Claude ; elle est reprise au message suivant, même après 5 min d'extinction.</li>
       <li>Serveur redémarré pendant un tour : le run passe « interrompu » ; si la session est perdue, une nouvelle reçoit un résumé du fil.</li>
       <li>Toute tentative d'écrire hors de nos outils est refusée et le refus figure dans le journal.</li>
     </ul>
