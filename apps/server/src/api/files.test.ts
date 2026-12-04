@@ -98,6 +98,9 @@ test("un fichier nommé par # et une skill imposée par $ arrivent à l’agent"
   const read = await server.browser.get(`/api/files/${sent.id}`);
   expect(await read.text()).toBe("pain;2\nlait;1");
   expect(read.headers.get("content-disposition")).toMatch(/^attachment/);
+  expect(read.headers.get("content-security-policy")).toBe(
+    "sandbox; default-src 'none'",
+  );
 });
 
 test("un binaire est reconnu à ses octets, et un fichier inconnu est refusé", async () => {

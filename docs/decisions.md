@@ -470,3 +470,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Choix** : `happy-dom` (MIT) en dépendance de dev, activé fichier par fichier
   (`// @vitest-environment happy-dom`). Les Custom Elements du catalogue A2UI ne s'y dessinent
   pas : leur rendu est vérifié dans Chromium (`pnpm test:browser`).
+
+## D-052 · Pages générées servies par chagent, pas en `srcdoc` (2026-12-04, tranche 3)
+
+- **Contexte** : une iframe `srcdoc` hérite de la CSP de l'application (`default-src 'self'`),
+  qui bloque les scripts en ligne et jsDelivr.
+- **Choix** : `show_html` garde le HTML dans le message ; `GET /api/messages/:id/page` le sert
+  avec sa propre CSP (`sandbox allow-scripts`, aucun réseau sauf scripts, styles et polices de
+  cdn.jsdelivr.net, `frame-ancestors 'self'`) ; l'iframe a `sandbox="allow-scripts"`, donc une
+  origine opaque : ni cookies, ni API. Le thème est passé par `postMessage` ; `chagent.send`
+  passe par la même route que les actions A2UI (2 000 caractères, un envoi par seconde).
+- **Trouvé en route** : le middleware des en-têtes de Hono écrasait ceux d'une route ; il ne
+  les remplace plus (`overwrite: false`), ce qui rend aussi aux fichiers envoyés leur CSP
+  `sandbox`.

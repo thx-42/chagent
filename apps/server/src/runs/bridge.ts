@@ -24,7 +24,7 @@ const cardShown =
 const cardRefused =
   "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.";
 
-const cardTools = ["ask_choices", "propose_profile", "show_ui"];
+const cardTools = ["ask_choices", "propose_profile", "show_ui", "show_html"];
 
 /** Waits for a human, the turn staying open; returns the answer, if any. */
 async function waitForHuman(deps: ExecuteDeps, turn: CliTurn) {

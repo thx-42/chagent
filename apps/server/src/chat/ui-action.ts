@@ -1,4 +1,10 @@
-import type { Message, UiAction, UiCard } from "@chagent/shared";
+import {
+  type Card,
+  htmlSendMaxLength,
+  type Message,
+  type UiAction,
+  type UiCard,
+} from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
@@ -22,6 +28,44 @@ export function actionBody(card: UiCard, action: UiAction): string {
   return [head, ...lines].join("\n").slice(0, bodyMax);
 }
 
+/** What a generated page sent by `chagent.send(text)`. */
+function pageText(action: UiAction): string {
+  const text = action.context.text;
+  if (
+    action.action !== "send" ||
+    typeof text !== "string" ||
+    text.trim() === "" ||
+    text.length > htmlSendMaxLength
+  ) {
+    throw new AppError(
+      "PAGE_SEND_INVALID",
+      `Une page envoie un texte de 1 à ${htmlSendMaxLength} caractères par chagent.send(texte).`,
+    );
+  }
+  return text;
+}
+
+/** The card once answered, and the human's message it makes. */
+function answered(card: Card, action: UiAction): { card: Card; body: string } {
+  if (card.kind === "ui") {
+    return {
+      card: { ...card, answer: action },
+      body: actionBody(card, action),
+    };
+  }
+  if (card.kind === "html") {
+    const text = pageText(action);
+    return {
+      card: { ...card, sent: (card.sent ?? 0) + 1 },
+      body: `**${card.title ?? "Page"}**\n\n${text}`,
+    };
+  }
+  throw new AppError(
+    "NOT_FOUND",
+    "Ce message n’a pas d’interface. Recharge le fil.",
+  );
+}
+
 /**
  * A human clicked a button of an interface an agent showed (D-047): the card
  * keeps the last action, and the action becomes the human's message.
@@ -38,20 +82,21 @@ export function sendUiAction(
   if (!row) throw new AppError("NOT_FOUND", "Message introuvable.");
   const author = threadMember(db, input.userId, row.threadId);
   const card = readCard(row.card);
-  if (card?.kind !== "ui") {
+  if (!card) {
     throw new AppError(
       "NOT_FOUND",
       "Ce message n’a pas d’interface. Recharge le fil.",
     );
   }
+  const reply = answered(card, input.action);
   db.update(message)
-    .set({ card: { ...card, answer: input.action } })
+    .set({ card: reply.card })
     .where(eq(message.id, row.id))
     .run();
   const posted = postMessage(db, {
     threadId: row.threadId,
     authorMemberId: author.id,
-    bodyMd: actionBody(card, input.action),
+    bodyMd: reply.body,
   });
   return { posted, workspaceId: author.workspaceId, threadId: row.threadId };
 }

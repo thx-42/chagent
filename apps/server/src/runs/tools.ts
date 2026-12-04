@@ -16,6 +16,7 @@ import {
   catTones,
   computerToolNames,
   handleSchema,
+  htmlMaxLength,
   uiComponentSchema,
 } from "@chagent/shared";
 import type { ToolSet } from "ai";
@@ -101,10 +102,26 @@ const showUiInput = z.object({
     .describe('Données de départ, lues par les liaisons {"@path": "/champ"}'),
 });
 
+const showHtmlInput = z.object({
+  title: z.string().min(1).max(120).optional(),
+  html: z
+    .string()
+    .min(1)
+    .max(htmlMaxLength)
+    .describe(
+      "Le contenu de <body> : HTML, <style> et <script> ; pas de réseau, sauf scripts et styles de cdn.jsdelivr.net",
+    ),
+});
+
 /** Beyond this, an interface is too big to keep in a message. */
 const uiMaxBytes = 64_000;
 
-const names = ["ask_choices", "propose_profile", "show_ui"] as const;
+const names = [
+  "ask_choices",
+  "propose_profile",
+  "show_ui",
+  "show_html",
+] as const;
 type ToolName = (typeof names)[number];
 
 /** No `execute`: a call only becomes a card for the human to answer. */
@@ -123,6 +140,11 @@ export const agentTools = {
     description:
       "Affiche sous ton message une interface faite de composants A2UI 1.0 (formulaire, choix, curseurs, onglets, cartes). Un bouton avec une `action` te renvoie son événement et les données liées.",
     inputSchema: showUiInput,
+  },
+  show_html: {
+    description:
+      "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `chagent.send(texte)` y envoie un message de l’humain.",
+    inputSchema: showHtmlInput,
   },
 } satisfies ToolSet;
 
@@ -183,6 +205,7 @@ const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
   show_ui: "ui.show",
+  show_html: "ui.show",
 };
 
 function uiCard(input: unknown): Card | undefined {
@@ -222,6 +245,10 @@ export function cardFromCall(
   });
   if (verdict !== "allow") return undefined;
   if (name === "show_ui") return uiCard(call.input);
+  if (name === "show_html") {
+    const input = showHtmlInput.safeParse(call.input);
+    return input.success ? { kind: "html", ...input.data } : undefined;
+  }
   if (name === "ask_choices") {
     const input = askInput.safeParse(call.input);
     return input.success

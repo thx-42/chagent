@@ -1,4 +1,5 @@
 import type { Card } from "@chagent/shared";
+import { HtmlCardView } from "./html-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
@@ -22,6 +23,9 @@ export function CardView({
   }
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
+  }
+  if (card.kind === "html") {
+    return <HtmlCardView card={card} messageId={context.messageId} />;
   }
   if (card.applied) {
     return (

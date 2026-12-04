@@ -1,4 +1,4 @@
-import type { AgentFile, Card, UiCard } from "@chagent/shared";
+import type { AgentFile, Card, HtmlCard, UiCard } from "@chagent/shared";
 
 const showUi = [
   '`show_ui` : quand une liste de choix ne suffit pas (formulaire, réglages, comparaison, démonstration). Composants A2UI 1.0 à plat, la racine a l’id « root », les enfants sont désignés par leur id. Une valeur est fixe, ou liée aux données par {"@path": "/champ"} ; ce que l’humain saisit met les données à jour.',
@@ -6,10 +6,16 @@ const showUi = [
   'Bouton : action = {"event": {"name": "envoyer", "context": {"nom": {"@path": "/nom"}}}}. Son clic t’envoie l’événement et son context comme un message de l’humain : termine ton tour juste après `show_ui`.',
 ];
 
+const showHtml = [
+  "`show_html` : quand les composants ne suffisent pas (graphique, animation, schéma, mini-jeu, calculatrice). Donne le contenu de <body> avec <style> et <script>. Le cadre est isolé : ni réseau, ni stockage, ni cookies ; seuls les scripts et styles de https://cdn.jsdelivr.net se chargent (Chart.js, D3…). Les couleurs du thème sont dans les variables CSS --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text.",
+  "Dans la page, `chagent.send(texte)` t’envoie un texte comme un message de l’humain (2 000 caractères au plus, un envoi par seconde) : termine ton tour juste après `show_html` si tu attends une réponse.",
+];
+
 const tools = [
   "Tes outils d’affichage. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
   "`propose_profile` : quand on te demande de changer de nom, de handle, de rôle, de ton ou d’apparence. L’humain doit cliquer sur « Appliquer » : ne dis jamais que c’est fait avant.",
   ...showUi,
+  ...showHtml,
 ];
 
 const birth = [
@@ -36,8 +42,14 @@ export function cardAsText(card: Card): string {
       : asked;
   }
   if (card.kind === "ui") return uiAsText(card);
+  if (card.kind === "html") return htmlAsText(card);
   const state = card.applied ? "appliquée" : "en attente de validation";
   return `Je propose : pseudo ${card.name}, handle @${card.handle} (${state}).`;
+}
+
+function htmlAsText(card: HtmlCard): string {
+  const shown = `J’ai affiché une page${card.title ? ` « ${card.title} »` : ""} (${card.html.length} caractères).`;
+  return card.sent ? `${shown} Elle a envoyé ${card.sent} message(s).` : shown;
 }
 
 function uiAsText(card: UiCard): string {

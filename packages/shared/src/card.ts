@@ -77,10 +77,26 @@ export const uiCardSchema = z.object({
   answer: uiActionSchema.optional(),
 });
 
+/** Beyond this, generated HTML is too big to keep in a message. */
+export const htmlMaxLength = 100_000;
+
+/** What `chagent.send(text)` may send from generated HTML (D-047). */
+export const htmlSendMaxLength = 2_000;
+
+/** Free HTML an agent shows, run in a sandboxed frame (D-047). */
+export const htmlCardSchema = z.object({
+  kind: z.literal("html"),
+  title: z.string().min(1).max(120).optional(),
+  html: z.string().min(1).max(htmlMaxLength),
+  /** How many times the page sent a message, so the model knows. */
+  sent: z.number().int().nonnegative().optional(),
+});
+
 export const cardSchema = z.discriminatedUnion("kind", [
   choicesCardSchema,
   profileCardSchema,
   uiCardSchema,
+  htmlCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({
@@ -105,6 +121,7 @@ export type ChoicesCard = z.infer<typeof choicesCardSchema>;
 export type ProfileCard = z.infer<typeof profileCardSchema>;
 export type UiCard = z.infer<typeof uiCardSchema>;
 export type UiAction = z.infer<typeof uiActionSchema>;
+export type HtmlCard = z.infer<typeof htmlCardSchema>;
 export type Card = z.infer<typeof cardSchema>;
 export type Birth = z.infer<typeof birthSchema>;
 export type BirthResponse = z.infer<typeof birthResponseSchema>;

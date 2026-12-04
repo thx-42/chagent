@@ -134,3 +134,47 @@ test("une interface sans racine n’est pas montrée", async () => {
     false,
   );
 });
+
+test("une page libre envoie un texte par chagent.send, borné", async () => {
+  const { threadId, script } = await setUp([
+    {
+      tool: {
+        name: "show_html",
+        input: { title: "Dés", html: "<button>Lancer</button>" },
+      },
+    },
+    { text: "Un six !" },
+  ]);
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Lance un dé.",
+  });
+  await server.runs.idle();
+  const shown = (await messages(threadId)).at(-1);
+  expect(shown?.card).toMatchObject({ kind: "html", title: "Dés" });
+  const page = await server.browser.get(`/api/messages/${shown?.id}/page`);
+  const policy = page.headers.get("content-security-policy") ?? "";
+  expect(policy).toContain("sandbox allow-scripts");
+  expect(policy).toContain("connect-src 'none'");
+  expect(policy).toContain("frame-ancestors 'self'");
+  expect(await page.text()).toContain("<body><button>Lancer</button></body>");
+  const url = `/api/messages/${shown?.id}/ui-action`;
+
+  const tooLong = await server.browser.post(url, {
+    action: "send",
+    context: { text: "x".repeat(2001) },
+  });
+  expect(tooLong.status).toBe(422);
+  const sent = await server.browser.post(url, {
+    action: "send",
+    context: { text: "J’ai fait 6" },
+  });
+  expect(sent.status).toBe(201);
+  await server.runs.idle();
+
+  const after = await messages(threadId);
+  expect(after.find((m) => m.id === shown?.id)?.card).toMatchObject({
+    sent: 1,
+  });
+  expect(after.at(-2)?.bodyMd).toBe("**Dés**\n\nJ’ai fait 6");
+  expect(script.prompts.at(-1)).toContain("Elle a envoyé 1 message(s).");
+});
