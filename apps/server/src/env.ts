@@ -60,6 +60,29 @@ const trustProxySchema = z
     return z.NEVER;
   });
 
+/** A JSON array of strings: the command and its arguments. */
+const codexCommandSchema = z
+  .string()
+  .optional()
+  .transform((value, context) => {
+    if (value === undefined) return undefined;
+    const parsed = z
+      .array(z.string().min(1))
+      .min(1)
+      .safeParse(
+        (() => {
+          try {
+            return JSON.parse(value);
+          } catch {
+            return undefined;
+          }
+        })(),
+      );
+    if (parsed.success) return parsed.data;
+    context.addIssue({ code: "custom", message: "invalid command" });
+    return z.NEVER;
+  });
+
 const envSchema = z
   .object({
     CHAGENT_LISTEN: listenSchema,
@@ -69,6 +92,7 @@ const envSchema = z
     CHAGENT_TRUST_PROXY: trustProxySchema,
     CHAGENT_WEB_DIR: z.string().min(1).optional(),
     CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
+    CHAGENT_CODEX_COMMAND: codexCommandSchema,
   })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
@@ -79,11 +103,15 @@ const envSchema = z
     webDir: env.CHAGENT_WEB_DIR ? resolve(env.CHAGENT_WEB_DIR) : undefined,
     /** Shared with the spawner; without it, agents get no computer. */
     spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
+    /** For tests only: another app-server than Codex. */
+    codexCommand: env.CHAGENT_CODEX_COMMAND,
   }));
 
 export type Env = z.infer<typeof envSchema>;
 
 const help: Record<string, string> = {
+  CHAGENT_CODEX_COMMAND:
+    "au format JSON, un tableau de chaînes (réservé aux tests ; laissez-la vide)",
   CHAGENT_LISTEN:
     "au format hôte:port (par exemple 127.0.0.1:8787), avec un port de 1 à 65535",
   CHAGENT_DATA_DIR: "avec le chemin du dossier de données",

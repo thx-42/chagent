@@ -7,18 +7,24 @@ import { SecuritySection } from "./security-section.tsx";
 
 export function MePage() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold">Moi</h1>
-      <NextStepsCard />
+    <div className="mx-auto grid w-full max-w-6xl items-start gap-4 p-4 lg:grid-cols-2">
+      <h1 className="text-2xl font-semibold lg:col-span-2">Moi</h1>
+      <div className="lg:col-span-2">
+        <NextStepsCard />
+      </div>
       <div id="profil">
         <ProfileSection />
       </div>
-      <CatSection />
+      <div className="flex flex-col gap-4">
+        <CatSection />
+        <AppearanceSection />
+      </div>
       <div id="securite">
         <SecuritySection />
       </div>
-      <ProvidersSection />
-      <AppearanceSection />
+      <div className="lg:col-span-2">
+        <ProvidersSection />
+      </div>
     </div>
   );
 }

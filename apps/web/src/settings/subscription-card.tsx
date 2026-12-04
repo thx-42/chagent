@@ -80,9 +80,9 @@ function ConnectedSubscription({
     <Card className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <SubscriptionHeading provider={provider} />
-        <span className="text-sm text-ok">● Connecté</span>
+        <span className="whitespace-nowrap text-sm text-ok">● Connecté</span>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 break-words text-sm">
         {status.email === null ? null : (
           <>
             <dt className="text-muted">Compte</dt>

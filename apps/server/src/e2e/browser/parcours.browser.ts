@@ -3,6 +3,7 @@ import * as account from "./account.steps.ts";
 import * as chat from "./chat.steps.ts";
 import * as install from "./install.steps.ts";
 import type { Device } from "./passkey.ts";
+import * as subscriptions from "./subscriptions.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
 /** The steps follow « Parcours à tester » of docs/tranches/1.md, in order. */
@@ -49,6 +50,11 @@ describe("tranche 1 dans un vrai navigateur", () => {
     account.worksOnAPhone(world));
   test("16. lien de récupération à usage unique", () =>
     account.recoversALostPasskey(world));
+
+  test("tranche 3, 1. ChatGPT connecté par un code", () =>
+    subscriptions.connectsChatgpt(world));
+  test("tranche 3, 3-4. un agent répond par Codex", () =>
+    subscriptions.answersOnChatgpt(world));
 
   test("aucune erreur dans la console, aucune clé dans les journaux", () => {
     expect(world.problems).toEqual([]);

@@ -45,7 +45,11 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
         });
-  const codex = createCodexPool({ dataDir, logger });
+  const codex = createCodexPool({
+    dataDir,
+    logger,
+    ...(env.codexCommand && { command: env.codexCommand }),
+  });
   const runs = createRunService({
     db,
     vault,

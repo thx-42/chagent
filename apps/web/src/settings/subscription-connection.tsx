@@ -42,7 +42,7 @@ function PendingLogin({ login }: { login: ChatgptLogin }) {
         sur n'importe quel appareil.
       </p>
       <p className="text-sm">2. Connecte-toi, puis saisis ce code :</p>
-      <div className="rounded-sm border-2 border-dashed border-accent bg-surface p-3 text-center font-mono text-2xl tracking-widest">
+      <div className="rounded-sm border-2 border-dashed border-accent bg-surface p-3 text-center font-mono text-2xl tracking-widest whitespace-nowrap">
         {login.userCode}
       </div>
       <div className="flex flex-wrap gap-2">
