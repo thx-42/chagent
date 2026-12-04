@@ -166,7 +166,7 @@ export async function setUpWorkspace(
     ).json(),
   );
   const general = sidebar.rooms.find((room) => room.name === "général");
-  if (!general?.threads.some((thread) => thread.id === threadId)) {
+  if (general?.mainThreadId !== threadId) {
     throw new Error("La présentation n’est pas arrivée dans #général.");
   }
   await say(browser, threadId, "Quel temps ?");

@@ -1,18 +1,27 @@
-import type { AgentFile } from "@chagent/shared";
+import {
+  type AgentFile,
+  type Locale,
+  type SkillSummary,
+  toLocale,
+} from "@chagent/shared";
 import type { ModelMessage } from "ai";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { allowedIn } from "../chat/access.ts";
 import { readCard } from "../chat/card.ts";
+import { contextMessages } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
   channel,
   member,
-  message,
   thread,
   user,
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { skillCatalog } from "../skills/use-skill.ts";
+import { isPlanRequest, planNote } from "./plan.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
 export function threadContext(db: Database, threadId: string) {
@@ -23,11 +32,11 @@ export function threadContext(db: Database, threadId: string) {
     .innerJoin(workspace, eq(workspace.id, channel.workspaceId))
     .where(eq(thread.id, threadId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   return row;
 }
 
-function memberHandles(db: Database, workspaceId: string) {
+export function memberHandles(db: Database, workspaceId: string) {
   const rows = db
     .select({ id: member.id, human: user.handle, bot: agent.handle })
     .from(member)
@@ -46,53 +55,112 @@ function memberHandles(db: Database, workspaceId: string) {
   );
 }
 
-type Handles = ReturnType<typeof memberHandles>;
+export type Handles = ReturnType<typeof memberHandles>;
 
-function instructions(
+export function instructions(
   context: ReturnType<typeof threadContext>,
   file: AgentFile,
   handles: Handles,
+  skills: SkillSummary[],
+  /** The members who are in this channel. */
+  present: string[],
 ): string {
   const { workspace: space, channel: room, thread: topic } = context;
-  const members = [...handles.values()]
+  const members = [...handles]
+    .filter(([id]) => present.includes(id))
+    .map(([, entry]) => entry)
     .map(({ handle, kind }) => `@${handle} (${kind})`)
     .join(", ");
+  const locale = toLocale(space.locale);
   const place =
-    room.kind === "dm" ? "message privé" : `salon « #${room.name ?? ""} »`;
+    room.kind === "dm"
+      ? translate(locale, "runs:prompt.dm")
+      : translate(locale, "runs:prompt.room", { name: room.name ?? "" });
   return [
     file.body.trim(),
     "---",
-    `Tu es @${file.header.handle} dans le workspace « ${space.name} » (langue ${space.locale}, fuseau ${space.timezone}).`,
-    `Conversation : ${place}, fil « ${topic.title} ». Membres : ${members}.`,
-    "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
-    toolGuide(file),
-  ].join("\n");
+    translate(locale, "runs:prompt.identity", {
+      handle: file.header.handle,
+      workspace: space.name,
+      locale: space.locale,
+      timezone: space.timezone,
+    }),
+    translate(locale, "runs:prompt.conversation", {
+      place,
+      thread: topic.isMain
+        ? ""
+        : translate(locale, "runs:prompt.thread", { title: topic.title }),
+      members,
+    }),
+    translate(locale, "runs:prompt.handles"),
+    toolGuide(file, locale),
+    skillCatalog(skills, locale),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export type TranscriptLine = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
+/** The thread as the agent sees it, without the messages of this run. */
+export function transcript(
+  db: Database,
+  input: {
+    threadId: string;
+    agentMemberId: string;
+    runId: string;
+    /** What a message's # files and $ skills bring, by message id. */
+    extras?: Map<string, string> | undefined;
+  },
+  handles: Handles,
+  locale: Locale,
+): TranscriptLine[] {
+  const { threadId, agentMemberId, runId } = input;
+  return contextMessages(db, threadId)
+    .filter((row) => row.runId !== runId)
+    .map((row) => {
+      if (row.authorMemberId === agentMemberId) {
+        const card = readCard(row.card);
+        const content = [
+          row.bodyMd,
+          ...(card ? [cardAsText(card, locale)] : []),
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+        return { id: row.id, role: "assistant", content };
+      }
+      const author =
+        handles.get(row.authorMemberId)?.handle ??
+        translate(locale, "runs:prompt.unknownAuthor");
+      const note = isPlanRequest(row.bodyMd) ? planNote(locale) : undefined;
+      const said = translate(locale, "runs:prompt.message", {
+        author,
+        body: row.bodyMd,
+      });
+      return {
+        id: row.id,
+        role: "user",
+        content: [said, input.extras?.get(row.id), note]
+          .filter(Boolean)
+          .join("\n\n"),
+      };
+    });
 }
 
 function history(
   db: Database,
   input: { threadId: string; agentMemberId: string; runId: string },
   handles: Handles,
+  locale: Locale,
 ): ModelMessage[] {
-  const { threadId, agentMemberId, runId } = input;
-  return db
-    .select()
-    .from(message)
-    .where(eq(message.threadId, threadId))
-    .orderBy(asc(message.id))
-    .all()
-    .filter((row) => row.runId !== runId)
-    .map((row) => {
-      if (row.authorMemberId === agentMemberId) {
-        const card = readCard(row.card);
-        const content = [row.bodyMd, ...(card ? [cardAsText(card)] : [])]
-          .filter(Boolean)
-          .join("\n\n");
-        return { role: "assistant", content };
-      }
-      const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
-      return { role: "user", content: `@${author} : ${row.bodyMd}` };
-    });
+  return transcript(db, input, handles, locale).map(({ role, content }) => ({
+    role,
+    content,
+  }));
 }
 
 /**
@@ -108,21 +176,36 @@ export function buildPrompt(
     runId: string;
     file: AgentFile;
     steps: ModelMessage[];
+    skills?: SkillSummary[];
+    extras?: Map<string, string>;
   },
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
-  const messages = history(db, input, handles);
+  const locale = toLocale(context.workspace.locale);
+  const messages = history(db, input, handles, locale);
   const last = messages.at(-1);
   if (input.steps.length > 0) {
     messages.push(...input.steps);
   } else if (!last) {
     messages.push({
       role: "user",
-      content: openingLine(input.file),
+      content: openingLine(input.file, locale),
     });
   } else if (last.role === "assistant") {
-    messages.push({ role: "user", content: "(Reprends ta réponse.)" });
+    messages.push({
+      role: "user",
+      content: translate(locale, "runs:prompt.resume"),
+    });
   }
-  return { instructions: instructions(context, input.file, handles), messages };
+  return {
+    instructions: instructions(
+      context,
+      input.file,
+      handles,
+      input.skills ?? [],
+      allowedIn(db, input.threadId, [...handles.keys()]),
+    ),
+    messages,
+  };
 }

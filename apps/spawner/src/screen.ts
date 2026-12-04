@@ -26,7 +26,7 @@ async function vncOf(host: string): Promise<Socket> {
         const reason = error instanceof Error ? error.message : String(error);
         throw new DriverError(
           "TIMEOUT",
-          `Écran injoignable (${reason}) : le computer est-il démarré ?`,
+          `Screen unreachable (${reason}): is the computer started?`,
         );
       }
       await sleep(500);
@@ -45,7 +45,7 @@ function serverSocket(url: string, token: string): Promise<WebSocket> {
       reject(
         new DriverError(
           "DOCKER_FAILED",
-          `Session d’écran refusée : ${error.message}`,
+          `Screen session refused: ${error.message}`,
         ),
       ),
     );

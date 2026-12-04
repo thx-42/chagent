@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "tokenRefused": "Claude refuse ce jeton. Relancez « claude setup-token » sur votre machine, puis collez le nouveau jeton.",
+    "claudeUnavailable": "Claude n’a pas pu être joint. Vérifiez la connexion puis réessayez.",
+    "codexNoModelList": "Codex n’a pas donné sa liste de modèles. Vérifiez l’installation de @openai/codex, puis relancez.",
+    "noTurnAwaiting": "Aucun tour n’attend « {{method}} ».",
+    "codexNoStdio": "Le processus Codex n’a pas démarré avec ses flux standards. Vérifiez que @openai/codex est bien installé.",
+    "codexClosed": "La connexion à Codex est fermée. Relancez l’opération ou vérifiez que le processus Codex tourne.",
+    "rpcRefused": "Codex a refusé « {{method}} » : {{message}}. Corrigez la demande puis réessayez.",
+    "protocol": "Codex a renvoyé une réponse inattendue pour « {{method}} ». Vérifiez la version de @openai/codex épinglée.",
+    "codexUnavailable": "Codex n’est pas disponible sur ce serveur.",
+    "providerUnreachable": "Impossible de joindre le fournisseur. Vérifiez l’adresse de base et la connexion réseau, puis réessayez.",
+    "providerRejected": "La clé API a été refusée par le fournisseur. Vérifiez-la puis réessayez.",
+    "baseUrlRequired": "Indiquez l’adresse de base du fournisseur puis réessayez.",
+    "notApiKeyProvider": "Ce fournisseur passe par un abonnement : il n’a pas de clé API.",
+    "loginRefused": "Connexion refusée"
+  },
+  "prompts": {
+    "replyOk": "Réponds seulement : ok"
+  }
+}

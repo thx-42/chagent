@@ -11,7 +11,7 @@ import { AgentEditPage } from "./agents/agent-edit-page.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
-import { ThreadView } from "./app-views/thread-view.tsx";
+import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
 import { authClient } from "./auth/client.ts";
 import { tokenFromHash } from "./auth/hash-token.ts";
@@ -25,13 +25,14 @@ import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
-import { MePage } from "./settings/me-page.tsx";
+import { SettingsScreen } from "./settings/settings-screen.tsx";
+import { meSearchSchema } from "./settings/settings-sections.ts";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
-  const { onglet } = agentDetailRoute.useSearch();
+  const { tab } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} tab={onglet ?? "profil"} />;
+  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} />;
 }
 
 function WorkspaceHomeRoute() {
@@ -59,7 +60,7 @@ const appRoute = createRoute({
   id: "app",
   beforeLoad: async () => {
     const session = await authClient.getSession();
-    if (!session.data) throw redirect({ to: "/connexion" });
+    if (!session.data) throw redirect({ to: "/login" });
   },
   component: AppLayout,
 });
@@ -70,7 +71,7 @@ const indexRoute = createRoute({
   beforeLoad: async () => {
     const me = await api("/api/me", meSchema);
     const first = me.workspaces[0];
-    if (first === undefined) throw redirect({ to: "/bienvenue" });
+    if (first === undefined) throw redirect({ to: "/welcome" });
     throw redirect({
       to: "/w/$workspaceId",
       params: { workspaceId: first.id },
@@ -87,6 +88,7 @@ const workspaceRoute = createRoute({
 const threadRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/t/$threadId",
+  validateSearch: (search) => threadSearchSchema.parse(search),
   component: ThreadRoute,
 });
 
@@ -109,10 +111,11 @@ const agentDetailRoute = createRoute({
   component: AgentDetailRoute,
 });
 
-const moiRoute = createRoute({
+const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/moi",
-  component: MePage,
+  path: "/settings",
+  validateSearch: (search) => meSearchSchema.parse(search),
+  component: SettingsScreen,
 });
 
 /** First-run screens: session required, but no app shell around them. */
@@ -121,50 +124,50 @@ const onboardingRoute = createRoute({
   id: "onboarding",
   beforeLoad: async () => {
     const session = await authClient.getSession();
-    if (!session.data) throw redirect({ to: "/connexion" });
+    if (!session.data) throw redirect({ to: "/login" });
   },
   component: () => <Outlet />,
 });
 
 const workspaceOnboardingRoute = createRoute({
   getParentRoute: () => onboardingRoute,
-  path: "/bienvenue",
+  path: "/welcome",
   component: WorkspacePage,
 });
 
 const providersRoute = createRoute({
   getParentRoute: () => onboardingRoute,
-  path: "/bienvenue/$workspaceId/fournisseurs",
+  path: "/welcome/$workspaceId/providers",
   component: ProvidersPage,
 });
 
 const agentRoute = createRoute({
   getParentRoute: () => onboardingRoute,
-  path: "/bienvenue/$workspaceId/agent",
+  path: "/welcome/$workspaceId/agent",
   component: AgentPage,
 });
 
 const birthRoute = createRoute({
   getParentRoute: () => onboardingRoute,
-  path: "/bienvenue/$workspaceId/naissance/$threadId",
+  path: "/welcome/$workspaceId/birth/$threadId",
   component: BirthPage,
 });
 
 const installationRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/installation",
+  path: "/setup",
   component: () => <InstallPage token={tokenFromHash(window.location.hash)} />,
 });
 
 const recoveryRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/recuperation",
+  path: "/recovery",
   component: () => <RecoveryPage token={tokenFromHash(window.location.hash)} />,
 });
 
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/connexion",
+  path: "/login",
   component: LoginPage,
 });
 
@@ -176,7 +179,7 @@ const routeTree = rootRoute.addChildren([
     messagesRoute,
     agentsRoute,
     agentDetailRoute,
-    moiRoute,
+    settingsRoute,
   ]),
   onboardingRoute.addChildren([
     workspaceOnboardingRoute,

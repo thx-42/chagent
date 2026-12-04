@@ -13,8 +13,9 @@ function textOf(message: ModelMessage | undefined): string {
     .join("\n");
 }
 
+// Words of a request that needs thought, in each supported language.
 const deepWork =
-  /\b(analys|réfléchi|reflechi|plan|stratégi|compar|pourquoi|démontr|optimis|débug|debug|bug|architect|conçoi|concevoir|audit|résou|resou)/i;
+  /\b(analy[sz]|think|strateg|why|prove|optimiz|design|solv|réfléchi|reflechi|plan|stratégi|compar|pourquoi|démontr|optimis|débug|debug|bug|architect|conçoi|concevoir|audit|résou|resou)/i;
 
 /**
  * Auto effort for one step: reacting to a tool result is light; a request

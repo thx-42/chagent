@@ -1,4 +1,5 @@
 import {
+  type Mentions,
   messageSchema,
   runStartedSchema,
   type ThreadState,
@@ -107,9 +108,9 @@ export function useThread(workspaceId: string, threadId: string) {
   );
   useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 
-  async function post(bodyMd: string): Promise<void> {
+  async function post(bodyMd: string, mentions?: Mentions): Promise<void> {
     await api(`/api/threads/${encoded(threadId)}/messages`, messageSchema, {
-      body: { bodyMd },
+      body: { bodyMd, ...(mentions && { mentions }) },
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
@@ -120,6 +121,14 @@ export function useThread(workspaceId: string, threadId: string) {
   ): Promise<void> {
     await api(`/api/tool-calls/${encoded(toolCallId)}/decision`, okSchema, {
       body: { decision },
+    });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+
+  /** Passes the open question; the agent is told (D-046). */
+  async function skip(): Promise<void> {
+    await api(`/api/threads/${encoded(threadId)}/skip-question`, okSchema, {
+      body: {},
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
@@ -144,5 +153,6 @@ export function useThread(workspaceId: string, threadId: string) {
     cancel,
     retry,
     decide,
+    skip,
   };
 }

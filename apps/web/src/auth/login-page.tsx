@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { setupStatus, signInWithPasskey } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "Une erreur est survenue. Vérifiez votre connexion, puis réessayez.";
+  return i18n.t("auth:errors.generic");
 }
 
 export function LoginPage() {
+  const { t } = useTranslation("auth");
   const [installed, setInstalled] = useState<boolean>();
   const [checkFailed, setCheckFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [needsCode, setNeedsCode] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -41,22 +46,25 @@ export function LoginPage() {
     }
   }
 
+  if (needsCode) {
+    return (
+      <AuthLayout title={t("secondFactor.title")}>
+        <p className="text-sm text-muted">{t("secondFactor.intro")}</p>
+        <SecondFactorStep onBack={() => setNeedsCode(false)} />
+      </AuthLayout>
+    );
+  }
+
   return (
-    <AuthLayout title="Connexion">
-      <p className="text-sm text-muted">
-        Cette instance est privée. Connectez-vous avec une passkey, sans mot de
-        passe.
-      </p>
+    <AuthLayout title={t("login.title")}>
+      <p className="text-sm text-muted">{t("login.intro")}</p>
       {installed === false ? (
         <aside
           role="alert"
           className="flex flex-col gap-2 rounded-sm border border-warn p-3 text-sm text-warn"
         >
-          <p>Aucun compte n’existe encore sur cette instance.</p>
-          <p className="text-muted">
-            Le lien d’installation à usage unique se trouve dans le journal du
-            conteneur :
-          </p>
+          <p>{t("login.noAccount")}</p>
+          <p className="text-muted">{t("login.installLinkHint")}</p>
           <code className="overflow-x-auto rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
             docker compose logs chagent
           </code>
@@ -64,18 +72,17 @@ export function LoginPage() {
       ) : null}
       {installed === undefined && !checkFailed ? (
         <p role="status" className="text-sm text-muted">
-          Vérification de l’instance…
+          {t("login.checking")}
         </p>
       ) : null}
       {installed === undefined && checkFailed ? (
         <p role="alert" className="text-sm text-danger">
-          Impossible de vérifier l’état de l’instance. Vérifiez que le serveur
-          fonctionne, puis rechargez la page.
+          {t("login.checkFailed")}
         </p>
       ) : null}
       {installed === false ? null : (
         <Button onClick={signIn} disabled={busy}>
-          {busy ? "Connexion…" : "Se connecter avec une passkey"}
+          {busy ? t("login.signingIn") : t("login.passkeyButton")}
         </Button>
       )}
       {error === undefined ? null : (
@@ -83,10 +90,13 @@ export function LoginPage() {
           {error}
         </p>
       )}
-      <p className="text-xs text-muted">
-        Passkey perdue ? L’administrateur de l’instance peut générer un lien de
-        récupération.
-      </p>
+      {installed === false ? null : (
+        <>
+          <p className="text-center text-xs text-muted">{t("login.or")}</p>
+          <PasswordSignIn onCode={() => setNeedsCode(true)} />
+        </>
+      )}
+      <p className="text-xs text-muted">{t("login.lostAccess")}</p>
     </AuthLayout>
   );
 }

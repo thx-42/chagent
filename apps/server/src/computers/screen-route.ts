@@ -58,7 +58,7 @@ export function mountScreen(
       );
       const { header } = await readAgentFile(agent.filePath);
       if (header.computer !== true) {
-        throw new AppError("NO_COMPUTER", "Cet agent n’a pas d’ordinateur.");
+        throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
       }
       context.set("userId", agent.memberId);
       await next();
@@ -78,7 +78,7 @@ export function mountScreen(
               sessionId,
             });
           } catch (error) {
-            deps.logger.warn({ err: error, memberId }, "Écran non ouvert");
+            deps.logger.warn({ err: error, memberId }, "Screen not opened");
             deps.relay.end(sessionId);
           }
         },

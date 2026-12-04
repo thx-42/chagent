@@ -1,16 +1,26 @@
-import type { SidebarMember } from "@chagent/shared";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  type DmThread,
+  type SidebarMember,
+  type SidebarRoom,
+  z,
+} from "@chagent/shared";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
-import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { NewDmThreadForm } from "../dms/new-dm-thread-form.tsx";
 import { useDms } from "../dms/queries.ts";
-import { Button } from "../ui/button.tsx";
+import { i18n } from "../i18n/i18n.ts";
+import { presentIn } from "./present.ts";
 import { useSidebar } from "./queries.ts";
+import { useTemporaryThread } from "./temporary.ts";
 
 type ScreenAgent = { id: string; name: string };
+
+/** `screen`: the agent whose screen opens with the thread. */
+export const threadSearchSchema = z.object({
+  screen: z.string().optional().catch(undefined),
+});
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
 function screenAgents(
@@ -25,53 +35,33 @@ function screenAgents(
   );
 }
 
-/** Opens an agent's screen, once it has a computer. */
-function ScreenButton({
-  agent,
-  named,
-  onOpen,
-}: {
-  agent: ScreenAgent;
-  named: boolean;
-  onOpen: () => void;
-}) {
-  const computer = useComputer(agent.id).data;
-  if (computer?.enabled !== true) return null;
-  return (
-    <Button variant="secondary" className="min-h-9 px-3" onClick={onOpen}>
-      {named ? `Écran de ${agent.name}` : "Écran"}
-    </Button>
-  );
-}
-
-/** A conversation, with the screen of one of its agents beside it. */
+/** A conversation, with the screen asked for from an agent's menu beside it. */
 function AgentConversation({
   agents,
+  screen,
   ...props
 }: {
   agents: ScreenAgent[];
+  screen: string | undefined;
   workspaceId: string;
   threadId: string;
   title: string;
+  subtitle: string;
   members: SidebarMember[];
+  present: SidebarMember[];
+  temporary: boolean;
 }) {
-  const [openId, setOpenId] = useState<string>();
-  const open = agents.find((agent) => agent.id === openId);
+  const navigate = useNavigate();
+  const open = agents.find((agent) => agent.id === screen);
+  const close = () =>
+    void navigate({
+      to: "/w/$workspaceId/t/$threadId",
+      params: { workspaceId: props.workspaceId, threadId: props.threadId },
+      search: {},
+    });
   return (
     <Conversation
       {...props}
-      actions={
-        open === undefined
-          ? agents.map((agent) => (
-              <ScreenButton
-                key={agent.id}
-                agent={agent}
-                named={agents.length > 1}
-                onOpen={() => setOpenId(agent.id)}
-              />
-            ))
-          : null
-      }
       {...(open === undefined
         ? {}
         : {
@@ -79,12 +69,36 @@ function AgentConversation({
               <ScreenPanel
                 agentId={open.id}
                 agentName={open.name}
-                onClose={() => setOpenId(undefined)}
+                onClose={close}
               />
             ),
           })}
     />
   );
+}
+
+/** The name at the top, and what says where one is under it. */
+function heading(
+  room: SidebarRoom | undefined,
+  thread: { title: string } | undefined,
+  dmName = i18n.t("rooms:heading.dm"),
+  dmThread: DmThread | undefined,
+): { title: string; subtitle: string } {
+  if (room !== undefined) {
+    const name = `# ${room.name ?? i18n.t("rooms:unnamed")}`;
+    return thread === undefined
+      ? { title: name, subtitle: room.description }
+      : {
+          title: thread.title,
+          subtitle: i18n.t("rooms:heading.threadOf", { name }),
+        };
+  }
+  return dmThread === undefined || dmThread.main
+    ? { title: dmName, subtitle: "" }
+    : {
+        title: dmThread.title,
+        subtitle: i18n.t("rooms:heading.threadWith", { name: dmName }),
+      };
 }
 
 export function ThreadView({
@@ -94,13 +108,17 @@ export function ThreadView({
   workspaceId: string;
   threadId: string;
 }) {
+  const { t } = useTranslation("rooms");
   const sidebar = useSidebar(workspaceId);
   const dms = useDms();
   const agents = useAgents();
   const data = sidebar.data;
-  const thread = data?.rooms
-    .flatMap((room) => room.threads)
-    .find((entry) => entry.id === threadId);
+  const room = data?.rooms.find(
+    (entry) =>
+      entry.mainThreadId === threadId ||
+      entry.threads.some((candidate) => candidate.id === threadId),
+  );
+  const thread = room?.threads.find((entry) => entry.id === threadId);
   const dm = dms.data?.dms.find((entry) =>
     entry.threads.some((candidate) => candidate.id === threadId),
   );
@@ -108,27 +126,24 @@ export function ThreadView({
     (candidate) => candidate.id === dm?.agentId,
   );
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
-  const dmName = dmAgent?.name ?? "Message privé";
-  const title =
-    dm !== undefined
-      ? dm.threads.length > 1 && dmThread !== undefined
-        ? `${dmName} · ${dmThread.title}`
-        : dmName
-      : (thread?.title ?? "Message privé");
+  const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
+  const { screen } = useSearch({ strict: false });
+  const temporary =
+    (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
+  useTemporaryThread(workspaceId, threadId, temporary);
+  const present = presentIn(room, data?.members ?? []);
   const loaded = data !== undefined && dms.data !== undefined;
 
-  if (loaded && thread === undefined && dm === undefined) {
+  if (loaded && room === undefined && dm === undefined) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-muted">
-          Ce fil est introuvable. Il a peut-être été supprimé.
-        </p>
+        <p className="text-sm text-muted">{t("thread.notFound")}</p>
         <Link
           to="/w/$workspaceId"
           params={{ workspaceId }}
           className="text-sm font-semibold text-accent"
         >
-          ‹ Retour aux salons
+          {t("thread.backToRooms")}
         </Link>
       </div>
     );
@@ -142,29 +157,26 @@ export function ThreadView({
           params={{ workspaceId }}
           className="text-sm font-semibold text-accent"
         >
-          ‹ Salons
+          {t("thread.rooms")}
         </Link>
       </div>
-      {loaded === false || (thread === undefined && dm === undefined) ? (
+      {loaded === false || (room === undefined && dm === undefined) ? (
         <p className="px-4 py-8 text-center text-sm text-muted">
-          Chargement du fil…
+          {t("thread.loading")}
         </p>
       ) : (
-        <>
-          {dm === undefined ? null : (
-            <NewDmThreadForm
-              workspaceId={workspaceId}
-              channelId={dm.channelId}
-            />
-          )}
-          <AgentConversation
-            agents={screenAgents(dmAgent, data?.members ?? [])}
-            workspaceId={workspaceId}
-            threadId={threadId}
-            title={title}
-            members={data?.members ?? []}
-          />
-        </>
+        <AgentConversation
+          key={threadId}
+          screen={screen}
+          subtitle={subtitle}
+          agents={screenAgents(dmAgent, present)}
+          present={present}
+          temporary={temporary}
+          workspaceId={workspaceId}
+          threadId={threadId}
+          title={title}
+          members={data?.members ?? []}
+        />
       )}
     </div>
   );

@@ -1,9 +1,9 @@
 import type { AgentDetail } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { SEND_DM_LABEL } from "./labels.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
@@ -17,6 +17,7 @@ export function AgentIdentity({
   onSendDm: () => void;
   sending: boolean;
 }) {
+  const { t } = useTranslation("agents");
   const { header } = detail.file;
   return (
     <header className="flex items-center gap-3">
@@ -35,7 +36,7 @@ export function AgentIdentity({
       </div>
       <ModelLabel model={header.model} className="text-sm font-medium" />
       <Button variant="secondary" disabled={sending} onClick={onSendDm}>
-        {sending ? "Ouverture…" : SEND_DM_LABEL}
+        {t(sending ? "identity.opening" : "identity.sendDm")}
       </Button>
     </header>
   );

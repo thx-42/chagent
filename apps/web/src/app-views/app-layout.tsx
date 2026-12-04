@@ -1,4 +1,5 @@
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import {
   AgentSettingsSidebar,
   agentSearchSchema,
@@ -8,10 +9,14 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
+import { UserPanel } from "../shell/user-panel.tsx";
+import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
+import { presentIn, roomOf } from "./present.ts";
 import { useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -29,6 +34,47 @@ function SimpleSidebar() {
   );
 }
 
+function railWorkspace(entry: { id: string; name: string; icon: string }) {
+  return { id: entry.id, name: entry.name, icon: entry.icon };
+}
+
+/** Oneself, with the "+" when a workspace is open. */
+function AccountPanel({ workspaceId }: { workspaceId: string | undefined }) {
+  return (
+    <UserPanel
+      createMenu={
+        workspaceId === undefined ? undefined : (
+          <CreateMenu workspaceId={workspaceId} />
+        )
+      }
+    />
+  );
+}
+
+/** Rooms, an agent's settings, or the settings, by the page. */
+function LayoutSidebar(props: {
+  pathname: string;
+  search: unknown;
+  workspaceId: string | undefined;
+  workspaceName: string;
+  sidebar: Parameters<typeof WorkspaceSidebar>[0]["sidebar"];
+}) {
+  const { pathname, search, workspaceId } = props;
+  const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
+  const tab = agentSearchSchema.parse(search).tab ?? "profile";
+  if (settingsOf !== undefined) {
+    return <AgentSettingsSidebar agentId={settingsOf} tab={tab} />;
+  }
+  if (workspaceId === undefined) return <SimpleSidebar />;
+  return (
+    <WorkspaceSidebar
+      workspaceId={workspaceId}
+      workspaceName={props.workspaceName}
+      sidebar={props.sidebar}
+    />
+  );
+}
+
 export function AppLayout() {
   const params = useParams({ strict: false });
   const workspaceId = param(params.workspaceId);
@@ -43,16 +89,16 @@ export function AppLayout() {
   const workspace = me.data?.workspaces.find(
     (entry) => entry.id === workspaceId,
   );
-  const workspaces = (me.data?.workspaces ?? []).map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    icon: entry.icon,
-  }));
+  const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
-  const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
   const search = useRouterState({ select: (state) => state.location.search });
-  const tab = agentSearchSchema.parse(search).onglet ?? "profil";
 
+  const href = useRouterState({ select: (state) => state.location.href });
+  useEffect(() => {
+    if (pathname !== "/settings") rememberPage(href);
+  }, [pathname, href]);
+  // The settings take the whole screen, as in the mockup.
+  if (pathname === "/settings") return <Outlet />;
   return (
     <AppShell
       rail={
@@ -65,20 +111,15 @@ export function AppLayout() {
             : { activeWorkspaceId: workspaceId })}
         />
       }
+      account={<AccountPanel workspaceId={workspaceId} />}
       sidebar={
-        settingsOf !== undefined ? (
-          <AgentSettingsSidebar agentId={settingsOf} tab={tab} />
-        ) : workspaceId === undefined ? (
-          <SimpleSidebar />
-        ) : (
-          <WorkspaceSidebar
-            workspaceId={workspaceId}
-            workspaceName={workspace?.name ?? ""}
-            sidebar={sidebar.data}
-            dms={dmList}
-            agents={agents.data?.agents ?? []}
-          />
-        )
+        <LayoutSidebar
+          pathname={pathname}
+          search={search}
+          workspaceId={workspaceId}
+          workspaceName={workspace?.name ?? ""}
+          sidebar={sidebar.data}
+        />
       }
       main={
         <div className="flex min-h-0 flex-1 flex-col">
@@ -90,7 +131,10 @@ export function AppLayout() {
         : {
             members: (
               <MembersList
-                members={sidebar.data?.members ?? []}
+                members={presentIn(
+                  roomOf(sidebar.data, param(params.threadId)),
+                  sidebar.data?.members ?? [],
+                )}
                 workspaceId={workspaceId}
               />
             ),

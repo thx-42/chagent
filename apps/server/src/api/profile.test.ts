@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  handleAvailabilitySchema,
   meSchema,
   profileSchema,
   sidebarSchema,
@@ -8,7 +9,7 @@ import {
 } from "@chagent/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { user } from "../db/schema.ts";
+import { handle, user } from "../db/schema.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
 // A real 1x1 PNG: the magic bytes are what matters here.
@@ -58,6 +59,39 @@ test("renames the signed-in user", async () => {
   });
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.user.displayName).toBe("Teo Renommé");
+});
+
+function patchMe(body: unknown): Promise<Response> {
+  return server.browser.get("/api/me", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function available(name: string): Promise<boolean> {
+  const response = await server.browser.get(`/api/handles/${name}`);
+  return handleAvailabilitySchema.parse(await response.json()).available;
+}
+
+test("changes the handle and the description, freeing the old handle", async () => {
+  const response = await patchMe({
+    handle: "teo_b",
+    description: "Je voyage.",
+  });
+  expect(profileSchema.parse(await response.json())).toMatchObject({
+    handle: "teo_b",
+    description: "Je voyage.",
+  });
+  expect(await available("teo")).toBe(true);
+  expect(await available("teo_b")).toBe(false);
+  server.db.insert(handle).values({ handle: "minou", agentId: "a1" }).run();
+  const taken = await patchMe({ handle: "minou" });
+  expect(taken.status).toBe(409);
+  const cleared = profileSchema.parse(
+    await (await patchMe({ description: "" })).json(),
+  );
+  expect(cleared).toMatchObject({ handle: "teo_b", description: null });
 });
 
 test("stores an avatar, serves it back byte for byte, and deletes it", async () => {

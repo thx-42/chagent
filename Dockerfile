@@ -32,6 +32,10 @@ RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/se
 
 FROM node:26-slim AS runtime
 WORKDIR /app
+# The Codex and Claude binaries verify TLS with the system's root certificates.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 1001 chagent \
  && useradd --system --uid 1001 --gid chagent --home-dir /data chagent \
  && mkdir -p /data /run/chagent-spawner \

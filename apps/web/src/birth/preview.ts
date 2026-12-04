@@ -9,9 +9,11 @@ export function previewAppearance(
   current: AgentAppearance,
   messages: readonly Message[],
 ): AgentAppearance {
-  const changes = messages.flatMap((message) =>
-    Object.entries(message.card?.appearance ?? {}),
-  );
+  const changes = messages.flatMap((message) => {
+    const card = message.card;
+    if (card?.kind !== "choices" && card?.kind !== "profile") return [];
+    return Object.entries(card.appearance ?? {});
+  });
   return agentAppearanceSchema.parse({
     ...current,
     ...Object.fromEntries(changes.filter(([, value]) => value !== undefined)),

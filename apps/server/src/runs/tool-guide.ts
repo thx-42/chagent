@@ -1,30 +1,90 @@
-import type { AgentFile, Card } from "@chagent/shared";
+import type {
+  AgentFile,
+  Card,
+  HtmlCard,
+  Locale,
+  UiCard,
+} from "@chagent/shared";
+import { type TextKey, translate } from "../i18n/i18n.ts";
 
-const tools = [
-  "Tu as deux outils. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
-  "`propose_profile` : quand on te demande de changer de nom, de handle, de rôle, de ton ou d’apparence. L’humain doit cliquer sur « Appliquer » : ne dis jamais que c’est fait avant.",
+const tools: TextKey[] = [
+  "runs:guide.cards",
+  "runs:guide.proposeProfile",
+  "runs:guide.showUi.intro",
+  "runs:guide.showUi.components",
+  "runs:guide.showUi.markdown",
+  "runs:guide.showUi.button",
+  "runs:guide.showHtml.intro",
+  "runs:guide.showHtml.send",
+  "runs:guide.skills",
 ];
 
-const birth = [
-  "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (remplis `appearance` pour qu’il voie l’aperçu), puis comment t’appeler.",
-  "L’humain peut cocher, écrire, ou les deux. Pour une question ouverte, comme ce que tu dois savoir sur lui, écris-la simplement sans `ask_choices`. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout.",
-];
+const birth: TextKey[] = ["runs:guide.birth.steps", "runs:guide.birth.answers"];
 
-export function toolGuide(file: AgentFile): string {
-  return [...tools, ...(file.header.nascent ? birth : [])].join("\n");
+export function toolGuide(file: AgentFile, locale: Locale): string {
+  return [...tools, ...(file.header.nascent ? birth : [])]
+    .map((key) => translate(locale, key))
+    .join("\n");
 }
 
-export function openingLine(file: AgentFile): string {
-  return file.header.nascent
-    ? "(Tu viens de naître. Dis bonjour en une phrase puis pose ta première question avec ask_choices.)"
-    : "(Le fil vient d’être créé. Présente-toi en quelques phrases et pose une seule question.)";
+export function openingLine(file: AgentFile, locale: Locale): string {
+  return translate(
+    locale,
+    file.header.nascent
+      ? "runs:guide.opening.nascent"
+      : "runs:guide.opening.thread",
+  );
 }
 
 /** What a past card said, as the model should remember it. */
-export function cardAsText(card: Card): string {
+export function cardAsText(card: Card, locale: Locale): string {
   if (card.kind === "choices") {
-    return `${card.question} (réponses proposées : ${card.options.join(", ")})`;
+    const asked = translate(locale, "runs:guide.card.choices", {
+      question: card.question,
+      options: card.options.join(", "),
+    });
+    return card.dismissed
+      ? translate(locale, "runs:guide.card.dismissed", { asked })
+      : asked;
   }
-  const state = card.applied ? "appliquée" : "en attente de validation";
-  return `Je propose : pseudo ${card.name}, handle @${card.handle} (${state}).`;
+  if (card.kind === "ui") return uiAsText(card, locale);
+  if (card.kind === "html") return htmlAsText(card, locale);
+  return translate(locale, "runs:guide.card.profile", {
+    name: card.name,
+    handle: card.handle,
+    state: translate(
+      locale,
+      card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+    ),
+  });
+}
+
+function titled(title: string | undefined, locale: Locale): string {
+  return title ? translate(locale, "runs:guide.card.titled", { title }) : "";
+}
+
+function htmlAsText(card: HtmlCard, locale: Locale): string {
+  const shown = translate(locale, "runs:guide.card.html", {
+    title: titled(card.title, locale),
+    length: card.html.length,
+  });
+  return card.sent
+    ? translate(locale, "runs:guide.card.htmlSent", {
+        shown,
+        count: card.sent,
+      })
+    : shown;
+}
+
+function uiAsText(card: UiCard, locale: Locale): string {
+  const shown = translate(locale, "runs:guide.card.ui", {
+    title: titled(card.title, locale),
+    components: card.components.length,
+  });
+  return card.answer
+    ? translate(locale, "runs:guide.card.uiAnswer", {
+        shown,
+        action: card.answer.action,
+      })
+    : shown;
 }

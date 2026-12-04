@@ -42,7 +42,7 @@ export function mountSpawner(
         onOpen(_event, socket) {
           attached = input.link.attach({
             send: (data) => socket.send(data),
-            close: () => socket.close(1012, "remplacé"),
+            close: () => socket.close(1012, "replaced"),
           });
         },
         onMessage(event) {

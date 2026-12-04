@@ -5,7 +5,6 @@ import {
   handleAvailabilitySchema,
   messageSchema,
   messagesSchema,
-  threadSchema,
   workspaceSchema,
 } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
@@ -85,8 +84,15 @@ afterEach(async () => {
   await server.cleanup();
 });
 
-function createThread(title = "Projet") {
-  return server.browser.post(`/api/channels/${roomId}/threads`, { title });
+/** The room's own conversation. */
+function mainThread() {
+  const row = server.db
+    .select({ id: thread.id })
+    .from(thread)
+    .where(and(eq(thread.channelId, roomId), eq(thread.isMain, true)))
+    .get();
+  if (!row) throw new Error("conversation absente");
+  return row;
 }
 
 function postThreadMessage(threadId: string, bodyMd: string) {
@@ -107,28 +113,8 @@ async function dms() {
   return dmsSchema.parse(await (await server.browser.get("/api/dms")).json());
 }
 
-test("creates a trimmed thread and records thread.created", async () => {
-  const response = await createThread("  Projet  ");
-  expect(response.status).toBe(201);
-  const created = threadSchema.parse(await response.json());
-  expect(created.title).toBe("Projet");
-
-  const events = server.db
-    .select()
-    .from(event)
-    .where(
-      and(eq(event.workspaceId, workspaceId), eq(event.type, "thread.created")),
-    )
-    .all();
-  expect(events).toHaveLength(1);
-  expect(events[0]?.payloadJson).toEqual({
-    threadId: created.id,
-    channelId: roomId,
-  });
-});
-
 test("posts a message, lists it and records message.created", async () => {
-  const created = threadSchema.parse(await (await createThread()).json());
+  const created = mainThread();
   const response = await postThreadMessage(created.id, "Bonjour");
   expect(response.status).toBe(201);
   const posted = messageSchema.parse(await response.json());
@@ -163,7 +149,7 @@ test("posts a message, lists it and records message.created", async () => {
 });
 
 test("refuses a body made only of spaces", async () => {
-  const created = threadSchema.parse(await (await createThread()).json());
+  const created = mainThread();
   const response = await postThreadMessage(created.id, "   ");
   expect(response.status).toBe(400);
   expect(await response.json()).toMatchObject({ code: "INVALID_REQUEST" });
@@ -208,7 +194,14 @@ test("counts the agent's messages as unread and never moves the marker back", as
     workspaceId,
     agentId,
     unread: 1,
-    threads: [{ id: conversation.threadId, title: "Conversation", unread: 1 }],
+    threads: [
+      {
+        id: conversation.threadId,
+        title: "Conversation",
+        main: true,
+        unread: 1,
+      },
+    ],
   });
 
   expect((await markRead(conversation.threadId, first.id)).status).toBe(200);

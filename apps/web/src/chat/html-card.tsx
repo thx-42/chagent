@@ -1,0 +1,139 @@
+import {
+  type HtmlCard,
+  htmlSendMaxLength,
+  messageSchema,
+} from "@chagent/shared";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { z } from "zod";
+import { ApiError, api } from "../lib/api.ts";
+
+/** What a page may say to chagent; anything else is ignored. */
+const pageMessageSchema = z.discriminatedUnion("chagent", [
+  z.object({ chagent: z.literal("send"), text: z.string() }),
+  z.object({ chagent: z.literal("height"), height: z.number() }),
+]);
+
+const themeTokens = [
+  "--bg",
+  "--surface",
+  "--sunken",
+  "--ink",
+  "--muted",
+  "--line",
+  "--accent",
+  "--accent-ink",
+  "--accent-soft",
+  "--ok",
+  "--warn",
+  "--danger",
+  "--font-text",
+  "--r-sm",
+];
+
+/** A page may send one message a second (D-047). */
+const sendGapMs = 1000;
+
+function themeVars(): Record<string, string> {
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    themeTokens.map((name) => [name, style.getPropertyValue(name).trim()]),
+  );
+}
+
+/** Clamped so a page can neither vanish nor swallow the thread. */
+export function frameHeight(height: number): number {
+  return Math.min(Math.max(Math.ceil(height), 48), 1200);
+}
+
+function useSend(messageId: string) {
+  const { t } = useTranslation("chat");
+  const last = useRef(0);
+  const [status, setStatus] = useState<string | undefined>(undefined);
+  async function send(text: string): Promise<void> {
+    const now = Date.now();
+    const trimmed = text.trim();
+    if (now - last.current < sendGapMs || trimmed === "") return;
+    if (trimmed.length > htmlSendMaxLength) {
+      setStatus(t("htmlCard.tooLong", { max: htmlSendMaxLength }));
+      return;
+    }
+    last.current = now;
+    try {
+      await api(
+        `/api/messages/${encodeURIComponent(messageId)}/ui-action`,
+        messageSchema,
+        {
+          body: { action: "send", context: { text: trimmed } },
+        },
+      );
+      setStatus(t("htmlCard.sent"));
+    } catch (failure) {
+      setStatus(
+        failure instanceof ApiError
+          ? failure.message
+          : t("htmlCard.sendFailed"),
+      );
+    }
+  }
+  return { status, send };
+}
+
+/** Free HTML from an agent, in a sandboxed frame served by chagent (D-047). */
+export function HtmlCardView({
+  card,
+  messageId,
+}: {
+  card: HtmlCard;
+  messageId: string;
+}) {
+  const { t } = useTranslation("chat");
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(160);
+  const { status, send } = useSend(messageId);
+  const sendRef = useRef(send);
+  sendRef.current = send;
+
+  useEffect(() => {
+    function onMessage(event: MessageEvent): void {
+      if (event.source !== frame.current?.contentWindow) return;
+      const parsed = pageMessageSchema.safeParse(event.data);
+      if (!parsed.success) return;
+      if (parsed.data.chagent === "height") {
+        setHeight(frameHeight(parsed.data.height));
+      } else {
+        void sendRef.current(parsed.data.text);
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  return (
+    <section className="mt-1 flex flex-col gap-1">
+      {card.title === undefined ? null : (
+        <p className="font-bold">{card.title}</p>
+      )}
+      <iframe
+        ref={frame}
+        title={card.title ?? t("htmlCard.pageTitle")}
+        src={`/api/messages/${encodeURIComponent(messageId)}/page`}
+        sandbox="allow-scripts"
+        referrerPolicy="no-referrer"
+        style={{ height }}
+        className="w-full max-w-3xl rounded-sm border border-line bg-surface"
+        onLoad={() =>
+          frame.current?.contentWindow?.postMessage(
+            { chagent: "theme", vars: themeVars() },
+            "*",
+          )
+        }
+      />
+      {status === undefined ? null : (
+        <p role="status" className="text-xs text-muted">
+          {status}
+        </p>
+      )}
+    </section>
+  );
+}

@@ -40,7 +40,7 @@ export function identityRoutes(
           agentId,
           ...context.req.valid("json"),
         });
-        // The first agent introduces itself in #général once it has a name.
+        // The first agent introduces itself in #general once it has a name.
         for (const threadId of applied.threadsToGreet) runs.respond(threadId);
         return context.json(await agentDetail(db, context.var.userId, agentId));
       },

@@ -1,33 +1,56 @@
-import { computerToolNames } from "@chagent/shared";
+import { computerToolNames, defaultLocale, type Locale } from "@chagent/shared";
 import { z } from "zod";
 import type { ComputerAccess } from "../computers/access.ts";
+import { perLocale, translate } from "../i18n/i18n.ts";
 import type { AgentAction } from "../permissions/authorize.ts";
 
 export type ComputerToolName = (typeof computerToolNames)[number];
 
-const path = z
-  .string()
-  .min(1)
-  .max(4096)
-  .describe("Chemin dans ton ordinateur ; relatif à ton dossier personnel");
+function buildInputs(locale: Locale) {
+  const path = z
+    .string()
+    .min(1)
+    .max(4096)
+    .describe(translate(locale, "runs:tools.path"));
+  return {
+    bash: z.object({
+      command: z.string().min(1).max(20_000),
+      cwd: path.optional(),
+      timeoutSeconds: z.number().int().min(1).max(600).optional(),
+    }),
+    read_file: z.object({ path }),
+    write_file: z.object({ path, content: z.string().max(1_000_000) }),
+  } satisfies Record<ComputerToolName, z.ZodType>;
+}
 
-/** Inputs, as the model sees them. Written without the AI SDK: MCP reuses them. */
-export const computerToolInputs = {
-  bash: z.object({
-    command: z.string().min(1).max(20_000),
-    cwd: path.optional(),
-    timeoutSeconds: z.number().int().min(1).max(600).optional(),
-  }),
-  read_file: z.object({ path }),
-  write_file: z.object({ path, content: z.string().max(1_000_000) }),
-} satisfies Record<ComputerToolName, z.ZodType>;
+const inputsByLocale = perLocale(buildInputs);
 
-export const computerToolDescriptions: Record<ComputerToolName, string> = {
-  bash: "Lance une commande bash sur ton ordinateur (Debian, internet ouvert). Rend la sortie et le code de retour.",
-  read_file: "Lit un fichier texte de ton ordinateur (1 Mo au plus).",
-  write_file:
-    "Écrit un fichier texte sur ton ordinateur, en créant ses dossiers ; remplace le fichier s’il existe.",
-};
+/** Inputs as the model sees them, for validation only. */
+export const computerToolInputs = inputsByLocale[defaultLocale];
+
+/** Inputs with their path description, in the model's language. */
+export function computerToolInputsFor(
+  locale: Locale,
+): Record<ComputerToolName, z.ZodType> {
+  return inputsByLocale[locale];
+}
+
+function buildDescriptions(locale: Locale): Record<ComputerToolName, string> {
+  return {
+    bash: translate(locale, "runs:tools.bash"),
+    read_file: translate(locale, "runs:tools.readFile"),
+    write_file: translate(locale, "runs:tools.writeFile"),
+  };
+}
+
+const descriptionsByLocale = perLocale(buildDescriptions);
+
+/** Tool descriptions in the model's language. */
+export function computerToolDescriptionsFor(
+  locale: Locale,
+): Record<ComputerToolName, string> {
+  return descriptionsByLocale[locale];
+}
 
 export const computerToolActions: Record<ComputerToolName, AgentAction> = {
   bash: "computer.exec",
@@ -57,13 +80,18 @@ export type ToolOutcome = {
 };
 
 const shown = 8000;
-const cut = (text: string) =>
-  text.length > shown ? `${text.slice(0, shown)}\n… (coupé)` : text;
+
+function cut(text: string, locale: Locale): string {
+  return text.length > shown
+    ? `${text.slice(0, shown)}\n${translate(locale, "runs:tools.truncated")}`
+    : text;
+}
 
 async function runBash(
   access: ComputerAccess,
   agentId: string,
   input: z.infer<(typeof computerToolInputs)["bash"]>,
+  locale: Locale,
 ): Promise<ToolOutcome> {
   const result = await access.exec(agentId, {
     command: input.command,
@@ -72,11 +100,11 @@ async function runBash(
   });
   const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
   const notes = [
-    result.truncated ? "(sortie coupée)" : "",
-    result.timedOut ? "(arrêtée : délai dépassé)" : "",
+    result.truncated ? translate(locale, "runs:tools.outputCut") : "",
+    result.timedOut ? translate(locale, "runs:tools.timedOut") : "",
   ].filter(Boolean);
   const forModel = [
-    `code de retour ${result.exitCode}`,
+    translate(locale, "runs:tools.exitCode", { code: result.exitCode }),
     ...notes,
     result.stdout && `stdout:\n${result.stdout}`,
     result.stderr && `stderr:\n${result.stderr}`,
@@ -85,7 +113,7 @@ async function runBash(
     .join("\n");
   return {
     forModel,
-    display: cut([output, ...notes].filter(Boolean).join("\n")),
+    display: cut([output, ...notes].filter(Boolean).join("\n"), locale),
     exitCode: result.exitCode,
     failed: result.exitCode !== 0,
   };
@@ -96,10 +124,11 @@ export async function runComputerTool(
   access: ComputerAccess,
   agentId: string,
   call: { toolName: ComputerToolName; input: unknown },
+  locale: Locale,
 ): Promise<ToolOutcome> {
   if (call.toolName === "bash") {
     const input = computerToolInputs.bash.parse(call.input);
-    return runBash(access, agentId, input);
+    return runBash(access, agentId, input, locale);
   }
   if (call.toolName === "read_file") {
     const input = computerToolInputs.read_file.parse(call.input);
@@ -107,16 +136,21 @@ export async function runComputerTool(
       path: input.path,
       maxBytes: 1_000_000,
     });
-    const note = read.truncated ? "\n… (fichier coupé à 1 Mo)" : "";
+    const note = read.truncated
+      ? `\n${translate(locale, "runs:tools.fileTruncated")}`
+      : "";
     return {
       forModel: `${read.content}${note}`,
-      display: cut(read.content),
+      display: cut(read.content, locale),
       exitCode: null,
       failed: false,
     };
   }
   const input = computerToolInputs.write_file.parse(call.input);
   const written = await access.writeFile(agentId, input);
-  const forModel = `${written.bytes} octets écrits dans ${input.path}`;
+  const forModel = translate(locale, "runs:tools.bytesWritten", {
+    bytes: written.bytes,
+    path: input.path,
+  });
   return { forModel, display: forModel, exitCode: null, failed: false };
 }

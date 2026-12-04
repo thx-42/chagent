@@ -1,0 +1,37 @@
+{
+  "errors": {
+    "internal": "Erreur du serveur. Consultez son journal.",
+    "unauthenticated": "Connectez-vous pour continuer.",
+    "database": {
+      "openFailed": "Impossible d'ouvrir la base de données dans « {{filePath}} ». Vérifiez que le dossier existe et qu'il est accessible en écriture."
+    },
+    "avatar": {
+      "invalidImage": "L'image est invalide. Choisissez un fichier PNG, JPEG ou WebP.",
+      "handleTaken": "@{{handle}} est déjà pris. Choisissez-en un autre.",
+      "notFound": "Photo de profil introuvable."
+    },
+    "vault": {
+      "secretNotFound": "Vérifiez la référence ou enregistrez le secret dans cet espace de travail.",
+      "secretUnreadable": "Restaurez la clé du coffre ou enregistrez de nouveau le secret.",
+      "invalidRef": "Utilisez une référence {{example}} avec un nom de 1 à 64 caractères. Commencez par une minuscule ASCII ou un chiffre, puis utilisez uniquement des minuscules ASCII, des chiffres, des tirets ou des tirets bas."
+    },
+    "recovery": {
+      "notInstalled": "Aucun compte à récupérer. Redémarrez chagent et utilisez le lien d’installation du journal.",
+      "link": "Lien de récupération (usage unique, 30 minutes) :\n{{link}}\n"
+    },
+    "invalidEnv": "Configuration invalide. {{details}}",
+    "envVariable": "Définissez {{name}} {{help}}.",
+    "keyFileUnreadable": "Le fichier de clé « {{path}} » est illisible. Restaurez-le depuis une sauvegarde."
+  },
+  "env": {
+    "CHAGENT_CODEX_COMMAND": "au format JSON, un tableau de chaînes (réservé aux tests ; laissez-la vide)",
+    "CHAGENT_LISTEN": "au format hôte:port (par exemple 127.0.0.1:8787), avec un port de 1 à 65535",
+    "CHAGENT_DATA_DIR": "avec le chemin du dossier de données",
+    "CHAGENT_ORIGIN": "avec l'URL publique, sans chemin (par exemple https://chagent.exemple.fr)",
+    "CHAGENT_VAULT_KEY": "avec 32 octets en base64 (openssl rand -base64 32), ou retirez-la",
+    "CHAGENT_TRUST_PROXY": "avec none, cloudflare ou x-forwarded-for:<n> (n de 1 à 9 proxys de confiance)",
+    "CHAGENT_WEB_DIR": "avec le dossier du front compilé (apps/web/dist), ou retirez-la",
+    "CHAGENT_SPAWNER_TOKEN_FILE": "avec le chemin du jeton partagé avec le spawner, ou retirez-la",
+    "unknown": "avec une valeur valide"
+  }
+}

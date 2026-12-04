@@ -12,12 +12,15 @@ import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { conversationHeaders } from "../providers/presets.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { CodexPool } from "../providers/codex/pool.ts";
+import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
-import { appendEvent } from "./journal.ts";
+import { appendEvent, reportActivity } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
+import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
   runId: string;
@@ -32,6 +35,12 @@ export type ExecuteDeps = {
   computers?: ComputerAccess | undefined;
   vault: ReturnType<typeof createVault>;
   modelFactory: ModelFactory;
+  /** Where subscriptions keep their CLI files; Claude runs need it. */
+  dataDir?: string | undefined;
+  /** Absent when Codex is not available, as in most tests. */
+  codex?: CodexPool | undefined;
+  /** Open CLI turns waiting on a human. */
+  wakeups: Wakeups;
   notify(workspaceId: string): void;
 };
 
@@ -44,13 +53,16 @@ export function agentFileOf(db: Database, agentMemberId: string): string {
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(eq(member.id, agentMemberId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
   return row.filePath;
 }
 
-/** Reads the agent file at each run, so edits apply to the next answer. */
-export async function prepare(deps: ExecuteDeps, job: Job) {
-  const { db, vault, modelFactory } = deps;
+/**
+ * Reads the agent file at each run, so edits apply to the next answer, and
+ * records which provider and model the run uses.
+ */
+export async function startRun(deps: ExecuteDeps, job: Job) {
+  const { db } = deps;
   const file = await readAgentFile(agentFileOf(db, job.agentMemberId));
   const { provider: providerName, model: modelId } = file.header;
   const source = db
@@ -64,10 +76,9 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
     )
     .get();
   if (!source) {
-    throw new AppError(
-      "UNKNOWN_PROVIDER",
-      `Le fournisseur « ${providerName} » n’existe plus. Choisissez-en un autre sur la fiche de l’agent.`,
-    );
+    throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
+      params: { name: providerName },
+    });
   }
   db.update(run)
     .set({ providerId: source.id, model: modelId })
@@ -81,11 +92,17 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
     model: modelId,
   });
   deps.notify(workspaceId);
-  const model = modelFactory({
-    providerName,
+  return { file, source };
+}
+
+/** An API-key run: the agent and the AI SDK model it talks to. */
+export async function prepare(deps: ExecuteDeps, job: Job) {
+  const { file, source } = await startRun(deps, job);
+  const model = deps.modelFactory({
+    providerName: source.name,
     baseUrl: source.baseUrl,
-    apiKey: vault.resolve(job.workspaceId, source.apiKeyRef),
-    modelId,
+    apiKey: deps.vault.resolve(job.workspaceId, apiKeyRefOf(source)),
+    modelId: file.header.model,
     headers: conversationHeaders(
       providerPresetSchema.parse(source.preset),
       job.threadId,
@@ -133,9 +150,6 @@ export type Step = {
   messages: ModelMessage[];
 };
 
-const badCall =
-  "Le modèle a mal formé sa proposition. Relancez un tour ou changez de modèle.";
-
 type Agent = { memberId: string; appearance: AgentAppearance };
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
@@ -163,6 +177,7 @@ async function collect(
   stream: ReturnType<typeof callModel>["stream"],
   writer: ReturnType<typeof createTextWriter>,
   agent: Agent,
+  using: (tool: string) => void,
 ): Promise<Omit<Step, "messages">> {
   const step: Omit<Step, "messages"> = {
     usage: undefined,
@@ -177,12 +192,19 @@ async function collect(
       wrote ||= part.text.trim() !== "";
     }
     if (part.type === "error") throw part.error;
+    // A tool shows as soon as the model starts writing its input.
+    if (part.type === "tool-input-start" || part.type === "tool-call") {
+      writer.flush();
+      using(part.toolName);
+    }
     if (part.type === "tool-call" && runsInLoop(part.toolName)) {
       step.calls.push(part);
     } else if (part.type === "tool-call") {
       const card = cardFromCall(part, agent);
       step.card ??= card;
-      refused ||= card === undefined;
+      // A rejected interface goes back to the model, which can fix it.
+      if (!card && part.toolName === "show_ui") step.calls.push(part);
+      else refused ||= card === undefined;
     }
     if (part.type === "finish") {
       const { inputTokens, outputTokens } = part.totalUsage;
@@ -193,7 +215,7 @@ async function collect(
     }
   }
   if (refused && !step.card && !wrote && step.calls.length === 0) {
-    throw new AppError("MODEL_BAD_TOOL_CALL", badCall);
+    throw new AppError("MODEL_BAD_TOOL_CALL", "runs:errors.badToolCall");
   }
   return step;
 }
@@ -212,14 +234,23 @@ export async function streamStep(
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const tools = toolsFor(prepared.file.header, deps.computers !== undefined);
+    const tools = toolsFor(
+      prepared.file.header,
+      deps.computers !== undefined,
+      workspaceLocale(deps.db, job.workspaceId),
+    );
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(prepared.model, prompt, tools, signal, reasoning);
     const agent = {
       memberId: job.agentMemberId,
       appearance: prepared.file.header.appearance,
     };
-    const step = await collect(result.stream, writer, agent);
+    let current: string | null = null;
+    reportActivity(deps, job, current);
+    const step = await collect(result.stream, writer, agent, (tool) => {
+      if (tool !== current) reportActivity(deps, job, tool);
+      current = tool;
+    });
     const { messages } = await result.response;
     signal.throwIfAborted();
     return { ...step, messages };

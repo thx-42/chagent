@@ -1,22 +1,24 @@
 import { z } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgent } from "./queries.ts";
 
 export const agentTabs = [
-  { id: "profil", label: "Profil", hint: "Nom, rôle, description" },
-  { id: "modele", label: "Modèle", hint: "Fournisseur, modèle, effort" },
-  { id: "instructions", label: "Instructions", hint: "Son fichier .md" },
-  { id: "ordinateur", label: "Ordinateur", hint: "Écran et permissions" },
+  "profile",
+  "model",
+  "instructions",
+  "appearance",
+  "computer",
 ] as const;
 
-export const agentTabSchema = z.enum(agentTabs.map((tab) => tab.id));
+export const agentTabSchema = z.enum(agentTabs);
 export type AgentTab = z.infer<typeof agentTabSchema>;
 
 /** The page's search: which tab is open. */
 export const agentSearchSchema = z.object({
-  onglet: agentTabSchema.optional().catch(undefined),
+  tab: agentTabSchema.optional().catch(undefined),
 });
 
 function TabLink({
@@ -26,15 +28,16 @@ function TabLink({
   compact = false,
 }: {
   agentId: string;
-  tab: (typeof agentTabs)[number];
+  tab: AgentTab;
   active: boolean;
   compact?: boolean;
 }) {
+  const { t } = useTranslation("agents");
   return (
     <Link
       to="/agents/$agentId"
       params={{ agentId }}
-      search={{ onglet: tab.id }}
+      search={{ tab }}
       aria-current={active ? "page" : undefined}
       className={cn(
         "rounded-sm px-3 text-sm",
@@ -44,8 +47,10 @@ function TabLink({
           : "text-muted hover:bg-sunken hover:text-ink",
       )}
     >
-      <span className="font-semibold">{tab.label}</span>
-      {compact ? null : <span className="text-xs text-muted">{tab.hint}</span>}
+      <span className="font-semibold">{t(`tabs.${tab}.label`)}</span>
+      {compact ? null : (
+        <span className="text-xs text-muted">{t(`tabs.${tab}.hint`)}</span>
+      )}
     </Link>
   );
 }
@@ -58,9 +63,10 @@ export function AgentSettingsSidebar({
   agentId: string;
   tab: AgentTab;
 }) {
+  const { t } = useTranslation("agents");
   const header = useAgent(agentId).data?.file.header;
   return (
-    <nav aria-label="Paramètres de l’agent" className="flex flex-col bg-bg">
+    <nav aria-label={t("tabs.settingsLabel")} className="flex flex-col bg-bg">
       <header className="flex items-center gap-2 border-b border-line p-4">
         {header === undefined ? null : (
           <CatAvatar
@@ -72,18 +78,18 @@ export function AgentSettingsSidebar({
         )}
         <div className="min-w-0">
           <h2 className="truncate text-lg font-bold">
-            {header?.name ?? "Agent"}
+            {header?.name ?? t("tabs.agentFallback")}
           </h2>
-          <p className="text-xs text-muted">Paramètres</p>
+          <p className="text-xs text-muted">{t("tabs.settings")}</p>
         </div>
       </header>
       <div className="flex flex-col gap-1 p-2">
         {agentTabs.map((entry) => (
           <TabLink
-            key={entry.id}
+            key={entry}
             agentId={agentId}
             tab={entry}
-            active={entry.id === tab}
+            active={entry === tab}
           />
         ))}
       </div>
@@ -99,17 +105,18 @@ export function AgentTabStrip({
   agentId: string;
   tab: AgentTab;
 }) {
+  const { t } = useTranslation("agents");
   return (
     <nav
-      aria-label="Onglets"
+      aria-label={t("tabs.label")}
       className="flex gap-1 overflow-x-auto border-b border-line pb-2 md:hidden"
     >
       {agentTabs.map((entry) => (
         <TabLink
-          key={entry.id}
+          key={entry}
           agentId={agentId}
           tab={entry}
-          active={entry.id === tab}
+          active={entry === tab}
           compact
         />
       ))}

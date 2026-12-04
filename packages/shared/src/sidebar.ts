@@ -8,6 +8,7 @@ import {
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { lineSchema } from "./text.ts";
 
 export const createAgentSchema = z.strictObject({
   handle: handleSchema,
@@ -63,12 +64,33 @@ export const createAgentResponseSchema = z.object({
 export const sidebarThreadSchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** Never listed; erased once its reader leaves it. */
+  temporary: z.boolean().optional(),
+});
+
+export const roomCategorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+/** A new category, with the rooms moved into it. */
+export const createRoomCategorySchema = z.strictObject({
+  name: lineSchema(1, 64),
+  roomIds: z.array(z.string()).max(200),
 });
 
 export const sidebarRoomSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
+  description: z.string(),
+  /** Who is in a restricted room; null when everyone is. */
+  memberIds: z.array(z.string()).nullable().optional(),
+  /** The room's own conversation. */
+  mainThreadId: z.string(),
   principalAgentMemberId: z.string().nullable(),
+  /** The category the room sits in; none when it is at the top of the list. */
+  categoryId: z.string().nullable(),
+  /** Threads opened under a message, oldest first. */
   threads: z.array(sidebarThreadSchema),
 });
 
@@ -86,6 +108,7 @@ export const sidebarMemberSchema = z.object({
 });
 
 export const sidebarSchema = z.object({
+  categories: z.array(roomCategorySchema),
   rooms: z.array(sidebarRoomSchema),
   members: z.array(sidebarMemberSchema),
 });
@@ -96,5 +119,7 @@ export type AgentSummary = z.infer<typeof agentSummarySchema>;
 export type AgentDetail = z.infer<typeof agentDetailSchema>;
 export type CreateAgentResponse = z.infer<typeof createAgentResponseSchema>;
 export type Sidebar = z.infer<typeof sidebarSchema>;
+export type RoomCategory = z.infer<typeof roomCategorySchema>;
+export type CreateRoomCategory = z.infer<typeof createRoomCategorySchema>;
 export type SidebarRoom = z.infer<typeof sidebarRoomSchema>;
 export type SidebarMember = z.infer<typeof sidebarMemberSchema>;

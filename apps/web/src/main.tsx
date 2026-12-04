@@ -1,5 +1,6 @@
 import "./lib/zod-csp.ts";
 import "./theme/app.css";
+import "./i18n/i18n.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
@@ -17,7 +18,7 @@ const queryClient = new QueryClient({
 });
 
 const root = document.getElementById("root");
-if (!root) throw new Error("Ajoutez l’élément #root à la page.");
+if (!root) throw new Error("Add the #root element to index.html.");
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <RouterProvider router={router} />

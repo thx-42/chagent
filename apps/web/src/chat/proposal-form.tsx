@@ -6,7 +6,9 @@ import {
 } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CatStudio } from "../avatar/cat-studio.tsx";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
@@ -30,10 +32,16 @@ function useApply(agentId: string, onApplied: () => void) {
   });
 }
 
-function handleStatus(handle: string, current: string, available?: boolean) {
-  if (handle === current) return "";
-  if (available === undefined) return "";
-  return available ? "disponible" : "déjà pris";
+type HandleStatus = "current" | "checking" | "available" | "taken";
+
+function handleStatus(
+  handle: string,
+  current: string,
+  available?: boolean,
+): HandleStatus {
+  if (handle === current) return "current";
+  if (available === undefined) return "checking";
+  return available ? "available" : "taken";
 }
 
 function Field({
@@ -44,7 +52,7 @@ function Field({
 }: {
   label: string;
   value: string;
-  note?: string;
+  note?: string | undefined;
   onChange: (value: string) => void;
 }) {
   const id = useId();
@@ -72,7 +80,7 @@ function Field({
 function failureText(failure: unknown): string | undefined {
   if (failure === null) return undefined;
   if (failure instanceof ApiError) return failure.message;
-  return "L’enregistrement a échoué. Réessayez dans un instant.";
+  return i18n.t("chat:proposalForm.saveFailed");
 }
 
 /** An agent's identity, editable, saved only when the human says so. */
@@ -89,6 +97,7 @@ export function ProposalForm({
   messageId?: string;
   onApplied: () => void;
 }) {
+  const { t } = useTranslation("chat");
   const [name, setName] = useState(initial.name);
   const [handle, setHandle] = useState(initial.handle);
   const [appearance, setAppearance] = useState(initial.appearance);
@@ -106,6 +115,12 @@ export function ProposalForm({
     currentHandle,
     availability.data?.available,
   );
+  const statusNote =
+    status === "available"
+      ? t("proposalForm.handleStatus.available")
+      : status === "taken"
+        ? t("proposalForm.handleStatus.taken")
+        : undefined;
   const error = failureText(apply.error);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -116,14 +131,14 @@ export function ProposalForm({
   return (
     <form
       onSubmit={submit}
-      aria-label="Profil proposé"
+      aria-label={t("proposalForm.label")}
       className="mt-2 flex max-w-xl flex-col gap-3 rounded-md border border-line bg-surface p-3"
     >
-      <Field label="Pseudo" value={name} onChange={setName} />
+      <Field label={t("proposalForm.name")} value={name} onChange={setName} />
       <Field
-        label="@handle"
+        label={t("proposalForm.handle")}
         value={handle}
-        note={body.success ? status : "minuscules, chiffres ou tiret bas"}
+        note={body.success ? statusNote : t("proposalForm.handleHint")}
         onChange={(value) => setHandle(value.replace(/^@/, "").toLowerCase())}
       />
       {studio ? (
@@ -142,12 +157,16 @@ export function ProposalForm({
       <div className="flex flex-wrap gap-2">
         <Button
           type="submit"
-          disabled={!body.success || status === "déjà pris" || apply.isPending}
+          disabled={!body.success || status === "taken" || apply.isPending}
         >
-          {apply.isPending ? "Application…" : "Appliquer"}
+          {apply.isPending
+            ? t("proposalForm.applying")
+            : t("proposalForm.apply")}
         </Button>
         <Button variant="secondary" onClick={() => setStudio((open) => !open)}>
-          {studio ? "Fermer le studio" : "Ouvrir le studio"}
+          {studio
+            ? t("proposalForm.closeStudio")
+            : t("proposalForm.openStudio")}
         </Button>
       </div>
     </form>

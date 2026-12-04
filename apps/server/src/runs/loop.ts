@@ -1,7 +1,10 @@
-import type { Card, RunUsage } from "@chagent/shared";
+import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { workspaceSkills } from "../skills/use-skill.ts";
 import {
   type ComputerToolName,
   computerToolActions,
@@ -18,8 +21,11 @@ import {
   type ToolRequest,
 } from "./execute.ts";
 import { appendEvent } from "./journal.ts";
+import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
+import { planning } from "./plan.ts";
 import { buildPrompt } from "./prompt.ts";
+import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import {
   callsByModelId,
   completeCall,
@@ -33,7 +39,6 @@ export type LoopEnd =
   | { status: "waiting" };
 
 const maxSteps = 30;
-const tooLong = `(Arrêté après ${maxSteps} étapes : relance un tour pour continuer.)`;
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
@@ -62,6 +67,36 @@ export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
   deps.notify(job.workspaceId);
 }
 
+/** Records, authorizes and, when allowed, runs one computer call. */
+export async function actOnCall(
+  deps: ExecuteDeps,
+  job: Job,
+  header: AgentHeader,
+  call: ToolRequest & { toolName: ComputerToolName },
+) {
+  const { computers, db } = deps;
+  const { toolName } = call;
+  const verdict = authorize({
+    actorMemberId: job.agentMemberId,
+    targetMemberId: job.agentMemberId,
+    action: computerToolActions[toolName],
+    powers: computers ? header : undefined,
+    planning: planning(db, job.threadId),
+  });
+  const row = recordCall(db, {
+    runId: job.runId,
+    threadId: job.threadId,
+    callId: call.toolCallId,
+    toolName,
+    input: call.input,
+    summary: summarize(toolName, call.input),
+    verdict,
+  });
+  toolTouched(deps, job, row.id);
+  if (verdict === "allow") await execute(deps, job, row.id, call);
+  return row;
+}
+
 /** Records, authorizes and runs the computer calls of a step. */
 async function actOn(
   deps: ExecuteDeps,
@@ -69,27 +104,10 @@ async function actOn(
   prepared: Prepared,
   calls: ToolRequest[],
 ): Promise<void> {
-  const { computers, db } = deps;
   for (const call of calls) {
     if (!isComputerTool(call.toolName)) continue;
     const toolName: ComputerToolName = call.toolName;
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action: computerToolActions[toolName],
-      powers: computers ? prepared.file.header : undefined,
-    });
-    const row = recordCall(db, {
-      runId: job.runId,
-      threadId: job.threadId,
-      callId: call.toolCallId,
-      toolName,
-      input: call.input,
-      summary: summarize(toolName, call.input),
-      verdict,
-    });
-    toolTouched(deps, job, row.id);
-    if (verdict === "allow") await execute(deps, job, row.id, call);
+    await actOnCall(deps, job, prepared.file.header, { ...call, toolName });
   }
 }
 
@@ -102,48 +120,47 @@ export async function execute(
 ): Promise<void> {
   const { computers, db } = deps;
   const agentId = job.agentMemberId;
+  const locale = workspaceLocale(db, job.workspaceId);
   try {
     if (!computers || !isComputerTool(call.toolName)) {
-      throw new AppError("NO_COMPUTER", "Aucun ordinateur n’est disponible.");
+      throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
     }
     const toolName: ComputerToolName = call.toolName;
     completeCall(
       db,
       callRowId,
-      await runComputerTool(computers, agentId, { ...call, toolName }),
+      await runComputerTool(computers, agentId, { ...call, toolName }, locale),
     );
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    failCall(db, callRowId, `Échec : ${reason}`);
+    failCall(
+      db,
+      callRowId,
+      translate(workspaceLocale(db, job.workspaceId), "runs:model.callFailed", {
+        reason,
+      }),
+    );
   }
   toolTouched(deps, job, callRowId);
 }
 
-type Pending = { toolCallId: string; toolName: string };
-
-/** Tool calls of the last step that have no result yet. */
-function openCalls(steps: ModelMessage[]): Pending[] {
-  const last = steps.at(-1);
-  if (last?.role !== "assistant" || typeof last.content === "string") {
-    return [];
-  }
-  return last.content.flatMap((part) =>
-    part.type === "tool-call"
-      ? [{ toolCallId: part.toolCallId, toolName: part.toolName }]
-      : [],
-  );
-}
+const agentOf = (job: Job, prepared: Prepared) => ({
+  memberId: job.agentMemberId,
+  appearance: prepared.file.header.appearance,
+});
 
 /**
  * The results of the last step's calls, once all are settled; undefined while
  * a human still has to allow a call or answer a question.
  */
-function settle(
+async function settle(
   deps: ExecuteDeps,
   job: Job,
-  open: Pending[],
-  answer: string | undefined,
-): ModelMessage | undefined {
+  input: { prepared: Prepared; steps: ModelMessage[]; answer?: string },
+): Promise<ModelMessage | undefined> {
+  const { prepared, steps, answer } = input;
+  const open = openCalls(steps);
+  const own = await ownResults(deps, job, steps, agentOf(job, prepared));
   const rows = callsByModelId(
     deps.db,
     job.runId,
@@ -153,7 +170,9 @@ function settle(
   for (const call of open) {
     const row = rows.find((candidate) => candidate.callId === call.toolCallId);
     const value =
-      call.toolName === "ask_user" ? answer : (row?.resultText ?? undefined);
+      call.toolName === "ask_user"
+        ? answer
+        : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
     if (value === undefined) return undefined;
     content.push({
       type: "tool-result",
@@ -200,12 +219,20 @@ export async function runLoop(
   answer?: string,
 ): Promise<LoopEnd> {
   const prepared = await prepare(deps, job);
+  const skills = await workspaceSkills({ ...deps, ...job });
+  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
+  // An interface shown beside other calls still ends up under the message.
+  // A resumed run keeps the one it showed before waiting.
+  let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
   for (let index = 0; index < maxSteps; index += 1) {
-    const open = openCalls(steps);
-    if (open.length > 0) {
-      const results = settle(deps, job, open, index === 0 ? answer : undefined);
+    if (openCalls(steps).length > 0) {
+      const results = await settle(deps, job, {
+        prepared,
+        steps,
+        ...(index === 0 && answer !== undefined && { answer }),
+      });
       if (!results) {
         pauseRun(deps.db, job);
         return { status: "waiting" };
@@ -213,12 +240,17 @@ export async function runLoop(
       steps = [...steps, results];
       saveSteps(deps.db, job.runId, steps);
     }
-    const prompt = buildPrompt(deps.db, { ...job, file: prepared.file, steps });
+    const prompt = buildPrompt(deps.db, {
+      ...job,
+      file: prepared.file,
+      steps,
+      skills,
+      extras,
+    });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
-    if (step.calls.length === 0) {
-      return { status: "done", usage, card: step.card };
-    }
+    card ??= step.card;
+    if (step.calls.length === 0) return { status: "done", usage, card };
     steps = [...steps, ...step.messages];
     saveSteps(deps.db, job.runId, steps);
     // A question keeps the words before it in its own message.
@@ -227,8 +259,10 @@ export async function runLoop(
     }
     await actOn(deps, job, prepared, step.calls);
     signal.throwIfAborted();
-    const results = settle(deps, job, openCalls(steps), undefined);
+    const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);
   }
-  throw new AppError("RUN_TOO_LONG", tooLong);
+  throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
+    params: { maxSteps },
+  });
 }

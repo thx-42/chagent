@@ -31,19 +31,19 @@ export const catNeckwear = ["none", "bowtie", "collar"] as const;
 
 const hue = z.number().int().min(0).max(359);
 
-/** The colours offered for coats and accessories: oklch hues, named. */
+/** The colours offered for coats and accessories: oklch hues, with a colour key the front translates. */
 export const catPalette = [
-  { name: "Rouge", hue: 25 },
-  { name: "Roux", hue: 50 },
-  { name: "Ambre", hue: 75 },
-  { name: "Jaune", hue: 100 },
-  { name: "Vert", hue: 140 },
-  { name: "Menthe", hue: 165 },
-  { name: "Turquoise", hue: 195 },
-  { name: "Bleu", hue: 245 },
-  { name: "Indigo", hue: 275 },
-  { name: "Violet", hue: 305 },
-  { name: "Rose", hue: 345 },
+  { color: "red", hue: 25 },
+  { color: "ginger", hue: 50 },
+  { color: "amber", hue: 75 },
+  { color: "yellow", hue: 100 },
+  { color: "green", hue: 140 },
+  { color: "mint", hue: 165 },
+  { color: "turquoise", hue: 195 },
+  { color: "blue", hue: 245 },
+  { color: "indigo", hue: 275 },
+  { color: "violet", hue: 305 },
+  { color: "pink", hue: 345 },
 ] as const;
 
 const fields = {

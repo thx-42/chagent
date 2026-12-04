@@ -45,10 +45,9 @@ export async function loadOrCreateKeyFile(path: string): Promise<Buffer> {
   }
   const key = decodeKey(content);
   if (!key) {
-    throw new AppError(
-      "INVALID_KEY_FILE",
-      `Le fichier de clé « ${path} » est illisible. Restaurez-le depuis une sauvegarde.`,
-    );
+    throw new AppError("INVALID_KEY_FILE", "common:errors.keyFileUnreadable", {
+      params: { path },
+    });
   }
   return key;
 }

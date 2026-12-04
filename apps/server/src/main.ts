@@ -5,12 +5,14 @@ import { createAuth } from "./auth/auth.ts";
 import { tokenLink } from "./auth/links.ts";
 import { createSetup } from "./auth/setup.ts";
 import { issueToken } from "./auth/setup-token.ts";
+import { abandonedMs, sweepTemporary } from "./chat/temporary.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { createCodexPool } from "./providers/codex/pool.ts";
 import { openAiCompatibleModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
@@ -44,6 +46,11 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
         });
+  const codex = createCodexPool({
+    dataDir,
+    logger,
+    ...(env.codexCommand && { command: env.codexCommand }),
+  });
   const runs = createRunService({
     db,
     vault,
@@ -51,11 +58,21 @@ try {
     logger,
     modelFactory: openAiCompatibleModel,
     computers: spawner?.computers.access,
+    codex,
+    dataDir,
   });
+  // No temporary thread survives a restart.
+  await sweepTemporary(db, runs);
   runs.recover();
+  setInterval(() => {
+    const before = new Date(Date.now() - abandonedMs);
+    sweepTemporary(db, runs, before).catch((error: unknown) => {
+      logger.error({ err: error }, "Temporary threads not deleted");
+    });
+  }, 60_000).unref();
   if (!setup.isInstalled()) {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
-    logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);
+    logger.info(`Setup link (single use, 24 h): ${link}`);
   }
   const server = serve(
     {
@@ -72,6 +89,7 @@ try {
           vault,
           runs,
           computers: spawner?.computers,
+          codex,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),
@@ -80,14 +98,14 @@ try {
       port: listen.port,
     },
     (info) => {
-      logger.info({ host: info.address, port: info.port }, "Serveur en écoute");
+      logger.info({ host: info.address, port: info.port }, "Server listening");
     },
   );
   spawner?.inject(server);
   server.on("error", (error) => {
     logger.error(
       { err: error },
-      "Vérifiez que l’adresse et le port d’écoute sont disponibles.",
+      "Server error: check that the listening address and port are free",
     );
     close();
     process.exitCode = 1;

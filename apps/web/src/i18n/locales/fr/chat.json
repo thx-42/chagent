@@ -1,0 +1,192 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "Ou réponds avec tes mots…",
+    "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
+    "send": "Envoyer",
+    "uploading": "Envoi du fichier…",
+    "attach": "Joindre un fichier",
+    "attachTitle": "Joindre un fichier (20 Mo max)",
+    "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",
+    "skip": "Passer la question",
+    "skipTitle": "Passer la question (Échap)",
+    "createFailed": "Le fil n’a pas pu être créé. Réessayez."
+  },
+  "mention": {
+    "suggestions": "Suggestions",
+    "agentHint": "{{name}} · agent"
+  },
+  "attachments": {
+    "label": "Fichiers joints",
+    "remove": "Retirer {{name}}"
+  },
+  "uploads": {
+    "bytes": "{{size}} o",
+    "kilobytes": "{{size}} Ko",
+    "megabytes": "{{size}} Mo"
+  },
+  "draft": {
+    "sendFailed": "L’envoi a échoué. Vérifiez votre connexion puis réessayez."
+  },
+  "insights": {
+    "calculating": "Calcul…",
+    "tokens": "{{input}} jetons lus, {{output}} écrits, {{runs}} tours",
+    "durationSeconds": "{{value}} s",
+    "durationMinutes": "{{value}} min",
+    "durationHours": "{{hours}} h {{minutes}} min",
+    "statsTitle": "Chiffres du fil",
+    "usageTitle": "Consommation",
+    "seenByYou": "vu par toi seul",
+    "close": "Fermer",
+    "stats": {
+      "messages": "Messages",
+      "messageCount": "{{messages}} ({{humans}} humains, {{agents}} d’agents)",
+      "models": "Modèles",
+      "tools": "Outils",
+      "toolCalls": "{{calls}} appels",
+      "work": "Travail"
+    },
+    "quotasMissing": "Cet abonnement n’indique pas ses quotas.",
+    "today": "Aujourd’hui : {{tokens}}",
+    "week": "7 jours : {{tokens}}",
+    "noAgent": "Aucun agent n’a encore travaillé ici."
+  },
+  "messageActions": {
+    "editLabel": "Modifier le message",
+    "editHint": "La version modifiée part dans un nouveau fil ; ce message reste.",
+    "cancel": "Annuler",
+    "sendInThread": "Envoyer dans un fil",
+    "createThread": "Créer un fil",
+    "edit": "Modifier",
+    "fork": "Forker",
+    "delete": "Supprimer",
+    "menuLabel": "Actions du message",
+    "deleteTitle": "Supprimer ce message ?",
+    "deleteConfirm": "Supprimer",
+    "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent."
+  },
+  "activity": {
+    "unknownAgent": "Un agent",
+    "thinking": "est en train de réfléchir",
+    "writing": "est en train d’écrire",
+    "showUi": "est en train de peaufiner une interface",
+    "showHtml": "est en train de créer une page",
+    "askUser": "est en train de préparer une question",
+    "askChoices": "est en train de préparer une question",
+    "proposeProfile": "est en train de préparer une proposition",
+    "computerTool": "est en train d’utiliser l’ordinateur ({{tool}})",
+    "otherTool": "est en train d’utiliser l’outil {{tool}}",
+    "others_one": "{{first}}, {{second}} et {{count}} autre sont actifs…",
+    "others_many": "{{first}}, {{second}} et {{count}} autres sont actifs…",
+    "others_other": "{{first}}, {{second}} et {{count}} autres sont actifs…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}} attend ta réponse",
+    "waiting_many": "{{names}} attendent ta réponse",
+    "waiting_other": "{{names}} attendent ta réponse",
+    "stopTask": "Arrêter la tâche",
+    "stop": "Arrêter"
+  },
+  "approval": {
+    "label": "Demande d’approbation",
+    "ask": {
+      "bash": "{{name}} demande à lancer une commande",
+      "read_file": "{{name}} demande à lire un fichier",
+      "write_file": "{{name}} demande à écrire un fichier"
+    },
+    "allow": "Autoriser",
+    "always": "Passer en accès complet",
+    "deny": "Refuser"
+  },
+  "conversation": {
+    "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
+    "composerLabel": "Écrire à {{title}}",
+    "agentFallback": "L’agent",
+    "loading": "Chargement des messages…",
+    "retry": "Réessayer",
+    "messagesLabel": "Messages de {{title}}"
+  },
+  "markdown": {
+    "imageFallback": "Image",
+    "imageBroken": "{{alt}} (image introuvable)"
+  },
+  "messageFrame": {
+    "runTokens": " · {{input}} jetons d’entrée, {{output}} de sortie",
+    "unknownMember": "Membre inconnu",
+    "agentBadge": "AGENT"
+  },
+  "messageList": {
+    "empty": "Aucun message pour l’instant. Écrivez le premier."
+  },
+  "runNotice": {
+    "cancelled": "Réponse arrêtée.",
+    "interrupted": "Réponse interrompue par un redémarrage.",
+    "failed": "La réponse a échoué.",
+    "changeModel": "Changer de modèle",
+    "retry": "Relancer un tour"
+  },
+  "threadOrigin": {
+    "label": "Message d’origine"
+  },
+  "temporaryNote": {
+    "body": "Fil temporaire : effacé dès que tu le quittes. Ce que l’agent fait sur son ordinateur reste."
+  },
+  "tool": {
+    "read": "lit {{summary}}",
+    "write": "écrit {{summary}}",
+    "seconds": "{{value}} s",
+    "exitCode": "code {{code}}",
+    "status": {
+      "pending": {
+        "label": "attend ton accord"
+      },
+      "running": {
+        "label": "en cours"
+      },
+      "done": {
+        "label": "fait"
+      },
+      "error": {
+        "label": "en échec"
+      },
+      "denied": {
+        "label": "refusé"
+      }
+    }
+  },
+  "cardView": {
+    "applied": "Profil appliqué : {{name}} (@{{handle}})."
+  },
+  "proposalForm": {
+    "label": "Profil proposé",
+    "name": "Pseudo",
+    "handle": "@handle",
+    "handleHint": "minuscules, chiffres ou tiret bas",
+    "handleStatus": {
+      "available": "disponible",
+      "taken": "déjà pris"
+    },
+    "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "openStudio": "Ouvrir le studio",
+    "closeStudio": "Fermer le studio"
+  },
+  "uiCard": {
+    "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
+    "renderFailed": "Cette interface n’a pas pu s’afficher.",
+    "sent": "✓ Réponse envoyée"
+  },
+  "htmlCard": {
+    "tooLong": "La page a voulu envoyer plus de {{max}} caractères : refusé.",
+    "sent": "Envoyé à l’agent.",
+    "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
+    "pageTitle": "Page de l’agent"
+  },
+  "commands": {
+    "new": "Un nouveau fil ici ; son nom peut suivre",
+    "temp": "Un fil temporaire, effacé quand tu le quittes",
+    "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
+    "usage": "Quotas et jetons de l’agent (vu par toi seul)",
+    "stats": "Les chiffres de ce fil (vu par toi seul)"
+  }
+}

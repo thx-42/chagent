@@ -1,10 +1,13 @@
 import type { ToolDecision } from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
-import { requireMember } from "../api/session.ts";
+import { readCard } from "../chat/card.ts";
+import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
 import { execute, toolTouched } from "./loop.ts";
@@ -76,9 +79,9 @@ export async function decide(
 ): Promise<void> {
   const { db } = deps;
   const row = callOf(db, input.toolCallId);
-  if (!row) throw new AppError("NOT_FOUND", "Action introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
-  requireMember(db, input.userId, threadContext(db, job.threadId).workspace.id);
+  threadMember(db, input.userId, job.threadId);
   const { decision, reason } = input.decision;
   const allow = decision !== "deny";
   if (decision === "always") await grantFullAccess(db, job.agentMemberId);
@@ -92,7 +95,7 @@ export async function decide(
       ...(reason !== undefined && { reason }),
     });
     if (!decided && target.id === row.id) {
-      throw new AppError("ALREADY_DECIDED", "Cette action a déjà été décidée.");
+      throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
     if (decided && allow) {
       await execute(deps, job, target.id, {
@@ -104,4 +107,48 @@ export async function decide(
     }
   }
   if (pendingOf(db, row.runId).length === 0) resume(row.runId);
+}
+
+/**
+ * A human passes the question that ends the thread: the card says so, and a
+ * run waiting on it goes on with that news. The questions of an agent's birth
+ * cannot be passed: they finish its configuration.
+ */
+export async function skipQuestion(
+  db: Database,
+  input: { threadId: string; userId: string },
+  resume: Resume,
+): Promise<string> {
+  const context = threadContext(db, input.threadId);
+  threadMember(db, input.userId, input.threadId);
+  const last = db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, input.threadId))
+    .orderBy(desc(message.id))
+    .get();
+  const card = last ? readCard(last.card) : null;
+  const waiting = waitingRun(db, input.threadId);
+  // A question waits either on a card to tick, or on a run that asked.
+  const asking =
+    waiting !== undefined && pendingOf(db, waiting.id).length === 0;
+  const open = card?.kind === "choices" && !card.dismissed;
+  if (!last || (!open && !asking)) {
+    throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
+  }
+  const author = await readAgentFile(agentFileOf(db, last.authorMemberId));
+  if (author.header.nascent) {
+    throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
+  }
+  if (open) {
+    db.update(message)
+      .set({ card: { ...card, dismissed: true } })
+      .where(eq(message.id, last.id))
+      .run();
+  }
+  if (asking) {
+    const locale = workspaceLocale(db, context.workspace.id);
+    resume(waiting.id, translate(locale, "runs:model.skippedAnswer"));
+  }
+  return context.workspace.id;
 }

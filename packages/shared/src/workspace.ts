@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { agentTaglineSchema, handleSchema } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { isSingleIcon } from "./grapheme.ts";
 
@@ -17,14 +18,21 @@ export const workspaceSchema = z.object({
   timezone: z.string(),
 });
 
-export const updateProfileSchema = z.strictObject({
-  displayName: z.string().trim().min(1).max(64),
-});
+/** What a person changes on their profile; at least one field (D-043). */
+export const updateProfileSchema = z
+  .strictObject({
+    displayName: z.string().trim().min(1).max(64).optional(),
+    handle: handleSchema.optional(),
+    description: agentTaglineSchema.optional(),
+  })
+  .refine((patch) => Object.keys(patch).length > 0, "nothing to change");
 
 export const profileSchema = z.object({
   id: z.string(),
   handle: z.string(),
   displayName: z.string(),
+  /** One line about the person, shown on their profile card. */
+  description: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   /** The cat the person dressed; null until they choose one. */
   appearance: agentAppearanceSchema.nullable(),

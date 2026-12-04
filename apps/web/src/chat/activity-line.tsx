@@ -1,33 +1,55 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import {
+  computerToolNames,
+  type Run,
+  type SidebarMember,
+} from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 
-export type ActiveAgent = { name: string; phase: "thinking" | "writing" };
+export type ActiveAgent = {
+  name: string;
+  /** "writing", the tool being used, or null when thinking. */
+  doing: string | null;
+};
+
+function phrase(doing: string | null): string {
+  if (doing === null) return i18n.t("chat:activity.thinking");
+  if ((computerToolNames as readonly string[]).includes(doing)) {
+    return i18n.t("chat:activity.computerTool", { tool: doing });
+  }
+  switch (doing) {
+    case "writing":
+      return i18n.t("chat:activity.writing");
+    case "show_ui":
+      return i18n.t("chat:activity.showUi");
+    case "show_html":
+      return i18n.t("chat:activity.showHtml");
+    case "ask_user":
+      return i18n.t("chat:activity.askUser");
+    case "ask_choices":
+      return i18n.t("chat:activity.askChoices");
+    case "propose_profile":
+      return i18n.t("chat:activity.proposeProfile");
+    default:
+      return i18n.t("chat:activity.otherTool", { tool: doing });
+  }
+}
 
 /** Human sentence shown above the composer while agents work. */
 export function activityText(agents: readonly ActiveAgent[]): string {
-  if (agents.length === 0) return "";
-  if (agents.length === 1) {
-    const [agent] = agents;
-    if (agent === undefined) return "";
-    return agent.phase === "thinking"
-      ? `${agent.name} réfléchit…`
-      : `${agent.name} est en train d’écrire…`;
+  const [first, second] = agents;
+  if (first === undefined) return "";
+  if (agents.length >= 3 && second !== undefined) {
+    return i18n.t("chat:activity.others", {
+      count: agents.length - 2,
+      first: first.name,
+      second: second.name,
+    });
   }
-  if (agents.length >= 3) {
-    const [first, second] = agents;
-    if (first === undefined || second === undefined) return "";
-    const others = agents.length - 2;
-    return `${first.name}, ${second.name} et ${others} ${
-      others > 1 ? "autres" : "autre"
-    } sont actifs…`;
-  }
-  const parts = agents.map((agent) =>
-    agent.phase === "thinking"
-      ? `${agent.name} réfléchit`
-      : `${agent.name} écrit`,
-  );
-  return `${parts.join(" · ")}…`;
+  const parts = agents.map((agent) => `${agent.name} ${phrase(agent.doing)}`);
+  return i18n.t("chat:activity.line", { parts: parts.join(" · ") });
 }
 
 function nameOf(member: SidebarMember | undefined, fallback: string): string {
@@ -44,16 +66,21 @@ function WaitingLine({
   members: readonly SidebarMember[];
   onCancel: (runId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation("chat");
+  const unknownAgent = t("activity.unknownAgent");
   const names = runs.map((run) =>
     nameOf(
       members.find((member) => member.id === run.agentMemberId),
-      "Un agent",
+      unknownAgent,
     ),
   );
   return (
     <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-warn">
       <span className="min-w-0 truncate">
-        {names.join(", ")} {runs.length > 1 ? "attendent" : "attend"} ta réponse
+        {t("activity.waiting", {
+          count: runs.length,
+          names: names.join(", "),
+        })}
       </span>
       <Button
         variant="ghost"
@@ -62,7 +89,7 @@ function WaitingLine({
           for (const run of runs) void onCancel(run.id);
         }}
       >
-        Arrêter la tâche
+        {t("activity.stopTask")}
       </Button>
     </div>
   );
@@ -77,6 +104,7 @@ export function ActivityLine({
   members: readonly SidebarMember[];
   onCancel: (runId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation("chat");
   const active = runs.filter((run) => run.status === "running");
   const waiting = runs.filter((run) => run.status === "waiting");
   if (active.length === 0) {
@@ -87,8 +115,8 @@ export function ActivityLine({
 
   const byId = new Map(members.map((member) => [member.id, member]));
   const agents: ActiveAgent[] = active.map((run) => ({
-    name: nameOf(byId.get(run.agentMemberId), "Un agent"),
-    phase: run.text.length === 0 ? "thinking" : "writing",
+    name: nameOf(byId.get(run.agentMemberId), t("activity.unknownAgent")),
+    doing: run.doing ?? null,
   }));
 
   return (
@@ -102,7 +130,7 @@ export function ActivityLine({
               seed={member?.handle ?? run.agentMemberId}
               kind="agent"
               size={16}
-              writing={run.text.length > 0}
+              writing={run.doing === "writing"}
               {...(member?.appearance === undefined
                 ? {}
                 : { appearance: member.appearance })}
@@ -123,7 +151,7 @@ export function ActivityLine({
           for (const run of active) void onCancel(run.id);
         }}
       >
-        Arrêter
+        {t("activity.stop")}
       </Button>
     </div>
   );

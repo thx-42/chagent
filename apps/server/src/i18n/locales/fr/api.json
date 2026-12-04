@@ -1,0 +1,28 @@
+{
+  "errors": {
+    "registrationChanged": "Les informations d’inscription ont changé. Recommencez l’inscription.",
+    "registrationClosed": "L’inscription est fermée. Contactez l’administrateur de l’instance.",
+    "handleTaken": "Ce handle est déjà pris. Choisissez-en un autre.",
+    "invalidLink": "Ce lien n’est plus valable. Demandez-en un nouveau.",
+    "noAccount": "Aucun compte à récupérer. Utilisez le lien d’installation du journal.",
+    "roomWithoutThread": "Un salon n’a pas de conversation. Vérifiez la base de données.",
+    "memberWithoutIdentity": "Un membre de l'espace de travail n'a ni utilisateur ni agent valide. Vérifiez la base de données.",
+    "mentionedAgentNotInRoom": "Un agent nommé n’a pas accès à ce salon. Ajoute-le dans « Modifier » ou retire la mention.",
+    "notFound": "Ressource introuvable.",
+    "codexUnavailable": "Codex n’est pas disponible sur ce serveur.",
+    "chatgptExists": "Un abonnement ChatGPT existe déjà. Reconnectez-le depuis sa carte.",
+    "notASubscription": "Ce fournisseur n’est pas un abonnement.",
+    "noSpawner": "Aucun spawner n’est configuré : lancez chagent avec docker compose pour donner des ordinateurs aux agents.",
+    "providerNotFound": "Fournisseur introuvable.",
+    "providerExists": "Un fournisseur porte déjà ce nom. Choisissez-en un autre.",
+    "runNotFound": "Réponse introuvable.",
+    "workspaceNotFound": "Espace de travail introuvable.",
+    "claudeExists": "Un abonnement Claude est déjà connecté. Déconnectez-le d'abord.",
+    "claudeTokenRefused": "Claude refuse ce jeton. Relancez « claude setup-token ».",
+    "askNewLink": "Demandez un nouveau lien.",
+    "invalidSkillName": "Le nom de skill « {{name}} » est invalide. Utilisez 2 à 64 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets.",
+    "invalidForm": "Vérifiez les champs du formulaire.",
+    "imageTooLarge": "L’image dépasse 512 Ko. Choisissez une image plus petite.",
+    "fileTooLarge": "Le fichier dépasse 20 Mo. Envoyez-en un plus petit."
+  }
+}

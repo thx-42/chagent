@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · maquette tranche 3</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, h4, p { margin: 0; } h4 { font-size: var(--text-sm); } svg { display: block; shape-rendering: crispEdges; }
+  .muted, time, small { color: var(--muted); font-size: var(--text-xs); }
+  .pixel, code, pre { font-family: var(--font-pixel); font-size: var(--text-xs); }
+  button { font: 700 var(--text-sm) var(--font-text); color: inherit; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); }
+  button.danger { color: var(--danger); }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1240px; }
+  .cols { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); min-height: 460px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 520px; }
+  .col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-4); background: var(--bg); }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col.flush { padding: 0; gap: 0; }
+  header.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger-t { color: var(--danger); }
+  .row { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+  .card { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: var(--s-3); display: grid; gap: var(--s-2); }
+  .card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .prov { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); align-items: center; }
+  .code { font: 400 28px/1 var(--font-pixel); letter-spacing: .12em; padding: var(--s-3) var(--s-4); border: 2px dashed var(--accent); border-radius: var(--r-sm); text-align: center; background: var(--surface); }
+  .wait { display: flex; align-items: center; gap: var(--s-2); }
+  .wait i:not([data-logo]) { width: 48px; height: 8px; background: var(--accent); mask: var(--dither-50) 0 0 / 8px 8px; }
+  .quota { display: grid; gap: 4px; }
+  .quota .bar { height: 12px; background: var(--sunken); border: 1px solid var(--line); position: relative; }
+  .quota .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .quota .bar i.hi { background: var(--warn); }
+  .quota .bar i::after { content: ""; position: absolute; inset: 0 -12px 0 100%; background: var(--accent); mask: var(--dither-25) 0 0 / 8px 8px; }
+  .quota .bar i.hi::after { background: var(--warn); }
+  .quota div.lbl { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--text-sm); } dt { color: var(--muted); } dd { margin: 0; }
+  .note { border-left: 4px solid var(--human); padding: var(--s-2) var(--s-3); background: var(--surface); font-size: var(--text-sm); }
+  .picker { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .group { display: grid; gap: var(--s-1); align-content: start; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-sm); }
+  .opt.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .seg { display: flex; } .seg button { border-radius: 0; } .seg button.on { background: var(--ink); color: var(--bg); }
+  .messages { flex: 1; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-4); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); }
+  .msg b.agent { color: var(--accent); }
+  details { margin-top: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  summary { cursor: pointer; padding: var(--s-2) var(--s-3); display: flex; gap: var(--s-2); align-items: center; }
+  summary code { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  pre { margin: 0; padding: var(--s-2) var(--s-3); background: var(--sunken); overflow-x: auto; }
+  .composer { padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: var(--s-2); }
+  .stop { border: 1px solid var(--line); border-left: 4px solid var(--danger); border-radius: var(--r-sm); padding: var(--s-3); display: grid; gap: var(--s-2); background: var(--bg); }
+  .input { display: flex; gap: var(--s-2); }
+  .input span { flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); color: var(--muted); }
+  [data-logo] { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-right: .35em; background: center / contain no-repeat; }
+  .side { padding: var(--s-4); display: grid; gap: var(--s-4); align-content: start; }
+  @media (max-width: 1000px) { .cols, .split, .picker { grid-template-columns: 1fr; } .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<h1>Tranche 3 · Mes abonnements</h1>
+<p class="muted">Maquette à valider. Codex sur ton abonnement ChatGPT, Claude sur ton abonnement Claude, à côté des clés API.</p>
+
+<h2>1. Paramètres › Fournisseurs : connecter ChatGPT par un code</h2>
+<p class="muted">À gauche les fournisseurs, au milieu la connexion en cours, à droite la même carte une fois connectée.</p>
+<div class="frame cols">
+  <div class="col">
+    <h3>Fournisseurs</h3>
+    <div class="card prov"><b><i data-logo="opencode"></i>OpenCode Go</b><span class="badge">CLÉ API</span><small>{{vault:opencode-go}} · 14 modèles</small></div>
+    <div class="card prov"><b><i data-logo="claude-color"></i>Claude</b><span class="badge">ABONNEMENT</span><small>Pro ou Max, par un jeton Claude</small></div>
+    <div class="card prov on"><b><i data-logo="openai"></i>ChatGPT</b><span class="badge">ABONNEMENT</span><small><i data-logo="codex-color"></i>Codex, sur ton forfait ChatGPT</small></div>
+    <button>+ Ajouter un fournisseur</button>
+  </div>
+  <div class="col">
+    <h3><i data-logo="openai"></i>Connecter ChatGPT</h3>
+    <p>1. Ouvre <b>auth.openai.com/codex/device</b> sur n'importe quel appareil.</p>
+    <p>2. Connecte-toi, puis saisis ce code :</p>
+    <div class="code">K7QF-2M9D</div>
+    <div class="row"><button>Copier le code</button><button>Ouvrir la page</button></div>
+    <div class="wait"><i></i><small>En attente de ta connexion chez <i data-logo="openai"></i>OpenAI… (le code expire dans 14 min)</small></div>
+    <div class="note">chagent ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire.</div>
+    <button>Annuler</button>
+  </div>
+  <div class="col">
+    <div class="row" style="justify-content:space-between"><h3><i data-logo="openai"></i>ChatGPT</h3><span class="ok">● Connecté</span></div>
+    <dl><dt>Compte</dt><dd>teo@…</dd><dt>Forfait</dt><dd>Plus</dd><dt>Agents</dt><dd>Moka, Pixel</dd><dt>Processus</dt><dd>éteint, se relance au prochain tour</dd></dl>
+    <div class="quota"><div class="lbl"><b>5 heures</b><span>62 % utilisés</span></div><div class="bar"><i style="width:62%"></i></div><small>remis à zéro à 16:40</small></div>
+    <div class="quota"><div class="lbl"><b>Semaine</b><span>88 % utilisés</span></div><div class="bar"><i class="hi" style="width:88%"></i></div><small class="warn">bientôt atteint · remis à zéro lundi 09:12</small></div>
+    <div class="row" style="margin-top:auto"><button>Actualiser</button><button class="danger">Se déconnecter</button></div>
+  </div>
+</div>
+
+<h2>1 bis. Paramètres › Fournisseurs : connecter Claude par un jeton</h2>
+<p class="muted">Le jeton vient du flux de connexion d'<i data-logo="anthropic"></i>Anthropic, sur ton Mac ; chagent le range au coffre et ne le montre plus.</p>
+<div class="frame cols">
+  <div class="col">
+    <h3>Fournisseurs</h3>
+    <div class="card prov"><b><i data-logo="openai"></i>ChatGPT</b><span class="badge">ABONNEMENT</span><small class="ok">● Connecté</small></div>
+    <div class="card prov on"><b><i data-logo="claude-color"></i>Claude</b><span class="badge">ABONNEMENT</span><small>à connecter</small></div>
+  </div>
+  <div class="col">
+    <h3><i data-logo="claude-color"></i>Connecter Claude</h3>
+    <p>1. Sur ton Mac, dans un terminal où Claude Code est installé :</p>
+    <pre>claude setup-token</pre>
+    <p>2. Connecte-toi dans la page qui s'ouvre, puis colle ici le jeton affiché (valable un an) :</p>
+    <div class="input"><span>sk-ant-oat01-…</span><button class="primary">Vérifier et enregistrer</button></div>
+    <small>Rangé au coffre sous <code>{{vault:claude-subscription}}</code>, jamais visible par un agent ni dans son computer.</small>
+  </div>
+  <div class="col">
+    <div class="note" style="border-left-color:var(--warn)"><b class="warn">À savoir</b><br><i data-logo="anthropic"></i>Anthropic réserve l'abonnement à ses propres applications : utilisé ici, ton compte peut être suspendu. Pour des agents partagés avec d'autres, préfère une clé API.</div>
+    <div class="row" style="justify-content:space-between"><h3><i data-logo="claude-color"></i>Claude</h3><span class="ok">● Connecté</span></div>
+    <dl><dt>Jeton</dt><dd>expire le 4 déc. 2027</dd><dt>Agents</dt><dd>Pixel</dd><dt>Quotas</dt><dd>pas de jauge : chagent affiche l'arrêt et l'heure de remise à zéro quand Claude les signale</dd></dl>
+    <div class="row" style="margin-top:auto"><button>Remplacer le jeton</button><button class="danger">Se déconnecter</button></div>
+  </div>
+</div>
+
+<h2>2. Fiche de l'agent › Modèle : clés et abonnements côte à côte</h2>
+<div class="frame split">
+  <div class="col">
+    <div class="picker">
+      <div class="group"><h4>Clés API</h4><small>payées au jeton</small>
+        <div class="opt"><span><i data-logo="deepseek-color"></i>DeepSeek v4.1 Flash</span><small><i data-logo="opencode"></i>OpenCode Go</small></div>
+        <div class="opt"><span><i data-logo="kimi-color"></i>Kimi K3</span><small><i data-logo="opencode"></i>OpenCode Go</small></div>
+      </div>
+      <div class="group"><h4><i data-logo="openai"></i>Abonnement ChatGPT</h4><small>sur ton forfait · 38 % restant (5 h)</small>
+        <div class="opt on"><span><i data-logo="openai"></i>GPT-6.2 Sol</span><small><i data-logo="codex-color"></i>Codex</small></div>
+        <div class="opt"><span><i data-logo="openai"></i>GPT-6.2 Mini</span><small><i data-logo="codex-color"></i>Codex</small></div>
+        <h4 style="margin-top:var(--s-3)"><i data-logo="claude-color"></i>Abonnement Claude</h4><small>sur ton forfait Pro ou Max</small>
+        <div class="opt"><span><i data-logo="claude-color"></i>Claude Opus 5.5</span><small><i data-logo="anthropic"></i>Anthropic</small></div>
+        <div class="opt"><span><i data-logo="claude-color"></i>Claude Sonnet 5.5</span><small><i data-logo="anthropic"></i>Anthropic</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="col side">
+    <h4>Effort de réflexion</h4>
+    <div class="seg"><button>Défaut</button><button>Faible</button><button>Moyen</button><button>Élevé</button><button class="on">Auto</button></div>
+    <small>Sur un abonnement, Auto choisit le niveau à chaque tour (pas à chaque étape) : la boucle est celle de Codex ou de Claude.</small>
+    <h4>Outils</h4>
+    <p style="font-size:var(--text-sm)">Les mêmes qu'avec une clé : terminal et fichiers <b>dans son computer</b>, questions. Les outils propres à Codex et à Claude (shell, édition, recherche web) sont coupés.</p>
+  </div>
+</div>
+
+<h2>3. Conversation : l'agent agit pareil, et s'arrête proprement au quota</h2>
+<div class="frame split">
+  <div class="col flush">
+    <header class="bar"><div><small>Message privé</small><h3>Moka</h3></div><div class="row"><small><i data-logo="openai"></i>GPT-6.2 Sol · ChatGPT</small><button>Écran</button></div></header>
+    <div class="messages">
+      <div class="msg"><i data-cat></i><div><b>Teo</b> <time>14:18</time><p>Écris un script qui liste les dix plus gros fichiers, et lance-le.</p></div></div>
+      <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>14:18</time><p>Je l'écris dans ~/outils puis je le lance.</p>
+        <details><summary><span class="ok">✓</span><code>write_file ~/outils/gros.sh</code><small>0,1 s</small></summary><pre>du -ah ~ | sort -rh | head -10</pre></details>
+        <details open><summary><span class="ok">✓</span><code>$ bash ~/outils/gros.sh</code><small>1,2 s</small></summary><pre>412M  /home/agent/photos
+ 88M  /home/agent/photos/voyage.zip
+ 12M  /home/agent/rapports</pre></details>
+        <p style="margin-top:var(--s-2)">Le plus gros est ton dossier photos, surtout voyage.zip. Je peux</p></div></div>
+    </div>
+    <div class="composer">
+      <div class="stop">
+        <p><b class="danger-t"><i data-logo="openai"></i>Quota ChatGPT atteint</b> <small>· fenêtre de 5 heures, remise à zéro à 16:40</small></p>
+        <p style="font-size:var(--text-sm)">Le tour s'est arrêté. Il reprendra où il en était si tu relances après 16:40, ou tout de suite sur un autre modèle.</p>
+        <div class="row"><button class="primary"><i data-logo="deepseek-color"></i>Relancer sur DeepSeek v4.1 Flash</button><button>Changer de modèle…</button><button>Attendre</button></div>
+      </div>
+      <div class="input"><span>Écrire à Moka…</span><button class="primary">↑</button></div>
+    </div>
+  </div>
+  <div class="col side">
+    <h4>Ce qui se passe en coulisse</h4>
+    <ul style="margin:0;padding-left:var(--s-4);font-size:var(--text-sm);display:grid;gap:var(--s-2)">
+      <li>Un fil = une session Codex ou Claude ; elle est reprise au message suivant, même après 5 min d'extinction.</li>
+      <li>Serveur redémarré pendant un tour : le run passe « interrompu » ; si la session est perdue, une nouvelle reçoit un résumé du fil.</li>
+      <li>Toute tentative d'écrire hors de nos outils est refusée et le refus figure dans le journal.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const head = ["..#..........#..", "..##........##..", "..#p#......#p#..", "..#pp######pp#..", "..############..", "..############..",
+    "..##we####we##..", "..##ee####ee##..", ".####mmnnmm####.", "...##mmmmmm##...", "....#mmmmmm#....", ".....mmmmmm....."];
+  const fill = { "#": "oklch(.72 .14 240)", m: "oklch(.86 .08 240)", e: "oklch(.24 .04 240)", w: "#fff", p: "oklch(.74 .12 15)", n: "oklch(.74 .12 15)" };
+  const cat = head.flatMap((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill[c]}"/>`)).join("");
+  document.querySelectorAll("[data-cat]").forEach((el) => { el.innerHTML = `<svg width="32" height="32" viewBox="0 -2 16 16">${cat}</svg>`; });
+  const MONO = {"openai": "<svg width=\"100%\" height=\"100%\" fill=\"currentColor\" fill-rule=\"evenodd\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z\"></path></svg>", "anthropic": "<svg width=\"100%\" height=\"100%\" fill=\"currentColor\" fill-rule=\"evenodd\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z\"></path></svg>", "opencode": "<svg width=\"100%\" height=\"100%\" fill=\"currentColor\" fill-rule=\"evenodd\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M16 6H8v12h8V6zm4 16H4V2h16v20z\"></path></svg>"};
+  document.querySelectorAll("[data-logo]").forEach((el) => {
+    const name = el.dataset.logo, url = `url(logos/${name}.svg)`;
+    if (name.endsWith("-color")) el.style.backgroundImage = url;
+    else el.innerHTML = MONO[name];
+  });
+</script>
+</body>
+</html>

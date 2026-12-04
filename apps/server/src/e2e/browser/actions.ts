@@ -40,3 +40,25 @@ export async function photo(page: Page) {
   });
   return { name: "photo.png", mimeType: "image/png", buffer };
 }
+
+/** Saves from the unsaved-changes bar, as on Discord, and waits for it to go. */
+export async function saveChanges(page: Page): Promise<void> {
+  await button(page, "Enregistrer les modifications").click();
+  await gone(page.getByText("Tu as des modifications non enregistrées."));
+}
+
+/** Closes the settings with Échap, once nothing is left unsaved. */
+export async function closeSettings(page: Page): Promise<void> {
+  for (
+    let attempt = 0;
+    attempt < 3 && new URL(page.url()).pathname === "/settings";
+    attempt += 1
+  ) {
+    await page.keyboard.press("Escape");
+    await page
+      .waitForURL((url) => url.pathname !== "/settings", { timeout: 3000 })
+      .catch(() => undefined);
+  }
+  if (new URL(page.url()).pathname === "/settings")
+    throw new Error("Les paramètres ne se ferment pas.");
+}

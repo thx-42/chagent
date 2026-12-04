@@ -3,7 +3,7 @@ import { agentAppearanceSchema } from "./appearance.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
 
-/** The agent's role, shown under its name: « Assistant voyages ». */
+/** The agent's role, shown under its name: "Travel assistant". */
 export const agentTitleSchema = z.string().trim().max(40);
 
 /** What it does, in one line, shown on its profile. */
@@ -11,7 +11,7 @@ export const agentTaglineSchema = z
   .string()
   .trim()
   .max(120)
-  .regex(/^[^\r\n]*$/, "La description tient sur une ligne.");
+  .regex(/^[^\r\n]*$/, "must fit on one line");
 
 /** Reasoning effort levels, lightest first. */
 export const fixedEfforts = ["low", "medium", "high", "xhigh"] as const;

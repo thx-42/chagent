@@ -12,6 +12,7 @@ const words: Record<string, string> = {
   doubao: "Doubao",
   ernie: "ERNIE",
   exp: "Exp",
+  fable: "Fable",
   flash: "Flash",
   gemini: "Gemini",
   gemma: "Gemma",
@@ -51,6 +52,18 @@ const words: Record<string, string> = {
   vl: "VL",
 };
 
+/** The Claude CLI's short model names, used alone and lowercase. */
+const claudeAliases: Record<string, string> = {
+  sonnet: "Claude Sonnet",
+  opus: "Claude Opus",
+  haiku: "Claude Haiku",
+  fable: "Claude Fable",
+};
+
+function claudeAlias(name: string): string | undefined {
+  return Object.hasOwn(claudeAliases, name) ? claudeAliases[name] : undefined;
+}
+
 function word(token: string): string {
   const lower = token.toLowerCase();
   const known = words[lower];
@@ -69,11 +82,15 @@ function word(token: string): string {
 }
 
 /**
- * A model id as people write it: « deepseek-v4.1-flash » becomes
- * « DeepSeek v4.1 Flash », « gpt-4o-mini » becomes « GPT-4o Mini ».
+ * A model id as people write it: "deepseek-v4.1-flash" becomes
+ * "DeepSeek v4.1 Flash", "gpt-4o-mini" becomes "GPT-4o Mini".
  */
 export function prettyModel(id: string): string {
   const [name = id, tag] = (id.split("/").at(-1) ?? id).split(":");
+  if (tag === undefined) {
+    const alias = claudeAlias(name);
+    if (alias) return alias;
+  }
   const tokens = name
     .split(/[-_\s]+/)
     .filter((token) => token !== "" && !/^\d{8}$/.test(token));
@@ -143,6 +160,8 @@ const families: [RegExp, ModelFamily][] = [
 
 /** Whose model it is, to show its logo; undefined when unknown. */
 export function modelFamily(id: string): ModelFamily | undefined {
-  const name = (id.split("/").at(-1) ?? id).toLowerCase();
+  const raw = id.split("/").at(-1) ?? id;
+  if (claudeAlias(raw) !== undefined) return "claude";
+  const name = raw.toLowerCase();
   return families.find(([pattern]) => pattern.test(name))?.[1];
 }

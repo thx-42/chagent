@@ -3,16 +3,18 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CatStudio } from "../avatar/cat-studio.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AgentIdentity } from "./agent-identity.tsx";
-import { SaveBar, TabPanel } from "./agent-tab-panels.tsx";
+import { TabPanel } from "./agent-tab-panels.tsx";
 import { type AgentTab, AgentTabStrip } from "./agent-tabs.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
 import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
-  return "L’enregistrement a échoué. Réessayez dans un instant.";
+  return i18n.t("agents:edit.saveFailed");
 }
 
 function initialForm(detail: AgentDetail): AgentForm {
@@ -31,44 +33,14 @@ function initialForm(detail: AgentDetail): AgentForm {
   };
 }
 
-function AgentEditForm({
-  detail,
-  tab,
-}: {
-  detail: AgentDetail;
-  tab: AgentTab;
-}) {
-  const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
-  const [error, setError] = useState<string>();
-  const [saved, setSaved] = useState(false);
-  const mutation = useUpdateAgent(detail.id);
+/** Opens the agent's private thread, as the profile card's send button does. */
+function useSendDm(
+  detail: AgentDetail,
+  setError: (message: string | undefined) => void,
+) {
   const navigate = useNavigate();
   const openDm = useOpenDm();
   const dms = useDms();
-
-  function update(patch: Partial<AgentForm>) {
-    setSaved(false);
-    setForm((current) => ({ ...current, ...patch }));
-  }
-
-  async function submit() {
-    setError(undefined);
-    setSaved(false);
-    const parsed = parseUpdate(buildUpdateInput(form));
-    if (!parsed.success) {
-      setError(
-        "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
-      );
-      return;
-    }
-    try {
-      await mutation.mutateAsync(parsed.data);
-      setSaved(true);
-    } catch (failure) {
-      setError(failureText(failure));
-    }
-  }
-
   async function sendDm() {
     setError(undefined);
     try {
@@ -86,35 +58,75 @@ function AgentEditForm({
     }
   }
 
+  return { sendDm, sending: openDm.isPending };
+}
+
+function AgentEditForm({
+  detail,
+  tab,
+}: {
+  detail: AgentDetail;
+  tab: AgentTab;
+}) {
+  const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
+  const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(() => initialForm(detail));
+  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+  const mutation = useUpdateAgent(detail.id);
+  const { sendDm, sending } = useSendDm(detail, setError);
+
+  function update(patch: Partial<AgentForm>) {
+    setError(undefined);
+    setForm((current) => ({ ...current, ...patch }));
+  }
+
+  async function submit() {
+    setError(undefined);
+    const parsed = parseUpdate(buildUpdateInput(form));
+    if (!parsed.success) {
+      setError(i18n.t("agents:edit.invalid"));
+      return;
+    }
+    try {
+      await mutation.mutateAsync(parsed.data);
+      setSaved(form);
+    } catch (failure) {
+      setError(failureText(failure));
+    }
+  }
+
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 p-4 lg:p-6">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 lg:p-10">
       <AgentIdentity
         detail={detail}
         onSendDm={() => void sendDm()}
-        sending={openDm.isPending}
+        sending={sending}
       />
       <AgentTabStrip agentId={detail.id} tab={tab} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-        <div className="flex min-w-0 flex-col gap-5">
+      {tab === "appearance" ? (
+        <CatStudio
+          seed={detail.file.header.handle}
+          kind="agent"
+          appearance={form.appearance}
+          onChange={(appearance) => update({ appearance })}
+        />
+      ) : (
+        <div className="max-w-3xl">
           <TabPanel tab={tab} detail={detail} form={form} update={update} />
-          {tab === "ordinateur" ? null : (
-            <SaveBar
-              error={error}
-              saved={saved}
-              pending={mutation.isPending}
-              onSubmit={() => void submit()}
-            />
-          )}
         </div>
-        <div className="lg:sticky lg:top-4">
-          <CatStudio
-            seed={detail.file.header.handle}
-            kind="agent"
-            appearance={form.appearance}
-            onChange={(appearance) => update({ appearance })}
-          />
-        </div>
-      </div>
+      )}
+      <UnsavedBar
+        dirty={dirty}
+        saving={mutation.isPending}
+        error={error}
+        onReset={() => {
+          setError(undefined);
+          setForm(saved);
+        }}
+        onSave={() => void submit()}
+        // Its tabs share one draft: moving between them keeps it.
+        stays={(next) => next.pathname === `/agents/${detail.id}`}
+      />
     </section>
   );
 }

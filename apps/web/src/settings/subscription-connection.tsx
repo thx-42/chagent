@@ -1,0 +1,146 @@
+import type { ChatgptLogin } from "@chagent/shared";
+import { type ComponentProps, type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { BrandLogo } from "../models/brand-logo.tsx";
+import { Button } from "../ui/button.tsx";
+import { Input } from "../ui/input.tsx";
+import { errorText } from "./errors.ts";
+import { useConnectClaude } from "./subscription-queries.ts";
+
+/** A link whose text comes from the translation. */
+function VerificationLink({ children, ...props }: ComponentProps<"a">) {
+  return (
+    <a target="_blank" rel="noopener noreferrer" {...props}>
+      {children}
+    </a>
+  );
+}
+
+/** A ChatGPT device-code login waiting for the person (D-041). */
+export function PendingLogin({ login }: { login: ChatgptLogin }) {
+  const { t } = useTranslation("settings");
+  const [copyMessage, setCopyMessage] = useState<string>();
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(login.userCode);
+      setCopyMessage(t("pendingLogin.copied"));
+    } catch (failure) {
+      setCopyMessage(errorText(failure));
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm">
+        <Trans
+          t={t}
+          i18nKey="pendingLogin.stepOpen"
+          values={{ url: login.verificationUrl }}
+          components={{
+            link: (
+              <VerificationLink
+                href={login.verificationUrl}
+                className="break-all font-semibold text-accent underline-offset-4 hover:underline"
+              />
+            ),
+          }}
+        />
+      </p>
+      <p className="text-sm">{t("pendingLogin.stepCode")}</p>
+      <div className="rounded-sm border-2 border-dashed border-accent bg-surface p-3 text-center font-mono text-2xl tracking-widest whitespace-nowrap">
+        {login.userCode}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => void copy()}>
+          {t("pendingLogin.copy")}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            window.open(login.verificationUrl, "_blank", "noopener,noreferrer")
+          }
+        >
+          {t("pendingLogin.openPage")}
+        </Button>
+      </div>
+      {copyMessage === undefined ? null : (
+        <p className="text-xs text-muted">{copyMessage}</p>
+      )}
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <BrandLogo brand="openai" />
+        {t("pendingLogin.waiting")}
+      </p>
+      <p className="border-l-4 border-human bg-surface px-3 py-2 text-sm">
+        {t("pendingLogin.privacy")}
+      </p>
+    </div>
+  );
+}
+
+function AnthropicWarning() {
+  const { t } = useTranslation("settings");
+  return (
+    <p className="border-l-4 border-warn bg-surface px-3 py-2 text-sm">
+      <span className="font-semibold text-warn">
+        {t("claudeSetup.warningTitle")}
+      </span>
+      <br />
+      <BrandLogo brand="anthropic" /> {t("claudeSetup.warningBody")}
+    </p>
+  );
+}
+
+function ClaudeForm({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("settings");
+  const [token, setToken] = useState("");
+  const connect = useConnectClaude(workspaceId);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    connect.mutate(token, { onSuccess: () => setToken("") });
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-2">
+      <label htmlFor="claude-token" className="text-sm font-semibold">
+        {t("claudeSetup.tokenLabel")}
+      </label>
+      <Input
+        id="claude-token"
+        type="password"
+        value={token}
+        onChange={(event) => setToken(event.target.value)}
+        placeholder={t("claudeSetup.tokenPlaceholder")}
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <Button type="submit" disabled={connect.isPending || token.trim() === ""}>
+        {connect.isPending
+          ? t("claudeSetup.verifying")
+          : t("claudeSetup.verify")}
+      </Button>
+      {connect.error === null ? null : (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(connect.error)}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** How to connect Claude: the warning, the command, the token (D-040). */
+export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("settings");
+  return (
+    <div className="flex flex-col gap-3">
+      <AnthropicWarning />
+      <p className="text-sm">{t("claudeSetup.stepTerminal")}</p>
+      <pre className="overflow-x-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs">
+        claude setup-token
+      </pre>
+      <p className="text-sm">{t("claudeSetup.stepToken")}</p>
+      <ClaudeForm workspaceId={workspaceId} />
+    </div>
+  );
+}

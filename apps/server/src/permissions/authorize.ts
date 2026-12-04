@@ -3,7 +3,9 @@ import type { AgentHeader } from "@chagent/shared";
 export type AgentAction =
   | "choices.ask"
   | "profile.propose"
+  | "ui.show"
   | "user.ask"
+  | "skill.read"
   | "computer.read"
   | "computer.write"
   | "computer.exec";
@@ -17,13 +19,17 @@ export type PermissionRequest = {
   targetMemberId: string;
   /** The power zone of the acting agent, as its file says. */
   powers?: Pick<AgentHeader, "computer" | "access"> | undefined;
+  /** A human asked for a plan first: nothing may change yet (D-050). */
+  planning?: boolean | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
 const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
+  "ui.show",
   "user.ask",
+  "skill.read",
   "computer.read",
 ] satisfies AgentAction[];
 
@@ -46,5 +52,6 @@ export function authorize(request: PermissionRequest): Verdict {
   if (computerAction && powers?.computer !== true) return "deny";
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";
+  if (request.planning === true) return "deny";
   return powers?.access === "ask" ? "ask" : "allow";
 }

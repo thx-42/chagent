@@ -1,0 +1,37 @@
+{
+  "errors": {
+    "fileNoName": "The file has no name. Rename it and send it again.",
+    "temporaryThreadFile": "A temporary thread does not take files.",
+    "fileNotFound": "File not found.",
+    "fileMentionInvalid": "A mentioned file does not exist in this workspace. Choose it from the list offered by #.",
+    "memberMentionInvalid": "A mentioned member is not in this workspace. Choose them from the list offered by @.",
+    "memberNotFound": "Member not found.",
+    "answeringAgentNotInRoom": "The agent that answers must have access to the room.",
+    "pageSendLength": "A page sends a text of 1 to {{max}} characters through chagent.send(text).",
+    "noInterface": "This message has no interface. Reload the thread.",
+    "messageNotFound": "Message not found.",
+    "threadNotFound": "Thread not found.",
+    "messageNotInThread": "Message not found in this thread. Refresh the conversation.",
+    "categoryNotFound": "Category not found.",
+    "roomNotInWorkspace": "One of the chosen rooms does not exist in this workspace. Refresh the page and try again.",
+    "noPage": "This message has no page.",
+    "temporaryThreadFork": "A temporary thread cannot be extended: it disappears when you leave it.",
+    "ownMessagesOnly": "Only your own messages can be edited or forked.",
+    "dmThreadNotFound": "The conversation of this direct message was not found.",
+    "dmAgentInvalid": "A direct message has no valid agent. Check the database.",
+    "roomNotFound": "Room not found.",
+    "agentNotFound": "Agent not found."
+  },
+  "cards": {
+    "actionLine": "- {{key}}: {{value}}",
+    "defaultInterface": "Interface",
+    "defaultPage": "Page"
+  },
+  "threads": {
+    "untitled": "Thread",
+    "newThreadTitle": "New thread {{number}}",
+    "temporaryTitle": "Temporary thread",
+    "dmTitle": "Conversation",
+    "roomTitle": "Discussion"
+  }
+}

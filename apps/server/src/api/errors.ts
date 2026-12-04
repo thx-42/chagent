@@ -2,6 +2,8 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { Logger } from "pino";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 
 const statusByCode: Record<
   string,
@@ -9,19 +11,29 @@ const statusByCode: Record<
 > = {
   INVALID_REQUEST: 400,
   UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
   REGISTRATION_CLOSED: 403,
   INVALID_TOKEN: 403,
   NOT_FOUND: 404,
+  SKILL_NOT_FOUND: 404,
   NO_ACCOUNT: 409,
   HANDLE_TAKEN: 409,
   PROVIDER_EXISTS: 409,
+  NO_QUESTION: 409,
+  QUESTION_REQUIRED: 409,
   RUN_NOT_RETRYABLE: 409,
   IMAGE_TOO_LARGE: 413,
+  FILE_TOO_LARGE: 413,
   AGENT_FILE_INVALID: 422,
   INVALID_IMAGE: 422,
   UNKNOWN_PROVIDER: 422,
+  SKILL_FILE_INVALID: 422,
+  MENTION_INVALID: 422,
+  PAGE_SEND_INVALID: 422,
   PROVIDER_REJECTED: 422,
   PROVIDER_UNREACHABLE: 502,
+  CLAUDE_TOKEN_REFUSED: 422,
+  CLAUDE_UNAVAILABLE: 502,
 };
 
 /** Known errors become `{ code, message }`; anything else is logged. */
@@ -32,16 +44,19 @@ export function errorHandler(logger?: Logger) {
       const status = statusByCode[error.code];
       if (status) {
         return context.json(
-          { code: error.code, message: error.message },
+          {
+            code: error.code,
+            message: error.messageIn(requestLocale(context)),
+          },
           status,
         );
       }
     }
-    logger?.error({ err: error, path: context.req.path }, "Requête en échec");
+    logger?.error({ err: error, path: context.req.path }, "Request failed");
     return context.json(
       {
         code: "INTERNAL",
-        message: "Erreur du serveur. Consultez son journal.",
+        message: translate(requestLocale(context), "common:errors.internal"),
       },
       500,
     );

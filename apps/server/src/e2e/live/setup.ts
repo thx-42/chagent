@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   createAgentResponseSchema,
+  createdRoomSchema,
   providerModelsSchema,
   providerSchema,
   type Run,
   sidebarSchema,
-  threadSchema,
   workspaceSchema,
   z,
 } from "@chagent/shared";
@@ -124,13 +124,26 @@ export async function createLive(): Promise<Live> {
   };
 }
 
+/** A conversation of its own: a new room answered by the same agent. */
 export async function newThread(live: Live, title: string): Promise<string> {
-  const thread = await json(
-    live.browser.post(`/api/channels/${live.roomId}/threads`, { title }),
-    threadSchema,
-    "nouveau fil",
+  const base = `/api/workspaces/${live.workspaceId}`;
+  const { members } = await json(
+    live.browser.get(`${base}/sidebar`),
+    sidebarSchema,
+    "barre latérale",
   );
-  return thread.id;
+  const agent = members.find((entry) => entry.agentId === live.agentId);
+  if (!agent) throw new Error("agent absent");
+  const room = await json(
+    live.browser.post(`${base}/rooms`, {
+      name: title,
+      categoryId: null,
+      principalAgentMemberId: agent.id,
+    }),
+    createdRoomSchema,
+    "nouveau salon",
+  );
+  return room.threadId;
 }
 
 /** Shows what the model really said, for a human to judge. */

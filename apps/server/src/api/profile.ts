@@ -2,13 +2,15 @@ import { updateAppearanceSchema, updateProfileSchema } from "@chagent/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 import {
   avatarMaxBytes,
   readAvatar,
   removeAvatar,
   saveAvatar,
   updateAppearance,
-  updateDisplayName,
+  updateProfile,
 } from "../profile/avatar.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -19,7 +21,7 @@ const avatarLimit = bodyLimit({
     context.json(
       {
         code: "IMAGE_TOO_LARGE",
-        message: "L'image dépasse 512 Ko. Choisissez une image plus petite.",
+        message: translate(requestLocale(context), "api:errors.imageTooLarge"),
       },
       413,
     ),
@@ -29,11 +31,7 @@ export function profileRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .patch("/me", jsonBody(updateProfileSchema), (context) =>
       context.json(
-        updateDisplayName(
-          db,
-          context.var.userId,
-          context.req.valid("json").displayName,
-        ),
+        updateProfile(db, context.var.userId, context.req.valid("json")),
       ),
     )
     .put("/me/appearance", jsonBody(updateAppearanceSchema), (context) =>

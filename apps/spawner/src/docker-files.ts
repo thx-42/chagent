@@ -59,7 +59,7 @@ export async function readComputerFile(
   if (outcome.exitCode !== 0) {
     throw new DriverError(
       "NOT_FOUND",
-      `Fichier « ${input.path} » illisible dans le computer « ${input.computerId} » : ${stderrText(outcome)}`,
+      `Cannot read "${input.path}" in computer "${input.computerId}": ${stderrText(outcome)}`,
     );
   }
   const truncated =
@@ -95,7 +95,7 @@ export async function writeComputerFile(
   if (outcome.exitCode !== 0) {
     throw new DriverError(
       "DOCKER_FAILED",
-      `Écriture de « ${input.path} » impossible : ${stderrText(outcome)}. Vérifiez les droits du dossier dans le computer.`,
+      `Cannot write "${input.path}": ${stderrText(outcome)}. Check the folder permissions in the computer.`,
     );
   }
   return { bytes: Buffer.byteLength(input.content, "utf8") };

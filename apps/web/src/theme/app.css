@@ -71,3 +71,23 @@ body {
 .streamdown {
   --color-muted: var(--sunken);
 }
+
+/* The unsaved-changes bar shakes when someone tries to leave (as on Discord). */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[nudge"] {
+    animation: none;
+  }
+}

@@ -9,16 +9,19 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-
 import { user } from "./auth-schema.ts";
+import { channel } from "./room-schema.ts";
 
 export {
   account,
   passkey,
   session,
+  setupToken,
+  twoFactor,
   user,
   verification,
 } from "./auth-schema.ts";
+export { cliSession } from "./cli-schema.ts";
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();
@@ -83,28 +86,24 @@ export const member = sqliteTable(
   ],
 );
 
-export const channel = sqliteTable(
-  "channel",
-  {
-    id: text("id").primaryKey(),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["room", "dm"] }).notNull(),
-    name: text("name"),
-    principalAgentMemberId: text("principal_agent_member_id"),
-    dmMemberId: text("dm_member_id"),
-  },
-  (t) => [check("channel_kind_valid", sql`${t.kind} IN ('room', 'dm')`)],
-);
-
 export const thread = sqliteTable("thread", {
   id: text("id").primaryKey(),
   channelId: text("channel_id")
     .notNull()
     .references(() => channel.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /** The channel's own conversation; every other row is a thread of it. */
+  isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
+  /** Where a thread comes from: a message of another conversation (D-056). */
+  parentThreadId: text("parent_thread_id"),
+  parentMessageId: text("parent_message_id"),
+  /** A fork replaces its origin message instead of following it. */
+  forked: integer("forked", { mode: "boolean" }).notNull().default(false),
   createdByMemberId: text("created_by_member_id").notNull(),
+  /** Erased as soon as its author leaves it (D-062). */
+  temporary: integer("temporary", { mode: "boolean" }).notNull().default(false),
+  /** When the reader of a temporary thread last said they were there. */
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }),
   createdAt: createdAt(),
 });
 
@@ -199,7 +198,11 @@ export const message = sqliteTable(
     authorMemberId: text("author_member_id").notNull(),
     bodyMd: text("body_md").notNull(),
     runId: text("run_id"),
+    /** Read by the agent, not shown: what an interface sent (D-060). */
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     card: text("card_json", { mode: "json" }).$type<unknown>(),
+    /** Members, files and skills the message names (D-048). */
+    mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
     createdAt: createdAt(),
   },
   (t) => [index("message_thread_id_index").on(t.threadId, t.id)],
@@ -232,11 +235,13 @@ export const event = sqliteTable(
         "run.started",
         "run.text",
         "run.waiting",
+        "run.activity",
         "tool.updated",
         "computer.updated",
         "run.finished",
         "run.failed",
         "message.created",
+        "message.deleted",
         "thread.created",
       ],
     }).notNull(),
@@ -248,7 +253,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],
@@ -280,12 +285,13 @@ export const provider = sqliteTable("provider", {
   preset: text("preset").notNull(),
   name: text("name").notNull(),
   baseUrl: text("base_url").notNull(),
-  apiKeyRef: text("api_key_ref").notNull(),
+  // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
+  apiKeyRef: text("api_key_ref"),
 });
 
-export const setupToken = sqliteTable("setup_token", {
-  tokenHash: text("token_hash").primaryKey(),
-  purpose: text("purpose").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  usedAt: integer("used_at", { mode: "timestamp_ms" }),
-});
+export {
+  channel,
+  channelMember,
+  roomCategory,
+} from "./room-schema.ts";
+export { upload } from "./upload-schema.ts";

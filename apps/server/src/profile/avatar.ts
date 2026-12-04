@@ -5,12 +5,13 @@ import {
   type AgentAppearance,
   agentAppearanceSchema,
   type Profile,
+  type UpdateProfile,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
-import { user } from "../db/schema.ts";
+import { handle, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export const avatarMaxBytes = 512 * 1024;
@@ -31,10 +32,7 @@ async function imageExtension(contentType: string, bytes: Uint8Array) {
   const extension = extensionSchema.safeParse(detected?.ext);
   const declared = contentType.split(";")[0]?.trim().toLowerCase();
   if (!extension.success || mediaTypes[extension.data] !== declared) {
-    throw new AppError(
-      "INVALID_IMAGE",
-      "L'image est invalide. Choisissez un fichier PNG, JPEG ou WebP.",
-    );
+    throw new AppError("INVALID_IMAGE", "common:errors.avatar.invalidImage");
   }
   return extension.data;
 }
@@ -42,7 +40,7 @@ async function imageExtension(contentType: string, bytes: Uint8Array) {
 function requireAccount(db: Database, userId: string) {
   const account = db.select().from(user).where(eq(user.id, userId)).get();
   if (!account) {
-    throw new AppError("UNAUTHENTICATED", "Connectez-vous pour continuer.");
+    throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
   }
   return account;
 }
@@ -59,6 +57,7 @@ export function userProfile(db: Database, userId: string): Profile {
     id: account.id,
     handle: account.handle,
     displayName: account.name,
+    description: account.description,
     avatarUrl: toAvatarUrl(account.image),
     appearance: toAppearance(account.appearance),
   };
@@ -81,16 +80,42 @@ export function updateAppearance(
   return userProfile(db, userId);
 }
 
-export function updateDisplayName(
+/**
+ * Changes a person's name, handle or description. A new handle takes the
+ * old one's place in the shared namespace, in one transaction (D-043).
+ */
+export function updateProfile(
   db: Database,
   userId: string,
-  displayName: string,
+  patch: UpdateProfile,
 ): Profile {
-  requireAccount(db, userId);
-  db.update(user)
-    .set({ name: displayName, updatedAt: new Date() })
-    .where(eq(user.id, userId))
-    .run();
+  const account = requireAccount(db, userId);
+  const { handle: wanted, displayName, description } = patch;
+  db.transaction((tx) => {
+    if (wanted !== undefined && wanted !== account.handle) {
+      const taken = tx
+        .select()
+        .from(handle)
+        .where(eq(handle.handle, wanted))
+        .get();
+      if (taken) {
+        throw new AppError("HANDLE_TAKEN", "common:errors.avatar.handleTaken", {
+          params: { handle: wanted },
+        });
+      }
+      tx.insert(handle).values({ handle: wanted, userId }).run();
+      tx.update(user).set({ handle: wanted }).where(eq(user.id, userId)).run();
+      tx.delete(handle).where(eq(handle.handle, account.handle)).run();
+    }
+    tx.update(user)
+      .set({
+        ...(displayName !== undefined && { name: displayName }),
+        ...(description !== undefined && { description: description || null }),
+        updatedAt: new Date(),
+      })
+      .where(eq(user.id, userId))
+      .run();
+  });
   return userProfile(db, userId);
 }
 
@@ -157,7 +182,7 @@ export async function readAvatar(
 ): Promise<{ bytes: Uint8Array; contentType: string }> {
   const parsed = fileNameSchema.safeParse(file);
   if (!parsed.success) {
-    throw new AppError("NOT_FOUND", "Photo de profil introuvable.");
+    throw new AppError("NOT_FOUND", "common:errors.avatar.notFound");
   }
   try {
     const bytes = await readFile(join(avatarDirectory(dataDir), parsed.data));
@@ -168,7 +193,7 @@ export async function readAvatar(
     };
   } catch (error) {
     if (isMissingFile(error)) {
-      throw new AppError("NOT_FOUND", "Photo de profil introuvable.");
+      throw new AppError("NOT_FOUND", "common:errors.avatar.notFound");
     }
     throw error;
   }

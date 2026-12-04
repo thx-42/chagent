@@ -7,10 +7,10 @@ describe("activityText", () => {
   });
 
   it("distinguishes thinking from writing for a single agent", () => {
-    expect(activityText([{ name: "Minou", phase: "thinking" }])).toBe(
-      "Minou réfléchit…",
+    expect(activityText([{ name: "Minou", doing: null }])).toBe(
+      "Minou est en train de réfléchir…",
     );
-    expect(activityText([{ name: "Minou", phase: "writing" }])).toBe(
+    expect(activityText([{ name: "Minou", doing: "writing" }])).toBe(
       "Minou est en train d’écrire…",
     );
   });
@@ -18,17 +18,17 @@ describe("activityText", () => {
   it("summarizes three or more active agents", () => {
     expect(
       activityText([
-        { name: "Minou", phase: "writing" },
-        { name: "Pixel", phase: "thinking" },
-        { name: "Câlin", phase: "writing" },
+        { name: "Minou", doing: "writing" },
+        { name: "Pixel", doing: null },
+        { name: "Câlin", doing: "writing" },
       ]),
     ).toBe("Minou, Pixel et 1 autre sont actifs…");
     expect(
       activityText([
-        { name: "Minou", phase: "writing" },
-        { name: "Pixel", phase: "thinking" },
-        { name: "Câlin", phase: "writing" },
-        { name: "Tigrou", phase: "writing" },
+        { name: "Minou", doing: "writing" },
+        { name: "Pixel", doing: null },
+        { name: "Câlin", doing: "writing" },
+        { name: "Tigrou", doing: "writing" },
       ]),
     ).toBe("Minou, Pixel et 2 autres sont actifs…");
   });
@@ -36,9 +36,22 @@ describe("activityText", () => {
   it("lists several agents in a compact sentence", () => {
     expect(
       activityText([
-        { name: "Minou", phase: "writing" },
-        { name: "Pixel", phase: "thinking" },
+        { name: "Minou", doing: "writing" },
+        { name: "Pixel", doing: null },
       ]),
-    ).toBe("Minou écrit · Pixel réfléchit…");
+    ).toBe("Minou est en train d’écrire · Pixel est en train de réfléchir…");
+  });
+
+  it("names the tool being used", () => {
+    const one = (doing: string) => activityText([{ name: "Minou", doing }]);
+    expect(one("bash")).toBe(
+      "Minou est en train d’utiliser l’ordinateur (bash)…",
+    );
+    expect(one("show_ui")).toBe(
+      "Minou est en train de peaufiner une interface…",
+    );
+    expect(one("use_skill")).toBe(
+      "Minou est en train d’utiliser l’outil use_skill…",
+    );
   });
 });

@@ -2,12 +2,14 @@ import { agentAppearanceSchema, type BirthResponse } from "@chagent/shared";
 import { openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import type { Database } from "../db/database.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { createAgent } from "./create-agent.ts";
 
-function placeholderHandle(db: Database): string {
+function placeholderHandle(db: Database, prefix: string): string {
   let index = 1;
-  while (!isHandleAvailable(db, `nouveau${index}`)) index += 1;
-  return `nouveau${index}`;
+  while (!isHandleAvailable(db, `${prefix}${index}`)) index += 1;
+  return `${prefix}${index}`;
 }
 
 /**
@@ -24,17 +26,21 @@ export async function giveBirth(
     model: string;
   },
 ): Promise<BirthResponse> {
+  const locale = workspaceLocale(db, input.workspaceId);
   const created = await createAgent(db, dataDir, input.workspaceId, {
-    handle: placeholderHandle(db),
-    name: "Nouvel agent",
-    description: "En train de se configurer",
+    handle: placeholderHandle(
+      db,
+      translate(locale, "agents:birth.handlePrefix"),
+    ),
+    name: translate(locale, "agents:birth.name"),
+    description: translate(locale, "agents:birth.description"),
     appearance: agentAppearanceSchema.parse({
       hue: Math.floor(Math.random() * 360),
       pattern: "solid",
     }),
     provider: input.provider,
     model: input.model,
-    body: "Tu es un nouvel agent de ce workspace, pas encore configuré.\n",
+    body: translate(locale, "agents:birth.body"),
     nascent: true,
   });
   const { threadId } = openDm(db, input.userId, created.id);

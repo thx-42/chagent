@@ -3,16 +3,26 @@ import { csrf } from "hono/csrf";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
+import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
-import { chatRoutes } from "./chat.ts";
+import { branchRoutes } from "./branches.ts";
+import { chatRoutes, questionRoutes } from "./chat.ts";
+import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
+import { fileRoutes } from "./files.ts";
 import { identityRoutes } from "./identity.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
+import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
+import { skillRoutes } from "./skills.ts";
+import { statsRoutes } from "./stats.ts";
+import { subscriptionRoutes } from "./subscriptions.ts";
+import { uiActionRoutes } from "./ui-action.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -23,20 +33,32 @@ export type ApiDeps = {
   vault: ReturnType<typeof createVault>;
   runs: RunService;
   computers?: Computers | undefined;
+  claude?: ClaudeAccess | undefined;
+  codex?: CodexPool | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */
 export function apiRoutes(deps: ApiDeps) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
+  const claude = deps.claude ?? claudeAccess;
   return new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
     .route("/", profileRoutes(db, dataDir))
     .route("/", agentRoutes(db, dataDir, runs))
+    .route("/", skillRoutes(db, dataDir))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
+    .route("/", branchRoutes(db, runs))
+    .route("/", roomRoutes(db, runs))
+    .route("/", uiActionRoutes(db, runs))
+    .route("/", fileRoutes(db, dataDir))
+    .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", providerRoutes(db, vault));
+    .route("/", statsRoutes(db))
+    .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
+    .route("/", chatgptRoutes(db, deps.codex))
+    .route("/", subscriptionRoutes(db, vault, dataDir, claude));
 }

@@ -1,0 +1,11 @@
+{
+  "members": "Membres",
+  "rail": { "workspaces": "Workspaces", "agents": "Agents" },
+  "tabs": {
+    "label": "Navigation principale",
+    "rooms": "Salons",
+    "messages": "Messages",
+    "me": "Moi"
+  },
+  "user": { "editProfile": "Modifier mon profil", "settings": "Paramètres" }
+}

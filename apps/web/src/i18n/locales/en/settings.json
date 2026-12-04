@@ -1,0 +1,242 @@
+{
+  "appearance": {
+    "title": "Appearance",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "themeHint": "“System” follows the device’s light or dark setting.",
+    "language": "Language"
+  },
+  "account": {
+    "title": "My account"
+  },
+  "profile": {
+    "title": "Profile",
+    "name": "Nickname",
+    "handle": "Handle",
+    "description": "Description",
+    "descriptionPlaceholder": "One line about you, shown on your profile",
+    "avatarAlt": "{{name}}’s avatar",
+    "choosePhoto": "Choose a photo",
+    "removePhoto": "Remove photo",
+    "hints": {
+      "unchanged": "Your handle for @mentions.",
+      "invalid": "Lowercase letters, digits or underscores, starting with a letter (2 to 32).",
+      "taken": "@{{handle}} is already taken.",
+      "changed": "Older messages mentioning you keep the old @."
+    },
+    "invalid": "Check your nickname and handle before saving."
+  },
+  "cat": {
+    "title": "My cat",
+    "hint": "Your cat shows everywhere you appear.",
+    "photoHint": "Your photo shows instead: remove it in “Profile” to show your cat."
+  },
+  "nextSteps": {
+    "title": "Next steps",
+    "photo": "<link>Add a profile photo</link> so you are recognised in conversations.",
+    "passkey": "<link>Add a passkey</link> on another device: if you lose a device or your password, you can still sign in.",
+    "install": "<bold>Install on your iPhone’s Home Screen:</bold> open chagent in Safari, tap the Share button, then “Add to Home Screen”. The app then opens full screen, like a native app."
+  },
+  "sections": {
+    "profile": "Profile",
+    "security": "Security",
+    "appearance": "Appearance",
+    "chat": "My cat",
+    "providers": "Providers",
+    "skills": "Skills"
+  },
+  "groups": {
+    "account": "My account",
+    "workspace": "Workspace"
+  },
+  "screen": {
+    "navLabel": "Settings",
+    "title": "Settings",
+    "closeLabel": "Close settings",
+    "closeTitle": "Close (Esc)"
+  },
+  "avatar": {
+    "cropFailed": "Cropping the image failed.",
+    "prepareFailed": "The browser could not prepare the image."
+  },
+  "security": {
+    "title": "Security",
+    "signOut": "Sign out",
+    "signOutFailed": "Signing out failed.",
+    "passkeys": {
+      "title": "Passkeys",
+      "loadFailed": "Could not load your passkeys.",
+      "createFailed": "Creating the passkey failed. Try again.",
+      "deleteFailed": "Could not delete the passkey.",
+      "defaultName": "Passkey",
+      "name": "Passkey {{date}}",
+      "remove": "Delete",
+      "creating": "Creating…",
+      "add": "Add a passkey"
+    },
+    "sessions": {
+      "title": "Open sessions",
+      "loadFailed": "Could not load your sessions.",
+      "revokeFailed": "Could not close the session. Try again.",
+      "current": "this session",
+      "close": "Close"
+    }
+  },
+  "password": {
+    "title": "Password",
+    "hint": {
+      "existing": "You can sign in with your @handle and this password.",
+      "optional": "Optional: your passkey is enough. A password helps on a device without a passkey."
+    },
+    "current": "Current password",
+    "changed": "Password changed. Other sessions are closed.",
+    "added": "Password added.",
+    "change": "Change password",
+    "add": "Add a password",
+    "accountLoadFailed": "Could not load the account state.",
+    "saveFailed": "The password was not saved.",
+    "changeFailed": "The password was not changed."
+  },
+  "twoFactor": {
+    "title": "Two-factor authentication (TOTP)",
+    "enabled": "enabled",
+    "hint": {
+      "existing": "After your password, a six-digit code from your phone. Passkeys do not need one.",
+      "needsPassword": "It protects password sign-in: add a password first."
+    },
+    "disable": "Disable two-factor authentication",
+    "enable": "Set up two-factor authentication",
+    "enroll": {
+      "stepScan": "1. Scan this code with your authenticator app (Aegis, 2FAS, Google Authenticator, 1Password…).",
+      "qrAlt": "Two-factor authentication QR code",
+      "secretHint": "Without a camera, enter the key: <code>{{secret}}</code>",
+      "stepBackup": "2. Keep these backup codes somewhere safe: each one opens a single sign-in if you lose your phone.",
+      "stepCode": "3. Code shown by the app",
+      "verifying": "Checking…",
+      "submit": "Enable",
+      "codeRejected": "Code rejected. Try again."
+    },
+    "gate": {
+      "password": "Password",
+      "enableFailed": "Enabling was refused.",
+      "disableFailed": "Disabling was refused."
+    }
+  },
+  "session": {
+    "label": "{{browser}} on {{device}}",
+    "unknown": "Unknown device"
+  },
+  "error": {
+    "generic": "Something went wrong. Try again in a moment."
+  },
+  "addProvider": {
+    "title": "Add a provider",
+    "close": "Close",
+    "addKey": "Add an API key",
+    "kinds": {
+      "key": {
+        "title": "API key",
+        "hint": "OpenCode Go, DeepSeek, OpenAI-compatible"
+      },
+      "chatgpt": {
+        "title": "Codex",
+        "hint": "On your ChatGPT plan"
+      },
+      "claude": {
+        "title": "Claude",
+        "hint": "Pro or Max, with a token"
+      }
+    },
+    "codex": {
+      "hint": "chagent gives you a code to enter at OpenAI; its card then appears here.",
+      "connecting": "Connecting…",
+      "connect": "Sign in"
+    }
+  },
+  "providerCard": {
+    "apiKey": "API key",
+    "connected": "Connected",
+    "connectedWithPlan": "Connected · {{plan}}",
+    "pending": "Pending",
+    "disconnected": "Disconnected",
+    "viaCli": "Subscription through the official CLI {{cli}}",
+    "viaCliEmail": "Subscription through the official CLI {{cli}} · {{email}}",
+    "quotasLater": "Usage bars will appear after the first turn.",
+    "connect": "Sign in",
+    "refresh": "Refresh",
+    "logout": "Sign out",
+    "logoutConfirm": "Sign out of ChatGPT?",
+    "delete": "Delete",
+    "removeConfirm": "Remove “{{name}}” and {{what}}? Agents using it will stop responding.",
+    "removeWhatKey": "its key",
+    "removeWhatConnection": "its connection",
+    "test": "Test",
+    "testing": "Testing…",
+    "modelsAvailable_one": "{{count}} model available.",
+    "modelsAvailable_other": "{{count}} models available."
+  },
+  "providersPage": {
+    "title": "Providers",
+    "titleNamed": "Providers · {{name}}",
+    "add": "+ Add",
+    "empty": "No provider yet: use “+ Add” to start."
+  },
+  "quotaBar": {
+    "session": "5-hour session",
+    "week": "Week",
+    "resetToday": "Resets today at {{time}}",
+    "resetTomorrow": "Resets tomorrow at {{time}}",
+    "resetWeekday": "Resets on {{weekday}} at {{time}}",
+    "resetDate": "Resets on {{date}} at {{time}}",
+    "percent": "{{value}}%"
+  },
+  "pendingLogin": {
+    "stepOpen": "1. Open <link>{{url}}</link> on any device.",
+    "stepCode": "2. Sign in, then enter this code:",
+    "copied": "Code copied.",
+    "copy": "Copy the code",
+    "openPage": "Open the page",
+    "waiting": "Waiting for you to sign in at OpenAI…",
+    "privacy": "chagent never sees your password. The connection stays in the server’s volume: no agent or computer can read it."
+  },
+  "claudeSetup": {
+    "warningTitle": "Heads-up",
+    "warningBody": "Anthropic restricts the subscription to its own applications: used here, your account may be suspended. For agents shared with others, prefer an API key.",
+    "stepTerminal": "1. On your Mac, in a terminal with Claude Code installed:",
+    "stepToken": "2. Sign in on the page that opens, then paste the token shown here (valid for one year):",
+    "tokenLabel": "Claude token",
+    "tokenPlaceholder": "sk-ant-oat01-…",
+    "verifying": "Checking…",
+    "verify": "Verify and save"
+  },
+  "subscriptionQueries": {
+    "noChatgptToRestart": "No ChatGPT subscription to restart.",
+    "noChatgptToLogout": "No ChatGPT subscription to sign out of."
+  },
+  "skillEditor": {
+    "nameHint": "Lowercase letters, digits and hyphens; start with a letter.",
+    "name": "Name",
+    "namePlaceholder": "meeting-summary",
+    "description": "Description",
+    "descriptionPlaceholder": "What the skill teaches agents",
+    "body": "Body",
+    "bodyPlaceholder": "The skill’s Markdown",
+    "new": "New skill",
+    "edit": "Edit “{{name}}”",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "invalid": "Check the name and description before saving.",
+    "deleteConfirm": "Delete the skill “{{name}}”?"
+  },
+  "skillsPage": {
+    "title": "Skills",
+    "titleNamed": "Skills · {{name}}",
+    "new": "+ New skill",
+    "empty": "No skills yet. A skill teaches every agent in the workspace one way of doing things; you invoke it in a message with $name."
+  }
+}

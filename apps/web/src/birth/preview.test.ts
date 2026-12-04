@@ -8,7 +8,15 @@ function message(
   bodyMd: string,
   card: Message["card"] = null,
 ): Message {
-  return { id, authorMemberId, bodyMd, card, runId: null, createdAt: "" };
+  return {
+    id,
+    authorMemberId,
+    bodyMd,
+    card,
+    mentions: { members: [], files: [], skills: [] },
+    runId: null,
+    createdAt: "",
+  };
 }
 
 const thread = [

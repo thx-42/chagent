@@ -14,6 +14,10 @@ test.each([
   ["glm-4.6", "GLM 4.6"],
   ["llama3.1:8b", "Llama3.1 8B"],
   ["minimax-m2", "MiniMax M2"],
+  ["sonnet", "Claude Sonnet"],
+  ["opus", "Claude Opus"],
+  ["haiku", "Claude Haiku"],
+  ["fable", "Claude Fable"],
   ["demo", "Demo"],
 ])("%s → %s", (id, pretty) => {
   expect(prettyModel(id)).toBe(pretty);
@@ -24,5 +28,9 @@ test("finds whose model it is, even behind a vendor prefix", () => {
   expect(modelFamily("openai/gpt-4o")).toBe("openai");
   expect(modelFamily("o3-mini")).toBe("openai");
   expect(modelFamily("glm-4.6")).toBe("zhipu");
+  expect(modelFamily("sonnet")).toBe("claude");
+  expect(modelFamily("opus")).toBe("claude");
+  expect(modelFamily("haiku")).toBe("claude");
+  expect(modelFamily("fable")).toBe("claude");
   expect(modelFamily("demo")).toBeUndefined();
 });

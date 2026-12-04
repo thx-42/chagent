@@ -1,0 +1,98 @@
+import type { AgentAppearance, Locale } from "@chagent/shared";
+import type { ModelMessage } from "ai";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
+import { isComputerTool } from "./computer-tools.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
+import { shownUi, uiRefused } from "./show-ui.ts";
+import { cardFromCall, isCardTool } from "./tools.ts";
+
+export type Pending = { toolCallId: string; toolName: string; input: unknown };
+
+type CardAgent = { memberId: string; appearance: AgentAppearance };
+
+/** Tool calls of the last step that have no result yet. */
+export function openCalls(steps: ModelMessage[]): Pending[] {
+  const last = steps.at(-1);
+  if (last?.role !== "assistant" || typeof last.content === "string") {
+    return [];
+  }
+  return last.content.flatMap((part) =>
+    part.type === "tool-call"
+      ? [
+          {
+            toolCallId: part.toolCallId,
+            toolName: part.toolName,
+            input: part.input,
+          },
+        ]
+      : [],
+  );
+}
+
+export const secondCard = (locale: Locale) =>
+  translate(locale, "runs:model.secondCard");
+
+/** The first valid card a run proposed: the one its message will carry. */
+export function firstCard(steps: ModelMessage[], agent: CardAgent) {
+  for (let end = 1; end <= steps.length; end += 1) {
+    for (const call of openCalls(steps.slice(0, end))) {
+      const card = cardFromCall(call, agent);
+      if (card) return { callId: call.toolCallId, card };
+    }
+  }
+  return undefined;
+}
+
+function cardResult(
+  call: Pending,
+  steps: ModelMessage[],
+  agent: CardAgent,
+  locale: Locale,
+) {
+  const kept = firstCard(steps, agent)?.callId;
+  if (kept === call.toolCallId)
+    return translate(locale, "runs:model.cardWillShow");
+  // Nothing to fix once the message has its card.
+  if (kept !== undefined) return secondCard(locale);
+  if (call.toolName !== "show_ui")
+    return translate(locale, "runs:model.cardRefused");
+  const shown = shownUi(call.input);
+  return "card" in shown
+    ? translate(locale, "runs:model.cardRefused")
+    : uiRefused(shown, locale);
+}
+
+/**
+ * The results chagent gives itself, with no computer and no human: skills,
+ * cards, and calls of tools it does not have. Only the computer and `ask_user`
+ * are left open, so that no run waits for something nobody can give.
+ */
+export async function ownResults(
+  deps: ExecuteDeps,
+  job: Job,
+  steps: ModelMessage[],
+  agent: CardAgent,
+): Promise<Map<string, string>> {
+  const results = new Map<string, string>();
+  const where = { ...deps, ...job };
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  for (const call of openCalls(steps)) {
+    const { toolCallId, toolName, input } = call;
+    if (toolName === "ask_user" || isComputerTool(toolName)) continue;
+    if (toolName === "list_skills") {
+      results.set(toolCallId, await listSkillsTool(where));
+    } else if (toolName === "use_skill") {
+      results.set(toolCallId, await useSkill(where, input));
+    } else if (isCardTool(toolName)) {
+      results.set(toolCallId, cardResult(call, steps, agent, locale));
+    } else {
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.unknownTool", { name: toolName }),
+      );
+    }
+  }
+  return results;
+}

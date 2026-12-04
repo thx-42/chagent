@@ -1,4 +1,4 @@
-import type { Run } from "@chagent/shared";
+import type { Run, SidebarMember } from "@chagent/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MessageList } from "./message-list.tsx";
@@ -23,6 +23,7 @@ const partial = {
   bodyMd: "Je commence",
   runId: "r1",
   card: null,
+  mentions: { members: [], files: [], skills: [] },
   createdAt: "2026-12-04T10:00:01.000Z",
 };
 
@@ -73,4 +74,45 @@ test("writes the text in progress under what the run already posted", () => {
   expect(html.indexOf("Je commence")).toBeLessThan(
     html.indexOf("Et maintenant"),
   );
+});
+
+test("heads an agent’s actions with its name, apart from the human", () => {
+  const asked = {
+    ...partial,
+    id: "m0",
+    authorMemberId: "h1",
+    runId: null,
+    createdAt: "2026-12-04T10:00:00.000Z",
+  };
+  const call = {
+    id: "c1",
+    runId: "r1",
+    toolName: "bash" as const,
+    summary: "ls -la",
+    status: "done" as const,
+    output: "",
+    exitCode: 0,
+    startedAt: "2026-12-04T10:00:00.500Z",
+    endedAt: null,
+  };
+  const moka = {
+    id: "a1",
+    kind: "agent" as const,
+    displayName: "Moka",
+    handle: "moka",
+  };
+  const html = renderToStaticMarkup(
+    <MessageList
+      messages={[{ ...asked, bodyMd: "Liste mes fichiers" }, partial]}
+      runs={[run({ status: "done" })]}
+      toolCalls={[call]}
+      members={[moka as SidebarMember]}
+      onRetry={async () => undefined}
+    />,
+  );
+  const name = html.indexOf("Moka");
+  expect(name).toBeGreaterThan(html.indexOf("Liste mes fichiers"));
+  expect(name).toBeLessThan(html.indexOf("ls -la"));
+  // One heading for the whole turn: its message follows without another.
+  expect(html.split("AGENT").length).toBe(2);
 });

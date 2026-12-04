@@ -6,10 +6,9 @@ export const secretNameSchema: z.ZodType<string> = z
   .regex(/^[a-z0-9][a-z0-9_-]{0,63}$/);
 
 function invalidRef(): AppError {
-  return new AppError(
-    "INVALID_VAULT_REF",
-    "Utilisez une référence {{vault:nom}} avec un nom de 1 à 64 caractères. Commencez par une minuscule ASCII ou un chiffre, puis utilisez uniquement des minuscules ASCII, des chiffres, des tirets ou des tirets bas.",
-  );
+  return new AppError("INVALID_VAULT_REF", "common:errors.vault.invalidRef", {
+    params: { example: "{{vault:nom}}" },
+  });
 }
 
 export function formatVaultRef(name: string): string {

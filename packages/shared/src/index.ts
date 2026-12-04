@@ -1,15 +1,20 @@
 import { z } from "zod";
 
 export { z } from "zod";
+export * from "./a2ui.ts";
 export * from "./agent.ts";
 export * from "./appearance.ts";
 export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./computer.ts";
+export * from "./locale.ts";
 export * from "./provider.ts";
+export * from "./room.ts";
 export * from "./run.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
+export * from "./skill.ts";
+export * from "./subscription.ts";
 export * from "./tool.ts";
 export * from "./workspace.ts";
 
@@ -20,3 +25,6 @@ export const healthSchema = z.object({
 
 export type Health = z.infer<typeof healthSchema>;
 export * from "./grapheme.ts";
+export * from "./stats.ts";
+export * from "./text.ts";
+export * from "./upload.ts";

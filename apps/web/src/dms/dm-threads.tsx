@@ -4,10 +4,11 @@ import { UnreadBadge } from "./unread-badge.tsx";
 
 /** Threads of a private conversation, shown once it has more than one. */
 export function DmThreadLinks({ dm }: { dm: Dm }) {
-  if (dm.threads.length <= 1) return null;
+  const threads = dm.threads.filter((thread) => !thread.temporary);
+  if (threads.length <= 1) return null;
   return (
     <ul className="mt-0.5 flex flex-col gap-0.5 pl-4">
-      {dm.threads.map((thread) => (
+      {threads.map((thread) => (
         <li key={thread.id}>
           <Link
             to="/w/$workspaceId/t/$threadId"

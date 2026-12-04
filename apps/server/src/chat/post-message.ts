@@ -1,9 +1,10 @@
-import type { Card, Message } from "@chagent/shared";
+import type { Card, Mentions, Message } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, event, message, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { noMentions } from "./mentions.ts";
 
 export type PostMessageInput = {
   threadId: string;
@@ -11,6 +12,8 @@ export type PostMessageInput = {
   bodyMd: string;
   runId?: string;
   card?: Card;
+  hidden?: boolean;
+  mentions?: Mentions;
 };
 
 /**
@@ -26,13 +29,14 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       .where(eq(thread.id, input.threadId))
       .get();
     if (!row) {
-      throw new AppError("NOT_FOUND", "Fil introuvable.");
+      throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
     }
 
     const id = newId();
     const createdAt = new Date();
     const runId = input.runId ?? null;
     const card = input.card ?? null;
+    const mentions = input.mentions ?? noMentions;
     tx.insert(message)
       .values({
         id,
@@ -41,6 +45,8 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
         bodyMd: input.bodyMd,
         runId,
         card,
+        mentions,
+        hidden: input.hidden ?? false,
         createdAt,
       })
       .run();
@@ -59,6 +65,8 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       bodyMd: input.bodyMd,
       runId,
       card,
+      mentions,
+      ...(input.hidden && { hidden: true }),
       createdAt: createdAt.toISOString(),
     };
   });

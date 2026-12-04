@@ -2,6 +2,7 @@ import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
+import { twoFactor } from "better-auth/plugins";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
@@ -10,6 +11,9 @@ import { passkeyHooks } from "./passkey-hooks.ts";
 import type { RegistrationGate } from "./registration.ts";
 
 const passkeyLimit = { window: 60, max: 20 };
+/** Passwords and codes can be guessed: few tries per minute and per address. */
+const guessLimit = { window: 60, max: 10 };
+export const passwordLength = { min: 10, max: 128 };
 
 async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
   try {
@@ -52,7 +56,7 @@ function registrationPasskey(origin: string, registration: RegistrationGate) {
           ) {
             throw new AppError(
               "REGISTRATION_CHANGED",
-              "Les informations d’inscription ont changé. Recommencez l’inscription.",
+              "api:errors.registrationChanged",
             );
           }
           registration.commit(context, registrant);
@@ -75,7 +79,23 @@ export function createAuth(options: {
     secret,
     database: drizzleAdapter(db, { provider: "sqlite" }),
     // Profile changes go through our own API: a client must not set avatar_path.
-    disabledPaths: ["/sign-up/email", "/sign-in/email", "/update-user"],
+    // Accounts are created by the installation, and signing in by password
+    // goes through /api/sign-in/password, which knows handles, not e-mails.
+    // There is no e-mail to reset a password or to send a code to.
+    disabledPaths: [
+      "/sign-up/email",
+      "/update-user",
+      "/request-password-reset",
+      "/reset-password",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
+    ],
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: passwordLength.min,
+      maxPasswordLength: passwordLength.max,
+    },
     telemetry: { enabled: false },
     advanced: {
       database: { generateId: newId },
@@ -86,7 +106,13 @@ export function createAuth(options: {
       window: 60,
       max: 100,
       // Read on every page load; it only checks a signed cookie.
-      customRules: { "/get-session": false, "/passkey/*": passkeyLimit },
+      customRules: {
+        "/get-session": false,
+        "/passkey/*": passkeyLimit,
+        "/sign-in/email": guessLimit,
+        "/change-password": guessLimit,
+        "/two-factor/*": guessLimit,
+      },
     },
     user: {
       additionalFields: {
@@ -94,7 +120,10 @@ export function createAuth(options: {
       },
     },
     hooks: { before: passkeyHooks(db) },
-    plugins: [registrationPasskey(origin, registration)],
+    plugins: [
+      registrationPasskey(origin, registration),
+      twoFactor({ issuer: "chagent" }),
+    ],
   });
 }
 

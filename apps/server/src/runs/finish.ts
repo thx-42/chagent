@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "./execute.ts";
 import { appendEvent, runText } from "./journal.ts";
 import { runCalls } from "./tool-calls.ts";
@@ -22,9 +24,6 @@ export type Outcome =
   | { status: "cancelled" }
   | { status: "error" | "interrupted"; error: string };
 
-const emptyAnswer =
-  "Le modèle a rendu une réponse vide. Relancez un tour ou changez de modèle.";
-
 /**
  * Ends a run: whatever text arrived becomes the agent's message, then the run
  * and its closing event are recorded, all at once.
@@ -37,7 +36,13 @@ export function finishRun(db: Database, job: Job, requested: Outcome): void {
   const acted = runCalls(db, runId).length > 0;
   const outcome: Outcome =
     requested.status === "done" && !whole.trim() && !card && !acted
-      ? { status: "error", error: emptyAnswer }
+      ? {
+          status: "error",
+          error: translate(
+            workspaceLocale(db, workspaceId),
+            "runs:errors.emptyAnswer",
+          ),
+        }
       : requested;
   db.transaction(() => {
     const messageId =
@@ -45,7 +50,7 @@ export function finishRun(db: Database, job: Job, requested: Outcome): void {
         ? postMessage(db, {
             threadId,
             authorMemberId: job.agentMemberId,
-            bodyMd: text,
+            bodyMd: text.trim(),
             runId,
             ...(card && { card }),
           }).id

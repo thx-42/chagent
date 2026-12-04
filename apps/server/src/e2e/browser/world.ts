@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +17,10 @@ import { createFakeProvider, type FakeProvider } from "../provider.ts";
 const root = fileURLToPath(new URL("../../../../../", import.meta.url));
 
 /** A host name that is not a secure context, to see the HTTPS warning. */
+const fakeCodex = createRequire(import.meta.url).resolve(
+  "../../providers/codex/fake-app-server.ts",
+);
+
 export const INSECURE_HOST = "chagent.test";
 
 export const API_KEY = "sk-browser-never-logged";
@@ -61,7 +66,11 @@ async function buildWeb(outDir: string): Promise<void> {
 export async function createWorld(): Promise<World> {
   const base = await mkdtemp(join(tmpdir(), "chagent-browser-"));
   const dataDir = join(base, "data");
-  const env = { CHAGENT_WEB_DIR: join(base, "web") };
+  const env = {
+    CHAGENT_WEB_DIR: join(base, "web"),
+    // ChatGPT is played by the fake app-server: no account is used.
+    CHAGENT_CODEX_COMMAND: JSON.stringify([process.execPath, fakeCodex]),
+  };
   await buildWeb(env.CHAGENT_WEB_DIR);
   const fake = await createFakeProvider();
   const server = await startServer({ dataDir, env, expectLink: true });

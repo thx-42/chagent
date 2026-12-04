@@ -1,4 +1,9 @@
+import type { Provider } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
+import { BrandLogo } from "../models/brand-logo.tsx";
+import { ModelIcon } from "../models/model-label.tsx";
 import { prettyModel } from "../models/model-name.ts";
+import { providerBrand } from "../models/provider-brand.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -15,6 +20,16 @@ function optionLabels(models: readonly string[]): [string, string][] {
   });
 }
 
+function providerOption(entry: Provider) {
+  const { label } = providerBrand(entry.preset);
+  const named = [entry.preset, label].includes(entry.name);
+  return (
+    <option key={entry.id} value={entry.name}>
+      {named ? label : `${label} · ${entry.name}`}
+    </option>
+  );
+}
+
 /** The provider and model an agent file names. */
 export function ModelPicker({
   workspaceId,
@@ -27,14 +42,26 @@ export function ModelPicker({
   model: string;
   onChange: (patch: { provider?: string; model?: string }) => void;
 }) {
+  const { t } = useTranslation("agents");
   const providers = useProviders(workspaceId);
   const list = providers.data ?? [];
   // The agent file names its provider; the models route takes its id.
-  const models = useModels(list.find((entry) => entry.name === provider)?.id);
+  const chosen = list.find((entry) => entry.name === provider);
+  const models = useModels(chosen?.id);
+  const brand = chosen ? providerBrand(chosen.preset).brand : null;
+  const paid = list.filter(
+    (entry) => !providerBrand(entry.preset).subscription,
+  );
+  const plans = list.filter(
+    (entry) => providerBrand(entry.preset).subscription,
+  );
   return (
     <>
       <label htmlFor="agent-provider" className={fieldClass}>
-        Fournisseur
+        <span className="flex items-center gap-1">
+          {t("model.provider")}
+          {brand === null ? null : <BrandLogo brand={brand} />}
+        </span>
         <select
           id="agent-provider"
           value={provider}
@@ -43,26 +70,32 @@ export function ModelPicker({
           }
           className={selectClass}
         >
-          <option value="">Choisir un fournisseur…</option>
-          {list.map((entry) => (
-            <option key={entry.id} value={entry.name}>
-              {entry.name}
-            </option>
-          ))}
+          <option value="">{t("model.chooseProvider")}</option>
+          {paid.length === 0 ? null : (
+            <optgroup label={t("model.apiKeys")}>
+              {paid.map(providerOption)}
+            </optgroup>
+          )}
+          {plans.length === 0 ? null : (
+            <optgroup label={t("model.subscriptions")}>
+              {plans.map(providerOption)}
+            </optgroup>
+          )}
         </select>
       </label>
       {providers.isError ? (
         <p role="alert" className="text-sm text-danger">
-          La liste des fournisseurs n’a pas pu être chargée.
+          {t("model.providersError")}
         </p>
       ) : null}
       {providers.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-muted">
-          Aucun fournisseur. Reviens à l’étape précédente pour en ajouter un.
-        </p>
+        <p className="text-sm text-muted">{t("model.noProvider")}</p>
       ) : null}
       <label htmlFor="agent-model" className={fieldClass}>
-        Modèle
+        <span className="flex items-center gap-1">
+          {t("model.model")}
+          {model === "" ? null : <ModelIcon model={model} />}
+        </span>
         <select
           id="agent-model"
           value={model}
@@ -70,7 +103,7 @@ export function ModelPicker({
           disabled={provider === "" || models.isPending}
           className={selectClass}
         >
-          <option value="">Choisir un modèle…</option>
+          <option value="">{t("model.chooseModel")}</option>
           {optionLabels(models.data?.models ?? []).map(([model, label]) => (
             <option key={model} value={model}>
               {label}
@@ -80,7 +113,7 @@ export function ModelPicker({
       </label>
       {models.isError ? (
         <p role="alert" className="text-sm text-danger">
-          Les modèles de ce fournisseur n’ont pas pu être chargés.
+          {t("model.modelsError")}
         </p>
       ) : null}
     </>

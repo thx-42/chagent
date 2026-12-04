@@ -18,6 +18,8 @@ import {
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 
@@ -39,10 +41,9 @@ function assertProvider(db: Database, workspaceId: string, name: string): void {
     .where(and(eq(provider.workspaceId, workspaceId), eq(provider.name, name)))
     .get();
   if (!found) {
-    throw new AppError(
-      "UNKNOWN_PROVIDER",
-      `Le fournisseur « ${name} » n'existe pas dans cet espace de travail. Choisissez un fournisseur configuré.`,
-    );
+    throw new AppError("UNKNOWN_PROVIDER", "agents:errors.unknownProvider", {
+      params: { name },
+    });
   }
 }
 
@@ -66,7 +67,7 @@ export function loadAgentForUser(
     .where(eq(agent.id, agentId))
     .get();
   if (!row) {
-    throw new AppError("NOT_FOUND", "Agent introuvable.");
+    throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   }
   return row;
 }
@@ -77,15 +78,13 @@ async function discardFile(filePath: string, cause: unknown): Promise<never> {
   } catch (cleanupError) {
     throw new AppError(
       "AGENT_CREATE_FAILED",
-      "L'agent n'a pas pu être enregistré et son fichier n'a pas pu être supprimé. Vérifiez les droits du dossier de données.",
+      "agents:errors.createFailedCleanup",
       { cause: new AggregateError([cause, cleanupError]) },
     );
   }
-  throw new AppError(
-    "AGENT_CREATE_FAILED",
-    "L'agent n'a pas pu être enregistré. Réessayez ; si le problème persiste, consultez le journal du serveur.",
-    { cause },
-  );
+  throw new AppError("AGENT_CREATE_FAILED", "agents:errors.createFailed", {
+    cause,
+  });
 }
 
 function createWorkspaceRoom(
@@ -93,6 +92,7 @@ function createWorkspaceRoom(
   workspaceId: string,
   memberId: string,
 ): { channelId: string; threadId: string } {
+  const locale = workspaceLocale(db, workspaceId);
   const channelId = newId();
   const threadId = newId();
   db.insert(channel)
@@ -100,7 +100,7 @@ function createWorkspaceRoom(
       id: channelId,
       workspaceId,
       kind: "room",
-      name: "général",
+      name: translate(locale, "agents:defaults.roomName"),
       principalAgentMemberId: memberId,
     })
     .run();
@@ -108,7 +108,8 @@ function createWorkspaceRoom(
     .values({
       id: threadId,
       channelId,
-      title: "Bienvenue",
+      title: translate(locale, "agents:defaults.welcomeThread"),
+      isMain: true,
       createdByMemberId: memberId,
       createdAt: new Date(),
     })

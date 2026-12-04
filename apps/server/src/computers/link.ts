@@ -26,10 +26,7 @@ type Request = SpawnerRequest extends infer R
   : never;
 
 const offline = () =>
-  new AppError(
-    "SPAWNER_OFFLINE",
-    "Le spawner n’est pas connecté : vérifiez que le service « spawner » tourne (docker compose ps).",
-  );
+  new AppError("SPAWNER_OFFLINE", "computers:errors.offline");
 
 type LinkOptions = {
   logger?: Logger | undefined;
@@ -47,12 +44,12 @@ function receive(
   try {
     parsed = JSON.parse(raw);
   } catch {
-    options.logger?.warn("Message illisible du spawner, ignoré.");
+    options.logger?.warn("Unreadable message from the spawner, ignored.");
     return;
   }
   const message = spawnerMessageSchema.safeParse(parsed);
   if (!message.success) {
-    options.logger?.warn("Message invalide du spawner, ignoré.");
+    options.logger?.warn("Invalid message from the spawner, ignored.");
     return;
   }
   const data = message.data;
@@ -66,7 +63,9 @@ function receive(
   clearTimeout(waiter.timer);
   if (!data.ok) {
     waiter.reject(
-      new AppError(`COMPUTER_${data.error.code}`, data.error.message),
+      new AppError(`COMPUTER_${data.error.code}`, "computers:errors.spawner", {
+        params: { detail: data.error.message },
+      }),
     );
     return;
   }
@@ -74,7 +73,7 @@ function receive(
   if (result.success) waiter.resolve(result.data);
   else
     waiter.reject(
-      new AppError("SPAWNER_BAD_REPLY", "Réponse invalide du spawner."),
+      new AppError("SPAWNER_BAD_REPLY", "computers:errors.badReply"),
     );
 }
 
@@ -99,14 +98,14 @@ export function createSpawnerLink(options: LinkOptions) {
       socket?.close();
       failAll(offline());
       socket = next;
-      options.logger?.info("Spawner connecté");
+      options.logger?.info("Spawner connected");
       return {
         message: (raw: string) => receive(waiting, options, raw),
         close() {
           if (socket !== next) return;
           socket = undefined;
           failAll(offline());
-          options.logger?.warn("Spawner déconnecté");
+          options.logger?.warn("Spawner disconnected");
         },
       };
     },
@@ -118,12 +117,7 @@ export function createSpawnerLink(options: LinkOptions) {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           waiting.delete(id);
-          reject(
-            new AppError(
-              "SPAWNER_TIMEOUT",
-              "Le spawner n’a pas répondu à temps.",
-            ),
-          );
+          reject(new AppError("SPAWNER_TIMEOUT", "computers:errors.timeout"));
         }, limit + margin);
         waiting.set(id, {
           type: request.type,

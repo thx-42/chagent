@@ -336,3 +336,301 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   jamais au-dessus du plafond (élevé par défaut).
 - **Limite** : certains modèles ignorent ou refusent ce paramètre ; s'il est refusé, le tour
   échoue avec l'erreur du fournisseur, et on repasse l'agent sur « Par défaut du modèle ».
+
+## D-040 · Abonnement Claude par le Claude Agent SDK, comme OpenBot (2026-12-04, tranche 3)
+
+- **Contexte** : la doc d'Anthropic réserve la connexion par abonnement (Pro, Max) à ses propres
+  applications et la refuse aux produits tiers ; le Claude Agent SDK relève de ses conditions
+  commerciales, pas d'une licence libre.
+- **Décision** (Teo, en connaissance de cause) : faire comme OpenBot. L'utilisateur lance
+  `claude setup-token` (le flux d'Anthropic) et colle le jeton ; il va au coffre et n'est résolu
+  en `CLAUDE_CODE_OAUTH_TOKEN` qu'au lancement du processus. `ANTHROPIC_API_KEY` et les
+  `CLAUDE_CODE_OAUTH_*` hérités sont retirés de son environnement. Le SDK et le CLI sont utilisés
+  tels quels : aucun en-tête, identifiant de client ni prompt imité (règle 7).
+- **Garde-fous** : l'interface prévient du risque de suspension au moment de connecter, et
+  conseille une clé API pour les agents partagés. Outils intégrés coupés (`tools: []`), nos
+  outils par MCP en processus, `settingSources: []`.
+- **Exception** : le SDK est admis malgré sa licence (seule exception à la liste d'`AGENTS.md`).
+- **Quotas** : le SDK émet lui-même des `rate_limit_event` (utilisation et remise à zéro par
+  fenêtre : 5 h, 7 jours) pendant les tours ; chagent les garde en mémoire et les affiche.
+- **Rejeté** : lire les identifiants pour interroger les quotas d'Anthropic à côté du SDK (ce que
+  fait OpenMausBot).
+- **Vérification du jeton** : un tour d'un mot sur Haiku à la connexion (un faux jeton n'est pas
+  détecté autrement) ; la liste des modèles, elle, ne fait aucun appel réseau.
+
+## D-041 · Codex par `codex app-server`, shell retiré, nos outils dynamiques (2026-12-04, tranche 3)
+
+- **Choix** : un `app-server` par connexion, `CODEX_HOME` à lui dans le volume, `config.toml`
+  écrit par chagent (`features.shell_tool = false`, `view_image = false`,
+  `web_search = "disabled"`, plugins, skills et MCP coupés). `apply_patch`, qui ne se retire
+  pas, est neutralisé : bac à sable `read-only`, politique `on-request`, toute demande
+  `item/fileChange/requestApproval` refusée. Nos outils passent par `dynamicTools` et
+  `item/tool/call` (API expérimentale : version de Codex épinglée). Connexion par code
+  d'appareil, quotas par `account/rateLimits/*`.
+- **Binaires** : Codex et le binaire du SDK de Claude (~410 Mo chacun décompressés) vont dans
+  l'image `chagent`, en version épinglée. L'objectif de 300 Mo est suspendu ; Teo : « on verra
+  plus tard ».
+
+## D-042 · Un logo partout où l'on nomme une marque ou un modèle (2026-12-04)
+
+- **Choix** (Teo) : chaque mention d'un fournisseur (OpenAI, Anthropic, OpenCode…), d'un
+  produit (ChatGPT, Codex, Claude) ou d'un modèle (GPT, Claude, DeepSeek, Kimi…) porte son logo,
+  dans les cartes, les listes, les en-têtes et les messages d'erreur. Logos de
+  `@lobehub/icons-static-svg` (D-038).
+
+## D-043 · Le handle d'un humain devient modifiable (2026-12-04, retour de Teo sur la tranche 3)
+
+- **Avant** : `charpente.md` voulait le handle d'un humain stable.
+- **Décision** (Teo) : chacun change sa photo, son pseudo, son handle et une description d'une
+  ligne depuis son profil. Le nouveau handle prend la place de l'ancien dans l'espace de noms
+  commun (table `handle`), en une transaction ; l'ancien redevient libre.
+- **Conséquence** : les messages identifient leur auteur par son membre, pas par son handle,
+  donc rien ne casse ; mais une mention `@ancien` déjà écrite dans un message ne suit pas.
+  L'interface le dit sous le champ.
+
+## D-044 · Soi-même en bas de la colonne, comme sur Discord (2026-12-04)
+
+- **Choix** (Teo) : en bas de la colonne des salons, son avatar, son pseudo et son @handle ; un
+  clic ouvre les paramètres sur « Profil », le bouton ⚙ à droite ouvre les paramètres.
+- **Paramètres** : comme la maquette `vision.html` (publiée sur Claude) : un écran à eux, plein
+  écran, fermé par × ou Échap ; menu à gauche (Mon compte : Profil, Sécurité, Apparence, Mon
+  chat ; Workspace : Fournisseurs), bandeau tramé « Paramètres » ; « Mon compte » en cartes deux
+  par deux ; « Fournisseurs » est une page à part : « + Ajouter », une carte par fournisseur
+  (logo, pastille « Connecté · ChatGPT Plus », « Abonnement via le CLI officiel Codex », jauges
+  « Session 5 h » et « Semaine »). L'abonnement ChatGPT s'appelle « Codex » dans l'interface.
+
+## D-045 · Enregistrer depuis une barre, comme sur Discord (2026-12-04)
+
+- **Choix** (Teo) : plus de bouton « Enregistrer » par carte. Dès qu'une modification n'est pas
+  enregistrée, une barre monte en bas de l'écran : « Réinitialiser » ou « Enregistrer les
+  modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
+  du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
+  agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
+- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
+  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+  Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
+  une colonne étroite à droite de chaque onglet).
+
+## D-046 · Passer une question, et l'agent le sait (2026-12-04)
+
+- **Choix** (Teo) : une question d'un agent (`ask_user`, ou des choix à cocher) se passe par
+  la × sur la zone de saisie ou par Échap. La carte garde la trace « passée » : l'agent la lit
+  dans l'historique ; si un tour attendait la réponse, il reprend aussitôt avec « L'humain a
+  passé ta question sans répondre ».
+- **Exception** : les questions de la naissance d'un agent ne se passent pas (refus côté
+  serveur, `QUESTION_REQUIRED`, et pas de × dans l'écran de naissance).
+- En route : fermer les paramètres renvoie à la dernière page visitée hors d'eux, plutôt qu'à
+  l'historique du navigateur, qu'une sortie refusée pouvait laisser pointer sur les paramètres.
+
+## D-047 · Interfaces générées : A2UI et HTML isolé, sans le runtime de CopilotKit (2026-12-04, tranche 3)
+
+- **Demande** (Teo) : faire comme Open Intelligent UI (CopilotKit) pour qu'un agent montre de
+  belles interfaces quand il a des questions, veut démontrer quelque chose ou propose une
+  interface réactive.
+- **Choix** : on reprend ses deux mécanismes, pas son code. `show_ui` : composants **A2UI 1.0**
+  (standard de Google) rendus par **`@a2ui/react` et `@a2ui/web_core`** (Apache-2.0), habillés
+  par nos jetons ; un bouton d'action renvoie à l'agent l'action et les données du formulaire.
+  `show_html` : HTML généré dans une iframe `sandbox="allow-scripts"` sans même origine, CSP
+  sans réseau (scripts de cdn.jsdelivr.net seulement), pont `chagent.send(texte)` limité.
+- **Pourquoi pas CopilotKit** : son rendu exige son runtime (AG-UI, provider, middleware) et un
+  agent qui passe par lui ; nos trois moteurs (clé API, Codex, Claude) passent par nos outils.
+  A2UI est le format sur lequel CopilotKit s'appuie lui-même.
+- **Coût** : `@a2ui/web_core` amène Lit, `@preact/signals-core` et zod 3 dans le front.
+
+## D-048 · Mentionner un agent le réveille (2026-12-04, tranche 3)
+
+- **Choix** (Teo) : `@handle` dans un message réveille l'agent mentionné, qui répond dans le
+  fil. Plusieurs agents mentionnés répondent l'un après l'autre (un tour à la fois par fil).
+  Sans mention d'agent, l'agent principal du salon répond comme avant. Un agent ne réveille
+  pas un autre agent (pas de boucle) ; un humain mentionné est mis en évidence.
+- Les mentions (`@`, `#`, `$`) partent à part du texte, avec leurs identifiants, vérifiés par
+  le serveur : le texte seul ne suffit pas à désigner un fichier ou un membre.
+
+## D-049 · Skills au format Agent Skills (2026-12-04, tranche 3)
+
+- **Choix** : une skill est un dossier `data/workspaces/<ws>/skills/<nom>/SKILL.md` (en-tête
+  YAML `name`, `description`, corps en Markdown), le format ouvert d'Anthropic, lisible par
+  d'autres outils. Paramètres › Skills pour les écrire. L'agent voit la liste (nom et
+  description) et charge le corps par `use_skill` ; `$nom` le lui impose pour un tour.
+- Avancé depuis la tranche « mémoire, skills » parce que `$` en a besoin ; le reste (skills
+  écrites par les agents, fichiers annexes, partage) reste pour plus tard.
+
+## D-050 · Commandes `/` (2026-12-04, tranche 3)
+
+- **Choix** : `/plan <demande>` : l'agent répond par un plan, sans ses outils qui agissent
+  (`bash`, `write_file`), et le présente avec un bouton « Lancer » ; `/usage` : quotas du
+  fournisseur de l'agent et jetons consommés ; `/stats` : chiffres du fil (messages, tours,
+  jetons, actions, durée). `/usage` et `/stats` sont calculés par le serveur, ne passent pas par
+  le modèle et ne sont vus que par celui qui les tape.
+
+## D-051 · happy-dom pour les tests du front qui ont besoin d'un DOM (2026-12-04, tranche 3)
+
+- **Contexte** : `A2uiSurface` s'abonne par `useSyncExternalStore` et ne se rend pas en HTML
+  statique ; le reste des tests du front s'en passe.
+- **Choix** : `happy-dom` (MIT) en dépendance de dev, activé fichier par fichier
+  (`// @vitest-environment happy-dom`). Les Custom Elements du catalogue A2UI ne s'y dessinent
+  pas : leur rendu est vérifié dans Chromium (`pnpm test:browser`).
+
+## D-052 · Pages générées servies par chagent, pas en `srcdoc` (2026-12-04, tranche 3)
+
+- **Contexte** : une iframe `srcdoc` hérite de la CSP de l'application (`default-src 'self'`),
+  qui bloque les scripts en ligne et jsDelivr.
+- **Choix** : `show_html` garde le HTML dans le message ; `GET /api/messages/:id/page` le sert
+  avec sa propre CSP (`sandbox allow-scripts`, aucun réseau sauf scripts, styles et polices de
+  cdn.jsdelivr.net, `frame-ancestors 'self'`) ; l'iframe a `sandbox="allow-scripts"`, donc une
+  origine opaque : ni cookies, ni API. Le thème est passé par `postMessage` ; `chagent.send`
+  passe par la même route que les actions A2UI (2 000 caractères, un envoi par seconde).
+- **Trouvé en route** : le middleware des en-têtes de Hono écrasait ceux d'une route ; il ne
+  les remplace plus (`overwrite: false`), ce qui rend aussi aux fichiers envoyés leur CSP
+  `sandbox`.
+
+## D-053 · Les interfaces A2UI sont vérifiées par le serveur, icônes fournies (2026-12-04, tranche 3)
+
+- **Contexte** : une démo demandée par Teo a donné « Cette interface n’a pas pu s’afficher » : le
+  modèle avait nommé une icône hors du catalogue, ce que seul le navigateur voyait.
+- **Choix** : le serveur passe chaque `show_ui` dans le même validateur que le navigateur
+  (`@a2ui/web_core`, ajouté au serveur) ; un refus revient au modèle avec sa raison, et il
+  corrige dans le même tour. Les noms d'icônes sont écrits dans le guide de l'outil. La police
+  des icônes vient de `@material-symbols/font-400` (Apache-2.0, servie par chagent).
+- **Skills** : un outil `list_skills` les donne avec leur description, pour que l'agent ne les
+  cherche pas par des commandes.
+
+## D-054 · Salons et catégories gérés depuis la barre latérale (2026-12-04, tranche 3)
+
+- **Contexte** : Teo veut des catégories de salon, puis pouvoir déplacer, renommer et supprimer
+  salons et catégories. Le modèle n'avait ni catégorie ni création de salon.
+- **Choix** : table `room_category` ; son identifiant est un UUID (v7), le nom n'est qu'un
+  libellé. `channel` gagne `category_id` (facultatif) et `position`. Supprimer une catégorie
+  remet ses salons hors catégorie ; supprimer un salon arrête ses réponses en cours puis efface
+  ses fils et messages, après confirmation. Un nouveau salon demande l'agent qui y répond et
+  naît avec un fil « Discussion » (sans création, supprimer « général » serait une impasse).
+- **Interface** : menu « ⋯ », clic droit ou appui long ; glisser-déposer à la souris pour
+  déplacer ; « Monter » et « Descendre » au clavier et au doigt.
+- **Dépendances** : `@radix-ui/react-dropdown-menu` et `@radix-ui/react-context-menu` (MIT)
+  pour les menus, leurs sous-menus et le clavier. Le glisser-déposer est celui du navigateur.
+- **Conséquences** : les fichiers joints d'un salon supprimé restent dans l'espace de travail ;
+  ses réponses disparaissent des statistiques. Pas de sous-catégorie.
+- **Schéma** : `channel` et `room_category` sont dans `room-schema.ts` (limite de 300 lignes).
+
+## D-055 · Les modèles de Codex appellent nos outils directement (2026-12-04, tranche 3)
+
+- **Contexte** : le catalogue de Codex met tous les modèles GPT en `tool_mode: code_mode_only`.
+  L'agent voyait `exec`, `wait`, les sous-agents, les skills et le prompt de Codex ; nos outils
+  n'étaient joignables que depuis `exec`, dont l'hôte est coupé (D-041).
+- **Choix** : au démarrage de l'`app-server`, chagent relit le catalogue (`codex debug models`),
+  le réécrit (`tool_mode: direct`, ni shell, ni `apply_patch`, ni sous-agents, ni prompt de base)
+  et le donne par `model_catalog_json`. `config.toml` coupe aussi les skills de Codex, ses blocs
+  de contexte et `request_user_input`. Un test lit la requête envoyée par le vrai binaire.
+- **Écarté** : réactiver l'hôte du mode code (un moteur d'exécution sur le serveur).
+
+## D-056 · Salons et fils comme sur Discord (2026-12-04, tranche 3)
+
+- **Choix** : chaque salon (et chaque message privé) a sa conversation (`thread.is_main`) ; un fil
+  naît toujours d'un message (`parent_thread_id`, `parent_message_id`) et l'agent y lit ce qui
+  précède. Menu « ⋯ » : créer un fil, supprimer ; sur ses propres messages, modifier et forker.
+- **Modifier = forker** (Teo) : la version modifiée part dans un nouveau fil où l'agent répond ;
+  l'original reste. « Forker » fait de même sans changer le texte.
+- **Supprimer un message** l'efface seul, arrête la réponse qui l'attendait et fait oublier les
+  sessions des CLI de cette conversation.
+- **Barre latérale** : les messages privés n'y sont plus (rail, « Messages », clic droit sur un
+  agent). Les salons ont une description ; les fils se renomment et se suppriment au clic droit.
+- **Existant** : le plus ancien fil de chaque salon devient sa conversation ; les autres restent
+  des fils, sans message d'origine.
+
+## D-057 · Identifiants par `uuid` (v7) (2026-12-04)
+
+- **Contexte** : `randomUUIDv7` de Node n'ordonne pas deux identifiants d'une même milliseconde,
+  alors que les messages sont triés par identifiant.
+- **Choix** : `uuid` (MIT), dont `v7()` reste croissant dans le processus.
+
+## D-058 · `/new` et nettoyage des noms (2026-12-04, tranche 3)
+
+- **`/new [nom]`** (Teo) : fil vide dans le salon (ou message privé) lu, sans message d'origine,
+  exception à D-056 ; sans nom, « Nouveau fil N » après le plus grand numéro du salon.
+- **Noms** (fils, salons, catégories, descriptions) : ramenés à une ligne visible (ni saut de
+  ligne, ni contrôle, ni caractère invisible) avant le contrôle de longueur, car ils entrent aussi
+  dans les consignes de l'agent. SQL : requêtes paramétrées par Drizzle ; affichage : React échappe.
+
+## D-059 · La CSP laisse passer les images du web et les styles en ligne (2026-12-04, tranche 3)
+
+- **Contexte** : toute image `https:` était bloquée, et A2UI se met en page par des attributs
+  `style`, bloqués aussi : images cassées et interfaces de travers.
+- **Choix** : `img-src` et `media-src` acceptent `https:` (application et pages générées),
+  `style-src` accepte `'unsafe-inline'`. Les scripts ne changent pas.
+- **Risque assumé** : une image est une requête. Un agent trompé peut faire sortir du texte de la
+  conversation dans l'adresse d'une image, chargée par le navigateur sans clic (et le site voit
+  l'adresse IP de l'humain). Aucun secret du coffre n'entre dans ce que lit un modèle.
+- **Pour resserrer** : un relais d'images côté serveur avec liste de sites ou clic pour afficher.
+
+## D-060 · Réponses d'interface masquées, activité détaillée (2026-12-04, tranche 3)
+
+- **Masquées** : ce qu'une interface ou une page envoie devient un message `hidden` : l'agent le
+  lit, le fil ne montre que « Réponse envoyée ».
+- **Activité** : événement `run.activity` (outil en cours, ou réflexion). Avec Codex, l'outil
+  n'est connu qu'une fois ses arguments écrits : pendant ce temps la ligne dit « réfléchit ».
+- **Markdown** : seul un `Text` (body) le rend ; titres, libellés, onglets et légendes sont
+  dépouillés de leurs marques.
+- **Écran d'un agent** : seulement par clic droit sur l'agent.
+
+## D-061 · Salons privés (2026-12-04, tranche 3)
+
+- **Choix** : un salon est ouvert à tous (arrivants compris) ou « privé » avec une liste
+  (`channel_member`) d'agents et d'humains ; l'auteur et l'agent qui répond y sont toujours.
+- **Appliqué côté serveur** : conversation, fils, fichiers envoyés, flux d'événements, décisions
+  et runs passent par le même contrôle ; hors liste, le salon n'existe pas. Un agent hors liste
+  n'est ni réveillé ni cité dans les consignes. Les messages privés ne sont qu'à leurs deux membres.
+- **Limite** : l'instance n'a qu'un compte humain ; les invitations ne sont pas construites.
+
+## D-062 · Fils temporaires (2026-12-04, tranche 3)
+
+- **Choix** : `/temp` ou clic droit sur le salon. Jamais listé, lisible par son auteur seul,
+  effacé (messages, réponses, actions, événements) quand on le quitte : autre page, rechargement,
+  onglet fermé. Filet : sans nouvelle depuis 5 min, ou au redémarrage, le serveur l'efface.
+- **CLI** : aucune session gardée ; Codex en `ephemeral`, Claude en `persistSession: false`.
+- **Interdits** : joindre un fichier, forker ou ouvrir un fil depuis ses messages.
+- **Ce qui reste** : ce que l'agent a fait sur son ordinateur, ce que le fournisseur du modèle
+  garde selon ses règles ; la base n'est pas purgée au niveau disque.
+
+## D-063 · Mot de passe facultatif, double authentification par TOTP (2026-12-04, tranche 3)
+
+- **Demande de Teo** : créer un compte avec un simple mot de passe ; la passkey reste recommandée,
+  pas obligatoire ; double authentification par TOTP.
+- **Décision** : tout vient de Better Auth (`emailAndPassword`, plugin `twoFactor`, émetteur
+  « chagent ») ; on n'écrit que la colle. On se connecte par `@handle` : `POST
+  /api/sign-in/password` retrouve l'e-mail synthétique du handle et passe la requête au
+  routeur de Better Auth, pour que sa limite d'essais (10 par minute) et l'étape du code
+  s'appliquent. `/api/auth/sign-in/email` reste fermé de l'extérieur.
+- **Installation et récupération** : après le lien, l'humain choisit passkey (par défaut quand le
+  navigateur la permet) ou mot de passe (`POST /api/setup/password` avec le contexte). Une
+  récupération par mot de passe remplace l'ancien, **désactive le TOTP et ferme toutes les
+  sessions** : le lien prouve l'accès au serveur, pas au second facteur perdu.
+- **Règles** : 10 à 128 caractères ; le TOTP n'est proposé qu'avec un mot de passe (une passkey
+  est déjà une double preuve) et ne s'applique qu'à la connexion par mot de passe ; dix codes de
+  secours ; « ne plus demander sur cet appareil » 30 jours. La dernière passkey peut être
+  supprimée si le compte a un mot de passe. Pas de réinitialisation par e-mail (il n'y en a pas).
+- **Dépendances** : `uqr` 0.1.3 (MIT, sans dépendance) pour dessiner le QR code en SVG ;
+  `@better-auth/utils` (déjà tiré par Better Auth) en développement, pour calculer les codes
+  dans les tests.
+
+## D-064 · Code en anglais, textes traduisibles par i18next (2026-12-04, tranche 3)
+
+- **Demande de Teo** : tout le code en anglais, routes et endpoints compris, et un système de
+  traduction posé tout de suite pour que tout se traduise facilement ensuite.
+- **Renommés** : routes du front `/moi` → `/settings`, `/bienvenue` → `/welcome`
+  (`…/fournisseurs` → `…/providers`, `…/naissance/…` → `…/birth/…`), `/installation` →
+  `/setup`, `/recuperation` → `/recovery`, `/connexion` → `/login` ; paramètres `?onglet=` →
+  `?tab=` (`profile`, `model`, `instructions`, `appearance`, `computer`), `?section=` aux valeurs
+  anglaises (`profile`, `security`, `appearance`, `chat`, `providers`, `skills`), `?ecran=` →
+  `?screen=`. Les chemins de l'API étaient déjà en anglais. Titres de tests et journaux en
+  anglais. Les liens d'installation et de récupération déjà émis (anciens chemins) ne marchent
+  plus : en relancer un.
+- **Traduction** : `i18next` (MIT) partout, `react-i18next` (MIT) et
+  `i18next-browser-languagedetector` (MIT) au front ; détection de langue de Hono
+  (`hono/language`) au serveur. Les plus utilisés, typés (une clé inconnue ne compile pas),
+  pluriels par `Intl.PluralRules`. Catalogues JSON par langue et par domaine, français de
+  référence, anglais livré ; un test compare clés et variables de chaque langue au français.
+- **Erreurs** : `AppError(code, clé, { params })` ; le message est traduit dans la langue de la
+  requête (`Accept-Language`, envoyé par le front). Textes écrits dans le chat et consignes des
+  modèles : langue du workspace. Règles complètes : `docs/i18n.md`.
+- **Langue de l'interface** : choix enregistré dans le navigateur, sinon celle du navigateur,
+  sinon le français ; Paramètres › Apparence › Langue.

@@ -1,9 +1,11 @@
+import type { Page } from "playwright";
 import { expect } from "vitest";
 import {
   answered,
   button,
   conversation,
   gone,
+  saveChanges,
   sees,
   shot,
   write,
@@ -24,7 +26,7 @@ export async function stopsAnAnswer(world: World): Promise<void> {
   await write(page, "Parle longtemps.");
   await answered(page, "Début de réponse");
   await sees(page, "Minou est en train d’écrire…");
-  await shot(page, "05-en-train-d-ecrire");
+  await shot(page, "05-typing");
   await button(page, "Arrêter").click();
   await sees(page, "Réponse arrêtée.");
   fake.release();
@@ -47,17 +49,81 @@ export async function survivesAReload(world: World): Promise<void> {
   await answered(page, "Avant la coupure, après la coupure.");
 }
 
+/** A right click on the message holding this text. */
+async function onMessage(page: Page, text: string, item: string) {
+  await conversation(page).getByText(text).first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
+
+const room = (page: Page) =>
+  page.getByRole("link", { name: "# général", exact: true });
+
+/** A temporary thread is never listed and is gone once left. */
+async function leavesNothingBehind(world: World): Promise<void> {
+  const { page, fake } = world;
+  // The first « Entrée » takes the menu's suggestion, the second sends it.
+  await write(page, "/temp");
+  await page.getByRole("textbox", { name: /^Écrire à / }).press("Enter");
+  await page.getByRole("heading", { name: "Fil temporaire" }).waitFor();
+  const address = new URL(page.url()).pathname.split("/").at(-1);
+  fake.queue({ chunks: ["Entre nous."] });
+  await write(page, "Un secret.");
+  await answered(page, "Entre nous.");
+  await shot(page, "05-quater-temporary");
+  const erased = page.waitForResponse(
+    (response) => response.request().method() === "DELETE",
+  );
+  await room(page).click();
+  expect((await erased).status()).toBe(204);
+  const gone404 = await page.request.get(
+    `${world.server.origin}/api/threads/${address}/messages`,
+  );
+  expect(gone404.status()).toBe(404);
+  expect(await page.getByRole("link", { name: /Fil temporaire/ }).count()).toBe(
+    0,
+  );
+}
+
 export async function keepsThreadsApart(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("#new-thread-title").fill("Japon");
-  await button(page, "Créer le fil").click();
-  await page.getByRole("heading", { name: "Japon" }).waitFor();
   fake.queue({ chunks: ["Cap sur Kyoto."] });
   await write(page, "Prépare le Japon.");
   await answered(page, "Cap sur Kyoto.");
+
+  // Rewriting forks: the new version is answered in a thread of its own.
+  await onMessage(page, "Prépare le Japon.", "Modifier");
+  await page.getByLabel("Modifier le message").fill("Prépare la Corée.");
+  fake.queue({ chunks: ["Cap sur Séoul."] });
+  await button(page, "Envoyer dans un fil").click();
+  await answered(page, "Cap sur Séoul.");
+  await shot(page, "05-bis-fork");
   const sent = fake.calls.at(-1)?.body ?? "";
-  expect(sent).toContain("Prépare le Japon.");
-  expect(sent).not.toContain("Raconte.");
+  expect(sent).toContain("Prépare la Corée.");
+  expect(sent).not.toContain("Prépare le Japon.");
+
+  await room(page).click();
+  await answered(page, "Cap sur Kyoto.");
+  // The « ⋯ » opens the same menu as the right click.
+  await conversation(page)
+    .getByRole("button", { name: "Actions du message" })
+    .last()
+    .click();
+  await page.getByRole("menuitem", { name: "Créer un fil" }).click();
+  await page
+    .getByRole("complementary", { name: "Message d’origine" })
+    .waitFor();
+  await shot(page, "05-ter-thread");
+
+  await room(page).click();
+  await write(page, "/new Courses de <samedi>");
+  await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
+
+  await room(page).click();
+  await leavesNothingBehind(world);
+
+  await onMessage(page, "Prépare le Japon.", "Supprimer");
+  await button(page, "Supprimer").click();
+  await gone(conversation(page).getByText("Prépare le Japon."));
 }
 
 export async function opensPrivateThreads(world: World): Promise<void> {
@@ -70,10 +136,6 @@ export async function opensPrivateThreads(world: World): Promise<void> {
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");
-  await page.locator("summary", { hasText: "Nouveau fil" }).click();
-  await page.locator("#new-dm-thread-title").fill("Visa");
-  await button(page, "Créer").click();
-  await page.getByRole("heading", { name: "Minou · Visa" }).waitFor();
 }
 
 export async function stacksUnreadAnswers(world: World): Promise<void> {
@@ -86,7 +148,7 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
   fake.release();
   const unread = page.getByRole("link", { name: "Minou · messages non lus" });
   await unread.waitFor({ timeout: 40_000 });
-  await shot(page, "07-non-lu");
+  await shot(page, "07-unread");
   await unread.click();
   await answered(page, "Réponse pendant ton absence.");
   await gone(unread);
@@ -104,8 +166,7 @@ export async function editsTheAgent(world: World): Promise<void> {
     .first()
     .click();
   await page.locator("#agent-edit-body").fill("Réponds en alexandrins.");
-  await button(page, "Enregistrer").click();
-  await sees(page, "Modifications enregistrées.");
+  await saveChanges(page);
   await page.reload();
   expect(await page.locator("#agent-edit-body").inputValue()).toContain(
     "alexandrins",
@@ -127,7 +188,7 @@ export async function recoversFromARestart(world: World): Promise<void> {
   await page
     .getByText("Réponse interrompue par un redémarrage.")
     .waitFor({ timeout: 30_000 });
-  await shot(page, "08-interrompu");
+  await shot(page, "08-interrupted");
   fake.queue({ chunks: ["Cette fois c’est fini."] });
   await button(page, "Relancer un tour").click();
   await answered(page, "Cette fois c’est fini.");

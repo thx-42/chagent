@@ -1,40 +1,18 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useState } from "react";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { Badge } from "../ui/badge.tsx";
+import { useTranslation } from "react-i18next";
+import { MemberRow } from "./member-row.tsx";
 import { ProfileCard } from "./profile-card.tsx";
 
 type Group = { title: string; members: readonly SidebarMember[] };
 
-function MemberRow({
-  member,
-  onSelect,
-}: {
-  member: SidebarMember;
-  onSelect: (member: SidebarMember) => void;
-}) {
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => onSelect(member)}
-        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        <MemberAvatar member={member} size={28} />
-        <span className="min-w-0 flex-1 truncate text-sm">
-          {member.displayName}
-        </span>
-        {member.kind === "agent" ? <Badge variant="agent">AGENT</Badge> : null}
-      </button>
-    </li>
-  );
-}
-
 function MemberGroup({
   group,
+  workspaceId,
   onSelect,
 }: {
   group: Group;
+  workspaceId: string | undefined;
   onSelect: (member: SidebarMember) => void;
 }) {
   if (group.members.length === 0) return null;
@@ -45,7 +23,12 @@ function MemberGroup({
       </h3>
       <ul className="mt-1">
         {group.members.map((member) => (
-          <MemberRow key={member.id} member={member} onSelect={onSelect} />
+          <MemberRow
+            key={member.id}
+            member={member}
+            workspaceId={workspaceId}
+            onSelect={onSelect}
+          />
         ))}
       </ul>
     </section>
@@ -60,20 +43,32 @@ export function MembersList({
   workspaceId?: string;
 }) {
   const [selected, setSelected] = useState<SidebarMember>();
+  const { t } = useTranslation("rooms");
   const groups: readonly Group[] = [
-    { title: "Humains", members: members.filter((m) => m.kind === "human") },
-    { title: "Agents", members: members.filter((m) => m.kind === "agent") },
+    {
+      title: t("membersList.humans"),
+      members: members.filter((m) => m.kind === "human"),
+    },
+    {
+      title: t("membersList.agents"),
+      members: members.filter((m) => m.kind === "agent"),
+    },
   ];
   return (
     <div className="p-4">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        Membres
+        {t("membersList.title")}
       </h2>
       {members.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">Aucun membre pour l’instant.</p>
+        <p className="mt-3 text-sm text-muted">{t("membersList.empty")}</p>
       ) : (
         groups.map((group) => (
-          <MemberGroup key={group.title} group={group} onSelect={setSelected} />
+          <MemberGroup
+            key={group.title}
+            group={group}
+            workspaceId={workspaceId}
+            onSelect={setSelected}
+          />
         ))
       )}
       {selected === undefined ? null : (

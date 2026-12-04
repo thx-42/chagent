@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
@@ -37,15 +38,16 @@ export function Rail({
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
 }) {
+  const { t } = useTranslation("shell");
   return (
     <nav
-      aria-label="Workspaces"
+      aria-label={t("rail.workspaces")}
       className="flex h-full flex-col items-center gap-3 border-r border-line bg-sunken py-4"
     >
       <Link
         to="/agents"
-        aria-label="Agents"
-        title="Agents"
+        aria-label={t("rail.agents")}
+        title={t("rail.agents")}
         className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <AgentsIcon />

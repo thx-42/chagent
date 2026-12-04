@@ -11,7 +11,10 @@ moins cher qu'une longue. Puis **enchaîne sans t'arrêter** jusqu'à la limite 
 
 ## 1. Retrouver l'état (lecture seule, en parallèle)
 
-1. `docs/feuille-de-route.md` : la tranche marquée 🟨 est la tranche en cours.
+1. `docs/feuille-de-route.md` : la tranche marquée 🟨 est la tranche en cours. **S'il n'y en a
+   aucune** (la précédente vient d'être validée), ouvre la première ⬜ : passe-la en 🟨, crée
+   `tranche-<n>` depuis `main` et pousse-la, écris `docs/tranches/<n>.md` avec sa section « État »
+   (prochaine action : proposition et maquette à soumettre à Teo), commite et pousse.
 2. `docs/tranches/<n>.md` de cette tranche, **en entier**, et surtout sa section **« État »**
    (fait, en cours, prochaine action, points d'attente).
 3. `git status`, `git branch --show-current`, `git log --oneline -10`, `git worktree list`.

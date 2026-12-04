@@ -16,13 +16,17 @@ export function agentFilePath(
   if (!workspaceIdSchema.safeParse(workspaceId).success) {
     throw new AppError(
       "AGENT_PATH_INVALID",
-      `L'identifiant de workspace « ${workspaceId} » n'est pas un UUID valide. Utilisez l'identifiant fourni par chagent.`,
+      "agents:errors.agentStore.invalidWorkspaceId",
+      { params: { workspaceId } },
     );
   }
   if (!handleSchema.safeParse(handle).success) {
     throw new AppError(
       "AGENT_PATH_INVALID",
-      `Le handle d'agent « ${handle} » est invalide. Utilisez 2 à 32 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets bas.`,
+      "agents:errors.agentStore.invalidHandle",
+      {
+        params: { handle },
+      },
     );
   }
   return join(dataDir, "workspaces", workspaceId, "agents", `${handle}.md`);
@@ -40,14 +44,14 @@ export async function readAgentFile(filePath: string): Promise<AgentFile> {
     if (isNotFound(cause)) {
       throw new AppError(
         "AGENT_FILE_NOT_FOUND",
-        `Le fichier d'agent « ${filePath} » est introuvable. Vérifiez le workspace et le handle, ou recréez l'agent.`,
-        { cause },
+        "agents:errors.agentStore.fileNotFound",
+        { cause, params: { filePath } },
       );
     }
     throw new AppError(
       "AGENT_FILE_IO",
-      `Impossible de lire le fichier d'agent « ${filePath} ». Vérifiez qu'il existe et que chagent a les droits de lecture.`,
-      { cause },
+      "agents:errors.agentStore.fileReadFailed",
+      { cause, params: { filePath } },
     );
   }
   return parseAgentFile(content);
@@ -84,8 +88,8 @@ export async function writeAgentFile(
     const cause = await discardTempFile(tempPath, error);
     throw new AppError(
       "AGENT_FILE_IO",
-      `Impossible d'écrire le fichier d'agent « ${filePath} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.`,
-      { cause },
+      "agents:errors.agentStore.fileWriteFailed",
+      { cause, params: { filePath } },
     );
   }
 }

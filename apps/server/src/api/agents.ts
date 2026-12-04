@@ -15,6 +15,9 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { inChannel, readsThread } from "../chat/access.ts";
+import { listRoomCategories } from "../chat/room-categories.ts";
+import { roomMemberIds } from "../chat/room-members.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -58,24 +61,49 @@ async function listAgents(
   );
 }
 
-function roomRows(db: Database, workspaceId: string): SidebarRoom[] {
+function roomRows(
+  db: Database,
+  workspaceId: string,
+  reader: string,
+): SidebarRoom[] {
   return db
     .select()
     .from(channel)
     .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
-    .orderBy(asc(channel.id))
+    .orderBy(asc(channel.position), asc(channel.id))
     .all()
-    .map((room) => ({
-      id: room.id,
-      name: room.name,
-      principalAgentMemberId: room.principalAgentMemberId,
-      threads: db
-        .select({ id: thread.id, title: thread.title })
+    .filter((room) => inChannel(db, room, reader))
+    .map((room) => {
+      const threads = db
+        .select()
         .from(thread)
         .where(eq(thread.channelId, room.id))
         .orderBy(asc(thread.createdAt), asc(thread.id))
-        .all(),
-    }));
+        .all()
+        .filter((entry) =>
+          readsThread(db, { channel: room, thread: entry }, reader),
+        );
+      const main = threads.find((entry) => entry.isMain);
+      if (!main) {
+        throw new AppError("ROOM_INVALID", "api:errors.roomWithoutThread");
+      }
+      return {
+        id: room.id,
+        name: room.name,
+        description: room.description,
+        mainThreadId: main.id,
+        memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
+        principalAgentMemberId: room.principalAgentMemberId,
+        categoryId: room.categoryId,
+        threads: threads
+          .filter((entry) => !entry.isMain)
+          .map(({ id, title, temporary }) => ({
+            id,
+            title,
+            ...(temporary && { temporary }),
+          })),
+      };
+    });
 }
 
 async function memberRows(
@@ -141,15 +169,17 @@ async function toSidebarMember(row: {
       ...(header.nascent && { nascent: true }),
     };
   }
-  throw new AppError(
-    "MEMBER_INVALID",
-    "Un membre de l'espace de travail n'a ni utilisateur ni agent valide. Vérifiez la base de données.",
-  );
+  throw new AppError("MEMBER_INVALID", "api:errors.memberWithoutIdentity");
 }
 
-async function sidebar(db: Database, workspaceId: string): Promise<Sidebar> {
+async function sidebar(
+  db: Database,
+  workspaceId: string,
+  reader: string,
+): Promise<Sidebar> {
   return {
-    rooms: roomRows(db, workspaceId),
+    categories: listRoomCategories(db, workspaceId),
+    rooms: roomRows(db, workspaceId, reader),
     members: await memberRows(db, workspaceId),
   };
 }
@@ -201,14 +231,14 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           workspaceId,
           context.req.valid("json"),
         );
-        // The first agent opens #général by introducing itself.
+        // The first agent opens #general by introducing itself.
         if (created.threadId) runs.respond(created.threadId);
         return context.json(created, 201);
       },
     )
     .get("/workspaces/:ws/sidebar", async (context) => {
       const workspaceId = context.req.param("ws");
-      requireMember(db, context.var.userId, workspaceId);
-      return context.json(await sidebar(db, workspaceId));
+      const reader = requireMember(db, context.var.userId, workspaceId);
+      return context.json(await sidebar(db, workspaceId, reader.id));
     });
 }

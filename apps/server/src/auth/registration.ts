@@ -17,10 +17,7 @@ export type RegistrationGate = {
 };
 
 export function rejectRegistration(): never {
-  throw new AppError(
-    "REGISTRATION_CLOSED",
-    "L’inscription est fermée. Contactez l’administrateur de l’instance.",
-  );
+  throw new AppError("REGISTRATION_CLOSED", "api:errors.registrationClosed");
 }
 
 export const closedRegistration: RegistrationGate = {
@@ -32,11 +29,20 @@ export const closedRegistration: RegistrationGate = {
 
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-/** Creates the account and reserves its handle, atomically with `prepare`. */
+/** Better Auth needs an e-mail: accounts get one that can never be delivered. */
+export function accountEmail(userId: string): string {
+  return `${userId}@users.chagent.invalid`;
+}
+
+/**
+ * Creates the account and reserves its handle, atomically with `prepare`
+ * (run first) and `finish` (run once the account exists).
+ */
 export function createRegistrant(
   db: Database,
   registrant: Registrant,
   prepare?: (tx: Transaction) => void,
+  finish?: (tx: Transaction) => void,
 ): void {
   db.transaction(
     (tx) => {
@@ -52,17 +58,14 @@ export function createRegistrant(
         .where(eq(user.handle, registrant.handle))
         .get();
       if (nameTaken || userHandleTaken) {
-        throw new AppError(
-          "HANDLE_TAKEN",
-          "Ce handle est déjà pris. Choisissez-en un autre.",
-        );
+        throw new AppError("HANDLE_TAKEN", "api:errors.handleTaken");
       }
       const now = new Date();
       tx.insert(user)
         .values({
           id: registrant.userId,
           handle: registrant.handle,
-          email: `${registrant.userId}@users.chagent.invalid`,
+          email: accountEmail(registrant.userId),
           name: registrant.displayName,
           createdAt: now,
           updatedAt: now,
@@ -71,6 +74,7 @@ export function createRegistrant(
       tx.insert(handle)
         .values({ handle: registrant.handle, userId: registrant.userId })
         .run();
+      finish?.(tx);
     },
     { behavior: "immediate" },
   );

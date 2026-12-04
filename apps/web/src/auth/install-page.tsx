@@ -1,36 +1,55 @@
 import { handleSchema } from "@chagent/shared";
+import type { TFunction } from "i18next";
 import { type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { AccountPhoto } from "./account-photo.tsx";
-import { addThisDevicePasskey, createAccount } from "./actions.ts";
+import { createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import {
+  CredentialFields,
+  credentialError,
+  finishRegistration,
+  useCredential,
+} from "./credential.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
-
-const handleHint =
-  "Le handle fait 2 à 32 caractères : minuscules, chiffres ou tiret bas, et commence par une lettre.";
+import type { SignInMethod } from "./sign-in-method.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "Une erreur est survenue. Vérifiez votre connexion, puis réessayez.";
+  return i18n.t("auth:errors.generic");
+}
+
+function submitLabel(
+  method: SignInMethod,
+  busy: boolean,
+  t: TFunction<"auth">,
+): string {
+  if (method === "password") {
+    return busy ? t("install.passwordSubmitBusy") : t("install.passwordSubmit");
+  }
+  return busy ? t("install.passkeySubmitBusy") : t("install.passkeySubmit");
 }
 
 function Welcome({ onStart }: { onStart: () => void }) {
+  const { t } = useTranslation("auth");
   const secure = window.isSecureContext;
   return (
     <>
       <ul className="flex flex-col gap-1 text-sm text-muted">
-        <li>Tes agents, dans tes salons.</li>
-        <li>Tes données restent chez toi.</li>
-        <li>Une passkey, aucun mot de passe.</li>
+        <li>{t("install.welcome.listAgents")}</li>
+        <li>{t("install.welcome.listData")}</li>
+        <li>{t("install.welcome.listSignIn")}</li>
       </ul>
       <p className="text-sm">
-        Adresse publique :{" "}
+        {t("install.welcome.addressLabel")}{" "}
         <strong className="break-all">{window.location.origin}</strong>{" "}
         <span className={secure ? "text-ok" : "text-warn"}>
-          {secure ? "✓ sécurisée" : "⚠ non sécurisée"}
+          {secure ? t("install.welcome.secure") : t("install.welcome.insecure")}
         </span>
       </p>
       {secure ? null : (
@@ -38,12 +57,14 @@ function Welcome({ onStart }: { onStart: () => void }) {
           role="alert"
           className="rounded-sm border border-warn p-3 text-sm text-warn"
         >
-          Cette adresse n’utilise pas HTTPS : les passkeys ne fonctionneront
-          qu’en HTTPS ou sur <code className="font-mono">localhost</code>.
-          Exposez votre instance en HTTPS avant de continuer.
+          <Trans
+            ns="auth"
+            i18nKey="install.welcome.httpsWarning"
+            components={{ code: <code className="font-mono" /> }}
+          />
         </aside>
       )}
-      <Button onClick={onStart}>Commencer</Button>
+      <Button onClick={onStart}>{t("install.welcome.start")}</Button>
     </>
   );
 }
@@ -59,13 +80,14 @@ function AccountFields({
   onDisplayName: (value: string) => void;
   onHandle: (value: string) => void;
 }) {
+  const { t } = useTranslation("auth");
   return (
     <>
       <label
         htmlFor="install-display-name"
         className="flex flex-col gap-1 text-sm font-semibold"
       >
-        Pseudo
+        {t("fields.displayName")}
         <Input
           id="install-display-name"
           value={displayName}
@@ -79,7 +101,7 @@ function AccountFields({
         htmlFor="install-handle"
         className="flex flex-col gap-1 text-sm font-semibold"
       >
-        @handle
+        {t("fields.handle")}
         <Input
           id="install-handle"
           value={handle}
@@ -93,7 +115,7 @@ function AccountFields({
           className="font-normal"
         />
         <span id="handle-hint" className="text-xs font-normal text-muted">
-          {handleHint}
+          {t("install.handleHint")}
         </span>
       </label>
     </>
@@ -102,22 +124,25 @@ function AccountFields({
 
 /** The account exists: only the photo failed, and it can be added later. */
 function PhotoFailed({ error }: { error: string }) {
+  const { t } = useTranslation("auth");
   return (
     <>
       <p role="alert" className="text-sm text-danger">
-        Ton compte est créé, mais la photo n’a pas été enregistrée : {error}
+        {t("install.photoFailed", { error })}
       </p>
-      <Button onClick={() => window.location.assign("/bienvenue")}>
-        Continuer sans photo
+      <Button onClick={() => window.location.assign("/welcome")}>
+        {t("install.continueWithoutPhoto")}
       </Button>
     </>
   );
 }
 
 function AccountStep({ token }: { token: string }) {
+  const { t } = useTranslation("auth");
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
   const [photo, setPhoto] = useState<File>();
+  const [credential, setCredential] = useCredential();
   const [created, setCreated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -126,13 +151,15 @@ function AccountStep({ token }: { token: string }) {
     event.preventDefault();
     const name = displayName.trim();
     if (name.length === 0 || name.length > 64) {
-      setError("Indiquez un pseudo de 1 à 64 caractères.");
+      setError(t("install.displayNameError"));
       return;
     }
     if (!handleSchema.safeParse(handle).success) {
-      setError(handleHint);
+      setError(t("install.handleHint"));
       return;
     }
+    const invalid = credentialError(credential);
+    if (invalid !== undefined) return setError(invalid);
     setBusy(true);
     setError(undefined);
     try {
@@ -141,10 +168,10 @@ function AccountStep({ token }: { token: string }) {
         handle,
         displayName: name,
       });
-      await addThisDevicePasskey(context, "Passkey principale");
+      await finishRegistration(context, credential, t("install.passkeyName"));
       setCreated(true);
       if (photo !== undefined) await uploadAvatar(photo);
-      window.location.assign("/bienvenue");
+      window.location.assign("/welcome");
     } catch (failure) {
       setError(errorText(failure));
       setBusy(false);
@@ -152,6 +179,8 @@ function AccountStep({ token }: { token: string }) {
   }
 
   if (created && error !== undefined) return <PhotoFailed error={error} />;
+
+  const label = submitLabel(credential.method, busy, t);
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
@@ -167,27 +196,38 @@ function AccountStep({ token }: { token: string }) {
         file={photo}
         onFile={setPhoto}
       />
+      <CredentialFields
+        idPrefix="install"
+        credential={credential}
+        onChange={setCredential}
+      />
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy ? "Création de la passkey…" : "Créer ma passkey"}
+        {label}
       </Button>
-      <p className="text-xs text-muted">
-        Votre appareil va vous demander d’enregistrer une passkey (Face ID,
-        empreinte ou clé de sécurité). Aucun mot de passe n’est demandé.
-      </p>
+      {credential.method === "passkey" ? (
+        <p className="text-xs text-muted">{t("install.passkeyPrompt")}</p>
+      ) : null}
     </form>
   );
 }
 
 export function InstallPage({ token }: { token: string | null }) {
+  const { t } = useTranslation("auth");
   const [step, setStep] = useState<"welcome" | "account">("welcome");
   if (token === null) return <InvalidLink purpose="setup" />;
   return (
-    <AuthLayout title={step === "welcome" ? "Bienvenue" : "Ton compte"}>
+    <AuthLayout
+      title={
+        step === "welcome"
+          ? t("install.welcomeTitle")
+          : t("install.accountTitle")
+      }
+    >
       {step === "welcome" ? (
         <Welcome onStart={() => setStep("account")} />
       ) : (

@@ -1,9 +1,18 @@
 import { z } from "zod";
 
-export const providerPresetSchema = z.enum([
+/** Providers reached with an API key, through the Vercel AI SDK. */
+export const apiKeyPresetSchema = z.enum([
   "opencode-go",
   "deepseek",
   "openai-compatible",
+]);
+
+/** Providers reached through a subscription and its own CLI (D-040, D-041). */
+export const subscriptionPresetSchema = z.enum(["chatgpt", "claude"]);
+
+export const providerPresetSchema = z.enum([
+  ...apiKeyPresetSchema.options,
+  ...subscriptionPresetSchema.options,
 ]);
 
 export const providerNameSchema = z.string().regex(/^[a-z][a-z0-9-]{1,31}$/);
@@ -12,7 +21,7 @@ const baseUrlSchema = z.url({ protocol: /^https?$/ });
 
 export const createProviderSchema = z
   .strictObject({
-    preset: providerPresetSchema,
+    preset: apiKeyPresetSchema,
     name: providerNameSchema.optional(),
     baseUrl: baseUrlSchema.optional(),
     apiKey: z.string().min(1).max(500),
@@ -40,7 +49,8 @@ export const providerSchema = z.strictObject({
   preset: providerPresetSchema,
   name: providerNameSchema,
   baseUrl: z.string(),
-  apiKeyRef: z.string(),
+  /** Vault reference; null for ChatGPT, whose login lives in its own folder. */
+  apiKeyRef: z.string().nullable(),
 });
 
 export const providerModelsSchema = z.object({ models: z.array(z.string()) });
@@ -50,6 +60,8 @@ export const providerTestSchema = z.object({
   models: z.array(z.string()),
 });
 
+export type ApiKeyPreset = z.infer<typeof apiKeyPresetSchema>;
+export type SubscriptionPreset = z.infer<typeof subscriptionPresetSchema>;
 export type ProviderPreset = z.infer<typeof providerPresetSchema>;
 export type CreateProvider = z.infer<typeof createProviderSchema>;
 export type Provider = z.infer<typeof providerSchema>;

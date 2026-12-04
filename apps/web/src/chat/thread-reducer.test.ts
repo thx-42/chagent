@@ -2,7 +2,14 @@ import type { ThreadState, WorkspaceEvent } from "@chagent/shared";
 import { expect, test } from "vitest";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 
-const base: ThreadState = { messages: [], runs: [], toolCalls: [], cursor: 4 };
+const base: ThreadState = {
+  messages: [],
+  selfMemberId: "u1",
+  origin: null,
+  runs: [],
+  toolCalls: [],
+  cursor: 4,
+};
 const threadId = "t1";
 
 function apply(event: WorkspaceEvent, state = base) {

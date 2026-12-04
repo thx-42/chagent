@@ -50,6 +50,15 @@ function applyRunEvent(
         state: replaceRun(state, event.payload.runId, (run) => ({
           ...run,
           text: run.text + event.payload.delta,
+          doing: "writing",
+        })),
+        stale: false,
+      };
+    case "run.activity":
+      return {
+        state: replaceRun(state, event.payload.runId, (run) => ({
+          ...run,
+          doing: event.payload.tool,
         })),
         stale: false,
       };
@@ -105,7 +114,9 @@ export function applyEvent(
     return { state, stale: false };
   }
   const next: ThreadState = { ...state, cursor: event.seq };
-  if (event.type === "message.created") return { state: next, stale: true };
+  if (event.type === "message.created" || event.type === "message.deleted") {
+    return { state: next, stale: true };
+  }
   if (event.type === "thread.created") return { state: next, stale: false };
   return applyRunEvent(next, event);
 }

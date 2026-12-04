@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "tokenRefused": "Claude refused this token. Run \"claude setup-token\" again on your machine, then paste the new token.",
+    "claudeUnavailable": "Claude could not be reached. Check the connection and try again.",
+    "codexNoModelList": "Codex did not return its model list. Check that @openai/codex is installed, then try again.",
+    "noTurnAwaiting": "No turn is waiting for \"{{method}}\".",
+    "codexNoStdio": "The Codex process did not start with its standard streams. Check that @openai/codex is installed.",
+    "codexClosed": "The connection to Codex is closed. Retry the operation or check that the Codex process is running.",
+    "rpcRefused": "Codex refused \"{{method}}\": {{message}}. Fix the request and try again.",
+    "protocol": "Codex returned an unexpected response for \"{{method}}\". Check the pinned @openai/codex version.",
+    "codexUnavailable": "Codex is not available on this server.",
+    "providerUnreachable": "Cannot reach the provider. Check the base URL and the network connection, then try again.",
+    "providerRejected": "The provider rejected the API key. Check it and try again.",
+    "baseUrlRequired": "Enter the provider's base URL and try again.",
+    "notApiKeyProvider": "This provider uses a subscription: it has no API key.",
+    "loginRefused": "Connection refused"
+  },
+  "prompts": {
+    "replyOk": "Reply only: ok"
+  }
+}

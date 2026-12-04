@@ -1,17 +1,121 @@
-import { inArray } from "drizzle-orm";
-import { run } from "../db/schema.ts";
+import { subscriptionPresetSchema } from "@chagent/shared";
+import { and, eq, inArray } from "drizzle-orm";
+import { allowedIn } from "../chat/access.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { answerWaiting, decide } from "./decisions.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
 import { decideCall, interruptCalls, runCalls } from "./tool-calls.ts";
+import { createWakeups } from "./wakeups.ts";
+
+type Queue = ReturnType<typeof createRunQueue>;
+
+/** Stops a run; a waiting one closes the questions and requests it left. */
+async function cancelRun(
+  deps: RunServiceDeps,
+  queue: Queue,
+  signals: ReturnType<typeof createSignals>,
+  runId: string,
+): Promise<void> {
+  const job = jobOf(deps.db, runId);
+  if (job.status !== "waiting") {
+    await queue.cancel(job.threadId, runId);
+    return;
+  }
+  for (const row of runCalls(deps.db, runId)) {
+    if (row.status === "pending") {
+      decideCall(deps.db, { id: row.id, allow: false, userId: "" });
+    }
+  }
+  // An open CLI turn still holds the run: stopping it finishes it.
+  if (queue.runningIn(job.threadId) === runId) {
+    await queue.cancel(job.threadId, runId);
+    return;
+  }
+  finishRun(deps.db, job, { status: "cancelled" });
+  signals.notify(job.workspaceId);
+}
+
+/** Stops whatever replies a thread still has open. */
+async function stopThread(
+  deps: RunServiceDeps,
+  queue: Queue,
+  signals: ReturnType<typeof createSignals>,
+  threadId: string,
+): Promise<void> {
+  const open = deps.db
+    .select({ id: run.id })
+    .from(run)
+    .where(
+      and(
+        eq(run.threadId, threadId),
+        inArray(run.status, ["running", "waiting"]),
+      ),
+    )
+    .all();
+  for (const { id } of open) await cancelRun(deps, queue, signals, id);
+}
+
+/** An agent removed from a room cannot be made to answer there again. */
+function assertStillThere(
+  db: RunServiceDeps["db"],
+  { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
+): void {
+  if (allowedIn(db, threadId, [agentMemberId]).length === 0) {
+    throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
+  }
+}
+
+/**
+ * At startup: runs left running by a stopped server are interrupted, and so
+ * are the calls they were running. Waiting runs keep waiting.
+ */
+function recover(deps: RunServiceDeps, queue: Queue): void {
+  const orphans = deps.db
+    .select({ id: run.id, status: run.status, preset: provider.preset })
+    .from(run)
+    .leftJoin(provider, eq(provider.id, run.providerId))
+    .where(inArray(run.status, ["running", "waiting"]))
+    .all();
+  for (const { id, status, preset } of orphans) {
+    const job = jobOf(deps.db, id);
+    if (queue.runningIn(job.threadId) === id) continue;
+    interruptCalls(deps.db, id);
+    // A CLI turn died with the server: the human's answer opens a new one.
+    if (
+      status === "waiting" &&
+      subscriptionPresetSchema.safeParse(preset).success
+    ) {
+      continue;
+    }
+    if (status === "waiting") {
+      // A call allowed just before the restart ended in error: go on.
+      queue.resume(id);
+      continue;
+    }
+    finishRun(deps.db, job, {
+      status: "interrupted",
+      error: translate(
+        workspaceLocale(deps.db, job.workspaceId),
+        "runs:errors.interruptedRestart",
+      ),
+    });
+  }
+}
 
 export function createRunService(deps: RunServiceDeps) {
   const signals = createSignals();
-  const execution: ExecuteDeps = { ...deps, notify: signals.notify };
+  const execution: ExecuteDeps = {
+    ...deps,
+    wakeups: createWakeups(),
+    notify: signals.notify,
+  };
   const queue = createRunQueue(deps, execution);
 
   return {
@@ -20,65 +124,32 @@ export function createRunService(deps: RunServiceDeps) {
     respond(
       threadId: string,
       posted?: { messageId: string; bodyMd: string; userId: string },
+      /** Agents the message names: they answer instead (D-048). */
+      agents: string[] = [],
     ): void {
       const answered =
         posted !== undefined &&
         answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
-      if (!answered) queue.respond(threadId);
+      if (!answered) queue.respond(threadId, agents);
     },
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
-    idle: queue.idle,
-    async cancel(runId: string): Promise<void> {
-      const job = jobOf(deps.db, runId);
-      if (job.status === "waiting") {
-        // Nothing runs: the questions and requests it left are closed.
-        for (const row of runCalls(deps.db, runId)) {
-          if (row.status === "pending") {
-            decideCall(deps.db, { id: row.id, allow: false, userId: "" });
-          }
-        }
-        finishRun(deps.db, job, { status: "cancelled" });
-        signals.notify(job.workspaceId);
-        return;
-      }
-      await queue.cancel(job.threadId, runId);
+    async skip(input: { threadId: string; userId: string }): Promise<void> {
+      signals.notify(await skipQuestion(deps.db, input, queue.resume));
     },
+    idle: queue.idle,
+    stopThread: (threadId: string) =>
+      stopThread(deps, queue, signals, threadId),
+    cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
     retry(runId: string): string {
       const previous = jobOf(deps.db, runId);
+      assertStillThere(deps.db, previous);
       if (queue.runningIn(previous.threadId) || previous.status === "done") {
-        throw new AppError(
-          "RUN_NOT_RETRYABLE",
-          "Cette réponse ne peut pas être relancée maintenant.",
-        );
+        throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.runNotRetryable");
       }
       return queue.start(previous.threadId, previous.agentMemberId);
     },
-    /**
-     * At startup: runs left running by a stopped server are interrupted, and
-     * so are the calls they were running. Waiting runs keep waiting.
-     */
-    recover(): void {
-      const orphans = deps.db
-        .select({ id: run.id, status: run.status })
-        .from(run)
-        .where(inArray(run.status, ["running", "waiting"]))
-        .all();
-      for (const { id, status } of orphans) {
-        const job = jobOf(deps.db, id);
-        if (queue.runningIn(job.threadId) === id) continue;
-        interruptCalls(deps.db, id);
-        if (status === "waiting") {
-          // A call allowed just before the restart ended in error: go on.
-          queue.resume(id);
-          continue;
-        }
-        finishRun(deps.db, job, {
-          status: "interrupted",
-          error: "La réponse a été interrompue par un redémarrage.",
-        });
-      }
-    },
+    recover: () => recover(deps, queue),
   };
 }
 
