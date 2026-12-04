@@ -20,7 +20,18 @@ type Deps = {
   idleMs?: number;
 };
 
-type Context = Deps & { states: Map<string, ComputerState> };
+type Pause = { done: Promise<void>; release(): void };
+
+type Context = Deps & {
+  states: Map<string, ComputerState>;
+  /** Agents whose computer a human holds: their actions wait. */
+  paused: Map<string, Pause>;
+};
+
+function pause(): Pause {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  return { done: promise, release: () => resolve() };
+}
 
 function rowOf(db: Database, agentMemberId: string) {
   return db
@@ -75,6 +86,7 @@ function setState(
 /** The computer of an agent, started if needed, marked as just used. */
 async function ready(context: Context, agentMemberId: string) {
   const { db, link, states } = context;
+  await context.paused.get(agentMemberId)?.done;
   const row = ensureRow(db, agentMemberId);
   db.update(computer)
     .set({ lastUsedAt: new Date() })
@@ -140,7 +152,7 @@ async function sweep(context: Context, now: number): Promise<void> {
 
 /** The agents' computers: rows here, containers through the spawner. */
 export function createComputers(deps: Deps) {
-  const context: Context = { ...deps, states: new Map() };
+  const context: Context = { ...deps, states: new Map(), paused: new Map() };
   const { link } = deps;
   const access: ComputerAccess = {
     exec: async (agentId, input) => {
@@ -166,6 +178,18 @@ export function createComputers(deps: Deps) {
       for (const entry of list)
         setState(context, entry.computerId, entry.state);
     },
+    /** A human takes the computer over, or gives it back. */
+    takeOver(agentMemberId: string, active: boolean): void {
+      const current = context.paused.get(agentMemberId);
+      if (active && !current) context.paused.set(agentMemberId, pause());
+      if (!active && current) {
+        context.paused.delete(agentMemberId);
+        current.release();
+      }
+    },
+    takenOver: (agentMemberId: string) => context.paused.has(agentMemberId),
+    /** The container's id, once the computer runs. */
+    computerOf: (agentMemberId: string) => ready(context, agentMemberId),
     stateOf(agentMemberId: string): ComputerState {
       const row = rowOf(deps.db, agentMemberId);
       return row ? (context.states.get(row.id) ?? "absent") : "absent";

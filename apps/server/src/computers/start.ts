@@ -1,8 +1,11 @@
 import type { Hono } from "hono";
 import type { Logger } from "pino";
+import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
 import { createSpawnerLink } from "./link.ts";
+import { createScreenRelay } from "./screen-relay.ts";
+import { mountScreen } from "./screen-route.ts";
 import { createComputers } from "./service.ts";
 import { mountSpawner } from "./spawner-route.ts";
 
@@ -13,6 +16,7 @@ const sweepEveryMs = 60_000;
  * service, its idle sweep and the spawner's route.
  */
 export async function startComputers(input: {
+  auth: Auth;
   db: Database;
   tokenFile: string;
   notify(workspaceId: string): void;
@@ -26,14 +30,24 @@ export async function startComputers(input: {
   });
   const computers = createComputers({ ...input, link });
   setInterval(() => void computers.sweep(), sweepEveryMs).unref();
-  let inject: ReturnType<typeof mountSpawner> | undefined;
+  const relay = createScreenRelay();
+  let inject: ReturnType<typeof mountSpawner>["injectWebSocket"] | undefined;
   return {
     computers,
     mount(app: Hono): void {
-      inject = mountSpawner(app, { token, link });
+      const sockets = mountSpawner(app, { token, link, relay });
+      mountScreen(app, sockets.upgradeWebSocket, {
+        auth: input.auth,
+        db: input.db,
+        link,
+        relay,
+        computers,
+      });
+      inject = sockets.injectWebSocket;
     },
     /** Attaches WebSockets to the Node server, once it exists. */
-    inject: (server: Parameters<ReturnType<typeof mountSpawner>>[0]) =>
-      inject?.(server),
+    inject: (
+      server: Parameters<ReturnType<typeof mountSpawner>["injectWebSocket"]>[0],
+    ) => inject?.(server),
   };
 }

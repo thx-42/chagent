@@ -32,10 +32,13 @@ try {
     key: await loadVaultKey({ vaultKey, dataDir }),
     registry,
   });
+  const setup = createSetup(db);
+  const auth = createAuth({ db, origin, secret, registration: setup.gate });
   const spawner =
     env.spawnerTokenFile === undefined
       ? undefined
       : await startComputers({
+          auth,
           db,
           tokenFile: env.spawnerTokenFile,
           notify: (workspaceId) => runs.signals.notify(workspaceId),
@@ -50,8 +53,6 @@ try {
     computers: spawner?.computers.access,
   });
   runs.recover();
-  const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret, registration: setup.gate });
   if (!setup.isInstalled()) {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
     logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);

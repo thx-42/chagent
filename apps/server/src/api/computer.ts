@@ -14,7 +14,7 @@ import { AppError } from "../errors.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-function agentOf(db: Database, userId: string, agentId: string) {
+export function agentOf(db: Database, userId: string, agentId: string) {
   const row = loadAgentForUser(db, userId, agentId);
   const self = db
     .select({ id: member.id })
@@ -35,6 +35,7 @@ async function status(
     enabled: header.computer === true,
     access: header.access ?? "full",
     state: computers?.stateOf(agent.memberId) ?? "absent",
+    takenOver: computers?.takenOver(agent.memberId) ?? false,
   };
 }
 
@@ -79,7 +80,12 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
       async (context) => {
         const agent = agentOf(db, context.var.userId, context.req.param("id"));
         const { action } = context.req.valid("json");
-        await requireComputers(computers).control(agent.memberId, action);
+        const service = requireComputers(computers);
+        if (action === "take" || action === "give") {
+          service.takeOver(agent.memberId, action === "take");
+        } else {
+          await service.control(agent.memberId, action);
+        }
         return context.json(await status(computers, agent));
       },
     );

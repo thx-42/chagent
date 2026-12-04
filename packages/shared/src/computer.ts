@@ -118,6 +118,8 @@ export const computerStatusSchema = z.object({
   enabled: z.boolean(),
   access: z.enum(["full", "ask"]),
   state: computerStateSchema,
+  /** A human holds the computer: the agent's actions wait. */
+  takenOver: z.boolean(),
 });
 
 /** Power zone: only a human changes it, from the agent's page. */
@@ -127,7 +129,7 @@ export const computerSettingsSchema = z.strictObject({
 });
 
 export const computerControlSchema = z.strictObject({
-  action: z.enum(["start", "stop", "reset"]),
+  action: z.enum(["start", "stop", "reset", "take", "give"]),
 });
 
 export type ComputerStatus = z.infer<typeof computerStatusSchema>;

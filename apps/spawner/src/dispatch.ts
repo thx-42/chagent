@@ -5,8 +5,14 @@ import type {
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 
+export type Screens = (computerId: string, sessionId: string) => Promise<void>;
+
 /** What one request answers with, from the driver. */
-function perform(driver: DockerDriver, request: SpawnerRequest) {
+async function perform(
+  driver: DockerDriver,
+  screens: Screens,
+  request: SpawnerRequest,
+) {
   switch (request.type) {
     case "computer.start":
       return driver.start(request.computerId);
@@ -23,10 +29,8 @@ function perform(driver: DockerDriver, request: SpawnerRequest) {
     case "file.write":
       return driver.writeFile(request);
     case "screen.open":
-      throw new DriverError(
-        "NOT_FOUND",
-        "L’écran n’est pas encore relayé par ce spawner.",
-      );
+      await screens(request.computerId, request.sessionId);
+      return {};
   }
 }
 
@@ -44,10 +48,12 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
 /** Answers a request; a failure becomes an error reply, never a throw. */
 export async function dispatch(
   driver: DockerDriver,
+  screens: Screens,
   request: SpawnerRequest,
 ): Promise<SpawnerMessage> {
   try {
-    return { id: request.id, ok: true, result: await perform(driver, request) };
+    const result = await perform(driver, screens, request);
+    return { id: request.id, ok: true, result };
   } catch (error) {
     return { id: request.id, ok: false, error: errorOf(error) };
   }
