@@ -25,8 +25,9 @@ import { createVault } from "../vault/vault.ts";
 
 export const testOrigin = "https://chagent.example.test";
 
-function testMcp(deps: Omit<McpAccessDeps, "logger">) {
-  return createMcpAccess({ ...deps, logger: pino({ level: "silent" }) });
+function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
+  const logger = pino({ level: "silent" });
+  return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
 /** The first account, signed in with a passkey. */

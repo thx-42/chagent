@@ -26,10 +26,14 @@ function createTestServer(): McpServer {
   return server;
 }
 
-async function readBody(request: IncomingMessage): Promise<unknown> {
+export async function readText(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(Buffer.from(chunk));
-  const text = Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+async function readBody(request: IncomingMessage): Promise<unknown> {
+  const text = await readText(request);
   return text ? JSON.parse(text) : undefined;
 }
 
@@ -41,6 +45,14 @@ async function handle(
     response.writeHead(401).end();
     return;
   }
+  await serveMcp(request, response);
+}
+
+/** The MCP side of a test server, once the request is let in. */
+export async function serveMcp(
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
   if (request.method !== "POST") {
     response.writeHead(405).end();
     return;

@@ -1,4 +1,5 @@
 import type { McpServer, McpTool } from "@chagent/shared";
+import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { Logger } from "pino";
@@ -16,6 +17,11 @@ export type McpTarget =
 
 export type McpPoolDeps = {
   resolve: (workspaceId: string, ref: string) => string;
+  /** The OAuth tokens of a remote server, when it has some. */
+  authProvider?: (
+    workspaceId: string,
+    server: McpServer,
+  ) => OAuthClientProvider | undefined;
   openProcess: (input: {
     computerId: string;
     command: string[];

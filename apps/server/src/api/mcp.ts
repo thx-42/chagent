@@ -3,6 +3,7 @@ import {
   createMcpServerSchema,
   type ImportMcpServers,
   importMcpServersSchema,
+  mcpServerListSchema,
   mcpServerSchema,
   mcpServersSchema,
   registrySearchSchema,
@@ -18,8 +19,10 @@ import {
   registrySyncedAt,
   searchRegistry,
 } from "../mcp/registry.ts";
+import { serverStatuses } from "../mcp/status.ts";
 import { addServers, listServers, removeServer } from "../mcp/store.ts";
 import type { createVault } from "../vault/vault.ts";
+import { mcpConnectRoutes } from "./mcp-connect.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -38,11 +41,10 @@ function memberWorkspace(db: Database, context: McpContext): string {
   return workspaceId;
 }
 
-function list(db: Database, context: McpContext) {
+function list(db: Database, vault: Vault, context: McpContext) {
   const workspaceId = memberWorkspace(db, context);
-  return context.json(
-    mcpServersSchema.parse({ servers: listServers(db, workspaceId) }),
-  );
+  const servers = serverStatuses(db, vault, workspaceId);
+  return context.json(mcpServerListSchema.parse({ servers }));
 }
 
 function create(
@@ -100,13 +102,13 @@ async function remove(
   const workspaceId = memberWorkspace(db, context);
   const name = requiredParam(context, "name");
   removeServer(db, vault, workspaceId, name);
-  await mcp?.drop(workspaceId, name);
+  await mcp?.removed(workspaceId, name);
   return context.body(null, 204);
 }
 
 export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
   return new Hono<SessionEnv>()
-    .get("/workspaces/:ws/mcp-servers", (context) => list(db, context))
+    .get("/workspaces/:ws/mcp-servers", (context) => list(db, vault, context))
     .post(
       "/workspaces/:ws/mcp-servers",
       jsonBody(createMcpServerSchema),
@@ -122,5 +124,6 @@ export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
     )
     .get("/workspaces/:ws/mcp-registry", (context) =>
       searchCatalog(db, context),
-    );
+    )
+    .route("/", mcpConnectRoutes(db, vault, mcp));
 }

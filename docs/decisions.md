@@ -710,3 +710,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Tout résultat repasse par le masque des secrets du coffre avant le modèle.
 - Corrigé en route : l'import et l'ajout d'un serveur prenaient `Bearer {{vault:x}}` pour un
   secret en clair et le remplaçaient.
+
+## D-073 · OAuth des serveurs MCP (2026-12-04, tranche 4)
+
+- Le flux est celui du SDK MCP ; chagent s'enregistre sous son nom. Client (enregistré ou saisi)
+  et jetons vivent au coffre (`mcp-<serveur>_oauth-client`, `…_oauth-tokens`), effacés avec le
+  serveur ; une autorisation en cours ne reste qu'en mémoire, 10 minutes, liée à son utilisateur.
+- Un run renouvelle un jeton mais ne demande jamais rien : le serveur passe « À reconnecter ».
+- **GitHub n'accepte pas l'enregistrement automatique** (vérifié le 2026-12-04) : son entrée
+  officielle prend un jeton d'accès personnel, ou l'ID et le secret d'une application OAuth.
+  Google Workspace exige ton client Google Cloud ; Notion et Linear s'enregistrent seuls.
+- Donner un computer à un agent lui coche le navigateur ; l'ajouter le coche à ceux qui en ont un.

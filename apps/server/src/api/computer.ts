@@ -11,6 +11,7 @@ import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { grantBrowser } from "../mcp/grants.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -66,6 +67,10 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
           ...(access === "ask" && { access }),
         };
         await writeAgentFile(agent.filePath, { ...file, header });
+        // A new computer comes with its browser, ticked.
+        if (enabled && file.header.computer !== true) {
+          await grantBrowser(db, agent.workspaceId, agent.filePath);
+        }
         // Taking the computer away deletes it, files included.
         if (!enabled) await computers?.control(agent.memberId, "remove");
         return context.json(await status(computers, agent));

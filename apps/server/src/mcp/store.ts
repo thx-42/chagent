@@ -49,6 +49,18 @@ function vaultRefNames(config: McpServerConfig): string[] {
   return names;
 }
 
+export function findServer(
+  db: Database,
+  workspaceId: string,
+  name: string,
+): McpServer {
+  const found = listServers(db, workspaceId).find(
+    (server) => server.name === name,
+  );
+  if (!found) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  return found;
+}
+
 export function listServers(db: Database, workspaceId: string): McpServer[] {
   return db
     .select()

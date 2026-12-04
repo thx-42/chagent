@@ -139,14 +139,16 @@ async function openRemote(
     secrets,
   );
   const url = new URL(config.url);
+  const authProvider = deps.authProvider?.(target.workspaceId, target.server);
+  const options = {
+    requestInit: { headers },
+    ...(authProvider && { authProvider }),
+  };
   try {
     return await openRemoteAttempt(
       name,
       deps.logger,
-      () =>
-        new StreamableHTTPClientTransport(url, {
-          requestInit: { headers },
-        }),
+      () => new StreamableHTTPClientTransport(url, options),
     );
   } catch (error) {
     if (isUnauthorized(error)) throw unauthorized(name);
@@ -155,7 +157,7 @@ async function openRemote(
     return await openRemoteAttempt(
       name,
       deps.logger,
-      () => new SSEClientTransport(url, { requestInit: { headers } }),
+      () => new SSEClientTransport(url, options),
     );
   } catch (error) {
     if (isUnauthorized(error)) throw unauthorized(name);

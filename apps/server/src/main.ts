@@ -67,6 +67,7 @@ try {
     vault,
     registry,
     logger,
+    origin,
     computers: spawner && {
       computerOf: spawner.computers.computerOf,
       openProcess: computerProcess(spawner.processes, spawner.link),

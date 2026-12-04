@@ -8,6 +8,11 @@
     "serverExists": "An MCP server is already named “{{name}}”. Choose another name.",
     "unreachable": "The MCP server “{{name}}” is not responding. Check its address or command, make sure it is running, then try again.",
     "unauthorized": "The MCP server “{{name}}” refused authentication. Check the token or authorization header in the vault, then save the server again.",
-    "toolGone": "The tool “{{name}}” is no longer available to this agent. Check its MCP access, then ask it to try again."
+    "toolGone": "The tool “{{name}}” is no longer available to this agent. Check its MCP access, then ask it to try again.",
+    "noOauth": "The server “{{name}}” does not use OAuth: there is nothing to connect.",
+    "oauthNeedsClient": "“{{name}}” did not accept to register chagent by itself. Create an OAuth app at that service, then add the server with its client ID and secret.",
+    "oauthFailed": "Connecting to “{{name}}” failed. Check the client ID and secret, then click “Connect” again.",
+    "oauthExpired": "This connection request has expired. Click “Connect” again.",
+    "noHolder": "To read the tools of “{{name}}”, first give it to an agent that has a computer."
   }
 }

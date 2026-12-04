@@ -1,4 +1,9 @@
-import type { AgentHeader, McpServer, McpTool } from "@chagent/shared";
+import type {
+  AgentHeader,
+  McpRemoteConfig,
+  McpServer,
+  McpTool,
+} from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -6,6 +11,7 @@ import { mcpServer } from "../db/mcp-schema.ts";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
+import { createMcpOAuth } from "./oauth.ts";
 import { createMcpPool, type McpPoolDeps, type McpTarget } from "./pool.ts";
 import type { McpCallResult } from "./results.ts";
 import { listServers } from "./store.ts";
@@ -25,6 +31,8 @@ export type McpAccessDeps = {
         openProcess: McpPoolDeps["openProcess"];
       }
     | undefined;
+  /** The instance's address, where OAuth sends the human back. */
+  origin: string;
   idleMs?: number;
 };
 
@@ -91,23 +99,65 @@ function isFresh(db: Database, server: McpServer): boolean {
 /** Connects and remembers the server's tools; returns the failure, if any. */
 async function check(
   context: Context,
-  agent: McpAgent,
   server: McpServer,
+  target: () => McpTarget,
 ): Promise<McpUnreachable | undefined> {
   try {
-    const tools = await context.pool.listTools(
-      targetOf(context, agent, server),
-    );
+    const tools = await context.pool.listTools(target());
     record(context.db, server, { tools });
     return undefined;
   } catch (error) {
     const code = error instanceof AppError ? error.code : "MCP_UNREACHABLE";
     context.logger.warn(
       { server: server.name, code },
-      "An agent's MCP server could not be reached",
+      "An MCP server could not be reached",
     );
     record(context.db, server, { error: code });
     return { title: server.title, code };
+  }
+}
+
+async function checkRemote(
+  context: Context,
+  workspaceId: string,
+  server: McpServer,
+) {
+  // New tokens or settings: an open connection would still use the old ones.
+  await context.pool.drop(workspaceId, server.name);
+  return check(context, server, () => ({ workspaceId, server }));
+}
+
+async function checkLocal(
+  context: Context,
+  input: { workspaceId: string; server: McpServer; memberId: string },
+) {
+  const { workspaceId, server, memberId } = input;
+  const { computers } = context;
+  await context.pool.drop(workspaceId, server.name);
+  return check(context, server, () => {
+    if (!computers) throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
+    const id = () => computers.computerOf(memberId);
+    return { workspaceId, server, computer: { id } };
+  });
+}
+
+/** Connects to a server not yet saved, then forgets it. */
+async function testRemote(
+  context: Context,
+  workspaceId: string,
+  config: McpRemoteConfig,
+) {
+  // The space keeps it apart from any saved server's name.
+  const name = "test connection";
+  const server = { id: name, name, title: new URL(config.url).host, config };
+  const { oauth: _oauth, ...plain } = config;
+  try {
+    return await context.pool.listTools({
+      workspaceId,
+      server: { ...server, config: plain },
+    });
+  } finally {
+    await context.pool.drop(workspaceId, name);
   }
 }
 
@@ -127,7 +177,9 @@ async function refresh(
       !(server.config.kind === "local" && isFresh(context.db, server)),
   );
   const failures = await Promise.all(
-    wanted.map((server) => check(context, agent, server)),
+    wanted.map((server) =>
+      check(context, server, () => targetOf(context, agent, server)),
+    ),
   );
   return failures.filter((failure) => failure !== undefined);
 }
@@ -145,7 +197,9 @@ async function call(
 
 /** The MCP servers of a workspace, as agents use them. */
 export function createMcpAccess(deps: McpAccessDeps) {
+  const oauth = createMcpOAuth(deps);
   const pool = createMcpPool({
+    authProvider: oauth.providerFor,
     resolve: (workspaceId, ref) => deps.vault.resolve(workspaceId, ref),
     openProcess: (input) => {
       if (!deps.computers) {
@@ -160,6 +214,15 @@ export function createMcpAccess(deps: McpAccessDeps) {
   /** Images of a result, until the engine that made the call takes them. */
   const images = new Map<string, McpCallResult["images"]>();
   return {
+    oauth,
+    /** Connects to a remote server now and remembers its tools. */
+    checkRemote: (workspaceId: string, server: McpServer) =>
+      checkRemote(context, workspaceId, server),
+    /** Starts a local server in an agent's computer to read its tools. */
+    checkLocal: (workspaceId: string, server: McpServer, memberId: string) =>
+      checkLocal(context, { workspaceId, server, memberId }),
+    test: (workspaceId: string, config: McpRemoteConfig) =>
+      testRemote(context, workspaceId, config),
     refresh: (agent: McpAgent) => refresh(context, agent),
     call: (agent: McpAgent, input: Parameters<typeof call>[2]) =>
       call(context, agent, input),
@@ -173,6 +236,10 @@ export function createMcpAccess(deps: McpAccessDeps) {
     },
     /** A server was removed or changed: its connections end. */
     drop: (workspaceId: string, name: string) => pool.drop(workspaceId, name),
+    async removed(workspaceId: string, name: string): Promise<void> {
+      oauth.forget(workspaceId, name);
+      await pool.drop(workspaceId, name);
+    },
     close: () => pool.close(),
   };
 }
