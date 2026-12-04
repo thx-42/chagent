@@ -42,6 +42,7 @@ export async function startComputers(input: {
         link,
         relay,
         computers,
+        logger: input.logger,
       });
       inject = sockets.injectWebSocket;
     },

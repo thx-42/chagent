@@ -41,6 +41,9 @@ function useWorkspaceEvents(
       const event = workspaceEventSchema.safeParse(JSON.parse(message.data));
       if (!event.success) return;
       receivedRef.current.push(event.data);
+      if (event.data.type === "computer.updated") {
+        void queryClient.invalidateQueries({ queryKey: ["computer"] });
+      }
       const current = queryClient.getQueryData<ThreadState>(key);
       if (current === undefined) return;
       const result = applyEvent(current, threadId, event.data);

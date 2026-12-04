@@ -63,6 +63,9 @@ hsetroot -solid '#1c1a16'
 ) &
 openbox_loop_pid=$!
 
+# A terminal to start with; the desktop's right-click menu opens the others.
+lxterminal --working-directory="$HOME" --geometry=110x32 &
+
 x11vnc -display :1 -rfbport 5900 -forever -shared -nopw -noxdamage &
 vnc_pid=$!
 

@@ -18,7 +18,7 @@ type Session = {
  * Pairs a browser's screen socket with the one the spawner opens for it, and
  * passes bytes both ways. A session the spawner never joins expires.
  */
-export function createScreenRelay(waitMs = 15_000) {
+export function createScreenRelay(waitMs = 30_000) {
   const sessions = new Map<string, Session>();
 
   function end(sessionId: string): void {

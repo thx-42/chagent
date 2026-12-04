@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { UpgradeWebSocket, WSContext } from "hono/ws";
+import type { Logger } from "pino";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { agentOf } from "../api/computer.ts";
 import { requireUser, type SessionEnv } from "../api/session.ts";
@@ -31,6 +32,7 @@ type Deps = {
   link: SpawnerLink;
   relay: ScreenRelay;
   computers: Computers;
+  logger: Logger;
 };
 
 /**
@@ -75,7 +77,8 @@ export function mountScreen(
               computerId,
               sessionId,
             });
-          } catch {
+          } catch (error) {
+            deps.logger.warn({ err: error, memberId }, "Écran non ouvert");
             deps.relay.end(sessionId);
           }
         },

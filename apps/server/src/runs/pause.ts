@@ -30,6 +30,29 @@ export function saveSteps(
 }
 
 /**
+ * What the agent wrote before acting becomes a message, so its actions show
+ * after the words that announce them.
+ */
+export function postText(db: Database, job: Job): void {
+  const whole = runText(db, job.runId);
+  const text = whole.slice(postedChars(db, job.runId)).trim();
+  db.transaction(() => {
+    if (text) {
+      postMessage(db, {
+        threadId: job.threadId,
+        authorMemberId: job.agentMemberId,
+        bodyMd: text,
+        runId: job.runId,
+      });
+    }
+    db.update(run)
+      .set({ postedChars: whole.length })
+      .where(eq(run.id, job.runId))
+      .run();
+  });
+}
+
+/**
  * Pauses a run until a human decides or answers: what the agent wrote so far
  * becomes a message, with the question if it asked one.
  */

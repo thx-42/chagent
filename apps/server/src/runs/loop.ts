@@ -18,7 +18,7 @@ import {
   type ToolRequest,
 } from "./execute.ts";
 import { appendEvent } from "./journal.ts";
-import { loadSteps, pauseRun, saveSteps } from "./pause.ts";
+import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { buildPrompt } from "./prompt.ts";
 import {
   callsByModelId,
@@ -221,6 +221,10 @@ export async function runLoop(
     }
     steps = [...steps, ...step.messages];
     saveSteps(deps.db, job.runId, steps);
+    // A question keeps the words before it in its own message.
+    if (step.calls.some((call) => isComputerTool(call.toolName))) {
+      postText(deps.db, job);
+    }
     await actOn(deps, job, prepared, step.calls);
     signal.throwIfAborted();
     const results = settle(deps, job, openCalls(steps), undefined);
