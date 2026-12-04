@@ -48,6 +48,7 @@ async function listAgents(
         workspaceId: row.workspaceId,
         handle: file.header.handle,
         name: file.header.name,
+        title: file.header.title ?? "",
         description: file.header.description,
         appearance: file.header.appearance,
         provider: file.header.provider,
@@ -135,6 +136,7 @@ async function toSidebarMember(row: {
       displayName: header.name,
       agentId: row.agentId,
       appearance: header.appearance,
+      ...(header.title ? { title: header.title } : {}),
       description: header.description,
       ...(header.nascent && { nascent: true }),
     };

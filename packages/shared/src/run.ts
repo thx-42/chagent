@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { messagesSchema } from "./chat.ts";
+import { computerStateSchema } from "./computer.ts";
+import { toolCallSchema } from "./tool.ts";
 
 export const runStatusSchema = z.enum([
   "running",
+  /** Paused until a human allows a tool call or answers a question. */
+  "waiting",
   "done",
   "error",
   "cancelled",
@@ -28,6 +32,7 @@ export const runSchema = z.object({
 
 export const threadStateSchema = messagesSchema.extend({
   runs: z.array(runSchema),
+  toolCalls: z.array(toolCallSchema),
   /** Subscribe to the workspace events after this sequence number. */
   cursor: z.number().int().nonnegative(),
 });
@@ -45,6 +50,12 @@ export const workspaceEventSchema = z.discriminatedUnion("type", [
     z.object({ ...runRef, agentMemberId: z.string(), model: z.string() }),
   ),
   eventOf("run.text", z.object({ ...runRef, delta: z.string() })),
+  eventOf("run.waiting", z.object(runRef)),
+  eventOf("tool.updated", z.object({ ...runRef, toolCallId: z.string() })),
+  eventOf(
+    "computer.updated",
+    z.object({ agentId: z.string(), state: computerStateSchema }),
+  ),
   eventOf(
     "run.finished",
     z.object({ ...ended, status: z.enum(["done", "cancelled"]) }),

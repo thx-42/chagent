@@ -2,7 +2,7 @@ import type { ThreadState, WorkspaceEvent } from "@chagent/shared";
 import { expect, test } from "vitest";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 
-const base: ThreadState = { messages: [], runs: [], cursor: 4 };
+const base: ThreadState = { messages: [], runs: [], toolCalls: [], cursor: 4 };
 const threadId = "t1";
 
 function apply(event: WorkspaceEvent, state = base) {
@@ -135,4 +135,25 @@ test("does not duplicate a run the snapshot already lists", () => {
   const listed = catchUp(base, threadId, [{ ...started, seq: 5 }]);
   const again = apply({ ...started, seq: 8 }, listed);
   expect(again.state.runs).toHaveLength(1);
+});
+
+test("pauses a run, then starts it again when it resumes", () => {
+  const started = {
+    seq: 5,
+    type: "run.started" as const,
+    payload: { runId: "r1", threadId, agentMemberId: "a1", model: "m" },
+  };
+  const running = apply(started).state;
+  const waiting = apply(
+    { seq: 6, type: "run.waiting", payload: { runId: "r1", threadId } },
+    {
+      ...running,
+      runs: running.runs.map((run) => ({ ...run, text: "Je regarde." })),
+    },
+  );
+  expect(waiting.stale).toBe(true);
+  expect(waiting.state.runs[0]).toMatchObject({ status: "waiting", text: "" });
+  const resumed = apply({ ...started, seq: 7 }, waiting.state).state;
+  expect(resumed.runs).toHaveLength(1);
+  expect(resumed.runs[0]?.status).toBe("running");
 });

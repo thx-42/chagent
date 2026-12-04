@@ -17,6 +17,7 @@ export const profileCardSchema = z.object({
   kind: z.literal("profile"),
   name: z.string().min(1).max(64),
   handle: handleSchema,
+  title: z.string().max(40).optional(),
   description: z.string().max(280),
   instructions: z.string().max(20000),
   appearance: agentAppearanceSchema,

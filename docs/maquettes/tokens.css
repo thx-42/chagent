@@ -52,11 +52,12 @@
   --s-12: 48px;
 
   --r-sm: 3px;
-  --r-md: 6px;
   --r-full: 999px;
+  /* Old names kept for the earlier mockups: one radius, no hard shadow. */
+  --r-md: var(--r-sm);
+  --shadow-hard: none;
+  --shadow-hard-sm: none;
 
-  --shadow-hard: 3px 3px 0 light-dark(#1c1a16, #4a453c);
-  --shadow-hard-sm: 2px 2px 0 light-dark(#1c1a16, #4a453c);
   --shadow-soft: 0 8px 24px -8px light-dark(rgb(28 26 22 / 0.25), rgb(0 0 0 / 0.6));
 
   --touch: 44px;

@@ -4,13 +4,11 @@ import { useState } from "react";
 import { CatStudio } from "../avatar/cat-studio.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { AgentIdentity, Field } from "./agent-identity.tsx";
+import { AgentIdentity } from "./agent-identity.tsx";
+import { SaveBar, TabPanel } from "./agent-tab-panels.tsx";
+import { type AgentTab, AgentTabStrip } from "./agent-tabs.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
-import { ModelPicker } from "./model-picker.tsx";
 import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
-
-const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
@@ -21,88 +19,25 @@ function initialForm(detail: AgentDetail): AgentForm {
   const { header } = detail.file;
   return {
     name: header.name,
-    description: header.description,
+    title: header.title ?? "",
+    // Older files could hold several lines; the profile shows one.
+    description: header.description.replace(/\s*\n\s*/g, " "),
     provider: header.provider,
     model: header.model,
     body: detail.file.body,
     appearance: header.appearance,
+    effort: header.effort ?? "",
+    effortMax: header.effortMax ?? "high",
   };
 }
 
-function AgentFormFields({
+function AgentEditForm({
   detail,
-  form,
-  update,
-  error,
-  saved,
-  pending,
-  onSubmit,
+  tab,
 }: {
   detail: AgentDetail;
-  form: AgentForm;
-  update: (patch: Partial<AgentForm>) => void;
-  error: string | undefined;
-  saved: boolean;
-  pending: boolean;
-  onSubmit: () => void;
+  tab: AgentTab;
 }) {
-  return (
-    <div className="flex flex-col gap-4">
-      <Field
-        id="agent-edit-name"
-        label="Nom"
-        value={form.name}
-        onChange={(name) => update({ name })}
-        maxLength={64}
-      />
-      <Field
-        id="agent-edit-description"
-        label="Description"
-        value={form.description}
-        onChange={(description) => update({ description })}
-        maxLength={280}
-      />
-      <CatStudio
-        seed={detail.file.header.handle}
-        kind="agent"
-        appearance={form.appearance}
-        onChange={(appearance) => update({ appearance })}
-      />
-      <ModelPicker
-        workspaceId={detail.workspaceId}
-        provider={form.provider}
-        model={form.model}
-        onChange={update}
-      />
-      <label htmlFor="agent-edit-body" className={fieldClass}>
-        Corps du fichier .md
-        <textarea
-          id="agent-edit-body"
-          value={form.body}
-          onChange={(event) => update({ body: event.target.value })}
-          maxLength={20000}
-          rows={12}
-          className="w-full rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        />
-      </label>
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {saved ? (
-        <p role="status" className="text-sm text-accent">
-          Modifications enregistrées.
-        </p>
-      ) : null}
-      <Button onClick={onSubmit} disabled={pending} className="self-start">
-        {pending ? "Enregistrement…" : "Enregistrer"}
-      </Button>
-    </div>
-  );
-}
-
-function AgentEditForm({ detail }: { detail: AgentDetail }) {
   const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
@@ -121,7 +56,9 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
     setSaved(false);
     const parsed = parseUpdate(buildUpdateInput(form));
     if (!parsed.success) {
-      setError("Vérifiez le nom, le fournisseur, le modèle et l’apparence.");
+      setError(
+        "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
+      );
       return;
     }
     try {
@@ -150,26 +87,45 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-4">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 p-4 lg:p-6">
       <AgentIdentity
         detail={detail}
         onSendDm={() => void sendDm()}
         sending={openDm.isPending}
       />
-      <AgentFormFields
-        detail={detail}
-        form={form}
-        update={update}
-        error={error}
-        saved={saved}
-        pending={mutation.isPending}
-        onSubmit={() => void submit()}
-      />
+      <AgentTabStrip agentId={detail.id} tab={tab} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <TabPanel tab={tab} detail={detail} form={form} update={update} />
+          {tab === "ordinateur" ? null : (
+            <SaveBar
+              error={error}
+              saved={saved}
+              pending={mutation.isPending}
+              onSubmit={() => void submit()}
+            />
+          )}
+        </div>
+        <div className="lg:sticky lg:top-4">
+          <CatStudio
+            seed={detail.file.header.handle}
+            kind="agent"
+            appearance={form.appearance}
+            onChange={(appearance) => update({ appearance })}
+          />
+        </div>
+      </div>
     </section>
   );
 }
 
-export function AgentEditPage({ agentId }: { agentId: string }) {
+export function AgentEditPage({
+  agentId,
+  tab,
+}: {
+  agentId: string;
+  tab: AgentTab;
+}) {
   const query = useAgent(agentId);
   if (query.isPending) {
     return <p className="p-6 text-center text-sm text-muted">Chargement…</p>;
@@ -181,5 +137,5 @@ export function AgentEditPage({ agentId }: { agentId: string }) {
       </p>
     );
   }
-  return <AgentEditForm detail={query.data} />;
+  return <AgentEditForm detail={query.data} tab={tab} />;
 }

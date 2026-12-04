@@ -49,7 +49,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   - On s'annonce comme `chagent` (`clientInfo`) ; on ne lit **jamais** les fichiers de jetons des CLI.
 - **Raison** : les adaptateurs ACP de Claude et Codex (renommés `@agentclientprotocol/claude-agent-acp`
   et `codex-acp`, les anciens paquets `@zed-industries/*` sont dépréciés) ne donnent ni la connexion,
-  ni les quotas, ni la voix. Une différence avec OpenBot : chez nous ces CLI tournent dans un computer.
+  ni les quotas, ni la voix. Une différence avec OpenBot : leurs outils intégrés sont coupés au profit des nôtres (D-036).
 - **Point de vigilance (Claude)** : la doc d'Anthropic autorise un utilisateur à se connecter avec son
   propre abonnement au binaire Claude Code non modifié, mais interdit aux développeurs tiers d'offrir
   la connexion claude.ai dans leurs produits et leur demande une clé API, y compris avec l'Agent SDK.
@@ -262,3 +262,77 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-032 · Silhouette fine et anguleuse (2026-12-04)
 - **Contexte** : vu dans l'interface, le chat de D-031 paraissait trop rond à Teo.
 - **Décision** (Teo) : variante A de `docs/maquettes/chat-angles.html` ; grille et aplats inchangés.
+
+## D-033 · Permissions du computer : accès complet par défaut (2026-12-04, tranche 2)
+- **Contexte** : Teo renvoie à OpenBot, qui offre « Workspace only », « Ask first » et
+  « Full access », avec l'accès complet et l'approbation automatique par défaut.
+- **Décision** : par agent, « Accès complet » (défaut) ou « Demander ». Chez nous le computer
+  isolé joue le rôle de la limite « workspace ».
+- **Conséquence** : un agent trompé par un contenu lu peut tout faire sur son computer, sessions
+  ouvertes comprises, sans demander.
+
+## D-034 · Écran par noVNC, pas la pile d'OpenBot (2026-12-04, tranche 2)
+- **Contexte** : OpenBot diffuse le bureau avec Sunshine et Moonlight Web (WebRTC) et son
+  navigateur par le screencast de Chromium. Sunshine est sous GPL, interdite ici.
+- **Décision** : `x11vnc` et `@novnc/novnc` ; MPL-2.0 acceptée pour ce paquet, utilisé tel quel.
+  Le bureau reprend ses paquets (`xvfb`, `openbox`, `lxterminal`, `pcmanfm`).
+
+## D-035 · Chromium dans l'image du computer (2026-12-04, tranche 2)
+- **Décision** (Teo) : inclus dès la tranche 2, pour la prise de main puis pour que les agents
+  agissent sur le web (tranche 4).
+
+## D-036 · La boucle et les identifiants restent dans le serveur (2026-12-04)
+- **Contexte** : il était prévu de lancer les CLI d'abonnement dans le computer (D-010).
+- **Décision** (Teo) : toute la logique d'un agent (boucle, appels au fournisseur, connexions des
+  CLI) tourne dans le serveur ; le computer n'est qu'un outil pour agir sur sa machine.
+- **Raison** : un agent ne peut ni lire ni faire fuiter ses jetons, même en accès complet.
+- **Conséquences** : les outils intégrés des CLI doivent être coupés, sinon leurs commandes
+  s'exécuteraient dans le conteneur de chagent, à côté de la base et de `vault.key`. Claude Agent
+  SDK le permet (liste d'outils et serveur MCP en processus) ; pour `codex app-server`, à vérifier
+  en tranche 3. Chaque CLI lancé pèse sur la mémoire du serveur.
+
+## D-037 · Les CLI d'abonnement, à la manière d'OpenBot (2026-12-04, pour la tranche 3)
+- **Contexte** : lecture de la doc d'architecture d'OpenBot (`providers.md`, `agents.md`,
+  `structure.md`, `workspace-sandbox.ts`).
+- **Ce que fait OpenBot** : les CLI tournent comme processus enfants de son backend, chacun dans
+  son groupe de processus (tué avec le CLI). Leurs connexions restent dans leurs dossiers
+  (`~/.claude`, `~/.codex`), qu'OpenBot ne lit pas. Leurs commandes s'exécutent sur la machine
+  hôte, dans le dossier de l'agent ; « Workspace only » les enferme (bubblewrap, bac à sable de
+  Codex), « Full access » non : un agent en accès complet peut donc lire ces connexions. La base
+  fait foi ; chaque fil garde l'identifiant de session du CLI. Une session sans tour est déchargée
+  (Claude et ACP après inactivité, Codex 5 min après le dernier tour) puis reprise au tour suivant,
+  sauf si une approbation ou une question attend. Un redémarrage pendant un tour le marque
+  interrompu ; le message suivant reprend la session du CLI, ou, si elle est perdue, en ouvre une
+  neuve avec un résumé des derniers messages (32 000 caractères au plus) et des outils pour relire
+  l'historique.
+- **Ce qu'on reprend** : processus dans le serveur, groupes de processus, identifiant de session par
+  fil, déchargement après inactivité et reprise, résumé si la session est perdue.
+- **Ce qui change chez nous** (D-036) : les connexions vivent dans le volume du serveur, jamais dans
+  un computer ; les outils intégrés des CLI sont coupés, et ils reçoivent nos outils (terminal,
+  fichiers, `ask_user`) par MCP, qui agissent dans le computer. Plus strict qu'OpenBot.
+- **À vérifier en tranche 3** : couper le shell de `codex app-server` (OpenBot ne le fait pas).
+
+
+## D-038 · Noms de modèles lisibles et logos des fournisseurs (2026-12-04)
+
+- **Choix** : `prettyModel()` écrit l'identifiant comme on le lit (`deepseek-v4.1-flash` →
+  « DeepSeek v4.1 Flash »), et `ModelLabel` y ajoute le logo du fournisseur. L'identifiant exact
+  reste au survol et dans les données.
+- **Logos** : `@lobehub/icons-static-svg` (MIT, maintenu, sans dépendance, un SVG par marque).
+  Seuls les logos importés entrent dans le build, servis comme fichiers (`?no-inline`) car la CSP
+  interdit les images `data:`. Les logos d'une seule couleur prennent la couleur du texte, pour
+  rester lisibles dans les deux thèmes.
+- **Rejeté** : `@lobehub/icons` (composants React), qui exige `@lobehub/ui` et `lucide-react`.
+
+## D-039 · Effort de réflexion par agent, fixe ou automatique (2026-12-04)
+
+- **Choix** : un réglage par agent, dans sa zone de pouvoir : « Par défaut du modèle » (rien
+  n'est envoyé), un niveau fixe (faible, moyen, élevé, très élevé), ou **Auto** avec un plafond.
+  Il passe par l'option `reasoning` du Vercel AI SDK, que chaque fournisseur traduit (`reasoning_effort`
+  pour les API compatibles OpenAI).
+- **Auto** : chagent choisit à chaque étape, par une règle simple et lisible : faible après le
+  résultat d'un outil ou pour une demande courte, moyen pour une demande de plusieurs lignes,
+  élevé pour une longue demande, du code ou une demande d'analyse, de plan ou de débogage ;
+  jamais au-dessus du plafond (élevé par défaut).
+- **Limite** : certains modèles ignorent ou refusent ce paramètre ; s'il est refusé, le tour
+  échoue avec l'erreur du fournisseur, et on repasse l'agent sur « Par défaut du modèle ».

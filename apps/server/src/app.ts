@@ -25,6 +25,7 @@ export function createApp({
   webDir,
   api,
   logger,
+  mount,
 }: {
   auth: Auth;
   setup: Setup;
@@ -32,6 +33,8 @@ export function createApp({
   webDir?: string;
   api?: ApiDeps;
   logger?: Logger;
+  /** Routes outside the session check, such as the spawner's socket. */
+  mount?: (app: Hono) => void;
 }) {
   const app = new Hono();
   app.onError(errorHandler(logger));
@@ -45,6 +48,7 @@ export function createApp({
     ),
   );
   app.route("/", setupRoutes(setup));
+  mount?.(app);
   // Mounted last: its session check applies to every remaining /api route.
   if (api) app.route("/api", apiRoutes(api));
   if (webDir) app.route("/", webRoutes(webDir));

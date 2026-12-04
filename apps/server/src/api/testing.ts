@@ -11,6 +11,7 @@ import {
   registerPasskey,
 } from "../auth/testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
+import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -24,8 +25,10 @@ export const testOrigin = "https://chagent.example.test";
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
+  computers,
 }: {
   modelFactory?: ModelFactory;
+  computers?: ComputerAccess;
 } = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
@@ -39,7 +42,13 @@ export async function createSignedInApp({
   });
   const registry = createSecretRegistry();
   const vault = createVault({ db, key: randomBytes(32), registry });
-  const runs = createRunService({ db, vault, registry, modelFactory });
+  const runs = createRunService({
+    db,
+    vault,
+    registry,
+    modelFactory,
+    computers,
+  });
   const app = createApp({
     auth,
     setup,

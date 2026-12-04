@@ -2,6 +2,7 @@ import {
   messageSchema,
   runStartedSchema,
   type ThreadState,
+  type ToolDecision,
   threadStateSchema,
   type WorkspaceEvent,
   workspaceEventSchema,
@@ -40,6 +41,9 @@ function useWorkspaceEvents(
       const event = workspaceEventSchema.safeParse(JSON.parse(message.data));
       if (!event.success) return;
       receivedRef.current.push(event.data);
+      if (event.data.type === "computer.updated") {
+        void queryClient.invalidateQueries({ queryKey: ["computer"] });
+      }
       const current = queryClient.getQueryData<ThreadState>(key);
       if (current === undefined) return;
       const result = applyEvent(current, threadId, event.data);
@@ -110,6 +114,16 @@ export function useThread(workspaceId: string, threadId: string) {
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
 
+  async function decide(
+    toolCallId: string,
+    decision: ToolDecision["decision"],
+  ): Promise<void> {
+    await api(`/api/tool-calls/${encoded(toolCallId)}/decision`, okSchema, {
+      body: { decision },
+    });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+
   async function cancel(runId: string): Promise<void> {
     await api(`/api/runs/${encoded(runId)}/cancel`, okSchema, { body: {} });
   }
@@ -129,5 +143,6 @@ export function useThread(workspaceId: string, threadId: string) {
     post,
     cancel,
     retry,
+    decide,
   };
 }

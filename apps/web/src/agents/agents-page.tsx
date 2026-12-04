@@ -5,8 +5,8 @@ import { useState } from "react";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
+import { ModelLabel } from "../models/model-label.tsx";
 import { useMe } from "../onboarding/queries.ts";
-import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { filterAgents } from "./filter.ts";
@@ -25,7 +25,7 @@ function AgentCard({
 }) {
   return (
     <li>
-      <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4 shadow-hard">
+      <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4">
         <Link
           to="/agents/$agentId"
           params={{ agentId: agent.id }}
@@ -46,7 +46,10 @@ function AgentCard({
               {workspaceName}
             </span>
           </span>
-          <Badge>{agent.model}</Badge>
+          <ModelLabel
+            model={agent.model}
+            className="flex-none text-xs text-muted"
+          />
         </Link>
         <Button
           variant="secondary"

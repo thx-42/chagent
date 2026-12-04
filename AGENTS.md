@@ -111,7 +111,8 @@ Le disque est limité : **chaque agent nettoie ce qu'il crée dès que ça ne se
 - Fichiers temporaires des tests : dossiers créés par `fs.mkdtemp` sous `os.tmpdir()`, supprimés
   dans `afterEach`/`afterAll`. Rien d'écrit dans le dépôt par un test.
 - Worktrees supprimés après fusion ; `git worktree prune` en cas de doute.
-- Docker : une seule image `chagent`, étapes multiples, base `node:26-slim`, objectif < 300 Mo.
+- Docker : deux images. `chagent` (serveur et `spawner`, étapes multiples, base `node:26-slim`,
+  objectif < 300 Mo) et `chagent-computer` (le bureau des agents, Chromium compris).
   Après un build : `docker image prune -f` ; cache de build limité
   (`docker builder prune -f --keep-storage 2gb`).
 - `pnpm clean` supprime tout ce qui se régénère (`dist/`, `coverage/`, caches Vite et Vitest,

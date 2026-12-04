@@ -7,7 +7,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 |---|---|---|
 | 0 | **Cadrage** : recherche, normes, charpente, maquette de la tranche 1 | ✅ |
 | 1 | **Parler à un agent** : `docker compose up`, compte par passkey, un workspace, un agent `.md` né dans un chat et habillé au studio, un salon, chat en streaming avec une clé API (OpenCode Go ou DeepSeek), plusieurs fils | ✅ |
-| 2 | **Un computer** : spawner, conteneur avec bash et fichiers, écran en direct (noVNC), prise de main ; outils de l'agent, `authorize()` avec cartes d'approbation, `ask_user` | ⬜ |
+| 2 | **Un computer** : spawner, conteneur avec bash et fichiers, écran en direct (noVNC), prise de main ; outils de l'agent, `authorize()` avec cartes d'approbation, `ask_user` | ✅ |
 | 3 | **Mes abonnements** : Claude (Claude Agent SDK) et Codex (`codex app-server`) dans le computer, connexion par leur propre login, quotas ; puis Gemini, OpenCode, Kimi, Copilot en ACP | ⬜ |
 | 4 | **MCP et navigateur** : client MCP (stdio, HTTP, OAuth), Playwright MCP dans le computer | ⬜ |
 | 5 | **Proactivité** : déclencheurs, heartbeat, mails IMAP en quarantaine, **scénario TDAC de bout en bout** | ⬜ |
@@ -19,5 +19,6 @@ chaque écran sera retravaillé quand sa tranche arrivera.
 
 **Changement par rapport au prompt de départ** : le computer passe avant les abonnements
 (décision D-010). Claude Code et Codex sont des agents qui agissent sur un shell et des fichiers :
-ils doivent tourner dans un computer isolé, pas dans le serveur. Les permissions et `ask_user`
+leurs commandes doivent s'exécuter dans un computer isolé ; leur boucle et leurs identifiants restent
+dans le serveur (D-036). Les permissions et `ask_user`
 arrivent avec le computer, car c'est là que l'agent reçoit ses premiers outils.

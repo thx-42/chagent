@@ -5,6 +5,7 @@ import { createAuth } from "./auth/auth.ts";
 import { tokenLink } from "./auth/links.ts";
 import { createSetup } from "./auth/setup.ts";
 import { issueToken } from "./auth/setup-token.ts";
+import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
@@ -20,9 +21,8 @@ const registry = createSecretRegistry();
 const logger = createLogger({ registry });
 
 try {
-  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = parseEnv(
-    process.env,
-  );
+  const env = parseEnv(process.env);
+  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -32,29 +32,49 @@ try {
     key: await loadVaultKey({ vaultKey, dataDir }),
     registry,
   });
+  const setup = createSetup(db);
+  const auth = createAuth({ db, origin, secret, registration: setup.gate });
+  const spawner =
+    env.spawnerTokenFile === undefined
+      ? undefined
+      : await startComputers({
+          auth,
+          db,
+          tokenFile: env.spawnerTokenFile,
+          notify: (workspaceId) => runs.signals.notify(workspaceId),
+          logger,
+        });
   const runs = createRunService({
     db,
     vault,
     registry,
     logger,
     modelFactory: openAiCompatibleModel,
+    computers: spawner?.computers.access,
   });
   runs.recover();
-  const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret, registration: setup.gate });
   if (!setup.isInstalled()) {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
     logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);
   }
-  serve(
+  const server = serve(
     {
       fetch: createApp({
         auth,
         setup,
         trustProxy,
         ...(webDir && { webDir }),
-        api: { auth, db, origin, dataDir, vault, runs },
+        api: {
+          auth,
+          db,
+          origin,
+          dataDir,
+          vault,
+          runs,
+          computers: spawner?.computers,
+        },
         logger,
+        ...(spawner && { mount: spawner.mount }),
       }).fetch,
       hostname: listen.host,
       port: listen.port,
@@ -62,7 +82,9 @@ try {
     (info) => {
       logger.info({ host: info.address, port: info.port }, "Serveur en écoute");
     },
-  ).on("error", (error) => {
+  );
+  spawner?.inject(server);
+  server.on("error", (error) => {
     logger.error(
       { err: error },
       "Vérifiez que l’adresse et le port d’écoute sont disponibles.",

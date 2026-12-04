@@ -21,12 +21,15 @@ export function CatAvatar({
   appearance,
   size = 24,
   writing = false,
+  still = false,
 }: {
   seed: string;
   kind: CatKind;
   appearance?: AgentAppearance;
   size?: number;
   writing?: boolean;
+  /** No blinking: for the many small previews of a picker. */
+  still?: boolean;
 }) {
   const drawing = drawCat(appearance ?? defaultAppearance(seed, kind));
   const periods = catPeriods(seed);
@@ -39,7 +42,9 @@ export function CatAvatar({
 
   return (
     <svg
-      className={writing ? "cat is-writing" : "cat"}
+      className={["cat", writing && "is-writing", still && "is-still"]
+        .filter(Boolean)
+        .join(" ")}
       style={style}
       xmlns="http://www.w3.org/2000/svg"
       width={size}

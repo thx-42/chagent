@@ -1,6 +1,9 @@
 import {
   type AgentAppearance,
+  type AgentHeader,
   type AppearanceChange,
+  agentTaglineSchema,
+  agentTitleSchema,
   appearanceChangeSchema,
   type Card,
   cardSchema,
@@ -11,11 +14,17 @@ import {
   catNeckwear,
   catPatterns,
   catTones,
+  computerToolNames,
   handleSchema,
 } from "@chagent/shared";
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import {
+  computerToolDescriptions,
+  computerToolInputs,
+  isComputerTool,
+} from "./computer-tools.ts";
 
 const degrees = z.number().int().min(0).max(359);
 
@@ -46,7 +55,14 @@ const proposeInput = z.object({
   handle: handleSchema.describe(
     "Identifiant : minuscules, chiffres ou tirets bas, commence par une lettre",
   ),
-  description: z.string().max(280),
+  title: agentTitleSchema
+    .optional()
+    .describe(
+      "Ton rôle en quelques mots, affiché sous ton nom : « Assistant voyages »",
+    ),
+  description: agentTaglineSchema.describe(
+    "Ce que tu fais, en une ligne, affiché sur ton profil",
+  ),
   instructions: z
     .string()
     .max(20000)
@@ -54,6 +70,18 @@ const proposeInput = z.object({
       "Ton fichier en Markdown, à la deuxième personne : rôle, personnalité, ce que tu sais de l’humain",
     ),
   appearance: lookInput.optional(),
+});
+
+export const askUserInput = z.object({
+  question: z.string().min(1).max(500),
+  options: z
+    .array(z.string().min(1).max(80))
+    .max(12)
+    .optional()
+    .describe(
+      "Réponses à cocher, si la question en a ; l’humain peut aussi écrire",
+    ),
+  multiple: z.boolean().optional(),
 });
 
 const names = ["ask_choices", "propose_profile"] as const;
@@ -72,6 +100,39 @@ export const agentTools: ToolSet = {
     inputSchema: proposeInput,
   },
 };
+
+const askUser = {
+  description:
+    "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
+  inputSchema: askUserInput,
+};
+
+function computerTools(): ToolSet {
+  return Object.fromEntries(
+    computerToolNames.map((name) => [
+      name,
+      {
+        description: computerToolDescriptions[name],
+        inputSchema: computerToolInputs[name],
+      },
+    ]),
+  );
+}
+
+/** The tools an agent gets: its computer's only when it has one. */
+export function toolsFor(header: AgentHeader, computersOnline: boolean) {
+  const withComputer = header.computer === true && computersOnline;
+  return {
+    ...agentTools,
+    ask_user: askUser,
+    ...(withComputer ? computerTools() : {}),
+  } satisfies ToolSet;
+}
+
+/** Tools whose call pauses or continues the run, instead of ending it. */
+export function runsInLoop(name: string): boolean {
+  return name === "ask_user" || isComputerTool(name);
+}
 
 const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",

@@ -1,35 +1,35 @@
 import type { AgentSummary, SidebarMember } from "@chagent/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useComputer } from "../computer/queries.ts";
+import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
+import { ModelLabel } from "../models/model-label.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
-function InfoSection({ title, children }: { title: string; children: string }) {
+function InfoSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="mt-2 w-full text-left">
+    <div className="min-w-0 text-left">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
         {title}
       </h3>
-      <p className="mt-1 text-sm">{children}</p>
+      <div className="mt-1 text-sm">{children}</div>
     </div>
   );
 }
 
-function ProfileContent({
-  member,
-  agent,
-  workspaceName,
-  canSendDm,
-  pending,
-  error,
-  onSendDm,
-  onClose,
-}: {
+type ContentProps = {
   member: SidebarMember;
   agent: AgentSummary | undefined;
   workspaceName: string | undefined;
@@ -37,17 +37,22 @@ function ProfileContent({
   pending: boolean;
   error: string | undefined;
   onSendDm: () => void;
+  /** Opens the agent's screen, when it has a computer. */
+  onScreen: (() => void) | undefined;
   onClose: () => void;
-}) {
+};
+
+/** Name, role and handle beside the avatar, as on Discord. */
+function Identity({ member, agent, workspaceName }: ContentProps) {
   const isAgent = member.kind === "agent";
   return (
-    <div className="-mt-10 flex flex-col items-center gap-2 px-4 pb-4 text-center">
-      <span className="grid size-20 place-items-center rounded-full border border-line bg-surface">
-        <MemberAvatar member={member} size={64} />
-      </span>
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
       <h2 className="text-xl font-semibold">{member.displayName}</h2>
+      {member.title ? (
+        <p className="text-sm font-medium text-accent">{member.title}</p>
+      ) : null}
       <p className="font-mono text-sm text-muted">@{member.handle}</p>
-      <div className="flex flex-wrap items-center justify-center gap-1">
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
         <Badge variant={isAgent ? "agent" : "human"}>
           {isAgent ? "AGENT" : "HUMAIN"}
         </Badge>
@@ -58,43 +63,85 @@ function ProfileContent({
           <Badge>{agent.provider}</Badge>
         ) : null}
       </div>
-      <InfoSection title="À propos">
-        {member.description === undefined || member.description === ""
-          ? "Aucune description pour l’instant."
-          : member.description}
-      </InfoSection>
-      {isAgent ? (
-        <>
-          <InfoSection title="Modèle">{agent?.model ?? "—"}</InfoSection>
-          <InfoSection title="Fichier">{`${member.handle}.md`}</InfoSection>
-        </>
-      ) : null}
-      <p className="mt-2 font-mono text-xs uppercase tracking-wide text-muted">
-        Membre
-      </p>
+    </div>
+  );
+}
+
+function Actions({
+  member,
+  canSendDm,
+  pending,
+  onSendDm,
+  onScreen,
+  onClose,
+}: ContentProps) {
+  return (
+    <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:pt-4">
       {canSendDm ? (
-        <Button className="w-full" disabled={pending} onClick={onSendDm}>
+        <Button disabled={pending} onClick={onSendDm}>
           {pending ? "Ouverture…" : "Envoyer un message"}
         </Button>
       ) : null}
-      {isAgent && member.agentId !== undefined ? (
+      {onScreen === undefined ? null : (
+        <Button variant="secondary" onClick={onScreen}>
+          Voir son écran
+        </Button>
+      )}
+      {member.kind === "agent" && member.agentId !== undefined ? (
         <Link
           to="/agents/$agentId"
           params={{ agentId: member.agentId }}
-          className="text-sm font-semibold text-accent underline"
+          className="inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-sunken"
           onClick={onClose}
         >
           Modifier
         </Link>
       ) : null}
+    </div>
+  );
+}
+
+function ProfileContent(props: ContentProps) {
+  const { member, agent, error, onClose } = props;
+  const isAgent = member.kind === "agent";
+  return (
+    <div className="relative flex flex-col gap-4 px-5 pb-5">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Fermer"
+        className="absolute -top-[4.5rem] right-2"
+        onClick={onClose}
+      >
+        ×
+      </Button>
+      <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
+        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-surface">
+          <MemberAvatar member={member} size={64} />
+        </span>
+        <Identity {...props} />
+        <Actions {...props} />
+      </div>
+      <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <InfoSection title="À propos">
+          {member.description === undefined || member.description === ""
+            ? "Aucune description pour l’instant."
+            : member.description}
+        </InfoSection>
+        {isAgent ? (
+          <>
+            <InfoSection title="Modèle">
+              {agent === undefined ? "—" : <ModelLabel model={agent.model} />}
+            </InfoSection>
+            <InfoSection title="Fichier">{`${member.handle}.md`}</InfoSection>
+          </>
+        ) : null}
+      </div>
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       )}
-      <Button variant="secondary" className="w-full" onClick={onClose}>
-        Fermer
-      </Button>
     </div>
   );
 }
@@ -139,6 +186,8 @@ export function ProfileCard({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const agentId = member.agentId;
+  const computer = useComputer(agentId).data;
+  const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
   const me = useMe();
   const agents = useAgents();
@@ -162,29 +211,43 @@ export function ProfileCard({
       ref={dialogRef}
       onClose={onClose}
       aria-label={`Profil de ${member.displayName}`}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ink shadow-hard backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
+      className={`m-auto ${screen && agentId ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(46rem,calc(100vw-2rem))]"} rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none`}
     >
-      <div
-        aria-hidden="true"
-        className="h-20 rounded-t-xl border-b border-line bg-accent-soft max-md:rounded-none"
-        style={bannerStyle}
-      />
-      <ProfileContent
-        member={member}
-        agent={agent}
-        workspaceName={workspaceName}
-        canSendDm={
-          member.kind === "agent" &&
-          agentId !== undefined &&
-          workspaceId !== undefined
-        }
-        pending={pending}
-        error={error}
-        onSendDm={() => {
-          if (agentId !== undefined) void sendDm(agentId);
-        }}
-        onClose={onClose}
-      />
+      {screen && agentId !== undefined ? (
+        <ScreenPanel
+          agentId={agentId}
+          agentName={member.displayName}
+          onClose={() => setScreen(false)}
+          className="w-full"
+        />
+      ) : (
+        <>
+          <div
+            aria-hidden="true"
+            className="h-20 rounded-t-md border-b border-line bg-accent-soft max-md:rounded-none"
+            style={bannerStyle}
+          />
+          <ProfileContent
+            member={member}
+            agent={agent}
+            workspaceName={workspaceName}
+            canSendDm={
+              member.kind === "agent" &&
+              agentId !== undefined &&
+              workspaceId !== undefined
+            }
+            pending={pending}
+            error={error}
+            onSendDm={() => {
+              if (agentId !== undefined) void sendDm(agentId);
+            }}
+            onScreen={
+              computer?.enabled === true ? () => setScreen(true) : undefined
+            }
+            onClose={onClose}
+          />
+        </>
+      )}
     </dialog>
   );
 }

@@ -54,6 +54,11 @@
   }
 }
 
+.is-still .cat-eyes,
+.is-still .cat-ear {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cat-eyes,
   .cat-ear,

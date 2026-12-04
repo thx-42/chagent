@@ -52,11 +52,8 @@
   --s-12: 48px;
 
   --r-sm: 3px;
-  --r-md: 6px;
   --r-full: 999px;
 
-  --shadow-hard: 3px 3px 0 light-dark(#1c1a16, #4a453c);
-  --shadow-hard-sm: 2px 2px 0 light-dark(#1c1a16, #4a453c);
   --shadow-soft: 0 8px 24px -8px
     light-dark(rgb(28 26 22 / 0.25), rgb(0 0 0 / 0.6));
 

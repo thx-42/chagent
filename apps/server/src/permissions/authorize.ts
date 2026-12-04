@@ -1,4 +1,12 @@
-export type AgentAction = "choices.ask" | "profile.propose";
+import type { AgentHeader } from "@chagent/shared";
+
+export type AgentAction =
+  | "choices.ask"
+  | "profile.propose"
+  | "user.ask"
+  | "computer.read"
+  | "computer.write"
+  | "computer.exec";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -7,19 +15,36 @@ export type PermissionRequest = {
   action: string;
   /** The member the action is about. */
   targetMemberId: string;
+  /** The power zone of the acting agent, as its file says. */
+  powers?: Pick<AgentHeader, "computer" | "access"> | undefined;
 };
 
+/** Actions that change nothing: always allowed on oneself. */
 const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
+  "user.ask",
+  "computer.read",
+] satisfies AgentAction[];
+
+/** Actions that change the agent's computer. */
+const changing: readonly string[] = [
+  "computer.write",
+  "computer.exec",
 ] satisfies AgentAction[];
 
 /**
  * The single permission check: every action of an agent goes through here.
- * For now an agent may only show choices and propose its own identity, neither
- * of which changes anything. All the rest is refused.
+ * An agent acts only on itself. Its computer, if it has one, is open to it in
+ * full access, or asks a human first when the agent is set to "ask". All the
+ * rest is refused.
  */
 export function authorize(request: PermissionRequest): Verdict {
-  const own = request.actorMemberId === request.targetMemberId;
-  return own && harmless.includes(request.action) ? "allow" : "deny";
+  if (request.actorMemberId !== request.targetMemberId) return "deny";
+  const { action, powers } = request;
+  const computerAction = action.startsWith("computer.");
+  if (computerAction && powers?.computer !== true) return "deny";
+  if (harmless.includes(action)) return "allow";
+  if (!changing.includes(action)) return "deny";
+  return powers?.access === "ask" ? "ask" : "allow";
 }

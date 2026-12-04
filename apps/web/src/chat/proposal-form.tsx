@@ -117,7 +117,7 @@ export function ProposalForm({
     <form
       onSubmit={submit}
       aria-label="Profil proposé"
-      className="mt-2 flex max-w-xl flex-col gap-3 rounded-md border border-ink bg-surface p-3 shadow-hard"
+      className="mt-2 flex max-w-xl flex-col gap-3 rounded-md border border-line bg-surface p-3"
     >
       <Field label="Pseudo" value={name} onChange={setName} />
       <Field

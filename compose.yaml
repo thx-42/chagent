@@ -7,9 +7,50 @@ services:
       - "127.0.0.1:8787:8787"
     volumes:
       - chagent-data:/data
+      - spawner-token:/run/chagent-spawner
     environment:
       CHAGENT_ORIGIN: ${CHAGENT_ORIGIN:-http://localhost:8787}
       CHAGENT_TRUST_PROXY: ${CHAGENT_TRUST_PROXY:-none}
+      CHAGENT_SPAWNER_TOKEN_FILE: /run/chagent-spawner/token
+
+  # The only process that talks to Docker: it creates the agents' computers.
+  spawner:
+    image: chagent
+    restart: unless-stopped
+    command: ["node", "apps/spawner/src/main.ts"]
+    # The Docker socket is root's: whoever holds it controls the host's Docker.
+    user: root
+    depends_on:
+      - chagent
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - spawner-token:/run/chagent-spawner:ro
+    environment:
+      CHAGENT_SPAWNER_URL: ws://chagent:8787/spawner
+      CHAGENT_SPAWNER_TOKEN_FILE: /run/chagent-spawner/token
+      CHAGENT_COMPUTER_IMAGE: chagent-computer
+      CHAGENT_COMPUTER_NETWORK: chagent-computers
+    healthcheck:
+      disable: true
+    # It reaches the computers' screens on their own network.
+    networks:
+      - default
+      - computers
+
+  # Builds the computers' image; the service itself exits at once.
+  computer-image:
+    image: chagent-computer
+    build: docker/computer
+    entrypoint: ["true"]
+    restart: "no"
+    healthcheck:
+      disable: true
 
 volumes:
   chagent-data:
+  spawner-token:
+
+networks:
+  # The computers' network: internet, but neither chagent nor the spawner.
+  computers:
+    name: chagent-computers

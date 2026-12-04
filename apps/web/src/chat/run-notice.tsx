@@ -19,7 +19,7 @@ export function RunNotice({
   retryable: boolean;
   onRetry: (runId: string) => Promise<void>;
 }) {
-  if (run.status === "running" || run.status === "done") return null;
+  if (["running", "waiting", "done"].includes(run.status)) return null;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2 border-l-2 border-warn bg-bg px-2 py-1 text-sm">
       <span>{interruption(run)}</span>

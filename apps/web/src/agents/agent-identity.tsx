@@ -1,9 +1,9 @@
 import type { AgentDetail } from "@chagent/shared";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
-import { Badge } from "../ui/badge.tsx";
+import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { appearanceLabel, SEND_DM_LABEL } from "./labels.ts";
+import { SEND_DM_LABEL } from "./labels.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
@@ -29,11 +29,11 @@ export function AgentIdentity({
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-xl font-bold">{header.name}</h1>
         <p className="font-mono text-xs text-muted">@{header.handle}</p>
-        <p className="text-xs text-muted">
-          {appearanceLabel(header.appearance)}
-        </p>
+        {header.title ? (
+          <p className="text-sm font-medium text-accent">{header.title}</p>
+        ) : null}
       </div>
-      <Badge variant="agent">{header.model}</Badge>
+      <ModelLabel model={header.model} className="text-sm font-medium" />
       <Button variant="secondary" disabled={sending} onClick={onSendDm}>
         {sending ? "Ouverture…" : SEND_DM_LABEL}
       </Button>

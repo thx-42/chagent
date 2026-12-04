@@ -1,21 +1,23 @@
+import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
   type Card,
   providerPresetSchema,
   type RunUsage,
 } from "@chagent/shared";
-import { streamText } from "ai";
+import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
+import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
+import { effortFor } from "./effort.ts";
 import { appendEvent } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
-import { buildPrompt } from "./prompt.ts";
-import { agentTools, cardFromCall } from "./tools.ts";
+import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 
 export type Job = {
   runId: string;
@@ -26,6 +28,8 @@ export type Job = {
 
 export type ExecuteDeps = {
   db: Database;
+  /** Absent when no spawner is configured: agents then have no computer. */
+  computers?: ComputerAccess | undefined;
   vault: ReturnType<typeof createVault>;
   modelFactory: ModelFactory;
   notify(workspaceId: string): void;
@@ -33,7 +37,7 @@ export type ExecuteDeps = {
 
 const flushMs = 80;
 
-function agentFileOf(db: Database, agentMemberId: string): string {
+export function agentFileOf(db: Database, agentMemberId: string): string {
   const row = db
     .select({ filePath: agent.filePath })
     .from(member)
@@ -45,7 +49,7 @@ function agentFileOf(db: Database, agentMemberId: string): string {
 }
 
 /** Reads the agent file at each run, so edits apply to the next answer. */
-async function prepare(deps: ExecuteDeps, job: Job) {
+export async function prepare(deps: ExecuteDeps, job: Job) {
   const { db, vault, modelFactory } = deps;
   const file = await readAgentFile(agentFileOf(db, job.agentMemberId));
   const { provider: providerName, model: modelId } = file.header;
@@ -87,12 +91,11 @@ async function prepare(deps: ExecuteDeps, job: Job) {
       job.threadId,
     ),
   });
-  const prompt = buildPrompt(db, { threadId, agentMemberId, file });
-  return { model, prompt, appearance: file.header.appearance };
+  return { model, file };
 }
 
 /** Groups the text deltas, so the journal gets a few events per second. */
-function createTextWriter(deps: ExecuteDeps, job: Job) {
+export function createTextWriter(deps: ExecuteDeps, job: Job) {
   let pending = "";
   let writtenAt = 0;
   function flush(): void {
@@ -115,9 +118,19 @@ function createTextWriter(deps: ExecuteDeps, job: Job) {
   };
 }
 
-export type Answer = {
+export type ToolRequest = {
+  toolCallId: string;
+  toolName: string;
+  input: unknown;
+};
+
+export type Step = {
   usage: RunUsage | undefined;
   card: Card | undefined;
+  /** Calls of the tools that run: they need authorizing, then executing. */
+  calls: ToolRequest[];
+  /** The step as the model should see it again: text and tool calls. */
+  messages: ModelMessage[];
 };
 
 const badCall =
@@ -125,28 +138,37 @@ const badCall =
 
 type Agent = { memberId: string; appearance: AgentAppearance };
 
+type Prepared = Awaited<ReturnType<typeof prepare>>;
+
 function callModel(
-  model: Awaited<ReturnType<typeof prepare>>["model"],
-  prompt: Awaited<ReturnType<typeof prepare>>["prompt"],
+  model: Prepared["model"],
+  prompt: { instructions: string; messages: ModelMessage[] },
+  tools: ToolSet,
   signal: AbortSignal,
+  reasoning: FixedEffort | undefined,
 ) {
   return streamText({
     model,
     ...prompt,
-    tools: agentTools,
+    tools,
     abortSignal: signal,
+    ...(reasoning === undefined ? {} : { reasoning }),
     // Errors also come through the stream, where they are rethrown.
     onError: () => undefined,
   });
 }
 
-/** Reads the stream: text goes to the journal, one tool call becomes a card. */
+/** Reads the stream: text goes to the journal, tool calls are sorted. */
 async function collect(
   stream: ReturnType<typeof callModel>["stream"],
   writer: ReturnType<typeof createTextWriter>,
   agent: Agent,
-): Promise<Answer> {
-  const answer: Answer = { usage: undefined, card: undefined };
+): Promise<Omit<Step, "messages">> {
+  const step: Omit<Step, "messages"> = {
+    usage: undefined,
+    card: undefined,
+    calls: [],
+  };
   let refused = false;
   let wrote = false;
   for await (const part of stream) {
@@ -155,40 +177,52 @@ async function collect(
       wrote ||= part.text.trim() !== "";
     }
     if (part.type === "error") throw part.error;
-    if (part.type === "tool-call") {
+    if (part.type === "tool-call" && runsInLoop(part.toolName)) {
+      step.calls.push(part);
+    } else if (part.type === "tool-call") {
       const card = cardFromCall(part, agent);
-      answer.card ??= card;
+      step.card ??= card;
       refused ||= card === undefined;
     }
     if (part.type === "finish") {
       const { inputTokens, outputTokens } = part.totalUsage;
-      answer.usage = {
+      step.usage = {
         ...(inputTokens !== undefined && { inputTokens }),
         ...(outputTokens !== undefined && { outputTokens }),
       };
     }
   }
-  if (refused && !answer.card && !wrote) {
+  if (refused && !step.card && !wrote && step.calls.length === 0) {
     throw new AppError("MODEL_BAD_TOOL_CALL", badCall);
   }
-  return answer;
+  return step;
 }
 
-/** Streams one answer into the journal. Throws on any model failure. */
-export async function streamAnswer(
+/** Streams one model step into the journal. Throws on any model failure. */
+export async function streamStep(
   deps: ExecuteDeps,
   job: Job,
-  signal: AbortSignal,
-): Promise<Answer> {
-  const { model, prompt, appearance } = await prepare(deps, job);
+  input: {
+    prepared: Prepared;
+    prompt: { instructions: string; messages: ModelMessage[] };
+    signal: AbortSignal;
+  },
+): Promise<Step> {
+  const { prepared, prompt, signal } = input;
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const result = callModel(model, prompt, signal);
-    const agent = { memberId: job.agentMemberId, appearance };
-    const answer = await collect(result.stream, writer, agent);
+    const tools = toolsFor(prepared.file.header, deps.computers !== undefined);
+    const reasoning = effortFor(prepared.file.header, prompt.messages);
+    const result = callModel(prepared.model, prompt, tools, signal, reasoning);
+    const agent = {
+      memberId: job.agentMemberId,
+      appearance: prepared.file.header.appearance,
+    };
+    const step = await collect(result.stream, writer, agent);
+    const { messages } = await result.response;
     signal.throwIfAborted();
-    return answer;
+    return { ...step, messages };
   } finally {
     writer.flush();
   }

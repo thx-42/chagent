@@ -117,7 +117,7 @@ export const run = sqliteTable(
       .references(() => thread.id, { onDelete: "cascade" }),
     agentMemberId: text("agent_member_id").notNull(),
     status: text("status", {
-      enum: ["running", "done", "error", "cancelled", "interrupted"],
+      enum: ["running", "waiting", "done", "error", "cancelled", "interrupted"],
     }).notNull(),
     providerId: text("provider_id").notNull(),
     model: text("model").notNull(),
@@ -125,14 +125,67 @@ export const run = sqliteTable(
       Record<string, unknown>
     >(),
     error: text("error"),
+    /** The run's own messages so far (AI SDK `ModelMessage[]`), to resume it. */
+    stepsJson: text("steps_json", { mode: "json" })
+      .$type<unknown[]>()
+      .notNull()
+      .default([]),
+    /** How much of the run's text already went into messages. */
+    postedChars: integer("posted_chars").notNull().default(0),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),
   },
   (t) => [
     check(
       "run_status_valid",
-      sql`${t.status} IN ('running', 'done', 'error', 'cancelled', 'interrupted')`,
+      sql`${t.status} IN ('running', 'waiting', 'done', 'error', 'cancelled', 'interrupted')`,
     ),
+  ],
+);
+
+/** An agent's computer; its state lives in Docker, seen through the spawner. */
+export const computer = sqliteTable("computer", {
+  id: text("id").primaryKey(),
+  agentMemberId: text("agent_member_id")
+    .notNull()
+    .unique()
+    .references(() => member.id, { onDelete: "cascade" }),
+  workspaceId: text("workspace_id").notNull(),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+});
+
+export const toolCall = sqliteTable(
+  "tool_call",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => run.id, { onDelete: "cascade" }),
+    threadId: text("thread_id").notNull(),
+    /** The id the model gave the call, to send its result back. */
+    callId: text("call_id").notNull(),
+    toolName: text("tool_name", {
+      enum: ["bash", "read_file", "write_file"],
+    }).notNull(),
+    inputJson: text("input_json", { mode: "json" }).$type<unknown>().notNull(),
+    summary: text("summary").notNull(),
+    /** What authorize() said: the decision journal. */
+    verdict: text("verdict", { enum: ["allow", "ask", "deny"] }).notNull(),
+    status: text("status", {
+      enum: ["pending", "running", "done", "error", "denied"],
+    }).notNull(),
+    /** Who decided, when a human did. */
+    decidedBy: text("decided_by"),
+    resultText: text("result_text"),
+    displayText: text("display_text"),
+    exitCode: integer("exit_code"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("tool_call_thread_index").on(t.threadId, t.id),
+    index("tool_call_run_index").on(t.runId),
   ],
 );
 
@@ -178,6 +231,9 @@ export const event = sqliteTable(
       enum: [
         "run.started",
         "run.text",
+        "run.waiting",
+        "tool.updated",
+        "computer.updated",
         "run.finished",
         "run.failed",
         "message.created",
@@ -192,7 +248,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],

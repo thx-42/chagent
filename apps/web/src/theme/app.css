@@ -13,8 +13,6 @@
   --token-text-lg: var(--text-lg);
   --token-text-xl: var(--text-xl);
   --token-text-2xl: var(--text-2xl);
-  --token-shadow-hard: var(--shadow-hard);
-  --token-shadow-hard-sm: var(--shadow-hard-sm);
   --token-shadow-soft: var(--shadow-soft);
 }
 
@@ -54,12 +52,11 @@
   --text-2xl: var(--token-text-2xl);
 
   --radius-sm: var(--r-sm);
-  --radius-md: var(--r-md);
-  --radius-xl: var(--r-md);
+  /* One radius for every box and control: square, barely softened. */
+  --radius-md: var(--r-sm);
+  --radius-xl: var(--r-sm);
   --radius-full: var(--r-full);
 
-  --shadow-hard: var(--token-shadow-hard);
-  --shadow-hard-sm: var(--token-shadow-hard-sm);
   --shadow-soft: var(--token-shadow-soft);
 }
 

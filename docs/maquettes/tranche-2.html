@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · maquette tranche 2</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, p { margin: 0; } svg { display: block; shape-rendering: crispEdges; }
+  .muted, time, small { color: var(--muted); font-size: var(--text-xs); }
+  .pixel, code, pre { font-family: var(--font-pixel); font-size: var(--text-xs); }
+  button { font: 700 var(--text-sm) var(--font-text); color: inherit; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); box-shadow: var(--shadow-hard-sm); }
+  button.danger { color: var(--danger); }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1240px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 520px; min-height: 620px; }
+  .col { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+  .col + .col { border-left: 1px solid var(--line); }
+  header.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .messages { flex: 1; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-4); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); }
+  .msg b.agent { color: var(--accent); }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; }
+  details { margin-top: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  summary { cursor: pointer; padding: var(--s-2) var(--s-3); display: flex; gap: var(--s-2); align-items: center; }
+  summary code { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  pre { margin: 0; padding: var(--s-2) var(--s-3); background: var(--sunken); overflow-x: auto; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .composer { padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: var(--s-2); }
+  .ask { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--r-sm); padding: var(--s-3); display: grid; gap: var(--s-2); background: var(--bg); }
+  .ask pre { border-radius: var(--r-sm); }
+  .row { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+  .input { display: flex; gap: var(--s-2); }
+  .input span { flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); color: var(--muted); }
+  .check { display: flex; align-items: center; gap: var(--s-2); min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); font: 600 var(--text-sm) var(--font-text); }
+  .check.on { border-color: var(--accent); background: var(--accent-soft); }
+  .screen { margin: var(--s-3); aspect-ratio: 16 / 10; background: #28333a; border: 1px solid var(--ink); position: relative; color: #dfe6e9; }
+  .win { position: absolute; border: 1px solid #0e1316; background: #11181c; font: 11px/1.5 var(--font-pixel); }
+  .win header { background: #3d4d56; padding: 2px 8px; } .win div { padding: 6px 8px; white-space: pre; }
+  .win.light { background: #f4f1ea; color: #1c1a16; }
+  .dock { position: absolute; inset: auto 0 0 0; background: #1b2428; padding: 4px 8px; font: 11px var(--font-pixel); display: flex; gap: 16px; }
+  ul.log { list-style: none; margin: 0; padding: 0 var(--s-4); font-size: var(--text-sm); }
+  ul.log li { display: flex; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .status { margin-top: auto; display: flex; gap: var(--s-4); padding: var(--s-3) var(--s-4); background: var(--sunken); }
+  .takeover header.bar { background: var(--accent-soft); border-bottom: 2px solid var(--accent); }
+  .takeover .screen { max-width: 920px; margin-inline: auto; }
+  .settings { padding: var(--s-6); display: grid; gap: var(--s-4); max-width: 760px; }
+  .perm { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .seg { display: flex; } .seg button { border-radius: 0; } .seg button.on { background: var(--ink); color: var(--bg); }
+  .phones { display: flex; gap: var(--s-6); flex-wrap: wrap; margin-top: var(--s-3); }
+  .phone { width: 375px; height: 700px; margin: 0; display: flex; flex-direction: column; }
+  .phone .screen { margin: auto 0; border-inline: 0; }
+  .phone .row.end { justify-content: center; padding: var(--s-4); }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<h1>Tranche 2 · Un computer</h1>
+<p class="muted">Maquette à valider. Le contenu de l'écran Linux est factice.</p>
+
+<h2>1. L'écran à côté, et une demande d'approbation (réglage « Demander »)</h2>
+<div class="frame split">
+  <div class="col">
+    <header class="bar"><div><small>Message privé</small><h3>Moka</h3></div><button>Écran</button></header>
+    <div class="messages">
+      <div class="msg"><i data-cat></i><div><b>Teo</b> <time>14:18</time><p>Liste les plus gros fichiers de ton dossier et fais-en un rapport.</p></div></div>
+      <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>14:18</time><p>Je regarde d'abord ce qu'il y a.</p>
+        <details><summary><span class="ok">✓</span><code>$ ls -la ~/projets</code><small>0,2 s</small></summary><pre>rapports/  photos/  notes.md</pre></details>
+        <details open><summary><span class="ok">✓</span><code>$ du -ah ~ | sort -rh | head -3</code><small>1,4 s</small></summary><pre>412M  /home/agent/photos
+ 88M  /home/agent/photos/voyage.zip
+ 12M  /home/agent/rapports</pre></details></div></div>
+    </div>
+    <div class="composer">
+      <div class="ask">
+        <p><b class="warn">Moka demande à lancer une commande</b></p>
+        <pre>$ rm ~/photos/voyage.zip</pre>
+        <div class="row"><button class="primary">Autoriser</button><button>Passer en accès complet</button><button class="danger">Refuser</button></div>
+      </div>
+      <div class="input"><span>Ou explique pourquoi tu refuses…</span><button class="primary">↑</button></div>
+    </div>
+  </div>
+  <div class="col">
+    <header class="bar"><div><h3>Ordinateur de Moka</h3><small class="warn">attend ton accord</small></div>
+      <div class="row"><button>Plein écran</button><button class="primary">Prendre la main</button><button>×</button></div></header>
+    <div class="screen" data-linux></div>
+    <ul class="log"><li><time>14:18:22</time><code>ls -la ~/projets</code></li><li><time>14:18:40</time><code>du -ah ~ | sort -rh</code></li><li><time>14:19:02</time><span class="warn">attend : supprimer voyage.zip</span></li></ul>
+    <div class="status pixel"><span>CPU 4 %</span><span>Mém. 310 / 1024 Mo</span><span>S'éteint après 15 min</span></div>
+  </div>
+</div>
+
+<h2>2. Une question au milieu d'une tâche (<code>ask_user</code>)</h2>
+<div class="frame col">
+  <div class="messages">
+    <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>14:21</time><p>Le rapport est prêt à être écrit. Sous quelle forme le veux-tu ?</p><small class="warn">Tâche en attente de ta réponse</small></div></div>
+  </div>
+  <div class="composer">
+    <div class="row"><span class="check on">◉ Markdown</span><span class="check">○ CSV</span><button>Arrêter la tâche</button></div>
+    <div class="input"><span>Ou réponds avec tes mots…</span><button class="primary">↑</button></div>
+  </div>
+</div>
+
+<h2>3. Prise de main</h2>
+<div class="frame takeover">
+  <header class="bar"><div><h3>Tu as la main · Moka est en pause</h3><p class="muted">Tes saisies ne sont pas envoyées au modèle. Les comptes que tu ouvres restent connectés sur cet ordinateur : Moka pourra s'en servir.</p></div><button class="primary">Rendre la main</button></header>
+  <div class="screen" data-linux data-browser></div>
+</div>
+
+<h2>4. Fiche de l'agent · Computer et permissions</h2>
+<div class="frame settings">
+  <div class="perm"><div><h3>Computer</h3><small>Éteint · 412 Mo de fichiers conservés</small></div><div class="row"><button>Allumer</button><button class="danger">Réinitialiser…</button><button class="danger">Retirer…</button></div></div>
+  <div class="perm"><div><b>Permissions</b><br><small>Commandes et fichiers sur son ordinateur</small></div><div class="seg"><button class="on">Accès complet</button><button>Demander</button></div></div>
+  <small>Accès complet : l'agent agit sans demander, y compris avec les comptes ouverts sur cet ordinateur.</small>
+</div>
+
+<h2>5. Téléphone</h2>
+<div class="phones">
+  <div class="frame phone col">
+    <header class="bar"><h3>Moka</h3><button>Écran</button></header>
+    <div class="messages"><div class="msg"><i data-cat></i><div><b class="agent">Moka</b><p>Il me reste une archive à supprimer.</p></div></div></div>
+    <div class="composer"><div class="ask"><p><b class="warn">Lancer une commande ?</b></p><pre>$ rm ~/photos/voyage.zip</pre><div class="row"><button class="primary">Autoriser</button><button class="danger">Refuser</button><button>Accès complet</button></div></div><div class="input"><span>Écrire…</span><button class="primary">↑</button></div></div>
+  </div>
+  <div class="frame phone col">
+    <header class="bar"><h3>Ordinateur de Moka</h3><button>×</button></header>
+    <div class="screen" data-linux></div>
+    <div class="row end"><button>Clavier</button><button class="primary">Prendre la main</button></div>
+  </div>
+</div>
+
+<script>
+  const head = ["..#..........#..", "..##........##..", "..#p#......#p#..", "..#pp######pp#..", "..############..", "..############..",
+    "..##we####we##..", "..##ee####ee##..", ".####mmnnmm####.", "...##mmmmmm##...", "....#mmmmmm#....", ".....mmmmmm....."];
+  const fill = { "#": "oklch(.72 .14 240)", m: "oklch(.86 .08 240)", e: "oklch(.24 .04 240)", w: "#fff", p: "oklch(.74 .12 15)", n: "oklch(.74 .12 15)" };
+  const cat = head.flatMap((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill[c]}"/>`)).join("");
+  document.querySelectorAll("[data-cat]").forEach((el) => { el.innerHTML = `<svg width="32" height="32" viewBox="0 -2 16 16">${cat}</svg>`; });
+  document.querySelectorAll("[data-linux]").forEach((el) => {
+    const browser = el.hasAttribute("data-browser");
+    el.innerHTML = `<div class="win" style="left:5%;top:7%;width:66%;height:62%"><header>Terminal</header><div>moka@computer:~$ du -ah ~ | sort -rh | head -3
+412M  photos
+ 88M  photos/voyage.zip
+ 12M  rapports
+moka@computer:~$ ▌</div></div>${browser ? '<div class="win light" style="left:30%;top:24%;width:64%;height:62%"><header style="background:#d9d2c3">Chromium · connexion</header><div>Adresse e-mail  [ teo▌            ]\nMot de passe    [ ••••••          ]</div></div>' : ""}<div class="dock"><span>▣ Terminal</span><span>▤ Fichiers</span><span>◍ Chromium</span></div>`;
+  });
+</script>
+</body>
+</html>

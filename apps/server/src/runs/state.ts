@@ -5,6 +5,7 @@ import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
 import { lastSeq, runText } from "./journal.ts";
 import { threadContext } from "./prompt.ts";
+import { threadToolCalls } from "./tool-calls.ts";
 
 function threadRuns(db: Database, threadId: string): Run[] {
   return db
@@ -21,7 +22,11 @@ function threadRuns(db: Database, threadId: string): Run[] {
       error: row.error,
       usage: row.usageJson ? runUsageSchema.parse(row.usageJson) : null,
       startedAt: row.startedAt.toISOString(),
-      text: row.status === "running" ? runText(db, row.id) : "",
+      // What is already in messages is not shown twice.
+      text:
+        row.status === "running"
+          ? runText(db, row.id).slice(row.postedChars)
+          : "",
     }));
 }
 
@@ -38,6 +43,7 @@ export function threadState(
   return {
     messages,
     runs: threadRuns(db, threadId),
+    toolCalls: threadToolCalls(db, threadId),
     cursor: lastSeq(db, threadContext(db, threadId).workspace.id),
   };
 }

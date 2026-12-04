@@ -1,4 +1,8 @@
-import { type AgentAppearance, agentAppearanceSchema } from "@chagent/shared";
+import {
+  type AgentAppearance,
+  agentAppearanceSchema,
+  catPalette,
+} from "@chagent/shared";
 import { drawAccessories } from "./cat-accessories.ts";
 import { drawFace } from "./cat-face.ts";
 import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";
@@ -126,7 +130,11 @@ export function defaultAppearance(
   const hash = hashOf(seed);
   const patterns = ["solid", "stripes", "spots"] as const;
   return agentAppearanceSchema.parse({
-    hue: kind === "human" ? humanHue : (Math.imul(hash, 175) >>> 0) % 360,
+    hue:
+      kind === "human"
+        ? humanHue
+        : (catPalette[(Math.imul(hash, 175) >>> 0) % catPalette.length]?.hue ??
+          humanHue),
     pattern: patterns[(hash >>> 16) % patterns.length] ?? "solid",
   });
 }

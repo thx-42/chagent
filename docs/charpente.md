@@ -41,7 +41,7 @@ arrivent avec leur tranche.
 (rôle, personnalité, consignes). Le fichier est la source de vérité ; la base n'en garde qu'un index.
 
 - **Zone de pouvoir** : les champs de l'en-tête qui donnent du pouvoir ou coûtent de l'argent
-  (handle, propriétaire, modèle et fournisseur, permissions, computer, MCP, `reports_to`,
+  (handle, propriétaire, modèle, fournisseur et effort de réflexion, permissions, computer, MCP, `reports_to`,
   heartbeat, budget). Seul un humain les modifie, par l'interface.
 - **Zone de texte** : nom, description, corps. L'agent pourra la modifier (outil `edit_self`, plus tard).
 - Garantie : toute écriture d'un agent passe par `authorize()`, qui compare l'en-tête avant et
@@ -73,8 +73,10 @@ approbations de `codex app-server`, `requestPermission` d'ACP). `ask` produit un
 d'approbation dans la conversation. **Les règles de l'utilisateur décident de tout**, y compris
 « tout accepter ».
 
-Première version (tranche 1) : un agent peut seulement proposer des choix à cocher et son propre
-profil ; tout le reste est refusé.
+Tranche 1 : un agent peut seulement proposer des choix à cocher et son propre profil.
+Tranche 2 : avec un computer, terminal et écriture de fichiers sont permis en **accès complet**
+(défaut) ou passent par `ask` si l'agent est réglé sur « Demander » ; la lecture est libre. Tout
+le reste est refusé.
 
 ## 5. Un run diffuse des événements, et son état survit
 
@@ -84,9 +86,8 @@ profil ; tout le reste est refusé.
   rechargement ou une coupure réseau.
 - Tranche 1 : le run s'exécute dans le processus serveur. Si le serveur redémarre, les runs
   `running` passent en `interrupted`, avec « Relancer un tour ».
-- Quand les CLI arriveront, les runs s'exécuteront **dans les computers** : ils survivront
-  alors vraiment à un redémarrage du serveur (le computer garde le travail et renvoie ses
-  événements à la reconnexion).
+- Les CLI d'abonnement tourneront aussi **dans le serveur** (D-036) : un redémarrage interrompt
+  leurs runs comme les autres.
 
 ## 6. Secrets : des références au coffre
 
@@ -101,8 +102,10 @@ profil ; tout le reste est refusé.
 - Les computers et Docker sont des **processus séparés**. **Seul le `spawner` parle à Docker.**
 - **Toute machine se connecte au serveur en sortant** (WebSocket), y compris la machine locale :
   le local n'est pas un cas particulier, et une machine distante s'enrôle sans ouvrir de port.
-- Les CLI d'abonnement (Claude, Codex…) tournent **dans un computer**, pas dans le serveur :
-  ils agissent sur un vrai système de fichiers isolé, et le serveur reste léger.
+- **Le computer est un outil, pas l'agent** (D-036) : la boucle de l'agent, les appels au
+  fournisseur et les identifiants (clés et connexions des CLI) restent dans le serveur ; l'agent
+  n'y a jamais accès. Les outils intégrés des CLI (shell, fichiers) sont coupés et remplacés par
+  les nôtres, qui agissent dans le computer.
 
 ## 8. Thème
 
@@ -111,7 +114,7 @@ Les tokens vivent dans `apps/web/src/theme/tokens.css` (variables CSS) et alimen
 
 **Direction** : papier chaud et encre, accent **roux** (le chat), touches pixel. Le dithering
 (trame de Bayer 4×4) sert de matière : fonds vides, bandeaux, barres de progression, avatars.
-Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, net, pas « SaaS ».
+Pas d'ombre sous les boutons ni les cartes, **un seul rayon** (3 px) partout : un aspect imprimé, net, pas « SaaS ».
 
 | Token | Clair | Sombre | Usage |
 |---|---|---|---|
@@ -131,8 +134,8 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 | Polices | `IBM Plex Sans` (variable) pour presque tout (texte, noms, titres, méta), choisie par Teo. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
 | Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
 | Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
-| Rayons | `--r-sm` 3 px, `--r-md` 6 px, `--r-full` (avatars, pastilles) |
-| Ombres | `--shadow-hard: 3px 3px 0 var(--ink)` (boutons, cartes saillantes) ; `--shadow-soft` pour les menus |
+| Rayons | `--r-sm` 3 px pour toutes les boîtes et commandes, `--r-full` (avatars, pastilles) |
+| Ombres | aucune sur les boutons et les cartes ; `--shadow-soft` pour les menus et fenêtres flottantes |
 | Trames | `--dither-12`, `--dither-25`, `--dither-50` : SVG 4×4 en `data:` URL, teinte `currentColor`, `image-rendering: pixelated` |
 | Tactile | cibles de 44 px minimum ; zones sûres iOS (`env(safe-area-inset-*)`) |
 | Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |

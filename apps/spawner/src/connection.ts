@@ -1,0 +1,90 @@
+import { type SpawnerMessage, spawnerRequestSchema } from "@chagent/shared";
+import WebSocket from "ws";
+import { dispatch } from "./dispatch.ts";
+import type { DockerDriver } from "./docker-driver.ts";
+import { openScreen } from "./screen.ts";
+
+export type Log = (message: string, detail?: unknown) => void;
+
+const maxDelayMs = 30_000;
+
+function send(socket: WebSocket, message: SpawnerMessage): void {
+  if (socket.readyState === WebSocket.OPEN)
+    socket.send(JSON.stringify(message));
+}
+
+async function hello(socket: WebSocket, driver: DockerDriver, log: Log) {
+  try {
+    const computers = await driver.list();
+    send(socket, { type: "hello", version: 1, computers });
+  } catch (error) {
+    log("Docker ne répond pas : vérifiez le socket monté.", error);
+    socket.close(1011, "docker");
+  }
+}
+
+type Link = { url: string; token: string; driver: DockerDriver; log: Log };
+
+function onMessage(socket: WebSocket, link: Link) {
+  const { driver, log } = link;
+  const screens = (computerId: string, sessionId: string) =>
+    openScreen({
+      spawnerUrl: link.url,
+      token: link.token,
+      computerId,
+      sessionId,
+    });
+  return (data: WebSocket.RawData) => {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(data.toString());
+    } catch {
+      log("Message illisible du serveur, ignoré.");
+      return;
+    }
+    const request = spawnerRequestSchema.safeParse(raw);
+    if (!request.success) {
+      log("Demande invalide du serveur, ignorée.", request.error.issues);
+      return;
+    }
+    void dispatch(driver, screens, request.data).then((reply) =>
+      send(socket, reply),
+    );
+  };
+}
+
+/**
+ * Keeps one connection to the server, which the spawner opens itself: it
+ * reconnects with a growing delay, and stops when `signal` aborts.
+ */
+export function connect(input: {
+  url: string;
+  token: string;
+  driver: DockerDriver;
+  log: Log;
+  signal: AbortSignal;
+}): void {
+  let delay = 1000;
+  const open = () => {
+    if (input.signal.aborted) return;
+    const socket = new WebSocket(input.url, {
+      headers: { authorization: `Bearer ${input.token}` },
+    });
+    const stop = () => socket.close(1001, "arrêt");
+    input.signal.addEventListener("abort", stop, { once: true });
+    socket.on("open", () => {
+      delay = 1000;
+      input.log("Connecté au serveur.");
+      void hello(socket, input.driver, input.log);
+    });
+    socket.on("message", onMessage(socket, input));
+    socket.on("error", (error) => input.log("Connexion en échec.", error));
+    socket.on("close", () => {
+      input.signal.removeEventListener("abort", stop);
+      if (input.signal.aborted) return;
+      setTimeout(open, delay);
+      delay = Math.min(delay * 2, maxDelayMs);
+    });
+  };
+  open();
+}

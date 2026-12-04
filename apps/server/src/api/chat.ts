@@ -2,6 +2,7 @@ import {
   createThreadSchema,
   markReadSchema,
   postMessageSchema,
+  toolDecisionSchema,
 } from "@chagent/shared";
 import { Hono } from "hono";
 import { listDms, openDm } from "../chat/dms.ts";
@@ -41,9 +42,25 @@ export function chatRoutes(db: Database, runs: RunService) {
         bodyMd: context.req.valid("json").bodyMd,
       });
       runs.signals.notify(author.workspaceId);
-      runs.respond(threadId);
+      runs.respond(threadId, {
+        messageId: posted.id,
+        bodyMd: posted.bodyMd,
+        userId: context.var.userId,
+      });
       return context.json(posted, 201);
     })
+    .post(
+      "/tool-calls/:id/decision",
+      jsonBody(toolDecisionSchema),
+      async (context) => {
+        await runs.decide({
+          userId: context.var.userId,
+          toolCallId: context.req.param("id"),
+          decision: context.req.valid("json"),
+        });
+        return context.json({ ok: true });
+      },
+    )
     .post("/threads/:id/read", jsonBody(markReadSchema), (context) => {
       markRead(
         db,

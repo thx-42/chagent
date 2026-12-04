@@ -132,6 +132,7 @@ async function writeAndInsert(
       provider: input.provider,
       model: input.model,
       name: input.name,
+      ...(input.title ? { title: input.title } : {}),
       description: input.description,
       appearance: input.appearance,
       ...(input.nascent && { nascent: true }),
@@ -177,9 +178,20 @@ export async function createAgent(
 }
 
 function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
+  const {
+    title: _title,
+    effort: _effort,
+    effortMax: _effortMax,
+    ...header
+  } = current.header;
   return {
     header: {
-      ...current.header,
+      ...header,
+      ...(input.title ? { title: input.title } : {}),
+      ...(input.effort ? { effort: input.effort } : {}),
+      ...(input.effort === "auto" && input.effortMax
+        ? { effortMax: input.effortMax }
+        : {}),
       name: input.name,
       description: input.description,
       appearance: input.appearance,

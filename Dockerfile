@@ -8,6 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+COPY apps/spawner/package.json apps/spawner/
 # Build scripts are replayed for the packages that need them, without the
 # git-only prepare hook (lefthook cannot install outside a repository).
 RUN pnpm install --frozen-lockfile --ignore-scripts \
@@ -21,9 +22,10 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+COPY apps/spawner/package.json apps/spawner/
 # Optional peers of Better Auth (build tools, React) and the SQLite sources are
 # never loaded by the server.
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/server..." \
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/server..." --filter "@chagent/spawner..." \
  && cd node_modules/.pnpm \
  && rm -rf esbuild@* @esbuild* drizzle-kit@* @types+* react@* react-dom@* \
       better-sqlite3@*/node_modules/better-sqlite3/deps
@@ -32,8 +34,8 @@ FROM node:26-slim AS runtime
 WORKDIR /app
 RUN groupadd --system --gid 1001 chagent \
  && useradd --system --uid 1001 --gid chagent --home-dir /data chagent \
- && mkdir -p /data \
- && chown chagent:chagent /data
+ && mkdir -p /data /run/chagent-spawner \
+ && chown chagent:chagent /data /run/chagent-spawner
 ENV NODE_ENV=production \
     CHAGENT_LISTEN=0.0.0.0:8787 \
     CHAGENT_DATA_DIR=/data \
@@ -43,6 +45,7 @@ COPY --chmod=755 scripts/docker-pnpm.sh /usr/local/bin/pnpm
 COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
+COPY apps/spawner/src apps/spawner/src
 COPY --from=build /app/apps/web/dist apps/web/dist
 USER chagent
 EXPOSE 8787

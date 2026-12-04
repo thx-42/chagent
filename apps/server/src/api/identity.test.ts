@@ -18,6 +18,7 @@ import { createSignedInApp } from "./testing.ts";
 const proposal = {
   name: "Moka",
   handle: "moka",
+  title: "Assistante voyages",
   description: "Voyages et agenda",
   instructions: "Tu es Moka. Tu tutoies.",
   appearance: { head: "crown" },
@@ -130,7 +131,12 @@ test("applies it: renames the agent and has it greet #général", async () => {
   });
   expect(response.status).toBe(200);
   expect(agentDetailSchema.parse(await response.json()).file).toMatchObject({
-    header: { handle: "moka", name: "Moka", description: "Voyages et agenda" },
+    header: {
+      handle: "moka",
+      name: "Moka",
+      title: "Assistante voyages",
+      description: "Voyages et agenda",
+    },
     body: "Tu es Moka. Tu tutoies.",
   });
   expect((await fileOf("moka")).header.nascent).toBeUndefined();
