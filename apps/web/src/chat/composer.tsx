@@ -127,11 +127,9 @@ export function Composer({
           ↑
         </Button>
       </div>
-      <p className="text-xs text-muted">
-        {draft.files.uploading > 0
-          ? "Envoi du fichier…"
-          : "Entrée envoie · Maj+Entrée saute une ligne"}
-      </p>
+      {draft.files.uploading > 0 ? (
+        <output className="text-xs text-muted">Envoi du fichier…</output>
+      ) : null}
     </form>
   );
 }
