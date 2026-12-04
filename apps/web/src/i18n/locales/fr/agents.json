@@ -1,0 +1,62 @@
+{
+  "identity": { "sendDm": "Envoyer un message", "opening": "Ouverture…" },
+  "profile": {
+    "name": "Nom",
+    "title": "Titre (son rôle)",
+    "description": "Description (une ligne)"
+  },
+  "instructions": {
+    "label": "Son fichier .md : rôle, personnalité, consignes"
+  },
+  "effort": {
+    "label": "Effort de réflexion",
+    "default": "Par défaut du modèle",
+    "auto": "Auto",
+    "max": "Au plus",
+    "levels": {
+      "low": "Faible",
+      "medium": "Moyen",
+      "high": "Élevé",
+      "xhigh": "Très élevé"
+    },
+    "autoHint": "Auto : réflexion légère pour une question simple ou après une action, plus poussée pour une analyse ou une longue demande, sans dépasser le plafond.",
+    "hint": "Plus d’effort : des réponses plus réfléchies, mais plus lentes et plus chères. Certains modèles ignorent ce réglage."
+  },
+  "edit": {
+    "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
+    "invalid": "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle."
+  },
+  "list": {
+    "title": "Agents",
+    "new": "Nouvel agent",
+    "newIn": "Nouvel agent dans {{workspace}}",
+    "search": "Rechercher un agent",
+    "dm": "Message privé",
+    "dmError": "Le message privé n’a pas pu être ouvert.",
+    "loadError": "La liste des agents n’a pas pu être chargée.",
+    "empty": "Aucun agent pour l’instant.",
+    "noMatch": "Aucun agent ne correspond."
+  },
+  "tabs": {
+    "label": "Onglets",
+    "settingsLabel": "Paramètres de l’agent",
+    "settings": "Paramètres",
+    "agentFallback": "Agent",
+    "profile": { "label": "Profil", "hint": "Nom, rôle, description" },
+    "model": { "label": "Modèle", "hint": "Fournisseur, modèle, effort" },
+    "instructions": { "label": "Instructions", "hint": "Son fichier .md" },
+    "appearance": { "label": "Apparence", "hint": "Son chat, en grand" },
+    "computer": { "label": "Ordinateur", "hint": "Écran et permissions" }
+  },
+  "model": {
+    "provider": "Fournisseur",
+    "chooseProvider": "Choisir un fournisseur…",
+    "apiKeys": "Clés API, payées au jeton",
+    "subscriptions": "Abonnements",
+    "providersError": "La liste des fournisseurs n’a pas pu être chargée.",
+    "noProvider": "Aucun fournisseur. Reviens à l’étape précédente pour en ajouter un.",
+    "model": "Modèle",
+    "chooseModel": "Choisir un modèle…",
+    "modelsError": "Les modèles de ce fournisseur n’ont pas pu être chargés."
+  }
+}

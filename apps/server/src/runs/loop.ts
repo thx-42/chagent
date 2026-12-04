@@ -1,6 +1,8 @@
 import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import {
@@ -37,7 +39,6 @@ export type LoopEnd =
   | { status: "waiting" };
 
 const maxSteps = 30;
-const tooLong = `(Arrêté après ${maxSteps} étapes : relance un tour pour continuer.)`;
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
@@ -119,19 +120,26 @@ export async function execute(
 ): Promise<void> {
   const { computers, db } = deps;
   const agentId = job.agentMemberId;
+  const locale = workspaceLocale(db, job.workspaceId);
   try {
     if (!computers || !isComputerTool(call.toolName)) {
-      throw new AppError("NO_COMPUTER", "Aucun ordinateur n’est disponible.");
+      throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
     }
     const toolName: ComputerToolName = call.toolName;
     completeCall(
       db,
       callRowId,
-      await runComputerTool(computers, agentId, { ...call, toolName }),
+      await runComputerTool(computers, agentId, { ...call, toolName }, locale),
     );
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    failCall(db, callRowId, `Échec : ${reason}`);
+    failCall(
+      db,
+      callRowId,
+      translate(workspaceLocale(db, job.workspaceId), "runs:model.callFailed", {
+        reason,
+      }),
+    );
   }
   toolTouched(deps, job, callRowId);
 }
@@ -254,5 +262,7 @@ export async function runLoop(
     const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);
   }
-  throw new AppError("RUN_TOO_LONG", tooLong);
+  throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
+    params: { maxSteps },
+  });
 }

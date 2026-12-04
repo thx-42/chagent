@@ -24,7 +24,8 @@ function skillsDirectory(dataDir: string, workspaceId: string): string {
   if (!workspaceIdSchema.safeParse(workspaceId).success) {
     throw new AppError(
       "SKILL_PATH_INVALID",
-      `L'identifiant de workspace « ${workspaceId} » n'est pas un UUID valide. Utilisez l'identifiant fourni par chagent.`,
+      "skills:errors.invalidWorkspaceId",
+      { params: { workspaceId } },
     );
   }
   return join(dataDir, "workspaces", workspaceId, "skills");
@@ -32,10 +33,9 @@ function skillsDirectory(dataDir: string, workspaceId: string): string {
 
 function checkName(name: string): void {
   if (!skillNameSchema.safeParse(name).success) {
-    throw new AppError(
-      "SKILL_PATH_INVALID",
-      `Le nom de skill « ${name} » est invalide. Utilisez 2 à 64 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets.`,
-    );
+    throw new AppError("SKILL_PATH_INVALID", "api:errors.invalidSkillName", {
+      params: { name },
+    });
   }
 }
 
@@ -61,17 +61,15 @@ async function readFileContent(
     return await readFile(filePath, "utf8");
   } catch (cause) {
     if (isNotFound(cause)) {
-      throw new AppError(
-        "SKILL_NOT_FOUND",
-        `La skill « ${name} » est introuvable. Vérifiez son nom ou créez-la.`,
-        { cause },
-      );
+      throw new AppError("SKILL_NOT_FOUND", "skills:errors.notFound", {
+        cause,
+        params: { name },
+      });
     }
-    throw new AppError(
-      "SKILL_FILE_IO",
-      `Impossible de lire le fichier de skill « ${filePath} ». Vérifiez qu'il existe et que chagent a les droits de lecture.`,
-      { cause },
-    );
+    throw new AppError("SKILL_FILE_IO", "skills:errors.readFailed", {
+      cause,
+      params: { filePath },
+    });
   }
 }
 
@@ -83,17 +81,16 @@ function parseNamed(content: string, filePath: string, name: string): Skill {
     if (cause instanceof AppError && cause.code === "SKILL_FILE_INVALID") {
       throw new AppError(
         "SKILL_FILE_INVALID",
-        `Fichier de skill invalide « ${filePath} » : ${cause.message}`,
-        { cause },
+        "skills:errors.invalidStoredFile",
+        { cause, params: { filePath, detail: cause.message } },
       );
     }
     throw cause;
   }
   if (skill.name !== name) {
-    throw new AppError(
-      "SKILL_FILE_INVALID",
-      `Fichier de skill invalide « ${filePath} » : le champ name « ${skill.name} » ne correspond pas au dossier « ${name} ». Alignez-les.`,
-    );
+    throw new AppError("SKILL_FILE_INVALID", "skills:errors.nameMismatch", {
+      params: { filePath, skillName: skill.name, name },
+    });
   }
   return skill;
 }
@@ -107,11 +104,10 @@ async function listDirectories(directory: string): Promise<Dirent[]> {
     return await readdir(directory, { withFileTypes: true });
   } catch (cause) {
     if (isNotFound(cause)) return [];
-    throw new AppError(
-      "SKILL_FILE_IO",
-      `Impossible de lister les skills du dossier « ${directory} ». Vérifiez les droits de lecture.`,
-      { cause },
-    );
+    throw new AppError("SKILL_FILE_IO", "skills:errors.listFailed", {
+      cause,
+      params: { directory },
+    });
   }
 }
 
@@ -178,11 +174,10 @@ export async function writeSkill(
     await rename(tempPath, filePath);
   } catch (error) {
     const cause = await discardTempFile(tempPath, error);
-    throw new AppError(
-      "SKILL_FILE_IO",
-      `Impossible d'écrire le fichier de skill « ${filePath} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.`,
-      { cause },
-    );
+    throw new AppError("SKILL_FILE_IO", "skills:errors.writeFailed", {
+      cause,
+      params: { filePath },
+    });
   }
 }
 
@@ -196,16 +191,14 @@ export async function deleteSkill(
     await rm(directory, { recursive: true });
   } catch (cause) {
     if (isNotFound(cause)) {
-      throw new AppError(
-        "SKILL_NOT_FOUND",
-        `La skill « ${name} » est introuvable. Vérifiez son nom ou créez-la.`,
-        { cause },
-      );
+      throw new AppError("SKILL_NOT_FOUND", "skills:errors.notFound", {
+        cause,
+        params: { name },
+      });
     }
-    throw new AppError(
-      "SKILL_FILE_IO",
-      `Impossible de supprimer la skill « ${name} ». Vérifiez les droits d'écriture du dossier.`,
-      { cause },
-    );
+    throw new AppError("SKILL_FILE_IO", "skills:errors.deleteFailed", {
+      cause,
+      params: { name },
+    });
   }
 }

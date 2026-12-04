@@ -1,5 +1,6 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { type ComponentProps, Fragment, type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
@@ -10,12 +11,15 @@ import { ToolLine } from "./tool-line.tsx";
 
 /** A picture, or its description as a link when it cannot be loaded. */
 function MarkdownImage({ src, alt }: ComponentProps<"img">) {
+  const { t } = useTranslation("chat");
   const [broken, setBroken] = useState(false);
   if (typeof src !== "string") return null;
   if (broken) {
     return (
       <a href={src} target="_blank" rel="noreferrer" className="text-accent">
-        {alt || "Image"} (image introuvable)
+        {t("markdown.imageBroken", {
+          alt: alt || t("markdown.imageFallback"),
+        })}
       </a>
     );
   }
@@ -156,9 +160,10 @@ export function ThreadOrigin({
   message: Message;
   members: readonly SidebarMember[];
 }) {
+  const { t } = useTranslation("chat");
   return (
     <aside
-      aria-label="Message d’origine"
+      aria-label={t("threadOrigin.label")}
       className="mx-4 mt-4 border-l-2 border-line pl-3"
     >
       <Byline
@@ -269,6 +274,7 @@ export function MessageList({
   onRetry: (runId: string) => Promise<void>;
   cards?: CardActions;
 }) {
+  const { t } = useTranslation("chat");
   const membersById = new Map(members.map((member) => [member.id, member]));
   const shown = messages.filter((message) => !message.hidden);
   const items = threadItems(
@@ -282,7 +288,7 @@ export function MessageList({
   if (items.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-muted">
-        Aucun message pour l’instant. Écrivez le premier.
+        {t("messageList.empty")}
       </p>
     );
   }

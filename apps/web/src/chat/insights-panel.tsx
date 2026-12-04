@@ -7,23 +7,42 @@ import {
   threadStatsSchema,
 } from "@chagent/shared";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { QuotaBar } from "../settings/quota-bar.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 
 export type Insight = "usage" | "stats";
 
-const count = new Intl.NumberFormat("fr-FR");
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat(currentLocale()).format(value);
+}
 
 function tokens(totals: TokenTotals): string {
-  return `${count.format(totals.inputTokens)} jetons lus, ${count.format(totals.outputTokens)} écrits, ${totals.runs} tours`;
+  return i18n.t("chat:insights.tokens", {
+    input: formatNumber(totals.inputTokens),
+    output: formatNumber(totals.outputTokens),
+    runs: formatNumber(totals.runs),
+  });
 }
 
 function duration(ms: number): string {
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 1) return `${Math.round(ms / 1000)} s`;
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 1) {
+    return i18n.t("chat:insights.durationSeconds", {
+      value: formatNumber(Math.round(ms / 1000)),
+    });
+  }
+  if (minutes < 60) {
+    return i18n.t("chat:insights.durationMinutes", {
+      value: formatNumber(minutes),
+    });
+  }
+  return i18n.t("chat:insights.durationHours", {
+    hours: formatNumber(Math.floor(minutes / 60)),
+    minutes: formatNumber(minutes % 60),
+  });
 }
 
 /** The agents of the thread: those who wrote or worked in it. */
@@ -41,6 +60,7 @@ export function threadAgents(
 }
 
 function Stats({ threadId }: { threadId: string }) {
+  const { t } = useTranslation("chat");
   const stats = useQuery({
     queryKey: ["stats", threadId],
     queryFn: () =>
@@ -50,26 +70,35 @@ function Stats({ threadId }: { threadId: string }) {
       ),
   });
   if (stats.error) return <p className="text-danger">{stats.error.message}</p>;
-  if (!stats.data) return <p className="text-muted">Calcul…</p>;
+  if (!stats.data)
+    return <p className="text-muted">{t("insights.calculating")}</p>;
   const data = stats.data;
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      <dt className="text-muted">Messages</dt>
+      <dt className="text-muted">{t("insights.stats.messages")}</dt>
       <dd>
-        {data.messages} ({data.humanMessages} humains, {data.agentMessages}{" "}
-        d’agents)
+        {t("insights.stats.messageCount", {
+          messages: formatNumber(data.messages),
+          humans: formatNumber(data.humanMessages),
+          agents: formatNumber(data.agentMessages),
+        })}
       </dd>
-      <dt className="text-muted">Modèles</dt>
+      <dt className="text-muted">{t("insights.stats.models")}</dt>
       <dd>{tokens(data.totals)}</dd>
-      <dt className="text-muted">Outils</dt>
-      <dd>{data.toolCalls} appels</dd>
-      <dt className="text-muted">Travail</dt>
+      <dt className="text-muted">{t("insights.stats.tools")}</dt>
+      <dd>
+        {t("insights.stats.toolCalls", {
+          calls: formatNumber(data.toolCalls),
+        })}
+      </dd>
+      <dt className="text-muted">{t("insights.stats.work")}</dt>
       <dd>{duration(data.workMs)}</dd>
     </dl>
   );
 }
 
 function Quotas({ usage }: { usage: AgentUsage }) {
+  const { t } = useTranslation("chat");
   const providerId =
     usage.subscription && usage.providerId !== null
       ? usage.providerId
@@ -78,11 +107,7 @@ function Quotas({ usage }: { usage: AgentUsage }) {
   if (providerId === undefined) return null;
   const data = status.data;
   if (data?.state !== "connected" || data.quotas === null) {
-    return (
-      <p className="text-xs text-muted">
-        Cet abonnement n’indique pas ses quotas.
-      </p>
-    );
+    return <p className="text-xs text-muted">{t("insights.quotasMissing")}</p>;
   }
   const { primary, secondary } = data.quotas;
   return (
@@ -94,6 +119,7 @@ function Quotas({ usage }: { usage: AgentUsage }) {
 }
 
 function Usage({ agent }: { agent: SidebarMember }) {
+  const { t } = useTranslation("chat");
   const agentId = agent.agentId ?? "";
   const usage = useQuery({
     queryKey: ["usage", agentId],
@@ -111,12 +137,12 @@ function Usage({ agent }: { agent: SidebarMember }) {
           <p className="text-muted">
             {usage.data.providerName} · {usage.data.model}
           </p>
-          <p>Aujourd’hui : {tokens(usage.data.today)}</p>
-          <p>7 jours : {tokens(usage.data.week)}</p>
+          <p>{t("insights.today", { tokens: tokens(usage.data.today) })}</p>
+          <p>{t("insights.week", { tokens: tokens(usage.data.week) })}</p>
           <Quotas usage={usage.data} />
         </>
       ) : (
-        <p className="text-muted">Calcul…</p>
+        <p className="text-muted">{t("insights.calculating")}</p>
       )}
     </section>
   );
@@ -134,7 +160,9 @@ export function InsightsPanel({
   agents: SidebarMember[];
   onClose: () => void;
 }) {
-  const title = insight === "stats" ? "Chiffres du fil" : "Consommation";
+  const { t } = useTranslation("chat");
+  const title =
+    insight === "stats" ? t("insights.statsTitle") : t("insights.usageTitle");
   return (
     <section
       aria-label={title}
@@ -142,10 +170,12 @@ export function InsightsPanel({
     >
       <header className="flex items-baseline gap-2">
         <h2 className="font-semibold">{title}</h2>
-        <span className="mr-auto text-xs text-muted">vu par toi seul</span>
+        <span className="mr-auto text-xs text-muted">
+          {t("insights.seenByYou")}
+        </span>
         <button
           type="button"
-          aria-label="Fermer"
+          aria-label={t("insights.close")}
           className="min-h-[var(--touch)] min-w-[var(--touch)] text-muted hover:text-ink"
           onClick={onClose}
         >
@@ -155,7 +185,7 @@ export function InsightsPanel({
       {insight === "stats" ? (
         <Stats threadId={threadId} />
       ) : agents.length === 0 ? (
-        <p className="text-muted">Aucun agent n’a encore travaillé ici.</p>
+        <p className="text-muted">{t("insights.noAgent")}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {agents.map((agent) => (

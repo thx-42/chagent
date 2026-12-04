@@ -1,0 +1,16 @@
+{
+  "unread_one": "{{count}} message non lu",
+  "unread_many": "{{count}} messages non lus",
+  "unread_other": "{{count}} messages non lus",
+  "unreadStack": {
+    "label": "Messages privés non lus",
+    "agent": "{{name}} · messages non lus"
+  },
+  "page": {
+    "title": "Messages privés",
+    "loadError": "Les messages privés n’ont pas pu être chargés.",
+    "empty": "Aucun message privé pour l’instant. Ouvrez la fiche d’un agent pour lui écrire."
+  },
+  "openError": "Le message privé n’a pas pu être ouvert.",
+  "agentFallback": "Agent"
+}

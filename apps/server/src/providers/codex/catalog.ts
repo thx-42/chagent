@@ -45,7 +45,7 @@ export async function writeModelCatalog(options: {
   } catch (cause) {
     throw new AppError(
       "CODEX_START_FAILED",
-      "Codex n’a pas donné sa liste de modèles. Vérifiez l’installation de @openai/codex, puis relancez.",
+      "providers:errors.codexNoModelList",
       { cause },
     );
   }

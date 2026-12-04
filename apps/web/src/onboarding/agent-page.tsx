@@ -2,7 +2,9 @@ import { birthResponseSchema, birthSchema } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
@@ -10,7 +12,7 @@ import { OnboardingLayout } from "./onboarding-layout.tsx";
 function failureText(failure: Error | null): string | undefined {
   if (failure === null) return undefined;
   if (failure instanceof ApiError) return failure.message;
-  return "La création de l’agent a échoué. Réessayez dans un instant.";
+  return i18n.t("onboarding:agent.createFailed");
 }
 
 function useBirth(workspaceId: string) {
@@ -26,7 +28,7 @@ function useBirth(workspaceId: string) {
     onSuccess: async ({ threadId }) => {
       await queryClient.invalidateQueries();
       await navigate({
-        to: "/bienvenue/$workspaceId/naissance/$threadId",
+        to: "/welcome/$workspaceId/birth/$threadId",
         params: { workspaceId, threadId },
       });
     },
@@ -35,6 +37,7 @@ function useBirth(workspaceId: string) {
 
 /** All an agent needs before it can talk: the model that makes it think. */
 export function AgentPage() {
+  const { t } = useTranslation("onboarding");
   const params = useParams({ strict: false });
   const workspaceId = params.workspaceId ?? "";
   const [choice, setChoice] = useState({ provider: "", model: "" });
@@ -43,11 +46,8 @@ export function AgentPage() {
   const error = failureText(birth.error);
 
   return (
-    <OnboardingLayout step={3} title="Un nouvel agent">
-      <p className="text-sm text-muted">
-        Choisis le modèle qui le fera penser. Le reste, vous le déciderez
-        ensemble en discutant. Prends un modèle capable d’appeler des outils.
-      </p>
+    <OnboardingLayout step={3} title={t("agent.title")}>
+      <p className="text-sm text-muted">{t("agent.intro")}</p>
       <ModelPicker
         workspaceId={workspaceId}
         provider={choice.provider}
@@ -63,7 +63,7 @@ export function AgentPage() {
         disabled={!body.success || birth.isPending}
         onClick={() => body.success && birth.mutate(body.data)}
       >
-        {birth.isPending ? "Création…" : "Faire sa connaissance"}
+        {birth.isPending ? t("agent.creating") : t("agent.submit")}
       </Button>
     </OnboardingLayout>
   );

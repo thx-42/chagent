@@ -1,0 +1,86 @@
+{
+  "random": "Random",
+  "groups": { "coat": "Coat", "face": "Face", "accessories": "Accessories" },
+  "coatColor": "Colour",
+  "accessoryColor": "Accessory colour",
+  "colors": {
+    "red": "Red",
+    "ginger": "Ginger",
+    "amber": "Amber",
+    "yellow": "Yellow",
+    "green": "Green",
+    "mint": "Mint",
+    "turquoise": "Turquoise",
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "pink": "Pink"
+  },
+  "traits": {
+    "tone": {
+      "label": "Coat shade",
+      "values": {
+        "bright": "Bright",
+        "pastel": "Pastel",
+        "grey": "Grey",
+        "black": "Black",
+        "cream": "Cream"
+      }
+    },
+    "pattern": {
+      "label": "Pattern",
+      "values": {
+        "solid": "Solid",
+        "stripes": "Stripes",
+        "spots": "Spots",
+        "patch": "Mask"
+      }
+    },
+    "eyes": {
+      "label": "Eye colour",
+      "values": {
+        "dark": "Dark",
+        "amber": "Amber",
+        "green": "Green",
+        "blue": "Blue",
+        "copper": "Copper",
+        "violet": "Violet"
+      }
+    },
+    "mood": {
+      "label": "Expression",
+      "values": {
+        "neutral": "Neutral",
+        "happy": "Happy",
+        "asleep": "Asleep",
+        "surprised": "Surprised",
+        "wink": "Wink",
+        "grumpy": "Grumpy"
+      }
+    },
+    "head": {
+      "label": "On the head",
+      "values": {
+        "none": "Nothing",
+        "hat": "Hat",
+        "top_hat": "Top hat",
+        "crown": "Crown",
+        "headband": "Headband",
+        "flower": "Flower"
+      }
+    },
+    "face": {
+      "label": "On the eyes",
+      "values": {
+        "none": "Nothing",
+        "glasses": "Glasses",
+        "sunglasses": "Sunglasses",
+        "monocle": "Monocle"
+      }
+    },
+    "neck": {
+      "label": "Around the neck",
+      "values": { "none": "Nothing", "bowtie": "Bow tie", "collar": "Collar" }
+    }
+  }
+}

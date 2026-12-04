@@ -6,6 +6,8 @@ import {
 } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
 import { Input } from "../ui/input.tsx";
@@ -30,12 +32,14 @@ function handleHint(
   current: string,
   available: boolean | undefined,
 ) {
-  if (handle === current) return "Ton identifiant pour les @mentions.";
+  if (handle === current) return i18n.t("settings:profile.hints.unchanged");
   if (!handleSchema.safeParse(handle).success) {
-    return "Minuscules, chiffres ou tirets bas, commence par une lettre (2 à 32).";
+    return i18n.t("settings:profile.hints.invalid");
   }
-  if (available === false) return `@${handle} est déjà pris.`;
-  return "Les anciens messages qui te mentionnent gardent l’ancien @.";
+  if (available === false) {
+    return i18n.t("settings:profile.hints.taken", { handle });
+  }
+  return i18n.t("settings:profile.hints.changed");
 }
 
 /**
@@ -82,7 +86,7 @@ export function useProfileDraft(profile: Profile) {
     async save() {
       setError(undefined);
       if (fields.name.trim() === "" || !handleOk) {
-        setError("Vérifie le pseudo et le handle avant d’enregistrer.");
+        setError(i18n.t("settings:profile.invalid"));
         return;
       }
       try {
@@ -98,12 +102,13 @@ export type ProfileDraft = ReturnType<typeof useProfileDraft>;
 
 /** Pseudo, handle and description; no button: the bar saves them. */
 export function ProfileFields({ draft }: { draft: ProfileDraft }) {
+  const { t } = useTranslation("settings");
   const { fields, set } = draft;
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label htmlFor="profile-name" className={labelClass}>
-          Pseudo
+          {t("profile.name")}
           <Input
             id="profile-name"
             value={fields.name}
@@ -114,7 +119,7 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
           />
         </label>
         <label htmlFor="profile-handle" className={labelClass}>
-          Handle
+          {t("profile.handle")}
           <span className="flex items-center gap-1 font-normal">
             <span className="text-muted">@</span>
             <Input
@@ -129,13 +134,13 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
         </label>
       </div>
       <label htmlFor="profile-description" className={labelClass}>
-        Description
+        {t("profile.description")}
         <Input
           id="profile-description"
           value={fields.description}
           onChange={(e) => set({ description: e.target.value })}
           maxLength={120}
-          placeholder="Une ligne sur toi, montrée sur ton profil"
+          placeholder={t("profile.descriptionPlaceholder")}
           className="font-normal"
         />
       </label>

@@ -1,5 +1,6 @@
 import type { AgentSummary, Dm } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { UnreadBadge } from "./unread-badge.tsx";
 
@@ -12,9 +13,10 @@ export function DmRow({
   agent: AgentSummary | undefined;
   workspaceName?: string;
 }) {
+  const { t } = useTranslation("dms");
   const thread = dm.threads[0];
   if (thread === undefined) return null;
-  const name = agent?.name ?? "Agent";
+  const name = agent?.name ?? t("agentFallback");
   return (
     <Link
       to="/w/$workspaceId/t/$threadId"

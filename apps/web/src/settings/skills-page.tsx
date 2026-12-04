@@ -1,13 +1,11 @@
 import type { SkillSummary } from "@chagent/shared";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { SkillEditor } from "./skill-editor.tsx";
 import { useSkills } from "./skill-queries.ts";
-
-const emptyHelp =
-  "Aucune skill. Une skill apprend une façon de faire à tous les agents du workspace ; on l’impose dans un message avec $nom.";
 
 /** The workspace's skills, or the help text when there is none. */
 export function SkillsList({
@@ -17,8 +15,9 @@ export function SkillsList({
   skills: SkillSummary[];
   onSelect: (name: string) => void;
 }) {
+  const { t } = useTranslation("settings");
   if (skills.length === 0) {
-    return <p className="text-sm text-muted">{emptyHelp}</p>;
+    return <p className="text-sm text-muted">{t("skillsPage.empty")}</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
@@ -49,16 +48,19 @@ function WorkspaceSkills({
   name: string;
   titled: boolean;
 }) {
+  const { t } = useTranslation(["settings", "common"]);
   const skills = useSkills(workspaceId);
   const [editing, setEditing] = useState<{ name: string | null } | null>(null);
   return (
     <section className="flex flex-col gap-4">
       <div className="flex min-h-[var(--touch)] items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">
-          {titled ? `Skills · ${name}` : "Skills"}
+          {titled
+            ? t("skillsPage.titleNamed", { name })
+            : t("skillsPage.title")}
         </h2>
         <Button variant="secondary" onClick={() => setEditing({ name: null })}>
-          + Nouvelle skill
+          {t("skillsPage.new")}
         </Button>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(16rem,1fr)_2fr]">
@@ -69,7 +71,7 @@ function WorkspaceSkills({
             </p>
           ) : null}
           {skills.isPending ? (
-            <p className="text-sm text-muted">Chargement…</p>
+            <p className="text-sm text-muted">{t("common:loading")}</p>
           ) : skills.isSuccess ? (
             <SkillsList
               skills={skills.data}
@@ -90,7 +92,7 @@ function WorkspaceSkills({
   );
 }
 
-/** « Skills »: each workspace's skills, created and edited in place. */
+/** "Skills": each workspace's skills, created and edited in place. */
 export function SkillsPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];

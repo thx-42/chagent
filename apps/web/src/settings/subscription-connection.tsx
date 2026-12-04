@@ -1,19 +1,30 @@
 import type { ChatgptLogin } from "@chagent/shared";
-import { type FormEvent, useState } from "react";
+import { type ComponentProps, type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { useConnectClaude } from "./subscription-queries.ts";
 
+/** A link whose text comes from the translation. */
+function VerificationLink({ children, ...props }: ComponentProps<"a">) {
+  return (
+    <a target="_blank" rel="noopener noreferrer" {...props}>
+      {children}
+    </a>
+  );
+}
+
 /** A ChatGPT device-code login waiting for the person (D-041). */
 export function PendingLogin({ login }: { login: ChatgptLogin }) {
+  const { t } = useTranslation("settings");
   const [copyMessage, setCopyMessage] = useState<string>();
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(login.userCode);
-      setCopyMessage("Code copié.");
+      setCopyMessage(t("pendingLogin.copied"));
     } catch (failure) {
       setCopyMessage(errorText(failure));
     }
@@ -22,24 +33,27 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm">
-        1. Ouvre{" "}
-        <a
-          href={login.verificationUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="break-all font-semibold text-accent underline-offset-4 hover:underline"
-        >
-          {login.verificationUrl}
-        </a>{" "}
-        sur n'importe quel appareil.
+        <Trans
+          t={t}
+          i18nKey="pendingLogin.stepOpen"
+          values={{ url: login.verificationUrl }}
+          components={{
+            link: (
+              <VerificationLink
+                href={login.verificationUrl}
+                className="break-all font-semibold text-accent underline-offset-4 hover:underline"
+              />
+            ),
+          }}
+        />
       </p>
-      <p className="text-sm">2. Connecte-toi, puis saisis ce code :</p>
+      <p className="text-sm">{t("pendingLogin.stepCode")}</p>
       <div className="rounded-sm border-2 border-dashed border-accent bg-surface p-3 text-center font-mono text-2xl tracking-widest whitespace-nowrap">
         {login.userCode}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => void copy()}>
-          Copier le code
+          {t("pendingLogin.copy")}
         </Button>
         <Button
           variant="secondary"
@@ -47,7 +61,7 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
             window.open(login.verificationUrl, "_blank", "noopener,noreferrer")
           }
         >
-          Ouvrir la page
+          {t("pendingLogin.openPage")}
         </Button>
       </div>
       {copyMessage === undefined ? null : (
@@ -55,29 +69,30 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
       )}
       <p className="flex items-center gap-2 text-sm text-muted">
         <BrandLogo brand="openai" />
-        En attente de ta connexion chez OpenAI…
+        {t("pendingLogin.waiting")}
       </p>
       <p className="border-l-4 border-human bg-surface px-3 py-2 text-sm">
-        chagent ne voit jamais ton mot de passe. La connexion reste dans le
-        volume du serveur : aucun agent ni computer ne peut la lire.
+        {t("pendingLogin.privacy")}
       </p>
     </div>
   );
 }
 
 function AnthropicWarning() {
+  const { t } = useTranslation("settings");
   return (
     <p className="border-l-4 border-warn bg-surface px-3 py-2 text-sm">
-      <span className="font-semibold text-warn">À savoir</span>
+      <span className="font-semibold text-warn">
+        {t("claudeSetup.warningTitle")}
+      </span>
       <br />
-      <BrandLogo brand="anthropic" /> Anthropic réserve l'abonnement à ses
-      propres applications : utilisé ici, ton compte peut être suspendu. Pour
-      des agents partagés avec d'autres, préfère une clé API.
+      <BrandLogo brand="anthropic" /> {t("claudeSetup.warningBody")}
     </p>
   );
 }
 
 function ClaudeForm({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("settings");
   const [token, setToken] = useState("");
   const connect = useConnectClaude(workspaceId);
 
@@ -89,19 +104,21 @@ function ClaudeForm({ workspaceId }: { workspaceId: string }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
       <label htmlFor="claude-token" className="text-sm font-semibold">
-        Jeton Claude
+        {t("claudeSetup.tokenLabel")}
       </label>
       <Input
         id="claude-token"
         type="password"
         value={token}
         onChange={(event) => setToken(event.target.value)}
-        placeholder="sk-ant-oat01-…"
+        placeholder={t("claudeSetup.tokenPlaceholder")}
         autoComplete="off"
         spellCheck={false}
       />
       <Button type="submit" disabled={connect.isPending || token.trim() === ""}>
-        {connect.isPending ? "Vérification…" : "Vérifier et enregistrer"}
+        {connect.isPending
+          ? t("claudeSetup.verifying")
+          : t("claudeSetup.verify")}
       </Button>
       {connect.error === null ? null : (
         <p role="alert" className="text-sm text-danger">
@@ -114,19 +131,15 @@ function ClaudeForm({ workspaceId }: { workspaceId: string }) {
 
 /** How to connect Claude: the warning, the command, the token (D-040). */
 export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("settings");
   return (
     <div className="flex flex-col gap-3">
       <AnthropicWarning />
-      <p className="text-sm">
-        1. Sur ton Mac, dans un terminal où Claude Code est installé :
-      </p>
+      <p className="text-sm">{t("claudeSetup.stepTerminal")}</p>
       <pre className="overflow-x-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs">
         claude setup-token
       </pre>
-      <p className="text-sm">
-        2. Connecte-toi dans la page qui s'ouvre, puis colle ici le jeton
-        affiché (valable un an) :
-      </p>
+      <p className="text-sm">{t("claudeSetup.stepToken")}</p>
       <ClaudeForm workspaceId={workspaceId} />
     </div>
   );

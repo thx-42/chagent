@@ -13,10 +13,9 @@ export async function withReservedHandle<T>(
   use: () => Promise<T>,
 ): Promise<T> {
   if (!isHandleAvailable(db, name) || reserved.has(name)) {
-    throw new AppError(
-      "HANDLE_TAKEN",
-      `Le handle « ${name} » est déjà utilisé. Choisissez-en un autre.`,
-    );
+    throw new AppError("HANDLE_TAKEN", "agents:errors.handleTaken", {
+      params: { handle: name },
+    });
   }
   reserved.add(name);
   try {

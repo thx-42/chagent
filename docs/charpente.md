@@ -150,5 +150,9 @@ sur des groupes SVG, coupées par `prefers-reduced-motion`. Les agents ont une t
 irréelle ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur. Un humain peut
 remplacer sa tête de chat par une **photo**.
 
+**Icône** : un chat noir aux yeux `^^` qui dépasse du bas, sur un fondu tramé roux. Les fichiers
+sont dans `apps/web/public/` : `favicon.svg` suit le thème du système (sombre par défaut), les PNG
+(favicon, écran d’accueil) sont en sombre. Sur un pelage noir, les avatars ont des yeux colorés.
+
 **Thème** : suit le système par défaut (`prefers-color-scheme`), avec un choix explicite
 clair / sombre / système dans les paramètres. Les deux thèmes sont livrés dès la tranche 1.

@@ -29,7 +29,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       .where(eq(thread.id, input.threadId))
       .get();
     if (!row) {
-      throw new AppError("NOT_FOUND", "Fil introuvable.");
+      throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
     }
 
     const id = newId();

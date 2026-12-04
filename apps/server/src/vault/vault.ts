@@ -65,7 +65,7 @@ export function createVault({
       if (!row) {
         throw new AppError(
           "SECRET_NOT_FOUND",
-          "Vérifiez la référence ou enregistrez le secret dans cet espace de travail.",
+          "common:errors.vault.secretNotFound",
         );
       }
       let value: string;
@@ -82,7 +82,7 @@ export function createVault({
       } catch (cause) {
         throw new AppError(
           "SECRET_UNREADABLE",
-          "Restaurez la clé du coffre ou enregistrez de nouveau le secret.",
+          "common:errors.vault.secretUnreadable",
           { cause },
         );
       }

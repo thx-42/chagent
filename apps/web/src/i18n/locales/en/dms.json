@@ -1,0 +1,15 @@
+{
+  "unread_one": "{{count}} unread message",
+  "unread_other": "{{count}} unread messages",
+  "unreadStack": {
+    "label": "Unread private messages",
+    "agent": "{{name}} · unread messages"
+  },
+  "page": {
+    "title": "Private messages",
+    "loadError": "The private messages could not be loaded.",
+    "empty": "No private messages yet. Open an agent’s page to write to it."
+  },
+  "openError": "The private message could not be opened.",
+  "agentFallback": "Agent"
+}

@@ -1,4 +1,5 @@
 import type { Card } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { HtmlCardView } from "./html-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { UiCardView } from "./ui-card.tsx";
@@ -17,6 +18,7 @@ export function CardView({
   card: Card;
   context: CardContext;
 }) {
+  const { t } = useTranslation("chat");
   // The answers sit on the input: the message only keeps the question.
   if (card.kind === "choices") {
     return <p className="mt-1 text-md">{card.question}</p>;
@@ -30,7 +32,7 @@ export function CardView({
   if (card.applied) {
     return (
       <p role="status" className="mt-1 text-sm text-muted">
-        Profil appliqué : {card.name} (@{card.handle}).
+        {t("cardView.applied", { name: card.name, handle: card.handle })}
       </p>
     );
   }

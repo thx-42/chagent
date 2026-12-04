@@ -17,12 +17,12 @@ export function threadMember(
 ): typeof member.$inferSelect {
   const place = threadPlace(db, threadId);
   if (!place) {
-    throw new AppError("NOT_FOUND", "Fil introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   }
   const found = requireMember(db, userId, place.channel.workspaceId);
   // Outsiders learn nothing: a thread they may not read does not exist.
   if (!readsThread(db, place, found.id)) {
-    throw new AppError("NOT_FOUND", "Fil introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   }
   return found;
 }
@@ -83,10 +83,7 @@ export function markRead(
     .where(and(eq(message.id, messageId), eq(message.threadId, threadId)))
     .get();
   if (!target) {
-    throw new AppError(
-      "NOT_FOUND",
-      "Message introuvable dans ce fil. Rafraîchissez la conversation.",
-    );
+    throw new AppError("NOT_FOUND", "chat:errors.messageNotInThread");
   }
 
   const existing = db

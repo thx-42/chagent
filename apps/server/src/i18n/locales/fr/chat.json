@@ -1,0 +1,37 @@
+{
+  "errors": {
+    "fileNoName": "Le fichier n’a pas de nom. Renomme-le puis envoie-le de nouveau.",
+    "temporaryThreadFile": "Un fil temporaire ne prend pas de fichier.",
+    "fileNotFound": "Fichier introuvable.",
+    "fileMentionInvalid": "Un fichier mentionné n’existe pas dans ce workspace. Choisis-le dans la liste proposée par #.",
+    "memberMentionInvalid": "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
+    "memberNotFound": "Membre introuvable.",
+    "answeringAgentNotInRoom": "L’agent qui répond doit avoir accès au salon.",
+    "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par chagent.send(texte).",
+    "noInterface": "Ce message n’a pas d’interface. Recharge le fil.",
+    "messageNotFound": "Message introuvable.",
+    "threadNotFound": "Fil introuvable.",
+    "messageNotInThread": "Message introuvable dans ce fil. Rafraîchissez la conversation.",
+    "categoryNotFound": "Catégorie introuvable.",
+    "roomNotInWorkspace": "Un des salons choisis n'existe pas dans cet espace de travail. Actualisez la page et réessayez.",
+    "noPage": "Ce message n’a pas de page.",
+    "temporaryThreadFork": "Un fil temporaire ne se prolonge pas : il disparaît quand tu le quittes.",
+    "ownMessagesOnly": "Seuls vos propres messages se modifient ou se forkent.",
+    "dmThreadNotFound": "La conversation de ce message privé est introuvable.",
+    "dmAgentInvalid": "Un message privé n'a pas d'agent valide. Vérifiez la base de données.",
+    "roomNotFound": "Salon introuvable.",
+    "agentNotFound": "Agent introuvable."
+  },
+  "cards": {
+    "actionLine": "- {{key}} : {{value}}",
+    "defaultInterface": "Interface",
+    "defaultPage": "Page"
+  },
+  "threads": {
+    "untitled": "Fil",
+    "newThreadTitle": "Nouveau fil {{number}}",
+    "temporaryTitle": "Fil temporaire",
+    "dmTitle": "Conversation",
+    "roomTitle": "Discussion"
+  }
+}

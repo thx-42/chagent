@@ -1,0 +1,37 @@
+{
+  "errors": {
+    "internal": "Server error. Check its log.",
+    "unauthenticated": "Sign in to continue.",
+    "database": {
+      "openFailed": "Cannot open the database at \"{{filePath}}\". Check that the folder exists and is writable."
+    },
+    "avatar": {
+      "invalidImage": "The image is invalid. Choose a PNG, JPEG or WebP file.",
+      "handleTaken": "@{{handle}} is already taken. Choose another one.",
+      "notFound": "Profile picture not found."
+    },
+    "vault": {
+      "secretNotFound": "Check the reference or store the secret in this workspace.",
+      "secretUnreadable": "Restore the vault key or store the secret again.",
+      "invalidRef": "Use a {{example}} reference with a name of 1 to 64 characters. Start with a lowercase ASCII letter or a digit, then use only lowercase ASCII letters, digits, hyphens or underscores."
+    },
+    "recovery": {
+      "notInstalled": "No account to recover. Restart chagent and use the install link from the log.",
+      "link": "Recovery link (single use, 30 minutes):\n{{link}}\n"
+    },
+    "invalidEnv": "Invalid configuration. {{details}}",
+    "envVariable": "Set {{name}} {{help}}.",
+    "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup."
+  },
+  "env": {
+    "CHAGENT_CODEX_COMMAND": "as JSON, an array of strings (reserved for tests; leave it empty)",
+    "CHAGENT_LISTEN": "as host:port (for example 127.0.0.1:8787), with a port from 1 to 65535",
+    "CHAGENT_DATA_DIR": "to the path of the data folder",
+    "CHAGENT_ORIGIN": "to the public URL, without a path (for example https://chagent.example.com)",
+    "CHAGENT_VAULT_KEY": "to 32 bytes in base64 (openssl rand -base64 32), or remove it",
+    "CHAGENT_TRUST_PROXY": "to none, cloudflare or x-forwarded-for:<n> (n from 1 to 9 trusted proxies)",
+    "CHAGENT_WEB_DIR": "to the built front folder (apps/web/dist), or remove it",
+    "CHAGENT_SPAWNER_TOKEN_FILE": "to the path of the token shared with the spawner, or remove it",
+    "unknown": "to a valid value"
+  }
+}

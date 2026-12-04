@@ -11,7 +11,7 @@ type Access = { preset: ApiKeyPreset; baseUrl: string; apiKey: string };
 function unreachable(cause?: unknown): AppError {
   return new AppError(
     "PROVIDER_UNREACHABLE",
-    "Impossible de joindre le fournisseur. Vérifiez l’adresse de base et la connexion réseau, puis réessayez.",
+    "providers:errors.providerUnreachable",
     cause === undefined ? undefined : { cause },
   );
 }
@@ -49,7 +49,7 @@ async function call(
   if (response.status === 401 || response.status === 403) {
     throw new AppError(
       "PROVIDER_REJECTED",
-      "La clé API a été refusée par le fournisseur. Vérifiez-la puis réessayez.",
+      "providers:errors.providerRejected",
     );
   }
   if (!response.ok) throw unreachable();

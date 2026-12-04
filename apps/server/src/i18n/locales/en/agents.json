@@ -1,0 +1,52 @@
+{
+  "errors": {
+    "agentNotFound": "Agent not found.",
+    "unknownProvider": "The provider \"{{name}}\" does not exist in this workspace. Choose a configured provider.",
+    "handleTaken": "The handle \"{{handle}}\" is already taken. Choose another one.",
+    "createFailed": "The agent could not be saved. Try again; if the problem persists, check the server log.",
+    "createFailedCleanup": "The agent could not be saved and its file could not be deleted. Check the permissions of the data folder.",
+    "profileProposalGone": "This proposal no longer exists or has already been applied. Ask for a new one.",
+    "agentFile": {
+      "missingHeader": "The YAML header is missing: the agent file must start with a \"---\" line. Add the header or regenerate the file.",
+      "unclosedHeader": "The YAML header is not closed: add a \"---\" line after the fields. The Markdown body starts after that line.",
+      "invalidYaml": "The YAML header is invalid: {{detail}}. Fix the syntax between the two \"---\" lines.",
+      "validationNoIssue": "Invalid agent file: one field is invalid.",
+      "issueUnrecognizedKeys": "Invalid agent file: the field \"{{keys}}\" is not allowed; remove it or fix its name.",
+      "tooBig": "Invalid agent file: the field \"{{field}}\" exceeds the maximum value of {{maximum}}; fix this field.",
+      "tooBigHeader": "Invalid agent file: the field \"header\" exceeds the maximum value of {{maximum}}; fix this field.",
+      "tooSmall": "Invalid agent file: the field \"{{field}}\" is below the minimum value of {{minimum}}; fix this field.",
+      "tooSmallHeader": "Invalid agent file: the field \"header\" is below the minimum value of {{minimum}}; fix this field.",
+      "invalidType": "Invalid agent file: the field \"{{field}}\" must be of type {{expected}}; fix this field.",
+      "invalidTypeHeader": "Invalid agent file: the field \"header\" must be of type {{expected}}; fix this field.",
+      "invalidFormat": "Invalid agent file: the field \"{{field}}\" does not have the expected format; fix this field.",
+      "invalidFormatHeader": "Invalid agent file: the field \"header\" does not have the expected format; fix this field.",
+      "invalidValue": "Invalid agent file: the field \"{{field}}\" must be one of {{values}}; fix this field.",
+      "invalidValueHeader": "Invalid agent file: the field \"header\" must be one of {{values}}; fix this field.",
+      "invalidField": "Invalid agent file: the field \"{{field}}\" is invalid; fix this field.",
+      "invalidFieldHeader": "Invalid agent file: the field \"header\" is invalid; fix this field."
+    },
+    "agentStore": {
+      "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id provided by chagent.",
+      "invalidHandle": "The agent handle \"{{handle}}\" is invalid. Use 2 to 32 characters: a lowercase letter, then lowercase letters, digits or underscores.",
+      "fileNotFound": "The agent file \"{{filePath}}\" was not found. Check the workspace and handle, or recreate the agent.",
+      "fileReadFailed": "Cannot read the agent file \"{{filePath}}\". Check that it exists and that chagent has read permission.",
+      "fileWriteFailed": "Cannot write the agent file \"{{filePath}}\". Check the folder's write permissions and the available disk space."
+    }
+  },
+  "defaults": {
+    "description": "Workspace agent",
+    "body": "You are {{name}}, an agent of this workspace.\n",
+    "roomName": "general",
+    "welcomeThread": "Welcome"
+  },
+  "birth": {
+    "handlePrefix": "new",
+    "name": "New agent",
+    "description": "Setting itself up",
+    "body": "You are a new agent in this workspace, not configured yet.\n"
+  },
+  "minou": {
+    "description": "General assistant of the workspace",
+    "body": "You are Minou, the general assistant of this workspace. You speak informally to the user, you answer in English and you get straight to the point. You suggest concrete next steps when useful, and you ask a single question at a time when you are missing information.\n"
+  }
+}

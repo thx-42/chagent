@@ -8,7 +8,7 @@ import {
 } from "./mention-trigger.ts";
 import { mentionsOf } from "./use-draft.ts";
 
-test("le mot sous le curseur ouvre le menu, la commande seulement au début", () => {
+test("the word under the caret opens the menu, a command only at the start", () => {
   expect(findTrigger("Salut @mo", 9)).toEqual({
     char: "@",
     query: "mo",
@@ -23,7 +23,7 @@ test("le mot sous le curseur ouvre le menu, la commande seulement au début", ()
   expect(findTrigger("mail@site", 9)).toBeUndefined();
 });
 
-test("le choix remplace le mot tapé et place le curseur après", () => {
+test("the choice replaces the typed word and puts the caret after it", () => {
   const text = "Salut @mo, ça va";
   const trigger = findTrigger(text, 9);
   if (!trigger) throw new Error("trigger expected");
@@ -33,7 +33,7 @@ test("le choix remplace le mot tapé et place le curseur après", () => {
   });
 });
 
-test("seules les mentions encore écrites partent, avec les pièces jointes", () => {
+test("only mentions still written are sent, with the attachments", () => {
   const attached = [{ id: "f1", name: "liste.csv" } as Upload];
   const mentions = mentionsOf(
     "@moka lis #plan.pdf",

@@ -1,4 +1,6 @@
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -11,7 +13,7 @@ import { PasswordInput } from "./password-fields.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "Une erreur est survenue. Vérifiez votre connexion, puis réessayez.";
+  return i18n.t("auth:errors.generic");
 }
 
 function Alert({ text }: { text: string | undefined }) {
@@ -42,6 +44,7 @@ function useAction() {
 }
 
 export function PasswordSignIn({ onCode }: { onCode: () => void }) {
+  const { t } = useTranslation("auth");
   const [handle, setHandle] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
@@ -61,7 +64,7 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
         htmlFor="login-handle"
         className="flex flex-col gap-1 text-sm font-semibold"
       >
-        @handle
+        {t("fields.handle")}
         <Input
           id="login-handle"
           value={handle}
@@ -74,7 +77,7 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
       </label>
       <PasswordInput
         id="login-password"
-        label="Mot de passe"
+        label={t("fields.password")}
         value={password}
         onChange={setPassword}
         autoComplete="current-password"
@@ -85,28 +88,27 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
         variant="secondary"
         disabled={busy || handle.trim() === "" || password === ""}
       >
-        {busy ? "Connexion…" : "Se connecter avec un mot de passe"}
+        {busy ? t("login.signingIn") : t("login.passwordButton")}
       </Button>
     </form>
   );
 }
 
-const labels: Record<SecondFactor, { field: string; switchTo: string }> = {
-  totp: {
-    field: "Code de l’application d’authentification",
-    switchTo: "Utiliser un code de secours",
-  },
-  backup: {
-    field: "Code de secours",
-    switchTo: "Utiliser l’application d’authentification",
-  },
-};
-
 export function SecondFactorStep({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation("auth");
   const [kind, setKind] = useState<SecondFactor>("totp");
   const [code, setCode] = useState("");
   const [trust, setTrust] = useState(false);
   const { busy, error, run } = useAction();
+
+  const field =
+    kind === "totp"
+      ? t("secondFactor.totpField")
+      : t("secondFactor.backupField");
+  const switchTo =
+    kind === "totp"
+      ? t("secondFactor.totpSwitchTo")
+      : t("secondFactor.backupSwitchTo");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,7 +124,7 @@ export function SecondFactorStep({ onBack }: { onBack: () => void }) {
         htmlFor="login-code"
         className="flex flex-col gap-1 text-sm font-semibold"
       >
-        {labels[kind].field}
+        {field}
         <Input
           id="login-code"
           value={code}
@@ -139,15 +141,15 @@ export function SecondFactorStep({ onBack }: { onBack: () => void }) {
           checked={trust}
           onChange={(event) => setTrust(event.target.checked)}
         />
-        Ne plus demander de code sur cet appareil pendant 30 jours
+        {t("secondFactor.trustDevice")}
       </label>
       <Alert text={error} />
       <Button type="submit" disabled={busy || code.trim() === ""}>
-        {busy ? "Vérification…" : "Valider"}
+        {busy ? t("secondFactor.verifying") : t("secondFactor.submit")}
       </Button>
       <div className="flex justify-between gap-2">
         <Button type="button" variant="ghost" onClick={onBack}>
-          Retour
+          {t("secondFactor.back")}
         </Button>
         <Button
           type="button"
@@ -157,7 +159,7 @@ export function SecondFactorStep({ onBack }: { onBack: () => void }) {
             setKind(kind === "totp" ? "backup" : "totp");
           }}
         >
-          {labels[kind].switchTo}
+          {switchTo}
         </Button>
       </div>
     </form>

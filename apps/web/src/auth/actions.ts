@@ -4,6 +4,7 @@ import {
   type SetupStatus,
   setupStatusSchema,
 } from "@chagent/shared";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { authClient } from "./client.ts";
 
@@ -16,25 +17,25 @@ type PasskeyError = {
 
 function passkeyMessage(error: PasskeyError): string {
   if (error.code === "ERROR_CEREMONY_ABORTED") {
-    return "Création de la passkey annulée. Réessayez quand vous voulez.";
+    return i18n.t("auth:passkeyErrors.creationCancelled");
   }
   if (error.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED") {
-    return "Cet appareil possède déjà une passkey pour cette instance. Connectez-vous avec elle.";
+    return i18n.t("auth:passkeyErrors.creationAlreadyRegistered");
   }
   if (error.message !== undefined && !error.code?.startsWith("ERROR_")) {
     return error.message;
   }
-  return "La création de la passkey a échoué. Vérifiez que cet appareil autorise les passkeys, puis réessayez.";
+  return i18n.t("auth:passkeyErrors.creationFailed");
 }
 
 function signInMessage(error: PasskeyError): string {
   if (error.code === "ERROR_CEREMONY_ABORTED") {
-    return "Connexion annulée. Réessayez quand vous voulez.";
+    return i18n.t("auth:passkeyErrors.signInCancelled");
   }
   if (error.message !== undefined && !error.code?.startsWith("ERROR_")) {
     return error.message;
   }
-  return "Cette passkey n’est pas reconnue sur cette instance. Essayez avec un appareil déjà enregistré.";
+  return i18n.t("auth:passkeyErrors.signInNotRecognized");
 }
 
 async function registerPasskey(context: string, name: string): Promise<void> {

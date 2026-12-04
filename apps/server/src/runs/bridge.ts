@@ -1,4 +1,6 @@
 import type { AgentHeader, Card } from "@chagent/shared";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -22,11 +24,6 @@ export type CliTurn = {
   card?: Card | undefined;
 };
 
-const cardShown =
-  "La carte est affichée sous ton message. Termine ton tour maintenant : l’humain répondra en cliquant.";
-const cardRefused =
-  "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.";
-
 /** Waits for a human, the turn staying open; returns the answer, if any. */
 async function waitForHuman(deps: ExecuteDeps, turn: CliTurn) {
   deps.notify(turn.job.workspaceId);
@@ -34,9 +31,12 @@ async function waitForHuman(deps: ExecuteDeps, turn: CliTurn) {
 }
 
 async function askUser(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
+  const locale = workspaceLocale(deps.db, turn.job.workspaceId);
   const question = askUserInput.safeParse(input);
   if (!question.success) {
-    return `Question mal formée : ${question.error.message}`;
+    return translate(locale, "runs:model.questionMalformed", {
+      detail: question.error.message,
+    });
   }
   const { options = [], multiple = false } = question.data;
   pauseRun(deps.db, turn.job, {
@@ -51,7 +51,7 @@ async function askUser(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
     }),
   });
   const answer = await waitForHuman(deps, turn);
-  return answer ?? "L’humain n’a pas répondu ; continue sans sa réponse.";
+  return answer ?? translate(locale, "runs:model.noAnswer");
 }
 
 async function useComputer(
@@ -60,7 +60,9 @@ async function useComputer(
   call: CliToolCall,
 ) {
   const { toolName } = call;
-  if (!isComputerTool(toolName)) return `Outil inconnu : ${toolName}.`;
+  const locale = workspaceLocale(deps.db, turn.job.workspaceId);
+  if (!isComputerTool(toolName))
+    return translate(locale, "runs:model.unknownTool", { name: toolName });
   // What the agent wrote before acting shows above the action.
   postText(deps.db, turn.job);
   const row = await actOnCall(deps, turn.job, turn.header, {
@@ -73,7 +75,7 @@ async function useComputer(
     await waitForHuman(deps, turn);
   }
   const settled = callOf(deps.db, row.id);
-  return settled?.resultText ?? "L’action n’a rendu aucun résultat.";
+  return settled?.resultText ?? translate(locale, "runs:model.noResult");
 }
 
 /**
@@ -111,15 +113,16 @@ async function dispatch(
     appearance: turn.header.appearance,
   };
   if (isCardTool(call.toolName)) {
+    const locale = workspaceLocale(deps.db, turn.job.workspaceId);
     const card = cardFromCall(call, agent);
     if (!card && call.toolName === "show_ui") {
       const shown = shownUi(call.input);
-      if ("problem" in shown) return uiRefused(shown.problem);
+      if (!("card" in shown)) return uiRefused(shown, locale);
     }
-    if (!card) return cardRefused;
-    if (turn.card) return secondCard;
+    if (!card) return translate(locale, "runs:model.cardRefusedBridge");
+    if (turn.card) return secondCard(locale);
     turn.card = card;
-    return cardShown;
+    return translate(locale, "runs:model.cardShownFinishTurn");
   }
   return useComputer(deps, turn, call);
 }

@@ -38,7 +38,7 @@ function railWorkspace(entry: { id: string; name: string; icon: string }) {
   return { id: entry.id, name: entry.name, icon: entry.icon };
 }
 
-/** Oneself, with the « + » when a workspace is open. */
+/** Oneself, with the "+" when a workspace is open. */
 function AccountPanel({ workspaceId }: { workspaceId: string | undefined }) {
   return (
     <UserPanel
@@ -61,7 +61,7 @@ function LayoutSidebar(props: {
 }) {
   const { pathname, search, workspaceId } = props;
   const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
-  const tab = agentSearchSchema.parse(search).onglet ?? "profil";
+  const tab = agentSearchSchema.parse(search).tab ?? "profile";
   if (settingsOf !== undefined) {
     return <AgentSettingsSidebar agentId={settingsOf} tab={tab} />;
   }
@@ -95,10 +95,10 @@ export function AppLayout() {
 
   const href = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
-    if (pathname !== "/moi") rememberPage(href);
+    if (pathname !== "/settings") rememberPage(href);
   }, [pathname, href]);
   // The settings take the whole screen, as in the mockup.
-  if (pathname === "/moi") return <Outlet />;
+  if (pathname === "/settings") return <Outlet />;
   return (
     <AppShell
       rail={

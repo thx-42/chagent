@@ -50,10 +50,7 @@ export function assertTokenUsable(
     )
     .get();
   if (!row) {
-    throw new AppError(
-      "INVALID_TOKEN",
-      "Ce lien n’est plus valable. Demandez-en un nouveau.",
-    );
+    throw new AppError("INVALID_TOKEN", "api:errors.invalidLink");
   }
 }
 

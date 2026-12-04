@@ -2,6 +2,8 @@ import { updateAppearanceSchema, updateProfileSchema } from "@chagent/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 import {
   avatarMaxBytes,
   readAvatar,
@@ -19,7 +21,7 @@ const avatarLimit = bodyLimit({
     context.json(
       {
         code: "IMAGE_TOO_LARGE",
-        message: "L'image dépasse 512 Ko. Choisissez une image plus petite.",
+        message: translate(requestLocale(context), "api:errors.imageTooLarge"),
       },
       413,
     ),

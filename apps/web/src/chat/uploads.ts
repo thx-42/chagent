@@ -1,5 +1,6 @@
 import { type Upload, uploadSchema, uploadsSchema } from "@chagent/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { api, apiBinary } from "../lib/api.ts";
 
 export const filesKey = (workspaceId: string) => ["files", workspaceId];
@@ -37,8 +38,22 @@ export function useUploadFile(workspaceId: string, threadId: string) {
   };
 }
 
+function formatSize(value: number, digits: number): string {
+  return new Intl.NumberFormat(currentLocale(), {
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
 export function fileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+  if (bytes < 1024) {
+    return i18n.t("chat:uploads.bytes", { size: formatSize(bytes, 0) });
+  }
+  if (bytes < 1024 * 1024) {
+    return i18n.t("chat:uploads.kilobytes", {
+      size: formatSize(Math.round(bytes / 1024), 0),
+    });
+  }
+  return i18n.t("chat:uploads.megabytes", {
+    size: formatSize(bytes / 1024 / 1024, 1),
+  });
 }

@@ -1,0 +1,53 @@
+{
+  "title": "Ordinateur",
+  "unavailable": "Aucun spawner n’est configuré sur cette instance.",
+  "offer": "Un bureau Linux à lui, avec terminal, fichiers et Chromium.",
+  "give": "Lui donner un ordinateur",
+  "showScreen": "Voir son écran",
+  "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
+  "state": {
+    "absent": "Pas encore allumé : il démarre à la première action de l’agent",
+    "stopped": "Éteint · ses fichiers sont conservés",
+    "running": "Allumé",
+    "error": "En erreur : réinitialise-le"
+  },
+  "access": {
+    "title": "Permissions",
+    "hint": "Commandes et fichiers sur son ordinateur",
+    "full": {
+      "label": "Accès complet",
+      "hint": "Accès complet : l’agent agit sans demander, y compris avec les comptes ouverts sur cet ordinateur. Il lit toujours sans demander."
+    },
+    "ask": {
+      "label": "Demander",
+      "hint": "Demander : chaque commande et chaque écriture attend ton accord. Il lit sans demander."
+    }
+  },
+  "power": {
+    "start": "Allumer",
+    "stop": "Éteindre",
+    "reset": "Réinitialiser…",
+    "resetConfirm": "Réinitialiser l’ordinateur ? Ses fichiers seront effacés.",
+    "remove": "Retirer…",
+    "removeConfirm": "Retirer l’ordinateur ? Ses fichiers seront effacés."
+  },
+  "panel": {
+    "title": "Ordinateur de {{name}}",
+    "held": "Tu as la main · {{name}} est en pause",
+    "heldHint": "Tes saisies ne vont pas au modèle. Les comptes que tu ouvres restent connectés : l’agent pourra s’en servir.",
+    "state": {
+      "absent": "pas encore allumé",
+      "stopped": "éteint",
+      "running": "en direct",
+      "error": "en erreur"
+    },
+    "fullscreen": "Plein écran",
+    "take": "Prendre la main",
+    "give": "Rendre la main",
+    "close": "Fermer l’écran"
+  },
+  "screen": {
+    "connecting": "Connexion à l’écran…",
+    "reconnect": "Écran déconnecté · Reconnecter"
+  }
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { Card } from "../ui/card.tsx";
 
@@ -12,6 +13,7 @@ export function OnboardingLayout({
   title: string;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("onboarding");
   return (
     <main className="flex min-h-dvh justify-center bg-bg p-4 text-ink">
       <div className="flex w-full max-w-md flex-col gap-4 py-4">
@@ -19,7 +21,7 @@ export function OnboardingLayout({
           <CatAvatar seed="chagent" kind="human" size={40} />
           <span className="font-mono text-lg font-semibold">chagent</span>
           <span className="ml-auto text-xs text-muted" aria-live="polite">
-            Étape {step} sur 3
+            {t("layout.step", { step })}
           </span>
         </header>
         <Card className="flex flex-col gap-5">

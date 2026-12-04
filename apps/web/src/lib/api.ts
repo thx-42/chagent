@@ -1,4 +1,5 @@
 import { z } from "@chagent/shared";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 
 const errorSchema = z.object({ code: z.string(), message: z.string() });
 
@@ -26,11 +27,15 @@ async function toApiError(response: Response): Promise<ApiError> {
       response.status,
     );
   }
-  return new ApiError(
-    "INTERNAL",
-    "Erreur du serveur. Réessayez dans un instant.",
-    response.status,
-  );
+  return new ApiError("INTERNAL", i18n.t("errors.server"), response.status);
+}
+
+/** The server answers in the interface language. */
+function requestHeaders(hasBody: boolean): Record<string, string> {
+  const language = { "accept-language": currentLocale() };
+  return hasBody
+    ? { ...language, "content-type": "application/json" }
+    : language;
 }
 
 /** Calls a JSON endpoint and validates the response against its schema. */
@@ -44,7 +49,7 @@ export async function api<T>(
   const response = await fetch(path, {
     method: init?.method ?? (hasBody ? "POST" : "GET"),
     credentials: "same-origin",
-    headers: hasBody ? { "content-type": "application/json" } : {},
+    headers: requestHeaders(hasBody),
     ...(hasBody ? { body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) throw await toApiError(response);
@@ -61,7 +66,7 @@ export async function apiVoid(
   const response = await fetch(path, {
     method: init?.method ?? "DELETE",
     credentials: "same-origin",
-    headers: hasBody ? { "content-type": "application/json" } : {},
+    headers: requestHeaders(hasBody),
     ...(hasBody ? { body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) throw await toApiError(response);
@@ -81,7 +86,11 @@ export async function apiBinary<T>(
   const response = await fetch(path, {
     method: init.method,
     credentials: "same-origin",
-    headers: { ...init.headers, "content-type": init.contentType },
+    headers: {
+      ...init.headers,
+      "accept-language": currentLocale(),
+      "content-type": init.contentType,
+    },
     body: init.body,
   });
   if (!response.ok) throw await toApiError(response);

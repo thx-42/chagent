@@ -79,7 +79,7 @@ function stopProcess(child: ReturnType<typeof spawn>): Promise<void> {
 }
 
 function installationLink(output: string): string | undefined {
-  return /https?:\/\/[^\s"\\]+\/installation#[A-Za-z0-9_-]+/.exec(output)?.[0];
+  return /https?:\/\/[^\s"\\]+\/setup#[A-Za-z0-9_-]+/.exec(output)?.[0];
 }
 
 /** Starts the real server in a child process and waits for its health route. */
@@ -117,18 +117,18 @@ export async function startServer(input: {
         if (!response.ok) throw new Error(`santé ${response.status}`);
         return true;
       },
-      `le serveur répond sur ${baseUrl}/api/health`,
+      `the server answers on ${baseUrl}/api/health`,
       15_000,
     );
   } catch (error) {
     await stopProcess(child);
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${message}\nJournal du serveur :\n${output}`);
+    throw new Error(`${message}\nServer log:\n${output}`);
   }
   const link = installationLink(output);
   if (input.expectLink && !link) {
     await stopProcess(child);
-    throw new Error(`Lien d’installation absent du journal :\n${output}`);
+    throw new Error(`Setup link missing from the log:\n${output}`);
   }
   return {
     baseUrl,

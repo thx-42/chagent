@@ -1,5 +1,7 @@
 import { validator } from "hono/validator";
 import type { z } from "zod";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 
 /** Validates a JSON body against a shared schema, at the HTTP boundary. */
 export function jsonBody<T extends z.ZodType>(schema: T) {
@@ -9,7 +11,7 @@ export function jsonBody<T extends z.ZodType>(schema: T) {
     return context.json(
       {
         code: "INVALID_REQUEST",
-        message: "Vérifiez les champs du formulaire.",
+        message: translate(requestLocale(context), "api:errors.invalidForm"),
       },
       400,
     );

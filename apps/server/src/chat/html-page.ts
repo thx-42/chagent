@@ -1,8 +1,9 @@
-import type { HtmlCard } from "@chagent/shared";
+import { defaultLocale, type HtmlCard } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
 import { readCard } from "./card.ts";
 import { threadMember } from "./threads.ts";
 
@@ -49,8 +50,9 @@ const base =
 
 /** The whole document of a page: our bridge and base style, then the agent's body. */
 export function pageDocument(card: HtmlCard): string {
-  const title = (card.title ?? "Page").replace(/[<&]/g, "");
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title><style>${base}</style><script>${bridge}</script></head><body>${card.html}</body></html>`;
+  const fallback = translate(defaultLocale, "chat:cards.defaultPage");
+  const title = (card.title ?? fallback).replace(/[<&]/g, "");
+  return `<!doctype html><html lang="${defaultLocale}"><head><meta charset="utf-8"><title>${title}</title><style>${base}</style><script>${bridge}</script></head><body>${card.html}</body></html>`;
 }
 
 /** The page a message shows, for a member of its thread. */
@@ -63,11 +65,11 @@ export function loadPage(
     .from(message)
     .where(eq(message.id, input.messageId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Message introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
   threadMember(db, input.userId, row.threadId);
   const card = readCard(row.card);
   if (card?.kind !== "html") {
-    throw new AppError("NOT_FOUND", "Ce message n’a pas de page.");
+    throw new AppError("NOT_FOUND", "chat:errors.noPage");
   }
   return card;
 }

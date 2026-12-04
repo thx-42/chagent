@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { useDms, useOpenDm } from "./queries.ts";
 
@@ -22,14 +23,12 @@ export function useDmSender(
       await navigate({
         to: "/w/$workspaceId/t/$threadId",
         params: { workspaceId, threadId: result.threadId },
-        search: screen ? { ecran: agentId } : {},
+        search: screen ? { screen: agentId } : {},
       });
       onOpened();
     } catch (failure) {
       setError(
-        failure instanceof ApiError
-          ? failure.message
-          : "Le message privé n’a pas pu être ouvert.",
+        failure instanceof ApiError ? failure.message : i18n.t("dms:openError"),
       );
     }
   }

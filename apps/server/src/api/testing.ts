@@ -14,7 +14,6 @@ import {
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -81,7 +80,7 @@ export async function createSignedInApp({
   const authenticator = createSoftwareAuthenticator(testOrigin);
   const registered = await registerPasskey(browser, authenticator, context);
   if (!registered.ok) {
-    throw new AppError("TEST_SETUP", `Inscription : ${registered.status}`);
+    throw new Error(`Passkey registration failed: ${registered.status}`);
   }
   return {
     app,

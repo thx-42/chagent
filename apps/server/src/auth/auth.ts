@@ -56,7 +56,7 @@ function registrationPasskey(origin: string, registration: RegistrationGate) {
           ) {
             throw new AppError(
               "REGISTRATION_CHANGED",
-              "Les informations d’inscription ont changé. Recommencez l’inscription.",
+              "api:errors.registrationChanged",
             );
           }
           registration.commit(context, registrant);

@@ -15,7 +15,7 @@ export function assertComputerId(id: string): void {
   if (!isValidComputerId(id)) {
     throw new DriverError(
       "NOT_FOUND",
-      `Computer « ${id} » invalide : l'identifiant doit contenir de 1 à 64 caractères parmi a-z, 0-9 et -`,
+      `Invalid computer "${id}": the id must have 1 to 64 characters among a-z, 0-9 and -`,
     );
   }
 }

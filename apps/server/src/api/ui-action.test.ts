@@ -85,7 +85,7 @@ async function messages(threadId: string) {
   return threadStateSchema.parse(await response.json()).messages;
 }
 
-test("une interface montrée renvoie son action à l’agent, qui répond", async () => {
+test("a shown interface sends its action back to the agent, which answers", async () => {
   const { threadId, script } = await setUp([
     { tool: { name: "show_ui", input: form } },
     { text: "C’est réservé." },
@@ -116,7 +116,7 @@ test("une interface montrée renvoie son action à l’agent, qui répond", asyn
   expect(script.prompts.at(-1)).toContain("- nom : Teo");
 });
 
-test("une interface que le navigateur refuserait revient à l’agent", async () => {
+test("an interface the browser would refuse goes back to the agent", async () => {
   const icon = (name: string) => ({
     components: [{ id: "root", component: "Icon", name }],
   });
@@ -135,7 +135,7 @@ test("une interface que le navigateur refuserait revient à l’agent", async ()
   });
 });
 
-test("une interface sans racine n’est pas montrée", async () => {
+test("an interface without a root is not shown", async () => {
   const { threadId } = await setUp([
     {
       tool: {
@@ -154,7 +154,7 @@ test("une interface sans racine n’est pas montrée", async () => {
   );
 });
 
-test("une page libre envoie un texte par chagent.send, borné", async () => {
+test("a free page sends a bounded text through chagent.send", async () => {
   const { threadId, script } = await setUp([
     {
       tool: {
@@ -195,10 +195,10 @@ test("une page libre envoie un texte par chagent.send, borné", async () => {
     sent: 1,
   });
   expect(after.at(-2)?.bodyMd).toBe("**Dés**\n\nJ’ai fait 6");
-  expect(script.prompts.at(-1)).toContain("Elle a envoyé 1 message(s).");
+  expect(script.prompts.at(-1)).toContain("Elle a envoyé 1 message.");
 });
 
-test("une page montrée avec une interface refusée ne laisse pas l’agent en attente", async () => {
+test("a page shown with a refused interface does not leave the agent waiting", async () => {
   const bad = {
     components: [{ id: "root", component: "Icon", name: "plane" }],
   };

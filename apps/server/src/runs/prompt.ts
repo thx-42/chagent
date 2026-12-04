@@ -1,4 +1,9 @@
-import type { AgentFile, SkillSummary } from "@chagent/shared";
+import {
+  type AgentFile,
+  type Locale,
+  type SkillSummary,
+  toLocale,
+} from "@chagent/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
@@ -14,6 +19,7 @@ import {
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import { isPlanRequest, planNote } from "./plan.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
@@ -26,7 +32,7 @@ export function threadContext(db: Database, threadId: string) {
     .innerJoin(workspace, eq(workspace.id, channel.workspaceId))
     .where(eq(thread.id, threadId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   return row;
 }
 
@@ -65,16 +71,30 @@ export function instructions(
     .map(([, entry]) => entry)
     .map(({ handle, kind }) => `@${handle} (${kind})`)
     .join(", ");
+  const locale = toLocale(space.locale);
   const place =
-    room.kind === "dm" ? "message privé" : `salon « #${room.name ?? ""} »`;
+    room.kind === "dm"
+      ? translate(locale, "runs:prompt.dm")
+      : translate(locale, "runs:prompt.room", { name: room.name ?? "" });
   return [
     file.body.trim(),
     "---",
-    `Tu es @${file.header.handle} dans le workspace « ${space.name} » (langue ${space.locale}, fuseau ${space.timezone}).`,
-    `Conversation : ${place}${topic.isMain ? "" : `, fil « ${topic.title} »`}. Membres : ${members}.`,
-    "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
-    toolGuide(file),
-    skillCatalog(skills),
+    translate(locale, "runs:prompt.identity", {
+      handle: file.header.handle,
+      workspace: space.name,
+      locale: space.locale,
+      timezone: space.timezone,
+    }),
+    translate(locale, "runs:prompt.conversation", {
+      place,
+      thread: topic.isMain
+        ? ""
+        : translate(locale, "runs:prompt.thread", { title: topic.title }),
+      members,
+    }),
+    translate(locale, "runs:prompt.handles"),
+    toolGuide(file, locale),
+    skillCatalog(skills, locale),
   ]
     .filter(Boolean)
     .join("\n");
@@ -97,6 +117,7 @@ export function transcript(
     extras?: Map<string, string> | undefined;
   },
   handles: Handles,
+  locale: Locale,
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
   return contextMessages(db, threadId)
@@ -104,17 +125,26 @@ export function transcript(
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {
         const card = readCard(row.card);
-        const content = [row.bodyMd, ...(card ? [cardAsText(card)] : [])]
+        const content = [
+          row.bodyMd,
+          ...(card ? [cardAsText(card, locale)] : []),
+        ]
           .filter(Boolean)
           .join("\n\n");
         return { id: row.id, role: "assistant", content };
       }
-      const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
-      const note = isPlanRequest(row.bodyMd) ? planNote : undefined;
+      const author =
+        handles.get(row.authorMemberId)?.handle ??
+        translate(locale, "runs:prompt.unknownAuthor");
+      const note = isPlanRequest(row.bodyMd) ? planNote(locale) : undefined;
+      const said = translate(locale, "runs:prompt.message", {
+        author,
+        body: row.bodyMd,
+      });
       return {
         id: row.id,
         role: "user",
-        content: [`@${author} : ${row.bodyMd}`, input.extras?.get(row.id), note]
+        content: [said, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
       };
@@ -125,8 +155,9 @@ function history(
   db: Database,
   input: { threadId: string; agentMemberId: string; runId: string },
   handles: Handles,
+  locale: Locale,
 ): ModelMessage[] {
-  return transcript(db, input, handles).map(({ role, content }) => ({
+  return transcript(db, input, handles, locale).map(({ role, content }) => ({
     role,
     content,
   }));
@@ -151,17 +182,21 @@ export function buildPrompt(
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
-  const messages = history(db, input, handles);
+  const locale = toLocale(context.workspace.locale);
+  const messages = history(db, input, handles, locale);
   const last = messages.at(-1);
   if (input.steps.length > 0) {
     messages.push(...input.steps);
   } else if (!last) {
     messages.push({
       role: "user",
-      content: openingLine(input.file),
+      content: openingLine(input.file, locale),
     });
   } else if (last.role === "assistant") {
-    messages.push({ role: "user", content: "(Reprends ta réponse.)" });
+    messages.push({
+      role: "user",
+      content: translate(locale, "runs:prompt.resume"),
+    });
   }
   return {
     instructions: instructions(

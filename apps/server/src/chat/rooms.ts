@@ -10,6 +10,8 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, member, roomCategory, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { inChannel } from "./access.ts";
 import { roomMemberIds, setRoomMembers } from "./room-members.ts";
@@ -24,10 +26,10 @@ function roomFor(db: Database, userId: string, id: string): Row {
     .from(channel)
     .where(and(eq(channel.id, id), eq(channel.kind, "room")))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Salon introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.roomNotFound");
   const reader = requireMember(db, userId, row.workspaceId);
   if (!inChannel(db, row, reader.id)) {
-    throw new AppError("NOT_FOUND", "Salon introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.roomNotFound");
   }
   return row;
 }
@@ -95,14 +97,14 @@ function assertCategory(
     .where(eq(roomCategory.id, categoryId))
     .get();
   if (found?.workspaceId !== workspaceId) {
-    throw new AppError("NOT_FOUND", "Catégorie introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.categoryNotFound");
   }
 }
 
 function assertAgent(db: Database, workspaceId: string, id: string): void {
   const found = db.select().from(member).where(eq(member.id, id)).get();
   if (found?.workspaceId !== workspaceId || found.agentId === null) {
-    throw new AppError("NOT_FOUND", "Agent introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.agentNotFound");
   }
 }
 
@@ -116,6 +118,7 @@ export function createRoom(
   const author = requireMember(db, userId, workspaceId);
   assertCategory(db, workspaceId, input.categoryId);
   assertAgent(db, workspaceId, input.principalAgentMemberId);
+  const locale = workspaceLocale(db, workspaceId);
   const id = newId();
   return db.transaction(() => {
     db.insert(channel)
@@ -134,7 +137,7 @@ export function createRoom(
       .values({
         id: threadId,
         channelId: id,
-        title: "Discussion",
+        title: translate(locale, "chat:threads.roomTitle"),
         isMain: true,
         createdByMemberId: author.id,
         createdAt: new Date(),

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useMe, useProviders } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
@@ -14,6 +15,7 @@ function WorkspaceProviders({
   name: string;
   titled: boolean;
 }) {
+  const { t } = useTranslation("settings");
   const providers = useProviders(workspaceId);
   const [adding, setAdding] = useState(false);
   const list = providers.data ?? [];
@@ -21,10 +23,12 @@ function WorkspaceProviders({
     <section className="flex flex-col gap-4">
       <div className="flex min-h-[var(--touch)] items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">
-          {titled ? `Fournisseurs · ${name}` : "Fournisseurs"}
+          {titled
+            ? t("providersPage.titleNamed", { name })
+            : t("providersPage.title")}
         </h2>
         <Button variant="secondary" onClick={() => setAdding(true)}>
-          + Ajouter
+          {t("providersPage.add")}
         </Button>
       </div>
       {adding ? (
@@ -40,9 +44,7 @@ function WorkspaceProviders({
         </p>
       ) : null}
       {providers.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-muted">
-          Aucun fournisseur : « + Ajouter » pour commencer.
-        </p>
+        <p className="text-sm text-muted">{t("providersPage.empty")}</p>
       ) : null}
       <div className="grid gap-3 lg:grid-cols-2">
         {list.map((provider) => (
@@ -57,7 +59,7 @@ function WorkspaceProviders({
   );
 }
 
-/** The mockup's « Fournisseurs » page: one card per provider, per workspace. */
+/** The mockup's "Providers" page: one card per provider, per workspace. */
 export function ProvidersPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];

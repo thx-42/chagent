@@ -1,11 +1,15 @@
 import {
   type CreateWorkspace,
+  localeNames,
+  locales,
   type Workspace,
   workspaceSchema,
 } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -19,11 +23,6 @@ import {
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 
 const zones = timeZones();
-
-const locales = [
-  { value: "fr", label: "Français" },
-  { value: "en", label: "English" },
-];
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
@@ -41,10 +40,11 @@ function WorkspaceOptions({
   onLocale: (value: string) => void;
   onTimezone: (value: string) => void;
 }) {
+  const { t } = useTranslation("onboarding");
   return (
     <>
       <label htmlFor="workspace-locale" className={fieldClass}>
-        Langue
+        {t("workspace.localeLabel")}
         <select
           id="workspace-locale"
           value={locale}
@@ -52,16 +52,16 @@ function WorkspaceOptions({
           className={selectClass}
         >
           {locales.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
+            <option key={option} value={option}>
+              {localeNames[option]}
             </option>
           ))}
         </select>
       </label>
       <label htmlFor="workspace-timezone" className={fieldClass}>
-        Fuseau horaire
+        {t("workspace.timezoneLabel")}
         <span className="text-xs font-normal text-muted">
-          Détecté automatiquement, modifiable.
+          {t("workspace.timezoneHint")}
         </span>
         <select
           id="workspace-timezone"
@@ -81,10 +81,11 @@ function WorkspaceOptions({
 }
 
 function WorkspaceForm() {
+  const { t } = useTranslation("onboarding");
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("");
-  const [locale, setLocale] = useState("fr");
+  const [locale, setLocale] = useState<string>(currentLocale);
   const [timezone, setTimezone] = useState(detectedTimeZone);
   const [error, setError] = useState<string>();
   const mutation = useMutation({
@@ -92,7 +93,7 @@ function WorkspaceForm() {
       api("/api/workspaces", workspaceSchema, { body }),
     onSuccess: (workspace: Workspace) =>
       navigate({
-        to: "/bienvenue/$workspaceId/fournisseurs",
+        to: "/welcome/$workspaceId/providers",
         params: { workspaceId: workspace.id },
       }),
   });
@@ -107,7 +108,9 @@ function WorkspaceForm() {
       );
     } catch (failure) {
       setError(
-        failure instanceof Error ? failure.message : "Échec de la création.",
+        failure instanceof Error
+          ? failure.message
+          : t("workspace.createFailed"),
       );
     }
   }
@@ -122,7 +125,7 @@ function WorkspaceForm() {
           {preview}
         </span>
         <label htmlFor="workspace-icon" className={`${fieldClass} flex-1`}>
-          Icône (une lettre ou un emoji)
+          {t("workspace.iconLabel")}
           <Input
             id="workspace-icon"
             value={icon}
@@ -134,7 +137,7 @@ function WorkspaceForm() {
         </label>
       </div>
       <label htmlFor="workspace-name" className={fieldClass}>
-        Nom du workspace
+        {t("workspace.nameLabel")}
         <Input
           id="workspace-name"
           value={name}
@@ -157,18 +160,17 @@ function WorkspaceForm() {
         </p>
       )}
       <Button type="submit" disabled={mutation.isPending || name.trim() === ""}>
-        {mutation.isPending ? "Création…" : "Continuer"}
+        {mutation.isPending ? t("workspace.creating") : t("workspace.continue")}
       </Button>
     </form>
   );
 }
 
 export function WorkspacePage() {
+  const { t } = useTranslation("onboarding");
   return (
-    <OnboardingLayout step={1} title="Ton workspace">
-      <p className="text-sm text-muted">
-        Un workspace regroupe tes salons, tes agents et leurs réglages.
-      </p>
+    <OnboardingLayout step={1} title={t("workspace.title")}>
+      <p className="text-sm text-muted">{t("workspace.intro")}</p>
       <WorkspaceForm />
     </OnboardingLayout>
   );

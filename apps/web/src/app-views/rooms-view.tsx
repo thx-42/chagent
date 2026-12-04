@@ -1,5 +1,6 @@
 import type { Sidebar, Workspace } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
@@ -16,13 +17,14 @@ export function RoomsView({
   sidebar: Sidebar | undefined;
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation("rooms");
   return (
     <div className="flex flex-1 flex-col gap-4 p-4">
       <label
         htmlFor="workspace-picker"
         className="flex flex-col gap-1 text-sm font-semibold"
       >
-        Workspace
+        {t("workspacePicker.label")}
         <select
           id="workspace-picker"
           value={workspaceId}
@@ -41,7 +43,7 @@ export function RoomsView({
           ))}
         </select>
       </label>
-      <nav aria-label="Salons et fils">
+      <nav aria-label={t("navLabel")}>
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
       <MembersList members={sidebar?.members ?? []} workspaceId={workspaceId} />

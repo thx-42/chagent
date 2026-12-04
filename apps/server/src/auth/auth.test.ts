@@ -137,7 +137,7 @@ test("rejects a handle already reserved by an agent", () => {
 test("rolls back the account if the preparation fails", () => {
   const { db } = testDb;
   const registrant = { userId: newId(), handle: "minou", displayName: "Minou" };
-  const error = new AppError("INVALID_TOKEN", "Demandez un nouveau lien.");
+  const error = new AppError("INVALID_TOKEN", "api:errors.askNewLink");
   expect(() =>
     createRegistrant(db, registrant, () => {
       throw error;

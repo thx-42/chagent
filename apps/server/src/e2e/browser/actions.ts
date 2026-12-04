@@ -51,14 +51,14 @@ export async function saveChanges(page: Page): Promise<void> {
 export async function closeSettings(page: Page): Promise<void> {
   for (
     let attempt = 0;
-    attempt < 3 && new URL(page.url()).pathname === "/moi";
+    attempt < 3 && new URL(page.url()).pathname === "/settings";
     attempt += 1
   ) {
     await page.keyboard.press("Escape");
     await page
-      .waitForURL((url) => url.pathname !== "/moi", { timeout: 3000 })
+      .waitForURL((url) => url.pathname !== "/settings", { timeout: 3000 })
       .catch(() => undefined);
   }
-  if (new URL(page.url()).pathname === "/moi")
+  if (new URL(page.url()).pathname === "/settings")
     throw new Error("Les paramètres ne se ferment pas.");
 }

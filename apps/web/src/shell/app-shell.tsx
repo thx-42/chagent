@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
 export function AppShell({
@@ -17,6 +18,7 @@ export function AppShell({
   members?: ReactNode;
   tabBar?: ReactNode;
 }) {
+  const { t } = useTranslation("shell");
   return (
     <div className="flex h-dvh flex-col bg-bg text-ink">
       <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[64px_240px_minmax(0,1fr)] lg:grid-cols-[64px_240px_minmax(0,1fr)_240px]">
@@ -38,7 +40,7 @@ export function AppShell({
         </div>
         {members === undefined ? null : (
           <aside
-            aria-label="Membres"
+            aria-label={t("members")}
             className="hidden min-h-0 overflow-y-auto border-l border-line lg:block"
           >
             {members}

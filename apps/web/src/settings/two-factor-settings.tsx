@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { renderSVG } from "uqr";
 import { authClient } from "../auth/client.ts";
 import { PasswordInput } from "../auth/password-fields.tsx";
@@ -21,6 +22,7 @@ function Enroll({
   enrollment: Enrollment;
   onDone: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -35,7 +37,9 @@ function Enroll({
     });
     setBusy(false);
     if (result.error) {
-      setError(authError(result.error, "Code refusé. Réessayez.").message);
+      setError(
+        authError(result.error, t("twoFactor.enroll.codeRejected")).message,
+      );
       return;
     }
     onDone();
@@ -43,23 +47,21 @@ function Enroll({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 text-sm">
-      <p>
-        1. Scannez ce code avec votre application d’authentification (Aegis,
-        2FAS, Google Authenticator, 1Password…).
-      </p>
+      <p>{t("twoFactor.enroll.stepScan")}</p>
       <img
         src={qrDataUrl(enrollment.totpURI)}
-        alt="QR code de la double authentification"
+        alt={t("twoFactor.enroll.qrAlt")}
         className="size-44 self-center rounded-sm bg-white p-2"
       />
       <p className="text-xs text-muted">
-        Sans appareil photo, saisissez la clé :{" "}
-        <code className="break-all font-mono">{secret}</code>
+        <Trans
+          t={t}
+          i18nKey="twoFactor.enroll.secretHint"
+          values={{ secret }}
+          components={{ code: <code className="break-all font-mono" /> }}
+        />
       </p>
-      <p>
-        2. Gardez ces codes de secours en lieu sûr : chacun ouvre une connexion
-        une fois si vous perdez votre téléphone.
-      </p>
+      <p>{t("twoFactor.enroll.stepBackup")}</p>
       <ul className="grid grid-cols-2 gap-1 rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
         {enrollment.backupCodes.map((backup) => (
           <li key={backup}>{backup}</li>
@@ -69,7 +71,7 @@ function Enroll({
         htmlFor="totp-confirm"
         className="flex flex-col gap-1 font-semibold"
       >
-        3. Code affiché par l’application
+        {t("twoFactor.enroll.stepCode")}
         <Input
           id="totp-confirm"
           value={code}
@@ -85,7 +87,7 @@ function Enroll({
         </p>
       )}
       <Button type="submit" disabled={busy || code.trim() === ""}>
-        {busy ? "Vérification…" : "Activer"}
+        {busy ? t("twoFactor.enroll.verifying") : t("twoFactor.enroll.submit")}
       </Button>
     </form>
   );
@@ -101,6 +103,7 @@ function PasswordGate({
   label: string;
   onPassed: (result: Enrollment | undefined) => void;
 }) {
+  const { t } = useTranslation("settings");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -112,12 +115,13 @@ function PasswordGate({
     try {
       if (action === "enable") {
         const result = await authClient.twoFactor.enable({ password });
-        if (result.error) throw authError(result.error, "Activation refusée.");
+        if (result.error)
+          throw authError(result.error, t("twoFactor.gate.enableFailed"));
         onPassed("totpURI" in result.data ? result.data : undefined);
       } else {
         const result = await authClient.twoFactor.disable({ password });
         if (result.error)
-          throw authError(result.error, "Désactivation refusée.");
+          throw authError(result.error, t("twoFactor.gate.disableFailed"));
         onPassed(undefined);
       }
     } catch (failure) {
@@ -130,7 +134,7 @@ function PasswordGate({
     <form onSubmit={submit} className="flex flex-col gap-2">
       <PasswordInput
         id={`totp-${action}-password`}
-        label="Mot de passe"
+        label={t("twoFactor.gate.password")}
         value={password}
         onChange={setPassword}
         autoComplete="current-password"
@@ -158,6 +162,7 @@ export function TwoFactorSettings({
   hasPassword: boolean;
   enabled: boolean;
 }) {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [enrollment, setEnrollment] = useState<Enrollment>();
   const refresh = () => {
@@ -168,25 +173,27 @@ export function TwoFactorSettings({
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">
-        Double authentification (TOTP){" "}
-        {enabled ? <span className="text-xs text-ok">activée</span> : null}
+        {t("twoFactor.title")}{" "}
+        {enabled ? (
+          <span className="text-xs text-ok">{t("twoFactor.enabled")}</span>
+        ) : null}
       </h3>
       <p className="text-xs text-muted">
         {hasPassword
-          ? "Après le mot de passe, un code à six chiffres de votre téléphone. Les passkeys n’en ont pas besoin."
-          : "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."}
+          ? t("twoFactor.hint.existing")
+          : t("twoFactor.hint.needsPassword")}
       </p>
       {hasPassword && enabled ? (
         <PasswordGate
           action="disable"
-          label="Désactiver la double authentification"
+          label={t("twoFactor.disable")}
           onPassed={refresh}
         />
       ) : null}
       {hasPassword && !enabled && enrollment === undefined ? (
         <PasswordGate
           action="enable"
-          label="Configurer la double authentification"
+          label={t("twoFactor.enable")}
           onPassed={setEnrollment}
         />
       ) : null}

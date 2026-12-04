@@ -10,6 +10,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { i18n } from "../i18n/i18n.ts";
 import { api, apiVoid } from "../lib/api.ts";
 
 /** The live status of one subscription; polls while a login is pending. */
@@ -67,7 +68,9 @@ export function useRestartChatgptLogin(
   return useMutation({
     mutationFn: () => {
       if (providerId === undefined) {
-        throw new Error("Aucun abonnement ChatGPT à relancer.");
+        throw new Error(
+          i18n.t("settings:subscriptionQueries.noChatgptToRestart"),
+        );
       }
       return api(
         `/api/providers/${encodeURIComponent(providerId)}/subscription/login`,
@@ -88,7 +91,9 @@ export function useLogoutChatgpt(
   return useMutation({
     mutationFn: () => {
       if (providerId === undefined) {
-        throw new Error("Aucun abonnement ChatGPT à déconnecter.");
+        throw new Error(
+          i18n.t("settings:subscriptionQueries.noChatgptToLogout"),
+        );
       }
       return apiVoid(
         `/api/providers/${encodeURIComponent(providerId)}/subscription/logout`,

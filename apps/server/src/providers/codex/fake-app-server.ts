@@ -119,7 +119,7 @@ function completeLogin(): void {
     params: {
       loginId: "login-1",
       success: !failed,
-      error: failed ? "refusé" : null,
+      error: failed ? "refused" : null,
     },
   });
 }

@@ -88,7 +88,7 @@ async function ensureVolume(docker: Docker, computerId: string): Promise<void> {
     });
   } catch (error) {
     if (statusCodeOf(error) !== 409) {
-      throw failed("la création du volume", error);
+      throw failed("creating the volume", error);
     }
   }
 }
@@ -113,7 +113,7 @@ async function ensureContainer(
     if (statusCodeOf(error) === 409) {
       return docker.getContainer(containerName(computerId));
     }
-    throw failed("la création du conteneur", error);
+    throw failed("creating the container", error);
   }
 }
 
@@ -149,7 +149,7 @@ async function startComputer(
     await container.start();
   } catch (error) {
     if (statusCodeOf(error) !== 304) {
-      throw failed("le démarrage du conteneur", error);
+      throw failed("starting the container", error);
     }
   }
   return { state: "running" };
@@ -167,7 +167,7 @@ async function stopComputer(docker: Docker, computerId: string): StopResult {
     await container.stop({ t: 10 });
   } catch (error) {
     if (statusCodeOf(error) !== 304) {
-      throw failed("l'arrêt du conteneur", error);
+      throw failed("stopping the container", error);
     }
   }
   return { state: "stopped" };

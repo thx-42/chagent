@@ -1,14 +1,33 @@
-import type { SkillSummary } from "@chagent/shared";
+import { defaultLocale, type Locale, type SkillSummary } from "@chagent/shared";
 import { z } from "zod";
+import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { listSkills, readSkill } from "./skill-store.ts";
 
-export const useSkillInput = z.object({
-  name: z.string().min(1).max(64).describe("Le nom de la skill, tel que listé"),
-});
+export function useSkillInputFor(locale: Locale) {
+  return z.object({
+    name: z
+      .string()
+      .min(1)
+      .max(64)
+      .describe(translate(locale, "skills:model.nameDescription")),
+  });
+}
 
-type Where = { dataDir?: string | undefined; workspaceId: string };
+export const useSkillInput = useSkillInputFor(defaultLocale);
+
+type Where = {
+  dataDir?: string | undefined;
+  workspaceId: string;
+  db: Pick<Database, "select">;
+};
+
+function whereLocale(where: Where): Locale {
+  return workspaceLocale(where.db, where.workspaceId);
+}
 
 /** The workspace's skills, or none when the server keeps no files (tests). */
 export function workspaceSkills(where: Where): Promise<SkillSummary[]> {
@@ -18,11 +37,16 @@ export function workspaceSkills(where: Where): Promise<SkillSummary[]> {
 }
 
 /** What the agent reads in its instructions: names and descriptions only. */
-export function skillCatalog(skills: SkillSummary[]): string {
+export function skillCatalog(skills: SkillSummary[], locale: Locale): string {
   if (skills.length === 0) return "";
   return [
-    "Skills du workspace : avant une tâche qui correspond à l’une d’elles, charge-la avec `use_skill` et suis-la.",
-    ...skills.map((skill) => `- ${skill.name} : ${skill.description}`),
+    translate(locale, "skills:model.catalogIntro"),
+    ...skills.map((skill) =>
+      translate(locale, "skills:model.catalogItem", {
+        name: skill.name,
+        description: skill.description,
+      }),
+    ),
   ].join("\n");
 }
 
@@ -35,19 +59,27 @@ function mayRead(where: { agentMemberId: string }): boolean {
   return verdict === "allow";
 }
 
-const unavailable = "Les skills ne sont pas disponibles ici.";
-
 export const listSkillsInput = z.object({});
 
 /** The workspace's skills, as the tool result the agent reads. */
 export async function listSkillsTool(
   where: Where & { agentMemberId: string },
 ): Promise<string> {
-  if (!mayRead(where) || where.dataDir === undefined) return unavailable;
+  const locale = whereLocale(where);
+  if (!mayRead(where) || where.dataDir === undefined) {
+    return translate(locale, "skills:model.unavailable");
+  }
   try {
     const skills = await listSkills(where.dataDir, where.workspaceId);
-    if (skills.length === 0) return "Le workspace n’a aucune skill.";
-    return skills.map((s) => `- ${s.name} : ${s.description}`).join("\n");
+    if (skills.length === 0) return translate(locale, "skills:model.empty");
+    return skills
+      .map((skill) =>
+        translate(locale, "skills:model.catalogItem", {
+          name: skill.name,
+          description: skill.description,
+        }),
+      )
+      .join("\n");
   } catch (error) {
     if (error instanceof AppError) return error.message;
     throw error;
@@ -59,16 +91,22 @@ export async function useSkill(
   where: Where & { agentMemberId: string },
   input: unknown,
 ): Promise<string> {
+  const locale = whereLocale(where);
   const parsed = useSkillInput.safeParse(input);
-  if (!parsed.success) return "Appel mal formé : donne le `name` d’une skill.";
-  if (!mayRead(where) || where.dataDir === undefined) return unavailable;
+  if (!parsed.success) return translate(locale, "skills:model.malformedCall");
+  if (!mayRead(where) || where.dataDir === undefined) {
+    return translate(locale, "skills:model.unavailable");
+  }
   try {
     const skill = await readSkill(
       where.dataDir,
       where.workspaceId,
       parsed.data.name,
     );
-    return `Skill « ${skill.name} » :\n\n${skill.body}`;
+    return translate(locale, "skills:model.body", {
+      name: skill.name,
+      body: skill.body,
+    });
   } catch (error) {
     if (error instanceof AppError) return error.message;
     throw error;

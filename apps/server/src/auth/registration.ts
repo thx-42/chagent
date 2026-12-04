@@ -17,10 +17,7 @@ export type RegistrationGate = {
 };
 
 export function rejectRegistration(): never {
-  throw new AppError(
-    "REGISTRATION_CLOSED",
-    "L’inscription est fermée. Contactez l’administrateur de l’instance.",
-  );
+  throw new AppError("REGISTRATION_CLOSED", "api:errors.registrationClosed");
 }
 
 export const closedRegistration: RegistrationGate = {
@@ -61,10 +58,7 @@ export function createRegistrant(
         .where(eq(user.handle, registrant.handle))
         .get();
       if (nameTaken || userHandleTaken) {
-        throw new AppError(
-          "HANDLE_TAKEN",
-          "Ce handle est déjà pris. Choisissez-en un autre.",
-        );
+        throw new AppError("HANDLE_TAKEN", "api:errors.handleTaken");
       }
       const now = new Date();
       tx.insert(user)

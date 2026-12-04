@@ -67,12 +67,12 @@ try {
   setInterval(() => {
     const before = new Date(Date.now() - abandonedMs);
     sweepTemporary(db, runs, before).catch((error: unknown) => {
-      logger.error({ err: error }, "Fils temporaires non effacés");
+      logger.error({ err: error }, "Temporary threads not deleted");
     });
   }, 60_000).unref();
   if (!setup.isInstalled()) {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
-    logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);
+    logger.info(`Setup link (single use, 24 h): ${link}`);
   }
   const server = serve(
     {
@@ -98,14 +98,14 @@ try {
       port: listen.port,
     },
     (info) => {
-      logger.info({ host: info.address, port: info.port }, "Serveur en écoute");
+      logger.info({ host: info.address, port: info.port }, "Server listening");
     },
   );
   spawner?.inject(server);
   server.on("error", (error) => {
     logger.error(
       { err: error },
-      "Vérifiez que l’adresse et le port d’écoute sont disponibles.",
+      "Server error: check that the listening address and port are free",
     );
     close();
     process.exitCode = 1;

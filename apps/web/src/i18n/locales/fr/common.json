@@ -1,0 +1,13 @@
+{
+  "loading": "Chargement…",
+  "unsaved": {
+    "notice": "Tu as des modifications non enregistrées.",
+    "nudge": "Attention, il reste des modifications non enregistrées !",
+    "reset": "Réinitialiser",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…"
+  },
+  "errors": {
+    "server": "Erreur du serveur. Réessayez dans un instant."
+  }
+}

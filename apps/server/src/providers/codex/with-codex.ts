@@ -9,10 +9,7 @@ export async function withCodex<T>(
   use: (rpc: RpcConnection) => Promise<T>,
 ): Promise<T> {
   if (!pool) {
-    throw new AppError(
-      "NO_CODEX",
-      "Codex n’est pas disponible sur ce serveur.",
-    );
+    throw new AppError("NO_CODEX", "providers:errors.codexUnavailable");
   }
   const link = await pool.acquire(providerId);
   try {

@@ -35,11 +35,13 @@ const openings: Partial<Record<AgentAppearance["mood"], [number, number]>> = {
 function openEye(x: number, look: AgentAppearance, colors: CatColors): Shape[] {
   const [y, height] = openings[look.mood] ?? [6, 2];
   const iris = irises[look.eyes];
-  // On a black coat the eye itself is coloured, so it stays visible.
+  // On a dark coat a dark eye disappears: coloured eye, round pupil and glint.
   if (look.tone === "black") {
+    const glint = Math.min(0.5, height / 4);
     return [
       box(iris ?? amber, [[x, y, 2, height]]),
-      box(colors.ink, [[x + 1, y + height / 4, 0.5, height / 2]]),
+      box(colors.ink, [[x + 0.5, y, 1, height * 0.75]]),
+      box("#fff", [[x + 0.5, y, 0.5, glint]]),
     ];
   }
   return [

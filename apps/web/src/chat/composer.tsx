@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Attachments } from "./attachments.tsx";
@@ -19,8 +21,10 @@ function placeholder(
   choices: ChoicesCard | undefined,
   approving: boolean,
 ): string {
-  if (approving) return "Ou explique pourquoi tu refuses…";
-  return choices ? "Ou réponds avec tes mots…" : `${label}…`;
+  if (approving) return i18n.t("chat:composer.refusalPlaceholder");
+  return choices
+    ? i18n.t("chat:composer.replyPlaceholder")
+    : i18n.t("chat:composer.placeholder", { label });
 }
 
 export function Composer({
@@ -43,7 +47,7 @@ export function Composer({
   onSend: Send;
   /** Sends a file in the thread; absent where files are not offered. */
   onAttach?: ((file: File) => Promise<Upload>) | undefined;
-  /** Passes the open question (× or Échap); absent when it must be answered. */
+  /** Passes the open question (× or Escape); absent when it must be answered. */
   onSkip?: (() => Promise<void>) | undefined;
   /** Who and what / @ # $ can name; absent, the menu stays closed. */
   suggest?: SuggestSource | undefined;
@@ -54,6 +58,7 @@ export function Composer({
   /** `/temp`; absent where no thread can be opened. */
   onTemporary?: (() => Promise<void>) | undefined;
 }) {
+  const { t } = useTranslation("chat");
   const draft = useDraft(choices, onSend);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
@@ -128,20 +133,23 @@ export function Composer({
         <Button
           type="submit"
           size="icon"
-          aria-label="Envoyer"
+          aria-label={t("composer.send")}
           disabled={!draft.ready}
         >
           ↑
         </Button>
       </div>
       {draft.files.uploading > 0 ? (
-        <output className="text-xs text-muted">Envoi du fichier…</output>
+        <output className="text-xs text-muted">
+          {t("composer.uploading")}
+        </output>
       ) : null}
     </form>
   );
 }
 
 function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
+  const { t } = useTranslation("chat");
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -159,8 +167,8 @@ function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
         type="button"
         variant="ghost"
         size="icon"
-        aria-label="Joindre un fichier"
-        title="Joindre un fichier (20 Mo max)"
+        aria-label={t("composer.attach")}
+        title={t("composer.attachTitle")}
         onClick={() => input.current?.click()}
       >
         +
@@ -171,6 +179,7 @@ function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
 
 /** A question waits: × or Escape passes it, and the agent is told. */
 function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
+  const { t } = useTranslation("chat");
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) void onSkip();
@@ -180,15 +189,13 @@ function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
   }, [onSkip]);
   return (
     <div className="flex items-center justify-between gap-2 text-xs text-muted">
-      <span>
-        Une question t’attend. Échap pour la passer : l’agent le saura.
-      </span>
+      <span>{t("composer.skipHint")}</span>
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        aria-label="Passer la question"
-        title="Passer la question (Échap)"
+        aria-label={t("composer.skip")}
+        title={t("composer.skipTitle")}
         onClick={() => void onSkip()}
       >
         ×
@@ -235,7 +242,7 @@ function useInput(
       draft.setError(
         failure instanceof ApiError
           ? failure.message
-          : "Le fil n’a pas pu être créé. Réessayez.",
+          : i18n.t("chat:composer.createFailed"),
       );
     }
   }

@@ -1,4 +1,5 @@
 import type { Sidebar } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { RoomGroups } from "./room-groups.tsx";
 
 export function WorkspaceSidebar({
@@ -10,12 +11,13 @@ export function WorkspaceSidebar({
   workspaceName: string;
   sidebar: Sidebar | undefined;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <div className="flex min-h-full flex-col bg-bg">
       <header className="flex-none border-b border-line p-4">
         <h2 className="truncate text-xl font-bold">{workspaceName}</h2>
       </header>
-      <nav aria-label="Salons et fils" className="flex flex-1 flex-col p-3">
+      <nav aria-label={t("navLabel")} className="flex flex-1 flex-col p-3">
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
     </div>

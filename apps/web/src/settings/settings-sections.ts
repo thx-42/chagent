@@ -2,12 +2,12 @@ import { z } from "zod";
 
 /** The settings' sections, grouped and ordered as in the mockup (vision.html). */
 export const settingsSections = [
-  { id: "profil", label: "Profil", group: "Mon compte" },
-  { id: "securite", label: "Sécurité", group: "Mon compte" },
-  { id: "apparence", label: "Apparence", group: "Mon compte" },
-  { id: "chat", label: "Mon chat", group: "Mon compte" },
-  { id: "fournisseurs", label: "Fournisseurs", group: "Workspace" },
-  { id: "skills", label: "Skills", group: "Workspace" },
+  { id: "profile", group: "account" },
+  { id: "security", group: "account" },
+  { id: "appearance", group: "account" },
+  { id: "chat", group: "account" },
+  { id: "providers", group: "workspace" },
+  { id: "skills", group: "workspace" },
 ] as const;
 
 export type SettingsSection = (typeof settingsSections)[number]["id"];
@@ -21,17 +21,13 @@ export const meSearchSchema = z.object({
   section: settingsSectionSchema.optional().catch(undefined),
 });
 
-/** Which page a section lives on: « Mon compte », « Mon chat », « Fournisseurs » or « Skills ». */
+/** Which page a section lives on: account, cat, providers or skills. */
 export function settingsPage(
   search: unknown,
-): "compte" | "chat" | "fournisseurs" | "skills" {
-  const section = meSearchSchema.parse(search ?? {}).section ?? "profil";
-  if (
-    section === "chat" ||
-    section === "fournisseurs" ||
-    section === "skills"
-  ) {
+): "account" | "chat" | "providers" | "skills" {
+  const section = meSearchSchema.parse(search ?? {}).section ?? "profile";
+  if (section === "chat" || section === "providers" || section === "skills") {
     return section;
   }
-  return "compte";
+  return "account";
 }

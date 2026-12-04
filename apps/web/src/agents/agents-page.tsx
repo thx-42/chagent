@@ -2,6 +2,7 @@ import type { AgentSummary } from "@chagent/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
@@ -23,6 +24,7 @@ function AgentCard({
   onSendDm: (agent: AgentSummary) => void;
   pending: boolean;
 }) {
+  const { t } = useTranslation("agents");
   return (
     <li>
       <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4">
@@ -56,7 +58,7 @@ function AgentCard({
           disabled={pending}
           onClick={() => onSendDm(agent)}
         >
-          Message privé
+          {t("list.dm")}
         </Button>
       </div>
     </li>
@@ -68,19 +70,23 @@ function NewAgentLinks({
 }: {
   workspaces: { id: string; name: string }[];
 }) {
+  const { t } = useTranslation("agents");
   return workspaces.map((workspace) => (
     <Link
       key={workspace.id}
-      to="/bienvenue/$workspaceId/agent"
+      to="/welcome/$workspaceId/agent"
       params={{ workspaceId: workspace.id }}
       className="inline-flex min-h-[var(--touch)] items-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
     >
-      Nouvel agent{workspaces.length > 1 ? ` dans ${workspace.name}` : ""}
+      {workspaces.length > 1
+        ? t("list.newIn", { workspace: workspace.name })
+        : t("list.new")}
     </Link>
   ));
 }
 
 export function AgentsPage() {
+  const { t } = useTranslation(["agents", "common"]);
   const agents = useAgents();
   const me = useMe();
   const [query, setQuery] = useState("");
@@ -106,9 +112,7 @@ export function AgentsPage() {
       });
     } catch (failure) {
       setError(
-        failure instanceof ApiError
-          ? failure.message
-          : "Le message privé n’a pas pu être ouvert.",
+        failure instanceof ApiError ? failure.message : t("list.dmError"),
       );
     }
   }
@@ -118,14 +122,14 @@ export function AgentsPage() {
   return (
     <section className="flex flex-1 flex-col gap-4 p-4">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-xl font-bold">Agents</h1>
+        <h1 className="mr-auto text-xl font-bold">{t("list.title")}</h1>
         <NewAgentLinks workspaces={me.data?.workspaces ?? []} />
       </header>
       <Input
         type="search"
         value={query}
-        placeholder="Rechercher un agent"
-        aria-label="Rechercher un agent"
+        placeholder={t("list.search")}
+        aria-label={t("list.search")}
         onChange={(event) => setQuery(event.target.value)}
       />
       {error === undefined ? null : (
@@ -134,15 +138,15 @@ export function AgentsPage() {
         </p>
       )}
       {agents.isPending ? (
-        <p className="text-sm text-muted">Chargement…</p>
+        <p className="text-sm text-muted">{t("common:loading")}</p>
       ) : agents.isError ? (
         <p role="alert" className="text-sm text-danger">
-          La liste des agents n’a pas pu être chargée.
+          {t("list.loadError")}
         </p>
       ) : agents.data.agents.length === 0 ? (
-        <p className="text-sm text-muted">Aucun agent pour l’instant.</p>
+        <p className="text-sm text-muted">{t("list.empty")}</p>
       ) : visible.length === 0 ? (
-        <p className="text-sm text-muted">Aucun agent ne correspond.</p>
+        <p className="text-sm text-muted">{t("list.noMatch")}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {visible.map((agent) => (

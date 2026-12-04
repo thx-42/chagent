@@ -1,5 +1,5 @@
 // Passing a question (D-046): same scenario as the computer tests.
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -13,7 +13,7 @@ import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
 import { newId } from "../db/id.ts";
-import { agent, member, provider, run } from "../db/schema.ts";
+import { agent, member, provider } from "../db/schema.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -114,10 +114,6 @@ async function say(threadId: string, bodyMd: string) {
   await server.browser.post(`/api/threads/${threadId}/messages`, { bodyMd });
   await server.runs.idle();
 }
-
-const bash = (command: string) => ({
-  tool: { name: "bash", input: { command } },
-});
 
 test("a passed question tells the waiting agent, which goes on", async () => {
   const { threadId, script } = await setUp([

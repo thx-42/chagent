@@ -35,7 +35,7 @@ async function waitForToken(path: string): Promise<string> {
 const env = envSchema.safeParse(process.env);
 if (!env.success) {
   log(
-    "Configuration invalide : définissez CHAGENT_SPAWNER_URL (ws://…) et CHAGENT_SPAWNER_TOKEN_FILE.",
+    "Invalid configuration: set CHAGENT_SPAWNER_URL (ws://…) and CHAGENT_SPAWNER_TOKEN_FILE.",
     env.error.issues,
   );
   process.exit(1);

@@ -23,7 +23,7 @@ export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
   // As on Discord: oneself at the bottom left opens the profile settings.
   await page.getByRole("link", { name: /@teo/ }).click();
-  await page.waitForURL(/\/moi\?section=profil/);
+  await page.waitForURL(/\/settings\?section=profile/);
   await page.locator("#profile-name").fill("Théo");
   await page.locator("#profile-handle").fill("theo");
   await sees(
@@ -35,7 +35,7 @@ export async function editsTheProfile(world: World): Promise<void> {
   await page.keyboard.press("Escape");
   await sees(page, "Attention, il reste des modifications non enregistrées !");
   await saveChanges(page);
-  await shot(page, "09-profil");
+  await shot(page, "09-profile");
   await closeSettings(page);
   await page.getByRole("link", { name: /@theo/ }).waitFor();
   await page.getByRole("link", { name: /@theo/ }).click();
@@ -49,14 +49,14 @@ export async function editsTheProfile(world: World): Promise<void> {
   await button(page, "Sombre").click();
   await page.reload();
   await page.locator('html[data-theme="dark"]').waitFor();
-  await shot(page, "09-moi-sombre");
+  await shot(page, "09-settings-dark");
 }
 
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Mon chat", exact: true }).click();
   await button(page, "Couronne").click();
-  await shot(page, "09-mon-chat");
+  await shot(page, "09-my-cat");
   await saveChanges(page);
   await page.reload();
   await page.getByRole("button", { name: "Couronne", pressed: true }).waitFor();
@@ -64,7 +64,7 @@ export async function dressesOwnCat(world: World): Promise<void> {
 }
 
 async function signIn(world: World, page: Page): Promise<void> {
-  await page.goto(`${world.server.origin}/connexion`);
+  await page.goto(`${world.server.origin}/login`);
   await button(page, "Se connecter avec une passkey").click();
   await page.waitForURL(/\/w\//);
 }
@@ -73,13 +73,13 @@ export async function revokesASession(
   world: World,
   device: Device,
 ): Promise<void> {
-  const context = await world.browser.newContext();
+  const context = await world.browser.newContext({ locale: "fr-FR" });
   try {
     const other = await watch(context, world.problems);
     await syncPasskeys(device, await addDevice(other));
     await signIn(world, other);
     await world.page.reload();
-    const security = world.page.locator("#securite");
+    const security = world.page.locator("#security");
     const close = security.getByRole("button", { name: "Fermer" });
     await close.first().waitFor();
     const open = await close.count();
@@ -87,7 +87,7 @@ export async function revokesASession(
     await close.click();
     await close.waitFor({ state: "hidden" });
     await other.reload();
-    await other.waitForURL(/\/connexion/);
+    await other.waitForURL(/\/login/);
   } finally {
     await context.close();
   }
@@ -98,7 +98,7 @@ export async function managesPasskeys(
   device: Device,
 ): Promise<void> {
   const { page } = world;
-  const security = page.locator("#securite");
+  const security = page.locator("#security");
   const remove = security.getByRole("button", { name: "Supprimer" });
   await remove.first().click();
   await security.getByRole("alert").waitFor();
@@ -106,26 +106,26 @@ export async function managesPasskeys(
   await replaceDevice(device);
   await button(page, "Ajouter une passkey").click();
   await remove.nth(1).waitFor();
-  await shot(page, "10-securite");
+  await shot(page, "10-security");
   await remove.first().click();
   await remove.nth(1).waitFor({ state: "hidden" });
   await button(page, "Se déconnecter").click();
-  await page.waitForURL(/\/connexion/);
+  await page.waitForURL(/\/login/);
   await signIn(world, page);
 }
 
 export async function recoversALostPasskey(world: World): Promise<void> {
   const { origin } = world.server;
   const token = await runRecoveryLink({ dataDir: world.dataDir, origin });
-  const context = await world.browser.newContext();
+  const context = await world.browser.newContext({ locale: "fr-FR" });
   try {
     const page = await watch(context, world.problems);
     await addDevice(page);
-    await page.goto(`${origin}/recuperation#${token}`);
+    await page.goto(`${origin}/recovery#${token}`);
     await button(page, "Enregistrer une nouvelle passkey").click();
     await page.waitForURL(/\/w\//);
     await context.clearCookies();
-    await page.goto(`${origin}/recuperation#${token}`);
+    await page.goto(`${origin}/recovery#${token}`);
     await page.reload();
     await button(page, "Enregistrer une nouvelle passkey").click();
     await page.getByRole("alert").waitFor();
@@ -167,13 +167,13 @@ export async function worksOnAPhone(world: World): Promise<void> {
     });
     await tabs.waitFor();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    await shot(page, "11-tel-salons");
+    await shot(page, "11-phone-rooms");
     await tapThread(page, "Prépare la Corée");
     world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
     await write(page, "Depuis le téléphone.");
     await answered(page, "Bien reçu sur le téléphone.");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    await shot(page, "12-tel-conversation");
+    await shot(page, "12-phone-conversation");
     await page
       .getByRole("link", { name: /Salons/ })
       .locator("visible=true")
@@ -183,7 +183,7 @@ export async function worksOnAPhone(world: World): Promise<void> {
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       if (label === "Messages") await fingerSized(page, "Minou");
-      await shot(page, `13-tel-${label}`);
+      await shot(page, `13-phone-${label}`);
     }
   } finally {
     await context.close();

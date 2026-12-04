@@ -48,7 +48,7 @@ test("serves the index with security headers and no cache", async () => {
 });
 
 test("falls back to the index for front routes", async () => {
-  const response = await app.request("/connexion");
+  const response = await app.request("/login");
   expect(response.status).toBe(200);
   expect(await response.text()).toContain("chagent");
 });

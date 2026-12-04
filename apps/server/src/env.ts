@@ -1,8 +1,10 @@
 import { isIPv6 } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { defaultLocale } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "./errors.ts";
+import { type TextKey, translate } from "./i18n/i18n.ts";
 import { decodeKey } from "./key-file.ts";
 
 const hostAndPort = /^(\[[0-9a-f:.%\w-]+\]|[a-z0-9_][a-z0-9_.-]*):([0-9]+)$/i;
@@ -109,23 +111,28 @@ const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 
-const help: Record<string, string> = {
-  CHAGENT_CODEX_COMMAND:
-    "au format JSON, un tableau de chaînes (réservé aux tests ; laissez-la vide)",
-  CHAGENT_LISTEN:
-    "au format hôte:port (par exemple 127.0.0.1:8787), avec un port de 1 à 65535",
-  CHAGENT_DATA_DIR: "avec le chemin du dossier de données",
-  CHAGENT_ORIGIN:
-    "avec l'URL publique, sans chemin (par exemple https://chagent.exemple.fr)",
-  CHAGENT_VAULT_KEY:
-    "avec 32 octets en base64 (openssl rand -base64 32), ou retirez-la",
-  CHAGENT_TRUST_PROXY:
-    "avec none, cloudflare ou x-forwarded-for:<n> (n de 1 à 9 proxys de confiance)",
-  CHAGENT_WEB_DIR:
-    "avec le dossier du front compilé (apps/web/dist), ou retirez-la",
-  CHAGENT_SPAWNER_TOKEN_FILE:
-    "avec le chemin du jeton partagé avec le spawner, ou retirez-la",
+const help: Record<string, TextKey> = {
+  CHAGENT_CODEX_COMMAND: "common:env.CHAGENT_CODEX_COMMAND",
+  CHAGENT_LISTEN: "common:env.CHAGENT_LISTEN",
+  CHAGENT_DATA_DIR: "common:env.CHAGENT_DATA_DIR",
+  CHAGENT_ORIGIN: "common:env.CHAGENT_ORIGIN",
+  CHAGENT_VAULT_KEY: "common:env.CHAGENT_VAULT_KEY",
+  CHAGENT_TRUST_PROXY: "common:env.CHAGENT_TRUST_PROXY",
+  CHAGENT_WEB_DIR: "common:env.CHAGENT_WEB_DIR",
+  CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
 };
+
+/** Startup errors are read by the operator, in the default language. */
+function envDetails(names: Iterable<string>): string {
+  return [...names]
+    .map((name) =>
+      translate(defaultLocale, "common:errors.envVariable", {
+        name,
+        help: translate(defaultLocale, help[name] ?? "common:env.unknown"),
+      }),
+    )
+    .join(" ");
+}
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
@@ -133,10 +140,9 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     const names = new Set(
       result.error.issues.map((issue) => String(issue.path[0])),
     );
-    throw new AppError(
-      "INVALID_ENV",
-      [...names].map((name) => `Définissez ${name} ${help[name]}.`).join(" "),
-    );
+    throw new AppError("INVALID_ENV", "common:errors.invalidEnv", {
+      params: { details: envDetails(names) },
+    });
   }
   return result.data;
 }

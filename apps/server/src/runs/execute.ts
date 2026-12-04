@@ -12,6 +12,7 @@ import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -52,7 +53,7 @@ export function agentFileOf(db: Database, agentMemberId: string): string {
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(eq(member.id, agentMemberId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
   return row.filePath;
 }
 
@@ -75,10 +76,9 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
     )
     .get();
   if (!source) {
-    throw new AppError(
-      "UNKNOWN_PROVIDER",
-      `Le fournisseur « ${providerName} » n’existe plus. Choisissez-en un autre sur la fiche de l’agent.`,
-    );
+    throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
+      params: { name: providerName },
+    });
   }
   db.update(run)
     .set({ providerId: source.id, model: modelId })
@@ -149,9 +149,6 @@ export type Step = {
   messages: ModelMessage[];
 };
 
-const badCall =
-  "Le modèle a mal formé sa proposition. Relancez un tour ou changez de modèle.";
-
 type Agent = { memberId: string; appearance: AgentAppearance };
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
@@ -217,7 +214,7 @@ async function collect(
     }
   }
   if (refused && !step.card && !wrote && step.calls.length === 0) {
-    throw new AppError("MODEL_BAD_TOOL_CALL", badCall);
+    throw new AppError("MODEL_BAD_TOOL_CALL", "runs:errors.badToolCall");
   }
   return step;
 }
@@ -236,7 +233,11 @@ export async function streamStep(
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const tools = toolsFor(prepared.file.header, deps.computers !== undefined);
+    const tools = toolsFor(
+      prepared.file.header,
+      deps.computers !== undefined,
+      workspaceLocale(deps.db, job.workspaceId),
+    );
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(prepared.model, prompt, tools, signal, reasoning);
     const agent = {

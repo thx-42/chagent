@@ -1,4 +1,5 @@
 import type { AgentDetail } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
 import { Field } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
@@ -15,19 +16,20 @@ type FieldsProps = {
 };
 
 function ProfilePanel({ form, update }: FieldsProps) {
+  const { t } = useTranslation("agents");
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           id="agent-edit-name"
-          label="Nom"
+          label={t("profile.name")}
           value={form.name}
           onChange={(name) => update({ name })}
           maxLength={64}
         />
         <Field
           id="agent-edit-title"
-          label="Titre (son rôle)"
+          label={t("profile.title")}
           value={form.title}
           onChange={(title) => update({ title })}
           maxLength={40}
@@ -35,7 +37,7 @@ function ProfilePanel({ form, update }: FieldsProps) {
       </div>
       <Field
         id="agent-edit-description"
-        label="Description (une ligne)"
+        label={t("profile.description")}
         value={form.description}
         onChange={(description) => update({ description })}
         maxLength={120}
@@ -65,9 +67,10 @@ function ModelPanel({ detail, form, update }: FieldsProps) {
 }
 
 function InstructionsPanel({ form, update }: FieldsProps) {
+  const { t } = useTranslation("agents");
   return (
     <label htmlFor="agent-edit-body" className={fieldClass}>
-      Son fichier .md : rôle, personnalité, consignes
+      {t("instructions.label")}
       <textarea
         id="agent-edit-body"
         value={form.body}
@@ -83,7 +86,7 @@ function InstructionsPanel({ form, update }: FieldsProps) {
 /** What one tab shows, in the left column. */
 export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
   const { tab, detail } = props;
-  if (tab === "ordinateur") {
+  if (tab === "computer") {
     return (
       <ComputerSettings
         agentId={detail.id}
@@ -93,8 +96,8 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      {tab === "profil" ? <ProfilePanel {...props} /> : null}
-      {tab === "modele" ? <ModelPanel {...props} /> : null}
+      {tab === "profile" ? <ProfilePanel {...props} /> : null}
+      {tab === "model" ? <ModelPanel {...props} /> : null}
       {tab === "instructions" ? <InstructionsPanel {...props} /> : null}
     </div>
   );

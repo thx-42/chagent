@@ -1,0 +1,28 @@
+{
+  "errors": {
+    "invalidSkillName": "The skill name \"{{name}}\" is invalid. Use 2 to 64 characters: a lowercase letter, then lowercase letters, digits or hyphens.",
+    "missingHeader": "The YAML header is missing: SKILL.md must start with a \"---\" line. Add the header or regenerate the file.",
+    "unclosedHeader": "The YAML header is not closed: add a \"---\" line after the fields. The Markdown body starts after that line.",
+    "invalidYaml": "The YAML header is invalid: {{detail}}. Fix the syntax between the two \"---\" lines.",
+    "invalidHeader": "Invalid skill header: the field \"{{field}}\" is wrong. It needs \"name\" (lowercase letters, digits, hyphens) and \"description\" (1 to 1024 characters).",
+    "invalidFile": "Invalid skill file: the field \"{{field}}\" is wrong. Check the header and the body size (at most 50000 characters).",
+    "invalidSkill": "Invalid skill: the field \"{{field}}\" is wrong. Check the name, the description and the body size.",
+    "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id chagent provides.",
+    "notFound": "The skill \"{{name}}\" was not found. Check its name or create it.",
+    "readFailed": "Cannot read the skill file \"{{filePath}}\". Check that it exists and that chagent can read it.",
+    "invalidStoredFile": "Invalid skill file \"{{filePath}}\": {{detail}}",
+    "nameMismatch": "Invalid skill file \"{{filePath}}\": the name field \"{{skillName}}\" does not match the folder \"{{name}}\". Make them match.",
+    "listFailed": "Cannot list the skills of the folder \"{{directory}}\". Check the read permissions.",
+    "writeFailed": "Cannot write the skill file \"{{filePath}}\". Check the folder write permissions and the free disk space.",
+    "deleteFailed": "Cannot delete the skill \"{{name}}\". Check the folder write permissions."
+  },
+  "model": {
+    "nameDescription": "The skill name, as listed",
+    "catalogIntro": "Workspace skills: before a task that matches one of them, load it with `use_skill` and follow it.",
+    "catalogItem": "- {{name}}: {{description}}",
+    "unavailable": "Skills are not available here.",
+    "empty": "The workspace has no skills.",
+    "malformedCall": "Malformed call: provide the `name` of a skill.",
+    "body": "Skill \"{{name}}\":\n\n{{body}}"
+  }
+}

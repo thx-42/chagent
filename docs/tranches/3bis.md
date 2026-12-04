@@ -18,7 +18,7 @@ et un agent ACP personnalisé ; des clés API en plus.
 - Plusieurs CLI ne peuvent pas être redistribués (Antigravity, Cursor, Copilot sauf inchangé) :
   OpenBot les télécharge à la demande, avec empreinte. Ils n'iraient pas dans l'image.
 
-## Décision : dans le serveur, outils coupés (D-065)
+## Décision : dans le serveur, outils coupés (D-066)
 
 ### OpenCode : coupure prouvée (2026-12-04, binaire 2.4.3, `opencode acp`)
 
@@ -47,14 +47,15 @@ Limite : la liste d'OpenAI contient aussi des modèles qui ne discutent pas (ima
 
 ## État
 
-Branche `tranche-3bis`, créée depuis `tranche-3` (non fusionnée dans `main`). Une autre session
-ajoute encore des choses à `tranche-3` (D-061 à D-063) : à fusionner ici une fois commitées.
+Branche `tranche-3bis`, créée depuis `tranche-3`. La tranche 3 est fusionnée dans `main`, et
+`main` dans `tranche-3bis` (2026-12-04) : décisions de la 3 bis renumérotées D-065 et D-066 après
+D-064 (traduction), noms des nouveaux fournisseurs mis dans les catalogues.
 
 - [x] Choix des fournisseurs par Teo ; lecture d'OpenBot.
-- [x] Clés API : OpenAI, Anthropic, OpenRouter, Inception (D-064). `pnpm check` passe ; pas essayé
+- [x] Clés API : OpenAI, Anthropic, OpenRouter, Inception (D-065). `pnpm check` passe ; pas essayé
   avec de vraies clés, `pnpm test:browser` pas relancé.
 
-- [x] Teo : « fait le mieux » → option 1 (D-065).
+- [x] Teo : « fait le mieux » → option 1 (D-066).
 - [x] Coupure des outils prouvée pour OpenCode.
 
 **Prochaine action** : **attente de Teo** : quels abonnements il possède parmi Gemini, Copilot,

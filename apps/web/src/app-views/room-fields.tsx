@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { fieldClass } from "./form-dialog.tsx";
 
 export function SelectField({
@@ -39,9 +40,12 @@ export function RoomPicker({
   picked: readonly string[];
   onPick: (update: (current: readonly string[]) => readonly string[]) => void;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm text-muted">Salons à y placer</legend>
+      <legend className="mb-1 text-sm text-muted">
+        {t("roomPicker.title")}
+      </legend>
       {rooms.map((room) => (
         <label key={room.id} className="flex items-center gap-2 text-sm">
           <input
@@ -55,7 +59,7 @@ export function RoomPicker({
               )
             }
           />
-          # {room.name ?? "sans nom"}
+          # {room.name ?? t("unnamed")}
         </label>
       ))}
     </fieldset>

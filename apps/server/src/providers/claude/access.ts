@@ -4,7 +4,9 @@ import {
   query,
   type SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
+import { defaultLocale } from "@chagent/shared";
 import { AppError } from "../../errors.ts";
+import { translate } from "../../i18n/i18n.ts";
 import { claudeEnv } from "./env.ts";
 
 const timeoutMs = 60_000;
@@ -54,10 +56,7 @@ function silentPrompt(): AsyncIterable<SDKUserMessage> {
 }
 
 function refused(): AppError {
-  return new AppError(
-    "CLAUDE_TOKEN_REFUSED",
-    "Claude refuse ce jeton. Relancez « claude setup-token » sur votre machine, puis collez le nouveau jeton.",
-  );
+  return new AppError("CLAUDE_TOKEN_REFUSED", "providers:errors.tokenRefused");
 }
 
 export const claudeAccess: ClaudeAccess = {
@@ -66,7 +65,7 @@ export const claudeAccess: ClaudeAccess = {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const q: Query = query({
-        prompt: "Réponds seulement : ok",
+        prompt: translate(defaultLocale, "providers:prompts.replyOk"),
         options: {
           ...baseOptions({ ...input, controller }),
           model: "haiku",
@@ -85,8 +84,10 @@ export const claudeAccess: ClaudeAccess = {
       if (cause instanceof AppError) throw cause;
       throw new AppError(
         "CLAUDE_UNAVAILABLE",
-        "Claude n’a pas pu être joint. Vérifiez la connexion puis réessayez.",
-        { cause },
+        "providers:errors.claudeUnavailable",
+        {
+          cause,
+        },
       );
     } finally {
       clearTimeout(timer);

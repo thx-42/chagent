@@ -1,6 +1,7 @@
 import type { Sidebar } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type Access,
   AccessFields,
@@ -25,6 +26,7 @@ function useOpenThread({ workspaceId, onClose }: Props) {
 }
 
 export function NewRoomDialog(props: Props & { categoryId: string | null }) {
+  const { t } = useTranslation("rooms");
   const { members } = props.sidebar;
   // A new private room starts with every agent ticked.
   const [access, setAccess] = useState<Access>({
@@ -52,27 +54,27 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
     });
   return (
     <FormDialog
-      title="Nouveau salon"
-      submitLabel="Créer le salon"
+      title={t("newRoom.title")}
+      submitLabel={t("newRoom.submit")}
       canSubmit={name.trim() !== "" && agent !== ""}
       state={mutation}
       onClose={props.onClose}
       onSubmit={() => mutation.mutate(create)}
     >
-      <NameField label="Nom du salon" value={name} onChange={setName} />
+      <NameField label={t("newRoom.name")} value={name} onChange={setName} />
       <AccessFields members={members} access={access} onChange={setAccess} />
       <SelectField
-        label="Agent qui y répond"
+        label={t("newRoom.agent")}
         value={agent}
         onChange={setAgent}
         options={agents.map((m) => ({ value: m.id, label: m.displayName }))}
       />
       <SelectField
-        label="Catégorie"
+        label={t("newRoom.category")}
         value={categoryId}
         onChange={setCategoryId}
         options={[
-          { value: "", label: "Sans catégorie" },
+          { value: "", label: t("newRoom.noCategory") },
           ...props.sidebar.categories.map((c) => ({
             value: c.id,
             label: c.name,
@@ -84,6 +86,7 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
 }
 
 export function NewCategoryDialog(props: Props) {
+  const { t } = useTranslation("rooms");
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<readonly string[]>([]);
   const mutation = useSidebarMutation(props.workspaceId, props.onClose);
@@ -92,14 +95,18 @@ export function NewCategoryDialog(props: Props) {
     createCategory(props.workspaceId, { name, roomIds: [...picked] });
   return (
     <FormDialog
-      title="Nouvelle catégorie de salon"
-      submitLabel="Créer la catégorie"
+      title={t("newCategory.title")}
+      submitLabel={t("newCategory.submit")}
       canSubmit={name.trim() !== ""}
       state={mutation}
       onClose={props.onClose}
       onSubmit={() => mutation.mutate(create)}
     >
-      <NameField label="Nom de la catégorie" value={name} onChange={setName} />
+      <NameField
+        label={t("newCategory.name")}
+        value={name}
+        onChange={setName}
+      />
       {loose.length === 0 ? null : (
         <RoomPicker rooms={loose} picked={picked} onPick={setPicked} />
       )}

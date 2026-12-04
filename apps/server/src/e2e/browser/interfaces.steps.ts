@@ -30,7 +30,7 @@ const form = {
 
 const picture = "https://images.example.test/chat.png";
 
-/** Tranche 3, ajouts : une interface A2UI dessinée, remplie, renvoyée à l'agent. */
+/** Slice 3, additions: an A2UI interface drawn, filled and sent back to the agent. */
 export async function showsAnInterface(world: World): Promise<void> {
   const { page, fake } = world;
   // A pixel stands in for a picture of the web: no network is used.
@@ -91,7 +91,7 @@ const dice = `<p id="state">Page prête</p>
   );
 </script>`;
 
-/** Une page libre, isolée : sans réseau, elle répond par chagent.send. */
+/** An isolated free page: no network, it answers through chagent.send. */
 export async function showsAFreePage(world: World): Promise<void> {
   const { page, fake } = world;
   fake.queue({

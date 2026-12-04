@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "offline": "The spawner is not connected: check that the “spawner” service is running (docker compose ps).",
+    "spawner": "The computer could not perform the action: {{detail}}",
+    "badReply": "Invalid reply from the spawner.",
+    "timeout": "The spawner did not answer in time.",
+    "noComputer": "This agent has no computer."
+  }
+}

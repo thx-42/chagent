@@ -1,0 +1,134 @@
+{
+  "accessFields": {
+    "private": "Salon privé : choisir qui y a accès",
+    "kind": {
+      "agent": "agent",
+      "human": "humain"
+    }
+  },
+  "badge": {
+    "agent": "AGENT",
+    "human": "HUMAIN"
+  },
+  "createMenu": {
+    "label": "Créer",
+    "room": "Nouveau salon",
+    "agent": "Nouvel agent",
+    "category": "Nouvelle catégorie de salon"
+  },
+  "form": {
+    "cancel": "Annuler",
+    "pending": "En cours…"
+  },
+  "newRoom": {
+    "title": "Nouveau salon",
+    "submit": "Créer le salon",
+    "name": "Nom du salon",
+    "agent": "Agent qui y répond",
+    "category": "Catégorie",
+    "noCategory": "Sans catégorie"
+  },
+  "newCategory": {
+    "title": "Nouvelle catégorie de salon",
+    "submit": "Créer la catégorie",
+    "name": "Nom de la catégorie"
+  },
+  "rename": {
+    "title": {
+      "room": "Renommer le salon",
+      "category": "Renommer la catégorie",
+      "thread": "Renommer le fil"
+    },
+    "submit": "Renommer",
+    "name": "Nouveau nom"
+  },
+  "editRoom": {
+    "title": "Modifier le salon",
+    "submit": "Enregistrer",
+    "name": "Nom du salon",
+    "description": "Description",
+    "descriptionPlaceholder": "Description (facultative)",
+    "agent": "Agent qui y répond"
+  },
+  "delete": {
+    "title": {
+      "room": "Supprimer le salon « {{name}} » ?",
+      "category": "Supprimer la catégorie « {{name}} » ?",
+      "thread": "Supprimer le fil « {{name}} » ?"
+    },
+    "submit": "Supprimer",
+    "warning": {
+      "thread": "Tous ses messages sont supprimés définitivement.",
+      "room": "Ses fils et tous leurs messages sont supprimés définitivement. Les réponses en cours sont arrêtées.",
+      "category": "Ses salons sont conservés et reviennent hors catégorie."
+    }
+  },
+  "memberRow": {
+    "dm": "Message privé",
+    "screen": "Voir son écran",
+    "profile": "Voir le profil",
+    "settings": "Paramètres de l’agent"
+  },
+  "membersList": {
+    "title": "Membres",
+    "humans": "Humains",
+    "agents": "Agents",
+    "empty": "Aucun membre pour l’instant."
+  },
+  "profileCard": {
+    "label": "Profil de {{name}}",
+    "via": "via",
+    "opening": "Ouverture…",
+    "sendMessage": "Envoyer un message",
+    "screen": "Voir son écran",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "about": "À propos",
+    "noDescription": "Aucune description pour l’instant.",
+    "model": "Modèle",
+    "file": "Fichier"
+  },
+  "navLabel": "Salons et fils",
+  "unnamed": "sans nom",
+  "entries": {
+    "up": "Monter",
+    "down": "Descendre",
+    "rename": "Renommer",
+    "remove": "Supprimer",
+    "temporaryThread": "Fil temporaire",
+    "edit": "Modifier",
+    "moveTo": "Déplacer vers",
+    "newRoomHere": "Nouveau salon ici"
+  },
+  "roomPicker": {
+    "title": "Salons à y placer"
+  },
+  "groups": {
+    "title": "Salons",
+    "empty": "Aucun salon pour l’instant."
+  },
+  "categoryRow": {
+    "actions": "Actions de la catégorie {{name}}"
+  },
+  "roomRow": {
+    "actions": "Actions du salon {{name}}"
+  },
+  "workspacePicker": {
+    "label": "Workspace"
+  },
+  "heading": {
+    "dm": "Message privé",
+    "threadOf": "Fil de {{name}}",
+    "threadWith": "Fil avec {{name}}"
+  },
+  "thread": {
+    "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
+    "backToRooms": "‹ Retour aux salons",
+    "rooms": "Salons",
+    "loading": "Chargement du fil…"
+  },
+  "home": {
+    "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",
+    "opening": "Ouverture du premier fil…"
+  }
+}

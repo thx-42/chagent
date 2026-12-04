@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/i18n.ts";
 import { squareCrop } from "./crop.ts";
 
 export const AVATAR_SIZE = 256;
@@ -20,7 +21,7 @@ export async function toAvatarImage(
     canvas.width = AVATAR_SIZE;
     canvas.height = AVATAR_SIZE;
     const context = canvas.getContext("2d");
-    if (!context) throw new Error("Le recadrage de l’image a échoué.");
+    if (!context) throw new Error(i18n.t("settings:avatar.cropFailed"));
     context.drawImage(
       bitmap,
       crop.sx,
@@ -37,7 +38,7 @@ export async function toAvatarImage(
       const blob = await canvasBlob(canvas, contentType);
       if (blob && blob.type === contentType) return { blob, contentType };
     }
-    throw new Error("Le navigateur n’a pas pu préparer l’image.");
+    throw new Error(i18n.t("settings:avatar.prepareFailed"));
   } finally {
     bitmap.close();
   }

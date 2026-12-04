@@ -7,6 +7,7 @@ import {
   useContext,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   deleteMessage,
   forkMessage,
@@ -53,6 +54,7 @@ function Editor({
   onSend: (bodyMd: string) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("chat");
   const [body, setBody] = useState(message.bodyMd);
   return (
     <form
@@ -63,7 +65,7 @@ function Editor({
       }}
     >
       <textarea
-        aria-label="Modifier le message"
+        aria-label={t("messageActions.editLabel")}
         value={body}
         rows={3}
         onChange={(event) => setBody(event.target.value)}
@@ -76,15 +78,13 @@ function Editor({
         }}
         className="w-full rounded-md border border-line bg-sunken p-2 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       />
-      <p className="text-xs text-muted">
-        La version modifiée part dans un nouveau fil ; ce message reste.
-      </p>
+      <p className="text-xs text-muted">{t("messageActions.editHint")}</p>
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
-          Annuler
+          {t("messageActions.cancel")}
         </Button>
         <Button type="submit" disabled={pending || body.trim() === ""}>
-          Envoyer dans un fil
+          {t("messageActions.sendInThread")}
         </Button>
       </div>
     </form>
@@ -115,25 +115,30 @@ function Menu({
   message: Message;
   children: (editor: ReactNode) => ReactNode;
 }) {
+  const { t } = useTranslation("chat");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { branch, removal } = useActions(place);
   const own = message.authorMemberId === place.selfMemberId;
   const thread: MenuEntry = {
-    label: "Créer un fil",
+    label: t("messageActions.createThread"),
     onSelect: () => branch.mutate(() => openThread(message.id)),
   };
   const mine: MenuEntry[] = [
-    { label: "Modifier", onSelect: () => setEditing(true) },
+    { label: t("messageActions.edit"), onSelect: () => setEditing(true) },
     {
-      label: "Forker",
+      label: t("messageActions.fork"),
       onSelect: () => branch.mutate(() => forkMessage(message.id)),
     },
   ];
   const entries: MenuEntry[] = [
     ...(own ? mine : []),
     thread,
-    { label: "Supprimer", danger: true, onSelect: () => setDeleting(true) },
+    {
+      label: t("messageActions.delete"),
+      danger: true,
+      onSelect: () => setDeleting(true),
+    },
   ];
   const editor = editing ? (
     <Editor
@@ -148,11 +153,11 @@ function Menu({
       <RightClickMenu entries={entries}>
         <div className="group relative">
           {/* Fields, links and selected text keep the browser's own menu. */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the « ⋯ » button is the accessible way */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
           <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
           <div className="absolute -top-1 right-0">
             <ButtonMenu
-              label="Actions du message"
+              label={t("messageActions.menuLabel")}
               entries={entries}
               className={dotsClass}
             >
@@ -168,24 +173,21 @@ function Menu({
       )}
       {deleting ? (
         <FormDialog
-          title="Supprimer ce message ?"
-          submitLabel="Supprimer"
+          title={t("messageActions.deleteTitle")}
+          submitLabel={t("messageActions.deleteConfirm")}
           danger
           state={removal}
           onClose={() => setDeleting(false)}
           onSubmit={() => removal.mutate(message.id)}
         >
-          <p className="text-sm text-muted">
-            Il est effacé définitivement. Les fils ouverts depuis ce message
-            restent.
-          </p>
+          <p className="text-sm text-muted">{t("messageActions.deleteBody")}</p>
         </FormDialog>
       ) : null}
     </>
   );
 }
 
-/** A message's content with its « ⋯ » menu, where the context allows it. */
+/** A message's content with its "⋯" menu, where the context allows it. */
 export function MessageActions({
   message,
   children,

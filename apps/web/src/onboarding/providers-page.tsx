@@ -7,6 +7,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
@@ -16,23 +17,15 @@ import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 import { useModels, useProviders } from "./queries.ts";
 
-const presets: { value: ProviderPreset; label: string; hint: string }[] = [
-  { value: "opencode-go", label: "OpenCode Go", hint: "Passerelle OpenCode." },
-  { value: "deepseek", label: "DeepSeek", hint: "API DeepSeek officielle." },
-  { value: "openai", label: "OpenAI", hint: "API OpenAI, au jeton." },
-  { value: "anthropic", label: "Anthropic", hint: "API Claude, au jeton." },
-  {
-    value: "openrouter",
-    label: "OpenRouter",
-    hint: "Passerelle multi-modèles.",
-  },
-  { value: "inception", label: "Inception", hint: "Modèles Mercury." },
-  {
-    value: "openai-compatible",
-    label: "Compatible OpenAI",
-    hint: "Toute API /v1 compatible.",
-  },
-];
+const presets = [
+  "opencode-go",
+  "deepseek",
+  "openai",
+  "anthropic",
+  "openrouter",
+  "inception",
+  "openai-compatible",
+] as const;
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 
@@ -43,21 +36,24 @@ function PresetPicker({
   preset: ProviderPreset;
   onChange: (preset: ProviderPreset) => void;
 }) {
+  const { t } = useTranslation("onboarding");
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold">Fournisseur</legend>
+      <legend className="mb-1 text-sm font-semibold">
+        {t("providers.legend")}
+      </legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {presets.map((option) => (
           <Button
-            key={option.value}
-            variant={preset === option.value ? "primary" : "secondary"}
-            aria-pressed={preset === option.value}
-            onClick={() => onChange(option.value)}
+            key={option}
+            variant={preset === option ? "primary" : "secondary"}
+            aria-pressed={preset === option}
+            onClick={() => onChange(option)}
             className="h-auto flex-col gap-0.5 py-2"
           >
-            <span>{option.label}</span>
+            <span>{t(`providers.preset.${option}.label`)}</span>
             <span className="text-xs font-normal opacity-80">
-              {option.hint}
+              {t(`providers.preset.${option}.hint`)}
             </span>
           </Button>
         ))}
@@ -73,6 +69,7 @@ function ProviderForm({
   workspaceId: string;
   onCreated: (provider: Provider) => void;
 }) {
+  const { t } = useTranslation("onboarding");
   const [preset, setPreset] = useState<ProviderPreset>("opencode-go");
   const [baseUrl, setBaseUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -94,7 +91,6 @@ function ProviderForm({
       });
     },
   });
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(undefined);
@@ -108,7 +104,7 @@ function ProviderForm({
           ? failure.message
           : failure instanceof Error
             ? failure.message
-            : "Le test de la clé a échoué. Vérifiez-la puis réessayez.",
+            : t("providers.testFailed"),
       );
     }
   }
@@ -118,20 +114,20 @@ function ProviderForm({
       <PresetPicker preset={preset} onChange={setPreset} />
       {preset === "openai-compatible" ? (
         <label htmlFor="provider-base-url" className={fieldClass}>
-          Adresse de base
+          {t("providers.baseUrlLabel")}
           <Input
             id="provider-base-url"
             type="url"
             value={baseUrl}
             onChange={(event) => setBaseUrl(event.target.value)}
-            placeholder="https://api.exemple.fr/v1"
+            placeholder={t("providers.baseUrlPlaceholder")}
             autoComplete="off"
             className="font-normal"
           />
         </label>
       ) : null}
       <label htmlFor="provider-key" className={fieldClass}>
-        Clé API
+        {t("providers.apiKeyLabel")}
         <Input
           id="provider-key"
           type="password"
@@ -143,8 +139,7 @@ function ProviderForm({
           className="font-normal"
         />
         <span className="text-xs font-normal text-muted">
-          La clé part directement dans le coffre ; les agents n’en voient qu’une
-          référence.
+          {t("providers.apiKeyHint")}
         </span>
       </label>
       {error === undefined ? null : (
@@ -156,7 +151,7 @@ function ProviderForm({
         type="submit"
         disabled={mutation.isPending || apiKey.trim() === ""}
       >
-        {mutation.isPending ? "Test en cours…" : "Tester et enregistrer"}
+        {mutation.isPending ? t("providers.testing") : t("providers.submit")}
       </Button>
     </form>
   );
@@ -169,14 +164,19 @@ function CreatedProvider({
   provider: Provider;
   models: string[] | undefined;
 }) {
+  const { t } = useTranslation("onboarding");
   return (
     <div className="flex flex-col gap-2 rounded-md border border-ok bg-sunken p-3 text-sm">
       <p role="status" className="font-semibold text-ok">
-        ✓ {provider.name} est enregistré
-        {models === undefined ? "." : ` · ${models.length} modèles.`}
+        {models === undefined
+          ? t("providers.created.saved", { name: provider.name })
+          : t("providers.created.savedWithModels", {
+              name: provider.name,
+              count: models.length,
+            })}
       </p>
       <p className="text-muted">
-        Clé rangée dans le coffre sous{" "}
+        {t("providers.created.keyStored")}{" "}
         <code className="break-all font-mono">{provider.apiKeyRef}</code>
       </p>
       {models === undefined ? null : (
@@ -193,6 +193,7 @@ function CreatedProvider({
 }
 
 export function ProvidersPage() {
+  const { t } = useTranslation("onboarding");
   const params = useParams({ strict: false });
   const workspaceId = params.workspaceId ?? "";
   const navigate = useNavigate();
@@ -204,27 +205,22 @@ export function ProvidersPage() {
 
   if (workspaceId === "") {
     return (
-      <OnboardingLayout step={2} title="Fournisseurs">
-        <p className="text-sm text-danger">
-          Workspace introuvable. Revenez à l’étape précédente.
-        </p>
+      <OnboardingLayout step={2} title={t("providers.title")}>
+        <p className="text-sm text-danger">{t("providers.missingWorkspace")}</p>
       </OnboardingLayout>
     );
   }
 
   return (
-    <OnboardingLayout step={2} title="Tes fournisseurs">
-      <p className="text-sm text-muted">
-        Choisis au moins un fournisseur. Tu pourras en ajouter d’autres plus
-        tard.
-      </p>
+    <OnboardingLayout step={2} title={t("providers.titleOwned")}>
+      <p className="text-sm text-muted">{t("providers.intro")}</p>
       <ProviderForm workspaceId={workspaceId} onCreated={setCreated} />
       {created === undefined ? null : (
         <CreatedProvider provider={created} models={models.data?.models} />
       )}
       {existing.length === 0 ? null : (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">Déjà configurés</h2>
+          <h2 className="text-sm font-semibold">{t("providers.existing")}</h2>
           <ul className="flex flex-col gap-1">
             {existing.map((provider) => (
               <li key={provider.id} className="flex items-center gap-2 text-sm">
@@ -237,7 +233,7 @@ export function ProvidersPage() {
       )}
       {providers.isError ? (
         <p role="alert" className="text-sm text-danger">
-          La liste des fournisseurs n’a pas pu être chargée.
+          {t("providers.loadFailed")}
         </p>
       ) : null}
       <Button
@@ -245,12 +241,12 @@ export function ProvidersPage() {
         disabled={!ready}
         onClick={() =>
           navigate({
-            to: "/bienvenue/$workspaceId/agent",
+            to: "/welcome/$workspaceId/agent",
             params: { workspaceId },
           })
         }
       >
-        Continuer
+        {t("providers.continue")}
       </Button>
     </OnboardingLayout>
   );

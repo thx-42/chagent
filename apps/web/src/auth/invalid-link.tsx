@@ -1,26 +1,22 @@
+import { useTranslation } from "react-i18next";
 import { AuthLayout } from "./auth-layout.tsx";
 
 /** Explains an unusable setup or recovery link, with the command to get a new one. */
 export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
+  const { t } = useTranslation("auth");
   const isSetup = purpose === "setup";
   return (
     <AuthLayout
       title={
-        isSetup
-          ? "Lien d’installation inutilisable"
-          : "Lien de récupération inutilisable"
+        isSetup ? t("invalidLink.setupTitle") : t("invalidLink.recoveryTitle")
       }
     >
       <div role="alert" className="flex flex-col gap-3 text-sm">
         <p>
-          {isSetup
-            ? "Ce lien d’installation a déjà été utilisé ou a expiré. Il est à usage unique et valable 24 heures."
-            : "Ce lien de récupération a déjà été utilisé ou a expiré. Il est à usage unique et valable 30 minutes."}
+          {isSetup ? t("invalidLink.setupText") : t("invalidLink.recoveryText")}
         </p>
         <p className="text-muted">
-          {isSetup
-            ? "Redémarrez le conteneur pour obtenir un nouveau lien dans son journal :"
-            : "Générez-en un nouveau depuis le serveur :"}
+          {isSetup ? t("invalidLink.setupHint") : t("invalidLink.recoveryHint")}
         </p>
         <code className="overflow-x-auto rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
           {isSetup

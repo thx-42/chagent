@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   newThread,
   temporaryThread,
@@ -5,13 +6,13 @@ import {
 } from "../app-views/branch-api.ts";
 
 export function TemporaryNote() {
+  const { t } = useTranslation("chat");
   return (
     <p
       role="note"
       className="flex-none border-b border-dashed border-line bg-sunken px-4 py-2 text-sm text-muted"
     >
-      Fil temporaire : effacé dès que tu le quittes. Ce que l’agent fait sur son
-      ordinateur reste.
+      {t("temporaryNote.body")}
     </p>
   );
 }

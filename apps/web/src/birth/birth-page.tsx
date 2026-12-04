@@ -5,6 +5,7 @@ import {
 } from "@chagent/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
@@ -26,17 +27,18 @@ function Preview({
   state: ThreadState | undefined;
   onApplied: () => void;
 }) {
+  const { t } = useTranslation("birth");
   const [manual, setManual] = useState(false);
   const messages = state?.messages ?? [];
   const appearance = previewAppearance(member.appearance ?? fallback, messages);
   const proposal = messages.findLast((m) => m.card?.kind === "profile")?.card;
   const name =
     proposal?.kind === "profile"
-      ? `${proposal.name} (proposé)`
+      ? t("proposedName", { name: proposal.name })
       : member.displayName;
   return (
     <aside
-      aria-label="Aperçu de l’agent"
+      aria-label={t("preview")}
       className="order-first flex max-h-[45dvh] flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-sunken p-3 md:order-last md:max-h-none md:w-96 md:border-b-0 md:border-l md:p-5"
     >
       <div className="flex items-center gap-3 md:flex-col">
@@ -67,7 +69,7 @@ function Preview({
         ))}
       </dl>
       <Button variant="ghost" onClick={() => setManual((open) => !open)}>
-        {manual ? "Revenir à la discussion" : "Remplir moi-même"}
+        {t(manual ? "backToChat" : "fillMyself")}
       </Button>
       {manual && member.agentId !== undefined ? (
         <ProposalForm
@@ -96,6 +98,7 @@ function useBornAgent(workspaceId: string, threadId: string) {
 
 /** Where a new agent works out who it is, by talking with its human. */
 export function BirthPage() {
+  const { t } = useTranslation("birth");
   const params = useParams({ strict: false });
   const workspaceId = params.workspaceId ?? "";
   const threadId = params.threadId ?? "";
@@ -110,7 +113,7 @@ export function BirthPage() {
 
   if (member === undefined) {
     return (
-      <p className="p-6 text-center text-sm text-muted">Ton agent arrive…</p>
+      <p className="p-6 text-center text-sm text-muted">{t("arriving")}</p>
     );
   }
   return (
@@ -118,7 +121,7 @@ export function BirthPage() {
       <Conversation
         workspaceId={workspaceId}
         threadId={threadId}
-        title="Un nouvel agent"
+        title={t("title")}
         members={members}
         onApplied={arrive}
         skippable={false}

@@ -1,11 +1,12 @@
 import { type Skill, saveSkillSchema, skillNameSchema } from "@chagent/shared";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
-const nameHint = "Minuscules, chiffres et tirets ; commence par une lettre.";
 const labelClass = "flex flex-col gap-1 text-sm font-semibold";
 const textClass =
   "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -15,7 +16,9 @@ type Draft = { name: string; description: string; body: string };
 /** The name's rule, shown under the field once something is typed. */
 export function skillNameProblem(name: string): string | undefined {
   if (name === "") return undefined;
-  return skillNameSchema.safeParse(name).success ? undefined : nameHint;
+  return skillNameSchema.safeParse(name).success
+    ? undefined
+    : i18n.t("settings:skillEditor.nameHint");
 }
 
 export type SkillEditorFormProps = {
@@ -38,12 +41,13 @@ function SkillFields({
   draft: Draft;
   onChange: (change: Partial<Draft>) => void;
 }) {
+  const { t } = useTranslation("settings");
   const problem = creating ? skillNameProblem(draft.name) : undefined;
   return (
     <>
       {creating ? (
         <label htmlFor="skill-name" className={labelClass}>
-          Nom
+          {t("skillEditor.name")}
           <Input
             id="skill-name"
             value={draft.name}
@@ -52,7 +56,7 @@ function SkillFields({
             autoCapitalize="none"
             autoComplete="off"
             spellCheck={false}
-            placeholder="resume-reunion"
+            placeholder={t("skillEditor.namePlaceholder")}
             className="font-mono font-normal"
           />
           {problem === undefined ? null : (
@@ -61,18 +65,18 @@ function SkillFields({
         </label>
       ) : null}
       <label htmlFor="skill-description" className={labelClass}>
-        Description
+        {t("skillEditor.description")}
         <Input
           id="skill-description"
           value={draft.description}
           onChange={(event) => onChange({ description: event.target.value })}
           maxLength={1024}
-          placeholder="Ce que la skill apprend aux agents"
+          placeholder={t("skillEditor.descriptionPlaceholder")}
           className="font-normal"
         />
       </label>
       <label htmlFor="skill-body" className={labelClass}>
-        Corps
+        {t("skillEditor.body")}
         <textarea
           id="skill-body"
           value={draft.body}
@@ -80,7 +84,7 @@ function SkillFields({
           rows={12}
           maxLength={50000}
           spellCheck={false}
-          placeholder="Le Markdown de la skill"
+          placeholder={t("skillEditor.bodyPlaceholder")}
           className={textClass}
         />
       </label>
@@ -99,13 +103,16 @@ export function SkillEditorForm({
   onCancel,
   onDelete,
 }: SkillEditorFormProps) {
+  const { t } = useTranslation("settings");
   const ready =
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
   return (
     <section className="flex flex-col gap-4 rounded-sm border border-accent bg-surface p-4">
       <h3 className="font-semibold">
-        {creating ? "Nouvelle skill" : `Modifier « ${draft.name} »`}
+        {creating
+          ? t("skillEditor.new")
+          : t("skillEditor.edit", { name: draft.name })}
       </h3>
       <form
         className="flex flex-col gap-4"
@@ -122,10 +129,10 @@ export function SkillEditorForm({
         )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy || !ready}>
-            {busy ? "Enregistrement…" : "Enregistrer"}
+            {busy ? t("skillEditor.saving") : t("skillEditor.save")}
           </Button>
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
-            Annuler
+            {t("skillEditor.cancel")}
           </Button>
           {onDelete === undefined ? null : (
             <Button
@@ -134,7 +141,7 @@ export function SkillEditorForm({
               onClick={onDelete}
               disabled={busy}
             >
-              Supprimer
+              {t("skillEditor.delete")}
             </Button>
           )}
         </div>
@@ -162,6 +169,7 @@ function SkillEditorFields({
   skill: Skill | undefined;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const [draft, setDraft] = useState<Draft>(() => initialDraft(name, skill));
   const [error, setError] = useState<string>();
   const save = useSaveSkill(workspaceId);
@@ -175,7 +183,7 @@ function SkillEditorFields({
     });
     const skillName = name ?? draft.name;
     if (!body.success || !skillNameSchema.safeParse(skillName).success) {
-      setError("Vérifie le nom et la description avant d’enregistrer.");
+      setError(t("skillEditor.invalid"));
       return;
     }
     try {
@@ -188,7 +196,7 @@ function SkillEditorFields({
 
   const destroy = async () => {
     if (name === null) return;
-    if (!window.confirm(`Supprimer la skill « ${name} » ?`)) return;
+    if (!window.confirm(t("skillEditor.deleteConfirm", { name }))) return;
     setError(undefined);
     try {
       await remove.mutateAsync(name);
@@ -222,9 +230,10 @@ export function SkillEditor({
   name: string | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation(["settings", "common"]);
   const skill = useSkill(workspaceId, name);
   if (name !== null && skill.isPending) {
-    return <p className="text-sm text-muted">Chargement…</p>;
+    return <p className="text-sm text-muted">{t("common:loading")}</p>;
   }
   if (name !== null && skill.isError) {
     return (

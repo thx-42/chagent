@@ -64,7 +64,7 @@ function send(threadId: string, name: string, type: string, body: string) {
   });
 }
 
-test("un fichier nommé par # et une skill imposée par $ arrivent à l’agent", async () => {
+test("a file named by # and a skill forced by $ reach the agent", async () => {
   const { ws, threadId, script } = await setUp();
   const sent = uploadSchema.parse(
     await (
@@ -103,7 +103,7 @@ test("un fichier nommé par # et une skill imposée par $ arrivent à l’agent"
   );
 });
 
-test("un binaire est reconnu à ses octets, et un fichier inconnu est refusé", async () => {
+test("a binary is recognised by its bytes, and an unknown file is refused", async () => {
   const { threadId } = await setUp();
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAfbLI3wAAAABJRU5ErkJggg==",

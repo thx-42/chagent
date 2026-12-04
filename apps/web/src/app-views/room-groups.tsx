@@ -2,6 +2,7 @@ import type { RoomCategory, Sidebar } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 import { moveCategory, moveRoom, useSidebarMutation } from "./room-api.ts";
@@ -32,6 +33,7 @@ function Rooms({
 }
 
 function Category({ category, ...props }: Props & { category: RoomCategory }) {
+  const { t } = useTranslation("rooms");
   const { actions } = props;
   const { id, name } = category;
   const entries = categoryEntries(props.sidebar, category, actions);
@@ -52,7 +54,7 @@ function Category({ category, ...props }: Props & { category: RoomCategory }) {
         >
           <h3 className={headingClass}>{name}</h3>
           <ButtonMenu
-            label={`Actions de la catégorie ${name}`}
+            label={t("categoryRow.actions", { name })}
             entries={entries}
             className={dotsClass}
           >
@@ -73,6 +75,7 @@ export function RoomGroups({
   workspaceId: string;
   sidebar: Sidebar | undefined;
 }) {
+  const { t } = useTranslation(["rooms", "common"]);
   const [request, setRequest] = useState<RoomDialogRequest>();
   const mutation = useSidebarMutation<void>(workspaceId);
   const enter = useEnterThread(workspaceId);
@@ -93,18 +96,18 @@ export function RoomGroups({
   // A right click on the empty part of the list creates something.
   const blank: MenuEntry[] = [
     {
-      label: "Nouveau salon",
+      label: t("newRoom.title"),
       onSelect: () => setRequest({ kind: "room", categoryId: null }),
     },
     {
-      label: "Nouvelle catégorie de salon",
+      label: t("newCategory.title"),
       onSelect: () => setRequest({ kind: "category" }),
     },
     {
-      label: "Nouvel agent",
+      label: t("createMenu.agent"),
       onSelect: () =>
         void navigate({
-          to: "/bienvenue/$workspaceId/agent",
+          to: "/welcome/$workspaceId/agent",
           params: { workspaceId },
         }),
     },
@@ -113,15 +116,15 @@ export function RoomGroups({
     <RightClickMenu entries={blank}>
       <div className="flex-1">
         <h3 className={`${headingClass} block`} {...top}>
-          Salons
+          {t("groups.title")}
         </h3>
         {sidebar === undefined ? (
-          <p className="mt-3 px-2 text-sm text-muted">Chargement…</p>
+          <p className="mt-3 px-2 text-sm text-muted">{t("common:loading")}</p>
         ) : (
           <>
             {sidebar.rooms.length === 0 ? (
               <p className="mt-3 px-2 text-sm text-muted">
-                Aucun salon pour l’instant.
+                {t("groups.empty")}
               </p>
             ) : null}
             <Rooms categoryId={null} {...{ workspaceId, sidebar, actions }} />

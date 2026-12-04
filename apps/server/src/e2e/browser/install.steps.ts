@@ -4,12 +4,10 @@ import { addDevice, type Device } from "./passkey.ts";
 import { API_KEY, INSECURE_HOST, type World } from "./world.ts";
 
 export async function warnsWithoutHttps(world: World): Promise<void> {
-  const context = await world.browser.newContext();
+  const context = await world.browser.newContext({ locale: "fr-FR" });
   try {
     const page = await context.newPage();
-    await page.goto(
-      `http://${INSECURE_HOST}:${world.server.port}/installation#jeton`,
-    );
+    await page.goto(`http://${INSECURE_HOST}:${world.server.port}/setup#jeton`);
     await sees(page, /non sécurisée/);
     await sees(page, /les passkeys ne fonctionneront/);
   } finally {
@@ -24,13 +22,13 @@ export async function createAccount(world: World): Promise<Device> {
   const device = await addDevice(page);
   await page.goto(link);
   await sees(page, "✓ sécurisée");
-  await shot(page, "01-bienvenue");
+  await shot(page, "01-welcome");
   await button(page, "Commencer").click();
   await page.locator("#install-display-name").fill("Teo");
   await page.locator("#install-handle").fill("teo");
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
   await button(page, "Créer ma passkey").click();
-  await page.waitForURL(/\/bienvenue$/);
+  await page.waitForURL(/\/welcome$/);
   return device;
 }
 
@@ -42,9 +40,9 @@ export async function createWorkspaceAndProvider(world: World): Promise<void> {
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
   await button(page, "Tester et enregistrer").click();
-  await sees(page, /est enregistré · 1 modèles/);
+  await sees(page, /est enregistré · 1 modèle\b/);
   await sees(page, /\{\{vault:/);
-  await shot(page, "02-fournisseur");
+  await shot(page, "02-provider");
   await button(page, "Continuer").click();
 }
 
@@ -78,7 +76,7 @@ export async function createFirstAgent(world: World): Promise<void> {
     tool: { name: "propose_profile", input: identity },
   });
   await page.getByLabel("Voyages et démarches").check();
-  await shot(page, "03-naissance-question");
+  await shot(page, "03-birth-question");
   await write(page, "Et mes factures.");
   const card = page.getByRole("form", { name: "Profil proposé" });
   await card.waitFor();
@@ -86,7 +84,7 @@ export async function createFirstAgent(world: World): Promise<void> {
   expect(sent).toContain("Voyages et démarches\\n\\nEt mes factures.");
   expect(await card.getByLabel("@handle").inputValue()).toBe("minou");
   await card.getByText("disponible", { exact: true }).waitFor();
-  await shot(page, "03-naissance-carte");
+  await shot(page, "03-birth-card");
   fake.queue({ chunks: ["Bonjour, ", "je suis Minou."] });
   await card.getByRole("button", { name: "Appliquer" }).click();
 }
@@ -96,5 +94,5 @@ export async function arrivesInGeneral(world: World): Promise<void> {
   await answered(page, "Bonjour, je suis Minou.");
   await sees(page, "Prochaines étapes :");
   expect(page.url()).toMatch(/\/w\/[^/]+\/t\//);
-  await shot(page, "04-arrivee");
+  await shot(page, "04-arrival");
 }

@@ -37,12 +37,12 @@ export function setRoomMembers(
       found.length !== listed.length ||
       found.some((row) => row.workspaceId !== room.workspaceId)
     ) {
-      throw new AppError("NOT_FOUND", "Membre introuvable.");
+      throw new AppError("NOT_FOUND", "chat:errors.memberNotFound");
     }
     if (principalId !== null && !listed.includes(principalId)) {
       throw new AppError(
         "INVALID_REQUEST",
-        "L’agent qui répond doit avoir accès au salon.",
+        "chat:errors.answeringAgentNotInRoom",
       );
     }
   }

@@ -1,6 +1,8 @@
+import type { Locale } from "@chagent/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
 
 /** A human message asking for a plan before any action (D-050). */
 export function isPlanRequest(bodyMd: string): boolean {
@@ -8,8 +10,8 @@ export function isPlanRequest(bodyMd: string): boolean {
 }
 
 /** What the agent reads under a `/plan` message, whatever its engine. */
-export const planNote =
-  "(Mode plan : l’humain veut ton plan avant que tu agisses. Tu peux lire, mais tes actions qui changent quelque chose sont refusées. Présente ton plan en étapes numérotées, puis demande-lui avec `ask_choices` : « Lancer le plan » ou « Le modifier ».)";
+export const planNote = (locale: Locale) =>
+  translate(locale, "runs:model.planNote");
 
 /** The thread is in plan mode while its last human message is a `/plan`. */
 export function planning(db: Database, threadId: string): boolean {

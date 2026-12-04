@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CatStudio } from "../avatar/cat-studio.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AgentIdentity } from "./agent-identity.tsx";
@@ -13,7 +14,7 @@ import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
-  return "L’enregistrement a échoué. Réessayez dans un instant.";
+  return i18n.t("agents:edit.saveFailed");
 }
 
 function initialForm(detail: AgentDetail): AgentForm {
@@ -32,7 +33,7 @@ function initialForm(detail: AgentDetail): AgentForm {
   };
 }
 
-/** Opens the agent's private thread, as the profile's « Envoyer un message ». */
+/** Opens the agent's private thread, as the profile card's send button does. */
 function useSendDm(
   detail: AgentDetail,
   setError: (message: string | undefined) => void,
@@ -83,9 +84,7 @@ function AgentEditForm({
     setError(undefined);
     const parsed = parseUpdate(buildUpdateInput(form));
     if (!parsed.success) {
-      setError(
-        "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
-      );
+      setError(i18n.t("agents:edit.invalid"));
       return;
     }
     try {
@@ -104,7 +103,7 @@ function AgentEditForm({
         sending={sending}
       />
       <AgentTabStrip agentId={detail.id} tab={tab} />
-      {tab === "apparence" ? (
+      {tab === "appearance" ? (
         <CatStudio
           seed={detail.file.header.handle}
           kind="agent"

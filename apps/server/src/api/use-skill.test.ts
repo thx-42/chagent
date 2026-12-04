@@ -9,7 +9,7 @@ import { createSignedInApp } from "./testing.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
-test("l’agent voit la liste des skills et en charge une", async () => {
+test("the agent sees the skill list and loads one", async () => {
   let script = sequenceModel([{ text: "Salut." }]);
   server = await createSignedInApp({ modelFactory: () => script.model });
   const ws = workspaceSchema.parse(

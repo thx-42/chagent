@@ -1,5 +1,7 @@
 import type { ComputerStatus } from "@chagent/shared";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import {
@@ -9,17 +11,10 @@ import {
 } from "./queries.ts";
 import { ScreenPanel } from "./screen-panel.tsx";
 
-const stateText: Record<ComputerStatus["state"], string> = {
-  absent: "Pas encore allumé : il démarre à la première action de l’agent",
-  stopped: "Éteint · ses fichiers sont conservés",
-  running: "Allumé",
-  error: "En erreur : réinitialise-le",
-};
-
 function failureText(failure: unknown): string {
   return failure instanceof ApiError
     ? failure.message
-    : "L’action a échoué. Vérifiez votre connexion puis réessayez.";
+    : i18n.t("computer:actionFailed");
 }
 
 function AccessChoice({
@@ -29,24 +24,20 @@ function AccessChoice({
   status: ComputerStatus;
   onChange: (access: ComputerStatus["access"]) => void;
 }) {
-  const options = [
-    ["full", "Accès complet"],
-    ["ask", "Demander"],
-  ] as const;
+  const { t } = useTranslation("computer");
+  const options = ["full", "ask"] as const;
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <b className="text-sm">Permissions</b>
-          <p className="text-xs text-muted">
-            Commandes et fichiers sur son ordinateur
-          </p>
+          <b className="text-sm">{t("access.title")}</b>
+          <p className="text-xs text-muted">{t("access.hint")}</p>
         </div>
         <fieldset
           className="flex rounded-sm border border-line"
-          aria-label="Permissions"
+          aria-label={t("access.title")}
         >
-          {options.map(([value, label]) => (
+          {options.map((value) => (
             <Button
               key={value}
               variant={status.access === value ? "primary" : "ghost"}
@@ -54,16 +45,12 @@ function AccessChoice({
               aria-pressed={status.access === value}
               onClick={() => onChange(value)}
             >
-              {label}
+              {t(`access.${value}.label`)}
             </Button>
           ))}
         </fieldset>
       </div>
-      <p className="text-xs text-muted">
-        {status.access === "full"
-          ? "Accès complet : l’agent agit sans demander, y compris avec les comptes ouverts sur cet ordinateur. Il lit toujours sans demander."
-          : "Demander : chaque commande et chaque écriture attend ton accord. Il lit sans demander."}
-      </p>
+      <p className="text-xs text-muted">{t(`access.${status.access}.hint`)}</p>
     </div>
   );
 }
@@ -79,6 +66,7 @@ function PowerButtons({
   onControl: (action: "start" | "stop" | "reset") => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation("computer");
   return (
     <div className="flex flex-wrap gap-2">
       <Button
@@ -86,39 +74,31 @@ function PowerButtons({
         disabled={busy}
         onClick={() => onControl(status.state === "running" ? "stop" : "start")}
       >
-        {status.state === "running" ? "Éteindre" : "Allumer"}
+        {t(status.state === "running" ? "power.stop" : "power.start")}
       </Button>
       <Button
         variant="secondary"
         className="text-danger"
         disabled={busy}
         onClick={() => {
-          if (
-            window.confirm(
-              "Réinitialiser l’ordinateur ? Ses fichiers seront effacés.",
-            )
-          ) {
+          if (window.confirm(t("power.resetConfirm"))) {
             onControl("reset");
           }
         }}
       >
-        Réinitialiser…
+        {t("power.reset")}
       </Button>
       <Button
         variant="secondary"
         className="text-danger"
         disabled={busy}
         onClick={() => {
-          if (
-            window.confirm(
-              "Retirer l’ordinateur ? Ses fichiers seront effacés.",
-            )
-          ) {
+          if (window.confirm(t("power.removeConfirm"))) {
             onRemove();
           }
         }}
       >
-        Retirer…
+        {t("power.remove")}
       </Button>
     </div>
   );
@@ -133,6 +113,7 @@ export function ComputerSettings({
   agentName: string;
 }) {
   const status = useComputer(agentId).data;
+  const { t } = useTranslation("computer");
   const [screen, setScreen] = useState(false);
   const settings = useComputerSettings(agentId);
   const control = useComputerControl(agentId);
@@ -149,23 +130,23 @@ export function ComputerSettings({
 
   return (
     <section
-      aria-label="Ordinateur"
+      aria-label={t("title")}
       className="grid gap-4 rounded-md border border-line bg-surface p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold">Ordinateur</h2>
+          <h2 className="font-semibold">{t("title")}</h2>
           <p className="text-xs text-muted">
             {!status.available
-              ? "Aucun spawner n’est configuré sur cette instance."
+              ? t("unavailable")
               : status.enabled
-                ? stateText[status.state]
-                : "Un bureau Linux à lui, avec terminal, fichiers et Chromium."}
+                ? t(`state.${status.state}`)
+                : t("offer")}
           </p>
         </div>
         {status.available && !status.enabled ? (
           <Button disabled={busy} onClick={() => set(true)}>
-            Lui donner un ordinateur
+            {t("give")}
           </Button>
         ) : null}
         {status.available && status.enabled ? (
@@ -186,7 +167,7 @@ export function ComputerSettings({
           />
         ) : (
           <Button variant="secondary" onClick={() => setScreen(true)}>
-            Voir son écran
+            {t("showScreen")}
           </Button>
         )
       ) : null}

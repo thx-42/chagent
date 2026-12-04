@@ -2,6 +2,7 @@ import { type AgentFile, agentFileSchema } from "@chagent/shared";
 import { parseDocument, stringify } from "yaml";
 import type { z } from "zod";
 import { AppError } from "../errors.ts";
+import type { TextKey, TextParams } from "../i18n/i18n.ts";
 
 const DELIMITER = "---";
 
@@ -10,11 +11,17 @@ type FrontMatter = {
   body: string;
 };
 
-function invalidFile(message: string, cause?: unknown): AppError {
+type IssueText = { key: TextKey; params: TextParams };
+
+function invalidFile(
+  key: TextKey,
+  params: TextParams,
+  cause?: unknown,
+): AppError {
   return new AppError(
     "AGENT_FILE_INVALID",
-    message,
-    cause === undefined ? undefined : { cause },
+    key,
+    cause === undefined ? { params } : { cause, params },
   );
 }
 
@@ -22,17 +29,13 @@ function splitFrontMatter(content: string): FrontMatter {
   const normalized = content.replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
   const lines = normalized.split("\n");
   if (lines[0]?.trimEnd() !== DELIMITER) {
-    throw invalidFile(
-      "L'en-tête YAML est absent : le fichier d'agent doit commencer par une ligne « --- ». Ajoutez l'en-tête ou régénérez le fichier.",
-    );
+    throw invalidFile("agents:errors.agentFile.missingHeader", {});
   }
   const closingIndex = lines.findIndex(
     (line, index) => index > 0 && line.trimEnd() === DELIMITER,
   );
   if (closingIndex === -1) {
-    throw invalidFile(
-      "L'en-tête YAML n'est pas fermé : ajoutez une ligne « --- » après les champs. Le corps Markdown commence après cette ligne.",
-    );
+    throw invalidFile("agents:errors.agentFile.unclosedHeader", {});
   }
   return {
     yamlSource: lines.slice(1, closingIndex).join("\n"),
@@ -40,31 +43,75 @@ function splitFrontMatter(content: string): FrontMatter {
   };
 }
 
-function describeIssue(issue: z.core.$ZodIssue): string {
+function describeIssue(issue: z.core.$ZodIssue): IssueText {
   const path = issue.path[0] === "header" ? issue.path.slice(1) : issue.path;
-  const field = path.length > 0 ? path.join(".") : "en-tête";
+  const field = path.join(".");
   switch (issue.code) {
     case "unrecognized_keys":
-      return `le champ « ${issue.keys.join(" », « ")} » n'est pas autorisé ; supprimez-le ou corrigez son nom`;
+      return {
+        key: "agents:errors.agentFile.issueUnrecognizedKeys",
+        params: { keys: issue.keys.join(", ") },
+      };
     case "too_big":
-      return `le champ « ${field} » dépasse la valeur maximale de ${String(issue.maximum)} ; corrigez ce champ`;
+      return field
+        ? {
+            key: "agents:errors.agentFile.tooBig",
+            params: { field, maximum: String(issue.maximum) },
+          }
+        : {
+            key: "agents:errors.agentFile.tooBigHeader",
+            params: { maximum: String(issue.maximum) },
+          };
     case "too_small":
-      return `le champ « ${field} » est en dessous de la valeur minimale de ${String(issue.minimum)} ; corrigez ce champ`;
+      return field
+        ? {
+            key: "agents:errors.agentFile.tooSmall",
+            params: { field, minimum: String(issue.minimum) },
+          }
+        : {
+            key: "agents:errors.agentFile.tooSmallHeader",
+            params: { minimum: String(issue.minimum) },
+          };
     case "invalid_type":
-      return `le champ « ${field} » doit être de type ${issue.expected} ; corrigez ce champ`;
+      return field
+        ? {
+            key: "agents:errors.agentFile.invalidType",
+            params: { field, expected: String(issue.expected) },
+          }
+        : {
+            key: "agents:errors.agentFile.invalidTypeHeader",
+            params: { expected: String(issue.expected) },
+          };
     case "invalid_format":
-      return `le champ « ${field} » n'a pas le format attendu ; corrigez ce champ`;
-    case "invalid_value":
-      return `le champ « ${field} » doit valoir ${issue.values.map(String).join(" ou ")} ; corrigez ce champ`;
+      return field
+        ? { key: "agents:errors.agentFile.invalidFormat", params: { field } }
+        : { key: "agents:errors.agentFile.invalidFormatHeader", params: {} };
+    case "invalid_value": {
+      const values = issue.values.map(String).join(", ");
+      return field
+        ? {
+            key: "agents:errors.agentFile.invalidValue",
+            params: { field, values },
+          }
+        : {
+            key: "agents:errors.agentFile.invalidValueHeader",
+            params: { values },
+          };
+    }
     default:
-      return `le champ « ${field} » est invalide ; corrigez ce champ`;
+      return field
+        ? { key: "agents:errors.agentFile.invalidField", params: { field } }
+        : { key: "agents:errors.agentFile.invalidFieldHeader", params: {} };
   }
 }
 
 function validationError(error: z.ZodError): AppError {
   const [issue] = error.issues;
-  const detail = issue ? describeIssue(issue) : "un champ est invalide";
-  return invalidFile(`Fichier d'agent invalide : ${detail}.`, error);
+  if (!issue) {
+    return invalidFile("agents:errors.agentFile.validationNoIssue", {}, error);
+  }
+  const { key, params } = describeIssue(issue);
+  return invalidFile(key, params, error);
 }
 
 // toJS() also throws, for instance on an unresolved alias.
@@ -78,10 +125,7 @@ function readYaml(source: string): unknown {
     return document.toJS();
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
-    throw invalidFile(
-      `L'en-tête YAML est invalide : ${detail}. Corrigez la syntaxe entre les deux lignes « --- ».`,
-      cause,
-    );
+    throw invalidFile("agents:errors.agentFile.invalidYaml", { detail }, cause);
   }
 }
 

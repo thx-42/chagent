@@ -53,7 +53,7 @@ export function threadStats(
 ): ThreadStats {
   threadMember(db, userId, threadId);
   const topic = db.select().from(thread).where(eq(thread.id, threadId)).get();
-  if (!topic) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  if (!topic) throw new AppError("NOT_FOUND", "runs:errors.threadNotFound");
   const authors = db
     .select({ agentId: member.agentId })
     .from(message)

@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { authClient } from "../auth/client.ts";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
@@ -11,6 +13,10 @@ import { TwoFactorSettings } from "./two-factor-settings.tsx";
 
 type AuthFailure = { message?: string | undefined; status: number };
 
+function formatDate(value: Date | string): string {
+  return new Intl.DateTimeFormat(currentLocale()).format(new Date(value));
+}
+
 function authFailure(error: AuthFailure, fallback: string): Error {
   return new Error(error.message ?? fallback);
 }
@@ -18,7 +24,10 @@ function authFailure(error: AuthFailure, fallback: string): Error {
 async function loadPasskeys() {
   const result = await authClient.passkey.listUserPasskeys();
   if (result.error) {
-    throw authFailure(result.error, "Les passkeys n’ont pas pu être chargées.");
+    throw authFailure(
+      result.error,
+      i18n.t("settings:security.passkeys.loadFailed"),
+    );
   }
   return result.data;
 }
@@ -31,12 +40,16 @@ async function loadSessions() {
     authClient.getSession(),
   ]);
   if (list.error) {
-    throw authFailure(list.error, "Les sessions n’ont pas pu être chargées.");
+    throw authFailure(
+      list.error,
+      i18n.t("settings:security.sessions.loadFailed"),
+    );
   }
   return { sessions: list.data, currentToken: current.data?.session.token };
 }
 
 function Passkeys() {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["passkeys"], queryFn: loadPasskeys });
   const [message, setMessage] = useState<string>();
@@ -46,13 +59,10 @@ function Passkeys() {
   const add = useMutation({
     mutationFn: async () => {
       const result = await authClient.passkey.addPasskey({
-        name: `Passkey ${new Date().toLocaleDateString("fr")}`,
+        name: t("security.passkeys.name", { date: formatDate(new Date()) }),
       });
       if (result.error) {
-        throw authFailure(
-          result.error,
-          "La création de la passkey a échoué. Réessayez.",
-        );
+        throw authFailure(result.error, t("security.passkeys.createFailed"));
       }
     },
     onSuccess: refresh,
@@ -61,10 +71,7 @@ function Passkeys() {
     mutationFn: async (id: string) => {
       const result = await authClient.passkey.deletePasskey({ id });
       if (result.error) {
-        throw authFailure(
-          result.error,
-          "La passkey n’a pas pu être supprimée.",
-        );
+        throw authFailure(result.error, t("security.passkeys.deleteFailed"));
       }
     },
     onSuccess: refresh,
@@ -81,7 +88,7 @@ function Passkeys() {
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">Passkeys</h3>
+      <h3 className="text-sm font-semibold">{t("security.passkeys.title")}</h3>
       {query.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(query.error)}
@@ -90,13 +97,15 @@ function Passkeys() {
       <ul className="flex flex-col gap-1">
         {(query.data ?? []).map((passkey) => (
           <li key={passkey.id} className="flex items-center gap-2 text-sm">
-            <span className="flex-1">{passkey.name ?? "Passkey"}</span>
+            <span className="flex-1">
+              {passkey.name ?? t("security.passkeys.defaultName")}
+            </span>
             <Button
               variant="ghost"
               disabled={remove.isPending}
               onClick={() => void removePasskey(passkey)}
             >
-              Supprimer
+              {t("security.passkeys.remove")}
             </Button>
           </li>
         ))}
@@ -109,7 +118,9 @@ function Passkeys() {
           add.mutate();
         }}
       >
-        {add.isPending ? "Création…" : "Ajouter une passkey"}
+        {add.isPending
+          ? t("security.passkeys.creating")
+          : t("security.passkeys.add")}
       </Button>
       {message === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
@@ -121,6 +132,7 @@ function Passkeys() {
 }
 
 function Sessions() {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["sessions"], queryFn: loadSessions });
   const [message, setMessage] = useState<string>();
@@ -128,10 +140,7 @@ function Sessions() {
     mutationFn: async (token: string) => {
       const result = await authClient.revokeSession({ token });
       if (result.error) {
-        throw authFailure(
-          result.error,
-          "La session n’a pas pu être fermée. Réessayez.",
-        );
+        throw authFailure(result.error, t("security.sessions.revokeFailed"));
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
@@ -148,7 +157,7 @@ function Sessions() {
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">Sessions ouvertes</h3>
+      <h3 className="text-sm font-semibold">{t("security.sessions.title")}</h3>
       {query.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(query.error)}
@@ -162,11 +171,11 @@ function Sessions() {
               <span className="flex-1">
                 {describeSession(session.userAgent)}
                 <span className="ml-2 text-xs text-muted">
-                  {new Date(session.createdAt).toLocaleDateString("fr")}
+                  {formatDate(session.createdAt)}
                 </span>
                 {current ? (
                   <span className="ml-2 text-xs font-semibold text-ok">
-                    cette session
+                    {t("security.sessions.current")}
                   </span>
                 ) : null}
               </span>
@@ -176,7 +185,7 @@ function Sessions() {
                   disabled={revoke.isPending}
                   onClick={() => void closeSession(session.token)}
                 >
-                  Fermer
+                  {t("security.sessions.close")}
                 </Button>
               )}
             </li>
@@ -214,21 +223,22 @@ function SignInSecrets() {
 }
 
 export function SecuritySection() {
+  const { t } = useTranslation("settings");
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
 
   async function signOut() {
     const result = await authClient.signOut();
     if (result.error) {
-      setError(authFailure(result.error, "La déconnexion a échoué.").message);
+      setError(authFailure(result.error, t("security.signOutFailed")).message);
       return;
     }
-    await navigate({ to: "/connexion" });
+    await navigate({ to: "/login" });
   }
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardTitle>Sécurité</CardTitle>
+      <CardTitle>{t("security.title")}</CardTitle>
       <Passkeys />
       <SignInSecrets />
       <Sessions />
@@ -238,7 +248,7 @@ export function SecuritySection() {
         </p>
       )}
       <Button variant="secondary" onClick={() => void signOut()}>
-        Se déconnecter
+        {t("security.signOut")}
       </Button>
     </Card>
   );

@@ -28,10 +28,7 @@ export function mentionedAgents(
     .where(and(eq(member.workspaceId, workspaceId), inArray(member.id, named)))
     .all();
   if (rows.length !== named.length) {
-    throw new AppError(
-      "MENTION_INVALID",
-      "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
-    );
+    throw new AppError("MENTION_INVALID", "chat:errors.memberMentionInvalid");
   }
   const agents = new Set(
     rows.filter((row) => row.agentId !== null).map((row) => row.id),

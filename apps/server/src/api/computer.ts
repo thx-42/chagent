@@ -21,7 +21,7 @@ export function agentOf(db: Database, userId: string, agentId: string) {
     .from(member)
     .where(eq(member.agentId, row.id))
     .get();
-  if (!self) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  if (!self) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   return { ...row, memberId: self.id };
 }
 
@@ -41,10 +41,7 @@ async function status(
 
 function requireComputers(computers: Computers | undefined): Computers {
   if (computers) return computers;
-  throw new AppError(
-    "NO_SPAWNER",
-    "Aucun spawner n’est configuré : lancez chagent avec docker compose pour donner des ordinateurs aux agents.",
-  );
+  throw new AppError("NO_SPAWNER", "api:errors.noSpawner");
 }
 
 /** An agent's computer: its power-zone settings, and on / off / reset. */

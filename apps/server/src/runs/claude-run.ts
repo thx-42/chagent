@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { type Options, query } from "@anthropic-ai/claude-agent-sdk";
 import type { AgentFile } from "@chagent/shared";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { claudeEnv } from "../providers/claude/env.ts";
 import { noteClaudeLimit } from "../providers/claude/quotas.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
@@ -11,7 +13,7 @@ import type { CliTurn } from "./bridge.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServerName, claudeToolServer } from "./claude-tools.ts";
 import { cliBase } from "./cli-base.ts";
-import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
+import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import { effortFor } from "./effort.ts";
 import {
@@ -46,6 +48,7 @@ async function options(
   const effort = effortFor(file.header, [
     { role: "user", content: input.prompt.text },
   ]);
+  const locale = workspaceLocale(deps.db, turn.job.workspaceId);
   return {
     cwd: workDir,
     env: claudeEnv({
@@ -59,7 +62,7 @@ async function options(
     // Anything else asks: refuse it, Claude's own tools never run here (D-040).
     canUseTool: async () => ({
       behavior: "deny",
-      message: "Outil non permis.",
+      message: translate(locale, "runs:model.toolNotAllowed"),
     }),
     systemPrompt: input.prompt.instructions,
     model: file.header.model,
@@ -93,14 +96,14 @@ export async function runClaude(
   signal: AbortSignal,
   answer: string | undefined,
 ): Promise<LoopEnd> {
-  if (!deps.dataDir)
-    throw new AppError(
-      "NO_CLAUDE",
-      "Claude n’est pas disponible sur ce serveur.",
-    );
+  if (!deps.dataDir) throw new AppError("NO_CLAUDE", "runs:errors.noClaude");
   const { file, source } = await startRun(deps, job);
   const toolsKey = Object.keys(
-    toolsFor(file.header, deps.computers !== undefined),
+    toolsFor(
+      file.header,
+      deps.computers !== undefined,
+      workspaceLocale(deps.db, job.workspaceId),
+    ),
   ).join(",");
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });
   const base = await cliBase(deps, job, { file, answer });
@@ -142,6 +145,7 @@ export async function runClaude(
           session: (id) => remember({ sessionId: id, seen: prompt.seen }),
         },
         timeZone,
+        workspaceLocale(deps.db, job.workspaceId),
       );
     } finally {
       signal.removeEventListener("abort", stop);
