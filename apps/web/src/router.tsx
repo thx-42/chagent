@@ -22,32 +22,7 @@ import { api } from "./lib/api.ts";
 import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
-
-function EmptyPage({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <section className="flex flex-1 items-center justify-center p-6">
-      <div className="max-w-sm text-center">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        <p className="mt-2 text-sm text-muted">{description}</p>
-      </div>
-    </section>
-  );
-}
-
-function MePage() {
-  return (
-    <EmptyPage
-      title="Moi"
-      description="Votre profil et vos paramètres apparaîtront ici."
-    />
-  );
-}
+import { MePage } from "./settings/me-page.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });

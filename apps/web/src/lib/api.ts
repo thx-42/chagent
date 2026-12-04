@@ -50,3 +50,31 @@ export async function api<T>(
   if (!response.ok) throw await toApiError(response);
   return schema.parse(await response.json());
 }
+
+/** Calls an endpoint whose success response has no body (204). */
+export async function apiVoid(
+  path: string,
+  init?: { method?: string },
+): Promise<void> {
+  const response = await fetch(path, {
+    method: init?.method ?? "DELETE",
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw await toApiError(response);
+}
+
+/** Sends raw bytes (an image) and validates the JSON response. */
+export async function apiBinary<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init: { method: string; body: Blob; contentType: string },
+): Promise<T> {
+  const response = await fetch(path, {
+    method: init.method,
+    credentials: "same-origin",
+    headers: { "content-type": init.contentType },
+    body: init.body,
+  });
+  if (!response.ok) throw await toApiError(response);
+  return schema.parse(await response.json());
+}
