@@ -1,51 +1,56 @@
+import { agentAppearanceSchema, catHeadwear, catMoods } from "@chagent/shared";
 import { describe, expect, it } from "vitest";
-import { catTraits } from "./cat.ts";
+import { defaultAppearance, drawCat } from "./cat.ts";
 
-describe("catTraits", () => {
-  it("is deterministic for a seed", () => {
-    expect(catTraits({ seed: "teo", kind: "agent" })).toEqual(
-      catTraits({ seed: "teo", kind: "agent" }),
+const base = agentAppearanceSchema.parse({ hue: 45, pattern: "solid" });
+const dOf = (look: typeof base) =>
+  Object.values(drawCat(look))
+    .flat()
+    .map((shape) => `${shape.fill} ${shape.d}`)
+    .join("|");
+
+describe("defaultAppearance", () => {
+  it("is stable for a handle and differs between agents", () => {
+    expect(defaultAppearance("minou", "agent")).toEqual(
+      defaultAppearance("minou", "agent"),
+    );
+    expect(defaultAppearance("minou", "agent")).not.toEqual(
+      defaultAppearance("pixel", "agent"),
     );
   });
 
-  it("gives different traits to different seeds", () => {
-    const first = catTraits({ seed: "alice", kind: "agent" });
-    const second = catTraits({ seed: "bob", kind: "agent" });
-    expect(first).not.toEqual(second);
+  it("gives every human the same teal until they choose", () => {
+    expect(defaultAppearance("teo", "human").hue).toBe(195);
+    expect(defaultAppearance("ana", "human").hue).toBe(195);
+  });
+});
+
+describe("drawCat", () => {
+  it("draws each mood and each headwear differently", () => {
+    const moods = new Set(catMoods.map((mood) => dOf({ ...base, mood })));
+    const heads = new Set(catHeadwear.map((head) => dOf({ ...base, head })));
+    expect(moods.size).toBe(catMoods.length);
+    expect(heads.size).toBe(catHeadwear.length);
   });
 
-  it("uses the appearance hue and pattern", () => {
-    const traits = catTraits({
-      seed: "alice",
-      kind: "agent",
-      appearance: { hue: 200, pattern: "stripes" },
-    });
-    expect(traits.hue).toBe(200);
-    expect(traits.pattern).toBe("stripes");
-    expect(traits.markingsPath).not.toBe("");
+  it("colours the accessories with the accent hue", () => {
+    const worn = drawCat({ ...base, neck: "bowtie", accent: 120 });
+    expect(worn.accessories[0]?.fill).toContain("120");
+    expect(drawCat(base).accessories).toEqual([]);
   });
 
-  it("gives humans no agent hue", () => {
-    const traits = catTraits({ seed: "@teo", kind: "human" });
-    expect(traits.kind).toBe("human");
-    expect(traits.hue).toBeUndefined();
+  it("keeps the eyes of a black cat coloured", () => {
+    const eyes = drawCat({ ...base, tone: "black" }).eyes;
+    expect(eyes[0]?.fill).toBe("oklch(.8 .16 80)");
   });
+});
 
-  // Reference values rendered by docs/maquettes/commun.js, the approved mock-up.
-  it.each([
-    ["@minou", 51, "M3 6h1v2H3Zm5 0h1v2H8Z", ""],
-    [
-      "@pixel",
-      267,
-      "M3 6h2v2H3Zm4 0h2v2H7Z",
-      "M5 4h2v1H5ZM2 8h1v1H2Zm7 0h1v1H9Z",
-    ],
-  ])("draws %s like the mock-up", (seed, hue, eyesPath, markingsPath) => {
-    expect(catTraits({ seed, kind: "agent" })).toMatchObject({
-      hue,
-      earPath: "M10 1h1v6H6V5h1V4h1V3h1V2h1Z",
-      eyesPath,
-      markingsPath,
+describe("agentAppearanceSchema", () => {
+  it("completes an appearance written before the new traits", () => {
+    expect(base).toMatchObject({
+      tone: "bright",
+      mood: "neutral",
+      head: "none",
     });
   });
 });

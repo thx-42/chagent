@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import {
+  agentAppearanceSchema,
   agentDetailSchema,
   agentsSchema,
   createAgentResponseSchema,
@@ -13,7 +14,8 @@ import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { createSignedInApp } from "./testing.ts";
 
-const appearance = { hue: 24, pattern: "stripes" } as const;
+const appearance = agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" });
+const spotted = agentAppearanceSchema.parse({ hue: 120, pattern: "spots" });
 const minou = {
   handle: "minou",
   name: "Minou",
@@ -179,7 +181,7 @@ test("updates the agent file on disk", async () => {
   const response = await updateAgent(created.id, {
     name: "Minou II",
     description: "Nouvelle description",
-    appearance: { hue: 120, pattern: "spots" },
+    appearance: spotted,
     provider: "openrouter",
     model: "autre-modele",
     body: "Nouveau corps.\n",
@@ -195,7 +197,7 @@ test("updates the agent file on disk", async () => {
       model: "autre-modele",
       name: "Minou II",
       description: "Nouvelle description",
-      appearance: { hue: 120, pattern: "spots" },
+      appearance: spotted,
     },
     body: "Nouveau corps.\n",
   });

@@ -1,4 +1,5 @@
 import type { SidebarMember } from "@chagent/shared";
+import { agentAppearanceSchema } from "@chagent/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MembersList } from "./members-list.tsx";
@@ -10,7 +11,7 @@ const members: SidebarMember[] = [
     kind: "agent",
     handle: "mimi",
     displayName: "Mimi",
-    appearance: { hue: 40, pattern: "stripes" },
+    appearance: agentAppearanceSchema.parse({ hue: 40, pattern: "stripes" }),
     description: "Une assistante",
   },
 ];

@@ -1,4 +1,9 @@
-import { providerPresetSchema, type RunUsage } from "@chagent/shared";
+import {
+  type AgentAppearance,
+  type Card,
+  providerPresetSchema,
+  type RunUsage,
+} from "@chagent/shared";
 import { streamText } from "ai";
 import { and, eq } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
@@ -10,6 +15,7 @@ import type { createVault } from "../vault/vault.ts";
 import { appendEvent } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
 import { buildPrompt } from "./prompt.ts";
+import { agentTools, cardFromCall } from "./tools.ts";
 
 export type Job = {
   runId: string;
@@ -81,7 +87,8 @@ async function prepare(deps: ExecuteDeps, job: Job) {
       job.threadId,
     ),
   });
-  return { model, prompt: buildPrompt(db, { threadId, agentMemberId, file }) };
+  const prompt = buildPrompt(db, { threadId, agentMemberId, file });
+  return { model, prompt, appearance: file.header.appearance };
 }
 
 /** Groups the text deltas, so the journal gets a few events per second. */
@@ -108,37 +115,80 @@ function createTextWriter(deps: ExecuteDeps, job: Job) {
   };
 }
 
+export type Answer = {
+  usage: RunUsage | undefined;
+  card: Card | undefined;
+};
+
+const badCall =
+  "Le modèle a mal formé sa proposition. Relancez un tour ou changez de modèle.";
+
+type Agent = { memberId: string; appearance: AgentAppearance };
+
+function callModel(
+  model: Awaited<ReturnType<typeof prepare>>["model"],
+  prompt: Awaited<ReturnType<typeof prepare>>["prompt"],
+  signal: AbortSignal,
+) {
+  return streamText({
+    model,
+    ...prompt,
+    tools: agentTools,
+    abortSignal: signal,
+    // Errors also come through the stream, where they are rethrown.
+    onError: () => undefined,
+  });
+}
+
+/** Reads the stream: text goes to the journal, one tool call becomes a card. */
+async function collect(
+  stream: ReturnType<typeof callModel>["stream"],
+  writer: ReturnType<typeof createTextWriter>,
+  agent: Agent,
+): Promise<Answer> {
+  const answer: Answer = { usage: undefined, card: undefined };
+  let refused = false;
+  let wrote = false;
+  for await (const part of stream) {
+    if (part.type === "text-delta") {
+      writer.push(part.text);
+      wrote ||= part.text.trim() !== "";
+    }
+    if (part.type === "error") throw part.error;
+    if (part.type === "tool-call") {
+      const card = cardFromCall(part, agent);
+      answer.card ??= card;
+      refused ||= card === undefined;
+    }
+    if (part.type === "finish") {
+      const { inputTokens, outputTokens } = part.totalUsage;
+      answer.usage = {
+        ...(inputTokens !== undefined && { inputTokens }),
+        ...(outputTokens !== undefined && { outputTokens }),
+      };
+    }
+  }
+  if (refused && !answer.card && !wrote) {
+    throw new AppError("MODEL_BAD_TOOL_CALL", badCall);
+  }
+  return answer;
+}
+
 /** Streams one answer into the journal. Throws on any model failure. */
 export async function streamAnswer(
   deps: ExecuteDeps,
   job: Job,
   signal: AbortSignal,
-): Promise<RunUsage | undefined> {
-  const { model, prompt } = await prepare(deps, job);
+): Promise<Answer> {
+  const { model, prompt, appearance } = await prepare(deps, job);
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const result = streamText({
-      model,
-      ...prompt,
-      abortSignal: signal,
-      // Errors also come through the stream, where they are rethrown.
-      onError: () => undefined,
-    });
-    let usage: RunUsage | undefined;
-    for await (const part of result.stream) {
-      if (part.type === "text-delta") writer.push(part.text);
-      if (part.type === "error") throw part.error;
-      if (part.type === "finish") {
-        const { inputTokens, outputTokens } = part.totalUsage;
-        usage = {
-          ...(inputTokens !== undefined && { inputTokens }),
-          ...(outputTokens !== undefined && { outputTokens }),
-        };
-      }
-    }
+    const result = callModel(model, prompt, signal);
+    const agent = { memberId: job.agentMemberId, appearance };
+    const answer = await collect(result.stream, writer, agent);
     signal.throwIfAborted();
-    return usage;
+    return answer;
   } finally {
     writer.flush();
   }

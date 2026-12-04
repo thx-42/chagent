@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export { z } from "zod";
 export * from "./agent.ts";
+export * from "./appearance.ts";
+export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./provider.ts";
 export * from "./run.ts";

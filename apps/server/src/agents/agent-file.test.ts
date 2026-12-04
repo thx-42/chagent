@@ -1,3 +1,4 @@
+import { agentAppearanceSchema } from "@chagent/shared";
 import { expect, test } from "vitest";
 import { AppError } from "../errors.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
@@ -34,7 +35,7 @@ test("reads the documented agent, ignores comments and round-trips", () => {
       model: "deepseek-v4.1-flash",
       name: "Minou",
       description: "Assistant généraliste du workspace",
-      appearance: { hue: 24, pattern: "stripes" },
+      appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" }),
     },
     body: documentedBody,
   });
@@ -100,7 +101,7 @@ test("creates Minou, the default agent", () => {
     model: "deepseek-v4.1-flash",
     name: "Minou",
     description: "Assistant généraliste du workspace",
-    appearance: { hue: 24, pattern: "stripes" },
+    appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" }),
   });
   expect(file.body.startsWith("Tu es Minou")).toBe(true);
   expect(parseAgentFile(serializeAgentFile(file))).toEqual(file);

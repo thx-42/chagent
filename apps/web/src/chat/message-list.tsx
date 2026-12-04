@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Badge } from "../ui/badge.tsx";
+import { type CardContext, CardView } from "./card-view.tsx";
 import { RunNotice } from "./run-notice.tsx";
 
 const timeFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -79,6 +80,13 @@ function Markdown({
 
 type Retry = (runId: string) => Promise<void>;
 
+export type CardActions = Pick<CardContext, "answer" | "onApplied">;
+
+const noCards: CardActions = {
+  answer: async () => undefined,
+  onApplied: () => undefined,
+};
+
 function RunMessage({
   run,
   member,
@@ -111,12 +119,16 @@ function MessageRow({
   run,
   retryable,
   onRetry,
+  cards,
+  latest,
 }: {
   message: Message;
   member: SidebarMember | undefined;
   run: Run | undefined;
   retryable: boolean;
   onRetry: Retry;
+  cards: CardActions;
+  latest: boolean;
 }) {
   return (
     <article
@@ -126,7 +138,19 @@ function MessageRow({
       <MemberAvatar member={member} size={32} />
       <div className="min-w-0">
         <Byline member={member} run={run} at={message.createdAt} />
-        <Markdown text={message.bodyMd} />
+        {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
+        {message.card ? (
+          <CardView
+            card={message.card}
+            context={{
+              ...cards,
+              open: latest,
+              agentId: member?.agentId,
+              currentHandle: member?.handle ?? "",
+              messageId: message.id,
+            }}
+          />
+        ) : null}
         {run === undefined ? null : (
           <RunNotice run={run} retryable={retryable} onRetry={onRetry} />
         )}
@@ -142,6 +166,7 @@ function threadItems(
   runs: readonly Run[],
   membersById: Map<string, SidebarMember>,
   onRetry: Retry,
+  cards: CardActions,
 ): ThreadItem[] {
   const runsById = new Map(runs.map((run) => [run.id, run]));
   const covered = new Set(messages.map((message) => message.runId));
@@ -164,6 +189,8 @@ function threadItems(
           run={message.runId === null ? undefined : runsById.get(message.runId)}
           retryable={message.runId === latest}
           onRetry={onRetry}
+          cards={cards}
+          latest={message.id === messages.at(-1)?.id}
         />
       ),
     })),
@@ -187,14 +214,16 @@ export function MessageList({
   runs,
   members,
   onRetry,
+  cards = noCards,
 }: {
   messages: readonly Message[];
   runs: readonly Run[];
   members: readonly SidebarMember[];
   onRetry: (runId: string) => Promise<void>;
+  cards?: CardActions;
 }) {
   const membersById = new Map(members.map((member) => [member.id, member]));
-  const items = threadItems(messages, runs, membersById, onRetry);
+  const items = threadItems(messages, runs, membersById, onRetry, cards);
   if (items.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-muted">

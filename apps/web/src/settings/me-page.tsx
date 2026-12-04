@@ -1,4 +1,5 @@
 import { AppearanceSection } from "./appearance-section.tsx";
+import { CatSection } from "./cat-section.tsx";
 import { NextStepsCard } from "./next-steps-card.tsx";
 import { ProfileSection } from "./profile-section.tsx";
 import { ProvidersSection } from "./providers-section.tsx";
@@ -12,6 +13,7 @@ export function MePage() {
       <div id="profil">
         <ProfileSection />
       </div>
+      <CatSection />
       <div id="securite">
         <SecuritySection />
       </div>

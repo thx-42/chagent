@@ -1,0 +1,183 @@
+import { rm } from "node:fs/promises";
+import type { AgentFile, ApplyProfile, ProfileCard } from "@chagent/shared";
+import { and, eq } from "drizzle-orm";
+import { readCard } from "../chat/card.ts";
+import type { Database } from "../db/database.ts";
+import {
+  agent,
+  channel,
+  handle,
+  member,
+  message,
+  run,
+  thread,
+} from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { loadAgentForUser } from "./create-agent.ts";
+import { withReservedHandle } from "./reserve-handle.ts";
+
+type Input = ApplyProfile & { userId: string; agentId: string };
+type Row = ReturnType<typeof loadAgentForUser>;
+
+function memberIdOf(db: Database, agentId: string): string {
+  const row = db
+    .select({ id: member.id })
+    .from(member)
+    .where(eq(member.agentId, agentId))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  return row.id;
+}
+
+/** The proposal a message carries, only if this agent wrote it. */
+function proposalOf(
+  db: Database,
+  agentId: string,
+  messageId: string,
+): ProfileCard {
+  const row = db
+    .select({ card: message.card })
+    .from(message)
+    .where(
+      and(
+        eq(message.id, messageId),
+        eq(message.authorMemberId, memberIdOf(db, agentId)),
+      ),
+    )
+    .get();
+  const card = row ? readCard(row.card) : null;
+  if (card?.kind !== "profile" || card.applied) {
+    throw new AppError(
+      "NOT_FOUND",
+      "Cette proposition n’existe plus ou a déjà été appliquée. Demandez-en une nouvelle.",
+    );
+  }
+  return card;
+}
+
+function newFile(
+  current: AgentFile,
+  input: Input,
+  proposal: ProfileCard | undefined,
+): AgentFile {
+  const { nascent, ...header } = current.header;
+  const description =
+    proposal?.description ||
+    (nascent ? "Agent du workspace" : header.description);
+  const body =
+    proposal?.instructions ||
+    (nascent
+      ? `Tu es ${input.name}, un agent de ce workspace.\n`
+      : current.body);
+  return {
+    header: {
+      ...header,
+      handle: input.handle,
+      name: input.name,
+      appearance: input.appearance,
+      description,
+    },
+    body,
+  };
+}
+
+/** Rooms led by the agent where nothing has happened yet. */
+function silentThreads(db: Database, agentId: string): string[] {
+  return db
+    .select({ id: thread.id })
+    .from(thread)
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .where(
+      and(
+        eq(channel.kind, "room"),
+        eq(channel.principalAgentMemberId, memberIdOf(db, agentId)),
+      ),
+    )
+    .all()
+    .map((row) => row.id)
+    .filter(
+      (id) =>
+        !db.select().from(message).where(eq(message.threadId, id)).get() &&
+        !db.select().from(run).where(eq(run.threadId, id)).get(),
+    );
+}
+
+function record(
+  db: Database,
+  row: Row,
+  input: Input,
+  filePath: string,
+  proposal: ProfileCard | undefined,
+): void {
+  db.transaction((tx) => {
+    if (input.handle !== row.handle) {
+      tx.insert(handle).values({ handle: input.handle, agentId: row.id }).run();
+      tx.update(agent)
+        .set({ handle: input.handle, filePath })
+        .where(eq(agent.id, row.id))
+        .run();
+      tx.delete(handle).where(eq(handle.handle, row.handle)).run();
+    }
+    if (proposal && input.messageId) {
+      const { appearance, name, handle: chosen } = input;
+      tx.update(message)
+        .set({
+          card: {
+            ...proposal,
+            appearance,
+            name,
+            handle: chosen,
+            applied: true,
+          },
+        })
+        .where(eq(message.id, input.messageId))
+        .run();
+    }
+  });
+}
+
+/** Renaming moves the file: the new one is removed if the database refuses. */
+async function write(
+  db: Database,
+  dataDir: string,
+  row: Row,
+  input: Input,
+): Promise<{ wasNascent: boolean }> {
+  const proposal = input.messageId
+    ? proposalOf(db, row.id, input.messageId)
+    : undefined;
+  const current = await readAgentFile(row.filePath);
+  const renamed = input.handle !== row.handle;
+  const filePath = renamed
+    ? agentFilePath(dataDir, row.workspaceId, input.handle)
+    : row.filePath;
+  await writeAgentFile(filePath, newFile(current, input, proposal));
+  try {
+    record(db, row, input, filePath, proposal);
+  } catch (error) {
+    if (renamed) await rm(filePath, { force: true });
+    else await writeAgentFile(filePath, current);
+    throw error;
+  }
+  if (renamed) await rm(row.filePath, { force: true });
+  return { wasNascent: current.header.nascent === true };
+}
+
+/**
+ * A human accepts an identity for an agent. This is the only way a handle
+ * changes, and no agent can call it.
+ */
+export async function applyProfile(
+  db: Database,
+  dataDir: string,
+  input: Input,
+): Promise<{ threadsToGreet: string[] }> {
+  const row = loadAgentForUser(db, input.userId, input.agentId);
+  const apply = () => write(db, dataDir, row, input);
+  const { wasNascent } =
+    input.handle === row.handle
+      ? await apply()
+      : await withReservedHandle(db, input.handle, apply);
+  return { threadsToGreet: wasNascent ? silentThreads(db, row.id) : [] };
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardSchema } from "./card.ts";
 
 export const createThreadSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
@@ -30,6 +31,7 @@ export const messageSchema = z.object({
   bodyMd: z.string(),
   runId: z.string().nullable(),
   createdAt: z.iso.datetime(),
+  card: cardSchema.nullable(),
 });
 
 export const messagesSchema = z.object({

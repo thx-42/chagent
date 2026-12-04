@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { agentAppearanceSchema } from "./appearance.ts";
 import { isSingleIcon } from "./grapheme.ts";
 
 export const createWorkspaceSchema = z.strictObject({
@@ -25,6 +26,12 @@ export const profileSchema = z.object({
   handle: z.string(),
   displayName: z.string(),
   avatarUrl: z.string().nullable(),
+  /** The cat the person dressed; null until they choose one. */
+  appearance: agentAppearanceSchema.nullable(),
+});
+
+export const updateAppearanceSchema = z.strictObject({
+  appearance: agentAppearanceSchema,
 });
 
 export const meSchema = z.object({
@@ -38,6 +45,7 @@ function isTimeZone(value: string): boolean {
 
 export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;
+export type UpdateAppearance = z.infer<typeof updateAppearanceSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
 export type Me = z.infer<typeof meSchema>;

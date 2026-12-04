@@ -60,6 +60,23 @@ function AgentCard({
   );
 }
 
+function NewAgentLinks({
+  workspaces,
+}: {
+  workspaces: { id: string; name: string }[];
+}) {
+  return workspaces.map((workspace) => (
+    <Link
+      key={workspace.id}
+      to="/bienvenue/$workspaceId/agent"
+      params={{ workspaceId: workspace.id }}
+      className="inline-flex min-h-[var(--touch)] items-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
+    >
+      Nouvel agent{workspaces.length > 1 ? ` dans ${workspace.name}` : ""}
+    </Link>
+  ));
+}
+
 export function AgentsPage() {
   const agents = useAgents();
   const me = useMe();
@@ -97,7 +114,10 @@ export function AgentsPage() {
 
   return (
     <section className="flex flex-1 flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">Agents</h1>
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-xl font-bold">Agents</h1>
+        <NewAgentLinks workspaces={me.data?.workspaces ?? []} />
+      </header>
       <Input
         type="search"
         value={query}

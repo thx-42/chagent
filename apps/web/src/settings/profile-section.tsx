@@ -1,6 +1,7 @@
 import { type Profile, profileSchema } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, type FormEvent, useState } from "react";
+import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
@@ -60,9 +61,14 @@ function Avatar({
   return (
     <div className="flex items-center gap-3">
       {profile.avatarUrl === null ? (
-        <div className="flex size-16 items-center justify-center rounded-full border border-line bg-sunken text-lg font-semibold">
-          {profile.displayName.slice(0, 1).toUpperCase()}
-        </div>
+        <CatAvatar
+          seed={profile.handle}
+          kind="human"
+          size={64}
+          {...(profile.appearance === null
+            ? {}
+            : { appearance: profile.appearance })}
+        />
       ) : (
         <img
           src={profile.avatarUrl}

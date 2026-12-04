@@ -22,6 +22,7 @@ const partial = {
   authorMemberId: "a1",
   bodyMd: "Je commence",
   runId: "r1",
+  card: null,
   createdAt: "2026-12-04T10:00:01.000Z",
 };
 
@@ -46,4 +47,27 @@ test("offers another turn under a partial interrupted answer", () => {
 test("stops offering it once a later run exists", () => {
   const html = render([run({}), run({ id: "r2", status: "done" })]);
   expect(html).not.toContain("Relancer un tour");
+});
+
+test("closes the questions of earlier messages", () => {
+  const card = {
+    kind: "choices" as const,
+    question: "Quel pelage ?",
+    options: ["Bleu"],
+    multiple: false,
+  };
+  const html = renderToStaticMarkup(
+    <MessageList
+      messages={[
+        { ...partial, card },
+        { ...partial, id: "m2", bodyMd: "Bleu", runId: null },
+      ]}
+      runs={[]}
+      members={[]}
+      onRetry={async () => undefined}
+    />,
+  );
+  expect(html).toContain("Quel pelage ?");
+  expect(html).toContain("<fieldset disabled");
+  expect(html).not.toContain("Valider");
 });

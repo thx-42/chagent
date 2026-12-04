@@ -1,4 +1,5 @@
 import type { AgentSummary } from "@chagent/shared";
+import { agentAppearanceSchema } from "@chagent/shared";
 import { describe, expect, it } from "vitest";
 import { filterAgents } from "./filter.ts";
 
@@ -9,7 +10,7 @@ const agents: AgentSummary[] = [
     handle: "minou",
     name: "Minou",
     description: "",
-    appearance: { hue: 40, pattern: "solid" },
+    appearance: agentAppearanceSchema.parse({ hue: 40, pattern: "solid" }),
     provider: "anthropic",
     model: "claude",
   },
@@ -19,7 +20,7 @@ const agents: AgentSummary[] = [
     handle: "pixel",
     name: "Pixel le chat",
     description: "",
-    appearance: { hue: 200, pattern: "spots" },
+    appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "spots" }),
     provider: "openai",
     model: "gpt",
   },

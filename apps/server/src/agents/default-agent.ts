@@ -1,4 +1,4 @@
-import type { AgentFile } from "@chagent/shared";
+import { type AgentFile, agentAppearanceSchema } from "@chagent/shared";
 
 export function createDefaultAgent(model: {
   provider: string;
@@ -11,7 +11,7 @@ export function createDefaultAgent(model: {
       model: model.model,
       name: "Minou",
       description: "Assistant généraliste du workspace",
-      appearance: { hue: 24, pattern: "stripes" },
+      appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" }),
     },
     body: "Tu es Minou, l'assistant généraliste de ce workspace. Tu tutoies l'utilisateur, tu réponds en français et tu vas droit au but. Tu proposes des prochaines étapes concrètes quand c'est utile, et tu poses une seule question à la fois quand il te manque une information.\n",
   };

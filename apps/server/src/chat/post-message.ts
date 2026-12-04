@@ -1,4 +1,4 @@
-import type { Message } from "@chagent/shared";
+import type { Card, Message } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -10,6 +10,7 @@ export type PostMessageInput = {
   authorMemberId: string;
   bodyMd: string;
   runId?: string;
+  card?: Card;
 };
 
 /**
@@ -31,6 +32,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
     const id = newId();
     const createdAt = new Date();
     const runId = input.runId ?? null;
+    const card = input.card ?? null;
     tx.insert(message)
       .values({
         id,
@@ -38,6 +40,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
         authorMemberId: input.authorMemberId,
         bodyMd: input.bodyMd,
         runId,
+        card,
         createdAt,
       })
       .run();
@@ -55,6 +58,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       authorMemberId: input.authorMemberId,
       bodyMd: input.bodyMd,
       runId,
+      card,
       createdAt: createdAt.toISOString(),
     };
   });

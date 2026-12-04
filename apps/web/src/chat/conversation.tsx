@@ -1,10 +1,10 @@
 import type { SidebarMember, ThreadState } from "@chagent/shared";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Composer } from "./composer.tsx";
-import { MessageList } from "./message-list.tsx";
+import { type CardActions, MessageList } from "./message-list.tsx";
 import { useThread } from "./use-thread.ts";
 
 const pinnedThreshold = 48;
@@ -55,12 +55,14 @@ function ThreadBody({
   members,
   onRetry,
   onRefetch,
+  cards,
 }: {
   state: ThreadState | undefined;
   error: Error | null;
   members: readonly SidebarMember[];
   onRetry: (runId: string) => Promise<void>;
   onRefetch: () => void;
+  cards: CardActions;
 }) {
   if (state !== undefined) {
     return (
@@ -69,6 +71,7 @@ function ThreadBody({
         runs={state.runs}
         members={members}
         onRetry={onRetry}
+        cards={cards}
       />
     );
   }
@@ -94,18 +97,23 @@ export function Conversation({
   threadId,
   title,
   members,
+  aside,
+  onApplied = () => undefined,
 }: {
   workspaceId: string;
   threadId: string;
   title: string;
   members: SidebarMember[];
+  /** A panel beside the messages, fed by the same thread. */
+  aside?: (state: ThreadState | undefined) => ReactNode;
+  onApplied?: () => void;
 }) {
   const thread = useThread(workspaceId, threadId);
   const state = thread.state;
   const { scrollRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
-  return (
-    <section className="flex min-h-0 flex-1 flex-col bg-bg">
+  const column = (
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header className="flex flex-none items-center border-b border-line px-4 py-3">
         <h1 className="truncate text-lg font-semibold">{title}</h1>
       </header>
@@ -121,6 +129,10 @@ export function Conversation({
           members={members}
           onRetry={(runId) => runAction(() => thread.retry(runId))}
           onRefetch={() => void thread.refetch()}
+          cards={{
+            answer: (bodyMd) => runAction(() => thread.post(bodyMd)),
+            onApplied,
+          }}
         />
       </section>
       {actionError === undefined ? null : (
@@ -139,5 +151,12 @@ export function Conversation({
         </>
       )}
     </section>
+  );
+  if (aside === undefined) return column;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      {column}
+      {aside(state)}
+    </div>
   );
 }

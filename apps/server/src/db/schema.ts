@@ -146,6 +146,7 @@ export const message = sqliteTable(
     authorMemberId: text("author_member_id").notNull(),
     bodyMd: text("body_md").notNull(),
     runId: text("run_id"),
+    card: text("card_json", { mode: "json" }).$type<unknown>(),
     createdAt: createdAt(),
   },
   (t) => [index("message_thread_id_index").on(t.threadId, t.id)],

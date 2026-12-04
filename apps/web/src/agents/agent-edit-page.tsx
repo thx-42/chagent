@@ -1,16 +1,13 @@
 import type { AgentDetail } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
+import { CatStudio } from "../avatar/cat-studio.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
-import {
-  type AgentAnswers,
-  initialAgentAnswers,
-} from "../onboarding/agent-draft.ts";
-import { AppearanceStep, ModelStep } from "../onboarding/agent-model-steps.tsx";
 import { Button } from "../ui/button.tsx";
 import { AgentIdentity, Field } from "./agent-identity.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
+import { ModelPicker } from "./model-picker.tsx";
 import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -28,49 +25,22 @@ function initialForm(detail: AgentDetail): AgentForm {
     provider: header.provider,
     model: header.model,
     body: detail.file.body,
-    hue: header.appearance.hue,
-    pattern: header.appearance.pattern,
-  };
-}
-
-function answersFor(detail: AgentDetail, form: AgentForm): AgentAnswers {
-  return {
-    ...initialAgentAnswers,
-    handle: detail.file.header.handle,
-    name: form.name,
-    provider: form.provider,
-    model: form.model,
-    hue: form.hue,
-    pattern: form.pattern,
-  };
-}
-
-function agentPatch(patch: Partial<AgentAnswers>): Partial<AgentForm> {
-  return {
-    ...(patch.name === undefined ? {} : { name: patch.name }),
-    ...(patch.provider === undefined ? {} : { provider: patch.provider }),
-    ...(patch.model === undefined ? {} : { model: patch.model }),
-    ...(patch.hue === undefined ? {} : { hue: patch.hue }),
-    ...(patch.pattern === undefined ? {} : { pattern: patch.pattern }),
+    appearance: header.appearance,
   };
 }
 
 function AgentFormFields({
+  detail,
   form,
-  setForm,
-  answers,
   update,
-  workspaceId,
   error,
   saved,
   pending,
   onSubmit,
 }: {
+  detail: AgentDetail;
   form: AgentForm;
-  setForm: Dispatch<SetStateAction<AgentForm>>;
-  answers: AgentAnswers;
-  update: (patch: Partial<AgentAnswers>) => void;
-  workspaceId: string;
+  update: (patch: Partial<AgentForm>) => void;
   error: string | undefined;
   saved: boolean;
   pending: boolean;
@@ -89,22 +59,27 @@ function AgentFormFields({
         id="agent-edit-description"
         label="Description"
         value={form.description}
-        onChange={(description) =>
-          setForm((current) => ({ ...current, description }))
-        }
+        onChange={(description) => update({ description })}
         maxLength={280}
       />
-      <AppearanceStep answers={answers} update={update} />
-      <ModelStep answers={answers} update={update} workspaceId={workspaceId} />
+      <CatStudio
+        seed={detail.file.header.handle}
+        kind="agent"
+        appearance={form.appearance}
+        onChange={(appearance) => update({ appearance })}
+      />
+      <ModelPicker
+        workspaceId={detail.workspaceId}
+        provider={form.provider}
+        model={form.model}
+        onChange={update}
+      />
       <label htmlFor="agent-edit-body" className={fieldClass}>
         Corps du fichier .md
         <textarea
           id="agent-edit-body"
           value={form.body}
-          onChange={(event) => {
-            const body = event.target.value;
-            setForm((current) => ({ ...current, body }));
-          }}
+          onChange={(event) => update({ body: event.target.value })}
           maxLength={20000}
           rows={12}
           className="w-full rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -136,9 +111,9 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
   const openDm = useOpenDm();
   const dms = useDms();
 
-  function update(patch: Partial<AgentAnswers>) {
+  function update(patch: Partial<AgentForm>) {
     setSaved(false);
-    setForm((current) => ({ ...current, ...agentPatch(patch) }));
+    setForm((current) => ({ ...current, ...patch }));
   }
 
   async function submit() {
@@ -174,8 +149,6 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
     }
   }
 
-  const answers = answersFor(detail, form);
-
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-4">
       <AgentIdentity
@@ -184,11 +157,9 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
         sending={openDm.isPending}
       />
       <AgentFormFields
+        detail={detail}
         form={form}
-        setForm={setForm}
-        answers={answers}
         update={update}
-        workspaceId={detail.workspaceId}
         error={error}
         saved={saved}
         pending={mutation.isPending}

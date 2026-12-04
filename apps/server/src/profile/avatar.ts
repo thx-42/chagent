@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Profile } from "@chagent/shared";
+import {
+  type AgentAppearance,
+  agentAppearanceSchema,
+  type Profile,
+} from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
@@ -56,7 +60,25 @@ export function userProfile(db: Database, userId: string): Profile {
     handle: account.handle,
     displayName: account.name,
     avatarUrl: toAvatarUrl(account.image),
+    appearance: toAppearance(account.appearance),
   };
+}
+
+export function toAppearance(stored: unknown): AgentAppearance | null {
+  return stored === null ? null : agentAppearanceSchema.parse(stored);
+}
+
+export function updateAppearance(
+  db: Database,
+  userId: string,
+  appearance: AgentAppearance,
+): Profile {
+  requireAccount(db, userId);
+  db.update(user)
+    .set({ appearance, updatedAt: new Date() })
+    .where(eq(user.id, userId))
+    .run();
+  return userProfile(db, userId);
 }
 
 export function updateDisplayName(

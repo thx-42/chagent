@@ -12,6 +12,7 @@ import {
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { readCard } from "./card.ts";
 
 function workspaceForThread(db: Database, threadId: string): string {
   const row = db
@@ -87,6 +88,7 @@ export function listMessages(
       authorMemberId: row.authorMemberId,
       bodyMd: row.bodyMd,
       runId: row.runId,
+      card: readCard(row.card),
       createdAt: row.createdAt.toISOString(),
     }));
 }

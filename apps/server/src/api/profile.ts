@@ -1,4 +1,4 @@
-import { updateProfileSchema } from "@chagent/shared";
+import { updateAppearanceSchema, updateProfileSchema } from "@chagent/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
@@ -7,6 +7,7 @@ import {
   readAvatar,
   removeAvatar,
   saveAvatar,
+  updateAppearance,
   updateDisplayName,
 } from "../profile/avatar.ts";
 import type { SessionEnv } from "./session.ts";
@@ -32,6 +33,15 @@ export function profileRoutes(db: Database, dataDir: string) {
           db,
           context.var.userId,
           context.req.valid("json").displayName,
+        ),
+      ),
+    )
+    .put("/me/appearance", jsonBody(updateAppearanceSchema), (context) =>
+      context.json(
+        updateAppearance(
+          db,
+          context.var.userId,
+          context.req.valid("json").appearance,
         ),
       ),
     )

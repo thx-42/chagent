@@ -1,9 +1,6 @@
 import { z } from "zod";
-import {
-  agentAppearanceSchema,
-  agentFileSchema,
-  handleSchema,
-} from "./agent.ts";
+import { agentFileSchema, handleSchema } from "./agent.ts";
+import { agentAppearanceSchema } from "./appearance.ts";
 
 export const createAgentSchema = z.strictObject({
   handle: handleSchema,
@@ -70,6 +67,7 @@ export const sidebarMemberSchema = z.object({
   agentId: z.string().optional(),
   appearance: agentAppearanceSchema.optional(),
   description: z.string().optional(),
+  nascent: z.boolean().optional(),
 });
 
 export const sidebarSchema = z.object({

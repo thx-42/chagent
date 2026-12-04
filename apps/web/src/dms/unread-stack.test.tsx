@@ -1,4 +1,5 @@
 import type { AgentSummary, Dm } from "@chagent/shared";
+import { agentAppearanceSchema } from "@chagent/shared";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -16,7 +17,7 @@ const agents: AgentSummary[] = [
     handle: "miso",
     name: "Miso",
     description: "Un chat agent",
-    appearance: { hue: 24, pattern: "solid" },
+    appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
   },
@@ -26,7 +27,7 @@ const agents: AgentSummary[] = [
     handle: "sushi",
     name: "Sushi",
     description: "Un autre chat",
-    appearance: { hue: 200, pattern: "solid" },
+    appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
   },

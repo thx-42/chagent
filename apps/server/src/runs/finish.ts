@@ -1,4 +1,4 @@
-import type { RunUsage } from "@chagent/shared";
+import type { Card, RunUsage } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
@@ -7,7 +7,7 @@ import type { Job } from "./execute.ts";
 import { appendEvent, runText } from "./journal.ts";
 
 export type Outcome =
-  | { status: "done"; usage: RunUsage | undefined }
+  | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
   | { status: "cancelled" }
   | { status: "error" | "interrupted"; error: string };
 
@@ -21,19 +21,22 @@ const emptyAnswer =
 export function finishRun(db: Database, job: Job, requested: Outcome): void {
   const { runId, threadId, workspaceId } = job;
   const text = runText(db, runId);
+  const card = requested.status === "done" ? requested.card : undefined;
   const outcome: Outcome =
-    requested.status === "done" && !text.trim()
+    requested.status === "done" && !text.trim() && !card
       ? { status: "error", error: emptyAnswer }
       : requested;
   db.transaction(() => {
-    const messageId = text.trim()
-      ? postMessage(db, {
-          threadId,
-          authorMemberId: job.agentMemberId,
-          bodyMd: text,
-          runId,
-        }).id
-      : null;
+    const messageId =
+      text.trim() || card
+        ? postMessage(db, {
+            threadId,
+            authorMemberId: job.agentMemberId,
+            bodyMd: text,
+            runId,
+            ...(card && { card }),
+          }).id
+        : null;
     db.update(run)
       .set({
         status: outcome.status,

@@ -17,6 +17,7 @@ import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
+import { BirthPage } from "./birth/birth-page.tsx";
 import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
 import { AgentPage } from "./onboarding/agent-page.tsx";
@@ -140,6 +141,12 @@ const agentRoute = createRoute({
   component: AgentPage,
 });
 
+const birthRoute = createRoute({
+  getParentRoute: () => onboardingRoute,
+  path: "/bienvenue/$workspaceId/naissance/$threadId",
+  component: BirthPage,
+});
+
 const installationRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/installation",
@@ -172,6 +179,7 @@ const routeTree = rootRoute.addChildren([
     workspaceOnboardingRoute,
     providersRoute,
     agentRoute,
+    birthRoute,
   ]),
   installationRoute,
   recoveryRoute,

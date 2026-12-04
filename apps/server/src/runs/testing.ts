@@ -58,3 +58,32 @@ export function failingModel(message: string) {
     },
   });
 }
+
+/** A model that answers by calling one tool, the way a real one streams it. */
+export function toolModel(toolName: string, input: unknown, text = "") {
+  const parts: LanguageModelV4StreamPart[] = [
+    ...(text
+      ? [
+          { type: "text-start" as const, id: "t" },
+          { type: "text-delta" as const, id: "t", delta: text },
+          { type: "text-end" as const, id: "t" },
+        ]
+      : []),
+    {
+      type: "tool-call",
+      toolCallId: "call-1",
+      toolName,
+      input: JSON.stringify(input),
+    },
+    {
+      type: "finish",
+      finishReason: { unified: "tool-calls", raw: "tool_calls" },
+      usage,
+    },
+  ];
+  return new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: simulateReadableStream({ chunks: parts }),
+    }),
+  });
+}

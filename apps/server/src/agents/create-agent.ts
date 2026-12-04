@@ -19,6 +19,9 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { withReservedHandle } from "./reserve-handle.ts";
+
+type NewAgent = CreateAgent & { nascent?: true };
 
 type AgentRow = {
   id: string;
@@ -117,7 +120,7 @@ async function writeAndInsert(
   db: Database,
   dataDir: string,
   workspaceId: string,
-  input: CreateAgent,
+  input: NewAgent,
 ): Promise<CreateAgentResponse> {
   assertProvider(db, workspaceId, input.provider);
 
@@ -131,6 +134,7 @@ async function writeAndInsert(
       name: input.name,
       description: input.description,
       appearance: input.appearance,
+      ...(input.nascent && { nascent: true }),
     },
     body: input.body,
   };
@@ -161,37 +165,15 @@ async function writeAndInsert(
   }
 }
 
-// Handles whose file is being written: a second request must not overwrite it,
-// then delete it when its own insert fails.
-const beingCreated = new Set<string>();
-
-function assertHandleFree(db: Database, name: string): void {
-  const taken = db
-    .select({ handle: handle.handle })
-    .from(handle)
-    .where(eq(handle.handle, name))
-    .get();
-  if (taken || beingCreated.has(name)) {
-    throw new AppError(
-      "HANDLE_TAKEN",
-      `Le handle « ${name} » est déjà utilisé. Choisissez-en un autre.`,
-    );
-  }
-}
-
 export async function createAgent(
   db: Database,
   dataDir: string,
   workspaceId: string,
-  input: CreateAgent,
+  input: NewAgent,
 ): Promise<CreateAgentResponse> {
-  assertHandleFree(db, input.handle);
-  beingCreated.add(input.handle);
-  try {
-    return await writeAndInsert(db, dataDir, workspaceId, input);
-  } finally {
-    beingCreated.delete(input.handle);
-  }
+  return withReservedHandle(db, input.handle, () =>
+    writeAndInsert(db, dataDir, workspaceId, input),
+  );
 }
 
 function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {

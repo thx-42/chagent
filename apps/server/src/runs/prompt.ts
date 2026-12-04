@@ -1,6 +1,7 @@
 import type { AgentFile } from "@chagent/shared";
 import type { ModelMessage } from "ai";
 import { asc, eq } from "drizzle-orm";
+import { readCard } from "../chat/card.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -12,6 +13,7 @@ import {
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
 export function threadContext(db: Database, threadId: string) {
   const row = db
@@ -63,6 +65,7 @@ function instructions(
     `Tu es @${file.header.handle} dans le workspace « ${space.name} » (langue ${space.locale}, fuseau ${space.timezone}).`,
     `Conversation : ${place}, fil « ${topic.title} ». Membres : ${members}.`,
     "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
+    toolGuide(file),
   ].join("\n");
 }
 
@@ -80,7 +83,11 @@ function history(
     .all()
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {
-        return { role: "assistant", content: row.bodyMd };
+        const card = readCard(row.card);
+        const content = [row.bodyMd, ...(card ? [cardAsText(card)] : [])]
+          .filter(Boolean)
+          .join("\n\n");
+        return { role: "assistant", content };
       }
       const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
       return { role: "user", content: `@${author} : ${row.bodyMd}` };
@@ -99,8 +106,7 @@ export function buildPrompt(
   if (!last) {
     messages.push({
       role: "user",
-      content:
-        "(Le fil vient d’être créé. Présente-toi en quelques phrases et pose une seule question.)",
+      content: openingLine(input.file),
     });
   } else if (last.role === "assistant") {
     messages.push({ role: "user", content: "(Reprends ta réponse.)" });

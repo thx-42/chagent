@@ -18,7 +18,7 @@ import {
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { toAvatarUrl } from "../profile/avatar.ts";
+import { toAppearance, toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -89,6 +89,7 @@ async function memberRows(
       userHandle: user.handle,
       userDisplayName: user.name,
       userImage: user.image,
+      userAppearance: user.appearance,
       agentFilePath: agent.filePath,
     })
     .from(member)
@@ -100,6 +101,11 @@ async function memberRows(
   return Promise.all(rows.map((row) => toSidebarMember(row)));
 }
 
+function appearanceOf(stored: unknown) {
+  const appearance = toAppearance(stored);
+  return appearance ? { appearance } : {};
+}
+
 async function toSidebarMember(row: {
   id: string;
   userId: string | null;
@@ -107,6 +113,7 @@ async function toSidebarMember(row: {
   userHandle: string | null;
   userDisplayName: string | null;
   userImage: string | null;
+  userAppearance: unknown;
   agentFilePath: string | null;
 }): Promise<SidebarMember> {
   if (row.userId && row.userHandle && row.userDisplayName) {
@@ -116,6 +123,7 @@ async function toSidebarMember(row: {
       handle: row.userHandle,
       displayName: row.userDisplayName,
       avatarUrl: toAvatarUrl(row.userImage),
+      ...appearanceOf(row.userAppearance),
     };
   }
   if (row.agentId && row.agentFilePath) {
@@ -128,6 +136,7 @@ async function toSidebarMember(row: {
       agentId: row.agentId,
       appearance: header.appearance,
       description: header.description,
+      ...(header.nascent && { nascent: true }),
     };
   }
   throw new AppError(
@@ -143,7 +152,7 @@ async function sidebar(db: Database, workspaceId: string): Promise<Sidebar> {
   };
 }
 
-async function agentDetail(
+export async function agentDetail(
   db: Database,
   userId: string,
   agentId: string,

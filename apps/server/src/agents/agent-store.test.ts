@@ -67,7 +67,7 @@ test("refuses an invalid file without overwriting the existing one", async () =>
     ...file,
     header: {
       ...file.header,
-      appearance: { hue: 400, pattern: "stripes" },
+      appearance: { ...file.header.appearance, hue: 400 },
     },
   };
   await expect(writeAgentFile(filePath, invalid)).rejects.toMatchObject({

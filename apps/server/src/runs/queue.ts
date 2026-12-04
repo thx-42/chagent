@@ -22,8 +22,8 @@ async function drive(
 ): Promise<void> {
   let outcome: Outcome;
   try {
-    const usage = await streamAnswer(execution, job, signal);
-    outcome = { status: "done", usage };
+    const answer = await streamAnswer(execution, job, signal);
+    outcome = { status: "done", ...answer };
   } catch (error) {
     if (signal.aborted) {
       outcome = { status: "cancelled" };
