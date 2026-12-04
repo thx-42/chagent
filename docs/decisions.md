@@ -243,5 +243,18 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Contexte** : Teo veut qu'à sa naissance l'agent discute, demande son nom et mette à jour son
   pseudo et son handle ; le handle est dans la zone de pouvoir.
 - **Décision** (Teo) : l'agent prépare une proposition affichée en carte ; l'écriture n'a lieu qu'au
-  clic de l'humain. Même principe pour les changements ultérieurs. Prévu en tranche 1 bis, avant le
-  computer, avec le studio d'avatars.
+  clic de l'humain. Même principe pour les changements ultérieurs. Intégré à la tranche 1, avec le studio.
+
+## D-030 · Cartes dans le chat : deux outils sans exécution (2026-12-04)
+- **Décision** : `ask_choices` et `propose_profile` sont des outils du Vercel AI SDK sans
+  `execute` : un appel, autorisé par `authorize()`, devient une carte jointe au message et termine
+  le tour. La réponse de l'humain est un message ordinaire.
+- **Historique** : les cartes passées sont renvoyées au modèle en texte, sans rejouer les appels
+  d'outils (certains fournisseurs exigent alors de renvoyer le raisonnement).
+- **Risque** : non essayé avec un vrai modèle ; un modèle sans outils ne propose rien
+  (« Remplir moi-même » reste), un fournisseur qui les refuse ferait échouer ses réponses.
+
+## D-031 · Chat en aplats sur une grille 16×16 (2026-12-04)
+- **Contexte** : Teo voulait des accessoires plus jolis et des yeux visibles ; les grilles 48, 32
+  puis 24 avec contours ont été jugées trop détaillées et moins belles en petit.
+- **Décision** (Teo) : aplats dessinés à la main, grille 16×16, accessoires en demi-pixels.

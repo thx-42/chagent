@@ -48,24 +48,45 @@ export async function createWorkspaceAndProvider(world: World): Promise<void> {
   await button(page, "Continuer").click();
 }
 
+const question = {
+  question: "À quoi dois-je t’aider ?",
+  options: ["Voyages et démarches", "Agenda"],
+  multiple: true,
+  appearance: { hue: 240 },
+};
+
+const identity = {
+  name: "Minou",
+  handle: "minou",
+  description: "Voyages et démarches",
+  instructions: "Tu es Minou. Tu aides pour les voyages.",
+  appearance: { head: "flower" },
+};
+
 export async function createFirstAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  const next = button(page, "Suivant ›");
-  await page.locator("#agent-name").fill("Minou");
-  await page.locator("#agent-handle").fill("minou");
-  await sees(page, "Disponible.");
-  await next.click();
-  await button(page, "Voyages et démarches").click();
-  await next.click();
-  await next.click();
-  await page.locator("#agent-context").fill("Je voyage souvent en Asie.");
-  await next.click();
-  await page.locator("#agent-provider").selectOption({ index: 1 });
-  await page.locator("#agent-model").selectOption("demo");
-  await next.click();
-  await shot(page, "03-agent");
+  await page.locator("select").nth(0).selectOption({ index: 1 });
+  await page.locator("select").nth(1).selectOption("demo");
+  fake.queue({
+    chunks: ["Salut !"],
+    tool: { name: "ask_choices", input: question },
+  });
+  await button(page, "Faire sa connaissance").click();
+  await answered(page, "À quoi dois-je t’aider ?");
+  fake.queue({
+    chunks: ["Voici ce que je propose."],
+    tool: { name: "propose_profile", input: identity },
+  });
+  await page.getByLabel("Voyages et démarches").check();
+  await shot(page, "03-naissance-question");
+  await button(page, "Valider").click();
+  const card = page.getByRole("form", { name: "Profil proposé" });
+  await card.waitFor();
+  expect(await card.getByLabel("@handle").inputValue()).toBe("minou");
+  await card.getByText("disponible", { exact: true }).waitFor();
+  await shot(page, "03-naissance-carte");
   fake.queue({ chunks: ["Bonjour, ", "je suis Minou."] });
-  await button(page, "Créer l’agent").click();
+  await card.getByRole("button", { name: "Appliquer" }).click();
 }
 
 export async function arrivesInGeneral(world: World): Promise<void> {

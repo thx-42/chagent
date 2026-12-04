@@ -24,7 +24,7 @@ describe("tranche 1 dans un vrai navigateur", () => {
   });
   test("4, 5. workspace et fournisseur testé, clé au coffre", () =>
     install.createWorkspaceAndProvider(world));
-  test("6. premier agent, par questions", () =>
+  test("6. premier agent, né dans un chat", () =>
     install.createFirstAgent(world));
   test("7. arrivée dans #général", () => install.arrivesInGeneral(world));
   test("8. réponse en Markdown", () => chat.streamsMarkdown(world));
@@ -40,6 +40,7 @@ describe("tranche 1 dans un vrai navigateur", () => {
   test("12. redémarrage pendant une réponse", () =>
     chat.recoversFromARestart(world));
   test("14. pseudo, photo et thème", () => account.editsTheProfile(world));
+  test("14 bis. habiller son chat", () => account.dressesOwnCat(world));
   test("15. révoquer une session", () =>
     account.revokesASession(world, device));
   test("15. passkeys : ajout, suppression, dernière protégée", () =>

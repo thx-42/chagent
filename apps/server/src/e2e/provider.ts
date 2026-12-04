@@ -5,7 +5,12 @@ import {
 } from "node:http";
 import { sleep } from "./harness.ts";
 
-type Script = { chunks: string[]; blockAfter?: number };
+type Script = {
+  chunks: string[];
+  blockAfter?: number;
+  /** A tool call sent after the text, as a model with tools would. */
+  tool?: { name: string; input: unknown };
+};
 
 export type ProviderCall = {
   path: string;
@@ -44,6 +49,33 @@ function deltaChunk(content: string): string {
     created: 0,
     model: "demo",
     choices: [{ index: 0, delta: { content }, finish_reason: null }],
+  });
+}
+
+function toolChunk(tool: NonNullable<Script["tool"]>): string {
+  const call = {
+    index: 0,
+    id: "call-e2e",
+    type: "function",
+    function: { name: tool.name, arguments: JSON.stringify(tool.input) },
+  };
+  return sse({
+    id: "chatcmpl-e2e",
+    object: "chat.completion.chunk",
+    created: 0,
+    model: "demo",
+    choices: [{ index: 0, delta: { tool_calls: [call] }, finish_reason: null }],
+  });
+}
+
+function endChunk(reason: "stop" | "tool_calls"): string {
+  return sse({
+    id: "chatcmpl-e2e",
+    object: "chat.completion.chunk",
+    created: 0,
+    model: "demo",
+    choices: [{ index: 0, delta: {}, finish_reason: reason }],
+    usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 },
   });
 }
 
@@ -87,17 +119,8 @@ async function streamScript(
   for (const content of script.chunks.slice(cut)) {
     write(response, deltaChunk(content));
   }
-  write(
-    response,
-    sse({
-      id: "chatcmpl-e2e",
-      object: "chat.completion.chunk",
-      created: 0,
-      model: "demo",
-      choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
-      usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 },
-    }),
-  );
+  if (script.tool) write(response, toolChunk(script.tool));
+  write(response, endChunk(script.tool ? "tool_calls" : "stop"));
   write(response, "data: [DONE]\n\n");
   if (!response.destroyed) response.end();
 }
