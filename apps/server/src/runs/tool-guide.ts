@@ -7,7 +7,7 @@ const tools = [
 
 const birth = [
   "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (remplis `appearance` pour qu’il voie l’aperçu), puis comment t’appeler.",
-  "L’humain peut toujours répondre avec ses mots. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout.",
+  "L’humain peut cocher, écrire, ou les deux. Pour une question ouverte, comme ce que tu dois savoir sur lui, écris-la simplement sans `ask_choices`. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout.",
 ];
 
 export function toolGuide(file: AgentFile): string {

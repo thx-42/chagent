@@ -49,25 +49,21 @@ test("stops offering it once a later run exists", () => {
   expect(html).not.toContain("Relancer un tour");
 });
 
-test("closes the questions of earlier messages", () => {
+test("keeps only the question in the message, not its answers", () => {
   const card = {
     kind: "choices" as const,
     question: "Quel pelage ?",
-    options: ["Bleu"],
+    options: ["Turquoise"],
     multiple: false,
   };
   const html = renderToStaticMarkup(
     <MessageList
-      messages={[
-        { ...partial, card },
-        { ...partial, id: "m2", bodyMd: "Bleu", runId: null },
-      ]}
+      messages={[{ ...partial, card }]}
       runs={[]}
       members={[]}
       onRetry={async () => undefined}
     />,
   );
   expect(html).toContain("Quel pelage ?");
-  expect(html).toContain("<fieldset disabled");
-  expect(html).not.toContain("Valider");
+  expect(html).not.toContain("Turquoise");
 });
