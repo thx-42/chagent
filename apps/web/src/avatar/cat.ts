@@ -5,55 +5,50 @@ import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";
 
 export type CatKind = "agent" | "human";
 
+// A slim head with tall pointed ears, cheek tufts and a tapering chin.
 const leftEar: Box[] = [
-  [2, 2, 2, 1],
-  [2, 3, 3, 1],
+  [2, 0, 1, 1],
+  [2, 1, 2, 1],
+  [2, 2, 3, 1],
 ];
 const head: Box[] = [
-  [12, 2, 2, 1],
-  [11, 3, 3, 1],
-  [2, 4, 12, 2],
-  [1, 6, 14, 6],
-  [2, 12, 12, 1],
-  [3, 13, 10, 1],
-  [5, 14, 6, 1],
+  [13, 0, 1, 1],
+  [12, 1, 2, 1],
+  [11, 2, 3, 1],
+  [2, 3, 12, 5],
+  [1, 8, 14, 1],
+  [2, 9, 12, 1],
+  [4, 10, 8, 1],
 ];
-const leftInnerEar: Box[] = [
-  [3, 3, 1, 2],
-  [4, 4, 1, 1],
+const leftEarTip: Box[] = [[3, 2, 1, 1]];
+// The bases sit on the head, so they are painted after it.
+const innerEars: Box[] = [
+  [3, 3, 2, 1],
+  [12, 2, 1, 1],
+  [11, 3, 2, 1],
 ];
-const rightInnerEar: Box[] = [
-  [12, 3, 1, 2],
-  [11, 4, 1, 1],
-];
-const muzzle: Box[] = [
-  [6, 10, 4, 1],
-  [5, 11, 6, 2],
-  [6, 13, 4, 1],
-];
+const muzzle: Box[] = [[5, 8, 6, 4]];
 const markings: Record<AgentAppearance["pattern"], Box[]> = {
   solid: [],
   stripes: [
-    [5.5, 4, 1, 1.5],
-    [7.5, 4, 1, 2.5],
-    [9.5, 4, 1, 1.5],
-    ...mirrored([
-      [1, 9, 2, 1],
-      [1, 11, 2, 1],
-    ]),
+    [5, 4, 1, 1],
+    [7.5, 4, 1, 2],
+    [10, 4, 1, 1],
+    ...mirrored([[2, 9, 1, 1]]),
   ],
   spots: [
     [9, 4, 3, 1],
     [10, 5, 1, 1],
-    [2, 10, 2, 2],
-    [12, 12, 1, 1],
+    [2, 8, 2, 2],
+    [12, 9, 1, 1],
   ],
   patch: [
-    [12, 2, 2, 1],
-    [11, 3, 3, 1],
-    [9, 4, 5, 2],
-    [9, 6, 6, 4],
-    [10, 10, 4, 1],
+    [13, 0, 1, 1],
+    [12, 1, 2, 1],
+    [11, 2, 3, 1],
+    [9, 3, 5, 5],
+    [11, 8, 4, 1],
+    [11, 9, 3, 1],
   ],
 };
 
@@ -98,11 +93,11 @@ export function drawCat(look: AgentAppearance): CatDrawing {
   const face = drawFace(look, colors);
   const pattern = markings[look.pattern];
   return {
-    ear: [box(colors.coat, leftEar), box(colors.pink, leftInnerEar)],
+    ear: [box(colors.coat, leftEar), box(colors.pink, leftEarTip)],
     head: [
       box(colors.coat, head),
-      box(colors.pink, rightInnerEar),
       ...(pattern.length > 0 ? [box(colors.mark, pattern)] : []),
+      box(colors.pink, innerEars),
       box(colors.muzzle, muzzle),
     ],
     eyes: face.eyes,

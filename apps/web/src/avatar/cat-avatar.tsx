@@ -44,7 +44,7 @@ export function CatAvatar({
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}
-      viewBox="-1 -1.5 18 18"
+      viewBox="-1 -2.75 18 18"
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
