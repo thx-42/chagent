@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · maquette tranche 4</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, h4, p { margin: 0; } h4 { font-size: var(--text-sm); } svg { display: block; shape-rendering: crispEdges; }
+  .muted, time, small { color: var(--muted); font-size: var(--text-xs); }
+  .pixel, code, pre { font-family: var(--font-pixel); font-size: var(--text-xs); }
+  button { font: 700 var(--text-sm) var(--font-text); color: inherit; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); }
+  button.danger { color: var(--danger); }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1240px; }
+  .cols { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); min-height: 460px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 520px; }
+  .col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-4); background: var(--bg); }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col.flush { padding: 0; gap: 0; }
+  header.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .card { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: var(--s-3); display: grid; gap: var(--s-2); }
+  .card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .prov { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); align-items: center; }
+  .code { font: 400 28px/1 var(--font-pixel); letter-spacing: .12em; padding: var(--s-3) var(--s-4); border: 2px dashed var(--accent); border-radius: var(--r-sm); text-align: center; background: var(--surface); }
+  .quota div.lbl { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--text-sm); } dt { color: var(--muted); } dd { margin: 0; }
+  .seg { display: flex; } .seg button { border-radius: 0; } .seg button.on { background: var(--ink); color: var(--bg); }
+  .messages { flex: 1; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-4); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); }
+  .msg b.agent { color: var(--accent); }
+  details { margin-top: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  summary { cursor: pointer; padding: var(--s-2) var(--s-3); display: flex; gap: var(--s-2); align-items: center; }
+  summary code { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  pre { margin: 0; padding: var(--s-2) var(--s-3); background: var(--sunken); overflow-x: auto; }
+  .composer { padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: var(--s-2); }
+  .stop { border: 1px solid var(--line); border-left: 4px solid var(--danger); border-radius: var(--r-sm); padding: var(--s-3); display: grid; gap: var(--s-2); background: var(--bg); }
+  .input { display: flex; gap: var(--s-2); }
+  .input span { flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); color: var(--muted); }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger-t { color: var(--danger); }
+  .three { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-height: 520px; }
+  .nav { display: grid; gap: 2px; align-content: start; font-size: var(--text-sm); }
+  .nav span { padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); } .nav span.on { background: var(--accent-soft); font-weight: 700; }
+  .srv { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--s-1) var(--s-3); align-items: center; }
+  .ico { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: var(--r-sm); font: 400 12px var(--font-pixel); background: var(--surface); }
+  .tools { display: grid; gap: 2px; font-size: var(--text-sm); }
+  .tools label { display: flex; gap: var(--s-2); align-items: center; min-height: 32px; padding: 0 var(--s-2); border-bottom: 1px dashed var(--line); }
+  .tools label small { margin-left: auto; }
+  .search { min-height: 40px; display: flex; align-items: center; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); color: var(--muted); font-size: var(--text-sm); }
+  textarea { width: 100%; min-height: 300px; font: 400 var(--text-xs)/1.5 var(--font-pixel); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); padding: var(--s-3); resize: none; }
+  .screen { flex: 1; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--sunken); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+  .screen .url { display: flex; gap: var(--s-2); padding: var(--s-2) var(--s-3); background: var(--surface); border-bottom: 1px solid var(--line); font: 400 var(--text-xs) var(--font-pixel); }
+  .screen .page { padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+  .screen .page .blk { height: 14px; background: var(--line); border-radius: 2px; }
+  @media (max-width: 1000px) { .three { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Tranche 4 · MCP et navigateur</h1>
+<p class="muted">Maquette à valider. Des accès extérieurs par MCP, et un navigateur que l'agent pilote dans son computer, sous tes yeux.</p>
+
+<h2>1. ⚙ › MCP : officiels, registre, import, personnalisé</h2>
+<div class="frame three">
+  <div class="col"><div class="nav"><small>Paramètres</small><span>Profil</span><span>Sécurité</span><span>Apparence</span><span>Fournisseurs</span><span class="on">MCP</span><span>Skills</span></div></div>
+  <div class="col">
+    <div class="row" style="justify-content:space-between"><h3>Serveurs MCP</h3><div class="row"><button>Importer un JSON</button><button>+ Personnalisé</button></div></div>
+    <h4>Connectés</h4>
+    <div class="card on srv"><span class="ico">GH</span><div><b>GitHub</b> <span class="badge ok">CONNECTÉ</span><br><small>distant · OAuth · 41 outils · donné à Moka, Pixel</small></div><button>Gérer</button></div>
+    <div class="card srv"><span class="ico">PW</span><div><b>Navigateur</b> <span class="badge">OFFICIEL</span><br><small>Playwright MCP · dans le computer de chaque agent · 22 outils</small></div><button>Gérer</button></div>
+    <h4 style="margin-top:var(--s-2)">Officiels</h4>
+    <div class="card srv"><span class="ico">N</span><div><b>Notion</b><br><small>distant · OAuth</small></div><button class="primary">Connecter</button></div>
+    <div class="card srv"><span class="ico">L</span><div><b>Linear</b><br><small>distant · OAuth</small></div><button class="primary">Connecter</button></div>
+    <div class="card srv"><span class="ico">G</span><div><b>Google Workspace</b> <small>Gmail, Agenda, Drive</small><br><small>distant · OAuth avec ton propre client Google Cloud</small></div><button class="primary">Connecter</button></div>
+    <h4 style="margin-top:var(--s-2)">Registre MCP</h4>
+    <div class="search">Chercher parmi 4 812 serveurs du registre officiel…</div>
+    <small>Copie locale, mise à jour chaque jour. Les entrées du registre ne sont pas vérifiées par chagent.</small>
+  </div>
+  <div class="col">
+    <div class="srv"><span class="ico">GH</span><div><h3>GitHub</h3><small>api.githubcopilot.com/mcp · connecté en tant que thx-42</small></div><button class="danger">Déconnecter</button></div>
+    <dl><dt>Type</dt><dd>distant, Streamable HTTP</dd><dt>Connexion</dt><dd>OAuth, jeton au coffre <code>{{vault:mcp-github}}</code></dd><dt>Agents</dt><dd>Moka, Pixel</dd></dl>
+    <h4>Outils (41)</h4>
+    <div class="tools">
+      <label><span class="ok">◆</span>list_issues<small>lecture</small></label>
+      <label><span class="ok">◆</span>get_pull_request<small>lecture</small></label>
+      <label><span class="ok">◆</span>search_code<small>lecture</small></label>
+      <label><span class="warn">◆</span>create_issue<small>écrit</small></label>
+      <label><span class="warn">◆</span>merge_pull_request<small>écrit</small></label>
+      <label><small>… 36 autres</small></label>
+    </div>
+    <div class="note">« Lecture » vient du serveur lui-même (<code>readOnlyHint</code>) : ces outils passent sans demander quand l'agent est en mode « Demander ».</div>
+  </div>
+</div>
+
+<h2>2. Importer : coller un bloc de Claude Desktop, Cursor ou VS Code</h2>
+<div class="frame split">
+  <div class="col"><h4>Colle ta configuration</h4>
+<textarea readonly>{
+  "mcpServers": {
+    "linear": {
+      "url": "https://mcp.linear.app/mcp",
+      "headers": { "Authorization": "Bearer lin_api_8f2…" }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/agent"]
+    },
+    "brave": {
+      "command": "npx",
+      "args": ["-y", "@brave/brave-search-mcp-server"],
+      "env": { "BRAVE_API_KEY": "BSA9x…" }
+    }
+  }
+}</textarea></div>
+  <div class="col side"><h4>3 serveurs trouvés</h4>
+    <div class="card"><b>linear</b> <small>distant</small><small>En-tête <code>Authorization</code> → <span class="ok">coffre</span> <code>{{vault:mcp-linear-authorization}}</code></small></div>
+    <div class="card"><b>filesystem</b> <small>local · npm · dans le computer</small><small>Aucun secret.</small></div>
+    <div class="card"><b>brave</b> <small>local · npm · dans le computer</small><small><code>BRAVE_API_KEY</code> → <span class="ok">coffre</span> <code>{{vault:mcp-brave-brave-api-key}}</code></small></div>
+    <div class="note">Les secrets ne restent pas dans la configuration. Un serveur local les reçoit au lancement, sous un utilisateur du computer que l'agent ne peut pas lire.</div>
+    <div class="row"><button class="primary">Ajouter les 3</button><button>Annuler</button></div>
+  </div>
+</div>
+
+<h2>3. Fiche de l'agent › Outils : ce qu'on lui donne</h2>
+<div class="frame split">
+  <div class="col">
+    <div class="row" style="justify-content:space-between"><h3><i data-cat></i> Moka · Outils</h3><div class="seg"><button>Profil</button><button>Modèle</button><button>Consignes</button><button class="on">Outils</button><button>Computer</button></div></div>
+    <div class="card on"><label class="row"><input type="checkbox" checked> <b>Navigateur</b> <small>Playwright MCP, dans son computer</small></label></div>
+    <div class="card on"><label class="row"><input type="checkbox" checked> <b>GitHub</b> <small>38 outils sur 41</small></label>
+      <div class="tools"><label><input type="checkbox" checked>list_issues</label><label><input type="checkbox" checked>create_issue</label><label><input type="checkbox">merge_pull_request<small>retiré</small></label><label><input type="checkbox">delete_file<small>retiré</small></label></div></div>
+    <div class="card"><label class="row"><input type="checkbox"> <b>Linear</b> <small>12 outils</small></label></div>
+    <div class="card"><label class="row"><input type="checkbox"> <b>brave</b> <small>2 outils</small></label></div>
+  </div>
+  <div class="col side"><h4>Règles</h4>
+    <ul style="margin:0;padding-left:var(--s-4);font-size:var(--text-sm);display:grid;gap:var(--s-2)">
+      <li>Seul toi donnes un serveur à un agent : il ne peut pas se l'ajouter (zone de pouvoir).</li>
+      <li>Chaque appel passe par les mêmes permissions que le terminal : « Demander » pose la question, sauf pour un outil de lecture.</li>
+      <li>Au-delà de 40 outils, l'agent reçoit une recherche d'outils plutôt que toute la liste.</li>
+      <li>Même chose sur une clé API, sur Codex ou sur Claude.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>4. Conversation : l'agent navigue, tu regardes et tu prends la main</h2>
+<div class="frame split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div class="col flush">
+    <header class="bar"><div><small>#général</small><h3>Météo de demain</h3></div><small>GPT-6.2 Sol · ChatGPT</small></header>
+    <div class="messages">
+      <div class="msg"><i data-cat></i><div><b>Teo</b> <time>09:02</time><p>Va voir la météo de Paris demain.</p></div></div>
+      <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>09:02</time>
+        <details><summary><span class="ok">✓</span><code>navigateur · browser_navigate meteofrance.com</code><small>1,8 s</small></summary></details>
+        <details><summary><span class="warn">…</span><code>navigateur · browser_click « Tout accepter »</code><small>en attente</small></summary></details>
+        <p style="margin-top:var(--s-2)">Une bannière de cookies me bloque. Je peux cliquer « Tout accepter », ou tu préfères choisir toi-même ?</p></div></div>
+      <div class="msg"><i data-cat></i><div><b>Teo</b> <time>09:03</time><p><small>a pris la main sur l'écran · 40 s · l'a rendue</small></p></div></div>
+      <div class="msg"><i data-cat></i><div><b class="agent">Moka</b> <span class="badge">AGENT</span> <time>09:04</time>
+        <details><summary><span class="ok">✓</span><code>navigateur · browser_snapshot</code><small>0,4 s</small></summary></details>
+        <p style="margin-top:var(--s-2)">Demain à Paris : 4 à 9 °C, pluie faible l'après-midi.</p></div></div>
+    </div>
+    <div class="composer"><div class="input"><span>Écrire dans #général…</span><button class="primary">↑</button></div></div>
+  </div>
+  <div class="col">
+    <div class="row" style="justify-content:space-between"><h4>Écran de Moka</h4><div class="row"><span class="badge ok">EN DIRECT</span><button>Prendre la main</button></div></div>
+    <div class="screen"><div class="url"><span>◀ ▶ ↻</span><span>https://meteofrance.com/previsions-meteo-france/paris/75000</span></div>
+      <div class="page"><b>Paris · demain</b><div class="row"><span class="badge">4 °C</span><span class="badge">9 °C</span><span class="badge">PLUIE FAIBLE</span></div><div class="blk" style="width:80%"></div><div class="blk" style="width:65%"></div><div class="blk" style="width:72%"></div></div></div>
+    <small>Le navigateur tourne dans le computer de l'agent, sous un utilisateur à part : l'agent le pilote, mais ne lit pas ses cookies ni tes sessions.</small>
+  </div>
+</div>
+
+<script>
+  const head = ["..#..........#..", "..##........##..", "..#p#......#p#..", "..#pp######pp#..", "..############..", "..############..",
+    "..##we####we##..", "..##ee####ee##..", ".####mmnnmm####.", "...##mmmmmm##...", "....#mmmmmm#....", ".....mmmmmm....."];
+  const fill = { "#": "oklch(.72 .14 240)", m: "oklch(.86 .08 240)", e: "oklch(.24 .04 240)", w: "#fff", p: "oklch(.74 .12 15)", n: "oklch(.74 .12 15)" };
+  const cat = head.flatMap((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill[c]}"/>`)).join("");
+  document.querySelectorAll("[data-cat]").forEach((el) => { el.innerHTML = `<svg width="32" height="32" viewBox="0 -2 16 16">${cat}</svg>`; });
+</script>
+</body>
+</html>
