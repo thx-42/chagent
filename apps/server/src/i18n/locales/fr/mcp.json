@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "invalidJson": "Le bloc MCP collé n’est pas un JSON valide. Vérifiez les accolades, les guillemets et les virgules, puis réessayez.",
+    "unknownFormat": "Format MCP non reconnu : collez un bloc « mcpServers » (Claude Desktop, Cursor) ou « servers » / « mcp.servers » (VS Code).",
+    "noServer": "Aucun serveur MCP dans le bloc collé. Vérifiez qu’il contient au moins une entrée sous « mcpServers » ou « servers ».",
+    "invalidEntry": "L’entrée MCP « {{name}} » est invalide : indiquez une « url » (ou « serverUrl ») pour un serveur distant, ou une « command » avec ses « args » et « env » pour un serveur local.",
+    "editorVariable": "Dans l’entrée MCP « {{name}} », « {{variable}} » contient une variable d’éditeur (${input:…} ou ${env:…}) : remplacez-la par sa valeur, puis importez à nouveau."
+  }
+}

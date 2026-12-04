@@ -670,3 +670,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   pour que l'agent ne lise ni leurs secrets (`/proc/<pid>/environ`) ni le profil du navigateur ;
   liste blanche d'outils par agent ; `readOnlyHint` traité comme une lecture ; `find_tools`
   au-delà de 40 outils ; copie locale du registre MCP synchronisée chaque jour.
+
+## D-069 · `jsonc-parser` pour l'import des configurations MCP (2026-12-04, tranche 4)
+
+- **Choix** : `jsonc-parser` 3.3.1 (MIT, Microsoft, celui de VS Code) lit le bloc collé : les
+  fichiers MCP de VS Code acceptent commentaires et virgules finales, que `JSON.parse` refuse.
