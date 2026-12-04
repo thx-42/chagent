@@ -5,6 +5,7 @@ import {
   buildWorkspaceBody,
   defaultIcon,
   detectedTimeZone,
+  iconInput,
   timeZones,
 } from "./form.ts";
 
@@ -80,5 +81,15 @@ describe("icon and time zone helpers", () => {
     expect(defaultIcon("  ")).toBe("·");
     expect(timeZones()).toContain("UTC");
     expect(timeZones()).toContain(detectedTimeZone());
+  });
+});
+
+describe("iconInput", () => {
+  it("keeps only the latest character, whole emoji included", () => {
+    expect(iconInput("Maison")).toBe("n");
+    expect(iconInput("A🏠")).toBe("🏠");
+    expect(iconInput("👨‍👩‍👧")).toBe("👨‍👩‍👧");
+    expect(iconInput("🇫🇷")).toBe("🇫🇷");
+    expect(iconInput("  ")).toBe("");
   });
 });

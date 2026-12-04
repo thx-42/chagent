@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { isSingleIcon } from "./grapheme.ts";
 
 export const createWorkspaceSchema = z.strictObject({
   name: z.string().trim().min(1).max(64),
-  icon: z.string().trim().min(1).max(8),
+  icon: z.string().trim().refine(isSingleIcon, "one letter or emoji"),
   locale: z.string().min(2).max(35),
   timezone: z.string().refine(isTimeZone, "unknown time zone"),
 });

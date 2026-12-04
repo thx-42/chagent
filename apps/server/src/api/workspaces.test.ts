@@ -45,3 +45,20 @@ test("refuses anonymous requests", async () => {
   const response = await anonymous.post("/api/workspaces", input);
   expect(response.status).toBe(401);
 });
+
+test("accepts a single character as icon, nothing longer", async () => {
+  const flag = await server.browser.post("/api/workspaces", {
+    ...input,
+    icon: "🇫🇷",
+  });
+  expect(flag.status).toBe(201);
+  const zalgo = `a${"\u0301".repeat(40)}`;
+  for (const icon of ["AB", "🏠🏠", zalgo]) {
+    const response = await server.browser.post("/api/workspaces", {
+      ...input,
+      icon,
+    });
+    expect(response.status).toBe(400);
+  }
+  expect(server.db.select().from(workspace).all()).toHaveLength(1);
+});

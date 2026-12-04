@@ -13,6 +13,7 @@ import {
   buildWorkspaceBody,
   defaultIcon,
   detectedTimeZone,
+  iconInput,
   timeZones,
 } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
@@ -121,12 +122,11 @@ function WorkspaceForm() {
           {preview}
         </span>
         <label htmlFor="workspace-icon" className={`${fieldClass} flex-1`}>
-          Icône (lettre ou emoji)
+          Icône (une lettre ou un emoji)
           <Input
             id="workspace-icon"
             value={icon}
-            onChange={(event) => setIcon(event.target.value)}
-            maxLength={8}
+            onChange={(event) => setIcon(iconInput(event.target.value))}
             autoComplete="off"
             placeholder={defaultIcon(name)}
             className="font-normal"

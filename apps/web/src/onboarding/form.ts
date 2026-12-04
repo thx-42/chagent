@@ -3,6 +3,7 @@ import {
   type CreateWorkspace,
   createProviderSchema,
   createWorkspaceSchema,
+  graphemes,
   type ProviderPreset,
 } from "@chagent/shared";
 
@@ -21,6 +22,11 @@ export function detectedTimeZone(): string {
 export function defaultIcon(name: string): string {
   const first = Array.from(name.trim())[0];
   return first === undefined ? "·" : first.toUpperCase();
+}
+
+/** Keeps one character in the icon field: the latest one typed. */
+export function iconInput(value: string): string {
+  return graphemes(value.trim()).at(-1) ?? "";
 }
 
 /** Validates the workspace form with the shared schema before sending it. */
