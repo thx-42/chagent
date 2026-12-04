@@ -10,6 +10,7 @@ import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
+import { SubscriptionsPanel } from "./subscriptions-panel.tsx";
 
 function ProviderRow({
   provider,
@@ -121,6 +122,12 @@ function WorkspaceProviders({
             />
           ))}
         </ul>
+      )}
+      {providers.data === undefined ? null : (
+        <SubscriptionsPanel
+          workspaceId={workspaceId}
+          providers={providers.data}
+        />
       )}
       <Link
         to="/bienvenue/$workspaceId/fournisseurs"
