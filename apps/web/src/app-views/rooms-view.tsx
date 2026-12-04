@@ -1,9 +1,7 @@
 import type { Sidebar, Workspace } from "@chagent/shared";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { MembersList } from "./members-list.tsx";
-
-const linkClass =
-  "flex min-h-[var(--touch)] items-center rounded-md px-2 py-1.5 text-sm hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+import { RoomGroups } from "./room-groups.tsx";
 
 const selectClass =
   "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -44,35 +42,7 @@ export function RoomsView({
         </select>
       </label>
       <nav aria-label="Salons et fils">
-        <h2 className="px-2 text-xs font-semibold uppercase tracking-wide text-muted">
-          Salons
-        </h2>
-        {sidebar === undefined ? (
-          <p className="mt-3 px-2 text-sm text-muted">Chargement…</p>
-        ) : (
-          <ul className="mt-1 flex flex-col gap-1">
-            {sidebar.rooms.map((room) => (
-              <li key={room.id}>
-                <span className="block px-2 py-1.5 text-sm font-semibold">
-                  # {room.name ?? "sans nom"}
-                </span>
-                <ul className="flex flex-col gap-0.5 pl-4">
-                  {room.threads.map((thread) => (
-                    <li key={thread.id}>
-                      <Link
-                        to="/w/$workspaceId/t/$threadId"
-                        params={{ workspaceId, threadId: thread.id }}
-                        className={linkClass}
-                      >
-                        <span className="truncate">{thread.title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        )}
+        <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
       <MembersList members={sidebar?.members ?? []} workspaceId={workspaceId} />
     </div>

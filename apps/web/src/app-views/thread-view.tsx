@@ -5,7 +5,6 @@ import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { NewDmThreadForm } from "../dms/new-dm-thread-form.tsx";
 import { useDms } from "../dms/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { useSidebar } from "./queries.ts";
@@ -150,21 +149,13 @@ export function ThreadView({
           Chargement du fil…
         </p>
       ) : (
-        <>
-          {dm === undefined ? null : (
-            <NewDmThreadForm
-              workspaceId={workspaceId}
-              channelId={dm.channelId}
-            />
-          )}
-          <AgentConversation
-            agents={screenAgents(dmAgent, data?.members ?? [])}
-            workspaceId={workspaceId}
-            threadId={threadId}
-            title={title}
-            members={data?.members ?? []}
-          />
-        </>
+        <AgentConversation
+          agents={screenAgents(dmAgent, data?.members ?? [])}
+          workspaceId={workspaceId}
+          threadId={threadId}
+          title={title}
+          members={data?.members ?? []}
+        />
       )}
     </div>
   );

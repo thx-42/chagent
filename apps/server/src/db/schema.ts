@@ -9,8 +9,8 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-
 import { user } from "./auth-schema.ts";
+import { channel } from "./room-schema.ts";
 
 export {
   account,
@@ -82,21 +82,6 @@ export const member = sqliteTable(
     uniqueIndex("member_workspace_user_unique").on(t.workspaceId, t.userId),
     uniqueIndex("member_workspace_agent_unique").on(t.workspaceId, t.agentId),
   ],
-);
-
-export const channel = sqliteTable(
-  "channel",
-  {
-    id: text("id").primaryKey(),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["room", "dm"] }).notNull(),
-    name: text("name"),
-    principalAgentMemberId: text("principal_agent_member_id"),
-    dmMemberId: text("dm_member_id"),
-  },
-  (t) => [check("channel_kind_valid", sql`${t.kind} IN ('room', 'dm')`)],
 );
 
 export const thread = sqliteTable("thread", {
@@ -294,4 +279,5 @@ export const setupToken = sqliteTable("setup_token", {
   usedAt: integer("used_at", { mode: "timestamp_ms" }),
 });
 
+export { channel, roomCategory } from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";

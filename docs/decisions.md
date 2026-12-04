@@ -494,3 +494,31 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   des icônes vient de `@material-symbols/font-400` (Apache-2.0, servie par chagent).
 - **Skills** : un outil `list_skills` les donne avec leur description, pour que l'agent ne les
   cherche pas par des commandes.
+
+## D-054 · Salons et catégories gérés depuis la barre latérale (2026-12-04, tranche 3)
+
+- **Contexte** : Teo veut des catégories de salon, puis pouvoir déplacer, renommer et supprimer
+  salons et catégories. Le modèle n'avait ni catégorie ni création de salon.
+- **Choix** : table `room_category` ; son identifiant est un UUID (v7), le nom n'est qu'un
+  libellé. `channel` gagne `category_id` (facultatif) et `position`. Supprimer une catégorie
+  remet ses salons hors catégorie ; supprimer un salon arrête ses réponses en cours puis efface
+  ses fils et messages, après confirmation. Un nouveau salon demande l'agent qui y répond et
+  naît avec un fil « Discussion » (sans création, supprimer « général » serait une impasse).
+- **Interface** : menu « ⋯ », clic droit ou appui long ; glisser-déposer à la souris pour
+  déplacer ; « Monter » et « Descendre » au clavier et au doigt.
+- **Dépendances** : `@radix-ui/react-dropdown-menu` et `@radix-ui/react-context-menu` (MIT)
+  pour les menus, leurs sous-menus et le clavier. Le glisser-déposer est celui du navigateur.
+- **Conséquences** : les fichiers joints d'un salon supprimé restent dans l'espace de travail ;
+  ses réponses disparaissent des statistiques. Pas de sous-catégorie.
+- **Schéma** : `channel` et `room_category` sont dans `room-schema.ts` (limite de 300 lignes).
+
+## D-055 · Les modèles de Codex appellent nos outils directement (2026-12-04, tranche 3)
+
+- **Contexte** : le catalogue de Codex met tous les modèles GPT en `tool_mode: code_mode_only`.
+  L'agent voyait `exec`, `wait`, les sous-agents, les skills et le prompt de Codex ; nos outils
+  n'étaient joignables que depuis `exec`, dont l'hôte est coupé (D-041).
+- **Choix** : au démarrage de l'`app-server`, chagent relit le catalogue (`codex debug models`),
+  le réécrit (`tool_mode: direct`, ni shell, ni `apply_patch`, ni sous-agents, ni prompt de base)
+  et le donne par `model_catalog_json`. `config.toml` coupe aussi les skills de Codex, ses blocs
+  de contexte et `request_user_input`. Un test lit la requête envoyée par le vrai binaire.
+- **Écarté** : réactiver l'hôte du mode code (un moteur d'exécution sur le serveur).

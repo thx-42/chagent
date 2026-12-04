@@ -15,6 +15,7 @@ import { fileRoutes } from "./files.ts";
 import { identityRoutes } from "./identity.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
+import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
@@ -48,6 +49,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", skillRoutes(db, dataDir))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
+    .route("/", roomRoutes(db, runs))
     .route("/", uiActionRoutes(db, runs))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))

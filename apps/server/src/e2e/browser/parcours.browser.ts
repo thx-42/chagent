@@ -5,6 +5,7 @@ import * as chat from "./chat.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import type { Device } from "./passkey.ts";
+import * as rooms from "./rooms.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
@@ -71,6 +72,8 @@ describe("tranche 1 dans un vrai navigateur", () => {
   test("tranche 3, 3-4. un agent répond par Codex", () =>
     subscriptions.answersOnChatgpt(world));
 
+  test("salons et catégories : créer, renommer, déplacer, supprimer", () =>
+    rooms.managesRooms(world));
   test("aucune erreur dans la console, aucune clé dans les journaux", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(

@@ -15,6 +15,7 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { listRoomCategories } from "../chat/room-categories.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -63,12 +64,13 @@ function roomRows(db: Database, workspaceId: string): SidebarRoom[] {
     .select()
     .from(channel)
     .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
-    .orderBy(asc(channel.id))
+    .orderBy(asc(channel.position), asc(channel.id))
     .all()
     .map((room) => ({
       id: room.id,
       name: room.name,
       principalAgentMemberId: room.principalAgentMemberId,
+      categoryId: room.categoryId,
       threads: db
         .select({ id: thread.id, title: thread.title })
         .from(thread)
@@ -149,6 +151,7 @@ async function toSidebarMember(row: {
 
 async function sidebar(db: Database, workspaceId: string): Promise<Sidebar> {
   return {
+    categories: listRoomCategories(db, workspaceId),
     rooms: roomRows(db, workspaceId),
     members: await memberRows(db, workspaceId),
   };

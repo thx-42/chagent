@@ -65,10 +65,23 @@ export const sidebarThreadSchema = z.object({
   title: z.string(),
 });
 
+export const roomCategorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+/** A new category, with the rooms moved into it. */
+export const createRoomCategorySchema = z.strictObject({
+  name: z.string().trim().min(1).max(64),
+  roomIds: z.array(z.string()).max(200),
+});
+
 export const sidebarRoomSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
   principalAgentMemberId: z.string().nullable(),
+  /** The category the room sits in; none when it is at the top of the list. */
+  categoryId: z.string().nullable(),
   threads: z.array(sidebarThreadSchema),
 });
 
@@ -86,6 +99,7 @@ export const sidebarMemberSchema = z.object({
 });
 
 export const sidebarSchema = z.object({
+  categories: z.array(roomCategorySchema),
   rooms: z.array(sidebarRoomSchema),
   members: z.array(sidebarMemberSchema),
 });
@@ -96,5 +110,7 @@ export type AgentSummary = z.infer<typeof agentSummarySchema>;
 export type AgentDetail = z.infer<typeof agentDetailSchema>;
 export type CreateAgentResponse = z.infer<typeof createAgentResponseSchema>;
 export type Sidebar = z.infer<typeof sidebarSchema>;
+export type RoomCategory = z.infer<typeof roomCategorySchema>;
+export type CreateRoomCategory = z.infer<typeof createRoomCategorySchema>;
 export type SidebarRoom = z.infer<typeof sidebarRoomSchema>;
 export type SidebarMember = z.infer<typeof sidebarMemberSchema>;

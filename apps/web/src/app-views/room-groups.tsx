@@ -1,0 +1,116 @@
+import type { RoomCategory, Sidebar } from "@chagent/shared";
+import { useState } from "react";
+import { ButtonMenu, RightClickMenu } from "./menu.tsx";
+import { moveCategory, moveRoom, useSidebarMutation } from "./room-api.ts";
+import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
+import { draggableAs, dropTarget } from "./room-drag.ts";
+import { type Actions, categoryEntries } from "./room-entries.ts";
+import { dotsClass, RoomRow } from "./room-row.tsx";
+
+const headingClass =
+  "min-w-0 flex-1 truncate px-2 text-xs font-semibold uppercase tracking-wide text-muted";
+
+type Props = { workspaceId: string; sidebar: Sidebar; actions: Actions };
+
+function Rooms({
+  categoryId,
+  ...props
+}: Props & { categoryId: string | null }) {
+  const rooms = props.sidebar.rooms.filter(
+    (room) => room.categoryId === categoryId,
+  );
+  return (
+    <ul className="mt-1 flex flex-col gap-1">
+      {rooms.map((room) => (
+        <RoomRow key={room.id} room={room} {...props} />
+      ))}
+    </ul>
+  );
+}
+
+function Category({ category, ...props }: Props & { category: RoomCategory }) {
+  const { actions } = props;
+  const { id, name } = category;
+  const entries = categoryEntries(props.sidebar, category, actions);
+  const drop = dropTarget({
+    room: (room) =>
+      actions.change(() => moveRoom(room, { categoryId: id, beforeId: null })),
+    category: (other) => {
+      if (other !== id) actions.change(() => moveCategory(other, id));
+    },
+  });
+  return (
+    <section className="mt-4" aria-label={name}>
+      <RightClickMenu entries={entries}>
+        <div
+          className="group flex min-h-7 items-center gap-1"
+          {...draggableAs("category", id)}
+          {...drop}
+        >
+          <h3 className={headingClass}>{name}</h3>
+          <ButtonMenu
+            label={`Actions de la catégorie ${name}`}
+            entries={entries}
+            className={dotsClass}
+          >
+            ⋯
+          </ButtonMenu>
+        </div>
+      </RightClickMenu>
+      <Rooms categoryId={id} {...props} />
+    </section>
+  );
+}
+
+/** Rooms out of any category first, then one group per category. */
+export function RoomGroups({
+  workspaceId,
+  sidebar,
+}: {
+  workspaceId: string;
+  sidebar: Sidebar | undefined;
+}) {
+  const [request, setRequest] = useState<RoomDialogRequest>();
+  const mutation = useSidebarMutation<void>(workspaceId);
+  const actions: Actions = { ask: setRequest, change: mutation.mutate };
+  const top = dropTarget({
+    room: (id) =>
+      actions.change(() => moveRoom(id, { categoryId: null, beforeId: null })),
+  });
+  return (
+    <>
+      <h3 className={`${headingClass} block`} {...top}>
+        Salons
+      </h3>
+      {sidebar === undefined ? (
+        <p className="mt-3 px-2 text-sm text-muted">Chargement…</p>
+      ) : (
+        <>
+          {sidebar.rooms.length === 0 ? (
+            <p className="mt-3 px-2 text-sm text-muted">
+              Aucun salon pour l’instant.
+            </p>
+          ) : null}
+          <Rooms categoryId={null} {...{ workspaceId, sidebar, actions }} />
+          {sidebar.categories.map((category) => (
+            <Category
+              key={category.id}
+              category={category}
+              {...{ workspaceId, sidebar, actions }}
+            />
+          ))}
+        </>
+      )}
+      {mutation.error === null ? null : (
+        <p role="alert" className="mt-2 px-2 text-xs text-danger">
+          {mutation.error.message}
+        </p>
+      )}
+      <RoomDialog
+        workspaceId={workspaceId}
+        request={request}
+        onClose={() => setRequest(undefined)}
+      />
+    </>
+  );
+}

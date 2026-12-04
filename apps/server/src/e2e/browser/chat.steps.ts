@@ -50,7 +50,9 @@ export async function survivesAReload(world: World): Promise<void> {
 
 export async function keepsThreadsApart(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("#new-thread-title").fill("Japon");
+  await button(page, "Créer").click();
+  await page.getByRole("menuitem", { name: "Nouveau fil" }).click();
+  await page.getByLabel("Titre du fil").fill("Japon");
   await button(page, "Créer le fil").click();
   await page.getByRole("heading", { name: "Japon" }).waitFor();
   fake.queue({ chunks: ["Cap sur Kyoto."] });
@@ -71,10 +73,6 @@ export async function opensPrivateThreads(world: World): Promise<void> {
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");
-  await page.locator("summary", { hasText: "Nouveau fil" }).click();
-  await page.locator("#new-dm-thread-title").fill("Visa");
-  await button(page, "Créer").click();
-  await page.getByRole("heading", { name: "Minou · Visa" }).waitFor();
 }
 
 export async function stacksUnreadAnswers(world: World): Promise<void> {

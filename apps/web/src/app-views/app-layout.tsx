@@ -14,6 +14,7 @@ import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
+import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
@@ -29,6 +30,23 @@ function SimpleSidebar() {
         <h2 className="text-xl font-bold">chagent</h2>
       </header>
     </div>
+  );
+}
+
+function railWorkspace(entry: { id: string; name: string; icon: string }) {
+  return { id: entry.id, name: entry.name, icon: entry.icon };
+}
+
+/** Oneself, with the « + » when a workspace is open. */
+function AccountPanel({ workspaceId }: { workspaceId: string | undefined }) {
+  return (
+    <UserPanel
+      createMenu={
+        workspaceId === undefined ? undefined : (
+          <CreateMenu workspaceId={workspaceId} />
+        )
+      }
+    />
   );
 }
 
@@ -74,11 +92,7 @@ export function AppLayout() {
   const workspace = me.data?.workspaces.find(
     (entry) => entry.id === workspaceId,
   );
-  const workspaces = (me.data?.workspaces ?? []).map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    icon: entry.icon,
-  }));
+  const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
   const search = useRouterState({ select: (state) => state.location.search });
 
@@ -100,7 +114,7 @@ export function AppLayout() {
             : { activeWorkspaceId: workspaceId })}
         />
       }
-      account={<UserPanel />}
+      account={<AccountPanel workspaceId={workspaceId} />}
       sidebar={
         <LayoutSidebar
           pathname={pathname}

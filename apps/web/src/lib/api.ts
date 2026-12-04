@@ -54,11 +54,15 @@ export async function api<T>(
 /** Calls an endpoint whose success response has no body (204). */
 export async function apiVoid(
   path: string,
-  init?: { method?: string },
+  init?: { method?: string; body?: unknown },
 ): Promise<void> {
+  const body = init?.body;
+  const hasBody = body !== undefined;
   const response = await fetch(path, {
     method: init?.method ?? "DELETE",
     credentials: "same-origin",
+    headers: hasBody ? { "content-type": "application/json" } : {},
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) throw await toApiError(response);
 }

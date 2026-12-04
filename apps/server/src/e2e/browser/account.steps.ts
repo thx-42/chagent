@@ -182,7 +182,7 @@ export async function worksOnAPhone(world: World): Promise<void> {
       await tabs.getByRole("link", { name: label }).tap();
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-      if (label === "Messages") await fingerSized(page, "Visa");
+      if (label === "Messages") await fingerSized(page, "Minou");
       await shot(page, `13-tel-${label}`);
     }
   } finally {

@@ -10,7 +10,9 @@ function sidebar(
       ...room,
       name: room.id,
       principalAgentMemberId: null,
+      categoryId: null,
     })),
+    categories: [],
     members: [],
   };
 }

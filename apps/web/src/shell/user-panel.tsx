@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useMe } from "../onboarding/queries.ts";
 
@@ -19,8 +20,11 @@ function GearIcon() {
   );
 }
 
-/** Bottom of the room column, as on Discord: oneself, and the settings. */
-export function UserPanel() {
+/**
+ * Bottom of the room column, as on Discord: oneself, the « + » and the settings.
+ * Its band has the same height as the composer's, so the two borders line up.
+ */
+export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
   const profile = useMe().data?.user;
   if (profile === undefined) return null;
   const member = {
@@ -32,7 +36,7 @@ export function UserPanel() {
     ...(profile.appearance && { appearance: profile.appearance }),
   };
   return (
-    <div className="flex items-center gap-1 border-t border-line bg-surface p-2">
+    <div className="flex items-center gap-1 border-t border-line bg-surface px-2 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3">
       <Link
         to="/moi"
         search={{ section: "profil" }}
@@ -47,6 +51,7 @@ export function UserPanel() {
           <span className="truncate text-xs text-muted">@{profile.handle}</span>
         </span>
       </Link>
+      {createMenu}
       <Link
         to="/moi"
         search={{}}
