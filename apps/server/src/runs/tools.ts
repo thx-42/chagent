@@ -185,6 +185,11 @@ export function cliToolSpecs(header: AgentHeader, computersOnline: boolean) {
   );
 }
 
+/** Tools whose call only becomes a card under the message. */
+export function isCardTool(name: string): boolean {
+  return names.some((known) => known === name);
+}
+
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
   const inLoop = ["ask_user", "list_skills", "use_skill"];

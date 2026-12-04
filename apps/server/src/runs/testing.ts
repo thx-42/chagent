@@ -91,6 +91,8 @@ export function toolModel(toolName: string, input: unknown, text = "") {
 export type ScriptedStep = {
   text?: string;
   tool?: { name: string; input: unknown };
+  /** A second call made in the same step. */
+  also?: { name: string; input: unknown };
 };
 
 /**
@@ -116,16 +118,18 @@ export function sequenceModel(steps: ScriptedStep[]) {
               { type: "text-end" as const, id: "t" },
             ]
           : []),
-        ...(step.tool
-          ? [
-              {
-                type: "tool-call" as const,
-                toolCallId: `call-${index}`,
-                toolName: step.tool.name,
-                input: JSON.stringify(step.tool.input),
-              },
-            ]
-          : []),
+        ...[step.tool, step.also].flatMap((tool, place) =>
+          tool
+            ? [
+                {
+                  type: "tool-call" as const,
+                  toolCallId: `call-${index}-${place}`,
+                  toolName: tool.name,
+                  input: JSON.stringify(tool.input),
+                },
+              ]
+            : [],
+        ),
         {
           type: "finish",
           finishReason: step.tool

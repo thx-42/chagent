@@ -5,8 +5,9 @@ import type { ExecuteDeps, Job } from "./execute.ts";
 import { actOnCall } from "./loop.ts";
 import { pauseRun, postText } from "./pause.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
+import { secondCard } from "./step-results.ts";
 import { callOf } from "./tool-calls.ts";
-import { askUserInput, cardFromCall } from "./tools.ts";
+import { askUserInput, cardFromCall, isCardTool } from "./tools.ts";
 
 /** A call of one of our tools, made by a subscription CLI (D-040, D-041). */
 export type CliToolCall = { callId: string; toolName: string; input: unknown };
@@ -24,8 +25,6 @@ const cardShown =
   "La carte est affichée sous ton message. Termine ton tour maintenant : l’humain répondra en cliquant.";
 const cardRefused =
   "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.";
-
-const cardTools = ["ask_choices", "propose_profile", "show_ui", "show_html"];
 
 /** Waits for a human, the turn staying open; returns the answer, if any. */
 async function waitForHuman(deps: ExecuteDeps, turn: CliTurn) {
@@ -97,14 +96,15 @@ export async function runCliTool(
     memberId: turn.job.agentMemberId,
     appearance: turn.header.appearance,
   };
-  if (cardTools.includes(call.toolName)) {
+  if (isCardTool(call.toolName)) {
     const card = cardFromCall(call, agent);
     if (!card && call.toolName === "show_ui") {
       const shown = shownUi(call.input);
       if ("problem" in shown) return uiRefused(shown.problem);
     }
     if (!card) return cardRefused;
-    turn.card ??= card;
+    if (turn.card) return secondCard;
+    turn.card = card;
     return cardShown;
   }
   return useComputer(deps, turn, call);

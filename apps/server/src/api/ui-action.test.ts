@@ -197,3 +197,26 @@ test("une page libre envoie un texte par chagent.send, borné", async () => {
   expect(after.at(-2)?.bodyMd).toBe("**Dés**\n\nJ’ai fait 6");
   expect(script.prompts.at(-1)).toContain("Elle a envoyé 1 message(s).");
 });
+
+test("une page montrée avec une interface refusée ne laisse pas l’agent en attente", async () => {
+  const bad = {
+    components: [{ id: "root", component: "Icon", name: "plane" }],
+  };
+  const { threadId, script } = await setUp([
+    {
+      tool: { name: "show_html", input: { title: "Dés", html: "<p>6</p>" } },
+      also: { name: "show_ui", input: bad },
+    },
+    { text: "Voilà la page." },
+  ]);
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Refais la démo.",
+  });
+  await server.runs.idle();
+  expect(script.prompts[1]).toContain("La carte sera affichée");
+  expect(script.prompts[1]).toContain("Une seule carte par message");
+  expect((await messages(threadId)).at(-1)).toMatchObject({
+    bodyMd: "Voilà la page.",
+    card: { kind: "html", title: "Dés" },
+  });
+});

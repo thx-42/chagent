@@ -23,7 +23,7 @@ import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { planning } from "./plan.ts";
 import { buildPrompt } from "./prompt.ts";
-import { openCalls, ownResults, type Pending } from "./step-results.ts";
+import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import {
   callsByModelId,
   completeCall,
@@ -136,6 +136,11 @@ export async function execute(
   toolTouched(deps, job, callRowId);
 }
 
+const agentOf = (job: Job, prepared: Prepared) => ({
+  memberId: job.agentMemberId,
+  appearance: prepared.file.header.appearance,
+});
+
 /**
  * The results of the last step's calls, once all are settled; undefined while
  * a human still has to allow a call or answer a question.
@@ -143,10 +148,11 @@ export async function execute(
 async function settle(
   deps: ExecuteDeps,
   job: Job,
-  open: Pending[],
-  answer: string | undefined,
+  input: { prepared: Prepared; steps: ModelMessage[]; answer?: string },
 ): Promise<ModelMessage | undefined> {
-  const own = await ownResults(deps, job, open);
+  const { prepared, steps, answer } = input;
+  const open = openCalls(steps);
+  const own = await ownResults(deps, job, steps, agentOf(job, prepared));
   const rows = callsByModelId(
     deps.db,
     job.runId,
@@ -210,16 +216,15 @@ export async function runLoop(
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   // An interface shown beside other calls still ends up under the message.
-  let card: Card | undefined;
+  // A resumed run keeps the one it showed before waiting.
+  let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
   for (let index = 0; index < maxSteps; index += 1) {
-    const open = openCalls(steps);
-    if (open.length > 0) {
-      const results = await settle(
-        deps,
-        job,
-        open,
-        index === 0 ? answer : undefined,
-      );
+    if (openCalls(steps).length > 0) {
+      const results = await settle(deps, job, {
+        prepared,
+        steps,
+        ...(index === 0 && answer !== undefined && { answer }),
+      });
       if (!results) {
         pauseRun(deps.db, job);
         return { status: "waiting" };
@@ -246,7 +251,7 @@ export async function runLoop(
     }
     await actOn(deps, job, prepared, step.calls);
     signal.throwIfAborted();
-    const results = await settle(deps, job, openCalls(steps), undefined);
+    const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);
   }
   throw new AppError("RUN_TOO_LONG", tooLong);
