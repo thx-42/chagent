@@ -64,6 +64,18 @@ function waiting(result: unknown): McpCallResult {
   return { isError: false, text: "", images: [], confirmation };
 }
 
+/**
+ * The definition a call is made with, without its output schema: the SDK
+ * would also hold a server's question (`input_required`) against it.
+ */
+export function callDefinition(tools: McpTool[], name: string) {
+  const known = tools.find((tool) => tool.name === name);
+  return {
+    name,
+    inputSchema: { ...known?.inputSchema, type: "object" as const },
+  };
+}
+
 /** A tool's answer, as text and images: other blocks are only named. */
 export function toCallResult(result: unknown): McpCallResult {
   if (isInputRequiredResult(result)) return waiting(result);

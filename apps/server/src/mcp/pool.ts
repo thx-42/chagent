@@ -4,7 +4,12 @@ import type { Logger } from "pino";
 import type { McpAnswer } from "./confirmation.ts";
 import { openConnection } from "./connect.ts";
 import type { ProcessTransport } from "./process-transport.ts";
-import { fetchTools, type McpCallResult, toCallResult } from "./results.ts";
+import {
+  callDefinition,
+  fetchTools,
+  type McpCallResult,
+  toCallResult,
+} from "./results.ts";
 
 export type McpTarget =
   | { workspaceId: string; server: McpServer; computer?: undefined }
@@ -30,8 +35,6 @@ export type McpPoolDeps = {
   callTimeoutMs?: number;
   logger: Pick<Logger, "warn">;
 };
-
-export type { McpCallResult };
 
 type Connection = {
   key: string;
@@ -216,11 +219,13 @@ async function callToolOf(
   const connection = await getConnection(context, target);
   begin(connection);
   try {
+    connection.tools ??= await fetchTools(connection.client);
     const result = await connection.client.callTool(
       { name: call.name, arguments: call.args, ...answer },
       {
         timeout: context.callTimeoutMs,
         allowInputRequired: true,
+        toolDefinition: callDefinition(connection.tools, call.name),
         ...(signal && { signal }),
       },
     );

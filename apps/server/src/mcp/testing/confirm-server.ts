@@ -23,6 +23,8 @@ function createTestServer(seen: string[]): McpServer {
     {
       description: "Returns the last mail, once a human has confirmed.",
       annotations: { readOnlyHint: true },
+      // As Google's tools do: the question carries no structured content.
+      outputSchema: z.object({ subject: z.string() }),
     },
     (context) => {
       const answer = accepted.safeParse(
@@ -30,7 +32,10 @@ function createTestServer(seen: string[]): McpServer {
       );
       if (answer.success && context.mcpReq.requestState() === requestState) {
         seen.push(answer.data.content.approval_choice);
-        return { content: [{ type: "text", text: "Mail from Ada" }] };
+        return {
+          content: [{ type: "text", text: "Mail from Ada" }],
+          structuredContent: { subject: "Mail from Ada" },
+        };
       }
       return inputRequired({
         inputRequests: {
