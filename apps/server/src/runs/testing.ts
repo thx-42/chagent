@@ -87,3 +87,52 @@ export function toolModel(toolName: string, input: unknown, text = "") {
     }),
   });
 }
+
+export type ScriptedStep = {
+  text?: string;
+  tool?: { name: string; input: unknown };
+};
+
+/**
+ * A model answering each call with the next step of the script, and keeping
+ * the prompts it received so tests can check what the agent was told.
+ */
+export function sequenceModel(steps: ScriptedStep[]) {
+  let index = 0;
+  const prompts: string[] = [];
+  const model = new MockLanguageModelV4({
+    doStream: async ({ prompt }) => {
+      prompts.push(JSON.stringify(prompt));
+      const step = steps[Math.min(index, steps.length - 1)] ?? {};
+      index += 1;
+      const parts: LanguageModelV4StreamPart[] = [
+        ...(step.text
+          ? [
+              { type: "text-start" as const, id: "t" },
+              { type: "text-delta" as const, id: "t", delta: step.text },
+              { type: "text-end" as const, id: "t" },
+            ]
+          : []),
+        ...(step.tool
+          ? [
+              {
+                type: "tool-call" as const,
+                toolCallId: `call-${index}`,
+                toolName: step.tool.name,
+                input: JSON.stringify(step.tool.input),
+              },
+            ]
+          : []),
+        {
+          type: "finish",
+          finishReason: step.tool
+            ? { unified: "tool-calls", raw: "tool_calls" }
+            : { unified: "stop", raw: "stop" },
+          usage,
+        },
+      ];
+      return { stream: simulateReadableStream({ chunks: parts }) };
+    },
+  });
+  return { model, prompts };
+}

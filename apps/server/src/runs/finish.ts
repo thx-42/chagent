@@ -5,6 +5,17 @@ import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
 import type { Job } from "./execute.ts";
 import { appendEvent, runText } from "./journal.ts";
+import { runCalls } from "./tool-calls.ts";
+
+export function postedChars(db: Database, runId: string): number {
+  return (
+    db
+      .select({ chars: run.postedChars })
+      .from(run)
+      .where(eq(run.id, runId))
+      .get()?.chars ?? 0
+  );
+}
 
 export type Outcome =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
@@ -20,10 +31,12 @@ const emptyAnswer =
  */
 export function finishRun(db: Database, job: Job, requested: Outcome): void {
   const { runId, threadId, workspaceId } = job;
-  const text = runText(db, runId);
+  const whole = runText(db, runId);
+  const text = whole.slice(postedChars(db, runId));
   const card = requested.status === "done" ? requested.card : undefined;
+  const acted = runCalls(db, runId).length > 0;
   const outcome: Outcome =
-    requested.status === "done" && !text.trim() && !card
+    requested.status === "done" && !whole.trim() && !card && !acted
       ? { status: "error", error: emptyAnswer }
       : requested;
   db.transaction(() => {

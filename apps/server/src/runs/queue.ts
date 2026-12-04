@@ -2,9 +2,11 @@ import { eq } from "drizzle-orm";
 import { channel, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
-import { type ExecuteDeps, type Job, streamAnswer } from "./execute.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
-import { createJob, type RunServiceDeps } from "./job.ts";
+import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
+import { runLoop } from "./loop.ts";
+import { resumeRun } from "./pause.ts";
 
 type Active = { job: Job; controller: AbortController; done: Promise<void> };
 
@@ -19,11 +21,16 @@ async function drive(
   execution: ExecuteDeps,
   job: Job,
   signal: AbortSignal,
+  answer: string | undefined,
 ): Promise<void> {
   let outcome: Outcome;
   try {
-    const answer = await streamAnswer(execution, job, signal);
-    outcome = { status: "done", ...answer };
+    const end = await runLoop(execution, job, signal, answer);
+    if (end.status === "waiting") {
+      execution.notify(job.workspaceId);
+      return;
+    }
+    outcome = end;
   } catch (error) {
     if (signal.aborted) {
       outcome = { status: "cancelled" };
@@ -43,9 +50,15 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
 
   function start(threadId: string, agentMemberId: string): string {
     const job = createJob(deps.db, threadId, agentMemberId);
+    launch(job, undefined);
+    return job.runId;
+  }
+
+  function launch(job: Job, answer: string | undefined): void {
+    const { threadId } = job;
     const controller = new AbortController();
     const done = Promise.resolve()
-      .then(() => drive(deps, execution, job, controller.signal))
+      .then(() => drive(deps, execution, job, controller.signal, answer))
       .catch((error: unknown) => {
         deps.logger?.error({ err: error, runId: job.runId }, "Run non clos");
       })
@@ -54,7 +67,14 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
         if (followUps.delete(threadId)) respond(threadId);
       });
     active.set(threadId, { job, controller, done });
-    return job.runId;
+  }
+
+  /** Continues a waiting run, with the answer to its question if any. */
+  function resume(runId: string, answer?: string): void {
+    const job = jobOf(deps.db, runId);
+    if (job.status !== "waiting" || active.has(job.threadId)) return;
+    resumeRun(deps.db, runId);
+    launch(job, answer);
   }
 
   /** Has the channel's principal agent, if any, answer in this thread. */
@@ -73,6 +93,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   return {
     start,
     respond,
+    resume,
     runningIn: (threadId: string) => active.get(threadId)?.job.runId,
     async cancel(threadId: string, runId: string): Promise<void> {
       const current = active.get(threadId);

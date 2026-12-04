@@ -5,6 +5,7 @@ import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
 import { lastSeq, runText } from "./journal.ts";
 import { threadContext } from "./prompt.ts";
+import { threadToolCalls } from "./tool-calls.ts";
 
 function threadRuns(db: Database, threadId: string): Run[] {
   return db
@@ -38,7 +39,7 @@ export function threadState(
   return {
     messages,
     runs: threadRuns(db, threadId),
-    toolCalls: [],
+    toolCalls: threadToolCalls(db, threadId),
     cursor: lastSeq(db, threadContext(db, threadId).workspace.id),
   };
 }

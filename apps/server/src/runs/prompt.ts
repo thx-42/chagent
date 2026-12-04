@@ -71,16 +71,17 @@ function instructions(
 
 function history(
   db: Database,
-  threadId: string,
-  agentMemberId: string,
+  input: { threadId: string; agentMemberId: string; runId: string },
   handles: Handles,
 ): ModelMessage[] {
+  const { threadId, agentMemberId, runId } = input;
   return db
     .select()
     .from(message)
     .where(eq(message.threadId, threadId))
     .orderBy(asc(message.id))
     .all()
+    .filter((row) => row.runId !== runId)
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {
         const card = readCard(row.card);
@@ -94,16 +95,28 @@ function history(
     });
 }
 
-/** The whole thread is sent: compaction comes in a later slice. */
+/**
+ * The whole thread is sent (compaction comes in a later slice), then the run's
+ * own steps. Messages of the run itself (its posts, the answers it got) are
+ * already in its steps.
+ */
 export function buildPrompt(
   db: Database,
-  input: { threadId: string; agentMemberId: string; file: AgentFile },
+  input: {
+    threadId: string;
+    agentMemberId: string;
+    runId: string;
+    file: AgentFile;
+    steps: ModelMessage[];
+  },
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
-  const messages = history(db, input.threadId, input.agentMemberId, handles);
+  const messages = history(db, input, handles);
   const last = messages.at(-1);
-  if (!last) {
+  if (input.steps.length > 0) {
+    messages.push(...input.steps);
+  } else if (!last) {
     messages.push({
       role: "user",
       content: openingLine(input.file),
