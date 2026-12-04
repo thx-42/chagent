@@ -51,9 +51,61 @@ export const createMcpServerSchema = z.strictObject({
 
 export const importMcpServersSchema = z.strictObject({
   text: z.string().min(1).max(200_000),
+  /** The detected servers to keep; all when absent. */
+  names: z.array(mcpServerNameSchema).max(200).optional(),
+});
+
+export const previewMcpImportSchema = z.object({
+  servers: z.array(
+    z.object({
+      name: z.string(),
+      title: z.string(),
+      kind: z.enum(["remote", "local"]),
+    }),
+  ),
+  /** Secrets found in the block, which go to the vault. */
+  secrets: z.number().int(),
 });
 
 export const mcpServersSchema = z.object({ servers: z.array(mcpServerSchema) });
+
+export const officialNeedsSchema = z.enum([
+  "none",
+  "oauth",
+  "client",
+  "token-or-client",
+]);
+
+/** One installable official server, as the catalog lists it. */
+export const officialSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  needs: officialNeedsSchema,
+  added: z.boolean(),
+});
+
+export const officialsSchema = z.object({ officials: z.array(officialSchema) });
+
+export const addOfficialSchema = z.strictObject({
+  clientId: z.string().trim().min(1).max(4000).optional(),
+  clientSecret: z.string().trim().min(1).max(4000).optional(),
+  token: z.string().trim().min(1).max(4000).optional(),
+});
+
+export const registryDraftFieldSchema = z.object({
+  key: z.string(),
+  required: z.boolean(),
+  secret: z.boolean(),
+  description: z.string(),
+});
+
+/** A server of the registry turned into a ready-to-save configuration draft. */
+export const registryDraftSchema = z.object({
+  name: mcpServerNameSchema,
+  title: z.string(),
+  config: mcpServerConfigSchema,
+  fields: z.array(registryDraftFieldSchema),
+});
 
 /** A tool a server offers, as the agent's settings list it. */
 export const mcpToolSchema = z.object({
@@ -100,7 +152,14 @@ export type McpServerConfig = z.infer<typeof mcpServerConfigSchema>;
 export type McpServer = z.infer<typeof mcpServerSchema>;
 export type CreateMcpServer = z.infer<typeof createMcpServerSchema>;
 export type ImportMcpServers = z.infer<typeof importMcpServersSchema>;
+export type PreviewMcpImport = z.infer<typeof previewMcpImportSchema>;
 export type McpServers = z.infer<typeof mcpServersSchema>;
+export type OfficialNeeds = z.infer<typeof officialNeedsSchema>;
+export type Official = z.infer<typeof officialSchema>;
+export type Officials = z.infer<typeof officialsSchema>;
+export type AddOfficial = z.infer<typeof addOfficialSchema>;
+export type RegistryDraftField = z.infer<typeof registryDraftFieldSchema>;
+export type RegistryDraft = z.infer<typeof registryDraftSchema>;
 export type McpTool = z.infer<typeof mcpToolSchema>;
 export type AgentMcp = z.infer<typeof agentMcpSchema>;
 export type RegistryEntry = z.infer<typeof registryEntrySchema>;

@@ -721,3 +721,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   officielle prend un jeton d'accès personnel, ou l'ID et le secret d'une application OAuth.
   Google Workspace exige ton client Google Cloud ; Notion et Linear s'enregistrent seuls.
 - Donner un computer à un agent lui coche le navigateur ; l'ajouter le coche à ceux qui en ont un.
+
+## D-074 · Services officiels et brouillons du registre (2026-12-04, tranche 4)
+
+- Officiels maintenus dans le code (`mcp/officials.ts`) : GitHub, Google Workspace (trois
+  serveurs : Gmail, Drive, Agenda), Notion, Linear, Playwright.
+- « Installer » depuis le registre ne crée rien d'office : il prépare un brouillon que l'humain
+  relit et complète (secrets, variables) dans « Personnalisé ». Un paquet npm ou PyPI se lance
+  par `npx` ou `uvx` à la version publiée.

@@ -6,6 +6,7 @@ import {
   mcpServerListSchema,
   mcpServerSchema,
   mcpServersSchema,
+  previewMcpImportSchema,
   registrySearchSchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
@@ -22,6 +23,7 @@ import {
 import { serverStatuses } from "../mcp/status.ts";
 import { addServers, listServers, removeServer } from "../mcp/store.ts";
 import type { createVault } from "../vault/vault.ts";
+import { mcpCatalogRoutes } from "./mcp-catalog.ts";
 import { mcpConnectRoutes } from "./mcp-connect.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -66,11 +68,14 @@ function importServers(
 ) {
   const workspaceId = memberWorkspace(db, context);
   const taken = new Set(listServers(db, workspaceId).map((s) => s.name));
+  const wanted = input.names && new Set(input.names);
   const servers = addServers(
     db,
     vault,
     workspaceId,
-    parseMcpImport(input.text, taken),
+    parseMcpImport(input.text, taken).filter(
+      (server) => !wanted || wanted.has(server.name),
+    ),
   );
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }
@@ -89,6 +94,23 @@ function searchCatalog(db: Database, context: McpContext) {
       entries: searchRegistry(db, query),
       syncedAt: registrySyncedAt(db),
       total: countRegistry(db, query),
+    }),
+  );
+}
+
+/** What a pasted block holds, before anything is saved. */
+function preview(db: Database, context: McpContext, text: string) {
+  const workspaceId = memberWorkspace(db, context);
+  const taken = new Set(listServers(db, workspaceId).map((s) => s.name));
+  const found = parseMcpImport(text, taken);
+  return context.json(
+    previewMcpImportSchema.parse({
+      servers: found.map(({ name, title, config }) => ({
+        name,
+        title,
+        kind: config.kind,
+      })),
+      secrets: found.reduce((sum, s) => sum + (s.secrets?.length ?? 0), 0),
     }),
   );
 }
@@ -119,11 +141,17 @@ export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
       jsonBody(importMcpServersSchema),
       (context) => importServers(db, vault, context, context.req.valid("json")),
     )
+    .post(
+      "/workspaces/:ws/mcp-servers/import/preview",
+      jsonBody(importMcpServersSchema),
+      (context) => preview(db, context, context.req.valid("json").text),
+    )
     .delete("/workspaces/:ws/mcp-servers/:name", (context) =>
       remove(db, vault, mcp, context),
     )
     .get("/workspaces/:ws/mcp-registry", (context) =>
       searchCatalog(db, context),
     )
-    .route("/", mcpConnectRoutes(db, vault, mcp));
+    .route("/", mcpConnectRoutes(db, vault, mcp))
+    .route("/", mcpCatalogRoutes(db, vault));
 }

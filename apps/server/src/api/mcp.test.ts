@@ -249,3 +249,35 @@ test("seals an OAuth client secret, and deleting keeps other secrets", async () 
     server.vault.resolve(workspaceId, "{{vault:mcp-google_client-secret}}"),
   ).toThrow();
 });
+
+test("previews a pasted block, then imports only what was ticked", async () => {
+  const text = JSON.stringify({
+    mcpServers: {
+      git: {
+        url: "https://git.example.test/mcp",
+        headers: { Authorization: "Bearer abc" },
+      },
+      files: { command: "npx", args: ["files"] },
+    },
+  });
+  const previewed = await server.browser.post(
+    `${serversUrl()}/import/preview`,
+    {
+      text,
+    },
+  );
+  expect(await previewed.json()).toEqual({
+    servers: [
+      { name: "git", title: "git", kind: "remote" },
+      { name: "files", title: "files", kind: "local" },
+    ],
+    secrets: 1,
+  });
+  const imported = await server.browser.post(`${serversUrl()}/import`, {
+    text,
+    names: ["files"],
+  });
+  expect(mcpServersSchema.parse(await imported.json()).servers).toMatchObject([
+    { name: "files" },
+  ]);
+});

@@ -5,6 +5,7 @@
     "noServer": "The pasted block contains no MCP server. Check that it has at least one entry under \"mcpServers\" or \"servers\".",
     "invalidEntry": "The MCP entry \"{{name}}\" is invalid: provide a \"url\" (or \"serverUrl\") for a remote server, or a \"command\" with its \"args\" and \"env\" for a local server.",
     "editorVariable": "In the MCP entry “{{name}}”, “{{variable}}” holds an editor variable (${input:…} or ${env:…}): replace it with its value, then import again.",
+    "officialInput": "The official server “{{name}}” needs a client ID and secret, or a token. Fill them in, then try again.",
     "serverExists": "An MCP server is already named “{{name}}”. Choose another name.",
     "unreachable": "The MCP server “{{name}}” is not responding. Check its address or command, make sure it is running, then try again.",
     "unauthorized": "The MCP server “{{name}}” refused authentication. Check the token or authorization header in the vault, then save the server again.",
