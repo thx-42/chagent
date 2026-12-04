@@ -117,7 +117,7 @@ export const run = sqliteTable(
       .references(() => thread.id, { onDelete: "cascade" }),
     agentMemberId: text("agent_member_id").notNull(),
     status: text("status", {
-      enum: ["running", "done", "error", "cancelled", "interrupted"],
+      enum: ["running", "waiting", "done", "error", "cancelled", "interrupted"],
     }).notNull(),
     providerId: text("provider_id").notNull(),
     model: text("model").notNull(),
@@ -131,7 +131,7 @@ export const run = sqliteTable(
   (t) => [
     check(
       "run_status_valid",
-      sql`${t.status} IN ('running', 'done', 'error', 'cancelled', 'interrupted')`,
+      sql`${t.status} IN ('running', 'waiting', 'done', 'error', 'cancelled', 'interrupted')`,
     ),
   ],
 );
@@ -178,6 +178,9 @@ export const event = sqliteTable(
       enum: [
         "run.started",
         "run.text",
+        "run.waiting",
+        "tool.updated",
+        "computer.updated",
         "run.finished",
         "run.failed",
         "message.created",
@@ -192,7 +195,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],

@@ -73,8 +73,10 @@ approbations de `codex app-server`, `requestPermission` d'ACP). `ask` produit un
 d'approbation dans la conversation. **Les règles de l'utilisateur décident de tout**, y compris
 « tout accepter ».
 
-Première version (tranche 1) : un agent peut seulement proposer des choix à cocher et son propre
-profil ; tout le reste est refusé.
+Tranche 1 : un agent peut seulement proposer des choix à cocher et son propre profil.
+Tranche 2 : avec un computer, terminal et écriture de fichiers sont permis en **accès complet**
+(défaut) ou passent par `ask` si l'agent est réglé sur « Demander » ; la lecture est libre. Tout
+le reste est refusé.
 
 ## 5. Un run diffuse des événements, et son état survit
 

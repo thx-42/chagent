@@ -83,7 +83,11 @@ export function applyEvent(
   threadId: string,
   event: WorkspaceEvent,
 ): ApplyEventResult {
-  if (event.payload.threadId !== threadId || event.seq <= state.cursor) {
+  if (
+    !("threadId" in event.payload) ||
+    event.payload.threadId !== threadId ||
+    event.seq <= state.cursor
+  ) {
     return { state, stale: false };
   }
   const next: ThreadState = { ...state, cursor: event.seq };

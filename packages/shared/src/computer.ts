@@ -1,0 +1,112 @@
+import { z } from "zod";
+
+/** Where a computer stands, as Docker sees it. */
+export const computerStateSchema = z.enum([
+  "absent",
+  "stopped",
+  "running",
+  "error",
+]);
+
+const computerId = z.string().min(1).max(64);
+const requestId = z.string().min(1).max(64);
+
+/** A file path inside the computer; relative paths start at the home folder. */
+const computerPath = z.string().min(1).max(4096);
+
+function requestOf<T extends string, S extends z.ZodRawShape>(
+  type: T,
+  shape: S,
+) {
+  return z.strictObject({ id: requestId, type: z.literal(type), ...shape });
+}
+
+/** What the server asks the spawner, the only process that talks to Docker. */
+export const spawnerRequestSchema = z.discriminatedUnion("type", [
+  /** Creates the computer if needed and starts it. */
+  requestOf("computer.start", { computerId }),
+  requestOf("computer.stop", { computerId }),
+  /** Deletes the container; its files too unless `keepFiles`. */
+  requestOf("computer.remove", { computerId, keepFiles: z.boolean() }),
+  requestOf("computer.inspect", { computerId }),
+  requestOf("exec", {
+    computerId,
+    command: z.string().min(1).max(20_000),
+    cwd: computerPath.optional(),
+    timeoutMs: z.number().int().min(1000).max(600_000),
+  }),
+  requestOf("file.read", {
+    computerId,
+    path: computerPath,
+    maxBytes: z.number().int().min(1).max(1_000_000),
+  }),
+  requestOf("file.write", {
+    computerId,
+    path: computerPath,
+    content: z.string().max(1_000_000),
+  }),
+  /** The spawner opens a socket to the server's screen relay for this session. */
+  requestOf("screen.open", { computerId, sessionId: z.string().min(1) }),
+]);
+
+const stateResult = z.object({ state: computerStateSchema });
+
+/** The result each request type answers with. */
+export const spawnerResultSchemas = {
+  "computer.start": stateResult,
+  "computer.stop": stateResult,
+  "computer.remove": stateResult,
+  "computer.inspect": stateResult.extend({
+    memoryBytes: z.number().int().nonnegative().optional(),
+  }),
+  exec: z.object({
+    exitCode: z.number().int(),
+    stdout: z.string(),
+    stderr: z.string(),
+    /** Output past the limit was dropped. */
+    truncated: z.boolean(),
+    timedOut: z.boolean(),
+    durationMs: z.number().int().nonnegative(),
+  }),
+  "file.read": z.object({ content: z.string(), truncated: z.boolean() }),
+  "file.write": z.object({ bytes: z.number().int().nonnegative() }),
+  "screen.open": z.object({}),
+} satisfies Record<SpawnerRequest["type"], z.ZodType>;
+
+export const spawnerErrorCodeSchema = z.enum([
+  "BAD_REQUEST",
+  "NOT_FOUND",
+  "DOCKER_FAILED",
+  "TIMEOUT",
+]);
+
+/** What the spawner sends: replies to requests, and events of its own. */
+export const spawnerMessageSchema = z.union([
+  z.strictObject({ id: requestId, ok: z.literal(true), result: z.unknown() }),
+  z.strictObject({
+    id: requestId,
+    ok: z.literal(false),
+    error: z.object({
+      code: spawnerErrorCodeSchema,
+      message: z.string().max(2000),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal("hello"),
+    version: z.literal(1),
+    computers: z.array(z.object({ computerId, state: computerStateSchema })),
+  }),
+  z.strictObject({
+    type: z.literal("computer.state"),
+    computerId,
+    state: computerStateSchema,
+  }),
+]);
+
+export type ComputerState = z.infer<typeof computerStateSchema>;
+export type SpawnerRequest = z.infer<typeof spawnerRequestSchema>;
+export type SpawnerMessage = z.infer<typeof spawnerMessageSchema>;
+export type SpawnerErrorCode = z.infer<typeof spawnerErrorCodeSchema>;
+export type SpawnerResult<T extends SpawnerRequest["type"]> = z.infer<
+  (typeof spawnerResultSchemas)[T]
+>;

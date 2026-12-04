@@ -38,6 +38,7 @@ export function threadState(
   return {
     messages,
     runs: threadRuns(db, threadId),
+    toolCalls: [],
     cursor: lastSeq(db, threadContext(db, threadId).workspace.id),
   };
 }

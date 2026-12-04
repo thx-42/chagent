@@ -5,10 +5,12 @@ export * from "./agent.ts";
 export * from "./appearance.ts";
 export * from "./card.ts";
 export * from "./chat.ts";
+export * from "./computer.ts";
 export * from "./provider.ts";
 export * from "./run.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
+export * from "./tool.ts";
 export * from "./workspace.ts";
 
 export const healthSchema = z.object({

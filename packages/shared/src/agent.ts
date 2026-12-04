@@ -12,6 +12,10 @@ export const agentHeaderSchema = z.strictObject({
   appearance: agentAppearanceSchema,
   /** Set until a human applies the agent's first profile. */
   nascent: z.literal(true).optional(),
+  /** Power zone: the agent has its own computer. */
+  computer: z.literal(true).optional(),
+  /** Power zone: ask before each command and write; full access when absent. */
+  access: z.literal("ask").optional(),
 });
 
 export const agentFileSchema = z.object({
