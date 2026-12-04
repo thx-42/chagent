@@ -21,6 +21,7 @@ import {
 import { appendEvent } from "./journal.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
+import { planning } from "./plan.ts";
 import { buildPrompt } from "./prompt.ts";
 import {
   callsByModelId,
@@ -78,6 +79,7 @@ export async function actOnCall(
     targetMemberId: job.agentMemberId,
     action: computerToolActions[toolName],
     powers: computers ? header : undefined,
+    planning: planning(db, job.threadId),
   });
   const row = recordCall(db, {
     runId: job.runId,

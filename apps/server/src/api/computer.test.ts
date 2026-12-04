@@ -253,3 +253,18 @@ test("asks for the agent's effort, chosen per step when auto", async () => {
   // A deep request, capped at medium; then light, after the tool result.
   expect(script().efforts).toEqual(["medium", "low"]);
 });
+
+test("/plan : l'agent lit mais n'agit pas, puis agit une fois le plan lancé", async () => {
+  const { threadId, home, script } = await setUp([
+    bash("echo x > plan.txt"),
+    { text: "1. Écrire plan.txt" },
+    bash("echo x > plan.txt"),
+    { text: "Fait." },
+  ]);
+  await say(threadId, "/plan Écris plan.txt");
+  expect((await state(threadId)).toolCalls.at(-1)?.status).toBe("denied");
+  expect(script().prompts[0]).toContain("Mode plan");
+  await say(threadId, "Lancer le plan");
+  expect((await state(threadId)).toolCalls.at(-1)?.status).toBe("done");
+  expect(await readFile(join(home, "plan.txt"), "utf8")).toBe("x\n");
+});

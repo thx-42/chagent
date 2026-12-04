@@ -14,6 +14,7 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
+import { isPlanRequest, planNote } from "./plan.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
 export function threadContext(db: Database, threadId: string) {
@@ -109,10 +110,11 @@ export function transcript(
         return { id: row.id, role: "assistant", content };
       }
       const author = handles.get(row.authorMemberId)?.handle ?? "inconnu";
+      const note = isPlanRequest(row.bodyMd) ? planNote : undefined;
       return {
         id: row.id,
         role: "user",
-        content: [`@${author} : ${row.bodyMd}`, input.extras?.get(row.id)]
+        content: [`@${author} : ${row.bodyMd}`, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
       };

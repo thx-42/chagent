@@ -18,6 +18,7 @@ import { providerRoutes } from "./providers.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
+import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
@@ -50,6 +51,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
+    .route("/", statsRoutes(db))
     .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
     .route("/", chatgptRoutes(db, deps.codex))
     .route("/", subscriptionRoutes(db, vault, dataDir, claude));
