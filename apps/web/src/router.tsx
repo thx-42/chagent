@@ -20,6 +20,7 @@ import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
 import { AgentPage } from "./onboarding/agent-page.tsx";
+import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { MePage } from "./settings/me-page.tsx";
@@ -39,7 +40,12 @@ function WorkspaceHomeRoute() {
 function ThreadRoute() {
   const { workspaceId, threadId } = useParams({ strict: false });
   if (workspaceId === undefined || threadId === undefined) return null;
-  return <ThreadView workspaceId={workspaceId} threadId={threadId} />;
+  return (
+    <>
+      <ArrivalCard />
+      <ThreadView workspaceId={workspaceId} threadId={threadId} />
+    </>
+  );
 }
 
 const rootRoute = createRootRoute({ component: () => <Outlet /> });

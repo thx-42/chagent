@@ -15,6 +15,7 @@ import {
 } from "./agent-draft.ts";
 import { AgentPreview } from "./agent-preview.tsx";
 import { AgentStep } from "./agent-steps.tsx";
+import { markArrival } from "./arrival.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 
 const STEP_TITLES = [
@@ -77,7 +78,10 @@ export function AgentPage() {
         createAgentResponseSchema,
         { body },
       ),
-    onSuccess: () => navigate({ to: "/" }),
+    onSuccess: () => {
+      markArrival(localStorage);
+      return navigate({ to: "/" });
+    },
   });
 
   function update(patch: Partial<AgentAnswers>) {

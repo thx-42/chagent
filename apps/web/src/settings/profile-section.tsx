@@ -1,13 +1,13 @@
 import { type Profile, profileSchema } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, type FormEvent, useState } from "react";
-import { api, apiBinary } from "../lib/api.ts";
+import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
-import { toAvatarImage } from "./avatar-file.ts";
 import { errorText } from "./errors.ts";
+import { uploadAvatar } from "./upload-avatar.ts";
 
 /** Applies a saved profile everywhere it is shown. */
 function useProfileSaved() {
@@ -33,12 +33,7 @@ function useSaveProfile() {
 function useAvatar() {
   const onSuccess = useProfileSaved();
   const upload = useMutation({
-    mutationFn: (image: { blob: Blob; contentType: string }) =>
-      apiBinary("/api/me/avatar", profileSchema, {
-        method: "PUT",
-        body: image.blob,
-        contentType: image.contentType,
-      }),
+    mutationFn: uploadAvatar,
     onSuccess,
   });
   const remove = useMutation({
@@ -143,7 +138,7 @@ export function ProfileSection() {
   async function chooseFile(file: File) {
     setNotice(undefined);
     try {
-      await upload.mutateAsync(await toAvatarImage(file));
+      await upload.mutateAsync(file);
     } catch (failure) {
       setNotice(errorText(failure));
     }

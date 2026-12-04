@@ -42,7 +42,12 @@ function ProviderRow({
   return (
     <li className="flex flex-wrap items-center gap-2 text-sm">
       <Badge>{provider.preset}</Badge>
-      <span className="flex-1">{provider.name}</span>
+      <span className="flex-1">
+        {provider.name}
+        <code className="ml-2 break-all font-mono text-xs text-muted">
+          {provider.apiKeyRef}
+        </code>
+      </span>
       {models === undefined ? null : (
         <span className="text-xs text-ok">{models} modèles</span>
       )}

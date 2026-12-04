@@ -1,9 +1,10 @@
 import { handleSchema } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { ApiError } from "../lib/api.ts";
+import { uploadAvatar } from "../settings/upload-avatar.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { AccountPhoto } from "./account-photo.tsx";
 import { addThisDevicePasskey, createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
@@ -47,9 +48,77 @@ function Welcome({ onStart }: { onStart: () => void }) {
   );
 }
 
+function AccountFields({
+  displayName,
+  handle,
+  onDisplayName,
+  onHandle,
+}: {
+  displayName: string;
+  handle: string;
+  onDisplayName: (value: string) => void;
+  onHandle: (value: string) => void;
+}) {
+  return (
+    <>
+      <label
+        htmlFor="install-display-name"
+        className="flex flex-col gap-1 text-sm font-semibold"
+      >
+        Pseudo
+        <Input
+          id="install-display-name"
+          value={displayName}
+          onChange={(event) => onDisplayName(event.target.value)}
+          autoComplete="nickname"
+          maxLength={64}
+          className="font-normal"
+        />
+      </label>
+      <label
+        htmlFor="install-handle"
+        className="flex flex-col gap-1 text-sm font-semibold"
+      >
+        @handle
+        <Input
+          id="install-handle"
+          value={handle}
+          onChange={(event) =>
+            onHandle(event.target.value.replace(/^@/, "").toLowerCase())
+          }
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={32}
+          aria-describedby="handle-hint"
+          className="font-normal"
+        />
+        <span id="handle-hint" className="text-xs font-normal text-muted">
+          {handleHint}
+        </span>
+      </label>
+    </>
+  );
+}
+
+/** The account exists: only the photo failed, and it can be added later. */
+function PhotoFailed({ error }: { error: string }) {
+  return (
+    <>
+      <p role="alert" className="text-sm text-danger">
+        Ton compte est créé, mais la photo n’a pas été enregistrée : {error}
+      </p>
+      <Button onClick={() => window.location.assign("/bienvenue")}>
+        Continuer sans photo
+      </Button>
+    </>
+  );
+}
+
 function AccountStep({ token }: { token: string }) {
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
+  const [photo, setPhoto] = useState<File>();
+  const [created, setCreated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -73,6 +142,8 @@ function AccountStep({ token }: { token: string }) {
         displayName: name,
       });
       await addThisDevicePasskey(context, "Passkey principale");
+      setCreated(true);
+      if (photo !== undefined) await uploadAvatar(photo);
       window.location.assign("/bienvenue");
     } catch (failure) {
       setError(errorText(failure));
@@ -80,54 +151,22 @@ function AccountStep({ token }: { token: string }) {
     }
   }
 
+  if (created && error !== undefined) return <PhotoFailed error={error} />;
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <label
-        htmlFor="install-display-name"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
-        Pseudo
-        <Input
-          id="install-display-name"
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
-          autoComplete="nickname"
-          maxLength={64}
-          className="font-normal"
-        />
-      </label>
-      <label
-        htmlFor="install-handle"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
-        @handle
-        <Input
-          id="install-handle"
-          value={handle}
-          onChange={(event) =>
-            setHandle(event.target.value.replace(/^@/, "").toLowerCase())
-          }
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={32}
-          aria-describedby="handle-hint"
-          className="font-normal"
-        />
-        <span id="handle-hint" className="text-xs font-normal text-muted">
-          {handleHint}
-        </span>
-      </label>
-      <div className="flex items-center gap-3 rounded-md border border-line bg-sunken p-3">
-        <CatAvatar
-          seed={handle.length > 0 ? `@${handle}` : "chagent"}
-          kind="human"
-          size={48}
-        />
-        <div className="text-sm">
-          <p className="font-semibold">{displayName.trim() || "Ton pseudo"}</p>
-          <p className="text-muted">@{handle || "handle"}</p>
-        </div>
-      </div>
+      <AccountFields
+        displayName={displayName}
+        handle={handle}
+        onDisplayName={setDisplayName}
+        onHandle={setHandle}
+      />
+      <AccountPhoto
+        displayName={displayName}
+        handle={handle}
+        file={photo}
+        onFile={setPhoto}
+      />
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
