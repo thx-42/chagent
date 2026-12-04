@@ -1,0 +1,64 @@
+import type { McpTool } from "@chagent/shared";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { z } from "zod";
+
+const DESCRIPTION_LIMIT = 4000;
+
+export type McpCallResult = {
+  isError: boolean;
+  text: string;
+  images: { mimeType: string; data: string }[];
+};
+
+const callResultSchema = z.object({
+  content: z
+    .array(
+      z.object({
+        type: z.string(),
+        text: z.string().optional(),
+        data: z.string().optional(),
+        mimeType: z.string().optional(),
+      }),
+    )
+    .optional(),
+  structuredContent: z.unknown().optional(),
+  isError: z.boolean().optional(),
+});
+
+/** Follows `nextCursor` until every tool of the server has been read. */
+export async function fetchTools(client: Client): Promise<McpTool[]> {
+  const tools: McpTool[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await client.listTools(
+      cursor === undefined ? undefined : { cursor },
+    );
+    for (const tool of page.tools) {
+      tools.push({
+        name: tool.name,
+        description: (tool.description ?? "").slice(0, DESCRIPTION_LIMIT),
+        readOnly: tool.annotations?.readOnlyHint === true,
+      });
+    }
+    cursor = page.nextCursor;
+  } while (cursor !== undefined);
+  return tools;
+}
+
+/** A tool's answer, as text and images: other blocks are only named. */
+export function toCallResult(result: unknown): McpCallResult {
+  const answer = callResultSchema.parse(result);
+  const texts: string[] = [];
+  const images: McpCallResult["images"] = [];
+  for (const block of answer.content ?? []) {
+    if (block.type === "text") texts.push(block.text ?? "");
+    else if (block.type === "image" && block.mimeType && block.data) {
+      images.push({ mimeType: block.mimeType, data: block.data });
+    } else texts.push(`[${block.type}]`);
+  }
+  let text = texts.join("\n");
+  if (text === "" && answer.structuredContent !== undefined) {
+    text = JSON.stringify(answer.structuredContent);
+  }
+  return { isError: answer.isError === true, text, images };
+}

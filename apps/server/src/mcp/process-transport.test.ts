@@ -2,8 +2,11 @@ import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { afterEach, expect, test } from "vitest";
-import { createProcessRelay } from "../computers/process-relay.ts";
 import { ProcessTransport } from "./process-transport.ts";
+import {
+  startLocalProcess,
+  stopLocalProcesses,
+} from "./testing/local-process.ts";
 
 const echoServer = fileURLToPath(
   new URL("./testing/echo-server.ts", import.meta.url),
@@ -20,32 +23,17 @@ function startProcess(command: string, args: string[]) {
 }
 
 afterEach(() => {
+  stopLocalProcesses();
   for (const child of children.splice(0)) {
     if (child.exitCode === null && child.signalCode === null) child.kill();
   }
 });
 
 test("speaks MCP with a process joined through the relay", async () => {
-  const relay = createProcessRelay();
-  const child = startProcess(echoServer, []);
-  const exited = new Promise<number | null>((done) =>
-    child.once("exit", (code) => done(code)),
-  );
-  const transport = new ProcessTransport((listener) => {
-    const { sessionId, joined } = relay.open(listener);
-    child.stdout.on("data", (chunk: Buffer) =>
-      relay.fromSpawner(sessionId, new Uint8Array(chunk)),
-    );
-    child.stderr.on("data", (chunk: Buffer) =>
-      relay.fromSpawnerText(sessionId, chunk.toString()),
-    );
-    child.once("exit", () => relay.end(sessionId));
-    relay.join(sessionId, {
-      send: (bytes) => child.stdin.write(bytes),
-      close: () => child.stdin.end(),
-    });
-    return joined;
-  });
+  const { transport, exited } = startLocalProcess([
+    process.execPath,
+    echoServer,
+  ]);
   const client = new Client({ name: "chagent", version: "0.0.0" });
   await client.connect(transport);
 
