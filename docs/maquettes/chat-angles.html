@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · chats anguleux</title>
+<style>
+  body { margin: 0; padding: 20px 24px; background: #f3efe6; color: #1c1a16; font: 15px system-ui, sans-serif; }
+  h2 { font-size: 16px; margin: 18px 0 6px; } h2 span { font-weight: 400; color: #615b50; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+  .msg { display: flex; gap: 10px; align-items: center; } .msg b { color: #c4501a; display: block; }
+  svg { shape-rendering: crispEdges; display: block; }
+</style></head><body>
+<div id="out"></div>
+<script src="chat-hd.js"></script>
+<script>
+/* Each head is a pixel map: # coat, p inner ear, m muzzle, e eye, w glint, n nose, k mouth. */
+const heads = {
+  A: { name: "Fin et pointu", note: "grandes oreilles, menton en pointe", rows: [
+    "..#..........#..", "..##........##..", "..#p#......#p#..", "..#pp######pp#..", "..############..", "..############..",
+    "..##we####we##..", "..##ee####ee##..", ".####mmnnmm####.", "...##mmmmmm##...", "....#mmmmmm#....", ".....mmmmmm....."],
+    nose: 8, eyes: [[4, 6], [10, 6]], stripes: [[5, 4, 1, 1], [7.5, 4, 1, 2], [10, 4, 1, 1], [2, 9, 1, 1], [13, 9, 1, 1]] },
+  B: { name: "Plus pixelisé", note: "grille 12, joues droites", rows: [
+    "#..........#", "##........##", "#p#......#p#", "#pp######pp#", "############", "##we####we##",
+    "##ee####ee##", "####mnnm####", ".##mmmmmm##.", "..#mmmmmm#..", "...mmmmmm..."],
+    nose: 7, eyes: [[2, 5], [8, 5]], stripes: [[3, 4, 1, 1], [5.5, 3, 1, 2], [8, 4, 1, 1], [0, 7, 1, 1], [11, 7, 1, 1]] },
+  C: { name: "Proche de ton tout premier", note: "la silhouette d’origine, avec de vrais yeux", rows: [
+    ".#........#.", ".##......##.", ".#p#....#p#.", ".#pp####pp#.", "..########..", ".##we##we##.",
+    "###ee##ee###", "####mnnm####", ".##mmmmmm##.", "..#mmmmmm#.."],
+    nose: 7, eyes: [[3, 5], [7, 5]], stripes: [[4, 4, 1, 1], [5.5, 4, 1, 1], [7, 4, 1, 1], [0, 7, 1, 1], [11, 7, 1, 1]] },
+};
+const coats = {
+  roux: { "#": "oklch(.72 .14 45)", m: "oklch(.86 .08 45)", s: "oklch(.54 .14 45)", e: "oklch(.24 .04 45)", k: "oklch(.24 .04 45)" },
+  bleu: { "#": "oklch(.72 .14 240)", m: "oklch(.86 .08 240)", s: "oklch(.54 .14 240)", e: "oklch(.24 .04 240)", k: "oklch(.24 .04 240)" },
+  noir: { "#": "oklch(.34 .015 60)", m: "oklch(.48 .01 60)", s: "oklch(.5 .03 60)", e: "oklch(.8 .16 80)", k: "#0e0c0b" },
+};
+const pink = "oklch(.74 .12 15)", blue = "oklch(.62 .18 250)", gold = "oklch(.83 .16 85)";
+const rect = (fill, [x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+function angular(id, size, { coat = "roux", striped = true, crown = false, glasses = false } = {}) {
+  const h = heads[id], c = coats[coat], w = h.rows[0].length, tall = h.rows.length;
+  const colors = { ...c, p: pink, n: pink, w: coat === "noir" ? c.e : "#fff" };
+  let out = h.rows.flatMap((row, y) => [...row].map((ch, x) => ch === "." ? "" : rect(colors[ch], [x, y, 1.02, 1.02]))).join("");
+  const cx = w / 2, ny = h.nose + 1;
+  out += [[cx - 0.5, ny, 1, 0.5], [cx - 1.5, ny + 0.5, 1, 0.5], [cx + 0.5, ny + 0.5, 1, 0.5]].map((b) => rect(c.k, b)).join("");
+  if (striped) out += h.stripes.map((b) => rect(c.s, b)).join("");
+  if (coat === "noir") out += h.eyes.map(([x, y]) => rect("#0e0c0b", [x + 1, y + 0.5, 0.5, 1])).join("");
+  if (glasses) {
+    out += h.eyes.map(([x, y]) => [[x - 0.5, y - 0.5, 3, 0.5], [x - 0.5, y + 2, 3, 0.5], [x - 1, y, 0.5, 2], [x + 2.5, y, 0.5, 2]].map((b) => rect(blue, b)).join("")).join("");
+    const [[l, y], [r]] = h.eyes; out += rect(blue, [l + 2.5, y + 0.5, r - l - 3, 0.5]);
+  }
+  if (crown) { const m = w / 2; out += [[m - 2.5, 0.5, 1, 1.5], [m - 0.5, 0, 1, 2], [m + 1.5, 0.5, 1, 1.5], [m - 2.5, 2, 5, 1.5]].map((b) => rect(gold, b)).join("") + rect(blue, [m - 0.5, 2.5, 1, 0.5]); }
+  const side = Math.max(w, tall) + 2;
+  return `<svg width="${size}" height="${size}" viewBox="${(w - side) / 2} ${(tall - side) / 2} ${side} ${side}">${out}</svg>`;
+}
+
+const current = { hue: 45, acc: 250, eyes: "noir", tone: "vif", pattern: "stripes", mood: "neutre", head: "none", face: "none", neck: "none" };
+const variants = [
+  { title: "Actuel", note: "celui de l’application", draw: (s, o = {}) => cat({ ...current, hue: o.coat === "bleu" ? 240 : 45, tone: o.coat === "noir" ? "noir" : "vif", eyes: o.coat === "noir" ? "ambre" : "noir", head: o.crown ? "couronne" : "none", face: o.glasses ? "lunettes" : "none" }, s) },
+  ...Object.entries(heads).map(([id, h]) => ({ title: `${id} · ${h.name}`, note: h.note, draw: (s, o) => angular(id, s, o) })),
+];
+document.querySelector("#out").innerHTML = variants.map((v) => `<h2>${v.title} <span>· ${v.note}</span></h2><div class="row">
+  ${v.draw(144, {})}${v.draw(96, { coat: "bleu", crown: true })}${v.draw(96, { coat: "noir" })}${v.draw(96, { coat: "roux", glasses: true })}
+  <div class="msg">${v.draw(32, {})}<div><b>Minou</b>Bonjour !</div></div>
+  <div class="msg">${v.draw(32, { coat: "bleu", crown: true })}<div><b>Moka</b>Salut.</div></div>
+  ${v.draw(24, { coat: "noir" })}${v.draw(24, {})}</div>`).join("");
+</script></body></html>
