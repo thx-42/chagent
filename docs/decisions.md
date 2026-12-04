@@ -658,3 +658,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** (Teo) : la tranche 3 bis se clôt sur les clés API (D-065) et la preuve faite sur
   OpenCode. Le moteur ACP sera construit quand un abonnement réel l'attendra (règle « rien en
   avance »), en rejouant la méthode de preuve de `docs/tranches/3bis.md`.
+
+## D-068 · Tranche 4 : MCP et navigateur, choix techniques (2026-12-04)
+
+- **Qui décide** : Teo ne tranche que l'UX et l'UI ; les choix techniques sont décidés par
+  Claude et notés ici (règle ajoutée à `CLAUDE.md`, « Qui décide quoi »).
+- **Choix** : ceux du tableau « Choix techniques » de `docs/tranches/4.md` : SDK MCP officiel
+  (`@modelcontextprotocol/sdk`, MIT) pour les distants, appelés par le serveur, OAuth du protocole
+  avec jetons au coffre ; serveurs locaux et Playwright MCP (`@playwright/mcp`, Apache-2.0) dans le
+  computer par un `exec` en flux du spawner, **sous un utilisateur `mcp`** distinct d'`agent`
+  pour que l'agent ne lise ni leurs secrets (`/proc/<pid>/environ`) ni le profil du navigateur ;
+  liste blanche d'outils par agent ; `readOnlyHint` traité comme une lecture ; `find_tools`
+  au-delà de 40 outils ; copie locale du registre MCP synchronisée chaque jour.
