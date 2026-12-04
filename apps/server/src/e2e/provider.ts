@@ -11,6 +11,7 @@ export type ProviderCall = {
   path: string;
   authorization?: string;
   userAgent?: string;
+  body?: string;
 };
 
 export type FakeProvider = {
@@ -46,10 +47,10 @@ function deltaChunk(content: string): string {
   });
 }
 
-async function drain(request: IncomingMessage): Promise<void> {
-  for await (const _chunk of request) {
-    // Reading is enough: the body only selects a queued script.
-  }
+async function readBody(request: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 type Control = {
@@ -79,8 +80,9 @@ async function streamScript(
     write(response, deltaChunk(content));
   }
   if (script.blockAfter !== undefined) {
+    const released = control.released.promise;
     control.blocked.resolve();
-    await control.released.promise;
+    await released;
   }
   for (const content of script.chunks.slice(cut)) {
     write(response, deltaChunk(content));
@@ -108,11 +110,12 @@ async function handleRequest(
   const path = request.url ?? "";
   const authorization = request.headers.authorization;
   const userAgent = request.headers["user-agent"];
-  control.calls.push({
+  const call: ProviderCall = {
     path,
     ...(authorization && { authorization }),
     ...(userAgent && { userAgent }),
-  });
+  };
+  control.calls.push(call);
   if (request.method === "GET" && path.endsWith("/models")) {
     request.resume();
     response.writeHead(200, { "content-type": "application/json" });
@@ -120,7 +123,7 @@ async function handleRequest(
     return;
   }
   if (request.method === "POST" && path.endsWith("/chat/completions")) {
-    await drain(request);
+    call.body = await readBody(request);
     const script = control.scripts.shift();
     if (!script) throw new Error(`Aucun scénario prévu pour ${path}.`);
     await streamScript(response, script, control);
@@ -172,7 +175,11 @@ export async function createFakeProvider(): Promise<FakeProvider> {
           );
         }),
       ]),
-    release: () => control.released.resolve(),
+    release: () => {
+      control.released.resolve();
+      control.released = deferred();
+      control.blocked = deferred();
+    },
     close: async () => {
       control.released.resolve();
       http.closeAllConnections();

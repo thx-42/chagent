@@ -1,0 +1,100 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import {
+  type Browser,
+  type BrowserContext,
+  chromium,
+  type Page,
+} from "playwright";
+import { type RunningServer, startServer } from "../harness.ts";
+import { createFakeProvider, type FakeProvider } from "../provider.ts";
+
+const root = fileURLToPath(new URL("../../../../../", import.meta.url));
+
+/** A host name that is not a secure context, to see the HTTPS warning. */
+export const INSECURE_HOST = "chagent.test";
+
+export const API_KEY = "sk-browser-never-logged";
+
+export type World = {
+  dataDir: string;
+  browser: Browser;
+  desktop: BrowserContext;
+  page: Page;
+  fake: FakeProvider;
+  server: RunningServer;
+  /** Console errors and uncaught exceptions seen by any page. */
+  problems: string[];
+  logs: string[];
+  restart(whileDown?: () => void): Promise<void>;
+  close(): Promise<void>;
+};
+
+export async function watch(
+  context: BrowserContext,
+  problems: string[],
+): Promise<Page> {
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    // HTTP failures and cut event streams are asserted by the steps themselves.
+    if (message.text().startsWith("Failed to load resource")) return;
+    problems.push(message.text());
+  });
+  return page;
+}
+
+async function buildWeb(outDir: string): Promise<void> {
+  await promisify(execFile)(
+    "pnpm",
+    ["--filter", "@chagent/web", "exec", "vite", "build", "--outDir", outDir],
+    { cwd: root },
+  );
+}
+
+export async function createWorld(): Promise<World> {
+  const base = await mkdtemp(join(tmpdir(), "chagent-browser-"));
+  const dataDir = join(base, "data");
+  const env = { CHAGENT_WEB_DIR: join(base, "web") };
+  await buildWeb(env.CHAGENT_WEB_DIR);
+  const fake = await createFakeProvider();
+  const server = await startServer({ dataDir, env, expectLink: true });
+  const browser = await chromium.launch({
+    args: [`--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`],
+  });
+  const desktop = await browser.newContext({
+    locale: "fr-FR",
+    viewport: { width: 1440, height: 900 },
+  });
+  const problems: string[] = [];
+  const world: World = {
+    dataDir,
+    browser,
+    desktop,
+    page: await watch(desktop, problems),
+    fake,
+    server,
+    problems,
+    logs: [],
+    restart: async (whileDown) => {
+      world.logs.push(world.server.logs());
+      const { port } = world.server;
+      await world.server.stop();
+      whileDown?.();
+      world.server = await startServer({ dataDir, env, port });
+    },
+    close: async () => {
+      await browser.close();
+      await fake.close();
+      await world.server.stop();
+      await rm(base, { recursive: true, force: true });
+    },
+  };
+  return world;
+}

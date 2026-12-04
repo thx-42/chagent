@@ -27,6 +27,7 @@
     "@ai-sdk/provider": "^4.0.40",
     "@simplewebauthn/server": "~13.3.3",
     "@types/better-sqlite3": "^9.6.0",
-    "drizzle-kit": "^0.31.11"
+    "drizzle-kit": "^0.31.11",
+    "playwright": "^1.65.2"
   }
 }

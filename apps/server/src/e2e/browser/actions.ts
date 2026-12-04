@@ -1,0 +1,42 @@
+import type { Locator, Page } from "playwright";
+
+export function button(page: Page, name: string): Locator {
+  return page.getByRole("button", { name, exact: true });
+}
+
+/** Resolves once the text is on screen; the timeout is the failure. */
+export async function sees(page: Page, text: string | RegExp): Promise<void> {
+  await page.getByText(text).first().waitFor();
+}
+
+export async function gone(locator: Locator): Promise<void> {
+  await locator.first().waitFor({ state: "hidden" });
+}
+
+export async function write(page: Page, text: string): Promise<void> {
+  const composer = page.getByRole("textbox", { name: /^Écrire à / });
+  await composer.fill(text);
+  await composer.press("Enter");
+}
+
+export function conversation(page: Page): Locator {
+  return page.getByRole("region", { name: /^Messages de / });
+}
+
+export async function answered(page: Page, text: string): Promise<void> {
+  await conversation(page).getByText(text).first().waitFor();
+}
+
+/** Saves a screenshot for a human look, only when CHAGENT_SHOTS names a folder. */
+export async function shot(page: Page, name: string): Promise<void> {
+  const folder = process.env.CHAGENT_SHOTS;
+  if (folder) await page.screenshot({ path: `${folder}/${name}.png` });
+}
+
+/** A real PNG, to feed the photo inputs. */
+export async function photo(page: Page) {
+  const buffer = await page.screenshot({
+    clip: { x: 0, y: 0, width: 300, height: 200 },
+  });
+  return { name: "photo.png", mimeType: "image/png", buffer };
+}

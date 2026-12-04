@@ -12,7 +12,7 @@ export function DmThreadLinks({ dm }: { dm: Dm }) {
           <Link
             to="/w/$workspaceId/t/$threadId"
             params={{ workspaceId: dm.workspaceId, threadId: thread.id }}
-            className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-xs text-muted hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-h-[var(--touch)] items-center justify-between gap-2 rounded-md px-2 py-1 text-sm md:min-h-0 md:text-xs text-muted hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span className="truncate">{thread.title}</span>
             <UnreadBadge count={thread.unread} />

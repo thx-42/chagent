@@ -87,6 +87,7 @@ export async function startServer(input: {
   dataDir: string;
   port?: number;
   expectLink?: boolean;
+  env?: NodeJS.ProcessEnv;
 }): Promise<RunningServer> {
   const port = input.port ?? (await reservePort());
   const origin = `http://localhost:${port}`;
@@ -97,6 +98,7 @@ export async function startServer(input: {
       CHAGENT_DATA_DIR: input.dataDir,
       CHAGENT_LISTEN: `127.0.0.1:${port}`,
       CHAGENT_ORIGIN: origin,
+      ...input.env,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

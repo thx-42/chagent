@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { MembersList } from "./members-list.tsx";
 
 const linkClass =
-  "block truncate rounded-md px-2 py-1.5 text-sm hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "flex min-h-[var(--touch)] items-center rounded-md px-2 py-1.5 text-sm hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 const selectClass =
   "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -64,7 +64,7 @@ export function RoomsView({
                         params={{ workspaceId, threadId: thread.id }}
                         className={linkClass}
                       >
-                        {thread.title}
+                        <span className="truncate">{thread.title}</span>
                       </Link>
                     </li>
                   ))}

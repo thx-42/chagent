@@ -221,3 +221,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-026 · Photos de profil : type lu dans les octets avec `file-type` (2026-12-04)
 - **Décision** : `file-type` (MIT) vérifie que les octets sont bien un PNG, JPEG ou WebP ; le
   recadrage et la réduction se font dans le navigateur, le serveur limite à 512 Ko.
+
+## D-027 · `playwright` pour vérifier le parcours dans un vrai navigateur (2026-12-04)
+- **Contexte** : Teo attend que la tranche soit vérifiée par des tests, pas à la main ; l'essai
+  navigateur (T12) était un script jetable.
+- **Décision** : `playwright` (Apache-2.0, dépendance de développement du serveur), piloté par
+  Vitest, avec l'authentificateur virtuel de Chromium. Commande séparée `pnpm test:browser`, hors
+  de `pnpm check` : il compile le front et lance un navigateur (machine à 8 Go).
+- **Limite** : Chromium seulement ; ni Safari, ni iPhone réel, ni vraie clé d'API.
