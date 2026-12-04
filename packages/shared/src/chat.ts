@@ -1,8 +1,14 @@
 import { z } from "zod";
 import { cardSchema } from "./card.ts";
+import { lineSchema } from "./text.ts";
 
 export const threadTitleSchema = z.strictObject({
-  title: z.string().trim().min(1).max(120),
+  title: lineSchema(1, 120),
+});
+
+/** A thread opened by `/new`; without a title it is numbered. */
+export const newThreadSchema = z.strictObject({
+  title: lineSchema(1, 120).optional(),
 });
 
 const messageBodySchema = z

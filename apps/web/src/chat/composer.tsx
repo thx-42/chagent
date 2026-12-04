@@ -6,11 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Attachments } from "./attachments.tsx";
 import { ChoicePicker } from "./choice-picker.tsx";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
-import { localCommand } from "./mention-trigger.ts";
+import { localCommand, newThreadCommand } from "./mention-trigger.ts";
 import { type Send, useDraft } from "./use-draft.ts";
 
 function placeholder(
@@ -31,6 +32,7 @@ export function Composer({
   onSkip,
   suggest,
   onCommand,
+  onNewThread,
 }: {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
@@ -46,13 +48,14 @@ export function Composer({
   suggest?: SuggestSource | undefined;
   /** /usage and /stats, answered by chagent itself (D-050). */
   onCommand?: ((command: "usage" | "stats") => void) | undefined;
+  /** `/new`; absent where no thread can be opened. */
+  onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
 }) {
   const draft = useDraft(choices, onSend);
-  const { field, setCaret, mention, submit } = useInput(
-    draft,
-    suggest,
+  const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
-  );
+    onNewThread,
+  });
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
       void draft.files.attach(files, onAttach, draft.setError);
@@ -194,7 +197,10 @@ function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
 function useInput(
   draft: ReturnType<typeof useDraft>,
   suggest: SuggestSource | undefined,
-  onCommand: ((command: "usage" | "stats") => void) | undefined,
+  {
+    onCommand,
+    onNewThread,
+  }: Pick<Parameters<typeof Composer>[0], "onCommand" | "onNewThread">,
 ) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState(0);
@@ -211,7 +217,26 @@ function useInput(
       );
     },
   });
+  /** The typed command stays until the thread exists. */
+  async function open(title: string | undefined): Promise<void> {
+    draft.setError(undefined);
+    try {
+      await onNewThread?.(title);
+      draft.setText("");
+    } catch (failure) {
+      draft.setError(
+        failure instanceof ApiError
+          ? failure.message
+          : "Le fil n’a pas pu être créé. Réessayez.",
+      );
+    }
+  }
   function submit(): void {
+    const created = newThreadCommand(draft.text);
+    if (created && onNewThread) {
+      void open(created.title);
+      return;
+    }
     const command = localCommand(draft.text);
     if (command && onCommand) {
       onCommand(command);

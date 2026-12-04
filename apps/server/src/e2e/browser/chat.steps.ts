@@ -89,6 +89,10 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   await shot(page, "05-ter-fil");
 
   await room(page).click();
+  await write(page, "/new Courses de <samedi>");
+  await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
+
+  await room(page).click();
   await onMessage(page, "Prépare le Japon.", "Supprimer");
   await button(page, "Supprimer").click();
   await gone(conversation(page).getByText("Prépare le Japon."));

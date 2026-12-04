@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
@@ -93,7 +94,9 @@ function ComposerArea({
   onAttach,
   suggest,
   threadId,
+  onNewThread,
 }: {
+  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
   state: ThreadState;
   threadId: string;
   members: readonly SidebarMember[];
@@ -146,6 +149,7 @@ function ComposerArea({
         onAttach={onAttach}
         suggest={suggest}
         onCommand={setInsight}
+        onNewThread={onNewThread}
       />
     </>
   );
@@ -234,6 +238,7 @@ export function Conversation({
     [files],
   );
   const state = thread.state;
+  const enter = useEnterThread(workspaceId);
   const { scrollRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const column = (
@@ -288,6 +293,11 @@ export function Conversation({
           onAttach={skippable ? upload : undefined}
           suggest={{ workspaceId, members, files: files ?? [] }}
           threadId={threadId}
+          onNewThread={
+            skippable
+              ? async (name) => enter((await newThread(threadId, name)).id)
+              : undefined
+          }
         />
       )}
     </section>

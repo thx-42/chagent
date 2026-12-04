@@ -1,4 +1,4 @@
-import type { Thread } from "@chagent/shared";
+import { oneLine, type Thread } from "@chagent/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -28,25 +28,24 @@ function messageFor(db: Database, userId: string, messageId: string) {
 
 function titleOf(body: string): string {
   // No final punctuation: the title is read inside other sentences.
-  const line = body
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/[.…:;,]+$/, "");
+  const line = oneLine(body).replace(/[.…:;,]+$/, "");
   if (line === "") return "Fil";
   return line.length > titleMax ? `${line.slice(0, titleMax - 1)}…` : line;
 }
 
-/** A new thread of the same channel, coming from one message. */
+type Origin = { parentMessageId: string; forked: boolean };
+
+/** A new thread in the channel of an existing conversation. */
 function insertThread(
   db: Database,
-  source: typeof message.$inferSelect,
-  input: { memberId: string; title: string; forked: boolean },
+  sourceThreadId: string,
+  input: { memberId: string; title: string; origin?: Origin },
 ): Thread {
   const place = db
     .select({ channelId: thread.channelId, workspaceId: channel.workspaceId })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(eq(thread.id, source.threadId))
+    .where(eq(thread.id, sourceThreadId))
     .get();
   if (!place) throw new AppError("NOT_FOUND", "Fil introuvable.");
   const id = newId();
@@ -57,9 +56,10 @@ function insertThread(
         id,
         channelId: place.channelId,
         title: input.title,
-        parentThreadId: source.threadId,
-        parentMessageId: source.id,
-        forked: input.forked,
+        ...(input.origin && {
+          parentThreadId: sourceThreadId,
+          ...input.origin,
+        }),
         createdByMemberId: input.memberId,
         createdAt,
       })
@@ -76,6 +76,41 @@ function insertThread(
   return { id, title: input.title, createdAt: createdAt.toISOString() };
 }
 
+const numbered = /^Nouveau fil (\d{1,9})$/;
+
+/** « Nouveau fil N », after the highest number of the channel. */
+function nextTitle(db: Database, threadId: string): string {
+  const here = db
+    .select({ channelId: thread.channelId })
+    .from(thread)
+    .where(eq(thread.id, threadId))
+    .get();
+  const titles = db
+    .select({ title: thread.title })
+    .from(thread)
+    .where(eq(thread.channelId, here?.channelId ?? ""))
+    .all();
+  const highest = titles.reduce(
+    (max, row) => Math.max(max, Number(numbered.exec(row.title)?.[1] ?? 0)),
+    0,
+  );
+  return `Nouveau fil ${highest + 1}`;
+}
+
+/** `/new`: an empty thread beside the conversation being read. */
+export function newThread(
+  db: Database,
+  userId: string,
+  threadId: string,
+  title: string | undefined,
+): Thread {
+  const member = threadMember(db, userId, threadId);
+  return insertThread(db, threadId, {
+    memberId: member.id,
+    title: title ?? nextTitle(db, threadId),
+  });
+}
+
 /** An empty thread under a message; nothing runs until someone writes. */
 export function openThread(
   db: Database,
@@ -83,10 +118,10 @@ export function openThread(
   messageId: string,
 ): Thread {
   const { row, member } = messageFor(db, userId, messageId);
-  return insertThread(db, row, {
+  return insertThread(db, row.threadId, {
     memberId: member.id,
     title: titleOf(row.bodyMd),
-    forked: false,
+    origin: { parentMessageId: row.id, forked: false },
   });
 }
 
@@ -109,10 +144,10 @@ export function forkMessage(
   const bodyMd = input.bodyMd ?? row.bodyMd;
   const mentions = readMentions(row.mentions);
   const agents = mentionedAgents(db, member.workspaceId, mentions);
-  const forked = insertThread(db, row, {
+  const forked = insertThread(db, row.threadId, {
     memberId: member.id,
     title: titleOf(bodyMd),
-    forked: true,
+    origin: { parentMessageId: row.id, forked: true },
   });
   const posted = postMessage(db, {
     threadId: forked.id,

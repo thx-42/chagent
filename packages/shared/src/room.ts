@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { lineSchema } from "./text.ts";
 
 /** A room's or a category's own name; its identifier is a UUID, never the name. */
-export const roomNameSchema = z.string().trim().min(1).max(64);
+export const roomNameSchema = lineSchema(1, 64);
 
 export const createRoomSchema = z.strictObject({
   name: roomNameSchema,
@@ -20,7 +21,7 @@ export const renameSchema = z.strictObject({ name: roomNameSchema });
 export const editRoomSchema = z.strictObject({
   name: roomNameSchema,
   /** Shown under the room's name; unchanged when absent. */
-  description: z.string().trim().max(300).optional(),
+  description: lineSchema(0, 300).optional(),
 });
 
 /** Into a category (or none), before a sibling, or last. */

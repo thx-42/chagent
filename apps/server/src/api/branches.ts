@@ -1,9 +1,14 @@
-import { forkMessageSchema, threadTitleSchema } from "@chagent/shared";
+import {
+  forkMessageSchema,
+  newThreadSchema,
+  threadTitleSchema,
+} from "@chagent/shared";
 import { Hono } from "hono";
 import {
   deleteMessage,
   deleteThread,
   forkMessage,
+  newThread,
   openThread,
   renameThread,
 } from "../chat/branch.ts";
@@ -21,6 +26,13 @@ export function branchRoutes(db: Database, runs: RunService) {
       const opened = openThread(db, userId, context.req.param("id"));
       runs.signals.notify(threadContext(db, opened.id).workspace.id);
       return context.json(opened, 201);
+    })
+    .post("/threads/:id/new", jsonBody(newThreadSchema), (context) => {
+      const { userId } = context.var;
+      const { title } = context.req.valid("json");
+      const created = newThread(db, userId, context.req.param("id"), title);
+      runs.signals.notify(threadContext(db, created.id).workspace.id);
+      return context.json(created, 201);
     })
     .post("/messages/:id/fork", jsonBody(forkMessageSchema), (context) => {
       const forked = forkMessage(db, runs, {

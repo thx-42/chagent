@@ -542,3 +542,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Contexte** : `randomUUIDv7` de Node n'ordonne pas deux identifiants d'une même milliseconde,
   alors que les messages sont triés par identifiant.
 - **Choix** : `uuid` (MIT), dont `v7()` reste croissant dans le processus.
+
+## D-058 · `/new` et nettoyage des noms (2026-12-04, tranche 3)
+
+- **`/new [nom]`** (Teo) : fil vide dans le salon (ou message privé) lu, sans message d'origine,
+  exception à D-056 ; sans nom, « Nouveau fil N » après le plus grand numéro du salon.
+- **Noms** (fils, salons, catégories, descriptions) : ramenés à une ligne visible (ni saut de
+  ligne, ni contrôle, ni caractère invisible) avant le contrôle de longueur, car ils entrent aussi
+  dans les consignes de l'agent. SQL : requêtes paramétrées par Drizzle ; affichage : React échappe.

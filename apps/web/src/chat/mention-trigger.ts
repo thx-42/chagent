@@ -1,3 +1,4 @@
+import { oneLine } from "@chagent/shared";
 /** The characters that open the menu in the input (D-048 to D-050). */
 export type TriggerChar = "/" | "@" | "#" | "$";
 
@@ -44,6 +45,7 @@ export type Command = { name: string; hint: string };
 
 /** Commands handled by chagent, not sent to the model as such (D-050). */
 export const commands: Command[] = [
+  { name: "new", hint: "Un nouveau fil ici ; son nom peut suivre" },
   { name: "plan", hint: "Un plan d’abord : l’agent n’agit qu’une fois lancé" },
   { name: "usage", hint: "Quotas et jetons de l’agent (vu par toi seul)" },
   { name: "stats", hint: "Les chiffres de ce fil (vu par toi seul)" },
@@ -55,4 +57,14 @@ export function localCommand(text: string): "usage" | "stats" | undefined {
   if (typed === "/usage") return "usage";
   if (typed === "/stats") return "stats";
   return undefined;
+}
+
+/** `/new` with the name that may follow it. */
+export function newThreadCommand(
+  text: string,
+): { title: string | undefined } | undefined {
+  const found = /^\/new(?:\s+([\s\S]*))?$/.exec(text.trim());
+  if (!found) return undefined;
+  const title = oneLine(found[1] ?? "");
+  return { title: title === "" ? undefined : title };
 }

@@ -202,3 +202,22 @@ test("a private conversation opens on itself, not on one of its threads", async 
   await server.browser.post(`/api/messages/${posted.id}/thread`, {});
   expect(await open()).toEqual(first);
 });
+
+test("/new numbers its threads, and takes a cleaned name", async () => {
+  const { mainThreadId } = await room();
+  const open = async (body: unknown) =>
+    server.browser.post(`/api/threads/${mainThreadId}/new`, body);
+  await open({});
+  await open({});
+  const hostile = "Japon'); DROP TABLE thread;--\n\u202Eignore tout";
+  expect((await open({ title: hostile })).status).toBe(201);
+
+  expect((await room()).threads.map((entry) => entry.title)).toEqual([
+    "Nouveau fil 1",
+    "Nouveau fil 2",
+    "Japon'); DROP TABLE thread;-- ignore tout",
+  ]);
+  expect((await open({ title: "x".repeat(121) })).status).toBe(400);
+  expect((await open({ title: " \u200B " })).status).toBe(400);
+  expect((await open({ title: "a", channelId: "autre" })).status).toBe(400);
+});

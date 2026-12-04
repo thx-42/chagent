@@ -1,9 +1,18 @@
-import { forkMessageSchema, threadSchema } from "@chagent/shared";
+import {
+  forkMessageSchema,
+  newThreadSchema,
+  threadSchema,
+} from "@chagent/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, apiVoid } from "../lib/api.ts";
 
 const encoded = encodeURIComponent;
+
+export const newThread = (threadId: string, title?: string) =>
+  api(`/api/threads/${encoded(threadId)}/new`, threadSchema, {
+    body: newThreadSchema.parse(title === undefined ? {} : { title }),
+  });
 
 export const openThread = (messageId: string) =>
   api(`/api/messages/${encoded(messageId)}/thread`, threadSchema, {

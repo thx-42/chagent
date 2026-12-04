@@ -8,6 +8,7 @@ import {
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { lineSchema } from "./text.ts";
 
 export const createAgentSchema = z.strictObject({
   handle: handleSchema,
@@ -72,7 +73,7 @@ export const roomCategorySchema = z.object({
 
 /** A new category, with the rooms moved into it. */
 export const createRoomCategorySchema = z.strictObject({
-  name: z.string().trim().min(1).max(64),
+  name: lineSchema(1, 64),
   roomIds: z.array(z.string()).max(200),
 });
 

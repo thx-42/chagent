@@ -1,6 +1,11 @@
 import type { Upload } from "@chagent/shared";
 import { expect, test } from "vitest";
-import { applyToken, findTrigger, localCommand } from "./mention-trigger.ts";
+import {
+  applyToken,
+  findTrigger,
+  localCommand,
+  newThreadCommand,
+} from "./mention-trigger.ts";
 import { mentionsOf } from "./use-draft.ts";
 
 test("le mot sous le curseur ouvre le menu, la commande seulement au début", () => {
@@ -51,4 +56,13 @@ test("/usage et /stats seuls restent dans chagent", () => {
   expect(localCommand(" /usage ")).toBe("usage");
   expect(localCommand("/stats")).toBe("stats");
   expect(localCommand("/plan range le garage")).toBeUndefined();
+});
+
+test("reads /new and the name that follows", () => {
+  expect(newThreadCommand("/new ")).toEqual({ title: undefined });
+  expect(newThreadCommand("/new Voyage au\nJapon")).toEqual({
+    title: "Voyage au Japon",
+  });
+  expect(newThreadCommand("/newsletter")).toBeUndefined();
+  expect(newThreadCommand("voir /new")).toBeUndefined();
 });
