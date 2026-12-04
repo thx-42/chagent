@@ -421,3 +421,44 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   serveur, `QUESTION_REQUIRED`, et pas de × dans l'écran de naissance).
 - En route : fermer les paramètres renvoie à la dernière page visitée hors d'eux, plutôt qu'à
   l'historique du navigateur, qu'une sortie refusée pouvait laisser pointer sur les paramètres.
+
+## D-047 · Interfaces générées : A2UI et HTML isolé, sans le runtime de CopilotKit (2026-12-04, tranche 3)
+
+- **Demande** (Teo) : faire comme Open Intelligent UI (CopilotKit) pour qu'un agent montre de
+  belles interfaces quand il a des questions, veut démontrer quelque chose ou propose une
+  interface réactive.
+- **Choix** : on reprend ses deux mécanismes, pas son code. `show_ui` : composants **A2UI 1.0**
+  (standard de Google) rendus par **`@a2ui/react` et `@a2ui/web_core`** (Apache-2.0), habillés
+  par nos jetons ; un bouton d'action renvoie à l'agent l'action et les données du formulaire.
+  `show_html` : HTML généré dans une iframe `sandbox="allow-scripts"` sans même origine, CSP
+  sans réseau (scripts de cdn.jsdelivr.net seulement), pont `chagent.send(texte)` limité.
+- **Pourquoi pas CopilotKit** : son rendu exige son runtime (AG-UI, provider, middleware) et un
+  agent qui passe par lui ; nos trois moteurs (clé API, Codex, Claude) passent par nos outils.
+  A2UI est le format sur lequel CopilotKit s'appuie lui-même.
+- **Coût** : `@a2ui/web_core` amène Lit, `@preact/signals-core` et zod 3 dans le front.
+
+## D-048 · Mentionner un agent le réveille (2026-12-04, tranche 3)
+
+- **Choix** (Teo) : `@handle` dans un message réveille l'agent mentionné, qui répond dans le
+  fil. Plusieurs agents mentionnés répondent l'un après l'autre (un tour à la fois par fil).
+  Sans mention d'agent, l'agent principal du salon répond comme avant. Un agent ne réveille
+  pas un autre agent (pas de boucle) ; un humain mentionné est mis en évidence.
+- Les mentions (`@`, `#`, `$`) partent à part du texte, avec leurs identifiants, vérifiés par
+  le serveur : le texte seul ne suffit pas à désigner un fichier ou un membre.
+
+## D-049 · Skills au format Agent Skills (2026-12-04, tranche 3)
+
+- **Choix** : une skill est un dossier `data/workspaces/<ws>/skills/<nom>/SKILL.md` (en-tête
+  YAML `name`, `description`, corps en Markdown), le format ouvert d'Anthropic, lisible par
+  d'autres outils. Paramètres › Skills pour les écrire. L'agent voit la liste (nom et
+  description) et charge le corps par `use_skill` ; `$nom` le lui impose pour un tour.
+- Avancé depuis la tranche « mémoire, skills » parce que `$` en a besoin ; le reste (skills
+  écrites par les agents, fichiers annexes, partage) reste pour plus tard.
+
+## D-050 · Commandes `/` (2026-12-04, tranche 3)
+
+- **Choix** : `/plan <demande>` : l'agent répond par un plan, sans ses outils qui agissent
+  (`bash`, `write_file`), et le présente avec un bouton « Lancer » ; `/usage` : quotas du
+  fournisseur de l'agent et jetons consommés ; `/stats` : chiffres du fil (messages, tours,
+  jetons, actions, durée). `/usage` et `/stats` sont calculés par le serveur, ne passent pas par
+  le modèle et ne sont vus que par celui qui les tape.
