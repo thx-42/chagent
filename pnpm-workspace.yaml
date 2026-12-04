@@ -4,3 +4,7 @@ packages:
 allowBuilds:
   esbuild: true
   lefthook: true
+  # dockerode natives, unused with a local Docker socket
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
