@@ -19,6 +19,11 @@ export const mcpServerListSchema = z.object({
 });
 
 /** Where to send the human; null when nothing was needed from them. */
+/** `messageId`: the chat card the sign-in starts from, to return to it. */
+export const startConnectSchema = z.strictObject({
+  messageId: z.string().min(1).max(100).optional(),
+});
+
 export const mcpConnectSchema = z.object({ url: z.string().nullable() });
 
 /** "Test the connection" of a remote server before adding it. */

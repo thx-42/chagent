@@ -261,7 +261,7 @@ export function Conversation({
                 members={members}
                 onRetry={(runId) => runAction(() => thread.retry(runId))}
                 onRefetch={() => void thread.refetch()}
-                cards={{ onApplied }}
+                cards={{ onApplied, workspaceId }}
               />
             </MessageActionsContext.Provider>
           </FilesContext.Provider>

@@ -54,7 +54,10 @@
     "questionMalformed": "Question mal formée : {{detail}}",
     "noAnswer": "L’humain n’a pas répondu ; continue sans sa réponse.",
     "noResult": "L’action n’a rendu aucun résultat.",
-    "noToolFound": "Aucun outil ne correspond. Essaie d’autres mots (serveurs disponibles : {{servers}})."
+    "noToolFound": "Aucun outil ne correspond. Essaie d’autres mots (serveurs disponibles : {{servers}}).",
+    "mcpRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_mcp_server`.\n{{problem}}",
+    "mcpOneSource": "Donne exactement une source : `official`, `remote` ou `local`.",
+    "mcpNoReference": "Aucune référence `{{vault:…}}` ni double accolade : les secrets sont saisis par l’humain sur la carte."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -93,7 +96,17 @@
     "findTools": "Cherche, par mots-clés, parmi les outils de tes serveurs MCP (trop nombreux pour être listés). Rend leur nom, leur description et leurs arguments.",
     "callFoundTool": "Appelle un outil trouvé avec `find_tools`, par son nom et avec ses arguments.",
     "images_one": "L’outil a aussi renvoyé {{count}} image.",
-    "images_other": "L’outil a aussi renvoyé {{count}} images."
+    "images_other": "L’outil a aussi renvoyé {{count}} images.",
+    "proposeMcp": "Propose d’ajouter un serveur MCP (un accès à un service), déjà configuré, sur une carte sous ton message. L’humain y tape ses secrets, choisit les agents et valide. Donne une seule source : `official` (notre catalogue, à préférer), `remote` (adresse d’un serveur distant) ou `local` (commande lancée dans un computer).",
+    "mcp": {
+      "title": "Nom du service, affiché à l’humain",
+      "reason": "Pourquoi tu le proposes, en une phrase",
+      "official": "Identifiant dans le catalogue : rien d’autre à configurer",
+      "remote": "Serveur distant hors catalogue, d’après sa documentation",
+      "auth": "oauth : connexion sur la page du service ; header : clé ou jeton envoyé dans un en-tête (décris-le dans `header`) ; none : serveur ouvert",
+      "local": "Serveur local hors catalogue : sa commande (par exemple `npx -y paquet`) et les variables d’environnement que l’humain devra remplir",
+      "guide": "Étapes courtes en Markdown pour obtenir les valeurs demandées, avec les liens directs"
+    }
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -129,8 +142,10 @@
       "uiAnswer": "{{shown}} L’humain y a envoyé « {{action}} ».",
       "htmlSent_one": "{{shown}} Elle a envoyé {{count}} message.",
       "htmlSent_many": "{{shown}} Elle a envoyé {{count}} messages.",
-      "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages."
-    }
+      "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages.",
+      "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}})."
+    },
+    "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai."
   },
   "prompt": {
     "dm": "message privé",

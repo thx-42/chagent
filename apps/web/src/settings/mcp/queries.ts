@@ -54,13 +54,21 @@ export function useSetMcpAccess(workspaceId: string) {
   });
 }
 
-/** Sends the human to the service's authorization page, when needed. */
-export function useConnectServer(workspaceId: string) {
+/** The member ids of every agent: a server added here is theirs by default. */
+export function useAllAgents(workspaceId: string): string[] {
+  return useMcpAccess(workspaceId).data?.map((agent) => agent.memberId) ?? [];
+}
+
+/**
+ * Sends the human to the service's authorization page, when needed; from a
+ * chat card, `messageId` brings them back to it.
+ */
+export function useConnectServer(workspaceId: string, messageId?: string) {
   const reload = useReloadMcp(workspaceId);
   return useMutation({
     mutationFn: (name: string) =>
       api(serverPath(workspaceId, name, "/connect"), mcpConnectSchema, {
-        body: {},
+        body: messageId ? { messageId } : {},
       }),
     onSuccess: async ({ url }) => {
       if (url) window.location.assign(url);

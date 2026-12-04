@@ -8,15 +8,15 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { activate } from "../mcp/activate.ts";
+import type { CardDeps } from "../mcp/card-flow.ts";
 import { browserServer, grantBrowserToAll } from "../mcp/grants.ts";
 import { officialServers, officials } from "../mcp/officials.ts";
 import { registryDraft } from "../mcp/registry-draft.ts";
 import { addServers, listServers } from "../mcp/store.ts";
-import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-type Vault = ReturnType<typeof createVault>;
 type CatalogContext = Context<SessionEnv>;
 
 const draftNameSchema = z.string().min(1).max(300);
@@ -41,19 +41,20 @@ function listOfficials(db: Database, context: CatalogContext) {
       officials: officials.map((official) => ({
         id: official.id,
         title: official.title,
+        category: official.category,
         needs: official.needs,
-        added: official.servers.every((name) => taken.has(name)),
+        added: official.servers.every(({ name }) => taken.has(name)),
       })),
     }),
   );
 }
 
 async function addOfficial(
-  db: Database,
-  vault: Vault,
+  deps: CardDeps,
   context: CatalogContext,
   input: AddOfficial,
 ) {
+  const { db, vault } = deps;
   const workspaceId = memberWorkspace(db, context);
   const id = requiredParam(context, "id");
   const taken = new Set(listServers(db, workspaceId).map((s) => s.name));
@@ -64,6 +65,9 @@ async function addOfficial(
   // The browser comes ticked for the agents that have a computer.
   if (servers.some((server) => server.name === browserServer)) {
     await grantBrowserToAll(db, workspaceId);
+  }
+  if (input.agents) {
+    await activate(deps, { workspaceId, servers, agents: input.agents });
   }
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }
@@ -77,7 +81,8 @@ function draft(db: Database, context: CatalogContext) {
   return context.json(registryDraft(db, parsed.data));
 }
 
-export function mcpCatalogRoutes(db: Database, vault: Vault) {
+export function mcpCatalogRoutes(deps: CardDeps) {
+  const { db } = deps;
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/mcp-officials", (context) =>
       listOfficials(db, context),
@@ -85,7 +90,7 @@ export function mcpCatalogRoutes(db: Database, vault: Vault) {
     .post(
       "/workspaces/:ws/mcp-officials/:id",
       jsonBody(addOfficialSchema),
-      (context) => addOfficial(db, vault, context, context.req.valid("json")),
+      (context) => addOfficial(deps, context, context.req.valid("json")),
     )
     .get("/workspaces/:ws/mcp-registry-draft", (context) => draft(db, context));
 }

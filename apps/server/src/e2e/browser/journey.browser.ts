@@ -33,6 +33,8 @@ function mcpSteps(world: () => World): void {
   test("slice 4, 4. imported block", () => mcp.importsABlock(world()));
   test("slice 4, 5-6. the agent uses a lent server", () =>
     mcp.lendsAServerToTheAgent(world()));
+  test("slice 4: accepts a server the agent proposes", () =>
+    mcp.acceptsAProposedServer(world()));
 }
 
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */

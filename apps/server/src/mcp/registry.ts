@@ -7,7 +7,8 @@ import type { Database } from "../db/database.ts";
 import { mcpRegistry } from "../db/mcp-schema.ts";
 
 const pageLimit = 100;
-const maxPages = 200;
+/** A guard against a looping cursor, well above the registry’s size. */
+const maxPages = 2000;
 const syncEveryMs = 24 * 60 * 60 * 1000;
 const defaultSearchLimit = 30;
 
@@ -142,7 +143,7 @@ async function collectRows(
     if (!cursor) break;
   }
   // Truncating here would delete entries we simply did not read.
-  if (cursor) throw new Error("MCP registry has more than 200 pages");
+  if (cursor) throw new Error(`MCP registry has more than ${maxPages} pages`);
   return rows;
 }
 

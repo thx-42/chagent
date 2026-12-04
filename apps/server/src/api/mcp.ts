@@ -13,7 +13,9 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { activate } from "../mcp/activate.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
+import type { CardDeps } from "../mcp/card-flow.ts";
 import { parseMcpImport } from "../mcp/import.ts";
 import {
   countRegistry,
@@ -49,23 +51,25 @@ function list(db: Database, vault: Vault, context: McpContext) {
   return context.json(mcpServerListSchema.parse({ servers }));
 }
 
-function create(
-  db: Database,
-  vault: Vault,
+async function create(
+  deps: CardDeps,
   context: McpContext,
   input: CreateMcpServer,
 ) {
+  const { db, vault } = deps;
   const workspaceId = memberWorkspace(db, context);
-  const servers = addServers(db, vault, workspaceId, [input]);
+  const { agents, ...server } = input;
+  const servers = addServers(db, vault, workspaceId, [server]);
+  if (agents) await activate(deps, { workspaceId, servers, agents });
   return context.json(mcpServerSchema.parse(servers[0]), 201);
 }
 
-function importServers(
-  db: Database,
-  vault: Vault,
+async function importServers(
+  deps: CardDeps,
   context: McpContext,
   input: ImportMcpServers,
 ) {
+  const { db, vault } = deps;
   const workspaceId = memberWorkspace(db, context);
   const taken = new Set(listServers(db, workspaceId).map((s) => s.name));
   const wanted = input.names && new Set(input.names);
@@ -77,6 +81,8 @@ function importServers(
       (server) => !wanted || wanted.has(server.name),
     ),
   );
+  const { agents } = input;
+  if (agents) await activate(deps, { workspaceId, servers, agents });
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }
 
@@ -128,18 +134,19 @@ async function remove(
   return context.body(null, 204);
 }
 
-export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
+export function mcpRoutes(deps: CardDeps) {
+  const { db, vault, mcp } = deps;
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/mcp-servers", (context) => list(db, vault, context))
     .post(
       "/workspaces/:ws/mcp-servers",
       jsonBody(createMcpServerSchema),
-      (context) => create(db, vault, context, context.req.valid("json")),
+      (context) => create(deps, context, context.req.valid("json")),
     )
     .post(
       "/workspaces/:ws/mcp-servers/import",
       jsonBody(importMcpServersSchema),
-      (context) => importServers(db, vault, context, context.req.valid("json")),
+      (context) => importServers(deps, context, context.req.valid("json")),
     )
     .post(
       "/workspaces/:ws/mcp-servers/import/preview",
@@ -152,6 +159,6 @@ export function mcpRoutes(db: Database, vault: Vault, mcp?: McpAccess) {
     .get("/workspaces/:ws/mcp-registry", (context) =>
       searchCatalog(db, context),
     )
-    .route("/", mcpConnectRoutes(db, vault, mcp))
-    .route("/", mcpCatalogRoutes(db, vault));
+    .route("/", mcpConnectRoutes(deps))
+    .route("/", mcpCatalogRoutes(deps));
 }

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
 import { errorText } from "../errors.ts";
 import { useImportMcpServers, usePreviewMcpImport } from "./form-queries.ts";
+import { useAllAgents } from "./queries.ts";
 
 const textClass =
   "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -98,6 +99,7 @@ export function ImportTab({ workspaceId }: { workspaceId: string }) {
   const [imported, setImported] = useState<number>();
   const preview = usePreviewMcpImport(workspaceId);
   const save = useImportMcpServers(workspaceId);
+  const agents = useAllAgents(workspaceId);
   const error = preview.error ?? save.error;
 
   function analyze() {
@@ -117,7 +119,7 @@ export function ImportTab({ workspaceId }: { workspaceId: string }) {
 
   function importSelection() {
     save.mutate(
-      { text, names: selected },
+      { text, names: selected, agents },
       {
         onSuccess: (data) => {
           setText("");

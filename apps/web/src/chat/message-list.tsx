@@ -58,9 +58,12 @@ export function Markdown({
 
 type Retry = (runId: string) => Promise<void>;
 
-export type CardActions = Pick<CardContext, "onApplied">;
+export type CardActions = Pick<CardContext, "onApplied" | "workspaceId">;
 
-const noCards: CardActions = { onApplied: () => undefined };
+const noCards: CardActions = {
+  onApplied: () => undefined,
+  workspaceId: undefined,
+};
 
 function RunMessage({
   run,
@@ -133,6 +136,7 @@ function MessageRow({
               context={{
                 ...cards,
                 agentId: member?.agentId,
+                authorMemberId: message.authorMemberId,
                 currentHandle: member?.handle ?? "",
                 messageId: message.id,
               }}

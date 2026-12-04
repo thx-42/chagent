@@ -10,7 +10,7 @@ import {
   isFormReady,
 } from "./custom-form.ts";
 import { useCreateMcpServer, useTestMcp } from "./form-queries.ts";
-import { useCheckServer } from "./queries.ts";
+import { useAllAgents, useConnectServer } from "./queries.ts";
 
 /** The state and requests of the "Personnalisé" form. */
 export function useCustomServerForm(
@@ -24,7 +24,8 @@ export function useCustomServerForm(
   const [problem, setProblem] = useState<string>();
   const create = useCreateMcpServer(workspaceId);
   const test = useTestMcp(workspaceId);
-  const check = useCheckServer(workspaceId);
+  const connect = useConnectServer(workspaceId);
+  const agents = useAllAgents(workspaceId);
   const [added, setAdded] = useState<string>();
   const change = (next: Partial<CustomFormState>) => {
     test.reset();
@@ -45,12 +46,10 @@ export function useCustomServerForm(
       return;
     }
     create.mutate(
-      { name, title: form.title.trim(), config: parsed.data },
+      { name, title: form.title.trim(), config: parsed.data, agents },
       {
         onSuccess: (server) => {
-          if (form.kind === "remote" && form.auth !== "oauth") {
-            check.mutate(server.name);
-          }
+          if (oauth) connect.mutate(server.name);
           // Nothing typed stays on screen, secrets least of all.
           setForm(draftToForm(undefined));
           setFieldValues({});
@@ -82,7 +81,7 @@ export function useCustomServerForm(
     ready,
     oauth,
     problem,
-    error: create.error ?? test.error,
+    error: create.error ?? test.error ?? connect.error,
     create,
     test,
     submit,

@@ -22,6 +22,8 @@ type Pending = {
   workspaceId: string;
   serverName: string;
   userId: string;
+  /** The chat card the sign-in was started from, to go back to it. */
+  messageId?: string | undefined;
   expiresAt: number;
 };
 
@@ -96,7 +98,7 @@ function prune(pending: Map<string, Pending>): void {
  */
 async function start(
   context: Context,
-  input: { workspaceId: string; serverName: string; userId: string },
+  input: Omit<Pending, "flow" | "expiresAt">,
 ): Promise<{ url: string | null }> {
   prune(context.pending);
   const flow: OAuthFlow = { state: randomBytes(24).toString("base64url") };

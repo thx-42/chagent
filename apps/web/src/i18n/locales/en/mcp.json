@@ -10,27 +10,23 @@
   "servers": {
     "title": "Connected servers",
     "empty": "No server yet. Add an access for your agents to use.",
-    "name": "Server",
-    "type": "Type",
-    "state": "State",
-    "tools": "Tools",
-    "agents": "Agents",
-    "action": "Action",
-    "remote": "Remote",
-    "local": "Local",
     "states": {
       "connected": "Connected",
       "connect": "To connect",
-      "error": "To reconnect",
-      "unchecked": "Not used yet"
+      "error": "Not answering",
+      "unchecked": "Tools not read yet"
     },
-    "manage": "Manage",
     "connect": "Connect",
     "reconnect": "Reconnect",
-    "check": "Check",
     "remove": "Remove",
     "removeConfirm": "Remove “{{server}}”? Its agents will no longer be able to use it.",
-    "noTools": "Tools not read yet."
+    "help": "Tick the agents that may use each server. You can also ask an agent to add one: it prepares it, you accept in the conversation.",
+    "refresh": "Read tools again",
+    "reading": "Reading…",
+    "toolCount_one": "{{count}} tool",
+    "toolCount_other": "{{count}} tools",
+    "remote": "Remote",
+    "local": "Local"
   },
   "add": {
     "title": "Add a server",
@@ -41,18 +37,11 @@
     }
   },
   "access": {
-    "title": "Access per agent",
-    "empty": "Add a server to give it to an agent.",
-    "agent": "Agent",
     "give": "Give {{server}} to {{agent}}",
     "needsComputer": "This server runs in a computer: give this agent a computer first.",
     "tools": "Tools",
     "toolsTitle": "{{server}} · {{agent}}’s tools",
-    "noTools": "Tools not read yet: click “Manage” then “Check” in the connected servers.",
-    "tool": "Tool",
-    "enabled": "Enabled",
-    "permission": "Permission",
-    "enable": "Enable {{tool}}",
+    "noTools": "Tools not read yet.",
     "permissionOf": "Permission of {{tool}}",
     "permissions": {
       "allow": "Allow",
@@ -63,8 +52,6 @@
   "catalog": {
     "search": "Search for an MCP server…",
     "searchLabel": "Search for an MCP server",
-    "officials": "Official",
-    "official": "official",
     "added": "Added",
     "add": "Add",
     "cancel": "Cancel",
@@ -78,7 +65,6 @@
     "unverified": "Unverified",
     "unverifiedNote": "Unverified third-party servers are flagged.",
     "googleServices": "Gmail · Calendar · Drive",
-    "oauthHint": "“{{server}}” uses OAuth: click Manage then Connect in Connected servers.",
     "columns": {
       "name": "Name",
       "publisher": "Publisher",
@@ -90,11 +76,6 @@
       "npm": "npm",
       "pypi": "PyPI"
     },
-    "help": {
-      "github": "GitHub does not accept automatic registration: use a personal access token or your own OAuth client.",
-      "google": "Google requires your own Google Cloud client.",
-      "callback": "Callback URL to declare with the service: {{url}}"
-    },
     "form": {
       "title": "Connect {{name}}",
       "token": "Personal access token",
@@ -103,6 +84,35 @@
       "tokenMethod": "Personal access token",
       "clientMethod": "OAuth client",
       "submit": "Add"
+    },
+    "categories": {
+      "work": "Work and office",
+      "dev": "Development",
+      "business": "Business",
+      "search": "Search and web"
+    },
+    "effort": {
+      "oauth": "One click",
+      "none": "No account",
+      "token-or-client": "One key to paste",
+      "client": "Some setup, guided"
+    },
+    "guide": {
+      "open": "Open the page",
+      "callback": "Callback address:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "github": {
+        "create": "Create a fine-grained token under your name, with the lifetime you want.",
+        "rights": "Pick the repositories, then the permissions: at least Contents, Issues and Pull requests.",
+        "paste": "Generate the token, copy it and paste it below."
+      },
+      "google": {
+        "apis": "Pick or create a project, then enable the six Gmail, Drive and Calendar APIs.",
+        "audience": "Under Audience, add your address as a test user.",
+        "client": "Create a “Web application” OAuth client and add the callback address below to its redirect URIs.",
+        "paste": "Paste the client ID and secret, then connect Gmail, Drive and Calendar."
+      }
     }
   },
   "custom": {
@@ -157,5 +167,17 @@
   "agent": {
     "help": "What this agent may use. Each change is saved at once.",
     "manage": "Manage servers"
+  },
+  "card": {
+    "title": "Add {{title}}?",
+    "official": "From the chagent catalog.",
+    "remote": "Remote server: {{url}}",
+    "local": "Command run in a computer: {{command}}",
+    "agents": "Who may use it",
+    "accept": "Add",
+    "adding": "Adding…",
+    "added": "Added",
+    "removed": "This server has been removed.",
+    "secretNote": "What you type here goes to the vault: the agent does not see it."
   }
 }

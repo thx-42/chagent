@@ -139,6 +139,13 @@ export async function createMcpRunHarness() {
   return {
     /** The commands of the local servers that were started. */
     started,
+    post: (path: string, body: unknown) =>
+      context.server.browser.post(path, body),
+    async get(path: string): Promise<unknown> {
+      return (await context.server.browser.get(path)).json();
+    },
+    idle: () => context.server.runs.idle(),
+    request: (path: string) => context.server.browser.get(path),
     setUp: (...input: [ScriptedStep[], unknown[], Partial<AgentHeader>]) =>
       setUp(context, ...input),
     say: (threadId: string, bodyMd: string) => say(context, threadId, bodyMd),

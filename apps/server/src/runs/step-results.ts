@@ -7,6 +7,7 @@ import {
 import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { proposalRefusal } from "../mcp/proposal.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -63,6 +64,10 @@ function cardResult(
     return translate(locale, "runs:model.cardWillShow");
   // Nothing to fix once the message has its card.
   if (kept !== undefined) return secondCard(locale);
+  if (call.toolName === "propose_mcp_server") {
+    const refusal = proposalRefusal(call.input, locale);
+    if (refusal) return refusal;
+  }
   if (call.toolName !== "show_ui")
     return translate(locale, "runs:model.cardRefused");
   const shown = shownUi(call.input);

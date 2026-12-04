@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { handleSchema } from "./agent.ts";
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
+import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
 
 /** Answers an agent offers to tick under its question. */
 export const choicesCardSchema = z.object({
@@ -92,7 +93,43 @@ export const htmlCardSchema = z.object({
   sent: z.number().int().nonnegative().optional(),
 });
 
+/** One value a human types to connect a proposed MCP server. */
+export const mcpCardFieldSchema = z.object({
+  /** The header or variable it fills; for the catalog, the input's name. */
+  key: z.string().min(1).max(128),
+  label: z.string().min(1).max(80),
+  secret: z.boolean(),
+  /** Written before the value, such as `Bearer `. */
+  prefix: z.string().max(40).optional(),
+});
+
+/**
+ * An MCP server an agent proposes, already configured: nothing is added until
+ * a human accepts it, and the secrets are typed by them, never by the agent.
+ */
+export const mcpCardSchema = z.object({
+  kind: z.literal("mcp"),
+  title: z.string().min(1).max(80),
+  reason: z.string().max(280).optional(),
+  /** An entry of our catalog; otherwise `server` says what to add. */
+  official: z.string().max(40).optional(),
+  server: z
+    .object({ name: mcpServerNameSchema, config: mcpServerConfigSchema })
+    .optional(),
+  fields: z.array(mcpCardFieldSchema).max(8),
+  /** How to get the values and what to do next, in Markdown. */
+  guide: z.string().max(4000).optional(),
+  /** The servers it added, once a human accepted it. */
+  applied: z.array(mcpServerNameSchema).optional(),
+});
+
+export const applyMcpCardSchema = z.strictObject({
+  values: z.record(z.string().max(128), z.string().max(4000)),
+  agents: z.array(z.string().max(100)).max(200),
+});
+
 export const cardSchema = z.discriminatedUnion("kind", [
+  mcpCardSchema,
   choicesCardSchema,
   profileCardSchema,
   uiCardSchema,
@@ -123,6 +160,9 @@ export type UiCard = z.infer<typeof uiCardSchema>;
 export type UiAction = z.infer<typeof uiActionSchema>;
 export type HtmlCard = z.infer<typeof htmlCardSchema>;
 export type Card = z.infer<typeof cardSchema>;
+export type McpCard = z.infer<typeof mcpCardSchema>;
+export type McpCardField = z.infer<typeof mcpCardFieldSchema>;
+export type ApplyMcpCard = z.infer<typeof applyMcpCardSchema>;
 export type Birth = z.infer<typeof birthSchema>;
 export type BirthResponse = z.infer<typeof birthResponseSchema>;
 export type ApplyProfile = z.infer<typeof applyProfileSchema>;

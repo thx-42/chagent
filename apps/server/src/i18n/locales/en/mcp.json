@@ -15,6 +15,12 @@
     "oauthFailed": "Connecting to “{{name}}” failed. Check the client ID and secret, then click “Connect” again.",
     "oauthExpired": "This connection request has expired. Click “Connect” again.",
     "noHolder": "To read the tools of “{{name}}”, first give it to an agent that has a computer.",
-    "unsupportedQuestion": "The server asks a question chagent cannot answer: do this action in the service itself."
+    "unsupportedQuestion": "The server asks a question chagent cannot answer: do this action in the service itself.",
+    "cardApplied": "This proposal has already been added."
+  },
+  "fields": {
+    "token": "Personal access token",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret"
   }
 }

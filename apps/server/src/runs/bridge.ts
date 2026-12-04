@@ -1,6 +1,7 @@
 import type { AgentHeader, Card } from "@chagent/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { proposalRefusal } from "../mcp/proposal.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -132,6 +133,10 @@ async function dispatch(
     if (!card && call.toolName === "show_ui") {
       const shown = shownUi(call.input);
       if (!("card" in shown)) return uiRefused(shown, locale);
+    }
+    if (!card && call.toolName === "propose_mcp_server") {
+      const refusal = proposalRefusal(call.input, locale);
+      if (refusal) return refusal;
     }
     if (!card) return translate(locale, "runs:model.cardRefusedBridge");
     if (turn.card) return secondCard(locale);

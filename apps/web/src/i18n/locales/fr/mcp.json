@@ -10,27 +10,24 @@
   "servers": {
     "title": "Serveurs connectés",
     "empty": "Aucun serveur. Ajoute un accès pour que tes agents s’en servent.",
-    "name": "Serveur",
-    "type": "Type",
-    "state": "État",
-    "tools": "Outils",
-    "agents": "Agents",
-    "action": "Action",
-    "remote": "Distant",
-    "local": "Local",
     "states": {
       "connected": "Connecté",
       "connect": "À connecter",
-      "error": "À reconnecter",
-      "unchecked": "Pas encore utilisé"
+      "error": "Ne répond pas",
+      "unchecked": "Outils pas encore lus"
     },
-    "manage": "Gérer",
     "connect": "Connecter",
     "reconnect": "Reconnecter",
-    "check": "Vérifier",
     "remove": "Supprimer",
     "removeConfirm": "Supprimer « {{server}} » ? Ses agents ne pourront plus s’en servir.",
-    "noTools": "Outils pas encore lus."
+    "help": "Coche les agents qui peuvent se servir de chaque serveur. Tu peux aussi demander à un agent d’en ajouter un : il le prépare, tu valides dans la discussion.",
+    "refresh": "Relire les outils",
+    "reading": "Lecture…",
+    "toolCount_one": "{{count}} outil",
+    "toolCount_many": "{{count}} outils",
+    "toolCount_other": "{{count}} outils",
+    "remote": "Distant",
+    "local": "Local"
   },
   "add": {
     "title": "Ajouter un serveur",
@@ -41,18 +38,11 @@
     }
   },
   "access": {
-    "title": "Accès par agent",
-    "empty": "Ajoute un serveur pour le donner à un agent.",
-    "agent": "Agent",
     "give": "Donner {{server}} à {{agent}}",
     "needsComputer": "Ce serveur tourne dans un computer : donne d’abord un computer à cet agent.",
     "tools": "Outils",
     "toolsTitle": "{{server}} · outils de {{agent}}",
-    "noTools": "Outils pas encore lus : clique « Gérer » puis « Vérifier » dans les serveurs connectés.",
-    "tool": "Outil",
-    "enabled": "Activé",
-    "permission": "Permission",
-    "enable": "Activer {{tool}}",
+    "noTools": "Outils pas encore lus.",
     "permissionOf": "Permission de {{tool}}",
     "permissions": {
       "allow": "Autoriser",
@@ -63,8 +53,6 @@
   "catalog": {
     "search": "Rechercher un serveur MCP…",
     "searchLabel": "Rechercher un serveur MCP",
-    "officials": "Officiels",
-    "official": "officiel",
     "added": "Ajouté",
     "add": "Ajouter",
     "cancel": "Annuler",
@@ -78,7 +66,6 @@
     "unverified": "Non vérifié",
     "unverifiedNote": "Les serveurs tiers non vérifiés sont signalés.",
     "googleServices": "Gmail · Agenda · Drive",
-    "oauthHint": "« {{server}} » utilise OAuth : clique Gérer puis Connecter dans Serveurs connectés.",
     "columns": {
       "name": "Nom",
       "publisher": "Éditeur",
@@ -90,11 +77,6 @@
       "npm": "npm",
       "pypi": "PyPI"
     },
-    "help": {
-      "github": "GitHub n’accepte pas l’enregistrement automatique : utilise un jeton d’accès personnel ou ton propre client OAuth.",
-      "google": "Google demande ton propre client Google Cloud.",
-      "callback": "Adresse de retour à déclarer chez le service : {{url}}"
-    },
     "form": {
       "title": "Connecter {{name}}",
       "token": "Jeton d’accès personnel",
@@ -103,6 +85,35 @@
       "tokenMethod": "Jeton d’accès personnel",
       "clientMethod": "Client OAuth",
       "submit": "Ajouter"
+    },
+    "categories": {
+      "work": "Travail et bureautique",
+      "dev": "Développement",
+      "business": "Business",
+      "search": "Recherche et web"
+    },
+    "effort": {
+      "oauth": "En 1 clic",
+      "none": "Sans compte",
+      "token-or-client": "Une clé à coller",
+      "client": "À préparer, guidé"
+    },
+    "guide": {
+      "open": "Ouvrir la page",
+      "callback": "Adresse de retour :",
+      "copy": "Copier",
+      "copied": "Copié",
+      "github": {
+        "create": "Crée un jeton « fine-grained » à ton nom, avec la durée que tu veux.",
+        "rights": "Choisis les dépôts, puis les droits : au minimum « Contents », « Issues » et « Pull requests ».",
+        "paste": "Génère le jeton, copie-le et colle-le ci-dessous."
+      },
+      "google": {
+        "apis": "Choisis ou crée un projet, puis active les six API Gmail, Drive et Agenda.",
+        "audience": "Dans « Audience », ajoute ton adresse comme utilisateur test.",
+        "client": "Crée un client OAuth « Application Web » et ajoute l’adresse de retour ci-dessous aux URI de redirection.",
+        "paste": "Colle l’ID client et le secret, puis connecte Gmail, Drive et Agenda."
+      }
     }
   },
   "custom": {
@@ -157,5 +168,17 @@
   "agent": {
     "help": "Ce que cet agent peut utiliser. Chaque changement est enregistré tout de suite.",
     "manage": "Gérer les serveurs"
+  },
+  "card": {
+    "title": "Ajouter {{title}} ?",
+    "official": "Depuis le catalogue chagent.",
+    "remote": "Serveur distant : {{url}}",
+    "local": "Commande lancée dans un computer : {{command}}",
+    "agents": "Qui peut s’en servir",
+    "accept": "Ajouter",
+    "adding": "Ajout en cours…",
+    "added": "Ajouté",
+    "removed": "Ce serveur a été retiré.",
+    "secretNote": "Ce que tu tapes ici va dans le coffre : l’agent ne le voit pas."
   }
 }

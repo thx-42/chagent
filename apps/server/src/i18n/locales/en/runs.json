@@ -54,7 +54,10 @@
     "questionMalformed": "Malformed question: {{detail}}",
     "noAnswer": "The human did not answer; continue without their answer.",
     "noResult": "The action returned no result.",
-    "noToolFound": "No tool matches. Try other words (available servers: {{servers}})."
+    "noToolFound": "No tool matches. Try other words (available servers: {{servers}}).",
+    "mcpRefused": "Proposal refused, nothing is shown. Fix it and call `propose_mcp_server` again.\n{{problem}}",
+    "mcpOneSource": "Give exactly one source: `official`, `remote` or `local`.",
+    "mcpNoReference": "No `{{vault:…}}` reference or double braces: the human types secrets on the card."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
@@ -93,7 +96,17 @@
     "findTools": "Searches, by keywords, the tools of your MCP servers (too many to be listed). Returns their name, description and arguments.",
     "callFoundTool": "Calls a tool found with `find_tools`, by its name and with its arguments.",
     "images_one": "The tool also returned {{count}} image.",
-    "images_other": "The tool also returned {{count}} images."
+    "images_other": "The tool also returned {{count}} images.",
+    "proposeMcp": "Proposes adding an MCP server (access to a service), already configured, on a card under your message. The human types their secrets there, picks the agents and accepts. Give exactly one source: `official` (our catalog, preferred), `remote` (address of a remote server) or `local` (a command run in a computer).",
+    "mcp": {
+      "title": "Name of the service, shown to the human",
+      "reason": "Why you propose it, in one sentence",
+      "official": "Id in the catalog: nothing else to configure",
+      "remote": "A remote server outside the catalog, from its documentation",
+      "auth": "oauth: sign-in on the service’s page; header: a key or token sent in a header (describe it in `header`); none: open server",
+      "local": "A local server outside the catalog: its command (such as `npx -y package`) and the environment variables the human will fill in",
+      "guide": "Short Markdown steps to get the requested values, with direct links"
+    }
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -128,8 +141,10 @@
       "htmlSent_one": "{{shown}} It sent {{count}} message.",
       "htmlSent_other": "{{shown}} It sent {{count}} messages.",
       "ui": "I showed an interface{{title}} ({{components}} components).",
-      "uiAnswer": "{{shown}} The human sent “{{action}}” from it."
-    }
+      "uiAnswer": "{{shown}} The human sent “{{action}}” from it.",
+      "mcp": "I proposed adding the MCP server “{{title}}” ({{state}})."
+    },
+    "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try."
   },
   "prompt": {
     "dm": "direct message",

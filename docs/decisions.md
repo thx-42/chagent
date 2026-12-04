@@ -755,3 +755,25 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   complet. La question est gardée en base (`tool_call.confirmation_json`, migration `0018`).
 - Seul un choix unique contenant `ALLOW_ONCE` est géré ; toute autre question échoue avec un
   message clair. Un ancien serveur qui interroge pendant l'appel reçoit un refus.
+
+## D-077 · Catalogue à nous, serveur proposé par l'agent, accès en une coche (2026-12-05, tranche 4)
+
+- **Demande de Teo** : pas de Composio pour l'instant ; un catalogue à nous ; un agent capable de
+  proposer et préconfigurer un serveur puis d'accompagner ; une activation sans détour.
+- **Catalogue** (`mcp/catalog.ts`) : 31 entrées en quatre catégories. Les adresses distantes ont
+  répondu le 2026-12-05 ; les entrées « en 1 clic » annoncent l'enregistrement automatique du
+  client (non rejoué service par service). Asana et Slack, qui ne l'annoncent pas, sont écartés.
+  GitHub (jeton) et Google (client OAuth) ont un guide pas à pas.
+- **Outil `propose_mcp_server`** : une carte dans le chat, rien n'est ajouté sans un clic humain.
+  Trois sources : le catalogue, une adresse distante, une commande lancée dans un computer. La
+  carte montre l'adresse ou la commande. Les valeurs sont tapées par l'humain, les secrètes vont
+  au coffre ; une proposition contenant `{{…}}` est refusée (elle enverrait un autre secret à ce
+  serveur). L'agent ne s'accorde jamais rien : l'humain coche qui reçoit le serveur.
+- Après validation (ou retour de la connexion OAuth, qui revient dans le fil), l'agent reçoit un
+  message caché avec l'état et le nombre d'outils, sans texte venu du serveur, et enchaîne.
+- **Activation** : un serveur ajouté depuis l'interface est donné à **tous les agents** et ses
+  outils sont lus aussitôt (un serveur local : aux agents qui ont un computer) ; on décoche
+  ensuite. La page montre une carte par serveur avec une pastille par agent ; le tableau « Accès
+  par agent » et la case « Activé » par outil disparaissent (la permission « Refuser » suffit).
+  S'écarte de la maquette `#param-mcp`.
+- La synchro du registre officiel accepte désormais jusqu'à 2 000 pages (il en dépasse 200).

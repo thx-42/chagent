@@ -20,12 +20,24 @@
     "dmThreadNotFound": "The conversation of this direct message was not found.",
     "dmAgentInvalid": "A direct message has no valid agent. Check the database.",
     "roomNotFound": "Room not found.",
-    "agentNotFound": "Agent not found."
+    "agentNotFound": "Agent not found.",
+    "noProposal": "This proposal no longer exists."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
     "defaultInterface": "Interface",
-    "defaultPage": "Page"
+    "defaultPage": "Page",
+    "mcp": {
+      "added": "I accepted your proposal “{{title}}”. Where it stands:",
+      "signInFailed": "Signing in to “{{title}}” failed. Help me find out why. Where it stands:",
+      "line": "- {{server}}: {{state}}",
+      "lineNotYours": "- {{server}}: {{state}} (not given to you)",
+      "connected_one": "ready, {{count}} tool read",
+      "connected_other": "ready, {{count}} tools read",
+      "connect": "waiting for me to sign in on the service’s page",
+      "error": "does not answer or refuses the credentials",
+      "unchecked": "added, tools not read yet (a local server needs an agent with a computer)"
+    }
   },
   "threads": {
     "untitled": "Thread",

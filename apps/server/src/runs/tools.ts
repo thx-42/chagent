@@ -2,21 +2,11 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type AppearanceChange,
-  agentTaglineSchema,
-  agentTitleSchema,
   appearanceChangeSchema,
   type Card,
   cardSchema,
-  catEyes,
-  catEyewear,
-  catHeadwear,
-  catMoods,
-  catNeckwear,
-  catPatterns,
-  catTones,
   computerToolNames,
   defaultLocale,
-  handleSchema,
   htmlMaxLength,
   isMcpToolName,
   type Locale,
@@ -24,8 +14,15 @@ import {
 import type { Schema } from "ai";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
+import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
+import {
+  askUserInput,
+  buildAskInput,
+  buildAskUserInput,
+  buildProposeInput,
+} from "./card-inputs.ts";
 import {
   computerToolDescriptionsFor,
   computerToolInputsFor,
@@ -38,69 +35,6 @@ import { shownUi, showUiInputs } from "./show-ui.ts";
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
-const degrees = z.number().int().min(0).max(359);
-
-function buildLookInput(locale: Locale) {
-  return z
-    .object({
-      hue: degrees.describe(translate(locale, "runs:tools.lookHue")),
-      tone: z.enum(catTones),
-      pattern: z.enum(catPatterns),
-      eyes: z.enum(catEyes),
-      mood: z.enum(catMoods),
-      head: z.enum(catHeadwear),
-      face: z.enum(catEyewear),
-      neck: z.enum(catNeckwear),
-      accent: degrees.describe(translate(locale, "runs:tools.lookAccent")),
-    })
-    .partial()
-    .describe(translate(locale, "runs:tools.look"));
-}
-
-function buildAskInput(locale: Locale) {
-  return z.object({
-    question: z.string().min(1).max(500),
-    options: z.array(z.string().min(1).max(80)).min(1).max(12),
-    multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
-    appearance: buildLookInput(locale).optional(),
-  });
-}
-
-function buildProposeInput(locale: Locale) {
-  return z.object({
-    name: z.string().min(1).max(64),
-    handle: handleSchema.describe(
-      translate(locale, "runs:tools.proposeHandle"),
-    ),
-    title: agentTitleSchema
-      .optional()
-      .describe(translate(locale, "runs:tools.proposeTitle")),
-    description: agentTaglineSchema.describe(
-      translate(locale, "runs:tools.profileDescription"),
-    ),
-    instructions: z
-      .string()
-      .max(20000)
-      .describe(translate(locale, "runs:tools.proposeInstructions")),
-    appearance: buildLookInput(locale).optional(),
-  });
-}
-
-function buildAskUserInput(locale: Locale) {
-  return z.object({
-    question: z.string().min(1).max(500),
-    options: z
-      .array(z.string().min(1).max(80))
-      .max(12)
-      .optional()
-      .describe(translate(locale, "runs:tools.askOptions")),
-    multiple: z.boolean().optional(),
-  });
-}
-
-/** Validation only: the descriptions do not change what is accepted. */
-export const askUserInput = buildAskUserInput(defaultLocale);
-
 function buildShowHtmlInput(locale: Locale) {
   return z.object({
     title: z.string().min(1).max(120).optional(),
@@ -112,6 +46,8 @@ function buildShowHtmlInput(locale: Locale) {
   });
 }
 
+export { askUserInput };
+
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
@@ -119,6 +55,7 @@ const showHtmlInput = buildShowHtmlInput(defaultLocale);
 const names = [
   "ask_choices",
   "propose_profile",
+  "propose_mcp_server",
   "show_ui",
   "show_html",
 ] as const;
@@ -134,6 +71,10 @@ function buildTools(locale: Locale) {
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
       inputSchema: buildProposeInput(locale),
+    },
+    propose_mcp_server: {
+      description: translate(locale, "runs:tools.proposeMcp"),
+      inputSchema: proposeMcpInputs[locale],
     },
     show_ui: {
       description: translate(locale, "runs:tools.showUi"),
@@ -235,6 +176,7 @@ export function runsInLoop(name: string): boolean {
 const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
+  propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
   show_html: "ui.show",
 };
@@ -266,6 +208,10 @@ export function cardFromCall(
   if (name === "show_ui") {
     const shown = shownUi(call.input);
     return "card" in shown ? shown.card : undefined;
+  }
+  if (name === "propose_mcp_server") {
+    const proposed = proposedMcp(call.input, defaultLocale);
+    return "card" in proposed ? proposed.card : undefined;
   }
   if (name === "show_html") {
     const input = showHtmlInput.safeParse(call.input);

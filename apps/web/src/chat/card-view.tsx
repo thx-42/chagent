@@ -1,11 +1,15 @@
 import type { Card } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
 import { HtmlCardView } from "./html-card.tsx";
+import { McpCardView } from "./mcp-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
 export type CardContext = {
   agentId: string | undefined;
+  /** Absent where a card cannot be answered. */
+  workspaceId: string | undefined;
+  authorMemberId: string;
   currentHandle: string;
   messageId: string;
   onApplied: () => void;
@@ -28,6 +32,17 @@ export function CardView({
   }
   if (card.kind === "html") {
     return <HtmlCardView card={card} messageId={context.messageId} />;
+  }
+  if (card.kind === "mcp") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <McpCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
+        agentMemberId={context.authorMemberId}
+      />
+    );
   }
   if (card.applied) {
     return (

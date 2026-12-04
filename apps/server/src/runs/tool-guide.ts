@@ -10,6 +10,7 @@ import { type TextKey, translate } from "../i18n/i18n.ts";
 const tools: TextKey[] = [
   "runs:guide.cards",
   "runs:guide.proposeProfile",
+  "runs:guide.proposeMcp",
   "runs:guide.showUi.intro",
   "runs:guide.showUi.components",
   "runs:guide.showUi.markdown",
@@ -49,6 +50,15 @@ export function cardAsText(card: Card, locale: Locale): string {
   }
   if (card.kind === "ui") return uiAsText(card, locale);
   if (card.kind === "html") return htmlAsText(card, locale);
+  if (card.kind === "mcp") {
+    return translate(locale, "runs:guide.card.mcp", {
+      title: card.title,
+      state: translate(
+        locale,
+        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,
     handle: card.handle,

@@ -3,6 +3,7 @@ import type { AgentHeader, ToolPermission } from "@chagent/shared";
 export type AgentAction =
   | "choices.ask"
   | "profile.propose"
+  | "mcp.propose"
   | "ui.show"
   | "user.ask"
   | "skill.read"
@@ -30,6 +31,7 @@ export type PermissionRequest = {
 const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
+  "mcp.propose",
   "ui.show",
   "user.ask",
   "skill.read",

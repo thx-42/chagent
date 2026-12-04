@@ -5,6 +5,7 @@ import { OfficialCard } from "./catalog-official.tsx";
 const google = {
   id: "google",
   title: "Google Workspace",
+  category: "work" as const,
   needs: "client" as const,
   added: false,
 };

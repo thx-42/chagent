@@ -20,12 +20,25 @@
     "dmThreadNotFound": "La conversation de ce message privé est introuvable.",
     "dmAgentInvalid": "Un message privé n'a pas d'agent valide. Vérifiez la base de données.",
     "roomNotFound": "Salon introuvable.",
-    "agentNotFound": "Agent introuvable."
+    "agentNotFound": "Agent introuvable.",
+    "noProposal": "Cette proposition n’existe plus."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",
     "defaultInterface": "Interface",
-    "defaultPage": "Page"
+    "defaultPage": "Page",
+    "mcp": {
+      "added": "J’ai accepté ta proposition « {{title}} ». Où ça en est :",
+      "signInFailed": "La connexion à « {{title}} » a échoué. Aide-moi à trouver pourquoi. Où ça en est :",
+      "line": "- {{server}} : {{state}}",
+      "lineNotYours": "- {{server}} : {{state}} (pas donné à toi)",
+      "connect": "attend que je me connecte sur la page du service",
+      "error": "ne répond pas ou refuse les identifiants",
+      "unchecked": "ajouté, outils pas encore lus (un serveur local demande un agent avec un computer)",
+      "connected_one": "prêt, {{count}} outil lu",
+      "connected_many": "prêt, {{count}} outils lus",
+      "connected_other": "prêt, {{count}} outils lus"
+    }
   },
   "threads": {
     "untitled": "Fil",

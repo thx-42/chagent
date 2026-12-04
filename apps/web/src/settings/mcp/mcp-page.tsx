@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { useMe } from "../../onboarding/queries.ts";
 import { errorText } from "../errors.ts";
-import { AccessCard } from "./access-card.tsx";
 import { AddServer } from "./add-server.tsx";
 import { ConnectedServers } from "./connected-servers.tsx";
 
@@ -47,7 +46,6 @@ export function McpPage() {
           </h2>
           <ConnectedServers workspaceId={workspace.id} />
           <AddServer workspaceId={workspace.id} />
-          <AccessCard workspaceId={workspace.id} />
         </section>
       ))}
       <p className="text-sm text-muted">{t("page.notice")}</p>

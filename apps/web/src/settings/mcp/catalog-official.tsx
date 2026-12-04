@@ -27,17 +27,17 @@ export function OfficialCard({
   const { t } = useTranslation("mcp");
   const brand = brands[official.id];
   return (
-    <Card className="flex min-h-32 flex-col justify-between gap-3">
+    <Card className="flex flex-col justify-between gap-3">
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
           <strong className="flex items-center gap-2 text-ink">
             {brand ? <Logo url={brand.url} mono={brand.mono} /> : null}
             {official.title}
           </strong>
-          <span className="rounded-sm border border-line px-2 py-0.5 text-xs text-muted">
-            {t("catalog.official")}
-          </span>
         </div>
+        <small className="text-muted">
+          {t(`catalog.effort.${official.needs}`)}
+        </small>
         {official.id === "google" ? (
           <small className="text-muted">{t("catalog.googleServices")}</small>
         ) : null}

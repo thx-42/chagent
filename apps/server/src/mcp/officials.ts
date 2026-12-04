@@ -1,5 +1,10 @@
-import type { McpServerConfig, OfficialNeeds } from "@chagent/shared";
+import type {
+  McpServerConfig,
+  OfficialCategory,
+  OfficialNeeds,
+} from "@chagent/shared";
 import { AppError } from "../errors.ts";
+import { catalog } from "./catalog.ts";
 import type { NewMcpServer } from "./store.ts";
 
 export type OfficialInput = {
@@ -11,35 +16,17 @@ export type OfficialInput = {
 export type Official = {
   id: string;
   title: string;
+  category: OfficialCategory;
   needs: OfficialNeeds;
   /** The servers this entry installs, in order. */
-  servers: readonly string[];
+  servers: readonly { name: string; title: string; url?: string }[];
 };
 
-export const officials: readonly Official[] = [
-  {
-    id: "github",
-    title: "GitHub",
-    needs: "token-or-client",
-    servers: ["github"],
-  },
-  {
-    id: "google",
-    title: "Google Workspace",
-    needs: "client",
-    servers: ["gmail", "google-drive", "google-calendar"],
-  },
-  { id: "notion", title: "Notion", needs: "oauth", servers: ["notion"] },
-  { id: "linear", title: "Linear", needs: "oauth", servers: ["linear"] },
-  {
-    id: "browser",
-    title: "Playwright",
-    needs: "none",
-    servers: ["browser"],
-  },
-];
+export const officials: readonly Official[] = catalog;
 
-const githubUrl = "https://api.githubcopilot.com/mcp/";
+export function findOfficial(id: string): Official | undefined {
+  return officials.find((official) => official.id === id);
+}
 
 function missing(title: string): AppError {
   return new AppError("MCP_OFFICIAL_INPUT", "mcp:errors.officialInput", {
@@ -47,109 +34,47 @@ function missing(title: string): AppError {
   });
 }
 
-function unknown(): AppError {
-  return new AppError("NOT_FOUND", "api:errors.notFound");
-}
-
-function github(input: OfficialInput): NewMcpServer[] {
-  const title = "GitHub";
-  if (input.token) {
-    return [
-      {
-        name: "github",
-        title,
-        config: {
-          kind: "remote",
-          url: githubUrl,
-          headers: { Authorization: `Bearer ${input.token}` },
-        },
-      },
-    ];
-  }
-  if (!input.clientId || !input.clientSecret) throw missing(title);
-  return [
-    {
-      name: "github",
-      title,
-      config: {
-        kind: "remote",
-        url: githubUrl,
-        headers: {},
-        oauth: { clientId: input.clientId, clientSecret: input.clientSecret },
-      },
-    },
-  ];
-}
-
-function googleConfig(
+function remote(
   url: string,
-  oauth: { clientId: string; clientSecret: string },
+  rest: { headers?: Record<string, string>; oauth?: object },
 ): McpServerConfig {
-  return { kind: "remote", url, headers: {}, oauth };
+  return { kind: "remote", url, headers: {}, ...rest };
 }
 
-function google(input: OfficialInput): NewMcpServer[] {
-  if (!input.clientId || !input.clientSecret) {
-    throw missing("Google Workspace");
+/** The one local entry: the browser server shipped in the computer image. */
+const browserConfig: McpServerConfig = {
+  kind: "local",
+  command: "chagent-browser-mcp",
+  args: [],
+  env: {},
+};
+
+function client(official: Official, input: OfficialInput) {
+  const { clientId, clientSecret } = input;
+  if (!clientId || !clientSecret) throw missing(official.title);
+  return { oauth: { clientId, clientSecret } };
+}
+
+function access(official: Official, input: OfficialInput) {
+  if (official.needs === "none") return {};
+  if (official.needs === "oauth") return { oauth: {} };
+  if (official.needs === "token-or-client" && input.token) {
+    return { headers: { Authorization: `Bearer ${input.token}` } };
   }
-  const oauth = { clientId: input.clientId, clientSecret: input.clientSecret };
-  return [
-    {
-      name: "gmail",
-      title: "Gmail",
-      config: googleConfig("https://gmailmcp.googleapis.com/mcp/v1", oauth),
-    },
-    {
-      name: "google-drive",
-      title: "Google Drive",
-      config: googleConfig("https://drivemcp.googleapis.com/mcp/v1", oauth),
-    },
-    {
-      name: "google-calendar",
-      title: "Google Agenda",
-      config: googleConfig("https://calendarmcp.googleapis.com/mcp/v1", oauth),
-    },
-  ];
+  return client(official, input);
 }
 
-function oauthServer(name: string, title: string, url: string): NewMcpServer[] {
-  return [
-    {
-      name,
-      title,
-      config: { kind: "remote", url, headers: {}, oauth: {} },
-    },
-  ];
-}
-
-/** The servers installed by one official entry; missing inputs are a 400. */
+/** The servers installed by one catalog entry; missing inputs are a 400. */
 export function officialServers(
   id: string,
   input: OfficialInput,
 ): NewMcpServer[] {
-  switch (id) {
-    case "github":
-      return github(input);
-    case "google":
-      return google(input);
-    case "notion":
-      return oauthServer("notion", "Notion", "https://mcp.notion.com/mcp");
-    case "linear":
-      return oauthServer("linear", "Linear", "https://mcp.linear.app/mcp");
-    case "browser":
-      return [
-        {
-          name: "browser",
-          title: "Playwright",
-          config: {
-            kind: "local",
-            command: "chagent-browser-mcp",
-            args: [],
-            env: {},
-          },
-        },
-      ];
-    default:
-      throw unknown();
-  }
+  const official = findOfficial(id);
+  if (!official) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  return official.servers.map(({ name, title, url }) => ({
+    name,
+    title,
+    config:
+      url === undefined ? browserConfig : remote(url, access(official, input)),
+  }));
 }

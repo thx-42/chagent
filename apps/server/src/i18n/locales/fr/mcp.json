@@ -15,6 +15,12 @@
     "oauthFailed": "La connexion à « {{name}} » a échoué. Vérifiez l’ID et le secret client, puis cliquez à nouveau sur « Connecter ».",
     "oauthExpired": "Cette demande de connexion a expiré. Cliquez à nouveau sur « Connecter ».",
     "noHolder": "Pour lire les outils de « {{name}} », donnez-le d’abord à un agent qui a un computer.",
-    "unsupportedQuestion": "Le serveur pose une question à laquelle chagent ne sait pas répondre : fais cette action dans le service lui-même."
+    "unsupportedQuestion": "Le serveur pose une question à laquelle chagent ne sait pas répondre : fais cette action dans le service lui-même.",
+    "cardApplied": "Cette proposition a déjà été ajoutée."
+  },
+  "fields": {
+    "token": "Jeton d’accès personnel",
+    "clientId": "ID client",
+    "clientSecret": "Secret client"
   }
 }

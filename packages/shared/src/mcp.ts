@@ -43,16 +43,24 @@ export const mcpServerSchema = z.object({
   config: mcpServerConfigSchema,
 });
 
+/**
+ * The agents (member ids) given a server as it is added. When present, its
+ * tools are also read right away.
+ */
+const givenTo = z.array(z.string().max(100)).max(200).optional();
+
 export const createMcpServerSchema = z.strictObject({
   name: mcpServerNameSchema,
   title: z.string().trim().min(1).max(80),
   config: mcpServerConfigSchema,
+  agents: givenTo,
 });
 
 export const importMcpServersSchema = z.strictObject({
   text: z.string().min(1).max(200_000),
   /** The detected servers to keep; all when absent. */
   names: z.array(mcpServerNameSchema).max(200).optional(),
+  agents: givenTo,
 });
 
 export const previewMcpImportSchema = z.object({
@@ -76,10 +84,19 @@ export const officialNeedsSchema = z.enum([
   "token-or-client",
 ]);
 
+export const officialCategories = [
+  "work",
+  "dev",
+  "business",
+  "search",
+] as const;
+export const officialCategorySchema = z.enum(officialCategories);
+
 /** One installable official server, as the catalog lists it. */
 export const officialSchema = z.object({
   id: z.string(),
   title: z.string(),
+  category: officialCategorySchema,
   needs: officialNeedsSchema,
   added: z.boolean(),
 });
@@ -90,6 +107,7 @@ export const addOfficialSchema = z.strictObject({
   clientId: z.string().trim().min(1).max(4000).optional(),
   clientSecret: z.string().trim().min(1).max(4000).optional(),
   token: z.string().trim().min(1).max(4000).optional(),
+  agents: givenTo,
 });
 
 export const registryDraftFieldSchema = z.object({
@@ -155,6 +173,7 @@ export type ImportMcpServers = z.infer<typeof importMcpServersSchema>;
 export type PreviewMcpImport = z.infer<typeof previewMcpImportSchema>;
 export type McpServers = z.infer<typeof mcpServersSchema>;
 export type OfficialNeeds = z.infer<typeof officialNeedsSchema>;
+export type OfficialCategory = z.infer<typeof officialCategorySchema>;
 export type Official = z.infer<typeof officialSchema>;
 export type Officials = z.infer<typeof officialsSchema>;
 export type AddOfficial = z.infer<typeof addOfficialSchema>;

@@ -114,7 +114,7 @@ function slug(value: string): string {
     .replace(/-+/g, "-");
 }
 
-function serverNameBase(key: string): string {
+export function serverNameBase(key: string): string {
   const slugged = slug(key);
   const prefixed =
     /^[a-z]/.test(slugged) && slugged.length >= 2
@@ -123,7 +123,7 @@ function serverNameBase(key: string): string {
   return prefixed.slice(0, 32);
 }
 
-function uniqueName(base: string, used: Set<string>): string {
+export function uniqueName(base: string, used: Set<string>): string {
   let name = base;
   let index = 2;
   while (used.has(name)) {
@@ -135,7 +135,7 @@ function uniqueName(base: string, used: Set<string>): string {
   return name;
 }
 
-function isSecretVariable(variable: string): boolean {
+export function isSecretVariable(variable: string): boolean {
   const lower = variable.toLowerCase();
   return SECRET_WORDS.some((word) => lower.includes(word));
 }
@@ -149,7 +149,7 @@ export function secretPrefix(serverName: string): string {
 }
 
 /** Two variables may slug alike (`X-A`, `X_A`): the second gets a suffix. */
-function secretNameFor(
+export function secretNameFor(
   serverName: string,
   variable: string,
   used: Set<string>,

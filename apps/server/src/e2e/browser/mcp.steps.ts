@@ -19,10 +19,8 @@ async function openMcp(world: World): Promise<void> {
   await sees(world.page, "Serveurs connectés");
 }
 
-function row(page: Page, title: string) {
-  return page.getByRole("row").filter({
-    has: page.getByRole("rowheader", { name: title, exact: true }),
-  });
+function card(page: Page, title: string) {
+  return page.getByRole("group", { name: title, exact: true });
 }
 
 /** Slice 4, 1: the officials, and a registry entry that prefills the form. */
@@ -59,7 +57,7 @@ export async function addsAHeaderServer(world: World): Promise<void> {
   await sees(page, "✓ 1 outil trouvé");
   await shot(page, "t4-02-custom");
   await button(page, "Ajouter").click();
-  await row(page, "Echo").getByText("Connecté").waitFor();
+  await card(page, "Echo").getByText("Connecté").waitFor();
   expect(await page.content()).not.toContain(token);
 }
 
@@ -73,11 +71,10 @@ export async function connectsWithOauth(world: World): Promise<void> {
   await page.locator("#mcp-custom-title").fill("Carnet");
   await page.locator("#mcp-custom-url").fill(server.url);
   await page.locator("#mcp-custom-auth").selectOption("oauth");
+  // Adding goes straight to the service's sign-in, and back.
   await button(page, "Ajouter").click();
-  await row(page, "Carnet").getByRole("button", { name: "Gérer" }).click();
-  await button(page, "Connecter").click();
   await sees(page, /est connecté\./);
-  await row(page, "Carnet").getByText("Connecté").waitFor();
+  await card(page, "Carnet").getByText("Connecté").waitFor();
   expect(server.issued()).toBeGreaterThan(0);
   await shot(page, "t4-03-oauth");
 }
@@ -91,7 +88,7 @@ export async function importsABlock(world: World): Promise<void> {
     JSON.stringify({
       mcpServers: {
         agenda: {
-          url: "https://agenda.exemple.fr/mcp",
+          url: "https://agenda.invalid/mcp",
           headers: { Authorization: "Bearer secret-agenda" },
         },
       },
@@ -105,15 +102,15 @@ export async function importsABlock(world: World): Promise<void> {
   expect(await page.content()).not.toContain("secret-agenda");
 }
 
-/** Slice 4, 5-6: the server given to the agent, whose tool then runs. */
+/** Slice 4, 5-6: the server is the agent's as soon as added; its tool runs. */
 export async function lendsAServerToTheAgent(world: World): Promise<void> {
   const { page, fake } = world;
   await openMcp(world);
-  // The box follows the server: it is ticked once the access is saved.
-  const give = page.getByRole("checkbox", { name: /^Donner Echo à Minou/ });
-  await give.click();
-  await page.getByRole("button", { name: /^Echo · outils de Minou/ }).click();
-  await page.getByRole("checkbox", { name: "Activer echo" }).waitFor();
+  const echo = card(page, "Echo");
+  const give = echo.getByRole("checkbox", { name: /^Donner Echo à Minou/ });
+  await expect.poll(() => give.isChecked()).toBe(true);
+  await echo.getByRole("button", { name: "1 outil" }).click();
+  await echo.getByRole("combobox", { name: "Permission de echo" }).waitFor();
   await shot(page, "t4-05-access");
   await closeSettings(page);
 
@@ -142,4 +139,42 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await shot(page, "t4-06-chat");
   await line.click();
   await shot(page, "t4-07-tool-line");
+}
+
+/** The agent prepares a server itself; the human types the key and accepts. */
+export async function acceptsAProposedServer(world: World): Promise<void> {
+  const { page, fake } = world;
+  const server = await startMcpHttpServer();
+  world.cleanups.push(server.close);
+  fake.queue(
+    {
+      chunks: [],
+      tool: {
+        name: "propose_mcp_server",
+        input: {
+          title: "Radio",
+          reason: "Pour t’annoncer ce qui passe.",
+          remote: {
+            url: server.url,
+            auth: "header",
+            header: {
+              name: "Authorization",
+              prefix: "Bearer ",
+              label: "Clé Radio",
+            },
+          },
+          guide: "1. Ouvre ton compte Radio.\n2. Copie la clé.",
+        },
+      },
+    },
+    { chunks: ["Radio est branchée, on essaie ?"] },
+  );
+  await write(page, "Branche la radio.");
+  await page.getByLabel("Clé Radio").fill(token);
+  await shot(page, "t4-08-proposal");
+  await button(page, "Ajouter").click();
+  await answered(page, "Radio est branchée, on essaie ?");
+  await sees(page, "Connecté");
+  await shot(page, "t4-09-proposal-added");
+  expect(await page.content()).not.toContain(token);
 }
