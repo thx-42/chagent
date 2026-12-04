@@ -649,3 +649,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** (Teo m'a laissé choisir) : comme Codex et Claude (D-036). Un CLI n'entre que si la
   coupure de ses outils est prouvée sur le vrai binaire.
 - **Rejeté** : les lancer dans l'ordinateur de l'agent, qui pourrait alors lire leur connexion.
+
+## D-067 · Pas de moteur ACP tant qu'aucun abonnement ne l'attend (2026-12-04, tranche 3 bis)
+
+- **Contexte** : Teo n'a aucun des abonnements visés (Gemini, Copilot, Kimi, Cursor, Grok…).
+  Copilot, Cursor, Gemini et Devin ne se branchent pas sur un faux modèle : sans compte, la coupure
+  de leurs outils (D-066) ne se prouve pas.
+- **Décision** (Teo) : la tranche 3 bis se clôt sur les clés API (D-065) et la preuve faite sur
+  OpenCode. Le moteur ACP sera construit quand un abonnement réel l'attendra (règle « rien en
+  avance »), en rejouant la méthode de preuve de `docs/tranches/3bis.md`.

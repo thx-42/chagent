@@ -58,7 +58,8 @@ D-064 (traduction), noms des nouveaux fournisseurs mis dans les catalogues.
 - [x] Teo : « fait le mieux » → option 1 (D-066).
 - [x] Coupure des outils prouvée pour OpenCode.
 
-**Prochaine action** : **attente de Teo** : quels abonnements il possède parmi Gemini, Copilot,
-Kimi, Grok, Cursor et les autres (on les vérifie et on les branche en premier). Ensuite : même
-preuve pour ceux-là, moteur ACP (`@agentclientprotocol/sdk`), écrans sur le modèle de ceux de
-Codex et Claude.
+- [x] Teo n'a aucun des abonnements visés : tranche close sur les clés API (D-067), moteur ACP
+  remis à plus tard. `pnpm check` et `pnpm test:browser` (27/27) passent.
+
+**Prochaine action** : **attente de Teo** : essai des clés API (parcours ci-dessus), puis
+validation et accord pour fusionner dans `main`.
