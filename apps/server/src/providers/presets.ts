@@ -2,7 +2,7 @@ import type { ProviderPreset } from "@chagent/shared";
 import { AppError } from "../errors.ts";
 
 const presetBaseUrls: Record<ProviderPreset, string | null> = {
-  "opencode-go": "https://opencode.ai/zen/go/v1",
+  "opencode-go": "https://opencode.ai/inference/go/openai/v1",
   deepseek: "https://api.deepseek.com/v1",
   "openai-compatible": null,
 };
@@ -21,4 +21,16 @@ export function resolveBaseUrl(
     );
   }
   return baseUrl;
+}
+
+/**
+ * Headers a preset requires on every request of one conversation. OpenCode Go
+ * asks third-party clients for a stable session id; ours is the thread id.
+ * https://opencode.ai/v2/docs/console/go/#where-can-i-use-it
+ */
+export function conversationHeaders(
+  preset: ProviderPreset,
+  threadId: string,
+): Record<string, string> {
+  return preset === "opencode-go" ? { "x-opencode-session": threadId } : {};
 }

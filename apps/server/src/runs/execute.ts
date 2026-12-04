@@ -1,10 +1,11 @@
-import type { RunUsage } from "@chagent/shared";
+import { providerPresetSchema, type RunUsage } from "@chagent/shared";
 import { streamText } from "ai";
 import { and, eq } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { appendEvent } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
@@ -75,6 +76,10 @@ async function prepare(deps: ExecuteDeps, job: Job) {
     baseUrl: source.baseUrl,
     apiKey: vault.resolve(job.workspaceId, source.apiKeyRef),
     modelId,
+    headers: conversationHeaders(
+      providerPresetSchema.parse(source.preset),
+      job.threadId,
+    ),
   });
   return { model, prompt: buildPrompt(db, { threadId, agentMemberId, file }) };
 }

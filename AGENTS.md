@@ -61,6 +61,7 @@ chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute t�
 | `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
 | `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @chagent/server exec playwright install chromium` |
 | `docker compose up --build` | L'instance complète |
+| `pnpm test:live` | Vraie IA sur OpenCode Go, avec `CHAGENT_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
 | `pnpm clean` | Supprime tout ce qui se régénère (builds, caches, worktrees orphelins) |
 | `pnpm disk` | Affiche la place prise par le projet |
 

@@ -6,6 +6,7 @@ export type ModelFactory = (input: {
   baseUrl: string;
   apiKey: string;
   modelId: string;
+  headers?: Record<string, string>;
 }) => LanguageModel;
 
 export const openAiCompatibleModel: ModelFactory = ({
@@ -13,11 +14,12 @@ export const openAiCompatibleModel: ModelFactory = ({
   baseUrl,
   apiKey,
   modelId,
+  headers,
 }) =>
   createOpenAICompatible({
     name: providerName,
     baseURL: baseUrl,
     apiKey,
-    headers: { "user-agent": "chagent" },
+    headers: { ...headers, "user-agent": "chagent" },
     includeUsage: true,
   })(modelId);

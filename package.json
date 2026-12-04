@@ -19,6 +19,7 @@
     "dev": "pnpm --filter @chagent/server --filter @chagent/web --parallel run dev",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "admin:recovery-link": "pnpm --filter @chagent/server --silent run admin:recovery-link",
     "check": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck && vitest run",
     "clean": "node scripts/clean.ts",

@@ -229,3 +229,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   Vitest, avec l'authentificateur virtuel de Chromium. Commande séparée `pnpm test:browser`, hors
   de `pnpm check` : il compile le front et lance un navigateur (machine à 8 Go).
 - **Limite** : Chromium seulement ; ni Safari, ni iPhone réel, ni vraie clé d'API.
+
+## D-028 · OpenCode Go : adresse documentée et session par fil (2026-12-04)
+- **Constat** : aucune réponse ne passait avec une vraie clé (« Request is missing
+  x-opencode-session »). La doc demande aux clients tiers un user-agent propre, un
+  `x-opencode-session` stable par conversation et un trafic « typique d'un agent de code ».
+- **Décision** : adresse `https://opencode.ai/inference/go/openai/v1` ; en-tête
+  `x-opencode-session` = identifiant du fil, envoyé à OpenCode Go seulement ; on reste `chagent`.
+- **Risque** : Go est « conçu pour OpenCode et d'autres agents de code » ; chagent est plus large.
+- **Modèles gratuits** : réservés à OpenCode (HTTP 403 ailleurs, même avec une clé).

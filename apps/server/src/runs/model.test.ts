@@ -29,10 +29,12 @@ test("calls a compatible API as chagent and streams its answer", async () => {
       baseUrl: `http://127.0.0.1:${port}/v1`,
       apiKey: "sk-test",
       modelId: "demo",
+      headers: { "x-opencode-session": "thread-a" },
     });
     expect(await streamText({ model, prompt: "Salut" }).text).toBe("Bonjour");
     expect(url).toBe("/v1/chat/completions");
     expect(headers.authorization).toBe("Bearer sk-test");
+    expect(headers["x-opencode-session"]).toBe("thread-a");
     expect(headers["user-agent"]).toMatch(/^chagent\b/);
   } finally {
     server.close();
