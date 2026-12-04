@@ -16,6 +16,7 @@ import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
+import { skillRoutes } from "./skills.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
@@ -41,6 +42,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", workspaceRoutes(db))
     .route("/", profileRoutes(db, dataDir))
     .route("/", agentRoutes(db, dataDir, runs))
+    .route("/", skillRoutes(db, dataDir))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
     .route("/", questionRoutes(runs))

@@ -2,6 +2,7 @@ import type { AgentFile } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { CodexLink, CodexPool } from "../providers/codex/pool.ts";
+import { workspaceSkills } from "../skills/use-skill.ts";
 import type { CliTurn } from "./bridge.ts";
 import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
@@ -39,6 +40,7 @@ async function openThread(
     file,
     answer,
     note: interruptedNote(deps.db, job.runId),
+    skills: await workspaceSkills({ ...deps, ...job }),
   };
   const settings = {
     model: file.header.model,

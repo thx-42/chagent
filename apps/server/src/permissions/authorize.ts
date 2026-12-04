@@ -4,6 +4,7 @@ export type AgentAction =
   | "choices.ask"
   | "profile.propose"
   | "user.ask"
+  | "skill.read"
   | "computer.read"
   | "computer.write"
   | "computer.exec";
@@ -24,6 +25,7 @@ const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
   "user.ask",
+  "skill.read",
   "computer.read",
 ] satisfies AgentAction[];
 

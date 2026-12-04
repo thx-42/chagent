@@ -1,4 +1,4 @@
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile, SkillSummary } from "@chagent/shared";
 import type { Database } from "../db/database.ts";
 import {
   instructions,
@@ -59,6 +59,8 @@ export function cliPrompt(
     answer?: string | undefined;
     /** What the lost turn's actions gave, after a restart. */
     note?: string | undefined;
+    /** The workspace's skills, listed in the instructions (D-049). */
+    skills?: SkillSummary[];
   },
 ): { instructions: string; text: string; seen: string | null } {
   const context = threadContext(db, input.threadId);
@@ -85,7 +87,7 @@ export function cliPrompt(
     text =
       lines.length === 0 ? openingLine(input.file) : "(Reprends ta réponse.)";
   return {
-    instructions: instructions(context, input.file, handles),
+    instructions: instructions(context, input.file, handles, input.skills),
     text,
     seen: lines.at(-1)?.id ?? seen,
   };

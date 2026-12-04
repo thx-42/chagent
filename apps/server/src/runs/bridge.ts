@@ -1,4 +1,5 @@
 import type { AgentHeader, Card } from "@chagent/shared";
+import { useSkill } from "../skills/use-skill.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { actOnCall } from "./loop.ts";
@@ -83,6 +84,9 @@ export async function runCliTool(
 ): Promise<string> {
   turn.signal.throwIfAborted();
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
+  if (call.toolName === "use_skill") {
+    return useSkill({ ...deps, ...turn.job }, call.input);
+  }
   const agent = {
     memberId: turn.job.agentMemberId,
     appearance: turn.header.appearance,

@@ -1,4 +1,4 @@
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile, SkillSummary } from "@chagent/shared";
 import type { ModelMessage } from "ai";
 import { asc, eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
@@ -13,6 +13,7 @@ import {
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { skillCatalog } from "../skills/use-skill.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
 export function threadContext(db: Database, threadId: string) {
@@ -52,6 +53,7 @@ export function instructions(
   context: ReturnType<typeof threadContext>,
   file: AgentFile,
   handles: Handles,
+  skills: SkillSummary[] = [],
 ): string {
   const { workspace: space, channel: room, thread: topic } = context;
   const members = [...handles.values()]
@@ -66,7 +68,10 @@ export function instructions(
     `Conversation : ${place}, fil « ${topic.title} ». Membres : ${members}.`,
     "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
     toolGuide(file),
-  ].join("\n");
+    skillCatalog(skills),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 export type TranscriptLine = {
@@ -130,6 +135,7 @@ export function buildPrompt(
     runId: string;
     file: AgentFile;
     steps: ModelMessage[];
+    skills?: SkillSummary[];
   },
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);
@@ -146,5 +152,8 @@ export function buildPrompt(
   } else if (last.role === "assistant") {
     messages.push({ role: "user", content: "(Reprends ta réponse.)" });
   }
-  return { instructions: instructions(context, input.file, handles), messages };
+  return {
+    instructions: instructions(context, input.file, handles, input.skills),
+    messages,
+  };
 }

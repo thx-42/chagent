@@ -20,6 +20,7 @@ import {
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { useSkillInput } from "../skills/use-skill.ts";
 import {
   computerToolDescriptions,
   computerToolInputs,
@@ -101,6 +102,12 @@ export const agentTools = {
   },
 } satisfies ToolSet;
 
+const useSkill = {
+  description:
+    "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",
+  inputSchema: useSkillInput,
+};
+
 const askUser = {
   description:
     "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
@@ -127,6 +134,7 @@ export function toolsFor(header: AgentHeader, computersOnline: boolean) {
   return {
     ...agentTools,
     ask_user: askUser,
+    use_skill: useSkill,
     ...(withComputer ? computerTools() : {}),
   } satisfies Record<string, ToolSpec>;
 }
@@ -144,7 +152,7 @@ export function cliToolSpecs(header: AgentHeader, computersOnline: boolean) {
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
-  return name === "ask_user" || isComputerTool(name);
+  return name === "ask_user" || name === "use_skill" || isComputerTool(name);
 }
 
 const actions: Record<ToolName, AgentAction> = {

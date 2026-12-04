@@ -7,6 +7,7 @@ import { claudeEnv } from "../providers/claude/env.ts";
 import { noteClaudeLimit } from "../providers/claude/quotas.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
+import { workspaceSkills } from "../skills/use-skill.ts";
 import type { CliTurn } from "./bridge.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServerName, claudeToolServer } from "./claude-tools.ts";
@@ -89,6 +90,7 @@ export async function runClaude(
     file,
     answer,
     note: interruptedNote(deps.db, job.runId),
+    skills: await workspaceSkills({ ...deps, ...job }),
   };
   const turn: CliTurn = { job, header: file.header, signal };
   const timeZone = threadContext(deps.db, job.threadId).workspace.timezone;

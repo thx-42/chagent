@@ -10,6 +10,7 @@ export * from "./provider.ts";
 export * from "./run.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
+export * from "./skill.ts";
 export * from "./subscription.ts";
 export * from "./tool.ts";
 export * from "./workspace.ts";

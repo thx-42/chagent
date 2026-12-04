@@ -2,6 +2,7 @@ import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { useSkill, workspaceSkills } from "../skills/use-skill.ts";
 import {
   type ComputerToolName,
   computerToolActions,
@@ -131,7 +132,7 @@ export async function execute(
   toolTouched(deps, job, callRowId);
 }
 
-type Pending = { toolCallId: string; toolName: string };
+type Pending = { toolCallId: string; toolName: string; input: unknown };
 
 /** Tool calls of the last step that have no result yet. */
 function openCalls(steps: ModelMessage[]): Pending[] {
@@ -141,21 +142,41 @@ function openCalls(steps: ModelMessage[]): Pending[] {
   }
   return last.content.flatMap((part) =>
     part.type === "tool-call"
-      ? [{ toolCallId: part.toolCallId, toolName: part.toolName }]
+      ? [
+          {
+            toolCallId: part.toolCallId,
+            toolName: part.toolName,
+            input: part.input,
+          },
+        ]
       : [],
   );
+}
+
+/** The skills the agent loaded in its last step, by call (D-049). */
+async function loadedSkills(deps: ExecuteDeps, job: Job, open: Pending[]) {
+  const loaded = new Map<string, string>();
+  for (const call of open) {
+    if (call.toolName !== "use_skill") continue;
+    loaded.set(
+      call.toolCallId,
+      await useSkill({ ...deps, ...job }, call.input),
+    );
+  }
+  return loaded;
 }
 
 /**
  * The results of the last step's calls, once all are settled; undefined while
  * a human still has to allow a call or answer a question.
  */
-function settle(
+async function settle(
   deps: ExecuteDeps,
   job: Job,
   open: Pending[],
   answer: string | undefined,
-): ModelMessage | undefined {
+): Promise<ModelMessage | undefined> {
+  const skills = await loadedSkills(deps, job, open);
   const rows = callsByModelId(
     deps.db,
     job.runId,
@@ -165,7 +186,9 @@ function settle(
   for (const call of open) {
     const row = rows.find((candidate) => candidate.callId === call.toolCallId);
     const value =
-      call.toolName === "ask_user" ? answer : (row?.resultText ?? undefined);
+      call.toolName === "ask_user"
+        ? answer
+        : (skills.get(call.toolCallId) ?? row?.resultText ?? undefined);
     if (value === undefined) return undefined;
     content.push({
       type: "tool-result",
@@ -212,12 +235,18 @@ export async function runLoop(
   answer?: string,
 ): Promise<LoopEnd> {
   const prepared = await prepare(deps, job);
+  const skills = await workspaceSkills({ ...deps, ...job });
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   for (let index = 0; index < maxSteps; index += 1) {
     const open = openCalls(steps);
     if (open.length > 0) {
-      const results = settle(deps, job, open, index === 0 ? answer : undefined);
+      const results = await settle(
+        deps,
+        job,
+        open,
+        index === 0 ? answer : undefined,
+      );
       if (!results) {
         pauseRun(deps.db, job);
         return { status: "waiting" };
@@ -225,7 +254,12 @@ export async function runLoop(
       steps = [...steps, results];
       saveSteps(deps.db, job.runId, steps);
     }
-    const prompt = buildPrompt(deps.db, { ...job, file: prepared.file, steps });
+    const prompt = buildPrompt(deps.db, {
+      ...job,
+      file: prepared.file,
+      steps,
+      skills,
+    });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
     if (step.calls.length === 0) {
@@ -239,7 +273,7 @@ export async function runLoop(
     }
     await actOn(deps, job, prepared, step.calls);
     signal.throwIfAborted();
-    const results = settle(deps, job, openCalls(steps), undefined);
+    const results = await settle(deps, job, openCalls(steps), undefined);
     if (!results) return pause(deps, job, step);
   }
   throw new AppError("RUN_TOO_LONG", tooLong);
