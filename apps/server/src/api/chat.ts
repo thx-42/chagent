@@ -1,12 +1,15 @@
 import {
   createThreadSchema,
+  type Message,
   markReadSchema,
+  type PostMessage,
   postMessageSchema,
   toolDecisionSchema,
 } from "@chagent/shared";
 import { Hono } from "hono";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
+import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { createThread, markRead, threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -15,6 +18,28 @@ import type { RunService } from "../runs/service.ts";
 import { threadState } from "../runs/state.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
+
+/** A human writes: the agents it names answer, or the principal (D-048). */
+function postHumanMessage(
+  db: Database,
+  runs: RunService,
+  input: PostMessage & { userId: string; threadId: string },
+): Message {
+  const { userId, threadId, bodyMd, mentions } = input;
+  const author = threadMember(db, userId, threadId);
+  const agents = mentions
+    ? mentionedAgents(db, author.workspaceId, mentions)
+    : [];
+  const posted = postMessage(db, {
+    threadId,
+    authorMemberId: author.id,
+    bodyMd,
+    ...(mentions && { mentions }),
+  });
+  runs.signals.notify(author.workspaceId);
+  runs.respond(threadId, { messageId: posted.id, bodyMd, userId }, agents);
+  return posted;
+}
 
 export function chatRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
@@ -34,18 +59,10 @@ export function chatRoutes(db: Database, runs: RunService) {
       ),
     )
     .post("/threads/:id/messages", jsonBody(postMessageSchema), (context) => {
-      const threadId = context.req.param("id");
-      const author = threadMember(db, context.var.userId, threadId);
-      const posted = postMessage(db, {
-        threadId,
-        authorMemberId: author.id,
-        bodyMd: context.req.valid("json").bodyMd,
-      });
-      runs.signals.notify(author.workspaceId);
-      runs.respond(threadId, {
-        messageId: posted.id,
-        bodyMd: posted.bodyMd,
+      const posted = postHumanMessage(db, runs, {
         userId: context.var.userId,
+        threadId: context.req.param("id"),
+        ...context.req.valid("json"),
       });
       return context.json(posted, 201);
     })

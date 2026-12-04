@@ -201,6 +201,8 @@ export const message = sqliteTable(
     bodyMd: text("body_md").notNull(),
     runId: text("run_id"),
     card: text("card_json", { mode: "json" }).$type<unknown>(),
+    /** Members, files and skills the message names (D-048). */
+    mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
     createdAt: createdAt(),
   },
   (t) => [index("message_thread_id_index").on(t.threadId, t.id)],

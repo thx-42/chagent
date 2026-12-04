@@ -1,0 +1,1 @@
+ALTER TABLE `message` ADD `mentions_json` text;

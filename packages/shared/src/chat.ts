@@ -5,6 +5,16 @@ export const createThreadSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
 });
 
+/** What a message names apart from its text, by id (D-048, D-049). */
+export const mentionsSchema = z.strictObject({
+  /** Members: a named agent is woken up. */
+  members: z.array(z.string().min(1)).max(10).default([]),
+  /** Files sent earlier in the workspace, given to the agent. */
+  files: z.array(z.string().min(1)).max(10).default([]),
+  /** Skills the agent must apply for this turn. */
+  skills: z.array(z.string().min(1).max(64)).max(5).default([]),
+});
+
 export const postMessageSchema = z.strictObject({
   bodyMd: z
     .string()
@@ -13,6 +23,7 @@ export const postMessageSchema = z.strictObject({
     .refine((value) => value.trim().length > 0, {
       message: "empty body",
     }),
+  mentions: mentionsSchema.optional(),
 });
 
 export const markReadSchema = z.strictObject({
@@ -32,6 +43,7 @@ export const messageSchema = z.object({
   runId: z.string().nullable(),
   createdAt: z.iso.datetime(),
   card: cardSchema.nullable(),
+  mentions: mentionsSchema,
 });
 
 export const messagesSchema = z.object({
@@ -66,6 +78,7 @@ export const handleAvailabilitySchema = z.object({
 });
 
 export type CreateThread = z.infer<typeof createThreadSchema>;
+export type Mentions = z.infer<typeof mentionsSchema>;
 export type PostMessage = z.infer<typeof postMessageSchema>;
 export type Thread = z.infer<typeof threadSchema>;
 export type Message = z.infer<typeof messageSchema>;

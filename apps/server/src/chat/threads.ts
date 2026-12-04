@@ -13,6 +13,7 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { readCard } from "./card.ts";
+import { readMentions } from "./mentions.ts";
 
 function workspaceForThread(db: Database, threadId: string): string {
   const row = db
@@ -89,6 +90,7 @@ export function listMessages(
       bodyMd: row.bodyMd,
       runId: row.runId,
       card: readCard(row.card),
+      mentions: readMentions(row.mentions),
       createdAt: row.createdAt.toISOString(),
     }));
 }

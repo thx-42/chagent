@@ -54,11 +54,13 @@ export function createRunService(deps: RunServiceDeps) {
     respond(
       threadId: string,
       posted?: { messageId: string; bodyMd: string; userId: string },
+      /** Agents the message names: they answer instead (D-048). */
+      agents: string[] = [],
     ): void {
       const answered =
         posted !== undefined &&
         answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
-      if (!answered) queue.respond(threadId);
+      if (!answered) queue.respond(threadId, agents);
     },
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),

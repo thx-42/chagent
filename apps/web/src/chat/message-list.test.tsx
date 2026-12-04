@@ -23,6 +23,7 @@ const partial = {
   bodyMd: "Je commence",
   runId: "r1",
   card: null,
+  mentions: { members: [], files: [], skills: [] },
   createdAt: "2026-12-04T10:00:01.000Z",
 };
 
