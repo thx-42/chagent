@@ -80,12 +80,9 @@ function Markdown({
 
 type Retry = (runId: string) => Promise<void>;
 
-export type CardActions = Pick<CardContext, "answer" | "onApplied">;
+export type CardActions = Pick<CardContext, "onApplied">;
 
-const noCards: CardActions = {
-  answer: async () => undefined,
-  onApplied: () => undefined,
-};
+const noCards: CardActions = { onApplied: () => undefined };
 
 function RunMessage({
   run,
@@ -120,7 +117,6 @@ function MessageRow({
   retryable,
   onRetry,
   cards,
-  latest,
 }: {
   message: Message;
   member: SidebarMember | undefined;
@@ -128,7 +124,6 @@ function MessageRow({
   retryable: boolean;
   onRetry: Retry;
   cards: CardActions;
-  latest: boolean;
 }) {
   return (
     <article
@@ -144,7 +139,6 @@ function MessageRow({
             card={message.card}
             context={{
               ...cards,
-              open: latest,
               agentId: member?.agentId,
               currentHandle: member?.handle ?? "",
               messageId: message.id,
@@ -190,7 +184,6 @@ function threadItems(
           retryable={message.runId === latest}
           onRetry={onRetry}
           cards={cards}
-          latest={message.id === messages.at(-1)?.id}
         />
       ),
     })),

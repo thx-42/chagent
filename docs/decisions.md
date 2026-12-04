@@ -258,3 +258,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Contexte** : Teo voulait des accessoires plus jolis et des yeux visibles ; les grilles 48, 32
   puis 24 avec contours ont été jugées trop détaillées et moins belles en petit.
 - **Décision** (Teo) : aplats dessinés à la main, grille 16×16, accessoires en demi-pixels.
+
+## D-032 · Silhouette fine et anguleuse (2026-12-04)
+- **Contexte** : vu dans l'interface, le chat de D-031 paraissait trop rond à Teo.
+- **Décision** (Teo) : variante A de `docs/maquettes/chat-angles.html` ; grille et aplats inchangés.

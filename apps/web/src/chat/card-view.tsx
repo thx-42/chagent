@@ -1,71 +1,12 @@
-import type { Card, ChoicesCard } from "@chagent/shared";
-import { useState } from "react";
-import { Button } from "../ui/button.tsx";
+import type { Card } from "@chagent/shared";
 import { ProposalForm } from "./proposal-form.tsx";
 
 export type CardContext = {
-  /** The latest message of the thread: older questions are closed. */
-  open: boolean;
   agentId: string | undefined;
   currentHandle: string;
   messageId: string;
-  answer: (bodyMd: string) => Promise<void>;
   onApplied: () => void;
 };
-
-function toggled(picked: string[], option: string, multiple: boolean) {
-  if (picked.includes(option)) return picked.filter((item) => item !== option);
-  return multiple ? [...picked, option] : [option];
-}
-
-function Choices({
-  card,
-  context,
-}: {
-  card: ChoicesCard;
-  context: CardContext;
-}) {
-  const [picked, setPicked] = useState<string[]>([]);
-  const [sending, setSending] = useState(false);
-
-  async function send() {
-    setSending(true);
-    try {
-      await context.answer(picked.join(", "));
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <fieldset disabled={!context.open || sending} className="mt-1">
-      <legend className="mb-2 text-md">{card.question}</legend>
-      <div className="flex flex-wrap items-center gap-2">
-        {card.options.map((option) => (
-          <label
-            key={option}
-            className="flex min-h-[var(--touch)] cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-semibold has-checked:border-accent has-disabled:cursor-default md:min-h-9"
-          >
-            <input
-              type={card.multiple ? "checkbox" : "radio"}
-              checked={picked.includes(option)}
-              onChange={() =>
-                setPicked((now) => toggled(now, option, card.multiple))
-              }
-              className="accent-accent"
-            />
-            {option}
-          </label>
-        ))}
-        {context.open ? (
-          <Button onClick={() => void send()} disabled={picked.length === 0}>
-            Valider
-          </Button>
-        ) : null}
-      </div>
-    </fieldset>
-  );
-}
 
 export function CardView({
   card,
@@ -74,8 +15,9 @@ export function CardView({
   card: Card;
   context: CardContext;
 }) {
+  // The answers sit on the input: the message only keeps the question.
   if (card.kind === "choices") {
-    return <Choices card={card} context={context} />;
+    return <p className="mt-1 text-md">{card.question}</p>;
   }
   if (card.applied) {
     return (

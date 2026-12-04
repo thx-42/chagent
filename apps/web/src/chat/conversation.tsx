@@ -49,6 +49,12 @@ function useActionError() {
   return { actionError, runAction };
 }
 
+/** Only the latest message can still be waiting for an answer. */
+function openChoices(state: ThreadState) {
+  const card = state.messages.at(-1)?.card;
+  return card?.kind === "choices" ? card : undefined;
+}
+
 function ThreadBody({
   state,
   error,
@@ -129,10 +135,7 @@ export function Conversation({
           members={members}
           onRetry={(runId) => runAction(() => thread.retry(runId))}
           onRefetch={() => void thread.refetch()}
-          cards={{
-            answer: (bodyMd) => runAction(() => thread.post(bodyMd)),
-            onApplied,
-          }}
+          cards={{ onApplied }}
         />
       </section>
       {actionError === undefined ? null : (
@@ -147,7 +150,11 @@ export function Conversation({
             members={members}
             onCancel={(runId) => runAction(() => thread.cancel(runId))}
           />
-          <Composer label={`Écrire à ${title}`} onSend={thread.post} />
+          <Composer
+            label={`Écrire à ${title}`}
+            choices={openChoices(state)}
+            onSend={thread.post}
+          />
         </>
       )}
     </section>

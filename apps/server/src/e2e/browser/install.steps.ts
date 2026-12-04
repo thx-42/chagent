@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { answered, button, photo, sees, shot } from "./actions.ts";
+import { answered, button, photo, sees, shot, write } from "./actions.ts";
 import { addDevice, type Device } from "./passkey.ts";
 import { API_KEY, INSECURE_HOST, type World } from "./world.ts";
 
@@ -79,9 +79,11 @@ export async function createFirstAgent(world: World): Promise<void> {
   });
   await page.getByLabel("Voyages et démarches").check();
   await shot(page, "03-naissance-question");
-  await button(page, "Valider").click();
+  await write(page, "Et mes factures.");
   const card = page.getByRole("form", { name: "Profil proposé" });
   await card.waitFor();
+  const sent = fake.calls.at(-1)?.body ?? "";
+  expect(sent).toContain("Voyages et démarches\\n\\nEt mes factures.");
   expect(await card.getByLabel("@handle").inputValue()).toBe("minou");
   await card.getByText("disponible", { exact: true }).waitFor();
   await shot(page, "03-naissance-carte");

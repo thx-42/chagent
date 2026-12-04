@@ -1,37 +1,56 @@
+import type { ChoicesCard } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
+import { ChoicePicker, replyBody } from "./choice-picker.tsx";
 
 function errorMessage(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
   return "L’envoi a échoué. Vérifiez votre connexion puis réessayez.";
 }
 
-export function Composer({
-  label,
-  onSend,
-}: {
-  label: string;
-  onSend: (bodyMd: string) => Promise<void>;
-}) {
+function useDraft(
+  choices: ChoicesCard | undefined,
+  onSend: (bodyMd: string) => Promise<void>,
+) {
   const [text, setText] = useState("");
+  const [ticked, setTicked] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  // Ticks only count for the question they were made on.
+  const picked = ticked.filter((item) => choices?.options.includes(item));
+  const bodyMd = replyBody(picked, text);
 
   async function submit(): Promise<void> {
-    const bodyMd = text.trim();
     if (bodyMd.length === 0 || sending) return;
     setSending(true);
     setError(undefined);
     try {
       await onSend(bodyMd);
       setText("");
+      setTicked([]);
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
       setSending(false);
     }
   }
+
+  const ready = !sending && bodyMd.length > 0;
+  return { text, setText, picked, setTicked, error, ready, submit };
+}
+
+export function Composer({
+  label,
+  choices,
+  onSend,
+}: {
+  label: string;
+  /** The question waiting for an answer, if the agent offered some. */
+  choices?: ChoicesCard | undefined;
+  onSend: (bodyMd: string) => Promise<void>;
+}) {
+  const draft = useDraft(choices, onSend);
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if (
@@ -40,7 +59,7 @@ export function Composer({
       !event.nativeEvent.isComposing
     ) {
       event.preventDefault();
-      void submit();
+      void draft.submit();
     }
   }
 
@@ -49,29 +68,36 @@ export function Composer({
       className="flex flex-none flex-col gap-1 border-t border-line bg-surface px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3"
       onSubmit={(event) => {
         event.preventDefault();
-        void submit();
+        void draft.submit();
       }}
     >
-      {error === undefined ? null : (
+      {draft.error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
-          {error}
+          {draft.error}
         </p>
+      )}
+      {choices === undefined ? null : (
+        <ChoicePicker
+          card={choices}
+          picked={draft.picked}
+          onPick={draft.setTicked}
+        />
       )}
       <div className="flex items-end gap-2">
         <textarea
           rows={1}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+          value={draft.text}
+          onChange={(event) => draft.setText(event.target.value)}
           onKeyDown={onKeyDown}
           aria-label={label}
-          placeholder={`${label}…`}
+          placeholder={choices ? "Ou réponds avec tes mots…" : `${label}…`}
           className="min-h-[var(--touch)] w-full resize-none rounded-md border border-line bg-sunken px-3 py-2 text-md text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
         <Button
           type="submit"
           size="icon"
           aria-label="Envoyer"
-          disabled={sending || text.trim().length === 0}
+          disabled={!draft.ready}
         >
           ↑
         </Button>

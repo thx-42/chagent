@@ -138,7 +138,8 @@ Ombres **dures** décalées (pas de flou), rayons petits : un aspect imprimé, n
 | Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |
 
 **Têtes de chat** : icônes et avatars par défaut en pixel art, **aplats sans contour sur une grille
-16×16** (accessoires en demi-pixels), lisibles en petit : plus de détails les rend moins beaux.
+16×16** (accessoires en demi-pixels), silhouette **fine et anguleuse** (grandes oreilles pointues,
+joues en pointe, menton qui s’affine), lisibles en petit : plus de détails les rend moins beaux.
 Apparence choisie au studio (couleur, pelage, motif, yeux, expression, accessoires), sinon
 déterministe à partir du handle. **Animées** : clignement des yeux et frémissement d'oreille au
 repos (décalés pour ne jamais être synchrones), regard qui bouge quand l'agent écrit. Animations CSS
