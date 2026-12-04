@@ -36,10 +36,10 @@ Limite : la liste d'OpenAI contient aussi des modèles qui ne discutent pas (ima
 ## État
 
 Branche `tranche-3bis`, créée depuis `tranche-3` (non fusionnée dans `main`). Une autre session
-ajoute encore des choses à `tranche-3` (D-061, D-062) : à fusionner ici une fois commitées.
+ajoute encore des choses à `tranche-3` (D-061 à D-063) : à fusionner ici une fois commitées.
 
 - [x] Choix des fournisseurs par Teo ; lecture d'OpenBot.
-- [x] Clés API : OpenAI, Anthropic, OpenRouter, Inception (D-063). `pnpm check` passe ; pas essayé
+- [x] Clés API : OpenAI, Anthropic, OpenRouter, Inception (D-064). `pnpm check` passe ; pas essayé
   avec de vraies clés, `pnpm test:browser` pas relancé.
 
 **Prochaine action** : **attente de Teo** sur la question ci-dessus ; ensuite vérifier chaque CLI,

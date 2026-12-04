@@ -12,8 +12,10 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
+import { allowedIn, threadPlace } from "./access.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
 import { postMessage } from "./post-message.ts";
+import { eraseThread } from "./temporary.ts";
 import { threadMember } from "./threads.ts";
 
 const titleMax = 60;
@@ -24,6 +26,16 @@ function messageFor(db: Database, userId: string, messageId: string) {
   if (!row) throw new AppError("NOT_FOUND", "Message introuvable.");
   const member = threadMember(db, userId, row.threadId);
   return { row, member };
+}
+
+/** Nothing of a temporary thread may be copied into one that stays. */
+function assertKept(db: Database, threadId: string): void {
+  if (threadPlace(db, threadId)?.thread.temporary) {
+    throw new AppError(
+      "FORBIDDEN",
+      "Un fil temporaire ne se prolonge pas : il disparaît quand tu le quittes.",
+    );
+  }
 }
 
 function titleOf(body: string): string {
@@ -39,7 +51,12 @@ type Origin = { parentMessageId: string; forked: boolean };
 function insertThread(
   db: Database,
   sourceThreadId: string,
-  input: { memberId: string; title: string; origin?: Origin },
+  input: {
+    memberId: string;
+    title: string;
+    origin?: Origin;
+    temporary?: boolean;
+  },
 ): Thread {
   const place = db
     .select({ channelId: thread.channelId, workspaceId: channel.workspaceId })
@@ -61,6 +78,7 @@ function insertThread(
           ...input.origin,
         }),
         createdByMemberId: input.memberId,
+        ...(input.temporary && { temporary: true, seenAt: createdAt }),
         createdAt,
       })
       .run();
@@ -118,6 +136,7 @@ export function openThread(
   messageId: string,
 ): Thread {
   const { row, member } = messageFor(db, userId, messageId);
+  assertKept(db, row.threadId);
   return insertThread(db, row.threadId, {
     memberId: member.id,
     title: titleOf(row.bodyMd),
@@ -135,6 +154,7 @@ export function forkMessage(
   input: { userId: string; messageId: string; bodyMd: string | undefined },
 ): Thread {
   const { row, member } = messageFor(db, input.userId, input.messageId);
+  assertKept(db, row.threadId);
   if (row.authorMemberId !== member.id) {
     throw new AppError(
       "FORBIDDEN",
@@ -143,7 +163,11 @@ export function forkMessage(
   }
   const bodyMd = input.bodyMd ?? row.bodyMd;
   const mentions = readMentions(row.mentions);
-  const agents = mentionedAgents(db, member.workspaceId, mentions);
+  const agents = allowedIn(
+    db,
+    row.threadId,
+    mentionedAgents(db, member.workspaceId, mentions),
+  );
   const forked = insertThread(db, row.threadId, {
     memberId: member.id,
     title: titleOf(bodyMd),
@@ -162,6 +186,33 @@ export function forkMessage(
     agents,
   );
   return forked;
+}
+
+/** A thread beside this conversation, erased once its author leaves it. */
+export function temporaryThread(
+  db: Database,
+  userId: string,
+  threadId: string,
+): Thread {
+  const member = threadMember(db, userId, threadId);
+  return insertThread(db, threadId, {
+    memberId: member.id,
+    title: "Fil temporaire",
+    temporary: true,
+  });
+}
+
+/** The reader of a temporary thread is still there. */
+export function keepAlive(
+  db: Database,
+  userId: string,
+  threadId: string,
+): void {
+  threadMember(db, userId, threadId);
+  db.update(thread)
+    .set({ seenAt: new Date() })
+    .where(eq(thread.id, threadId))
+    .run();
 }
 
 /** Stops the replies still open among these runs. */
@@ -234,7 +285,6 @@ export async function deleteThread(
   threadId: string,
 ): Promise<void> {
   const { workspaceId } = subThread(db, userId, threadId);
-  await stopRuns(db, runs, eq(run.threadId, threadId));
-  db.delete(thread).where(eq(thread.id, threadId)).run();
+  await eraseThread(db, runs, threadId);
   runs.signals.notify(workspaceId);
 }

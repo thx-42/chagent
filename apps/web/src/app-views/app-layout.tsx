@@ -16,6 +16,7 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
+import { presentIn, roomOf } from "./present.ts";
 import { useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -130,7 +131,10 @@ export function AppLayout() {
         : {
             members: (
               <MembersList
-                members={sidebar.data?.members ?? []}
+                members={presentIn(
+                  roomOf(sidebar.data, param(params.threadId)),
+                  sidebar.data?.members ?? [],
+                )}
                 workspaceId={workspaceId}
               />
             ),

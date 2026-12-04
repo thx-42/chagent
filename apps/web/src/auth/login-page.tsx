@@ -3,6 +3,7 @@ import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { setupStatus, signInWithPasskey } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -14,6 +15,7 @@ export function LoginPage() {
   const [checkFailed, setCheckFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [needsCode, setNeedsCode] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -41,11 +43,22 @@ export function LoginPage() {
     }
   }
 
+  if (needsCode) {
+    return (
+      <AuthLayout title="Double authentification">
+        <p className="text-sm text-muted">
+          Saisissez le code à six chiffres de votre application
+          d’authentification.
+        </p>
+        <SecondFactorStep onBack={() => setNeedsCode(false)} />
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout title="Connexion">
       <p className="text-sm text-muted">
-        Cette instance est privée. Connectez-vous avec une passkey, sans mot de
-        passe.
+        Cette instance est privée. La passkey est le plus sûr et le plus rapide.
       </p>
       {installed === false ? (
         <aside
@@ -83,8 +96,14 @@ export function LoginPage() {
           {error}
         </p>
       )}
+      {installed === false ? null : (
+        <>
+          <p className="text-center text-xs text-muted">ou</p>
+          <PasswordSignIn onCode={() => setNeedsCode(true)} />
+        </>
+      )}
       <p className="text-xs text-muted">
-        Passkey perdue ? L’administrateur de l’instance peut générer un lien de
+        Accès perdu ? L’administrateur de l’instance peut générer un lien de
         récupération.
       </p>
     </AuthLayout>

@@ -1,6 +1,12 @@
 import type { Sidebar } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import {
+  type Access,
+  AccessFields,
+  agentsWithin,
+  memberIdsOf,
+} from "./access-fields.tsx";
 import { FormDialog, NameField } from "./form-dialog.tsx";
 import { createCategory, createRoom, useSidebarMutation } from "./room-api.ts";
 import { RoomPicker, SelectField } from "./room-fields.tsx";
@@ -19,12 +25,19 @@ function useOpenThread({ workspaceId, onClose }: Props) {
 }
 
 export function NewRoomDialog(props: Props & { categoryId: string | null }) {
-  const agents = props.sidebar.members.filter(
-    (member) => member.kind === "agent",
-  );
+  const { members } = props.sidebar;
+  // A new private room starts with every agent ticked.
+  const [access, setAccess] = useState<Access>({
+    restricted: false,
+    ids: members.map((member) => member.id),
+  });
+  const agents = agentsWithin(members, access);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState(props.categoryId ?? "");
-  const [agent, setAgent] = useState(agents[0]?.id ?? "");
+  const [chosen, setAgent] = useState("");
+  const agent = agents.some((m) => m.id === chosen)
+    ? chosen
+    : (agents[0]?.id ?? "");
   const open = useOpenThread(props);
   const mutation = useSidebarMutation(
     props.workspaceId,
@@ -35,6 +48,7 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
       name,
       categoryId: categoryId === "" ? null : categoryId,
       principalAgentMemberId: agent,
+      memberIds: memberIdsOf(members, access),
     });
   return (
     <FormDialog
@@ -46,6 +60,7 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
       onSubmit={() => mutation.mutate(create)}
     >
       <NameField label="Nom du salon" value={name} onChange={setName} />
+      <AccessFields members={members} access={access} onChange={setAccess} />
       <SelectField
         label="Agent qui y répond"
         value={agent}

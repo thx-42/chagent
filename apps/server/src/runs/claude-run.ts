@@ -69,6 +69,23 @@ async function options(
   };
 }
 
+/** One turn of Claude; a temporary one writes nothing to disk. */
+function ask(
+  prompt: string,
+  settings: Options,
+  turn: { resume: string | undefined; temporary: boolean },
+) {
+  const { resume, temporary } = turn;
+  return query({
+    prompt,
+    options: {
+      ...settings,
+      ...(resume && { resume }),
+      ...(temporary && { persistSession: false }),
+    },
+  });
+}
+
 /** A run on a Claude subscription: Claude's loop, our tools (D-040). */
 export async function runClaude(
   deps: ExecuteDeps,
@@ -88,7 +105,14 @@ export async function runClaude(
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });
   const base = await cliBase(deps, job, { file, answer });
   const turn: CliTurn = { job, header: file.header, signal };
-  const timeZone = threadContext(deps.db, job.threadId).workspace.timezone;
+  const { workspace, thread } = threadContext(deps.db, job.threadId);
+  const { timezone: timeZone } = workspace;
+  const { temporary } = thread;
+  // A temporary conversation leaves no session to resume.
+  const remember = (kept: { sessionId: string; seen: string | null }) => {
+    if (temporary) return;
+    saveSession(deps.db, job, { providerId: source.id, toolsKey, ...kept });
+  };
   const attempt = async (resume: string | undefined) => {
     const prompt = cliPrompt(deps.db, {
       ...base,
@@ -105,10 +129,7 @@ export async function runClaude(
         prompt,
         controller,
       });
-      const messages = query({
-        prompt: prompt.text,
-        options: { ...settings, ...(resume && { resume }) },
-      });
+      const messages = ask(prompt.text, settings, { resume, temporary });
       return await followClaude(
         messages,
         {
@@ -118,13 +139,7 @@ export async function runClaude(
             reportActivity(deps, job, name);
           },
           rateLimit: (info) => noteClaudeLimit(source.id, info),
-          session: (id) =>
-            saveSession(deps.db, job, {
-              providerId: source.id,
-              toolsKey,
-              sessionId: id,
-              seen: prompt.seen,
-            }),
+          session: (id) => remember({ sessionId: id, seen: prompt.seen }),
         },
         timeZone,
       );

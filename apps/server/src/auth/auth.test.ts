@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { getAuthTables } from "better-auth/db";
-import { getTableColumns, getTableName } from "drizzle-orm";
+import { getTableColumns } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createApp } from "../app.ts";
 import * as authSchema from "../db/auth-schema.ts";
@@ -103,13 +103,13 @@ test("leaves profile updates to the chagent API", async () => {
 });
 
 test("defines all columns expected by Better Auth", () => {
-  const tables = Object.values(authSchema);
   for (const { modelName, fields } of Object.values(
     getAuthTables(authWith().options),
   )) {
-    const table = tables.find(
-      (candidate) => getTableName(candidate) === modelName,
-    );
+    // The Drizzle adapter finds a model by its export name.
+    const table = Object.entries(authSchema).find(
+      ([name]) => name === modelName,
+    )?.[1];
     expect(table, modelName).toBeDefined();
     if (!table) throw new Error(modelName);
     const columns = getTableColumns(table);

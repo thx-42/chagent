@@ -16,6 +16,8 @@ export {
   account,
   passkey,
   session,
+  setupToken,
+  twoFactor,
   user,
   verification,
 } from "./auth-schema.ts";
@@ -98,6 +100,10 @@ export const thread = sqliteTable("thread", {
   /** A fork replaces its origin message instead of following it. */
   forked: integer("forked", { mode: "boolean" }).notNull().default(false),
   createdByMemberId: text("created_by_member_id").notNull(),
+  /** Erased as soon as its author leaves it (D-062). */
+  temporary: integer("temporary", { mode: "boolean" }).notNull().default(false),
+  /** When the reader of a temporary thread last said they were there. */
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }),
   createdAt: createdAt(),
 });
 
@@ -283,12 +289,9 @@ export const provider = sqliteTable("provider", {
   apiKeyRef: text("api_key_ref"),
 });
 
-export const setupToken = sqliteTable("setup_token", {
-  tokenHash: text("token_hash").primaryKey(),
-  purpose: text("purpose").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  usedAt: integer("used_at", { mode: "timestamp_ms" }),
-});
-
-export { channel, roomCategory } from "./room-schema.ts";
+export {
+  channel,
+  channelMember,
+  roomCategory,
+} from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";

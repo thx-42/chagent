@@ -46,6 +46,7 @@ export type Command = { name: string; hint: string };
 /** Commands handled by chagent, not sent to the model as such (D-050). */
 export const commands: Command[] = [
   { name: "new", hint: "Un nouveau fil ici ; son nom peut suivre" },
+  { name: "temp", hint: "Un fil temporaire, effacé quand tu le quittes" },
   { name: "plan", hint: "Un plan d’abord : l’agent n’agit qu’une fois lancé" },
   { name: "usage", hint: "Quotas et jetons de l’agent (vu par toi seul)" },
   { name: "stats", hint: "Les chiffres de ce fil (vu par toi seul)" },

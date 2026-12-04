@@ -572,7 +572,47 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   dépouillés de leurs marques.
 - **Écran d'un agent** : seulement par clic droit sur l'agent.
 
-## D-063 · Plus de fournisseurs par clé API (2026-12-04, tranche 3 bis)
+## D-061 · Salons privés (2026-12-04, tranche 3)
+
+- **Choix** : un salon est ouvert à tous (arrivants compris) ou « privé » avec une liste
+  (`channel_member`) d'agents et d'humains ; l'auteur et l'agent qui répond y sont toujours.
+- **Appliqué côté serveur** : conversation, fils, fichiers envoyés, flux d'événements, décisions
+  et runs passent par le même contrôle ; hors liste, le salon n'existe pas. Un agent hors liste
+  n'est ni réveillé ni cité dans les consignes. Les messages privés ne sont qu'à leurs deux membres.
+- **Limite** : l'instance n'a qu'un compte humain ; les invitations ne sont pas construites.
+
+## D-062 · Fils temporaires (2026-12-04, tranche 3)
+
+- **Choix** : `/temp` ou clic droit sur le salon. Jamais listé, lisible par son auteur seul,
+  effacé (messages, réponses, actions, événements) quand on le quitte : autre page, rechargement,
+  onglet fermé. Filet : sans nouvelle depuis 5 min, ou au redémarrage, le serveur l'efface.
+- **CLI** : aucune session gardée ; Codex en `ephemeral`, Claude en `persistSession: false`.
+- **Interdits** : joindre un fichier, forker ou ouvrir un fil depuis ses messages.
+- **Ce qui reste** : ce que l'agent a fait sur son ordinateur, ce que le fournisseur du modèle
+  garde selon ses règles ; la base n'est pas purgée au niveau disque.
+
+## D-063 · Mot de passe facultatif, double authentification par TOTP (2026-12-04, tranche 3)
+
+- **Demande de Teo** : créer un compte avec un simple mot de passe ; la passkey reste recommandée,
+  pas obligatoire ; double authentification par TOTP.
+- **Décision** : tout vient de Better Auth (`emailAndPassword`, plugin `twoFactor`, émetteur
+  « chagent ») ; on n'écrit que la colle. On se connecte par `@handle` : `POST
+  /api/sign-in/password` retrouve l'e-mail synthétique du handle et passe la requête au
+  routeur de Better Auth, pour que sa limite d'essais (10 par minute) et l'étape du code
+  s'appliquent. `/api/auth/sign-in/email` reste fermé de l'extérieur.
+- **Installation et récupération** : après le lien, l'humain choisit passkey (par défaut quand le
+  navigateur la permet) ou mot de passe (`POST /api/setup/password` avec le contexte). Une
+  récupération par mot de passe remplace l'ancien, **désactive le TOTP et ferme toutes les
+  sessions** : le lien prouve l'accès au serveur, pas au second facteur perdu.
+- **Règles** : 10 à 128 caractères ; le TOTP n'est proposé qu'avec un mot de passe (une passkey
+  est déjà une double preuve) et ne s'applique qu'à la connexion par mot de passe ; dix codes de
+  secours ; « ne plus demander sur cet appareil » 30 jours. La dernière passkey peut être
+  supprimée si le compte a un mot de passe. Pas de réinitialisation par e-mail (il n'y en a pas).
+- **Dépendances** : `uqr` 0.1.3 (MIT, sans dépendance) pour dessiner le QR code en SVG ;
+  `@better-auth/utils` (déjà tiré par Better Auth) en développement, pour calculer les codes
+  dans les tests.
+
+## D-064 · Plus de fournisseurs par clé API (2026-12-04, tranche 3 bis)
 
 - **Choix** : OpenAI, Anthropic, OpenRouter et Inception s'ajoutent aux presets à clé.
   OpenAI et Anthropic passent par leur propre API (`@ai-sdk/openai`, Responses ;

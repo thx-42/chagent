@@ -6,6 +6,8 @@ import type { RoomDialogRequest } from "./room-dialog.tsx";
 export type Actions = {
   ask: (request: RoomDialogRequest) => void;
   change: (change: () => Promise<void>) => void;
+  /** Opens a temporary thread beside this conversation. */
+  temporary: (threadId: string) => void;
 };
 
 /**
@@ -63,6 +65,10 @@ export function roomEntries(
     actions.change(() => moveRoom(id, { categoryId: to, beforeId }));
   const places = [{ id: null, name: "Sans catégorie" }, ...sidebar.categories];
   return [
+    {
+      label: "Fil temporaire",
+      onSelect: () => actions.temporary(room.mainThreadId),
+    },
     {
       label: "Modifier",
       onSelect: () => actions.ask({ kind: "edit", roomId: id }),

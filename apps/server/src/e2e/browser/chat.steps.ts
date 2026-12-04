@@ -58,6 +58,32 @@ async function onMessage(page: Page, text: string, item: string) {
 const room = (page: Page) =>
   page.getByRole("link", { name: "# général", exact: true });
 
+/** A temporary thread is never listed and is gone once left. */
+async function leavesNothingBehind(world: World): Promise<void> {
+  const { page, fake } = world;
+  // The first « Entrée » takes the menu's suggestion, the second sends it.
+  await write(page, "/temp");
+  await page.getByRole("textbox", { name: /^Écrire à / }).press("Enter");
+  await page.getByRole("heading", { name: "Fil temporaire" }).waitFor();
+  const address = new URL(page.url()).pathname.split("/").at(-1);
+  fake.queue({ chunks: ["Entre nous."] });
+  await write(page, "Un secret.");
+  await answered(page, "Entre nous.");
+  await shot(page, "05-quater-temporaire");
+  const erased = page.waitForResponse(
+    (response) => response.request().method() === "DELETE",
+  );
+  await room(page).click();
+  expect((await erased).status()).toBe(204);
+  const gone404 = await page.request.get(
+    `${world.server.origin}/api/threads/${address}/messages`,
+  );
+  expect(gone404.status()).toBe(404);
+  expect(await page.getByRole("link", { name: /Fil temporaire/ }).count()).toBe(
+    0,
+  );
+}
+
 export async function keepsThreadsApart(world: World): Promise<void> {
   const { page, fake } = world;
   fake.queue({ chunks: ["Cap sur Kyoto."] });
@@ -93,6 +119,8 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
 
   await room(page).click();
+  await leavesNothingBehind(world);
+
   await onMessage(page, "Prépare le Japon.", "Supprimer");
   await button(page, "Supprimer").click();
   await gone(conversation(page).getByText("Prépare le Japon."));

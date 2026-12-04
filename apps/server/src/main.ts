@@ -5,6 +5,7 @@ import { createAuth } from "./auth/auth.ts";
 import { tokenLink } from "./auth/links.ts";
 import { createSetup } from "./auth/setup.ts";
 import { issueToken } from "./auth/setup-token.ts";
+import { abandonedMs, sweepTemporary } from "./chat/temporary.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
@@ -60,7 +61,15 @@ try {
     codex,
     dataDir,
   });
+  // No temporary thread survives a restart.
+  await sweepTemporary(db, runs);
   runs.recover();
+  setInterval(() => {
+    const before = new Date(Date.now() - abandonedMs);
+    sweepTemporary(db, runs, before).catch((error: unknown) => {
+      logger.error({ err: error }, "Fils temporaires non effacés");
+    });
+  }, 60_000).unref();
   if (!setup.isInstalled()) {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
     logger.info(`Lien d’installation (usage unique, 24 h) : ${link}`);

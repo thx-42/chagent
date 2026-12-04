@@ -5,9 +5,16 @@ import { uploadAvatar } from "../settings/upload-avatar.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { AccountPhoto } from "./account-photo.tsx";
-import { addThisDevicePasskey, createAccount } from "./actions.ts";
+import { createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import {
+  CredentialFields,
+  credentialError,
+  finishRegistration,
+  useCredential,
+} from "./credential.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
+import type { SignInMethod } from "./sign-in-method.tsx";
 
 const handleHint =
   "Le handle fait 2 à 32 caractères : minuscules, chiffres ou tiret bas, et commence par une lettre.";
@@ -24,7 +31,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
       <ul className="flex flex-col gap-1 text-sm text-muted">
         <li>Tes agents, dans tes salons.</li>
         <li>Tes données restent chez toi.</li>
-        <li>Une passkey, aucun mot de passe.</li>
+        <li>Une passkey, ou un mot de passe avec double authentification.</li>
       </ul>
       <p className="text-sm">
         Adresse publique :{" "}
@@ -39,8 +46,9 @@ function Welcome({ onStart }: { onStart: () => void }) {
           className="rounded-sm border border-warn p-3 text-sm text-warn"
         >
           Cette adresse n’utilise pas HTTPS : les passkeys ne fonctionneront
-          qu’en HTTPS ou sur <code className="font-mono">localhost</code>.
-          Exposez votre instance en HTTPS avant de continuer.
+          qu’en HTTPS ou sur <code className="font-mono">localhost</code>, et un
+          mot de passe passerait en clair. Exposez votre instance en HTTPS avant
+          de continuer.
         </aside>
       )}
       <Button onClick={onStart}>Commencer</Button>
@@ -100,6 +108,12 @@ function AccountFields({
   );
 }
 
+function submitLabel(method: SignInMethod, busy: boolean): string {
+  if (method === "password")
+    return busy ? "Création du compte…" : "Créer mon compte";
+  return busy ? "Création de la passkey…" : "Créer ma passkey";
+}
+
 /** The account exists: only the photo failed, and it can be added later. */
 function PhotoFailed({ error }: { error: string }) {
   return (
@@ -118,6 +132,7 @@ function AccountStep({ token }: { token: string }) {
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
   const [photo, setPhoto] = useState<File>();
+  const [credential, setCredential] = useCredential();
   const [created, setCreated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -133,6 +148,8 @@ function AccountStep({ token }: { token: string }) {
       setError(handleHint);
       return;
     }
+    const invalid = credentialError(credential);
+    if (invalid !== undefined) return setError(invalid);
     setBusy(true);
     setError(undefined);
     try {
@@ -141,7 +158,7 @@ function AccountStep({ token }: { token: string }) {
         handle,
         displayName: name,
       });
-      await addThisDevicePasskey(context, "Passkey principale");
+      await finishRegistration(context, credential, "Passkey principale");
       setCreated(true);
       if (photo !== undefined) await uploadAvatar(photo);
       window.location.assign("/bienvenue");
@@ -167,18 +184,25 @@ function AccountStep({ token }: { token: string }) {
         file={photo}
         onFile={setPhoto}
       />
+      <CredentialFields
+        idPrefix="install"
+        credential={credential}
+        onChange={setCredential}
+      />
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy ? "Création de la passkey…" : "Créer ma passkey"}
+        {submitLabel(credential.method, busy)}
       </Button>
-      <p className="text-xs text-muted">
-        Votre appareil va vous demander d’enregistrer une passkey (Face ID,
-        empreinte ou clé de sécurité). Aucun mot de passe n’est demandé.
-      </p>
+      {credential.method === "passkey" ? (
+        <p className="text-xs text-muted">
+          Votre appareil va vous demander d’enregistrer une passkey (Face ID,
+          empreinte ou clé de sécurité).
+        </p>
+      ) : null}
     </form>
   );
 }

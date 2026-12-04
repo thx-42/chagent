@@ -64,6 +64,8 @@ export const createAgentResponseSchema = z.object({
 export const sidebarThreadSchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** Never listed; erased once its reader leaves it. */
+  temporary: z.boolean().optional(),
 });
 
 export const roomCategorySchema = z.object({
@@ -81,6 +83,8 @@ export const sidebarRoomSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
   description: z.string(),
+  /** Who is in a restricted room; null when everyone is. */
+  memberIds: z.array(z.string()).nullable().optional(),
   /** The room's own conversation. */
   mainThreadId: z.string(),
   principalAgentMemberId: z.string().nullable(),

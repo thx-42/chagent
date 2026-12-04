@@ -14,6 +14,11 @@ export const newThread = (threadId: string, title?: string) =>
     body: newThreadSchema.parse(title === undefined ? {} : { title }),
   });
 
+export const temporaryThread = (threadId: string) =>
+  api(`/api/threads/${encoded(threadId)}/temporary`, threadSchema, {
+    method: "POST",
+  });
+
 export const openThread = (messageId: string) =>
   api(`/api/messages/${encoded(messageId)}/thread`, threadSchema, {
     method: "POST",

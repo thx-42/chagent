@@ -17,6 +17,9 @@ export const user = sqliteTable("user", {
   handle: text("handle").notNull().unique(),
   appearance: text("appearance_json", { mode: "json" }).$type<unknown>(),
   description: text("description"),
+  twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" })
+    .notNull()
+    .default(false),
   createdAt: date("created_at").notNull(),
   updatedAt: date("updated_at").notNull(),
 });
@@ -85,4 +88,30 @@ export const passkey = sqliteTable(
     aaguid: text("aaguid"),
   },
   (table) => [index("passkey_user_id_index").on(table.userId)],
+);
+
+export const setupToken = sqliteTable("setup_token", {
+  tokenHash: text("token_hash").primaryKey(),
+  purpose: text("purpose").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+});
+
+export const twoFactor = sqliteTable(
+  "two_factor",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: userRef(),
+    verified: integer("verified", { mode: "boolean" }).notNull().default(true),
+    failedVerificationCount: integer("failed_verification_count")
+      .notNull()
+      .default(0),
+    lockedUntil: date("locked_until"),
+  },
+  (table) => [
+    index("two_factor_user_id_index").on(table.userId),
+    index("two_factor_secret_index").on(table.secret),
+  ],
 );

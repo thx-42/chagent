@@ -1,6 +1,8 @@
 import type { RoomCategory, Sidebar } from "@chagent/shared";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 import { moveCategory, moveRoom, useSidebarMutation } from "./room-api.ts";
 import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
@@ -73,7 +75,16 @@ export function RoomGroups({
 }) {
   const [request, setRequest] = useState<RoomDialogRequest>();
   const mutation = useSidebarMutation<void>(workspaceId);
-  const actions: Actions = { ask: setRequest, change: mutation.mutate };
+  const enter = useEnterThread(workspaceId);
+  const temporary = useMutation({
+    mutationFn: async (threadId: string) =>
+      enter((await temporaryThread(threadId)).id),
+  });
+  const actions: Actions = {
+    ask: setRequest,
+    change: mutation.mutate,
+    temporary: temporary.mutate,
+  };
   const top = dropTarget({
     room: (id) =>
       actions.change(() => moveRoom(id, { categoryId: null, beforeId: null })),
@@ -123,9 +134,9 @@ export function RoomGroups({
             ))}
           </>
         )}
-        {mutation.error === null ? null : (
+        {(mutation.error ?? temporary.error) === null ? null : (
           <p role="alert" className="mt-2 px-2 text-xs text-danger">
-            {mutation.error.message}
+            {(mutation.error ?? temporary.error)?.message}
           </p>
         )}
         <RoomDialog

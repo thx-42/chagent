@@ -135,7 +135,12 @@ function threadSummaries(
   userMemberId: string,
 ): DmThread[] {
   return db
-    .select({ id: thread.id, title: thread.title, main: thread.isMain })
+    .select({
+      id: thread.id,
+      title: thread.title,
+      main: thread.isMain,
+      temporary: thread.temporary,
+    })
     .from(thread)
     .where(eq(thread.channelId, channelId))
     .orderBy(asc(thread.createdAt), asc(thread.id))
@@ -144,7 +149,9 @@ function threadSummaries(
       id: row.id,
       title: row.title,
       main: row.main,
-      unread: unreadCount(db, row.id, userMemberId),
+      ...(row.temporary && { temporary: true }),
+      // A temporary thread never calls anyone back to it.
+      unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
     }));
 }
 

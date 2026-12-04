@@ -5,7 +5,9 @@ import { authClient } from "../auth/client.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
+import { PasswordSettings, useSecurityState } from "./password-security.tsx";
 import { describeSession } from "./session-label.ts";
+import { TwoFactorSettings } from "./two-factor-settings.tsx";
 
 type AuthFailure = { message?: string | undefined; status: number };
 
@@ -190,6 +192,27 @@ function Sessions() {
   );
 }
 
+function SignInSecrets() {
+  const state = useSecurityState();
+  if (state.isError) {
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {errorText(state.error)}
+      </p>
+    );
+  }
+  if (state.data === undefined) return null;
+  return (
+    <>
+      <PasswordSettings hasPassword={state.data.hasPassword} />
+      <TwoFactorSettings
+        hasPassword={state.data.hasPassword}
+        enabled={state.data.twoFactor}
+      />
+    </>
+  );
+}
+
 export function SecuritySection() {
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
@@ -207,6 +230,7 @@ export function SecuritySection() {
     <Card className="flex flex-col gap-4">
       <CardTitle>Sécurité</CardTitle>
       <Passkeys />
+      <SignInSecrets />
       <Sessions />
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { allowedIn } from "../chat/access.ts";
 import { channel, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
@@ -51,6 +52,16 @@ function principal(db: RunServiceDeps["db"], threadId: string): string[] {
     .where(eq(thread.id, threadId))
     .get();
   return row?.agent ? [row.agent] : [];
+}
+
+/** Those named, else the principal, among those in the channel. */
+function answering(
+  db: RunServiceDeps["db"],
+  threadId: string,
+  named: string[],
+): string[] {
+  const wanted = named.length > 0 ? named : principal(db, threadId);
+  return allowedIn(db, threadId, wanted);
 }
 
 /** Agents already waiting keep their place; others go after them. */
@@ -115,7 +126,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
 
   /** The named agents answer one after the other, else the principal (D-048). */
   function respond(threadId: string, named: string[] = []): void {
-    const agents = named.length > 0 ? named : principal(deps.db, threadId);
+    const agents = answering(deps.db, threadId, named);
     followUps.set(threadId, joined(followUps.get(threadId) ?? [], agents));
     if (!active.has(threadId)) next(threadId);
   }

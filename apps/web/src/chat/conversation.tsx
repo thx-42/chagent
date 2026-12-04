@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
@@ -25,6 +24,7 @@ import {
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
+import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
 import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
 import { useThread } from "./use-thread.ts";
 
@@ -95,7 +95,9 @@ function ComposerArea({
   suggest,
   threadId,
   onNewThread,
+  onTemporary,
 }: {
+  onTemporary: (() => Promise<void>) | undefined;
   onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
   state: ThreadState;
   threadId: string;
@@ -150,6 +152,7 @@ function ComposerArea({
         suggest={suggest}
         onCommand={setInsight}
         onNewThread={onNewThread}
+        onTemporary={onTemporary}
       />
     </>
   );
@@ -210,6 +213,8 @@ export function Conversation({
   title,
   subtitle = "",
   members,
+  present = members,
+  temporary = false,
   aside,
   actions,
   onApplied = () => undefined,
@@ -221,6 +226,10 @@ export function Conversation({
   /** Under the title: a room's description, where a thread comes from. */
   subtitle?: string;
   members: SidebarMember[];
+  /** Who is in this channel, offered by @; everyone by default. */
+  present?: SidebarMember[];
+  /** No file and no message menu: nothing of it may stay. */
+  temporary?: boolean;
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** Buttons at the end of the header. */
@@ -238,7 +247,7 @@ export function Conversation({
     [files],
   );
   const state = thread.state;
-  const enter = useEnterThread(workspaceId);
+  const opening = useOpening(workspaceId, threadId);
   const { scrollRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const column = (
@@ -252,6 +261,7 @@ export function Conversation({
         </div>
         {actions}
       </header>
+      {temporary ? <TemporaryNote /> : null}
       <section
         ref={scrollRef}
         onScroll={onScroll}
@@ -261,7 +271,7 @@ export function Conversation({
         <FilesContext.Provider value={filesById}>
           <MessageActionsContext.Provider
             value={
-              skippable && state !== undefined
+              skippable && !temporary && state !== undefined
                 ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
                 : undefined
             }
@@ -290,14 +300,10 @@ export function Conversation({
           thread={thread}
           runAction={runAction}
           skippable={skippable}
-          onAttach={skippable ? upload : undefined}
-          suggest={{ workspaceId, members, files: files ?? [] }}
+          onAttach={skippable && !temporary ? upload : undefined}
+          suggest={{ workspaceId, members: present, files: files ?? [] }}
           threadId={threadId}
-          onNewThread={
-            skippable
-              ? async (name) => enter((await newThread(threadId, name)).id)
-              : undefined
-          }
+          {...(skippable ? opening : noOpening)}
         />
       )}
     </section>
