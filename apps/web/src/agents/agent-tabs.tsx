@@ -11,6 +11,7 @@ export const agentTabs = [
   "instructions",
   "appearance",
   "computer",
+  "tools",
 ] as const;
 
 export const agentTabSchema = z.enum(agentTabs);

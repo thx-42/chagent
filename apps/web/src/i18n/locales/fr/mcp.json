@@ -153,5 +153,9 @@
     "none": "Aucun serveur détecté.",
     "imported_one": "{{count}} serveur importé",
     "imported_other": "{{count}} serveurs importés"
+  },
+  "agent": {
+    "help": "Ce que cet agent peut utiliser. Chaque changement est enregistré tout de suite.",
+    "manage": "Gérer les serveurs"
   }
 }

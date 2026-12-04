@@ -1,11 +1,16 @@
 {
-  "identity": { "sendDm": "Send a message", "opening": "Opening…" },
+  "identity": {
+    "sendDm": "Send a message",
+    "opening": "Opening…"
+  },
   "profile": {
     "name": "Name",
     "title": "Title (its role)",
     "description": "Description (one line)"
   },
-  "instructions": { "label": "Its .md file: role, personality, instructions" },
+  "instructions": {
+    "label": "Its .md file: role, personality, instructions"
+  },
   "effort": {
     "label": "Reasoning effort",
     "default": "Model default",
@@ -40,11 +45,30 @@
     "settingsLabel": "Agent settings",
     "settings": "Settings",
     "agentFallback": "Agent",
-    "profile": { "label": "Profile", "hint": "Name, role, description" },
-    "model": { "label": "Model", "hint": "Provider, model, effort" },
-    "instructions": { "label": "Instructions", "hint": "Its .md file" },
-    "appearance": { "label": "Appearance", "hint": "Its cat, full size" },
-    "computer": { "label": "Computer", "hint": "Screen and permissions" }
+    "profile": {
+      "label": "Profile",
+      "hint": "Name, role, description"
+    },
+    "model": {
+      "label": "Model",
+      "hint": "Provider, model, effort"
+    },
+    "instructions": {
+      "label": "Instructions",
+      "hint": "Its .md file"
+    },
+    "appearance": {
+      "label": "Appearance",
+      "hint": "Its cat, full size"
+    },
+    "computer": {
+      "label": "Computer",
+      "hint": "Screen and permissions"
+    },
+    "tools": {
+      "label": "Tools",
+      "hint": "MCP servers and permissions"
+    }
   },
   "model": {
     "provider": "Provider",
