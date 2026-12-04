@@ -61,6 +61,8 @@ export function cliPrompt(
     note?: string | undefined;
     /** The workspace's skills, listed in the instructions (D-049). */
     skills?: SkillSummary[];
+    /** What a message's # files and $ skills bring, by message id. */
+    extras?: Map<string, string>;
   },
 ): { instructions: string; text: string; seen: string | null } {
   const context = threadContext(db, input.threadId);

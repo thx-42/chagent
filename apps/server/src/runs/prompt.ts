@@ -83,7 +83,13 @@ export type TranscriptLine = {
 /** The thread as the agent sees it, without the messages of this run. */
 export function transcript(
   db: Database,
-  input: { threadId: string; agentMemberId: string; runId: string },
+  input: {
+    threadId: string;
+    agentMemberId: string;
+    runId: string;
+    /** What a message's # files and $ skills bring, by message id. */
+    extras?: Map<string, string> | undefined;
+  },
   handles: Handles,
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
@@ -106,7 +112,9 @@ export function transcript(
       return {
         id: row.id,
         role: "user",
-        content: `@${author} : ${row.bodyMd}`,
+        content: [`@${author} : ${row.bodyMd}`, input.extras?.get(row.id)]
+          .filter(Boolean)
+          .join("\n\n"),
       };
     });
 }
@@ -136,6 +144,7 @@ export function buildPrompt(
     file: AgentFile;
     steps: ModelMessage[];
     skills?: SkillSummary[];
+    extras?: Map<string, string>;
   },
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);

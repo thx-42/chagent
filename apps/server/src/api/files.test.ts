@@ -1,0 +1,127 @@
+// Files sent in a thread, named with #, and skills imposed with $ (T11).
+import {
+  createAgentResponseSchema,
+  uploadSchema,
+  uploadsSchema,
+  workspaceSchema,
+} from "@chagent/shared";
+import { afterEach, expect, test } from "vitest";
+import { newId } from "../db/id.ts";
+import { provider } from "../db/schema.ts";
+import { sequenceModel } from "../runs/testing.ts";
+import { createSignedInApp } from "./testing.ts";
+
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+afterEach(() => server.cleanup());
+
+async function setUp() {
+  let script = sequenceModel([{ text: "Salut." }]);
+  server = await createSignedInApp({ modelFactory: () => script.model });
+  const ws = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  ).id;
+  server.db
+    .insert(provider)
+    .values({
+      id: newId(),
+      workspaceId: ws,
+      preset: "deepseek",
+      name: "deepseek",
+      baseUrl: "https://example.test/v1",
+      apiKeyRef: server.vault.set(ws, "key", "sk-secret"),
+    })
+    .run();
+  const created = createAgentResponseSchema.parse(
+    await (
+      await server.browser.post(`/api/workspaces/${ws}/agents`, {
+        handle: "moka",
+        name: "Moka",
+        description: "",
+        appearance: { hue: 240, pattern: "solid" },
+        provider: "deepseek",
+        model: "deepseek-chat",
+        body: "Tu es Moka.",
+      })
+    ).json(),
+  );
+  await server.runs.idle();
+  script = sequenceModel([{ text: "Lu." }]);
+  return { ws, threadId: created.threadId ?? "", script };
+}
+
+function send(threadId: string, name: string, type: string, body: string) {
+  return server.browser.get(`/api/threads/${threadId}/files`, {
+    method: "POST",
+    headers: { "content-type": type, "x-file-name": encodeURIComponent(name) },
+    body,
+  });
+}
+
+test("un fichier nommé par # et une skill imposée par $ arrivent à l’agent", async () => {
+  const { ws, threadId, script } = await setUp();
+  const sent = uploadSchema.parse(
+    await (
+      await send(threadId, "courses.csv", "text/csv", "pain;2\nlait;1")
+    ).json(),
+  );
+  expect(sent).toMatchObject({ name: "courses.csv", mediaType: "text/csv" });
+  await server.browser.get(`/api/workspaces/${ws}/skills/tri`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      description: "Trier",
+      body: "Trie par ordre alphabétique.",
+    }),
+  });
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Range #courses.csv avec $tri",
+    mentions: { files: [sent.id], skills: ["tri"] },
+  });
+  await server.runs.idle();
+  const prompt = script.prompts.at(-1) ?? "";
+  expect(prompt).toContain("pain;2\\nlait;1");
+  expect(prompt).toContain("Trie par ordre alphabétique.");
+
+  const listed = uploadsSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${ws}/files?q=cour`)
+    ).json(),
+  );
+  expect(listed.files.map((f) => f.id)).toEqual([sent.id]);
+  const read = await server.browser.get(`/api/files/${sent.id}`);
+  expect(await read.text()).toBe("pain;2\nlait;1");
+  expect(read.headers.get("content-disposition")).toMatch(/^attachment/);
+});
+
+test("un binaire est reconnu à ses octets, et un fichier inconnu est refusé", async () => {
+  const { threadId } = await setUp();
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAfbLI3wAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const sent = uploadSchema.parse(
+    await (
+      await server.browser.get(`/api/threads/${threadId}/files`, {
+        method: "POST",
+        headers: { "content-type": "text/plain", "x-file-name": "photo.txt" },
+        body: png,
+      })
+    ).json(),
+  );
+  expect(sent.mediaType).toBe("image/png");
+  const refused = await server.browser.post(
+    `/api/threads/${threadId}/messages`,
+    {
+      bodyMd: "#rien",
+      mentions: { files: ["inconnu"] },
+    },
+  );
+  expect(refused.status).toBe(422);
+});

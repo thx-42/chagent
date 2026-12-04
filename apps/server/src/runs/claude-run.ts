@@ -7,10 +7,10 @@ import { claudeEnv } from "../providers/claude/env.ts";
 import { noteClaudeLimit } from "../providers/claude/quotas.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
-import { workspaceSkills } from "../skills/use-skill.ts";
 import type { CliTurn } from "./bridge.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServerName, claudeToolServer } from "./claude-tools.ts";
+import { cliBase } from "./cli-base.ts";
 import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import { effortFor } from "./effort.ts";
@@ -85,13 +85,7 @@ export async function runClaude(
     toolsFor(file.header, deps.computers !== undefined),
   ).join(",");
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });
-  const base = {
-    ...job,
-    file,
-    answer,
-    note: interruptedNote(deps.db, job.runId),
-    skills: await workspaceSkills({ ...deps, ...job }),
-  };
+  const base = await cliBase(deps, job, { file, answer });
   const turn: CliTurn = { job, header: file.header, signal };
   const timeZone = threadContext(deps.db, job.threadId).workspace.timezone;
   const attempt = async (resume: string | undefined) => {

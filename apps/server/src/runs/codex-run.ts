@@ -2,8 +2,8 @@ import type { AgentFile } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { CodexLink, CodexPool } from "../providers/codex/pool.ts";
-import { workspaceSkills } from "../skills/use-skill.ts";
 import type { CliTurn } from "./bridge.ts";
+import { cliBase } from "./cli-base.ts";
 import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
@@ -35,13 +35,7 @@ async function openThread(
   const { file, providerId, answer } = input;
   const tools = cliToolSpecs(file.header, deps.computers !== undefined);
   const toolsKey = tools.map((tool) => tool.name).join(",");
-  const base = {
-    ...job,
-    file,
-    answer,
-    note: interruptedNote(deps.db, job.runId),
-    skills: await workspaceSkills({ ...deps, ...job }),
-  };
+  const base = await cliBase(deps, job, { file, answer });
   const settings = {
     model: file.header.model,
     cwd: link.workDir,

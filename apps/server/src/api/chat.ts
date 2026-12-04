@@ -12,6 +12,7 @@ import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { createThread, markRead, threadMember } from "../chat/threads.ts";
+import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { threadContext } from "../runs/prompt.ts";
 import type { RunService } from "../runs/service.ts";
@@ -30,6 +31,7 @@ function postHumanMessage(
   const agents = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
+  if (mentions) checkUploads(db, author.workspaceId, mentions.files);
   const posted = postMessage(db, {
     threadId,
     authorMemberId: author.id,

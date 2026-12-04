@@ -19,6 +19,7 @@ import {
   type ToolRequest,
 } from "./execute.ts";
 import { appendEvent } from "./journal.ts";
+import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { buildPrompt } from "./prompt.ts";
 import {
@@ -236,6 +237,7 @@ export async function runLoop(
 ): Promise<LoopEnd> {
   const prepared = await prepare(deps, job);
   const skills = await workspaceSkills({ ...deps, ...job });
+  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   for (let index = 0; index < maxSteps; index += 1) {
@@ -259,6 +261,7 @@ export async function runLoop(
       file: prepared.file,
       steps,
       skills,
+      extras,
     });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);

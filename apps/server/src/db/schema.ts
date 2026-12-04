@@ -293,3 +293,5 @@ export const setupToken = sqliteTable("setup_token", {
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
   usedAt: integer("used_at", { mode: "timestamp_ms" }),
 });
+
+export { upload } from "./upload-schema.ts";
