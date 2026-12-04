@@ -97,7 +97,8 @@
     "allow": "Autoriser",
     "always": "Passer en accès complet",
     "deny": "Refuser",
-    "alwaysTool": "Toujours autoriser cet outil"
+    "alwaysTool": "Toujours autoriser cet outil",
+    "serverAsks": "Le service demande aussi ta confirmation :"
   },
   "conversation": {
     "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",

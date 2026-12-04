@@ -4,11 +4,14 @@ import type {
   McpRemoteConfig,
   McpServer,
 } from "@chagent/shared";
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
+import {
+  Client,
+  type ClientOptions,
+  SSEClientTransport,
+  StreamableHTTPClientTransport,
+  type Transport,
+  UnauthorizedError,
+} from "@modelcontextprotocol/client";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
@@ -48,8 +51,22 @@ function readVersion(): string {
 
 const version = readVersion();
 
-function createClient(): Client {
-  return new Client({ name: "chagent", version });
+/**
+ * `negotiate` asks a remote server for the 2026-07-28 protocol, falling back
+ * to the older one. A confirmation comes back to the caller: a human answers.
+ */
+function createClient(negotiate: boolean): Client {
+  const options: ClientOptions = {
+    capabilities: { elicitation: { form: {} } },
+    inputRequired: { autoFulfill: false },
+    ...(negotiate && { versionNegotiation: { mode: "auto" } }),
+  };
+  const client = new Client({ name: "chagent", version }, options);
+  // An older server asks while the call is open: nobody can answer there.
+  client.setRequestHandler("elicitation/create", () => ({
+    action: "decline",
+  }));
+  return client;
 }
 
 /** Every value returned by the vault, to scrub it from logs. */
@@ -71,14 +88,18 @@ function resolvedValues(
   );
 }
 
+const httpError = z.object({
+  code: z.unknown().optional(),
+  status: z.unknown().optional(),
+  data: z.object({ status: z.unknown().optional() }).optional(),
+});
+
 function isUnauthorized(error: unknown): boolean {
   if (error instanceof UnauthorizedError) return true;
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === 401
-  );
+  const parsed = httpError.safeParse(error);
+  if (!parsed.success) return false;
+  const { code, status, data } = parsed.data;
+  return [code, status, data?.status].includes(401);
 }
 
 function unauthorized(name: string): AppError {
@@ -113,9 +134,10 @@ async function openRemoteAttempt(
   serverName: string,
   logger: Pick<Logger, "warn">,
   make: () => Transport,
+  negotiate: boolean,
 ): Promise<OpenedConnection> {
   const transport = make();
-  const client = createClient();
+  const client = createClient(negotiate);
   try {
     await client.connect(transport);
     return { client, transport };
@@ -149,6 +171,7 @@ async function openRemote(
       name,
       deps.logger,
       () => new StreamableHTTPClientTransport(url, options),
+      true,
     );
   } catch (error) {
     if (isUnauthorized(error)) throw unauthorized(name);
@@ -158,6 +181,7 @@ async function openRemote(
       name,
       deps.logger,
       () => new SSEClientTransport(url, options),
+      false,
     );
   } catch (error) {
     if (isUnauthorized(error)) throw unauthorized(name);
@@ -223,7 +247,7 @@ async function openLocal(
     command: [config.command, ...config.args],
     env,
   });
-  const client = createClient();
+  const client = createClient(false);
   try {
     await connectWithin(
       client,

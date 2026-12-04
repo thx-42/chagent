@@ -738,3 +738,20 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   changé (un computer resté allumé suit à son prochain démarrage). Les volumes (fichiers de
   l'agent, profil du navigateur) restent ; seul `/tmp` et ce qui est hors de ces dossiers repart
   de l'image.
+
+## D-076 · SDK MCP v2 et confirmations demandées par un serveur (2026-12-05, tranche 4)
+
+- **Constat** à l'essai : Gmail se connectait mais retirait tous les mails
+  (`DATA_PROTECTION_POLICY`). D'après le guide Google « mcp-elicitation », le client doit parler
+  le protocole 2026-07-28 et déclarer l'élicitation par formulaire.
+- **Dépendances** : `@modelcontextprotocol/client` et `/core` 2.4.0 (SDK officiel, Apache-2.0)
+  remplacent `@modelcontextprotocol/sdk`, gardé en développement comme faux serveur ancien ;
+  `/server` et `/node` pour le faux serveur récent.
+- Un serveur distant est sondé en 2026-07-28 (repli sur l'ancien protocole). SSE et serveurs
+  locaux restent sur l'ancien : un ancien serveur local peut s'arrêter sur la sonde.
+- Quand le serveur demande une confirmation (`input_required`), l'appel **revient en attente** et
+  utilise les approbations existantes : « Autoriser » envoie `ALLOW_ONCE`, « Toujours »
+  `ALLOW_TOOL_ALWAYS`, « Refuser » n'envoie rien. Jamais de réponse automatique, même en accès
+  complet. La question est gardée en base (`tool_call.confirmation_json`, migration `0018`).
+- Seul un choix unique contenant `ALLOW_ONCE` est géré ; toute autre question échoue avec un
+  message clair. Un ancien serveur qui interroge pendant l'appel reçoit un refus.

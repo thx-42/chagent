@@ -29,6 +29,8 @@ export const toolCallSchema = z.object({
   /** Output shown when the line is unfolded, already cut to a readable size. */
   output: z.string().nullable(),
   exitCode: z.number().int().nullable(),
+  /** What the server of a pending call asks the human to confirm. */
+  confirmation: z.string().optional(),
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime().nullable(),
 });

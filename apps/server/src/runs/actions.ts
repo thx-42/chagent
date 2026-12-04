@@ -3,12 +3,14 @@ import { readAgentFile } from "../agents/agent-store.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
 import {
   computerToolActions,
   isComputerTool,
   runComputerTool,
   summarize,
+  type ToolOutcome,
 } from "./computer-tools.ts";
 import {
   agentFileOf,
@@ -20,7 +22,12 @@ import { appendEvent } from "./journal.ts";
 import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
-import { completeCall, failCall, recordCall } from "./tool-calls.ts";
+import {
+  awaitConfirmation,
+  completeCall,
+  failCall,
+  recordCall,
+} from "./tool-calls.ts";
 
 /** Calls that act: on the agent's computer, or through an MCP server. */
 export function runsAction(name: string): boolean {
@@ -110,8 +117,8 @@ async function perform(
   deps: ExecuteDeps,
   job: Job,
   callRowId: string,
-  call: { toolName: string; input: unknown },
-) {
+  call: ActionCall,
+): Promise<ToolOutcome & { confirmation?: McpConfirmation | undefined }> {
   const locale = workspaceLocale(deps.db, job.workspaceId);
   const { toolName, input } = call;
   if (isMcpToolName(toolName)) {
@@ -137,15 +144,32 @@ async function perform(
   );
 }
 
-/** Runs one allowed call; a failure goes back to the agent, not the run. */
+type ActionCall = {
+  toolName: string;
+  input: unknown;
+  /** What a human answered to an MCP server's confirmation of this call. */
+  answer?: McpAnswer | undefined;
+};
+
+/**
+ * Runs one allowed call; a failure goes back to the agent, not the run. An
+ * MCP server may ask a human first: the call then waits again.
+ */
 export async function execute(
   deps: ExecuteDeps,
   job: Job,
   callRowId: string,
-  call: { toolName: string; input: unknown },
+  call: ActionCall,
 ): Promise<void> {
   try {
-    completeCall(deps.db, callRowId, await perform(deps, job, callRowId, call));
+    const { confirmation, ...outcome } = await perform(
+      deps,
+      job,
+      callRowId,
+      call,
+    );
+    if (confirmation) awaitConfirmation(deps.db, callRowId, confirmation);
+    else completeCall(deps.db, callRowId, outcome);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const locale = workspaceLocale(deps.db, job.workspaceId);

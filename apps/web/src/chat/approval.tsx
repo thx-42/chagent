@@ -42,6 +42,14 @@ export function Approval({
       <pre className="max-h-32 overflow-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs whitespace-pre-wrap">
         {toolSummary(call)}
       </pre>
+      {call.confirmation === undefined ? null : (
+        <div className="grid gap-1 text-sm">
+          <p>{t("approval.serverAsks")}</p>
+          <p className="max-h-32 overflow-auto whitespace-pre-wrap text-muted">
+            {call.confirmation}
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => void decide("allow")}>
           {t("approval.allow")}

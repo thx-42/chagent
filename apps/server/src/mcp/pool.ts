@@ -1,8 +1,7 @@
 import type { McpServer, McpTool } from "@chagent/shared";
-import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
+import type { Client, OAuthClientProvider } from "@modelcontextprotocol/client";
 import type { Logger } from "pino";
+import type { McpAnswer } from "./confirmation.ts";
 import { openConnection } from "./connect.ts";
 import type { ProcessTransport } from "./process-transport.ts";
 import { fetchTools, type McpCallResult, toCallResult } from "./results.ts";
@@ -122,7 +121,7 @@ function scheduleIdle(context: Context, connection: Connection): void {
 function watch(context: Context, connection: Connection): void {
   connection.client.onclose = () => evict(context, connection);
   connection.client.setNotificationHandler(
-    ToolListChangedNotificationSchema,
+    "notifications/tools/list_changed",
     () => {
       connection.tools = undefined;
     },
@@ -202,24 +201,28 @@ async function listToolsOf(
   }
 }
 
+export type McpCallOptions = {
+  signal?: AbortSignal;
+  /** What a human answered to the server's confirmation of this call. */
+  answer?: McpAnswer | undefined;
+};
+
 async function callToolOf(
   context: Context,
   target: McpTarget,
-  name: string,
-  args: Record<string, unknown>,
-  signal: AbortSignal | undefined,
+  call: { name: string; args: Record<string, unknown> },
+  { signal, answer }: McpCallOptions,
 ): Promise<McpCallResult> {
   const connection = await getConnection(context, target);
   begin(connection);
   try {
-    const options =
-      signal === undefined
-        ? { timeout: context.callTimeoutMs }
-        : { timeout: context.callTimeoutMs, signal };
     const result = await connection.client.callTool(
-      { name, arguments: args },
-      undefined,
-      options,
+      { name: call.name, arguments: call.args, ...answer },
+      {
+        timeout: context.callTimeoutMs,
+        allowInputRequired: true,
+        ...(signal && { signal }),
+      },
     );
     return toCallResult(result);
   } finally {
@@ -281,8 +284,8 @@ export function createMcpPool(deps: McpPoolDeps) {
       target: McpTarget,
       name: string,
       args: Record<string, unknown>,
-      signal?: AbortSignal,
-    ) => callToolOf(context, target, name, args, signal),
+      options: McpCallOptions = {},
+    ) => callToolOf(context, target, { name, args }, options),
     drop: (workspaceId: string, serverName: string) =>
       dropServer(context, workspaceId, serverName),
     close: () => closeAll(context),

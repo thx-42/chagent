@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { McpServer } from "@chagent/shared";
-import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
+import { auth } from "@modelcontextprotocol/client";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -38,11 +38,14 @@ function remoteServer(db: Database, workspaceId: string, name: string) {
   return { server, config };
 }
 
+/** What the authorization page sent the human back with. */
+export type Callback = { code: string; issuer?: string | undefined };
+
 /** Runs one step of the SDK's flow; its failures become one clear error. */
 async function step(
   context: Context,
   pending: Pick<Pending, "flow" | "workspaceId" | "serverName">,
-  code?: string,
+  back?: Callback,
 ): Promise<{ server: McpServer; result: "AUTHORIZED" | "REDIRECT" }> {
   const { workspaceId, serverName, flow } = pending;
   const { server, config } = remoteServer(context.db, workspaceId, serverName);
@@ -57,7 +60,8 @@ async function step(
   try {
     const result = await auth(provider, {
       serverUrl: config.url,
-      ...(code !== undefined && { authorizationCode: code }),
+      ...(back && { authorizationCode: back.code }),
+      ...(back?.issuer !== undefined && { iss: back.issuer }),
     });
     return { server, result };
   } catch (error) {
@@ -127,8 +131,8 @@ export function createMcpOAuth(deps: McpOAuthDeps) {
     start: (input: Parameters<typeof start>[1]) => start(context, input),
     take: (state: string, userId: string) => take(context, state, userId),
     /** Exchanges the code a human came back with for tokens. */
-    async finish(pending: Pending, code: string): Promise<McpServer> {
-      return (await step(context, pending, code)).server;
+    async finish(pending: Pending, back: Callback): Promise<McpServer> {
+      return (await step(context, pending, back)).server;
     },
     /** For a connection of a run: only with tokens, never asking a human. */
     providerFor(workspaceId: string, server: McpServer) {

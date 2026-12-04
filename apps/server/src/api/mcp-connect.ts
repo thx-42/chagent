@@ -95,7 +95,10 @@ async function callback(deps: Deps, context: Context<SessionEnv>) {
   if (!code) return back(context, "failed", pending.serverName);
   try {
     requireMember(deps.db, context.var.userId, pending.workspaceId);
-    const server = await deps.mcp.oauth.finish(pending, code);
+    const server = await deps.mcp.oauth.finish(pending, {
+      code,
+      issuer: context.req.query("iss"),
+    });
     await deps.mcp.checkRemote(pending.workspaceId, server);
   } catch (error) {
     // Already logged by the OAuth step; the page tells the human.

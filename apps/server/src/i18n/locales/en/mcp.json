@@ -14,6 +14,7 @@
     "oauthNeedsClient": "“{{name}}” did not accept to register chagent by itself. Create an OAuth app at that service, then add the server with its client ID and secret.",
     "oauthFailed": "Connecting to “{{name}}” failed. Check the client ID and secret, then click “Connect” again.",
     "oauthExpired": "This connection request has expired. Click “Connect” again.",
-    "noHolder": "To read the tools of “{{name}}”, first give it to an agent that has a computer."
+    "noHolder": "To read the tools of “{{name}}”, first give it to an agent that has a computer.",
+    "unsupportedQuestion": "The server asks a question chagent cannot answer: do this action in the service itself."
   }
 }

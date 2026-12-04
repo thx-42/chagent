@@ -1,9 +1,9 @@
 import type { McpRemoteConfig, McpServer } from "@chagent/shared";
 import type {
+  OAuthClientMetadata,
   OAuthClientProvider,
   OAuthDiscoveryState,
-} from "@modelcontextprotocol/sdk/client/auth.js";
-import type { OAuthClientMetadata } from "@modelcontextprotocol/sdk/shared/auth.js";
+} from "@modelcontextprotocol/client";
 import { type OAuthStoreDeps, oauthStore } from "./oauth-store.ts";
 
 export const callbackPath = "/api/mcp/oauth/callback";

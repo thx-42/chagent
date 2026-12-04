@@ -8,12 +8,13 @@ import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { confirmationAnswer } from "../mcp/confirmation.ts";
 import { execute, toolTouched } from "./actions.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
 import { resolveMcpCall } from "./mcp-catalog.ts";
 import { threadContext } from "./prompt.ts";
-import { callOf, decideCall, runCalls } from "./tool-calls.ts";
+import { callOf, confirmationOf, decideCall, runCalls } from "./tool-calls.ts";
 
 type Resume = (runId: string, answer?: string) => void;
 
@@ -142,10 +143,12 @@ export async function decide(
     if (!decided && target.id === row.id) {
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
-    if (decided && allow) {
+    if (decided && decision !== "deny") {
+      const asked = confirmationOf(target);
       await execute(deps, job, target.id, {
         toolName: target.toolName,
         input: target.inputJson,
+        answer: asked && confirmationAnswer(asked, decision),
       });
     } else if (decided) {
       toolTouched(deps, job, target.id);

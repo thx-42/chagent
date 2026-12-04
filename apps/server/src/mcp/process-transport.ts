@@ -1,9 +1,9 @@
 import {
+  type JSONRPCMessage,
   ReadBuffer,
   serializeMessage,
-} from "@modelcontextprotocol/sdk/shared/stdio.js";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+  type Transport,
+} from "@modelcontextprotocol/client";
 import type {
   ProcessInput,
   ProcessListener,

@@ -6,6 +6,10 @@ import { newId } from "../db/id.ts";
 import { run, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import {
+  type McpConfirmation,
+  mcpConfirmationSchema,
+} from "../mcp/confirmation.ts";
 import type { Verdict } from "../permissions/authorize.ts";
 import type { ToolOutcome } from "./computer-tools.ts";
 import { threadContext } from "./prompt.ts";
@@ -51,6 +55,7 @@ export function recordCall(
       ? translate(localeOf(db, input.threadId), "runs:model.refusedByRule")
       : null,
     displayText: null,
+    confirmation: null,
     exitCode: null,
     startedAt: new Date(),
     endedAt: denied ? new Date() : null,
@@ -70,10 +75,29 @@ export function completeCall(
       resultText: outcome.forModel,
       displayText: outcome.display,
       exitCode: outcome.exitCode,
+      confirmation: null,
       endedAt: new Date(),
     })
     .where(eq(toolCall.id, id))
     .run();
+}
+
+/** The server of an allowed call asks a human first: the call waits again. */
+export function awaitConfirmation(
+  db: Database,
+  id: string,
+  confirmation: McpConfirmation,
+): void {
+  db.update(toolCall)
+    .set({ status: "pending", confirmation })
+    .where(eq(toolCall.id, id))
+    .run();
+}
+
+/** The server's question a pending call waits on, if that is why it waits. */
+export function confirmationOf(row: Row): McpConfirmation | undefined {
+  if (row.confirmation === null) return undefined;
+  return mcpConfirmationSchema.parse(row.confirmation);
 }
 
 export function failCall(db: Database, id: string, reason: string): void {
@@ -82,6 +106,7 @@ export function failCall(db: Database, id: string, reason: string): void {
       status: "error",
       resultText: reason,
       displayText: reason,
+      confirmation: null,
       endedAt: new Date(),
     })
     .where(eq(toolCall.id, id))
@@ -177,6 +202,9 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
       summary: row.summary,
       status: row.status,
       output: row.displayText,
+      ...(row.status === "pending" && {
+        confirmation: confirmationOf(row)?.message,
+      }),
       exitCode: row.exitCode,
       startedAt: row.startedAt.toISOString(),
       endedAt: row.endedAt?.toISOString() ?? null,

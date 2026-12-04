@@ -95,7 +95,8 @@
     "allow": "Allow",
     "always": "Switch to full access",
     "deny": "Deny",
-    "alwaysTool": "Always allow this tool"
+    "alwaysTool": "Always allow this tool",
+    "serverAsks": "The service also asks you to confirm:"
   },
   "conversation": {
     "actionFailed": "The action failed. Check your connection and try again.",

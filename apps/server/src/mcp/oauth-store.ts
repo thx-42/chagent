@@ -1,9 +1,11 @@
+import type {
+  OAuthClientInformationMixed,
+  OAuthTokens,
+} from "@modelcontextprotocol/client";
 import {
-  type OAuthClientInformationMixed,
   OAuthClientInformationSchema,
-  type OAuthTokens,
   OAuthTokensSchema,
-} from "@modelcontextprotocol/sdk/shared/auth.js";
+} from "@modelcontextprotocol/core";
 import type { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";

@@ -14,6 +14,7 @@
     "oauthNeedsClient": "« {{name}} » n’a pas accepté d’enregistrer chagent tout seul. Créez une application OAuth chez ce service, puis ajoutez le serveur avec son ID client et son secret.",
     "oauthFailed": "La connexion à « {{name}} » a échoué. Vérifiez l’ID et le secret client, puis cliquez à nouveau sur « Connecter ».",
     "oauthExpired": "Cette demande de connexion a expiré. Cliquez à nouveau sur « Connecter ».",
-    "noHolder": "Pour lire les outils de « {{name}} », donnez-le d’abord à un agent qui a un computer."
+    "noHolder": "Pour lire les outils de « {{name}} », donnez-le d’abord à un agent qui a un computer.",
+    "unsupportedQuestion": "Le serveur pose une question à laquelle chagent ne sait pas répondre : fais cette action dans le service lui-même."
   }
 }

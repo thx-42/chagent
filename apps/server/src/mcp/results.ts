@@ -1,6 +1,11 @@
 import type { McpTool } from "@chagent/shared";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import {
+  type Client,
+  isInputRequiredResult,
+} from "@modelcontextprotocol/client";
 import { z } from "zod";
+import { AppError } from "../errors.ts";
+import { type McpConfirmation, readConfirmation } from "./confirmation.ts";
 
 const DESCRIPTION_LIMIT = 4000;
 
@@ -8,6 +13,8 @@ export type McpCallResult = {
   isError: boolean;
   text: string;
   images: { mimeType: string; data: string }[];
+  /** Set when the server waits for a human before it answers. */
+  confirmation?: McpConfirmation;
 };
 
 const callResultSchema = z.object({
@@ -46,8 +53,20 @@ export async function fetchTools(client: Client): Promise<McpTool[]> {
   return tools;
 }
 
+function waiting(result: unknown): McpCallResult {
+  const confirmation = readConfirmation(result);
+  if (!confirmation) {
+    throw new AppError(
+      "MCP_UNSUPPORTED_QUESTION",
+      "mcp:errors.unsupportedQuestion",
+    );
+  }
+  return { isError: false, text: "", images: [], confirmation };
+}
+
 /** A tool's answer, as text and images: other blocks are only named. */
 export function toCallResult(result: unknown): McpCallResult {
+  if (isInputRequiredResult(result)) return waiting(result);
   const answer = callResultSchema.parse(result);
   const texts: string[] = [];
   const images: McpCallResult["images"] = [];

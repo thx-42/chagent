@@ -71,7 +71,8 @@ async function act(deps: ExecuteDeps, turn: CliTurn, call: CliToolCall) {
     input: call.input,
   });
   if (!row) return { text: unknown };
-  if (row.verdict === "ask") {
+  // Our approval, or the confirmation the server asks for.
+  if (callOf(deps.db, row.id)?.status === "pending") {
     pauseRun(deps.db, turn.job);
     await waitForHuman(deps, turn);
   }

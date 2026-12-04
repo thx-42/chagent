@@ -11,6 +11,7 @@ import { mcpServer } from "../db/mcp-schema.ts";
 import { AppError } from "../errors.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
+import type { McpAnswer } from "./confirmation.ts";
 import { createMcpOAuth } from "./oauth.ts";
 import { createMcpPool, type McpPoolDeps, type McpTarget } from "./pool.ts";
 import type { McpCallResult } from "./results.ts";
@@ -187,12 +188,29 @@ async function refresh(
 async function call(
   context: Context,
   agent: McpAgent,
-  input: { server: McpServer; tool: string; args: Record<string, unknown> },
+  input: {
+    server: McpServer;
+    tool: string;
+    args: Record<string, unknown>;
+    answer?: McpAnswer | undefined;
+  },
 ): Promise<McpCallResult> {
   const target = targetOf(context, agent, input.server);
-  const result = await context.pool.callTool(target, input.tool, input.args);
+  const result = await context.pool.callTool(target, input.tool, input.args, {
+    answer: input.answer,
+  });
+  const { confirmation } = result;
   // A server must never give a secret of the vault back to a model.
-  return { ...result, text: context.registry.mask(result.text) };
+  return {
+    ...result,
+    text: context.registry.mask(result.text),
+    ...(confirmation && {
+      confirmation: {
+        ...confirmation,
+        message: context.registry.mask(confirmation.message),
+      },
+    }),
+  };
 }
 
 /** The MCP servers of a workspace, as agents use them. */

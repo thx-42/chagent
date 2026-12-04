@@ -2,6 +2,7 @@ import type { AgentHeader, Locale } from "@chagent/shared";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { McpUnreachable } from "../mcp/agent-access.ts";
+import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import type { McpCallResult } from "../mcp/results.ts";
 import type { ToolOutcome } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -28,16 +29,22 @@ function outcomeOf(result: McpCallResult, locale: Locale): ToolOutcome {
   };
 }
 
+export type McpOutcome = ToolOutcome & {
+  images: McpCallResult["images"];
+  /** The server waits for a human: there is no result yet. */
+  confirmation: McpConfirmation | undefined;
+};
+
 /** Calls a server's tool for a recorded, allowed call. */
 export async function runMcpTool(
   deps: ExecuteDeps,
   job: Job,
   input: {
     header: AgentHeader;
-    call: { toolName: string; input: unknown };
+    call: { toolName: string; input: unknown; answer?: McpAnswer | undefined };
     locale: Locale;
   },
-): Promise<ToolOutcome & { images: McpCallResult["images"] }> {
+): Promise<McpOutcome> {
   const agent = { ...job, header: input.header };
   const resolved = resolveMcpCall(deps.db, agent, input.call);
   // The grant may have been taken back while a human was deciding.
@@ -54,8 +61,13 @@ export async function runMcpTool(
     server: found.server,
     tool: found.tool.name,
     args,
+    answer: input.call.answer,
   });
-  return { ...outcomeOf(result, input.locale), images: result.images };
+  return {
+    ...outcomeOf(result, input.locale),
+    images: result.images,
+    confirmation: result.confirmation,
+  };
 }
 
 /** Told to the model, so it does not look for tools that are missing. */
