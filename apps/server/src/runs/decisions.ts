@@ -2,6 +2,7 @@ import type { ToolDecision } from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { requireMember } from "../api/session.ts";
+import { readCard } from "../chat/card.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -104,4 +105,52 @@ export async function decide(
     }
   }
   if (pendingOf(db, row.runId).length === 0) resume(row.runId);
+}
+
+/** What an agent reads back when its question is passed. */
+export const skippedAnswer =
+  "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.";
+
+/**
+ * A human passes the question that ends the thread: the card says so, and a
+ * run waiting on it goes on with that news. The questions of an agent's birth
+ * cannot be passed: they finish its configuration.
+ */
+export async function skipQuestion(
+  db: Database,
+  input: { threadId: string; userId: string },
+  resume: Resume,
+): Promise<string> {
+  const context = threadContext(db, input.threadId);
+  requireMember(db, input.userId, context.workspace.id);
+  const last = db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, input.threadId))
+    .orderBy(desc(message.id))
+    .get();
+  const card = last ? readCard(last.card) : null;
+  const waiting = waitingRun(db, input.threadId);
+  // A question waits either on a card to tick, or on a run that asked.
+  const asking =
+    waiting !== undefined && pendingOf(db, waiting.id).length === 0;
+  const open = card?.kind === "choices" && !card.dismissed;
+  if (!last || (!open && !asking)) {
+    throw new AppError("NO_QUESTION", "Aucune question à passer dans ce fil.");
+  }
+  const author = await readAgentFile(agentFileOf(db, last.authorMemberId));
+  if (author.header.nascent) {
+    throw new AppError(
+      "QUESTION_REQUIRED",
+      "Les questions de la naissance d’un agent ne se passent pas : réponds-y pour finir sa configuration.",
+    );
+  }
+  if (open) {
+    db.update(message)
+      .set({ card: { ...card, dismissed: true } })
+      .where(eq(message.id, last.id))
+      .run();
+  }
+  if (asking) resume(waiting.id, skippedAnswer);
+  return context.workspace.id;
 }

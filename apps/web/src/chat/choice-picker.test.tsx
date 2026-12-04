@@ -27,3 +27,26 @@ test("offers the answers on the input, which stays free", () => {
   expect(html).toContain('type="checkbox"');
   expect(html).toContain("Ou réponds avec tes mots…");
 });
+
+test("a question can be passed, unless it must be answered", () => {
+  const card = {
+    kind: "choices" as const,
+    question: "Thé ?",
+    options: ["Oui"],
+    multiple: false,
+  };
+  const send = async () => undefined;
+  const open = renderToStaticMarkup(
+    <Composer
+      label="Écrire à Moka"
+      choices={card}
+      onSend={send}
+      onSkip={send}
+    />,
+  );
+  expect(open).toContain('aria-label="Passer la question"');
+  const required = renderToStaticMarkup(
+    <Composer label="Écrire à Moka" choices={card} onSend={send} />,
+  );
+  expect(required).not.toContain("Passer la question");
+});

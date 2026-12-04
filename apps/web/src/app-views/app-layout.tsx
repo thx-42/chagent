@@ -1,4 +1,5 @@
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import {
   AgentSettingsSidebar,
   agentSearchSchema,
@@ -8,6 +9,7 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
@@ -80,6 +82,10 @@ export function AppLayout() {
   const isThread = /\/t\//.test(pathname);
   const search = useRouterState({ select: (state) => state.location.search });
 
+  const href = useRouterState({ select: (state) => state.location.href });
+  useEffect(() => {
+    if (pathname !== "/moi") rememberPage(href);
+  }, [pathname, href]);
   // The settings take the whole screen, as in the mockup.
   if (pathname === "/moi") return <Outlet />;
   return (

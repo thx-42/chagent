@@ -1,7 +1,15 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import { answered, button, saveChanges, sees, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  closeSettings,
+  saveChanges,
+  sees,
+  shot,
+  write,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 /** Tranche 3, parcours 1 : ChatGPT connecté par un code, quotas affichés. */
@@ -19,8 +27,7 @@ export async function connectsChatgpt(world: World): Promise<void> {
   await sees(page, "62 %");
   await sees(page, /teo@example\.test/);
   await shot(page, "t3-02-connecte");
-  await page.keyboard.press("Escape");
-  await page.waitForURL((url) => !url.pathname.startsWith("/moi"));
+  await closeSettings(page);
 }
 
 /** Tranche 3, parcours 3 et 4 : un agent passe sur ChatGPT et répond par Codex. */

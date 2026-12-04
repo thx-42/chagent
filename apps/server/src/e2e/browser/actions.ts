@@ -46,3 +46,19 @@ export async function saveChanges(page: Page): Promise<void> {
   await button(page, "Enregistrer les modifications").click();
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
+
+/** Closes the settings with Échap, once nothing is left unsaved. */
+export async function closeSettings(page: Page): Promise<void> {
+  for (
+    let attempt = 0;
+    attempt < 3 && new URL(page.url()).pathname === "/moi";
+    attempt += 1
+  ) {
+    await page.keyboard.press("Escape");
+    await page
+      .waitForURL((url) => url.pathname !== "/moi", { timeout: 3000 })
+      .catch(() => undefined);
+  }
+  if (new URL(page.url()).pathname === "/moi")
+    throw new Error("Les paramètres ne se ferment pas.");
+}

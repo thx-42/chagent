@@ -2,7 +2,7 @@ import { subscriptionPresetSchema } from "@chagent/shared";
 import { eq, inArray } from "drizzle-orm";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { answerWaiting, decide } from "./decisions.ts";
+import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
@@ -62,6 +62,9 @@ export function createRunService(deps: RunServiceDeps) {
     },
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
+    async skip(input: { threadId: string; userId: string }): Promise<void> {
+      signals.notify(await skipQuestion(deps.db, input, queue.resume));
+    },
     idle: queue.idle,
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
     retry(runId: string): string {

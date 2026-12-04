@@ -23,7 +23,10 @@ export function openingLine(file: AgentFile): string {
 /** What a past card said, as the model should remember it. */
 export function cardAsText(card: Card): string {
   if (card.kind === "choices") {
-    return `${card.question} (réponses proposées : ${card.options.join(", ")})`;
+    const asked = `${card.question} (réponses proposées : ${card.options.join(", ")})`;
+    return card.dismissed
+      ? `${asked} — l’humain a passé cette question sans répondre.`
+      : asked;
   }
   const state = card.applied ? "appliquée" : "en attente de validation";
   return `Je propose : pseudo ${card.name}, handle @${card.handle} (${state}).`;

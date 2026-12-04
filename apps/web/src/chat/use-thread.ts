@@ -124,6 +124,14 @@ export function useThread(workspaceId: string, threadId: string) {
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
 
+  /** Passes the open question; the agent is told (D-046). */
+  async function skip(): Promise<void> {
+    await api(`/api/threads/${encoded(threadId)}/skip-question`, okSchema, {
+      body: {},
+    });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+
   async function cancel(runId: string): Promise<void> {
     await api(`/api/runs/${encoded(runId)}/cancel`, okSchema, { body: {} });
   }
@@ -144,5 +152,6 @@ export function useThread(workspaceId: string, threadId: string) {
     cancel,
     retry,
     decide,
+    skip,
   };
 }

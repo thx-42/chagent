@@ -121,6 +121,7 @@ export function BirthPage() {
         title="Un nouvel agent"
         members={members}
         onApplied={arrive}
+        skippable={false}
         aside={(state) => (
           <Preview member={member} state={state} onApplied={arrive} />
         )}

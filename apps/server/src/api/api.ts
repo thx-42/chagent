@@ -8,7 +8,7 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
-import { chatRoutes } from "./chat.ts";
+import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { identityRoutes } from "./identity.ts";
@@ -43,6 +43,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
+    .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))

@@ -10,6 +10,8 @@ export const choicesCardSchema = z.object({
   multiple: z.boolean(),
   /** What the agent's cat would look like so far. */
   appearance: appearanceChangeSchema.optional(),
+  /** The human passed it without answering; the agent is told so. */
+  dismissed: z.boolean().optional(),
 });
 
 /** An identity the agent proposes; nothing changes until a human applies it. */

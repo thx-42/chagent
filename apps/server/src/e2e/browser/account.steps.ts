@@ -4,6 +4,7 @@ import { runRecoveryLink } from "../harness.ts";
 import {
   answered,
   button,
+  closeSettings,
   photo,
   saveChanges,
   sees,
@@ -35,7 +36,7 @@ export async function editsTheProfile(world: World): Promise<void> {
   await sees(page, "Attention, il reste des modifications non enregistrées !");
   await saveChanges(page);
   await shot(page, "09-profil");
-  await page.keyboard.press("Escape");
+  await closeSettings(page);
   await page.getByRole("link", { name: /@theo/ }).waitFor();
   await page.getByRole("link", { name: /@theo/ }).click();
   const picture = page.getByRole("img", { name: "Avatar de Théo" });

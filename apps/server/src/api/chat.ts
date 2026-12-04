@@ -82,3 +82,17 @@ export function chatRoutes(db: Database, runs: RunService) {
       }),
     );
 }
+
+/** Passing a question: the agent is told (D-046). */
+export function questionRoutes(runs: RunService) {
+  return new Hono<SessionEnv>().post(
+    "/threads/:id/skip-question",
+    async (context) => {
+      await runs.skip({
+        threadId: context.req.param("id"),
+        userId: context.var.userId,
+      });
+      return context.json({ ok: true });
+    },
+  );
+}

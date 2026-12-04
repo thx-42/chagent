@@ -410,3 +410,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
   Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
   une colonne étroite à droite de chaque onglet).
+
+## D-046 · Passer une question, et l'agent le sait (2026-12-04)
+
+- **Choix** (Teo) : une question d'un agent (`ask_user`, ou des choix à cocher) se passe par
+  la × sur la zone de saisie ou par Échap. La carte garde la trace « passée » : l'agent la lit
+  dans l'historique ; si un tour attendait la réponse, il reprend aussitôt avec « L'humain a
+  passé ta question sans répondre ».
+- **Exception** : les questions de la naissance d'un agent ne se passent pas (refus côté
+  serveur, `QUESTION_REQUIRED`, et pas de × dans l'écran de naissance).
+- En route : fermer les paramètres renvoie à la dernière page visitée hors d'eux, plutôt qu'à
+  l'historique du navigateur, qu'une sortie refusée pouvait laisser pointer sur les paramètres.

@@ -53,7 +53,14 @@ function useActionError() {
 /** Only the latest message can still be waiting for an answer. */
 function openChoices(state: ThreadState) {
   const card = state.messages.at(-1)?.card;
-  return card?.kind === "choices" ? card : undefined;
+  return card?.kind === "choices" && !card.dismissed ? card : undefined;
+}
+
+/** A question waits: a card to tick, or a run that asked in words. */
+function asking(state: ThreadState): boolean {
+  if (openChoices(state)) return true;
+  const waiting = state.runs.some((run) => run.status === "waiting");
+  return waiting && !state.toolCalls.some((call) => call.status === "pending");
 }
 
 /** The activity line and the input, with what the agent waits for docked on it. */
@@ -63,12 +70,14 @@ function ComposerArea({
   title,
   thread,
   runAction,
+  skippable,
 }: {
   state: ThreadState;
   members: readonly SidebarMember[];
   title: string;
   thread: ReturnType<typeof useThread>;
   runAction: (action: () => Promise<void>) => Promise<void>;
+  skippable: boolean;
 }) {
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
@@ -83,6 +92,11 @@ function ComposerArea({
       <Composer
         label={`Écrire à ${title}`}
         choices={openChoices(state)}
+        onSkip={
+          skippable && asking(state)
+            ? () => runAction(() => thread.skip())
+            : undefined
+        }
         approval={
           pending === undefined ? undefined : (
             <Approval
@@ -152,6 +166,7 @@ export function Conversation({
   aside,
   actions,
   onApplied = () => undefined,
+  skippable = true,
 }: {
   workspaceId: string;
   threadId: string;
@@ -162,6 +177,8 @@ export function Conversation({
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
+  /** Whether a question may be passed; never during an agent's birth. */
+  skippable?: boolean;
 }) {
   const thread = useThread(workspaceId, threadId);
   const state = thread.state;
@@ -200,6 +217,7 @@ export function Conversation({
           title={title}
           thread={thread}
           runAction={runAction}
+          skippable={skippable}
         />
       )}
     </section>

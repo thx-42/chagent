@@ -10,6 +10,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
+import { pageBeforeSettings } from "./return-to.ts";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
 
 const groups = [...new Set(settingsSections.map((entry) => entry.group))];
@@ -56,11 +57,8 @@ export function SettingsScreen() {
   const { section = "profil" } = useSearch({ from: "/app/moi" });
   const me = useMe();
   const router = useRouter();
-  const navigate = useNavigate();
-  const close = () => {
-    if (window.history.length > 1) router.history.back();
-    else void navigate({ to: "/" });
-  };
+  // History is not trusted: a refused leave can leave it pointing here.
+  const close = () => router.history.push(pageBeforeSettings());
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();

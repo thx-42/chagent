@@ -1,5 +1,5 @@
 import type { ChoicesCard } from "@chagent/shared";
-import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ChoicePicker, replyBody } from "./choice-picker.tsx";
@@ -54,6 +54,7 @@ export function Composer({
   choices,
   approval,
   onSend,
+  onSkip,
 }: {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
@@ -61,8 +62,18 @@ export function Composer({
   /** A request waiting for a decision; a message then explains a refusal. */
   approval?: ReactNode;
   onSend: (bodyMd: string) => Promise<void>;
+  /** Passes the open question (× or Échap); absent when it must be answered. */
+  onSkip?: (() => Promise<void>) | undefined;
 }) {
   const draft = useDraft(choices, onSend);
+  useEffect(() => {
+    if (!onSkip) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) void onSkip();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onSkip]);
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if (
@@ -89,6 +100,23 @@ export function Composer({
         </p>
       )}
       {approval}
+      {onSkip === undefined || approval ? null : (
+        <div className="flex items-center justify-between gap-2 text-xs text-muted">
+          <span>
+            Une question t’attend. Échap pour la passer : l’agent le saura.
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Passer la question"
+            title="Passer la question (Échap)"
+            onClick={() => void onSkip()}
+          >
+            ×
+          </Button>
+        </div>
+      )}
       {choices === undefined || approval ? null : (
         <ChoicePicker
           card={choices}
