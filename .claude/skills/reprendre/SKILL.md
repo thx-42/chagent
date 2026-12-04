@@ -47,7 +47,8 @@ Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
 1. Mets à jour la section « État » de `docs/tranches/<n>.md` : coche ce qui est fait, écris la
    prochaine action précise (assez pour qu'une session neuve la lance sans réfléchir), note les
    décisions prises en route (et ajoute-les à `docs/decisions.md` si elles sont importantes).
-2. Commite cette mise à jour avec la tâche (Conventional Commits, description en français).
+2. Commite cette mise à jour avec la tâche (Conventional Commits, description en français), puis
+   **pousse `tranche-<n>`** (`git push`) : le travail ne reste jamais seulement sur la machine.
 3. Nettoie : worktree et branche de tâche supprimés, rien de temporaire laissé (section Disque
    d'`AGENTS.md`).
 
@@ -64,5 +65,5 @@ Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
 ## 6. Fin de tranche
 
 Quand toutes les tâches sont faites : écris la procédure de test pour Teo dans la tranche,
-passe la ligne de la feuille de route en « à valider », et attends son retour. Ne pousse pas et
-ne fusionne pas dans `main` sans son accord explicite.
+passe la ligne de la feuille de route en « à valider », pousse `tranche-<n>`, et attends son
+retour. Ne fusionne pas dans `main` sans son accord explicite ; après fusion, pousse `main`.

@@ -35,7 +35,7 @@ moi-même ; Codex seulement si c'est un point où un second jugement compte.
 **Parallélisme** : au plus **deux** délégations en même temps, chacune dans son propre worktree
 (`git worktree add .worktrees/<tâche> -b tache-<n>/<tâche> tranche-<n>`, puis
 `pnpm install --offline` dedans), lancée depuis ce worktree. Les délégués ne commitent pas : je
-relis, je commite dans la branche de tâche, je fusionne en `--squash` dans `tranche-<n>`, puis je
+relis, je commite dans la branche de tâche, je fusionne en `--squash` dans `tranche-<n>` et je la pousse, puis je
 supprime worktree et branche (règles complètes : `AGENTS.md`, sections Git et Disque).
 
 ### Gabarit d'une tâche déléguée

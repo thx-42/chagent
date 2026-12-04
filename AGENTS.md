@@ -82,7 +82,14 @@ temporaires, images Docker).
 - Fusion d'une tâche : `git merge --squash` dans `tranche-<n>`, **un commit par tâche**. Fusion
   d'une tranche validée : `git merge --no-ff tranche-<n>` dans `main`.
 - Après fusion : `git worktree remove .worktrees/<tâche>` puis `git branch -D tache-<n>/<tâche>`.
-  Après fusion d'une tranche dans `main` : supprimer `tranche-<n>`.
+  Après fusion d'une tranche dans `main` : supprimer `tranche-<n>`, localement et sur GitHub.
+
+**Pousser souvent** (dépôt `origin` sur GitHub) : le travail ne reste pas seulement sur la machine.
+- `tranche-<n>` est poussée (`git push -u origin tranche-<n>`) dès sa création, puis **après chaque
+  commit qui y entre** : tâche fusionnée, correction, retour de Teo, mise à jour de l'« État ».
+- `main` est poussée juste après la fusion d'une tranche validée, avec l'accord de Teo.
+- Les branches de tâche ne sont pas poussées (elles vivent le temps d'une délégation).
+- Avant chaque push, `pnpm check` est passé ; aucun secret dans ce qui part.
 
 **Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/), vérifiés par
 commitlint au `commit-msg`.
