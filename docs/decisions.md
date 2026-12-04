@@ -377,3 +377,21 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   produit (ChatGPT, Codex, Claude) ou d'un modèle (GPT, Claude, DeepSeek, Kimi…) porte son logo,
   dans les cartes, les listes, les en-têtes et les messages d'erreur. Logos de
   `@lobehub/icons-static-svg` (D-038).
+
+## D-043 · Le handle d'un humain devient modifiable (2026-12-04, retour de Teo sur la tranche 3)
+
+- **Avant** : `charpente.md` voulait le handle d'un humain stable.
+- **Décision** (Teo) : chacun change sa photo, son pseudo, son handle et une description d'une
+  ligne depuis son profil. Le nouveau handle prend la place de l'ancien dans l'espace de noms
+  commun (table `handle`), en une transaction ; l'ancien redevient libre.
+- **Conséquence** : les messages identifient leur auteur par son membre, pas par son handle,
+  donc rien ne casse ; mais une mention `@ancien` déjà écrite dans un message ne suit pas.
+  L'interface le dit sous le champ.
+
+## D-044 · Soi-même en bas de la colonne, comme sur Discord (2026-12-04)
+
+- **Choix** (Teo) : en bas de la colonne des salons, son avatar, son pseudo et son @handle ; un
+  clic ouvre les paramètres sur « Profil », le bouton ⚙ à droite ouvre les paramètres.
+- **Paramètres** : une page, comme la maquette `vision.html` : la colonne de gauche liste les
+  sections (Mon compte : Profil, Mon chat, Sécurité, Apparence ; Workspace : Fournisseurs), la
+  page les montre en deux colonnes, la section demandée surlignée.

@@ -5,11 +5,14 @@ export function AppShell({
   rail,
   sidebar,
   main,
+  account,
   members,
   tabBar,
 }: {
   rail: ReactNode;
   sidebar: ReactNode;
+  /** Oneself and the settings, pinned under the sidebar. */
+  account?: ReactNode;
   main: ReactNode;
   members?: ReactNode;
   tabBar?: ReactNode;
@@ -18,8 +21,11 @@ export function AppShell({
     <div className="flex h-dvh flex-col bg-bg text-ink">
       <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[64px_240px_minmax(0,1fr)] lg:grid-cols-[64px_240px_minmax(0,1fr)_240px]">
         <div className="hidden min-h-0 md:block">{rail}</div>
-        <div className="hidden min-h-0 flex-col overflow-y-auto border-r border-line md:flex">
-          {sidebar}
+        <div className="hidden min-h-0 flex-col border-r border-line md:flex">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            {sidebar}
+          </div>
+          {account}
         </div>
         <div
           className={cn(

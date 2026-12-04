@@ -1,6 +1,6 @@
 import { type Profile, profileSchema } from "@chagent/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { type ChangeEvent, useState } from "react";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
@@ -8,28 +8,9 @@ import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
+import { ProfileForm } from "./profile-form.tsx";
+import { useProfileSaved } from "./profile-saved.ts";
 import { uploadAvatar } from "./upload-avatar.ts";
-
-/** Applies a saved profile everywhere it is shown. */
-function useProfileSaved() {
-  const queryClient = useQueryClient();
-  return async (profile: Profile) => {
-    queryClient.setQueryData(["me"], (me: { user: Profile } | undefined) =>
-      me === undefined ? me : { ...me, user: profile },
-    );
-    await queryClient.invalidateQueries({ queryKey: ["me"] });
-    await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
-  };
-}
-
-function useSaveProfile() {
-  const onSuccess = useProfileSaved();
-  return useMutation({
-    mutationFn: (body: { displayName: string }) =>
-      api("/api/me", profileSchema, { method: "PATCH", body }),
-    onSuccess,
-  });
-}
 
 function useAvatar() {
   const onSuccess = useProfileSaved();
@@ -110,9 +91,7 @@ function Avatar({
 
 export function ProfileSection() {
   const me = useMe();
-  const save = useSaveProfile();
   const { upload, remove } = useAvatar();
-  const [name, setName] = useState<string>();
   const [notice, setNotice] = useState<string>();
 
   if (me.isError) {
@@ -126,20 +105,6 @@ export function ProfileSection() {
   }
   const profile = me.data?.user;
   if (profile === undefined) return null;
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNotice(undefined);
-    try {
-      await save.mutateAsync({
-        displayName: name ?? profile?.displayName ?? "",
-      });
-      setName(undefined);
-      setNotice("Pseudo enregistré.");
-    } catch (failure) {
-      setNotice(errorText(failure));
-    }
-  }
 
   async function chooseFile(file: File) {
     setNotice(undefined);
@@ -166,31 +131,7 @@ export function ProfileSection() {
         onFile={(file) => void chooseFile(file)}
         onRemove={() => remove.mutate()}
       />
-      <form onSubmit={submit} className="flex items-end gap-2">
-        <label
-          htmlFor="profile-name"
-          className="flex flex-1 flex-col gap-1 text-sm font-semibold"
-        >
-          Pseudo
-          <Input
-            id="profile-name"
-            value={name ?? profile.displayName}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={64}
-            autoComplete="nickname"
-            className="font-normal"
-          />
-        </label>
-        <Button
-          type="submit"
-          disabled={save.isPending || (name ?? profile.displayName) === ""}
-        >
-          {save.isPending ? "Enregistrement…" : "Enregistrer"}
-        </Button>
-      </form>
-      <p className="text-xs text-muted">
-        Votre identifiant public reste <code>{profile.handle}</code>.
-      </p>
+      <ProfileForm profile={profile} />
       {notice === undefined ? null : (
         <p role="status" className="text-sm text-muted">
           {notice}

@@ -31,8 +31,8 @@ arrivent avec leur tranche.
 - Un **membre** relie une identité à un workspace. Une identité est un **humain** (`user`) ou un
   **agent**. Les messages ont pour auteur un membre, jamais « l'utilisateur » ou « l'assistant ».
 - Les `@handle` forment **un seul espace de noms** pour humains et agents (table `handle`), unique
-  sur l'instance, comme sur Discord. Pseudo et avatar sont modifiables ; le handle d'un humain est
-  stable, celui d'un agent ne change que sur un clic humain (le fichier est alors renommé).
+  sur l'instance, comme sur Discord. Pseudo, avatar et handle d'un humain sont modifiables par lui (D-043) ;
+  celui d'un agent ne change que sur un clic humain (le fichier est alors renommé).
 - Identifiants : UUID v7 (triables par date), en texte.
 
 ## 3. Les agents sont des fichiers `.md`

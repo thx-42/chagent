@@ -26,6 +26,7 @@ import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { MePage } from "./settings/me-page.tsx";
+import { meSearchSchema } from "./settings/settings-sections.ts";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
@@ -112,6 +113,7 @@ const agentDetailRoute = createRoute({
 const moiRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/moi",
+  validateSearch: (search) => meSearchSchema.parse(search),
   component: MePage,
 });
 

@@ -8,7 +8,7 @@ import {
   removeAvatar,
   saveAvatar,
   updateAppearance,
-  updateDisplayName,
+  updateProfile,
 } from "../profile/avatar.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -29,11 +29,7 @@ export function profileRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .patch("/me", jsonBody(updateProfileSchema), (context) =>
       context.json(
-        updateDisplayName(
-          db,
-          context.var.userId,
-          context.req.valid("json").displayName,
-        ),
+        updateProfile(db, context.var.userId, context.req.valid("json")),
       ),
     )
     .put("/me/appearance", jsonBody(updateAppearanceSchema), (context) =>

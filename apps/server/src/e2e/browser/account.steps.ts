@@ -12,10 +12,20 @@ import { type World, watch } from "./world.ts";
 
 export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
-  await page.goto(`${world.server.origin}/moi`);
+  // As on Discord: oneself at the bottom left opens the profile settings.
+  await page.getByRole("link", { name: /@teo/ }).click();
+  await page.waitForURL(/\/moi\?section=profil/);
   await page.locator("#profile-name").fill("Théo");
+  await page.locator("#profile-handle").fill("theo");
+  await sees(
+    page,
+    "Les anciens messages qui te mentionnent gardent l’ancien @.",
+  );
+  await page.locator("#profile-description").fill("Je prépare des voyages.");
   await button(page, "Enregistrer").click();
-  await sees(page, "Pseudo enregistré.");
+  await sees(page, "Profil enregistré.");
+  await page.getByRole("link", { name: /@theo/ }).waitFor();
+  await shot(page, "09-profil");
   const picture = page.getByRole("img", { name: "Avatar de Théo" });
   await picture.waitFor();
   const before = await picture.getAttribute("src");

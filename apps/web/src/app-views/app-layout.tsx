@@ -8,9 +8,12 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { meSearchSchema } from "../settings/settings-sections.ts";
+import { SettingsSidebar } from "../settings/settings-sidebar.tsx";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
+import { UserPanel } from "../shell/user-panel.tsx";
 import { MembersList } from "./members-list.tsx";
 import { useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
@@ -26,6 +29,37 @@ function SimpleSidebar() {
         <h2 className="text-xl font-bold">chagent</h2>
       </header>
     </div>
+  );
+}
+
+/** Rooms, an agent's settings, or the settings, by the page. */
+function LayoutSidebar(props: {
+  pathname: string;
+  search: unknown;
+  workspaceId: string | undefined;
+  workspaceName: string;
+  sidebar: Parameters<typeof WorkspaceSidebar>[0]["sidebar"];
+  dms: Parameters<typeof WorkspaceSidebar>[0]["dms"];
+  agents: Parameters<typeof WorkspaceSidebar>[0]["agents"];
+}) {
+  const { pathname, search, workspaceId } = props;
+  const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
+  const tab = agentSearchSchema.parse(search).onglet ?? "profil";
+  if (pathname === "/moi") {
+    return <SettingsSidebar section={meSearchSchema.parse(search).section} />;
+  }
+  if (settingsOf !== undefined) {
+    return <AgentSettingsSidebar agentId={settingsOf} tab={tab} />;
+  }
+  if (workspaceId === undefined) return <SimpleSidebar />;
+  return (
+    <WorkspaceSidebar
+      workspaceId={workspaceId}
+      workspaceName={props.workspaceName}
+      sidebar={props.sidebar}
+      dms={props.dms}
+      agents={props.agents}
+    />
   );
 }
 
@@ -49,9 +83,7 @@ export function AppLayout() {
     icon: entry.icon,
   }));
   const isThread = /\/t\//.test(pathname);
-  const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
   const search = useRouterState({ select: (state) => state.location.search });
-  const tab = agentSearchSchema.parse(search).onglet ?? "profil";
 
   return (
     <AppShell
@@ -65,20 +97,17 @@ export function AppLayout() {
             : { activeWorkspaceId: workspaceId })}
         />
       }
+      account={<UserPanel />}
       sidebar={
-        settingsOf !== undefined ? (
-          <AgentSettingsSidebar agentId={settingsOf} tab={tab} />
-        ) : workspaceId === undefined ? (
-          <SimpleSidebar />
-        ) : (
-          <WorkspaceSidebar
-            workspaceId={workspaceId}
-            workspaceName={workspace?.name ?? ""}
-            sidebar={sidebar.data}
-            dms={dmList}
-            agents={agents.data?.agents ?? []}
-          />
-        )
+        <LayoutSidebar
+          pathname={pathname}
+          search={search}
+          workspaceId={workspaceId}
+          workspaceName={workspace?.name ?? ""}
+          sidebar={sidebar.data}
+          dms={dmList}
+          agents={agents.data?.agents ?? []}
+        />
       }
       main={
         <div className="flex min-h-0 flex-1 flex-col">

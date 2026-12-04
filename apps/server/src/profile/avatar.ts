@@ -5,12 +5,13 @@ import {
   type AgentAppearance,
   agentAppearanceSchema,
   type Profile,
+  type UpdateProfile,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
-import { user } from "../db/schema.ts";
+import { handle, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export const avatarMaxBytes = 512 * 1024;
@@ -59,6 +60,7 @@ export function userProfile(db: Database, userId: string): Profile {
     id: account.id,
     handle: account.handle,
     displayName: account.name,
+    description: account.description,
     avatarUrl: toAvatarUrl(account.image),
     appearance: toAppearance(account.appearance),
   };
@@ -81,16 +83,43 @@ export function updateAppearance(
   return userProfile(db, userId);
 }
 
-export function updateDisplayName(
+/**
+ * Changes a person's name, handle or description. A new handle takes the
+ * old one's place in the shared namespace, in one transaction (D-043).
+ */
+export function updateProfile(
   db: Database,
   userId: string,
-  displayName: string,
+  patch: UpdateProfile,
 ): Profile {
-  requireAccount(db, userId);
-  db.update(user)
-    .set({ name: displayName, updatedAt: new Date() })
-    .where(eq(user.id, userId))
-    .run();
+  const account = requireAccount(db, userId);
+  const { handle: wanted, displayName, description } = patch;
+  db.transaction((tx) => {
+    if (wanted !== undefined && wanted !== account.handle) {
+      const taken = tx
+        .select()
+        .from(handle)
+        .where(eq(handle.handle, wanted))
+        .get();
+      if (taken) {
+        throw new AppError(
+          "HANDLE_TAKEN",
+          `@${wanted} est déjà pris. Choisissez-en un autre.`,
+        );
+      }
+      tx.insert(handle).values({ handle: wanted, userId }).run();
+      tx.update(user).set({ handle: wanted }).where(eq(user.id, userId)).run();
+      tx.delete(handle).where(eq(handle.handle, account.handle)).run();
+    }
+    tx.update(user)
+      .set({
+        ...(displayName !== undefined && { name: displayName }),
+        ...(description !== undefined && { description: description || null }),
+        updatedAt: new Date(),
+      })
+      .where(eq(user.id, userId))
+      .run();
+  });
   return userProfile(db, userId);
 }
 

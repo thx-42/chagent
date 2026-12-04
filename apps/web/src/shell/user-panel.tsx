@@ -1,0 +1,61 @@
+import { Link } from "@tanstack/react-router";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useMe } from "../onboarding/queries.ts";
+
+function GearIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      fill="currentColor"
+      className="size-5"
+      aria-hidden="true"
+    >
+      <path
+        d="M7 1h2v2h2V2h2v2h-1v2h3v4h-3v2h1v2h-2v-1H9v2H7v-2H5v1H3v-2h1v-2H1V6h3V4H3V2h2v1h2Zm0 5v4h2V6Z"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+/** Bottom of the room column, as on Discord: oneself, and the settings. */
+export function UserPanel() {
+  const profile = useMe().data?.user;
+  if (profile === undefined) return null;
+  const member = {
+    id: profile.id,
+    kind: "human" as const,
+    handle: profile.handle,
+    displayName: profile.displayName,
+    avatarUrl: profile.avatarUrl,
+    ...(profile.appearance && { appearance: profile.appearance }),
+  };
+  return (
+    <div className="flex items-center gap-1 border-t border-line bg-surface p-2">
+      <Link
+        to="/moi"
+        search={{ section: "profil" }}
+        title="Modifier mon profil"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-sm p-1 hover:bg-sunken"
+      >
+        <MemberAvatar member={member} size={32} />
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="truncate text-sm font-semibold">
+            {profile.displayName}
+          </span>
+          <span className="truncate text-xs text-muted">@{profile.handle}</span>
+        </span>
+      </Link>
+      <Link
+        to="/moi"
+        search={{}}
+        aria-label="Paramètres"
+        title="Paramètres"
+        className="grid size-[var(--touch)] place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink"
+      >
+        <GearIcon />
+      </Link>
+    </div>
+  );
+}

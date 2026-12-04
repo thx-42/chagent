@@ -16,6 +16,7 @@ export const user = sqliteTable("user", {
   image: text("avatar_path"),
   handle: text("handle").notNull().unique(),
   appearance: text("appearance_json", { mode: "json" }).$type<unknown>(),
+  description: text("description"),
   createdAt: date("created_at").notNull(),
   updatedAt: date("updated_at").notNull(),
 });
