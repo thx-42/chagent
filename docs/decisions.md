@@ -522,3 +522,23 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   et le donne par `model_catalog_json`. `config.toml` coupe aussi les skills de Codex, ses blocs
   de contexte et `request_user_input`. Un test lit la requête envoyée par le vrai binaire.
 - **Écarté** : réactiver l'hôte du mode code (un moteur d'exécution sur le serveur).
+
+## D-056 · Salons et fils comme sur Discord (2026-12-04, tranche 3)
+
+- **Choix** : chaque salon (et chaque message privé) a sa conversation (`thread.is_main`) ; un fil
+  naît toujours d'un message (`parent_thread_id`, `parent_message_id`) et l'agent y lit ce qui
+  précède. Menu « ⋯ » : créer un fil, supprimer ; sur ses propres messages, modifier et forker.
+- **Modifier = forker** (Teo) : la version modifiée part dans un nouveau fil où l'agent répond ;
+  l'original reste. « Forker » fait de même sans changer le texte.
+- **Supprimer un message** l'efface seul, arrête la réponse qui l'attendait et fait oublier les
+  sessions des CLI de cette conversation.
+- **Barre latérale** : les messages privés n'y sont plus (rail, « Messages », clic droit sur un
+  agent). Les salons ont une description ; les fils se renomment et se suppriment au clic droit.
+- **Existant** : le plus ancien fil de chaque salon devient sa conversation ; les autres restent
+  des fils, sans message d'origine.
+
+## D-057 · Identifiants par `uuid` (v7) (2026-12-04)
+
+- **Contexte** : `randomUUIDv7` de Node n'ordonne pas deux identifiants d'une même milliseconde,
+  alors que les messages sont triés par identifiant.
+- **Choix** : `uuid` (MIT), dont `v7()` reste croissant dans le processus.

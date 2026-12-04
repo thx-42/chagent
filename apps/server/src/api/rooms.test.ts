@@ -126,7 +126,7 @@ test("a room is created with a thread, then moved and reordered", async () => {
   const first = await room("japon");
   const second = await room("budget");
   expect(await names()).toEqual(["général", "japon", "budget"]);
-  expect((await sidebar()).rooms[1]?.threads[0]?.id).toBe(first.threadId);
+  expect((await sidebar()).rooms[1]?.mainThreadId).toBe(first.threadId);
 
   const move = { categoryId: null, beforeId: general };
   await send(`/api/rooms/${second.id}/move`, "POST", move);

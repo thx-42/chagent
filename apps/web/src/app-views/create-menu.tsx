@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ButtonMenu, type MenuEntry } from "./menu.tsx";
-import { useSidebar } from "./queries.ts";
 import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
 
 function PlusIcon() {
@@ -18,17 +17,11 @@ function PlusIcon() {
   );
 }
 
-/** The « + » of the sidebar: a thread, a room, an agent or a category. */
+/** The « + » of the sidebar: a room, an agent or a category. */
 export function CreateMenu({ workspaceId }: { workspaceId: string }) {
   const [request, setRequest] = useState<RoomDialogRequest>();
   const navigate = useNavigate();
-  const hasRoom = (useSidebar(workspaceId).data?.rooms.length ?? 0) > 0;
   const entries: MenuEntry[] = [
-    {
-      label: "Nouveau fil",
-      disabled: !hasRoom,
-      onSelect: () => setRequest({ kind: "thread" }),
-    },
     {
       label: "Nouveau salon",
       onSelect: () => setRequest({ kind: "room", categoryId: null }),

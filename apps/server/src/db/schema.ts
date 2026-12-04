@@ -90,6 +90,13 @@ export const thread = sqliteTable("thread", {
     .notNull()
     .references(() => channel.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /** The channel's own conversation; every other row is a thread of it. */
+  isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
+  /** Where a thread comes from: a message of another conversation (D-056). */
+  parentThreadId: text("parent_thread_id"),
+  parentMessageId: text("parent_message_id"),
+  /** A fork replaces its origin message instead of following it. */
+  forked: integer("forked", { mode: "boolean" }).notNull().default(false),
   createdByMemberId: text("created_by_member_id").notNull(),
   createdAt: createdAt(),
 });
@@ -225,6 +232,7 @@ export const event = sqliteTable(
         "run.finished",
         "run.failed",
         "message.created",
+        "message.deleted",
         "thread.created",
       ],
     }).notNull(),
@@ -236,7 +244,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],

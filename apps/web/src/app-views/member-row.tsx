@@ -1,0 +1,79 @@
+import type { SidebarMember } from "@chagent/shared";
+import { useNavigate } from "@tanstack/react-router";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useComputer } from "../computer/queries.ts";
+import { useDmSender } from "../dms/use-dm-sender.ts";
+import { Badge } from "../ui/badge.tsx";
+import { type MenuEntry, RightClickMenu } from "./menu.tsx";
+
+type Props = {
+  member: SidebarMember;
+  workspaceId: string | undefined;
+  onSelect: (member: SidebarMember) => void;
+};
+
+const rowClass =
+  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
+  return (
+    <button
+      type="button"
+      {...props}
+      onClick={() => onSelect(member)}
+      className={rowClass}
+    >
+      <MemberAvatar member={member} size={28} />
+      <span className="min-w-0 flex-1 truncate text-sm">
+        {member.displayName}
+      </span>
+      {member.kind === "agent" ? <Badge variant="agent">AGENT</Badge> : null}
+    </button>
+  );
+}
+
+/** An agent's row: a right click reaches it without opening its profile. */
+function AgentRow(props: Props & { agentId: string }) {
+  const { member, agentId, workspaceId, onSelect } = props;
+  const computer = useComputer(agentId).data;
+  const navigate = useNavigate();
+  const { error, sendDm } = useDmSender(workspaceId, () => undefined);
+  const entries: MenuEntry[] = [
+    { label: "Message privé", onSelect: () => void sendDm(agentId) },
+    {
+      label: "Voir son écran",
+      disabled: computer?.enabled !== true,
+      onSelect: () => void sendDm(agentId, true),
+    },
+    { label: "Voir le profil", onSelect: () => onSelect(member) },
+    {
+      label: "Paramètres de l’agent",
+      onSelect: () =>
+        void navigate({ to: "/agents/$agentId", params: { agentId } }),
+    },
+  ];
+  return (
+    <li>
+      <RightClickMenu entries={entries}>
+        <div>
+          <RowButton member={member} onSelect={onSelect} />
+        </div>
+      </RightClickMenu>
+      {error === undefined ? null : (
+        <p role="alert" className="px-2 text-xs text-danger">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+export function MemberRow(props: Props) {
+  const { agentId } = props.member;
+  if (agentId !== undefined) return <AgentRow {...props} agentId={agentId} />;
+  return (
+    <li>
+      <RowButton member={props.member} onSelect={props.onSelect} />
+    </li>
+  );
+}

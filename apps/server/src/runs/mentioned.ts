@@ -1,10 +1,9 @@
 import { readFile } from "node:fs/promises";
 import type { Mentions } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import { contextMessages } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
-import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { readSkill } from "../skills/skill-store.ts";
 
@@ -82,11 +81,7 @@ export async function mentionedExtras(
   const extras = new Map<string, string>();
   const { dataDir } = where;
   if (dataDir === undefined) return extras;
-  const rows = where.db
-    .select({ id: message.id, mentions: message.mentions })
-    .from(message)
-    .where(eq(message.threadId, threadId))
-    .all();
+  const rows = contextMessages(where.db, threadId);
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
     if (mentions.files.length + mentions.skills.length === 0) continue;

@@ -1,6 +1,7 @@
 import type { RoomCategory, Sidebar } from "@chagent/shared";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ButtonMenu, RightClickMenu } from "./menu.tsx";
+import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 import { moveCategory, moveRoom, useSidebarMutation } from "./room-api.ts";
 import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
 import { draggableAs, dropTarget } from "./room-drag.ts";
@@ -77,40 +78,62 @@ export function RoomGroups({
     room: (id) =>
       actions.change(() => moveRoom(id, { categoryId: null, beforeId: null })),
   });
+  const navigate = useNavigate();
+  // A right click on the empty part of the list creates something.
+  const blank: MenuEntry[] = [
+    {
+      label: "Nouveau salon",
+      onSelect: () => setRequest({ kind: "room", categoryId: null }),
+    },
+    {
+      label: "Nouvelle catégorie de salon",
+      onSelect: () => setRequest({ kind: "category" }),
+    },
+    {
+      label: "Nouvel agent",
+      onSelect: () =>
+        void navigate({
+          to: "/bienvenue/$workspaceId/agent",
+          params: { workspaceId },
+        }),
+    },
+  ];
   return (
-    <>
-      <h3 className={`${headingClass} block`} {...top}>
-        Salons
-      </h3>
-      {sidebar === undefined ? (
-        <p className="mt-3 px-2 text-sm text-muted">Chargement…</p>
-      ) : (
-        <>
-          {sidebar.rooms.length === 0 ? (
-            <p className="mt-3 px-2 text-sm text-muted">
-              Aucun salon pour l’instant.
-            </p>
-          ) : null}
-          <Rooms categoryId={null} {...{ workspaceId, sidebar, actions }} />
-          {sidebar.categories.map((category) => (
-            <Category
-              key={category.id}
-              category={category}
-              {...{ workspaceId, sidebar, actions }}
-            />
-          ))}
-        </>
-      )}
-      {mutation.error === null ? null : (
-        <p role="alert" className="mt-2 px-2 text-xs text-danger">
-          {mutation.error.message}
-        </p>
-      )}
-      <RoomDialog
-        workspaceId={workspaceId}
-        request={request}
-        onClose={() => setRequest(undefined)}
-      />
-    </>
+    <RightClickMenu entries={blank}>
+      <div className="flex-1">
+        <h3 className={`${headingClass} block`} {...top}>
+          Salons
+        </h3>
+        {sidebar === undefined ? (
+          <p className="mt-3 px-2 text-sm text-muted">Chargement…</p>
+        ) : (
+          <>
+            {sidebar.rooms.length === 0 ? (
+              <p className="mt-3 px-2 text-sm text-muted">
+                Aucun salon pour l’instant.
+              </p>
+            ) : null}
+            <Rooms categoryId={null} {...{ workspaceId, sidebar, actions }} />
+            {sidebar.categories.map((category) => (
+              <Category
+                key={category.id}
+                category={category}
+                {...{ workspaceId, sidebar, actions }}
+              />
+            ))}
+          </>
+        )}
+        {mutation.error === null ? null : (
+          <p role="alert" className="mt-2 px-2 text-xs text-danger">
+            {mutation.error.message}
+          </p>
+        )}
+        <RoomDialog
+          workspaceId={workspaceId}
+          request={request}
+          onClose={() => setRequest(undefined)}
+        />
+      </div>
+    </RightClickMenu>
   );
 }

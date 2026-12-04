@@ -57,8 +57,6 @@ function LayoutSidebar(props: {
   workspaceId: string | undefined;
   workspaceName: string;
   sidebar: Parameters<typeof WorkspaceSidebar>[0]["sidebar"];
-  dms: Parameters<typeof WorkspaceSidebar>[0]["dms"];
-  agents: Parameters<typeof WorkspaceSidebar>[0]["agents"];
 }) {
   const { pathname, search, workspaceId } = props;
   const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
@@ -72,8 +70,6 @@ function LayoutSidebar(props: {
       workspaceId={workspaceId}
       workspaceName={props.workspaceName}
       sidebar={props.sidebar}
-      dms={props.dms}
-      agents={props.agents}
     />
   );
 }
@@ -122,8 +118,6 @@ export function AppLayout() {
           workspaceId={workspaceId}
           workspaceName={workspace?.name ?? ""}
           sidebar={sidebar.data}
-          dms={dmList}
-          agents={agents.data?.agents ?? []}
         />
       }
       main={

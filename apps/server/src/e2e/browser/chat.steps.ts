@@ -1,3 +1,4 @@
+import type { Page } from "playwright";
 import { expect } from "vitest";
 import {
   answered,
@@ -48,19 +49,49 @@ export async function survivesAReload(world: World): Promise<void> {
   await answered(page, "Avant la coupure, après la coupure.");
 }
 
+/** The « ⋯ » of the message holding this text. */
+async function onMessage(page: Page, text: string, item: string) {
+  const message = conversation(page)
+    .getByRole("article")
+    .filter({ hasText: text })
+    .first();
+  await message.hover();
+  await message.getByRole("button", { name: "Actions du message" }).click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
+
+const room = (page: Page) =>
+  page.getByRole("link", { name: "# général", exact: true });
+
 export async function keepsThreadsApart(world: World): Promise<void> {
   const { page, fake } = world;
-  await button(page, "Créer").click();
-  await page.getByRole("menuitem", { name: "Nouveau fil" }).click();
-  await page.getByLabel("Titre du fil").fill("Japon");
-  await button(page, "Créer le fil").click();
-  await page.getByRole("heading", { name: "Japon" }).waitFor();
   fake.queue({ chunks: ["Cap sur Kyoto."] });
   await write(page, "Prépare le Japon.");
   await answered(page, "Cap sur Kyoto.");
+
+  // Rewriting forks: the new version is answered in a thread of its own.
+  await onMessage(page, "Prépare le Japon.", "Modifier");
+  await page.getByLabel("Modifier le message").fill("Prépare la Corée.");
+  fake.queue({ chunks: ["Cap sur Séoul."] });
+  await button(page, "Envoyer dans un fil").click();
+  await answered(page, "Cap sur Séoul.");
+  await shot(page, "05-bis-fork");
   const sent = fake.calls.at(-1)?.body ?? "";
-  expect(sent).toContain("Prépare le Japon.");
-  expect(sent).not.toContain("Raconte.");
+  expect(sent).toContain("Prépare la Corée.");
+  expect(sent).not.toContain("Prépare le Japon.");
+
+  await room(page).click();
+  await answered(page, "Cap sur Kyoto.");
+  await onMessage(page, "Cap sur Kyoto.", "Créer un fil");
+  await page
+    .getByRole("complementary", { name: "Message d’origine" })
+    .waitFor();
+  await shot(page, "05-ter-fil");
+
+  await room(page).click();
+  await onMessage(page, "Prépare le Japon.", "Supprimer");
+  await button(page, "Supprimer").click();
+  await gone(conversation(page).getByText("Prépare le Japon."));
 }
 
 export async function opensPrivateThreads(world: World): Promise<void> {

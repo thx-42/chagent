@@ -17,6 +17,12 @@ export const createdRoomSchema = z.object({
 
 export const renameSchema = z.strictObject({ name: roomNameSchema });
 
+export const editRoomSchema = z.strictObject({
+  name: roomNameSchema,
+  /** Shown under the room's name; unchanged when absent. */
+  description: z.string().trim().max(300).optional(),
+});
+
 /** Into a category (or none), before a sibling, or last. */
 export const moveRoomSchema = z.strictObject({
   categoryId: z.string().nullable(),
@@ -29,4 +35,5 @@ export const moveRoomCategorySchema = z.strictObject({
 
 export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type CreatedRoom = z.infer<typeof createdRoomSchema>;
+export type EditRoom = z.infer<typeof editRoomSchema>;
 export type MoveRoom = z.infer<typeof moveRoomSchema>;

@@ -1,13 +1,13 @@
 import type { AgentFile, SkillSummary } from "@chagent/shared";
 import type { ModelMessage } from "ai";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
+import { contextMessages } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
   channel,
   member,
-  message,
   thread,
   user,
   workspace,
@@ -66,7 +66,7 @@ export function instructions(
     file.body.trim(),
     "---",
     `Tu es @${file.header.handle} dans le workspace « ${space.name} » (langue ${space.locale}, fuseau ${space.timezone}).`,
-    `Conversation : ${place}, fil « ${topic.title} ». Membres : ${members}.`,
+    `Conversation : ${place}${topic.isMain ? "" : `, fil « ${topic.title} »`}. Membres : ${members}.`,
     "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
     toolGuide(file),
     skillCatalog(skills),
@@ -94,12 +94,7 @@ export function transcript(
   handles: Handles,
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
-  return db
-    .select()
-    .from(message)
-    .where(eq(message.threadId, threadId))
-    .orderBy(asc(message.id))
-    .all()
+  return contextMessages(db, threadId)
     .filter((row) => row.runId !== runId)
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {

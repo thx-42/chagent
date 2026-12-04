@@ -1,5 +1,10 @@
-import type { SidebarMember } from "@chagent/shared";
-import { Link } from "@tanstack/react-router";
+import {
+  type DmThread,
+  type SidebarMember,
+  type SidebarRoom,
+  z,
+} from "@chagent/shared";
+import { Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
@@ -10,6 +15,11 @@ import { Button } from "../ui/button.tsx";
 import { useSidebar } from "./queries.ts";
 
 type ScreenAgent = { id: string; name: string };
+
+/** `ecran`: the agent whose screen opens with the thread. */
+export const threadSearchSchema = z.object({
+  ecran: z.string().optional().catch(undefined),
+});
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
 function screenAgents(
@@ -46,15 +56,18 @@ function ScreenButton({
 /** A conversation, with the screen of one of its agents beside it. */
 function AgentConversation({
   agents,
+  screen,
   ...props
 }: {
   agents: ScreenAgent[];
+  screen: string | undefined;
   workspaceId: string;
   threadId: string;
   title: string;
+  subtitle: string;
   members: SidebarMember[];
 }) {
-  const [openId, setOpenId] = useState<string>();
+  const [openId, setOpenId] = useState(screen);
   const open = agents.find((agent) => agent.id === openId);
   return (
     <Conversation
@@ -86,6 +99,24 @@ function AgentConversation({
   );
 }
 
+/** The name at the top, and what says where one is under it. */
+function heading(
+  room: SidebarRoom | undefined,
+  thread: { title: string } | undefined,
+  dmName = "Message privé",
+  dmThread: DmThread | undefined,
+): { title: string; subtitle: string } {
+  if (room !== undefined) {
+    const name = `# ${room.name ?? "sans nom"}`;
+    return thread === undefined
+      ? { title: name, subtitle: room.description }
+      : { title: thread.title, subtitle: `Fil de ${name}` };
+  }
+  return dmThread === undefined || dmThread.main
+    ? { title: dmName, subtitle: "" }
+    : { title: dmThread.title, subtitle: `Fil avec ${dmName}` };
+}
+
 export function ThreadView({
   workspaceId,
   threadId,
@@ -97,26 +128,28 @@ export function ThreadView({
   const dms = useDms();
   const agents = useAgents();
   const data = sidebar.data;
-  const thread = data?.rooms
-    .flatMap((room) => room.threads)
-    .find((entry) => entry.id === threadId);
+  const room = data?.rooms.find(
+    (entry) =>
+      entry.mainThreadId === threadId ||
+      entry.threads.some((candidate) => candidate.id === threadId),
+  );
+  const thread = room?.threads.find((entry) => entry.id === threadId);
   const dm = dms.data?.dms.find((entry) =>
     entry.threads.some((candidate) => candidate.id === threadId),
   );
   const dmAgent = agents.data?.agents.find(
     (candidate) => candidate.id === dm?.agentId,
   );
-  const dmThread = dm?.threads.find((entry) => entry.id === threadId);
-  const dmName = dmAgent?.name ?? "Message privé";
-  const title =
-    dm !== undefined
-      ? dm.threads.length > 1 && dmThread !== undefined
-        ? `${dmName} · ${dmThread.title}`
-        : dmName
-      : (thread?.title ?? "Message privé");
+  const { title, subtitle } = heading(
+    room,
+    thread,
+    dmAgent?.name,
+    dm?.threads.find((entry) => entry.id === threadId),
+  );
+  const { ecran } = useSearch({ strict: false });
   const loaded = data !== undefined && dms.data !== undefined;
 
-  if (loaded && thread === undefined && dm === undefined) {
+  if (loaded && room === undefined && dm === undefined) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-muted">
@@ -144,12 +177,15 @@ export function ThreadView({
           ‹ Salons
         </Link>
       </div>
-      {loaded === false || (thread === undefined && dm === undefined) ? (
+      {loaded === false || (room === undefined && dm === undefined) ? (
         <p className="px-4 py-8 text-center text-sm text-muted">
           Chargement du fil…
         </p>
       ) : (
         <AgentConversation
+          key={`${threadId}:${ecran ?? ""}`}
+          screen={ecran}
+          subtitle={subtitle}
           agents={screenAgents(dmAgent, data?.members ?? [])}
           workspaceId={workspaceId}
           threadId={threadId}

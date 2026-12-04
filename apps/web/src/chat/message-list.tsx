@@ -3,7 +3,8 @@ import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
-import { MessageFrame, runTitle } from "./message-frame.tsx";
+import { MessageActions } from "./message-actions.tsx";
+import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { ToolLine } from "./tool-line.tsx";
 
@@ -93,7 +94,9 @@ function MessageRow({
       continued={continued}
       title={runTitle(run)}
     >
-      {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
+      <MessageActions message={message}>
+        {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
+      </MessageActions>
       <MessageFiles ids={message.mentions.files} />
       {message.card ? (
         <CardView
@@ -115,6 +118,28 @@ function MessageRow({
         />
       )}
     </MessageFrame>
+  );
+}
+
+/** The message a thread was opened under, quoted above it. */
+export function ThreadOrigin({
+  message,
+  members,
+}: {
+  message: Message;
+  members: readonly SidebarMember[];
+}) {
+  return (
+    <aside
+      aria-label="Message d’origine"
+      className="mx-4 mt-4 border-l-2 border-line pl-3"
+    >
+      <Byline
+        member={members.find((entry) => entry.id === message.authorMemberId)}
+        at={message.createdAt}
+      />
+      <Markdown text={message.bodyMd} />
+    </aside>
   );
 }
 

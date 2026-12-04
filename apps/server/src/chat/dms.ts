@@ -31,8 +31,7 @@ function firstThread(db: Database, channelId: string): string {
   const row = db
     .select({ id: thread.id })
     .from(thread)
-    .where(eq(thread.channelId, channelId))
-    .orderBy(asc(thread.createdAt), asc(thread.id))
+    .where(and(eq(thread.channelId, channelId), eq(thread.isMain, true)))
     .get();
   if (!row) {
     throw new AppError(
@@ -88,6 +87,7 @@ export function openDm(
         id: threadId,
         channelId,
         title: "Conversation",
+        isMain: true,
         createdByMemberId: userMember.id,
         createdAt: new Date(),
       })
@@ -135,7 +135,7 @@ function threadSummaries(
   userMemberId: string,
 ): DmThread[] {
   return db
-    .select({ id: thread.id, title: thread.title })
+    .select({ id: thread.id, title: thread.title, main: thread.isMain })
     .from(thread)
     .where(eq(thread.channelId, channelId))
     .orderBy(asc(thread.createdAt), asc(thread.id))
@@ -143,6 +143,7 @@ function threadSummaries(
     .map((row) => ({
       id: row.id,
       title: row.title,
+      main: row.main,
       unread: unreadCount(db, row.id, userMemberId),
     }));
 }

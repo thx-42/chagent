@@ -2,12 +2,7 @@ import type { Sidebar } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormDialog, NameField } from "./form-dialog.tsx";
-import {
-  createCategory,
-  createRoom,
-  createThread,
-  useSidebarMutation,
-} from "./room-api.ts";
+import { createCategory, createRoom, useSidebarMutation } from "./room-api.ts";
 import { RoomPicker, SelectField } from "./room-fields.tsx";
 
 type Props = { workspaceId: string; sidebar: Sidebar; onClose: () => void };
@@ -21,44 +16,6 @@ function useOpenThread({ workspaceId, onClose }: Props) {
       params: { workspaceId, threadId },
     });
   };
-}
-
-export function NewThreadDialog(props: Props & { roomId: string }) {
-  const [title, setTitle] = useState("");
-  const [roomId, setRoomId] = useState(props.roomId);
-  const open = useOpenThread(props);
-  const mutation = useSidebarMutation(
-    props.workspaceId,
-    (thread: { id: string }) => open(thread.id),
-  );
-  return (
-    <FormDialog
-      title="Nouveau fil"
-      submitLabel="Créer le fil"
-      canSubmit={title.trim() !== ""}
-      state={mutation}
-      onClose={props.onClose}
-      onSubmit={() => mutation.mutate(() => createThread(roomId, title))}
-    >
-      <NameField
-        label="Titre du fil"
-        value={title}
-        onChange={setTitle}
-        maxLength={120}
-      />
-      {props.sidebar.rooms.length < 2 ? null : (
-        <SelectField
-          label="Salon"
-          value={roomId}
-          onChange={setRoomId}
-          options={props.sidebar.rooms.map((room) => ({
-            value: room.id,
-            label: `# ${room.name ?? "sans nom"}`,
-          }))}
-        />
-      )}
-    </FormDialog>
-  );
 }
 
 export function NewRoomDialog(props: Props & { categoryId: string | null }) {

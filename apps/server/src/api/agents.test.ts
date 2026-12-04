@@ -97,7 +97,8 @@ test("creates the first agent with its file, #général and a welcome thread", a
   expect(sidebar.rooms[0]).toMatchObject({
     id: created.channelId,
     name: "général",
-    threads: [{ id: created.threadId, title: "Bienvenue" }],
+    mainThreadId: created.threadId,
+    threads: [],
   });
   const agentMember = sidebar.members.find((entry) => entry.kind === "agent");
   expect(agentMember).toMatchObject({

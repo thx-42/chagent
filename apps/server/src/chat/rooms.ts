@@ -1,4 +1,9 @@
-import type { CreatedRoom, CreateRoom, MoveRoom } from "@chagent/shared";
+import type {
+  CreatedRoom,
+  CreateRoom,
+  EditRoom,
+  MoveRoom,
+} from "@chagent/shared";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
@@ -7,7 +12,6 @@ import { channel, member, roomCategory, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
 import { reordered } from "./room-order.ts";
-import { createThread } from "./threads.ts";
 
 type Row = typeof channel.$inferSelect;
 
@@ -120,19 +124,32 @@ export function createRoom(
         position: nextPosition(db, workspaceId, input.categoryId),
       })
       .run();
-    const first = createThread(db, userId, id, { title: "Discussion" });
-    return { id, threadId: first.id };
+    const threadId = newId();
+    db.insert(thread)
+      .values({
+        id: threadId,
+        channelId: id,
+        title: "Discussion",
+        isMain: true,
+        createdByMemberId: requireMember(db, userId, workspaceId).id,
+        createdAt: new Date(),
+      })
+      .run();
+    return { id, threadId };
   });
 }
 
-export function renameRoom(
+export function editRoom(
   db: Database,
   userId: string,
   id: string,
-  name: string,
+  { name, description }: EditRoom,
 ): string {
   const room = roomFor(db, userId, id);
-  db.update(channel).set({ name }).where(eq(channel.id, id)).run();
+  db.update(channel)
+    .set({ name, ...(description !== undefined && { description }) })
+    .where(eq(channel.id, id))
+    .run();
   return room.workspaceId;
 }
 

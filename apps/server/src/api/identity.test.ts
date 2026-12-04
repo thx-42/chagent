@@ -144,7 +144,7 @@ test("applies it: renames the agent and has it greet #général", async () => {
   await server.runs.idle();
 
   const [room] = (await members()).rooms;
-  const welcome = await messages(room?.threads[0]?.id ?? "");
+  const welcome = await messages(room?.mainThreadId ?? "");
   expect(welcome.messages[0]?.bodyMd).toBe("Salut, je suis Moka.");
   expect((await messages(threadId)).messages[0]?.card).toMatchObject({
     applied: true,

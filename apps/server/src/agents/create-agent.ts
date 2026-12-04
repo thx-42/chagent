@@ -109,6 +109,7 @@ function createWorkspaceRoom(
       id: threadId,
       channelId,
       title: "Bienvenue",
+      isMain: true,
       createdByMemberId: memberId,
       createdAt: new Date(),
     })

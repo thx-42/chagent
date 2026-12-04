@@ -11,7 +11,7 @@ import { AgentEditPage } from "./agents/agent-edit-page.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
-import { ThreadView } from "./app-views/thread-view.tsx";
+import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
 import { authClient } from "./auth/client.ts";
 import { tokenFromHash } from "./auth/hash-token.ts";
@@ -88,6 +88,7 @@ const workspaceRoute = createRoute({
 const threadRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/t/$threadId",
+  validateSearch: (search) => threadSearchSchema.parse(search),
   component: ThreadRoute,
 });
 

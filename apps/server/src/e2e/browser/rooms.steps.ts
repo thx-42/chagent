@@ -16,6 +16,25 @@ async function name(page: Page, field: string, value: string, submit: string) {
   await button(page, submit).click();
 }
 
+async function opensRightClickMenus(page: Page): Promise<void> {
+  // A right click under the list creates; on an agent, it reaches them.
+  const list = page.getByRole("navigation", { name: "Salons et fils" });
+  const box = await list.boundingBox();
+  await list.click({
+    button: "right",
+    position: { x: 40, y: (box?.height ?? 100) - 20 },
+  });
+  await page.getByRole("menuitem", { name: "Nouveau salon" }).waitFor();
+  await shot(page, "20-bis-menu-vide");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: /Minou.*AGENT/ })
+    .click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
+  await shot(page, "20-ter-menu-agent");
+  await page.keyboard.press("Escape");
+}
+
 /** Rooms and categories: create, rename, move, drag, delete. */
 export async function managesRooms(world: World): Promise<void> {
   const { page } = world;
@@ -31,6 +50,13 @@ export async function managesRooms(world: World): Promise<void> {
   await name(page, "Nom du salon", "japon", "Créer le salon");
   await inside("japon").waitFor();
   await page.waitForURL(/\/t\//);
+
+  await choose(page, "Actions du salon japon", "Modifier");
+  await page.getByLabel("Description").fill("Préparer le voyage d’avril.");
+  await button(page, "Enregistrer").click();
+  await page.getByText("Préparer le voyage d’avril.").waitFor();
+
+  await opensRightClickMenus(page);
 
   await choose(page, "Actions du salon japon", "Renommer");
   await name(page, "Nouveau nom", "kyoto", "Renommer");

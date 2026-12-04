@@ -1,12 +1,11 @@
 import type { AgentSummary, SidebarMember } from "@chagent/shared";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { useDms, useOpenDm } from "../dms/queries.ts";
-import { ApiError } from "../lib/api.ts";
+import { useDmSender } from "../dms/use-dm-sender.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
@@ -160,35 +159,6 @@ function ProfileContent(props: ContentProps) {
       )}
     </div>
   );
-}
-
-function useDmSender(workspaceId: string | undefined, onClose: () => void) {
-  const [error, setError] = useState<string>();
-  const navigate = useNavigate();
-  const dms = useDms();
-  const openDm = useOpenDm();
-
-  async function sendDm(agentId: string) {
-    setError(undefined);
-    try {
-      const result = await openDm.mutateAsync(agentId);
-      await dms.refetch();
-      if (workspaceId === undefined) return;
-      await navigate({
-        to: "/w/$workspaceId/t/$threadId",
-        params: { workspaceId, threadId: result.threadId },
-      });
-      onClose();
-    } catch (failure) {
-      setError(
-        failure instanceof ApiError
-          ? failure.message
-          : "Le message privé n’a pas pu être ouvert.",
-      );
-    }
-  }
-
-  return { error, pending: openDm.isPending, sendDm };
 }
 
 export function ProfileCard({

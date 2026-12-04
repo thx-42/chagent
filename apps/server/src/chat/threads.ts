@@ -1,11 +1,9 @@
-import type { CreateThread, Message, Thread } from "@chagent/shared";
+import type { Message, ThreadState } from "@chagent/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
 import {
   channel,
-  event,
   type member,
   message,
   readMarker,
@@ -13,6 +11,7 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { readCard } from "./card.ts";
+import { inheritedMessages } from "./lineage.ts";
 import { readMentions } from "./mentions.ts";
 
 function workspaceForThread(db: Database, threadId: string): string {
@@ -37,62 +36,45 @@ export function threadMember(
   return requireMember(db, userId, workspaceForThread(db, threadId));
 }
 
-export function createThread(
-  db: Database,
-  userId: string,
-  channelId: string,
-  input: CreateThread,
-): Thread {
-  const room = db.select().from(channel).where(eq(channel.id, channelId)).get();
-  if (!room) {
-    throw new AppError("NOT_FOUND", "Salon introuvable.");
-  }
-  const membership = requireMember(db, userId, room.workspaceId);
-  const id = newId();
-  const createdAt = new Date();
-  db.transaction((tx) => {
-    tx.insert(thread)
-      .values({
-        id,
-        channelId,
-        title: input.title,
-        createdByMemberId: membership.id,
-        createdAt,
-      })
-      .run();
-    tx.insert(event)
-      .values({
-        workspaceId: room.workspaceId,
-        type: "thread.created",
-        payloadJson: { threadId: id, channelId },
-        createdAt,
-      })
-      .run();
-  });
-  return { id, title: input.title, createdAt: createdAt.toISOString() };
+function toMessage(row: typeof message.$inferSelect): Message {
+  return {
+    id: row.id,
+    authorMemberId: row.authorMemberId,
+    bodyMd: row.bodyMd,
+    runId: row.runId,
+    card: readCard(row.card),
+    mentions: readMentions(row.mentions),
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
+/** A thread's messages, who reads them, and the message it was opened under. */
 export function listMessages(
   db: Database,
   userId: string,
   threadId: string,
-): Message[] {
-  threadMember(db, userId, threadId);
-  return db
+): Pick<ThreadState, "messages" | "selfMemberId" | "origin"> {
+  const self = threadMember(db, userId, threadId);
+  const messages = db
     .select()
     .from(message)
     .where(eq(message.threadId, threadId))
     .orderBy(asc(message.id))
     .all()
-    .map((row) => ({
-      id: row.id,
-      authorMemberId: row.authorMemberId,
-      bodyMd: row.bodyMd,
-      runId: row.runId,
-      card: readCard(row.card),
-      mentions: readMentions(row.mentions),
-      createdAt: row.createdAt.toISOString(),
-    }));
+    .map(toMessage);
+  const row = db.select().from(thread).where(eq(thread.id, threadId)).get();
+  // A fork already holds its origin, rewritten or not.
+  const origin =
+    row && !row.forked
+      ? inheritedMessages(db, threadId).find(
+          (entry) => entry.id === row.parentMessageId,
+        )
+      : undefined;
+  return {
+    messages,
+    selfMemberId: self.id,
+    origin: origin ? toMessage(origin) : null,
+  };
 }
 
 /** Moves the read marker forward, never backwards (ids are increasing v7). */

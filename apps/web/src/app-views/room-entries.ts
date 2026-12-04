@@ -39,7 +39,7 @@ function arrows(
   });
 }
 
-function editing(target: Target, { ask }: Actions): MenuEntry[] {
+export function editing(target: Target, { ask }: Actions): MenuEntry[] {
   return [
     { label: "Renommer", onSelect: () => ask({ kind: "rename", target }) },
     {
@@ -64,8 +64,8 @@ export function roomEntries(
   const places = [{ id: null, name: "Sans catégorie" }, ...sidebar.categories];
   return [
     {
-      label: "Nouveau fil ici",
-      onSelect: () => actions.ask({ kind: "thread", roomId: id }),
+      label: "Modifier",
+      onSelect: () => actions.ask({ kind: "edit", roomId: id }),
     },
     {
       label: "Déplacer vers",

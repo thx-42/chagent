@@ -39,9 +39,9 @@ export function threadState(
   userId: string,
   threadId: string,
 ): ThreadState {
-  const messages = listMessages(db, userId, threadId);
+  const listed = listMessages(db, userId, threadId);
   return {
-    messages,
+    ...listed,
     runs: threadRuns(db, threadId),
     toolCalls: threadToolCalls(db, threadId),
     cursor: lastSeq(db, threadContext(db, threadId).workspace.id),

@@ -79,14 +79,17 @@ export function MessageFrame({
 }) {
   if (continued) {
     return (
-      <article className="-mt-2 ml-11 min-w-0" title={title}>
+      <article
+        className="group relative -mt-2 ml-11 min-w-0 pr-12 md:pr-8"
+        title={title}
+      >
         {children}
       </article>
     );
   }
   return (
     <article
-      className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
+      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-3 pr-12 md:pr-8"
       title={title}
     >
       <MemberAvatar member={member} size={32} writing={writing} />

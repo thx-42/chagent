@@ -31,6 +31,10 @@ export const runSchema = z.object({
 });
 
 export const threadStateSchema = messagesSchema.extend({
+  /** The reader's own member id: their messages can be edited. */
+  selfMemberId: z.string(),
+  /** The message a thread was opened under, if it still exists. */
+  origin: messagesSchema.shape.messages.element.nullable(),
   runs: z.array(runSchema),
   toolCalls: z.array(toolCallSchema),
   /** Subscribe to the workspace events after this sequence number. */
@@ -70,6 +74,10 @@ export const workspaceEventSchema = z.discriminatedUnion("type", [
   ),
   eventOf(
     "message.created",
+    z.object({ messageId: z.string(), threadId: z.string() }),
+  ),
+  eventOf(
+    "message.deleted",
     z.object({ messageId: z.string(), threadId: z.string() }),
   ),
   eventOf(

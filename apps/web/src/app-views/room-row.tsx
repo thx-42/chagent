@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
 import { draggableAs, dropTarget } from "./room-drag.ts";
-import { type Actions, roomEntries } from "./room-entries.ts";
+import { type Actions, editing, roomEntries } from "./room-entries.ts";
 
 export const linkClass =
   "flex min-h-[var(--touch)] min-w-0 items-center rounded-md px-2 py-1.5 text-sm hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0";
@@ -17,27 +17,46 @@ function RoomName({
   workspaceId: string;
   room: SidebarRoom;
 }) {
-  const threadId = room.threads[0]?.id;
-  const className = `${linkClass} flex-1 font-semibold md:font-normal`;
-  const label = <span className="truncate"># {room.name ?? "sans nom"}</span>;
-  return threadId === undefined ? (
-    <Link
-      to="/w/$workspaceId"
-      params={{ workspaceId }}
-      draggable={false}
-      className={className}
-    >
-      {label}
-    </Link>
-  ) : (
+  return (
     <Link
       to="/w/$workspaceId/t/$threadId"
-      params={{ workspaceId, threadId }}
+      params={{ workspaceId, threadId: room.mainThreadId }}
       draggable={false}
-      className={className}
+      className={`${linkClass} flex-1 font-semibold md:font-normal`}
+      activeProps={{ className: "bg-accent-soft text-accent" }}
     >
-      {label}
+      <span className="truncate"># {room.name ?? "sans nom"}</span>
     </Link>
+  );
+}
+
+/** A thread under its room; a right click renames or deletes it. */
+function ThreadRow({
+  workspaceId,
+  thread,
+  actions,
+}: {
+  workspaceId: string;
+  thread: SidebarRoom["threads"][number];
+  actions: Actions;
+}) {
+  const { id, title } = thread;
+  return (
+    <li>
+      <RightClickMenu
+        entries={editing({ type: "thread", id, name: title }, actions)}
+      >
+        <Link
+          to="/w/$workspaceId/t/$threadId"
+          params={{ workspaceId, threadId: id }}
+          draggable={false}
+          className={linkClass}
+          activeProps={{ className: "bg-accent-soft text-accent" }}
+        >
+          <span className="truncate">↳ {title}</span>
+        </Link>
+      </RightClickMenu>
+    </li>
   );
 }
 
@@ -80,17 +99,12 @@ export function RoomRow({
       </RightClickMenu>
       <ul className="flex flex-col gap-0.5 pl-4">
         {room.threads.map((thread) => (
-          <li key={thread.id}>
-            <Link
-              to="/w/$workspaceId/t/$threadId"
-              params={{ workspaceId, threadId: thread.id }}
-              draggable={false}
-              className={linkClass}
-              activeProps={{ className: "bg-accent-soft text-accent" }}
-            >
-              <span className="truncate">{thread.title}</span>
-            </Link>
-          </li>
+          <ThreadRow
+            key={thread.id}
+            workspaceId={workspaceId}
+            thread={thread}
+            actions={actions}
+          />
         ))}
       </ul>
     </li>

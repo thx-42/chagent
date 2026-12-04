@@ -4,20 +4,21 @@ import {
   createdRoomSchema,
   createRoomCategorySchema,
   createRoomSchema,
-  createThreadSchema,
+  type EditRoom,
+  editRoomSchema,
   type MoveRoom,
   moveRoomCategorySchema,
   moveRoomSchema,
   renameSchema,
   roomCategorySchema,
-  threadSchema,
+  threadTitleSchema,
 } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 
 /** What can be renamed, moved or deleted in the room list. */
 export type Target = {
-  type: "room" | "category";
+  type: "room" | "category" | "thread";
   id: string;
   name: string;
 };
@@ -25,14 +26,28 @@ export type Target = {
 const encoded = encodeURIComponent;
 
 function path(target: Pick<Target, "type" | "id">): string {
-  const base = target.type === "room" ? "rooms" : "room-categories";
+  const bases = {
+    room: "rooms",
+    category: "room-categories",
+    thread: "threads",
+  };
+  const base = bases[target.type];
   return `/api/${base}/${encoded(target.id)}`;
 }
 
 export const rename = (target: Target, name: string) =>
   apiVoid(path(target), {
     method: "PATCH",
-    body: renameSchema.parse({ name }),
+    body:
+      target.type === "thread"
+        ? threadTitleSchema.parse({ title: name })
+        : renameSchema.parse({ name }),
+  });
+
+export const editRoom = (id: string, edit: EditRoom) =>
+  apiVoid(path({ type: "room", id }), {
+    method: "PATCH",
+    body: editRoomSchema.parse(edit),
   });
 
 export const remove = (target: Target) => apiVoid(path(target));
@@ -47,11 +62,6 @@ export const moveCategory = (id: string, beforeId: string | null) =>
   apiVoid(`${path({ type: "category", id })}/move`, {
     method: "POST",
     body: moveRoomCategorySchema.parse({ beforeId }),
-  });
-
-export const createThread = (roomId: string, title: string) =>
-  api(`/api/channels/${encoded(roomId)}/threads`, threadSchema, {
-    body: createThreadSchema.parse({ title }),
   });
 
 export const createRoom = (workspaceId: string, input: CreateRoom) =>

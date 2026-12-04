@@ -1,5 +1,4 @@
 import {
-  createThreadSchema,
   type Message,
   markReadSchema,
   type PostMessage,
@@ -11,10 +10,9 @@ import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { createThread, markRead, threadMember } from "../chat/threads.ts";
+import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
-import { threadContext } from "../runs/prompt.ts";
 import type { RunService } from "../runs/service.ts";
 import { threadState } from "../runs/state.ts";
 import type { SessionEnv } from "./session.ts";
@@ -45,16 +43,6 @@ function postHumanMessage(
 
 export function chatRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .post("/channels/:id/threads", jsonBody(createThreadSchema), (context) => {
-      const created = createThread(
-        db,
-        context.var.userId,
-        context.req.param("id"),
-        context.req.valid("json"),
-      );
-      runs.signals.notify(threadContext(db, created.id).workspace.id);
-      return context.json(created, 201);
-    })
     .get("/threads/:id/messages", (context) =>
       context.json(
         threadState(db, context.var.userId, context.req.param("id")),

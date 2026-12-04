@@ -8,21 +8,21 @@ const dms: Dm[] = [
     workspaceId: "maison",
     agentId: "a1",
     unread: 2,
-    threads: [{ id: "t1", title: "Conversation", unread: 2 }],
+    threads: [{ id: "t1", title: "Conversation", main: true, unread: 2 }],
   },
   {
     channelId: "c2",
     workspaceId: "maison",
     agentId: "a2",
     unread: 3,
-    threads: [{ id: "t2", title: "Conversation", unread: 3 }],
+    threads: [{ id: "t2", title: "Conversation", main: true, unread: 3 }],
   },
   {
     channelId: "c3",
     workspaceId: "boulot",
     agentId: "a3",
     unread: 0,
-    threads: [{ id: "t3", title: "Conversation", unread: 0 }],
+    threads: [{ id: "t3", title: "Conversation", main: true, unread: 0 }],
   },
 ];
 

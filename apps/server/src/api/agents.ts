@@ -66,18 +66,32 @@ function roomRows(db: Database, workspaceId: string): SidebarRoom[] {
     .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
     .orderBy(asc(channel.position), asc(channel.id))
     .all()
-    .map((room) => ({
-      id: room.id,
-      name: room.name,
-      principalAgentMemberId: room.principalAgentMemberId,
-      categoryId: room.categoryId,
-      threads: db
-        .select({ id: thread.id, title: thread.title })
+    .map((room) => {
+      const threads = db
+        .select({ id: thread.id, title: thread.title, isMain: thread.isMain })
         .from(thread)
         .where(eq(thread.channelId, room.id))
         .orderBy(asc(thread.createdAt), asc(thread.id))
-        .all(),
-    }));
+        .all();
+      const main = threads.find((entry) => entry.isMain);
+      if (!main) {
+        throw new AppError(
+          "ROOM_INVALID",
+          "Un salon n’a pas de conversation. Vérifiez la base de données.",
+        );
+      }
+      return {
+        id: room.id,
+        name: room.name,
+        description: room.description,
+        mainThreadId: main.id,
+        principalAgentMemberId: room.principalAgentMemberId,
+        categoryId: room.categoryId,
+        threads: threads
+          .filter((entry) => !entry.isMain)
+          .map(({ id, title }) => ({ id, title })),
+      };
+    });
 }
 
 async function memberRows(

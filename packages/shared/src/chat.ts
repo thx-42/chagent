@@ -1,8 +1,19 @@
 import { z } from "zod";
 import { cardSchema } from "./card.ts";
 
-export const createThreadSchema = z.strictObject({
+export const threadTitleSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
+});
+
+const messageBodySchema = z
+  .string()
+  .min(1)
+  .max(20000)
+  .refine((value) => value.trim().length > 0, { message: "empty body" });
+
+/** One's message asked again in a new thread, rewritten when `bodyMd` is set. */
+export const forkMessageSchema = z.strictObject({
+  bodyMd: messageBodySchema.optional(),
 });
 
 /** What a message names apart from its text, by id (D-048, D-049). */
@@ -16,13 +27,7 @@ export const mentionsSchema = z.strictObject({
 });
 
 export const postMessageSchema = z.strictObject({
-  bodyMd: z
-    .string()
-    .min(1)
-    .max(20000)
-    .refine((value) => value.trim().length > 0, {
-      message: "empty body",
-    }),
+  bodyMd: messageBodySchema,
   mentions: mentionsSchema.optional(),
 });
 
@@ -58,6 +63,8 @@ export const dmResponseSchema = z.object({
 export const dmThreadSchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** The private conversation itself, not a thread of it. */
+  main: z.boolean(),
   unread: z.number().int().nonnegative(),
 });
 
@@ -77,7 +84,6 @@ export const handleAvailabilitySchema = z.object({
   available: z.boolean(),
 });
 
-export type CreateThread = z.infer<typeof createThreadSchema>;
 export type Mentions = z.infer<typeof mentionsSchema>;
 export type PostMessage = z.infer<typeof postMessageSchema>;
 export type Thread = z.infer<typeof threadSchema>;

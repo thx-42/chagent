@@ -1,6 +1,7 @@
 import {
   createRoomCategorySchema,
   createRoomSchema,
+  editRoomSchema,
   moveRoomCategorySchema,
   moveRoomSchema,
   renameSchema,
@@ -12,7 +13,7 @@ import {
   moveRoomCategory,
   renameRoomCategory,
 } from "../chat/room-categories.ts";
-import { createRoom, deleteRoom, moveRoom, renameRoom } from "../chat/rooms.ts";
+import { createRoom, deleteRoom, editRoom, moveRoom } from "../chat/rooms.ts";
 import type { Database } from "../db/database.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -38,14 +39,10 @@ function roomOnlyRoutes(db: Database, runs: RunService) {
       runs.signals.notify(workspaceId);
       return context.json(created, 201);
     })
-    .patch("/rooms/:id", jsonBody(renameSchema), (context) => {
-      const { name } = context.req.valid("json");
+    .patch("/rooms/:id", jsonBody(editRoomSchema), (context) => {
+      const edit = context.req.valid("json");
       const id = context.req.param("id");
-      return changed(
-        context,
-        runs,
-        renameRoom(db, context.var.userId, id, name),
-      );
+      return changed(context, runs, editRoom(db, context.var.userId, id, edit));
     })
     .post("/rooms/:id/move", jsonBody(moveRoomSchema), (context) => {
       const move = context.req.valid("json");

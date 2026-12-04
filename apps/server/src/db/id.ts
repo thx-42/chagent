@@ -1,5 +1,6 @@
-import { randomUUIDv7 } from "node:crypto";
+import { v7 } from "uuid";
 
+/** Increasing even within one millisecond: messages are ordered by id. */
 export function newId(): string {
-  return randomUUIDv7();
+  return v7();
 }

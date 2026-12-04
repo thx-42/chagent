@@ -23,6 +23,7 @@ export const channel = sqliteTable(
       .references(() => workspace.id, { onDelete: "cascade" }),
     kind: text("kind", { enum: ["room", "dm"] }).notNull(),
     name: text("name"),
+    description: text("description").notNull().default(""),
     principalAgentMemberId: text("principal_agent_member_id"),
     dmMemberId: text("dm_member_id"),
     categoryId: text("category_id").references(() => roomCategory.id, {

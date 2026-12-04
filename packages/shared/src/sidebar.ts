@@ -79,9 +79,13 @@ export const createRoomCategorySchema = z.strictObject({
 export const sidebarRoomSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
+  description: z.string(),
+  /** The room's own conversation. */
+  mainThreadId: z.string(),
   principalAgentMemberId: z.string().nullable(),
   /** The category the room sits in; none when it is at the top of the list. */
   categoryId: z.string().nullable(),
+  /** Threads opened under a message, oldest first. */
   threads: z.array(sidebarThreadSchema),
 });
 

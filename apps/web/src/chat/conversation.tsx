@@ -18,7 +18,12 @@ import {
   threadAgents,
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
-import { type CardActions, MessageList } from "./message-list.tsx";
+import { MessageActionsContext } from "./message-actions.tsx";
+import {
+  type CardActions,
+  MessageList,
+  ThreadOrigin,
+} from "./message-list.tsx";
 import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
 import { useThread } from "./use-thread.ts";
 
@@ -163,14 +168,19 @@ function ThreadBody({
 }) {
   if (state !== undefined) {
     return (
-      <MessageList
-        messages={state.messages}
-        runs={state.runs}
-        toolCalls={state.toolCalls}
-        members={members}
-        onRetry={onRetry}
-        cards={cards}
-      />
+      <>
+        {state.origin === null ? null : (
+          <ThreadOrigin message={state.origin} members={members} />
+        )}
+        <MessageList
+          messages={state.messages}
+          runs={state.runs}
+          toolCalls={state.toolCalls}
+          members={members}
+          onRetry={onRetry}
+          cards={cards}
+        />
+      </>
     );
   }
   if (error === null) {
@@ -194,6 +204,7 @@ export function Conversation({
   workspaceId,
   threadId,
   title,
+  subtitle = "",
   members,
   aside,
   actions,
@@ -203,6 +214,8 @@ export function Conversation({
   workspaceId: string;
   threadId: string;
   title: string;
+  /** Under the title: a room's description, where a thread comes from. */
+  subtitle?: string;
   members: SidebarMember[];
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
@@ -226,7 +239,12 @@ export function Conversation({
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header className="flex flex-none items-center gap-2 border-b border-line px-4 py-3">
-        <h1 className="mr-auto truncate text-lg font-semibold">{title}</h1>
+        <div className="mr-auto min-w-0">
+          <h1 className="truncate text-lg font-semibold">{title}</h1>
+          {subtitle === "" ? null : (
+            <p className="truncate text-sm text-muted">{subtitle}</p>
+          )}
+        </div>
         {actions}
       </header>
       <section
@@ -236,14 +254,22 @@ export function Conversation({
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <FilesContext.Provider value={filesById}>
-          <ThreadBody
-            state={state}
-            error={thread.error}
-            members={members}
-            onRetry={(runId) => runAction(() => thread.retry(runId))}
-            onRefetch={() => void thread.refetch()}
-            cards={{ onApplied }}
-          />
+          <MessageActionsContext.Provider
+            value={
+              skippable && state !== undefined
+                ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
+                : undefined
+            }
+          >
+            <ThreadBody
+              state={state}
+              error={thread.error}
+              members={members}
+              onRetry={(runId) => runAction(() => thread.retry(runId))}
+              onRefetch={() => void thread.refetch()}
+              cards={{ onApplied }}
+            />
+          </MessageActionsContext.Provider>
         </FilesContext.Provider>
       </section>
       {actionError === undefined ? null : (
