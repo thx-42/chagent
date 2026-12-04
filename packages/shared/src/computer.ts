@@ -110,3 +110,26 @@ export type SpawnerErrorCode = z.infer<typeof spawnerErrorCodeSchema>;
 export type SpawnerResult<T extends SpawnerRequest["type"]> = z.infer<
   (typeof spawnerResultSchemas)[T]
 >;
+
+/** An agent's computer, as its page shows it. */
+export const computerStatusSchema = z.object({
+  /** False when no spawner is configured on this instance. */
+  available: z.boolean(),
+  enabled: z.boolean(),
+  access: z.enum(["full", "ask"]),
+  state: computerStateSchema,
+});
+
+/** Power zone: only a human changes it, from the agent's page. */
+export const computerSettingsSchema = z.strictObject({
+  enabled: z.boolean(),
+  access: z.enum(["full", "ask"]),
+});
+
+export const computerControlSchema = z.strictObject({
+  action: z.enum(["start", "stop", "reset"]),
+});
+
+export type ComputerStatus = z.infer<typeof computerStatusSchema>;
+export type ComputerSettings = z.infer<typeof computerSettingsSchema>;
+export type ComputerControlInput = z.infer<typeof computerControlSchema>;

@@ -143,6 +143,18 @@ export const run = sqliteTable(
   ],
 );
 
+/** An agent's computer; its state lives in Docker, seen through the spawner. */
+export const computer = sqliteTable("computer", {
+  id: text("id").primaryKey(),
+  agentMemberId: text("agent_member_id")
+    .notNull()
+    .unique()
+    .references(() => member.id, { onDelete: "cascade" }),
+  workspaceId: text("workspace_id").notNull(),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+});
+
 export const toolCall = sqliteTable(
   "tool_call",
   {

@@ -68,6 +68,7 @@ const envSchema = z
     CHAGENT_VAULT_KEY: vaultKeySchema,
     CHAGENT_TRUST_PROXY: trustProxySchema,
     CHAGENT_WEB_DIR: z.string().min(1).optional(),
+    CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
   })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
@@ -76,6 +77,8 @@ const envSchema = z
     vaultKey: env.CHAGENT_VAULT_KEY,
     trustProxy: env.CHAGENT_TRUST_PROXY,
     webDir: env.CHAGENT_WEB_DIR ? resolve(env.CHAGENT_WEB_DIR) : undefined,
+    /** Shared with the spawner; without it, agents get no computer. */
+    spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
   }));
 
 export type Env = z.infer<typeof envSchema>;
@@ -92,6 +95,8 @@ const help: Record<string, string> = {
     "avec none, cloudflare ou x-forwarded-for:<n> (n de 1 à 9 proxys de confiance)",
   CHAGENT_WEB_DIR:
     "avec le dossier du front compilé (apps/web/dist), ou retirez-la",
+  CHAGENT_SPAWNER_TOKEN_FILE:
+    "avec le chemin du jeton partagé avec le spawner, ou retirez-la",
 };
 
 export function parseEnv(source: Record<string, string | undefined>): Env {

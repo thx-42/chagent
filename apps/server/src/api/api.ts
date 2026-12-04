@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import type { Auth } from "../auth/auth.ts";
+import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agentRoutes } from "./agents.ts";
 import { chatRoutes } from "./chat.ts";
+import { computerRoutes } from "./computer.ts";
 import { identityRoutes } from "./identity.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
@@ -20,6 +22,7 @@ export type ApiDeps = {
   dataDir: string;
   vault: ReturnType<typeof createVault>;
   runs: RunService;
+  computers?: Computers | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */
@@ -33,6 +36,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
+    .route("/", computerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", providerRoutes(db, vault));
 }

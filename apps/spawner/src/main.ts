@@ -1,0 +1,60 @@
+import { readFile } from "node:fs/promises";
+import Docker from "dockerode";
+import { pino } from "pino";
+import { z } from "zod";
+import { connect, type Log } from "./connection.ts";
+import { createDockerDriver } from "./docker-driver.ts";
+
+const envSchema = z.object({
+  CHAGENT_SPAWNER_URL: z.url({ protocol: /^wss?$/ }),
+  CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1),
+  CHAGENT_COMPUTER_IMAGE: z.string().default("chagent-computer"),
+  CHAGENT_COMPUTER_NETWORK: z.string().default("chagent-computers"),
+  CHAGENT_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
+  CHAGENT_COMPUTER_CPUS: z.coerce.number().min(0.25).default(1),
+});
+
+const logger = pino({ name: "spawner" });
+const log: Log = (message, detail) => {
+  if (detail === undefined) logger.info(message);
+  else logger.warn({ err: detail }, message);
+};
+
+/** The token the server wrote in the shared volume, once it exists. */
+async function waitForToken(path: string): Promise<string> {
+  for (;;) {
+    try {
+      return (await readFile(path, "utf8")).trim();
+    } catch {
+      log("En attente du jeton du serveur…");
+      await new Promise((done) => setTimeout(done, 2000));
+    }
+  }
+}
+
+const env = envSchema.safeParse(process.env);
+if (!env.success) {
+  log(
+    "Configuration invalide : définissez CHAGENT_SPAWNER_URL (ws://…) et CHAGENT_SPAWNER_TOKEN_FILE.",
+    env.error.issues,
+  );
+  process.exit(1);
+}
+const config = env.data;
+const driver = createDockerDriver(new Docker(), {
+  image: config.CHAGENT_COMPUTER_IMAGE,
+  network: config.CHAGENT_COMPUTER_NETWORK,
+  memoryBytes: config.CHAGENT_COMPUTER_MEMORY_MB * 1024 * 1024,
+  nanoCpus: Math.round(config.CHAGENT_COMPUTER_CPUS * 1e9),
+});
+const stopping = new AbortController();
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.on(signal, () => stopping.abort());
+}
+connect({
+  url: config.CHAGENT_SPAWNER_URL,
+  token: await waitForToken(config.CHAGENT_SPAWNER_TOKEN_FILE),
+  driver,
+  log,
+  signal: stopping.signal,
+});
