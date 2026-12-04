@@ -1,0 +1,52 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useMe } from "../onboarding/queries.ts";
+import { firstThread } from "./default-thread.ts";
+import { useSidebar } from "./queries.ts";
+import { RoomsView } from "./rooms-view.tsx";
+
+function DesktopOpener({ workspaceId }: { workspaceId: string }) {
+  const sidebar = useSidebar(workspaceId);
+  const navigate = useNavigate();
+  const first = firstThread(sidebar.data);
+  const threadId = first?.threadId;
+
+  useEffect(() => {
+    if (threadId === undefined) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    void navigate({
+      to: "/w/$workspaceId/t/$threadId",
+      params: { workspaceId, threadId },
+      replace: true,
+    });
+  }, [threadId, navigate, workspaceId]);
+
+  return (
+    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted">
+      {sidebar.data === undefined
+        ? "Chargement…"
+        : first === undefined
+          ? "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche."
+          : "Ouverture du premier fil…"}
+    </div>
+  );
+}
+
+export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
+  const me = useMe();
+  const sidebar = useSidebar(workspaceId);
+  return (
+    <>
+      <div className="hidden flex-1 md:flex">
+        <DesktopOpener workspaceId={workspaceId} />
+      </div>
+      <div className="flex flex-1 flex-col md:hidden">
+        <RoomsView
+          workspaces={me.data?.workspaces ?? []}
+          workspaceId={workspaceId}
+          sidebar={sidebar.data}
+        />
+      </div>
+    </>
+  );
+}

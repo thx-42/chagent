@@ -5,8 +5,11 @@ import {
   createRouter,
   Outlet,
   redirect,
+  useParams,
 } from "@tanstack/react-router";
-import { HealthStatus } from "./app.tsx";
+import { AppLayout } from "./app-views/app-layout.tsx";
+import { ThreadView } from "./app-views/thread-view.tsx";
+import { WorkspaceHome } from "./app-views/workspace-home.tsx";
 import { authClient } from "./auth/client.ts";
 import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
@@ -16,41 +19,6 @@ import { api } from "./lib/api.ts";
 import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
-import { AppShell } from "./shell/app-shell.tsx";
-import { Rail } from "./shell/rail.tsx";
-import { TabBar } from "./shell/tab-bar.tsx";
-
-function RoomsSidebar() {
-  return (
-    <div className="flex flex-col bg-bg">
-      <header className="border-b border-line p-4">
-        <h2 className="text-xl font-bold">chagent</h2>
-      </header>
-      <nav aria-label="Salons et fils" className="p-3">
-        <h3 className="px-2 text-xs font-semibold uppercase tracking-wide text-muted">
-          Salons
-        </h3>
-        <p className="mt-3 px-2 text-sm text-muted">
-          Aucun salon pour l’instant. Les salons et leurs fils apparaîtront ici
-          une fois le serveur branché.
-        </p>
-      </nav>
-    </div>
-  );
-}
-
-function MembersList() {
-  return (
-    <div className="p-4">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        Membres
-      </h2>
-      <p className="mt-3 text-sm text-muted">
-        Les humains et les agents du workspace apparaîtront ici.
-      </p>
-    </div>
-  );
-}
 
 function EmptyPage({
   title,
@@ -66,20 +34,6 @@ function EmptyPage({
         <p className="mt-2 text-sm text-muted">{description}</p>
       </div>
     </section>
-  );
-}
-
-function RoomsPage() {
-  return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold">Salons</h1>
-        <p className="mt-1 text-sm text-muted">
-          Les salons et leurs fils apparaîtront ici une fois le serveur branché.
-        </p>
-      </div>
-      <HealthStatus />
-    </div>
   );
 }
 
@@ -110,16 +64,16 @@ function MePage() {
   );
 }
 
-function AppLayout() {
-  return (
-    <AppShell
-      rail={<Rail workspaces={[]} />}
-      sidebar={<RoomsSidebar />}
-      main={<Outlet />}
-      members={<MembersList />}
-      tabBar={<TabBar />}
-    />
-  );
+function WorkspaceHomeRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  if (workspaceId === undefined) return null;
+  return <WorkspaceHome workspaceId={workspaceId} />;
+}
+
+function ThreadRoute() {
+  const { workspaceId, threadId } = useParams({ strict: false });
+  if (workspaceId === undefined || threadId === undefined) return null;
+  return <ThreadView workspaceId={workspaceId} threadId={threadId} />;
 }
 
 const rootRoute = createRootRoute({ component: () => <Outlet /> });
@@ -140,9 +94,25 @@ const indexRoute = createRoute({
   path: "/",
   beforeLoad: async () => {
     const me = await api("/api/me", meSchema);
-    if (me.workspaces.length === 0) throw redirect({ to: "/bienvenue" });
+    const first = me.workspaces[0];
+    if (first === undefined) throw redirect({ to: "/bienvenue" });
+    throw redirect({
+      to: "/w/$workspaceId",
+      params: { workspaceId: first.id },
+    });
   },
-  component: RoomsPage,
+});
+
+const workspaceRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId",
+  component: WorkspaceHomeRoute,
+});
+
+const threadRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/t/$threadId",
+  component: ThreadRoute,
 });
 
 const messagesRoute = createRoute({
@@ -174,7 +144,7 @@ const onboardingRoute = createRoute({
   component: () => <Outlet />,
 });
 
-const workspaceRoute = createRoute({
+const workspaceOnboardingRoute = createRoute({
   getParentRoute: () => onboardingRoute,
   path: "/bienvenue",
   component: WorkspacePage,
@@ -211,8 +181,19 @@ const loginRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  appRoute.addChildren([indexRoute, messagesRoute, agentsRoute, moiRoute]),
-  onboardingRoute.addChildren([workspaceRoute, providersRoute, agentRoute]),
+  appRoute.addChildren([
+    indexRoute,
+    workspaceRoute,
+    threadRoute,
+    messagesRoute,
+    agentsRoute,
+    moiRoute,
+  ]),
+  onboardingRoute.addChildren([
+    workspaceOnboardingRoute,
+    providersRoute,
+    agentRoute,
+  ]),
   installationRoute,
   recoveryRoute,
   loginRoute,

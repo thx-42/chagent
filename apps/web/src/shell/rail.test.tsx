@@ -1,0 +1,35 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+import { Rail } from "./rail.tsx";
+
+test("shows the workspaces and marks only the active one", async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routeTree: createRootRoute({
+      component: () => (
+        <Rail
+          workspaces={[
+            { id: "maison", name: "Maison", icon: "🏠" },
+            { id: "boulot", name: "Boulot" },
+          ]}
+          activeWorkspaceId="boulot"
+        />
+      ),
+    }),
+  });
+  await router.load();
+
+  const html = renderToStaticMarkup(<RouterProvider router={router} />);
+
+  expect(html).toContain("🏠");
+  expect(html).toContain('href="/w/maison"');
+  expect(html).toContain('aria-label="Agents"');
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  expect(html).toMatch(/aria-label="Boulot"[^>]*aria-current="page"/);
+});

@@ -1,8 +1,10 @@
+import { Link } from "@tanstack/react-router";
 import { cn } from "../lib/cn.ts";
 
 export type RailWorkspace = {
   id: string;
   name: string;
+  icon?: string;
 };
 
 function AgentsIcon() {
@@ -34,21 +36,22 @@ export function Rail({
       aria-label="Workspaces"
       className="flex h-full flex-col items-center gap-3 border-r border-line bg-sunken py-4"
     >
-      <a
-        href="/agents"
+      <Link
+        to="/agents"
         aria-label="Agents"
         title="Agents"
         className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <AgentsIcon />
-      </a>
+      </Link>
       <span aria-hidden="true" className="w-8 border-t border-line" />
       {workspaces.map((workspace) => {
         const active = workspace.id === activeWorkspaceId;
         return (
-          <a
+          <Link
             key={workspace.id}
-            href="/"
+            to="/w/$workspaceId"
+            params={{ workspaceId: workspace.id }}
             aria-label={workspace.name}
             title={workspace.name}
             aria-current={active ? "page" : undefined}
@@ -59,14 +62,14 @@ export function Rail({
                 : "border-line bg-human-soft text-human hover:border-accent",
             )}
           >
-            {workspace.name.slice(0, 1).toUpperCase()}
+            {workspace.icon ?? workspace.name.slice(0, 1).toUpperCase()}
             {active ? (
               <span
                 aria-hidden="true"
                 className="absolute -left-3 h-8 w-1 rounded-full bg-accent"
               />
             ) : null}
-          </a>
+          </Link>
         );
       })}
     </nav>
