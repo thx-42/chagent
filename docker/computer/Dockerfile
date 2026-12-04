@@ -23,6 +23,7 @@ RUN apt-get update \
       pcmanfm \
       procps \
       python3 \
+      tint2 \
       tini \
       unzip \
       x11-utils \
@@ -38,8 +39,29 @@ RUN groupadd --gid 1000 agent \
  && chmod 1777 /tmp/.X11-unix
 
 COPY --chmod=755 start-desktop.sh /usr/local/bin/start-desktop.sh
-# System-wide, so a fresh or reset home volume still gets the menu.
+COPY --chmod=755 theme/chagent-browser /usr/local/bin/chagent-browser
+
+# chagent's look, system-wide so a fresh or reset home volume still gets it:
+# fonts, window theme, dock, terminal colors, browser home page and settings.
+COPY theme/home/ /usr/share/chagent/home/
+COPY theme/icons/ /usr/share/chagent/icons/
+COPY theme/apps/ /usr/share/chagent/apps/
+COPY theme/wallpaper.png /usr/share/chagent/wallpaper.png
+COPY theme/themerc /usr/share/themes/chagent/openbox-3/themerc
+COPY theme/tint2rc /etc/xdg/tint2/tint2rc
+COPY theme/lxterminal.conf /usr/share/lxterminal/lxterminal.conf
+COPY theme/chromium-policy.json /etc/chromium/policies/managed/chagent.json
 COPY openbox-menu.xml /etc/xdg/openbox/menu.xml
+RUN mkdir -p /usr/share/fonts/chagent \
+ && cp /usr/share/chagent/home/*.woff2 /usr/share/fonts/chagent/ \
+ && fc-cache -f \
+ && sed -i \
+      -e 's|<name>Clearlooks</name>|<name>chagent</name>|' \
+      -e 's|<titleLayout>NLIMC</titleLayout>|<titleLayout>LIMC</titleLayout>|' \
+      -e 's|<name>sans</name>|<name>IBM Plex Sans</name>|g' \
+      -e 's|<size>8</size>|<size>10</size>|g' \
+      -e 's|<number>4</number>|<number>1</number>|' \
+      /etc/xdg/openbox/rc.xml
 
 ENV DISPLAY=:1 \
     HOME=/home/agent

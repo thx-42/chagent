@@ -1,0 +1,80 @@
+# Openbox theme for the agents' desktop, in chagent's dark tokens.
+border.width: 1
+padding.width: 8
+padding.height: 5
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+menu.overlap: 0
+
+border.color: #2E2B26
+window.active.border.color: #4A453C
+window.inactive.border.color: #2E2B26
+window.active.client.color: #1B1A17
+window.inactive.client.color: #1B1A17
+
+window.active.title.bg: flat solid
+window.active.title.bg.color: #1B1A17
+window.active.label.bg: parentrelative
+window.active.label.text.color: #EEE8DC
+window.active.label.text.font: shadow=n
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #12110F
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #A39C8E
+window.inactive.label.text.font: shadow=n
+window.label.text.justify: left
+
+window.active.button.unpressed.bg: parentrelative
+window.active.button.unpressed.image.color: #A39C8E
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #2E2B26
+window.active.button.hover.image.color: #FF7A33
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #FF7A33
+window.active.button.pressed.image.color: #1C0E05
+window.active.button.disabled.bg: parentrelative
+window.active.button.disabled.image.color: #4A453C
+window.active.button.toggled.bg: parentrelative
+window.active.button.toggled.image.color: #FF7A33
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: #615B50
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #2E2B26
+window.inactive.button.hover.image.color: #EEE8DC
+window.inactive.button.pressed.bg: flat solid
+window.inactive.button.pressed.bg.color: #FF7A33
+window.inactive.button.pressed.image.color: #1C0E05
+window.inactive.button.disabled.bg: parentrelative
+window.inactive.button.disabled.image.color: #2E2B26
+window.inactive.button.toggled.bg: parentrelative
+window.inactive.button.toggled.image.color: #A39C8E
+
+menu.border.color: #2E2B26
+menu.border.width: 1
+menu.title.bg: flat solid
+menu.title.bg.color: #12110F
+menu.title.text.color: #A39C8E
+menu.title.text.justify: left
+menu.items.bg: flat solid
+menu.items.bg.color: #1B1A17
+menu.items.text.color: #EEE8DC
+menu.items.disabled.text.color: #615B50
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #FF7A33
+menu.items.active.text.color: #1C0E05
+menu.items.active.disabled.text.color: #615B50
+menu.separator.color: #2E2B26
+menu.separator.width: 1
+menu.separator.padding.width: 6
+menu.separator.padding.height: 3
+
+osd.bg: flat solid
+osd.bg.color: #1B1A17
+osd.border.color: #2E2B26
+osd.label.bg: parentrelative
+osd.label.text.color: #EEE8DC
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #FF7A33
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #2E2B26

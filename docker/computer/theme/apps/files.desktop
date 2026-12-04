@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Fichiers
+Exec=pcmanfm
+Icon=/usr/share/chagent/icons/files.png

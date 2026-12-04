@@ -49,7 +49,7 @@ until xdpyinfo -display :1 >/dev/null 2>&1; do
   sleep 0.2
 done
 
-hsetroot -solid '#1c1a16'
+hsetroot -fill /usr/share/chagent/wallpaper.png
 
 # Restart openbox whenever it exits; the subshell stops its child on SIGTERM.
 (
@@ -62,6 +62,9 @@ hsetroot -solid '#1c1a16'
   done
 ) &
 openbox_loop_pid=$!
+
+# The dock: launchers, open windows, clock.
+tint2 &
 
 # A terminal to start with; the desktop's right-click menu opens the others.
 lxterminal --working-directory="$HOME" --geometry=110x32 &

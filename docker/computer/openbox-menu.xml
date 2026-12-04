@@ -11,9 +11,9 @@
         <command>pcmanfm</command>
       </action>
     </item>
-    <item label="Chromium">
+    <item label="Navigateur">
       <action name="Execute">
-        <command>chromium --no-sandbox --disable-dev-shm-usage --user-data-dir=/home/agent/.config/chromium</command>
+        <command>chagent-browser</command>
       </action>
     </item>
   </menu>
