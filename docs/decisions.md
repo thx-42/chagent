@@ -351,8 +351,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   conseille une clé API pour les agents partagés. Outils intégrés coupés (`tools: []`), nos
   outils par MCP en processus, `settingSources: []`.
 - **Exception** : le SDK est admis malgré sa licence (seule exception à la liste d'`AGENTS.md`).
+- **Quotas** : le SDK émet lui-même des `rate_limit_event` (utilisation et remise à zéro par
+  fenêtre : 5 h, 7 jours) pendant les tours ; chagent les garde en mémoire et les affiche.
 - **Rejeté** : lire les identifiants pour interroger les quotas d'Anthropic à côté du SDK (ce que
-  fait OpenMausBot) ; pas de jauge de quota pour Claude.
+  fait OpenMausBot).
+- **Vérification du jeton** : un tour d'un mot sur Haiku à la connexion (un faux jeton n'est pas
+  détecté autrement) ; la liste des modèles, elle, ne fait aucun appel réseau.
 
 ## D-041 · Codex par `codex app-server`, shell retiré, nos outils dynamiques (2026-12-04, tranche 3)
 
