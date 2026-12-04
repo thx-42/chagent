@@ -43,6 +43,18 @@ export const mcpServerSchema = z.object({
   config: mcpServerConfigSchema,
 });
 
+export const createMcpServerSchema = z.strictObject({
+  name: mcpServerNameSchema,
+  title: z.string().trim().min(1).max(80),
+  config: mcpServerConfigSchema,
+});
+
+export const importMcpServersSchema = z.strictObject({
+  text: z.string().min(1).max(200_000),
+});
+
+export const mcpServersSchema = z.object({ servers: z.array(mcpServerSchema) });
+
 /** A tool a server offers, as the agent's settings list it. */
 export const mcpToolSchema = z.object({
   name: z.string().min(1).max(128),
@@ -60,5 +72,8 @@ export type McpRemoteConfig = z.infer<typeof mcpRemoteConfigSchema>;
 export type McpLocalConfig = z.infer<typeof mcpLocalConfigSchema>;
 export type McpServerConfig = z.infer<typeof mcpServerConfigSchema>;
 export type McpServer = z.infer<typeof mcpServerSchema>;
+export type CreateMcpServer = z.infer<typeof createMcpServerSchema>;
+export type ImportMcpServers = z.infer<typeof importMcpServersSchema>;
+export type McpServers = z.infer<typeof mcpServersSchema>;
 export type McpTool = z.infer<typeof mcpToolSchema>;
 export type AgentMcp = z.infer<typeof agentMcpSchema>;

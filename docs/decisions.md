@@ -675,3 +675,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 - **Choix** : `jsonc-parser` 3.3.1 (MIT, Microsoft, celui de VS Code) lit le bloc collé : les
   fichiers MCP de VS Code acceptent commentaires et virgules finales, que `JSON.parse` refuse.
+
+## D-070 · Secrets des serveurs MCP (2026-12-04, tranche 4)
+
+- Un secret détecté (variable ou en-tête au nom évocateur, `clientSecret` OAuth) part au coffre
+  sous `mcp-<serveur>_<variable>` : `_` ne peut apparaître ni dans un nom de serveur ni dans la
+  variable normalisée, donc deux serveurs ne partagent jamais un secret.
+- Supprimer un serveur ne retire du coffre que **ses** secrets (ce préfixe) : une configuration
+  peut citer un autre secret du coffre, qui doit survivre.
+- Limite connue : un secret placé dans `args` ou dans l'URL n'est pas détecté.

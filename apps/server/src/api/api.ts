@@ -14,6 +14,7 @@ import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { fileRoutes } from "./files.ts";
 import { identityRoutes } from "./identity.ts";
+import { mcpRoutes } from "./mcp.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { roomRoutes } from "./rooms.ts";
@@ -48,6 +49,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", profileRoutes(db, dataDir))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
+    .route("/", mcpRoutes(db, vault))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))

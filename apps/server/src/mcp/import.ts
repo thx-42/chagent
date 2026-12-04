@@ -139,13 +139,21 @@ function isSecretVariable(variable: string): boolean {
   return SECRET_WORDS.some((word) => lower.includes(word));
 }
 
+/**
+ * The prefix of a server's own secrets. `_` cannot appear in a server name or a
+ * slugged variable, so two servers never share a secret.
+ */
+export function secretPrefix(serverName: string): string {
+  return `mcp-${serverName}_`;
+}
+
 /** Two variables may slug alike (`X-A`, `X_A`): the second gets a suffix. */
 function secretNameFor(
   serverName: string,
   variable: string,
   used: Set<string>,
 ): string {
-  const base = `mcp-${serverName}-${slug(variable)}`.slice(0, 64);
+  const base = `${secretPrefix(serverName)}${slug(variable)}`.slice(0, 64);
   let name = base;
   for (let index = 2; used.has(name); index += 1) {
     const suffix = `-${index}`;
@@ -155,11 +163,12 @@ function secretNameFor(
   return name;
 }
 
-function extractSecrets(
-  entryName: string,
+/** Replaces every secret found in `config` with a vault reference. */
+export function sealSecrets(
   serverName: string,
-  config: McpServerConfig,
-): ImportedSecret[] {
+  input: McpServerConfig,
+): { config: McpServerConfig; secrets: ImportedSecret[] } {
+  const config = structuredClone(input);
   const values = config.kind === "local" ? config.env : config.headers;
   const secrets: ImportedSecret[] = [];
   const used = new Set<string>();
@@ -169,12 +178,18 @@ function extractSecrets(
     }
     const name = secretNameFor(serverName, variable, used);
     if (!secretNameSchema.safeParse(name).success) {
-      throw invalidImport("mcp:errors.invalidEntry", { name: entryName });
+      throw invalidImport("mcp:errors.invalidEntry", { name: serverName });
     }
     values[variable] = formatVaultRef(name);
     secrets.push({ name, value });
   }
-  return secrets;
+  const oauth = config.kind === "remote" ? config.oauth : undefined;
+  if (oauth?.clientSecret && !VAULT_REF.test(oauth.clientSecret)) {
+    const name = secretNameFor(serverName, "client-secret", used);
+    secrets.push({ name, value: oauth.clientSecret });
+    oauth.clientSecret = formatVaultRef(name);
+  }
+  return { config, secrets };
 }
 
 function toImported(
@@ -182,13 +197,13 @@ function toImported(
   raw: unknown,
   used: Set<string>,
 ): ImportedServer {
-  const config = toConfig(key, raw);
   const name = uniqueName(serverNameBase(key), used);
+  const { config, secrets } = sealSecrets(name, toConfig(key, raw));
   return {
     name,
     title: key.slice(0, 80),
     config,
-    secrets: extractSecrets(key, name, config),
+    secrets,
   };
 }
 

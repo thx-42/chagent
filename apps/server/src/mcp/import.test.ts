@@ -35,13 +35,13 @@ test("imports a Claude Desktop local server and moves its token to the vault", (
       args: ["-y", "@modelcontextprotocol/server-github"],
       env: {
         GITHUB_PERSONAL_ACCESS_TOKEN:
-          "{{vault:mcp-github-github-personal-access-token}}",
+          "{{vault:mcp-github_github-personal-access-token}}",
         DEBUG: "1",
       },
     },
     secrets: [
       {
-        name: "mcp-github-github-personal-access-token",
+        name: "mcp-github_github-personal-access-token",
         value: "ghp_x",
       },
     ],
@@ -69,10 +69,10 @@ test("imports VS Code JSONC and keeps a Bearer header whole", () => {
       kind: "remote",
       url: "https://mcp.linear.app/mcp",
       headers: {
-        Authorization: "{{vault:mcp-linear-authorization}}",
+        Authorization: "{{vault:mcp-linear_authorization}}",
       },
     },
-    secrets: [{ name: "mcp-linear-authorization", value: "Bearer lin_1" }],
+    secrets: [{ name: "mcp-linear_authorization", value: "Bearer lin_1" }],
   });
 });
 
@@ -145,7 +145,7 @@ test("two variables that slug alike get two secrets", () => {
     }),
   );
   expect(server?.secrets.map((secret) => secret.name)).toEqual([
-    "mcp-api-x-api-key",
-    "mcp-api-x-api-key-2",
+    "mcp-api_x-api-key",
+    "mcp-api_x-api-key-2",
   ]);
 });

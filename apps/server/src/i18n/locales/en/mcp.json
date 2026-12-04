@@ -4,6 +4,7 @@
     "unknownFormat": "Unrecognized MCP format: paste an \"mcpServers\" block (Claude Desktop, Cursor) or a \"servers\" / \"mcp.servers\" block (VS Code).",
     "noServer": "The pasted block contains no MCP server. Check that it has at least one entry under \"mcpServers\" or \"servers\".",
     "invalidEntry": "The MCP entry \"{{name}}\" is invalid: provide a \"url\" (or \"serverUrl\") for a remote server, or a \"command\" with its \"args\" and \"env\" for a local server.",
-    "editorVariable": "In the MCP entry “{{name}}”, “{{variable}}” holds an editor variable (${input:…} or ${env:…}): replace it with its value, then import again."
+    "editorVariable": "In the MCP entry “{{name}}”, “{{variable}}” holds an editor variable (${input:…} or ${env:…}): replace it with its value, then import again.",
+    "serverExists": "An MCP server is already named “{{name}}”. Choose another name."
   }
 }
