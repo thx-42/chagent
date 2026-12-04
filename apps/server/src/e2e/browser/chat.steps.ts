@@ -98,6 +98,11 @@ export async function editsTheAgent(world: World): Promise<void> {
   await page.getByRole("link", { name: /@minou/ }).click();
   await page.locator("#agent-edit-name").fill("Minou Chef");
   await page.locator("#agent-edit-description").fill("Cheffe des voyages");
+  // The tabs keep what was typed: one save covers them all.
+  await page
+    .getByRole("link", { name: /^Instructions/ })
+    .first()
+    .click();
   await page.locator("#agent-edit-body").fill("Réponds en alexandrins.");
   await button(page, "Enregistrer").click();
   await sees(page, "Modifications enregistrées.");

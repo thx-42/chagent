@@ -8,6 +8,7 @@ import {
   useParams,
 } from "@tanstack/react-router";
 import { AgentEditPage } from "./agents/agent-edit-page.tsx";
+import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView } from "./app-views/thread-view.tsx";
@@ -28,8 +29,9 @@ import { MePage } from "./settings/me-page.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
+  const { onglet } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} />;
+  return <AgentEditPage agentId={agentId} tab={onglet ?? "profil"} />;
 }
 
 function WorkspaceHomeRoute() {
@@ -103,6 +105,7 @@ const agentsRoute = createRoute({
 const agentDetailRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/agents/$agentId",
+  validateSearch: (search) => agentSearchSchema.parse(search),
   component: AgentDetailRoute,
 });
 

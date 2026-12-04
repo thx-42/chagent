@@ -6,6 +6,7 @@ import {
   catHeadwear,
   catMoods,
   catNeckwear,
+  catPalette,
   catPatterns,
   catTones,
 } from "@chagent/shared";
@@ -15,7 +16,7 @@ export function randomAppearance(
 ): AgentAppearance {
   const pick = <T>(values: readonly T[]) =>
     values[Math.floor(random() * values.length)];
-  const degrees = () => Math.floor(random() * 360);
+  const degrees = () => pick(catPalette)?.hue;
   return agentAppearanceSchema.parse({
     hue: degrees(),
     tone: pick(catTones),

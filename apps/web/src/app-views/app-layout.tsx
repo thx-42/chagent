@@ -1,4 +1,8 @@
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
+import {
+  AgentSettingsSidebar,
+  agentSearchSchema,
+} from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
@@ -45,6 +49,9 @@ export function AppLayout() {
     icon: entry.icon,
   }));
   const isThread = /\/t\//.test(pathname);
+  const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
+  const search = useRouterState({ select: (state) => state.location.search });
+  const tab = agentSearchSchema.parse(search).onglet ?? "profil";
 
   return (
     <AppShell
@@ -59,7 +66,9 @@ export function AppLayout() {
         />
       }
       sidebar={
-        workspaceId === undefined ? (
+        settingsOf !== undefined ? (
+          <AgentSettingsSidebar agentId={settingsOf} tab={tab} />
+        ) : workspaceId === undefined ? (
           <SimpleSidebar />
         ) : (
           <WorkspaceSidebar

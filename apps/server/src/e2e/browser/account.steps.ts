@@ -31,12 +31,14 @@ export async function editsTheProfile(world: World): Promise<void> {
 
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
+  await page.getByRole("tab", { name: "Accessoires" }).click();
   const crown = button(page, "Couronne");
   await crown.click();
   await button(page, "Enregistrer mon chat").click();
   await sees(page, "Chat enregistré.");
   await shot(page, "09-mon-chat");
   await page.reload();
+  await page.getByRole("tab", { name: "Accessoires" }).click();
   await page.getByRole("button", { name: "Couronne", pressed: true }).waitFor();
 }
 
