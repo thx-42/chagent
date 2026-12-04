@@ -13,7 +13,7 @@ import { InstallPage } from "./auth/install-page.tsx";
 import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { api } from "./lib/api.ts";
-import { AgentWaitPage } from "./onboarding/agent-wait-page.tsx";
+import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { AppShell } from "./shell/app-shell.tsx";
@@ -189,7 +189,7 @@ const providersRoute = createRoute({
 const agentRoute = createRoute({
   getParentRoute: () => onboardingRoute,
   path: "/bienvenue/$workspaceId/agent",
-  component: AgentWaitPage,
+  component: AgentPage,
 });
 
 const installationRoute = createRoute({

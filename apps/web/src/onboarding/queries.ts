@@ -1,4 +1,6 @@
 import {
+  handleAvailabilitySchema,
+  handleSchema,
   meSchema,
   providerModelsSchema,
   providerSchema,
@@ -22,6 +24,18 @@ export function useProviders(workspaceId: string) {
         `/api/workspaces/${encodeURIComponent(workspaceId)}/providers`,
         z.array(providerSchema),
       ),
+  });
+}
+
+export function useHandleAvailability(handle: string) {
+  return useQuery({
+    queryKey: ["handle", handle],
+    queryFn: () =>
+      api(
+        `/api/handles/${encodeURIComponent(handle)}`,
+        handleAvailabilitySchema,
+      ),
+    enabled: handleSchema.safeParse(handle).success,
   });
 }
 
