@@ -10,7 +10,11 @@ export const securityHeaders = secureHeaders({
   contentSecurityPolicy: {
     defaultSrc: self,
     // Dithering masks and cat heads are data: URLs; cropped photos are blobs.
-    imgSrc: ["'self'", "data:", "blob:"],
+    // Agents show pictures and media found on the web (D-059).
+    imgSrc: ["'self'", "https:", "data:", "blob:"],
+    mediaSrc: ["'self'", "https:", "data:", "blob:"],
+    // A2UI and Markdown lay themselves out with style attributes.
+    styleSrc: ["'self'", "'unsafe-inline'"],
     objectSrc: none,
     baseUri: self,
     formAction: self,

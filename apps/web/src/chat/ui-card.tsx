@@ -1,7 +1,12 @@
 import { A2uiSurface, MarkdownComponentContext } from "@a2ui/react";
 import { type ActionPayload, MessageProcessor } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
-import { a2uiMessages, messageSchema, type UiCard } from "@chagent/shared";
+import {
+  a2uiMessages,
+  messageSchema,
+  plainLabel,
+  type UiCard,
+} from "@chagent/shared";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../lib/api.ts";
 import { Markdown } from "./message-list.tsx";
@@ -82,7 +87,7 @@ export function UiCardView({
     return (
       <section className="mt-1">
         {card.title === undefined ? null : (
-          <p className="mb-1 font-bold">{card.title}</p>
+          <p className="mb-1 font-bold">{plainLabel(card.title)}</p>
         )}
         <p className="text-sm text-muted">
           Cette interface n’a pas pu s’afficher.
@@ -100,7 +105,7 @@ export function UiCardView({
   return (
     <section aria-busy={busy} className="mt-1">
       {card.title === undefined ? null : (
-        <p className="mb-1 font-bold">{card.title}</p>
+        <p className="mb-1 font-bold">{plainLabel(card.title)}</p>
       )}
       <MarkdownComponentContext.Provider value={UiMarkdown}>
         {surface === undefined ? null : <A2uiSurface surface={surface} />}
@@ -111,7 +116,7 @@ export function UiCardView({
         </p>
       )}
       {sent === null ? null : (
-        <p className="mt-1 text-xs text-muted">Envoyé : {sent}</p>
+        <p className="mt-1 text-xs text-muted">✓ Réponse envoyée</p>
       )}
     </section>
   );

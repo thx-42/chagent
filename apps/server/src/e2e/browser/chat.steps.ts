@@ -49,14 +49,9 @@ export async function survivesAReload(world: World): Promise<void> {
   await answered(page, "Avant la coupure, après la coupure.");
 }
 
-/** The « ⋯ » of the message holding this text. */
+/** A right click on the message holding this text. */
 async function onMessage(page: Page, text: string, item: string) {
-  const message = conversation(page)
-    .getByRole("article")
-    .filter({ hasText: text })
-    .first();
-  await message.hover();
-  await message.getByRole("button", { name: "Actions du message" }).click();
+  await conversation(page).getByText(text).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
 
@@ -82,7 +77,12 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
   await room(page).click();
   await answered(page, "Cap sur Kyoto.");
-  await onMessage(page, "Cap sur Kyoto.", "Créer un fil");
+  // The « ⋯ » opens the same menu as the right click.
+  await conversation(page)
+    .getByRole("button", { name: "Actions du message" })
+    .last()
+    .click();
+  await page.getByRole("menuitem", { name: "Créer un fil" }).click();
   await page
     .getByRole("complementary", { name: "Message d’origine" })
     .waitFor();

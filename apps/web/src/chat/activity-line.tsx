@@ -1,32 +1,45 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import {
+  computerToolNames,
+  type Run,
+  type SidebarMember,
+} from "@chagent/shared";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { Button } from "../ui/button.tsx";
 
-export type ActiveAgent = { name: string; phase: "thinking" | "writing" };
+export type ActiveAgent = {
+  name: string;
+  /** "writing", the tool being used, or null when thinking. */
+  doing: string | null;
+};
+
+const phrases: Record<string, string> = {
+  writing: "est en train d’écrire",
+  show_ui: "est en train de peaufiner une interface",
+  show_html: "est en train de créer une page",
+  ask_user: "est en train de préparer une question",
+  ask_choices: "est en train de préparer une question",
+  propose_profile: "est en train de préparer une proposition",
+};
+
+function phrase(doing: string | null): string {
+  if (doing === null) return "est en train de réfléchir";
+  if ((computerToolNames as readonly string[]).includes(doing)) {
+    return `est en train d’utiliser l’ordinateur (${doing})`;
+  }
+  return phrases[doing] ?? `est en train d’utiliser l’outil ${doing}`;
+}
 
 /** Human sentence shown above the composer while agents work. */
 export function activityText(agents: readonly ActiveAgent[]): string {
-  if (agents.length === 0) return "";
-  if (agents.length === 1) {
-    const [agent] = agents;
-    if (agent === undefined) return "";
-    return agent.phase === "thinking"
-      ? `${agent.name} réfléchit…`
-      : `${agent.name} est en train d’écrire…`;
-  }
-  if (agents.length >= 3) {
-    const [first, second] = agents;
-    if (first === undefined || second === undefined) return "";
+  const [first, second] = agents;
+  if (first === undefined) return "";
+  if (agents.length >= 3 && second !== undefined) {
     const others = agents.length - 2;
     return `${first.name}, ${second.name} et ${others} ${
       others > 1 ? "autres" : "autre"
     } sont actifs…`;
   }
-  const parts = agents.map((agent) =>
-    agent.phase === "thinking"
-      ? `${agent.name} réfléchit`
-      : `${agent.name} écrit`,
-  );
+  const parts = agents.map((agent) => `${agent.name} ${phrase(agent.doing)}`);
   return `${parts.join(" · ")}…`;
 }
 
@@ -88,7 +101,7 @@ export function ActivityLine({
   const byId = new Map(members.map((member) => [member.id, member]));
   const agents: ActiveAgent[] = active.map((run) => ({
     name: nameOf(byId.get(run.agentMemberId), "Un agent"),
-    phase: run.text.length === 0 ? "thinking" : "writing",
+    doing: run.doing ?? null,
   }));
 
   return (
@@ -102,7 +115,7 @@ export function ActivityLine({
               seed={member?.handle ?? run.agentMemberId}
               kind="agent"
               size={16}
-              writing={run.text.length > 0}
+              writing={run.doing === "writing"}
               {...(member?.appearance === undefined
                 ? {}
                 : { appearance: member.appearance })}

@@ -7,6 +7,8 @@ import { AppError } from "../errors.ts";
 
 export type ClaudeStreamHandlers = {
   text(delta: string): void;
+  /** The model starts writing the input of one of our tools. */
+  tool(name: string): void;
   session(id: string): void;
   rateLimit(info: SDKRateLimitInfo): void;
 };
@@ -43,6 +45,12 @@ export async function followClaude(
       const { event } = message;
       // Separate messages of one turn read as paragraphs.
       if (event.type === "message_start" && wrote) handlers.text("\n\n");
+      if (
+        event.type === "content_block_start" &&
+        event.content_block.type === "tool_use"
+      ) {
+        handlers.tool(event.content_block.name.replace("mcp__chagent__", ""));
+      }
       if (
         event.type === "content_block_delta" &&
         event.delta.type === "text_delta"

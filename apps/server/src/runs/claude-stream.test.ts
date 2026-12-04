@@ -44,6 +44,7 @@ function collect() {
         seen.session = id;
       },
       rateLimit: (info: SDKRateLimitInfo) => seen.limits.push(info),
+      tool: () => undefined,
     },
   };
 }

@@ -1,5 +1,5 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
-import { Fragment, type ReactNode } from "react";
+import { type ComponentProps, Fragment, type ReactNode, useState } from "react";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
@@ -7,6 +7,29 @@ import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { ToolLine } from "./tool-line.tsx";
+
+/** A picture, or its description as a link when it cannot be loaded. */
+function MarkdownImage({ src, alt }: ComponentProps<"img">) {
+  const [broken, setBroken] = useState(false);
+  if (typeof src !== "string") return null;
+  if (broken) {
+    return (
+      <a href={src} target="_blank" rel="noreferrer" className="text-accent">
+        {alt || "Image"} (image introuvable)
+      </a>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt ?? ""}
+      onError={() => setBroken(true)}
+      className="max-h-96 max-w-full rounded-sm"
+    />
+  );
+}
+
+const markdownComponents = { img: MarkdownImage };
 
 export function Markdown({
   text,
@@ -20,6 +43,7 @@ export function Markdown({
       <Streamdown
         mode={streaming ? "streaming" : "static"}
         skipHtml
+        components={markdownComponents}
         {...(streaming ? { caret: "block" as const } : {})}
       >
         {text}
@@ -87,37 +111,40 @@ function MessageRow({
   continued: boolean;
 }) {
   return (
-    <MessageFrame
-      member={member}
-      run={run}
-      at={message.createdAt}
-      continued={continued}
-      title={runTitle(run)}
-    >
-      <MessageActions message={message}>
-        {message.bodyMd ? <Markdown text={message.bodyMd} /> : null}
-      </MessageActions>
-      <MessageFiles ids={message.mentions.files} />
-      {message.card ? (
-        <CardView
-          card={message.card}
-          context={{
-            ...cards,
-            agentId: member?.agentId,
-            currentHandle: member?.handle ?? "",
-            messageId: message.id,
-          }}
-        />
-      ) : null}
-      {run === undefined ? null : (
-        <RunNotice
+    <MessageActions message={message}>
+      {(editor) => (
+        <MessageFrame
+          member={member}
           run={run}
-          retryable={retryable}
-          onRetry={onRetry}
-          agentId={member?.agentId}
-        />
+          at={message.createdAt}
+          continued={continued}
+          title={runTitle(run)}
+        >
+          {editor ??
+            (message.bodyMd ? <Markdown text={message.bodyMd} /> : null)}
+          <MessageFiles ids={message.mentions.files} />
+          {message.card ? (
+            <CardView
+              card={message.card}
+              context={{
+                ...cards,
+                agentId: member?.agentId,
+                currentHandle: member?.handle ?? "",
+                messageId: message.id,
+              }}
+            />
+          ) : null}
+          {run === undefined ? null : (
+            <RunNotice
+              run={run}
+              retryable={retryable}
+              onRetry={onRetry}
+              agentId={member?.agentId}
+            />
+          )}
+        </MessageFrame>
       )}
-    </MessageFrame>
+    </MessageActions>
   );
 }
 
@@ -243,8 +270,9 @@ export function MessageList({
   cards?: CardActions;
 }) {
   const membersById = new Map(members.map((member) => [member.id, member]));
+  const shown = messages.filter((message) => !message.hidden);
   const items = threadItems(
-    messages,
+    shown,
     runs,
     toolCalls,
     membersById,

@@ -1,5 +1,5 @@
 import { type WorkspaceEvent, workspaceEventSchema } from "@chagent/shared";
-import { and, asc, eq, gt, max } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { event } from "../db/schema.ts";
@@ -66,4 +66,37 @@ export function runText(db: Database, runId: string): string {
     .all()
     .map((row) => textPayload.parse(row.payload).delta)
     .join("");
+}
+
+/** What a running agent is doing: the tool it uses, or null when thinking. */
+export function reportActivity(
+  deps: { db: Database; notify: (workspaceId: string) => void },
+  job: { runId: string; threadId: string; workspaceId: string },
+  tool: string | null,
+): void {
+  const { runId, threadId, workspaceId } = job;
+  appendEvent(deps.db, workspaceId, "run.activity", { runId, threadId, tool });
+  deps.notify(workspaceId);
+}
+
+const activityPayload = z.object({ tool: z.string().nullable() });
+
+/** The run's latest activity, to show it again after a reload. */
+export function runDoing(db: Database, runId: string): string | null {
+  const row = db
+    .select({ type: event.type, payload: event.payloadJson })
+    .from(event)
+    .where(
+      and(
+        eq(event.runId, runId),
+        inArray(event.type, ["run.text", "run.activity"]),
+      ),
+    )
+    .orderBy(desc(event.seq))
+    .limit(1)
+    .get();
+  if (!row) return null;
+  return row.type === "run.text"
+    ? "writing"
+    : activityPayload.parse(row.payload).tool;
 }

@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { listMessages } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
-import { lastSeq, runText } from "./journal.ts";
+import { lastSeq, runDoing, runText } from "./journal.ts";
 import { threadContext } from "./prompt.ts";
 import { threadToolCalls } from "./tool-calls.ts";
 
@@ -27,6 +27,7 @@ function threadRuns(db: Database, threadId: string): Run[] {
         row.status === "running"
           ? runText(db, row.id).slice(row.postedChars)
           : "",
+      ...(row.status === "running" && { doing: runDoing(db, row.id) }),
     }));
 }
 

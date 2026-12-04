@@ -50,6 +50,15 @@ function applyRunEvent(
         state: replaceRun(state, event.payload.runId, (run) => ({
           ...run,
           text: run.text + event.payload.delta,
+          doing: "writing",
+        })),
+        stale: false,
+      };
+    case "run.activity":
+      return {
+        state: replaceRun(state, event.payload.runId, (run) => ({
+          ...run,
+          doing: event.payload.tool,
         })),
         stale: false,
       };

@@ -43,6 +43,7 @@ function toMessage(row: typeof message.$inferSelect): Message {
     bodyMd: row.bodyMd,
     runId: row.runId,
     card: readCard(row.card),
+    ...(row.hidden && { hidden: true }),
     mentions: readMentions(row.mentions),
     createdAt: row.createdAt.toISOString(),
   };

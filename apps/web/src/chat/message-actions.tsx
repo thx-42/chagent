@@ -1,6 +1,12 @@
 import type { Message } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import {
+  createContext,
+  type MouseEvent,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import {
   deleteMessage,
   forkMessage,
@@ -8,7 +14,11 @@ import {
   useEnterThread,
 } from "../app-views/branch-api.ts";
 import { FormDialog } from "../app-views/form-dialog.tsx";
-import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
+import {
+  ButtonMenu,
+  type MenuEntry,
+  RightClickMenu,
+} from "../app-views/menu.tsx";
 import { Button } from "../ui/button.tsx";
 
 /** Where the messages are read; without it they have no menu. */
@@ -19,7 +29,17 @@ export const MessageActionsContext = createContext<
 type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
 
 const dotsClass =
-  "grid size-[var(--touch)] place-items-center rounded-sm border border-line bg-surface text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] place-items-center rounded-sm text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+
+function keepNativeMenu(event: MouseEvent): void {
+  const [target] = event.nativeEvent.composedPath();
+  const native =
+    target instanceof Element &&
+    target.closest("input, textarea, select, a, img, video") !== null;
+  if (native || window.getSelection()?.isCollapsed === false) {
+    event.stopPropagation();
+  }
+}
 
 /** The message rewritten in place; sending it forks the conversation. */
 function Editor({
@@ -93,7 +113,7 @@ function Menu({
 }: {
   place: Place;
   message: Message;
-  children: ReactNode;
+  children: (editor: ReactNode) => ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -115,27 +135,32 @@ function Menu({
     thread,
     { label: "Supprimer", danger: true, onSelect: () => setDeleting(true) },
   ];
+  const editor = editing ? (
+    <Editor
+      message={message}
+      pending={branch.isPending}
+      onCancel={() => setEditing(false)}
+      onSend={(body) => branch.mutate(() => forkMessage(message.id, body))}
+    />
+  ) : null;
   return (
     <>
-      <div className="absolute -top-1 right-0">
-        <ButtonMenu
-          label="Actions du message"
-          entries={entries}
-          className={dotsClass}
-        >
-          ⋯
-        </ButtonMenu>
-      </div>
-      {editing ? (
-        <Editor
-          message={message}
-          pending={branch.isPending}
-          onCancel={() => setEditing(false)}
-          onSend={(body) => branch.mutate(() => forkMessage(message.id, body))}
-        />
-      ) : (
-        children
-      )}
+      <RightClickMenu entries={entries}>
+        <div className="group relative">
+          {/* Fields, links and selected text keep the browser's own menu. */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the « ⋯ » button is the accessible way */}
+          <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
+          <div className="absolute -top-1 right-0">
+            <ButtonMenu
+              label="Actions du message"
+              entries={entries}
+              className={dotsClass}
+            >
+              ⋯
+            </ButtonMenu>
+          </div>
+        </div>
+      </RightClickMenu>
       {branch.error === null ? null : (
         <p role="alert" className="text-xs text-danger">
           {branch.error.message}
@@ -166,10 +191,11 @@ export function MessageActions({
   children,
 }: {
   message: Message;
-  children: ReactNode;
+  /** The message, or its editor in place of its text. */
+  children: (editor: ReactNode) => ReactNode;
 }) {
   const place = useContext(MessageActionsContext);
-  if (place === undefined) return children;
+  if (place === undefined) return children(null);
   return (
     <Menu place={place} message={message}>
       {children}

@@ -2,6 +2,7 @@ import type { AgentHeader, Card } from "@chagent/shared";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { reportActivity } from "./journal.ts";
 import { actOnCall } from "./loop.ts";
 import { pauseRun, postText } from "./pause.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
@@ -85,6 +86,19 @@ export async function runCliTool(
   call: CliToolCall,
 ): Promise<string> {
   turn.signal.throwIfAborted();
+  reportActivity(deps, turn.job, call.toolName);
+  try {
+    return await dispatch(deps, turn, call);
+  } finally {
+    reportActivity(deps, turn.job, null);
+  }
+}
+
+async function dispatch(
+  deps: ExecuteDeps,
+  turn: CliTurn,
+  call: CliToolCall,
+): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
   if (call.toolName === "list_skills") {
     return listSkillsTool({ ...deps, ...turn.job });

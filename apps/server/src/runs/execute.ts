@@ -16,7 +16,7 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
-import { appendEvent } from "./journal.ts";
+import { appendEvent, reportActivity } from "./journal.ts";
 import type { ModelFactory } from "./model.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -180,6 +180,7 @@ async function collect(
   stream: ReturnType<typeof callModel>["stream"],
   writer: ReturnType<typeof createTextWriter>,
   agent: Agent,
+  using: (tool: string) => void,
 ): Promise<Omit<Step, "messages">> {
   const step: Omit<Step, "messages"> = {
     usage: undefined,
@@ -194,6 +195,11 @@ async function collect(
       wrote ||= part.text.trim() !== "";
     }
     if (part.type === "error") throw part.error;
+    // A tool shows as soon as the model starts writing its input.
+    if (part.type === "tool-input-start" || part.type === "tool-call") {
+      writer.flush();
+      using(part.toolName);
+    }
     if (part.type === "tool-call" && runsInLoop(part.toolName)) {
       step.calls.push(part);
     } else if (part.type === "tool-call") {
@@ -238,7 +244,12 @@ export async function streamStep(
       memberId: job.agentMemberId,
       appearance: prepared.file.header.appearance,
     };
-    const step = await collect(result.stream, writer, agent);
+    let current: string | null = null;
+    reportActivity(deps, job, current);
+    const step = await collect(result.stream, writer, agent, (tool) => {
+      if (tool !== current) reportActivity(deps, job, tool);
+      current = tool;
+    });
     const { messages } = await result.response;
     signal.throwIfAborted();
     return { ...step, messages };

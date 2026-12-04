@@ -28,6 +28,8 @@ export const runSchema = z.object({
   startedAt: z.iso.datetime(),
   /** Text received so far, while the run is still running. */
   text: z.string(),
+  /** While running: "writing", the tool being used, or null when thinking. */
+  doing: z.string().nullable().optional(),
 });
 
 export const threadStateSchema = messagesSchema.extend({
@@ -55,6 +57,7 @@ export const workspaceEventSchema = z.discriminatedUnion("type", [
   ),
   eventOf("run.text", z.object({ ...runRef, delta: z.string() })),
   eventOf("run.waiting", z.object(runRef)),
+  eventOf("run.activity", z.object({ ...runRef, tool: z.string().nullable() })),
   eventOf("tool.updated", z.object({ ...runRef, toolCallId: z.string() })),
   eventOf(
     "computer.updated",

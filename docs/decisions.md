@@ -550,3 +550,24 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Noms** (fils, salons, catégories, descriptions) : ramenés à une ligne visible (ni saut de
   ligne, ni contrôle, ni caractère invisible) avant le contrôle de longueur, car ils entrent aussi
   dans les consignes de l'agent. SQL : requêtes paramétrées par Drizzle ; affichage : React échappe.
+
+## D-059 · La CSP laisse passer les images du web et les styles en ligne (2026-12-04, tranche 3)
+
+- **Contexte** : toute image `https:` était bloquée, et A2UI se met en page par des attributs
+  `style`, bloqués aussi : images cassées et interfaces de travers.
+- **Choix** : `img-src` et `media-src` acceptent `https:` (application et pages générées),
+  `style-src` accepte `'unsafe-inline'`. Les scripts ne changent pas.
+- **Risque assumé** : une image est une requête. Un agent trompé peut faire sortir du texte de la
+  conversation dans l'adresse d'une image, chargée par le navigateur sans clic (et le site voit
+  l'adresse IP de l'humain). Aucun secret du coffre n'entre dans ce que lit un modèle.
+- **Pour resserrer** : un relais d'images côté serveur avec liste de sites ou clic pour afficher.
+
+## D-060 · Réponses d'interface masquées, activité détaillée (2026-12-04, tranche 3)
+
+- **Masquées** : ce qu'une interface ou une page envoie devient un message `hidden` : l'agent le
+  lit, le fil ne montre que « Réponse envoyée ».
+- **Activité** : événement `run.activity` (outil en cours, ou réflexion). Avec Codex, l'outil
+  n'est connu qu'une fois ses arguments écrits : pendant ce temps la ligne dit « réfléchit ».
+- **Markdown** : seul un `Text` (body) le rend ; titres, libellés, onglets et légendes sont
+  dépouillés de leurs marques.
+- **Écran d'un agent** : seulement par clic droit sur l'agent.

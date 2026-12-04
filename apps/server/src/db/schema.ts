@@ -192,6 +192,8 @@ export const message = sqliteTable(
     authorMemberId: text("author_member_id").notNull(),
     bodyMd: text("body_md").notNull(),
     runId: text("run_id"),
+    /** Read by the agent, not shown: what an interface sent (D-060). */
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     card: text("card_json", { mode: "json" }).$type<unknown>(),
     /** Members, files and skills the message names (D-048). */
     mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
@@ -227,6 +229,7 @@ export const event = sqliteTable(
         "run.started",
         "run.text",
         "run.waiting",
+        "run.activity",
         "tool.updated",
         "computer.updated",
         "run.finished",
@@ -244,7 +247,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],

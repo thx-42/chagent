@@ -2,6 +2,7 @@ import {
   type Card,
   htmlSendMaxLength,
   type Message,
+  plainLabel,
   type UiAction,
   type UiCard,
 } from "@chagent/shared";
@@ -24,7 +25,7 @@ export function actionBody(card: UiCard, action: UiAction): string {
   const lines = Object.entries(action.context).map(
     ([key, value]) => `- ${key} : ${shown(value)}`,
   );
-  const head = `**${card.title ?? "Interface"}** · ${action.action}`;
+  const head = `**${plainLabel(card.title ?? "Interface")}** · ${action.action}`;
   return [head, ...lines].join("\n").slice(0, bodyMax);
 }
 
@@ -68,7 +69,8 @@ function answered(card: Card, action: UiAction): { card: Card; body: string } {
 
 /**
  * A human clicked a button of an interface an agent showed (D-047): the card
- * keeps the last action, and the action becomes the human's message.
+ * keeps the last action, and the action becomes the human's message,
+ * which only the agent reads (D-060).
  */
 export function sendUiAction(
   db: Database,
@@ -97,6 +99,7 @@ export function sendUiAction(
     threadId: row.threadId,
     authorMemberId: author.id,
     bodyMd: reply.body,
+    hidden: true,
   });
   return { posted, workspaceId: author.workspaceId, threadId: row.threadId };
 }

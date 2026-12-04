@@ -52,6 +52,8 @@ export const messageSchema = z.object({
   authorMemberId: z.string(),
   bodyMd: z.string(),
   runId: z.string().nullable(),
+  /** Sent through an interface: the agent reads it, the thread hides it. */
+  hidden: z.boolean().optional(),
   createdAt: z.iso.datetime(),
   card: cardSchema.nullable(),
   mentions: mentionsSchema,

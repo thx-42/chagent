@@ -28,22 +28,43 @@ const form = {
   data: { nom: "" },
 };
 
+const picture = "https://images.example.test/chat.png";
+
 /** Tranche 3, ajouts : une interface A2UI dessinée, remplie, renvoyée à l'agent. */
 export async function showsAnInterface(world: World): Promise<void> {
   const { page, fake } = world;
+  // A pixel stands in for a picture of the web: no network is used.
+  await page.route(picture, async (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: await page.screenshot({
+        clip: { x: 0, y: 0, width: 40, height: 40 },
+      }),
+    }),
+  );
   fake.queue({
-    chunks: ["Remplis ceci."],
+    chunks: [`Remplis ceci. ![un chat](${picture})`],
     tool: { name: "show_ui", input: form },
   });
   await write(page, "Je veux réserver.");
   const thread = conversation(page);
   await thread.getByText("Pour combien de personnes ?").waitFor();
   await thread.getByRole("textbox", { name: "Nom" }).fill("Teo");
+  const drawn = thread.getByRole("img", { name: "un chat" });
+  await drawn.waitFor();
+  expect(
+    await drawn.evaluate(
+      (node) => (node as { naturalWidth?: number }).naturalWidth,
+    ),
+  ).toBe(40);
   await shot(page, "t3-08-a2ui");
   fake.queue({ chunks: ["C’est réservé pour Teo."] });
   await thread.getByRole("button", { name: "Réserver" }).click();
   await answered(page, "C’est réservé pour Teo.");
   expect(fake.calls.at(-1)?.body).toContain("- nom : Teo");
+  // What the interface sent is for the agent: the thread does not show it.
+  await thread.getByText("✓ Réponse envoyée").waitFor();
+  expect(await thread.getByText("nom : Teo").count()).toBe(0);
 }
 
 /** Resolves once the element has kept the same box for 200 ms. */

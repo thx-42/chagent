@@ -20,6 +20,7 @@ import {
   type Job,
   startRun,
 } from "./execute.ts";
+import { reportActivity } from "./journal.ts";
 import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
 import { toolsFor } from "./tools.ts";
@@ -112,6 +113,10 @@ export async function runClaude(
         messages,
         {
           text: (delta) => writer.push(delta),
+          tool: (name) => {
+            writer.flush();
+            reportActivity(deps, job, name);
+          },
           rateLimit: (info) => noteClaudeLimit(source.id, info),
           session: (id) =>
             saveSession(deps.db, job, {

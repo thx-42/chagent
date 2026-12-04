@@ -12,6 +12,7 @@ export type PostMessageInput = {
   bodyMd: string;
   runId?: string;
   card?: Card;
+  hidden?: boolean;
   mentions?: Mentions;
 };
 
@@ -45,6 +46,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
         runId,
         card,
         mentions,
+        hidden: input.hidden ?? false,
         createdAt,
       })
       .run();
@@ -64,6 +66,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       runId,
       card,
       mentions,
+      ...(input.hidden && { hidden: true }),
       createdAt: createdAt.toISOString(),
     };
   });
