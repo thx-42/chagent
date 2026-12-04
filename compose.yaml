@@ -1,0 +1,14 @@
+services:
+  chagent:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - chagent-data:/data
+    environment:
+      CHAGENT_ORIGIN: ${CHAGENT_ORIGIN:-http://localhost:8787}
+      CHAGENT_TRUST_PROXY: ${CHAGENT_TRUST_PROXY:-none}
+
+volumes:
+  chagent-data:

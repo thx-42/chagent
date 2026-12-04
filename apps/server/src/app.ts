@@ -10,6 +10,7 @@ import { setupRoutes } from "./auth/setup-routes.ts";
 import type { TrustProxy } from "./env.ts";
 import { withClientIp } from "./http/client-ip.ts";
 import { securityHeaders } from "./http/security-headers.ts";
+import { webRoutes } from "./http/web.ts";
 
 function remoteAddress(context: Context): string | undefined {
   // No socket when the app is called in process, without the Node server.
@@ -21,12 +22,14 @@ export function createApp({
   auth,
   setup,
   trustProxy = { kind: "none" },
+  webDir,
   api,
   logger,
 }: {
   auth: Auth;
   setup: Setup;
   trustProxy?: TrustProxy;
+  webDir?: string;
   api?: ApiDeps;
   logger?: Logger;
 }) {
@@ -44,5 +47,11 @@ export function createApp({
   app.route("/", setupRoutes(setup));
   // Mounted last: its session check applies to every remaining /api route.
   if (api) app.route("/api", apiRoutes(api));
+  if (webDir) app.route("/", webRoutes(webDir));
+  app.notFound((context) =>
+    context.req.path.startsWith("/api/")
+      ? context.json({ code: "NOT_FOUND", message: "Route inconnue." }, 404)
+      : context.text("Page introuvable.", 404),
+  );
   return app;
 }

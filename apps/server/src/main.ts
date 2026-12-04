@@ -20,7 +20,7 @@ const registry = createSecretRegistry();
 const logger = createLogger({ registry });
 
 try {
-  const { listen, dataDir, origin, trustProxy, vaultKey } = parseEnv(
+  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = parseEnv(
     process.env,
   );
   const secret = (
@@ -52,6 +52,7 @@ try {
         auth,
         setup,
         trustProxy,
+        ...(webDir && { webDir }),
         api: { auth, db, origin, dataDir, vault, runs },
         logger,
       }).fetch,
