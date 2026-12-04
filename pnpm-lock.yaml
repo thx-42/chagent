@@ -307,6 +307,9 @@ importers:
       '@chagent/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@lobehub/icons-static-svg':
+        specifier: ^1.107.0
+        version: 1.107.0
       '@novnc/novnc':
         specifier: ^1.7.0
         version: 1.7.0
@@ -1153,6 +1156,9 @@ packages:
 
   '@levischuck/tiny-cbor@0.2.13':
     resolution: {integrity: sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q==}
+
+  '@lobehub/icons-static-svg@1.107.0':
+    resolution: {integrity: sha512-eCcev8PGmtOMm67S/bzLHM/XH9XOMbdv5PW8h2gfpT7O81DbD+dz+91+I5P9YPS1HdLXViXFsHZH/jUBBvJNcA==}
 
   '@noble/ciphers@2.4.0':
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
@@ -3689,6 +3695,8 @@ snapshots:
   '@js-sdsl/ordered-map@4.4.2': {}
 
   '@levischuck/tiny-cbor@0.2.13': {}
+
+  '@lobehub/icons-static-svg@1.107.0': {}
 
   '@noble/ciphers@2.4.0': {}
 

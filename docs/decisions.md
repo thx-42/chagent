@@ -312,3 +312,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   fichiers, `ask_user`) par MCP, qui agissent dans le computer. Plus strict qu'OpenBot.
 - **À vérifier en tranche 3** : couper le shell de `codex app-server` (OpenBot ne le fait pas).
 
+
+## D-038 · Noms de modèles lisibles et logos des fournisseurs (2026-12-04)
+
+- **Choix** : `prettyModel()` écrit l'identifiant comme on le lit (`deepseek-v4.1-flash` →
+  « DeepSeek v4.1 Flash »), et `ModelLabel` y ajoute le logo du fournisseur. L'identifiant exact
+  reste au survol et dans les données.
+- **Logos** : `@lobehub/icons-static-svg` (MIT, maintenu, sans dépendance, un SVG par marque).
+  Seuls les logos importés entrent dans le build, servis comme fichiers (`?no-inline`) car la CSP
+  interdit les images `data:`. Les logos d'une seule couleur prennent la couleur du texte, pour
+  rester lisibles dans les deux thèmes.
+- **Rejeté** : `@lobehub/icons` (composants React), qui exige `@lobehub/ui` et `lucide-react`.

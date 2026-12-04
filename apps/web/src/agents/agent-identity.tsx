@@ -1,6 +1,6 @@
 import type { AgentDetail } from "@chagent/shared";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
-import { Badge } from "../ui/badge.tsx";
+import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { appearanceLabel, SEND_DM_LABEL } from "./labels.ts";
@@ -33,7 +33,7 @@ export function AgentIdentity({
           {appearanceLabel(header.appearance)}
         </p>
       </div>
-      <Badge variant="agent">{header.model}</Badge>
+      <ModelLabel model={header.model} className="text-sm font-medium" />
       <Button variant="secondary" disabled={sending} onClick={onSendDm}>
         {sending ? "Ouverture…" : SEND_DM_LABEL}
       </Button>

@@ -1,3 +1,4 @@
+import { prettyModel } from "../models/model-name.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -5,6 +6,16 @@ const selectClass =
   "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 /** The provider and model an agent file names. */
+
+/** Readable names; the exact id when two would read the same. */
+function optionLabels(models: readonly string[]): [string, string][] {
+  const pretty = models.map(prettyModel);
+  return models.map((model, index) => {
+    const label = pretty[index] ?? model;
+    const twice = pretty.indexOf(label) !== pretty.lastIndexOf(label);
+    return [model, twice ? `${label} (${model})` : label];
+  });
+}
 export function ModelPicker({
   workspaceId,
   provider,
@@ -60,9 +71,9 @@ export function ModelPicker({
           className={selectClass}
         >
           <option value="">Choisir un modèle…</option>
-          {(models.data?.models ?? []).map((model) => (
+          {optionLabels(models.data?.models ?? []).map(([model, label]) => (
             <option key={model} value={model}>
-              {model}
+              {label}
             </option>
           ))}
         </select>

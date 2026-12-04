@@ -2,6 +2,7 @@ import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
 import { RunNotice } from "./run-notice.tsx";
@@ -46,8 +47,8 @@ function Byline({
       </strong>
       {agent ? <Badge variant="agent">AGENT</Badge> : null}
       {run === undefined ? null : (
-        <span className="font-mono text-xs text-muted" title={runTitle(run)}>
-          {run.model}
+        <span className="text-xs text-muted" title={runTitle(run)}>
+          <ModelLabel model={run.model} />
         </span>
       )}
       {time === undefined ? null : (

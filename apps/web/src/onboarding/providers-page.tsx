@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { ApiError, api } from "../lib/api.ts";
+import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -171,10 +172,10 @@ function CreatedProvider({
         <code className="break-all font-mono">{provider.apiKeyRef}</code>
       </p>
       {models === undefined ? null : (
-        <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto font-mono text-xs">
+        <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto text-xs">
           {models.map((model) => (
             <li key={model} className="break-all">
-              {model}
+              <ModelLabel model={model} />
             </li>
           ))}
         </ul>

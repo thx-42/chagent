@@ -1,17 +1,24 @@
 import type { AgentSummary, SidebarMember } from "@chagent/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
+import { ModelLabel } from "../models/model-label.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
-function InfoSection({ title, children }: { title: string; children: string }) {
+function InfoSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <div className="mt-2 w-full text-left">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
@@ -75,7 +82,9 @@ function ProfileContent({
       </InfoSection>
       {isAgent ? (
         <>
-          <InfoSection title="Modèle">{agent?.model ?? "—"}</InfoSection>
+          <InfoSection title="Modèle">
+            {agent === undefined ? "—" : <ModelLabel model={agent.model} />}
+          </InfoSection>
           <InfoSection title="Fichier">{`${member.handle}.md`}</InfoSection>
         </>
       ) : null}
