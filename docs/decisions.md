@@ -204,3 +204,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   se ferme au bout de 5 minutes : la reconnexion revérifie la session.
 - **Raison** : reprise exacte après un rechargement (curseur), sans état à synchroniser.
 - **Dépendance** : `@ai-sdk/provider` en développement, pour typer les modèles simulés.
+
+## D-024 · Image Docker : taille et commande d'administration (2026-12-04)
+- **Constat** : `node:26-slim` pèse à elle seule 378 Mo décompressée sur arm64 (`docker image
+  inspect`) ; l'image `chagent` en fait 491. L'objectif « < 300 Mo » n'est donc pas atteignable
+  décompressé avec cette base.
+- **Décision** : garder la base ; retirer les dépendances jamais chargées (outils de build,
+  React) et remplacer pnpm par un script `pnpm admin:recovery-link`.
+- **À trancher par Teo** : changer de base (Alpine, distroless) ou relever l'objectif.
