@@ -307,6 +307,9 @@ importers:
       '@chagent/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@novnc/novnc':
+        specifier: ^1.7.0
+        version: 1.7.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -344,6 +347,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@types/novnc__novnc':
+        specifier: ^1.7.0
+        version: 1.7.0
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -1156,6 +1162,9 @@ packages:
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
     engines: {node: '>= 20.19.0'}
 
+  '@novnc/novnc@1.7.0':
+    resolution: {integrity: sha512-ucEJOx4T2avIRCleodk7YobZj5O2Ga2AeLfQ69A/yjG9HHba2+PDgwSkN3FttrmG+70ZGx21sElNFouK13RzyA==}
+
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
@@ -1540,6 +1549,9 @@ packages:
 
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+
+  '@types/novnc__novnc@1.7.0':
+    resolution: {integrity: sha512-AvKDMuBFo+yBRIWIjSnTvrSPdTn6VeGuq1QEAepF9BqbQkLE+y/ltgRTiB/Gk2RRm3T+xikh0OKqhvYQIUh84A==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -3682,6 +3694,8 @@ snapshots:
 
   '@noble/hashes@2.4.0': {}
 
+  '@novnc/novnc@1.7.0': {}
+
   '@oxc-project/types@0.160.0': {}
 
   '@peculiar/asn1-android@2.11.1':
@@ -4046,6 +4060,8 @@ snapshots:
   '@types/node@26.6.11':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/novnc__novnc@1.7.0': {}
 
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:

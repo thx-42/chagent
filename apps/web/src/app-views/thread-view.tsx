@@ -1,9 +1,57 @@
+import type { SidebarMember } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
+import { useComputer } from "../computer/queries.ts";
+import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { NewDmThreadForm } from "../dms/new-dm-thread-form.tsx";
 import { useDms } from "../dms/queries.ts";
+import { Button } from "../ui/button.tsx";
 import { useSidebar } from "./queries.ts";
+
+/** A conversation, with the agent's screen beside it when it has a computer. */
+function AgentConversation({
+  agent,
+  ...props
+}: {
+  agent: { id: string; name: string } | undefined;
+  workspaceId: string;
+  threadId: string;
+  title: string;
+  members: SidebarMember[];
+}) {
+  const computer = useComputer(agent?.id).data;
+  const [open, setOpen] = useState(false);
+  const shown = agent !== undefined && computer?.enabled === true;
+  return (
+    <Conversation
+      {...props}
+      actions={
+        shown && !open ? (
+          <Button
+            variant="secondary"
+            className="min-h-9 px-3"
+            onClick={() => setOpen(true)}
+          >
+            Écran
+          </Button>
+        ) : null
+      }
+      {...(shown && open
+        ? {
+            aside: () => (
+              <ScreenPanel
+                agentId={agent.id}
+                agentName={agent.name}
+                onClose={() => setOpen(false)}
+              />
+            ),
+          }
+        : {})}
+    />
+  );
+}
 
 export function ThreadView({
   workspaceId,
@@ -75,7 +123,8 @@ export function ThreadView({
               channelId={dm.channelId}
             />
           )}
-          <Conversation
+          <AgentConversation
+            agent={dmAgent}
             workspaceId={workspaceId}
             threadId={threadId}
             title={title}

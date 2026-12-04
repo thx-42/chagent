@@ -150,6 +150,7 @@ export function Conversation({
   title,
   members,
   aside,
+  actions,
   onApplied = () => undefined,
 }: {
   workspaceId: string;
@@ -158,6 +159,8 @@ export function Conversation({
   members: SidebarMember[];
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
+  /** Buttons at the end of the header. */
+  actions?: ReactNode;
   onApplied?: () => void;
 }) {
   const thread = useThread(workspaceId, threadId);
@@ -166,8 +169,9 @@ export function Conversation({
   const { actionError, runAction } = useActionError();
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-      <header className="flex flex-none items-center border-b border-line px-4 py-3">
-        <h1 className="truncate text-lg font-semibold">{title}</h1>
+      <header className="flex flex-none items-center gap-2 border-b border-line px-4 py-3">
+        <h1 className="mr-auto truncate text-lg font-semibold">{title}</h1>
+        {actions}
       </header>
       <section
         ref={scrollRef}

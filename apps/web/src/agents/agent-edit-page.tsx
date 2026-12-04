@@ -2,6 +2,7 @@ import type { AgentDetail } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CatStudio } from "../avatar/cat-studio.tsx";
+import { ComputerSettings } from "../computer/computer-settings.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
@@ -165,6 +166,7 @@ function AgentEditForm({ detail }: { detail: AgentDetail }) {
         pending={mutation.isPending}
         onSubmit={() => void submit()}
       />
+      <ComputerSettings agentId={detail.id} />
     </section>
   );
 }

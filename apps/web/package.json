@@ -5,6 +5,7 @@
   "dependencies": {
     "@better-auth/passkey": "~1.7.29",
     "@chagent/shared": "workspace:*",
+    "@novnc/novnc": "^1.7.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
@@ -19,6 +20,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/novnc__novnc": "^1.7.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
