@@ -6,6 +6,8 @@ import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
 import { execute, toolTouched } from "./loop.ts";
@@ -77,7 +79,7 @@ export async function decide(
 ): Promise<void> {
   const { db } = deps;
   const row = callOf(db, input.toolCallId);
-  if (!row) throw new AppError("NOT_FOUND", "Action introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
   threadMember(db, input.userId, job.threadId);
   const { decision, reason } = input.decision;
@@ -93,7 +95,7 @@ export async function decide(
       ...(reason !== undefined && { reason }),
     });
     if (!decided && target.id === row.id) {
-      throw new AppError("ALREADY_DECIDED", "Cette action a déjà été décidée.");
+      throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
     if (decided && allow) {
       await execute(deps, job, target.id, {
@@ -106,10 +108,6 @@ export async function decide(
   }
   if (pendingOf(db, row.runId).length === 0) resume(row.runId);
 }
-
-/** What an agent reads back when its question is passed. */
-export const skippedAnswer =
-  "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.";
 
 /**
  * A human passes the question that ends the thread: the card says so, and a
@@ -136,14 +134,11 @@ export async function skipQuestion(
     waiting !== undefined && pendingOf(db, waiting.id).length === 0;
   const open = card?.kind === "choices" && !card.dismissed;
   if (!last || (!open && !asking)) {
-    throw new AppError("NO_QUESTION", "Aucune question à passer dans ce fil.");
+    throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
   }
   const author = await readAgentFile(agentFileOf(db, last.authorMemberId));
   if (author.header.nascent) {
-    throw new AppError(
-      "QUESTION_REQUIRED",
-      "Les questions de la naissance d’un agent ne se passent pas : réponds-y pour finir sa configuration.",
-    );
+    throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
   }
   if (open) {
     db.update(message)
@@ -151,6 +146,9 @@ export async function skipQuestion(
       .where(eq(message.id, last.id))
       .run();
   }
-  if (asking) resume(waiting.id, skippedAnswer);
+  if (asking) {
+    const locale = workspaceLocale(db, context.workspace.id);
+    resume(waiting.id, translate(locale, "runs:model.skippedAnswer"));
+  }
   return context.workspace.id;
 }

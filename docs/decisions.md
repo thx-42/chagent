@@ -611,3 +611,26 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Dépendances** : `uqr` 0.1.3 (MIT, sans dépendance) pour dessiner le QR code en SVG ;
   `@better-auth/utils` (déjà tiré par Better Auth) en développement, pour calculer les codes
   dans les tests.
+
+## D-064 · Code en anglais, textes traduisibles par i18next (2026-12-04, tranche 3)
+
+- **Demande de Teo** : tout le code en anglais, routes et endpoints compris, et un système de
+  traduction posé tout de suite pour que tout se traduise facilement ensuite.
+- **Renommés** : routes du front `/moi` → `/settings`, `/bienvenue` → `/welcome`
+  (`…/fournisseurs` → `…/providers`, `…/naissance/…` → `…/birth/…`), `/installation` →
+  `/setup`, `/recuperation` → `/recovery`, `/connexion` → `/login` ; paramètres `?onglet=` →
+  `?tab=` (`profile`, `model`, `instructions`, `appearance`, `computer`), `?section=` aux valeurs
+  anglaises (`profile`, `security`, `appearance`, `chat`, `providers`, `skills`), `?ecran=` →
+  `?screen=`. Les chemins de l'API étaient déjà en anglais. Titres de tests et journaux en
+  anglais. Les liens d'installation et de récupération déjà émis (anciens chemins) ne marchent
+  plus : en relancer un.
+- **Traduction** : `i18next` (MIT) partout, `react-i18next` (MIT) et
+  `i18next-browser-languagedetector` (MIT) au front ; détection de langue de Hono
+  (`hono/language`) au serveur. Les plus utilisés, typés (une clé inconnue ne compile pas),
+  pluriels par `Intl.PluralRules`. Catalogues JSON par langue et par domaine, français de
+  référence, anglais livré ; un test compare clés et variables de chaque langue au français.
+- **Erreurs** : `AppError(code, clé, { params })` ; le message est traduit dans la langue de la
+  requête (`Accept-Language`, envoyé par le front). Textes écrits dans le chat et consignes des
+  modèles : langue du workspace. Règles complètes : `docs/i18n.md`.
+- **Langue de l'interface** : choix enregistré dans le navigateur, sinon celle du navigateur,
+  sinon le français ; Paramètres › Apparence › Langue.

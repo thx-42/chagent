@@ -1,18 +1,19 @@
 import type { Run, SidebarMember } from "@chagent/shared";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
-
-const timeFormat = new Intl.DateTimeFormat("fr-FR", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 function timeOf(iso: string): string | undefined {
   if (iso.length === 0) return undefined;
   const date = new Date(iso);
-  return Number.isNaN(date.valueOf()) ? undefined : timeFormat.format(date);
+  if (Number.isNaN(date.valueOf())) return undefined;
+  return new Intl.DateTimeFormat(currentLocale(), {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
 export function runTitle(run: Run | undefined): string | undefined {
@@ -21,7 +22,10 @@ export function runTitle(run: Run | undefined): string | undefined {
   const tokens =
     used === null
       ? ""
-      : ` · ${used.inputTokens ?? 0} jetons d’entrée, ${used.outputTokens ?? 0} de sortie`;
+      : i18n.t("chat:messageFrame.runTokens", {
+          input: used.inputTokens ?? 0,
+          output: used.outputTokens ?? 0,
+        });
   return `${run.model}${tokens}`;
 }
 
@@ -34,14 +38,17 @@ export function Byline({
   run?: Run | undefined;
   at?: string | undefined;
 }) {
+  const { t } = useTranslation("chat");
   const agent = member?.kind === "agent";
   const time = at === undefined ? undefined : timeOf(at);
   return (
     <header className="mb-1 flex flex-wrap items-center gap-2">
       <strong className={agent ? "text-accent" : "text-human"}>
-        {member?.displayName ?? "Membre inconnu"}
+        {member?.displayName ?? t("messageFrame.unknownMember")}
       </strong>
-      {agent ? <Badge variant="agent">AGENT</Badge> : null}
+      {agent ? (
+        <Badge variant="agent">{t("messageFrame.agentBadge")}</Badge>
+      ) : null}
       {run === undefined ? null : (
         <span className="text-xs text-muted" title={runTitle(run)}>
           <ModelLabel model={run.model} />

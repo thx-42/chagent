@@ -1,0 +1,134 @@
+{
+  "accessFields": {
+    "private": "Private room: choose who can access it",
+    "kind": {
+      "agent": "agent",
+      "human": "human"
+    }
+  },
+  "badge": {
+    "agent": "AGENT",
+    "human": "HUMAN"
+  },
+  "createMenu": {
+    "label": "Create",
+    "room": "New room",
+    "agent": "New agent",
+    "category": "New room category"
+  },
+  "form": {
+    "cancel": "Cancel",
+    "pending": "In progress…"
+  },
+  "newRoom": {
+    "title": "New room",
+    "submit": "Create room",
+    "name": "Room name",
+    "agent": "Agent answering in it",
+    "category": "Category",
+    "noCategory": "No category"
+  },
+  "newCategory": {
+    "title": "New room category",
+    "submit": "Create category",
+    "name": "Category name"
+  },
+  "rename": {
+    "title": {
+      "room": "Rename room",
+      "category": "Rename category",
+      "thread": "Rename thread"
+    },
+    "submit": "Rename",
+    "name": "New name"
+  },
+  "editRoom": {
+    "title": "Edit room",
+    "submit": "Save",
+    "name": "Room name",
+    "description": "Description",
+    "descriptionPlaceholder": "Description (optional)",
+    "agent": "Agent answering in it"
+  },
+  "delete": {
+    "title": {
+      "room": "Delete room “{{name}}”?",
+      "category": "Delete category “{{name}}”?",
+      "thread": "Delete thread “{{name}}”?"
+    },
+    "submit": "Delete",
+    "warning": {
+      "thread": "All its messages are permanently deleted.",
+      "room": "Its threads and all their messages are permanently deleted. Ongoing replies are stopped.",
+      "category": "Its rooms are kept and return to uncategorized."
+    }
+  },
+  "memberRow": {
+    "dm": "Direct message",
+    "screen": "Show its screen",
+    "profile": "View profile",
+    "settings": "Agent settings"
+  },
+  "membersList": {
+    "title": "Members",
+    "humans": "Humans",
+    "agents": "Agents",
+    "empty": "No members yet."
+  },
+  "profileCard": {
+    "label": "{{name}}’s profile",
+    "via": "via",
+    "opening": "Opening…",
+    "sendMessage": "Send a message",
+    "screen": "Show its screen",
+    "edit": "Edit",
+    "close": "Close",
+    "about": "About",
+    "noDescription": "No description yet.",
+    "model": "Model",
+    "file": "File"
+  },
+  "navLabel": "Rooms and threads",
+  "unnamed": "untitled",
+  "entries": {
+    "up": "Move up",
+    "down": "Move down",
+    "rename": "Rename",
+    "remove": "Delete",
+    "temporaryThread": "Temporary thread",
+    "edit": "Edit",
+    "moveTo": "Move to",
+    "newRoomHere": "New room here"
+  },
+  "roomPicker": {
+    "title": "Rooms to put in it"
+  },
+  "groups": {
+    "title": "Rooms",
+    "empty": "No rooms yet."
+  },
+  "categoryRow": {
+    "actions": "Category actions: {{name}}"
+  },
+  "roomRow": {
+    "actions": "Room actions: {{name}}"
+  },
+  "workspacePicker": {
+    "label": "Workspace"
+  },
+  "heading": {
+    "dm": "Direct message",
+    "threadOf": "Thread in {{name}}",
+    "threadWith": "Thread with {{name}}"
+  },
+  "thread": {
+    "notFound": "This thread cannot be found. It may have been deleted.",
+    "backToRooms": "‹ Back to rooms",
+    "rooms": "Rooms",
+    "loading": "Loading thread…"
+  },
+  "home": {
+    "empty": "No thread yet. Create one in the left column.",
+    "opening": "Opening the first thread…"
+  }
+}

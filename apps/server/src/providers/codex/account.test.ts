@@ -98,5 +98,5 @@ test("reports a refused device login", async () => {
     const current = needPool().loginState("p1");
     return current?.state === "error" ? current : undefined;
   });
-  expect(state).toEqual({ state: "error", message: "refusé" });
+  expect(state).toEqual({ state: "error", message: "refused" });
 }, 30_000);

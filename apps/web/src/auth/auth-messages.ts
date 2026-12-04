@@ -1,3 +1,5 @@
+import { i18n } from "../i18n/i18n.ts";
+
 /** A better-auth error is a plain object, not an Error instance. */
 export type AuthFailure = {
   code?: string | undefined;
@@ -5,27 +7,31 @@ export type AuthFailure = {
   status: number;
 };
 
-const messages: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "Handle ou mot de passe incorrect.",
-  INVALID_PASSWORD: "Mot de passe incorrect.",
-  PASSWORD_TOO_SHORT: "Le mot de passe doit faire au moins 10 caractères.",
-  PASSWORD_TOO_LONG: "Le mot de passe doit faire au plus 128 caractères.",
-  INVALID_CODE: "Code incorrect. Vérifiez l’heure de votre téléphone.",
-  INVALID_BACKUP_CODE: "Code de secours incorrect ou déjà utilisé.",
-  INVALID_TWO_FACTOR_COOKIE:
-    "La connexion a expiré. Saisissez à nouveau votre mot de passe.",
-  ACCOUNT_TEMPORARILY_LOCKED:
-    "Trop de codes incorrects : le compte est bloqué quelques minutes.",
-  TOTP_ALREADY_ENABLED: "La double authentification est déjà activée.",
-  USER_ALREADY_HAS_PASSWORD:
-    "Ce compte a déjà un mot de passe : changez-le plutôt.",
-};
+const messages = {
+  INVALID_EMAIL_OR_PASSWORD: "errors.invalidEmailOrPassword",
+  INVALID_PASSWORD: "errors.invalidPassword",
+  PASSWORD_TOO_SHORT: "errors.passwordTooShort",
+  PASSWORD_TOO_LONG: "errors.passwordTooLong",
+  INVALID_CODE: "errors.invalidCode",
+  INVALID_BACKUP_CODE: "errors.invalidBackupCode",
+  INVALID_TWO_FACTOR_COOKIE: "errors.invalidTwoFactorCookie",
+  ACCOUNT_TEMPORARILY_LOCKED: "errors.accountTemporarilyLocked",
+  TOTP_ALREADY_ENABLED: "errors.totpAlreadyEnabled",
+  USER_ALREADY_HAS_PASSWORD: "errors.userAlreadyHasPassword",
+} as const;
 
-/** Better Auth answers in English: the user reads French. */
+type MessageKey = `auth:${(typeof messages)[keyof typeof messages]}`;
+
+function knownKey(code: string): MessageKey | undefined {
+  const entry = Object.entries(messages).find(([name]) => name === code);
+  return entry === undefined ? undefined : `auth:${entry[1]}`;
+}
+
+/** Better Auth answers in English: the user reads the interface language. */
 export function authMessage(failure: AuthFailure, fallback: string): string {
   if (failure.status === 429) {
-    return "Trop d’essais. Attendez une minute, puis réessayez.";
+    return i18n.t("auth:errors.rateLimited");
   }
-  const known = failure.code === undefined ? undefined : messages[failure.code];
-  return known ?? fallback;
+  const key = failure.code === undefined ? undefined : knownKey(failure.code);
+  return key === undefined ? fallback : i18n.t(key);
 }

@@ -12,6 +12,7 @@ import type { TrustProxy } from "./env.ts";
 import { withClientIp } from "./http/client-ip.ts";
 import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
+import { detectLocale } from "./i18n/request-locale.ts";
 
 function remoteAddress(context: Context): string | undefined {
   // No socket when the app is called in process, without the Node server.
@@ -39,6 +40,7 @@ export function createApp({
 }) {
   const app = new Hono();
   app.onError(errorHandler(logger));
+  app.use(detectLocale);
   app.use(securityHeaders);
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),

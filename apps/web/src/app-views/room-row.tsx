@@ -1,5 +1,6 @@
 import type { Sidebar, SidebarRoom } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
 import { draggableAs, dropTarget } from "./room-drag.ts";
@@ -17,6 +18,7 @@ function RoomName({
   workspaceId: string;
   room: SidebarRoom;
 }) {
+  const { t } = useTranslation("rooms");
   return (
     <Link
       to="/w/$workspaceId/t/$threadId"
@@ -25,7 +27,7 @@ function RoomName({
       className={`${linkClass} flex-1 font-semibold md:font-normal`}
       activeProps={{ className: "bg-accent-soft text-accent" }}
     >
-      <span className="truncate"># {room.name ?? "sans nom"}</span>
+      <span className="truncate"># {room.name ?? t("unnamed")}</span>
     </Link>
   );
 }
@@ -72,6 +74,7 @@ export function RoomRow({
   room: SidebarRoom;
   actions: Actions;
 }) {
+  const { t } = useTranslation("rooms");
   const entries = roomEntries(sidebar, room, actions);
   const dropBefore = dropTarget({
     room: (id) => {
@@ -89,7 +92,9 @@ export function RoomRow({
         >
           <RoomName workspaceId={workspaceId} room={room} />
           <ButtonMenu
-            label={`Actions du salon ${room.name ?? "sans nom"}`}
+            label={t("roomRow.actions", {
+              name: room.name ?? t("unnamed"),
+            })}
             entries={entries}
             className={dotsClass}
           >

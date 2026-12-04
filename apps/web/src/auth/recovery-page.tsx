@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { startRecovery } from "./actions.ts";
@@ -14,10 +16,11 @@ import { InvalidLink } from "./invalid-link.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "Une erreur est survenue. Vérifiez votre connexion, puis réessayez.";
+  return i18n.t("auth:errors.generic");
 }
 
 function RecoveryForm({ token }: { token: string }) {
+  const { t } = useTranslation("auth");
   const [credential, setCredential] = useCredential();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -30,7 +33,7 @@ function RecoveryForm({ token }: { token: string }) {
     setError(undefined);
     try {
       const { context } = await startRecovery(token);
-      await finishRegistration(context, credential, "Passkey de récupération");
+      await finishRegistration(context, credential, t("recovery.passkeyName"));
       window.location.assign("/");
     } catch (failure) {
       setError(errorText(failure));
@@ -46,11 +49,7 @@ function RecoveryForm({ token }: { token: string }) {
         onChange={setCredential}
       />
       {credential.method === "password" ? (
-        <p className="text-xs text-muted">
-          Le nouveau mot de passe remplace l’ancien. La double authentification
-          est désactivée et toutes les sessions sont fermées : réactivez-la
-          ensuite dans les paramètres.
-        </p>
+        <p className="text-xs text-muted">{t("recovery.passwordHint")}</p>
       ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
@@ -59,24 +58,23 @@ function RecoveryForm({ token }: { token: string }) {
       )}
       <Button type="submit" disabled={busy}>
         {busy
-          ? "Récupération…"
+          ? t("recovery.busy")
           : credential.method === "passkey"
-            ? "Enregistrer une nouvelle passkey"
-            : "Enregistrer le nouveau mot de passe"}
+            ? t("recovery.savePasskey")
+            : t("recovery.savePassword")}
       </Button>
     </form>
   );
 }
 
 export function RecoveryPage({ token }: { token: string | null }) {
+  const { t } = useTranslation("auth");
   if (token === null) return <InvalidLink purpose="recovery" />;
   return (
-    <AuthLayout title="Récupérer ton compte">
+    <AuthLayout title={t("recovery.title")}>
       <div className="flex items-center gap-3">
         <CatAvatar seed="chagent-recovery" kind="human" size={48} />
-        <p className="text-sm text-muted">
-          Ce lien de récupération est à usage unique et valable 30 minutes.
-        </p>
+        <p className="text-sm text-muted">{t("recovery.intro")}</p>
       </div>
       <RecoveryForm token={token} />
     </AuthLayout>

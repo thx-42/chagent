@@ -1,4 +1,5 @@
 import { z } from "@chagent/shared";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { type AuthFailure, authMessage } from "./auth-messages.ts";
 import { authClient } from "./client.ts";
@@ -31,7 +32,7 @@ export async function signInWithPassword(
       api("/api/sign-in/password", signInResultSchema, {
         body: { handle: handle.replace(/^@/, ""), password, rememberMe: true },
       }),
-    "La connexion a échoué. Réessayez.",
+    i18n.t("auth:errors.signInFailed"),
   );
   return result.twoFactorRedirect === true;
 }
@@ -44,7 +45,7 @@ export async function finishWithPassword(
   await call(
     () =>
       api("/api/setup/password", z.unknown(), { body: { context, password } }),
-    "Le mot de passe n’a pas pu être enregistré. Réessayez.",
+    i18n.t("auth:errors.passwordSaveFailed"),
   );
 }
 
@@ -64,7 +65,7 @@ export async function verifySecondFactor(
     const failure: AuthFailure = result.error;
     throw new ApiError(
       failure.code ?? "INVALID_CODE",
-      authMessage(failure, "Le code n’a pas été accepté. Réessayez."),
+      authMessage(failure, i18n.t("auth:errors.codeRejected")),
       failure.status,
     );
   }

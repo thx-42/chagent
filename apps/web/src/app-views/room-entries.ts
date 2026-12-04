@@ -1,4 +1,5 @@
 import type { RoomCategory, Sidebar, SidebarRoom } from "@chagent/shared";
+import { i18n } from "../i18n/i18n.ts";
 import type { MenuEntry } from "./menu.tsx";
 import { moveCategory, moveRoom, type Target } from "./room-api.ts";
 import type { RoomDialogRequest } from "./room-dialog.tsx";
@@ -32,7 +33,7 @@ function arrows(
   return ([-1, 1] as const).map((by) => {
     const beforeId = step(ids, id, by);
     return {
-      label: by === -1 ? "Monter" : "Descendre",
+      label: i18n.t(by === -1 ? "rooms:entries.up" : "rooms:entries.down"),
       disabled: beforeId === undefined,
       onSelect: () => {
         if (beforeId !== undefined) move(beforeId);
@@ -43,9 +44,12 @@ function arrows(
 
 export function editing(target: Target, { ask }: Actions): MenuEntry[] {
   return [
-    { label: "Renommer", onSelect: () => ask({ kind: "rename", target }) },
     {
-      label: "Supprimer",
+      label: i18n.t("rooms:entries.rename"),
+      onSelect: () => ask({ kind: "rename", target }),
+    },
+    {
+      label: i18n.t("rooms:entries.remove"),
       danger: true,
       onSelect: () => ask({ kind: "delete", target }),
     },
@@ -63,18 +67,21 @@ export function roomEntries(
     .map((other) => other.id);
   const move = (to: string | null, beforeId: string | null) =>
     actions.change(() => moveRoom(id, { categoryId: to, beforeId }));
-  const places = [{ id: null, name: "Sans catégorie" }, ...sidebar.categories];
+  const places = [
+    { id: null, name: i18n.t("rooms:newRoom.noCategory") },
+    ...sidebar.categories,
+  ];
   return [
     {
-      label: "Fil temporaire",
+      label: i18n.t("rooms:entries.temporaryThread"),
       onSelect: () => actions.temporary(room.mainThreadId),
     },
     {
-      label: "Modifier",
+      label: i18n.t("rooms:entries.edit"),
       onSelect: () => actions.ask({ kind: "edit", roomId: id }),
     },
     {
-      label: "Déplacer vers",
+      label: i18n.t("rooms:entries.moveTo"),
       entries: places.map((place) => ({
         label: place.name,
         disabled: place.id === categoryId,
@@ -82,7 +89,10 @@ export function roomEntries(
       })),
     },
     ...arrows(siblings, id, (beforeId) => move(categoryId, beforeId)),
-    ...editing({ type: "room", id, name: room.name ?? "sans nom" }, actions),
+    ...editing(
+      { type: "room", id, name: room.name ?? i18n.t("rooms:unnamed") },
+      actions,
+    ),
   ];
 }
 
@@ -95,7 +105,7 @@ export function categoryEntries(
   const ids = sidebar.categories.map((other) => other.id);
   return [
     {
-      label: "Nouveau salon ici",
+      label: i18n.t("rooms:entries.newRoomHere"),
       onSelect: () => actions.ask({ kind: "room", categoryId: id }),
     },
     ...arrows(ids, id, (beforeId) =>

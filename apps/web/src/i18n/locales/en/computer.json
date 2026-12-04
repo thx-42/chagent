@@ -1,0 +1,53 @@
+{
+  "title": "Computer",
+  "unavailable": "No spawner is configured on this instance.",
+  "offer": "A Linux desktop of its own, with a terminal, files and Chromium.",
+  "give": "Give it a computer",
+  "showScreen": "Show its screen",
+  "actionFailed": "The action failed. Check your connection and try again.",
+  "state": {
+    "absent": "Not started yet: it starts at the agent’s first action",
+    "stopped": "Off · its files are kept",
+    "running": "On",
+    "error": "Failed: reset it"
+  },
+  "access": {
+    "title": "Permissions",
+    "hint": "Commands and files on its computer",
+    "full": {
+      "label": "Full access",
+      "hint": "Full access: the agent acts without asking, including with the accounts open on this computer. It always reads without asking."
+    },
+    "ask": {
+      "label": "Ask",
+      "hint": "Ask: every command and every write waits for your approval. It reads without asking."
+    }
+  },
+  "power": {
+    "start": "Start",
+    "stop": "Shut down",
+    "reset": "Reset…",
+    "resetConfirm": "Reset the computer? Its files will be erased.",
+    "remove": "Remove…",
+    "removeConfirm": "Remove the computer? Its files will be erased."
+  },
+  "panel": {
+    "title": "{{name}}’s computer",
+    "held": "You have control · {{name}} is paused",
+    "heldHint": "What you type does not go to the model. Accounts you open stay signed in: the agent will be able to use them.",
+    "state": {
+      "absent": "not started yet",
+      "stopped": "off",
+      "running": "live",
+      "error": "failed"
+    },
+    "fullscreen": "Full screen",
+    "take": "Take control",
+    "give": "Hand back",
+    "close": "Close the screen"
+  },
+  "screen": {
+    "connecting": "Connecting to the screen…",
+    "reconnect": "Screen disconnected · Reconnect"
+  }
+}

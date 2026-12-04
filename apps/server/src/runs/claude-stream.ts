@@ -2,8 +2,9 @@ import type {
   SDKMessage,
   SDKRateLimitInfo,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { RunUsage } from "@chagent/shared";
+import { defaultLocale, type Locale, type RunUsage } from "@chagent/shared";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
 
 export type ClaudeStreamHandlers = {
   text(delta: string): void;
@@ -16,14 +17,20 @@ export type ClaudeStreamHandlers = {
 function quotaError(
   limit: SDKRateLimitInfo | undefined,
   timeZone: string,
+  locale: Locale,
 ): AppError {
   const time = limit?.resetsAt
-    ? ` ; remise à zéro le ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone }).format(new Date(limit.resetsAt * 1000))}`
+    ? translate(locale, "runs:errors.quotaReset", {
+        date: new Intl.DateTimeFormat(locale, {
+          dateStyle: "short",
+          timeStyle: "short",
+          timeZone,
+        }).format(new Date(limit.resetsAt * 1000)),
+      })
     : "";
-  return new AppError(
-    "QUOTA_REACHED",
-    `Quota Claude atteint${time}. Relancez plus tard, ou passez l’agent sur un autre modèle.`,
-  );
+  return new AppError("QUOTA_REACHED", "runs:errors.claudeQuotaReached", {
+    params: { time },
+  });
 }
 
 /**
@@ -34,6 +41,7 @@ export async function followClaude(
   messages: AsyncIterable<SDKMessage>,
   handlers: ClaudeStreamHandlers,
   timeZone: string,
+  locale: Locale = defaultLocale,
 ): Promise<RunUsage> {
   let wrote = false;
   let rejected: SDKRateLimitInfo | undefined;
@@ -66,11 +74,11 @@ export async function followClaude(
       refusal = message.error;
     } else if (message.type === "result") {
       if (rejected || refusal === "rate_limit")
-        throw quotaError(rejected, timeZone);
+        throw quotaError(rejected, timeZone, locale);
       if (refusal === "authentication_failed") {
         throw new AppError(
           "CLAUDE_TOKEN_REFUSED",
-          "Claude refuse le jeton de l’abonnement. Reconnectez-le dans Paramètres › Fournisseurs.",
+          "runs:errors.claudeTokenRefused",
         );
       }
       if (message.is_error) {
@@ -78,7 +86,10 @@ export async function followClaude(
           message.subtype === "success" ? message.result : message.subtype;
         throw new AppError(
           "CLAUDE_TURN_FAILED",
-          `Claude a échoué : ${refusal ?? detail}`,
+          "runs:errors.claudeTurnFailed",
+          {
+            params: { detail: refusal ?? detail },
+          },
         );
       }
       return {
@@ -87,8 +98,5 @@ export async function followClaude(
       };
     }
   }
-  throw new AppError(
-    "CLAUDE_STOPPED",
-    "Claude s’est arrêté sans finir son tour. Relancez-le.",
-  );
+  throw new AppError("CLAUDE_STOPPED", "runs:errors.claudeStopped");
 }

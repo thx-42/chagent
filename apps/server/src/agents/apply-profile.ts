@@ -1,5 +1,10 @@
 import { rm } from "node:fs/promises";
-import type { AgentFile, ApplyProfile, ProfileCard } from "@chagent/shared";
+import type {
+  AgentFile,
+  ApplyProfile,
+  Locale,
+  ProfileCard,
+} from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import type { Database } from "../db/database.ts";
@@ -13,6 +18,8 @@ import {
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { loadAgentForUser } from "./create-agent.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
@@ -26,7 +33,9 @@ function memberIdOf(db: Database, agentId: string): string {
     .from(member)
     .where(eq(member.agentId, agentId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  if (!row) {
+    throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  }
   return row.id;
 }
 
@@ -48,10 +57,7 @@ function proposalOf(
     .get();
   const card = row ? readCard(row.card) : null;
   if (card?.kind !== "profile" || card.applied) {
-    throw new AppError(
-      "NOT_FOUND",
-      "Cette proposition n’existe plus ou a déjà été appliquée. Demandez-en une nouvelle.",
-    );
+    throw new AppError("NOT_FOUND", "agents:errors.profileProposalGone");
   }
   return card;
 }
@@ -60,15 +66,20 @@ function newFile(
   current: AgentFile,
   input: Input,
   proposal: ProfileCard | undefined,
+  locale: Locale,
 ): AgentFile {
   const { nascent, ...header } = current.header;
   const description =
     proposal?.description ||
-    (nascent ? "Agent du workspace" : header.description);
+    (nascent
+      ? translate(locale, "agents:defaults.description")
+      : header.description);
   const body =
     proposal?.instructions ||
     (nascent
-      ? `Tu es ${input.name}, un agent de ce workspace.\n`
+      ? translate(locale, "agents:defaults.body", {
+          name: input.name,
+        })
       : current.body);
   const title = proposal?.title || header.title;
   return {
@@ -154,7 +165,10 @@ async function write(
   const filePath = renamed
     ? agentFilePath(dataDir, row.workspaceId, input.handle)
     : row.filePath;
-  await writeAgentFile(filePath, newFile(current, input, proposal));
+  await writeAgentFile(
+    filePath,
+    newFile(current, input, proposal, workspaceLocale(db, row.workspaceId)),
+  );
   try {
     record(db, row, input, filePath, proposal);
   } catch (error) {

@@ -1,0 +1,60 @@
+{
+  "identity": { "sendDm": "Send a message", "opening": "Opening…" },
+  "profile": {
+    "name": "Name",
+    "title": "Title (its role)",
+    "description": "Description (one line)"
+  },
+  "instructions": { "label": "Its .md file: role, personality, instructions" },
+  "effort": {
+    "label": "Reasoning effort",
+    "default": "Model default",
+    "auto": "Auto",
+    "max": "At most",
+    "levels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Very high"
+    },
+    "autoHint": "Auto: light reasoning for a simple question or after an action, deeper for an analysis or a long request, never above the cap.",
+    "hint": "More effort: more thoughtful answers, but slower and more expensive. Some models ignore this setting."
+  },
+  "edit": {
+    "saveFailed": "Saving failed. Try again in a moment.",
+    "invalid": "Check the name, the title, the description (120 characters, one line), the provider and the model."
+  },
+  "list": {
+    "title": "Agents",
+    "new": "New agent",
+    "newIn": "New agent in {{workspace}}",
+    "search": "Search for an agent",
+    "dm": "Private message",
+    "dmError": "The private message could not be opened.",
+    "loadError": "The agent list could not be loaded.",
+    "empty": "No agents yet.",
+    "noMatch": "No agent matches."
+  },
+  "tabs": {
+    "label": "Tabs",
+    "settingsLabel": "Agent settings",
+    "settings": "Settings",
+    "agentFallback": "Agent",
+    "profile": { "label": "Profile", "hint": "Name, role, description" },
+    "model": { "label": "Model", "hint": "Provider, model, effort" },
+    "instructions": { "label": "Instructions", "hint": "Its .md file" },
+    "appearance": { "label": "Appearance", "hint": "Its cat, full size" },
+    "computer": { "label": "Computer", "hint": "Screen and permissions" }
+  },
+  "model": {
+    "provider": "Provider",
+    "chooseProvider": "Choose a provider…",
+    "apiKeys": "API keys, paid per token",
+    "subscriptions": "Subscriptions",
+    "providersError": "The provider list could not be loaded.",
+    "noProvider": "No provider. Go back to the previous step to add one.",
+    "model": "Model",
+    "chooseModel": "Choose a model…",
+    "modelsError": "This provider’s models could not be loaded."
+  }
+}

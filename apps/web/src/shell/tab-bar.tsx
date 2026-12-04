@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 
 function RoomsIcon() {
@@ -54,19 +55,20 @@ function MeIcon() {
 }
 
 const TABS: readonly {
-  to: "/" | "/messages" | "/moi";
-  label: string;
+  to: "/" | "/messages" | "/settings";
+  label: "rooms" | "messages" | "me";
   icon: ReactNode;
 }[] = [
-  { to: "/", label: "Salons", icon: <RoomsIcon /> },
-  { to: "/messages", label: "Messages", icon: <MessagesIcon /> },
-  { to: "/moi", label: "Moi", icon: <MeIcon /> },
+  { to: "/", label: "rooms", icon: <RoomsIcon /> },
+  { to: "/messages", label: "messages", icon: <MessagesIcon /> },
+  { to: "/settings", label: "me", icon: <MeIcon /> },
 ];
 
 export function TabBar({ messagesUnread = 0 }: { messagesUnread?: number }) {
+  const { t } = useTranslation("shell");
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={t("tabs.label")}
       className="grid grid-cols-3 border-t border-line bg-surface"
     >
       {TABS.map((tab) => (
@@ -85,7 +87,7 @@ export function TabBar({ messagesUnread = 0 }: { messagesUnread?: number }) {
               <UnreadBadge count={messagesUnread} />
             </span>
           ) : null}
-          {tab.label}
+          {t(`tabs.${tab.label}`)}
         </Link>
       ))}
     </nav>

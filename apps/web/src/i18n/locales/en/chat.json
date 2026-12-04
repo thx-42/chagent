@@ -1,0 +1,190 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "Or answer in your own words…",
+    "refusalPlaceholder": "Or explain why you refuse…",
+    "send": "Send",
+    "uploading": "Uploading the file…",
+    "attach": "Attach a file",
+    "attachTitle": "Attach a file (20 MB max)",
+    "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",
+    "skip": "Skip the question",
+    "skipTitle": "Skip the question (Escape)",
+    "createFailed": "The thread could not be created. Try again."
+  },
+  "mention": {
+    "suggestions": "Suggestions",
+    "agentHint": "{{name}} · agent"
+  },
+  "attachments": {
+    "label": "Attached files",
+    "remove": "Remove {{name}}"
+  },
+  "uploads": {
+    "bytes": "{{size}} B",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "draft": {
+    "sendFailed": "Sending failed. Check your connection and try again."
+  },
+  "insights": {
+    "calculating": "Calculating…",
+    "tokens": "{{input}} tokens read, {{output}} written, {{runs}} turns",
+    "durationSeconds": "{{value}} s",
+    "durationMinutes": "{{value}} min",
+    "durationHours": "{{hours}} h {{minutes}} min",
+    "statsTitle": "Thread numbers",
+    "usageTitle": "Usage",
+    "seenByYou": "visible to you only",
+    "close": "Close",
+    "stats": {
+      "messages": "Messages",
+      "messageCount": "{{messages}} ({{humans}} from humans, {{agents}} from agents)",
+      "models": "Models",
+      "tools": "Tools",
+      "toolCalls": "{{calls}} calls",
+      "work": "Work"
+    },
+    "quotasMissing": "This subscription does not report its quotas.",
+    "today": "Today: {{tokens}}",
+    "week": "7 days: {{tokens}}",
+    "noAgent": "No agent has worked here yet."
+  },
+  "messageActions": {
+    "editLabel": "Edit the message",
+    "editHint": "The edited version goes into a new thread; this message stays.",
+    "cancel": "Cancel",
+    "sendInThread": "Send in a thread",
+    "createThread": "Create a thread",
+    "edit": "Edit",
+    "fork": "Fork",
+    "delete": "Delete",
+    "menuLabel": "Message actions",
+    "deleteTitle": "Delete this message?",
+    "deleteConfirm": "Delete",
+    "deleteBody": "It is permanently erased. Threads opened from this message remain."
+  },
+  "activity": {
+    "unknownAgent": "An agent",
+    "thinking": "is thinking",
+    "writing": "is writing",
+    "showUi": "is polishing an interface",
+    "showHtml": "is building a page",
+    "askUser": "is preparing a question",
+    "askChoices": "is preparing a question",
+    "proposeProfile": "is preparing a proposal",
+    "computerTool": "is using the computer ({{tool}})",
+    "otherTool": "is using the {{tool}} tool",
+    "others_one": "{{first}}, {{second}} and {{count}} other is active…",
+    "others_other": "{{first}}, {{second}} and {{count}} others are active…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}} is waiting for your answer",
+    "waiting_other": "{{names}} are waiting for your answer",
+    "stopTask": "Stop the task",
+    "stop": "Stop"
+  },
+  "approval": {
+    "label": "Approval request",
+    "ask": {
+      "bash": "{{name}} asks to run a command",
+      "read_file": "{{name}} asks to read a file",
+      "write_file": "{{name}} asks to write a file"
+    },
+    "allow": "Allow",
+    "always": "Switch to full access",
+    "deny": "Deny"
+  },
+  "conversation": {
+    "actionFailed": "The action failed. Check your connection and try again.",
+    "composerLabel": "Write to {{title}}",
+    "agentFallback": "The agent",
+    "loading": "Loading messages…",
+    "retry": "Try again",
+    "messagesLabel": "Messages from {{title}}"
+  },
+  "markdown": {
+    "imageFallback": "Image",
+    "imageBroken": "{{alt}} (image not found)"
+  },
+  "messageFrame": {
+    "runTokens": " · {{input}} input tokens, {{output}} output",
+    "unknownMember": "Unknown member",
+    "agentBadge": "AGENT"
+  },
+  "messageList": {
+    "empty": "No messages yet. Write the first one."
+  },
+  "runNotice": {
+    "cancelled": "Answer stopped.",
+    "interrupted": "Answer interrupted by a restart.",
+    "failed": "The answer failed.",
+    "changeModel": "Change model",
+    "retry": "Run another turn"
+  },
+  "threadOrigin": {
+    "label": "Original message"
+  },
+  "temporaryNote": {
+    "body": "Temporary thread: erased as soon as you leave it. What the agent does on its computer remains."
+  },
+  "tool": {
+    "read": "reads {{summary}}",
+    "write": "writes {{summary}}",
+    "seconds": "{{value}} s",
+    "exitCode": "exit code {{code}}",
+    "status": {
+      "pending": {
+        "label": "waiting for your approval"
+      },
+      "running": {
+        "label": "running"
+      },
+      "done": {
+        "label": "done"
+      },
+      "error": {
+        "label": "failed"
+      },
+      "denied": {
+        "label": "denied"
+      }
+    }
+  },
+  "cardView": {
+    "applied": "Profile applied: {{name}} (@{{handle}})."
+  },
+  "proposalForm": {
+    "label": "Proposed profile",
+    "name": "Nickname",
+    "handle": "@handle",
+    "handleHint": "lowercase letters, digits or underscores",
+    "handleStatus": {
+      "available": "available",
+      "taken": "already taken"
+    },
+    "saveFailed": "Saving failed. Try again in a moment.",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "openStudio": "Open the studio",
+    "closeStudio": "Close the studio"
+  },
+  "uiCard": {
+    "sendFailed": "Sending failed. Try again in a moment.",
+    "renderFailed": "This interface could not be displayed.",
+    "sent": "✓ Reply sent"
+  },
+  "htmlCard": {
+    "tooLong": "The page tried to send more than {{max}} characters: refused.",
+    "sent": "Sent to the agent.",
+    "sendFailed": "Sending failed. Try again in a moment.",
+    "pageTitle": "Agent page"
+  },
+  "commands": {
+    "new": "A new thread here; its name can follow",
+    "temp": "A temporary thread, deleted when you leave it",
+    "plan": "A plan first: the agent only acts once started",
+    "usage": "The agent’s quotas and tokens (seen by you only)",
+    "stats": "This thread’s figures (seen by you only)"
+  }
+}

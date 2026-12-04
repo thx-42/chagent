@@ -82,8 +82,8 @@ function word(token: string): string {
 }
 
 /**
- * A model id as people write it: « deepseek-v4.1-flash » becomes
- * « DeepSeek v4.1 Flash », « gpt-4o-mini » becomes « GPT-4o Mini ».
+ * A model id as people write it: "deepseek-v4.1-flash" becomes
+ * "DeepSeek v4.1 Flash", "gpt-4o-mini" becomes "GPT-4o Mini".
  */
 export function prettyModel(id: string): string {
   const [name = id, tag] = (id.split("/").at(-1) ?? id).split(":");

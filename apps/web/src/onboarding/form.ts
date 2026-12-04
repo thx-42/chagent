@@ -6,6 +6,7 @@ import {
   graphemes,
   type ProviderPreset,
 } from "@chagent/shared";
+import { i18n } from "../i18n/i18n.ts";
 
 /** Time zones offered by the picker, UTC first then alphabetical. */
 export function timeZones(): string[] {
@@ -38,9 +39,7 @@ export function buildWorkspaceBody(input: {
 }): CreateWorkspace {
   const parsed = createWorkspaceSchema.safeParse(input);
   if (!parsed.success) {
-    throw new Error(
-      "Vérifiez le nom, l’icône, la langue et le fuseau horaire, puis réessayez.",
-    );
+    throw new Error(i18n.t("onboarding:form.invalidWorkspace"));
   }
   return parsed.data;
 }
@@ -63,9 +62,11 @@ export function buildProviderBody(input: {
       (issue) => issue.path[0] === "baseUrl",
     );
     throw new Error(
-      baseUrlIssue
-        ? "Indiquez une adresse de base valide (https…) puis réessayez."
-        : "Collez une clé API valide, puis réessayez.",
+      i18n.t(
+        baseUrlIssue
+          ? "onboarding:form.invalidBaseUrl"
+          : "onboarding:form.invalidApiKey",
+      ),
     );
   }
   return parsed.data;

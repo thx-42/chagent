@@ -1,0 +1,71 @@
+{
+  "layout": {
+    "step": "Step {{step}} of 3"
+  },
+  "workspace": {
+    "title": "Your workspace",
+    "intro": "A workspace brings together your rooms, your agents and their settings.",
+    "localeLabel": "Language",
+    "timezoneLabel": "Time zone",
+    "timezoneHint": "Detected automatically, editable.",
+    "iconLabel": "Icon (one letter or an emoji)",
+    "nameLabel": "Workspace name",
+    "createFailed": "Creation failed.",
+    "creating": "Creating…",
+    "continue": "Continue"
+  },
+  "agent": {
+    "title": "A new agent",
+    "intro": "Choose the model that will make it think. You will decide the rest together as you talk. Pick a model that can call tools.",
+    "createFailed": "Creating the agent failed. Try again in a moment.",
+    "creating": "Creating…",
+    "submit": "Meet it"
+  },
+  "arrival": {
+    "label": "Next steps",
+    "text": "<strong>Next steps:</strong> <link>add a passkey on your phone</link> so you never lose access.",
+    "dismiss": "Close"
+  },
+  "providers": {
+    "title": "Providers",
+    "titleOwned": "Your providers",
+    "intro": "Choose at least one provider. You can add more later.",
+    "legend": "Provider",
+    "preset": {
+      "opencode-go": {
+        "label": "OpenCode Go",
+        "hint": "OpenCode gateway."
+      },
+      "deepseek": {
+        "label": "DeepSeek",
+        "hint": "Official DeepSeek API."
+      },
+      "openai-compatible": {
+        "label": "OpenAI-compatible",
+        "hint": "Any compatible /v1 API."
+      }
+    },
+    "baseUrlLabel": "Base URL",
+    "baseUrlPlaceholder": "https://api.example.com/v1",
+    "apiKeyLabel": "API key",
+    "apiKeyHint": "The key goes straight into the vault; agents only see a reference to it.",
+    "testFailed": "The key test failed. Check it and try again.",
+    "testing": "Testing…",
+    "submit": "Test and save",
+    "created": {
+      "saved": "✓ {{name}} is saved.",
+      "savedWithModels_one": "✓ {{name}} is saved · {{count}} model.",
+      "savedWithModels_other": "✓ {{name}} is saved · {{count}} models.",
+      "keyStored": "Key stored in the vault under"
+    },
+    "missingWorkspace": "Workspace not found. Go back to the previous step.",
+    "existing": "Already configured",
+    "loadFailed": "The provider list could not be loaded.",
+    "continue": "Continue"
+  },
+  "form": {
+    "invalidWorkspace": "Check the name, the icon, the language and the time zone, then try again.",
+    "invalidBaseUrl": "Enter a valid base URL (https…), then try again.",
+    "invalidApiKey": "Paste a valid API key, then try again."
+  }
+}

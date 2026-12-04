@@ -33,10 +33,7 @@ function postHumanMessage(
     : [];
   if (mentions) checkUploads(db, author, mentions.files);
   if (allowedIn(db, threadId, agents).length !== agents.length) {
-    throw new AppError(
-      "MENTION_INVALID",
-      "Un agent nommé n’a pas accès à ce salon. Ajoute-le dans « Modifier » ou retire la mention.",
-    );
+    throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");
   }
   const posted = postMessage(db, {
     threadId,

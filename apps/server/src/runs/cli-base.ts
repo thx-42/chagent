@@ -13,7 +13,7 @@ export async function cliBase(
   return {
     ...job,
     ...input,
-    note: interruptedNote(deps.db, job.runId),
+    note: interruptedNote(deps.db, job),
     skills: await workspaceSkills({ ...deps, ...job }),
     extras: await mentionedExtras({ ...deps, ...job }, job.threadId),
   };

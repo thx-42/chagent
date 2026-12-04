@@ -1,5 +1,6 @@
 import type { Upload } from "@chagent/shared";
 import { createContext, useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { fileSize } from "./uploads.ts";
 
 /** The workspace's files by id, to name what a message carries. */
@@ -26,9 +27,13 @@ export function Attachments({
   /** Present on the draft: removes a file before sending. */
   onRemove?: (id: string) => void;
 }) {
+  const { t } = useTranslation("chat");
   if (files.length === 0) return null;
   return (
-    <ul aria-label="Fichiers joints" className="mt-1 flex flex-wrap gap-2">
+    <ul
+      aria-label={t("attachments.label")}
+      className="mt-1 flex flex-wrap gap-2"
+    >
       {files.map((file) => (
         <li
           key={file.id}
@@ -46,7 +51,7 @@ export function Attachments({
           {onRemove ? (
             <button
               type="button"
-              aria-label={`Retirer ${file.name}`}
+              aria-label={t("attachments.remove", { name: file.name })}
               className="text-muted hover:text-danger"
               onClick={() => onRemove(file.id)}
             >

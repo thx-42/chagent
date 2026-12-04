@@ -5,6 +5,8 @@ import { readMentions } from "../chat/mentions.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { readSkill } from "../skills/skill-store.ts";
 
 /** Beyond this, a text file is cut before the agent reads it. */
@@ -18,23 +20,36 @@ type Where = {
   workspaceId: string;
 };
 
-function size(bytes: number): string {
-  return bytes < 1024 ? `${bytes} o` : `${Math.round(bytes / 1024)} Ko`;
+function size(
+  bytes: number,
+  locale: ReturnType<typeof workspaceLocale>,
+): string {
+  return bytes < 1024
+    ? translate(locale, "runs:model.sizeBytes", { bytes })
+    : translate(locale, "runs:model.sizeKilobytes", {
+        kilobytes: Math.round(bytes / 1024),
+      });
 }
 
 async function filesText(where: Where & { dataDir: string }, ids: string[]) {
   const parts: string[] = [];
+  const locale = workspaceLocale(where.db, where.workspaceId);
   for (const row of uploadRows(where.db, ids)) {
-    const head = `Fichier « ${row.name} » (${row.mediaType}, ${size(row.size)})`;
+    const head = translate(locale, "runs:model.fileHeader", {
+      name: row.name,
+      mediaType: row.mediaType,
+      size: size(row.size, locale),
+    });
     if (!textual.test(row.mediaType)) {
-      parts.push(`${head} : son contenu ne t’est pas lisible ici.`);
+      parts.push(translate(locale, "runs:model.fileNotReadable", { head }));
       continue;
     }
     const text = (await readFile(uploadPath(where.dataDir, row), "utf8")).slice(
       0,
       textMax,
     );
-    const cut = row.size > textMax ? " (début seulement)" : "";
+    const cut =
+      row.size > textMax ? translate(locale, "runs:model.fileStartOnly") : "";
     parts.push(`${head}${cut} :\n\`\`\`\n${text}\n\`\`\``);
   }
   return parts;
@@ -42,16 +57,23 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
 
 async function skillsText(where: Where & { dataDir: string }, names: string[]) {
   const parts: string[] = [];
+  const locale = workspaceLocale(where.db, where.workspaceId);
   for (const name of names) {
     try {
       const skill = await readSkill(where.dataDir, where.workspaceId, name);
       parts.push(
-        `Skill « ${name} » imposée par l’humain : suis-la pour ce tour.\n\n${skill.body}`,
+        translate(locale, "runs:model.skillImposed", {
+          name,
+          body: skill.body,
+        }),
       );
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
       parts.push(
-        `Skill « ${name} » demandée, mais introuvable : ${error.message}`,
+        translate(locale, "runs:model.skillMissing", {
+          name,
+          error: error.messageIn(locale),
+        }),
       );
     }
   }

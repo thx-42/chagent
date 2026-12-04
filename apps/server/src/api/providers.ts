@@ -31,7 +31,7 @@ type ProviderContext = Context<SessionEnv>;
 
 function requiredParam(context: ProviderContext, name: string): string {
   const value = context.req.param(name);
-  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  if (!value) throw new AppError("NOT_FOUND", "api:errors.notFound");
   return value;
 }
 
@@ -47,7 +47,7 @@ function publicProvider(row: ProviderRow): Provider {
 
 function findProvider(db: Database, id: string): ProviderRow {
   const row = db.select().from(provider).where(eq(provider.id, id)).get();
-  if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.providerNotFound");
   return row;
 }
 
@@ -110,10 +110,7 @@ async function createProvider(
     )
     .get();
   if (duplicate) {
-    throw new AppError(
-      "PROVIDER_EXISTS",
-      "Un fournisseur porte déjà ce nom. Choisissez-en un autre.",
-    );
+    throw new AppError("PROVIDER_EXISTS", "api:errors.providerExists");
   }
   const baseUrl = resolveBaseUrl(input.preset, input.baseUrl);
   await listModels({ baseUrl, apiKey: input.apiKey });
@@ -163,7 +160,7 @@ async function deleteProvider(
       ),
     )
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Fournisseur introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.providerNotFound");
   if (row.apiKeyRef) vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
   db.delete(provider).where(eq(provider.id, row.id)).run();
   if (row.preset === "chatgpt" || row.preset === "claude") {

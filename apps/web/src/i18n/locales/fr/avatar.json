@@ -1,0 +1,90 @@
+{
+  "random": "Au hasard",
+  "groups": {
+    "coat": "Pelage",
+    "face": "Visage",
+    "accessories": "Accessoires"
+  },
+  "coatColor": "Couleur",
+  "accessoryColor": "Couleur des accessoires",
+  "colors": {
+    "red": "Rouge",
+    "ginger": "Roux",
+    "amber": "Ambre",
+    "yellow": "Jaune",
+    "green": "Vert",
+    "mint": "Menthe",
+    "turquoise": "Turquoise",
+    "blue": "Bleu",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "pink": "Rose"
+  },
+  "traits": {
+    "tone": {
+      "label": "Teinte du pelage",
+      "values": {
+        "bright": "Vif",
+        "pastel": "Pastel",
+        "grey": "Gris",
+        "black": "Noir",
+        "cream": "Crème"
+      }
+    },
+    "pattern": {
+      "label": "Motif",
+      "values": {
+        "solid": "Uni",
+        "stripes": "Rayures",
+        "spots": "Taches",
+        "patch": "Masque"
+      }
+    },
+    "eyes": {
+      "label": "Couleur des yeux",
+      "values": {
+        "dark": "Sombres",
+        "amber": "Ambre",
+        "green": "Verts",
+        "blue": "Bleus",
+        "copper": "Cuivre",
+        "violet": "Violets"
+      }
+    },
+    "mood": {
+      "label": "Expression",
+      "values": {
+        "neutral": "Neutre",
+        "happy": "Content",
+        "asleep": "Endormi",
+        "surprised": "Surpris",
+        "wink": "Clin d’œil",
+        "grumpy": "Grognon"
+      }
+    },
+    "head": {
+      "label": "Sur la tête",
+      "values": {
+        "none": "Rien",
+        "hat": "Chapeau",
+        "top_hat": "Haut-de-forme",
+        "crown": "Couronne",
+        "headband": "Bandeau",
+        "flower": "Fleur"
+      }
+    },
+    "face": {
+      "label": "Sur les yeux",
+      "values": {
+        "none": "Rien",
+        "glasses": "Lunettes",
+        "sunglasses": "Soleil",
+        "monocle": "Monocle"
+      }
+    },
+    "neck": {
+      "label": "Au cou",
+      "values": { "none": "Rien", "bowtie": "Nœud", "collar": "Collier" }
+    }
+  }
+}

@@ -21,7 +21,7 @@ type SkillContext = Context<SessionEnv>;
 
 function requiredParam(context: SkillContext, name: string): string {
   const value = context.req.param(name);
-  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  if (!value) throw new AppError("NOT_FOUND", "api:errors.notFound");
   return value;
 }
 
@@ -34,10 +34,9 @@ function memberWorkspace(db: Database, context: SkillContext): string {
 function routeName(context: SkillContext): string {
   const name = requiredParam(context, "name");
   if (!skillNameSchema.safeParse(name).success) {
-    throw new AppError(
-      "INVALID_REQUEST",
-      `Le nom de skill « ${name} » est invalide. Utilisez 2 à 64 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets.`,
-    );
+    throw new AppError("INVALID_REQUEST", "api:errors.invalidSkillName", {
+      params: { name },
+    });
   }
   return name;
 }

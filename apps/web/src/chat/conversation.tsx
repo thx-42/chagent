@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
@@ -32,7 +34,7 @@ const pinnedThreshold = 48;
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
-  return "L’action a échoué. Vérifiez votre connexion puis réessayez.";
+  return i18n.t("chat:conversation.actionFailed");
 }
 
 /** Follows new content unless the reader has scrolled up. */
@@ -109,6 +111,7 @@ function ComposerArea({
   onAttach: ((file: File) => Promise<Upload>) | undefined;
   suggest: SuggestSource;
 }) {
+  const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
@@ -129,7 +132,7 @@ function ComposerArea({
         />
       )}
       <Composer
-        label={`Écrire à ${title}`}
+        label={t("conversation.composerLabel", { title })}
         choices={openChoices(state)}
         onSkip={
           skippable && asking(state)
@@ -140,7 +143,7 @@ function ComposerArea({
           pending === undefined ? undefined : (
             <Approval
               call={pending}
-              agentName={agent?.displayName ?? "L’agent"}
+              agentName={agent?.displayName ?? t("conversation.agentFallback")}
               onDecide={(decision) =>
                 runAction(() => thread.decide(pending.id, decision))
               }
@@ -173,6 +176,7 @@ function ThreadBody({
   onRefetch: () => void;
   cards: CardActions;
 }) {
+  const { t } = useTranslation("chat");
   if (state !== undefined) {
     return (
       <>
@@ -193,7 +197,7 @@ function ThreadBody({
   if (error === null) {
     return (
       <p className="px-4 py-8 text-center text-sm text-muted">
-        Chargement des messages…
+        {t("conversation.loading")}
       </p>
     );
   }
@@ -201,7 +205,7 @@ function ThreadBody({
     <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
       <p className="text-sm text-danger">{error.message}</p>
       <Button variant="secondary" onClick={onRefetch}>
-        Réessayer
+        {t("conversation.retry")}
       </Button>
     </div>
   );
@@ -238,6 +242,7 @@ export function Conversation({
   /** Whether a question may be passed; never during an agent's birth. */
   skippable?: boolean;
 }) {
+  const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
@@ -265,7 +270,7 @@ export function Conversation({
       <section
         ref={scrollRef}
         onScroll={onScroll}
-        aria-label={`Messages de ${title}`}
+        aria-label={t("conversation.messagesLabel", { title })}
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <FilesContext.Provider value={filesById}>

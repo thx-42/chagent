@@ -85,10 +85,7 @@ function roomRows(
         );
       const main = threads.find((entry) => entry.isMain);
       if (!main) {
-        throw new AppError(
-          "ROOM_INVALID",
-          "Un salon n’a pas de conversation. Vérifiez la base de données.",
-        );
+        throw new AppError("ROOM_INVALID", "api:errors.roomWithoutThread");
       }
       return {
         id: room.id,
@@ -172,10 +169,7 @@ async function toSidebarMember(row: {
       ...(header.nascent && { nascent: true }),
     };
   }
-  throw new AppError(
-    "MEMBER_INVALID",
-    "Un membre de l'espace de travail n'a ni utilisateur ni agent valide. Vérifiez la base de données.",
-  );
+  throw new AppError("MEMBER_INVALID", "api:errors.memberWithoutIdentity");
 }
 
 async function sidebar(
@@ -237,7 +231,7 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           workspaceId,
           context.req.valid("json"),
         );
-        // The first agent opens #général by introducing itself.
+        // The first agent opens #general by introducing itself.
         if (created.threadId) runs.respond(created.threadId);
         return context.json(created, 201);
       },

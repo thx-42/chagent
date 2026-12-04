@@ -1,5 +1,6 @@
 import type { Profile } from "@chagent/shared";
 import { type ReactNode, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
@@ -36,20 +37,23 @@ function Account({
   section: SettingsSection;
 }) {
   const draft = useProfileDraft(profile);
+  const { t } = useTranslation("settings");
   return (
     <div className="flex flex-1 flex-col">
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="lg:col-span-2">
           <NextStepsCard />
         </div>
-        <h2 className="text-xl font-semibold lg:col-span-2">Mon compte</h2>
-        <Section id="profil" current={section}>
+        <h2 className="text-xl font-semibold lg:col-span-2">
+          {t("account.title")}
+        </h2>
+        <Section id="profile" current={section}>
           <ProfileSection draft={draft} />
         </Section>
-        <Section id="securite" current={section}>
+        <Section id="security" current={section}>
           <SecuritySection />
         </Section>
-        <Section id="apparence" current={section}>
+        <Section id="appearance" current={section}>
           <AppearanceSection />
         </Section>
       </div>
@@ -60,20 +64,22 @@ function Account({
         onReset={draft.reset}
         onSave={() => void draft.save()}
         stays={(next) =>
-          next.pathname === "/moi" && settingsPage(next.search) === "compte"
+          next.pathname === "/settings" &&
+          settingsPage(next.search) === "account"
         }
       />
     </div>
   );
 }
 
-/** « Mon compte », as in the mockup: cards two by two, saved from the bar. */
+/** "My account", as in the mockup: cards two by two, saved from the bar. */
 export function AccountPage({ section }: { section: SettingsSection }) {
+  const { t } = useTranslation(["settings", "common"]);
   const profile = useMe().data?.user;
   useEffect(() => {
     document.getElementById(section)?.scrollIntoView({ block: "start" });
   }, [section]);
   if (profile === undefined)
-    return <p className="text-sm text-muted">Chargement…</p>;
+    return <p className="text-sm text-muted">{t("common:loading")}</p>;
   return <Account key={profile.id} profile={profile} section={section} />;
 }

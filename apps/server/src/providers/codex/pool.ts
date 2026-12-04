@@ -63,10 +63,9 @@ function router(
     async onRequest(method, params) {
       const listener = listenerOf(params);
       if (!listener) {
-        throw new AppError(
-          "CODEX_NO_TURN",
-          `Aucun tour n’attend « ${method} ».`,
-        );
+        throw new AppError("CODEX_NO_TURN", "providers:errors.noTurnAwaiting", {
+          params: { method },
+        });
       }
       return listener.onRequest(method, params);
     },

@@ -13,7 +13,7 @@ export function requireUser(auth: Auth) {
       headers: context.req.raw.headers,
     });
     if (!session) {
-      throw new AppError("UNAUTHENTICATED", "Connectez-vous pour continuer.");
+      throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
     }
     context.set("userId", session.user.id);
     await next();
@@ -32,7 +32,7 @@ export function requireMember(
     .where(and(eq(member.userId, userId), eq(member.workspaceId, workspaceId)))
     .get();
   if (!found) {
-    throw new AppError("NOT_FOUND", "Espace de travail introuvable.");
+    throw new AppError("NOT_FOUND", "api:errors.workspaceNotFound");
   }
   return found;
 }

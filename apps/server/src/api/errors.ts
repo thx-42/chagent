@@ -2,6 +2,8 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { Logger } from "pino";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 
 const statusByCode: Record<
   string,
@@ -42,16 +44,19 @@ export function errorHandler(logger?: Logger) {
       const status = statusByCode[error.code];
       if (status) {
         return context.json(
-          { code: error.code, message: error.message },
+          {
+            code: error.code,
+            message: error.messageIn(requestLocale(context)),
+          },
           status,
         );
       }
     }
-    logger?.error({ err: error, path: context.req.path }, "Requête en échec");
+    logger?.error({ err: error, path: context.req.path }, "Request failed");
     return context.json(
       {
         code: "INTERNAL",
-        message: "Erreur du serveur. Consultez son journal.",
+        message: translate(requestLocale(context), "common:errors.internal"),
       },
       500,
     );

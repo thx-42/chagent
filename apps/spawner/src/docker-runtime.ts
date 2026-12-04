@@ -53,14 +53,14 @@ function dockerMessage(error: unknown): string {
 export function failed(action: string, error: unknown): DriverError {
   return new DriverError(
     "DOCKER_FAILED",
-    `Docker n'a pas pu terminer « ${action} » : ${dockerMessage(error)}. Vérifiez que le démon Docker tourne et que son socket est accessible.`,
+    `Docker could not finish ${action}: ${dockerMessage(error)}. Check that the Docker daemon runs and its socket is reachable.`,
   );
 }
 
 export function notFound(computerId: string): DriverError {
   return new DriverError(
     "NOT_FOUND",
-    `Le computer « ${computerId} » n'existe pas : démarrez-le avant cette action.`,
+    `Computer "${computerId}" does not exist: start it before this action.`,
   );
 }
 
@@ -136,7 +136,7 @@ export async function runCommand(
 }
 
 export function stderrText(outcome: RunOutcome): string {
-  return outcome.stderr.bytes.toString("utf8").trim() || "aucun détail";
+  return outcome.stderr.bytes.toString("utf8").trim() || "no detail";
 }
 
 export async function ensureContainerExists(

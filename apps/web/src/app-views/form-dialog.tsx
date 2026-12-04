@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 
 export const fieldClass =
@@ -24,6 +25,7 @@ export function FormDialog({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("rooms");
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -51,14 +53,14 @@ export function FormDialog({
         {children}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
-            Annuler
+            {t("form.cancel")}
           </Button>
           <Button
             type="submit"
             variant={danger ? "danger" : "primary"}
             disabled={state.isPending || !canSubmit}
           >
-            {state.isPending ? "En cours…" : submitLabel}
+            {state.isPending ? t("form.pending") : submitLabel}
           </Button>
         </div>
         {state.error === null ? null : (

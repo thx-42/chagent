@@ -1,5 +1,6 @@
 import type { ChoicesCard, Mentions, Upload } from "@chagent/shared";
 import { useState } from "react";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
 
@@ -15,7 +16,7 @@ export type Send = (bodyMd: string, mentions: Mentions) => Promise<void>;
 
 function errorMessage(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
-  return "L’envoi a échoué. Vérifiez votre connexion puis réessayez.";
+  return i18n.t("chat:draft.sendFailed");
 }
 
 /** The mentions still written in the text, plus the attached files. */

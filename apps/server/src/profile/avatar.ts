@@ -32,10 +32,7 @@ async function imageExtension(contentType: string, bytes: Uint8Array) {
   const extension = extensionSchema.safeParse(detected?.ext);
   const declared = contentType.split(";")[0]?.trim().toLowerCase();
   if (!extension.success || mediaTypes[extension.data] !== declared) {
-    throw new AppError(
-      "INVALID_IMAGE",
-      "L'image est invalide. Choisissez un fichier PNG, JPEG ou WebP.",
-    );
+    throw new AppError("INVALID_IMAGE", "common:errors.avatar.invalidImage");
   }
   return extension.data;
 }
@@ -43,7 +40,7 @@ async function imageExtension(contentType: string, bytes: Uint8Array) {
 function requireAccount(db: Database, userId: string) {
   const account = db.select().from(user).where(eq(user.id, userId)).get();
   if (!account) {
-    throw new AppError("UNAUTHENTICATED", "Connectez-vous pour continuer.");
+    throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
   }
   return account;
 }
@@ -102,10 +99,9 @@ export function updateProfile(
         .where(eq(handle.handle, wanted))
         .get();
       if (taken) {
-        throw new AppError(
-          "HANDLE_TAKEN",
-          `@${wanted} est déjà pris. Choisissez-en un autre.`,
-        );
+        throw new AppError("HANDLE_TAKEN", "common:errors.avatar.handleTaken", {
+          params: { handle: wanted },
+        });
       }
       tx.insert(handle).values({ handle: wanted, userId }).run();
       tx.update(user).set({ handle: wanted }).where(eq(user.id, userId)).run();
@@ -186,7 +182,7 @@ export async function readAvatar(
 ): Promise<{ bytes: Uint8Array; contentType: string }> {
   const parsed = fileNameSchema.safeParse(file);
   if (!parsed.success) {
-    throw new AppError("NOT_FOUND", "Photo de profil introuvable.");
+    throw new AppError("NOT_FOUND", "common:errors.avatar.notFound");
   }
   try {
     const bytes = await readFile(join(avatarDirectory(dataDir), parsed.data));
@@ -197,7 +193,7 @@ export async function readAvatar(
     };
   } catch (error) {
     if (isMissingFile(error)) {
-      throw new AppError("NOT_FOUND", "Photo de profil introuvable.");
+      throw new AppError("NOT_FOUND", "common:errors.avatar.notFound");
     }
     throw error;
   }

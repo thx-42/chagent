@@ -4,19 +4,13 @@ import {
   type FixedEffort,
   fixedEffortSchema,
 } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 
 const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
 const selectClass =
   "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
-export const effortLabels: Record<FixedEffort, string> = {
-  low: "Faible",
-  medium: "Moyen",
-  high: "Élevé",
-  xhigh: "Très élevé",
-};
-
-const levels = Object.entries(effortLabels) as [FixedEffort, string][];
+const levels = fixedEffortSchema.options;
 
 /** How hard the model thinks: its default, a fixed level, or auto up to a cap. */
 export function EffortPicker({
@@ -28,10 +22,11 @@ export function EffortPicker({
   effortMax: FixedEffort;
   onChange: (patch: { effort?: Effort | ""; effortMax?: FixedEffort }) => void;
 }) {
+  const { t } = useTranslation("agents");
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label htmlFor="agent-effort" className={fieldClass}>
-        Effort de réflexion
+        {t("effort.label")}
         <select
           id="agent-effort"
           value={effort}
@@ -42,18 +37,18 @@ export function EffortPicker({
           }
           className={selectClass}
         >
-          <option value="">Par défaut du modèle</option>
-          <option value="auto">Auto</option>
-          {levels.map(([value, label]) => (
+          <option value="">{t("effort.default")}</option>
+          <option value="auto">{t("effort.auto")}</option>
+          {levels.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {t(`effort.levels.${value}`)}
             </option>
           ))}
         </select>
       </label>
       {effort === "auto" ? (
         <label htmlFor="agent-effort-max" className={fieldClass}>
-          Au plus
+          {t("effort.max")}
           <select
             id="agent-effort-max"
             value={effortMax}
@@ -64,18 +59,16 @@ export function EffortPicker({
             }
             className={selectClass}
           >
-            {levels.map(([value, label]) => (
+            {levels.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {t(`effort.levels.${value}`)}
               </option>
             ))}
           </select>
         </label>
       ) : null}
       <p className="text-xs font-normal text-muted sm:col-span-2">
-        {effort === "auto"
-          ? "Auto : réflexion légère pour une question simple ou après une action, plus poussée pour une analyse ou une longue demande, sans dépasser le plafond."
-          : "Plus d’effort : des réponses plus réfléchies, mais plus lentes et plus chères. Certains modèles ignorent ce réglage."}
+        {t(effort === "auto" ? "effort.autoHint" : "effort.hint")}
       </p>
     </div>
   );

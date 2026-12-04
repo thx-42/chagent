@@ -1,0 +1,13 @@
+{
+  "loading": "Loading…",
+  "unsaved": {
+    "notice": "You have unsaved changes.",
+    "nudge": "Careful, there are still unsaved changes!",
+    "reset": "Reset",
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "errors": {
+    "server": "Server error. Try again in a moment."
+  }
+}

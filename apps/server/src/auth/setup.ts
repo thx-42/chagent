@@ -53,10 +53,7 @@ function assertNotInstalled(db: Database | Transaction): void {
 function soleAccount(db: Database): Registrant {
   const account = db.select().from(user).get();
   if (!account) {
-    throw new AppError(
-      "NO_ACCOUNT",
-      "Aucun compte à récupérer. Utilisez le lien d’installation du journal.",
-    );
+    throw new AppError("NO_ACCOUNT", "api:errors.noAccount");
   }
   return {
     userId: account.id,

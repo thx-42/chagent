@@ -25,13 +25,13 @@ async function opensRightClickMenus(page: Page): Promise<void> {
     position: { x: 40, y: (box?.height ?? 100) - 20 },
   });
   await page.getByRole("menuitem", { name: "Nouveau salon" }).waitFor();
-  await shot(page, "20-bis-menu-vide");
+  await shot(page, "20-bis-empty-menu");
   await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: /Minou.*AGENT/ })
     .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
-  await shot(page, "20-ter-menu-agent");
+  await shot(page, "20-ter-agent-menu");
   await page.keyboard.press("Escape");
 }
 
@@ -48,7 +48,7 @@ export async function managesRooms(world: World): Promise<void> {
   await name(page, "Nom de la catégorie", "Voyages", "Créer la catégorie");
   await choose(page, "Actions de la catégorie Voyages", "Nouveau salon ici");
   await page.getByLabel("Salon privé : choisir qui y a accès").check();
-  await shot(page, "19-salon-prive");
+  await shot(page, "19-private-room");
   await name(page, "Nom du salon", "japon", "Créer le salon");
   await inside("japon").waitFor();
   await page.waitForURL(/\/t\//);
@@ -65,7 +65,7 @@ export async function managesRooms(world: World): Promise<void> {
   await inside("kyoto").waitFor();
 
   await link(page, "kyoto").click({ button: "right" });
-  await shot(page, "20-menu-salon");
+  await shot(page, "20-room-menu");
   await page.getByRole("menuitem", { name: "Déplacer vers" }).hover();
   await page.getByRole("menuitem", { name: "Sans catégorie" }).click();
   await gone(inside("kyoto"));
@@ -75,9 +75,9 @@ export async function managesRooms(world: World): Promise<void> {
     page.getByRole("heading", { name: "Voyages" }),
   );
   await inside("kyoto").waitFor();
-  await shot(page, "21-categorie");
+  await shot(page, "21-category");
   await button(page, "Créer").click();
-  await shot(page, "22-menu-creer");
+  await shot(page, "22-create-menu");
   await page.keyboard.press("Escape");
 
   await choose(page, "Actions de la catégorie Voyages", "Supprimer");
@@ -86,7 +86,7 @@ export async function managesRooms(world: World): Promise<void> {
   await link(page, "kyoto").waitFor();
 
   await choose(page, "Actions du salon kyoto", "Supprimer");
-  await shot(page, "23-supprimer-salon");
+  await shot(page, "23-delete-room");
   await button(page, "Supprimer").click();
   await gone(link(page, "kyoto"));
   expect(await link(page, "général").count()).toBe(1);

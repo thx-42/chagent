@@ -12,7 +12,7 @@ import {
 } from "./actions.ts";
 import type { World } from "./world.ts";
 
-/** Tranche 3, parcours 1 : ChatGPT connecté par un code, quotas affichés. */
+/** Slice 3, journey 1: ChatGPT connected with a code, quotas shown. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
   // The gear at the bottom left opens the settings.
@@ -26,11 +26,11 @@ export async function connectsChatgpt(world: World): Promise<void> {
   await shot(page, "t3-01-code");
   await sees(page, "62 %");
   await sees(page, /teo@example\.test/);
-  await shot(page, "t3-02-connecte");
+  await shot(page, "t3-02-connected");
   await closeSettings(page);
 }
 
-/** Tranche 3, parcours 3 et 4 : un agent passe sur ChatGPT et répond par Codex. */
+/** Slice 3, journeys 3 and 4: an agent moves to ChatGPT and answers through Codex. */
 export async function answersOnChatgpt(world: World): Promise<void> {
   const { page } = world;
   const folder = join(world.dataDir, "subscriptions");
@@ -48,7 +48,7 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .click();
   await page.locator("#agent-provider").selectOption("chatgpt");
   await page.locator("#agent-model").selectOption("gpt-6.2-sol");
-  await shot(page, "t3-03-modele");
+  await shot(page, "t3-03-model");
   await saveChanges(page);
   await button(page, "Envoyer un message").click();
   await page.waitForURL(/\/t\//);
@@ -61,6 +61,6 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .first()
     .click();
   await page.getByRole("dialog").getByText("via").waitFor();
-  await shot(page, "t3-04-profil-agent");
+  await shot(page, "t3-04-agent-profile");
   await page.keyboard.press("Escape");
 }

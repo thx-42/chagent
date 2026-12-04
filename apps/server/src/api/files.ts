@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { listUploads, readUpload, saveUpload } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 import type { SessionEnv } from "./session.ts";
 
 const sizeLimit = bodyLimit({
@@ -11,7 +13,7 @@ const sizeLimit = bodyLimit({
     context.json(
       {
         code: "FILE_TOO_LARGE",
-        message: "Le fichier dépasse 20 Mo. Envoie-en un plus petit.",
+        message: translate(requestLocale(context), "api:errors.fileTooLarge"),
       },
       413,
     ),

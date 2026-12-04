@@ -18,7 +18,7 @@ async function hello(socket: WebSocket, driver: DockerDriver, log: Log) {
     const computers = await driver.list();
     send(socket, { type: "hello", version: 1, computers });
   } catch (error) {
-    log("Docker ne répond pas : vérifiez le socket monté.", error);
+    log("Docker does not answer: check the mounted socket.", error);
     socket.close(1011, "docker");
   }
 }
@@ -39,12 +39,12 @@ function onMessage(socket: WebSocket, link: Link) {
     try {
       raw = JSON.parse(data.toString());
     } catch {
-      log("Message illisible du serveur, ignoré.");
+      log("Unreadable message from the server, ignored.");
       return;
     }
     const request = spawnerRequestSchema.safeParse(raw);
     if (!request.success) {
-      log("Demande invalide du serveur, ignorée.", request.error.issues);
+      log("Invalid request from the server, ignored.", request.error.issues);
       return;
     }
     void dispatch(driver, screens, request.data).then((reply) =>
@@ -70,15 +70,15 @@ export function connect(input: {
     const socket = new WebSocket(input.url, {
       headers: { authorization: `Bearer ${input.token}` },
     });
-    const stop = () => socket.close(1001, "arrêt");
+    const stop = () => socket.close(1001, "shutdown");
     input.signal.addEventListener("abort", stop, { once: true });
     socket.on("open", () => {
       delay = 1000;
-      input.log("Connecté au serveur.");
+      input.log("Connected to the server.");
       void hello(socket, input.driver, input.log);
     });
     socket.on("message", onMessage(socket, input));
-    socket.on("error", (error) => input.log("Connexion en échec.", error));
+    socket.on("error", (error) => input.log("Connection failed.", error));
     socket.on("close", () => {
       input.signal.removeEventListener("abort", stop);
       if (input.signal.aborted) return;

@@ -1,10 +1,12 @@
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile, Locale } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { CodexLink, CodexPool } from "../providers/codex/pool.ts";
 import type { CliTurn } from "./bridge.ts";
 import { cliBase } from "./cli-base.ts";
-import { cliPrompt, interruptedNote } from "./cli-prompt.ts";
+import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
 import { runCodexTurn } from "./codex-turn.ts";
@@ -33,7 +35,11 @@ async function openThread(
   input: { file: AgentFile; providerId: string; answer: string | undefined },
 ): Promise<Opened> {
   const { file, providerId, answer } = input;
-  const tools = cliToolSpecs(file.header, deps.computers !== undefined);
+  const tools = cliToolSpecs(
+    file.header,
+    deps.computers !== undefined,
+    workspaceLocale(deps.db, job.workspaceId),
+  );
   // A thread keeps what it was opened with: "direct" replaces the sessions
   // opened while Codex's own tools were still offered (D-055).
   const toolsKey = ["direct", ...tools.map((tool) => tool.name)].join(",");
@@ -82,7 +88,12 @@ async function openThread(
 const quotaErrors = new Set(["usageLimitExceeded", "rateLimitExceeded"]);
 
 /** The error a failed turn ends the run with; quota errors say when to retry. */
-function turnFailure(pool: CodexPool, providerId: string, timeZone: string) {
+function turnFailure(
+  pool: CodexPool,
+  providerId: string,
+  timeZone: string,
+  locale: Locale,
+) {
   return (error: CodexTurnError | null, fallback?: string): AppError => {
     const info = error?.codexErrorInfo;
     if (typeof info === "string" && quotaErrors.has(info)) {
@@ -91,15 +102,25 @@ function turnFailure(pool: CodexPool, providerId: string, timeZone: string) {
         (window) => window && window.usedPercent >= 100 && window.resetsAt,
       );
       const time = full?.resetsAt
-        ? ` ; remise à zéro le ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone }).format(new Date(full.resetsAt))}`
+        ? translate(locale, "runs:errors.quotaReset", {
+            date: new Intl.DateTimeFormat(locale, {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone,
+            }).format(new Date(full.resetsAt)),
+          })
         : "";
-      return new AppError(
-        "QUOTA_REACHED",
-        `Quota ChatGPT atteint${time}. Relancez plus tard, ou passez l’agent sur un autre modèle.`,
-      );
+      return new AppError("QUOTA_REACHED", "runs:errors.chatgptQuotaReached", {
+        params: { time },
+      });
     }
-    const detail = error?.message ?? fallback ?? "raison inconnue";
-    return new AppError("CODEX_TURN_FAILED", `Codex a échoué : ${detail}`);
+    const detail =
+      error?.message ??
+      fallback ??
+      translate(locale, "runs:errors.unknownReason");
+    return new AppError("CODEX_TURN_FAILED", "runs:errors.codexTurnFailed", {
+      params: { detail },
+    });
   };
 }
 
@@ -112,10 +133,7 @@ export async function runCodex(
 ): Promise<LoopEnd> {
   const pool = deps.codex;
   if (!pool) {
-    throw new AppError(
-      "NO_CODEX",
-      "Codex n’est pas disponible sur ce serveur.",
-    );
+    throw new AppError("NO_CODEX", "runs:errors.noCodex");
   }
   const { file, source } = await startRun(deps, job);
   const link = await pool.acquire(source.id);
@@ -143,7 +161,12 @@ export async function runCodex(
       turn,
       link,
       { threadId: opened.threadId, text, effort },
-      turnFailure(pool, source.id, timeZone),
+      turnFailure(
+        pool,
+        source.id,
+        timeZone,
+        workspaceLocale(deps.db, job.workspaceId),
+      ),
     );
     return { status: "done", usage, card: turn.card };
   } finally {

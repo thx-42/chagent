@@ -4,6 +4,7 @@ import {
   messageSchema,
 } from "@chagent/shared";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { ApiError, api } from "../lib/api.ts";
 
@@ -46,6 +47,7 @@ export function frameHeight(height: number): number {
 }
 
 function useSend(messageId: string) {
+  const { t } = useTranslation("chat");
   const last = useRef(0);
   const [status, setStatus] = useState<string | undefined>(undefined);
   async function send(text: string): Promise<void> {
@@ -53,9 +55,7 @@ function useSend(messageId: string) {
     const trimmed = text.trim();
     if (now - last.current < sendGapMs || trimmed === "") return;
     if (trimmed.length > htmlSendMaxLength) {
-      setStatus(
-        `La page a voulu envoyer plus de ${htmlSendMaxLength} caractères : refusé.`,
-      );
+      setStatus(t("htmlCard.tooLong", { max: htmlSendMaxLength }));
       return;
     }
     last.current = now;
@@ -67,12 +67,12 @@ function useSend(messageId: string) {
           body: { action: "send", context: { text: trimmed } },
         },
       );
-      setStatus("Envoyé à l’agent.");
+      setStatus(t("htmlCard.sent"));
     } catch (failure) {
       setStatus(
         failure instanceof ApiError
           ? failure.message
-          : "L’envoi a échoué. Réessayez dans un instant.",
+          : t("htmlCard.sendFailed"),
       );
     }
   }
@@ -87,6 +87,7 @@ export function HtmlCardView({
   card: HtmlCard;
   messageId: string;
 }) {
+  const { t } = useTranslation("chat");
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(160);
   const { status, send } = useSend(messageId);
@@ -115,7 +116,7 @@ export function HtmlCardView({
       )}
       <iframe
         ref={frame}
-        title={card.title ?? "Page de l’agent"}
+        title={card.title ?? t("htmlCard.pageTitle")}
         src={`/api/messages/${encodeURIComponent(messageId)}/page`}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"

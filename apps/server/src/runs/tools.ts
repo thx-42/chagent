@@ -15,88 +15,101 @@ import {
   catPatterns,
   catTones,
   computerToolNames,
+  defaultLocale,
   handleSchema,
   htmlMaxLength,
+  type Locale,
 } from "@chagent/shared";
-import type { ToolSet } from "ai";
 import { z } from "zod";
+import { perLocale, translate } from "../i18n/i18n.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
-import { listSkillsInput, useSkillInput } from "../skills/use-skill.ts";
+import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
 import {
-  computerToolDescriptions,
-  computerToolInputs,
+  computerToolDescriptionsFor,
+  computerToolInputsFor,
   isComputerTool,
 } from "./computer-tools.ts";
-import { shownUi, showUiInput } from "./show-ui.ts";
+import { shownUi, showUiInputs } from "./show-ui.ts";
+
+type ToolSpec = { description: string; inputSchema: z.ZodType };
 
 const degrees = z.number().int().min(0).max(359);
 
-const lookInput = z
-  .object({
-    hue: degrees.describe("Couleur du pelage, en degrés (roux 45, bleu 240)"),
-    tone: z.enum(catTones),
-    pattern: z.enum(catPatterns),
-    eyes: z.enum(catEyes),
-    mood: z.enum(catMoods),
-    head: z.enum(catHeadwear),
-    face: z.enum(catEyewear),
-    neck: z.enum(catNeckwear),
-    accent: degrees.describe("Couleur des accessoires, en degrés"),
-  })
-  .partial()
-  .describe("Seulement les traits de ton chat à changer");
+function buildLookInput(locale: Locale) {
+  return z
+    .object({
+      hue: degrees.describe(translate(locale, "runs:tools.lookHue")),
+      tone: z.enum(catTones),
+      pattern: z.enum(catPatterns),
+      eyes: z.enum(catEyes),
+      mood: z.enum(catMoods),
+      head: z.enum(catHeadwear),
+      face: z.enum(catEyewear),
+      neck: z.enum(catNeckwear),
+      accent: degrees.describe(translate(locale, "runs:tools.lookAccent")),
+    })
+    .partial()
+    .describe(translate(locale, "runs:tools.look"));
+}
 
-const askInput = z.object({
-  question: z.string().min(1).max(500),
-  options: z.array(z.string().min(1).max(80)).min(1).max(12),
-  multiple: z.boolean().describe("true si plusieurs réponses sont possibles"),
-  appearance: lookInput.optional(),
-});
+function buildAskInput(locale: Locale) {
+  return z.object({
+    question: z.string().min(1).max(500),
+    options: z.array(z.string().min(1).max(80)).min(1).max(12),
+    multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
+    appearance: buildLookInput(locale).optional(),
+  });
+}
 
-const proposeInput = z.object({
-  name: z.string().min(1).max(64),
-  handle: handleSchema.describe(
-    "Identifiant : minuscules, chiffres ou tirets bas, commence par une lettre",
-  ),
-  title: agentTitleSchema
-    .optional()
-    .describe(
-      "Ton rôle en quelques mots, affiché sous ton nom : « Assistant voyages »",
+function buildProposeInput(locale: Locale) {
+  return z.object({
+    name: z.string().min(1).max(64),
+    handle: handleSchema.describe(
+      translate(locale, "runs:tools.proposeHandle"),
     ),
-  description: agentTaglineSchema.describe(
-    "Ce que tu fais, en une ligne, affiché sur ton profil",
-  ),
-  instructions: z
-    .string()
-    .max(20000)
-    .describe(
-      "Ton fichier en Markdown, à la deuxième personne : rôle, personnalité, ce que tu sais de l’humain",
+    title: agentTitleSchema
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeTitle")),
+    description: agentTaglineSchema.describe(
+      translate(locale, "runs:tools.profileDescription"),
     ),
-  appearance: lookInput.optional(),
-});
+    instructions: z
+      .string()
+      .max(20000)
+      .describe(translate(locale, "runs:tools.proposeInstructions")),
+    appearance: buildLookInput(locale).optional(),
+  });
+}
 
-export const askUserInput = z.object({
-  question: z.string().min(1).max(500),
-  options: z
-    .array(z.string().min(1).max(80))
-    .max(12)
-    .optional()
-    .describe(
-      "Réponses à cocher, si la question en a ; l’humain peut aussi écrire",
-    ),
-  multiple: z.boolean().optional(),
-});
+function buildAskUserInput(locale: Locale) {
+  return z.object({
+    question: z.string().min(1).max(500),
+    options: z
+      .array(z.string().min(1).max(80))
+      .max(12)
+      .optional()
+      .describe(translate(locale, "runs:tools.askOptions")),
+    multiple: z.boolean().optional(),
+  });
+}
 
-const showHtmlInput = z.object({
-  title: z.string().min(1).max(120).optional(),
-  html: z
-    .string()
-    .min(1)
-    .max(htmlMaxLength)
-    .describe(
-      "Le contenu de <body> : HTML, <style> et <script> ; pas de réseau, sauf scripts et styles de cdn.jsdelivr.net",
-    ),
-});
+/** Validation only: the descriptions do not change what is accepted. */
+export const askUserInput = buildAskUserInput(defaultLocale);
+
+function buildShowHtmlInput(locale: Locale) {
+  return z.object({
+    title: z.string().min(1).max(120).optional(),
+    html: z
+      .string()
+      .min(1)
+      .max(htmlMaxLength)
+      .describe(translate(locale, "runs:tools.showHtmlBody")),
+  });
+}
+
+const askInput = buildAskInput(defaultLocale);
+const proposeInput = buildProposeInput(defaultLocale);
+const showHtmlInput = buildShowHtmlInput(defaultLocale);
 
 const names = [
   "ask_choices",
@@ -107,76 +120,77 @@ const names = [
 type ToolName = (typeof names)[number];
 
 /** No `execute`: a call only becomes a card for the human to answer. */
-export const agentTools = {
-  ask_choices: {
-    description:
-      "Pose une question avec des réponses à cocher, affichées sous ton message.",
-    inputSchema: askInput,
-  },
-  propose_profile: {
-    description:
-      "Propose ton nom, ton handle, ton rôle et ton apparence. Rien ne change tant que l’humain n’a pas cliqué sur « Appliquer ».",
-    inputSchema: proposeInput,
-  },
-  show_ui: {
-    description:
-      "Affiche sous ton message une interface faite de composants A2UI 1.0 (formulaire, choix, curseurs, onglets, cartes). Un bouton avec une `action` te renvoie son événement et les données liées.",
-    inputSchema: showUiInput,
-  },
-  show_html: {
-    description:
-      "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `chagent.send(texte)` y envoie un message de l’humain.",
-    inputSchema: showHtmlInput,
-  },
-} satisfies ToolSet;
+function buildTools(locale: Locale) {
+  return {
+    ask_choices: {
+      description: translate(locale, "runs:tools.askChoices"),
+      inputSchema: buildAskInput(locale),
+    },
+    propose_profile: {
+      description: translate(locale, "runs:tools.proposeProfile"),
+      inputSchema: buildProposeInput(locale),
+    },
+    show_ui: {
+      description: translate(locale, "runs:tools.showUi"),
+      inputSchema: showUiInputs[locale],
+    },
+    show_html: {
+      description: translate(locale, "runs:tools.showHtml"),
+      inputSchema: buildShowHtmlInput(locale),
+    },
+    ask_user: {
+      description: translate(locale, "runs:tools.askUser"),
+      inputSchema: buildAskUserInput(locale),
+    },
+    list_skills: {
+      description: translate(locale, "runs:tools.listSkills"),
+      inputSchema: listSkillsInput,
+    },
+    use_skill: {
+      description: translate(locale, "runs:tools.useSkill"),
+      inputSchema: useSkillInputFor(locale),
+    },
+  } satisfies Record<string, ToolSpec>;
+}
 
-const useSkill = {
-  description:
-    "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",
-  inputSchema: useSkillInput,
-};
+const toolsByLocale = perLocale(buildTools);
 
-const listSkills = {
-  description:
-    "Liste les skills du workspace avec leur description. C’est le seul moyen de les consulter.",
-  inputSchema: listSkillsInput,
-};
-
-const askUser = {
-  description:
-    "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
-  inputSchema: askUserInput,
-};
-
-function computerTools(): Record<string, ToolSpec> {
+function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
+  const descriptions = computerToolDescriptionsFor(locale);
+  const inputs = computerToolInputsFor(locale);
   return Object.fromEntries(
     computerToolNames.map((name) => [
       name,
       {
-        description: computerToolDescriptions[name],
-        inputSchema: computerToolInputs[name],
+        description: descriptions[name],
+        inputSchema: inputs[name],
       },
     ]),
   );
 }
 
-type ToolSpec = { description: string; inputSchema: z.ZodType };
+const computerToolsByLocale = perLocale(buildComputerTools);
 
 /** The tools an agent gets: its computer's only when it has one. */
-export function toolsFor(header: AgentHeader, computersOnline: boolean) {
+export function toolsFor(
+  header: AgentHeader,
+  computersOnline: boolean,
+  locale: Locale,
+) {
   const withComputer = header.computer === true && computersOnline;
   return {
-    ...agentTools,
-    ask_user: askUser,
-    list_skills: listSkills,
-    use_skill: useSkill,
-    ...(withComputer ? computerTools() : {}),
+    ...toolsByLocale[locale],
+    ...(withComputer ? computerToolsByLocale[locale] : {}),
   } satisfies Record<string, ToolSpec>;
 }
 
 /** The same tools, as JSON Schema for a subscription CLI (D-040, D-041). */
-export function cliToolSpecs(header: AgentHeader, computersOnline: boolean) {
-  return Object.entries(toolsFor(header, computersOnline)).map(
+export function cliToolSpecs(
+  header: AgentHeader,
+  computersOnline: boolean,
+  locale: Locale,
+) {
+  return Object.entries(toolsFor(header, computersOnline, locale)).map(
     ([name, spec]: [string, ToolSpec]) => ({
       name,
       description: spec.description,

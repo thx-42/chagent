@@ -94,7 +94,7 @@ test("rejects a refused token without storing anything", async () => {
     claude: claudeWithVerify(async () => {
       throw new AppError(
         "CLAUDE_TOKEN_REFUSED",
-        "Claude refuse ce jeton. Relancez « claude setup-token ».",
+        "api:errors.claudeTokenRefused",
       );
     }),
   });

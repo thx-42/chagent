@@ -17,7 +17,7 @@ const streamLifetimeMs = 5 * 60_000;
 
 function assertRunAccess(db: Database, userId: string, runId: string): void {
   const row = db.select().from(run).where(eq(run.id, runId)).get();
-  if (!row) throw new AppError("NOT_FOUND", "Réponse introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.runNotFound");
   threadMember(db, userId, row.threadId);
 }
 

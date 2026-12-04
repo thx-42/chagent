@@ -136,10 +136,7 @@ class RpcConnectionImpl implements RpcConnection {
 
   #handleRequest(id: number | string, method: string, params: unknown): void {
     void this.#answerRequest(id, method, params).catch((cause: unknown) => {
-      this.#logger.warn(
-        { err: cause, method },
-        "réponse à une requête Codex non envoyée",
-      );
+      this.#logger.warn({ err: cause, method }, "Codex request reply not sent");
     });
   }
 
@@ -161,7 +158,7 @@ class RpcConnectionImpl implements RpcConnection {
     if (id === undefined) return;
     const pending = this.#pending.get(String(id));
     if (!pending) {
-      this.#logger.debug({ id }, "réponse Codex sans requête en attente");
+      this.#logger.debug({ id }, "Codex response without a pending request");
       return;
     }
     this.#pending.delete(String(id));
@@ -178,7 +175,7 @@ class RpcConnectionImpl implements RpcConnection {
     } catch (cause) {
       this.#logger.warn(
         { err: cause, method },
-        "notification Codex non traitée",
+        "Codex notification handler failed",
       );
     }
   }
@@ -190,36 +187,31 @@ class RpcConnectionImpl implements RpcConnection {
 
   #warnInvalid(line: string): void {
     this.#logger.warn(
-      `Message JSON-RPC de Codex ignoré : ${line.slice(0, invalidLineLimit)}`,
+      `Ignored Codex JSON-RPC message: ${line.slice(0, invalidLineLimit)}`,
     );
   }
 
   #fail(cause: unknown): void {
-    this.#logger.warn({ err: cause }, "flux Codex interrompu");
+    this.#logger.warn({ err: cause }, "Codex stream interrupted");
     this.close();
   }
 }
 
 function closedError(): AppError {
-  return new AppError(
-    "CODEX_CLOSED",
-    "La connexion à Codex est fermée. Relancez l’opération ou vérifiez que le processus Codex tourne.",
-  );
+  return new AppError("CODEX_CLOSED", "providers:errors.codexClosed");
 }
 
 function rpcError(method: string, message: string): AppError {
-  return new AppError(
-    "CODEX_RPC_ERROR",
-    `Codex a refusé « ${method} » : ${message}. Corrigez la demande puis réessayez.`,
-  );
+  return new AppError("CODEX_RPC_ERROR", "providers:errors.rpcRefused", {
+    params: { method, message },
+  });
 }
 
 function protocolError(method: string, cause: unknown): AppError {
-  return new AppError(
-    "CODEX_PROTOCOL",
-    `Codex a renvoyé une réponse inattendue pour « ${method} ». Vérifiez la version de @openai/codex épinglée.`,
-    { cause },
-  );
+  return new AppError("CODEX_PROTOCOL", "providers:errors.protocol", {
+    cause,
+    params: { method },
+  });
 }
 
 function errorMessage(cause: unknown): string {

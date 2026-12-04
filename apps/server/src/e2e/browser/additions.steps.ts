@@ -1,13 +1,6 @@
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import {
-  answered,
-  button,
-  closeSettings,
-  conversation,
-  sees,
-  shot,
-} from "./actions.ts";
+import { answered, button, closeSettings, sees, shot } from "./actions.ts";
 import type { World } from "./world.ts";
 
 function composer(page: Page) {
@@ -22,7 +15,7 @@ async function openDm(page: Page, origin: string): Promise<void> {
   await page.waitForURL(/\/t\//);
 }
 
-/** Tranche 3, ajouts : le menu `/`, et `/stats` répondu par chagent seul. */
+/** Slice 3, additions: the `/` menu, and `/stats` answered by chagent alone. */
 export async function offersCommands(world: World): Promise<void> {
   const { page } = world;
   await openDm(page, world.server.origin);
@@ -30,7 +23,7 @@ export async function offersCommands(world: World): Promise<void> {
   await composer(page).fill("/");
   const menu = page.getByRole("listbox", { name: "Suggestions" });
   await menu.getByText("/usage").waitFor();
-  await shot(page, "t3-05-menu-commandes");
+  await shot(page, "t3-05-command-menu");
   await composer(page).fill("/stats");
   await composer(page).press("Escape");
   await composer(page).press("Enter");
@@ -42,7 +35,7 @@ export async function offersCommands(world: World): Promise<void> {
   expect(world.fake.calls.length).toBe(calls);
 }
 
-/** Une skill écrite dans les Paramètres, imposée par $, avec un fichier joint. */
+/** A skill written in Settings, forced by $, with an attached file. */
 export async function sendsAFileAndASkill(world: World): Promise<void> {
   const { page, fake } = world;
   await page.getByRole("link", { name: "Paramètres" }).click();
@@ -70,7 +63,7 @@ export async function sendsAFileAndASkill(world: World): Promise<void> {
   await page.getByRole("option", { name: /\$courses/ }).waitFor();
   await composer(page).press("Enter");
   expect(await composer(page).inputValue()).toBe("Range ma liste $courses ");
-  await shot(page, "t3-07-fichier-skill");
+  await shot(page, "t3-07-skill-file");
   fake.queue({ chunks: ["Rayon boulangerie : pain."] });
   await composer(page).press("Enter");
   await answered(page, "Rayon boulangerie : pain.");

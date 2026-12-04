@@ -1,6 +1,7 @@
 import {
   type Card,
   htmlSendMaxLength,
+  type Locale,
   type Message,
   plainLabel,
   type UiAction,
@@ -10,6 +11,8 @@ import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { readCard } from "./card.ts";
 import { postMessage } from "./post-message.ts";
 import { threadMember } from "./threads.ts";
@@ -21,11 +24,16 @@ function shown(value: unknown): string {
 }
 
 /** What the human sent, as the message the agent and the thread read. */
-export function actionBody(card: UiCard, action: UiAction): string {
-  const lines = Object.entries(action.context).map(
-    ([key, value]) => `- ${key} : ${shown(value)}`,
+export function actionBody(
+  card: UiCard,
+  action: UiAction,
+  locale: Locale,
+): string {
+  const lines = Object.entries(action.context).map(([key, value]) =>
+    translate(locale, "chat:cards.actionLine", { key, value: shown(value) }),
   );
-  const head = `**${plainLabel(card.title ?? "Interface")}** · ${action.action}`;
+  const title = card.title ?? translate(locale, "chat:cards.defaultInterface");
+  const head = `**${plainLabel(title)}** · ${action.action}`;
   return [head, ...lines].join("\n").slice(0, bodyMax);
 }
 
@@ -38,33 +46,34 @@ function pageText(action: UiAction): string {
     text.trim() === "" ||
     text.length > htmlSendMaxLength
   ) {
-    throw new AppError(
-      "PAGE_SEND_INVALID",
-      `Une page envoie un texte de 1 à ${htmlSendMaxLength} caractères par chagent.send(texte).`,
-    );
+    throw new AppError("PAGE_SEND_INVALID", "chat:errors.pageSendLength", {
+      params: { max: htmlSendMaxLength },
+    });
   }
   return text;
 }
 
 /** The card once answered, and the human's message it makes. */
-function answered(card: Card, action: UiAction): { card: Card; body: string } {
+function answered(
+  card: Card,
+  action: UiAction,
+  locale: Locale,
+): { card: Card; body: string } {
   if (card.kind === "ui") {
     return {
       card: { ...card, answer: action },
-      body: actionBody(card, action),
+      body: actionBody(card, action, locale),
     };
   }
   if (card.kind === "html") {
     const text = pageText(action);
+    const title = card.title ?? translate(locale, "chat:cards.defaultPage");
     return {
       card: { ...card, sent: (card.sent ?? 0) + 1 },
-      body: `**${card.title ?? "Page"}**\n\n${text}`,
+      body: `**${title}**\n\n${text}`,
     };
   }
-  throw new AppError(
-    "NOT_FOUND",
-    "Ce message n’a pas d’interface. Recharge le fil.",
-  );
+  throw new AppError("NOT_FOUND", "chat:errors.noInterface");
 }
 
 /**
@@ -81,16 +90,15 @@ export function sendUiAction(
     .from(message)
     .where(eq(message.id, input.messageId))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Message introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
   const author = threadMember(db, input.userId, row.threadId);
   const card = readCard(row.card);
-  if (!card) {
-    throw new AppError(
-      "NOT_FOUND",
-      "Ce message n’a pas d’interface. Recharge le fil.",
-    );
-  }
-  const reply = answered(card, input.action);
+  if (!card) throw new AppError("NOT_FOUND", "chat:errors.noInterface");
+  const reply = answered(
+    card,
+    input.action,
+    workspaceLocale(db, author.workspaceId),
+  );
   db.update(message)
     .set({ card: reply.card })
     .where(eq(message.id, row.id))

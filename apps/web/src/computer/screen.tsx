@@ -1,5 +1,6 @@
 import type RFB from "@novnc/novnc";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { screenUrl } from "./queries.ts";
 
 type Link = "connecting" | "live" | "closed";
@@ -35,6 +36,7 @@ function ScreenView({
   className?: string;
   onReconnect: () => void;
 }) {
+  const { t } = useTranslation("computer");
   const target = useRef<HTMLDivElement>(null);
   const rfb = useRef<RFB | undefined>(undefined);
   const [link, setLink] = useState<Link>("connecting");
@@ -74,10 +76,10 @@ function ScreenView({
       {link === "live" ? null : (
         <div className="absolute inset-0 grid place-items-center text-sm text-[#dfe6e9]">
           {link === "connecting" ? (
-            "Connexion à l’écran…"
+            t("screen.connecting")
           ) : (
             <button type="button" className="underline" onClick={onReconnect}>
-              Écran déconnecté · Reconnecter
+              {t("screen.reconnect")}
             </button>
           )}
         </div>

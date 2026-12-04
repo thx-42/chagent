@@ -1,6 +1,7 @@
 import {
   chatgptConnectionSchema,
   chatgptLoginSchema,
+  type Locale,
   type SubscriptionStatus,
   subscriptionStatusSchema,
 } from "@chagent/shared";
@@ -10,6 +11,8 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { requestLocale } from "../i18n/request-locale.ts";
 import { claudeQuotas } from "../providers/claude/quotas.ts";
 import { logout, readAccount, readQuotas } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
@@ -21,16 +24,13 @@ type ChatgptContext = Context<SessionEnv>;
 
 function param(context: ChatgptContext, name: string): string {
   const value = context.req.param(name);
-  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  if (!value) throw new AppError("NOT_FOUND", "api:errors.notFound");
   return value;
 }
 
 function needPool(codex: CodexPool | undefined): CodexPool {
   if (!codex) {
-    throw new AppError(
-      "NO_CODEX",
-      "Codex n’est pas disponible sur ce serveur.",
-    );
+    throw new AppError("NO_CODEX", "api:errors.codexUnavailable");
   }
   return codex;
 }
@@ -52,10 +52,7 @@ async function connect(
     )
     .get();
   if (taken) {
-    throw new AppError(
-      "PROVIDER_EXISTS",
-      "Un abonnement ChatGPT existe déjà. Reconnectez-le depuis sa carte.",
-    );
+    throw new AppError("PROVIDER_EXISTS", "api:errors.chatgptExists");
   }
   const id = newId();
   db.insert(provider)
@@ -84,6 +81,7 @@ async function connect(
 async function status(
   codex: CodexPool | undefined,
   row: { id: string; preset: string },
+  locale: Locale,
 ) {
   if (row.preset === "claude") {
     return {
@@ -94,17 +92,18 @@ async function status(
     } as const;
   }
   if (row.preset !== "chatgpt") {
-    throw new AppError(
-      "NOT_A_SUBSCRIPTION",
-      "Ce fournisseur n’est pas un abonnement.",
-    );
+    throw new AppError("NOT_A_SUBSCRIPTION", "api:errors.notASubscription");
   }
   const pool = needPool(codex);
   const login = pool.loginState(row.id);
   if (login?.state === "pending")
     return { state: "pending", login: login.login } as const;
   if (login?.state === "error")
-    return { state: "error", message: login.message } as const;
+    return {
+      state: "error",
+      message:
+        login.message ?? translate(locale, "providers:errors.loginRefused"),
+    } as const;
   return withCodex(pool, row.id, async (rpc): Promise<SubscriptionStatus> => {
     const account = await readAccount(rpc);
     if (!account) return { state: "disconnected" };
@@ -122,7 +121,9 @@ export function chatgptRoutes(db: Database, codex: CodexPool | undefined) {
     )
     .get("/providers/:id/subscription", async (context) =>
       context.json(
-        subscriptionStatusSchema.parse(await status(codex, owned(context))),
+        subscriptionStatusSchema.parse(
+          await status(codex, owned(context), requestLocale(context)),
+        ),
       ),
     )
     .post("/providers/:id/subscription/login", async (context) => {

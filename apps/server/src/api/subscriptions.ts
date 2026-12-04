@@ -21,7 +21,7 @@ type SubscriptionContext = Context<SessionEnv>;
 
 function requiredParam(context: SubscriptionContext, name: string): string {
   const value = context.req.param(name);
-  if (!value) throw new AppError("NOT_FOUND", "Ressource introuvable.");
+  if (!value) throw new AppError("NOT_FOUND", "api:errors.notFound");
   return value;
 }
 
@@ -43,10 +43,7 @@ async function connectClaude(
     )
     .get();
   if (duplicate) {
-    throw new AppError(
-      "PROVIDER_EXISTS",
-      "Un abonnement Claude est déjà connecté. Déconnectez-le d'abord.",
-    );
+    throw new AppError("PROVIDER_EXISTS", "api:errors.claudeExists");
   }
   const id = newId();
   const configDir = subscriptionDir(dataDir, id);

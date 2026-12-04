@@ -1,4 +1,5 @@
 import type { AgentSummary } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { DmRow } from "./dm-row.tsx";
@@ -10,6 +11,7 @@ function agentMap(agents: readonly AgentSummary[]): Map<string, AgentSummary> {
 }
 
 export function MessagesPage() {
+  const { t } = useTranslation(["dms", "common"]);
   const dms = useDms();
   const agents = useAgents();
   const me = useMe();
@@ -23,18 +25,15 @@ export function MessagesPage() {
 
   return (
     <section className="flex flex-1 flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">Messages privés</h1>
+      <h1 className="text-xl font-bold">{t("page.title")}</h1>
       {dms.isPending ? (
-        <p className="text-sm text-muted">Chargement…</p>
+        <p className="text-sm text-muted">{t("common:loading")}</p>
       ) : dms.isError ? (
         <p role="alert" className="text-sm text-danger">
-          Les messages privés n’ont pas pu être chargés.
+          {t("page.loadError")}
         </p>
       ) : dms.data.dms.length === 0 ? (
-        <p className="text-sm text-muted">
-          Aucun message privé pour l’instant. Ouvrez la fiche d’un agent pour
-          lui écrire.
-        </p>
+        <p className="text-sm text-muted">{t("page.empty")}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {dms.data.dms.map((dm) => {

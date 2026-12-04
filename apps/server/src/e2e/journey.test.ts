@@ -17,7 +17,7 @@ import {
 } from "./journey-helpers.ts";
 import { createFakeProvider } from "./provider.ts";
 
-test("parcours complet sur un vrai serveur, redémarrage compris", {
+test("full journey on a real server, restart included", {
   timeout: 30_000,
 }, async () => {
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-e2e-"));

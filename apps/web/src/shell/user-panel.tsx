@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useMe } from "../onboarding/queries.ts";
 
@@ -21,10 +22,11 @@ function GearIcon() {
 }
 
 /**
- * Bottom of the room column, as on Discord: oneself, the « + » and the settings.
+ * Bottom of the room column, as on Discord: oneself, the "+" and the settings.
  * Its band has the same height as the composer's, so the two borders line up.
  */
 export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
+  const { t } = useTranslation("shell");
   const profile = useMe().data?.user;
   if (profile === undefined) return null;
   const member = {
@@ -38,9 +40,9 @@ export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
   return (
     <div className="flex items-center gap-1 border-t border-line bg-surface px-2 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3">
       <Link
-        to="/moi"
-        search={{ section: "profil" }}
-        title="Modifier mon profil"
+        to="/settings"
+        search={{ section: "profile" }}
+        title={t("user.editProfile")}
         className="flex min-w-0 flex-1 items-center gap-2 rounded-sm p-1 hover:bg-sunken"
       >
         <MemberAvatar member={member} size={32} />
@@ -53,10 +55,10 @@ export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
       </Link>
       {createMenu}
       <Link
-        to="/moi"
+        to="/settings"
         search={{}}
-        aria-label="Paramètres"
-        title="Paramètres"
+        aria-label={t("user.settings")}
+        title={t("user.settings")}
         className="grid size-[var(--touch)] place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink"
       >
         <GearIcon />

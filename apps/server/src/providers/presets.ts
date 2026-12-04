@@ -15,10 +15,7 @@ export function resolveBaseUrl(
   const configured = presetBaseUrls[preset];
   if (configured) return configured;
   if (!baseUrl) {
-    throw new AppError(
-      "INVALID_REQUEST",
-      "Indiquez l’adresse de base du fournisseur puis réessayez.",
-    );
+    throw new AppError("INVALID_REQUEST", "providers:errors.baseUrlRequired");
   }
   return baseUrl;
 }
@@ -28,7 +25,7 @@ export function apiKeyRefOf(source: { apiKeyRef: string | null }): string {
   if (!source.apiKeyRef) {
     throw new AppError(
       "NOT_AN_API_KEY_PROVIDER",
-      "Ce fournisseur passe par un abonnement : il n’a pas de clé API.",
+      "providers:errors.notApiKeyProvider",
     );
   }
   return source.apiKeyRef;

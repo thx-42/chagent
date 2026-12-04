@@ -8,6 +8,7 @@ import {
   type UiCard,
 } from "@chagent/shared";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
 import { Markdown } from "./message-list.tsx";
 import "@material-symbols/font-400/outlined.css";
@@ -57,6 +58,7 @@ export function UiCardView({
   card: UiCard;
   messageId: string;
 }) {
+  const { t } = useTranslation("chat");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentAction, setSentAction] = useState<string | null>(null);
@@ -71,9 +73,7 @@ export function UiCardView({
       setSentAction(payload.name);
     } catch (cause) {
       setError(
-        cause instanceof ApiError
-          ? cause.message
-          : "L’envoi a échoué. Réessayez dans un instant.",
+        cause instanceof ApiError ? cause.message : t("uiCard.sendFailed"),
       );
     } finally {
       setBusy(false);
@@ -89,9 +89,7 @@ export function UiCardView({
         {card.title === undefined ? null : (
           <p className="mb-1 font-bold">{plainLabel(card.title)}</p>
         )}
-        <p className="text-sm text-muted">
-          Cette interface n’a pas pu s’afficher.
-        </p>
+        <p className="text-sm text-muted">{t("uiCard.renderFailed")}</p>
       </section>
     );
   }
@@ -116,7 +114,7 @@ export function UiCardView({
         </p>
       )}
       {sent === null ? null : (
-        <p className="mt-1 text-xs text-muted">✓ Réponse envoyée</p>
+        <p className="mt-1 text-xs text-muted">{t("uiCard.sent")}</p>
       )}
     </section>
   );

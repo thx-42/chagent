@@ -1,11 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
 import { firstThread } from "./default-thread.ts";
 import { useSidebar } from "./queries.ts";
 import { RoomsView } from "./rooms-view.tsx";
 
 function DesktopOpener({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation(["rooms", "common"]);
   const sidebar = useSidebar(workspaceId);
   const navigate = useNavigate();
   const first = firstThread(sidebar.data);
@@ -24,10 +26,10 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted">
       {sidebar.data === undefined
-        ? "Chargement…"
+        ? t("common:loading")
         : first === undefined
-          ? "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche."
-          : "Ouverture du premier fil…"}
+          ? t("home.empty")
+          : t("home.opening")}
     </div>
   );
 }

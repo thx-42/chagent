@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { SkillEditorForm } from "./skill-editor.tsx";
 import { SkillsList } from "./skills-page.tsx";
 
-test("une liste vide montre l’aide", () => {
+test("an empty list shows the help", () => {
   const html = renderToStaticMarkup(
     <SkillsList skills={[]} onSelect={() => undefined} />,
   );
@@ -12,7 +12,7 @@ test("une liste vide montre l’aide", () => {
   );
 });
 
-test("un nom invalide bloque l’enregistrement et affiche l’aide", () => {
+test("an invalid name blocks saving and shows the help", () => {
   const html = renderToStaticMarkup(
     <SkillEditorForm
       creating

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
 export type SignInMethod = "passkey" | "password";
@@ -7,16 +8,20 @@ export function passkeysAvailable(): boolean {
   return window.isSecureContext && "PublicKeyCredential" in window;
 }
 
-const options: { value: SignInMethod; title: string; text: string }[] = [
+const methods: {
+  value: SignInMethod;
+  titleKey: "signInMethod.passkeyTitle" | "signInMethod.passwordTitle";
+  textKey: "signInMethod.passkeyText" | "signInMethod.passwordText";
+}[] = [
   {
     value: "passkey",
-    title: "Passkey (recommandée)",
-    text: "Face ID, empreinte ou clé de sécurité : rien à retenir, rien à se faire voler.",
+    titleKey: "signInMethod.passkeyTitle",
+    textKey: "signInMethod.passkeyText",
   },
   {
     value: "password",
-    title: "Mot de passe",
-    text: "Pour un appareil sans passkey. Ajoutez ensuite un code à usage unique (TOTP) dans les paramètres.",
+    titleKey: "signInMethod.passwordTitle",
+    textKey: "signInMethod.passwordText",
   },
 ];
 
@@ -27,13 +32,14 @@ export function SignInMethodChoice({
   value: SignInMethod;
   onChange: (value: SignInMethod) => void;
 }) {
+  const { t } = useTranslation("auth");
   const passkeys = passkeysAvailable();
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-semibold">
-        Comment te connecter ?
+        {t("signInMethod.legend")}
       </legend>
-      {options.map((option) => {
+      {methods.map((option) => {
         const disabled = option.value === "passkey" && !passkeys;
         return (
           <label
@@ -54,11 +60,9 @@ export function SignInMethodChoice({
               className="mt-1 accent-[var(--accent)]"
             />
             <span className="flex flex-col gap-1">
-              <span className="font-semibold">{option.title}</span>
+              <span className="font-semibold">{t(option.titleKey)}</span>
               <span className="text-xs text-muted">
-                {disabled
-                  ? "Indisponible ici : les passkeys demandent HTTPS ou localhost."
-                  : option.text}
+                {disabled ? t("signInMethod.unavailable") : t(option.textKey)}
               </span>
             </span>
           </label>

@@ -6,6 +6,8 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, member, message, readMarker, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 
 function membership(
   db: Database,
@@ -22,7 +24,7 @@ function membership(
     .where(and(eq(member.workspaceId, workspaceId), owner))
     .get();
   if (!row) {
-    throw new AppError("NOT_FOUND", "Membre introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.memberNotFound");
   }
   return row;
 }
@@ -34,10 +36,7 @@ function firstThread(db: Database, channelId: string): string {
     .where(and(eq(thread.channelId, channelId), eq(thread.isMain, true)))
     .get();
   if (!row) {
-    throw new AppError(
-      "NOT_FOUND",
-      "La conversation de ce message privé est introuvable.",
-    );
+    throw new AppError("NOT_FOUND", "chat:errors.dmThreadNotFound");
   }
   return row.id;
 }
@@ -72,6 +71,7 @@ export function openDm(
 
   const channelId = newId();
   const threadId = newId();
+  const locale = workspaceLocale(db, agentRow.workspaceId);
   db.transaction((tx) => {
     tx.insert(channel)
       .values({
@@ -86,7 +86,7 @@ export function openDm(
       .values({
         id: threadId,
         channelId,
-        title: "Conversation",
+        title: translate(locale, "chat:threads.dmTitle"),
         isMain: true,
         createdByMemberId: userMember.id,
         createdAt: new Date(),
@@ -173,10 +173,7 @@ export function listDms(db: Database, userId: string): Dm[] {
 
   return rows.map((row) => {
     if (!row.agentId) {
-      throw new AppError(
-        "MEMBER_INVALID",
-        "Un message privé n'a pas d'agent valide. Vérifiez la base de données.",
-      );
+      throw new AppError("MEMBER_INVALID", "chat:errors.dmAgentInvalid");
     }
     const threads = threadSummaries(db, row.channelId, row.userMemberId);
     return {

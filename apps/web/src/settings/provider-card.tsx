@@ -1,6 +1,8 @@
 import { type Provider, providerTestSchema } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
@@ -17,11 +19,13 @@ import {
 
 const cliName = { chatgpt: "Codex", claude: "Claude Code" } as const;
 
-/** « Connecté · ChatGPT Plus », as in the mockup. */
+/** "Connected · ChatGPT Plus", as in the mockup. */
 export function planLabel(preset: string, plan: string | null): string {
-  if (!plan) return "Connecté";
+  if (!plan) return i18n.t("settings:providerCard.connected");
   const name = plan.charAt(0).toUpperCase() + plan.slice(1);
-  return `Connecté · ${preset === "chatgpt" ? `ChatGPT ${name}` : name}`;
+  return i18n.t("settings:providerCard.connectedWithPlan", {
+    plan: preset === "chatgpt" ? `ChatGPT ${name}` : name,
+  });
 }
 
 /** A status pill: green when connected, as in the mockup. */
@@ -70,7 +74,10 @@ function Frame({
 function useRemove(workspaceId: string, provider: Provider) {
   const remove = useRemoveProvider(workspaceId, provider.id);
   return async (what: string) => {
-    const question = `Supprimer « ${providerBrand(provider.preset).label} » et ${what} ? Les agents qui l’utilisent ne répondront plus.`;
+    const question = i18n.t("settings:providerCard.removeConfirm", {
+      name: providerBrand(provider.preset).label,
+      what,
+    });
     if (window.confirm(question)) await remove.mutateAsync();
   };
 }
@@ -82,6 +89,7 @@ function ApiKeyCard({
   workspaceId: string;
   provider: Provider;
 }) {
+  const { t } = useTranslation("settings");
   const [message, setMessage] = useState<string>();
   const remove = useRemove(workspaceId, provider);
   const test = useMutation({
@@ -95,13 +103,18 @@ function ApiKeyCard({
         },
       ),
     onSuccess: (result) =>
-      setMessage(`${result.models.length} modèles disponibles.`),
+      setMessage(
+        t("providerCard.modelsAvailable", { count: result.models.length }),
+      ),
     onError: (failure) => setMessage(errorText(failure)),
   });
   return (
-    <Frame provider={provider} pill={<Pill ok>Connecté</Pill>}>
+    <Frame
+      provider={provider}
+      pill={<Pill ok>{t("providerCard.connected")}</Pill>}
+    >
       <p className="text-sm">
-        Clé API ·{" "}
+        {t("providerCard.apiKey")} ·{" "}
         <code className="break-all font-mono text-xs">
           {provider.apiKeyRef}
         </code>
@@ -115,17 +128,17 @@ function ApiKeyCard({
           disabled={test.isPending}
           onClick={() => test.mutate()}
         >
-          {test.isPending ? "Test…" : "Tester"}
+          {test.isPending ? t("providerCard.testing") : t("providerCard.test")}
         </Button>
         <Button
           variant="ghost"
           onClick={() =>
-            void remove("sa clé").catch((e: unknown) =>
+            void remove(t("providerCard.removeWhatKey")).catch((e: unknown) =>
               setMessage(errorText(e)),
             )
           }
         >
-          Supprimer
+          {t("providerCard.delete")}
         </Button>
       </div>
     </Frame>
@@ -139,6 +152,7 @@ function SubscriptionCard({
   workspaceId: string;
   provider: Provider;
 }) {
+  const { t } = useTranslation("settings");
   const status = useSubscriptionStatus(provider.id);
   const restart = useRestartChatgptLogin(workspaceId, provider.id);
   const logout = useLogoutChatgpt(workspaceId, provider.id);
@@ -150,16 +164,19 @@ function SubscriptionCard({
       <Pill ok>{planLabel(provider.preset, data.plan)}</Pill>
     ) : (
       <Pill ok={false}>
-        {data?.state === "pending" ? "En attente" : "Déconnecté"}
+        {data?.state === "pending"
+          ? t("providerCard.pending")
+          : t("providerCard.disconnected")}
       </Pill>
     );
   const failure = status.error ?? restart.error ?? logout.error;
+  const cli = chatgpt ? cliName.chatgpt : cliName.claude;
   return (
     <Frame provider={provider} pill={pill}>
       <p className="text-sm text-muted">
-        Abonnement via le CLI officiel{" "}
-        {chatgpt ? cliName.chatgpt : cliName.claude}
-        {data?.state === "connected" && data.email ? ` · ${data.email}` : ""}
+        {data?.state === "connected" && data.email
+          ? t("providerCard.viaCliEmail", { cli, email: data.email })
+          : t("providerCard.viaCli", { cli })}
       </p>
       {data?.state === "pending" ? <PendingLogin login={data.login} /> : null}
       {data?.state === "error" ? (
@@ -174,9 +191,7 @@ function SubscriptionCard({
           )}
         </div>
       ) : data?.state === "connected" ? (
-        <p className="text-xs text-muted">
-          Les jauges apparaîtront après le premier tour.
-        </p>
+        <p className="text-xs text-muted">{t("providerCard.quotasLater")}</p>
       ) : null}
       {failure ? (
         <p role="alert" className="text-sm text-danger">
@@ -187,31 +202,34 @@ function SubscriptionCard({
         {chatgpt &&
         (data?.state === "disconnected" || data?.state === "error") ? (
           <Button onClick={() => restart.mutate()} disabled={restart.isPending}>
-            Se connecter
+            {t("providerCard.connect")}
           </Button>
         ) : null}
         <Button variant="ghost" onClick={() => void status.refetch()}>
-          Actualiser
+          {t("providerCard.refresh")}
         </Button>
         {chatgpt && data?.state === "connected" ? (
           <Button
             variant="ghost"
             onClick={() =>
-              window.confirm("Se déconnecter de ChatGPT ?") && logout.mutate()
+              window.confirm(t("providerCard.logoutConfirm")) && logout.mutate()
             }
           >
-            Se déconnecter
+            {t("providerCard.logout")}
           </Button>
         ) : null}
-        <Button variant="ghost" onClick={() => void remove("sa connexion")}>
-          Supprimer
+        <Button
+          variant="ghost"
+          onClick={() => void remove(t("providerCard.removeWhatConnection"))}
+        >
+          {t("providerCard.delete")}
         </Button>
       </div>
     </Frame>
   );
 }
 
-/** One provider, as a card of the mockup's « Fournisseurs » page. */
+/** One provider, as a card of the mockup's "Providers" page. */
 export function ProviderCard({
   workspaceId,
   provider,

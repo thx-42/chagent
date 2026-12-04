@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
@@ -16,6 +17,7 @@ const rowClass =
   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
+  const { t } = useTranslation("rooms");
   return (
     <button
       type="button"
@@ -27,27 +29,30 @@ function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
       <span className="min-w-0 flex-1 truncate text-sm">
         {member.displayName}
       </span>
-      {member.kind === "agent" ? <Badge variant="agent">AGENT</Badge> : null}
+      {member.kind === "agent" ? (
+        <Badge variant="agent">{t("badge.agent")}</Badge>
+      ) : null}
     </button>
   );
 }
 
 /** An agent's row: a right click reaches it without opening its profile. */
 function AgentRow(props: Props & { agentId: string }) {
+  const { t } = useTranslation("rooms");
   const { member, agentId, workspaceId, onSelect } = props;
   const computer = useComputer(agentId).data;
   const navigate = useNavigate();
   const { error, sendDm } = useDmSender(workspaceId, () => undefined);
   const entries: MenuEntry[] = [
-    { label: "Message privé", onSelect: () => void sendDm(agentId) },
+    { label: t("memberRow.dm"), onSelect: () => void sendDm(agentId) },
     {
-      label: "Voir son écran",
+      label: t("memberRow.screen"),
       disabled: computer?.enabled !== true,
       onSelect: () => void sendDm(agentId, true),
     },
-    { label: "Voir le profil", onSelect: () => onSelect(member) },
+    { label: t("memberRow.profile"), onSelect: () => onSelect(member) },
     {
-      label: "Paramètres de l’agent",
+      label: t("memberRow.settings"),
       onSelect: () =>
         void navigate({ to: "/agents/$agentId", params: { agentId } }),
     },

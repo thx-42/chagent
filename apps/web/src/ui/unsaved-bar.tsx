@@ -1,11 +1,12 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "./button.tsx";
 
 /**
  * As on Discord: a bar slides up when something is not saved yet, with
- * « Réinitialiser » and « Enregistrer ». Leaving is refused while it shows:
+ * a reset and a save button. Leaving is refused while it shows:
  * the bar flashes instead. `stays` says which moves keep the draft.
  */
 export function UnsavedBar({
@@ -23,6 +24,7 @@ export function UnsavedBar({
   onSave: () => void;
   stays?: (next: { pathname: string; search: unknown }) => boolean;
 }) {
+  const { t } = useTranslation();
   const [nudges, setNudges] = useState(0);
   useBlocker({
     shouldBlockFn: ({ next }) => {
@@ -47,10 +49,7 @@ export function UnsavedBar({
         )}
       >
         <p className="flex-1 text-sm font-semibold">
-          {error ??
-            (nudged
-              ? "Attention, il reste des modifications non enregistrées !"
-              : "Tu as des modifications non enregistrées.")}
+          {error ?? t(nudged ? "unsaved.nudge" : "unsaved.notice")}
         </p>
         <Button
           variant="ghost"
@@ -58,10 +57,10 @@ export function UnsavedBar({
           onClick={onReset}
           disabled={saving}
         >
-          Réinitialiser
+          {t("unsaved.reset")}
         </Button>
         <Button onClick={onSave} disabled={saving}>
-          {saving ? "Enregistrement…" : "Enregistrer les modifications"}
+          {t(saving ? "unsaved.saving" : "unsaved.save")}
         </Button>
       </div>
     </div>

@@ -1,31 +1,44 @@
+import type { ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Card, CardTitle } from "../ui/card.tsx";
 
 const linkClass =
   "font-semibold text-accent underline-offset-4 hover:underline";
 
+function StepLink({ href, children }: { href: string; children?: ReactNode }) {
+  return (
+    <a href={href} className={linkClass}>
+      {children}
+    </a>
+  );
+}
+
 export function NextStepsCard() {
+  const { t } = useTranslation("settings");
   return (
     <Card className="flex flex-col gap-3 border-accent bg-accent-soft">
-      <CardTitle>Prochaines étapes</CardTitle>
+      <CardTitle>{t("nextSteps.title")}</CardTitle>
       <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
         <li>
-          <a href="#profil" className={linkClass}>
-            Ajouter une photo de profil
-          </a>{" "}
-          pour être reconnu dans les conversations.
+          <Trans
+            ns="settings"
+            i18nKey="nextSteps.photo"
+            components={{ link: <StepLink href="#profile" /> }}
+          />
         </li>
         <li>
-          <a href="#securite" className={linkClass}>
-            Ajouter une passkey
-          </a>{" "}
-          sur un autre appareil : si vous perdez un appareil ou votre mot de
-          passe, vous pourrez toujours vous connecter.
+          <Trans
+            ns="settings"
+            i18nKey="nextSteps.passkey"
+            components={{ link: <StepLink href="#security" /> }}
+          />
         </li>
         <li>
-          <strong>Installer sur l’écran d’accueil de l’iPhone :</strong> ouvrez
-          chagent dans Safari, touchez le bouton Partager, puis « Sur l’écran
-          d’accueil ». L’application s’ouvre alors en plein écran, comme une
-          application native.
+          <Trans
+            ns="settings"
+            i18nKey="nextSteps.install"
+            components={{ bold: <strong /> }}
+          />
         </li>
       </ul>
     </Card>

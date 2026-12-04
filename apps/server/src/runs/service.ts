@@ -3,6 +3,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
@@ -66,10 +68,7 @@ function assertStillThere(
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
   if (allowedIn(db, threadId, [agentMemberId]).length === 0) {
-    throw new AppError(
-      "RUN_NOT_RETRYABLE",
-      "Cet agent n’a plus accès à ce salon.",
-    );
+    throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }
 
@@ -102,7 +101,10 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
     }
     finishRun(deps.db, job, {
       status: "interrupted",
-      error: "La réponse a été interrompue par un redémarrage.",
+      error: translate(
+        workspaceLocale(deps.db, job.workspaceId),
+        "runs:errors.interruptedRestart",
+      ),
     });
   }
 }
@@ -143,10 +145,7 @@ export function createRunService(deps: RunServiceDeps) {
       const previous = jobOf(deps.db, runId);
       assertStillThere(deps.db, previous);
       if (queue.runningIn(previous.threadId) || previous.status === "done") {
-        throw new AppError(
-          "RUN_NOT_RETRYABLE",
-          "Cette réponse ne peut pas être relancée maintenant.",
-        );
+        throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.runNotRetryable");
       }
       return queue.start(previous.threadId, previous.agentMemberId);
     },

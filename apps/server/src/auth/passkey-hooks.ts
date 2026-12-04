@@ -1,3 +1,4 @@
+import { toLocale } from "@chagent/shared";
 import {
   APIError,
   createAuthMiddleware,
@@ -6,6 +7,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { passkey } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
 import { hasPassword } from "./password-account.ts";
 
 export function passkeyHooks(db: Database) {
@@ -27,8 +29,10 @@ export function passkeyHooks(db: Database) {
       if (owned.length <= 1 && !hasPassword(db, session.user.id)) {
         throw APIError.from("CONFLICT", {
           code: "LAST_PASSKEY",
-          message:
-            "C’est votre dernière passkey et vous n’avez pas de mot de passe. Ajoutez l’un ou l’autre avant de la révoquer.",
+          message: translate(
+            toLocale(ctx.headers?.get("accept-language")),
+            "auth:errors.lastPasskey",
+          ),
         });
       }
     }

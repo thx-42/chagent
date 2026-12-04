@@ -1,0 +1,28 @@
+{
+  "errors": {
+    "registrationChanged": "The sign-up details changed. Start the sign-up again.",
+    "registrationClosed": "Sign-up is closed. Contact the instance administrator.",
+    "handleTaken": "This handle is already taken. Choose another one.",
+    "invalidLink": "This link is no longer valid. Ask for a new one.",
+    "noAccount": "No account to recover. Use the setup link from the log.",
+    "roomWithoutThread": "A room has no conversation. Check the database.",
+    "memberWithoutIdentity": "A workspace member has neither a valid user nor a valid agent. Check the database.",
+    "mentionedAgentNotInRoom": "A mentioned agent has no access to this room. Add it in “Edit” or remove the mention.",
+    "notFound": "Resource not found.",
+    "codexUnavailable": "Codex is not available on this server.",
+    "chatgptExists": "A ChatGPT subscription already exists. Reconnect it from its card.",
+    "notASubscription": "This provider is not a subscription.",
+    "noSpawner": "No spawner is configured: run chagent with docker compose to give agents computers.",
+    "providerNotFound": "Provider not found.",
+    "providerExists": "A provider already has this name. Choose another one.",
+    "runNotFound": "Answer not found.",
+    "workspaceNotFound": "Workspace not found.",
+    "claudeExists": "A Claude subscription is already connected. Disconnect it first.",
+    "claudeTokenRefused": "Claude refuses this token. Run “claude setup-token” again.",
+    "askNewLink": "Ask for a new link.",
+    "invalidSkillName": "The skill name \"{{name}}\" is invalid. Use 2 to 64 characters: a lowercase letter, then lowercase letters, digits or hyphens.",
+    "invalidForm": "Check the form fields.",
+    "imageTooLarge": "The image is larger than 512 KB. Choose a smaller one.",
+    "fileTooLarge": "The file is larger than 20 MB. Send a smaller one."
+  }
+}

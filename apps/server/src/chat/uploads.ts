@@ -60,10 +60,7 @@ function cleanName(raw: string): string {
     .trim()
     .slice(0, 255);
   if (!name) {
-    throw new AppError(
-      "INVALID_REQUEST",
-      "Le fichier n’a pas de nom. Renomme-le puis envoie-le de nouveau.",
-    );
+    throw new AppError("INVALID_REQUEST", "chat:errors.fileNoName");
   }
   return name;
 }
@@ -83,10 +80,7 @@ export async function saveUpload(
   const sender = threadMember(db, input.userId, input.threadId);
   // A file outlives its thread: a temporary one takes none.
   if (threadPlace(db, input.threadId)?.thread.temporary) {
-    throw new AppError(
-      "MENTION_INVALID",
-      "Un fil temporaire ne prend pas de fichier.",
-    );
+    throw new AppError("MENTION_INVALID", "chat:errors.temporaryThreadFile");
   }
   const row: Row = {
     id: newId(),
@@ -137,10 +131,10 @@ export async function readUpload(
   input: { userId: string; id: string },
 ): Promise<{ file: Upload; bytes: Buffer }> {
   const row = db.select().from(upload).where(eq(upload.id, input.id)).get();
-  if (!row) throw new AppError("NOT_FOUND", "Fichier introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.fileNotFound");
   const reader = requireMember(db, input.userId, row.workspaceId);
   if (!readsFile(db, row, reader.id)) {
-    throw new AppError("NOT_FOUND", "Fichier introuvable.");
+    throw new AppError("NOT_FOUND", "chat:errors.fileNotFound");
   }
   return {
     file: summary(row),
@@ -164,10 +158,7 @@ export function checkUploads(
     .all()
     .filter((row) => readsFile(db, row, author.id));
   if (found.length !== unique.length) {
-    throw new AppError(
-      "MENTION_INVALID",
-      "Un fichier mentionné n’existe pas dans ce workspace. Choisis-le dans la liste proposée par #.",
-    );
+    throw new AppError("MENTION_INVALID", "chat:errors.fileMentionInvalid");
   }
 }
 

@@ -1,4 +1,4 @@
-import { oneLine, type Thread } from "@chagent/shared";
+import { type Locale, oneLine, type Thread } from "@chagent/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -11,6 +11,8 @@ import {
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { allowedIn, threadPlace } from "./access.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
@@ -23,7 +25,7 @@ const titleMax = 60;
 /** The message and where it sits, if the user belongs to its workspace. */
 function messageFor(db: Database, userId: string, messageId: string) {
   const row = db.select().from(message).where(eq(message.id, messageId)).get();
-  if (!row) throw new AppError("NOT_FOUND", "Message introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
   const member = threadMember(db, userId, row.threadId);
   return { row, member };
 }
@@ -31,17 +33,14 @@ function messageFor(db: Database, userId: string, messageId: string) {
 /** Nothing of a temporary thread may be copied into one that stays. */
 function assertKept(db: Database, threadId: string): void {
   if (threadPlace(db, threadId)?.thread.temporary) {
-    throw new AppError(
-      "FORBIDDEN",
-      "Un fil temporaire ne se prolonge pas : il disparaît quand tu le quittes.",
-    );
+    throw new AppError("FORBIDDEN", "chat:errors.temporaryThreadFork");
   }
 }
 
-function titleOf(body: string): string {
+function titleOf(body: string, locale: Locale): string {
   // No final punctuation: the title is read inside other sentences.
   const line = oneLine(body).replace(/[.…:;,]+$/, "");
-  if (line === "") return "Fil";
+  if (line === "") return translate(locale, "chat:threads.untitled");
   return line.length > titleMax ? `${line.slice(0, titleMax - 1)}…` : line;
 }
 
@@ -64,7 +63,7 @@ function insertThread(
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, sourceThreadId))
     .get();
-  if (!place) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  if (!place) throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   const id = newId();
   const createdAt = new Date();
   db.transaction((tx) => {
@@ -94,25 +93,34 @@ function insertThread(
   return { id, title: input.title, createdAt: createdAt.toISOString() };
 }
 
-const numbered = /^Nouveau fil (\d{1,9})$/;
+/** The number in a title made from this template, or 0. */
+function numberOf(title: string, prefix: string, suffix: string): number {
+  if (!title.startsWith(prefix) || !title.endsWith(suffix)) return 0;
+  const middle = title.slice(prefix.length, title.length - suffix.length);
+  return /^\d{1,9}$/.test(middle) ? Number(middle) : 0;
+}
 
-/** « Nouveau fil N », after the highest number of the channel. */
+/** "New thread N", after the highest number of the channel. */
 function nextTitle(db: Database, threadId: string): string {
-  const here = db
-    .select({ channelId: thread.channelId })
-    .from(thread)
-    .where(eq(thread.id, threadId))
-    .get();
+  const place = threadPlace(db, threadId);
+  const locale = workspaceLocale(db, place?.channel.workspaceId ?? "");
+  const marker = "\u0000";
+  const template = translate(locale, "chat:threads.newThreadTitle", {
+    number: marker,
+  });
+  const [prefix = "", suffix = ""] = template.split(marker);
   const titles = db
     .select({ title: thread.title })
     .from(thread)
-    .where(eq(thread.channelId, here?.channelId ?? ""))
+    .where(eq(thread.channelId, place?.channel.id ?? ""))
     .all();
   const highest = titles.reduce(
-    (max, row) => Math.max(max, Number(numbered.exec(row.title)?.[1] ?? 0)),
+    (max, row) => Math.max(max, numberOf(row.title, prefix, suffix)),
     0,
   );
-  return `Nouveau fil ${highest + 1}`;
+  return translate(locale, "chat:threads.newThreadTitle", {
+    number: highest + 1,
+  });
 }
 
 /** `/new`: an empty thread beside the conversation being read. */
@@ -139,7 +147,7 @@ export function openThread(
   assertKept(db, row.threadId);
   return insertThread(db, row.threadId, {
     memberId: member.id,
-    title: titleOf(row.bodyMd),
+    title: titleOf(row.bodyMd, workspaceLocale(db, member.workspaceId)),
     origin: { parentMessageId: row.id, forked: false },
   });
 }
@@ -156,10 +164,7 @@ export function forkMessage(
   const { row, member } = messageFor(db, input.userId, input.messageId);
   assertKept(db, row.threadId);
   if (row.authorMemberId !== member.id) {
-    throw new AppError(
-      "FORBIDDEN",
-      "Seuls vos propres messages se modifient ou se forkent.",
-    );
+    throw new AppError("FORBIDDEN", "chat:errors.ownMessagesOnly");
   }
   const bodyMd = input.bodyMd ?? row.bodyMd;
   const mentions = readMentions(row.mentions);
@@ -170,7 +175,7 @@ export function forkMessage(
   );
   const forked = insertThread(db, row.threadId, {
     memberId: member.id,
-    title: titleOf(bodyMd),
+    title: titleOf(bodyMd, workspaceLocale(db, member.workspaceId)),
     origin: { parentMessageId: row.id, forked: true },
   });
   const posted = postMessage(db, {
@@ -197,7 +202,10 @@ export function temporaryThread(
   const member = threadMember(db, userId, threadId);
   return insertThread(db, threadId, {
     memberId: member.id,
-    title: "Fil temporaire",
+    title: translate(
+      workspaceLocale(db, member.workspaceId),
+      "chat:threads.temporaryTitle",
+    ),
     temporary: true,
   });
 }
@@ -261,7 +269,9 @@ export async function deleteMessage(
 function subThread(db: Database, userId: string, threadId: string) {
   const member = threadMember(db, userId, threadId);
   const row = db.select().from(thread).where(eq(thread.id, threadId)).get();
-  if (!row || row.isMain) throw new AppError("NOT_FOUND", "Fil introuvable.");
+  if (!row || row.isMain) {
+    throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
+  }
   return { row, workspaceId: member.workspaceId };
 }
 

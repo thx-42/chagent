@@ -84,7 +84,7 @@ async function lastBodies(threadId: string, n: number) {
   return messages.slice(-n).map((m) => m.bodyMd);
 }
 
-test("@pixel répond dans le fil de moka, à la place de moka", async () => {
+test("@pixel answers in moka’s thread, instead of moka", async () => {
   const { threadId, memberOf } = await setUp();
   await say(threadId, {
     bodyMd: "@pixel tu en penses quoi ?",
@@ -96,7 +96,7 @@ test("@pixel répond dans le fil de moka, à la place de moka", async () => {
   ]);
 });
 
-test("deux agents nommés répondent l’un après l’autre, dans l’ordre", async () => {
+test("two named agents answer one after the other, in order", async () => {
   const { threadId, memberOf } = await setUp();
   await say(threadId, {
     bodyMd: "@pixel et @moka ?",
@@ -109,7 +109,7 @@ test("deux agents nommés répondent l’un après l’autre, dans l’ordre", a
   ]);
 });
 
-test("un membre d’ailleurs est refusé", async () => {
+test("a member from elsewhere is refused", async () => {
   const { threadId } = await setUp();
   const response = await say(threadId, {
     bodyMd: "@personne",

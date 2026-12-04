@@ -5,7 +5,7 @@ import type { RpcConnection } from "./rpc.ts";
 /** A device-code login the pool is following, or its last failure. */
 export type LoginState =
   | { state: "pending"; login: ChatgptLogin; loginId: string }
-  | { state: "error"; message: string };
+  | { state: "error"; message: string | null };
 
 type Link = {
   rpc: RpcConnection;
@@ -66,7 +66,8 @@ export function createLoginTracker(
     } else {
       states.set(providerId, {
         state: "error",
-        message: error ?? "Connexion refusée",
+        // Codex's own words, or none: the API words a refusal in the asker's language.
+        message: error,
       });
     }
     current.release();

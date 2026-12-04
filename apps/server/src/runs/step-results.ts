@@ -1,5 +1,7 @@
-import type { AgentAppearance } from "@chagent/shared";
+import type { AgentAppearance, Locale } from "@chagent/shared";
 import type { ModelMessage } from "ai";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -29,10 +31,8 @@ export function openCalls(steps: ModelMessage[]): Pending[] {
   );
 }
 
-export const secondCard =
-  "Une seule carte par message : celle-ci n’est pas affichée, une autre l’est déjà.";
-const cardShown = "La carte sera affichée sous ton message.";
-const cardRefused = "Carte refusée : appel mal formé ou outil non permis.";
+export const secondCard = (locale: Locale) =>
+  translate(locale, "runs:model.secondCard");
 
 /** The first valid card a run proposed: the one its message will carry. */
 export function firstCard(steps: ModelMessage[], agent: CardAgent) {
@@ -45,14 +45,23 @@ export function firstCard(steps: ModelMessage[], agent: CardAgent) {
   return undefined;
 }
 
-function cardResult(call: Pending, steps: ModelMessage[], agent: CardAgent) {
+function cardResult(
+  call: Pending,
+  steps: ModelMessage[],
+  agent: CardAgent,
+  locale: Locale,
+) {
   const kept = firstCard(steps, agent)?.callId;
-  if (kept === call.toolCallId) return cardShown;
+  if (kept === call.toolCallId)
+    return translate(locale, "runs:model.cardWillShow");
   // Nothing to fix once the message has its card.
-  if (kept !== undefined) return secondCard;
-  if (call.toolName !== "show_ui") return cardRefused;
+  if (kept !== undefined) return secondCard(locale);
+  if (call.toolName !== "show_ui")
+    return translate(locale, "runs:model.cardRefused");
   const shown = shownUi(call.input);
-  return "problem" in shown ? uiRefused(shown.problem) : cardRefused;
+  return "card" in shown
+    ? translate(locale, "runs:model.cardRefused")
+    : uiRefused(shown, locale);
 }
 
 /**
@@ -68,6 +77,7 @@ export async function ownResults(
 ): Promise<Map<string, string>> {
   const results = new Map<string, string>();
   const where = { ...deps, ...job };
+  const locale = workspaceLocale(deps.db, job.workspaceId);
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName, input } = call;
     if (toolName === "ask_user" || isComputerTool(toolName)) continue;
@@ -76,9 +86,12 @@ export async function ownResults(
     } else if (toolName === "use_skill") {
       results.set(toolCallId, await useSkill(where, input));
     } else if (isCardTool(toolName)) {
-      results.set(toolCallId, cardResult(call, steps, agent));
+      results.set(toolCallId, cardResult(call, steps, agent, locale));
     } else {
-      results.set(toolCallId, `Outil inconnu : ${toolName}.`);
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.unknownTool", { name: toolName }),
+      );
     }
   }
   return results;

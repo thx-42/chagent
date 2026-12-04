@@ -1,5 +1,6 @@
 import type { AgentSummary, Dm } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { UnreadBadge } from "./unread-badge.tsx";
 
@@ -39,14 +40,15 @@ export function UnreadStack({
 }: {
   entries: readonly UnreadAgentEntry[];
 }) {
+  const { t } = useTranslation("dms");
   if (entries.length === 0) return null;
   return (
     <ul
-      aria-label="Messages privés non lus"
+      aria-label={t("unreadStack.label")}
       className="flex flex-col items-center gap-2"
     >
       {entries.map((entry) => {
-        const label = `${entry.agent.name} · messages non lus`;
+        const label = t("unreadStack.agent", { name: entry.agent.name });
         return (
           <li key={entry.agent.id} className="relative">
             <Link

@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { MemberRow } from "./member-row.tsx";
 import { ProfileCard } from "./profile-card.tsx";
 
@@ -42,17 +43,24 @@ export function MembersList({
   workspaceId?: string;
 }) {
   const [selected, setSelected] = useState<SidebarMember>();
+  const { t } = useTranslation("rooms");
   const groups: readonly Group[] = [
-    { title: "Humains", members: members.filter((m) => m.kind === "human") },
-    { title: "Agents", members: members.filter((m) => m.kind === "agent") },
+    {
+      title: t("membersList.humans"),
+      members: members.filter((m) => m.kind === "human"),
+    },
+    {
+      title: t("membersList.agents"),
+      members: members.filter((m) => m.kind === "agent"),
+    },
   ];
   return (
     <div className="p-4">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        Membres
+        {t("membersList.title")}
       </h2>
       {members.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">Aucun membre pour l’instant.</p>
+        <p className="mt-3 text-sm text-muted">{t("membersList.empty")}</p>
       ) : (
         groups.map((group) => (
           <MemberGroup

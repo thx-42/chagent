@@ -1,6 +1,13 @@
-import type { AgentFile, SkillSummary } from "@chagent/shared";
+import {
+  type AgentFile,
+  type Locale,
+  type SkillSummary,
+  toLocale,
+} from "@chagent/shared";
 import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
   instructions,
   memberHandles,
@@ -14,33 +21,47 @@ import { openingLine } from "./tool-guide.ts";
 /** A run relaunched after a restart tells the agent what its actions gave. */
 export function interruptedNote(
   db: Database,
-  runId: string,
+  job: { runId: string; workspaceId: string },
 ): string | undefined {
-  const calls = runCalls(db, runId).filter((call) => call.resultText);
+  const calls = runCalls(db, job.runId).filter((call) => call.resultText);
   if (calls.length === 0) return undefined;
+  const locale = workspaceLocale(db, job.workspaceId);
   return [
-    "Ton tour a été interrompu par un redémarrage du serveur. Résultats de tes actions :",
-    ...calls.map((call) => `- ${call.summary} : ${call.resultText}`),
+    translate(locale, "runs:prompt.interrupted"),
+    ...calls.map((call) =>
+      translate(locale, "runs:prompt.callResult", {
+        summary: call.summary,
+        result: call.resultText ?? "",
+      }),
+    ),
   ].join("\n");
 }
 
 /** A lost session gets at most this much of the thread back (D-037). */
 export const summaryChars = 32_000;
 
-function asText(lines: TranscriptLine[]): string {
+function asText(lines: TranscriptLine[], locale: Locale): string {
   return lines
     .map((line) =>
-      line.role === "assistant" ? `Toi : ${line.content}` : line.content,
+      line.role === "assistant"
+        ? translate(locale, "runs:prompt.you", { content: line.content })
+        : line.content,
     )
     .join("\n\n");
 }
 
 /** What a new session reads first: the end of the thread before now. */
-function recap(earlier: TranscriptLine[]): string {
+function recap(earlier: TranscriptLine[], locale: Locale): string {
   if (earlier.length === 0) return "";
-  const text = asText(earlier);
+  const text = asText(earlier, locale);
   const kept = text.length > summaryChars ? text.slice(-summaryChars) : text;
-  return `Le fil jusqu’ici${kept.length < text.length ? " (fin seulement)" : ""} :\n\n${kept}\n\n---\n\n`;
+  const title = translate(locale, "runs:prompt.recap", {
+    partial:
+      kept.length < text.length
+        ? translate(locale, "runs:prompt.recapPartial")
+        : "",
+  });
+  return `${title}\n\n${kept}\n\n---\n\n`;
 }
 
 /**
@@ -68,7 +89,8 @@ export function cliPrompt(
 ): { instructions: string; text: string; seen: string | null } {
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
-  const lines = transcript(db, input, handles);
+  const locale = toLocale(context.workspace.locale);
+  const lines = transcript(db, input, handles, locale);
   const seen = input.seen;
   // A new session reads the thread up to the agent's last answer as a recap.
   const cut =
@@ -80,15 +102,19 @@ export function cliPrompt(
       (line) => line.role === "user" && (seen === null || line.id > seen),
     );
   const parts = [
-    recap(earlier),
+    recap(earlier, locale),
     fresh.map((line) => line.content).join("\n\n"),
     input.note ?? "",
-    input.answer ? `Réponse de l’humain à ta question : ${input.answer}` : "",
+    input.answer
+      ? translate(locale, "runs:prompt.answer", { answer: input.answer })
+      : "",
   ].filter(Boolean);
   let text = parts.join("\n\n");
   if (!text)
     text =
-      lines.length === 0 ? openingLine(input.file) : "(Reprends ta réponse.)";
+      lines.length === 0
+        ? openingLine(input.file, locale)
+        : translate(locale, "runs:prompt.resume");
   return {
     instructions: instructions(
       context,

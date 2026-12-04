@@ -39,8 +39,8 @@ export function openDatabase(filePath: string): {
     if (sqlite?.open) sqlite.close();
     throw new AppError(
       "DATABASE_OPEN_FAILED",
-      `Impossible d'ouvrir la base de données dans « ${filePath} ». Vérifiez que le dossier existe et qu'il est accessible en écriture.`,
-      { cause: error },
+      "common:errors.database.openFailed",
+      { cause: error, params: { filePath } },
     );
   }
 }

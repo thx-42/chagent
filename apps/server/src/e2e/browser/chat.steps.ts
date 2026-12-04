@@ -26,7 +26,7 @@ export async function stopsAnAnswer(world: World): Promise<void> {
   await write(page, "Parle longtemps.");
   await answered(page, "Début de réponse");
   await sees(page, "Minou est en train d’écrire…");
-  await shot(page, "05-en-train-d-ecrire");
+  await shot(page, "05-typing");
   await button(page, "Arrêter").click();
   await sees(page, "Réponse arrêtée.");
   fake.release();
@@ -69,7 +69,7 @@ async function leavesNothingBehind(world: World): Promise<void> {
   fake.queue({ chunks: ["Entre nous."] });
   await write(page, "Un secret.");
   await answered(page, "Entre nous.");
-  await shot(page, "05-quater-temporaire");
+  await shot(page, "05-quater-temporary");
   const erased = page.waitForResponse(
     (response) => response.request().method() === "DELETE",
   );
@@ -112,7 +112,7 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   await page
     .getByRole("complementary", { name: "Message d’origine" })
     .waitFor();
-  await shot(page, "05-ter-fil");
+  await shot(page, "05-ter-thread");
 
   await room(page).click();
   await write(page, "/new Courses de <samedi>");
@@ -148,7 +148,7 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
   fake.release();
   const unread = page.getByRole("link", { name: "Minou · messages non lus" });
   await unread.waitFor({ timeout: 40_000 });
-  await shot(page, "07-non-lu");
+  await shot(page, "07-unread");
   await unread.click();
   await answered(page, "Réponse pendant ton absence.");
   await gone(unread);
@@ -188,7 +188,7 @@ export async function recoversFromARestart(world: World): Promise<void> {
   await page
     .getByText("Réponse interrompue par un redémarrage.")
     .waitFor({ timeout: 30_000 });
-  await shot(page, "08-interrompu");
+  await shot(page, "08-interrupted");
   fake.queue({ chunks: ["Cette fois c’est fini."] });
   await button(page, "Relancer un tour").click();
   await answered(page, "Cette fois c’est fini.");

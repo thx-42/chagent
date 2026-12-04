@@ -57,7 +57,9 @@ async function answer(
   if (method === "applyPatchApproval" || method === "execCommandApproval") {
     return { decision: "denied" };
   }
-  throw new AppError("CODEX_UNSUPPORTED", `chagent ne gère pas « ${method} ».`);
+  throw new AppError("CODEX_UNSUPPORTED", "runs:errors.codexUnsupported", {
+    params: { method },
+  });
 }
 
 type Ended = z.infer<typeof completed>["turn"];
@@ -76,12 +78,7 @@ function follow(
   let unlisten: () => void = () => undefined;
   const ended = new Promise<Ended>((resolve, reject) => {
     void link.closed.then(() =>
-      reject(
-        new AppError(
-          "CODEX_STOPPED",
-          "Codex s’est arrêté pendant le tour. Relancez-le.",
-        ),
-      ),
+      reject(new AppError("CODEX_STOPPED", "runs:errors.codexStopped")),
     );
     unlisten = link.listen(threadId, {
       onRequest: (method, params) => answer(deps, turn, method, params),
@@ -117,7 +114,7 @@ function follow(
 
 /**
  * Runs one Codex turn: the text goes to the journal, our tools run through
- * the bridge, "Arrêter" interrupts it. Throws when the turn failed.
+ * the bridge, "Stop" interrupts it. Throws when the turn failed.
  */
 export async function runCodexTurn(
   deps: ExecuteDeps,
@@ -149,7 +146,7 @@ export async function runCodexTurn(
     );
     const stop = interrupt(started.turn.id);
     turn.signal.addEventListener("abort", stop, { once: true });
-    // "Arrêter" may come before Codex confirmed the turn.
+    // "Stop" may come before Codex confirmed the turn.
     if (turn.signal.aborted) stop();
     const ended = await following.ended.finally(() =>
       turn.signal.removeEventListener("abort", stop),

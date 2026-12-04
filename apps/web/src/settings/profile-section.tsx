@@ -1,12 +1,12 @@
 import { type Profile, profileSchema } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
 import { type ChangeEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { type ProfileDraft, ProfileFields } from "./profile-form.tsx";
 import { useProfileSaved } from "./profile-saved.ts";
@@ -39,6 +39,7 @@ function Avatar({
   busy: boolean;
   error: string | undefined;
 }) {
+  const { t } = useTranslation("settings");
   return (
     <div className="flex items-center gap-3">
       {profile.avatarUrl === null ? (
@@ -53,7 +54,7 @@ function Avatar({
       ) : (
         <img
           src={profile.avatarUrl}
-          alt={`Avatar de ${profile.displayName}`}
+          alt={t("profile.avatarAlt", { name: profile.displayName })}
           width={64}
           height={64}
           className="size-16 rounded-full border border-line object-cover"
@@ -61,7 +62,7 @@ function Avatar({
       )}
       <div className="flex flex-col gap-2">
         <label className="cursor-pointer text-sm font-semibold text-accent">
-          Choisir une photo
+          {t("profile.choosePhoto")}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -76,7 +77,7 @@ function Avatar({
         </label>
         {profile.avatarUrl === null ? null : (
           <Button variant="ghost" size="md" disabled={busy} onClick={onRemove}>
-            Retirer la photo
+            {t("profile.removePhoto")}
           </Button>
         )}
         {error === undefined ? null : (
@@ -90,6 +91,7 @@ function Avatar({
 }
 
 export function ProfileSection({ draft }: { draft: ProfileDraft }) {
+  const { t } = useTranslation("settings");
   const me = useMe();
   const { upload, remove } = useAvatar();
   const [notice, setNotice] = useState<string>();
@@ -117,7 +119,7 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardTitle>Profil</CardTitle>
+      <CardTitle>{t("profile.title")}</CardTitle>
       <Avatar
         profile={profile}
         busy={upload.isPending || remove.isPending}

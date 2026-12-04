@@ -49,7 +49,7 @@ function ensureRow(db: Database, agentMemberId: string) {
     .from(member)
     .where(eq(member.id, agentMemberId))
     .get();
-  if (!owner) throw new AppError("NOT_FOUND", "Agent introuvable.");
+  if (!owner) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   const row = {
     id: newId(),
     agentMemberId,
@@ -144,7 +144,7 @@ async function sweep(context: Context, now: number): Promise<void> {
     } catch (error) {
       context.logger?.warn(
         { err: error, computerId: row.id },
-        "Arrêt du computer en échec",
+        "Stopping the computer failed",
       );
     }
   }

@@ -17,7 +17,7 @@ function categoryFor(db: Database, userId: string, id: string): Row {
     .from(roomCategory)
     .where(eq(roomCategory.id, id))
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "Catégorie introuvable.");
+  if (!row) throw new AppError("NOT_FOUND", "chat:errors.categoryNotFound");
   requireMember(db, userId, row.workspaceId);
   return row;
 }
@@ -66,10 +66,7 @@ export function createRoomCategory(
       )
       .all();
     if (rooms.length !== new Set(input.roomIds).size) {
-      throw new AppError(
-        "NOT_FOUND",
-        "Un des salons choisis n'existe pas dans cet espace de travail. Actualisez la page et réessayez.",
-      );
+      throw new AppError("NOT_FOUND", "chat:errors.roomNotInWorkspace");
     }
     for (const room of rooms) {
       const place = nextPosition(db, workspaceId, id);

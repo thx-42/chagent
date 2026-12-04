@@ -5,8 +5,12 @@ chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute t�
 
 ## Langue
 
-- Identifiants, code, commentaires de code : **anglais**.
-- Doc, messages de commit, textes de l'interface : **français**.
+- Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
+  d’énumérations, titres de tests, journaux : **anglais**.
+- Doc et messages de commit : **français**.
+- Textes pour un humain ou un modèle (interface, erreurs, messages écrits dans le chat,
+  consignes) : **jamais en dur dans le code**, toujours dans les catalogues de traduction,
+  français d’abord puis chaque autre langue. Règles : `docs/i18n.md`.
 
 ## Règles non négociables
 

@@ -1,5 +1,7 @@
 import type { SidebarMember, Upload } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n/i18n.ts";
 import { useSkills } from "../settings/skill-queries.ts";
 import {
   applyToken,
@@ -33,8 +35,12 @@ function itemsFor(
   const { query } = trigger;
   if (trigger.char === "/") {
     return commands
-      .filter((command) => command.name.startsWith(query.toLowerCase()))
-      .map((c) => ({ key: c.name, token: `/${c.name}`, hint: c.hint }));
+      .filter((command) => command.startsWith(query.toLowerCase()))
+      .map((name) => ({
+        key: name,
+        token: `/${name}`,
+        hint: i18n.t(`chat:commands.${name}`),
+      }));
   }
   if (trigger.char === "@") {
     return source.members
@@ -42,7 +48,9 @@ function itemsFor(
       .map((m) => {
         const token = `@${m.handle}`;
         const hint =
-          m.kind === "agent" ? `${m.displayName} · agent` : m.displayName;
+          m.kind === "agent"
+            ? i18n.t("chat:mention.agentHint", { name: m.displayName })
+            : m.displayName;
         return {
           key: m.id,
           token,
@@ -137,10 +145,11 @@ function MentionList({
   active: number;
   onChoose: (item: Item) => void;
 }) {
+  const { t } = useTranslation("chat");
   return (
     <div
       role="listbox"
-      aria-label="Suggestions"
+      aria-label={t("mention.suggestions")}
       className="absolute bottom-full left-0 z-20 mb-1 max-h-72 w-full max-w-md overflow-y-auto rounded-sm border border-line bg-surface py-1 shadow-[var(--shadow-soft)]"
     >
       {items.map((item, index) => (

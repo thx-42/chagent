@@ -53,7 +53,7 @@ async function agentInThread() {
   return created;
 }
 
-test("les chiffres du fil et la consommation de l’agent", async () => {
+test("the thread figures and the agent usage", async () => {
   const created = await agentInThread();
   await server.browser.post(`/api/threads/${created.threadId}/messages`, {
     bodyMd: "Bonjour",

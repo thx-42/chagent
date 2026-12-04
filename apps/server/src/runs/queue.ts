@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
 import { channel, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -11,10 +13,16 @@ import { resumeRun } from "./pause.ts";
 
 type Active = { job: Job; controller: AbortController; done: Promise<void> };
 
-function failure(registry: SecretRegistry, error: unknown): string {
-  if (error instanceof AppError) return error.message;
+function failure(
+  registry: SecretRegistry,
+  error: unknown,
+  locale: ReturnType<typeof workspaceLocale>,
+): string {
+  if (error instanceof AppError) return error.messageIn(locale);
   const detail = error instanceof Error ? error.message : String(error);
-  return registry.mask(`Le modèle n’a pas répondu : ${detail.slice(0, 500)}`);
+  return translate(locale, "runs:errors.modelFailed", {
+    detail: registry.mask(detail.slice(0, 500)),
+  });
 }
 
 async function drive(
@@ -36,8 +44,15 @@ async function drive(
     if (signal.aborted) {
       outcome = { status: "cancelled" };
     } else {
-      deps.logger?.warn({ err: error, runId: job.runId }, "Réponse en échec");
-      outcome = { status: "error", error: failure(deps.registry, error) };
+      deps.logger?.warn({ err: error, runId: job.runId }, "Response failed");
+      outcome = {
+        status: "error",
+        error: failure(
+          deps.registry,
+          error,
+          workspaceLocale(deps.db, job.workspaceId),
+        ),
+      };
     }
   }
   finishRun(deps.db, job, outcome);
@@ -100,7 +115,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     const done = Promise.resolve()
       .then(() => drive(deps, execution, job, controller.signal, answer))
       .catch((error: unknown) => {
-        deps.logger?.error({ err: error, runId: job.runId }, "Run non clos");
+        deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
       })
       .finally(() => {
         active.delete(threadId);

@@ -1,0 +1,243 @@
+{
+  "appearance": {
+    "title": "Apparence",
+    "theme": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "themeHint": "« Système » suit le réglage clair ou sombre de l’appareil.",
+    "language": "Langue"
+  },
+  "account": {
+    "title": "Mon compte"
+  },
+  "profile": {
+    "title": "Profil",
+    "name": "Pseudo",
+    "handle": "Handle",
+    "description": "Description",
+    "descriptionPlaceholder": "Une ligne sur toi, montrée sur ton profil",
+    "avatarAlt": "Avatar de {{name}}",
+    "choosePhoto": "Choisir une photo",
+    "removePhoto": "Retirer la photo",
+    "hints": {
+      "unchanged": "Ton identifiant pour les @mentions.",
+      "invalid": "Minuscules, chiffres ou tirets bas, commence par une lettre (2 à 32).",
+      "taken": "@{{handle}} est déjà pris.",
+      "changed": "Les anciens messages qui te mentionnent gardent l’ancien @."
+    },
+    "invalid": "Vérifie le pseudo et le handle avant d’enregistrer."
+  },
+  "cat": {
+    "title": "Mon chat",
+    "hint": "Ton chat s’affiche partout où tu apparais.",
+    "photoHint": "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."
+  },
+  "nextSteps": {
+    "title": "Prochaines étapes",
+    "photo": "<link>Ajouter une photo de profil</link> pour être reconnu dans les conversations.",
+    "passkey": "<link>Ajouter une passkey</link> sur un autre appareil : si vous perdez un appareil ou votre mot de passe, vous pourrez toujours vous connecter.",
+    "install": "<bold>Installer sur l’écran d’accueil de l’iPhone :</bold> ouvrez chagent dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre alors en plein écran, comme une application native."
+  },
+  "sections": {
+    "profile": "Profil",
+    "security": "Sécurité",
+    "appearance": "Apparence",
+    "chat": "Mon chat",
+    "providers": "Fournisseurs",
+    "skills": "Skills"
+  },
+  "groups": {
+    "account": "Mon compte",
+    "workspace": "Workspace"
+  },
+  "screen": {
+    "navLabel": "Paramètres",
+    "title": "Paramètres",
+    "closeLabel": "Fermer les paramètres",
+    "closeTitle": "Fermer (Échap)"
+  },
+  "avatar": {
+    "cropFailed": "Le recadrage de l’image a échoué.",
+    "prepareFailed": "Le navigateur n’a pas pu préparer l’image."
+  },
+  "security": {
+    "title": "Sécurité",
+    "signOut": "Se déconnecter",
+    "signOutFailed": "La déconnexion a échoué.",
+    "passkeys": {
+      "title": "Passkeys",
+      "loadFailed": "Les passkeys n’ont pas pu être chargées.",
+      "createFailed": "La création de la passkey a échoué. Réessayez.",
+      "deleteFailed": "La passkey n’a pas pu être supprimée.",
+      "defaultName": "Passkey",
+      "name": "Passkey {{date}}",
+      "remove": "Supprimer",
+      "creating": "Création…",
+      "add": "Ajouter une passkey"
+    },
+    "sessions": {
+      "title": "Sessions ouvertes",
+      "loadFailed": "Les sessions n’ont pas pu être chargées.",
+      "revokeFailed": "La session n’a pas pu être fermée. Réessayez.",
+      "current": "cette session",
+      "close": "Fermer"
+    }
+  },
+  "password": {
+    "title": "Mot de passe",
+    "hint": {
+      "existing": "Vous pouvez vous connecter avec votre @handle et ce mot de passe.",
+      "optional": "Facultatif : la passkey suffit. Un mot de passe sert sur un appareil sans passkey."
+    },
+    "current": "Mot de passe actuel",
+    "changed": "Mot de passe changé. Les autres sessions sont fermées.",
+    "added": "Mot de passe ajouté.",
+    "change": "Changer le mot de passe",
+    "add": "Ajouter un mot de passe",
+    "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
+    "saveFailed": "Le mot de passe n’a pas été enregistré.",
+    "changeFailed": "Le mot de passe n’a pas été changé."
+  },
+  "twoFactor": {
+    "title": "Double authentification (TOTP)",
+    "enabled": "activée",
+    "hint": {
+      "existing": "Après le mot de passe, un code à six chiffres de votre téléphone. Les passkeys n’en ont pas besoin.",
+      "needsPassword": "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."
+    },
+    "disable": "Désactiver la double authentification",
+    "enable": "Configurer la double authentification",
+    "enroll": {
+      "stepScan": "1. Scannez ce code avec votre application d’authentification (Aegis, 2FAS, Google Authenticator, 1Password…).",
+      "qrAlt": "QR code de la double authentification",
+      "secretHint": "Sans appareil photo, saisissez la clé : <code>{{secret}}</code>",
+      "stepBackup": "2. Gardez ces codes de secours en lieu sûr : chacun ouvre une connexion une fois si vous perdez votre téléphone.",
+      "stepCode": "3. Code affiché par l’application",
+      "verifying": "Vérification…",
+      "submit": "Activer",
+      "codeRejected": "Code refusé. Réessayez."
+    },
+    "gate": {
+      "password": "Mot de passe",
+      "enableFailed": "Activation refusée.",
+      "disableFailed": "Désactivation refusée."
+    }
+  },
+  "session": {
+    "label": "{{browser}} sur {{device}}",
+    "unknown": "Appareil inconnu"
+  },
+  "error": {
+    "generic": "Une erreur est survenue. Réessayez dans un instant."
+  },
+  "addProvider": {
+    "title": "Ajouter un fournisseur",
+    "close": "Fermer",
+    "addKey": "Ajouter une clé API",
+    "kinds": {
+      "key": {
+        "title": "Clé API",
+        "hint": "OpenCode Go, DeepSeek, compatible OpenAI"
+      },
+      "chatgpt": {
+        "title": "Codex",
+        "hint": "Sur ton forfait ChatGPT"
+      },
+      "claude": {
+        "title": "Claude",
+        "hint": "Pro ou Max, par un jeton"
+      }
+    },
+    "codex": {
+      "hint": "chagent te donne un code à saisir chez OpenAI ; sa carte apparaît ensuite ici.",
+      "connecting": "Connexion…",
+      "connect": "Se connecter"
+    }
+  },
+  "providerCard": {
+    "apiKey": "Clé API",
+    "connected": "Connecté",
+    "connectedWithPlan": "Connecté · {{plan}}",
+    "pending": "En attente",
+    "disconnected": "Déconnecté",
+    "viaCli": "Abonnement via le CLI officiel {{cli}}",
+    "viaCliEmail": "Abonnement via le CLI officiel {{cli}} · {{email}}",
+    "quotasLater": "Les jauges apparaîtront après le premier tour.",
+    "connect": "Se connecter",
+    "refresh": "Actualiser",
+    "logout": "Se déconnecter",
+    "logoutConfirm": "Se déconnecter de ChatGPT ?",
+    "delete": "Supprimer",
+    "removeConfirm": "Supprimer « {{name}} » et {{what}} ? Les agents qui l’utilisent ne répondront plus.",
+    "removeWhatKey": "sa clé",
+    "removeWhatConnection": "sa connexion",
+    "test": "Tester",
+    "testing": "Test…",
+    "modelsAvailable_one": "{{count}} modèle disponible.",
+    "modelsAvailable_many": "{{count}} modèles disponibles.",
+    "modelsAvailable_other": "{{count}} modèles disponibles."
+  },
+  "providersPage": {
+    "title": "Fournisseurs",
+    "titleNamed": "Fournisseurs · {{name}}",
+    "add": "+ Ajouter",
+    "empty": "Aucun fournisseur : « + Ajouter » pour commencer."
+  },
+  "quotaBar": {
+    "session": "Session 5 h",
+    "week": "Semaine",
+    "resetToday": "Réinitialisation aujourd’hui à {{time}}",
+    "resetTomorrow": "Réinitialisation demain à {{time}}",
+    "resetWeekday": "Réinitialisation {{weekday}} à {{time}}",
+    "resetDate": "Réinitialisation le {{date}} à {{time}}",
+    "percent": "{{value}} %"
+  },
+  "pendingLogin": {
+    "stepOpen": "1. Ouvre <link>{{url}}</link> sur n’importe quel appareil.",
+    "stepCode": "2. Connecte-toi, puis saisis ce code :",
+    "copied": "Code copié.",
+    "copy": "Copier le code",
+    "openPage": "Ouvrir la page",
+    "waiting": "En attente de ta connexion chez OpenAI…",
+    "privacy": "chagent ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire."
+  },
+  "claudeSetup": {
+    "warningTitle": "À savoir",
+    "warningBody": "Anthropic réserve l’abonnement à ses propres applications : utilisé ici, ton compte peut être suspendu. Pour des agents partagés avec d’autres, préfère une clé API.",
+    "stepTerminal": "1. Sur ton Mac, dans un terminal où Claude Code est installé :",
+    "stepToken": "2. Connecte-toi dans la page qui s’ouvre, puis colle ici le jeton affiché (valable un an) :",
+    "tokenLabel": "Jeton Claude",
+    "tokenPlaceholder": "sk-ant-oat01-…",
+    "verifying": "Vérification…",
+    "verify": "Vérifier et enregistrer"
+  },
+  "subscriptionQueries": {
+    "noChatgptToRestart": "Aucun abonnement ChatGPT à relancer.",
+    "noChatgptToLogout": "Aucun abonnement ChatGPT à déconnecter."
+  },
+  "skillEditor": {
+    "nameHint": "Minuscules, chiffres et tirets ; commence par une lettre.",
+    "name": "Nom",
+    "namePlaceholder": "resume-reunion",
+    "description": "Description",
+    "descriptionPlaceholder": "Ce que la skill apprend aux agents",
+    "body": "Corps",
+    "bodyPlaceholder": "Le Markdown de la skill",
+    "new": "Nouvelle skill",
+    "edit": "Modifier « {{name}} »",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "invalid": "Vérifie le nom et la description avant d’enregistrer.",
+    "deleteConfirm": "Supprimer la skill « {{name}} » ?"
+  },
+  "skillsPage": {
+    "title": "Skills",
+    "titleNamed": "Skills · {{name}}",
+    "new": "+ Nouvelle skill",
+    "empty": "Aucune skill. Une skill apprend une façon de faire à tous les agents du workspace ; on l’impose dans un message avec $nom."
+  }
+}

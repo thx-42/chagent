@@ -5,6 +5,7 @@ import {
 } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { defaultAppearance } from "../avatar/cat.ts";
 import { CatStudio } from "../avatar/cat-studio.tsx";
 import { api } from "../lib/api.ts";
@@ -28,6 +29,7 @@ function useSaveCat() {
 }
 
 function Studio({ profile }: { profile: Profile }) {
+  const { t } = useTranslation("settings");
   const saved =
     profile.appearance ?? defaultAppearance(profile.handle, "human");
   const [draft, setDraft] = useState(saved);
@@ -36,11 +38,9 @@ function Studio({ profile }: { profile: Profile }) {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div>
-        <h2 className="text-xl font-semibold">Mon chat</h2>
+        <h2 className="text-xl font-semibold">{t("cat.title")}</h2>
         <p className="text-sm text-muted">
-          {profile.avatarUrl === null
-            ? "Ton chat s’affiche partout où tu apparais."
-            : "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."}
+          {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
         </p>
       </div>
       <CatStudio
@@ -65,8 +65,9 @@ function Studio({ profile }: { profile: Profile }) {
 
 /** One's own cat, on a whole page: every choice at once (as Teo asked). */
 export function CatPage() {
+  const { t } = useTranslation(["settings", "common"]);
   const profile = useMe().data?.user;
   if (profile === undefined)
-    return <p className="text-sm text-muted">Chargement…</p>;
+    return <p className="text-sm text-muted">{t("common:loading")}</p>;
   return <Studio key={profile.id} profile={profile} />;
 }

@@ -1,6 +1,7 @@
 import { z } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type AuthFailure, authMessage } from "../auth/auth-messages.ts";
 import { authClient } from "../auth/client.ts";
 import {
@@ -8,6 +9,7 @@ import {
   NewPasswordFields,
   PasswordInput,
 } from "../auth/password-fields.tsx";
+import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
@@ -24,7 +26,10 @@ async function loadSecurityState() {
     authClient.getSession(),
   ]);
   if (accounts.error) {
-    throw authError(accounts.error, "L’état du compte n’a pas pu être chargé.");
+    throw authError(
+      accounts.error,
+      i18n.t("settings:password.accountLoadFailed"),
+    );
   }
   return {
     hasPassword: accounts.data.some((item) => item.providerId === "credential"),
@@ -48,7 +53,7 @@ async function savePassword(input: {
       return;
     } catch (error) {
       if (error instanceof ApiError) {
-        throw authError(error, "Le mot de passe n’a pas été enregistré.");
+        throw authError(error, i18n.t("settings:password.saveFailed"));
       }
       throw error;
     }
@@ -59,11 +64,12 @@ async function savePassword(input: {
     revokeOtherSessions: true,
   });
   if (result.error) {
-    throw authError(result.error, "Le mot de passe n’a pas été changé.");
+    throw authError(result.error, i18n.t("settings:password.changeFailed"));
   }
 }
 
 export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
@@ -88,9 +94,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
       setCurrent("");
       setPassword("");
       setConfirmation("");
-      const text = hasPassword
-        ? "Mot de passe changé. Les autres sessions sont fermées."
-        : "Mot de passe ajouté.";
+      const text = hasPassword ? t("password.changed") : t("password.added");
       setMessage({ ok: true, text });
     } catch (failure) {
       setMessage({ ok: false, text: errorText(failure) });
@@ -99,16 +103,16 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">Mot de passe</h3>
+      <h3 className="text-sm font-semibold">{t("password.title")}</h3>
       <p className="text-xs text-muted">
         {hasPassword
-          ? "Vous pouvez vous connecter avec votre @handle et ce mot de passe."
-          : "Facultatif : la passkey suffit. Un mot de passe sert sur un appareil sans passkey."}
+          ? t("password.hint.existing")
+          : t("password.hint.optional")}
       </p>
       {hasPassword ? (
         <PasswordInput
           id="settings-current-password"
-          label="Mot de passe actuel"
+          label={t("password.current")}
           value={current}
           onChange={setCurrent}
           autoComplete="current-password"
@@ -130,7 +134,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
         </p>
       )}
       <Button type="submit" variant="secondary" disabled={save.isPending}>
-        {hasPassword ? "Changer le mot de passe" : "Ajouter un mot de passe"}
+        {hasPassword ? t("password.change") : t("password.add")}
       </Button>
     </form>
   );

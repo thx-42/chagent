@@ -1,4 +1,5 @@
 import type { SidebarMember } from "@chagent/shared";
+import { useTranslation } from "react-i18next";
 
 /** Who is in a room: everyone, or the ticked members. */
 export type Access = { restricted: boolean; ids: readonly string[] };
@@ -35,6 +36,7 @@ export function AccessFields({
   access: Access;
   onChange: (access: Access) => void;
 }) {
+  const { t } = useTranslation("rooms");
   const toggle = (id: string) =>
     onChange({
       ...access,
@@ -52,7 +54,7 @@ export function AccessFields({
             onChange({ ...access, restricted: !access.restricted })
           }
         />
-        Salon privé : choisir qui y a accès
+        {t("accessFields.private")}
       </label>
       {access.restricted
         ? members.map((member) => (
@@ -70,7 +72,7 @@ export function AccessFields({
               />
               {member.displayName}
               <span className="text-xs text-muted">
-                {member.kind === "agent" ? "agent" : "humain"}
+                {t(`accessFields.kind.${member.kind}`)}
               </span>
             </label>
           ))

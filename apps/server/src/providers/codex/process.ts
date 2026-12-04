@@ -76,10 +76,7 @@ export async function startAppServer(options: {
   });
   const pid = child.pid;
   if (pid === undefined || !child.stdin || !child.stdout || !child.stderr) {
-    throw new AppError(
-      "CODEX_START_FAILED",
-      "Le processus Codex n’a pas démarré avec ses flux standards. Vérifiez que @openai/codex est bien installé.",
-    );
+    throw new AppError("CODEX_START_FAILED", "providers:errors.codexNoStdio");
   }
   logStderr(child.stderr, options.logger);
   const rpc = createRpcConnection(
@@ -131,16 +128,13 @@ function watchExit(
   return new Promise((resolve) => {
     child.once("exit", (code, signal) => {
       if (code !== null && code !== 0) {
-        logger.warn(
-          { code, signal },
-          "codex app-server s’est arrêté avec une erreur",
-        );
+        logger.warn({ code, signal }, "codex app-server exited with an error");
       }
       rpc.close();
       resolve();
     });
     child.once("error", (cause) => {
-      logger.warn({ err: cause }, "codex app-server n’a pas pu démarrer");
+      logger.warn({ err: cause }, "codex app-server failed to start");
       rpc.close();
       resolve();
     });
@@ -188,12 +182,12 @@ function killGroup(pid: number, signal: NodeJS.Signals, logger: Logger): void {
     process.kill(-pid, signal);
   } catch (cause) {
     if (isNoSuchProcess(cause)) {
-      logger.debug({ pid, signal }, "groupe Codex déjà terminé");
+      logger.debug({ pid, signal }, "codex process group already gone");
       return;
     }
     logger.warn(
       { err: cause, pid, signal },
-      "échec de l’arrêt du groupe Codex",
+      "failed to stop the codex process group",
     );
   }
 }

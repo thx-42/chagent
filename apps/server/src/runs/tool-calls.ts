@@ -1,10 +1,14 @@
 import type { ToolCall } from "@chagent/shared";
+import { defaultLocale } from "@chagent/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { toolCall } from "../db/schema.ts";
+import { run, toolCall } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Verdict } from "../permissions/authorize.ts";
 import type { ComputerToolName, ToolOutcome } from "./computer-tools.ts";
+import { threadContext } from "./prompt.ts";
 
 type Row = typeof toolCall.$inferSelect;
 
@@ -14,8 +18,9 @@ const statusOf = {
   deny: "denied",
 } as const satisfies Record<Verdict, Row["status"]>;
 
-export const refusedByRule =
-  "Refusé : tes permissions ne te le permettent pas. Ne réessaie pas ; explique à l’humain ce qu’il faudrait.";
+function localeOf(db: Database, threadId: string) {
+  return workspaceLocale(db, threadContext(db, threadId).workspace.id);
+}
 
 /** Records a call with authorize()'s verdict: the decision journal. */
 export function recordCall(
@@ -42,7 +47,9 @@ export function recordCall(
     verdict: input.verdict,
     status: statusOf[input.verdict],
     decidedBy: null,
-    resultText: denied ? refusedByRule : null,
+    resultText: denied
+      ? translate(localeOf(db, input.threadId), "runs:model.refusedByRule")
+      : null,
     displayText: null,
     exitCode: null,
     startedAt: new Date(),
@@ -87,9 +94,11 @@ export function decideCall(
   input: { id: string; allow: boolean; userId: string; reason?: string },
 ): boolean {
   const reason = input.reason?.trim();
+  const row = callOf(db, input.id);
+  const locale = row ? localeOf(db, row.threadId) : defaultLocale;
   const refusal = reason
-    ? `Refusé par l’humain : ${reason}`
-    : "Refusé par l’humain. Demande-lui ce qu’il préfère.";
+    ? translate(locale, "runs:model.refusedByHumanReason", { reason })
+    : translate(locale, "runs:model.refusedByHuman");
   const changed = db
     .update(toolCall)
     .set({
@@ -134,11 +143,20 @@ export function callsByModelId(
 
 /** At startup: a call cut short by a restart did not finish. */
 export function interruptCalls(db: Database, runId: string): void {
+  const row = db
+    .select({ threadId: run.threadId })
+    .from(run)
+    .where(eq(run.id, runId))
+    .get();
+  const text = translate(
+    row ? localeOf(db, row.threadId) : defaultLocale,
+    "runs:model.interruptedByRestart",
+  );
   db.update(toolCall)
     .set({
       status: "error",
-      resultText: "Interrompu par un redémarrage du serveur.",
-      displayText: "Interrompu par un redémarrage du serveur.",
+      resultText: text,
+      displayText: text,
       endedAt: new Date(),
     })
     .where(and(eq(toolCall.runId, runId), eq(toolCall.status, "running")))

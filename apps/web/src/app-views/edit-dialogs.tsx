@@ -1,6 +1,7 @@
 import type { Sidebar, SidebarRoom } from "@chagent/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type Access,
   AccessFields,
@@ -20,23 +21,20 @@ import { SelectField } from "./room-fields.tsx";
 type Props = { workspaceId: string; target: Target; onClose: () => void };
 
 export function RenameDialog({ workspaceId, target, onClose }: Props) {
+  const { t } = useTranslation("rooms");
   const [name, setName] = useState(target.name);
   const mutation = useSidebarMutation(workspaceId, onClose);
-  const title = {
-    room: "Renommer le salon",
-    category: "Renommer la catégorie",
-    thread: "Renommer le fil",
-  }[target.type];
+  const title = t(`rename.title.${target.type}`);
   return (
     <FormDialog
       title={title}
-      submitLabel="Renommer"
+      submitLabel={t("rename.submit")}
       canSubmit={name.trim() !== ""}
       state={mutation}
       onClose={onClose}
       onSubmit={() => mutation.mutate(() => rename(target, name))}
     >
-      <NameField label="Nouveau nom" value={name} onChange={setName} />
+      <NameField label={t("rename.name")} value={name} onChange={setName} />
     </FormDialog>
   );
 }
@@ -53,6 +51,7 @@ export function EditRoomDialog({
   room: SidebarRoom;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("rooms");
   const [name, setName] = useState(room.name ?? "");
   const [description, setDescription] = useState(room.description);
   const [access, setAccess] = useState<Access>({
@@ -74,17 +73,17 @@ export function EditRoomDialog({
     });
   return (
     <FormDialog
-      title="Modifier le salon"
-      submitLabel="Enregistrer"
+      title={t("editRoom.title")}
+      submitLabel={t("editRoom.submit")}
       canSubmit={name.trim() !== "" && agent !== ""}
       state={mutation}
       onClose={onClose}
       onSubmit={() => mutation.mutate(edit)}
     >
-      <NameField label="Nom du salon" value={name} onChange={setName} />
+      <NameField label={t("editRoom.name")} value={name} onChange={setName} />
       <textarea
-        aria-label="Description"
-        placeholder="Description (facultative)"
+        aria-label={t("editRoom.description")}
+        placeholder={t("editRoom.descriptionPlaceholder")}
         value={description}
         onChange={(event) => setDescription(event.target.value)}
         maxLength={300}
@@ -92,7 +91,7 @@ export function EditRoomDialog({
         className={`${fieldClass} py-2`}
       />
       <SelectField
-        label="Agent qui y répond"
+        label={t("editRoom.agent")}
         value={agent}
         onChange={setAgent}
         options={agents.map((m) => ({ value: m.id, label: m.displayName }))}
@@ -102,13 +101,8 @@ export function EditRoomDialog({
   );
 }
 
-const warnings = {
-  thread: "Tous ses messages sont supprimés définitivement.",
-  room: "Ses fils et tous leurs messages sont supprimés définitivement. Les réponses en cours sont arrêtées.",
-  category: "Ses salons sont conservés et reviennent hors catégorie.",
-};
-
 export function DeleteDialog(props: Props & { sidebar: Sidebar }) {
+  const { t } = useTranslation("rooms");
   const { workspaceId, target, sidebar, onClose } = props;
   const { threadId } = useParams({ strict: false });
   const navigate = useNavigate();
@@ -132,21 +126,16 @@ export function DeleteDialog(props: Props & { sidebar: Sidebar }) {
       params: { workspaceId, threadId: reading.mainThreadId },
     });
   });
-  const what = {
-    room: "le salon",
-    category: "la catégorie",
-    thread: "le fil",
-  }[target.type];
   return (
     <FormDialog
-      title={`Supprimer ${what} « ${target.name} » ?`}
-      submitLabel="Supprimer"
+      title={t(`delete.title.${target.type}`, { name: target.name })}
+      submitLabel={t("delete.submit")}
       danger
       state={mutation}
       onClose={onClose}
       onSubmit={() => mutation.mutate(() => remove(target))}
     >
-      <p className="text-sm text-muted">{warnings[target.type]}</p>
+      <p className="text-sm text-muted">{t(`delete.warning.${target.type}`)}</p>
     </FormDialog>
   );
 }

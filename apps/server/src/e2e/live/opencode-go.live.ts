@@ -22,7 +22,7 @@ beforeAll(async () => {
 });
 afterAll(() => closeLive(live));
 
-test("la clé est acceptée et les modèles sont listés", () => {
+test("the key is accepted and the models are listed", () => {
   expect(live.models).toContain(model);
 });
 
@@ -46,7 +46,7 @@ test("un fil garde son contexte, un autre ne le voit pas", async () => {
   );
 });
 
-test("la réponse arrive par morceaux et s’arrête sur demande", async () => {
+test("the answer streams in chunks and stops on request", async () => {
   const thread = await newThread(live, "Long");
   await say(
     live.browser,
@@ -72,7 +72,7 @@ test("la réponse arrive par morceaux et s’arrête sur demande", async () => {
   expect(kept).not.toContain("quatre cents");
 });
 
-test("modifier le fichier de l’agent change la réponse suivante", async () => {
+test("editing the agent file changes the next answer", async () => {
   await ok(
     live.browser.get(`/api/agents/${live.agentId}`, {
       method: "PUT",
@@ -92,7 +92,7 @@ test("modifier le fichier de l’agent change la réponse suivante", async () =>
   expect(await ask(live, thread, "Dis-moi bonjour.")).toContain("MIAOU");
 });
 
-test("la clé n’est ni dans les journaux ni en clair sur le disque", async () => {
+test("the key is neither in the logs nor in clear on disk", async () => {
   expect(live.server.logs()).not.toContain(apiKey);
   expect(await filesHoldingTheKey(live.dataDir)).toEqual([]);
 });
