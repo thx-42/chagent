@@ -1,3 +1,4 @@
+import type { AgentSummary, Dm } from "@chagent/shared";
 import {
   createThreadSchema,
   type Sidebar,
@@ -6,6 +7,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { DmSidebarSection } from "../dms/dm-sidebar-section.tsx";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -109,10 +111,14 @@ export function WorkspaceSidebar({
   workspaceId,
   workspaceName,
   sidebar,
+  dms,
+  agents,
 }: {
   workspaceId: string;
   workspaceName: string;
   sidebar: Sidebar | undefined;
+  dms: readonly Dm[];
+  agents: readonly AgentSummary[];
 }) {
   const firstRoom = sidebar?.rooms[0];
   return (
@@ -146,6 +152,7 @@ export function WorkspaceSidebar({
             ))}
           </ul>
         )}
+        <DmSidebarSection dms={dms} agents={agents} workspaceId={workspaceId} />
       </nav>
       {firstRoom === undefined ? null : (
         <NewThreadForm workspaceId={workspaceId} roomId={firstRoom.id} />

@@ -1,22 +1,51 @@
 import type { SidebarMember } from "@chagent/shared";
-import { useEffect, useRef } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useDms, useOpenDm } from "../dms/queries.ts";
+import { ApiError } from "../lib/api.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
 export function ProfileCard({
   member,
+  workspaceId,
   onClose,
 }: {
   member: SidebarMember;
+  workspaceId?: string;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const agentId = member.agentId;
+  const [error, setError] = useState<string>();
+  const navigate = useNavigate();
+  const dms = useDms();
+  const openDm = useOpenDm();
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog !== null && !dialog.open) dialog.showModal();
   }, []);
+
+  async function sendDm(agentId: string) {
+    setError(undefined);
+    try {
+      const result = await openDm.mutateAsync(agentId);
+      await dms.refetch();
+      if (workspaceId === undefined) return;
+      await navigate({
+        to: "/w/$workspaceId/t/$threadId",
+        params: { workspaceId, threadId: result.threadId },
+      });
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError
+          ? failure.message
+          : "Le message privé n’a pas pu être ouvert.",
+      );
+    }
+  }
 
   return (
     <dialog
@@ -58,6 +87,22 @@ export function ProfileCard({
         <p className="mt-2 font-mono text-xs uppercase tracking-wide text-muted">
           Membre
         </p>
+        {member.kind === "agent" &&
+        agentId !== undefined &&
+        workspaceId !== undefined ? (
+          <Button
+            className="w-full"
+            disabled={openDm.isPending}
+            onClick={() => void sendDm(agentId)}
+          >
+            {openDm.isPending ? "Ouverture…" : "Envoyer un message"}
+          </Button>
+        ) : null}
+        {error === undefined ? null : (
+          <p role="alert" className="text-xs text-danger">
+            {error}
+          </p>
+        )}
         <Button variant="secondary" className="w-full" onClick={onClose}>
           Fermer
         </Button>

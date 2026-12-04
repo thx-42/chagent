@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { UnreadBadge } from "../dms/unread-badge.tsx";
 
 function RoomsIcon() {
   return (
@@ -62,7 +63,7 @@ const TABS: readonly {
   { to: "/moi", label: "Moi", icon: <MeIcon /> },
 ];
 
-export function TabBar() {
+export function TabBar({ messagesUnread = 0 }: { messagesUnread?: number }) {
   return (
     <nav
       aria-label="Navigation principale"
@@ -72,13 +73,18 @@ export function TabBar() {
         <Link
           key={tab.to}
           to={tab.to}
-          className="flex h-14 flex-col items-center justify-center gap-1 text-xs font-bold text-muted transition-colors hover:text-ink"
+          className="relative flex h-14 flex-col items-center justify-center gap-1 text-xs font-bold text-muted transition-colors hover:text-ink"
           activeProps={{
             className: "text-accent",
             "aria-current": "page",
           }}
         >
           {tab.icon}
+          {tab.to === "/messages" ? (
+            <span className="absolute right-2 top-1">
+              <UnreadBadge count={messagesUnread} />
+            </span>
+          ) : null}
           {tab.label}
         </Link>
       ))}

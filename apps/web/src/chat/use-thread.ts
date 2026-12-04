@@ -53,6 +53,7 @@ function useWorkspaceEvents(
 
 function useMarkRead(lastMessageId: string | undefined, threadId: string) {
   const lastReadRef = useRef<string | undefined>(undefined);
+  const queryClient = useQueryClient();
   useEffect(() => {
     if (lastMessageId === undefined || lastReadRef.current === lastMessageId) {
       return;
@@ -60,11 +61,13 @@ function useMarkRead(lastMessageId: string | undefined, threadId: string) {
     lastReadRef.current = lastMessageId;
     api(`/api/threads/${encoded(threadId)}/read`, okSchema, {
       body: { messageId: lastMessageId },
-    }).catch(() => {
-      // A failed marker is retried on the next message or reload.
-      lastReadRef.current = undefined;
-    });
-  }, [lastMessageId, threadId]);
+    })
+      .then(() => queryClient.invalidateQueries({ queryKey: ["dms"] }))
+      .catch(() => {
+        // A failed marker is retried on the next message or reload.
+        lastReadRef.current = undefined;
+      });
+  }, [lastMessageId, threadId, queryClient]);
 }
 
 /**

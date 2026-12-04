@@ -74,7 +74,7 @@ export function RoomsView({
           </ul>
         )}
       </nav>
-      <MembersList members={sidebar?.members ?? []} />
+      <MembersList members={sidebar?.members ?? []} workspaceId={workspaceId} />
     </div>
   );
 }

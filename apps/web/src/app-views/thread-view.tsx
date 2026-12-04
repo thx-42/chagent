@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useAgents } from "../agents/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
+import { useDms } from "../dms/queries.ts";
 import { useSidebar } from "./queries.ts";
 
 export function ThreadView({
@@ -10,12 +12,22 @@ export function ThreadView({
   threadId: string;
 }) {
   const sidebar = useSidebar(workspaceId);
+  const dms = useDms();
+  const agents = useAgents();
   const data = sidebar.data;
   const thread = data?.rooms
     .flatMap((room) => room.threads)
     .find((entry) => entry.id === threadId);
+  const dm = dms.data?.dms.find((entry) =>
+    entry.threads.some((candidate) => candidate.id === threadId),
+  );
+  const dmAgent = agents.data?.agents.find(
+    (candidate) => candidate.id === dm?.agentId,
+  );
+  const title = thread?.title ?? dmAgent?.name ?? "Message privé";
+  const loaded = data !== undefined && dms.data !== undefined;
 
-  if (data !== undefined && thread === undefined) {
+  if (loaded && thread === undefined && dm === undefined) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-muted">
@@ -43,16 +55,16 @@ export function ThreadView({
           ‹ Salons
         </Link>
       </div>
-      {data === undefined || thread === undefined ? (
+      {loaded === false || (thread === undefined && dm === undefined) ? (
         <p className="px-4 py-8 text-center text-sm text-muted">
           Chargement du fil…
         </p>
       ) : (
         <Conversation
           workspaceId={workspaceId}
-          threadId={thread.id}
-          title={thread.title}
-          members={data.members}
+          threadId={threadId}
+          title={title}
+          members={data?.members ?? []}
         />
       )}
     </div>

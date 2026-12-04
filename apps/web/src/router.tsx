@@ -7,6 +7,8 @@ import {
   redirect,
   useParams,
 } from "@tanstack/react-router";
+import { AgentEditPage } from "./agents/agent-edit-page.tsx";
+import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
@@ -15,6 +17,7 @@ import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
+import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
 import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
@@ -37,24 +40,6 @@ function EmptyPage({
   );
 }
 
-function MessagesPage() {
-  return (
-    <EmptyPage
-      title="Messages"
-      description="Les messages privés avec vos agents apparaîtront ici."
-    />
-  );
-}
-
-function AgentsPage() {
-  return (
-    <EmptyPage
-      title="Agents"
-      description="Tous vos agents, tous workspaces confondus, apparaîtront ici."
-    />
-  );
-}
-
 function MePage() {
   return (
     <EmptyPage
@@ -62,6 +47,12 @@ function MePage() {
       description="Votre profil et vos paramètres apparaîtront ici."
     />
   );
+}
+
+function AgentDetailRoute() {
+  const { agentId } = useParams({ strict: false });
+  if (agentId === undefined) return null;
+  return <AgentEditPage agentId={agentId} />;
 }
 
 function WorkspaceHomeRoute() {
@@ -127,6 +118,12 @@ const agentsRoute = createRoute({
   component: AgentsPage,
 });
 
+const agentDetailRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/agents/$agentId",
+  component: AgentDetailRoute,
+});
+
 const moiRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/moi",
@@ -187,6 +184,7 @@ const routeTree = rootRoute.addChildren([
     threadRoute,
     messagesRoute,
     agentsRoute,
+    agentDetailRoute,
     moiRoute,
   ]),
   onboardingRoute.addChildren([

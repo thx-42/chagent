@@ -61,8 +61,10 @@ function MemberGroup({
 
 export function MembersList({
   members,
+  workspaceId,
 }: {
   members: readonly SidebarMember[];
+  workspaceId?: string;
 }) {
   const [selected, setSelected] = useState<SidebarMember>();
   const groups: readonly Group[] = [
@@ -82,7 +84,11 @@ export function MembersList({
         ))
       )}
       {selected === undefined ? null : (
-        <ProfileCard member={selected} onClose={() => setSelected(undefined)} />
+        <ProfileCard
+          member={selected}
+          {...(workspaceId === undefined ? {} : { workspaceId })}
+          onClose={() => setSelected(undefined)}
+        />
       )}
     </div>
   );

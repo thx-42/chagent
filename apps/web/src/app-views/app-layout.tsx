@@ -1,4 +1,7 @@
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
+import { useAgents } from "../agents/queries.ts";
+import { useDms } from "../dms/queries.ts";
+import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { Rail } from "../shell/rail.tsx";
@@ -29,6 +32,9 @@ export function AppLayout() {
   });
   const me = useMe();
   const sidebar = useSidebar(workspaceId);
+  const dms = useDms();
+  const agents = useAgents();
+  const dmList = dms.data?.dms ?? [];
   const workspace = me.data?.workspaces.find(
     (entry) => entry.id === workspaceId,
   );
@@ -44,6 +50,7 @@ export function AppLayout() {
       rail={
         <Rail
           workspaces={workspaces}
+          unreadByWorkspace={unreadByWorkspace(dmList)}
           {...(workspaceId === undefined
             ? {}
             : { activeWorkspaceId: workspaceId })}
@@ -57,6 +64,8 @@ export function AppLayout() {
             workspaceId={workspaceId}
             workspaceName={workspace?.name ?? ""}
             sidebar={sidebar.data}
+            dms={dmList}
+            agents={agents.data?.agents ?? []}
           />
         )
       }
@@ -68,9 +77,16 @@ export function AppLayout() {
       {...(workspaceId === undefined
         ? {}
         : {
-            members: <MembersList members={sidebar.data?.members ?? []} />,
+            members: (
+              <MembersList
+                members={sidebar.data?.members ?? []}
+                workspaceId={workspaceId}
+              />
+            ),
           })}
-      tabBar={isThread ? undefined : <TabBar />}
+      tabBar={
+        isThread ? undefined : <TabBar messagesUnread={totalUnread(dmList)} />
+      }
     />
   );
 }
