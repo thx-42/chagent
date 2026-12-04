@@ -1,6 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useState } from "react";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { ProfileCard } from "./profile-card.tsx";
 
@@ -20,14 +20,7 @@ function MemberRow({
         onClick={() => onSelect(member)}
         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <CatAvatar
-          seed={member.handle}
-          kind={member.kind}
-          {...(member.appearance === undefined
-            ? {}
-            : { appearance: member.appearance })}
-          size={28}
-        />
+        <MemberAvatar member={member} size={28} />
         <span className="min-w-0 flex-1 truncate text-sm">
           {member.displayName}
         </span>

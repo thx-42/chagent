@@ -1,7 +1,7 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { Badge } from "../ui/badge.tsx";
@@ -38,6 +38,7 @@ export function ProfileCard({
         to: "/w/$workspaceId/t/$threadId",
         params: { workspaceId, threadId: result.threadId },
       });
+      onClose();
     } catch (failure) {
       setError(
         failure instanceof ApiError
@@ -60,14 +61,7 @@ export function ProfileCard({
       />
       <div className="-mt-10 flex flex-col items-center gap-2 px-4 pb-4 text-center">
         <span className="grid size-20 place-items-center rounded-full border border-line bg-surface">
-          <CatAvatar
-            seed={member.handle}
-            kind={member.kind}
-            {...(member.appearance === undefined
-              ? {}
-              : { appearance: member.appearance })}
-            size={64}
-          />
+          <MemberAvatar member={member} size={64} />
         </span>
         <h2 className="text-xl font-semibold">{member.displayName}</h2>
         <p className="font-mono text-sm text-muted">@{member.handle}</p>

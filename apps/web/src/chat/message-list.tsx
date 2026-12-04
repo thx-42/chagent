@@ -1,7 +1,7 @@
 import type { Message, Run, SidebarMember } from "@chagent/shared";
 import { Fragment, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { RunNotice } from "./run-notice.tsx";
 
@@ -24,26 +24,6 @@ function runTitle(run: Run | undefined): string | undefined {
       ? ""
       : ` · ${used.inputTokens ?? 0} jetons d’entrée, ${used.outputTokens ?? 0} de sortie`;
   return `${run.model}${tokens}`;
-}
-
-function AuthorAvatar({
-  member,
-  writing = false,
-}: {
-  member: SidebarMember | undefined;
-  writing?: boolean;
-}) {
-  return (
-    <CatAvatar
-      seed={member?.handle ?? "inconnu"}
-      kind={member?.kind ?? "agent"}
-      size={32}
-      writing={writing}
-      {...(member?.appearance === undefined
-        ? {}
-        : { appearance: member.appearance })}
-    />
-  );
 }
 
 function Byline({
@@ -113,7 +93,7 @@ function RunMessage({
   const streaming = run.status === "running";
   return (
     <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-      <AuthorAvatar member={member} writing={streaming} />
+      <MemberAvatar member={member} size={32} writing={streaming} />
       <div className="min-w-0">
         <Byline member={member} run={run} at={run.startedAt} />
         {run.text.length === 0 ? null : (
@@ -143,7 +123,7 @@ function MessageRow({
       className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"
       title={runTitle(run)}
     >
-      <AuthorAvatar member={member} />
+      <MemberAvatar member={member} size={32} />
       <div className="min-w-0">
         <Byline member={member} run={run} at={message.createdAt} />
         <Markdown text={message.bodyMd} />

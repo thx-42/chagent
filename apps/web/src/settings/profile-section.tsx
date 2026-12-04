@@ -9,28 +9,29 @@ import { Input } from "../ui/input.tsx";
 import { toAvatarImage } from "./avatar-file.ts";
 import { errorText } from "./errors.ts";
 
-function useSaveProfile() {
+/** Applies a saved profile everywhere it is shown. */
+function useProfileSaved() {
   const queryClient = useQueryClient();
+  return async (profile: Profile) => {
+    queryClient.setQueryData(["me"], (me: { user: Profile } | undefined) =>
+      me === undefined ? me : { ...me, user: profile },
+    );
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
+    await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
+  };
+}
+
+function useSaveProfile() {
+  const onSuccess = useProfileSaved();
   return useMutation({
     mutationFn: (body: { displayName: string }) =>
       api("/api/me", profileSchema, { method: "PATCH", body }),
-    onSuccess: (profile) => {
-      queryClient.setQueryData(["me"], (me: { user: Profile } | undefined) =>
-        me === undefined ? me : { ...me, user: profile },
-      );
-      return queryClient.invalidateQueries({ queryKey: ["me"] });
-    },
+    onSuccess,
   });
 }
 
 function useAvatar() {
-  const queryClient = useQueryClient();
-  const onSuccess = (profile: Profile) => {
-    queryClient.setQueryData(["me"], (me: { user: Profile } | undefined) =>
-      me === undefined ? me : { ...me, user: profile },
-    );
-    return queryClient.invalidateQueries({ queryKey: ["me"] });
-  };
+  const onSuccess = useProfileSaved();
   const upload = useMutation({
     mutationFn: (image: { blob: Blob; contentType: string }) =>
       apiBinary("/api/me/avatar", profileSchema, {

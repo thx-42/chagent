@@ -25,8 +25,10 @@ function ProviderRow({
       api(
         `/api/providers/${encodeURIComponent(provider.id)}/test`,
         providerTestSchema,
+        { method: "POST", body: {} },
       ),
     onSuccess: (result) => setModels(result.models.length),
+    onError: (failure) => onMessage(errorText(failure)),
   });
   const remove = useMutation({
     mutationFn: () =>
@@ -58,6 +60,8 @@ function ProviderRow({
         variant="ghost"
         disabled={remove.isPending}
         onClick={async () => {
+          const question = `Supprimer « ${provider.name} » et sa clé ? Les agents qui l’utilisent ne répondront plus.`;
+          if (!window.confirm(question)) return;
           try {
             await remove.mutateAsync();
           } catch (failure) {
