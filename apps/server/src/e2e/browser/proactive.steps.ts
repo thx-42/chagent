@@ -143,6 +143,20 @@ export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Organigramme", exact: true }).click();
+  // Dragged onto oneself, then back out: the chart's lines follow.
+  const card = page.getByRole("button", { name: "Pixel Agent", exact: true });
+  const alone = page.getByRole("region", { name: "Sans responsable" });
+  await card.dragTo(page.locator(".org-tree > li > div").first());
+  await alone.getByRole("button", { name: /^Pixel/ }).waitFor({
+    state: "detached",
+  });
+  await shot(page, "52-org-drag");
+  // The zone's corner: its middle may hold another agent's card.
+  await card.dragTo(alone, { targetPosition: { x: 20, y: 20 } });
+  await alone
+    .locator(".org-tree > li > button")
+    .filter({ hasText: "Pixel" })
+    .waitFor();
   // The chart's card, not the member list's button.
   await page.getByRole("button", { name: "Pixel Agent", exact: true }).click();
   await page.getByLabel(/Heartbeat/).check();

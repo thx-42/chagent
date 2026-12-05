@@ -1,0 +1,65 @@
+/* An org chart's connecting lines, drawn between each list and its items. */
+.org-tree {
+  display: flex;
+  justify-content: center;
+}
+
+.org-tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0.5rem 0;
+}
+
+.org-tree > li {
+  padding-top: 0;
+}
+
+/* Down from a chief to the bar its reports hang from. */
+.org-tree ul {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.org-tree ul::before {
+  content: "";
+  position: absolute;
+  top: -1.25rem;
+  left: 50%;
+  height: 1.25rem;
+  border-left: 2px solid var(--org-line);
+}
+
+/* The bar, then down to each report. */
+.org-tree ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--org-line);
+}
+
+.org-tree ul > li:first-child::before {
+  left: 50%;
+}
+
+.org-tree ul > li:last-child::before {
+  right: 50%;
+}
+
+.org-tree ul > li:only-child::before {
+  display: none;
+}
+
+.org-tree ul > li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 1.25rem;
+  border-left: 2px solid var(--org-line);
+}

@@ -191,7 +191,11 @@
       "declined": "declined",
       "undone": "undone"
     },
-    "undo": "Undo"
+    "undo": "Undo",
+    "how": "Drag an agent onto another, or onto yourself, to set who is above it; drop it in “Nobody above” to detach it. A click opens its settings.",
+    "effect": "An agent reports to whoever is above it: it tells them what goes beyond its mission. An agent above others may also create, change or retire those under it, if you tick “May manage its reports” in its settings.",
+    "alone": "Nobody above",
+    "aloneEmpty": "Every agent has someone above. Drop one here to detach it."
   },
   "agenda": {
     "week": "From {{from}} to {{to}}",

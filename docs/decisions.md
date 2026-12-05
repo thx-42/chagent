@@ -1293,3 +1293,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   privée de l'auteur : il répond, rien n'y paraît écrit à sa place.
 - Seul l'auteur modifie ou supprime son événement, puisque l'agent est sollicité en son nom.
 - Un événement manqué pendant un arrêt de plus d'une heure n'est pas rejoué (comme les rappels).
+
+## D-110 · L'organigramme se modifie au glisser-déposer natif (2026-12-06, tranche 9)
+
+- Pas de bibliothèque : l'API de glisser-déposer du navigateur et des traits en CSS suffisent à un
+  arbre. Au doigt ou au clavier, la liste « Rend compte à » de la fiche fait la même chose.
+- Un dépôt n'écrit que `reportsTo`, par la route existante, qui refuse les boucles.
+- La phrase d'explication dit ce que le lien fait réellement : l'agent signale à son responsable
+  ce qui dépasse sa mission, et un responsable agent peut gérer ses subordonnés si l'humain le
+  coche. Il n'ouvre pas de délégation propre : tout agent peut déjà en solliciter un autre.

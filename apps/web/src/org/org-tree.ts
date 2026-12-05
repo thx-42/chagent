@@ -12,52 +12,62 @@ export type OrgCard =
     }
   | { kind: "proposed"; change: AgentChangeView; chief: string };
 
-/** Who answers to whom, as rows: humans, then each level of reports. */
-export function orgRows(
+export type OrgNode = { card: OrgCard; reports: OrgNode[] };
+
+export type OrgForest = {
+  /** One tree per human, with the agents under them. */
+  humans: OrgNode[];
+  /** Agents nobody is above, with those under them. */
+  alone: OrgNode[];
+};
+
+function bossHandle(
+  member: SidebarMember,
+  hierarchies: ReadonlyMap<string, AgentHierarchy>,
+): string | undefined {
+  if (!member.agentId) return undefined;
+  const boss = hierarchies.get(member.agentId)?.reportsTo;
+  return boss && boss !== member.handle ? boss : undefined;
+}
+
+/** Who answers to whom, as trees; proposals hang under their chief. */
+export function orgForest(
   members: readonly SidebarMember[],
   hierarchies: ReadonlyMap<string, AgentHierarchy>,
   pending: readonly AgentChangeView[],
-): OrgCard[][] {
-  const byHandle = new Map(members.map((member) => [member.handle, member]));
-  const bossOf = (member: SidebarMember): string | undefined => {
-    const boss = member.agentId
-      ? hierarchies.get(member.agentId)?.reportsTo
+): OrgForest {
+  const placed = new Set<string>();
+  const grow = (member: SidebarMember): OrgNode => {
+    placed.add(member.id);
+    const reports = members
+      .filter((entry) => bossHandle(entry, hierarchies) === member.handle)
+      .flatMap((entry) => (placed.has(entry.id) ? [] : [grow(entry)]));
+    const proposals = pending
+      .filter((change) => change.chiefMemberId === member.id)
+      .map(
+        (change): OrgNode => ({
+          card: { kind: "proposed", change, chief: member.displayName },
+          reports: [],
+        }),
+      );
+    const hierarchy = member.agentId
+      ? hierarchies.get(member.agentId)
       : undefined;
-    return boss && byHandle.has(boss) && boss !== member.handle
-      ? boss
-      : undefined;
+    return {
+      card: { kind: "member", member, hierarchy },
+      reports: [...reports, ...proposals],
+    };
   };
-  const depth = new Map<string, number>();
-  const depthOf = (member: SidebarMember, seen: Set<string>): number => {
-    const known = depth.get(member.handle);
-    if (known !== undefined) return known;
-    const boss = bossOf(member);
-    const above = boss && !seen.has(boss) ? byHandle.get(boss) : undefined;
-    // A human without a chief tops the chart; an agent without one sits just below.
-    const value = above
-      ? depthOf(above, new Set([...seen, member.handle])) + 1
-      : member.kind === "human"
-        ? 0
-        : 1;
-    depth.set(member.handle, value);
-    return value;
-  };
-  const rows: OrgCard[][] = [];
-  const place = (level: number, card: OrgCard) => {
-    while (rows.length <= level) rows.push([]);
-    rows[level]?.push(card);
-  };
+  const humans = members.filter((member) => member.kind === "human").map(grow);
+  const handles = new Set(members.map((member) => member.handle));
+  const topless = members.filter((member) => {
+    const boss = bossHandle(member, hierarchies);
+    return member.kind === "agent" && (!boss || !handles.has(boss));
+  });
+  const alone = topless.map(grow);
+  // Agents caught in a loop have no top: each loop starts at its first one.
   for (const member of members) {
-    place(depthOf(member, new Set()), {
-      kind: "member",
-      member,
-      hierarchy: member.agentId ? hierarchies.get(member.agentId) : undefined,
-    });
+    if (!placed.has(member.id)) alone.push(grow(member));
   }
-  for (const change of pending) {
-    const chief = members.find((member) => member.id === change.chiefMemberId);
-    const level = chief ? (depth.get(chief.handle) ?? 1) + 1 : 1;
-    place(level, { kind: "proposed", change, chief: chief?.displayName ?? "" });
-  }
-  return rows.filter((row) => row.length > 0);
+  return { humans, alone };
 }

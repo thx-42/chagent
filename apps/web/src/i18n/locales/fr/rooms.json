@@ -191,7 +191,11 @@
       "declined": "refusé",
       "undone": "annulé"
     },
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "how": "Glisse un agent sur un autre, ou sur toi, pour fixer son responsable ; dépose-le dans « Sans responsable » pour le détacher. Un clic ouvre ses réglages.",
+    "effect": "Un agent rend compte à son responsable : il lui signale ce qui dépasse sa mission. Un responsable agent peut en plus créer, modifier ou retirer ceux qui sont sous lui, si tu coches « Peut gérer ses subordonnés » dans ses réglages.",
+    "alone": "Sans responsable",
+    "aloneEmpty": "Tous les agents ont un responsable. Dépose-en un ici pour le détacher."
   },
   "agenda": {
     "week": "Du {{from}} au {{to}}",

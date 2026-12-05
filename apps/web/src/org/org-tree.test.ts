@@ -4,7 +4,7 @@ import type {
   SidebarMember,
 } from "@chagent/shared";
 import { expect, test } from "vitest";
-import { orgRows } from "./org-tree.ts";
+import { type OrgNode, orgForest } from "./org-tree.ts";
 
 const member = (
   id: string,
@@ -24,7 +24,16 @@ const none: AgentHierarchy = {
   manageReports: null,
 };
 
-test("humans on top, a chief under its human, reports under the chief, proposals under their chief", () => {
+const shape = (node: OrgNode): string => {
+  const name =
+    node.card.kind === "member"
+      ? node.card.member.handle
+      : `+${node.card.change.handle}`;
+  const below = node.reports.map(shape).join(" ");
+  return below ? `${name}(${below})` : name;
+};
+
+test("a chief under its human, reports under the chief, proposals with them", () => {
   const members = [
     member("t", "human", "teo"),
     member("m", "agent", "minou"),
@@ -48,12 +57,9 @@ test("humans on top, a chief under its human, reports under the chief, proposals
       decidedAt: null,
     },
   ];
-  const rows = orgRows(members, hierarchies, pending).map((row) =>
-    row.map((card) =>
-      card.kind === "member" ? card.member.handle : `+${card.change.handle}`,
-    ),
-  );
-  expect(rows).toEqual([["teo"], ["minou", "loner"], ["pixel", "+trad"]]);
+  const forest = orgForest(members, hierarchies, pending);
+  expect(forest.humans.map(shape)).toEqual(["teo(minou(pixel +trad))"]);
+  expect(forest.alone.map(shape)).toEqual(["loner"]);
 });
 
 test("a loop in the chain does not hang and still places everyone", () => {
@@ -62,5 +68,7 @@ test("a loop in the chain does not hang and still places everyone", () => {
     ["a-a", { ...none, reportsTo: "bob" }],
     ["a-b", { ...none, reportsTo: "ana" }],
   ]);
-  expect(orgRows(members, hierarchies, []).flat()).toHaveLength(2);
+  expect(orgForest(members, hierarchies, []).alone.map(shape)).toEqual([
+    "ana(bob)",
+  ]);
 });
