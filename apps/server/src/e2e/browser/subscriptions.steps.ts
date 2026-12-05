@@ -5,6 +5,7 @@ import {
   answered,
   button,
   closeSettings,
+  openAgentPage,
   saveChanges,
   sees,
   shot,
@@ -40,8 +41,7 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     join(folder, providerId ?? "", "codex", "fake-script.json"),
     JSON.stringify([{ say: "Codex répond." }]),
   );
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await page
     .getByRole("link", { name: /^Modèle/ })
     .first()

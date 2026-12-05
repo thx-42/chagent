@@ -5,6 +5,7 @@ import {
   button,
   conversation,
   gone,
+  openAgentPage,
   saveChanges,
   sees,
   shot,
@@ -160,8 +161,7 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
 
 export async function editsTheAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await page.locator("#agent-edit-name").fill("Minou Chef");
   await page.locator("#agent-edit-description").fill("Cheffe des voyages");
   // The tabs keep what was typed: one save covers them all.

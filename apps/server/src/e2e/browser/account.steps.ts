@@ -43,6 +43,8 @@ export async function editsTheProfile(world: World): Promise<void> {
   await picture.waitFor();
   const before = await picture.getAttribute("src");
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  // The photo is framed before it is kept.
+  await button(page, "Valider").click();
   await page
     .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
     .waitFor();

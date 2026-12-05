@@ -62,3 +62,10 @@ export async function closeSettings(page: Page): Promise<void> {
   if (new URL(page.url()).pathname === "/settings")
     throw new Error("Les paramètres ne se ferment pas.");
 }
+
+/** From the Agents space to an agent's page: the card shows its profile first. */
+export async function openAgentPage(page: Page, handle: string): Promise<void> {
+  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(`@${handle}`) }).click();
+  await page.getByRole("link", { name: "Voir la fiche", exact: true }).click();
+}
