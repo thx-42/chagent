@@ -34,6 +34,10 @@ test("above the limit, gives a search instead of every tool", () => {
     "find_tools",
     "call_found_tool",
   ]);
+  // The servers hidden behind the search are named: the agent has them.
+  expect(mcpSpecs(many, "fr").find_tools?.description).toContain(
+    "Tu as déjà accès à : Git.",
+  );
 });
 
 test("finds a tool by words, with its arguments", () => {

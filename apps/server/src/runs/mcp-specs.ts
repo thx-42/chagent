@@ -31,10 +31,19 @@ function description(found: McpRunTool, locale: Locale): string {
     .join(" ");
 }
 
-function searchSpecs(locale: Locale): Record<string, McpSpec> {
+/** Which servers hide behind the search: else the agent thinks it has none. */
+function searchSpecs(
+  offered: McpRunTool[],
+  locale: Locale,
+): Record<string, McpSpec> {
+  const titles = new Set(offered.map((found) => found.server.title));
+  const servers = [...titles].join(", ");
   return {
     [findToolsName]: {
-      description: translate(locale, "runs:tools.findTools"),
+      description: [
+        translate(locale, "runs:tools.findTools"),
+        translate(locale, "runs:tools.findToolsServers", { servers }),
+      ].join(" "),
       inputSchema: jsonSchema({
         type: "object",
         properties: { query: { type: "string" } },
@@ -60,7 +69,7 @@ export function mcpSpecs(
   offered: McpRunTool[],
   locale: Locale,
 ): Record<string, McpSpec> {
-  if (offered.length > searchAbove) return searchSpecs(locale);
+  if (offered.length > searchAbove) return searchSpecs(offered, locale);
   return Object.fromEntries(
     offered.map((found) => [
       found.name,
