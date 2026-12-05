@@ -1,6 +1,7 @@
 {
   "errors": {
     "internal": "Server error. Check its log.",
+    "invalidCron": "Invalid schedule: five fields expected, for example \"0 8 * * *\".",
     "unauthenticated": "Sign in to continue.",
     "database": {
       "openFailed": "Cannot open the database at \"{{filePath}}\". Check that the folder exists and is writable."

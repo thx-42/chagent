@@ -1,6 +1,7 @@
 {
   "errors": {
     "internal": "Erreur du serveur. Consultez son journal.",
+    "invalidCron": "Expression horaire invalide : cinq champs attendus, par exemple « 0 8 * * * ».",
     "unauthenticated": "Connectez-vous pour continuer.",
     "database": {
       "openFailed": "Impossible d'ouvrir la base de données dans « {{filePath}} ». Vérifiez que le dossier existe et qu'il est accessible en écriture."
