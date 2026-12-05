@@ -4,6 +4,7 @@ export { z } from "zod";
 export * from "./a2ui.ts";
 export * from "./agent.ts";
 export * from "./agent-change.ts";
+export * from "./agent-hierarchy.ts";
 export * from "./agent-talk.ts";
 export * from "./appearance.ts";
 export * from "./card.ts";

@@ -23,6 +23,9 @@
     "invalidSkillName": "Le nom de skill « {{name}} » est invalide. Utilisez 2 à 64 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets.",
     "invalidForm": "Vérifiez les champs du formulaire.",
     "imageTooLarge": "L’image dépasse 512 Ko. Choisissez une image plus petite.",
-    "fileTooLarge": "Le fichier dépasse 20 Mo. Envoyez-en un plus petit."
+    "fileTooLarge": "Le fichier dépasse 20 Mo. Envoyez-en un plus petit.",
+    "hierarchyUnknown": "Aucun membre @{{handle}} dans ce workspace : choisissez un humain ou un agent qui en fait partie.",
+    "hierarchyLoop": "@{{handle}} rend déjà compte, directement ou non, à cet agent : choisissez un autre responsable pour éviter une boucle.",
+    "hierarchyNotHuman": "La ligne directe doit mener à un humain : @{{handle}} n’en est pas un."
   }
 }
