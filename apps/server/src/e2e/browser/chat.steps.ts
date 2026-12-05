@@ -61,9 +61,13 @@ const room = (page: Page) =>
 /** A temporary thread is never listed and is gone once left. */
 async function leavesNothingBehind(world: World): Promise<void> {
   const { page, fake } = world;
-  // The first « Entrée » takes the menu's suggestion, the second sends it.
-  await write(page, "/temp");
-  await page.getByRole("textbox", { name: /^Écrire à / }).press("Enter");
+  // The first « Entrée » takes the menu's suggestion, the second sends it:
+  // the suggestion must be on screen before the first one.
+  const composer = page.getByRole("textbox", { name: /^Écrire à / });
+  await composer.fill("/temp");
+  await page.getByRole("option", { name: /temp/ }).first().waitFor();
+  await composer.press("Enter");
+  await composer.press("Enter");
   await page.getByRole("heading", { name: "Fil temporaire" }).waitFor();
   const address = new URL(page.url()).pathname.split("/").at(-1);
   fake.queue({ chunks: ["Entre nous."] });

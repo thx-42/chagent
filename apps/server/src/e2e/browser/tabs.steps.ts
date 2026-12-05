@@ -63,6 +63,8 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   expect(
     await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
   ).toBe(0);
+  // The settings screen listens to Escape once it is drawn again.
+  await page.getByRole("heading", { name: "Paramètres", level: 1 }).waitFor();
   await page.keyboard.press("Escape");
   await at(page, (url) => url.pathname !== "/settings");
 }

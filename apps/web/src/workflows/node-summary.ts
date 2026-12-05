@@ -1,5 +1,6 @@
 import type { WorkflowNode } from "@chagent/shared";
 import type { TFunction } from "i18next";
+import { currentLocale } from "../i18n/i18n.ts";
 
 const MAX = 40;
 
@@ -95,13 +96,26 @@ function aiSummary(node: AiNode, t: TFunction<"workflows">): string {
 
 function outputSummary(node: OutputNode, t: TFunction<"workflows">): string {
   switch (node.type) {
-    case "message":
-      return node.config.destination.kind === "dm"
-        ? t("summary.messageDm", {
-            agent: node.config.agent,
-            human: node.config.destination.human,
-          })
-        : t("summary.messageRoom", { agent: node.config.agent });
+    case "message": {
+      const { config } = node;
+      const where =
+        config.destination.kind === "dm"
+          ? t("summary.messageDm", {
+              agent: config.agent,
+              human: config.destination.human,
+            })
+          : t("summary.messageRoom", { agent: config.agent });
+      // An agent moved it on a human's word: the canvas says who and when.
+      if (!config.moved) return where;
+      const date = new Date(config.moved.at).toLocaleDateString(
+        currentLocale(),
+        {
+          day: "numeric",
+          month: "short",
+        },
+      );
+      return `${where} · ${t("summary.moved", { handle: config.moved.by, date })}`;
+    }
     case "notify":
       return t("summary.notify", {
         human: node.config.human,

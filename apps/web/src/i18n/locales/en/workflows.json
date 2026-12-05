@@ -42,7 +42,8 @@
     "messageDm": "@{{agent}} → DM @{{human}}",
     "messageRoom": "@{{agent}} → room",
     "notify": "@{{human}} · {{title}}",
-    "calendarEvent": "{{title}}"
+    "calendarEvent": "{{title}}",
+    "moved": "moved by @{{handle}} on {{date}}"
   },
   "operators": {
     "equals": "equals",

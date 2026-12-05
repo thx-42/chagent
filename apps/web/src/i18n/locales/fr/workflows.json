@@ -42,7 +42,8 @@
     "messageDm": "@{{agent}} → MP @{{human}}",
     "messageRoom": "@{{agent}} → salon",
     "notify": "@{{human}} · {{title}}",
-    "calendarEvent": "{{title}}"
+    "calendarEvent": "{{title}}",
+    "moved": "déplacé par @{{handle}} le {{date}}"
   },
   "operators": {
     "equals": "égal à",
