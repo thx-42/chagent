@@ -1,0 +1,71 @@
+{
+  "families": {
+    "trigger": "DÉCLENCHEUR",
+    "action": "ACTION",
+    "logic": "LOGIQUE",
+    "ai": "IA",
+    "output": "SORTIE"
+  },
+  "titles": {
+    "schedule": "Horaire",
+    "mail": "Nouveau mail",
+    "webhook": "Webhook",
+    "calendar": "Agenda",
+    "manual": "Manuel",
+    "bash": "Script bash",
+    "http": "Requête HTTP",
+    "mcp": "Outil MCP",
+    "read_file": "Lire un fichier",
+    "if": "Si",
+    "wait": "Attendre",
+    "agent": "Agent",
+    "quarantine": "Quarantaine",
+    "message": "Envoyer un message",
+    "notify": "Notification",
+    "calendar_event": "Ajouter à l’agenda"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "capteur {{sensor}}",
+    "manual": "À la main",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} « {{expected}} »",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} min",
+    "waitUntil": "jusqu’à {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · titre, résumé",
+    "quarantineFields": "@{{agent}} · titre, résumé, champs",
+    "messageDm": "@{{agent}} → MP @{{human}}",
+    "messageRoom": "@{{agent}} → salon",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}"
+  },
+  "operators": {
+    "equals": "égal à",
+    "contains": "contient",
+    "matches": "correspond à",
+    "gt": "supérieur à",
+    "lt": "inférieur à"
+  },
+  "states": {
+    "done": "✓",
+    "running": "en cours",
+    "skipped": "ignoré",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "sans outils"
+  },
+  "branches": {
+    "yes": "oui",
+    "no": "non"
+  },
+  "comment": {
+    "anonymous": "Commentaire",
+    "meta": "{{author}} · commentaire"
+  }
+}

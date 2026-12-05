@@ -1,0 +1,71 @@
+{
+  "families": {
+    "trigger": "TRIGGER",
+    "action": "ACTION",
+    "logic": "LOGIC",
+    "ai": "AI",
+    "output": "OUTPUT"
+  },
+  "titles": {
+    "schedule": "Schedule",
+    "mail": "New mail",
+    "webhook": "Webhook",
+    "calendar": "Calendar",
+    "manual": "Manual",
+    "bash": "Bash script",
+    "http": "HTTP request",
+    "mcp": "MCP tool",
+    "read_file": "Read a file",
+    "if": "If",
+    "wait": "Wait",
+    "agent": "Agent",
+    "quarantine": "Quarantine",
+    "message": "Send a message",
+    "notify": "Notification",
+    "calendar_event": "Add to calendar"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "sensor {{sensor}}",
+    "manual": "By hand",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} “{{expected}}”",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} min",
+    "waitUntil": "until {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · title, summary",
+    "quarantineFields": "@{{agent}} · title, summary, fields",
+    "messageDm": "@{{agent}} → DM @{{human}}",
+    "messageRoom": "@{{agent}} → room",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}"
+  },
+  "operators": {
+    "equals": "equals",
+    "contains": "contains",
+    "matches": "matches",
+    "gt": "is greater than",
+    "lt": "is less than"
+  },
+  "states": {
+    "done": "✓",
+    "running": "running",
+    "skipped": "skipped",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "no tools"
+  },
+  "branches": {
+    "yes": "yes",
+    "no": "no"
+  },
+  "comment": {
+    "anonymous": "Comment",
+    "meta": "{{author}} · comment"
+  }
+}

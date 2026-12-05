@@ -12,6 +12,7 @@ import en_onboarding from "./locales/en/onboarding.json" with { type: "json" };
 import en_rooms from "./locales/en/rooms.json" with { type: "json" };
 import en_settings from "./locales/en/settings.json" with { type: "json" };
 import en_shell from "./locales/en/shell.json" with { type: "json" };
+import en_workflows from "./locales/en/workflows.json" with { type: "json" };
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };
 import fr_avatar from "./locales/fr/avatar.json" with { type: "json" };
@@ -26,6 +27,7 @@ import fr_onboarding from "./locales/fr/onboarding.json" with { type: "json" };
 import fr_rooms from "./locales/fr/rooms.json" with { type: "json" };
 import fr_settings from "./locales/fr/settings.json" with { type: "json" };
 import fr_shell from "./locales/fr/shell.json" with { type: "json" };
+import fr_workflows from "./locales/fr/workflows.json" with { type: "json" };
 
 const fr = {
   common: fr_common,
@@ -42,6 +44,7 @@ const fr = {
   onboarding: fr_onboarding,
   settings: fr_settings,
   shell: fr_shell,
+  workflows: fr_workflows,
 };
 
 const en = {
@@ -59,6 +62,7 @@ const en = {
   onboarding: en_onboarding,
   settings: en_settings,
   shell: en_shell,
+  workflows: en_workflows,
 };
 
 /** Every catalog, by locale then namespace: one namespace per feature folder. */
