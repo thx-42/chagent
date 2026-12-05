@@ -99,6 +99,80 @@
     "more_many": "+ {{count}} autres",
     "more_other": "+ {{count}} autres"
   },
+  "forms": {
+    "close": "Fermer",
+    "label": "Nom affiché",
+    "incoming": "Ce qui arrive · cliquer pour insérer",
+    "choose": "Choisir…",
+    "sensor": "Identifiant du capteur",
+    "computer": "Computer",
+    "script": "Script",
+    "timeout": "Délai maximal (secondes)",
+    "method": "Méthode",
+    "url": "Adresse",
+    "body": "Corps",
+    "server": "Serveur",
+    "tool": "Outil",
+    "path": "Chemin",
+    "schedule": {
+      "cron": "Expression cron"
+    },
+    "calendar": {
+      "minutesBefore": "Minutes avant le début"
+    },
+    "manual": {
+      "note": "Ce déclencheur n’a pas de réglage."
+    },
+    "if": {
+      "mode": "Condition",
+      "rule": "Règle sur un champ",
+      "model": "Question à un modèle",
+      "value": "Champ ou texte",
+      "operator": "Opérateur",
+      "expected": "Valeur attendue",
+      "question": "Question",
+      "agent": "Agent dont le modèle répond (sans outils)"
+    },
+    "wait": {
+      "mode": "Attente",
+      "delay": "Un délai",
+      "time": "Une heure",
+      "minutes": "Minutes",
+      "until": "Heure (HH:MM)"
+    },
+    "agent": {
+      "agent": "Agent qui prend le relais",
+      "input": "Entrée",
+      "instructions": "Consigne",
+      "maySkip": "Peut ne rien envoyer",
+      "maySkipHint": "S’il juge que tout va bien, l’agent se tait et la branche s’arrête.",
+      "withTools": "Avec ses outils",
+      "withToolsHint": "Ceux de sa fiche (computer, MCP), avec ses permissions."
+    },
+    "quarantine": {
+      "agent": "Modèle",
+      "fields": "Champs à extraire (séparés par des virgules)"
+    },
+    "message": {
+      "agent": "Agent qui écrit",
+      "destination": "Destination",
+      "dm": "Message privé",
+      "room": "Salon",
+      "human": "Humain",
+      "roomChoice": "Salon d’arrivée",
+      "text": "Message"
+    },
+    "notify": {
+      "human": "Destinataire",
+      "title": "Titre",
+      "body": "Corps"
+    },
+    "calendarEvent": {
+      "title": "Titre",
+      "start": "Début",
+      "duration": "Durée (minutes)"
+    }
+  },
   "page": {
     "empty": "Aucun workflow. Demandez à un agent d’en construire un, ou créez-en un."
   },

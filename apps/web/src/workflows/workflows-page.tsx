@@ -1,4 +1,5 @@
 import type {
+  Sidebar,
   WorkflowGraph,
   WorkflowRunView,
   WorkflowSummary,
@@ -11,6 +12,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import type { StepState } from "./flow-model.ts";
+import type { RoomOption } from "./node-forms.tsx";
 import { useWorkflow, useWorkflowRuns, useWorkflows } from "./queries.ts";
 import { statesOf } from "./run-cells.ts";
 import { RunsPanel } from "./runs-panel.tsx";
@@ -70,6 +72,8 @@ function CanvasArea({
   onChange,
   agents,
   human,
+  humans,
+  rooms,
 }: {
   detail: DetailQuery;
   graph: WorkflowGraph | undefined;
@@ -77,6 +81,8 @@ function CanvasArea({
   onChange: (graph: WorkflowGraph) => void;
   agents: readonly string[];
   human: string;
+  humans: readonly string[];
+  rooms: readonly RoomOption[];
 }) {
   const { t } = useTranslation(["workflows", "common"]);
   if (detail.data === undefined) {
@@ -93,6 +99,8 @@ function CanvasArea({
       onChange={onChange}
       agents={agents}
       human={human}
+      humans={humans}
+      rooms={rooms}
       className="min-h-0 flex-1"
     />
   );
@@ -105,6 +113,8 @@ function EditorCanvas({
   onChange,
   agents,
   human,
+  humans,
+  rooms,
   runs,
   shownRun,
   runsOpen,
@@ -117,6 +127,8 @@ function EditorCanvas({
   onChange: (graph: WorkflowGraph) => void;
   agents: readonly string[];
   human: string;
+  humans: readonly string[];
+  rooms: readonly RoomOption[];
   runs: readonly WorkflowRunView[];
   shownRun: WorkflowRunView | undefined;
   runsOpen: boolean;
@@ -132,6 +144,8 @@ function EditorCanvas({
         onChange={onChange}
         agents={agents}
         human={human}
+        humans={humans}
+        rooms={rooms}
       />
       {runsOpen && graph !== undefined ? (
         <RunsPanel
@@ -162,6 +176,8 @@ type EditorProps = {
   onCloseRuns: () => void;
   agents: readonly string[];
   human: string;
+  humans: readonly string[];
+  rooms: readonly RoomOption[];
 };
 
 function WorkflowEditor(props: EditorProps) {
@@ -184,6 +200,8 @@ function WorkflowEditor(props: EditorProps) {
         onChange={props.draft.changeGraph}
         agents={props.agents}
         human={props.human}
+        humans={props.humans}
+        rooms={props.rooms}
         runs={props.runs}
         shownRun={props.shownRun}
         runsOpen={props.runsOpen}
@@ -199,6 +217,28 @@ function WorkflowEditor(props: EditorProps) {
       />
     </section>
   );
+}
+
+/** The current human first, then the workspace's others, and its rooms. */
+function peopleOf(
+  sidebar: Sidebar | undefined,
+  me: string | undefined,
+): { humans: string[]; rooms: RoomOption[] } {
+  const humans = [
+    ...new Set(
+      [
+        ...(me === undefined ? [] : [me]),
+        ...(sidebar?.members ?? [])
+          .filter((member) => member.kind === "human")
+          .map((member) => member.handle),
+      ].filter((handle) => handle !== ""),
+    ),
+  ];
+  const rooms = (sidebar?.rooms ?? []).map((room) => ({
+    id: room.id,
+    name: room.name ?? room.id,
+  }));
+  return { humans, rooms };
 }
 
 /** The workspace's workflows: read, edit, launch and switch on or off. */
@@ -241,6 +281,8 @@ export function WorkflowsPage({
   const agents = (sidebar.data?.members ?? [])
     .filter((member) => member.kind === "agent")
     .map((member) => member.handle);
+  const currentHuman = me.data?.user.handle ?? "";
+  const { humans, rooms } = peopleOf(sidebar.data, me.data?.user.handle);
 
   return (
     <WorkflowEditor
@@ -258,7 +300,9 @@ export function WorkflowsPage({
       onSelectRun={setPickedRunId}
       onCloseRuns={() => setRunsOpen(false)}
       agents={agents}
-      human={me.data?.user.handle ?? ""}
+      human={currentHuman}
+      humans={humans}
+      rooms={rooms}
     />
   );
 }

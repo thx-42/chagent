@@ -98,6 +98,80 @@
     "more_one": "+ {{count}} other",
     "more_other": "+ {{count}} others"
   },
+  "forms": {
+    "close": "Close",
+    "label": "Display name",
+    "incoming": "Incoming · click to insert",
+    "choose": "Choose…",
+    "sensor": "Sensor id",
+    "computer": "Computer",
+    "script": "Script",
+    "timeout": "Maximum time (seconds)",
+    "method": "Method",
+    "url": "Address",
+    "body": "Body",
+    "server": "Server",
+    "tool": "Tool",
+    "path": "Path",
+    "schedule": {
+      "cron": "Cron expression"
+    },
+    "calendar": {
+      "minutesBefore": "Minutes before the start"
+    },
+    "manual": {
+      "note": "This trigger has no settings."
+    },
+    "if": {
+      "mode": "Condition",
+      "rule": "Rule on a field",
+      "model": "Question to a model",
+      "value": "Field or text",
+      "operator": "Operator",
+      "expected": "Expected value",
+      "question": "Question",
+      "agent": "Agent whose model answers (without tools)"
+    },
+    "wait": {
+      "mode": "Wait",
+      "delay": "A delay",
+      "time": "A time",
+      "minutes": "Minutes",
+      "until": "Time (HH:MM)"
+    },
+    "agent": {
+      "agent": "Agent taking over",
+      "input": "Input",
+      "instructions": "Instructions",
+      "maySkip": "May send nothing",
+      "maySkipHint": "If it judges all is well, the agent stays silent and the branch stops.",
+      "withTools": "With its tools",
+      "withToolsHint": "Its own (computer, MCP), with its permissions."
+    },
+    "quarantine": {
+      "agent": "Model",
+      "fields": "Fields to extract (comma-separated)"
+    },
+    "message": {
+      "agent": "Agent writing",
+      "destination": "Destination",
+      "dm": "Private message",
+      "room": "Room",
+      "human": "Human",
+      "roomChoice": "Room to send to",
+      "text": "Message"
+    },
+    "notify": {
+      "human": "Recipient",
+      "title": "Title",
+      "body": "Body"
+    },
+    "calendarEvent": {
+      "title": "Title",
+      "start": "Start",
+      "duration": "Duration (minutes)"
+    }
+  },
   "page": {
     "empty": "No workflow. Ask an agent to build one, or create one."
   },

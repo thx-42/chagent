@@ -1,0 +1,167 @@
+import type { JSX } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  type ConfigOf,
+  handleChoices,
+  NumberField,
+  type RegisterFocus,
+  type RoomOption,
+  roomChoices,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "./node-forms-fields.tsx";
+
+export function MessageForm({
+  config,
+  onChange,
+  register,
+  agents,
+  humans,
+  rooms,
+}: {
+  config: ConfigOf<"message">;
+  onChange: (config: ConfigOf<"message">) => void;
+  register: RegisterFocus;
+  agents: readonly string[];
+  humans: readonly string[];
+  rooms: readonly RoomOption[];
+}): JSX.Element {
+  const { t } = useTranslation("workflows");
+  const destination = config.destination;
+
+  return (
+    <>
+      <SelectField
+        label={t("forms.message.agent")}
+        value={config.agent}
+        options={handleChoices(agents, config.agent, t("forms.choose"))}
+        onChange={(agent) => onChange({ ...config, agent })}
+      />
+      <SelectField
+        label={t("forms.message.destination")}
+        value={destination.kind}
+        options={[
+          { value: "dm", label: t("forms.message.dm") },
+          { value: "room", label: t("forms.message.room") },
+        ]}
+        onChange={(kind) =>
+          onChange({
+            ...config,
+            destination:
+              kind === "dm"
+                ? { kind: "dm", human: humans[0] ?? "" }
+                : { kind: "room", roomId: rooms[0]?.id ?? "" },
+          })
+        }
+      />
+      {destination.kind === "dm" ? (
+        <SelectField
+          label={t("forms.message.human")}
+          value={destination.human}
+          options={handleChoices(humans, destination.human, t("forms.choose"))}
+          onChange={(human) =>
+            onChange({ ...config, destination: { kind: "dm", human } })
+          }
+        />
+      ) : (
+        <SelectField
+          label={t("forms.message.roomChoice")}
+          value={destination.roomId}
+          options={roomChoices(rooms, destination.roomId, t("forms.choose"))}
+          onChange={(roomId) =>
+            onChange({ ...config, destination: { kind: "room", roomId } })
+          }
+        />
+      )}
+      <TextAreaField
+        label={t("forms.message.text")}
+        value={config.text}
+        rows={2}
+        onFocus={register((text) => onChange({ ...config, text }))}
+        onChange={(text) => onChange({ ...config, text })}
+      />
+    </>
+  );
+}
+
+export function NotifyForm({
+  config,
+  onChange,
+  register,
+  humans,
+}: {
+  config: ConfigOf<"notify">;
+  onChange: (config: ConfigOf<"notify">) => void;
+  register: RegisterFocus;
+  humans: readonly string[];
+}): JSX.Element {
+  const { t } = useTranslation("workflows");
+  return (
+    <>
+      <SelectField
+        label={t("forms.notify.human")}
+        value={config.human}
+        options={handleChoices(humans, config.human, t("forms.choose"))}
+        onChange={(human) => onChange({ ...config, human })}
+      />
+      <TextField
+        label={t("forms.notify.title")}
+        value={config.title}
+        maxLength={120}
+        onFocus={register((title) => onChange({ ...config, title }))}
+        onChange={(title) => onChange({ ...config, title })}
+      />
+      <TextAreaField
+        label={t("forms.notify.body")}
+        value={config.body}
+        rows={3}
+        onFocus={register((body) => onChange({ ...config, body }))}
+        onChange={(body) => onChange({ ...config, body })}
+      />
+    </>
+  );
+}
+
+export function CalendarEventForm({
+  config,
+  onChange,
+  register,
+}: {
+  config: ConfigOf<"calendar_event">;
+  onChange: (config: ConfigOf<"calendar_event">) => void;
+  register: RegisterFocus;
+}): JSX.Element {
+  const { t } = useTranslation("workflows");
+  return (
+    <>
+      <TextField
+        label={t("forms.sensor")}
+        value={config.sensor}
+        maxLength={100}
+        onChange={(sensor) => onChange({ ...config, sensor })}
+      />
+      <TextField
+        label={t("forms.calendarEvent.title")}
+        value={config.title}
+        maxLength={200}
+        onFocus={register((title) => onChange({ ...config, title }))}
+        onChange={(title) => onChange({ ...config, title })}
+      />
+      <TextField
+        label={t("forms.calendarEvent.start")}
+        value={config.start}
+        maxLength={200}
+        onFocus={register((start) => onChange({ ...config, start }))}
+        onChange={(start) => onChange({ ...config, start })}
+      />
+      <NumberField
+        label={t("forms.calendarEvent.duration")}
+        value={config.durationMinutes}
+        min={1}
+        max={10_080}
+        onChange={(durationMinutes) => onChange({ ...config, durationMinutes })}
+      />
+    </>
+  );
+}
