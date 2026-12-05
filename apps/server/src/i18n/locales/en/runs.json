@@ -32,7 +32,10 @@
     "nodeUnsupported": "The node {{node}} is not supported yet: remove or replace it.",
     "nodeNoAgent": "No agent @{{agent}} in this workspace: fix the node.",
     "nodeAsks": "@{{agent}} asks for your approval before acting, which a workflow cannot wait for: give it full access or remove this node.",
-    "nodeNoComputer": "@{{agent}} has no computer: give it one in its sheet, or hand this node to another agent."
+    "nodeNoComputer": "@{{agent}} has no computer: give it one in its sheet, or hand this node to another agent.",
+    "httpNodeFailed": "The HTTP request to {{url}} failed (network or 30 s timeout): check the address, then run the workflow again.",
+    "ifBadPattern": "The condition's regular expression is invalid: fix it, then run the workflow again.",
+    "ifNotNumber": "The condition compares numbers, but one of the values is not one: fix it, then run the workflow again."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

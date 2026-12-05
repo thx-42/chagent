@@ -28,11 +28,14 @@
     "codexStopped": "Codex s’est arrêté pendant le tour. Relancez-le.",
     "emptyAnswer": "Le modèle a rendu une réponse vide. Relancez un tour ou changez de modèle.",
     "modelFailed": "Le modèle n’a pas répondu : {{detail}}",
-    "quarantineFailed": "Le modèle de quarantaine n'a pas rendu une lecture valable : réessaie, ou choisis un autre modèle pour cet agent.",
-    "nodeUnsupported": "Le nœud {{node}} n'est pas encore pris en charge : retire-le ou remplace-le.",
+    "quarantineFailed": "Le modèle de quarantaine n’a pas rendu une lecture valable : réessayez, ou choisissez un autre modèle pour cet agent.",
+    "nodeUnsupported": "Le nœud {{node}} n’est pas encore pris en charge : retirez-le ou remplacez-le.",
     "nodeNoAgent": "Aucun agent @{{agent}} dans ce workspace : corrigez le nœud.",
     "nodeAsks": "@{{agent}} demande votre accord avant d’agir, ce qu’un workflow ne peut pas attendre : passez son accès en « accès complet » ou retirez ce nœud.",
-    "nodeNoComputer": "@{{agent}} n’a pas d’ordinateur : donnez-lui-en un dans sa fiche, ou confiez ce nœud à un autre agent."
+    "nodeNoComputer": "@{{agent}} n’a pas d’ordinateur : donnez-lui-en un dans sa fiche, ou confiez ce nœud à un autre agent.",
+    "httpNodeFailed": "La requête HTTP vers {{url}} a échoué (réseau ou délai de 30 s dépassé) : vérifiez l’adresse, puis relancez le workflow.",
+    "ifBadPattern": "L’expression régulière de la condition est invalide : corrigez-la, puis relancez le workflow.",
+    "ifNotNumber": "La condition compare des nombres, mais l’une des valeurs n’en est pas un : corrigez-la, puis relancez le workflow."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
