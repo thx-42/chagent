@@ -212,5 +212,17 @@
     "plan": "A plan first: the agent only acts once started",
     "usage": "The agent’s quotas and tokens (seen by you only)",
     "stats": "This thread’s figures (seen by you only)"
+  },
+  "workflowCard": {
+    "label": "Proposed workflow",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "preview": "Preview",
+    "accept": "Accept",
+    "accepting": "Turning on…",
+    "accepted": "Accepted: the workflow is on.",
+    "declined": "Declined.",
+    "close": "Close",
+    "previewTitle": "Preview of “{{name}}”"
   }
 }

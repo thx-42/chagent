@@ -214,5 +214,17 @@
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)"
+  },
+  "workflowCard": {
+    "label": "Workflow proposé",
+    "steps_one": "{{count}} étape",
+    "steps_other": "{{count}} étapes",
+    "preview": "Prévisualiser",
+    "accept": "Accepter",
+    "accepting": "Activation…",
+    "accepted": "Accepté : le workflow est actif.",
+    "declined": "Refusé.",
+    "close": "Fermer",
+    "previewTitle": "Aperçu de « {{name}} »"
   }
 }

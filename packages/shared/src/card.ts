@@ -137,6 +137,8 @@ export const workflowCardSchema = z.object({
   proposalId: z.string().min(1).max(64),
 });
 
+export type WorkflowCard = z.infer<typeof workflowCardSchema>;
+
 export const cardSchema = z.discriminatedUnion("kind", [
   workflowCardSchema,
   mcpCardSchema,

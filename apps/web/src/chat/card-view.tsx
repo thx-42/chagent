@@ -1,5 +1,6 @@
 import type { Card } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
+import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
@@ -44,8 +45,10 @@ export function CardView({
       />
     );
   }
-  // TODO(tranche 5, T10): the workflow card, with its preview.
-  if (card.kind === "workflow") return null;
+  if (card.kind === "workflow") {
+    if (context.workspaceId === undefined) return null;
+    return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
+  }
   if (card.applied) {
     return (
       <p role="status" className="mt-1 text-sm text-muted">
