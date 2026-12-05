@@ -80,6 +80,7 @@ function makeRun<N extends WorkflowNode>(
     workflowRunId: "run",
     fill: (text) => fillTemplate(text, values),
     values,
+    parents: [],
     signal: new AbortController().signal,
   };
 }

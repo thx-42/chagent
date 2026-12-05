@@ -1,13 +1,12 @@
 import type { WorkflowNode } from "@chagent/shared";
-import { and, eq } from "drizzle-orm";
 import { readAgentFile } from "../../agents/agent-store.ts";
 import type { ComputerAccess } from "../../computers/access.ts";
 import type { Database } from "../../db/database.ts";
-import { handle, member } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import { type AgentAction, authorize } from "../../permissions/authorize.ts";
 import { agentFileOf } from "../../runs/execute.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
+import { memberByHandle } from "./member-lookup.ts";
 
 type BashNode = Extract<WorkflowNode, { type: "bash" }>;
 type ReadFileNode = Extract<WorkflowNode, { type: "read_file" }>;
@@ -21,15 +20,6 @@ export type ComputerNodeDeps = {
 const maxOutput = 100_000;
 const maxBytes = 1_000_000;
 
-function memberOf(db: Database, workspaceId: string, agent: string) {
-  return db
-    .select({ id: member.id })
-    .from(member)
-    .innerJoin(handle, eq(handle.agentId, member.agentId))
-    .where(and(eq(member.workspaceId, workspaceId), eq(handle.handle, agent)))
-    .get()?.id;
-}
-
 /**
  * The computer of `agent`, once authorize() allows the action. A workflow
  * cannot stop to ask: an agent set to ask first fails with what to change.
@@ -40,12 +30,7 @@ async function computerOf(
   agent: string,
   action: AgentAction,
 ): Promise<{ computers: ComputerAccess; memberId: string }> {
-  const memberId = memberOf(deps.db, workspaceId, agent);
-  if (memberId === undefined) {
-    throw new AppError("NOT_FOUND", "runs:errors.nodeNoAgent", {
-      params: { agent },
-    });
-  }
+  const memberId = memberByHandle(deps.db, workspaceId, agent, "agent").id;
   const { header } = await readAgentFile(agentFileOf(deps.db, memberId));
   const verdict = authorize({
     actorMemberId: memberId,

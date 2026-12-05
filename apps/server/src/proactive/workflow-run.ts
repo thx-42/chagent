@@ -28,6 +28,8 @@ export type NodeRun<N extends WorkflowNode = WorkflowNode> = {
   /** Replaces `{{ node.field }}` with what earlier nodes left. */
   fill(text: string): string;
   values: NodeValues;
+  /** The nodes of this run that lead to this one. */
+  parents: string[];
   signal: AbortSignal;
 };
 
@@ -100,6 +102,7 @@ type Context = {
   signal: AbortSignal;
   results: Map<string, NodeOutcome>;
   values: Map<string, Record<string, string>>;
+  graph: WorkflowGraph;
 };
 
 /** Runs one node and records its step; throws the node's error after recording it. */
@@ -122,6 +125,11 @@ async function step(
       workflowRunId,
       fill: (text) => fillTemplate(text, values),
       values,
+      parents: incoming(
+        context.graph,
+        node.id,
+        new Set(context.results.keys()),
+      ).map((edge) => edge.from),
       signal: context.signal,
     });
     context.results.set(node.id, outcome);
@@ -203,6 +211,7 @@ export async function executeWorkflow(
       [trigger.nodeId, { status: "done", output: trigger.output }],
     ]),
     values: new Map([[trigger.nodeId, trigger.output]]),
+    graph: input.graph,
   };
   const { workflowRunId } = context;
   let sent = false;

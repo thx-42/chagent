@@ -14,7 +14,8 @@ export type AgentAction =
   | "task.delegate"
   | "workflow.read"
   | "workflow.draft"
-  | "workflow.propose";
+  | "workflow.propose"
+  | "message.post";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -47,6 +48,7 @@ const harmless: readonly string[] = [
   "workflow.read",
   "workflow.draft",
   "workflow.propose",
+  "message.post",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */

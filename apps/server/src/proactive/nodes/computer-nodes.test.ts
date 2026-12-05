@@ -76,6 +76,7 @@ const run = <N>(workspaceId: string, node: N) => ({
   values: new Map([["start", { by: "teo" }]]),
   fill: (text: string) =>
     fillTemplate(text, new Map([["start", { by: "teo" }]])),
+  parents: [],
   signal: new AbortController().signal,
 });
 

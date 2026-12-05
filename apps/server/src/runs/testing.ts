@@ -1,4 +1,7 @@
-import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import type {
+  LanguageModelV4CallOptions,
+  LanguageModelV4StreamPart,
+} from "@ai-sdk/provider";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
@@ -142,4 +145,29 @@ export function sequenceModel(steps: ScriptedStep[]) {
     },
   });
   return { model, prompts, efforts };
+}
+
+/** A remote model that answers `reply` as JSON, and keeps what it was sent. */
+export function jsonModel(reply: unknown) {
+  const calls: LanguageModelV4CallOptions[] = [];
+  const model = new MockLanguageModelV4({
+    doGenerate: async (options) => {
+      calls.push(options);
+      return {
+        content: [{ type: "text", text: JSON.stringify(reply) }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage: {
+          inputTokens: {
+            total: 1,
+            noCache: 1,
+            cacheRead: undefined,
+            cacheWrite: undefined,
+          },
+          outputTokens: { total: 1, text: 1, reasoning: undefined },
+        },
+        warnings: [],
+      };
+    },
+  });
+  return { model, calls };
 }

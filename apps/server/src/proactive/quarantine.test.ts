@@ -2,14 +2,13 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { agentAppearanceSchema } from "@chagent/shared";
-import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, it } from "vitest";
 import { agentFilePath, writeAgentFile } from "../agents/agent-store.ts";
 import { newId } from "../db/id.ts";
 import { agent, handle, member, provider, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import { jsonModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
 import { quarantinePrompt, toReading } from "./quarantine.ts";
@@ -123,31 +122,6 @@ async function setUp(reply: unknown) {
     codex: undefined,
   };
   return { deps, calls, workspaceId, memberId };
-}
-
-/** A remote model that answers `reply` as JSON, and keeps what it was sent. */
-function jsonModel(reply: unknown) {
-  const calls: LanguageModelV4CallOptions[] = [];
-  const model = new MockLanguageModelV4({
-    doGenerate: async (options) => {
-      calls.push(options);
-      return {
-        content: [{ type: "text", text: JSON.stringify(reply) }],
-        finishReason: { unified: "stop", raw: "stop" },
-        usage: {
-          inputTokens: {
-            total: 1,
-            noCache: 1,
-            cacheRead: undefined,
-            cacheWrite: undefined,
-          },
-          outputTokens: { total: 1, text: 1, reasoning: undefined },
-        },
-        warnings: [],
-      };
-    },
-  });
-  return { model, calls };
 }
 
 describe("reading in quarantine with an API key", () => {

@@ -4,7 +4,6 @@ import { openDm } from "../../chat/dms.ts";
 import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";
 import {
-  handle,
   member,
   message,
   run,
@@ -16,6 +15,7 @@ import { AppError } from "../../errors.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
+import { memberByHandle } from "./member-lookup.ts";
 
 type AgentNode = Extract<WorkflowNode, { type: "agent" }>;
 
@@ -30,21 +30,6 @@ export type AgentNodeDeps = {
 
 /** The answer that means: nothing worth sending. */
 export const nothing = "NOTHING";
-
-function agentMember(db: Database, workspaceId: string, agent: string) {
-  const row = db
-    .select({ id: member.id })
-    .from(member)
-    .innerJoin(handle, eq(handle.agentId, member.agentId))
-    .where(and(eq(member.workspaceId, workspaceId), eq(handle.handle, agent)))
-    .get();
-  if (!row) {
-    throw new AppError("NOT_FOUND", "runs:errors.nodeNoAgent", {
-      params: { agent },
-    });
-  }
-  return row.id;
-}
 
 function workflowOf(db: Database, workflowRunId: string) {
   const row = db
@@ -131,7 +116,12 @@ export async function runAgentNode(
 ): Promise<NodeOutcome> {
   const { db } = deps;
   const { config } = node.node;
-  const agentMemberId = agentMember(db, node.workspaceId, config.agent);
+  const agentMemberId = memberByHandle(
+    db,
+    node.workspaceId,
+    config.agent,
+    "agent",
+  ).id;
   const flow = workflowOf(db, node.workflowRunId);
   const work = workThread(db, {
     agentMemberId,

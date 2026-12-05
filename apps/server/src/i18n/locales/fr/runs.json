@@ -30,7 +30,6 @@
     "modelFailed": "Le modèle n’a pas répondu : {{detail}}",
     "quarantineFailed": "Le modèle de quarantaine n’a pas rendu une lecture valable : réessayez, ou choisissez un autre modèle pour cet agent.",
     "nodeUnsupported": "Le nœud {{node}} n’est pas encore pris en charge : retirez-le ou remplacez-le.",
-    "nodeNoAgent": "Aucun agent @{{agent}} dans ce workspace : corrigez le nœud.",
     "nodeAsks": "@{{agent}} demande votre accord avant d’agir, ce qu’un workflow ne peut pas attendre : passez son accès en « accès complet » ou retirez ce nœud.",
     "nodeNoComputer": "@{{agent}} n’a pas d’ordinateur : donnez-lui-en un dans sa fiche, ou confiez ce nœud à un autre agent.",
     "httpNodeFailed": "La requête HTTP vers {{url}} a échoué (réseau ou délai de 30 s dépassé) : vérifiez l’adresse, puis relancez le workflow.",
@@ -38,7 +37,10 @@
     "ifNotNumber": "La condition compare des nombres, mais l’une des valeurs n’en est pas un : corrigez-la, puis relancez le workflow.",
     "nodeNoConversation": "Le workflow doit avoir été enregistré par un humain pour qu’un agent y travaille : ouvrez-le et enregistrez-le.",
     "nodeWaited": "@{{agent}} a voulu poser une question ou demander un accord, ce qu’un workflow ne peut pas attendre : passez-le en accès complet ou précisez la consigne.",
-    "nodeRunFailed": "@{{agent}} n’a pas pu répondre : {{error}}"
+    "nodeRunFailed": "@{{agent}} n’a pas pu répondre : {{error}}",
+    "nodeNoMember": "Personne n’a le handle @{{handle}} dans ce workspace : corrigez le nœud.",
+    "nodeNoRoom": "Le salon {{room}} n’existe plus : choisissez une autre destination.",
+    "nodeNotInRoom": "@{{agent}} n’a pas accès à ce salon : ajoutez-le au salon ou changez de destination."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",

@@ -17,7 +17,7 @@ export const workflowNodeOutputs = {
   if: [],
   wait: [],
   agent: ["reply"],
-  quarantine: ["title", "summary", "answer"],
+  quarantine: ["title", "summary"],
   message: [],
   notify: [],
   calendar_event: [],
