@@ -370,6 +370,47 @@
   .memory-entry small .avatar { --avatar-size: var(--s-4); }
   .memory-entry button { padding: var(--s-1) var(--s-2); font-size: var(--text-xs); }
   .phone .memory-entry button, .phone .memory-filter select { min-height: var(--touch); }
+  kbd { display: inline-block; padding: 0 var(--s-1); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: var(--text-xs)/1.6 var(--font-pixel); white-space: nowrap; }
+  .tabbed-caption { margin-bottom: var(--s-3); max-width: 80ch; line-height: 1.8; }
+  .tabbed { position: relative; width: 1280px; height: 800px; display: flex; flex-direction: column; }
+  .tab-strip { display: flex; align-items: flex-end; gap: var(--s-2); min-height: 44px; padding: var(--s-1) var(--s-3) 0 var(--s-2); background: var(--sunken); border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; align-items: flex-end; gap: var(--s-1); min-width: 0; overflow-x: auto; }
+  .tab { position: relative; display: flex; align-items: center; gap: var(--s-2); width: 216px; min-height: 36px; padding: 0 var(--s-1) 0 var(--s-3); border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-sm) var(--r-sm) 0 0; color: var(--muted); font-size: var(--text-sm); cursor: pointer; }
+  .tab:hover { color: var(--ink); background: var(--bg); }
+  .tab[aria-selected="true"] { margin-bottom: -1px; padding-bottom: 1px; color: var(--ink); background: var(--surface); border-color: var(--line); box-shadow: inset 0 2px 0 var(--accent); }
+  .tab .glyph { flex: none; }
+  .tab .avatar { --avatar-size: var(--s-4); flex: none; border-radius: var(--r-full); }
+  .tab-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .tab-label small { margin-right: var(--s-1); font-weight: 400; }
+  .tab .dot { flex: none; width: var(--s-2); height: var(--s-2); border-radius: var(--r-full); background: var(--accent); }
+  .tab-close { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; font-weight: 400; opacity: 0; }
+  .tab:hover .tab-close, .tab[aria-selected="true"] .tab-close, .tab-close:focus-visible { opacity: 1; }
+  .tab-new { align-self: center; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; }
+  .search-trigger { align-self: center; display: flex; align-items: center; gap: var(--s-2); min-width: 280px; margin-left: auto; color: var(--muted); font-weight: 400; }
+  .search-trigger kbd { margin-left: auto; }
+  .tabbed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 64px 240px minmax(0, 1fr); }
+  .tabbed .sidebar { overflow: auto; }
+  .tabbed .space-links .avatar { --avatar-size: var(--s-6); border-radius: var(--r-full); }
+  .tabbed .chat-history article.focused { margin: calc(-1 * var(--s-2)); padding: var(--s-2); border-left: 3px solid var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); }
+  .tabbed .settings-content { flex: 1; }
+  .palette-backdrop { position: absolute; z-index: 3; inset: 0; display: grid; justify-items: center; align-items: start; padding-top: 88px; background: color-mix(in srgb, var(--sunken) 73%, transparent); }
+  .palette { width: 620px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-hard); }
+  .palette-input { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+  .palette-input:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+  .palette-input input { flex: 1; min-width: 0; padding: var(--s-1) 0; border: 0; background: none; font-size: var(--text-lg); outline: none; }
+  .palette-results { max-height: 400px; overflow: auto; padding: var(--s-2); }
+  .palette-results h5 { margin: var(--s-2) var(--s-2) var(--s-1); color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .08em; }
+  .palette-option { display: flex; align-items: center; gap: var(--s-3); min-height: var(--touch); padding: var(--s-1) var(--s-2); border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer; }
+  .palette-option[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .palette-option .avatar { --avatar-size: var(--s-6); flex: none; border-radius: var(--r-full); }
+  .palette-option > .glyph { width: var(--s-6); flex: none; }
+  .palette-option .badge { margin-left: auto; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-width: 0; color: var(--muted); font-size: var(--text-sm); }
+  .crumbs > span + span::before { content: "›"; margin-right: var(--s-1); color: var(--muted); font-weight: 400; }
+  .crumbs > span:last-child { color: var(--ink); font-weight: 600; }
+  .crumbs mark { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .palette-empty { padding: var(--s-6); text-align: center; color: var(--muted); }
+  .palette-help { display: flex; gap: var(--s-4); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--line); background: var(--bg); color: var(--muted); font-size: var(--text-xs); }
 </style>
 </head>
 <body>
@@ -402,6 +443,31 @@
         <nav class="tab-bar" data-tabs="salons" aria-label="Onglets du téléphone"></nav>
       </div>
     </div>
+    <h3 class="frame-title" id="onglets">Onglets et recherche</h3>
+    <p class="meta tabbed-caption">Chaque onglet garde son écran : un salon, un message privé, les paramètres.
+      <kbd data-shortcut="K"></kbd> cherche un salon, un agent ou une fonctionnalité et montre où il se trouve.
+      <kbd>↵</kbd> ouvre dans l’onglet courant (ou revient à l’onglet qui l’affiche déjà), <kbd data-shortcut="↵"></kbd> dans un nouvel onglet.</p>
+    <div class="wide"><div class="frame tabbed" id="tabbed">
+      <header class="tab-strip">
+        <div class="tabs" role="tablist" aria-label="Onglets ouverts" data-tabs-list></div>
+        <button type="button" class="tab-new" aria-label="Nouvel onglet" title="Nouvel onglet" data-palette-new>+</button>
+        <button type="button" class="search-trigger" data-palette-open><span data-icon="recherche"></span>Rechercher<kbd data-shortcut="K"></kbd></button>
+      </header>
+      <div class="tabbed-body">
+        <nav class="rail" aria-label="Agents et workspaces" data-tabbed-rail></nav>
+        <aside class="sidebar" data-tab-sidebar></aside>
+        <div class="panel" role="tabpanel" data-tab-panel></div>
+      </div>
+      <div class="palette-backdrop" data-palette hidden>
+        <div class="palette" role="dialog" aria-modal="true" aria-label="Rechercher">
+          <label class="palette-input"><span data-icon="recherche"></span>
+            <input role="combobox" aria-expanded="true" aria-controls="palette-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher un salon, un agent, une fonctionnalité…" aria-label="Rechercher">
+            <kbd>Échap</kbd></label>
+          <div class="palette-results" id="palette-results" role="listbox" aria-label="Résultats"></div>
+          <footer class="palette-help"><span><kbd>↑</kbd><kbd>↓</kbd> choisir</span><span><kbd>↵</kbd> ouvrir</span><span><kbd data-shortcut="↵"></kbd> nouvel onglet</span></footer>
+        </div>
+      </div>
+    </div></div>
   </section>
   <section id="taches">
     <h2 class="section-heading">Tâches</h2>
@@ -1264,6 +1330,8 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     messages: 'M1 2h10v7H5l-3 2V9H1z M3 4v1h6V4z M3 6v1h4V6z',
     activite: 'M1 6h2V4h2V2h2v6h2V6h2v1h-1v2H6V4H5v2H4v1H1z',
     agents: 'M1 1h2v1h1v2h4V2h1V1h2v5h1v3h-1v2H1V9H0V6h1z M3 6v2h2V6z M7 6v2h2V6z',
+    parametres: 'M5 0h2v2h1v1h1V2h2v2h-1v1h2v2h-2v1h1v2H9V9H8v1H7v2H5v-2H4V9H3v1H1V8h1V7H0V5h2V4H1V2h2v1h1V2h1z M5 4v1H4v2h1v1h2V7h1V5H7V4z',
+    recherche: 'M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1z M3 3v4h4V3z M8 8h1v1h1v1h1v1h-1v-1H9V9H8z',
   };
 
   const spaces = [
@@ -1940,6 +2008,262 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     document.querySelectorAll('.chief-card').forEach(wireChiefCard);
   }
 
+  const fold = (text) => [...text].map((char) => char.normalize('NFD')[0].toLowerCase()).join('');
+  const avatarSlot = (name) => `<span class="avatar" data-cat="@${name.toLowerCase()}"></span>`;
+
+  function searchItems() {
+    const salons = { Maison: ['général', 'voyages', 'idées'], Boulot: ['sprint', 'support'] };
+    const settings = [
+      ['Mon compte', 'Profil', 'param-profil'], ['Mon compte', 'Apparence', 'param-apparence', 'thème sombre clair'],
+      ['Workspace', 'Fournisseurs et abonnements', 'param-fournisseurs', 'modèles clé api'],
+      ['Workspace', 'Permissions', 'param-permissions'], ['Workspace', 'Coffre', 'param-coffre', 'secrets'],
+      ['Workspace', 'Machines et computers', 'param-machines'], ['Workspace', 'MCP', 'param-mcp', 'serveurs outils'],
+      ['Workspace', 'Capteurs', 'param-capteurs'],
+    ];
+    const items = [];
+    const add = (kind, path, view, keywords = '') => items.push({ id: path.join(' › '), kind, path, view, keywords });
+    for (const [ws, names] of Object.entries(salons)) {
+      names.forEach((name) => add('salons', [ws, `# ${name}`], { type: 'channel', ws, name }));
+      spaces.forEach(([id, name]) => add('features', [ws, name], { type: 'space', ws, id, name }));
+    }
+    ['Pixel', 'Archiviste', 'Minou'].forEach((agent) => add('agents', ['Messages privés', agent], { type: 'dm', agent }, 'mp'));
+    [['Maison', 'voyages', 'Archiviste'], ['Maison', 'voyages', 'Minou'], ['Maison', 'général', 'Minou'],
+      ['Maison', 'idées', 'Pixel'], ['Boulot', 'sprint', 'Pixel']]
+      .forEach(([ws, name, agent]) => add('agents', [ws, `# ${name}`, agent], { type: 'channel', ws, name, agent }));
+    add('agents', ['Paramètres', 'Agents', 'Archiviste'], { type: 'settings', group: 'Workspace', section: 'Agents', sub: 'Archiviste', anchor: 'param-agents' });
+    settings.forEach(([group, section, anchor, keywords]) => add('features', ['Paramètres', section], { type: 'settings', group, section, anchor }, keywords));
+    add('features', ['Paramètres', 'Agents', 'Créer un agent'], { type: 'settings', group: 'Workspace', section: 'Agents', sub: 'Créer un agent', anchor: 'param-agents' }, 'nouvel ajouter');
+    return items;
+  }
+
+  const chats = {
+    'Maison # voyages': [['Teo', '14:02', 'On part à Bangkok le 11, tu peux tout préparer ?'],
+      ['Archiviste', '14:03', 'C’est noté. J’ajoute le vol à l’agenda et je prépare la déclaration d’arrivée.'],
+      ['Minou', '14:05', 'Je confie la recherche d’hôtel à Pixel.']],
+    'Maison # général': [['Minou', '09:00', 'Bonjour Teo ! Trois tâches t’attendent aujourd’hui.'], ['Teo', '09:12', 'Merci, commence par les factures.']],
+    Pixel: [['Pixel', '11:40', 'J’ai trouvé trois hôtels près de Sukhumvit. Je te montre les aperçus ?'], ['Pixel', '11:41', 'Le deuxième a une piscine sur le toit.']],
+    Archiviste: [['Archiviste', '14:20', 'J’ai commencé à remplir la déclaration. Quel motif de séjour dois-je indiquer ?']],
+    Minou: [['Minou', '08:30', 'Je surveille les prix des vols pour décembre.']],
+  };
+
+  function chat(key, focus, label) {
+    const lines = chats[key] ?? [['Minou', '10:00', 'Rien de neuf ici depuis hier.']];
+    return `<div class="chat-history">${lines.map(([who, time, text]) => `<article${who === focus ? ' class="focused"' : ''}>
+      <strong class="person">${avatarSlot(who)}${who}</strong> <small>${time}</small><p>${text}</p></article>`).join('')}</div>
+      <footer class="chat-footer"><div class="composer"><input aria-label="Message" placeholder="Écrire ${label}…"><button type="button">Envoyer</button></div></footer>`;
+  }
+
+  function tabView(view, items, currentId) {
+    const link = (id, inner) => `<a href="#onglets" data-open="${id}"${id === currentId ? ' aria-current="page"' : ''}>${inner}</a>`;
+    const group = (title, links) => `<div class="side-group"><h4>${title}</h4><nav class="space-links">${links}</nav></div>`;
+    if (view.type === 'settings') {
+      const sections = items.filter((item) => item.view.type === 'settings' && !item.view.sub);
+      const nav = ['Mon compte', 'Workspace'].map((title) => group(title, sections.filter((item) => item.view.group === title)
+        .map((item) => link(item.id, item.view.section)).join('') + (title === 'Workspace' ? link('Paramètres › Agents › Archiviste', 'Agents') : ''))).join('');
+      return [`<div class="workspace woven"><strong>Paramètres</strong><small>Maison</small></div>${nav}`,
+        `<header class="banner woven"><div><small>Paramètres › ${view.group}</small><h3>${view.sub ? `${view.section} › ${view.sub}` : view.section}</h3></div><span class="badge">Teo</span></header>
+        <div class="settings-content"><p class="notice">Écran détaillé plus bas : <a class="wiki" href="#${view.anchor}">${view.section}</a></p></div>`];
+    }
+    if (view.type === 'dm') {
+      const agents = items.filter((item) => item.view.type === 'dm').map((item) => link(item.id, `${avatarSlot(item.view.agent)}${item.view.agent}`)).join('');
+      return [`<div class="workspace woven"><strong>Messages privés</strong><small>Maison</small></div>${group('Agents', agents)}`,
+        `<header class="banner woven"><div><small>Message privé</small><h3>${view.agent}</h3></div><span class="badge pixel">AGENT</span></header>${chat(view.agent, '', `à ${view.agent}`)}`];
+    }
+    const inWorkspace = (type) => items.filter((item) => item.view.type === type && item.view.ws === view.ws && !item.view.agent);
+    const sidebar = `<div class="workspace woven"><strong>${view.ws}</strong><small>Workspace</small></div>
+      ${group('Espaces', inWorkspace('space').map((item) => link(item.id, `${icon(item.view.id)}${item.view.name}`)).join(''))}
+      ${group('Salons', inWorkspace('channel').map((item) => link(item.id, item.path[1])).join(''))}`;
+    if (view.type === 'space') {
+      return [sidebar, `<header class="banner woven"><div><small>${view.ws}</small><h3>${view.name}</h3></div></header>
+        <div class="content"><p class="notice">Écran détaillé plus bas : <a class="wiki" href="#${view.id}">${view.name}</a></p></div>`];
+    }
+    const focus = view.agent ? `<span class="person badge">${avatarSlot(view.agent)}${view.agent} est ici</span>` : '';
+    return [sidebar, `<header class="banner woven"><div><small>${view.ws}</small><h3># ${view.name}</h3></div>${focus}</header>${chat(`${view.ws} # ${view.name}`, view.agent, `dans # ${view.name}`)}`];
+  }
+
+  function tabLabel({ view }) {
+    if (view.type === 'channel') return `${icon('salons')}<span class="tab-label"><small>${view.ws}</small># ${view.name}</span>`;
+    if (view.type === 'dm') return `${avatarSlot(view.agent)}<span class="tab-label">${view.agent}</span>`;
+    if (view.type === 'settings') return `${icon('parametres')}<span class="tab-label"><small>Paramètres</small>${view.sub ?? view.section}</span>`;
+    return `${icon(view.id)}<span class="tab-label"><small>${view.ws}</small>${view.name}</span>`;
+  }
+
+  function highlight(text, words) {
+    const folded = fold(text);
+    const marked = new Array(text.length).fill(false);
+    words.forEach((word) => {
+      const start = folded.indexOf(word);
+      if (start >= 0) marked.fill(true, start, start + word.length);
+    });
+    return [...text].map((char, index) => {
+      const open = marked[index] && !marked[index - 1] ? '<mark>' : '';
+      const close = marked[index] && !marked[index + 1] ? '</mark>' : '';
+      return open + char + close;
+    }).join('');
+  }
+
+  function rankResults(items, query, openIds) {
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      const recent = ['Maison › Tâches', 'Maison › # voyages › Archiviste', 'Paramètres › Fournisseurs et abonnements', 'Boulot › # sprint'];
+      return { words, groups: [['Onglets ouverts', [...new Set(openIds)].map((id) => items.find((item) => item.id === id))],
+        ['Récents', recent.map((id) => items.find((item) => item.id === id)).filter((item) => !openIds.includes(item.id))]] };
+    }
+    const scored = items.flatMap((item) => {
+      const haystack = fold(`${item.path.join(' ')} ${item.keywords}`);
+      if (!words.every((word) => haystack.includes(word))) return [];
+      const last = fold(item.path.at(-1)).replace(/^# /, '');
+      return [{ item, score: last.startsWith(words[0]) ? 0 : last.includes(words[0]) ? 1 : 2 }];
+    }).sort((a, b) => a.score - b.score);
+    const titles = { salons: 'Salons', agents: 'Agents', features: 'Fonctionnalités' };
+    const order = [...new Set(scored.map(({ item }) => item.kind))];
+    return { words, groups: order.map((kind) => [titles[kind], scored.filter(({ item }) => item.kind === kind).slice(0, 6).map(({ item }) => item)]) };
+  }
+
+  function wireTabs() {
+    const frame = document.querySelector('#tabbed');
+    const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform);
+    document.querySelectorAll('[data-shortcut]').forEach((key) => {
+      key.textContent = mac ? `⌘${key.dataset.shortcut}` : `Ctrl ${key.dataset.shortcut}`;
+    });
+    const rail = frame.querySelector('[data-tabbed-rail]');
+    rail.replaceChildren(...document.querySelector('#rail').content.querySelector('.rail').cloneNode(true).children);
+    rail.querySelectorAll('[data-icon]').forEach((slot) => { slot.innerHTML = icon(slot.dataset.icon); });
+    const items = searchItems();
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const tabs = ['Maison › # voyages', 'Messages privés › Pixel', 'Paramètres › MCP'].map((id) => byId.get(id));
+    const unread = new Set(['Messages privés › Pixel']);
+    let active = 0;
+    const list = frame.querySelector('[data-tabs-list]');
+    const backdrop = frame.querySelector('[data-palette]');
+    const input = backdrop.querySelector('input');
+    const results = backdrop.querySelector('.palette-results');
+    let options = [];
+    let selected = 0;
+    let newTabMode = false;
+    let opener = null;
+    const paint = (root) => root.querySelectorAll('[data-cat]').forEach((slot, index) => {
+      window.chagentAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index);
+    });
+
+    function render() {
+      list.innerHTML = tabs.map((item, index) => `<div class="tab" role="tab" tabindex="${index === active ? 0 : -1}" aria-selected="${index === active}" data-tab="${index}" title="${item.id}">
+        ${tabLabel(item)}${unread.has(item.id) ? '<span class="dot" aria-label="Non lu"></span>' : ''}
+        ${tabs.length > 1 ? '<button type="button" class="tab-close" aria-label="Fermer l’onglet" data-close>×</button>' : ''}</div>`).join('');
+      const [sidebar, panel] = tabView(tabs[active].view, items, tabs[active].id);
+      frame.querySelector('[data-tab-sidebar]').innerHTML = sidebar;
+      frame.querySelector('[data-tab-panel]').innerHTML = panel;
+      paint(frame.querySelector('.tabbed-body'));
+      paint(list);
+    }
+
+    function open(item, inNewTab) {
+      const existing = tabs.findIndex((tab) => tab.id === item.id);
+      if (existing >= 0 && !inNewTab) active = existing;
+      else if (inNewTab) active = tabs.push(item) - 1;
+      else tabs[active] = item;
+      unread.delete(item.id);
+      render();
+    }
+
+    function close(index) {
+      tabs.splice(index, 1);
+      if (active >= index && active > 0) active -= 1;
+      render();
+    }
+
+    function select(index) {
+      selected = (index + options.length) % options.length;
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === selected)));
+      input.setAttribute('aria-activedescendant', options[selected]?.id ?? '');
+      options[selected]?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function search() {
+      const { words, groups } = rankResults(items, input.value, tabs.map((tab) => tab.id));
+      const visible = groups.filter(([, found]) => found.length);
+      let count = 0;
+      results.innerHTML = visible.length ? visible.map(([title, found]) => `<h5>${title}</h5>${found.map((item) => {
+        const graphic = item.kind === 'agents' ? avatarSlot(item.path.at(-1)) : item.view.type === 'space' ? icon(item.view.id)
+          : item.view.type === 'settings' ? icon('parametres') : icon('salons');
+        const isOpen = words.length && tabs.some((tab) => tab.id === item.id) ? '<span class="badge">Ouvert</span>' : '';
+        return `<div class="palette-option" role="option" id="palette-option-${count++}" data-id="${item.id}">${graphic}
+          <span class="crumbs">${item.path.map((crumb) => `<span>${highlight(crumb, words)}</span>`).join('')}</span>${isOpen}</div>`;
+      }).join('')}`).join('') : `<p class="palette-empty">Rien ne correspond à « ${input.value} ».</p>`;
+      options = [...results.querySelectorAll('.palette-option')];
+      paint(results);
+      select(0);
+    }
+
+    function openPalette(inNewTab) {
+      newTabMode = inNewTab;
+      opener = document.activeElement;
+      backdrop.hidden = false;
+      input.value = '';
+      search();
+      const box = frame.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > innerHeight) frame.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      input.focus({ preventScroll: true });
+    }
+
+    function closePalette() {
+      backdrop.hidden = true;
+      opener?.focus?.({ preventScroll: true });
+    }
+
+    function choose(option, modifier) {
+      if (!option) return;
+      open(byId.get(option.dataset.id), newTabMode || modifier);
+      closePalette();
+    }
+
+    input.addEventListener('input', search);
+    input.addEventListener('keydown', (event) => {
+      const moves = { ArrowDown: 1, ArrowUp: -1 };
+      if (event.key in moves) { event.preventDefault(); select(selected + moves[event.key]); }
+      if (event.key === 'Enter') { event.preventDefault(); choose(options[selected], event.metaKey || event.ctrlKey); }
+      if (event.key === 'Escape') closePalette();
+    });
+    results.addEventListener('mousemove', (event) => {
+      const option = event.target.closest('.palette-option');
+      if (option && options.indexOf(option) !== selected) select(options.indexOf(option));
+    });
+    results.addEventListener('click', (event) => choose(event.target.closest('.palette-option'), event.metaKey || event.ctrlKey));
+    backdrop.addEventListener('mousedown', (event) => { if (event.target === backdrop) closePalette(); });
+    frame.querySelector('[data-palette-open]').addEventListener('click', () => openPalette(false));
+    frame.querySelector('[data-palette-new]').addEventListener('click', () => openPalette(true));
+    list.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-tab]');
+      if (!tab) return;
+      if (event.target.closest('[data-close]')) close(Number(tab.dataset.tab));
+      else open(tabs[Number(tab.dataset.tab)], false);
+    });
+    list.addEventListener('auxclick', (event) => {
+      const tab = event.target.closest('[data-tab]');
+      if (tab && event.button === 1 && tabs.length > 1) close(Number(tab.dataset.tab));
+    });
+    list.addEventListener('keydown', (event) => {
+      const moves = { ArrowRight: 1, ArrowLeft: -1 };
+      if (!(event.key in moves)) return;
+      active = (active + moves[event.key] + tabs.length) % tabs.length;
+      render();
+      list.querySelector('[aria-selected="true"]').focus();
+    });
+    frame.querySelector('.tabbed-body').addEventListener('click', (event) => {
+      const link = event.target.closest('[data-open]');
+      if (!link) return;
+      event.preventDefault();
+      open(byId.get(link.dataset.open), event.metaKey || event.ctrlKey);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!(mac ? event.metaKey : event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (backdrop.hidden) openPalette(false);
+      else closePalette();
+    });
+    render();
+  }
+
   fillNavigation();
   fillSettings();
   fillComputer();
@@ -1971,6 +2295,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
   wireChief();
   wireMcpTabs();
   wireMcpImport();
+  wireTabs();
 
   const theme = document.querySelector('#theme');
   const settingsTheme = document.querySelector('#settings-theme');
