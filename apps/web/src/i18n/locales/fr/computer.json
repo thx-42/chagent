@@ -52,7 +52,9 @@
   },
   "screen": {
     "connecting": "Connexion à l’écran…",
-    "reconnect": "Écran déconnecté · Reconnecter"
+    "reconnect": "Écran déconnecté · Reconnecter",
+    "keyboard": "Clavier",
+    "keyboardLabel": "Saisie au clavier de l’ordinateur"
   },
   "computers": {
     "title": "Ordinateurs",

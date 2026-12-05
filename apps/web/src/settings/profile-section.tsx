@@ -7,6 +7,8 @@ import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
+import { AvatarCropDialog } from "./avatar-crop-dialog.tsx";
+import type { CropRect } from "./crop.ts";
 import { errorText } from "./errors.ts";
 import { type ProfileDraft, ProfileFields } from "./profile-form.tsx";
 import { useProfileSaved } from "./profile-saved.ts";
@@ -15,7 +17,8 @@ import { uploadAvatar } from "./upload-avatar.ts";
 function useAvatar() {
   const onSuccess = useProfileSaved();
   const upload = useMutation({
-    mutationFn: uploadAvatar,
+    mutationFn: ({ file, area }: { file: File; area: CropRect }) =>
+      uploadAvatar(file, area),
     onSuccess,
   });
   const remove = useMutation({
@@ -95,6 +98,7 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
   const me = useMe();
   const { upload, remove } = useAvatar();
   const [notice, setNotice] = useState<string>();
+  const [pending, setPending] = useState<File>();
 
   if (me.isError) {
     return (
@@ -108,10 +112,13 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
   const profile = me.data?.user;
   if (profile === undefined) return null;
 
-  async function chooseFile(file: File) {
+  async function confirmCrop(area: CropRect) {
+    const file = pending;
+    if (file === undefined) return;
+    setPending(undefined);
     setNotice(undefined);
     try {
-      await upload.mutateAsync(file);
+      await upload.mutateAsync({ file, area });
     } catch (failure) {
       setNotice(errorText(failure));
     }
@@ -130,7 +137,10 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
               ? errorText(remove.error)
               : undefined
         }
-        onFile={(file) => void chooseFile(file)}
+        onFile={(file) => {
+          setNotice(undefined);
+          setPending(file);
+        }}
         onRemove={() => remove.mutate()}
       />
       <ProfileFields draft={draft} />
@@ -138,6 +148,13 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
         <p role="status" className="text-sm text-muted">
           {notice}
         </p>
+      )}
+      {pending === undefined ? null : (
+        <AvatarCropDialog
+          file={pending}
+          onConfirm={(area) => void confirmCrop(area)}
+          onCancel={() => setPending(undefined)}
+        />
       )}
     </Card>
   );

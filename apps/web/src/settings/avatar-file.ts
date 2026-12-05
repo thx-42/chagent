@@ -1,5 +1,5 @@
 import { i18n } from "../i18n/i18n.ts";
-import { squareCrop } from "./crop.ts";
+import { type CropRect, squareCrop } from "./crop.ts";
 
 export const AVATAR_SIZE = 256;
 
@@ -10,13 +10,14 @@ function canvasBlob(
   return new Promise((resolve) => canvas.toBlob(resolve, type, 0.9));
 }
 
-/** Center-crops the chosen file and reduces it to a 256×256 WebP (PNG fallback). */
+/** Crops the chosen file (its framing, or centered) to a 256×256 WebP. */
 export async function toAvatarImage(
   file: File,
+  area?: CropRect,
 ): Promise<{ blob: Blob; contentType: string }> {
   const bitmap = await createImageBitmap(file);
   try {
-    const crop = squareCrop(bitmap.width, bitmap.height);
+    const crop = area ?? squareCrop(bitmap.width, bitmap.height);
     const canvas = document.createElement("canvas");
     canvas.width = AVATAR_SIZE;
     canvas.height = AVATAR_SIZE;

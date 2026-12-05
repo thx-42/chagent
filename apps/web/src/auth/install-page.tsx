@@ -4,6 +4,8 @@ import { type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { AvatarCropDialog } from "../settings/avatar-crop-dialog.tsx";
+import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -137,11 +139,45 @@ function PhotoFailed({ error }: { error: string }) {
   );
 }
 
+function PhotoField({
+  displayName,
+  handle,
+  photo,
+  onPhoto,
+}: {
+  displayName: string;
+  handle: string;
+  photo: { file: File; area: CropRect } | undefined;
+  onPhoto: (photo: { file: File; area: CropRect } | undefined) => void;
+}) {
+  const [pending, setPending] = useState<File>();
+  return (
+    <>
+      <AccountPhoto
+        displayName={displayName}
+        handle={handle}
+        file={photo?.file}
+        onFile={setPending}
+      />
+      {pending === undefined ? null : (
+        <AvatarCropDialog
+          file={pending}
+          onConfirm={(area) => {
+            onPhoto({ file: pending, area });
+            setPending(undefined);
+          }}
+          onCancel={() => setPending(undefined)}
+        />
+      )}
+    </>
+  );
+}
+
 function AccountStep({ token }: { token: string }) {
   const { t } = useTranslation("auth");
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
-  const [photo, setPhoto] = useState<File>();
+  const [photo, setPhoto] = useState<{ file: File; area: CropRect }>();
   const [credential, setCredential] = useCredential();
   const [created, setCreated] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -170,7 +206,7 @@ function AccountStep({ token }: { token: string }) {
       });
       await finishRegistration(context, credential, t("install.passkeyName"));
       setCreated(true);
-      if (photo !== undefined) await uploadAvatar(photo);
+      if (photo !== undefined) await uploadAvatar(photo.file, photo.area);
       window.location.assign("/welcome");
     } catch (failure) {
       setError(errorText(failure));
@@ -180,8 +216,6 @@ function AccountStep({ token }: { token: string }) {
 
   if (created && error !== undefined) return <PhotoFailed error={error} />;
 
-  const label = submitLabel(credential.method, busy, t);
-
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <AccountFields
@@ -190,11 +224,11 @@ function AccountStep({ token }: { token: string }) {
         onDisplayName={setDisplayName}
         onHandle={setHandle}
       />
-      <AccountPhoto
+      <PhotoField
         displayName={displayName}
         handle={handle}
-        file={photo}
-        onFile={setPhoto}
+        photo={photo}
+        onPhoto={setPhoto}
       />
       <CredentialFields
         idPrefix="install"
@@ -207,7 +241,7 @@ function AccountStep({ token }: { token: string }) {
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {label}
+        {submitLabel(credential.method, busy, t)}
       </Button>
       {credential.method === "passkey" ? (
         <p className="text-xs text-muted">{t("install.passkeyPrompt")}</p>

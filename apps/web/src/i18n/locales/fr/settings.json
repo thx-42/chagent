@@ -70,7 +70,11 @@
   },
   "avatar": {
     "cropFailed": "Le recadrage de l’image a échoué.",
-    "prepareFailed": "Le navigateur n’a pas pu préparer l’image."
+    "prepareFailed": "Le navigateur n’a pas pu préparer l’image.",
+    "cropTitle": "Cadrer la photo",
+    "zoom": "Zoom",
+    "confirm": "Valider",
+    "cancel": "Annuler"
   },
   "security": {
     "title": "Sécurité",

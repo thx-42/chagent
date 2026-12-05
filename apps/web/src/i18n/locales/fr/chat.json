@@ -67,6 +67,7 @@
   },
   "activity": {
     "unknownAgent": "Un agent",
+    "waitingComputer": "attend qu’un ordinateur se libère",
     "thinking": "est en train de réfléchir",
     "writing": "est en train d’écrire",
     "showUi": "est en train de peaufiner une interface",

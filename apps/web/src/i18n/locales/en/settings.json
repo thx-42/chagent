@@ -70,7 +70,11 @@
   },
   "avatar": {
     "cropFailed": "Cropping the image failed.",
-    "prepareFailed": "The browser could not prepare the image."
+    "prepareFailed": "The browser could not prepare the image.",
+    "cropTitle": "Frame the photo",
+    "zoom": "Zoom",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "security": {
     "title": "Security",

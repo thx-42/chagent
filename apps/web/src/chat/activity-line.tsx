@@ -4,14 +4,21 @@ import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { humanize, toolView } from "./tool-view.ts";
+import { useWaitingForComputer } from "./waiting-computer.ts";
 
 export type ActiveAgent = {
   name: string;
   /** "writing", the tool being used, or null when thinking. */
   doing: string | null;
+  /** The agent is queued for a computer instead of working. */
+  waitingForComputer?: boolean;
 };
 
-function phrase(doing: string | null): string {
+function phrase(agent: ActiveAgent): string {
+  if (agent.waitingForComputer === true) {
+    return i18n.t("chat:activity.waitingComputer");
+  }
+  const doing = agent.doing;
   if (doing === null) return i18n.t("chat:activity.thinking");
   if (isMcpToolName(doing)) {
     const { name, provider } = toolView({ toolName: doing, summary: "" });
@@ -69,7 +76,7 @@ export function activityText(agents: readonly ActiveAgent[]): string {
       second: second.name,
     });
   }
-  const parts = agents.map((agent) => `${agent.name} ${phrase(agent.doing)}`);
+  const parts = agents.map((agent) => `${agent.name} ${phrase(agent)}`);
   return i18n.t("chat:activity.line", { parts: parts.join(" · ") });
 }
 
@@ -128,17 +135,33 @@ export function ActivityLine({
   const { t } = useTranslation("chat");
   const active = runs.filter((run) => run.status === "running");
   const waiting = runs.filter((run) => run.status === "waiting");
+  const byId = new Map(members.map((member) => [member.id, member]));
+  const agentIds = [
+    ...new Set(
+      active.flatMap((run) => {
+        const agentId = byId.get(run.agentMemberId)?.agentId;
+        return agentId === undefined ? [] : [agentId];
+      }),
+    ),
+  ];
+  const waitingComputers = useWaitingForComputer(agentIds);
   if (active.length === 0) {
     return waiting.length === 0 ? null : (
       <WaitingLine runs={waiting} members={members} onCancel={onCancel} />
     );
   }
 
-  const byId = new Map(members.map((member) => [member.id, member]));
-  const agents: ActiveAgent[] = active.map((run) => ({
-    name: nameOf(byId.get(run.agentMemberId), t("activity.unknownAgent")),
-    doing: run.doing ?? null,
-  }));
+  const agents: ActiveAgent[] = active.map((run) => {
+    const member = byId.get(run.agentMemberId);
+    const agentId = member?.agentId;
+    const waitingForComputer =
+      agentId !== undefined && waitingComputers.has(agentId);
+    return {
+      name: nameOf(member, t("activity.unknownAgent")),
+      doing: run.doing ?? null,
+      ...(waitingForComputer ? { waitingForComputer: true } : {}),
+    };
+  });
 
   return (
     <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-muted">

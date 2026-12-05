@@ -52,7 +52,9 @@
   },
   "screen": {
     "connecting": "Connecting to the screen…",
-    "reconnect": "Screen disconnected · Reconnect"
+    "reconnect": "Screen disconnected · Reconnect",
+    "keyboard": "Keyboard",
+    "keyboardLabel": "Type on the computer keyboard"
   },
   "computers": {
     "title": "Computers",

@@ -15,7 +15,12 @@ import { api } from "../lib/api.ts";
 
 const path = (agentId: string) =>
   `/api/agents/${encodeURIComponent(agentId)}/computer`;
-const key = (agentId: string) => ["computer", agentId] as const;
+export const computerKey = (agentId: string) => ["computer", agentId] as const;
+/** The status of an agent's computer, shared by every observer of it. */
+export const computerQuery = (agentId: string) => ({
+  queryKey: computerKey(agentId),
+  queryFn: () => api(path(agentId), computerStatusSchema),
+});
 
 const workspacePath = (workspaceId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/computers`;
@@ -24,8 +29,7 @@ const workspaceKey = (workspaceId: string) =>
 
 export function useComputer(agentId: string | undefined) {
   return useQuery({
-    queryKey: key(agentId ?? ""),
-    queryFn: () => api(path(agentId ?? ""), computerStatusSchema),
+    ...computerQuery(agentId ?? ""),
     enabled: agentId !== undefined && agentId !== "",
     // The computer starts and stops by itself: its state is read again.
     refetchInterval: 10_000,
@@ -37,7 +41,8 @@ export function useComputerSettings(agentId: string) {
   return useMutation({
     mutationFn: (body: ComputerSettings) =>
       api(path(agentId), computerStatusSchema, { method: "PUT", body }),
-    onSuccess: (status) => queryClient.setQueryData(key(agentId), status),
+    onSuccess: (status) =>
+      queryClient.setQueryData(computerKey(agentId), status),
   });
 }
 
@@ -46,7 +51,8 @@ export function useComputerControl(agentId: string) {
   return useMutation({
     mutationFn: (body: ComputerControlInput) =>
       api(`${path(agentId)}/control`, computerStatusSchema, { body }),
-    onSuccess: (status) => queryClient.setQueryData(key(agentId), status),
+    onSuccess: (status) =>
+      queryClient.setQueryData(computerKey(agentId), status),
   });
 }
 

@@ -24,6 +24,7 @@
     "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-easy-crop": "^6.2.5",
     "react-i18next": "^18.0.3",
     "simple-icons": "16.39.0",
     "streamdown": "^2.8.1",

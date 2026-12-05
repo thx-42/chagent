@@ -1,6 +1,7 @@
 import type RFB from "@novnc/novnc";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TouchKeyboard } from "./touch-keyboard.tsx";
 
 type Link = "connecting" | "live" | "closed";
 
@@ -39,6 +40,11 @@ function ScreenView({
   const target = useRef<HTMLDivElement>(null);
   const rfb = useRef<RFB | undefined>(undefined);
   const [link, setLink] = useState<Link>("connecting");
+  const [coarse] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
   const controlRef = useRef(control);
 
   useEffect(() => {
@@ -83,6 +89,7 @@ function ScreenView({
           )}
         </div>
       )}
+      {control && coarse ? <TouchKeyboard rfb={rfb} /> : null}
     </div>
   );
 }
