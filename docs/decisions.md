@@ -790,3 +790,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   entrent au journal des appels et s'affichent ; jusque-là elles étaient invisibles.
 - **Dépendance** : `simple-icons` 16.39.0 (CC0-1.0) pour les logos des services, dans le chat,
   le catalogue et les serveurs connectés. Un service sans logo montre son initiale.
+
+## D-079 · Outils de code et sous-agents temporaires (2026-12-05, tranche 4)
+
+- **Demande de Teo** : bash, LSP, lecture, modification, interpréteur Python ; délégation de code
+  à Claude Code, Codex, OpenCode… s'ils sont déjà connectés.
+- **Décision** : le sous-agent est un tour de nos moteurs (SDK Claude, `codex app-server`, clé
+  API) avec nos outils agissant dans le computer, comme en D-036. Python sans état entre deux
+  appels. Serveurs de langage dans l'image, sous l'utilisateur `agent`.
+- **Raison** : les identifiants restent dans le serveur, hors de portée de l'agent, et chaque
+  action passe par `authorize()`. Le prix : le sous-agent n'a ni les outils natifs ni les
+  réglages propres à ces CLI.
