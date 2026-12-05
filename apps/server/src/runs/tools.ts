@@ -34,6 +34,7 @@ import {
 } from "../proactive/workflow-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
+import { writeSkillInputFor } from "../skills/write-skill.ts";
 import {
   askUserInput,
   buildAskInput,
@@ -144,6 +145,10 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.useSkill"),
       inputSchema: useSkillInputFor(locale),
     },
+    write_skill: {
+      description: translate(locale, "runs:tools.writeSkill"),
+      inputSchema: writeSkillInputFor(locale),
+    },
   } satisfies Record<string, { description: string; inputSchema: z.ZodType }>;
 }
 
@@ -213,6 +218,7 @@ export function runsInLoop(name: string): boolean {
     "ask_user",
     "list_skills",
     "use_skill",
+    "write_skill",
     "list_workflows",
     "read_workflow",
     "draft_workflow",

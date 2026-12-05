@@ -7,6 +7,7 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
 import { isModelImage } from "./images.ts";
 
@@ -19,6 +20,8 @@ type Where = {
   db: Database;
   dataDir?: string | undefined;
   workspaceId: string;
+  /** The agent the message is for; an imposed skill counts as its use. */
+  agentMemberId: string;
 };
 
 function size(
@@ -60,12 +63,25 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
   return parts;
 }
 
-async function skillsText(where: Where & { dataDir: string }, names: string[]) {
+async function skillsText(
+  where: Where & { dataDir: string },
+  names: string[],
+  /** Set for the thread's last message only: a use is counted once. */
+  threadId: string | undefined,
+) {
   const parts: string[] = [];
   const locale = workspaceLocale(where.db, where.workspaceId);
   for (const name of names) {
     try {
       const skill = await readSkill(where.dataDir, where.workspaceId, name);
+      if (threadId !== undefined) {
+        recordUse(where.db, {
+          workspaceId: where.workspaceId,
+          name: skill.name,
+          agentMemberId: where.agentMemberId,
+          threadId,
+        });
+      }
       parts.push(
         translate(locale, "runs:model.skillImposed", {
           name,
@@ -89,10 +105,11 @@ async function skillsText(where: Where & { dataDir: string }, names: string[]) {
 async function extraFor(
   where: Where & { dataDir: string },
   mentions: Mentions,
+  threadId: string | undefined,
 ) {
   const parts = [
     ...(await filesText(where, mentions.files)),
-    ...(await skillsText(where, mentions.skills)),
+    ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
 }
@@ -112,7 +129,14 @@ export async function mentionedExtras(
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
     if (mentions.files.length + mentions.skills.length === 0) continue;
-    extras.set(row.id, await extraFor({ ...where, dataDir }, mentions));
+    extras.set(
+      row.id,
+      await extraFor(
+        { ...where, dataDir },
+        mentions,
+        row === rows.at(-1) ? threadId : undefined,
+      ),
+    );
   }
   return extras;
 }

@@ -7,6 +7,7 @@ export type AgentAction =
   | "ui.show"
   | "user.ask"
   | "skill.read"
+  | "skill.write"
   | "computer.read"
   | "computer.write"
   | "computer.exec"
@@ -161,8 +162,12 @@ export function authorize(request: PermissionRequest): Verdict {
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);
-  // Remembering or writing notes changes what agents read: not while planning.
-  if (action === "memory.write" || action === "library.write") {
+  // Remembering, writing notes or skills changes what agents read: not while planning.
+  if (
+    action === "memory.write" ||
+    action === "library.write" ||
+    action === "skill.write"
+  ) {
     return request.planning === true ? "deny" : "allow";
   }
   if (action === "task.delegate") return delegateVerdict(request);

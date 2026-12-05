@@ -5,6 +5,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { recordUse } from "./skill-history.ts";
 import { listSkills, readSkill } from "./skill-store.ts";
 
 export function useSkillInputFor(locale: Locale) {
@@ -22,7 +23,9 @@ export const useSkillInput = useSkillInputFor(defaultLocale);
 type Where = {
   dataDir?: string | undefined;
   workspaceId: string;
-  db: Pick<Database, "select">;
+  db: Database;
+  /** The conversation that loaded the skill, when there is one. */
+  threadId?: string | null | undefined;
 };
 
 function whereLocale(where: Where): Locale {
@@ -114,6 +117,12 @@ export async function useSkill(
       where.workspaceId,
       parsed.data.name,
     );
+    recordUse(where.db, {
+      workspaceId: where.workspaceId,
+      name: skill.name,
+      agentMemberId: where.agentMemberId,
+      threadId: where.threadId ?? null,
+    });
     const body = { name: skill.name, body: skill.body };
     return found(translate(locale, "skills:model.body", body));
   } catch (error) {

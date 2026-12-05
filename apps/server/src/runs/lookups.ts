@@ -22,6 +22,7 @@ import {
 } from "../proactive/workflow-tools.ts";
 import { listSecretsTool, secretToolName } from "../secrets/secret-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
+import { writeSkillTool } from "../skills/write-skill.ts";
 
 import { cut } from "./computer-tools.ts";
 import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
@@ -39,6 +40,7 @@ export function isLookup(name: string): boolean {
   return [
     "list_skills",
     "use_skill",
+    "write_skill",
     "list_workflows",
     "read_workflow",
     "draft_workflow",
@@ -86,6 +88,7 @@ async function answer(
   }
   const where = { ...deps, ...job };
   if (call.toolName === "list_skills") return listSkillsTool(where);
+  if (call.toolName === "write_skill") return writeSkillTool(where, call.input);
   if (call.toolName === "list_workflows") return listWorkflowsTool(where);
   if (call.toolName === "read_workflow") {
     return readWorkflowTool(where, call.input);

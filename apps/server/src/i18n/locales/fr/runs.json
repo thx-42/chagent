@@ -178,6 +178,7 @@
     "showUi": "Affiche sous ton message une interface faite de composants A2UI 1.0 (formulaire, choix, curseurs, onglets, cartes). Un bouton avec une `action` te renvoie son événement et les données liées.",
     "showHtml": "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `chagent.send(texte)` y envoie un message de l’humain.",
     "useSkill": "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",
+    "writeSkill": "Écrit ou améliore une skill du workspace : donne son nom, sa description et son corps Markdown. Elle sera proposée aux agents.",
     "listSkills": "Liste les skills du workspace avec leur description. C’est le seul moyen de les consulter.",
     "askUser": "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
     "lookHue": "Couleur du pelage, en degrés (roux 45, bleu 240)",

@@ -1,7 +1,20 @@
 import { readFile } from "node:fs/promises";
-import { skillSchema, skillsSchema, workspaceSchema } from "@chagent/shared";
+import {
+  skillHistorySchema,
+  skillListSchema,
+  skillSchema,
+  skillsSchema,
+  workspaceSchema,
+} from "@chagent/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { newId } from "../db/id.ts";
+import {
+  agent as agentTable,
+  handle as handleTable,
+  member as memberTable,
+} from "../db/schema.ts";
 import { parseSkillFile } from "../skills/skill-file.ts";
+import { recordUse } from "../skills/skill-history.ts";
 import { skillFilePath } from "../skills/skill-store.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -34,6 +47,21 @@ function saveSkill(name: string, input: { description: string; body: string }) {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(input),
+  });
+}
+
+async function listedSkills() {
+  const response = await server.browser.get(
+    `/api/workspaces/${workspaceId}/skills`,
+  );
+  return skillListSchema.parse(await response.json());
+}
+
+function postJson(url: string, body: unknown) {
+  return server.browser.get(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
   });
 }
 
@@ -107,4 +135,70 @@ test("refuses an unclosed skill header", () => {
   expect(() =>
     parseSkillFile("---\nname: essai\ndescription: Essai\n"),
   ).toThrow(expect.objectContaining({ code: "SKILL_FILE_INVALID" }));
+});
+
+test("records the human author, revisions, restore and agent uses", async () => {
+  const name = "historique";
+  await saveSkill(name, { description: "Version une", body: "corps v1\n" });
+  let item = (await listedSkills()).skills.find((skill) => skill.name === name);
+  expect(item?.meta.createdBy).toMatchObject({ name: "Teo", agentId: null });
+  expect(item?.meta.uses).toBe(0);
+
+  await saveSkill(name, { description: "Version deux", body: "corps v2\n" });
+  const history = skillHistorySchema.parse(
+    await (await server.browser.get(`${skillUrl(name)}/history`)).json(),
+  );
+  expect(history.revisions.map((revision) => revision.action)).toEqual([
+    "update",
+    "create",
+  ]);
+  expect(history.revisions[1]?.body).toBe("corps v1\n");
+  item = (await listedSkills()).skills.find((skill) => skill.name === name);
+  expect(item?.meta.updatedAt).toEqual(expect.any(Number));
+
+  const first = history.revisions.find(
+    (revision) => revision.action === "create",
+  );
+  expect(first).toBeDefined();
+  const restored = await postJson(`${skillUrl(name)}/restore`, {
+    revisionId: first?.id ?? "",
+  });
+  expect(restored.status).toBe(200);
+  expect(skillSchema.parse(await restored.json())).toMatchObject({
+    description: "Version une",
+    body: "corps v1\n",
+  });
+  const after = skillHistorySchema.parse(
+    await (await server.browser.get(`${skillUrl(name)}/history`)).json(),
+  );
+  expect(after.revisions).toHaveLength(3);
+  expect(after.revisions[0]).toMatchObject({
+    action: "restore",
+    body: "corps v1\n",
+  });
+
+  const agentId = newId();
+  const agentHandle = "moka-history";
+  server.db.insert(handleTable).values({ handle: agentHandle, agentId }).run();
+  server.db
+    .insert(agentTable)
+    .values({
+      id: agentId,
+      workspaceId,
+      handle: agentHandle,
+      filePath: `/tmp/${agentHandle}.md`,
+    })
+    .run();
+  const agentMemberId = newId();
+  server.db
+    .insert(memberTable)
+    .values({ id: agentMemberId, workspaceId, agentId, role: "agent" })
+    .run();
+  recordUse(server.db, { workspaceId, name, agentMemberId, threadId: null });
+
+  item = (await listedSkills()).skills.find((skill) => skill.name === name);
+  expect(item?.meta.uses).toBe(1);
+  expect(item?.meta.usedBy).toEqual([
+    { agentId, name: agentHandle, uses: 1, lastUsedAt: expect.any(Number) },
+  ]);
 });
