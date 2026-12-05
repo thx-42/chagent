@@ -11,6 +11,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { newId } from "../db/id.ts";
 import { mcpRegistry } from "../db/mcp-schema.ts";
 import { agent, provider } from "../db/schema.ts";
+import { ensureBrowsers } from "../mcp/grants.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -204,4 +205,51 @@ test("adding the browser ticks it for the agents that have a computer", async ()
     ["moka", [{ server: "browser" }]],
     ["felix", []],
   ]);
+});
+
+test("a workspace whose computers predate the browser gets it at start", async () => {
+  server.db
+    .insert(provider)
+    .values({
+      id: newId(),
+      workspaceId,
+      preset: "openrouter",
+      name: "openrouter",
+      baseUrl: "https://example.test/v1",
+      apiKeyRef: server.vault.set(workspaceId, "key", "sk-test"),
+    })
+    .run();
+  const created = await server.browser.post(
+    `/api/workspaces/${workspaceId}/agents`,
+    {
+      handle: "moka",
+      name: "moka",
+      description: "",
+      appearance: { hue: 240, pattern: "solid" },
+      provider: "openrouter",
+      model: "m",
+      body: "Tu es un chat.",
+    },
+  );
+  expect(created.ok).toBe(true);
+  await server.runs.idle();
+  const path =
+    server.db
+      .select({ path: agent.filePath })
+      .from(agent)
+      .where(eq(agent.handle, "moka"))
+      .get()?.path ?? "";
+  const file = await readAgentFile(path);
+  await writeAgentFile(path, {
+    ...file,
+    header: { ...file.header, computer: true },
+  });
+  await ensureBrowsers(server.db, server.vault);
+  expect((await readAgentFile(path)).header.mcp).toEqual([
+    { server: "browser" },
+  ]);
+  // Unticked by a human afterwards: it stays unticked at the next start.
+  await writeAgentFile(path, file);
+  await ensureBrowsers(server.db, server.vault);
+  expect((await readAgentFile(path)).header.mcp).toBeUndefined();
 });

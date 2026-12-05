@@ -1247,3 +1247,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   hors de sa portée (dans le `spawner`, qui signerait sans jamais rendre la clé) et une façon de
   le brancher à Chromium sans CDP accessible à l'agent. C'est une tranche à part ; d'ici là, la
   passation (D-102) couvre les sites à passkey : l'humain se connecte lui-même.
+
+## D-105 · Le navigateur vient avec l'ordinateur (2026-12-05, tranche 9)
+
+- Le serveur MCP `browser` (Playwright, livré dans l'image) n'existait que si un humain
+  l'ajoutait au catalogue : un agent avec ordinateur n'avait alors qu'un terminal, et
+  « ouvrait » des pages par un script sans rien afficher.
+- Donner un ordinateur à un agent installe ce serveur dans le workspace s'il manque, et le coche.
+  Au démarrage, un workspace qui a des ordinateurs sans ce serveur le reçoit. S'il existe déjà,
+  les cases des agents ne sont pas touchées : décocher reste la façon de retirer le navigateur.

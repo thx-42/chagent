@@ -16,6 +16,7 @@ import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { grantBrowser } from "../mcp/grants.ts";
 import { providerTargets } from "../runs/call-view.ts";
+import type { createVault } from "../vault/vault.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 import { workspaceComputerIds } from "./workspace-computers.ts";
@@ -30,6 +31,8 @@ export function agentOf(db: Database, userId: string, agentId: string) {
   if (!self) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   return { ...row, memberId: self.id };
 }
+
+type Vault = ReturnType<typeof createVault>;
 
 /** The computer an agent uses, else the one it used last, else the first. */
 export function agentComputer(
@@ -101,7 +104,11 @@ export function requireComputers(computers: Computers | undefined): Computers {
 }
 
 /** An agent's computer: its power-zone settings, and on / off / reset. */
-export function computerRoutes(db: Database, computers: Computers | undefined) {
+export function computerRoutes(
+  db: Database,
+  vault: Vault,
+  computers: Computers | undefined,
+) {
   return new Hono<SessionEnv>()
     .get("/agents/:id/computer", async (context) => {
       const agent = agentOf(db, context.var.userId, context.req.param("id"));
@@ -124,7 +131,7 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
         await writeAgentFile(agent.filePath, { ...file, header });
         // A new computer comes with its browser, ticked.
         if (enabled && file.header.computer !== true) {
-          await grantBrowser(db, agent.workspaceId, agent.filePath);
+          await grantBrowser(db, vault, agent.workspaceId, agent.filePath);
         }
         // Without the right, the agent's next actions are refused.
         return context.json(await status(db, computers, agent));

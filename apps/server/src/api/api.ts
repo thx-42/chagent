@@ -94,7 +94,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
-    .route("/", computerRoutes(db, deps.computers))
+    .route("/", computerRoutes(db, deps.vault, deps.computers))
     .route("/", workspaceComputerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))

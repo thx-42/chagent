@@ -14,6 +14,7 @@ import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
+import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import {
   createWakes,
@@ -58,6 +59,7 @@ try {
     registry,
   });
   importAgentSecrets(db, vault);
+  await ensureBrowsers(db, vault);
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   const vapid = await loadVapid(dataDir, origin);
