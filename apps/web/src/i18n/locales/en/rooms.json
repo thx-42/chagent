@@ -89,6 +89,10 @@
     "file": "File"
   },
   "navLabel": "Rooms and threads",
+  "spaces": {
+    "label": "Spaces",
+    "workflows": "Workflows"
+  },
   "unnamed": "untitled",
   "entries": {
     "up": "Move up",

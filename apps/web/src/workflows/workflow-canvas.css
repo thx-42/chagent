@@ -133,9 +133,12 @@
 }
 
 .workflow-card-title {
+  overflow: hidden;
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .workflow-card-summary {

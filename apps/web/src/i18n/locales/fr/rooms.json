@@ -89,6 +89,10 @@
     "file": "Fichier"
   },
   "navLabel": "Salons et fils",
+  "spaces": {
+    "label": "Espaces",
+    "workflows": "Workflows"
+  },
   "unnamed": "sans nom",
   "entries": {
     "up": "Monter",

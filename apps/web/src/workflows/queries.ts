@@ -1,4 +1,5 @@
 import {
+  type SaveWorkflow,
   workflowDetailSchema,
   workflowProposalSchema,
   workflowRunsSchema,
@@ -38,6 +39,50 @@ export function useWorkflowRuns(workspaceId: string, id: string | undefined) {
         workflowRunsSchema,
       ),
     enabled: id !== undefined,
+    // While the latest run is in progress, follow it every two seconds.
+    refetchInterval: (query) =>
+      query.state.data?.runs[0]?.status === "running" ? 2_000 : false,
+  });
+}
+
+/** Launches a workflow; the run happens in the background. */
+export function useLaunchWorkflow(workspaceId: string, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(
+        `${base(workspaceId)}/workflows/${encodeURIComponent(id)}/launch`,
+        { method: "POST", body: {} },
+      ),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["workflow-runs", workspaceId, id],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["workflows", workspaceId],
+      });
+    },
+  });
+}
+
+/** Saves the graph and the on/off switch with the same body. */
+export function useSaveWorkflow(workspaceId: string, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveWorkflow) =>
+      api(
+        `${base(workspaceId)}/workflows/${encodeURIComponent(id)}`,
+        workflowDetailSchema,
+        { method: "PUT", body: input },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["workflow", workspaceId, id],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["workflows", workspaceId],
+      });
+    },
   });
 }
 

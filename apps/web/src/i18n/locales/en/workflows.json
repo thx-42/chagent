@@ -67,5 +67,29 @@
   "comment": {
     "anonymous": "Comment",
     "meta": "{{author}} · comment"
+  },
+  "page": {
+    "empty": "No workflow. Ask an agent to build one, or create one."
+  },
+  "bar": {
+    "label": "Workflows",
+    "runs": "Runs",
+    "launch": "▶ Launch",
+    "launching": "Launching…",
+    "active": "Active"
+  },
+  "runStatus": {
+    "running": "running",
+    "waiting": "waiting",
+    "done": "done",
+    "silent": "silent",
+    "failed": "failed",
+    "interrupted": "interrupted"
+  },
+  "runs": {
+    "title": "Latest runs",
+    "close": "Close",
+    "time": "Time",
+    "empty": "No run yet."
   }
 }

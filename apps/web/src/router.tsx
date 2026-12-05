@@ -27,6 +27,10 @@ import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
+import {
+  WorkflowsPage,
+  workflowsSearchSchema,
+} from "./workflows/workflows-page.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
@@ -50,6 +54,13 @@ function ThreadRoute() {
       <ThreadView workspaceId={workspaceId} threadId={threadId} />
     </>
   );
+}
+
+function WorkflowsRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  const { id } = workflowsRoute.useSearch();
+  if (workspaceId === undefined) return null;
+  return <WorkflowsPage workspaceId={workspaceId} id={id} />;
 }
 
 const rootRoute = createRootRoute({ component: () => <Outlet /> });
@@ -90,6 +101,13 @@ const threadRoute = createRoute({
   path: "/w/$workspaceId/t/$threadId",
   validateSearch: (search) => threadSearchSchema.parse(search),
   component: ThreadRoute,
+});
+
+const workflowsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/workflows",
+  validateSearch: (search) => workflowsSearchSchema.parse(search),
+  component: WorkflowsRoute,
 });
 
 const messagesRoute = createRoute({
@@ -176,6 +194,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     workspaceRoute,
     threadRoute,
+    workflowsRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,
