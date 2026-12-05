@@ -91,6 +91,8 @@ export const workflowStep = sqliteTable(
     output: text("output_json", { mode: "json" }).$type<
       Record<string, string>
     >(),
+    /** The branch an "if" node took, to resume after a restart. */
+    branch: text("branch", { enum: ["yes", "no"] }),
     /** The agent's run, for an agent node. */
     runId: text("run_id"),
     error: text("error"),

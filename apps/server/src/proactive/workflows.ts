@@ -4,13 +4,16 @@ import {
   triggerTypes,
   type WorkflowGraph,
 } from "@chagent/shared";
+import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
+import { workflow } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { DueSchedule } from "./scheduler.ts";
 import { workspaceIssues } from "./workflow-checks.ts";
 import { type HandlerDeps, workflowHandlers } from "./workflow-handlers.ts";
-import { executeWorkflow } from "./workflow-run.ts";
+import { resumeWorkflow, unfinishedRuns } from "./workflow-resume.ts";
+import { executeWorkflow, type WorkflowRunDeps } from "./workflow-run.ts";
 import {
   decideProposal,
   deleteWorkflow,
@@ -95,6 +98,29 @@ function checkActive(
   }
 }
 
+function recoverRuns(deps: WorkflowServiceDeps, run: WorkflowRunDeps): void {
+  for (const row of unfinishedRuns(deps.db)) {
+    const found = deps.db
+      .select()
+      .from(workflow)
+      .where(eq(workflow.id, row.workflowId))
+      .get();
+    if (!found) continue;
+    void resumeWorkflow(run, {
+      workflowRunId: row.id,
+      workspaceId: found.workspaceId,
+      triggerNodeId: row.triggerNodeId,
+      graph: found.graph,
+      signal: new AbortController().signal,
+    }).catch((error: unknown) => {
+      deps.logger.error(
+        { err: error, workflowRunId: row.id },
+        "workflow resume failed",
+      );
+    });
+  }
+}
+
 export function createWorkflowService(deps: WorkflowServiceDeps) {
   const { db } = deps;
   const now = deps.now ?? (() => new Date());
@@ -128,6 +154,8 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
 
   return {
     launch,
+    /** At startup: the executions a restart cut go on (tranche 8). */
+    recover: () => recoverRuns(deps, { db, handlers, now }),
     start: (input: ByHand) => {
       const row = workflowIn(db, input.workspaceId, input.workflowId);
       const from = byHand(row.graph, input, now());

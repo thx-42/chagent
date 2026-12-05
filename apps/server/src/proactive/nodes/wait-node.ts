@@ -27,8 +27,8 @@ export function untilNext(clock: string, timezone: string, now: Date): number {
 }
 
 /**
- * Holds the branch for a while; a stopped run stops waiting. The wait lives
- * in the server: a restart interrupts the run, like any other step (D-089).
+ * Holds the branch for a while; a stopped run stops waiting. After a
+ * restart, the run resumes and the wait ends when it would have (tranche 8).
  */
 export async function runWaitNode(
   deps: { db: Database; now?: () => Date },
@@ -42,10 +42,13 @@ export async function runWaitNode(
       .where(eq(workspace.id, run.workspaceId))
       .get()?.timezone ?? "UTC";
   const now = deps.now?.() ?? new Date();
-  const ms =
+  // Resumed after a restart: the wait counts from when it first began.
+  const began = run.startedAt ?? now;
+  const total =
     "minutes" in config
       ? config.minutes * 60_000
-      : untilNext(config.until, timezone, now);
+      : untilNext(config.until, timezone, began);
+  const ms = Math.max(0, began.getTime() + total - now.getTime());
   await sleep(ms, undefined, { signal: run.signal });
   return { status: "done", output: {} };
 }

@@ -143,6 +143,7 @@ try {
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();
+  workflows.recover();
   if (mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
   }

@@ -31,6 +31,8 @@ export type NodeRun<N extends WorkflowNode = WorkflowNode> = {
   /** The nodes of this run that lead to this one. */
   parents: string[];
   signal: AbortSignal;
+  /** When the node first started: earlier than now once resumed. */
+  startedAt?: Date | undefined;
 };
 
 /** One handler per kind of node; a trigger has none (it fired already). */
@@ -94,7 +96,7 @@ function followed(
   });
 }
 
-type Context = {
+export type Context = {
   deps: WorkflowRunDeps;
   now: () => Date;
   workflowRunId: string;
@@ -103,6 +105,8 @@ type Context = {
   results: Map<string, NodeOutcome>;
   values: Map<string, Record<string, string>>;
   graph: WorkflowGraph;
+  /** Nodes cut by a restart, resumed: when they first started. */
+  resumedAt?: Map<string, Date>;
 };
 
 /** Runs one node and records its step; throws the node's error after recording it. */
@@ -111,7 +115,7 @@ async function step(
   node: WorkflowNode,
 ): Promise<NodeOutcome> {
   const { deps, now, workflowRunId, values } = context;
-  const startedAt = now();
+  const startedAt = context.resumedAt?.get(node.id) ?? now();
   saveStep(deps.db, {
     workflowRunId,
     nodeId: node.id,
@@ -131,6 +135,7 @@ async function step(
         new Set(context.results.keys()),
       ).map((edge) => edge.from),
       signal: context.signal,
+      startedAt,
     });
     context.results.set(node.id, outcome);
     values.set(node.id, outcome.output);
@@ -139,6 +144,7 @@ async function step(
       nodeId: node.id,
       status: outcome.status === "done" ? "done" : "skipped",
       output: outcome.output,
+      branch: outcome.status === "done" ? (outcome.branch ?? null) : null,
       startedAt,
       endedAt: now(),
     });
@@ -213,10 +219,21 @@ export async function executeWorkflow(
     values: new Map([[trigger.nodeId, trigger.output]]),
     graph: input.graph,
   };
-  const { workflowRunId } = context;
-  let sent = false;
-  for (const node of reachableInOrder(input.graph, trigger.nodeId).slice(1)) {
-    if (!followed(input.graph, node.id, context.results)) continue;
+  return runFrom(context, trigger.nodeId);
+}
+
+/** Runs the nodes after the trigger that have not run yet, to the end. */
+export async function runFrom(
+  context: Context,
+  triggerNodeId: string,
+): Promise<{ workflowRunId: string; status: "done" | "silent" | "failed" }> {
+  const { deps, now, workflowRunId } = context;
+  let sent = [...context.results].some(
+    ([id, outcome]) => outcome.status === "done" && isOutputId(context, id),
+  );
+  for (const node of reachableInOrder(context.graph, triggerNodeId).slice(1)) {
+    if (context.results.has(node.id)) continue;
+    if (!followed(context.graph, node.id, context.results)) continue;
     try {
       const outcome = await step(context, node);
       if (outcome.status === "done" && isOutput(node)) sent = true;
@@ -234,6 +251,11 @@ export async function executeWorkflow(
   return { workflowRunId, status };
 }
 
+function isOutputId(context: Context, id: string): boolean {
+  const node = context.graph.nodes.find((entry) => entry.id === id);
+  return node !== undefined && isOutput(node);
+}
+
 const outputTypes: readonly WorkflowNodeType[] = [
   "message",
   "notify",
@@ -241,12 +263,12 @@ const outputTypes: readonly WorkflowNodeType[] = [
 ];
 const isOutput = (node: WorkflowNode) => outputTypes.includes(node.type);
 
-function errorText(error: unknown): string {
+export function errorText(error: unknown): string {
   if (error instanceof AppError) return error.message;
   return error instanceof Error ? error.message : String(error);
 }
 
-function finish(
+export function finish(
   db: Database,
   id: string,
   set: Partial<typeof workflowRun.$inferInsert>,

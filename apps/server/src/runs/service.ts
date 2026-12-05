@@ -1,4 +1,4 @@
-import { subscriptionPresetSchema } from "@chagent/shared";
+import { delegateToolName, subscriptionPresetSchema } from "@chagent/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
@@ -80,7 +80,8 @@ function assertStillThere(
 
 /**
  * At startup: runs left running by a stopped server are interrupted, and so
- * are the calls they were running. Waiting runs keep waiting.
+ * are the calls they were running. Waiting runs keep waiting. A run cut while
+ * it delegated goes on: the delegation reads as cut (tranche 8).
  */
 function recover(deps: RunServiceDeps, queue: Queue): void {
   const orphans = deps.db
@@ -92,6 +93,10 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
   for (const { id, status, preset } of orphans) {
     const job = jobOf(deps.db, id);
     if (queue.runningIn(job.threadId) === id) continue;
+    // A delegation cut by the restart: the agent goes on and may hand it again.
+    const delegating = runCalls(deps.db, id).some(
+      (call) => call.toolName === delegateToolName && call.status === "running",
+    );
     interruptCalls(deps.db, id);
     const dropped = dropDelegatedCalls(deps.db, id);
     // A CLI turn died with the server: the human's answer opens a new one.
@@ -100,6 +105,16 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
       !dropped &&
       subscriptionPresetSchema.safeParse(preset).success
     ) {
+      continue;
+    }
+    if (status === "running" && delegating) {
+      // Goes on from its saved steps, through the path of a waiting run.
+      deps.db
+        .update(run)
+        .set({ status: "waiting" })
+        .where(eq(run.id, id))
+        .run();
+      queue.resume(id);
       continue;
     }
     if (status === "waiting") {

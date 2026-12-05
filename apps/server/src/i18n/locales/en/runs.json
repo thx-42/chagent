@@ -46,7 +46,8 @@
     "nodeNotInRoom": "@{{agent}} has no access to this room: add it to the room or change the destination.",
     "workflowNotFound": "This workflow no longer exists in this workspace: reload the page.",
     "proposalNotFound": "This proposal no longer exists or was already decided: reload the page.",
-    "workflowIssues": "This workflow cannot be turned on: {{issues}} Fix it or save it inactive."
+    "workflowIssues": "This workflow cannot be turned on: {{issues}} Fix it or save it inactive.",
+    "workflowCut": "Run cut by a server restart during “{{node}}”: this node acts outside, so it is not run again, to avoid repeating its effect. Launch the workflow again if needed."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

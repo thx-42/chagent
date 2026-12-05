@@ -46,7 +46,8 @@
     "nodeNotInRoom": "@{{agent}} n’a pas accès à ce salon : ajoutez-le au salon ou changez de destination.",
     "workflowNotFound": "Ce workflow n’existe plus dans ce workspace : rechargez la page.",
     "proposalNotFound": "Cette proposition n’existe plus ou a déjà été décidée : rechargez la page.",
-    "workflowIssues": "Ce workflow ne peut pas être activé : {{issues}} Corrigez-le ou enregistrez-le inactif."
+    "workflowIssues": "Ce workflow ne peut pas être activé : {{issues}} Corrigez-le ou enregistrez-le inactif.",
+    "workflowCut": "Exécution coupée par un redémarrage du serveur pendant « {{node}} » : ce nœud agit au dehors, il n’est pas relancé pour ne pas répéter son effet. Relancez le workflow si besoin."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
