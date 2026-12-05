@@ -1,35 +1,48 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-/** The workflow icon: a stack of three linked squares, as in the mockup. */
-const workflowsIcon =
-  "M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z";
+/** Pixel icons, 12×12, as in the mockup. */
+const icons = {
+  workflows: "M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z",
+  agentTalks: "M1 2h6v4H3l-2 2z M5 7h6v4l-2-2H5z",
+} as const;
 
-/** The workspace's spaces above its rooms; workflows for now. */
+const spaces = [
+  { key: "workflows", to: "/w/$workspaceId/workflows" },
+  { key: "agentTalks", to: "/w/$workspaceId/agent-talks" },
+] as const;
+
+/** The workspace's spaces above its rooms. */
 export function SpaceLinks({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const current = pathname === `/w/${workspaceId}/workflows`;
   return (
     <nav aria-label={t("spaces.label")} className="mb-3 flex flex-col gap-1">
-      <Link
-        to="/w/$workspaceId/workflows"
-        params={{ workspaceId }}
-        aria-current={current ? "page" : undefined}
-        className="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2 text-sm font-semibold no-underline aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft"
-      >
-        <svg
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-          shapeRendering="crispEdges"
-          className="h-3 w-3 flex-none fill-current"
+      {spaces.map((space) => (
+        <Link
+          key={space.key}
+          to={space.to}
+          params={{ workspaceId }}
+          aria-current={
+            pathname === space.to.replace("$workspaceId", workspaceId)
+              ? "page"
+              : undefined
+          }
+          className="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2 text-sm font-semibold no-underline aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft"
         >
-          <path fillRule="evenodd" d={workflowsIcon} />
-        </svg>
-        {t("spaces.workflows")}
-      </Link>
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            shapeRendering="crispEdges"
+            className="h-3 w-3 flex-none fill-current"
+          >
+            <path fillRule="evenodd" d={icons[space.key]} />
+          </svg>
+          {t(`spaces.${space.key}`)}
+        </Link>
+      ))}
     </nav>
   );
 }

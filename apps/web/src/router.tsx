@@ -7,6 +7,10 @@ import {
   redirect,
   useParams,
 } from "@tanstack/react-router";
+import {
+  AgentTalksPage,
+  agentTalksSearchSchema,
+} from "./agent-talks/agent-talks-page.tsx";
 import { AgentEditPage } from "./agents/agent-edit-page.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AgentsPage } from "./agents/agents-page.tsx";
@@ -54,6 +58,13 @@ function ThreadRoute() {
       <ThreadView workspaceId={workspaceId} threadId={threadId} />
     </>
   );
+}
+
+function AgentTalksRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  const { thread } = agentTalksRoute.useSearch();
+  if (workspaceId === undefined) return null;
+  return <AgentTalksPage workspaceId={workspaceId} thread={thread} />;
 }
 
 function WorkflowsRoute() {
@@ -108,6 +119,13 @@ const workflowsRoute = createRoute({
   path: "/w/$workspaceId/workflows",
   validateSearch: (search) => workflowsSearchSchema.parse(search),
   component: WorkflowsRoute,
+});
+
+const agentTalksRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/agent-talks",
+  validateSearch: (search) => agentTalksSearchSchema.parse(search),
+  component: AgentTalksRoute,
 });
 
 const messagesRoute = createRoute({
@@ -195,6 +213,7 @@ const routeTree = rootRoute.addChildren([
     workspaceRoute,
     threadRoute,
     workflowsRoute,
+    agentTalksRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,

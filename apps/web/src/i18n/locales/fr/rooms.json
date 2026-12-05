@@ -91,7 +91,8 @@
   "navLabel": "Salons et fils",
   "spaces": {
     "label": "Espaces",
-    "workflows": "Workflows"
+    "workflows": "Workflows",
+    "agentTalks": "Entre agents"
   },
   "unnamed": "sans nom",
   "entries": {
@@ -134,5 +135,17 @@
   "home": {
     "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",
     "opening": "Ouverture du premier fil…"
+  },
+  "talks": {
+    "title": "Entre agents",
+    "subtitle": "Tu lis tout, tu peux intervenir : les deux agents te liront.",
+    "list": "Échanges entre agents",
+    "empty": "Aucun échange entre agents pour l’instant. Ils apparaissent ici quand un agent en sollicite un autre.",
+    "info": "Cet échange",
+    "exchanges": "Échanges d’affilée :",
+    "count": "{{count}}/{{max}}",
+    "limit": "À {{max}}, l’échange s’arrête et attend un humain.",
+    "between": "Entre {{first}} et {{second}}.",
+    "stop": "Arrêter l’échange"
   }
 }

@@ -91,7 +91,8 @@
   "navLabel": "Rooms and threads",
   "spaces": {
     "label": "Spaces",
-    "workflows": "Workflows"
+    "workflows": "Workflows",
+    "agentTalks": "Between agents"
   },
   "unnamed": "untitled",
   "entries": {
@@ -134,5 +135,17 @@
   "home": {
     "empty": "No thread yet. Create one in the left column.",
     "opening": "Opening the first thread…"
+  },
+  "talks": {
+    "title": "Between agents",
+    "subtitle": "You read everything and may step in: both agents will read you.",
+    "list": "Exchanges between agents",
+    "empty": "No exchange between agents yet. They show here when an agent asks another one.",
+    "info": "This exchange",
+    "exchanges": "Exchanges in a row:",
+    "count": "{{count}}/{{max}}",
+    "limit": "At {{max}}, the exchange stops and waits for a human.",
+    "between": "Between {{first}} and {{second}}.",
+    "stop": "Stop the exchange"
   }
 }
