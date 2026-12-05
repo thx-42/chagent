@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
+import { NotesTab } from "./notes-tab.tsx";
 
 const tabs = ["notes", "memory"] as const;
 export type LibraryTab = (typeof tabs)[number];
@@ -43,9 +44,11 @@ function TabLink({
 export function LibraryPage({
   workspaceId,
   tab,
+  note,
 }: {
   workspaceId: string;
   tab: LibraryTab;
+  note: string | undefined;
 }) {
   const { t } = useTranslation("rooms");
   return (
@@ -66,7 +69,11 @@ export function LibraryPage({
           ))}
         </nav>
       </header>
-      {tab === "memory" ? <MemoryTab workspaceId={workspaceId} /> : null}
+      {tab === "memory" ? (
+        <MemoryTab workspaceId={workspaceId} />
+      ) : (
+        <NotesTab workspaceId={workspaceId} note={note} />
+      )}
     </div>
   );
 }
