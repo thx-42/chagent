@@ -1,0 +1,175 @@
+import type { Page } from "playwright";
+import { answered, button, sees, shot, write } from "./actions.ts";
+import type { World } from "./world.ts";
+
+/** The graph Minou drafts: hourly, a review that may stay silent, a message. */
+const draft = {
+  name: "Surveillance du disque",
+  description:
+    "Toutes les heures, Pixel relit l’état du disque et ne parle que s’il dépasse 85 %.",
+  graph: {
+    nodes: [
+      { id: "hourly", type: "schedule", config: { cron: "0 * * * *" } },
+      {
+        id: "review",
+        type: "agent",
+        config: {
+          agent: "pixel",
+          input: "{{ hourly.time }}",
+          instructions: "Préviens au-delà de 85 %.",
+        },
+      },
+      {
+        id: "tell",
+        type: "message",
+        config: {
+          agent: "pixel",
+          destination: { kind: "dm", human: "theo" },
+          text: "{{ review.reply }}",
+        },
+      },
+    ],
+    edges: [
+      { from: "hourly", to: "review" },
+      { from: "review", to: "tell" },
+    ],
+    comments: [{ id: "seuil", text: "Seuil : 85 %." }],
+    groups: [
+      { id: "collecte", label: "Collecte", nodes: ["hourly", "review"] },
+    ],
+  },
+};
+
+/** The draft id the tool answered with, as the model would read it back. */
+function proposalOf(body: string) {
+  const id = /(?:Brouillon|Draft) (\S+) /.exec(body)?.[1] ?? "";
+  return { name: "propose_workflow", input: { proposalId: id } };
+}
+
+/**
+ * Pixel answers through the scripted provider: by now Minou talks through
+ * ChatGPT (slice 3), which the script does not drive.
+ */
+async function createPixel(world: World): Promise<void> {
+  const { page } = world;
+  const headers = { origin: world.server.origin };
+  const me = (await (
+    await page.request.get(`${world.server.origin}/api/me`)
+  ).json()) as {
+    workspaces: { id: string }[];
+  };
+  const ws = me.workspaces[0]?.id ?? "";
+  const listed = (await (
+    await page.request.get(
+      `${world.server.origin}/api/workspaces/${ws}/providers`,
+    )
+  ).json()) as { name: string; apiKeyRef: string | null }[];
+  const demo = listed.find((entry) => entry.apiKeyRef !== null);
+  const created = await page.request.post(
+    `${world.server.origin}/api/workspaces/${ws}/agents`,
+    {
+      headers,
+      data: {
+        handle: "pixel",
+        name: "Pixel",
+        description: "Veille sur le serveur.",
+        appearance: { hue: 195, pattern: "solid" },
+        provider: demo?.name ?? "",
+        model: "demo",
+        body: "Tu es Pixel.",
+      },
+    },
+  );
+  if (!created.ok()) throw new Error(`Pixel not created: ${created.status()}`);
+}
+
+async function openPixel(page: Page): Promise<void> {
+  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await page.getByLabel("Rechercher un agent").fill("pix");
+  await button(page, "Message privé").click();
+  await page.waitForURL(/\/t\//);
+}
+
+/** Tranche 5, 8: Minou builds the workflow, Teo previews then accepts it. */
+export async function acceptsAWorkflow(world: World): Promise<void> {
+  const { page, fake } = world;
+  await createPixel(world);
+  await page.goto(world.server.origin);
+  await openPixel(page);
+  fake.queue(
+    { chunks: [], tool: { name: "draft_workflow", input: draft } },
+    // The words and the card in one turn: the card ends it.
+    {
+      chunks: ["Voici le workflow : regarde-le avant de l’accepter."],
+      toolFrom: proposalOf,
+    },
+  );
+  await write(
+    page,
+    "Surveille l’espace disque toutes les heures, préviens-moi au-delà de 85 %.",
+  );
+  await answered(page, "Voici le workflow");
+  await page.getByRole("heading", { name: "Surveillance du disque" }).waitFor();
+  await button(page, "Prévisualiser").click();
+  const preview = page.getByRole("dialog");
+  await preview.getByText("Horaire").first().waitFor();
+  await preview.getByText("Seuil : 85 %.").waitFor();
+  await preview.getByText("Collecte").waitFor();
+  await shot(page, "50-workflow-preview");
+  await preview.getByRole("button", { name: "Accepter", exact: true }).click();
+  await sees(page, "Accepté : le workflow est actif.");
+}
+
+/** Tranche 5, 1: launched by hand from the Workflows page; the run shows each step. */
+export async function launchesTheWorkflow(world: World): Promise<void> {
+  const { page, fake } = world;
+  await page.goto(world.server.origin);
+  await page.getByRole("link", { name: "Workflows", exact: true }).click();
+  await page.getByRole("link", { name: "Surveillance du disque" }).waitFor();
+  await page.getByText("Seuil : 85 %.").waitFor();
+  await shot(page, "51-workflows-page");
+  fake.queue({ chunks: ["Disque à 91 % : il faut faire de la place."] });
+  await button(page, "▶ Lancer").click();
+  await page.getByRole("button", { name: /^Exécutions/ }).click();
+  await page
+    .getByRole("cell", { name: /Disque à 91 %/ })
+    .first()
+    .waitFor({ timeout: 20_000 });
+  await shot(page, "52-workflow-run");
+}
+
+/** Tranche 5, 7 and 4: the org chart, then Minou's heartbeat set from its card. */
+export async function organizesTheAgents(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await page.getByRole("link", { name: "Organigramme", exact: true }).click();
+  // The chart's card, not the member list's button.
+  await page.getByRole("button", { name: "Pixel Agent", exact: true }).click();
+  await page.getByLabel(/Heartbeat/).check();
+  await button(page, "Enregistrer").click();
+  await button(page, "Enregistré").waitFor();
+  await shot(page, "53-org-chart");
+  await page.getByRole("link", { name: "Entre agents", exact: true }).click();
+  await sees(page, /Aucun échange entre agents/);
+  await page.getByRole("link", { name: "Agenda", exact: true }).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Surveillance du disque" })
+    .first()
+    .waitFor();
+  await shot(page, "54-agenda");
+}
+
+/** Tranche 5, 3: a webhook sensor, its secret shown once; notifications offered. */
+export async function addsASensor(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(`${world.server.origin}/settings?section=sensors`);
+  await page.getByRole("combobox", { name: /^Type/ }).selectOption("webhook");
+  await page.getByLabel("Nom", { exact: true }).fill("Formulaire du site");
+  await button(page, "Ajouter").click();
+  await sees(page, "À copier maintenant : le secret ne sera plus affiché.");
+  await sees(page, "Formulaire du site");
+  await page.goto(`${world.server.origin}/settings?section=notifications`);
+  await sees(page, "Messages privés et demandes d’approbation");
+  await shot(page, "55-sensors");
+}

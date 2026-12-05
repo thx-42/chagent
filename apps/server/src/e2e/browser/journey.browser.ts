@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
 import * as chat from "./chat.steps.ts";
@@ -6,6 +6,7 @@ import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
 import type { Device } from "./passkey.ts";
+import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
@@ -38,6 +39,28 @@ function mcpSteps(world: () => World): void {
     mcp.acceptsAProposedServer(world()));
 }
 
+/** A failed step leaves its screen behind, for a human look. */
+function keepFailedScreens(world: () => World): void {
+  afterEach(async (context) => {
+    const folder = process.env.CHAGENT_SHOTS;
+    if (!folder || context.task.result?.state !== "fail") return;
+    const name = context.task.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60);
+    await world().page.screenshot({ path: `${folder}/failed-${name}.png` });
+  });
+}
+
+/** Tranche 5: workflows built by an agent, the org chart, sensors, agenda. */
+function proactiveSteps(world: () => World): void {
+  test("slice 5, 8. Minou builds a workflow, previewed then accepted", () =>
+    proactive.acceptsAWorkflow(world()));
+  test("slice 5, 1. launched by hand, each step in the runs", () =>
+    proactive.launchesTheWorkflow(world()));
+  test("slice 5, 7, 4. org chart, heartbeat, between agents, agenda", () =>
+    proactive.organizesTheAgents(world()));
+  test("slice 5, 3. a webhook sensor and the notifications", () =>
+    proactive.addsASensor(world()));
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -49,6 +72,7 @@ describe("slice 1 in a real browser", () => {
   afterAll(async () => {
     await world?.close();
   });
+  keepFailedScreens(() => world);
 
   test("2. warning when the address is not HTTPS", () =>
     install.warnsWithoutHttps(world));
@@ -89,6 +113,7 @@ describe("slice 1 in a real browser", () => {
   test("rooms and categories: create, rename, move, delete", () =>
     rooms.managesRooms(world));
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
+  proactiveSteps(() => world);
   test("no console error, no key in the logs", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(

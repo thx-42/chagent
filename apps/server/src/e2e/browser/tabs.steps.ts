@@ -5,7 +5,13 @@ import type { World } from "./world.ts";
 
 /** Tabs change the address without loading a page: poll it. */
 const at = (page: Page, test: (url: URL) => boolean) =>
-  expect.poll(() => test(new URL(page.url()))).toBe(true);
+  // A miss shows the address the page is at, not just « false ».
+  expect
+    .poll(() => {
+      const url = new URL(page.url());
+      return test(url) ? true : url.href;
+    })
+    .toBe(true);
 
 const tabs = (page: Page) =>
   page.getByRole("tablist", { name: "Onglets ouverts" }).getByRole("tab");
