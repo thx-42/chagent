@@ -14,7 +14,7 @@ import type { ExecuteDeps } from "./execute.ts";
 
 /** Everything Claude gets: our tools only, no settings from the machine. */
 export async function claudeOptions(
-  deps: ExecuteDeps,
+  deps: Pick<ExecuteDeps, "dataDir" | "vault">,
   input: {
     source: typeof provider.$inferSelect;
     model: string;

@@ -140,7 +140,13 @@ function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
 export async function runCodexTurn(
   hooks: CodexHooks,
   link: CodexLink,
-  input: { threadId: string; text: string; effort: FixedEffort | undefined },
+  input: {
+    threadId: string;
+    text: string;
+    effort: FixedEffort | undefined;
+    /** JSON Schema the turn's last message must follow. */
+    outputSchema?: unknown;
+  },
   failed: (error: CodexTurnError | null, fallback?: string) => AppError,
 ): Promise<RunUsage> {
   const following = follow(hooks, link, input.threadId);
@@ -161,6 +167,9 @@ export async function runCodexTurn(
         threadId: input.threadId,
         input: [{ type: "text", text: input.text, text_elements: [] }],
         ...(input.effort && { effort: input.effort }),
+        ...(input.outputSchema !== undefined && {
+          outputSchema: input.outputSchema,
+        }),
       },
       turnStarted,
     );
