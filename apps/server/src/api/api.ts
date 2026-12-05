@@ -21,6 +21,7 @@ import { computerRoutes } from "./computer.ts";
 import { fileRoutes } from "./files.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
+import { libraryRoutes } from "./library.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
@@ -78,6 +79,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", hierarchyRoutes(db))
     .route("/", agendaRoutes(db))
     .route("/", memoryRoutes(db))
+    .route("/", libraryRoutes(db, dataDir))
     .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))

@@ -36,6 +36,7 @@
     "agendaRange": "Pick a valid period: a start before the end, two months at most.",
     "memoryNotFound": "This memory no longer exists. Reload the page.",
     "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
-    "memoryOwner": "Pick an agent of this workspace, or the shared memory."
+    "memoryOwner": "Pick an agent of this workspace, or the shared memory.",
+    "notePath": "Invalid note path. Example: “Travel/Thailand”."
   }
 }

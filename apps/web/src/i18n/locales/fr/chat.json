@@ -183,6 +183,12 @@
       "updated": "Mémoire modifiée : {{text}}",
       "forgotten": "Mémoire oubliée : {{text}}",
       "searched": "Cherche dans la mémoire : {{text}}"
+    },
+    "library": {
+      "searched": "Cherche dans la bibliothèque : {{text}}",
+      "read": "Lit la note : {{text}}",
+      "written": "Note écrite : {{text}}",
+      "deleted": "Note mise à la corbeille : {{text}}"
     }
   },
   "cardView": {

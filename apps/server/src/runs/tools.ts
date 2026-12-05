@@ -17,6 +17,10 @@ import { z } from "zod";
 import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
+import {
+  libraryToolNames,
+  libraryToolSpecs,
+} from "../library/library-tools.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -192,6 +196,7 @@ export function toolsFor({
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
+    ...libraryToolSpecs(locale),
   };
 }
 
@@ -214,6 +219,7 @@ export function runsInLoop(name: string): boolean {
     "schedule_wakeup",
     ...chiefToolNames,
     ...memoryToolNames,
+    ...libraryToolNames,
     findToolsName,
     delegateToolName,
   ];

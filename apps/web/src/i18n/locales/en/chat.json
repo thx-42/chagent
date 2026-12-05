@@ -181,6 +181,12 @@
       "updated": "Memory changed: {{text}}",
       "forgotten": "Memory forgotten: {{text}}",
       "searched": "Searches memory: {{text}}"
+    },
+    "library": {
+      "searched": "Searches the library: {{text}}",
+      "read": "Reads the note: {{text}}",
+      "written": "Note written: {{text}}",
+      "deleted": "Note moved to the trash: {{text}}"
     }
   },
   "cardView": {

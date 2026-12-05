@@ -36,6 +36,7 @@
     "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus.",
     "memoryNotFound": "Ce souvenir n’existe plus. Rechargez la page.",
     "memoryNeedsExpiry": "Choisissez une date d’expiration pour un souvenir temporaire.",
-    "memoryOwner": "Choisissez un agent de ce workspace, ou la mémoire globale."
+    "memoryOwner": "Choisissez un agent de ce workspace, ou la mémoire globale.",
+    "notePath": "Chemin de note invalide. Exemple : « Voyages/Thaïlande »."
   }
 }

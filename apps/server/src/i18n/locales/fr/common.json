@@ -1,6 +1,20 @@
 {
   "errors": {
     "internal": "Erreur du serveur. Consultez son journal.",
+    "noteNotFound": "La note « {{path}} » est introuvable. Vérifiez son chemin ou créez-la.",
+    "noteExists": "Une note existe déjà à « {{path}} ». Choisissez un autre chemin ou modifiez la note existante.",
+    "noteInvalidWorkspace": "L'identifiant de workspace « {{path}} » n'est pas un UUID valide. Utilisez l'identifiant fourni par chagent.",
+    "noteInvalidPath": "Le chemin de note « {{path}} » est invalide. Utilisez un chemin relatif sans « .md », de 1 à 8 dossiers, sans les caractères réservés \\ : * ? \" < > | # ^ [ ].",
+    "noteInvalidAuthor": "L'auteur de la note « {{path}} » est invalide. Indiquez un nom de 1 à 200 caractères.",
+    "noteUnreadable": "Impossible de lire la note « {{path}} ». Vérifiez qu'elle existe et que chagent a les droits de lecture.",
+    "noteWriteFailed": "Impossible d'écrire la note « {{path}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.",
+    "noteUnclosedHeader": "L'en-tête YAML de la note « {{path}} » n'est pas fermé. Ajoutez une ligne « --- » après l'en-tête ou supprimez-le.",
+    "noteInvalidYaml": "L'en-tête YAML de la note « {{path}} » est invalide : {{detail}}. Corrigez la syntaxe entre les lignes « --- ».",
+    "noteInvalidHeader": "L'en-tête YAML de la note « {{path}} » doit être un objet de clés et de valeurs. Corrigez-le entre les lignes « --- ».",
+    "noteTooLarge": "Le contenu de la note « {{path}} » dépasse 200 000 caractères. Raccourcissez-le.",
+    "noteOutsideLibrary": "Le chemin « {{path}} » sort de la bibliothèque ou passe par un lien symbolique sortant. Utilisez un chemin interne à la bibliothèque.",
+    "noteListFailed": "Impossible de lister les notes du dossier « {{directory}} ». Vérifiez les droits de lecture.",
+    "noteDeleteFailed": "Impossible de supprimer la note « {{path}} ». Vérifiez les droits d'écriture du dossier.",
     "invalidCron": "Expression horaire invalide : cinq champs attendus, par exemple « 0 8 * * * ».",
     "unauthenticated": "Connectez-vous pour continuer.",
     "database": {

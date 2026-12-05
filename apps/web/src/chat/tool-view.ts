@@ -78,6 +78,10 @@ const memoryLines = {
   update_memory: "chat:tool.memory.updated",
   forget_memory: "chat:tool.memory.forgotten",
   search_memory: "chat:tool.memory.searched",
+  search_library: "chat:tool.library.searched",
+  read_note: "chat:tool.library.read",
+  write_note: "chat:tool.library.written",
+  delete_note: "chat:tool.library.deleted",
 } as const;
 
 const isMemory = (name: string): name is keyof typeof memoryLines =>

@@ -7,6 +7,7 @@ import {
 } from "../agents/chief-tools.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
   memorySummary,
   memoryTool,
@@ -44,6 +45,7 @@ export function isLookup(name: string): boolean {
     "schedule_wakeup",
     ...chiefToolNames,
     ...memoryToolNames,
+    ...libraryToolNames,
     findToolsName,
   ].includes(name);
 }
@@ -51,7 +53,8 @@ export function isLookup(name: string): boolean {
 /** The word of a lookup its line shows: the skill, or what is searched. */
 function summaryOf(input: unknown): string {
   if (typeof input !== "object" || input === null) return "";
-  const { name, query, id, to, text } = input as {
+  const { name, query, id, to, text, path } = input as {
+    path?: unknown;
     text?: unknown;
     name?: unknown;
     query?: unknown;
@@ -59,7 +62,12 @@ function summaryOf(input: unknown): string {
     to?: unknown;
   };
   const found =
-    name ?? text ?? query ?? id ?? (typeof to === "string" ? `@${to}` : to);
+    name ??
+    path ??
+    text ??
+    query ??
+    id ??
+    (typeof to === "string" ? `@${to}` : to);
   return typeof found === "string" ? found.slice(0, 200) : "";
 }
 
@@ -86,6 +94,9 @@ async function answer(
   if (call.toolName === "retire_agent")
     return retireAgentTool(where, call.input);
   if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
+  if (libraryToolNames.includes(call.toolName)) {
+    return libraryTool(where, call.toolName, call.input);
+  }
   if (memoryToolNames.includes(call.toolName)) {
     return memoryTool(where, call.toolName, call.input);
   }

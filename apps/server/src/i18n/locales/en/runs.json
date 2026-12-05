@@ -132,6 +132,12 @@
       "notYours": "This memory belongs to another agent: you cannot touch it.",
       "needsDays": "A temporary memory needs expiresInDays.",
       "nothing": "No memory contains “{{query}}”."
+    },
+    "library": {
+      "nothing": "No note matches.",
+      "backlinks": "Notes linking here: {{back}}",
+      "written": "Note written: {{path}}",
+      "deleted": "Note moved to the trash: {{path}}"
     }
   },
   "tools": {
@@ -227,7 +233,14 @@
     "memoryType": "permanent, mentioned, inferred or temporary.",
     "memoryConfidence": "For inferred: sure, likely or guess.",
     "memoryDays": "For temporary: in how many days it expires.",
-    "memoryPinned": "Always load this memory."
+    "memoryPinned": "Always load this memory.",
+    "searchLibrary": "Searches the library, the workspace's second brain (linked Markdown notes). Empty query: lists every note.",
+    "libraryQuery": "Words to search; empty to list everything.",
+    "readNote": "Reads a note and its backlinks.",
+    "writeNote": "Writes a note in the library: long, structured knowledge (sheets, files, journal). Link notes with [[Title]]. The call shows in the conversation.",
+    "notePath": "Path without .md, for instance “Travel/Thailand”.",
+    "noteMode": "replace replaces the note; append adds at the end.",
+    "deleteNote": "Moves a note to the library's trash."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -299,7 +312,7 @@
     "waiting": "@{{handle}} waits for your approval"
   },
   "memory": {
-    "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Scope: shared if every agent should know it (facts about the humans, their preferences), own for what only concerns your role. Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here.",
+    "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Scope: shared if every agent should know it (facts about the humans, their preferences), own for what only concerns your role. Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here. Library (second brain, linked Markdown notes, never loaded by itself): before answering about a followed subject, look with `search_library`; keep long knowledge with `write_note`, linked with [[Title]].",
     "shared": "[Shared memory, read by every agent]",
     "own": "[Your memory]",
     "empty": "(empty)",

@@ -132,6 +132,12 @@
       "notYours": "Ce souvenir appartient à un autre agent : tu ne peux pas le toucher.",
       "needsDays": "Un souvenir temporaire a besoin de expiresInDays.",
       "nothing": "Aucun souvenir ne contient « {{query}} »."
+    },
+    "library": {
+      "nothing": "Aucune note ne correspond.",
+      "backlinks": "Notes qui pointent ici : {{back}}",
+      "written": "Note écrite : {{path}}",
+      "deleted": "Note mise à la corbeille : {{path}}"
     }
   },
   "tools": {
@@ -227,7 +233,14 @@
     "memoryType": "permanent, mentioned, inferred ou temporary.",
     "memoryConfidence": "Pour inferred : sure, likely ou guess.",
     "memoryDays": "Pour temporary : dans combien de jours il expire.",
-    "memoryPinned": "Toujours charger ce souvenir."
+    "memoryPinned": "Toujours charger ce souvenir.",
+    "searchLibrary": "Cherche dans la bibliothèque, le second cerveau du workspace (notes Markdown liées). Requête vide : liste toutes les notes.",
+    "libraryQuery": "Mots à chercher ; vide pour tout lister.",
+    "readNote": "Lit une note et ses rétroliens.",
+    "writeNote": "Écrit une note dans la bibliothèque : savoirs longs et structurés (fiches, dossiers, journal). Relie les notes entre elles avec [[Titre]]. L’appel est visible dans la conversation.",
+    "notePath": "Chemin sans .md, par exemple « Voyages/Thaïlande ».",
+    "noteMode": "replace remplace la note ; append ajoute à la fin.",
+    "deleteNote": "Met une note à la corbeille de la bibliothèque."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -300,7 +313,7 @@
     "waiting": "@{{handle}} attend votre accord"
   },
   "memory": {
-    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Portée : shared si tous les agents doivent le savoir (faits sur les humains, leurs préférences), own pour ce qui ne regarde que ton rôle. Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici.",
+    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Portée : shared si tous les agents doivent le savoir (faits sur les humains, leurs préférences), own pour ce qui ne regarde que ton rôle. Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici. Bibliothèque (second cerveau, notes Markdown liées, jamais chargée d’office) : avant de répondre sur un sujet suivi, cherche avec `search_library` ; range les savoirs longs avec `write_note`, reliés par [[Titre]].",
     "shared": "[Mémoire globale, partagée par tous les agents]",
     "own": "[Ta mémoire]",
     "empty": "(vide)",
