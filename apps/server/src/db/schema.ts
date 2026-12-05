@@ -76,6 +76,8 @@ export const member = sqliteTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     agentId: text("agent_id"),
     role: text("role").notNull(),
+    /** Shown as « member since » on profile cards. */
+    joinedAt: integer("joined_at", { mode: "timestamp_ms" }),
   },
   (t) => [
     check(

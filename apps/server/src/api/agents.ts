@@ -7,7 +7,7 @@ import {
   type SidebarRoom,
   updateAgentSchema,
 } from "@chagent/shared";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
@@ -19,17 +19,42 @@ import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
 import type { Database } from "../db/database.ts";
-import { agent, channel, member, thread, user } from "../db/schema.ts";
+import { agent, channel, member, run, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAppearance, toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
+function sinceOf(joinedAt: Date | null) {
+  return joinedAt ? { memberSince: joinedAt.toISOString() } : {};
+}
+
+/** Agent member id → when it joined, and whether one of its runs is going on. */
+function agentMembers(db: Database) {
+  const busy = new Set(
+    db
+      .selectDistinct({ id: run.agentMemberId })
+      .from(run)
+      .where(eq(run.status, "running"))
+      .all()
+      .map((row) => row.id),
+  );
+  const rows = db
+    .select({ id: member.id, agentId: member.agentId, at: member.joinedAt })
+    .from(member)
+    .where(isNotNull(member.agentId))
+    .all();
+  return new Map(
+    rows.map((row) => [row.agentId, { at: row.at, busy: busy.has(row.id) }]),
+  );
+}
+
 async function listAgents(
   db: Database,
   userId: string,
 ): Promise<AgentSummary[]> {
+  const members = agentMembers(db);
   const rows = db
     .select({
       id: agent.id,
@@ -57,6 +82,8 @@ async function listAgents(
         appearance: file.header.appearance,
         provider: file.header.provider,
         model: file.header.model,
+        busy: members.get(row.id)?.busy ?? false,
+        ...sinceOf(members.get(row.id)?.at ?? null),
       };
     }),
   );
@@ -121,6 +148,7 @@ async function memberRows(
       userImage: user.image,
       userAppearance: user.appearance,
       agentFilePath: agent.filePath,
+      joinedAt: member.joinedAt,
     })
     .from(member)
     .leftJoin(user, eq(user.id, member.userId))
@@ -145,6 +173,7 @@ async function toSidebarMember(row: {
   userImage: string | null;
   userAppearance: unknown;
   agentFilePath: string | null;
+  joinedAt: Date | null;
 }): Promise<SidebarMember> {
   if (row.userId && row.userHandle && row.userDisplayName) {
     return {
@@ -154,6 +183,7 @@ async function toSidebarMember(row: {
       displayName: row.userDisplayName,
       avatarUrl: toAvatarUrl(row.userImage),
       ...appearanceOf(row.userAppearance),
+      ...sinceOf(row.joinedAt),
     };
   }
   if (row.agentId && row.agentFilePath) {
@@ -168,6 +198,7 @@ async function toSidebarMember(row: {
       ...(header.title ? { title: header.title } : {}),
       description: header.description,
       ...(header.nascent && { nascent: true }),
+      ...sinceOf(row.joinedAt),
     };
   }
   throw new AppError("MEMBER_INVALID", "api:errors.memberWithoutIdentity");

@@ -21,6 +21,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
+    busy: false,
   },
   {
     id: "a2",
@@ -32,6 +33,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
+    busy: false,
   },
 ];
 

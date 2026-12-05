@@ -14,6 +14,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 40, pattern: "solid" }),
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
   {
     id: "a2",
@@ -25,6 +26,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "spots" }),
     provider: "openai",
     model: "gpt",
+    busy: false,
   },
 ];
 

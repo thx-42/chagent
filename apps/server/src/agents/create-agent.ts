@@ -150,7 +150,13 @@ async function writeAndInsert(
         .values({ id, workspaceId, handle: input.handle, filePath })
         .run();
       tx.insert(member)
-        .values({ id: memberId, workspaceId, agentId: id, role: "agent" })
+        .values({
+          id: memberId,
+          workspaceId,
+          agentId: id,
+          role: "agent",
+          joinedAt: new Date(),
+        })
         .run();
       const hasRoom = tx
         .select({ id: channel.id })

@@ -28,6 +28,7 @@ const agent: AgentSummary = {
   appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
   provider: "deepseek",
   model: "deepseek-chat",
+  busy: false,
 };
 
 test("renders a private conversation row with its agent and unread badge", async () => {

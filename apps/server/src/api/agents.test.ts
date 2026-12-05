@@ -150,6 +150,7 @@ test("lists every agent of the user and reads one back", async () => {
   const created = createAgentResponseSchema.parse(
     await (await createAgent(minou)).json(),
   );
+  await server.runs.idle();
   const list = agentsSchema.parse(
     await (await server.browser.get("/api/agents")).json(),
   );
@@ -164,6 +165,8 @@ test("lists every agent of the user and reads one back", async () => {
       appearance,
       provider: "openrouter",
       model: "deepseek-v4.1-flash",
+      busy: false,
+      memberSince: expect.any(String),
     },
   ]);
   const detail = agentDetailSchema.parse(

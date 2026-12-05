@@ -45,6 +45,10 @@ export const agentSummarySchema = z.object({
   appearance: agentAppearanceSchema,
   provider: z.string(),
   model: z.string(),
+  /** A run of the agent is going on now. */
+  busy: z.boolean(),
+  /** ISO date the agent joined its workspace, when known. */
+  memberSince: z.string().optional(),
 });
 
 export const agentsSchema = z.object({ agents: z.array(agentSummarySchema) });
@@ -105,6 +109,8 @@ export const sidebarMemberSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   nascent: z.boolean().optional(),
+  /** ISO date the member joined the workspace, when known. */
+  memberSince: z.string().optional(),
 });
 
 export const sidebarSchema = z.object({

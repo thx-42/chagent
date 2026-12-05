@@ -21,6 +21,7 @@ const agents: AgentSummary[] = [
     appearance,
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
   {
     id: "a2",
@@ -32,6 +33,7 @@ const agents: AgentSummary[] = [
     appearance,
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
 ];
 

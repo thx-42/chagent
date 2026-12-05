@@ -43,6 +43,7 @@ export function workspaceRoutes(db: Database) {
             workspaceId: created.id,
             userId: context.var.userId,
             role: "owner",
+            joinedAt: new Date(),
           })
           .run();
       });
