@@ -14,6 +14,7 @@ import {
 } from "@chagent/shared";
 import type { Schema } from "ai";
 import { z } from "zod";
+import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -109,6 +110,10 @@ function buildTools(locale: Locale) {
     draft_workflow: {
       description: translate(locale, "runs:tools.draftWorkflow"),
       inputSchema: draftWorkflowInputFor(locale),
+    },
+    message_agent: {
+      description: translate(locale, "runs:tools.messageAgent"),
+      inputSchema: messageAgentInputFor(locale),
     },
     ask_user: {
       description: translate(locale, "runs:tools.askUser"),
@@ -208,6 +213,7 @@ export function runsInLoop(name: string): boolean {
     "list_workflows",
     "read_workflow",
     "draft_workflow",
+    "message_agent",
     findToolsName,
     delegateToolName,
   ];

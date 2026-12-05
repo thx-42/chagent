@@ -47,6 +47,15 @@ export type ExecuteDeps = {
   /** Open CLI turns waiting on a human. */
   wakeups: Wakeups;
   notify(workspaceId: string): void;
+  /** How an agent's message reaches another agent (D-082). */
+  peers?: Peers | undefined;
+};
+
+export type Peers = {
+  /** Runs the agent in the thread; resolves with the run's id once it stopped. */
+  work(threadId: string, agentMemberId: string): Promise<string>;
+  /** Whether a run is going on in the thread. */
+  busy(threadId: string): boolean;
 };
 
 const flushMs = 80;

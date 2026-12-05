@@ -6,7 +6,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
-import type { ExecuteDeps } from "./execute.ts";
+import type { ExecuteDeps, Peers } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createRunQueue } from "./queue.ts";
@@ -124,6 +124,15 @@ export function createRunService(deps: RunServiceDeps) {
     notify: signals.notify,
   };
   const queue = createRunQueue(deps, execution);
+  const peers: Peers = {
+    async work(threadId, agentMemberId) {
+      const runId = queue.start(threadId, agentMemberId);
+      await queue.stopped(threadId);
+      return runId;
+    },
+    busy: (threadId) => queue.runningIn(threadId) !== undefined,
+  };
+  execution.peers = peers;
 
   return {
     signals,
@@ -146,11 +155,7 @@ export function createRunService(deps: RunServiceDeps) {
     },
     idle: queue.idle,
     /** A workflow's agent node: the run, once it stopped (D-081). */
-    async work(threadId: string, agentMemberId: string): Promise<string> {
-      const runId = queue.start(threadId, agentMemberId);
-      await queue.stopped(threadId);
-      return runId;
-    },
+    work: peers.work,
     stopThread: (threadId: string) =>
       stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),

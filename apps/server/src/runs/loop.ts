@@ -1,5 +1,6 @@
 import type { Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
+import { rosterNote } from "../agents/roster.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
@@ -150,6 +151,8 @@ export async function runLoop(
 ): Promise<LoopEnd> {
   const prepared = await prepare(deps, job);
   const skills = await workspaceSkills({ ...deps, ...job });
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const roster = await rosterNote(deps.db, job, locale);
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
@@ -176,10 +179,9 @@ export async function runLoop(
       steps,
       skills,
       extras,
-      note: unreachableNote(
-        prepared.mcp.unreachable,
-        workspaceLocale(deps.db, job.workspaceId),
-      ),
+      note: [unreachableNote(prepared.mcp.unreachable, locale), roster]
+        .filter(Boolean)
+        .join("\n"),
     });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);

@@ -1,4 +1,5 @@
 import type { AgentFile } from "@chagent/shared";
+import { rosterNote } from "../agents/roster.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { interruptedNote } from "./cli-prompt.ts";
@@ -13,13 +14,16 @@ export async function cliBase(
   input: { file: AgentFile; answer: string | undefined; mcp: RunMcp },
 ) {
   const { mcp, ...rest } = input;
+  const locale = workspaceLocale(deps.db, job.workspaceId);
   return {
     ...job,
     ...rest,
-    instructionNote: unreachableNote(
-      mcp.unreachable,
-      workspaceLocale(deps.db, job.workspaceId),
-    ),
+    instructionNote: [
+      unreachableNote(mcp.unreachable, locale),
+      await rosterNote(deps.db, job, locale),
+    ]
+      .filter(Boolean)
+      .join("\n"),
     note: interruptedNote(deps.db, job),
     skills: await workspaceSkills({ ...deps, ...job }),
     extras: await mentionedExtras({ ...deps, ...job }, job.threadId),

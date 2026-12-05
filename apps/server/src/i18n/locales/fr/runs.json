@@ -95,6 +95,15 @@
       "drafted": "Brouillon {{id}} enregistré ({{nodes}} nœuds, positions calculées). Montre-le avec propose_workflow et cet id : il ne tournera qu’une fois accepté.",
       "agentInput": "Workflow « {{workflow}} ». Personne ne lit cet échange : seule ta réponse finale passe à la suite du workflow.\n\nConsigne :\n{{instructions}}\n\nEntrée :\n{{input}}",
       "maySkip": "Si rien ne mérite d’être signalé, réponds exactement {{nothing}}, seul : rien ne sera envoyé."
+    },
+    "peers": {
+      "self": "Tu ne peux pas t’écrire à toi-même.",
+      "busy": "@{{handle}} est déjà en train de te répondre dans votre conversation : donne ta réponse directement dans ton message au lieu de rappeler message_agent.",
+      "tooMany": "{{max}} messages d’affilée entre agents sans humain : l’échange s’arrête là. Résume où vous en êtes à l’humain qui t’a sollicité.",
+      "waiting": "@{{handle}} attend l’accord d’un humain avant de répondre ; sa réponse viendra plus tard dans votre conversation.",
+      "failed": "@{{handle}} n’a pas pu répondre ({{error}}). Continue sans lui ou signale-le.",
+      "reply": "Réponse de @{{handle}} :\n{{reply}}",
+      "empty": "(aucun texte)"
     }
   },
   "tools": {
@@ -167,7 +176,10 @@
     "proposeWorkflow": "Montre un brouillon à l’humain : une carte avec son nom, sa description, « Prévisualiser » et « Accepter ». Termine ton tour juste après.",
     "workflowId": "L’id du workflow que ce brouillon remplace ; absent pour un nouveau workflow",
     "workflowOrDraftId": "L’id d’un workflow ou d’un brouillon, donné par list_workflows ou draft_workflow",
-    "draftId": "L’id rendu par draft_workflow"
+    "draftId": "L’id rendu par draft_workflow",
+    "messageAgent": "Écrit à un autre agent du workspace et attend sa réponse. Sers-t’en quand son rôle couvre une partie de la tâche ; ne lui renvoie pas sa propre réponse.",
+    "messageAgentTo": "Handle de l’agent destinataire, sans @.",
+    "messageAgentText": "Ce que tu lui demandes ou lui apprends, avec le contexte utile."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -226,6 +238,13 @@
     "answer": "Réponse de l’humain à ta question : {{answer}}",
     "unknownAuthor": "inconnu",
     "message": "@{{author}} : {{body}}",
-    "mcpUnreachable": "Serveurs MCP injoignables pour l’instant, sans leurs outils : {{servers}}. Dis-le à l’humain si ta tâche en a besoin."
+    "mcpUnreachable": "Serveurs MCP injoignables pour l’instant, sans leurs outils : {{servers}}. Dis-le à l’humain si ta tâche en a besoin.",
+    "roster": {
+      "intro": "Les autres agents de ce workspace (écris-leur avec `message_agent` quand leur aide sert la tâche) :",
+      "agent": "- @{{handle}} · {{name}} : {{description}}{{boss}}",
+      "reportsTo": " (rend compte à @{{handle}})",
+      "yourBoss": "Tu rends compte à @{{handle}} : signale-lui ce qui dépasse ta mission.",
+      "directLine": "En cas d’urgence, tu peux écrire directement à @{{handle}}."
+    }
   }
 }

@@ -15,7 +15,8 @@ export type AgentAction =
   | "workflow.read"
   | "workflow.draft"
   | "workflow.propose"
-  | "message.post";
+  | "message.post"
+  | "agent.message";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -49,6 +50,7 @@ const harmless: readonly string[] = [
   "workflow.draft",
   "workflow.propose",
   "message.post",
+  "agent.message",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */

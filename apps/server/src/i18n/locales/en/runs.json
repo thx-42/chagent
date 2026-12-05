@@ -95,6 +95,15 @@
       "drafted": "Draft {{id}} saved ({{nodes}} nodes, positions computed). Show it with propose_workflow and this id: it only runs once accepted.",
       "agentInput": "Workflow \"{{workflow}}\". Nobody reads this exchange: only your final answer goes on to the rest of the workflow.\n\nInstructions:\n{{instructions}}\n\nInput:\n{{input}}",
       "maySkip": "If nothing is worth reporting, answer exactly {{nothing}}, alone: nothing will be sent."
+    },
+    "peers": {
+      "self": "You cannot write to yourself.",
+      "busy": "@{{handle}} is already answering you in your conversation: give your answer directly in your message instead of calling message_agent again.",
+      "tooMany": "{{max}} messages in a row between agents without a human: the exchange stops here. Sum up where you are for the human who asked you.",
+      "waiting": "@{{handle}} waits for a human's approval before answering; its answer will come later in your conversation.",
+      "failed": "@{{handle}} could not answer ({{error}}). Go on without it or say so.",
+      "reply": "Answer from @{{handle}}:\n{{reply}}",
+      "empty": "(no text)"
     }
   },
   "tools": {
@@ -167,7 +176,10 @@
     "proposeWorkflow": "Shows a draft to the human: a card with its name, its description, \"Preview\" and \"Accept\". End your turn right after.",
     "workflowId": "The id of the workflow this draft replaces; leave out for a new workflow",
     "workflowOrDraftId": "The id of a workflow or a draft, from list_workflows or draft_workflow",
-    "draftId": "The id draft_workflow returned"
+    "draftId": "The id draft_workflow returned",
+    "messageAgent": "Writes to another agent of the workspace and waits for its answer. Use it when its role covers part of the task; do not send it back its own answer.",
+    "messageAgentTo": "Handle of the agent to write to, without @.",
+    "messageAgentText": "What you ask or tell it, with the useful context."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -225,6 +237,13 @@
     "answer": "The human’s answer to your question: {{answer}}",
     "unknownAuthor": "unknown",
     "message": "@{{author}}: {{body}}",
-    "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them."
+    "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them.",
+    "roster": {
+      "intro": "The other agents of this workspace (write to them with `message_agent` when their help serves the task):",
+      "agent": "- @{{handle}} · {{name}}: {{description}}{{boss}}",
+      "reportsTo": " (reports to @{{handle}})",
+      "yourBoss": "You report to @{{handle}}: tell them what goes beyond your mission.",
+      "directLine": "When it is urgent, you may write directly to @{{handle}}."
+    }
   }
 }

@@ -1,12 +1,11 @@
 import type { WorkflowNode } from "@chagent/shared";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { openDm } from "../../chat/dms.ts";
 import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";
 import {
   member,
   message,
-  run,
   thread,
   workflow,
   workflowRun,
@@ -14,6 +13,7 @@ import {
 import { AppError } from "../../errors.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
+import { runOutcome } from "../../runs/outcome.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
 import { memberByHandle } from "./member-lookup.ts";
 
@@ -75,25 +75,6 @@ function workThread(
   return { id, author: human.id };
 }
 
-/** The text the run posted, and how it stopped. */
-function outcomeOf(db: Database, runId: string) {
-  const row = db.select().from(run).where(eq(run.id, runId)).get();
-  const texts = db
-    .select({ body: message.bodyMd })
-    .from(message)
-    .where(and(eq(message.runId, runId), eq(message.hidden, false)))
-    .orderBy(asc(message.createdAt), asc(message.id))
-    .all();
-  return {
-    status: row?.status,
-    error: row?.error ?? null,
-    reply: texts
-      .map((text) => text.body)
-      .join("\n\n")
-      .trim(),
-  };
-}
-
 function askText(node: NodeRun<AgentNode>, workflowName: string, db: Database) {
   const { config } = node.node;
   const locale = workspaceLocale(db, node.workspaceId);
@@ -140,7 +121,7 @@ export async function runAgentNode(
     })
     .run();
   const runId = await deps.runs.work(work.id, agentMemberId);
-  const done = outcomeOf(db, runId);
+  const done = runOutcome(db, runId);
   if (done.status === "waiting") {
     await deps.runs.cancel(runId);
     throw new AppError("NODE_WAITED", "runs:errors.nodeWaited", {
