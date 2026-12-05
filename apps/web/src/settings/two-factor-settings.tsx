@@ -9,13 +9,13 @@ import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { authError, securityStateKey } from "./password-security.tsx";
 
-type Enrollment = { totpURI: string; backupCodes: string[] };
+export type Enrollment = { totpURI: string; backupCodes: string[] };
 
 function qrDataUrl(uri: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(uri))}`;
 }
 
-function Enroll({
+export function Enroll({
   enrollment,
   onDone,
 }: {

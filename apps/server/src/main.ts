@@ -29,6 +29,7 @@ import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
+import { importAgentSecrets } from "./safe/import.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
 import { createVault } from "./vault/vault.ts";
 import { loadVaultKey } from "./vault/vault-key.ts";
@@ -56,6 +57,7 @@ try {
     key: await loadVaultKey({ vaultKey, dataDir }),
     registry,
   });
+  importAgentSecrets(db, vault);
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   const vapid = await loadVapid(dataDir, origin);

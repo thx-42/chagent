@@ -4,7 +4,7 @@ import { translate } from "../i18n/i18n.ts";
 import type { McpUnreachable } from "../mcp/agent-access.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import type { McpCallResult } from "../mcp/results.ts";
-import { agentSecretValue } from "../secrets/agent-secrets.ts";
+import { agentItemValue } from "../safe/agent-items.ts";
 import { withSecrets } from "../secrets/secret-refs.ts";
 import type { ToolOutcome } from "./computer-tools.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -60,9 +60,8 @@ export async function runMcpTool(
   }
   const { found, args } = resolved;
   // Logins are filled in only now, once the guard let the call through.
-  const filled = withSecrets(args, (name) =>
-    agentSecretValue(deps, job.workspaceId, name),
-  );
+  const crypto = { db: deps.db, crypto: deps.vault };
+  const filled = withSecrets(args, (ref) => agentItemValue(crypto, job, ref));
   const result = await deps.mcp.call(agent, {
     server: found.server,
     tool: found.tool.name,

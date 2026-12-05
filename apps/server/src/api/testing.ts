@@ -34,7 +34,10 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
 
 /** The first account, signed in with a passkey. */
 async function signIn(app: ReturnType<typeof createApp>, token: string) {
-  const browser = createBrowser(app, testOrigin);
+  // Each server gets its own address: Better Auth counts tries per address,
+  // in memory shared by every server of a test file.
+  const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join(".")}`;
+  const browser = createBrowser(app, testOrigin, { "x-forwarded-for": ip });
   const started = await browser.post("/api/setup", {
     token,
     handle: "teo",
@@ -110,6 +113,7 @@ export async function createSignedInApp({
   const app = createApp({
     auth,
     setup,
+    trustProxy: { kind: "x-forwarded-for", hops: 1 },
     api: {
       auth,
       db,

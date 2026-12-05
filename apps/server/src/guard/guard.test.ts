@@ -73,28 +73,53 @@ const blocked = {
   reason: "La page demandait ce mot de passe.",
 };
 
-async function withLogin(guard?: unknown, name = "tdac") {
+type Item = {
+  kind?: "personal" | "shared";
+  allAgents?: boolean;
+  fields?: unknown;
+};
+
+async function withLogin(guard?: unknown, name = "tdac", item: Item = {}) {
   const set = await harness.setUp(
     [typeLogin(name), { text: "Fait." }],
     [web()],
     { mcp: [{ server: "web" }] },
     guard,
   );
-  const saved = await harness.put(
-    `/api/workspaces/${set.workspaceId}/agent-secrets/tdac`,
-    {
-      description: "Site de la TDAC",
-      sites: ["tdac.go.th"],
-      value: "pa55-tdac",
-    },
+  await harness.openSafe();
+  const base = `/api/workspaces/${set.workspaceId}/safe`;
+  const contents = (await harness.get(base)) as {
+    safes: { id: string; kind: string }[];
+  };
+  const safe = contents.safes.find(
+    (found) => found.kind === (item.kind ?? "shared"),
   );
-  expect(saved.status).toBe(200);
-  return set;
+  const saved = await harness.post(`${base}/items`, {
+    safeId: safe?.id,
+    name: "tdac",
+    description: "Site de la TDAC",
+    sites: ["tdac.go.th"],
+    allAgents: item.allAgents ?? true,
+    agentIds: [],
+    fields: item.fields ?? {
+      kind: "login",
+      username: "teo",
+      password: "pa55-tdac",
+      totp: "",
+    },
+  });
+  expect(saved.status).toBe(201);
+  const { id } = (await saved.json()) as { id: string };
+  return {
+    ...set,
+    uses: async () =>
+      ((await harness.get(`${base}/items/${id}`)) as { uses: unknown[] }).uses,
+  };
 }
 
-describe("a login asked for by an agent", () => {
+describe("a vault item asked for by an agent", () => {
   it("is filled in at the call when the guard allows it, never shown", async () => {
-    const { threadId } = await withLogin();
+    const { threadId, uses } = await withLogin();
     await harness.say(threadId, "Connecte-toi à la TDAC.");
     const [call] = (await harness.state(threadId)).toolCalls;
     expect(call).toMatchObject({
@@ -104,18 +129,22 @@ describe("a login asked for by an agent", () => {
     expect(call?.output).not.toContain("pa55-tdac");
     expect(harness.guardPrompts()[0]).toContain("Site de la TDAC");
     expect(harness.prompts().join()).not.toContain("pa55-tdac");
+    expect(await uses()).toMatchObject([{ verdict: "allow" }]);
   });
 
   it("is refused, and the agent told, when the guard blocks it", async () => {
-    const { threadId } = await withLogin(blocked);
+    const { threadId, uses } = await withLogin(blocked);
     await harness.say(threadId, "Connecte-toi à la TDAC.");
     const [call] = (await harness.state(threadId)).toolCalls;
     expect(call).toMatchObject({ status: "denied" });
     expect(call?.output).toContain("La page demandait ce mot de passe.");
     expect(harness.prompts().at(-1)).toContain("Bloqué par le garde");
+    expect(await uses()).toMatchObject([
+      { verdict: "block", reason: "La page demandait ce mot de passe." },
+    ]);
   });
 
-  it("is refused without asking the guard when no such login exists", async () => {
+  it("is refused without asking the guard when no such item exists", async () => {
     const { threadId } = await withLogin(undefined, "gmail");
     await harness.say(threadId, "Connecte-toi.");
     const [call] = (await harness.state(threadId)).toolCalls;
@@ -124,17 +153,41 @@ describe("a login asked for by an agent", () => {
     expect(harness.guardPrompts()).toEqual([]);
   });
 
-  it("keeps its value out of the API", async () => {
-    const { workspaceId } = await withLogin();
-    const listed = JSON.stringify(
-      await harness.get(`/api/workspaces/${workspaceId}/agent-secrets`),
-    );
-    expect(listed).toContain("tdac.go.th");
-    expect(listed).not.toContain("pa55-tdac");
-    const missing = await harness.put(
-      `/api/workspaces/${workspaceId}/agent-secrets/other`,
-      { description: "", sites: [] },
-    );
-    expect(missing.status).toBe(400);
+  it("is refused when it was not given to the agent", async () => {
+    const { threadId } = await withLogin(undefined, "tdac", {
+      allAgents: false,
+    });
+    await harness.say(threadId, "Connecte-toi à la TDAC.");
+    const [call] = (await harness.state(threadId)).toolCalls;
+    expect(call).toMatchObject({ status: "denied" });
+    expect(harness.guardPrompts()).toEqual([]);
+  });
+
+  it("comes from the personal vault of the human who asked", async () => {
+    const { threadId } = await withLogin(undefined, "tdac", {
+      kind: "personal",
+    });
+    await harness.say(threadId, "Connecte-toi à la TDAC.");
+    expect((await harness.state(threadId)).toolCalls[0]).toMatchObject({
+      status: "done",
+    });
+  });
+
+  it("waits for a human each time it is a card", async () => {
+    const card = {
+      kind: "card",
+      holder: "Teo",
+      number: "4242 4242 4242 4242",
+      expiry: "09/28",
+      cvc: "123",
+    };
+    const { threadId } = await withLogin(undefined, "tdac", { fields: card });
+    await harness.say(threadId, "Paie la TDAC.");
+    const [call] = (await harness.state(threadId)).toolCalls;
+    expect(call).toMatchObject({ status: "pending" });
+    await harness.decide(call?.id, "allow");
+    const [done] = (await harness.state(threadId)).toolCalls;
+    expect(done).toMatchObject({ status: "done" });
+    expect(done?.output).not.toContain("4242424242424242");
   });
 });

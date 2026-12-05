@@ -32,6 +32,7 @@ import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { OrgPage } from "./org/org-page.tsx";
+import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import {
@@ -77,6 +78,12 @@ function LibraryRoute() {
   return (
     <LibraryPage workspaceId={workspaceId} tab={tab ?? "notes"} note={note} />
   );
+}
+
+function SafeRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  if (workspaceId === undefined) return null;
+  return <SafePage workspaceId={workspaceId} />;
 }
 
 function AgendaRoute() {
@@ -157,6 +164,12 @@ const libraryRoute = createRoute({
   path: "/w/$workspaceId/library",
   validateSearch: (search) => librarySearchSchema.parse(search),
   component: LibraryRoute,
+});
+
+const safeRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/safe",
+  component: SafeRoute,
 });
 
 const agendaRoute = createRoute({
@@ -260,6 +273,7 @@ const routeTree = rootRoute.addChildren([
     orgRoute,
     agendaRoute,
     libraryRoute,
+    safeRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,

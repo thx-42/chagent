@@ -56,8 +56,7 @@
     "providers": "Providers",
     "skills": "Skills",
     "mcp": "MCP",
-    "sensors": "Sensors",
-    "vault": "Vault"
+    "sensors": "Sensors"
   },
   "groups": {
     "account": "My account",
@@ -283,28 +282,5 @@
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
     "hookOnce": "Copy it now: the secret will not be shown again."
-  },
-  "vault": {
-    "title": "Agents' vault",
-    "titleIn": "Agents' vault of {{name}}",
-    "intro": "The logins your agents may use to sign in (a site, a service). They never see the value: they write {{vault:name}} and chagent puts it there at the last moment. Each use goes through the guard, which looks at where the request comes from, why and to which site; if it blocks, you are told.",
-    "empty": "No login yet.",
-    "new": "Add a login",
-    "editTitle": "Edit {{name}}",
-    "name": "Name",
-    "nameHint": "What the agent writes: lowercase, digits, - or _.",
-    "description": "What it is for",
-    "descriptionExample": "Password of the TDAC site",
-    "sites": "Sites",
-    "sitesHint": "Comma-separated. The guard refuses a use elsewhere.",
-    "value": "Value",
-    "valueHint": "Stored encrypted; it will never be shown again.",
-    "valueKeep": "Leave empty to keep the current value.",
-    "save": "Save",
-    "cancel": "Cancel",
-    "edit": "Edit",
-    "remove": "Delete",
-    "onSites": "For: {{sites}}",
-    "anySite": "No site given: the guard judges each use."
   }
 }

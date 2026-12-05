@@ -11,7 +11,6 @@ import { pageBeforeSettings } from "./return-to.ts";
 import { SensorsPage } from "./sensors-page.tsx";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
 import { SkillsPage } from "./skills-page.tsx";
-import { VaultPage } from "./vault-page.tsx";
 
 const groups = [...new Set(settingsSections.map((entry) => entry.group))];
 
@@ -112,8 +111,6 @@ export function SettingsScreen() {
             <McpPage />
           ) : section === "sensors" ? (
             <SensorsPage />
-          ) : section === "vault" ? (
-            <VaultPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

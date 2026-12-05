@@ -1105,35 +1105,38 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Passkeys** : non prises en charge ; elles vivent sur les appareils de Teo.
 - **Coût** : un appel au modèle par usage d'un identifiant, aucun autre.
 
-## D-097 · Le coffre-fort (2026-12-05, tranche 7, proposée)
+## D-097 · Le coffre-fort (2026-12-05, tranche 7)
 
 - **Pas « zero-knowledge »** : les agents s'en servent sans Teo, le serveur doit donc pouvoir
-  déchiffrer. Les champs sensibles sont chiffrés au repos avec la clé du coffre actuel
-  (AES-256-GCM, `vault/vault.ts`) ; le déverrouillage protège l'accès des humains, pas le disque.
-- **Données** : tables `vault` (personnel, lié à un utilisateur ; ou partagé, lié au workspace),
-  `vault_member` (membre, droit lecture ou modification), `vault_item` (type `login`, `passkey`,
-  `secret`, `card` ; nom, sites et agents autorisés en clair ; le reste en un JSON chiffré validé
-  par zod au déchiffrement). Les lignes d'`agent_secret` passent dans un coffre partagé créé à la
-  migration ; la table reste (D-084) et n'est plus lue.
-- **Déverrouillage** : `POST /vault/unlock` exige une session récente (passkey ou mot de passe
-  dans les 2 dernières minutes, `freshAge` de better-auth) et un code TOTP ou de secours vérifié
-  par le plugin `twoFactor`. Il crée une autorisation en mémoire liée à la session, valable
-  5 minutes et prolongée par chaque appel au coffre et par un signal d'activité du front. Le
-  front l'annule en quittant l'espace et à `pagehide` (`sendBeacon`). Un redémarrage du serveur
-  verrouille tout. Toute route qui montre une valeur exige l'autorisation ; la liste (noms,
-  sites, types) aussi.
-- **A2F des comptes passkey** : `twoFactor({ allowPasswordless: true })` permet d'activer le TOTP
-  sans mot de passe (remplace la restriction de D-063). L'activation exige une session récente.
-- **Usage par les agents** : `{{vault:nom}}` reste la valeur principale (mot de passe, secret) ;
-  `{{vault:nom.username}}`, `{{vault:nom.totp}}` (code calculé à l'appel, bibliothèque
-  `otpauth`, MIT) et les champs d'une carte. Mêmes règles que D-096 : MCP seulement, garde à
-  chaque usage, valeur masquée dans les réponses. En plus : seuls les agents listés sur
-  l'élément le voient (`list_secrets`) ; un élément **personnel** n'est utilisable que dans un
-  travail lancé par son propriétaire (son message, son workflow) ; une **carte** passe toujours
-  par une approbation humaine (`authorize`, action `secret.card`), en plus du garde.
-- **Journal** : chaque usage (autorisé ou bloqué) est relié à l'élément ; la fiche l'affiche.
-- **Passkeys des agents** : le navigateur de l'ordinateur reçoit un authentificateur virtuel
-  (WebAuthn du protocole CDP, `WebAuthn.addVirtualAuthenticator`) ; une clé créée par un site est
-  lue et rangée dans le coffre, puis remise à l'authentificateur avant chaque usage, après accord
-  du garde. Les clés privées ne sortent jamais par l'API. Les passkeys de Teo restent sur ses
-  appareils.
+  déchiffrer. Les champs d'un élément sont chiffrés ensemble au repos avec la clé du coffre
+  (AES-256-GCM, `vault.seal/open`, liés à l'élément) ; le déverrouillage protège l'accès des
+  humains, pas le disque. Chaque valeur lue est ajoutée au masquage des journaux.
+- **Données** (migration 0031) : `safe` (personnel, lié à un utilisateur ; ou partagé, lié au
+  workspace, celui du workspace sans nom), `safe_member` (lecture ou modification ; les
+  propriétaires du workspace voient toujours les coffres partagés), `safe_item` (type `login`,
+  `passkey`, `secret`, `card` ; nom unique dans le workspace, usage, sites et agents en clair ;
+  le reste chiffré, validé par zod), `safe_use` (chaque usage par un agent, autorisé ou bloqué).
+  Les lignes d'`agent_secret` (D-096) passent au démarrage dans le coffre partagé du workspace,
+  pour tous les agents ; la table reste (D-084) et se vide. ⚙ › Coffre disparaît.
+- **Déverrouillage** (`/api/safe/*`, hors de `/api/workspaces`) : à **chaque** ouverture, se
+  reconnecter (une connexion par passkey de moins de 5 minutes, qui n'ouvre le coffre qu'une fois ;
+  ou le mot de passe, vérifié par `/verify-password`), puis un code TOTP ou de secours, vérifiés
+  par les routes de better-auth (leur limite d'essais s'applique). L'ouverture vit en mémoire,
+  liée à la session : 5 minutes sans activité, prolongée par chaque appel au coffre et par les
+  clics et touches (signal toutes les 30 s au plus) ; le front la ferme en quittant l'espace et
+  à `pagehide` (`sendBeacon`) ; un redémarrage ferme tout.
+- **A2F des comptes passkey** : `twoFactor({ allowPasswordless: true })` (remplace la restriction
+  de D-063) ; l'activation se fait à la première ouverture du coffre.
+- **Usage par les agents** : `{{vault:nom}}` donne la valeur principale (mot de passe, valeur d'un
+  secret, numéro de carte) ; `{{vault:nom.champ}}` les autres (`username`, `totp` : le code du
+  moment, calculé à l'appel avec `otpauth`, MIT ; `holder`, `expiry`, `cvc`). Mêmes règles que
+  D-096 (MCP seulement, garde à chaque usage, réponse masquée). En plus : seuls les agents choisis
+  sur l'élément (ou tous) le voient ; un élément **personnel** ne sert que dans un travail lancé
+  par un message de son propriétaire (les workflows n'ont pas de propriétaire : jamais) ; une
+  **carte** attend toujours l'approbation d'un humain, après le garde.
+- **Passkeys des agents** : reportées. Le navigateur de l'agent tourne dans son ordinateur, où il
+  a un terminal : il pourrait y lire une clé privée remise à un authentificateur virtuel. Il faut
+  d'abord un authentificateur hors de sa portée (dans le `spawner`) ; à faire dans une tranche
+  à part. Le type « passkey » existe déjà dans le coffre (affichage, suppression).
+- **Tests** : better-auth compte les essais par adresse dans une mémoire commune à tout un
+  fichier de tests ; chaque serveur de test a donc sa propre adresse (`x-forwarded-for`).

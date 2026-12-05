@@ -7,6 +7,7 @@ import { errorHandler } from "./api/errors.ts";
 import { hookRoutes } from "./api/hooks.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
+import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
 import type { TrustProxy } from "./env.ts";
@@ -14,6 +15,7 @@ import { withClientIp } from "./http/client-ip.ts";
 import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
 import { detectLocale } from "./i18n/request-locale.ts";
+import { createUnlocks } from "./safe/unlocks.ts";
 
 function remoteAddress(context: Context): string | undefined {
   // No socket when the app is called in process, without the Node server.
@@ -57,10 +59,12 @@ export function createApp({
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
   mount?.(app);
   if (api) {
+    const unlocks = createUnlocks();
+    app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
     // Public: a webhook's bearer secret is its only credential.
     app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
     // Mounted last: its session check applies to every remaining /api route.
-    app.route("/api", apiRoutes(api));
+    app.route("/api", apiRoutes({ ...api, unlocks }));
   }
   if (webDir) app.route("/", webRoutes(webDir));
   app.notFound((context) =>

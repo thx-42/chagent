@@ -4,7 +4,7 @@ import type { Database } from "../db/database.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
-import { agentSecretRows } from "./agent-secrets.ts";
+import { agentFields, agentItems } from "../safe/agent-items.ts";
 
 export const secretToolName = "list_secrets";
 
@@ -19,7 +19,13 @@ export function secretToolSpecs(locale: Locale) {
   return specs[locale];
 }
 
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  runId: string;
+  threadId: string;
+};
 
 /** The logins kept for the agents: names, uses and sites, never a value. */
 export function listSecretsTool(where: Where): {
@@ -37,7 +43,7 @@ export function listSecretsTool(where: Where): {
       failed: true,
     };
   }
-  const rows = agentSecretRows(where.db, where.workspaceId);
+  const rows = agentItems(where.db, where);
   if (rows.length === 0) {
     return {
       text: translate(locale, "runs:model.secrets.none"),
@@ -45,8 +51,14 @@ export function listSecretsTool(where: Where): {
     };
   }
   const lines = rows.map((row) =>
-    translate(locale, "runs:model.guard.secret", {
+    translate(locale, "runs:model.secrets.item", {
       name: row.name,
+      kind: translate(locale, `runs:model.secrets.kinds.${row.kind}`),
+      fields:
+        agentFields[row.kind]
+          .slice(1)
+          .map((field) => `{{vault:${row.name}.${field}}}`)
+          .join(", ") || "—",
       description: row.description || "—",
       sites: row.sites.join(", ") || "—",
     }),

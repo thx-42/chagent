@@ -38,7 +38,17 @@
     "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
     "memoryOwner": "Pick an agent of this workspace, or the shared memory.",
     "notePath": "Invalid note path. Example: “Travel/Thailand”.",
-    "secretValueRequired": "A new login needs its value: type it, then save.",
-    "secretName": "A login's name is written in lowercase letters, digits, - or _, with no space (48 characters at most), such as gmail-password."
+    "safeLocked": "The vault is locked: open it again with your passkey (or password) and your 2FA code.",
+    "safeTooManyTries": "Too many tries: wait a minute, then try again.",
+    "safeTwoFactorRequired": "The vault needs two-factor authentication: turn it on first, when opening the vault.",
+    "safeBadPassword": "Wrong password: check it, then try again.",
+    "safeReauth": "Sign in again first, with your passkey or your password.",
+    "safeBadCode": "Code refused: type the code your app shows now, or a backup code.",
+    "safeBadTotp": "This item's 2FA key cannot be read: fix it in the vault.",
+    "safeFieldsRequired": "A new item needs its fields: fill them in, then save.",
+    "safePasskeyFixed": "A passkey cannot be edited: only its name, use, sites and agents change.",
+    "safeItemExists": "An item is already called “{{name}}” in this workspace: choose another name.",
+    "safeForbidden": "You cannot do this in this vault: ask its owner.",
+    "safeFixed": "This vault cannot be renamed or deleted, and only shared vaults have members."
   }
 }

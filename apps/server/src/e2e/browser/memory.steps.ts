@@ -70,21 +70,3 @@ export async function keepsNotes(world: World): Promise<void> {
   await page.getByRole("link", { name: "Bangkok" }).first().waitFor();
   await shot(page, "72-library-note");
 }
-
-/** After tranche 5: a login kept for the agents, its value never shown again. */
-export async function keepsALogin(world: World): Promise<void> {
-  const { page } = world;
-  await page.goto(`${world.server.origin}/settings?section=vault`);
-  await sees(page, "Coffre des agents");
-  await page.getByLabel("Nom", { exact: true }).fill("tdac-password");
-  await page.getByLabel("À quoi il sert").fill("Mot de passe de la TDAC");
-  await page.getByLabel("Sites").fill("tdac.immigration.go.th");
-  await page.getByLabel("Valeur").fill("pa55-tdac");
-  await button(page, "Enregistrer").click();
-  await sees(page, "{{vault:tdac-password}}");
-  await sees(page, "Pour : tdac.immigration.go.th");
-  if ((await page.content()).includes("pa55-tdac")) {
-    throw new Error("the login's value is shown on the page");
-  }
-  await shot(page, "62-vault");
-}

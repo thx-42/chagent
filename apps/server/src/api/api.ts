@@ -9,10 +9,10 @@ import type { WorkflowService } from "../proactive/workflows.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
+import type { Unlocks } from "../safe/unlocks.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agendaRoutes } from "./agenda.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
-import { agentSecretRoutes } from "./agent-secrets.ts";
 import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
 import { branchRoutes } from "./branches.ts";
@@ -31,6 +31,7 @@ import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
+import { safeRoutes } from "./safe.ts";
 import { sensorRoutes } from "./sensors.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
@@ -56,7 +57,7 @@ export type ApiDeps = {
 };
 
 /** Everything under /api that needs a signed-in user. */
-export function apiRoutes(deps: ApiDeps) {
+export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
   const claude = deps.claude ?? claudeAccess;
   return new Hono<SessionEnv>()
@@ -68,7 +69,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
     .route("/", sensorRoutes(db, vault))
-    .route("/", agentSecretRoutes(db, vault))
+    .route("/", safeRoutes(db, vault, deps.unlocks))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))

@@ -157,11 +157,18 @@
       "failed": "Le garde n’a pas pu vérifier cet usage ({{detail}}).",
       "refused": "Bloqué par le garde : {{reason}} L’humain est prévenu. Ne réessaie pas ; dis-le dans ta réponse.",
       "onlyTools": "Refusé : un identifiant `{{vault:nom}}` ne s’utilise que dans un outil du navigateur ou d’un serveur MCP (par exemple un champ de connexion), jamais dans une commande, un script ou un fichier, qui pourraient le révéler.",
-      "unknown": "Refusé : aucun identifiant de ce nom au coffre des agents ({{names}}). `list_secrets` donne ceux qui existent ; sinon, demande à l’humain d’en ajouter un dans ⚙ › Coffre."
+      "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort."
     },
     "secrets": {
-      "none": "Aucun identifiant au coffre des agents. Pour en utiliser un, demande à l’humain de l’ajouter dans ⚙ › Coffre.",
-      "how": "Pour te connecter, écris `{{vault:nom}}` dans le champ voulu d’un outil du navigateur ou d’un serveur MCP (jamais dans une commande ni un fichier) : chagent y met la valeur au dernier moment, tu ne la vois jamais. Chaque usage est vérifié par le garde, et seulement sur les sites prévus."
+      "none": "Aucun élément du coffre-fort ne t’est confié. Pour en utiliser un, demande à l’humain de te le confier dans l’espace Coffre-fort.",
+      "how": "Pour te connecter, écris `{{vault:nom}}` (ou `{{vault:nom.champ}}`) dans le champ voulu d’un outil du navigateur ou d’un serveur MCP (jamais dans une commande ni un fichier) : chagent y met la valeur au dernier moment, tu ne la vois jamais. `{{vault:nom}}` seul donne le mot de passe, la valeur d’un secret ou le numéro d’une carte ; `.totp` donne le code A2F du site du moment. Chaque usage est vérifié par le garde, et seulement sur les sites prévus ; un paiement par carte attend l’accord de l’humain.",
+      "item": "- {{name}} ({{kind}}) : {{description}} (sites : {{sites}} ; autres champs : {{fields}})",
+      "kinds": {
+        "login": "identifiant",
+        "secret": "secret",
+        "card": "carte bancaire",
+        "passkey": "passkey"
+      }
     }
   },
   "tools": {
@@ -265,7 +272,7 @@
     "notePath": "Chemin sans .md, par exemple « Voyages/Thaïlande ».",
     "noteMode": "replace remplace la note ; append ajoute à la fin.",
     "deleteNote": "Met une note à la corbeille de la bibliothèque.",
-    "listSecrets": "Liste les identifiants que l’humain a rangés pour les agents (⚙ › Coffre) : nom, usage, sites. Jamais leur valeur."
+    "listSecrets": "Liste les éléments du coffre-fort qui te sont confiés (identifiants, secrets, cartes) : nom, usage, sites, champs. Jamais leur valeur."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

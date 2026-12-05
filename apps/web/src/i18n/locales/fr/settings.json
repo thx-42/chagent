@@ -56,8 +56,7 @@
     "providers": "Fournisseurs",
     "skills": "Skills",
     "mcp": "MCP",
-    "sensors": "Capteurs",
-    "vault": "Coffre"
+    "sensors": "Capteurs"
   },
   "groups": {
     "account": "Mon compte",
@@ -284,28 +283,5 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
-  },
-  "vault": {
-    "title": "Coffre des agents",
-    "titleIn": "Coffre des agents de {{name}}",
-    "intro": "Les identifiants que tes agents peuvent utiliser pour se connecter (un site, un service). Ils n’en voient jamais la valeur : ils écrivent {{vault:nom}} et chagent la met au dernier moment. Chaque usage passe par le garde, qui regarde d’où vient la demande, pourquoi et vers quel site ; s’il bloque, tu es prévenu.",
-    "empty": "Aucun identifiant pour l’instant.",
-    "new": "Ajouter un identifiant",
-    "editTitle": "Modifier {{name}}",
-    "name": "Nom",
-    "nameHint": "Ce que l’agent écrit : minuscules, chiffres, - ou _.",
-    "description": "À quoi il sert",
-    "descriptionExample": "Mot de passe du site de la TDAC",
-    "sites": "Sites",
-    "sitesHint": "Séparés par des virgules. Le garde refuse un usage ailleurs.",
-    "value": "Valeur",
-    "valueHint": "Enregistrée chiffrée ; elle ne sera plus jamais affichée.",
-    "valueKeep": "Laisse vide pour garder la valeur actuelle.",
-    "save": "Enregistrer",
-    "cancel": "Annuler",
-    "edit": "Modifier",
-    "remove": "Supprimer",
-    "onSites": "Pour : {{sites}}",
-    "anySite": "Aucun site précisé : le garde en juge à chaque usage."
   }
 }

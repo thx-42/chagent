@@ -111,6 +111,7 @@ export function createAuth(options: {
         "/passkey/*": passkeyLimit,
         "/sign-in/email": guessLimit,
         "/change-password": guessLimit,
+        "/verify-password": guessLimit,
         "/two-factor/*": guessLimit,
       },
     },
@@ -122,7 +123,8 @@ export function createAuth(options: {
     hooks: { before: passkeyHooks(db) },
     plugins: [
       registrationPasskey(origin, registration),
-      twoFactor({ issuer: "chagent" }),
+      // A passkey account turns two-factor on to open the vault (D-097).
+      twoFactor({ issuer: "chagent", allowPasswordless: true }),
     ],
   });
 }

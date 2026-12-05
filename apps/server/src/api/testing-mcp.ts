@@ -14,6 +14,7 @@ import {
   stopLocalProcesses,
 } from "../mcp/testing/local-process.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import { openSafe } from "../safe/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
 type App = Awaited<ReturnType<typeof createSignedInApp>>;
@@ -158,6 +159,8 @@ export async function createMcpRunHarness() {
       ...input: [ScriptedStep[], unknown[], Partial<AgentHeader>, unknown?]
     ) => setUp(context, ...input),
     guardPrompts: () => context.script.guardPrompts,
+    /** Opens the vault space of the signed-in account (D-097). */
+    openSafe: () => openSafe(context.server.browser),
     say: (threadId: string, bodyMd: string) => say(context, threadId, bodyMd),
     state: (threadId: string) => state(context, threadId),
     decide: (id: string | undefined, decision: ToolDecision["decision"]) =>

@@ -157,11 +157,18 @@
       "failed": "The guard could not check this use ({{detail}}).",
       "refused": "Blocked by the guard: {{reason}} The human is told. Do not try again; say so in your answer.",
       "onlyTools": "Refused: a `{{vault:name}}` login is only used in a browser or MCP server tool (a login field, for instance), never in a command, a script or a file, which could reveal it.",
-      "unknown": "Refused: no login of that name in the agents' vault ({{names}}). `list_secrets` gives those that exist; otherwise, ask the human to add one in ⚙ › Vault."
+      "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space."
     },
     "secrets": {
-      "none": "No login in the agents' vault. To use one, ask the human to add it in ⚙ › Vault.",
-      "how": "To log in, write `{{vault:name}}` in the right field of a browser or MCP server tool (never in a command or a file): chagent puts the value there at the last moment, you never see it. Each use is checked by the guard, and only on the sites given."
+      "none": "No vault item is given to you. To use one, ask the human to give it to you in the Vault space.",
+      "how": "To sign in, write `{{vault:name}}` (or `{{vault:name.field}}`) in the right field of a browser or MCP server tool (never in a command or a file): chagent fills in the value at the last moment, you never see it. `{{vault:name}}` alone gives the password, a secret's value or a card's number; `.totp` gives the site's current 2FA code. The guard checks every use, and only on the item's sites; a card payment waits for the human's approval.",
+      "item": "- {{name}} ({{kind}}): {{description}} (sites: {{sites}}; other fields: {{fields}})",
+      "kinds": {
+        "login": "login",
+        "secret": "secret",
+        "card": "payment card",
+        "passkey": "passkey"
+      }
     }
   },
   "tools": {
@@ -265,7 +272,7 @@
     "notePath": "Path without .md, for instance “Travel/Thailand”.",
     "noteMode": "replace replaces the note; append adds at the end.",
     "deleteNote": "Moves a note to the library's trash.",
-    "listSecrets": "Lists the logins the human keeps for the agents (⚙ › Vault): name, use, sites. Never their value."
+    "listSecrets": "Lists the vault items given to you (logins, secrets, cards): name, use, sites, fields. Never their value."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

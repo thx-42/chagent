@@ -9,6 +9,7 @@ import * as memory from "./memory.steps.ts";
 import type { Device } from "./passkey.ts";
 import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
+import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
@@ -46,8 +47,8 @@ function memorySteps(world: () => World): void {
     memory.remembers(world()));
   test("slice 6, 5. a linked note written by the agent", () =>
     memory.keepsNotes(world()));
-  test("guard: a login kept in the agents' vault", () =>
-    memory.keepsALogin(world()));
+  test("slice 7, 1-3. the vault: 2FA, a login, locked again", () =>
+    safe.keepsALogin(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look. */

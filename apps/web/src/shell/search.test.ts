@@ -116,7 +116,6 @@ const labels: SearchLabels = {
     skills: "Compétences",
     mcp: "MCP",
     sensors: "Capteurs",
-    vault: "Coffre",
   },
   agentTabs: {
     profile: "Profil",

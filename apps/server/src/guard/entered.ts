@@ -15,6 +15,8 @@ export type Entered = {
   noHuman: boolean;
   /** Who started the work. */
   origin: "human" | "workflow" | "heartbeat" | "agent";
+  /** The user whose message started the work, when a human did. */
+  requester: string | null;
 };
 
 const perItem = 3000;
@@ -84,6 +86,7 @@ function fromThread(
     .get();
   const outside: string[] = [];
   let request = "";
+  let requester: string | null = null;
   for (const row of recentMessages(db, job.threadId)) {
     if (row.author === job.agentMemberId) continue;
     if (row.human === null) {
@@ -92,6 +95,7 @@ function fromThread(
     }
     const split = splitWorkflowInput(row.body);
     request = split.request;
+    requester = row.human;
     if (split.input !== undefined) outside.unshift(cut(split.input));
     break;
   }
@@ -104,7 +108,13 @@ function fromThread(
         : outside.length > 0
           ? "agent"
           : "human";
-  return { request, outside, noHuman: origin !== "human", origin };
+  return {
+    request,
+    outside,
+    noHuman: origin !== "human",
+    origin,
+    requester: origin === "human" ? requester : null,
+  };
 }
 
 /**
