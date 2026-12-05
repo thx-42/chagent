@@ -834,26 +834,46 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
   ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).
 
-## D-081 · Proactivité : workflows, planificateur, quarantaine (2026-12-05, tranche 5)
+## D-081 · Proactivité : workflows à nœuds, planificateur, quarantaine (2026-12-05, tranche 5)
 
 - **Contexte** : un agent doit agir sans message : à heure fixe, à intervalle, quand il l'a
-  prévu, ou sur un événement extérieur (mail, webhook). Le contenu extérieur peut contenir des
-  instructions malveillantes (injection de prompt).
-- **Décision** : un seul concept d'automatisation, le **workflow** (déclencheur horaire, mail ou
-  webhook ; condition en langue naturelle ; agent et consigne). Le **heartbeat** est un champ de
-  la zone de pouvoir de l'agent ; un **rappel** est prévu par l'agent (`schedule_wakeup`, par
-  `authorize()`, 20 au plus). Une routine proposée par un agent demande toujours l'accord.
-- **Planification** : table `schedule` et une boucle du serveur toutes les 15 s (pas de file
-  externe : un seul processus, SQLite). `croner` 11.0.1 (MIT) calcule les échéances dans le
-  fuseau du workspace. Manquée de moins d'une heure : lancée au redémarrage, sinon notée.
+  prévu, ou sur un événement extérieur (mail, webhook, agenda). Teo veut des workflows à nœuds,
+  à la manière de n8n : des actions sans IA (script bash…) dont le résultat passe à un agent, qui
+  peut se taire si tout va bien. Le contenu extérieur peut porter une injection de prompt.
+- **Décision** : un workflow est un **graphe** (nœuds, liens) en JSON validé par zod ; un
+  exécuteur à nous le parcourt (n8n est sous licence « Sustainable Use », exclue, et son moteur
+  serait trop gros pour ce besoin). Canevas : `@xyflow/react` 13.0.3 (MIT). Références
+  `{{ nœud.champ }}` entre nœuds.
+- Un nœud **Agent** est un run ordinaire (mêmes outils, même `authorize()`) ; une réponse
+  `NOTHING` arrête sa branche. La **destination** d'un nœud de sortie est changée par l'agent
+  (`set_workflow_destination`, journalisé, annulable) ; le fil d'un workflow peut être déplacé.
+- **Heartbeat** : champ de la zone de pouvoir ; silencieux s'il n'y a rien. **Rappel** :
+  `schedule_wakeup`, 20 en attente au plus.
+- **Planification** : table `schedule` et une boucle du serveur toutes les 15 s (un seul
+  processus, SQLite : pas de file externe). `croner` 11.0.1 (MIT), fuseau du workspace.
+  Manquée de moins d'une heure : lancée au redémarrage, sinon notée.
 - **Quarantaine** (motif « double modèle ») : le contenu extérieur est lu par le modèle de
-  l'agent **sans outils**, en sortie structurée validée par zod (titre, résumé, condition,
-  champs). L'agent ne voit jamais le texte brut ; la sortie lui arrive balisée comme donnée
-  externe. Une injection peut au pire fausser un résumé, pas déclencher une action.
-- **Mails** : `imapflow` 2.12.2 (MIT) en relève, `BODY.PEEK`, `UIDVALIDITY` + dernier UID ;
-  `mailparser` 3.15.2 (MIT). Gmail par mot de passe d'application, au coffre. Relève plutôt
-  qu'IDLE : une connexion de moins à garder, et la fréquence choisie suffit.
-- **Webhooks** : `POST /hooks/<id>`, secret porteur au coffre comparé en temps constant
-  (`crypto.timingSafeEqual`), 256 Ko au plus.
+  l'agent **sans outils**, en sortie structurée zod (titre, résumé, condition, champs). L'agent
+  ne voit jamais le texte brut. Une injection peut au pire fausser un résumé.
+- **Capteurs** : `imapflow` 2.12.2 et `mailparser` 3.15.2 (MIT), relève en `BODY.PEEK` avec
+  `UIDVALIDITY` et dernier UID ; `tsdav` 2.5.2 (MIT) pour CalDAV ; webhooks à secret porteur
+  comparé en temps constant.
+- **Notifications** : Web Push (VAPID) par `@block65/webcrypto-web-push` 2.0.0 (MIT) ;
+  `web-push`, plus répandu, est en MPL-2.0, hors de nos licences.
 - **Raison** : peu de pièces nouvelles, tout passe par les runs, `authorize()` et le journal
-  existants ; la quarantaine coupe le chemin entre un texte extérieur et les outils de l'agent.
+  existants ; la quarantaine coupe le chemin entre un texte extérieur et les outils.
+
+## D-082 · Organigramme : hiérarchie, conscience des autres, messages entre agents (2026-12-05, tranche 5)
+
+- **Contexte** : Teo veut des agents organisés (maquette Vision, « Organigramme »), qui se
+  connaissent et peuvent se contacter. D-015 fixait déjà l'agent chef.
+- **Décision** : champs de la zone de pouvoir `reports_to` (agent ou humain), `direct_line`
+  (humain joignable en urgence) et `manage_reports` (avec approbation requise pour créer,
+  modifier, supprimer). La liste des agents du workspace (nom, handle, description,
+  responsable) entre dans le prompt système de chacun.
+- **Messages** : outil `message_agent` ; le message part dans le fil privé des deux agents et
+  lance un run du destinataire ; sa réponse réveille l'expéditeur. Au plus 10 échanges d'affilée
+  sans humain, contre les boucles.
+- **Chef** : `create_agent`, `update_agent`, `delete_agent` sur ses subordonnés, par
+  `authorize()` : pouvoir inclus dans le sien, jamais sa zone ni celle de son chef ; l'ancien
+  `.md` est gardé pour « Annuler ».
