@@ -114,6 +114,14 @@
       "done": "Change on @{{handle}} applied. A human can undo it from the org chart.",
       "taken": "The handle @{{handle}} is already taken: pick another one.",
       "unknown": "No agent @{{handle}} in this workspace."
+    },
+    "heartbeat": {
+      "title": "Heartbeat",
+      "ask": "This is your regular visit (heartbeat). Look at what deserves your human's attention in what you follow: tasks, messages, files, your computer. Act if it is part of your mission. If there is nothing to tell them, answer exactly {{nothing}}, alone: they will see nothing. Otherwise, write to them directly what they need to know."
+    },
+    "wakeup": {
+      "ask": "Reminder you scheduled for yourself: {{note}}. Do it now and speak to the human.",
+      "set": "Reminder set for {{when}}. Tell the human in one sentence."
     }
   },
   "tools": {
@@ -196,7 +204,10 @@
     "chiefHandle": "The agent's handle, without @.",
     "chiefBody": "Its full instructions: role, tone, what it should and should not do.",
     "moveOutput": "Changes where a workflow sends a message you write: privately to a human, or to a room. Use it when a human asks you (\"send that to #infra\"). Ids come from list_workflows and read_workflow.",
-    "moveOutputNode": "Id of the \"Send a message\" node you write."
+    "moveOutputNode": "Id of the \"Send a message\" node you write.",
+    "wakeup": "Schedules your own return to this conversation: at the given time, the note comes back to you and you speak again. For a reminder the human asks for (\"remind me in 2 minutes to drink water\") or to come back to a task later.",
+    "wakeupMinutes": "In how many minutes.",
+    "wakeupNote": "What to do or remind, written for yourself."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

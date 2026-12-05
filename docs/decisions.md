@@ -945,3 +945,18 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Le propriétaire ne change pas** : `updated_by_member_id` reste l'humain qui a enregistré le
   workflow, car le nœud agent travaille dans sa conversation privée avec lui (D-083).
 - Tout autre changement d'un workflow par un agent passe par un brouillon et « Accepter ».
+
+## D-087 · Heartbeat et rappels : où l'agent se réveille (2026-12-05, tranche 5)
+
+- **Heartbeat** : à chaque passage, un run de l'agent dans **un fil caché qui lui est propre**
+  (`thread.hidden`), dans sa conversation privée avec son humain (celui à qui il rend compte,
+  sinon sa ligne directe, sinon le premier humain du workspace). La consigne de passage est un
+  message caché ; l'agent répond `NOTHING` s'il n'a rien à signaler (Teo : rien dans le chat).
+  Sinon sa réponse est postée dans la conversation privée, visible, avec une notification. Un
+  seul fil caché par agent : il garde la mémoire de ses passages précédents.
+- **Rythme** : lu dans le `.md` (`heartbeat`, zone de pouvoir) ; le planificateur relit le fichier
+  à chaque passage, et l'entrée est créée au démarrage et à chaque enregistrement de l'agent.
+- **Rappels** : outil `schedule_wakeup` (dans N minutes ou à une heure, avec une note). À
+  l'heure dite, la note arrive comme message caché **dans le fil d'où vient la demande**, et
+  l'agent y reprend la parole, visiblement (« Rappel : boire de l'eau »).
+- **Colonne ajoutée** `thread.hidden` (D-084), en plus de `workflow_run_id`.

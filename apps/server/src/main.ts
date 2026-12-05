@@ -15,6 +15,11 @@ import { createLogger } from "./logger.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
+import {
+  createWakes,
+  heartbeatReader,
+  syncHeartbeats,
+} from "./proactive/agent-wakes.ts";
 import { createScheduler } from "./proactive/scheduler.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
@@ -97,17 +102,21 @@ try {
     runs,
     logger,
   });
+  const wakes = createWakes({ db, logger, runs, notify: runs.signals.notify });
+  syncHeartbeats(db, logger, new Date());
   createScheduler({
     db,
     logger,
-    onDue: workflows.onDue,
+    onDue: async (due) => {
+      if (due.kind === "workflow") await workflows.onDue(due);
+      else void wakes.onDue(due);
+    },
     onMissed: (due) =>
       logger.warn(
         { scheduleId: due.id, kind: due.kind },
         "Scheduled task missed while the server was down: not replayed",
       ),
-    // TODO(tranche 5, T6): the agents' heartbeats, read from their files.
-    heartbeatOf: () => null,
+    heartbeatOf: heartbeatReader(db, logger),
   }).start();
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);

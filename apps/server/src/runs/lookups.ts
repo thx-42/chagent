@@ -8,6 +8,7 @@ import {
 import { messageAgentTool } from "../agents/message-agent.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { moveOutputTool } from "../proactive/move-output-tool.ts";
+import { wakeupTool } from "../proactive/wakeup-tool.ts";
 import {
   draftWorkflowTool,
   listWorkflowsTool,
@@ -35,6 +36,7 @@ export function isLookup(name: string): boolean {
     "draft_workflow",
     "message_agent",
     "move_workflow_output",
+    "schedule_wakeup",
     ...chiefToolNames,
     findToolsName,
   ].includes(name);
@@ -75,6 +77,7 @@ async function answer(
     return updateAgentTool(where, call.input);
   if (call.toolName === "retire_agent")
     return retireAgentTool(where, call.input);
+  if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
   if (call.toolName === "move_workflow_output") {
     return moveOutputTool(where, call.input);
   }

@@ -144,7 +144,13 @@ function threadSummaries(
       })
       .from(thread)
       // A workflow's agent works in hidden threads, opened from its runs.
-      .where(and(eq(thread.channelId, channelId), isNull(thread.workflowRunId)))
+      .where(
+        and(
+          eq(thread.channelId, channelId),
+          isNull(thread.workflowRunId),
+          eq(thread.hidden, false),
+        ),
+      )
       .orderBy(asc(thread.createdAt), asc(thread.id))
       .all()
       .map((row) => ({

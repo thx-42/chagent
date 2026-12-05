@@ -114,6 +114,14 @@
       "done": "Changement sur @{{handle}} appliqué. Un humain peut l’annuler depuis l’organigramme.",
       "taken": "Le handle @{{handle}} est déjà pris : choisis-en un autre.",
       "unknown": "Aucun agent @{{handle}} dans ce workspace."
+    },
+    "heartbeat": {
+      "title": "Heartbeat",
+      "ask": "C’est ton passage régulier (heartbeat). Regarde ce qui mérite l’attention de ton humain dans ce que tu suis : tâches, messages, fichiers, ton ordinateur. Agis si c’est dans ta mission. S’il n’y a rien à lui dire, réponds exactement {{nothing}}, seul : il ne verra rien. Sinon, écris-lui directement ce qu’il doit savoir."
+    },
+    "wakeup": {
+      "ask": "Rappel que tu t’étais programmé : {{note}}. Fais-le maintenant et adresse-toi à l’humain.",
+      "set": "Rappel programmé pour {{when}}. Dis-le à l’humain en une phrase."
     }
   },
   "tools": {
@@ -196,7 +204,10 @@
     "chiefHandle": "Handle de l’agent, sans @.",
     "chiefBody": "Sa consigne complète : rôle, ton, ce qu’il doit faire et ne pas faire.",
     "moveOutput": "Change où un workflow envoie un message que tu écris : en privé à un humain, ou dans un salon. Sers-t’en quand un humain te le demande (« envoie ça dans #infra »). Les ids viennent de list_workflows et read_workflow.",
-    "moveOutputNode": "Id du nœud « Envoyer un message » dont tu es l’auteur."
+    "moveOutputNode": "Id du nœud « Envoyer un message » dont tu es l’auteur.",
+    "wakeup": "Programme ton propre retour dans cette conversation : à l’heure dite, la note te revient et tu reprends la parole. Pour un rappel demandé par l’humain (« rappelle-moi dans 2 minutes de boire de l’eau ») ou pour revenir sur une tâche plus tard.",
+    "wakeupMinutes": "Dans combien de minutes.",
+    "wakeupNote": "Ce qu’il faudra faire ou rappeler, écrit pour toi."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

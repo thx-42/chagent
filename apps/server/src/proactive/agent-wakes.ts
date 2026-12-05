@@ -1,0 +1,246 @@
+import { readFileSync } from "node:fs";
+import type { AgentFile, Locale } from "@chagent/shared";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import type { Logger } from "pino";
+import { z } from "zod";
+import { parseAgentFile } from "../agents/agent-file.ts";
+import { openDm } from "../chat/dms.ts";
+import { postMessage } from "../chat/post-message.ts";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import {
+  agent,
+  handle,
+  member,
+  message,
+  thread,
+  workspace,
+} from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { runOutcome } from "../runs/outcome.ts";
+import { nothing } from "./nodes/agent-node.ts";
+import type { DueSchedule } from "./scheduler.ts";
+import { setHeartbeatSchedule } from "./scheduler.ts";
+
+export type WakeDeps = {
+  db: Database;
+  logger: Pick<Logger, "warn" | "error">;
+  runs: {
+    work(threadId: string, agentMemberId: string): Promise<string>;
+    cancel(runId: string): Promise<void>;
+  };
+  /** Tells the browsers of the workspace something changed. */
+  notify: (workspaceId: string) => void;
+};
+
+type AgentRow = { memberId: string; agentId: string; filePath: string };
+
+function agentOf(db: Database, memberId: string): AgentRow | undefined {
+  return db
+    .select({
+      memberId: member.id,
+      agentId: agent.id,
+      filePath: agent.filePath,
+    })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(and(eq(member.id, memberId), isNull(agent.retiredAt)))
+    .get();
+}
+
+function timezoneOf(db: Database, workspaceId: string): string {
+  return (
+    db
+      .select({ timezone: workspace.timezone })
+      .from(workspace)
+      .where(eq(workspace.id, workspaceId))
+      .get()?.timezone ?? "UTC"
+  );
+}
+
+/** The rhythm in the agent's file, read again at each visit (D-087). */
+export function heartbeatReader(db: Database, logger: WakeDeps["logger"]) {
+  return (workspaceId: string, agentMemberId: string) => {
+    const row = agentOf(db, agentMemberId);
+    if (!row) return null;
+    try {
+      const { header } = parseAgentFile(readFileSync(row.filePath, "utf8"));
+      if (!header.heartbeat) return null;
+      return {
+        heartbeat: header.heartbeat,
+        timezone: timezoneOf(db, workspaceId),
+      };
+    } catch (err) {
+      logger.error(
+        { err, agentMemberId },
+        "heartbeat stopped: agent file unreadable",
+      );
+      return null;
+    }
+  };
+}
+
+/** Puts the heartbeat of every agent whose file asks for one on the schedule. */
+export function syncHeartbeats(
+  db: Database,
+  logger: WakeDeps["logger"],
+  now: Date,
+) {
+  const read = heartbeatReader(db, logger);
+  const rows = db
+    .select({ memberId: member.id, workspaceId: member.workspaceId })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(isNull(agent.retiredAt))
+    .all();
+  for (const row of rows) {
+    const found = read(row.workspaceId, row.memberId);
+    if (found) {
+      setHeartbeatSchedule(db, {
+        ...row,
+        agentMemberId: row.memberId,
+        ...found,
+        now,
+      });
+    }
+  }
+}
+
+type Human = { id: string; userId: string };
+
+/** The human an agent talks to on its own: its chief, its direct line, or the first human. */
+function humanOf(db: Database, workspaceId: string, file: AgentFile) {
+  const humans = db
+    .select({ id: member.id, userId: member.userId, handle: handle.handle })
+    .from(member)
+    .innerJoin(handle, eq(handle.userId, member.userId))
+    .where(and(eq(member.workspaceId, workspaceId), isNotNull(member.userId)))
+    .orderBy(asc(member.id))
+    .all();
+  const wanted = [file.header.reportsTo, file.header.directLine];
+  const found =
+    wanted.flatMap((name) => humans.filter((row) => row.handle === name))[0] ??
+    humans[0];
+  return found?.userId ? { id: found.id, userId: found.userId } : undefined;
+}
+
+/** The agent's own hidden thread in its private conversation, opened once. */
+function heartbeatThread(
+  db: Database,
+  row: AgentRow,
+  human: Human,
+  locale: Locale,
+) {
+  const { channelId, threadId: mainId } = openDm(db, human.userId, row.agentId);
+  const found = db
+    .select({ id: thread.id })
+    .from(thread)
+    .where(and(eq(thread.channelId, channelId), eq(thread.hidden, true)))
+    .get();
+  if (found) return { id: found.id, mainId };
+  const id = newId();
+  db.insert(thread)
+    .values({
+      id,
+      channelId,
+      title: translate(locale, "runs:model.heartbeat.title"),
+      hidden: true,
+      createdByMemberId: human.id,
+      createdAt: new Date(),
+    })
+    .run();
+  return { id, mainId };
+}
+
+function hiddenAsk(db: Database, threadId: string, by: string, bodyMd: string) {
+  db.insert(message)
+    .values({
+      id: newId(),
+      threadId,
+      authorMemberId: by,
+      bodyMd,
+      hidden: true,
+      createdAt: new Date(),
+    })
+    .run();
+}
+
+/** A visit: the agent looks around in its hidden thread and speaks only if it matters. */
+async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
+  const { db } = deps;
+  const row = agentOf(db, due.refId);
+  if (!row) return;
+  const file = parseAgentFile(readFileSync(row.filePath, "utf8"));
+  const human = humanOf(db, due.workspaceId, file);
+  if (!human) return;
+  const locale = workspaceLocale(db, due.workspaceId);
+  const work = heartbeatThread(db, row, human, locale);
+  hiddenAsk(
+    db,
+    work.id,
+    human.id,
+    translate(locale, "runs:model.heartbeat.ask", { nothing }),
+  );
+  const runId = await deps.runs.work(work.id, row.memberId);
+  const done = runOutcome(db, runId);
+  if (done.status === "waiting") await deps.runs.cancel(runId);
+  if (done.status !== "done" || !done.reply || done.reply === nothing) return;
+  postMessage(db, {
+    threadId: work.mainId,
+    authorMemberId: row.memberId,
+    bodyMd: done.reply,
+  });
+  deps.notify(due.workspaceId);
+}
+
+const wakeupPayload = z.object({
+  threadId: z.string(),
+  note: z.string(),
+  by: z.string(),
+});
+
+/** A reminder the agent gave itself: it speaks again where it was asked. */
+async function wakeup(deps: WakeDeps, due: DueSchedule): Promise<void> {
+  const row = agentOf(deps.db, due.refId);
+  const payload = wakeupPayload.safeParse(due.payload);
+  if (!row || !payload.success) {
+    deps.logger.warn(
+      { scheduleId: due.id },
+      "reminder dropped: agent or thread gone",
+    );
+    return;
+  }
+  const { threadId, note, by } = payload.data;
+  const locale = workspaceLocale(deps.db, due.workspaceId);
+  hiddenAsk(
+    deps.db,
+    threadId,
+    by,
+    translate(locale, "runs:model.wakeup.ask", { note }),
+  );
+  await deps.runs.work(threadId, row.memberId);
+  deps.notify(due.workspaceId);
+}
+
+/** Heartbeats and reminders, run without holding the scheduler back. */
+export function createWakes(deps: WakeDeps) {
+  return {
+    /** Settles once the agent spoke or kept quiet; never rejects. */
+    onDue(due: DueSchedule): Promise<void> {
+      const run =
+        due.kind === "heartbeat"
+          ? heartbeat
+          : due.kind === "wakeup"
+            ? wakeup
+            : undefined;
+      if (!run) return Promise.resolve();
+      return run(deps, due).catch((err: unknown) => {
+        deps.logger.error(
+          { err, scheduleId: due.id, kind: due.kind },
+          "agent wake failed",
+        );
+      });
+    },
+  };
+}

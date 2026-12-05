@@ -169,6 +169,13 @@
       "when": 1796455577950,
       "tag": "0023_agent_change",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796463842213,
+      "tag": "0024_hidden_thread",
+      "breakpoints": true
     }
   ]
 }

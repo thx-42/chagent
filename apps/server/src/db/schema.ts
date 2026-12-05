@@ -108,6 +108,8 @@ export const thread = sqliteTable("thread", {
   seenAt: integer("seen_at", { mode: "timestamp_ms" }),
   /** Set on the hidden thread where an agent node of a workflow works. */
   workflowRunId: text("workflow_run_id"),
+  /** An agent's own hidden thread, where its heartbeat runs (D-087). */
+  hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
 });
 
