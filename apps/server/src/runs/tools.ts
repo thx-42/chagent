@@ -7,6 +7,7 @@ import {
   cardSchema,
   computerToolNames,
   defaultLocale,
+  delegateToolName,
   htmlMaxLength,
   isMcpToolName,
   type Locale,
@@ -28,12 +29,13 @@ import {
   computerToolInputsFor,
   isComputerTool,
 } from "./computer-tools.ts";
+import { delegateSpecs } from "./delegate/spec.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs, zodShape } from "./mcp-specs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
 
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
-type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
+export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
 function buildShowHtmlInput(locale: Locale) {
   return z.object({
@@ -117,6 +119,11 @@ function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
 
 const computerToolsByLocale = perLocale(buildComputerTools);
 
+/** The tools of a computer alone: all a temporary sub-agent gets. */
+export function computerSpecs(locale: Locale): Record<string, ToolSpec> {
+  return computerToolsByLocale[locale];
+}
+
 export type ToolsOf = {
   header: AgentHeader;
   computersOnline: boolean;
@@ -136,6 +143,7 @@ export function toolsFor({
   return {
     ...toolsByLocale[locale],
     ...(withComputer ? computerToolsByLocale[locale] : {}),
+    ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...mcpSpecs(mcp, locale),
   };
 }
@@ -169,7 +177,13 @@ export function isCardTool(name: string): boolean {
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
-  const inLoop = ["ask_user", "list_skills", "use_skill", findToolsName];
+  const inLoop = [
+    "ask_user",
+    "list_skills",
+    "use_skill",
+    findToolsName,
+    delegateToolName,
+  ];
   return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
 }
 

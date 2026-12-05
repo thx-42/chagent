@@ -10,7 +10,8 @@ export type AgentAction =
   | "computer.read"
   | "computer.write"
   | "computer.exec"
-  | "mcp.call";
+  | "mcp.call"
+  | "task.delegate";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -20,9 +21,13 @@ export type PermissionRequest = {
   /** The member the action is about. */
   targetMemberId: string;
   /** The power zone of the acting agent, as its file says. */
-  powers?: Pick<AgentHeader, "computer" | "access" | "mcp"> | undefined;
+  powers?:
+    | Pick<AgentHeader, "computer" | "access" | "mcp" | "delegates">
+    | undefined;
   /** The server's tool an `mcp.call` is about. */
   mcp?: { server: string; tool: string; readOnly: boolean } | undefined;
+  /** The provider a `task.delegate` hands the task to. */
+  delegate?: string | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
 };
@@ -66,6 +71,20 @@ function mcpVerdict({ powers, mcp, planning }: PermissionRequest): Verdict {
 }
 
 /**
+ * Handing a task to a provider a human ticked, from the agent's computer. What
+ * the sub-agent then does is authorized call by call, with the same powers.
+ */
+function delegateVerdict({
+  powers,
+  delegate,
+  planning,
+}: PermissionRequest): Verdict {
+  if (powers?.computer !== true || planning === true) return "deny";
+  const ticked = powers.delegates?.some((entry) => entry.provider === delegate);
+  return ticked ? "allow" : "deny";
+}
+
+/**
  * The single permission check: every action of an agent goes through here.
  * An agent acts only on itself. Its computer, if it has one, is open to it in
  * full access, or asks a human first when the agent is set to "ask". All the
@@ -77,6 +96,7 @@ export function authorize(request: PermissionRequest): Verdict {
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);
+  if (action === "task.delegate") return delegateVerdict(request);
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";
   if (request.planning === true) return "deny";

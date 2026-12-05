@@ -11,7 +11,12 @@ import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
-import { decideCall, interruptCalls, runCalls } from "./tool-calls.ts";
+import {
+  decideCall,
+  dropDelegatedCalls,
+  interruptCalls,
+  runCalls,
+} from "./tool-calls.ts";
 import { createWakeups } from "./wakeups.ts";
 
 type Queue = ReturnType<typeof createRunQueue>;
@@ -87,9 +92,11 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
     const job = jobOf(deps.db, id);
     if (queue.runningIn(job.threadId) === id) continue;
     interruptCalls(deps.db, id);
+    const dropped = dropDelegatedCalls(deps.db, id);
     // A CLI turn died with the server: the human's answer opens a new one.
     if (
       status === "waiting" &&
+      !dropped &&
       subscriptionPresetSchema.safeParse(preset).success
     ) {
       continue;

@@ -164,6 +164,7 @@ export const toolCall = sqliteTable(
     threadId: text("thread_id").notNull(),
     /** The id the model gave the call, to send its result back. */
     callId: text("call_id").notNull(),
+    parentId: text("parent_id"),
     /** A computer tool, or an MCP server's `<server>__<tool>`. */
     toolName: text("tool_name").notNull(),
     inputJson: text("input_json", { mode: "json" }).$type<unknown>().notNull(),

@@ -80,5 +80,12 @@
     "model": "Model",
     "chooseModel": "Choose a model…",
     "modelsError": "This provider’s models could not be loaded."
+  },
+  "delegates": {
+    "title": "Sub-agents",
+    "help": "For deeper coding, {{name}} can hand a task to a temporary agent that works on its computer and reports back. This uses the quota or credits of the chosen provider.",
+    "needsComputer": "Give this agent a computer first.",
+    "model": "Model for {{provider}}",
+    "none": "No provider connected."
   }
 }

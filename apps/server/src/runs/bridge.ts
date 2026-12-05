@@ -65,10 +65,13 @@ async function act(deps: ExecuteDeps, turn: CliTurn, call: CliToolCall) {
   if (!runsAction(call.toolName)) return { text: unknown };
   // What the agent wrote before acting shows above the action.
   postText(deps.db, turn.job);
-  const row = await actOnCall(deps, turn.job, turn.header, {
+  const asked = {
     toolCallId: call.callId,
     toolName: call.toolName,
     input: call.input,
+  };
+  const row = await actOnCall(deps, turn.job, turn.header, asked, {
+    signal: turn.signal,
   });
   if (!row) return { text: unknown };
   // Our approval, or the confirmation the server asks for.

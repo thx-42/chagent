@@ -1,9 +1,17 @@
-import { isMcpToolName, type ToolCall } from "@chagent/shared";
+import {
+  delegateToolName,
+  isMcpToolName,
+  providerPresetSchema,
+  type ToolCall,
+} from "@chagent/shared";
 import { i18n } from "../i18n/i18n.ts";
+import { providerBrand } from "../models/provider-brand.ts";
 
 /** How a call introduces itself: what is used, and who provides it. */
 export type ToolView = {
   name: string;
+  /** The name is the whole sentence: no "using" before it. */
+  sentence?: true;
   /** Only for the tool of an MCP server. */
   provider?: { server: string; title: string };
 };
@@ -54,7 +62,21 @@ function ownName(call: Call): string {
   }
 }
 
+/** The brand a human knows a delegation's provider by. */
+function target(call: Call): string {
+  const preset = providerPresetSchema.safeParse(call.source?.server);
+  const named = call.input?.provider;
+  const title = call.source?.title ?? (typeof named === "string" ? named : "");
+  if (!preset.success) return title;
+  const { label, subscription } = providerBrand(preset.data);
+  return subscription ? label : title;
+}
+
 export function toolView(call: Call): ToolView {
+  if (call.toolName === delegateToolName) {
+    const name = i18n.t("chat:tool.delegate", { target: target(call) });
+    return { name, sentence: true };
+  }
   if (!isMcpToolName(call.toolName)) return { name: ownName(call) };
   const [server = "", ...tool] = call.toolName.split("__");
   return {

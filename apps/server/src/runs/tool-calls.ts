@@ -1,5 +1,5 @@
 import type { ToolCall } from "@chagent/shared";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale, delegateToolName } from "@chagent/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -12,7 +12,12 @@ import {
 } from "../mcp/confirmation.ts";
 import { serverTools } from "../mcp/store.ts";
 import type { Verdict } from "../permissions/authorize.ts";
-import { shownInput, sourceOf } from "./call-view.ts";
+import {
+  delegateSource,
+  providerTargets,
+  shownInput,
+  sourceOf,
+} from "./call-view.ts";
 import type { ToolOutcome } from "./computer-tools.ts";
 import { threadContext } from "./prompt.ts";
 
@@ -39,6 +44,7 @@ export function recordCall(
     input: unknown;
     summary: string;
     verdict: Verdict;
+    parentId?: string | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
@@ -47,6 +53,7 @@ export function recordCall(
     runId: input.runId,
     threadId: input.threadId,
     callId: input.callId,
+    parentId: input.parentId ?? null,
     toolName: input.toolName,
     inputJson: input.input,
     summary: input.summary,
@@ -168,6 +175,32 @@ export function callsByModelId(
     .all();
 }
 
+/**
+ * At startup: a sub-agent died with the server, so what it asked for is
+ * dropped. Returns true when the run had one waiting on a human.
+ */
+export function dropDelegatedCalls(db: Database, runId: string): boolean {
+  const orphans = runCalls(db, runId).filter(
+    (row) => row.parentId !== null && row.status === "pending",
+  );
+  for (const row of orphans) {
+    const text = translate(
+      localeOf(db, row.threadId),
+      "runs:model.interruptedByRestart",
+    );
+    db.update(toolCall)
+      .set({
+        status: "denied",
+        resultText: text,
+        displayText: text,
+        endedAt: new Date(),
+      })
+      .where(eq(toolCall.id, row.id))
+      .run();
+  }
+  return orphans.length > 0;
+}
+
 /** At startup: a call cut short by a restart did not finish. */
 export function interruptCalls(db: Database, runId: string): void {
   const row = db
@@ -198,14 +231,20 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
     .orderBy(asc(toolCall.id))
     .all();
   if (rows.length === 0) return [];
-  const servers = serverTools(db, threadContext(db, threadId).workspace.id);
+  const { workspace } = threadContext(db, threadId);
+  const servers = serverTools(db, workspace.id);
+  const targets = providerTargets(db, workspace.id);
   return rows.map((row) => ({
     id: row.id,
     runId: row.runId,
+    ...(row.parentId !== null && { parentId: row.parentId }),
     toolName: row.toolName,
     summary: row.summary,
     input: shownInput(row.inputJson),
-    source: sourceOf(row.toolName, servers),
+    source:
+      row.toolName === delegateToolName
+        ? delegateSource(row.inputJson, targets)
+        : sourceOf(row.toolName, servers),
     status: row.status,
     output: row.displayText,
     ...(row.status === "pending" && {

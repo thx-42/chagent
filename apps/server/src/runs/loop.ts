@@ -59,11 +59,12 @@ async function actOn(
   deps: ExecuteDeps,
   job: Job,
   prepared: Prepared,
-  calls: ToolRequest[],
+  input: { calls: ToolRequest[]; signal: AbortSignal },
 ): Promise<void> {
   const { header } = prepared.file;
+  const { calls, signal } = input;
   for (const call of calls) {
-    const row = await actOnCall(deps, job, header, call);
+    const row = await actOnCall(deps, job, header, call, { signal });
     // This loop gives the model text only.
     if (row) deps.mcp?.takeImages(row.id);
   }
@@ -190,7 +191,7 @@ export async function runLoop(
     if (step.calls.some((call) => runsAction(call.toolName))) {
       postText(deps.db, job);
     }
-    await actOn(deps, job, prepared, step.calls);
+    await actOn(deps, job, prepared, { calls: step.calls, signal });
     signal.throwIfAborted();
     const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);

@@ -57,7 +57,9 @@
     "noToolFound": "Aucun outil ne correspond. Essaie d’autres mots (serveurs disponibles : {{servers}}).",
     "mcpRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_mcp_server`.\n{{problem}}",
     "mcpOneSource": "Donne exactement une source : `official`, `remote` ou `local`.",
-    "mcpNoReference": "Aucune référence `{{vault:…}}` ni double accolade : les secrets sont saisis par l’humain sur la carte."
+    "mcpNoReference": "Aucune référence `{{vault:…}}` ni double accolade : les secrets sont saisis par l’humain sur la carte.",
+    "subAgent": "Tu es un sous-agent temporaire : un autre agent te confie une tâche sur son ordinateur. Fais-la avec tes outils, vérifie ton travail, puis réponds par un compte rendu court : ce qui est fait, les fichiers touchés, le résultat des vérifications, ce qui reste. Tu ne peux poser aucune question.",
+    "noReport": "Le sous-agent a fini sans rendre de compte rendu."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -120,7 +122,9 @@
     "editUnreadable": "{{path}} est trop gros ou n’est pas du texte : modifie-le autrement.",
     "editMissing": "Passage introuvable dans {{path}}. Relis le fichier et recopie-le exactement.",
     "editAmbiguous": "Le passage apparaît {{count}} fois dans {{path}} : ajoute du contexte, ou utilise replaceAll.",
-    "edited": "{{path}} modifié ({{count}} remplacement(s))."
+    "edited": "{{path}} modifié ({{count}} remplacement(s)).",
+    "delegate": "Confie une tâche de code à un sous-agent temporaire, sur le même ordinateur que toi. Il ne voit pas cette conversation et rend un compte rendu quand il a fini. Disponibles : {{models}}.",
+    "delegateTask": "La tâche complète : contexte, chemins, résultat attendu, comment vérifier"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

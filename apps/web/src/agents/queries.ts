@@ -1,6 +1,8 @@
 import {
+  type AgentDelegate,
   agentDetailSchema,
   agentsSchema,
+  delegateSettingsSchema,
   type UpdateAgent,
   updateAgentSchema,
 } from "@chagent/shared";
@@ -39,6 +41,20 @@ export function useUpdateAgent(agentId: string) {
       await queryClient.invalidateQueries({ queryKey: ["agents"] });
       await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
     },
+  });
+}
+
+export function useSetDelegates(agentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (delegates: AgentDelegate[]) =>
+      api(
+        `/api/agents/${encodeURIComponent(agentId)}/delegates`,
+        delegateSettingsSchema,
+        { method: "PUT", body: { delegates } },
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["agent", agentId] }),
   });
 }
 

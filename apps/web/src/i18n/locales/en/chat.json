@@ -91,7 +91,8 @@
     "proposeMcp": "is preparing an access",
     "editFile": "is editing a file",
     "python": "is running Python",
-    "lsp": "is analysing code"
+    "lsp": "is analysing code",
+    "delegate": "is waiting for its sub-agent"
   },
   "approval": {
     "label": "Approval request",
@@ -173,7 +174,8 @@
     },
     "editFile": "File edit",
     "python": "Python",
-    "lsp": "Code analysis"
+    "lsp": "Code analysis",
+    "delegate": "Delegating to {{target}}"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."

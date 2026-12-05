@@ -794,13 +794,26 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-079 · Outils de code et sous-agents temporaires (2026-12-05, tranche 4)
 
 - **Demande de Teo** : bash, LSP, lecture, modification, interpréteur Python ; délégation de code
-  à Claude Code, Codex, OpenCode… s'ils sont déjà connectés.
-- **Décision** : le sous-agent est un tour de nos moteurs (SDK Claude, `codex app-server`, clé
-  API) avec nos outils agissant dans le computer, comme en D-036. Python sans état entre deux
-  appels. Serveurs de langage dans l'image, sous l'utilisateur `agent`.
-- **Raison** : les identifiants restent dans le serveur, hors de portée de l'agent, et chaque
-  action passe par `authorize()`. Le prix : le sous-agent n'a ni les outils natifs ni les
-  réglages propres à ces CLI.
+  à Claude Code, Codex, OpenCode… s'ils sont déjà connectés. Il choisit les fournisseurs permis
+  sur la fiche de l'agent et voit la délégation sur une ligne du chat.
+- **Outils** : `edit_file` remplace un texte exact (refusé s'il est absent, ambigu, ou si le
+  fichier n'est pas du texte) ; `python` lance un interpréteur neuf à chaque appel, avec la
+  permission de `bash`.
+- **LSP** : un appel de `chagent-lsp` (script de l'image) démarre le serveur de langage, pose une
+  question et s'arrête. Pas de serveur de langage qui dure ni de changement du spawner ; le prix
+  est quelques secondes par question. Le tsserver est celui de l'image, jamais celui du projet.
+- **Sous-agent** : un tour de nos moteurs (clé API, SDK Claude, `codex app-server`) avec les
+  seuls outils du computer, contexte neuf, ni question à l'humain ni sous-délégation. Le modèle
+  est celui coché avec le fournisseur (`delegates`, zone de pouvoir). Déléguer ne demande pas
+  d'accord (planification exceptée) ; chaque action du sous-agent passe par `authorize()` avec
+  l'accès de l'agent. Seul son compte rendu revient à l'agent.
+- **Redémarrage** : un sous-agent ne se reprend pas ; sa délégation passe en échec et ses
+  demandes en attente sont refusées.
+- **Raison** : les identifiants restent dans le serveur, hors de portée de l'agent (D-036). Le
+  prix : le sous-agent n'a ni les outils natifs ni les réglages propres à ces CLI.
+- **Dépendances** : `vscode-jsonrpc` 10.0.2 (MIT) ; dans l'image,
+  `typescript-language-server` 5.3.0 (Apache-2.0), `typescript` 5.9.3 (Apache-2.0, la 7 n'a pas
+  de tsserver) et `pyright` 1.1.414 (MIT).
 
 ## D-080 · Onglets et recherche ⌘K (2026-12-05, tranche 4)
 

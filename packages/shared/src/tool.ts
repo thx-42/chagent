@@ -24,6 +24,9 @@ export function isComputerToolName(name: string): name is ComputerToolName {
   return computerToolNames.some((known) => known === name);
 }
 
+/** The tool that hands a task to a temporary sub-agent. */
+export const delegateToolName = "delegate_task";
+
 export const toolCallStatusSchema = z.enum([
   /** Waiting for a human to allow or deny it. */
   "pending",
@@ -36,6 +39,8 @@ export const toolCallStatusSchema = z.enum([
 export const toolCallSchema = z.object({
   id: z.string(),
   runId: z.string(),
+  /** The delegation whose sub-agent made this call. */
+  parentId: z.string().optional(),
   /** A computer tool, or an MCP server's `<server>__<tool>`. */
   toolName: z.string(),
   /** The call in one string: the command, the path or the arguments. */

@@ -1,5 +1,5 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
-import { type ComponentProps, Fragment, type ReactNode, useState } from "react";
+import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
@@ -7,7 +7,7 @@ import { type CardContext, CardView } from "./card-view.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
-import { ToolLine } from "./tool-line.tsx";
+import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
 /** A picture, or its description as a link when it cannot be loaded. */
 function MarkdownImage({ src, alt }: ComponentProps<"img">) {
@@ -179,47 +179,6 @@ export function ThreadOrigin({
   );
 }
 
-type ThreadItem = {
-  at: string;
-  key: string;
-  /** The turn it belongs to; a human's message has none. */
-  runId: string | null;
-  /** A line of one tool call. */
-  line?: boolean;
-  /**
-   * `continued` when the same turn is just above, `afterLine` when what is
-   * just above is one of its tool lines.
-   */
-  render: (continued: boolean, afterLine: boolean) => ReactNode;
-};
-
-/** One tool call of a turn, as a line under its agent. */
-function toolItem(
-  call: ToolCall,
-  runsById: Map<string, Run>,
-  membersById: Map<string, SidebarMember>,
-): ThreadItem {
-  const run = runsById.get(call.runId);
-  const member = run && membersById.get(run.agentMemberId);
-  return {
-    at: call.startedAt,
-    key: `tool-${call.id}`,
-    runId: call.runId,
-    line: true,
-    render: (continued, afterLine) => (
-      <MessageFrame
-        member={member}
-        run={run}
-        at={call.startedAt}
-        continued={continued}
-        tight={afterLine}
-      >
-        <ToolLine call={call} />
-      </MessageFrame>
-    ),
-  };
-}
-
 function threadItems(
   messages: readonly Message[],
   runs: readonly Run[],
@@ -255,7 +214,7 @@ function threadItems(
         />
       ),
     })),
-    ...toolCalls.map((call) => toolItem(call, runsById, membersById)),
+    ...toolItems(toolCalls, runsById, membersById),
     ...pending.map((run) => ({
       // Text being written is always the newest thing in the thread.
       at:

@@ -1,4 +1,8 @@
-import { type AgentHeader, isMcpToolName } from "@chagent/shared";
+import {
+  type AgentHeader,
+  delegateToolName,
+  isMcpToolName,
+} from "@chagent/shared";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -12,6 +16,8 @@ import {
   summarize,
   type ToolOutcome,
 } from "./computer-tools.ts";
+import { runDelegation } from "./delegate/run.ts";
+import { delegateInput } from "./delegate/spec.ts";
 import {
   agentFileOf,
   type ExecuteDeps,
@@ -31,7 +37,9 @@ import {
 
 /** Calls that act: on the agent's computer, or through an MCP server. */
 export function runsAction(name: string): boolean {
-  return isComputerTool(name) || isMcpToolName(name);
+  return (
+    isComputerTool(name) || isMcpToolName(name) || name === delegateToolName
+  );
 }
 
 /** Tells the browsers a tool line changed. */
@@ -62,6 +70,19 @@ function plan(
 ): Planned | undefined {
   const isPlanning = planning(deps.db, job.threadId);
   const { toolName, input } = call;
+  if (toolName === delegateToolName) {
+    const parsed = delegateInput.safeParse(input);
+    if (!parsed.success) return undefined;
+    const verdict = authorize({
+      actorMemberId: job.agentMemberId,
+      targetMemberId: job.agentMemberId,
+      action: "task.delegate",
+      powers: deps.computers ? header : undefined,
+      delegate: parsed.data.provider,
+      planning: isPlanning,
+    });
+    return { toolName, input, summary: parsed.data.task, verdict };
+  }
   if (isComputerTool(toolName)) {
     const verdict = authorize({
       actorMemberId: job.agentMemberId,
@@ -89,6 +110,9 @@ function plan(
   };
 }
 
+/** The run's stop signal, and the delegation a sub-agent calls from. */
+type Within = { signal: AbortSignal; parentId?: string | undefined };
+
 /**
  * Records, authorizes and, when allowed, runs one action. Returns undefined
  * when the agent has no such tool.
@@ -98,6 +122,7 @@ export async function actOnCall(
   job: Job,
   header: AgentHeader,
   call: ToolRequest,
+  within: Within,
 ) {
   if (!runsAction(call.toolName)) return undefined;
   const planned = plan(deps, job, header, call);
@@ -106,10 +131,14 @@ export async function actOnCall(
     runId: job.runId,
     threadId: job.threadId,
     callId: call.toolCallId,
+    parentId: within.parentId,
     ...planned,
   });
   toolTouched(deps, job, row.id);
-  if (planned.verdict === "allow") await execute(deps, job, row.id, planned);
+  if (planned.verdict === "allow") {
+    const { signal } = within;
+    await execute(deps, job, row.id, { ...planned, signal });
+  }
   return row;
 }
 
@@ -120,7 +149,11 @@ async function perform(
   call: ActionCall,
 ): Promise<ToolOutcome & { confirmation?: McpConfirmation | undefined }> {
   const locale = workspaceLocale(deps.db, job.workspaceId);
-  const { toolName, input } = call;
+  const { toolName, input, signal } = call;
+  // A delegation never waits for a human, so a decision never starts one.
+  if (toolName === delegateToolName && signal) {
+    return runDelegation(deps, job, { id: callRowId, input, signal });
+  }
   if (isMcpToolName(toolName)) {
     const { header } = await readAgentFile(
       agentFileOf(deps.db, job.agentMemberId),
@@ -149,6 +182,7 @@ type ActionCall = {
   input: unknown;
   /** What a human answered to an MCP server's confirmation of this call. */
   answer?: McpAnswer | undefined;
+  signal?: AbortSignal | undefined;
 };
 
 /**

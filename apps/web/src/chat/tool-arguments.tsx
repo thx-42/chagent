@@ -20,7 +20,7 @@ export function ToolArguments({
   if (call.toolName === "bash") {
     return <pre className={block}>$ {call.summary}</pre>;
   }
-  if (call.toolName === "python") {
+  if (call.toolName === "python" || call.toolName === "delegate_task") {
     return <pre className={block}>{call.summary}</pre>;
   }
   const entries = Object.entries(call.input ?? {});

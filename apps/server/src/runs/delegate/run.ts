@@ -1,0 +1,76 @@
+import { and, eq } from "drizzle-orm";
+import { readAgentFile } from "../../agents/agent-store.ts";
+import { provider } from "../../db/schema.ts";
+import { AppError } from "../../errors.ts";
+import { translate } from "../../i18n/i18n.ts";
+import { workspaceLocale } from "../../i18n/workspace-locale.ts";
+import { agentFileOf, type ExecuteDeps, type Job } from "../execute.ts";
+import { cut, plain, type ToolOutcome } from "../tool-outcome.ts";
+import { subActor } from "./act.ts";
+import { delegateInput } from "./spec.ts";
+import type { SubAgent } from "./types.ts";
+
+async function engineOf(preset: string) {
+  // Imported when needed: the engines use the actions that lead here.
+  if (preset === "chatgpt")
+    return (await import("./codex.ts")).runCodexSubAgent;
+  if (preset === "claude")
+    return (await import("./claude.ts")).runClaudeSubAgent;
+  return (await import("./api-key.ts")).runApiKeySubAgent;
+}
+
+async function targetOf(deps: ExecuteDeps, job: Job, name: string) {
+  const { header } = await readAgentFile(
+    agentFileOf(deps.db, job.agentMemberId),
+  );
+  const delegate = header.delegates?.find((entry) => entry.provider === name);
+  const source = deps.db
+    .select()
+    .from(provider)
+    .where(
+      and(eq(provider.workspaceId, job.workspaceId), eq(provider.name, name)),
+    )
+    .get();
+  if (!delegate || !source) {
+    throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
+      params: { name },
+    });
+  }
+  return { delegate, source };
+}
+
+/**
+ * Runs a temporary sub-agent on the agent's computer until its task is done,
+ * and returns its report. Nothing of it is kept but its journaled calls.
+ */
+export async function runDelegation(
+  deps: ExecuteDeps,
+  job: Job,
+  call: { id: string; input: unknown; signal: AbortSignal },
+): Promise<ToolOutcome> {
+  const input = delegateInput.parse(call.input);
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const sub: Omit<SubAgent, "act"> = {
+    deps,
+    job,
+    locale,
+    signal: call.signal,
+    task: input.task,
+    instructions: translate(locale, "runs:model.subAgent"),
+    ...(await targetOf(deps, job, input.provider)),
+  };
+  const run = await engineOf(sub.source.preset);
+  try {
+    const report = await run({ ...sub, act: subActor(sub, call.id) });
+    if (!report) return plain(translate(locale, "runs:model.noReport"), true);
+    return {
+      forModel: report,
+      display: cut(report, locale),
+      exitCode: null,
+      failed: false,
+    };
+  } catch (error) {
+    if (!(error instanceof AppError)) throw error;
+    throw new Error(error.messageIn(locale), { cause: error });
+  }
+}

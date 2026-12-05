@@ -3,6 +3,9 @@ import {
   type McpServerStatus,
   type ToolCall,
 } from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { provider } from "../db/schema.ts";
 
 /** Beyond this, an argument is cut in what the conversation shows. */
 const shownLength = 600;
@@ -40,4 +43,23 @@ export function sourceOf(
     title: server.title,
     ...(tool?.title !== undefined && { tool: tool.title }),
   };
+}
+
+/** The workspace's providers, as a delegation names them. */
+export function providerTargets(db: Database, workspaceId: string) {
+  return db
+    .select({ name: provider.name, preset: provider.preset })
+    .from(provider)
+    .where(eq(provider.workspaceId, workspaceId))
+    .all();
+}
+
+/** Who a task was handed to: the provider, and its preset for its brand. */
+export function delegateSource(
+  input: unknown,
+  targets: ReturnType<typeof providerTargets>,
+): ToolCall["source"] {
+  const named = (input as { provider?: unknown } | null)?.provider;
+  const target = targets.find((entry) => entry.name === named);
+  return target && { server: target.preset, title: target.name };
 }

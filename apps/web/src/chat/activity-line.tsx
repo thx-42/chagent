@@ -32,6 +32,8 @@ function phrase(doing: string | null): string {
       return i18n.t("chat:activity.python");
     case "lsp":
       return i18n.t("chat:activity.lsp");
+    case "delegate_task":
+      return i18n.t("chat:activity.delegate");
     case "use_skill":
     case "list_skills":
       return i18n.t("chat:activity.skill");

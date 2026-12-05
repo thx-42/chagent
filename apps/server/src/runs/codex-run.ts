@@ -9,7 +9,7 @@ import { cliBase } from "./cli-base.ts";
 import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
-import { runCodexTurn } from "./codex-turn.ts";
+import { journalHooks, runCodexTurn } from "./codex-turn.ts";
 import { effortFor } from "./effort.ts";
 import {
   type ExecuteDeps,
@@ -21,7 +21,7 @@ import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
 import { cliToolSpecs } from "./tools.ts";
 
-const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
+export const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
 
 type Opened = {
   threadId: string;
@@ -99,7 +99,7 @@ async function openThread(
 const quotaErrors = new Set(["usageLimitExceeded", "rateLimitExceeded"]);
 
 /** The error a failed turn ends the run with; quota errors say when to retry. */
-function turnFailure(
+export function turnFailure(
   pool: CodexPool,
   providerId: string,
   timeZone: string,
@@ -174,8 +174,7 @@ export async function runCodex(
     const effort = effortFor(file.header, [{ role: "user", content: text }]);
     const timeZone = threadContext(deps.db, job.threadId).workspace.timezone;
     const usage = await runCodexTurn(
-      deps,
-      turn,
+      journalHooks(deps, turn),
       link,
       { threadId: opened.threadId, text, effort },
       turnFailure(

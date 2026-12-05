@@ -57,7 +57,9 @@
     "noToolFound": "No tool matches. Try other words (available servers: {{servers}}).",
     "mcpRefused": "Proposal refused, nothing is shown. Fix it and call `propose_mcp_server` again.\n{{problem}}",
     "mcpOneSource": "Give exactly one source: `official`, `remote` or `local`.",
-    "mcpNoReference": "No `{{vault:…}}` reference or double braces: the human types secrets on the card."
+    "mcpNoReference": "No `{{vault:…}}` reference or double braces: the human types secrets on the card.",
+    "subAgent": "You are a temporary sub-agent: another agent hands you a task on its computer. Do it with your tools, check your work, then answer with a short report: what is done, files touched, results of the checks, what is left. You cannot ask any question.",
+    "noReport": "The sub-agent finished without a report."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
@@ -120,7 +122,9 @@
     "editUnreadable": "{{path}} is too large or not text: change it another way.",
     "editMissing": "Passage not found in {{path}}. Read the file again and copy it exactly.",
     "editAmbiguous": "The passage appears {{count}} times in {{path}}: add context, or use replaceAll.",
-    "edited": "{{path}} edited ({{count}} replacement(s))."
+    "edited": "{{path}} edited ({{count}} replacement(s)).",
+    "delegate": "Hands a coding task to a temporary sub-agent, on the same computer as you. It does not see this conversation and returns a report when done. Available: {{models}}.",
+    "delegateTask": "The whole task: context, paths, expected result, how to check it"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

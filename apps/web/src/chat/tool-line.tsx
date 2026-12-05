@@ -16,8 +16,17 @@ function readable(output: string): string {
   }
 }
 
-/** One action of the agent, in a line; unfolded to see what it did. */
-export function ToolLine({ call }: { call: ToolCall }) {
+/**
+ * One action of the agent, in a line; unfolded to see what it did. A
+ * delegation unfolds on its sub-agent's own actions, then its report.
+ */
+export function ToolLine({
+  call,
+  steps = [],
+}: {
+  call: ToolCall;
+  steps?: readonly ToolCall[];
+}) {
   const { t } = useTranslation("chat");
   return (
     <details className="max-w-2xl">
@@ -30,6 +39,13 @@ export function ToolLine({ call }: { call: ToolCall }) {
       </summary>
       <div className="mt-1 flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
         <ToolArguments call={call} />
+        {steps.length === 0 ? null : (
+          <div className="flex flex-col gap-1 border-l border-line pl-3">
+            {steps.map((step) => (
+              <ToolLine key={step.id} call={step} />
+            ))}
+          </div>
+        )}
         <p className="text-xs font-semibold text-muted">
           {t("tool.result")}
           {call.exitCode !== null && call.exitCode !== 0
