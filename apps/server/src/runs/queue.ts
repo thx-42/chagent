@@ -139,6 +139,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       })
       .finally(() => {
         active.delete(threadId);
+        deps.onRunEnded?.(job.agentMemberId);
         next(threadId);
       });
     active.set(threadId, { job, controller, done });

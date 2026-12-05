@@ -149,14 +149,17 @@ export const run = sqliteTable(
   ],
 );
 
-/** An agent's computer; its state lives in Docker, seen through the spawner. */
+/**
+ * A computer of the workspace; its state lives in Docker, seen through the
+ * spawner. Agents take turns on it (tranche 8).
+ */
 export const computer = sqliteTable("computer", {
   id: text("id").primaryKey(),
-  agentMemberId: text("agent_member_id")
+  workspaceId: text("workspace_id")
     .notNull()
-    .unique()
-    .references(() => member.id, { onDelete: "cascade" }),
-  workspaceId: text("workspace_id").notNull(),
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  /** Given by a human; null shows « Computer <n> ». */
+  name: text("name"),
   lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
   createdAt: createdAt(),
 });

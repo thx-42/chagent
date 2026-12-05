@@ -127,15 +127,21 @@ export type SpawnerResult<T extends SpawnerRequest["type"]> = z.infer<
   (typeof spawnerResultSchemas)[T]
 >;
 
-/** An agent's computer, as its page shows it. */
+/** An agent's right to the computers, as its page shows it. */
 export const computerStatusSchema = z.object({
   /** False when no spawner is configured on this instance. */
   available: z.boolean(),
   enabled: z.boolean(),
   access: z.enum(["full", "ask"]),
+  /** The computer the agent uses now, else the one it used last. */
+  computerId: z.string().nullable(),
   state: computerStateSchema,
-  /** A human holds the computer: the agent's actions wait. */
+  /** A human holds that computer: the agent's actions wait. */
   takenOver: z.boolean(),
+  /** The agent uses it right now. */
+  using: z.boolean(),
+  /** The agent waits in line for a computer. */
+  waiting: z.boolean(),
 });
 
 /** Power zone: only a human changes it, from the agent's page. */
@@ -148,6 +154,32 @@ export const computerControlSchema = z.strictObject({
   action: z.enum(["start", "stop", "reset", "take", "give"]),
 });
 
+/** One computer of the workspace, shared by its agents. */
+export const workspaceComputerSchema = z.object({
+  id: z.string(),
+  /** Null: the screen names it « Computer <number> ». */
+  name: z.string().nullable(),
+  number: z.number().int().positive(),
+  state: computerStateSchema,
+  /** The agent (its agent id) using it now. */
+  holderAgentId: z.string().nullable(),
+  takenOver: z.boolean(),
+  lastUsedAt: z.number(),
+});
+
+export const computerListSchema = z.object({
+  available: z.boolean(),
+  computers: z.array(workspaceComputerSchema),
+  /** Agents (agent ids) waiting for a computer, first in line first. */
+  waiting: z.array(z.string()),
+});
+
+export const computerNameSchema = z.strictObject({
+  name: z.string().trim().min(1).max(60).nullable(),
+});
+
+export type WorkspaceComputer = z.infer<typeof workspaceComputerSchema>;
+export type ComputerList = z.infer<typeof computerListSchema>;
 export type ComputerStatus = z.infer<typeof computerStatusSchema>;
 export type ComputerSettings = z.infer<typeof computerSettingsSchema>;
 export type ComputerControlInput = z.infer<typeof computerControlSchema>;

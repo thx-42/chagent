@@ -93,6 +93,7 @@ try {
   });
   const runs = createRunService({
     onTurn: notices.onTurn,
+    onRunEnded: (agentMemberId) => spawner?.computers.turnEnded(agentMemberId),
     notices,
     db,
     vault,

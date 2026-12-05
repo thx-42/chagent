@@ -39,6 +39,7 @@ import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
 import { workflowRoutes } from "./workflows.ts";
+import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -87,6 +88,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))
+    .route("/", workspaceComputerRoutes(db, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
     .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))

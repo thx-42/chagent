@@ -1,5 +1,6 @@
 import {
   type AgentDelegate,
+  type ComputerControlInput,
   type ComputerStatus,
   computerControlSchema,
   computerSettingsSchema,
@@ -17,6 +18,7 @@ import { grantBrowser } from "../mcp/grants.ts";
 import { providerTargets } from "../runs/call-view.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
+import { workspaceComputerIds } from "./workspace-computers.ts";
 
 export function agentOf(db: Database, userId: string, agentId: string) {
   const row = loadAgentForUser(db, userId, agentId);
@@ -29,17 +31,37 @@ export function agentOf(db: Database, userId: string, agentId: string) {
   return { ...row, memberId: self.id };
 }
 
+/** The computer an agent uses, else the one it used last, else the first. */
+export function agentComputer(
+  db: Database,
+  computers: Computers,
+  agent: { memberId: string; workspaceId: string },
+): string | null {
+  const { leases } = computers;
+  const known = workspaceComputerIds(db, agent.workspaceId);
+  const wanted = leases.heldBy(agent.memberId) ?? leases.lastOf(agent.memberId);
+  if (wanted !== undefined && known.includes(wanted)) return wanted;
+  return known[0] ?? null;
+}
+
 async function status(
+  db: Database,
   computers: Computers | undefined,
   agent: ReturnType<typeof agentOf>,
 ): Promise<ComputerStatus> {
   const { header } = await readAgentFile(agent.filePath);
+  const computerId = computers ? agentComputer(db, computers, agent) : null;
+  const held = computers?.leases.heldBy(agent.memberId);
   return {
     available: computers !== undefined,
     enabled: header.computer === true,
     access: header.access ?? "full",
-    state: computers?.stateOf(agent.memberId) ?? "absent",
-    takenOver: computers?.takenOver(agent.memberId) ?? false,
+    computerId,
+    state: computers && computerId ? computers.stateOf(computerId) : "absent",
+    takenOver:
+      computers && computerId ? computers.takenOver(computerId) : false,
+    using: held !== undefined && held === computerId,
+    waiting: computers?.leases.waiting(agent.memberId) ?? false,
   };
 }
 
@@ -61,7 +83,19 @@ function assertProviders(
   }
 }
 
-function requireComputers(computers: Computers | undefined): Computers {
+export async function controlComputer(
+  service: Computers,
+  computerId: string,
+  action: ComputerControlInput["action"],
+): Promise<void> {
+  if (action === "take" || action === "give") {
+    service.takeOver(computerId, action === "take");
+  } else {
+    await service.control(computerId, action);
+  }
+}
+
+export function requireComputers(computers: Computers | undefined): Computers {
   if (computers) return computers;
   throw new AppError("NO_SPAWNER", "api:errors.noSpawner");
 }
@@ -71,7 +105,7 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
   return new Hono<SessionEnv>()
     .get("/agents/:id/computer", async (context) => {
       const agent = agentOf(db, context.var.userId, context.req.param("id"));
-      return context.json(await status(computers, agent));
+      return context.json(await status(db, computers, agent));
     })
     .put(
       "/agents/:id/computer",
@@ -92,9 +126,8 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
         if (enabled && file.header.computer !== true) {
           await grantBrowser(db, agent.workspaceId, agent.filePath);
         }
-        // Taking the computer away deletes it, files included.
-        if (!enabled) await computers?.control(agent.memberId, "remove");
-        return context.json(await status(computers, agent));
+        // Without the right, the agent's next actions are refused.
+        return context.json(await status(db, computers, agent));
       },
     )
     .put(
@@ -121,12 +154,12 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
         const agent = agentOf(db, context.var.userId, context.req.param("id"));
         const { action } = context.req.valid("json");
         const service = requireComputers(computers);
-        if (action === "take" || action === "give") {
-          service.takeOver(agent.memberId, action === "take");
-        } else {
-          await service.control(agent.memberId, action);
+        const computerId = agentComputer(db, service, agent);
+        if (computerId === null) {
+          throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
         }
-        return context.json(await status(computers, agent));
+        await controlComputer(service, computerId, action);
+        return context.json(await status(db, computers, agent));
       },
     );
 }

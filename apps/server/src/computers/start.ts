@@ -10,7 +10,7 @@ import { mountScreen } from "./screen-route.ts";
 import { createComputers } from "./service.ts";
 import { mountSpawner } from "./spawner-route.ts";
 
-const sweepEveryMs = 60_000;
+const sweepEveryMs = 15_000;
 
 /**
  * Computers, when a spawner is configured: the shared token, the link, the
