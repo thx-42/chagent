@@ -119,3 +119,10 @@ test("a chief manages only the agents whose chain leads to it (D-085)", () => {
     }),
   ).toBe("deny");
 });
+
+test("an agent moves a workflow's output only on a human's word (D-086)", () => {
+  const move = { ...self, action: "workflow.move" };
+  expect(authorize({ ...move, humanAsked: true })).toBe("allow");
+  expect(authorize(move)).toBe("deny");
+  expect(authorize({ ...move, humanAsked: false })).toBe("deny");
+});

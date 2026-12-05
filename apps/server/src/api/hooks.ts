@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
@@ -25,6 +26,9 @@ function sameSecret(given: string, expected: string): boolean {
   const right = Buffer.from(expected, "utf8");
   return left.length === right.length && timingSafeEqual(left, right);
 }
+
+/** The most a webhook may send (D-081). */
+export const maxWebhookBytes = 256 * 1024;
 
 function errorCode(error: unknown): string {
   return error instanceof AppError ? error.code : "INTERNAL";
@@ -102,7 +106,14 @@ export function hookRoutes(
   workflows: WorkflowService,
   logger?: Pick<Logger, "error">,
 ) {
-  return new Hono().post("/hooks/:id", (context) =>
+  // Refused before it is read whole: a sender cannot fill the memory.
+  const limit = bodyLimit({
+    maxSize: maxWebhookBytes,
+    onError: () => {
+      throw new AppError("WEBHOOK_TOO_LARGE", "api:errors.webhookTooLarge");
+    },
+  });
+  return new Hono().post("/hooks/:id", limit, (context) =>
     receive(db, vault, workflows, logger, context),
   );
 }

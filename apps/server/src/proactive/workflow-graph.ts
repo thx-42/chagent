@@ -12,12 +12,36 @@ const reference = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_.]*)\s*\}\}/g;
 /**
  * Replaces each `{{ node.field }}` with the value that node left; an unknown
  * one becomes empty. `{{vault:name}}` is left alone: it is resolved only at
- * the network call that needs it.
+ * the network call that needs it, by `fillWithSecrets`.
  */
 export function fillTemplate(text: string, values: NodeValues): string {
   return text.replace(
     reference,
     (_, node: string, field: string) => values.get(node)?.[field] ?? "",
+  );
+}
+
+const referenceOrSecret = new RegExp(
+  `\\{\\{vault:[^}]*\\}\\}|${reference.source}`,
+  "g",
+);
+
+/**
+ * Fills the values and the secrets in one pass, for the network call alone.
+ * A value is never read again: a mail or a page that says `{{vault:name}}`
+ * stays that text and never becomes the secret.
+ */
+export function fillWithSecrets(
+  text: string,
+  values: NodeValues,
+  resolve: (ref: string) => string,
+): string {
+  return text.replace(
+    referenceOrSecret,
+    (found: string, node?: string, field?: string) =>
+      node === undefined || field === undefined
+        ? resolve(found)
+        : (values.get(node)?.[field] ?? ""),
   );
 }
 

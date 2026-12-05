@@ -6,6 +6,8 @@ import {
   updateAgentTool,
 } from "../agents/chief-tools.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
+import { guardCall } from "../guard/guard.ts";
+import { isImportantLookup } from "../guard/important.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -21,7 +23,6 @@ import {
   readWorkflowTool,
 } from "../proactive/workflow-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
-import { toolTouched } from "./actions.ts";
 import { cut } from "./computer-tools.ts";
 import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -32,6 +33,7 @@ import {
   failCall,
   recordCall,
 } from "./tool-calls.ts";
+import { toolTouched } from "./touched.ts";
 
 export function isLookup(name: string): boolean {
   return [
@@ -73,9 +75,11 @@ function summaryOf(input: unknown): string {
 
 type Where = { deps: ExecuteDeps; job: Job; offered: McpRunTool[] };
 
+type Asked = Pick<ToolRequest, "toolName" | "input">;
+
 async function answer(
   { deps, job, offered }: Where,
-  call: ToolRequest,
+  call: Asked,
   locale: Locale,
 ) {
   if (call.toolName === findToolsName) {
@@ -112,18 +116,29 @@ async function answer(
   return useSkill(where, call.input);
 }
 
+/** Runs one of our tools and gives what its line keeps. */
+export async function lookupOutcome(where: Where, call: Asked, locale: Locale) {
+  const { text, failed } = await answer(where, call, locale);
+  return { forModel: text, display: cut(text, locale), exitCode: null, failed };
+}
+
 /**
- * Reading a skill or searching one's tools: it changes nothing, and shows in
- * the conversation like any call. A resumed run reads the journaled answer.
+ * One of our own tools: it shows in the conversation like any call, and a
+ * resumed run reads the journaled answer. An important one, once outside text
+ * has reached the run, first passes the hidden guard (D-094); undefined means
+ * it waits for a human.
  */
 export async function runLookup(
   where: Where,
   call: ToolRequest,
-): Promise<string> {
+): Promise<string | undefined> {
   const { deps, job } = where;
   const [known] = callsByModelId(deps.db, job.runId, [call.toolCallId]);
-  if (known && known.resultText !== null) return known.resultText;
+  if (known) return known.resultText ?? undefined;
   const locale = workspaceLocale(deps.db, job.workspaceId);
+  const guarded = isImportantLookup(call.toolName)
+    ? await guardCall(deps, job, call, { verdict: "allow", locale })
+    : { verdict: "allow" as const };
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
@@ -133,18 +148,14 @@ export async function runLookup(
     summary: memoryToolNames.includes(call.toolName)
       ? memorySummary({ ...deps, ...job }, call.input)
       : summaryOf(call.input),
-    verdict: "allow",
+    ...guarded,
   });
   toolTouched(deps, job, row.id);
+  if (guarded.verdict !== "allow") return row.resultText ?? undefined;
   try {
-    const { text, failed } = await answer(where, call, locale);
-    completeCall(deps.db, row.id, {
-      forModel: text,
-      display: cut(text, locale),
-      exitCode: null,
-      failed,
-    });
-    return text;
+    const outcome = await lookupOutcome(where, call, locale);
+    completeCall(deps.db, row.id, outcome);
+    return outcome.forModel;
   } catch (error) {
     failCall(
       deps.db,

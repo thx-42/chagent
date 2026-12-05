@@ -52,6 +52,11 @@ export type PermissionRequest = {
   chain?: string[] | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
+  /**
+   * A human spoke last in the conversation, and not a workflow, a heartbeat or
+   * another agent: what only a human's word may start (D-086).
+   */
+  humanAsked?: boolean | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -66,8 +71,6 @@ const harmless: readonly string[] = [
   "workflow.read",
   "workflow.draft",
   "workflow.propose",
-  // Only the agent's own message, on a human's word (D-086).
-  "workflow.move",
   "wakeup.schedule",
   "memory.read",
   "library.read",
@@ -147,6 +150,10 @@ function managerVerdict(request: PermissionRequest): Verdict {
 export function authorize(request: PermissionRequest): Verdict {
   if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
   if (request.actorMemberId !== request.targetMemberId) return "deny";
+  // Only the agent's own message, on a human's word (D-086).
+  if (request.action === "workflow.move") {
+    return request.humanAsked === true ? "allow" : "deny";
+  }
   const { action, powers } = request;
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";

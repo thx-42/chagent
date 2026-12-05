@@ -109,7 +109,9 @@
     "always": "Switch to full access",
     "deny": "Deny",
     "alwaysTool": "Always allow this tool",
-    "serverAsks": "The service also asks you to confirm:"
+    "serverAsks": "The service also asks you to confirm:",
+    "guard": "The guard has a doubt",
+    "guardWhy": "Content from outside (a page, a mail, another agent) was read during this work, and the guard is not sure you asked for this action:"
   },
   "conversation": {
     "actionFailed": "The action failed. Check your connection and try again.",

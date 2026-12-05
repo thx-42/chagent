@@ -45,9 +45,16 @@ export function recordCall(
     summary: string;
     verdict: Verdict;
     parentId?: string | undefined;
+    /** The hidden guard's doubt, when it had one (D-094). */
+    guard?: string | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
+  const locale = localeOf(db, input.threadId);
+  const refusal =
+    input.guard === undefined
+      ? translate(locale, "runs:model.refusedByRule")
+      : translate(locale, "runs:model.guard.refused", { reason: input.guard });
   const row = {
     id: newId(),
     runId: input.runId,
@@ -60,11 +67,10 @@ export function recordCall(
     verdict: input.verdict,
     status: statusOf[input.verdict],
     decidedBy: null,
-    resultText: denied
-      ? translate(localeOf(db, input.threadId), "runs:model.refusedByRule")
-      : null,
-    displayText: null,
+    resultText: denied ? refusal : null,
+    displayText: denied && input.guard !== undefined ? refusal : null,
     confirmation: null,
+    guardReason: input.guard ?? null,
     exitCode: null,
     startedAt: new Date(),
     endedAt: denied ? new Date() : null,
@@ -250,6 +256,7 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
     ...(row.status === "pending" && {
       confirmation: confirmationOf(row)?.message,
     }),
+    ...(row.guardReason !== null && { guard: row.guardReason }),
     exitCode: row.exitCode,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,

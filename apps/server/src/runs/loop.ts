@@ -14,7 +14,6 @@ import {
   streamStep,
   type ToolRequest,
 } from "./execute.ts";
-import { appendEvent } from "./journal.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
@@ -44,16 +43,6 @@ function addUsage(
     ...(input !== undefined && { inputTokens: input }),
     ...(output !== undefined && { outputTokens: output }),
   };
-}
-
-/** Tells the browsers a tool line changed. */
-export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
-  appendEvent(deps.db, job.workspaceId, "tool.updated", {
-    runId: job.runId,
-    threadId: job.threadId,
-    toolCallId,
-  });
-  deps.notify(job.workspaceId);
 }
 
 /** Records, authorizes and runs the calls of a step that act. */

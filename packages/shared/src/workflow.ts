@@ -127,6 +127,26 @@ function checkEdges(graph: Graph, issue: (message: string) => void): void {
   }
 }
 
+const literalOrigin = /^https?:\/\/[^/?#{}\s]+(?:[/?#]|$)/i;
+
+/**
+ * The scheme and host of an HTTP node are written in full: a value from an
+ * earlier node, such as a link in a mail, may fill the path, never the server.
+ */
+export function httpOriginIsLiteral(url: string): boolean {
+  return literalOrigin.test(url.trim());
+}
+
+function checkHttp(graph: Graph, issue: (message: string) => void): void {
+  for (const node of graph.nodes) {
+    if (node.type === "http" && !httpOriginIsLiteral(node.config.url)) {
+      issue(
+        `${node.id}: write the URL's https://host in full; {{ }} may only fill its path or query.`,
+      );
+    }
+  }
+}
+
 function checkReferences(
   graph: Graph,
   ancestors: Map<string, Set<string>>,
@@ -195,6 +215,7 @@ export const workflowGraphSchema = workflowGraphBase.superRefine(
     if (!value.nodes.some(isTrigger))
       issue("A workflow starts with a trigger.");
     checkEdges(value, issue);
+    checkHttp(value, issue);
     checkAnnotations(value, issue);
     const ancestors = workflowAncestors(value);
     if (!ancestors) issue("Links may not loop back to an earlier node.");

@@ -5,6 +5,7 @@ import { createSignedInApp } from "../api/testing.ts";
 import { member, message, thread } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { jsonModel } from "../runs/testing.ts";
+import { maxWebhookBytes } from "./hooks.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
@@ -115,4 +116,14 @@ test("an unknown webhook answers 404", async () => {
   server = await createSignedInApp();
   const response = await hook("missing", "Bearer anything");
   expect(response.status).toBe(404);
+});
+
+test("a webhook too large is refused before it is read", async () => {
+  server = await createSignedInApp();
+  const response = await server.app.request("/hooks/missing", {
+    method: "POST",
+    headers: { authorization: "Bearer anything" },
+    body: "x".repeat(maxWebhookBytes + 1),
+  });
+  expect(response.status).toBe(413);
 });

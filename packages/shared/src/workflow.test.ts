@@ -130,3 +130,25 @@ describe("workflow graph", () => {
     ]);
   });
 });
+
+describe("workflow http nodes", () => {
+  it("lets an earlier value fill an HTTP path, never choose the server", () => {
+    const fetching = (url: string) => ({
+      nodes: [
+        serverWatch.nodes[0],
+        serverWatch.nodes[1],
+        { id: "call", type: "http", config: { url } },
+      ],
+      edges: [
+        { from: "hourly", to: "stats" },
+        { from: "stats", to: "call" },
+      ],
+    });
+    expect(
+      messages(fetching("https://api.test/disk?v={{ stats.output }}")),
+    ).toEqual([]);
+    expect(messages(fetching("{{ stats.output }}/disk"))).toEqual([
+      "call: write the URL's https://host in full; {{ }} may only fill its path or query.",
+    ]);
+  });
+});

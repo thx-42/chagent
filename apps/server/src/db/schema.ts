@@ -188,6 +188,7 @@ export const toolCall = sqliteTable(
     displayText: text("display_text"),
     /** An MCP server's own confirmation, while a human has to answer it. */
     confirmation: text("confirmation_json", { mode: "json" }).$type<unknown>(),
+    guardReason: text("guard_reason"), // Why the guard doubted it (D-094).
     exitCode: integer("exit_code"),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),

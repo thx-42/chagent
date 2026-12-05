@@ -32,7 +32,7 @@
     "sensorKindChanged": "Un capteur ne change pas de type. Supprimez-le, puis créez-en un nouveau.",
     "sensorNotTestable": "Ce capteur ne se teste pas : seuls les capteurs de boîte mail et d’agenda CalDAV ont un test de connexion.",
     "webhookUnauthorized": "Accès refusé.",
-    "webhookTooLarge": "Le contenu envoyé dépasse 100 000 caractères. Envoyez un contenu plus court.",
+    "webhookTooLarge": "Le contenu envoyé est trop long : 256 Ko et 100 000 caractères au plus. Envoyez un contenu plus court.",
     "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus.",
     "memoryNotFound": "Ce souvenir n’existe plus. Rechargez la page.",
     "memoryNeedsExpiry": "Choisissez une date d’expiration pour un souvenir temporaire.",

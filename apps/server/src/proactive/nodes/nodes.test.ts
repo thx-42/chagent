@@ -115,15 +115,12 @@ describe("http node", () => {
       type: "http",
       config: {
         method: "POST",
-        url: "{{ base.url }}/echo",
+        url: `${base}/echo?page={{ stats.page }}`,
         headers: { authorization: "Bearer {{vault:api}}" },
         body: '{"summary":"{{ stats.output }}"}',
       },
     });
-    const values: Values = new Map([
-      ["base", { url: base }],
-      ["stats", { output: "42%" }],
-    ]);
+    const values: Values = new Map([["stats", { output: "42%", page: "2" }]]);
     const outcome = await runHttpNode(httpDeps(secret), makeRun(node, values));
     expect(outcome.status).toBe("done");
     if (outcome.status !== "done") return;
@@ -161,6 +158,35 @@ describe("http node", () => {
     expect(error.code).toBe("HTTP_NODE_FAILED");
     expect(error.params).toEqual({ url });
     expect(error.message).not.toContain(secret);
+  });
+});
+
+describe("http node against outside values", () => {
+  it("never turns a value that names a secret into the secret", async () => {
+    const received: Received[] = [];
+    const base = await startServer(received);
+    const secret = "s3cr3t-token";
+    const node = httpNodeSchema.parse({
+      id: "call",
+      type: "http",
+      config: { method: "POST", url: `${base}/echo`, body: "{{ mail.body }}" },
+    });
+    // A mail that asks for the vault, as an attacker would write it.
+    const values: Values = new Map([["mail", { body: "{{vault:api}}" }]]);
+    await runHttpNode(httpDeps(secret), makeRun(node, values));
+    expect(received[0]?.body).toBe("{{vault:api}}");
+  });
+
+  it("refuses a server chosen by an earlier node", async () => {
+    const node = httpNodeSchema.parse({
+      id: "call",
+      type: "http",
+      config: { url: "{{ mail.link }}" },
+    });
+    const values: Values = new Map([["mail", { link: "https://evil.test" }]]);
+    await expect(
+      runHttpNode(httpDeps("unused"), makeRun(node, values)),
+    ).rejects.toMatchObject({ code: "HTTP_NODE_ORIGIN" });
   });
 });
 

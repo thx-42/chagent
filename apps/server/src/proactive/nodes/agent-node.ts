@@ -11,6 +11,7 @@ import {
   workflowRun,
 } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
+import { tagWorkflowInput } from "../../guard/entered.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
 import { runOutcome } from "../../runs/outcome.ts";
@@ -88,7 +89,7 @@ function askText(node: NodeRun<AgentNode>, workflowName: string, db: Database) {
   const ask = translate(locale, "runs:model.workflow.agentInput", {
     workflow: workflowName,
     instructions: node.fill(config.instructions),
-    input: node.fill(config.input),
+    input: tagWorkflowInput(node.fill(config.input)),
   });
   if (!config.maySkip) return ask;
   return `${ask}\n\n${translate(locale, "runs:model.workflow.maySkip", { nothing })}`;

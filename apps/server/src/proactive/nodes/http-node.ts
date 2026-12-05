@@ -1,6 +1,6 @@
-import type { WorkflowNode } from "@chagent/shared";
+import { httpOriginIsLiteral, type WorkflowNode } from "@chagent/shared";
 import { AppError } from "../../errors.ts";
-import { substituteVaultRefs } from "../../vault/substitute.ts";
+import { fillWithSecrets } from "../workflow-graph.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
 
 type HttpNode = Extract<WorkflowNode, { type: "http" }>;
@@ -23,7 +23,7 @@ function fillHeaders(
 ): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(run.node.config.headers)) {
-    headers.set(name, substituteVaultRefs(run.fill(value), resolve));
+    headers.set(name, fillWithSecrets(value, run.values, resolve));
   }
   if (!headers.has("user-agent")) headers.set("user-agent", "chagent");
   return headers;
@@ -43,14 +43,18 @@ export async function runHttpNode(
   run: NodeRun<HttpNode>,
 ): Promise<NodeOutcome> {
   const { config } = run.node;
+  if (!httpOriginIsLiteral(config.url)) {
+    throw new AppError("HTTP_NODE_ORIGIN", "runs:errors.httpNodeOrigin");
+  }
+  // The line kept on failure shows the values, never the secrets.
   const filledUrl = run.fill(config.url);
   const resolve = (ref: string) => deps.resolveSecret(run.workspaceId, ref);
-  const url = substituteVaultRefs(filledUrl, resolve);
+  const url = fillWithSecrets(config.url, run.values, resolve);
   const headers = fillHeaders(run, resolve);
   const body =
     config.body === undefined
       ? undefined
-      : substituteVaultRefs(run.fill(config.body), resolve);
+      : fillWithSecrets(config.body, run.values, resolve);
   const fetchImpl = deps.fetch ?? globalThis.fetch;
   const signal = AbortSignal.any([run.signal, AbortSignal.timeout(timeoutMs)]);
   let response: Response;

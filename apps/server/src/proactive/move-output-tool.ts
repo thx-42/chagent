@@ -8,6 +8,7 @@ import { z } from "zod";
 import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, thread, workflow } from "../db/schema.ts";
+import { enteredRun } from "../guard/entered.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
@@ -25,7 +26,13 @@ export function moveOutputInputFor(locale: Locale) {
   });
 }
 
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  runId: string;
+  threadId: string;
+};
 type Answer = { text: string; failed: boolean };
 
 function ownHandle(db: Database, memberId: string): string | undefined {
@@ -47,8 +54,12 @@ export function moveOutputTool(where: Where, input: unknown): Answer {
   const { db, workspaceId, agentMemberId } = where;
   const locale = workspaceLocale(db, workspaceId);
   const self = { actorMemberId: agentMemberId, targetMemberId: agentMemberId };
-  if (authorize({ ...self, action: "workflow.move" }) !== "allow") {
-    return fail(locale, translate(locale, "runs:model.refusedByRule"));
+  const humanAsked = !enteredRun(db, where).noHuman;
+  if (authorize({ ...self, action: "workflow.move", humanAsked }) !== "allow") {
+    return fail(
+      locale,
+      translate(locale, "runs:model.workflow.moveNeedsHuman"),
+    );
   }
   const { workflowId, nodeId, destination } =
     moveOutputInputFor(locale).parse(input);

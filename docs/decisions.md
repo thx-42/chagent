@@ -1035,3 +1035,43 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   supprimée après l'essai (`down -v`, plus les conteneurs et volumes des computers qu'elle a
   créés, reconnus à leur image de test). Pilotée par Playwright avec une passkey virtuelle ; IA
   jouée par un faux fournisseur sur le Mac (`host.docker.internal`) : aucun crédit consommé.
+
+## D-094 · Le garde : un agent caché vérifie les actions importantes (2026-12-05, tranche 6)
+
+- **Besoin** (Teo, après relecture de la tranche 5) : « un système d'agent caché qui vérifie
+  chaque chose qui rentre dans l'agent dans le cas de demande importante, pour éviter la
+  prompt injection », à la manière du nœud Guardrails de n8n.
+- **Quand** : seulement pour une **action importante** (commande ou écriture sur le computer,
+  outil MCP qui n'est pas en lecture seule, délégation, `message_agent`,
+  `move_workflow_output`, outils du chef, écriture ou oubli d'un souvenir, écriture ou
+  suppression d'une note) **et** seulement si un **texte extérieur** est entré dans le run :
+  résultat d'un outil qui lit le dehors (computer, MCP, délégation, `read_note`,
+  `search_library`, réponse d'un agent), message d'un autre agent, entrée d'un workflow. Un run
+  où seuls des humains ont parlé n'est pas vérifié : aucun appel de plus.
+- **Comment** : le modèle de l'agent, **sans aucun outil** (même chemin que la quarantaine,
+  `runs/toolless.ts`, trois moteurs), lit la demande de l'humain, l'action voulue et les textes
+  extérieurs entre balises à nonce, et rend `clear` ou `doubt` avec une raison (zod). Il
+  s'ajoute à `authorize()` sans le remplacer : un refus d'`authorize()` reste un refus.
+- **Doute** : l'action devient une **demande d'accord** (« Le garde a un doute », avec la
+  raison) ; « Toujours » n'y est pas proposé et ne vaut qu'« Autoriser ». Quand personne ne
+  peut répondre (workflow, heartbeat, run lancé par un autre agent), l'action est **refusée** et
+  l'agent le sait. Un garde qui n'arrive pas à lire compte comme un doute.
+- **Entrée d'un nœud Agent** : placée entre balises `workflow-input-<nonce>`, présentée à
+  l'agent comme une donnée ; le garde sépare la consigne (fiable) de l'entrée (extérieure).
+- Colonne `tool_call.guard_reason` (migration 0029, D-084).
+- **Coût** : un appel au modèle de plus par action importante dans un run qui a lu le dehors.
+
+## D-095 · Corrections de la tranche 5 après relecture (2026-12-05, tranche 6)
+
+- **Nœud HTTP** : valeurs et secrets remplis **en une seule passe** (`fillWithSecrets`) ; un
+  mail qui contient `{{vault:nom}}` reste ce texte et ne devient jamais le secret. Le
+  `https://serveur` d'un nœud HTTP s'écrit en entier : une valeur `{{ }}` ne remplit que le
+  chemin ou les paramètres (règle du graphe et contrôle à l'exécution).
+- **`move_workflow_output`** (D-086) : `authorize()` ne l'accorde que si un humain a parlé en
+  dernier dans la conversation (`humanAsked`) ; jamais depuis un workflow, un heartbeat ou le
+  message d'un autre agent.
+- **Webhooks** : 256 Ko au plus, refusés avant d'être lus en entier (`hono/body-limit`), en plus
+  de la limite de 100 000 caractères.
+- La sortie d'un nœud HTTP ou script peut toujours aller à un nœud Agent (cas courant :
+  « fais une revue du rapport ») : elle lui arrive balisée comme donnée et ses actions
+  importantes passent le garde (D-094), plutôt que d'imposer une quarantaine.

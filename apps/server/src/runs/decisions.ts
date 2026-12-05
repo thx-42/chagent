@@ -9,12 +9,13 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
-import { execute, toolTouched } from "./actions.ts";
+import { execute } from "./actions.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
 import { resolveMcpCall } from "./mcp-catalog.ts";
 import { threadContext } from "./prompt.ts";
 import { callOf, confirmationOf, decideCall, runCalls } from "./tool-calls.ts";
+import { toolTouched } from "./touched.ts";
 
 type Resume = (runId: string, answer?: string) => void;
 
@@ -126,7 +127,12 @@ export async function decide(
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
   threadMember(db, input.userId, job.threadId);
-  const { decision, reason } = input.decision;
+  const { reason } = input.decision;
+  // "Always" never answers the guard: its doubt is about this call alone.
+  const decision =
+    row.guardReason !== null && input.decision.decision === "always"
+      ? "allow"
+      : input.decision.decision;
   const allow = decision !== "deny";
   if (row.status !== "pending") {
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
