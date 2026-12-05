@@ -27,7 +27,11 @@ export function SpaceLinks({ workspaceId }: { workspaceId: string }) {
     select: (state) => state.location.pathname,
   });
   return (
-    <nav aria-label={t("spaces.label")} className="mb-3 flex flex-col gap-1">
+    <nav
+      aria-label={t("spaces.label")}
+      // A band of its own, so the spaces never read as more rooms.
+      className="-mx-3 -mt-3 mb-1 flex flex-col gap-1 border-b-4 border-line bg-sunken p-3"
+    >
       {spaces.map((space) => (
         <Link
           key={space.key}
