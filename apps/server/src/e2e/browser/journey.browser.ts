@@ -8,6 +8,7 @@ import * as mcp from "./mcp.steps.ts";
 import type { Device } from "./passkey.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
+import * as tabs from "./tabs.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
 /** Tranche 3 additions: commands, mentions, skills, generated interfaces. */
@@ -87,6 +88,7 @@ describe("slice 1 in a real browser", () => {
 
   test("rooms and categories: create, rename, move, delete", () =>
     rooms.managesRooms(world));
+  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
   test("no console error, no key in the logs", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(

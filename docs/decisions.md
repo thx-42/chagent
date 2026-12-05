@@ -801,3 +801,22 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Raison** : les identifiants restent dans le serveur, hors de portée de l'agent, et chaque
   action passe par `authorize()`. Le prix : le sous-agent n'a ni les outils natifs ni les
   réglages propres à ces CLI.
+
+## D-080 · Onglets et recherche ⌘K (2026-12-05, tranche 4)
+
+- **Demande de Teo** : des onglets en haut (un salon, un MP, les paramètres…) et ⌘K (Ctrl K
+  hors Apple) pour chercher un salon, un agent ou une fonctionnalité, montrés en fil d'Ariane.
+  Maquette : `vision.html`, « Onglets et recherche ».
+- **Décision** : un onglet est une **adresse** de l'application ; en changer, c'est y naviguer
+  (le routeur reste seul maître de l'écran). L'onglet actif suit chaque navigation. Les onglets
+  sont gardés dans `localStorage` par personne (`chagent.tabs.<id>`), lus par un schéma zod qui
+  n'accepte que des chemins de l'application (`/…`, jamais `//…` ni une URL). 20 onglets au plus.
+- Recherche : les entrées viennent des données déjà chargées (workspaces, barres latérales,
+  MP, agents, sections des paramètres et onglets d'un agent). Tri à nous (accents ignorés,
+  tous les mots requis, le nom lui-même avant son chemin). « ↵ » revient à l'onglet qui montre
+  déjà la page, sinon remplace l'onglet courant ; « ⌘↵ » ou « + » ouvrent un nouvel onglet.
+- **Dépendance** : `cmdk` 1.1.1 (MIT) pour la liste au clavier de la palette, dans un
+  `<dialog>` natif (pas de second système de fenêtres).
+- Ordinateur seulement : sur téléphone, ni onglets ni raccourci (écran de recherche à décider).
+- Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
+  ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).

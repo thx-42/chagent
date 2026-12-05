@@ -1,0 +1,62 @@
+import type { Page } from "playwright";
+import { expect } from "vitest";
+import { shot } from "./actions.ts";
+import type { World } from "./world.ts";
+
+/** Tabs change the address without loading a page: poll it. */
+const at = (page: Page, test: (url: URL) => boolean) =>
+  expect.poll(() => test(new URL(page.url()))).toBe(true);
+
+const tabs = (page: Page) =>
+  page.getByRole("tablist", { name: "Onglets ouverts" }).getByRole("tab");
+
+async function search(page: Page, text: string): Promise<void> {
+  await page.keyboard.press("ControlOrMeta+k");
+  const input = page.getByPlaceholder(
+    "Chercher un salon, un agent, une fonctionnalité…",
+  );
+  await input.fill(text);
+}
+
+/** Tabs across the top and ⌘K, as in vision.html "Onglets et recherche". */
+export async function opensTabsAndSearches(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await page.waitForURL(/\/t\//);
+  const room = page.url();
+  await expect.poll(() => tabs(page).count()).toBe(1);
+
+  // ⌘↵: the MCP settings in a second tab.
+  await search(page, "parametres mcp");
+  const mcp = page.getByRole("option", { name: "Paramètres › MCP" });
+  await mcp.waitFor();
+  await shot(page, "30-search-settings");
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await at(page, (url) => url.search === "?section=mcp");
+  await expect.poll(() => tabs(page).count()).toBe(2);
+
+  // Back to the first tab: the room it showed.
+  await tabs(page).first().click();
+  await at(page, (url) => url.href === room);
+
+  // An agent shows where it lives, as a breadcrumb.
+  await search(page, "minou");
+  await page.getByRole("option", { name: /Messages privés › Minou/ }).waitFor();
+  await page.getByRole("option", { name: /# général › Minou/ }).waitFor();
+  await shot(page, "31-search-agent");
+  await page.keyboard.press("Escape");
+
+  // The tabs survive a reload; closing one keeps the other.
+  await page.reload();
+  await expect.poll(() => tabs(page).count()).toBe(2);
+  await shot(page, "32-tabs");
+  await page.getByRole("button", { name: "Fermer l’onglet" }).first().click();
+  await expect.poll(() => tabs(page).count()).toBe(1);
+  await at(page, (url) => url.search === "?section=mcp");
+  // A single tab cannot be closed; Escape leaves the settings.
+  expect(
+    await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
+  ).toBe(0);
+  await page.keyboard.press("Escape");
+  await at(page, (url) => url.pathname !== "/settings");
+}

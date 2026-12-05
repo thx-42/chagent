@@ -61,7 +61,10 @@ export function SettingsScreen() {
   const close = () => router.history.push(pageBeforeSettings());
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      // Escape in a dialog (the search) closes the dialog, not the settings.
+      const inDialog =
+        event.target instanceof Element && event.target.closest("dialog");
+      if (event.key === "Escape" && !inDialog) close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -69,7 +72,7 @@ export function SettingsScreen() {
   const group = settingsSections.find((entry) => entry.id === section)?.group;
   const workspace = me.data?.workspaces[0]?.name;
   return (
-    <div className="flex h-dvh flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <SettingsNav current={section} />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
         <header className="relative isolate flex min-h-[84px] flex-none items-center justify-between gap-3 overflow-hidden border-b border-line bg-accent-soft px-6 py-4 before:absolute before:inset-0 before:-z-10 before:bg-accent before:opacity-25 before:content-[''] before:[mask:var(--dither-25)_0_0/8px_8px]">

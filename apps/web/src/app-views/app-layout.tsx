@@ -11,6 +11,7 @@ import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
+import { DesktopFrame } from "../shell/desktop-frame.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
@@ -76,29 +77,40 @@ function LayoutSidebar(props: {
 }
 
 export function AppLayout() {
-  const params = useParams({ strict: false });
-  const workspaceId = param(params.workspaceId);
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
   const me = useMe();
+  const href = useRouterState({ select: (state) => state.location.href });
+  useEffect(() => {
+    if (pathname !== "/settings") rememberPage(href);
+  }, [pathname, href]);
+  return (
+    <DesktopFrame userId={me.data?.user.id}>
+      {/* The settings take the whole screen under the tabs, as in the mockup. */}
+      {pathname === "/settings" ? (
+        <Outlet />
+      ) : (
+        <LayoutShell pathname={pathname} />
+      )}
+    </DesktopFrame>
+  );
+}
+
+/** Rail, sidebar, page and members: every page but the settings. */
+function LayoutShell({ pathname }: { pathname: string }) {
+  const params = useParams({ strict: false });
+  const workspaceId = param(params.workspaceId);
+  const me = useMe();
   const sidebar = useSidebar(workspaceId);
-  const dms = useDms();
+  const dmList = useDms().data?.dms ?? [];
   const agents = useAgents();
-  const dmList = dms.data?.dms ?? [];
+  const search = useRouterState({ select: (state) => state.location.search });
   const workspace = me.data?.workspaces.find(
     (entry) => entry.id === workspaceId,
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
-  const search = useRouterState({ select: (state) => state.location.search });
-
-  const href = useRouterState({ select: (state) => state.location.href });
-  useEffect(() => {
-    if (pathname !== "/settings") rememberPage(href);
-  }, [pathname, href]);
-  // The settings take the whole screen, as in the mockup.
-  if (pathname === "/settings") return <Outlet />;
   return (
     <AppShell
       rail={

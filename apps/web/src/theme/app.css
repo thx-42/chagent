@@ -91,3 +91,16 @@ body {
     animation: none;
   }
 }
+
+/* Keyboard keys in hints: the shortcut of the search, the palette's help line. */
+kbd {
+  display: inline-block;
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--text-xs) / 1.6 var(--font-pixel);
+  white-space: nowrap;
+}
