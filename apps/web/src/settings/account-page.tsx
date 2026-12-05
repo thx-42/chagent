@@ -6,6 +6,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AppearanceSection } from "./appearance-section.tsx";
 import { NextStepsCard } from "./next-steps-card.tsx";
+import { NotificationsSection } from "./notifications-section.tsx";
 import { useProfileDraft } from "./profile-form.tsx";
 import { ProfileSection } from "./profile-section.tsx";
 import { SecuritySection } from "./security-section.tsx";
@@ -55,6 +56,9 @@ function Account({
         </Section>
         <Section id="appearance" current={section}>
           <AppearanceSection />
+        </Section>
+        <Section id="notifications" current={section}>
+          <NotificationsSection />
         </Section>
       </div>
       <UnsavedBar

@@ -9,6 +9,13 @@
     "themeHint": "« Système » suit le réglage clair ou sombre de l’appareil.",
     "language": "Langue"
   },
+  "notifications": {
+    "title": "Notifications",
+    "messages": "Messages privés et demandes d’approbation",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d’abord chagent à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-le depuis là.",
+    "blocked": "Les notifications sont bloquées pour chagent dans les réglages du navigateur.",
+    "refused": "Les notifications n’ont pas été autorisées."
+  },
   "account": {
     "title": "Mon compte"
   },
@@ -44,6 +51,7 @@
     "profile": "Profil",
     "security": "Sécurité",
     "appearance": "Apparence",
+    "notifications": "Notifications",
     "chat": "Mon chat",
     "providers": "Fournisseurs",
     "skills": "Skills",

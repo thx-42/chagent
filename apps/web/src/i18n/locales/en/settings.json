@@ -9,6 +9,13 @@
     "themeHint": "“System” follows the device’s light or dark setting.",
     "language": "Language"
   },
+  "notifications": {
+    "title": "Notifications",
+    "messages": "Private messages and approval requests",
+    "unsupported": "This browser cannot receive notifications. On iPhone, first add chagent to the Home Screen (Share › Add to Home Screen), then open it from there.",
+    "blocked": "Notifications are blocked for chagent in the browser settings.",
+    "refused": "Notifications were not allowed."
+  },
   "account": {
     "title": "My account"
   },
@@ -44,6 +51,7 @@
     "profile": "Profile",
     "security": "Security",
     "appearance": "Appearance",
+    "notifications": "Notifications",
     "chat": "My cat",
     "providers": "Providers",
     "skills": "Skills",

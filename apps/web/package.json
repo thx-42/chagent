@@ -41,7 +41,8 @@
     "vite": "^8.4.1"
   },
   "scripts": {
+    "build": "vite build",
     "dev": "vite",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json"
   }
 }

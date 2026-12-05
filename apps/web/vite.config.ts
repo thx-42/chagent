@@ -8,4 +8,14 @@ export default defineConfig({
     // ws: the computer's screen goes through /api too.
     proxy: { "/api": { target: "http://127.0.0.1:8787", ws: true } },
   },
+  build: {
+    rollupOptions: {
+      input: { main: "index.html", sw: "src/push/sw.ts" },
+      output: {
+        // The service worker must keep a stable URL at the root of the site.
+        entryFileNames: (chunk) =>
+          chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js",
+      },
+    },
+  },
 });

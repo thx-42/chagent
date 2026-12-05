@@ -110,6 +110,7 @@ const labels: SearchLabels = {
     profile: "Profil",
     security: "Sécurité",
     appearance: "Apparence",
+    notifications: "Notifications",
     chat: "Discussion",
     providers: "Fournisseurs",
     skills: "Compétences",

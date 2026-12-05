@@ -5,6 +5,14 @@ export const pushKeySchema = z.object({
   publicKey: z.string().min(1),
 });
 
+/** A push message's payload: what the notification shows and where it leads. */
+export const pushNoticeSchema = z.strictObject({
+  title: z.string().min(1),
+  body: z.string(),
+  url: z.string().min(1),
+  tag: z.string().min(1).optional(),
+});
+
 /** A browser's subscription, as `PushManager.subscribe()` returns it. */
 export const pushSubscriptionSchema = z.strictObject({
   endpoint: z.url({ protocol: /^https$/ }),
@@ -20,5 +28,6 @@ export const pushUnsubscribeSchema = z.strictObject({
 });
 
 export type PushKey = z.infer<typeof pushKeySchema>;
+export type PushNotice = z.infer<typeof pushNoticeSchema>;
 export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
 export type PushUnsubscribe = z.infer<typeof pushUnsubscribeSchema>;
