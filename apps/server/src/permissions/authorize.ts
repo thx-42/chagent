@@ -8,6 +8,7 @@ export type AgentAction =
   | "user.ask"
   | "skill.read"
   | "skill.write"
+  | "self.edit"
   | "computer.read"
   | "computer.write"
   | "computer.exec"
@@ -166,7 +167,8 @@ export function authorize(request: PermissionRequest): Verdict {
   if (
     action === "memory.write" ||
     action === "library.write" ||
-    action === "skill.write"
+    action === "skill.write" ||
+    action === "self.edit"
   ) {
     return request.planning === true ? "deny" : "allow";
   }

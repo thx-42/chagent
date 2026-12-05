@@ -173,8 +173,8 @@ function history(
             content: [
               { type: "text", text: content },
               ...images.map((image) => ({
-                type: "image" as const,
-                image: image.data,
+                type: "file" as const,
+                data: image.data,
                 mediaType: image.mediaType,
               })),
             ],

@@ -188,7 +188,9 @@
       "written": "Note written: {{text}}",
       "deleted": "Note moved to the trash: {{text}}"
     },
-    "listSecrets": "Checks the agents' vault"
+    "listSecrets": "Checks the agents' vault",
+    "skillWritten": "Skill written: {{text}}",
+    "selfEdited": "Edits its own profile"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."

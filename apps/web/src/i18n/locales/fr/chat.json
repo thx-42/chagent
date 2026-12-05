@@ -190,7 +190,9 @@
       "written": "Note écrite : {{text}}",
       "deleted": "Note mise à la corbeille : {{text}}"
     },
-    "listSecrets": "Consulte le coffre des agents"
+    "listSecrets": "Consulte le coffre des agents",
+    "skillWritten": "Skill écrite : {{text}}",
+    "selfEdited": "Modifie son propre profil"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

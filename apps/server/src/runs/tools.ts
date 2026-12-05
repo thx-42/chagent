@@ -33,8 +33,7 @@ import {
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
-import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
-import { writeSkillInputFor } from "../skills/write-skill.ts";
+import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
 import {
   askUserInput,
   buildAskInput,
@@ -137,18 +136,6 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.askUser"),
       inputSchema: buildAskUserInput(locale),
     },
-    list_skills: {
-      description: translate(locale, "runs:tools.listSkills"),
-      inputSchema: listSkillsInput,
-    },
-    use_skill: {
-      description: translate(locale, "runs:tools.useSkill"),
-      inputSchema: useSkillInputFor(locale),
-    },
-    write_skill: {
-      description: translate(locale, "runs:tools.writeSkill"),
-      inputSchema: writeSkillInputFor(locale),
-    },
   } satisfies Record<string, { description: string; inputSchema: z.ZodType }>;
 }
 
@@ -204,6 +191,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
+    ...selfToolSpecs(locale),
   };
 }
 
@@ -216,9 +204,7 @@ export function isCardTool(name: string): boolean {
 export function runsInLoop(name: string): boolean {
   const inLoop = [
     "ask_user",
-    "list_skills",
-    "use_skill",
-    "write_skill",
+    ...selfToolNames,
     "list_workflows",
     "read_workflow",
     "draft_workflow",

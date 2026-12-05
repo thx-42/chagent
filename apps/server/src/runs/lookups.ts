@@ -5,6 +5,7 @@ import {
   retireAgentTool,
   updateAgentTool,
 } from "../agents/chief-tools.ts";
+import { editSelfTool, editSelfToolName } from "../agents/edit-self.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
@@ -40,6 +41,7 @@ export function isLookup(name: string): boolean {
   return [
     "list_skills",
     "use_skill",
+    editSelfToolName,
     "write_skill",
     "list_workflows",
     "read_workflow",
@@ -100,6 +102,9 @@ async function answer(
   if (call.toolName === "retire_agent")
     return retireAgentTool(where, call.input);
   if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
+  if (call.toolName === editSelfToolName) {
+    return editSelfTool(where, call.input);
+  }
   if (call.toolName === secretToolName) return listSecretsTool(where);
   if (libraryToolNames.includes(call.toolName)) {
     return libraryTool(where, call.toolName, call.input);

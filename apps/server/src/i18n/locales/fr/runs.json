@@ -170,6 +170,11 @@
         "card": "carte bancaire",
         "passkey": "passkey"
       }
+    },
+    "self": {
+      "done": "Ton profil est modifié ; il s’applique dès ton prochain tour. Un humain peut l’annuler depuis l’organigramme.",
+      "nothing": "Rien à changer : donne un nom, une description ou une consigne.",
+      "malformed": "Appel mal formé : name, description et body sont des textes facultatifs."
     }
   },
   "tools": {
@@ -274,7 +279,9 @@
     "notePath": "Chemin sans .md, par exemple « Voyages/Thaïlande ».",
     "noteMode": "replace remplace la note ; append ajoute à la fin.",
     "deleteNote": "Met une note à la corbeille de la bibliothèque.",
-    "listSecrets": "Liste les éléments du coffre-fort qui te sont confiés (identifiants, secrets, cartes) : nom, usage, sites, champs. Jamais leur valeur."
+    "listSecrets": "Liste les éléments du coffre-fort qui te sont confiés (identifiants, secrets, cartes) : nom, usage, sites, champs. Jamais leur valeur.",
+    "editSelf": "Change ton propre nom, ta description d’une ligne ou ta consigne, quand un humain te le demande ou qu’une règle de ta consigne s’avère fausse. Jamais tes pouvoirs. Un humain peut annuler depuis l’organigramme.",
+    "editSelfBody": "Ta consigne complète, réécrite en entier."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
