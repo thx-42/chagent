@@ -21,6 +21,7 @@ import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
+import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -93,6 +94,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", agentTalkRoutes(db))
     .route("/", hierarchyRoutes(db))
     .route("/", agendaRoutes(db))
+    .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
     .route("/", agentChangeRoutes(db, dataDir))

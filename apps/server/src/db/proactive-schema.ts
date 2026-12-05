@@ -16,8 +16,10 @@ export const schedule = sqliteTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["workflow", "heartbeat", "wakeup"] }).notNull(),
-    /** The workflow id, or the agent's member id. */
+    kind: text("kind", {
+      enum: ["workflow", "heartbeat", "wakeup", "event"],
+    }).notNull(),
+    /** The workflow id, the agent's member id, or the planned event's id. */
     refId: text("ref_id").notNull(),
     /** The trigger node of a workflow. */
     nodeId: text("node_id"),
@@ -37,6 +39,29 @@ export const schedule = sqliteTable(
     index("schedule_due").on(t.nextAt),
     index("schedule_ref").on(t.kind, t.refId),
   ],
+);
+
+/** An event a human wrote in the agenda, asked of an agent when it starts. */
+export const plannedEvent = sqliteTable(
+  "planned_event",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    startsAt: at("starts_at").notNull(),
+    endsAt: at("ends_at").notNull(),
+    repeat: text("repeat", {
+      enum: ["none", "daily", "weekdays", "weekly", "monthly"],
+    }).notNull(),
+    agentMemberId: text("agent_member_id").notNull(),
+    /** The human who wrote it: the agent answers in their conversation. */
+    createdByMemberId: text("created_by_member_id").notNull(),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [index("planned_event_workspace").on(t.workspaceId, t.startsAt)],
 );
 
 /** A source of outside events: a mailbox, a calendar, a webhook. */

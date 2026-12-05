@@ -51,6 +51,7 @@
     "safeForbidden": "Vous ne pouvez pas faire cela dans ce coffre : demandez à son propriétaire.",
     "safeFixed": "Ce coffre ne se renomme ni ne se supprime, et seuls les coffres partagés ont des membres.",
     "googleExpired": "La connexion à Google a expiré ou ne vient pas de toi : recommence depuis ⚙ › Capteurs.",
-    "googleRefused": "Google n’a pas donné d’accès hors ligne : vérifie l’identifiant et le secret du client OAuth, et que l’adresse de retour y est bien ajoutée, puis recommence."
+    "googleRefused": "Google n’a pas donné d’accès hors ligne : vérifie l’identifiant et le secret du client OAuth, et que l’adresse de retour y est bien ajoutée, puis recommence.",
+    "eventInThePast": "Cet événement commence dans le passé : choisis une date à venir ou une répétition."
   }
 }

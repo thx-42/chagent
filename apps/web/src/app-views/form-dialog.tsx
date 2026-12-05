@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 
 export const fieldClass =
@@ -11,6 +12,8 @@ export function FormDialog({
   submitLabel,
   danger = false,
   canSubmit = true,
+  wide = false,
+  extra,
   state,
   onSubmit,
   onClose,
@@ -20,6 +23,10 @@ export function FormDialog({
   submitLabel: string;
   danger?: boolean;
   canSubmit?: boolean;
+  /** For forms with more than a name or two. */
+  wide?: boolean;
+  /** Another action of the form, at the left of its buttons. */
+  extra?: ReactNode;
   state: { isPending: boolean; error: Error | null };
   onSubmit: () => void;
   onClose: () => void;
@@ -38,7 +45,10 @@ export function FormDialog({
       ref={dialog}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-auto w-[min(90vw,360px)] rounded-md border border-line bg-surface p-4 text-ink backdrop:bg-ink/30"
+      className={cn(
+        "m-auto rounded-md border border-line bg-surface p-4 text-ink backdrop:bg-ink/30",
+        wide ? "w-[min(92vw,640px)]" : "w-[min(90vw,360px)]",
+      )}
     >
       <form
         className="flex flex-col gap-3"
@@ -52,6 +62,7 @@ export function FormDialog({
         </h2>
         {children}
         <div className="flex justify-end gap-2">
+          <span className="mr-auto">{extra}</span>
           <Button variant="secondary" onClick={onClose}>
             {t("form.cancel")}
           </Button>

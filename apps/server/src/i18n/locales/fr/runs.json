@@ -180,7 +180,10 @@
     },
     "handoverMalformed": "Appel mal formé : `reason` (texte) est obligatoire, `url` facultative doit être une adresse complète.",
     "handoverDone": "L’humain indique que c’est fait : tu peux reprendre.",
-    "handoverFailed": "L’humain indique ne pas y être arrivé. Fais autrement, ou dis-lui ce qui bloque."
+    "handoverFailed": "L’humain indique ne pas y être arrivé. Fais autrement, ou dis-lui ce qui bloque.",
+    "event": {
+      "ask": "Un événement de l’agenda commence : « {{title}} ». Voici la demande :\n\n{{description}}\n\nFais-la maintenant et réponds ici en rappelant de quel événement il s’agit."
+    }
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",

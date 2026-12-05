@@ -158,6 +158,26 @@ export async function organizesTheAgents(world: World): Promise<void> {
     .first()
     .waitFor();
   await shot(page, "54-agenda");
+  await writesAnEvent(world);
+}
+
+/** Tranche 9, 4: an event written by hand, next week, for Pixel. */
+async function writesAnEvent(world: World): Promise<void> {
+  const { page } = world;
+  await button(page, "Semaine suivante ›").click();
+  await page
+    .getByRole("button", { name: /^Ajouter un événement le / })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Nouvel événement" });
+  await dialog.getByLabel("Titre").fill("Revue des voyages");
+  await dialog.getByLabel("Description").fill("Fais le point sur la Corée.");
+  await dialog.getByLabel("Récurrence").selectOption("weekly");
+  await dialog.getByLabel("Agent concerné").selectOption({ label: "Pixel" });
+  await shot(page, "56-event-form");
+  await dialog.getByRole("button", { name: "Créer" }).click();
+  await page.getByRole("button", { name: /Revue des voyages/ }).waitFor();
+  await shot(page, "57-agenda-event");
 }
 
 /** Tranche 5, 3: a webhook sensor, its secret shown once; notifications offered. */

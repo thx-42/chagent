@@ -1,5 +1,5 @@
 import type { AgendaItem, AgentHeartbeat } from "@chagent/shared";
-import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -9,6 +9,7 @@ import {
   workflow,
   workflowRun,
 } from "../db/schema.ts";
+import { writtenEvents } from "./agenda-events.ts";
 import { nextCronTime, nextHeartbeatTime } from "./schedule-times.ts";
 
 type Range = { from: Date; to: Date };
@@ -80,7 +81,9 @@ function planned(
   const rows = db
     .select()
     .from(schedule)
-    .where(eq(schedule.workspaceId, workspaceId))
+    .where(
+      and(eq(schedule.workspaceId, workspaceId), ne(schedule.kind, "event")),
+    )
     .all();
   const names = workflowNames(
     db,
@@ -168,6 +171,15 @@ function events(db: Database, workspaceId: string, range: Range): AgendaItem[] {
     );
 }
 
+/** The events written here, repeated from their first start. */
+function written(db: Database, workspaceId: string, range: Range) {
+  return writtenEvents(db, workspaceId, range).map((event) =>
+    item("planned", event.title, event.start, event.id, {
+      end: event.end.toISOString(),
+    }),
+  );
+}
+
 /** The workspace's agenda between two instants, in time order. */
 export function agendaItems(
   db: Database,
@@ -178,6 +190,7 @@ export function agendaItems(
   return [
     ...events(db, workspaceId, range),
     ...planned(db, workspaceId, range, heartbeatOf),
+    ...written(db, workspaceId, range),
     ...ran(db, workspaceId, range),
   ].sort((a, b) => a.start.localeCompare(b.start));
 }

@@ -12,7 +12,7 @@ const missedAfterMs = 3_600_000;
 export type DueSchedule = {
   id: string;
   workspaceId: string;
-  kind: "workflow" | "heartbeat" | "wakeup";
+  kind: "workflow" | "heartbeat" | "wakeup" | "event";
   refId: string;
   nodeId: string | null;
   payload: Record<string, string> | null;
@@ -154,7 +154,10 @@ export function addWakeup(
 /** Removes every entry of a kind for one workflow or agent. */
 export function removeSchedules(
   db: Database,
-  filter: { kind: "workflow" | "heartbeat" | "wakeup"; refId: string },
+  filter: {
+    kind: "workflow" | "heartbeat" | "wakeup" | "event";
+    refId: string;
+  },
 ): void {
   db.delete(schedule)
     .where(

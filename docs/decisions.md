@@ -1283,3 +1283,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   (Hors ligne), d'une demande en attente ou d'une file d'ordinateur (Waiting), d'un ordinateur
   tenu (Computing), d'un tour en cours (Working).
 - Le front le relit toutes les 5 s plutôt que par un flux : c'est assez frais pour l'usage.
+
+## D-109 · Les événements écrits dans l'agenda passent par le planificateur existant (2026-12-06, tranche 9)
+
+- Table `planned_event` ; sa prochaine échéance est une entrée `event` de `schedule`. Les
+  répétitions (tous les jours, du lundi au vendredi, toutes les semaines, tous les mois) sont des
+  crons lus dans le fuseau du workspace : un « tous les mois » du 31 saute les mois sans 31.
+- Au début, la description est demandée à l'agent par un message **caché** dans la conversation
+  privée de l'auteur : il répond, rien n'y paraît écrit à sa place.
+- Seul l'auteur modifie ou supprime son événement, puisque l'agent est sollicité en son nom.
+- Un événement manqué pendant un arrêt de plus d'une heure n'est pas rejoué (comme les rappels).

@@ -198,13 +198,14 @@
     "previous": "‹ Semaine précédente",
     "today": "Aujourd’hui",
     "next": "Semaine suivante ›",
-    "legend": "Calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Ton calendrier s’ajoute dans ⚙ › Capteurs.",
+    "legend": "Événements · calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Clique dans un jour pour y ajouter un événement ; ton calendrier externe se branche dans ⚙ › Capteurs.",
     "kinds": {
       "event": "Calendrier",
       "routine": "Routine",
       "heartbeat": "Heartbeat",
       "reminder": "Rappel",
-      "run": "Exécution"
+      "run": "Exécution",
+      "planned": "Événement"
     },
     "status": {
       "running": "en cours",
@@ -213,6 +214,32 @@
       "failed": "échec",
       "interrupted": "interrompu",
       "waiting": "en attente"
+    },
+    "event": {
+      "add": "+ Événement",
+      "addOn": "Ajouter un événement le {{day}}",
+      "new": "Nouvel événement",
+      "edit": "Événement",
+      "create": "Créer",
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "title": "Titre",
+      "description": "Description",
+      "descriptionPlaceholder": "Ce que l’agent doit faire à ce moment-là",
+      "start": "Début",
+      "end": "Fin",
+      "repeat": "Récurrence",
+      "agent": "Agent concerné",
+      "pickAgent": "Choisir un agent",
+      "repeats": {
+        "none": "Une seule fois",
+        "daily": "Tous les jours",
+        "weekdays": "Du lundi au vendredi",
+        "weekly": "Toutes les semaines",
+        "monthly": "Tous les mois"
+      },
+      "hint": "À l’heure de début, l’agent reçoit la description comme une demande et te répond dans votre conversation privée.",
+      "notMine": "Seul son auteur peut modifier cet événement."
     }
   },
   "memory": {

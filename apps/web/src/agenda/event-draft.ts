@@ -1,0 +1,64 @@
+import {
+  type EventInput,
+  eventInputSchema,
+  type PlannedEvent,
+} from "@chagent/shared";
+
+/** The form's fields: dates as `datetime-local` writes them, in local time. */
+export type EventDraft = Omit<EventInput, "start" | "end"> & {
+  start: string;
+  end: string;
+};
+
+const hourMs = 3_600_000;
+
+export function toLocalInput(date: Date): string {
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+
+/** A new event on that day: at nine, or at the next full hour once past it. */
+export function newDraft(day: Date, now = new Date()): EventDraft {
+  const nine = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9);
+  const next = new Date(Math.floor(now.getTime() / hourMs + 1) * hourMs);
+  const start = nine > now ? nine : next;
+  return {
+    title: "",
+    description: "",
+    start: toLocalInput(start),
+    end: toLocalInput(new Date(start.getTime() + hourMs)),
+    repeat: "none",
+    agentMemberId: "",
+  };
+}
+
+export function draftOf(event: PlannedEvent): EventDraft {
+  const { id: _id, mine: _mine, start, end, ...rest } = event;
+  return {
+    ...rest,
+    start: toLocalInput(new Date(start)),
+    end: toLocalInput(new Date(end)),
+  };
+}
+
+/** Moving the start takes the end along, so the event keeps its length. */
+export function withStart(draft: EventDraft, start: string): EventDraft {
+  const length = Date.parse(draft.end) - Date.parse(draft.start);
+  const moved = Date.parse(start) + length;
+  return {
+    ...draft,
+    start,
+    end: Number.isNaN(moved) ? draft.end : toLocalInput(new Date(moved)),
+  };
+}
+
+/** What the server takes; undefined while the form is incomplete. */
+export function inputOf(draft: EventDraft): EventInput | undefined {
+  const instant = (value: string) =>
+    Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString();
+  return eventInputSchema.safeParse({
+    ...draft,
+    start: instant(draft.start),
+    end: instant(draft.end),
+  }).data;
+}

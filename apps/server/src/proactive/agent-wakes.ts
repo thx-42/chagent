@@ -19,6 +19,8 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { runOutcome } from "../runs/outcome.ts";
+import { eventStarts } from "./event-wake.ts";
+import { hiddenAsk } from "./hidden-ask.ts";
 import { nothing } from "./nodes/agent-node.ts";
 import type { DueSchedule } from "./scheduler.ts";
 import { setHeartbeatSchedule } from "./scheduler.ts";
@@ -155,19 +157,6 @@ function heartbeatThread(
   return { id, mainId };
 }
 
-function hiddenAsk(db: Database, threadId: string, by: string, bodyMd: string) {
-  db.insert(message)
-    .values({
-      id: newId(),
-      threadId,
-      authorMemberId: by,
-      bodyMd,
-      hidden: true,
-      createdAt: new Date(),
-    })
-    .run();
-}
-
 /** A visit: the agent looks around in its hidden thread and speaks only if it matters. */
 async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   const { db } = deps;
@@ -226,17 +215,14 @@ async function wakeup(deps: WakeDeps, due: DueSchedule): Promise<void> {
   deps.notify(due.workspaceId);
 }
 
-/** Heartbeats and reminders, run without holding the scheduler back. */
+const wakers = { heartbeat, wakeup, event: eventStarts };
+
+/** Heartbeats, reminders and events, run without holding the scheduler back. */
 export function createWakes(deps: WakeDeps) {
   return {
     /** Settles once the agent spoke or kept quiet; never rejects. */
     onDue(due: DueSchedule): Promise<void> {
-      const run =
-        due.kind === "heartbeat"
-          ? heartbeat
-          : due.kind === "wakeup"
-            ? wakeup
-            : undefined;
+      const run = due.kind === "workflow" ? undefined : wakers[due.kind];
       if (!run) return Promise.resolve();
       return run(deps, due).catch((err: unknown) => {
         deps.logger.error(

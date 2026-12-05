@@ -198,13 +198,14 @@
     "previous": "‹ Previous week",
     "today": "Today",
     "next": "Next week ›",
-    "legend": "Calendar (CalDAV) · routines and heartbeats · reminders · past runs. Add your calendar in ⚙ › Sensors.",
+    "legend": "Events · calendar (CalDAV) · routines and heartbeats · reminders · past runs. Click inside a day to add an event; connect your own calendar in ⚙ › Sensors.",
     "kinds": {
       "event": "Calendar",
       "routine": "Routine",
       "heartbeat": "Heartbeat",
       "reminder": "Reminder",
-      "run": "Run"
+      "run": "Run",
+      "planned": "Event"
     },
     "status": {
       "running": "running",
@@ -213,6 +214,32 @@
       "failed": "failed",
       "interrupted": "interrupted",
       "waiting": "waiting"
+    },
+    "event": {
+      "add": "+ Event",
+      "addOn": "Add an event on {{day}}",
+      "new": "New event",
+      "edit": "Event",
+      "create": "Create",
+      "save": "Save",
+      "delete": "Delete",
+      "title": "Title",
+      "description": "Description",
+      "descriptionPlaceholder": "What the agent should do at that time",
+      "start": "Start",
+      "end": "End",
+      "repeat": "Repeats",
+      "agent": "Agent",
+      "pickAgent": "Pick an agent",
+      "repeats": {
+        "none": "Once",
+        "daily": "Every day",
+        "weekdays": "Monday to Friday",
+        "weekly": "Every week",
+        "monthly": "Every month"
+      },
+      "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
+      "notMine": "Only its author may change this event."
     }
   },
   "memory": {

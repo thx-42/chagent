@@ -180,7 +180,10 @@
     },
     "handoverMalformed": "Malformed call: `reason` (text) is required; the optional `url` must be a full address.",
     "handoverDone": "The human says it is done: you can carry on.",
-    "handoverFailed": "The human says they could not do it. Find another way, or tell them what blocks you."
+    "handoverFailed": "The human says they could not do it. Find another way, or tell them what blocks you.",
+    "event": {
+      "ask": "An agenda event is starting: “{{title}}”. Here is the request:\n\n{{description}}\n\nDo it now and answer here, saying which event this is about."
+    }
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
