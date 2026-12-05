@@ -8,6 +8,7 @@ import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
 import { FilesContext } from "./attachments.tsx";
 import { Composer } from "./composer.tsx";
+import { HandoverPanel } from "./handover-panel.tsx";
 import {
   type Insight,
   InsightsPanel,
@@ -20,6 +21,7 @@ import {
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
+import { asking, openChoices, openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
 import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
 import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
@@ -32,7 +34,6 @@ function failureText(failure: unknown): string {
 
 function useActionError() {
   const [actionError, setActionError] = useState<string | undefined>(undefined);
-
   async function runAction(action: () => Promise<void>): Promise<void> {
     setActionError(undefined);
     try {
@@ -43,19 +44,6 @@ function useActionError() {
   }
 
   return { actionError, runAction };
-}
-
-/** Only the latest message can still be waiting for an answer. */
-function openChoices(state: ThreadState) {
-  const card = state.messages.at(-1)?.card;
-  return card?.kind === "choices" && !card.dismissed ? card : undefined;
-}
-
-/** A question waits: a card to tick, or a run that asked in words. */
-function asking(state: ThreadState): boolean {
-  if (openChoices(state)) return true;
-  const waiting = state.runs.some((run) => run.status === "waiting");
-  return waiting && !state.toolCalls.some((call) => call.status === "pending");
 }
 
 /** The activity line and the input, with what the agent waits for docked on it. */
@@ -89,6 +77,8 @@ function ComposerArea({
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
+  const handover = openHandover(state);
+  const author = members.find(({ id }) => id === handover?.authorMemberId);
   return (
     <>
       <ActivityLine
@@ -113,7 +103,18 @@ function ComposerArea({
             : undefined
         }
         approval={
-          pending === undefined ? undefined : (
+          pending === undefined ? (
+            handover === undefined ? undefined : (
+              <HandoverPanel
+                card={handover.card}
+                agentId={author?.agentId}
+                agentName={
+                  author?.displayName ?? t("conversation.agentFallback")
+                }
+                onAnswer={thread.post}
+              />
+            )
+          ) : (
             <Approval
               call={pending}
               agentName={agent?.displayName ?? t("conversation.agentFallback")}

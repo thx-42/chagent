@@ -222,6 +222,16 @@
     "sendFailed": "Sending failed. Try again in a moment.",
     "pageTitle": "Agent page"
   },
+  "handover": {
+    "label": "Taking over the computer",
+    "title": "{{name}} hands over to you",
+    "url": "Open page: {{url}}",
+    "take": "Take over",
+    "done": "Done",
+    "failed": "I cannot do it",
+    "doneMessage": "Done, you can carry on.",
+    "failedMessage": "I could not do it."
+  },
   "commands": {
     "new": "A new thread here; its name can follow",
     "temp": "A temporary thread, deleted when you leave it",

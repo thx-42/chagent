@@ -224,6 +224,16 @@
     "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
     "pageTitle": "Page de l’agent"
   },
+  "handover": {
+    "label": "Prise en main de l’ordinateur",
+    "title": "{{name}} te passe la main",
+    "url": "Page ouverte : {{url}}",
+    "take": "Prendre la main",
+    "done": "C’est fait",
+    "failed": "Je n’y arrive pas",
+    "doneMessage": "C’est fait, tu peux reprendre.",
+    "failedMessage": "Je n’ai pas pu le faire."
+  },
   "commands": {
     "new": "Un nouveau fil ici ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
