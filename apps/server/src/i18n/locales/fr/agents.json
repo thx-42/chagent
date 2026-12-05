@@ -31,7 +31,9 @@
       "fileNotFound": "Le fichier d'agent « {{filePath}} » est introuvable. Vérifiez le workspace et le handle, ou recréez l'agent.",
       "fileReadFailed": "Impossible de lire le fichier d'agent « {{filePath}} ». Vérifiez qu'il existe et que chagent a les droits de lecture.",
       "fileWriteFailed": "Impossible d'écrire le fichier d'agent « {{filePath}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible."
-    }
+    },
+    "changeAgentGone": "Cet agent n’existe plus : le changement ne peut pas s’appliquer.",
+    "changeNotFound": "Ce changement n’existe pas ou a déjà été traité. Rechargez l’organigramme."
   },
   "defaults": {
     "description": "Agent du workspace",

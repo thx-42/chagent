@@ -1,5 +1,5 @@
 import type { Locale } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -18,7 +18,9 @@ export async function rosterNote(
     .select({ id: member.id, filePath: agent.filePath })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.workspaceId, input.workspaceId))
+    .where(
+      and(eq(member.workspaceId, input.workspaceId), isNull(agent.retiredAt)),
+    )
     .all();
   const files = await Promise.all(
     rows.map(async (row) => ({

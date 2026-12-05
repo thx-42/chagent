@@ -104,6 +104,13 @@
       "failed": "@{{handle}} could not answer ({{error}}). Go on without it or say so.",
       "reply": "Answer from @{{handle}}:\n{{reply}}",
       "empty": "(no text)"
+    },
+    "chief": {
+      "refused": "You cannot manage @{{handle}}: only agents placed under you, never yourself or your own chief.",
+      "waits": "Change on @{{handle}} proposed: it waits for a human's approval in the org chart. Tell the person who asked you.",
+      "done": "Change on @{{handle}} applied. A human can undo it from the org chart.",
+      "taken": "The handle @{{handle}} is already taken: pick another one.",
+      "unknown": "No agent @{{handle}} in this workspace."
     }
   },
   "tools": {
@@ -179,7 +186,12 @@
     "draftId": "The id draft_workflow returned",
     "messageAgent": "Writes to another agent of the workspace and waits for its answer. Use it when its role covers part of the task; do not send it back its own answer.",
     "messageAgentTo": "Handle of the agent to write to, without @.",
-    "messageAgentText": "What you ask or tell it, with the useful context."
+    "messageAgentText": "What you ask or tell it, with the useful context.",
+    "createAgent": "Creates an agent placed under you (it reports to you). It takes your provider and model, without a computer or MCP server: a human will give those. Depending on your settings, it waits for a human's approval.",
+    "updateAgent": "Changes the name, description or instructions of an agent whose chain leads to you. Never its powers.",
+    "retireAgent": "Retires an agent whose chain leads to you: it no longer answers, its messages stay. A human can undo it.",
+    "chiefHandle": "The agent's handle, without @.",
+    "chiefBody": "Its full instructions: role, tone, what it should and should not do."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

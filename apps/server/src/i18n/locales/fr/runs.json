@@ -104,6 +104,13 @@
       "failed": "@{{handle}} n’a pas pu répondre ({{error}}). Continue sans lui ou signale-le.",
       "reply": "Réponse de @{{handle}} :\n{{reply}}",
       "empty": "(aucun texte)"
+    },
+    "chief": {
+      "refused": "Tu ne peux pas gérer @{{handle}} : seuls les agents placés sous toi le sont, jamais toi ni ton responsable.",
+      "waits": "Changement sur @{{handle}} proposé : il attend l’accord d’un humain dans l’organigramme. Dis-le à la personne qui te l’a demandé.",
+      "done": "Changement sur @{{handle}} appliqué. Un humain peut l’annuler depuis l’organigramme.",
+      "taken": "Le handle @{{handle}} est déjà pris : choisis-en un autre.",
+      "unknown": "Aucun agent @{{handle}} dans ce workspace."
     }
   },
   "tools": {
@@ -179,7 +186,12 @@
     "draftId": "L’id rendu par draft_workflow",
     "messageAgent": "Écrit à un autre agent du workspace et attend sa réponse. Sers-t’en quand son rôle couvre une partie de la tâche ; ne lui renvoie pas sa propre réponse.",
     "messageAgentTo": "Handle de l’agent destinataire, sans @.",
-    "messageAgentText": "Ce que tu lui demandes ou lui apprends, avec le contexte utile."
+    "messageAgentText": "Ce que tu lui demandes ou lui apprends, avec le contexte utile.",
+    "createAgent": "Crée un agent placé sous toi (il te rend compte). Il prend ton fournisseur et ton modèle, sans ordinateur ni serveur MCP : un humain les lui donnera. Selon tes réglages, il attend l’accord d’un humain.",
+    "updateAgent": "Change le nom, la description ou la consigne d’un agent dont la chaîne te mène. Jamais ses pouvoirs.",
+    "retireAgent": "Retire un agent dont la chaîne te mène : il ne répond plus, ses messages restent. Un humain peut annuler.",
+    "chiefHandle": "Handle de l’agent, sans @.",
+    "chiefBody": "Sa consigne complète : rôle, ton, ce qu’il doit faire et ne pas faire."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

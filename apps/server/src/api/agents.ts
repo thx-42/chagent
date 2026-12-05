@@ -7,7 +7,7 @@ import {
   type SidebarRoom,
   updateAgentSchema,
 } from "@chagent/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
@@ -41,6 +41,7 @@ async function listAgents(
       member,
       and(eq(member.workspaceId, agent.workspaceId), eq(member.userId, userId)),
     )
+    .where(isNull(agent.retiredAt))
     .orderBy(asc(agent.id))
     .all();
   return Promise.all(

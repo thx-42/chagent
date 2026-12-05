@@ -16,6 +16,9 @@ export type AgentAction =
   | "workflow.draft"
   | "workflow.propose"
   | "message.post"
+  | "agent.create"
+  | "agent.update"
+  | "agent.retire"
   | "agent.message";
 
 export type Verdict = "allow" | "deny" | "ask";
@@ -27,12 +30,20 @@ export type PermissionRequest = {
   targetMemberId: string;
   /** The power zone of the acting agent, as its file says. */
   powers?:
-    | Pick<AgentHeader, "computer" | "access" | "mcp" | "delegates">
+    | Pick<
+        AgentHeader,
+        "computer" | "access" | "mcp" | "delegates" | "manageReports"
+      >
     | undefined;
   /** The server's tool an `mcp.call` is about. */
   mcp?: { server: string; tool: string; readOnly: boolean } | undefined;
   /** The provider a `task.delegate` hands the task to. */
   delegate?: string | undefined;
+  /**
+   * For a chief's action on a report: the members the report answers to, from
+   * its own chief upward. Empty for an agent the chief would create.
+   */
+  chain?: string[] | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
 };
@@ -94,6 +105,28 @@ function delegateVerdict({
   return ticked ? "allow" : "deny";
 }
 
+const managing = {
+  "agent.create": "create",
+  "agent.update": "update",
+  "agent.retire": "retire",
+} as const;
+
+/**
+ * A chief acts on an agent whose chain leads to it, never on itself (D-015,
+ * D-085). Each kind of change asks a human first unless told otherwise.
+ */
+function managerVerdict(request: PermissionRequest): Verdict {
+  const { powers, chain, actorMemberId, targetMemberId, planning } = request;
+  const kind = managing[request.action as keyof typeof managing];
+  if (!powers?.manageReports || planning === true) return "deny";
+  const creating = kind === "create" && targetMemberId === actorMemberId;
+  if (!creating && !chain?.includes(actorMemberId)) return "deny";
+  if (!creating && targetMemberId === actorMemberId) return "deny";
+  const approve = powers.manageReports.approve;
+  const asks = kind === "retire" ? approve.delete : approve[kind];
+  return asks ? "ask" : "allow";
+}
+
 /**
  * The single permission check: every action of an agent goes through here.
  * An agent acts only on itself. Its computer, if it has one, is open to it in
@@ -101,6 +134,7 @@ function delegateVerdict({
  * rest is refused.
  */
 export function authorize(request: PermissionRequest): Verdict {
+  if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
   if (request.actorMemberId !== request.targetMemberId) return "deny";
   const { action, powers } = request;
   const computerAction = action.startsWith("computer.");

@@ -66,3 +66,56 @@ test("an MCP tool needs the server to be given, and follows the human's word", (
   expect(authorize({ ...planning, mcp: write })).toBe("deny");
   expect(authorize({ ...planning, mcp: read })).toBe("allow");
 });
+
+test("a chief manages only the agents whose chain leads to it (D-085)", () => {
+  const manageReports = {
+    approve: { create: true, update: false, delete: true },
+  };
+  const powers = { manageReports };
+  const chief = { actorMemberId: "minou", powers };
+  // Creating: an agent placed under itself, asking a human first.
+  expect(
+    authorize({ ...chief, action: "agent.create", targetMemberId: "minou" }),
+  ).toBe("ask");
+  // Updating a report of a report: allowed without asking here.
+  expect(
+    authorize({
+      ...chief,
+      action: "agent.update",
+      targetMemberId: "pixel",
+      chain: ["archi", "minou", "teo"],
+    }),
+  ).toBe("allow");
+  // Its own chief, an agent outside its chain, itself: never.
+  for (const [target, chain] of [
+    ["boss", ["teo"]],
+    ["pixel", ["moka"]],
+    ["minou", ["teo"]],
+  ] as const) {
+    expect(
+      authorize({
+        ...chief,
+        action: "agent.retire",
+        targetMemberId: target,
+        chain: [...chain],
+      }),
+    ).toBe("deny");
+  }
+  // Without the power, or while planning, nothing.
+  expect(
+    authorize({
+      actorMemberId: "minou",
+      action: "agent.update",
+      targetMemberId: "pixel",
+      chain: ["minou"],
+    }),
+  ).toBe("deny");
+  expect(
+    authorize({
+      ...chief,
+      action: "agent.create",
+      targetMemberId: "minou",
+      planning: true,
+    }),
+  ).toBe("deny");
+});

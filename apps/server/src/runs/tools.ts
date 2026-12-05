@@ -14,6 +14,7 @@ import {
 } from "@chagent/shared";
 import type { Schema } from "ai";
 import { z } from "zod";
+import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
@@ -174,6 +175,7 @@ export function toolsFor({
     ...(withComputer ? computerToolsByLocale[locale] : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...mcpSpecs(mcp, locale),
+    ...(header.manageReports ? chiefSpecs(locale) : {}),
   };
 }
 
@@ -214,6 +216,7 @@ export function runsInLoop(name: string): boolean {
     "read_workflow",
     "draft_workflow",
     "message_agent",
+    ...chiefToolNames,
     findToolsName,
     delegateToolName,
   ];

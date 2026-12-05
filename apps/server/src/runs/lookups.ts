@@ -1,4 +1,10 @@
 import type { Locale } from "@chagent/shared";
+import {
+  chiefToolNames,
+  createAgentTool,
+  retireAgentTool,
+  updateAgentTool,
+} from "../agents/chief-tools.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
@@ -27,6 +33,7 @@ export function isLookup(name: string): boolean {
     "read_workflow",
     "draft_workflow",
     "message_agent",
+    ...chiefToolNames,
     findToolsName,
   ].includes(name);
 }
@@ -60,6 +67,12 @@ async function answer(
   if (call.toolName === "read_workflow") {
     return readWorkflowTool(where, call.input);
   }
+  if (call.toolName === "create_agent")
+    return createAgentTool(where, call.input);
+  if (call.toolName === "update_agent")
+    return updateAgentTool(where, call.input);
+  if (call.toolName === "retire_agent")
+    return retireAgentTool(where, call.input);
   if (call.toolName === "message_agent") {
     return messageAgentTool(where, call.input);
   }

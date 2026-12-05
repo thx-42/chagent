@@ -61,6 +61,8 @@ export const agent = sqliteTable(
       .notNull()
       .references(() => handle.handle),
     filePath: text("file_path").notNull(),
+    /** Set while the agent is retired: it keeps its messages, nothing else (D-085). */
+    retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -281,20 +283,10 @@ export const vaultSecret = sqliteTable(
   ],
 );
 
-export const provider = sqliteTable("provider", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspace.id, { onDelete: "cascade" }),
-  preset: text("preset").notNull(),
-  name: text("name").notNull(),
-  baseUrl: text("base_url").notNull(),
-  // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
-  apiKeyRef: text("api_key_ref"),
-});
-
+export * from "./agent-change-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./proactive-schema.ts";
+export { provider } from "./provider-schema.ts";
 export * from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";
 export * from "./workflow-schema.ts";

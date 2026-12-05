@@ -31,7 +31,9 @@
       "fileNotFound": "The agent file \"{{filePath}}\" was not found. Check the workspace and handle, or recreate the agent.",
       "fileReadFailed": "Cannot read the agent file \"{{filePath}}\". Check that it exists and that chagent has read permission.",
       "fileWriteFailed": "Cannot write the agent file \"{{filePath}}\". Check the folder's write permissions and the available disk space."
-    }
+    },
+    "changeAgentGone": "This agent no longer exists: the change cannot apply.",
+    "changeNotFound": "This change does not exist or was already handled. Reload the org chart."
   },
   "defaults": {
     "description": "Workspace agent",

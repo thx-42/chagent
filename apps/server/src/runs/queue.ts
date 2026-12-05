@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
-import { channel, thread } from "../db/schema.ts";
+import { agent, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -69,6 +69,17 @@ function principal(db: RunServiceDeps["db"], threadId: string): string[] {
   return row?.agent ? [row.agent] : [];
 }
 
+/** A retired agent keeps its messages and answers no more (D-085). */
+function retired(db: RunServiceDeps["db"], memberId: string): boolean {
+  const row = db
+    .select({ at: agent.retiredAt })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.id, memberId))
+    .get();
+  return row?.at != null;
+}
+
 /** Those named, else the principal, among those in the channel. */
 function answering(
   db: RunServiceDeps["db"],
@@ -76,7 +87,7 @@ function answering(
   named: string[],
 ): string[] {
   const wanted = named.length > 0 ? named : principal(db, threadId);
-  return allowedIn(db, threadId, wanted);
+  return allowedIn(db, threadId, wanted).filter((id) => !retired(db, id));
 }
 
 /** Agents already waiting keep their place; others go after them. */
