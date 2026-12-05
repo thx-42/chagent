@@ -5,6 +5,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
+import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
@@ -31,14 +32,14 @@ async function drive(
   job: Job,
   signal: AbortSignal,
   answer: string | undefined,
-): Promise<void> {
+): Promise<string[]> {
   let outcome: Outcome;
   try {
     const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
       execution.notify(job.workspaceId);
       deps.onTurn?.(job, "waiting");
-      return;
+      return [];
     }
     outcome = end;
   } catch (error) {
@@ -58,7 +59,10 @@ async function drive(
   }
   finishRun(deps.db, job, outcome);
   execution.notify(job.workspaceId);
-  if (outcome.status === "done") deps.onTurn?.(job, "done");
+  if (outcome.status !== "done") return [];
+  deps.onTurn?.(job, "done");
+  // The agents its message names by @handle answer after it.
+  return agentsNamedBy(deps.db, job);
 }
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {
@@ -87,8 +91,11 @@ function answering(
   db: RunServiceDeps["db"],
   threadId: string,
   named: string[],
+  /** Without names, the channel's principal agent answers. */
+  principalByDefault = true,
 ): string[] {
-  const wanted = named.length > 0 ? named : principal(db, threadId);
+  const wanted =
+    named.length > 0 || !principalByDefault ? named : principal(db, threadId);
   return allowedIn(db, threadId, wanted).filter((id) => !retired(db, id));
 }
 
@@ -109,6 +116,20 @@ async function allStopped(active: Map<string, Active>): Promise<void> {
   }
 }
 
+/** The run, driven to its end: the agents its message names, if any. */
+function runToEnd(
+  deps: RunServiceDeps,
+  execution: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+  answer: string | undefined,
+): Promise<string[]> {
+  return drive(deps, execution, job, signal, answer).catch((error: unknown) => {
+    deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
+    return [];
+  });
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
@@ -116,9 +137,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const followUps = new Map<string, string[]>();
 
   function start(threadId: string, agentMemberId: string): string {
-    const job = createJob(deps.db, threadId, agentMemberId);
-    launch(job, undefined);
-    return job.runId;
+    return launch(createJob(deps.db, threadId, agentMemberId), undefined);
   }
 
   /** Starts the next agent waiting its turn in the thread. */
@@ -129,20 +148,18 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     if (agent !== undefined) start(threadId, agent);
   }
 
-  function launch(job: Job, answer: string | undefined): void {
+  function launch(job: Job, answer: string | undefined): string {
     const { threadId } = job;
     const controller = new AbortController();
-    const done = Promise.resolve()
-      .then(() => drive(deps, execution, job, controller.signal, answer))
-      .catch((error: unknown) => {
-        deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
-      })
+    const done = runToEnd(deps, execution, job, controller.signal, answer)
+      .then((named) => enqueue(threadId, named, false))
       .finally(() => {
         active.delete(threadId);
         deps.onRunEnded?.(job.agentMemberId);
         next(threadId);
       });
     active.set(threadId, { job, controller, done });
+    return job.runId;
   }
 
   /** Continues a waiting run, with the answer to its question if any. */
@@ -160,10 +177,14 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     launch(job, answer);
   }
 
+  function enqueue(threadId: string, named: string[], byDefault = true) {
+    const agents = answering(deps.db, threadId, named, byDefault);
+    followUps.set(threadId, joined(followUps.get(threadId) ?? [], agents));
+  }
+
   /** The named agents answer one after the other, else the principal (D-048). */
   function respond(threadId: string, named: string[] = []): void {
-    const agents = answering(deps.db, threadId, named);
-    followUps.set(threadId, joined(followUps.get(threadId) ?? [], agents));
+    enqueue(threadId, named);
     if (!active.has(threadId)) next(threadId);
   }
 

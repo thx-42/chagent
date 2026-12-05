@@ -321,7 +321,7 @@
     "identity": "Tu es @{{handle}} dans le workspace « {{workspace}} » (langue {{locale}}, fuseau {{timezone}}).",
     "conversation": "Conversation : {{place}}{{thread}}. Membres : {{members}}.",
     "thread": ", fil « {{title}} »",
-    "handles": "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses.",
+    "handles": "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses. Pour faire intervenir un autre agent de cette conversation, écris son @handle dans ta réponse : il répondra après toi.",
     "resume": "(Reprends ta réponse.)",
     "interrupted": "Ton tour a été interrompu par un redémarrage du serveur. Résultats de tes actions :",
     "callResult": "- {{summary}} : {{result}}",

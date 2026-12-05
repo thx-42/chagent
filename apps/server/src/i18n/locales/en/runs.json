@@ -320,7 +320,7 @@
     "identity": "You are @{{handle}} in the workspace “{{workspace}}” (language {{locale}}, time zone {{timezone}}).",
     "conversation": "Conversation: {{place}}{{thread}}. Members: {{members}}.",
     "thread": ", thread “{{title}}”",
-    "handles": "Messages from other members start with their @handle; do not prefix your answers.",
+    "handles": "Messages from other members start with their @handle; do not prefix your answers. To bring in another agent of this conversation, write its @handle in your answer: it will answer after you.",
     "resume": "(Continue your answer.)",
     "interrupted": "Your turn was interrupted by a server restart. Results of your actions:",
     "callResult": "- {{summary}}: {{result}}",
