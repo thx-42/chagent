@@ -21,7 +21,8 @@ services:
     # The Docker socket is root's: whoever holds it controls the host's Docker.
     user: root
     depends_on:
-      - chagent
+      chagent:
+        condition: service_healthy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - spawner-token:/run/chagent-spawner:ro
