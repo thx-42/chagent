@@ -15,7 +15,8 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 6 | **Mémoire et bibliothèque** : souvenirs typés, globaux ou par agent, second cerveau façon Obsidian | 🟨 à valider |
 | 7 | **Coffre-fort** : identifiants des sites, garde des connexions | 🟨 à valider |
 | 8 | **Ordinateurs partagés, skills et restes** : file d'attente des ordinateurs, Bibliothèque › Skills, passation à l'humain, Google Agenda par OAuth | 🟨 à valider |
-| 9+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · goals, tâches · skills, auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
+| 9 | **Retours d'essai** : navigation à la Discord, agents personnels, calendrier, onglets, organigramme, statuts, bibliothèque, ordinateur | 🟨 en cours |
+| 10+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · goals, tâches · skills, auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,
 agenda, bibliothèque, workflows, organigramme, paramètres, computer) pour fixer la navigation ;
