@@ -54,7 +54,6 @@
     "notifications": "Notifications",
     "chat": "Mon chat",
     "providers": "Fournisseurs",
-    "skills": "Skills",
     "computers": "Ordinateurs",
     "mcp": "MCP",
     "sensors": "Capteurs"
@@ -227,29 +226,6 @@
   "subscriptionQueries": {
     "noChatgptToRestart": "Aucun abonnement ChatGPT à relancer.",
     "noChatgptToLogout": "Aucun abonnement ChatGPT à déconnecter."
-  },
-  "skillEditor": {
-    "nameHint": "Minuscules, chiffres et tirets ; commence par une lettre.",
-    "name": "Nom",
-    "namePlaceholder": "resume-reunion",
-    "description": "Description",
-    "descriptionPlaceholder": "Ce que la skill apprend aux agents",
-    "body": "Corps",
-    "bodyPlaceholder": "Le Markdown de la skill",
-    "new": "Nouvelle skill",
-    "edit": "Modifier « {{name}} »",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "cancel": "Annuler",
-    "delete": "Supprimer",
-    "invalid": "Vérifie le nom et la description avant d’enregistrer.",
-    "deleteConfirm": "Supprimer la skill « {{name}} » ?"
-  },
-  "skillsPage": {
-    "title": "Skills",
-    "titleNamed": "Skills · {{name}}",
-    "new": "+ Nouvelle skill",
-    "empty": "Aucune skill. Une skill apprend une façon de faire à tous les agents du workspace ; on l’impose dans un message avec $nom."
   },
   "sensors": {
     "title": "Capteurs",

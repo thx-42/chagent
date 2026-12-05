@@ -11,6 +11,7 @@ const shapes = {
   search:
     "M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1z M3 3v4h4V3z M8 8h1v1h1v1h1v1h-1v-1H9V9H8z",
   workspace: "M1 5h1V4h1V3h1V2h1V1h2v1h1v1h1v1h1v1h1v6H7V8H5v3H1z",
+  library: "M1 2h4v1h2V2h4v8H7v1H5v-1H1z M2 3v6h3v1h1V4H5V3z M7 4v5h3V3H7z",
 } as const;
 
 export type GlyphName = keyof typeof shapes;

@@ -293,7 +293,67 @@
     "tabsLabel": "Library content",
     "tabs": {
       "notes": "Notes",
-      "memory": "Memory"
+      "memory": "Memory",
+      "skills": "Skills"
+    },
+    "skills": {
+      "listLabel": "Skills list",
+      "searchLabel": "Search skills",
+      "searchPlaceholder": "Search by name or description…",
+      "new": "+ New skill",
+      "empty": "No skills yet. Agents can write one; use “New skill” to start.",
+      "searchEmpty": "No matching skill.",
+      "pick": "Pick a skill in the list.",
+      "by": "by {{name}}",
+      "unknownAuthor": "unknown author",
+      "modified": "modified {{date}}",
+      "uses_one": "{{count}} use",
+      "uses_many": "{{count}} uses",
+      "uses_other": "{{count}} uses",
+      "createdBy": "Created by {{name}} on {{date}}",
+      "createdUnknown": "Creation unknown.",
+      "updatedBy": "Modified by {{name}} on {{date}}",
+      "updatedUnknown": "No modification recorded.",
+      "usedNever": "Never used.",
+      "usedTimes_one": "Used {{count}} time (last use on {{date}}).",
+      "usedTimes_many": "Used {{count}} times (last use on {{date}}).",
+      "usedTimes_other": "Used {{count}} times (last use on {{date}}).",
+      "usedBy": "Who uses it",
+      "usedByEmpty": "No agent uses it yet.",
+      "usesCount_one": "{{count}} use",
+      "usesCount_many": "{{count}} uses",
+      "usesCount_other": "{{count}} uses",
+      "history": "History",
+      "historyEmpty": "No revision.",
+      "historyLine": "by {{name}} on {{date}}",
+      "actions": {
+        "create": "created",
+        "update": "modified",
+        "delete": "deleted",
+        "restore": "restored"
+      },
+      "restore": "Restore this version",
+      "restoreConfirm": "Restore this version of “{{name}}”?",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the skill “{{name}}”?",
+      "editor": {
+        "nameHint": "Lowercase letters, digits and dashes; starts with a letter.",
+        "name": "Name",
+        "namePlaceholder": "meeting-notes",
+        "description": "Description",
+        "descriptionPlaceholder": "What the skill teaches agents",
+        "body": "Body",
+        "bodyPlaceholder": "The skill's Markdown",
+        "new": "New skill",
+        "edit": "Edit “{{name}}”",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "invalid": "Check the name and description before saving.",
+        "deleteConfirm": "Delete the skill “{{name}}”?"
+      }
     }
   }
 }

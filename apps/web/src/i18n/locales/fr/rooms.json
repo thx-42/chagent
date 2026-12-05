@@ -293,7 +293,67 @@
     "tabsLabel": "Contenu de la bibliothèque",
     "tabs": {
       "notes": "Notes",
-      "memory": "Mémoire"
+      "memory": "Mémoire",
+      "skills": "Skills"
+    },
+    "skills": {
+      "listLabel": "Liste des skills",
+      "searchLabel": "Rechercher une skill",
+      "searchPlaceholder": "Rechercher par nom ou description…",
+      "new": "+ Nouvelle skill",
+      "empty": "Aucune skill. Les agents peuvent en écrire une ; « Nouvelle skill » pour commencer.",
+      "searchEmpty": "Aucune skill ne correspond.",
+      "pick": "Choisis une skill dans la liste.",
+      "by": "par {{name}}",
+      "unknownAuthor": "auteur inconnu",
+      "modified": "modifiée {{date}}",
+      "uses_one": "{{count}} usage",
+      "uses_many": "{{count}} usages",
+      "uses_other": "{{count}} usages",
+      "createdBy": "Créée par {{name}} le {{date}}",
+      "createdUnknown": "Création inconnue.",
+      "updatedBy": "Modifiée par {{name}} le {{date}}",
+      "updatedUnknown": "Aucune modification enregistrée.",
+      "usedNever": "Jamais utilisée.",
+      "usedTimes_one": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedTimes_many": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedTimes_other": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedBy": "Qui s’en sert",
+      "usedByEmpty": "Aucun agent ne s’en sert pour l’instant.",
+      "usesCount_one": "{{count}} fois",
+      "usesCount_many": "{{count}} fois",
+      "usesCount_other": "{{count}} fois",
+      "history": "Historique",
+      "historyEmpty": "Aucune modification.",
+      "historyLine": "par {{name}} le {{date}}",
+      "actions": {
+        "create": "créée",
+        "update": "modifiée",
+        "delete": "supprimée",
+        "restore": "restaurée"
+      },
+      "restore": "Restaurer cette version",
+      "restoreConfirm": "Restaurer cette version de « {{name}} » ?",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer la skill « {{name}} » ?",
+      "editor": {
+        "nameHint": "Minuscules, chiffres et tirets ; commence par une lettre.",
+        "name": "Nom",
+        "namePlaceholder": "resume-reunion",
+        "description": "Description",
+        "descriptionPlaceholder": "Ce que la skill apprend aux agents",
+        "body": "Corps",
+        "bodyPlaceholder": "Le Markdown de la skill",
+        "new": "Nouvelle skill",
+        "edit": "Modifier « {{name}} »",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "invalid": "Vérifie le nom et la description avant d’enregistrer.",
+        "deleteConfirm": "Supprimer la skill « {{name}} » ?"
+      }
     }
   }
 }

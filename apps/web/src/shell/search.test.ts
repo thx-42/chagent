@@ -106,6 +106,8 @@ const labels: SearchLabels = {
   agents: "Agents",
   messages: "Messages",
   settings: "Paramètres",
+  library: "Bibliothèque",
+  skills: "Skills",
   settingsSections: {
     profile: "Profil",
     security: "Sécurité",
@@ -113,7 +115,6 @@ const labels: SearchLabels = {
     notifications: "Notifications",
     chat: "Discussion",
     providers: "Fournisseurs",
-    skills: "Compétences",
     computers: "Ordinateurs",
     mcp: "MCP",
     sensors: "Capteurs",
@@ -210,6 +211,12 @@ describe("searchEntries features", () => {
       href: "/settings?section=mcp",
       icon: "settings",
     });
+    expect(entry("library:maison:skills")).toMatchObject({
+      crumbs: ["Maison", "Bibliothèque", "Skills"],
+      href: "/w/maison/library?tab=skills",
+      icon: "library",
+    });
+    expect(entries.some((item) => item.id === "settings:skills")).toBe(false);
   });
 
   it("keeps workspaces, rooms, room agents, DMs, agents then features", () => {

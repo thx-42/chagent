@@ -13,7 +13,8 @@ export type SearchIcon =
   | "agent"
   | "settings"
   | "messages"
-  | "agents";
+  | "agents"
+  | "library";
 export type SearchEntry = {
   id: string;
   kind: SearchKind;
@@ -36,6 +37,8 @@ export type SearchLabels = {
   agents: string;
   messages: string;
   settings: string;
+  library: string;
+  skills: string;
   settingsSections: Record<SettingsSection, string>;
   agentTabs: Record<AgentTab, string>;
 };
@@ -170,7 +173,10 @@ function agentEntries(
   return entries;
 }
 
-function featureEntries(labels: SearchLabels): SearchEntry[] {
+function featureEntries(
+  sources: SearchSources,
+  labels: SearchLabels,
+): SearchEntry[] {
   const entries: SearchEntry[] = [
     {
       id: "page:messages",
@@ -189,6 +195,16 @@ function featureEntries(labels: SearchLabels): SearchEntry[] {
       icon: "agents",
     },
   ];
+  for (const workspace of sources.workspaces) {
+    entries.push({
+      id: `library:${workspace.id}:skills`,
+      kind: "features",
+      crumbs: [workspace.name, labels.library, labels.skills],
+      href: `/w/${encodeURIComponent(workspace.id)}/library?tab=skills`,
+      keywords: [],
+      icon: "library",
+    });
+  }
   for (const section of settingsSections) {
     entries.push({
       id: `settings:${section.id}`,
@@ -212,6 +228,6 @@ export function searchEntries(
     ...roomAgentEntries(sources, labels),
     ...dmEntries(sources, labels),
     ...agentEntries(sources, labels),
-    ...featureEntries(labels),
+    ...featureEntries(sources, labels),
   ];
 }

@@ -30,6 +30,8 @@ function useSearchLabels(): SearchLabels {
     agents: t("search.crumbs.agents"),
     messages: t("search.crumbs.messages"),
     settings: t("search.crumbs.settings"),
+    library: t("rooms:library.title"),
+    skills: t("rooms:library.tabs.skills"),
     settingsSections: settings,
     agentTabs: tabs,
   };

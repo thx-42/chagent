@@ -2,9 +2,9 @@ import { type Skill, saveSkillSchema, skillNameSchema } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
+import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { errorText } from "./errors.ts";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
 const labelClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -18,7 +18,7 @@ export function skillNameProblem(name: string): string | undefined {
   if (name === "") return undefined;
   return skillNameSchema.safeParse(name).success
     ? undefined
-    : i18n.t("settings:skillEditor.nameHint");
+    : i18n.t("rooms:library.skills.editor.nameHint");
 }
 
 export type SkillEditorFormProps = {
@@ -41,13 +41,13 @@ function SkillFields({
   draft: Draft;
   onChange: (change: Partial<Draft>) => void;
 }) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation("rooms");
   const problem = creating ? skillNameProblem(draft.name) : undefined;
   return (
     <>
       {creating ? (
         <label htmlFor="skill-name" className={labelClass}>
-          {t("skillEditor.name")}
+          {t("library.skills.editor.name")}
           <Input
             id="skill-name"
             value={draft.name}
@@ -56,7 +56,7 @@ function SkillFields({
             autoCapitalize="none"
             autoComplete="off"
             spellCheck={false}
-            placeholder={t("skillEditor.namePlaceholder")}
+            placeholder={t("library.skills.editor.namePlaceholder")}
             className="font-mono font-normal"
           />
           {problem === undefined ? null : (
@@ -65,18 +65,18 @@ function SkillFields({
         </label>
       ) : null}
       <label htmlFor="skill-description" className={labelClass}>
-        {t("skillEditor.description")}
+        {t("library.skills.editor.description")}
         <Input
           id="skill-description"
           value={draft.description}
           onChange={(event) => onChange({ description: event.target.value })}
           maxLength={1024}
-          placeholder={t("skillEditor.descriptionPlaceholder")}
+          placeholder={t("library.skills.editor.descriptionPlaceholder")}
           className="font-normal"
         />
       </label>
       <label htmlFor="skill-body" className={labelClass}>
-        {t("skillEditor.body")}
+        {t("library.skills.editor.body")}
         <textarea
           id="skill-body"
           value={draft.body}
@@ -84,7 +84,7 @@ function SkillFields({
           rows={12}
           maxLength={50000}
           spellCheck={false}
-          placeholder={t("skillEditor.bodyPlaceholder")}
+          placeholder={t("library.skills.editor.bodyPlaceholder")}
           className={textClass}
         />
       </label>
@@ -103,7 +103,7 @@ export function SkillEditorForm({
   onCancel,
   onDelete,
 }: SkillEditorFormProps) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation("rooms");
   const ready =
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
@@ -111,8 +111,8 @@ export function SkillEditorForm({
     <section className="flex flex-col gap-4 rounded-sm border border-accent bg-surface p-4">
       <h3 className="font-semibold">
         {creating
-          ? t("skillEditor.new")
-          : t("skillEditor.edit", { name: draft.name })}
+          ? t("library.skills.editor.new")
+          : t("library.skills.editor.edit", { name: draft.name })}
       </h3>
       <form
         className="flex flex-col gap-4"
@@ -129,10 +129,12 @@ export function SkillEditorForm({
         )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy || !ready}>
-            {busy ? t("skillEditor.saving") : t("skillEditor.save")}
+            {busy
+              ? t("library.skills.editor.saving")
+              : t("library.skills.editor.save")}
           </Button>
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
-            {t("skillEditor.cancel")}
+            {t("library.skills.editor.cancel")}
           </Button>
           {onDelete === undefined ? null : (
             <Button
@@ -141,7 +143,7 @@ export function SkillEditorForm({
               onClick={onDelete}
               disabled={busy}
             >
-              {t("skillEditor.delete")}
+              {t("library.skills.editor.delete")}
             </Button>
           )}
         </div>
@@ -167,9 +169,9 @@ function SkillEditorFields({
   workspaceId: string;
   name: string | null;
   skill: Skill | undefined;
-  onClose: () => void;
+  onClose: (savedName?: string | null) => void;
 }) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation("rooms");
   const [draft, setDraft] = useState<Draft>(() => initialDraft(name, skill));
   const [error, setError] = useState<string>();
   const save = useSaveSkill(workspaceId);
@@ -183,12 +185,12 @@ function SkillEditorFields({
     });
     const skillName = name ?? draft.name;
     if (!body.success || !skillNameSchema.safeParse(skillName).success) {
-      setError(t("skillEditor.invalid"));
+      setError(t("library.skills.editor.invalid"));
       return;
     }
     try {
       await save.mutateAsync({ name: skillName, ...body.data });
-      onClose();
+      onClose(skillName);
     } catch (failure) {
       setError(errorText(failure));
     }
@@ -196,11 +198,12 @@ function SkillEditorFields({
 
   const destroy = async () => {
     if (name === null) return;
-    if (!window.confirm(t("skillEditor.deleteConfirm", { name }))) return;
+    if (!window.confirm(t("library.skills.editor.deleteConfirm", { name })))
+      return;
     setError(undefined);
     try {
       await remove.mutateAsync(name);
-      onClose();
+      onClose(null);
     } catch (failure) {
       setError(errorText(failure));
     }
@@ -214,7 +217,7 @@ function SkillEditorFields({
       busy={save.isPending || remove.isPending}
       onChange={(change) => setDraft((current) => ({ ...current, ...change }))}
       onSave={() => void submit()}
-      onCancel={onClose}
+      onCancel={() => onClose()}
       onDelete={name === null ? undefined : () => void destroy()}
     />
   );
@@ -228,9 +231,9 @@ export function SkillEditor({
 }: {
   workspaceId: string;
   name: string | null;
-  onClose: () => void;
+  onClose: (savedName?: string | null) => void;
 }) {
-  const { t } = useTranslation(["settings", "common"]);
+  const { t } = useTranslation(["rooms", "common"]);
   const skill = useSkill(workspaceId, name);
   if (name !== null && skill.isPending) {
     return <p className="text-sm text-muted">{t("common:loading")}</p>;

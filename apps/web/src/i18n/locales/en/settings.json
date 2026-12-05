@@ -54,7 +54,6 @@
     "notifications": "Notifications",
     "chat": "My cat",
     "providers": "Providers",
-    "skills": "Skills",
     "computers": "Computers",
     "mcp": "MCP",
     "sensors": "Sensors"
@@ -226,29 +225,6 @@
   "subscriptionQueries": {
     "noChatgptToRestart": "No ChatGPT subscription to restart.",
     "noChatgptToLogout": "No ChatGPT subscription to sign out of."
-  },
-  "skillEditor": {
-    "nameHint": "Lowercase letters, digits and hyphens; start with a letter.",
-    "name": "Name",
-    "namePlaceholder": "meeting-summary",
-    "description": "Description",
-    "descriptionPlaceholder": "What the skill teaches agents",
-    "body": "Body",
-    "bodyPlaceholder": "The skill’s Markdown",
-    "new": "New skill",
-    "edit": "Edit “{{name}}”",
-    "save": "Save",
-    "saving": "Saving…",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "invalid": "Check the name and description before saving.",
-    "deleteConfirm": "Delete the skill “{{name}}”?"
-  },
-  "skillsPage": {
-    "title": "Skills",
-    "titleNamed": "Skills · {{name}}",
-    "new": "+ New skill",
-    "empty": "No skills yet. A skill teaches every agent in the workspace one way of doing things; you invoke it in a message with $name."
   },
   "sensors": {
     "title": "Sensors",

@@ -4,14 +4,16 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
 import { NotesTab } from "./notes-tab.tsx";
+import { SkillsTab } from "./skills-tab.tsx";
 
-const tabs = ["notes", "memory"] as const;
+const tabs = ["notes", "memory", "skills"] as const;
 export type LibraryTab = (typeof tabs)[number];
 
-/** `tab`: notes or memory; `note`: the open note's path. */
+/** `tab`: notes, memory or skills; `note`/`skill`: what is open. */
 export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
+  skill: z.string().optional().catch(undefined),
 });
 
 function TabLink({
@@ -40,15 +42,17 @@ function TabLink({
   );
 }
 
-/** The second brain: notes, and the agents' memory (D-092). */
+/** The second brain: notes, the agents' memory and the skills (D-092). */
 export function LibraryPage({
   workspaceId,
   tab,
   note,
+  skill,
 }: {
   workspaceId: string;
   tab: LibraryTab;
   note: string | undefined;
+  skill: string | undefined;
 }) {
   const { t } = useTranslation("rooms");
   return (
@@ -71,6 +75,8 @@ export function LibraryPage({
       </header>
       {tab === "memory" ? (
         <MemoryTab workspaceId={workspaceId} />
+      ) : tab === "skills" ? (
+        <SkillsTab workspaceId={workspaceId} skill={skill} />
       ) : (
         <NotesTab workspaceId={workspaceId} note={note} />
       )}

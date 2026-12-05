@@ -2,7 +2,7 @@ import type { SidebarMember, Upload } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
-import { useSkills } from "../settings/skill-queries.ts";
+import { useSkillList } from "../library/skill-queries.ts";
 import {
   applyToken,
   commands,
@@ -99,7 +99,7 @@ export function useMentionMenu(input: {
   const [active, setActive] = useState(0);
   const [closedAt, setClosedAt] = useState<string | undefined>(undefined);
   const trigger = source ? findTrigger(text, caret) : undefined;
-  const skills = useSkills(source?.workspaceId ?? "", trigger?.char === "$");
+  const skills = useSkillList(source?.workspaceId ?? "", trigger?.char === "$");
   const items =
     trigger && source && closedAt !== text
       ? itemsFor(trigger, source, skills.data ?? []).slice(0, limit)

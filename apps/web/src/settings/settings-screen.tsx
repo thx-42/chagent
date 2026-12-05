@@ -11,7 +11,6 @@ import { ProvidersPage } from "./providers-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
 import { SensorsPage } from "./sensors-page.tsx";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
-import { SkillsPage } from "./skills-page.tsx";
 
 const groups = [...new Set(settingsSections.map((entry) => entry.group))];
 
@@ -106,8 +105,6 @@ export function SettingsScreen() {
         <div className="flex flex-1 flex-col p-6 lg:p-10">
           {section === "providers" ? (
             <ProvidersPage />
-          ) : section === "skills" ? (
-            <SkillsPage />
           ) : section === "computers" ? (
             <ComputersPage />
           ) : section === "mcp" ? (
