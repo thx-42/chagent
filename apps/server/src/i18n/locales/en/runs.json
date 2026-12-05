@@ -29,7 +29,10 @@
     "emptyAnswer": "The model returned an empty response. Start another turn or change the model.",
     "modelFailed": "The model did not respond: {{detail}}",
     "quarantineFailed": "The quarantine model did not return a valid reading: try again, or pick another model for this agent.",
-    "nodeUnsupported": "The node {{node}} is not supported yet: remove or replace it."
+    "nodeUnsupported": "The node {{node}} is not supported yet: remove or replace it.",
+    "nodeNoAgent": "No agent @{{agent}} in this workspace: fix the node.",
+    "nodeAsks": "@{{agent}} asks for your approval before acting, which a workflow cannot wait for: give it full access or remove this node.",
+    "nodeNoComputer": "@{{agent}} has no computer: give it one in its sheet, or hand this node to another agent."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
