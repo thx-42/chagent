@@ -18,6 +18,7 @@ import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
+import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
 import { wakeupInputFor } from "../proactive/wakeup-tool.ts";
@@ -190,6 +191,7 @@ export function toolsFor({
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
+    ...memoryToolSpecs(locale),
   };
 }
 
@@ -211,6 +213,7 @@ export function runsInLoop(name: string): boolean {
     "move_workflow_output",
     "schedule_wakeup",
     ...chiefToolNames,
+    ...memoryToolNames,
     findToolsName,
     delegateToolName,
   ];

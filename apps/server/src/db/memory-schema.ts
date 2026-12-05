@@ -1,0 +1,39 @@
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+// Only read inside references(): the cycle with schema.ts is harmless.
+import { member, message, thread, workspace } from "./schema.ts";
+
+const at = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+/** One thing remembered, by the whole workspace or by one agent (D-092). */
+export const memory = sqliteTable(
+  "memory",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    /** The agent whose memory it is; null for the shared one. */
+    ownerMemberId: text("owner_member_id").references(() => member.id, {
+      onDelete: "cascade",
+    }),
+    type: text("type", {
+      enum: ["permanent", "mentioned", "inferred", "temporary"],
+    }).notNull(),
+    confidence: text("confidence", { enum: ["sure", "likely", "guess"] }),
+    pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
+    text: text("text").notNull(),
+    authorMemberId: text("author_member_id")
+      .notNull()
+      .references(() => member.id),
+    sourceThreadId: text("source_thread_id").references(() => thread.id, {
+      onDelete: "set null",
+    }),
+    sourceMessageId: text("source_message_id").references(() => message.id, {
+      onDelete: "set null",
+    }),
+    createdAt: at("created_at").notNull(),
+    updatedAt: at("updated_at").notNull(),
+    expiresAt: at("expires_at"),
+  },
+  (t) => [index("memory_scope").on(t.workspaceId, t.ownerMemberId)],
+);

@@ -18,6 +18,8 @@ export type AgentAction =
   | "message.post"
   | "workflow.move"
   | "wakeup.schedule"
+  | "memory.read"
+  | "memory.write"
   | "agent.create"
   | "agent.update"
   | "agent.retire"
@@ -65,6 +67,7 @@ const harmless: readonly string[] = [
   // Only the agent's own message, on a human's word (D-086).
   "workflow.move",
   "wakeup.schedule",
+  "memory.read",
   "message.post",
   "agent.message",
 ] satisfies AgentAction[];
@@ -145,6 +148,10 @@ export function authorize(request: PermissionRequest): Verdict {
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);
+  // Remembering changes what agents will read: not while only planning.
+  if (action === "memory.write") {
+    return request.planning === true ? "deny" : "allow";
+  }
   if (action === "task.delegate") return delegateVerdict(request);
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";

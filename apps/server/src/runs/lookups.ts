@@ -7,6 +7,11 @@ import {
 } from "../agents/chief-tools.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import {
+  memorySummary,
+  memoryTool,
+  memoryToolNames,
+} from "../memory/memory-tools.ts";
 import { moveOutputTool } from "../proactive/move-output-tool.ts";
 import { wakeupTool } from "../proactive/wakeup-tool.ts";
 import {
@@ -38,6 +43,7 @@ export function isLookup(name: string): boolean {
     "move_workflow_output",
     "schedule_wakeup",
     ...chiefToolNames,
+    ...memoryToolNames,
     findToolsName,
   ].includes(name);
 }
@@ -45,13 +51,15 @@ export function isLookup(name: string): boolean {
 /** The word of a lookup its line shows: the skill, or what is searched. */
 function summaryOf(input: unknown): string {
   if (typeof input !== "object" || input === null) return "";
-  const { name, query, id, to } = input as {
+  const { name, query, id, to, text } = input as {
+    text?: unknown;
     name?: unknown;
     query?: unknown;
     id?: unknown;
     to?: unknown;
   };
-  const found = name ?? query ?? id ?? (typeof to === "string" ? `@${to}` : to);
+  const found =
+    name ?? text ?? query ?? id ?? (typeof to === "string" ? `@${to}` : to);
   return typeof found === "string" ? found.slice(0, 200) : "";
 }
 
@@ -78,6 +86,9 @@ async function answer(
   if (call.toolName === "retire_agent")
     return retireAgentTool(where, call.input);
   if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
+  if (memoryToolNames.includes(call.toolName)) {
+    return memoryTool(where, call.toolName, call.input);
+  }
   if (call.toolName === "move_workflow_output") {
     return moveOutputTool(where, call.input);
   }
@@ -108,7 +119,9 @@ export async function runLookup(
     callId: call.toolCallId,
     toolName: call.toolName,
     input: call.input,
-    summary: summaryOf(call.input),
+    summary: memoryToolNames.includes(call.toolName)
+      ? memorySummary({ ...deps, ...job }, call.input)
+      : summaryOf(call.input),
     verdict: "allow",
   });
   toolTouched(deps, job, row.id);

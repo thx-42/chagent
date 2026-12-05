@@ -124,6 +124,14 @@
     "wakeup": {
       "ask": "Reminder you scheduled for yourself: {{note}}. Do it now and speak to the human.",
       "set": "Reminder set for {{when}}. Tell the human in one sentence."
+    },
+    "memory": {
+      "added": "Memory added [{{id}}]: {{text}}",
+      "updated": "Memory changed. Before: {{before}} After: {{after}}",
+      "forgotten": "Memory forgotten: {{text}}",
+      "notYours": "This memory belongs to another agent: you cannot touch it.",
+      "needsDays": "A temporary memory needs expiresInDays.",
+      "nothing": "No memory contains “{{query}}”."
     }
   },
   "tools": {
@@ -209,7 +217,17 @@
     "moveOutputNode": "Id of the \"Send a message\" node you write.",
     "wakeup": "Schedules your own return to this conversation: at the given time, the note comes back to you and you speak again. For a reminder the human asks for (\"remind me in 2 minutes to drink water\") or to come back to a task later.",
     "wakeupMinutes": "In how many minutes.",
-    "wakeupNote": "What to do or remind, written for yourself."
+    "wakeupNote": "What to do or remind, written for yourself.",
+    "remember": "Adds a memory to yours or to the shared one. The call shows in the conversation.",
+    "updateMemory": "Corrects an existing memory (id given in your memory or by search_memory).",
+    "forgetMemory": "Erases a memory that is wrong or outdated, or that you are asked to forget.",
+    "searchMemory": "Searches your memory and the shared one, including what is not loaded.",
+    "memoryText": "The memory, as one or two standalone sentences (who, what).",
+    "memoryScope": "shared: every agent reads it; own: only you.",
+    "memoryType": "permanent, mentioned, inferred or temporary.",
+    "memoryConfidence": "For inferred: sure, likely or guess.",
+    "memoryDays": "For temporary: in how many days it expires.",
+    "memoryPinned": "Always load this memory."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -279,5 +297,24 @@
   "push": {
     "message": "@{{handle}} wrote to you",
     "waiting": "@{{handle}} waits for your approval"
+  },
+  "memory": {
+    "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Scope: shared if every agent should know it (facts about the humans, their preferences), own for what only concerns your role. Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here.",
+    "shared": "[Shared memory, read by every agent]",
+    "own": "[Your memory]",
+    "empty": "(empty)",
+    "more": "… {{count}} more memories not loaded: find them with search_memory.",
+    "type": {
+      "permanent": "permanent",
+      "mentioned": "mentioned",
+      "inferred": "deduced",
+      "temporary": "temporary"
+    },
+    "confidence": {
+      "sure": "deduced, sure",
+      "likely": "deduced, likely",
+      "guess": "deduced, guess"
+    },
+    "until": "until {{date}}"
   }
 }

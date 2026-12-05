@@ -124,6 +124,14 @@
     "wakeup": {
       "ask": "Rappel que tu t’étais programmé : {{note}}. Fais-le maintenant et adresse-toi à l’humain.",
       "set": "Rappel programmé pour {{when}}. Dis-le à l’humain en une phrase."
+    },
+    "memory": {
+      "added": "Souvenir ajouté [{{id}}] : {{text}}",
+      "updated": "Souvenir modifié. Avant : {{before}} Après : {{after}}",
+      "forgotten": "Souvenir oublié : {{text}}",
+      "notYours": "Ce souvenir appartient à un autre agent : tu ne peux pas le toucher.",
+      "needsDays": "Un souvenir temporaire a besoin de expiresInDays.",
+      "nothing": "Aucun souvenir ne contient « {{query}} »."
     }
   },
   "tools": {
@@ -209,7 +217,17 @@
     "moveOutputNode": "Id du nœud « Envoyer un message » dont tu es l’auteur.",
     "wakeup": "Programme ton propre retour dans cette conversation : à l’heure dite, la note te revient et tu reprends la parole. Pour un rappel demandé par l’humain (« rappelle-moi dans 2 minutes de boire de l’eau ») ou pour revenir sur une tâche plus tard.",
     "wakeupMinutes": "Dans combien de minutes.",
-    "wakeupNote": "Ce qu’il faudra faire ou rappeler, écrit pour toi."
+    "wakeupNote": "Ce qu’il faudra faire ou rappeler, écrit pour toi.",
+    "remember": "Ajoute un souvenir à ta mémoire ou à la mémoire globale. L’appel est visible dans la conversation.",
+    "updateMemory": "Corrige un souvenir existant (id donné dans ta mémoire ou par search_memory).",
+    "forgetMemory": "Efface un souvenir faux ou périmé, ou qu’on te demande d’oublier.",
+    "searchMemory": "Cherche dans ta mémoire et la mémoire globale, y compris ce qui n’est pas chargé.",
+    "memoryText": "Le souvenir, en une ou deux phrases autonomes (qui, quoi).",
+    "memoryScope": "shared : tous les agents le liront ; own : toi seul.",
+    "memoryType": "permanent, mentioned, inferred ou temporary.",
+    "memoryConfidence": "Pour inferred : sure, likely ou guess.",
+    "memoryDays": "Pour temporary : dans combien de jours il expire.",
+    "memoryPinned": "Toujours charger ce souvenir."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -280,5 +298,24 @@
   "push": {
     "message": "@{{handle}} vous a écrit",
     "waiting": "@{{handle}} attend votre accord"
+  },
+  "memory": {
+    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Portée : shared si tous les agents doivent le savoir (faits sur les humains, leurs préférences), own pour ce qui ne regarde que ton rôle. Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici.",
+    "shared": "[Mémoire globale, partagée par tous les agents]",
+    "own": "[Ta mémoire]",
+    "empty": "(vide)",
+    "more": "… {{count}} autres souvenirs non chargés : cherche-les avec search_memory.",
+    "type": {
+      "permanent": "permanent",
+      "mentioned": "mentionné",
+      "inferred": "déduit",
+      "temporary": "temporaire"
+    },
+    "confidence": {
+      "sure": "déduit, sûr",
+      "likely": "déduit, probable",
+      "guess": "déduit, hypothèse"
+    },
+    "until": "jusqu’au {{date}}"
   }
 }

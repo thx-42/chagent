@@ -197,6 +197,13 @@
       "when": 1796468071178,
       "tag": "0027_calendar_entry",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1796471321639,
+      "tag": "0028_memory",
+      "breakpoints": true
     }
   ]
 }

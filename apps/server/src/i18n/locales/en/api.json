@@ -33,6 +33,9 @@
     "sensorNotTestable": "This sensor cannot be tested: only mailbox and CalDAV calendar sensors have a connection test.",
     "webhookUnauthorized": "Access denied.",
     "webhookTooLarge": "The content is longer than 100,000 characters. Send a shorter one.",
-    "agendaRange": "Pick a valid period: a start before the end, two months at most."
+    "agendaRange": "Pick a valid period: a start before the end, two months at most.",
+    "memoryNotFound": "This memory no longer exists. Reload the page.",
+    "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
+    "memoryOwner": "Pick an agent of this workspace, or the shared memory."
   }
 }

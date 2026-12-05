@@ -26,6 +26,7 @@ import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BirthPage } from "./birth/birth-page.tsx";
 import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
+import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
@@ -67,6 +68,13 @@ function AgentTalksRoute() {
   const { thread } = agentTalksRoute.useSearch();
   if (workspaceId === undefined) return null;
   return <AgentTalksPage workspaceId={workspaceId} thread={thread} />;
+}
+
+function LibraryRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  const { tab } = libraryRoute.useSearch();
+  if (workspaceId === undefined) return null;
+  return <LibraryPage workspaceId={workspaceId} tab={tab ?? "notes"} />;
 }
 
 function AgendaRoute() {
@@ -140,6 +148,13 @@ const agentTalksRoute = createRoute({
   path: "/w/$workspaceId/agent-talks",
   validateSearch: (search) => agentTalksSearchSchema.parse(search),
   component: AgentTalksRoute,
+});
+
+const libraryRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/library",
+  validateSearch: (search) => librarySearchSchema.parse(search),
+  component: LibraryRoute,
 });
 
 const agendaRoute = createRoute({
@@ -242,6 +257,7 @@ const routeTree = rootRoute.addChildren([
     agentTalksRoute,
     orgRoute,
     agendaRoute,
+    libraryRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,

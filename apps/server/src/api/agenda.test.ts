@@ -104,10 +104,10 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
   const { items } = agendaSchema.parse(await response.json());
   const count = (kind: string) =>
     items.filter((entry) => entry.kind === kind).length;
-  // One routine per full hour in the range, whatever time the test runs at.
+  // One routine per full hour after the schedule was set, whatever the time.
   const hours =
     Math.floor(Date.parse(to) / 3_600_000) -
-    Math.floor(Date.parse(from) / 3_600_000);
+    Math.floor(now.getTime() / 3_600_000);
   expect(count("routine")).toBe(hours);
   const beats = items
     .filter((entry) => entry.kind === "heartbeat")

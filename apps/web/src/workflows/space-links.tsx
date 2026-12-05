@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 /** Pixel icons, 12×12, as in the mockup. */
 const icons = {
+  library: "M1 2h4v1h2V2h4v8H7v1H5v-1H1z M2 3v6h3v1h1V4H5V3z M7 4v5h3V3H7z",
   agenda: "M1 2h10v9H1z M2 4v6h8V4z M3 0h1v3H3z M8 0h1v3H8z M3 5h2v2H3z",
   workflows: "M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z",
   agentTalks: "M1 2h6v4H3l-2 2z M5 7h6v4l-2-2H5z",
@@ -11,6 +12,7 @@ const icons = {
 
 const spaces = [
   { key: "agenda", to: "/w/$workspaceId/agenda" },
+  { key: "library", to: "/w/$workspaceId/library" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
   { key: "agentTalks", to: "/w/$workspaceId/agent-talks" },
   { key: "org", to: "/w/$workspaceId/org" },

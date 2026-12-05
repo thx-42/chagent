@@ -94,7 +94,8 @@
     "workflows": "Workflows",
     "agentTalks": "Between agents",
     "org": "Org chart",
-    "agenda": "Agenda"
+    "agenda": "Agenda",
+    "library": "Library"
   },
   "unnamed": "untitled",
   "entries": {
@@ -210,6 +211,55 @@
       "failed": "failed",
       "interrupted": "interrupted",
       "waiting": "waiting"
+    }
+  },
+  "memory": {
+    "scopes": "Memories",
+    "shared": "Shared memory",
+    "sharedHint": "Read by every agent",
+    "agents": "Agents",
+    "of": "{{name}}’s memory",
+    "add": "+ Add a memory",
+    "budget": "In the prompt: {{used}} / {{budget}} tokens",
+    "type": "Type",
+    "allTypes": "All types",
+    "empty": "No memory.",
+    "text": "Memory",
+    "confidence": "Confidence",
+    "expires": "Expires on",
+    "save": "Save",
+    "cancel": "Cancel",
+    "pinned": "Pinned",
+    "injected": "In the prompt",
+    "notInjected": "Searched on demand",
+    "expiresOn": "Expires on {{date}}",
+    "expired": "Expired on {{date}}",
+    "source": "Open the conversation",
+    "manual": "Added by hand",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "edit": "Edit",
+    "forget": "Forget",
+    "preview": "What does the agent see?",
+    "previewAgent": "Agent",
+    "types": {
+      "permanent": "Permanent",
+      "mentioned": "Mentioned",
+      "inferred": "Deduced",
+      "temporary": "Temporary"
+    },
+    "confidences": {
+      "sure": "Confidence: sure",
+      "likely": "Confidence: likely",
+      "guess": "Confidence: guess"
+    }
+  },
+  "library": {
+    "title": "Library",
+    "tabsLabel": "Library content",
+    "tabs": {
+      "notes": "Notes",
+      "memory": "Memory"
     }
   }
 }

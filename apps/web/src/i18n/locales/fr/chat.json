@@ -177,7 +177,13 @@
     "editFile": "Modification de fichier",
     "python": "Python",
     "lsp": "Analyse du code",
-    "delegate": "Délègue à {{target}}"
+    "delegate": "Délègue à {{target}}",
+    "memory": {
+      "added": "Mémoire ajoutée : {{text}}",
+      "updated": "Mémoire modifiée : {{text}}",
+      "forgotten": "Mémoire oubliée : {{text}}",
+      "searched": "Cherche dans la mémoire : {{text}}"
+    }
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

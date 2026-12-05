@@ -72,7 +72,22 @@ function target(call: Call): string {
   return subscription ? label : title;
 }
 
+/** What the agent did to its memory, said in one line (D-092). */
+const memoryLines = {
+  remember: "chat:tool.memory.added",
+  update_memory: "chat:tool.memory.updated",
+  forget_memory: "chat:tool.memory.forgotten",
+  search_memory: "chat:tool.memory.searched",
+} as const;
+
+const isMemory = (name: string): name is keyof typeof memoryLines =>
+  Object.hasOwn(memoryLines, name);
+
 export function toolView(call: Call): ToolView {
+  if (isMemory(call.toolName)) {
+    const name = i18n.t(memoryLines[call.toolName], { text: call.summary });
+    return { name, sentence: true };
+  }
   if (call.toolName === delegateToolName) {
     const name = i18n.t("chat:tool.delegate", { target: target(call) });
     return { name, sentence: true };

@@ -33,6 +33,9 @@
     "sensorNotTestable": "Ce capteur ne se teste pas : seuls les capteurs de boîte mail et d’agenda CalDAV ont un test de connexion.",
     "webhookUnauthorized": "Accès refusé.",
     "webhookTooLarge": "Le contenu envoyé dépasse 100 000 caractères. Envoyez un contenu plus court.",
-    "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus."
+    "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus.",
+    "memoryNotFound": "Ce souvenir n’existe plus. Rechargez la page.",
+    "memoryNeedsExpiry": "Choisissez une date d’expiration pour un souvenir temporaire.",
+    "memoryOwner": "Choisissez un agent de ce workspace, ou la mémoire globale."
   }
 }

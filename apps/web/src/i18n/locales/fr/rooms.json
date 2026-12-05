@@ -94,7 +94,8 @@
     "workflows": "Workflows",
     "agentTalks": "Entre agents",
     "org": "Organigramme",
-    "agenda": "Agenda"
+    "agenda": "Agenda",
+    "library": "Bibliothèque"
   },
   "unnamed": "sans nom",
   "entries": {
@@ -210,6 +211,55 @@
       "failed": "échec",
       "interrupted": "interrompu",
       "waiting": "en attente"
+    }
+  },
+  "memory": {
+    "scopes": "Mémoires",
+    "shared": "Mémoire globale",
+    "sharedHint": "Partagée par tous les agents",
+    "agents": "Agents",
+    "of": "Mémoire de {{name}}",
+    "add": "+ Ajouter un souvenir",
+    "budget": "Injectée dans le prompt : {{used}} / {{budget}} tokens",
+    "type": "Type",
+    "allTypes": "Tous les types",
+    "empty": "Aucun souvenir.",
+    "text": "Souvenir",
+    "confidence": "Confiance",
+    "expires": "Expire le",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "pinned": "Épinglé",
+    "injected": "Injecté",
+    "notInjected": "Cherché à la demande",
+    "expiresOn": "Expire le {{date}}",
+    "expired": "Expiré le {{date}}",
+    "source": "Voir la conversation",
+    "manual": "Ajout manuel",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "edit": "Modifier",
+    "forget": "Oublier",
+    "preview": "Que voit l’agent ?",
+    "previewAgent": "Agent",
+    "types": {
+      "permanent": "Permanent",
+      "mentioned": "Mentionné",
+      "inferred": "Déduit",
+      "temporary": "Temporaire"
+    },
+    "confidences": {
+      "sure": "Confiance : sûr",
+      "likely": "Confiance : probable",
+      "guess": "Confiance : hypothèse"
+    }
+  },
+  "library": {
+    "title": "Bibliothèque",
+    "tabsLabel": "Contenu de la bibliothèque",
+    "tabs": {
+      "notes": "Notes",
+      "memory": "Mémoire"
     }
   }
 }

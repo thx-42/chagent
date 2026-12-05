@@ -1,6 +1,7 @@
 import type { AgentFile } from "@chagent/shared";
 import { rosterNote } from "../agents/roster.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { interruptedNote } from "./cli-prompt.ts";
 import type { ExecuteDeps, Job, RunMcp } from "./execute.ts";
@@ -21,6 +22,7 @@ export async function cliBase(
     instructionNote: [
       unreachableNote(mcp.unreachable, locale),
       await rosterNote(deps.db, job, locale),
+      memoryBlock(deps.db, job, locale),
     ]
       .filter(Boolean)
       .join("\n"),

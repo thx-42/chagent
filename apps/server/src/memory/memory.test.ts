@@ -1,0 +1,174 @@
+// What agents remember: written by tools, injected within a budget (D-092).
+import {
+  createAgentResponseSchema,
+  dmResponseSchema,
+  type SaveMemory,
+} from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import { afterEach, expect, test } from "vitest";
+import { createSignedInApp } from "../api/testing.ts";
+import { member, memory } from "../db/schema.ts";
+import { workspaceWithMoka } from "../proactive/testing.ts";
+import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import { memoryBlock } from "./memory-note.ts";
+import { addMemory } from "./memory-store.ts";
+
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+afterEach(() => server.cleanup());
+
+async function talkingWithMoka() {
+  const script = { current: sequenceModel([{ text: "Salut." }]) };
+  server = await createSignedInApp({
+    modelFactory: () => script.current.model,
+  });
+  const { ws, humanId, agentId } = await workspaceWithMoka(server);
+  const mokaId =
+    server.db
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.agentId, agentId))
+      .get()?.id ?? "";
+  const dm = dmResponseSchema.parse(
+    await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const say = async (bodyMd: string, steps: ScriptedStep[]) => {
+    script.current = sequenceModel(steps);
+    await server.browser.post(`/api/threads/${dm.threadId}/messages`, {
+      bodyMd,
+    });
+    await server.runs.idle();
+    return script.current.prompts;
+  };
+  return { ws, humanId, mokaId, say, dm };
+}
+
+const stored = () => server.db.select().from(memory).all();
+
+test("Moka remembers, is told again later, corrects, then forgets", async () => {
+  const { say, mokaId } = await talkingWithMoka();
+  await say("Retiens que je préfère les réponses courtes.", [
+    {
+      tool: {
+        name: "remember",
+        input: {
+          text: "Teo préfère les réponses courtes.",
+          scope: "shared",
+          type: "permanent",
+        },
+      },
+    },
+    { text: "C'est noté." },
+  ]);
+  const [row] = stored();
+  expect(row).toMatchObject({
+    ownerMemberId: null,
+    type: "permanent",
+    authorMemberId: mokaId,
+  });
+  expect(row?.sourceMessageId).toBeTruthy();
+  const later = await say("Bonjour", [{ text: "Salut." }]);
+  expect(later[0]).toContain("Teo préfère les réponses courtes.");
+  await say("En fait, détaillées.", [
+    {
+      tool: {
+        name: "update_memory",
+        input: { id: row?.id, text: "Teo préfère les réponses détaillées." },
+      },
+    },
+    { text: "Corrigé." },
+  ]);
+  expect(stored()[0]?.text).toBe("Teo préfère les réponses détaillées.");
+  const asked = await say("Oublie ça.", [
+    { tool: { name: "forget_memory", input: { id: row?.id } } },
+    { text: "Oublié." },
+  ]);
+  expect(stored()).toEqual([]);
+  expect(asked[1]).toContain("Souvenir oublié");
+});
+
+test("what does not fit the budget stays searchable; others' memory is out of reach", async () => {
+  const { ws, humanId, mokaId, say } = await talkingWithMoka();
+  const data = (text: string, extra: Partial<SaveMemory> = {}): SaveMemory => ({
+    ownerMemberId: null,
+    type: "mentioned",
+    confidence: null,
+    pinned: false,
+    text,
+    expiresAt: null,
+    ...extra,
+  });
+  const where = { workspaceId: ws, authorMemberId: humanId };
+  addMemory(
+    server.db,
+    where,
+    data(`Teo est allergique aux arachides. ${"y".repeat(400)}`),
+    new Date("2026-01-01"),
+  );
+  for (let index = 0; index < 30; index += 1) {
+    addMemory(server.db, where, data(`Note ${index} ${"x".repeat(400)}`));
+  }
+  addMemory(
+    server.db,
+    where,
+    data("Vol pour Bangkok.", {
+      type: "temporary",
+      expiresAt: "2020-01-01T00:00:00.000Z",
+    }),
+  );
+  const block = memoryBlock(
+    server.db,
+    { workspaceId: ws, agentMemberId: mokaId },
+    "fr",
+  );
+  expect(block).not.toContain("arachides");
+  expect(block).not.toContain("Bangkok");
+  expect(block).toMatch(/autres souvenirs non chargés/);
+  const prompts = await say("Suis-je allergique ?", [
+    { tool: { name: "search_memory", input: { query: "arachides" } } },
+    { text: "Oui." },
+  ]);
+  expect(prompts[1]).toContain("Teo est allergique aux arachides.");
+});
+
+test("one agent never touches another's memory", async () => {
+  const { ws, humanId, say } = await talkingWithMoka();
+  const pixel = createAgentResponseSchema.parse(
+    await (
+      await server.browser.post(`/api/workspaces/${ws}/agents`, {
+        handle: "pixel",
+        name: "Pixel",
+        description: "",
+        appearance: { hue: 30, pattern: "solid" },
+        provider: "deepseek",
+        model: "deepseek-chat",
+        body: "Tu es Pixel.",
+      })
+    ).json(),
+  ).id;
+  await server.runs.idle();
+  const pixelMember =
+    server.db
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.agentId, pixel))
+      .get()?.id ?? "";
+  const theirs = addMemory(
+    server.db,
+    { workspaceId: ws, authorMemberId: humanId },
+    {
+      ownerMemberId: pixelMember,
+      type: "permanent",
+      confidence: null,
+      pinned: false,
+      text: "Pixel aime le bleu.",
+      expiresAt: null,
+    },
+  );
+  const prompts = await say("Oublie ce que sait Pixel.", [
+    { tool: { name: "forget_memory", input: { id: theirs.id } } },
+    { text: "Je ne peux pas." },
+  ]);
+  expect(prompts[0]).not.toContain("Pixel aime le bleu.");
+  expect(prompts[1]).toContain("appartient à un autre agent");
+  expect(stored()).toHaveLength(1);
+});

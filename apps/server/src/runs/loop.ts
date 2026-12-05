@@ -3,6 +3,7 @@ import type { ModelMessage, ToolResultPart } from "ai";
 import { rosterNote } from "../agents/roster.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import {
@@ -153,6 +154,7 @@ export async function runLoop(
   const skills = await workspaceSkills({ ...deps, ...job });
   const locale = workspaceLocale(deps.db, job.workspaceId);
   const roster = await rosterNote(deps.db, job, locale);
+  const memories = memoryBlock(deps.db, job, locale);
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
@@ -179,7 +181,11 @@ export async function runLoop(
       steps,
       skills,
       extras,
-      note: [unreachableNote(prepared.mcp.unreachable, locale), roster]
+      note: [
+        unreachableNote(prepared.mcp.unreachable, locale),
+        roster,
+        memories,
+      ]
         .filter(Boolean)
         .join("\n"),
     });
