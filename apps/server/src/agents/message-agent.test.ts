@@ -1,5 +1,9 @@
 // Agents know each other and talk through message_agent (D-082).
-import { createAgentResponseSchema, dmResponseSchema } from "@chagent/shared";
+import {
+  agentTalksSchema,
+  createAgentResponseSchema,
+  dmResponseSchema,
+} from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
@@ -80,4 +84,34 @@ test("an agent cannot write to itself", async () => {
   ]);
   expect(script.prompts[1]).toContain("toi-même");
   expect(maxExchanges).toBe(10);
+});
+
+test("a human reads the agents' exchange and steps in", async () => {
+  const { ws } = await withArchi([
+    {
+      tool: { name: "message_agent", input: { to: "archi", text: "Disque ?" } },
+    },
+    { text: "91 %." },
+    { text: "Archi dit 91 %." },
+    { text: "Bien reçu, Teo." },
+  ]);
+  const { talks } = agentTalksSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${ws}/agent-talks`)
+    ).json(),
+  );
+  expect(talks).toHaveLength(1);
+  const [talk] = talks;
+  expect(talk?.agents.map((entry) => entry.handle).sort()).toEqual([
+    "archi",
+    "moka",
+  ]);
+  expect(talk?.exchanges).toBe(2);
+  const path = `/api/threads/${talk?.threadId}/messages`;
+  expect((await server.browser.get(path)).status).toBe(200);
+  await server.browser.post(path, { bodyMd: "Archi, garde un œil dessus." });
+  await server.runs.idle();
+  // Archi answered the human; the count starts again after them.
+  expect(bodies(talk?.threadId ?? "").at(-1)).toBe("Bien reçu, Teo.");
+  expect(exchangesInRow(server.db, talk?.threadId ?? "")).toBe(1);
 });

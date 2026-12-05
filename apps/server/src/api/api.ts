@@ -9,6 +9,7 @@ import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
+import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
 import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
@@ -63,6 +64,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", roomRoutes(db, runs))
     .route("/", uiActionRoutes(db, runs))
     .route("/", workflowRoutes(db, deps.workflows))
+    .route("/", agentTalkRoutes(db))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))

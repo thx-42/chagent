@@ -914,3 +914,22 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Règle** : une migration qui recrée une table référencée par une clé étrangère est refusée ;
   on ajoute une colonne (`ALTER TABLE … ADD`) ou une table à la place. Relire chaque `.sql`
   généré avant de le commiter.
+
+## D-085 · Le chef et ses subordonnés : changements journalisés, retrait au lieu d'effacement (2026-12-05, tranche 5)
+
+- **Outils** : `create_agent`, `update_agent`, `retire_agent`, offerts au seul agent qui a
+  `manage_reports`. Cible : un agent dont la chaîne `reports_to` mène au chef ; jamais le chef
+  lui-même ni son propre chef.
+- **Pouvoir inclus** : un agent créé ou modifié par un chef ne reçoit **aucun** champ de la zone
+  de pouvoir (ordinateur, accès, MCP, délégués, heartbeat, `manage_reports`) ; il rend compte au
+  chef et prend son fournisseur et son modèle. Le chef ne change que le nom, la description, la
+  consigne (le corps du `.md`) et l'apparence. Un humain accorde le reste dans la fiche.
+  L'inclusion est donc garantie par construction, sans comparaison de zones.
+- **Journal** : table `agent_change` (chef, type, agent, `.md` avant et après, état
+  `pending` / `applied` / `declined` / `undone`). Si `manage_reports.approve.<type>` est vrai
+  (par défaut), le changement attend un humain : l'agent proposé apparaît en pointillés dans
+  l'organigramme. Sinon il s'applique tout de suite. Tout changement appliqué s'annule
+  (« Annuler ») : on remet le `.md` d'avant, ou on retire l'agent créé.
+- **Retirer plutôt qu'effacer** : un agent a écrit des messages qui doivent rester lisibles ;
+  « supprimer » le **retire** (`agent.retired_at`) : il ne répond plus, ne figure plus dans les
+  listes ni dans l'organigramme, et revient si l'on annule. Colonne ajoutée (D-084).
