@@ -48,7 +48,13 @@ function workflowOf(db: Database, workflowRunId: string) {
  */
 function workThread(
   db: Database,
-  input: { agentMemberId: string; by: string; title: string; runId: string },
+  input: {
+    agentMemberId: string;
+    by: string;
+    title: string;
+    runId: string;
+    toolsOff: boolean;
+  },
 ) {
   const people = db
     .select({ id: member.id, userId: member.userId, agentId: member.agentId })
@@ -69,6 +75,7 @@ function workThread(
       title: input.title,
       createdByMemberId: human.id,
       workflowRunId: input.runId,
+      toolsOff: input.toolsOff,
       createdAt: new Date(),
     })
     .run();
@@ -109,6 +116,7 @@ export async function runAgentNode(
     by: flow.by,
     title: flow.name,
     runId: node.workflowRunId,
+    toolsOff: !config.withTools,
   });
   db.insert(message)
     .values({

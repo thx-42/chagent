@@ -985,3 +985,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   dans le serveur ; un redémarrage interrompt l'exécution comme toute autre étape. Une attente
   durable (au-delà d'un redémarrage) passerait par le planificateur ; pas utile tant que les
   workflows restent courts.
+
+## D-090 · Nœud agent « sans ses outils » (2026-12-05, tranche 5)
+
+- Décocher « Avec ses outils » marque le fil caché du nœud (`thread.tools_off`, colonne ajoutée,
+  D-084) : quel que soit le moteur (clé d'API, abonnement Claude, ChatGPT), le run n'est offert
+  **aucun** outil, ni ordinateur, ni MCP, ni carte, ni question. L'agent lit l'entrée et répond.
+  Utile pour juger un rapport sans risque d'action.

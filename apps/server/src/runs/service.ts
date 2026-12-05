@@ -6,9 +6,10 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
-import type { ExecuteDeps, Peers } from "./execute.ts";
+import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
+import type { Peers } from "./peers.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
 import {

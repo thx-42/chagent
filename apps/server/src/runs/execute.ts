@@ -22,7 +22,9 @@ import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import type { ModelFactory } from "./model.ts";
+import type { Peers } from "./peers.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
+import { toolsOffIn } from "./tools-off.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
@@ -49,13 +51,6 @@ export type ExecuteDeps = {
   notify(workspaceId: string): void;
   /** How an agent's message reaches another agent (D-082). */
   peers?: Peers | undefined;
-};
-
-export type Peers = {
-  /** Runs the agent in the thread; resolves with the run's id once it stopped. */
-  work(threadId: string, agentMemberId: string): Promise<string>;
-  /** Whether a run is going on in the thread. */
-  busy(threadId: string): boolean;
 };
 
 const flushMs = 80;
@@ -266,6 +261,7 @@ export async function streamStep(
       computersOnline: deps.computers !== undefined,
       locale: workspaceLocale(deps.db, job.workspaceId),
       mcp: prepared.mcp.offered,
+      toolsOff: toolsOffIn(deps.db, job.threadId),
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(prepared.model, prompt, tools, signal, reasoning);

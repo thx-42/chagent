@@ -9,8 +9,8 @@ import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
-import type { Peers } from "../runs/execute.ts";
 import { runOutcome } from "../runs/outcome.ts";
+import type { Peers } from "../runs/peers.ts";
 
 /** Messages between agents in a row, without a human, before it stops. */
 export const maxExchanges = 10;

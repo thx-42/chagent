@@ -8,6 +8,7 @@ import type { CliTurn } from "./bridge.ts";
 import { cliBase } from "./cli-base.ts";
 import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
+import { cliToolSpecs } from "./cli-specs.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
 import { journalHooks, runCodexTurn } from "./codex-turn.ts";
 import { effortFor } from "./effort.ts";
@@ -19,7 +20,7 @@ import {
 } from "./execute.ts";
 import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
-import { cliToolSpecs } from "./tools.ts";
+import { toolsOffIn } from "./tools-off.ts";
 
 export const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
 
@@ -50,6 +51,7 @@ async function openThread(
     computersOnline: deps.computers !== undefined,
     locale: workspaceLocale(deps.db, job.workspaceId),
     mcp: mcp.offered,
+    toolsOff: toolsOffIn(deps.db, job.threadId),
   });
   // A thread keeps what it was opened with: "direct" replaces the sessions
   // opened while Codex's own tools were still offered (D-055).

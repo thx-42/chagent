@@ -41,7 +41,7 @@ import {
 } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
-import { findToolsName, mcpSpecs, zodShape } from "./mcp-specs.ts";
+import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
 
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
@@ -170,6 +170,8 @@ export type ToolsOf = {
   locale: Locale;
   /** The tools of the agent's MCP servers that it may be offered. */
   mcp?: McpRunTool[] | undefined;
+  /** A workflow node without its tools gets none at all (D-090). */
+  toolsOff?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -178,7 +180,9 @@ export function toolsFor({
   computersOnline,
   locale,
   mcp = [],
+  toolsOff,
 }: ToolsOf): Record<string, ToolSpec> {
+  if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
   return {
     ...toolsByLocale[locale],
@@ -187,28 +191,6 @@ export function toolsFor({
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
   };
-}
-
-function asJsonSchema(spec: ToolSpec): unknown {
-  return spec.inputSchema instanceof z.ZodType
-    ? z.toJSONSchema(spec.inputSchema)
-    : spec.inputSchema.jsonSchema;
-}
-
-/** The properties of a tool's input, as the Claude SDK declares them. */
-export function shapeOf(spec: ToolSpec): Record<string, z.ZodType> {
-  const schema = spec.inputSchema;
-  if (schema instanceof z.ZodObject) return schema.shape;
-  return schema instanceof z.ZodType ? {} : zodShape(schema.jsonSchema);
-}
-
-/** The same tools, as JSON Schema for a subscription CLI (D-040, D-041). */
-export function cliToolSpecs(of: ToolsOf) {
-  return Object.entries(toolsFor(of)).map(([name, spec]) => ({
-    name,
-    description: spec.description,
-    inputSchema: asJsonSchema(spec),
-  }));
 }
 
 /** Tools whose call only becomes a card under the message. */

@@ -110,6 +110,8 @@ export const thread = sqliteTable("thread", {
   workflowRunId: text("workflow_run_id"),
   /** An agent's own hidden thread, where its heartbeat runs (D-087). */
   hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+  /** A workflow's agent node unticked « with its tools »: it only answers. */
+  toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
 });
 

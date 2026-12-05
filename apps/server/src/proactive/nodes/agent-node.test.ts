@@ -13,23 +13,26 @@ import { runAgentNode } from "./agent-node.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
-const graph = workflowGraphSchema.parse({
-  nodes: [
-    { id: "start", type: "manual", config: {} },
-    {
-      id: "review",
-      type: "agent",
-      config: {
-        agent: "moka",
-        input: "Disque / : {{ start.by }}",
-        instructions: "Préviens au-delà de 85 %.",
+const graphWith = (withTools: boolean) =>
+  workflowGraphSchema.parse({
+    nodes: [
+      { id: "start", type: "manual", config: {} },
+      {
+        id: "review",
+        type: "agent",
+        config: {
+          agent: "moka",
+          input: "Disque / : {{ start.by }}",
+          instructions: "Préviens au-delà de 85 %.",
+          withTools,
+        },
       },
-    },
-  ],
-  edges: [{ from: "start", to: "review" }],
-});
+    ],
+    edges: [{ from: "start", to: "review" }],
+  });
 
-async function setUp(reply: string) {
+async function setUp(reply: string, withTools = true) {
+  const graph = graphWith(withTools);
   let script = sequenceModel([{ text: "Salut." }]);
   server = await createSignedInApp({ modelFactory: () => script.model });
   const { ws, humanId } = await workspaceWithMoka(server);
@@ -72,7 +75,8 @@ async function setUp(reply: string) {
     .from(workflowStep)
     .where(eq(workflowStep.nodeId, "review"))
     .get();
-  return { result, prompt: script.prompts[0] ?? "", sidebar, step };
+  const tools = script.model.doStreamCalls[0]?.tools ?? [];
+  return { result, prompt: script.prompts[0] ?? "", sidebar, step, tools };
 }
 
 test("the agent reads the input and its instructions, out of sight", async () => {
@@ -92,4 +96,13 @@ test("the agent reads the input and its instructions, out of sight", async () =>
 test("NOTHING stops the branch", async () => {
   const quiet = await setUp("NOTHING");
   expect(quiet.step?.status).toBe("skipped");
+});
+
+test("unticked « with its tools », the agent only answers", async () => {
+  const { tools: offered } = await setUp("Tout va bien.");
+  expect(offered.length).toBeGreaterThan(0);
+  await server.cleanup();
+  const { tools, step } = await setUp("Tout va bien.", false);
+  expect(tools).toEqual([]);
+  expect(step?.output).toMatchObject({ reply: "Tout va bien." });
 });
