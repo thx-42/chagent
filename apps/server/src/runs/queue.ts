@@ -89,6 +89,13 @@ async function stop(current: Active | undefined): Promise<void> {
   await current?.done;
 }
 
+/** Resolves once nothing is running. */
+async function allStopped(active: Map<string, Active>): Promise<void> {
+  while (active.size > 0) {
+    await Promise.all([...active.values()].map((entry) => entry.done));
+  }
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
@@ -151,16 +158,13 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     respond,
     resume,
     runningIn: (threadId: string) => active.get(threadId)?.job.runId,
+    /** Resolves once the thread's current run stopped. */
+    stopped: async (threadId: string) => active.get(threadId)?.done,
     async cancel(threadId: string, runId: string): Promise<void> {
       if (active.get(threadId)?.job.runId !== runId) return;
       followUps.delete(threadId);
       await stop(active.get(threadId));
     },
-    /** Resolves once nothing is running. */
-    async idle(): Promise<void> {
-      while (active.size > 0) {
-        await Promise.all([...active.values()].map((entry) => entry.done));
-      }
-    },
+    idle: () => allStopped(active),
   };
 }

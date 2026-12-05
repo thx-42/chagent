@@ -1,0 +1,1 @@
+ALTER TABLE `thread` ADD `workflow_run_id` text;

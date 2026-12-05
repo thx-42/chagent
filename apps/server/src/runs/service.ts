@@ -145,6 +145,12 @@ export function createRunService(deps: RunServiceDeps) {
       signals.notify(await skipQuestion(deps.db, input, queue.resume));
     },
     idle: queue.idle,
+    /** A workflow's agent node: the run, once it stopped (D-081). */
+    async work(threadId: string, agentMemberId: string): Promise<string> {
+      const runId = queue.start(threadId, agentMemberId);
+      await queue.stopped(threadId);
+      return runId;
+    },
     stopThread: (threadId: string) =>
       stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),

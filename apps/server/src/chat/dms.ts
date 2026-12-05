@@ -1,5 +1,5 @@
 import type { Dm, DmResponse, DmThread } from "@chagent/shared";
-import { and, asc, count, eq, gt, ne } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";
@@ -134,25 +134,28 @@ function threadSummaries(
   channelId: string,
   userMemberId: string,
 ): DmThread[] {
-  return db
-    .select({
-      id: thread.id,
-      title: thread.title,
-      main: thread.isMain,
-      temporary: thread.temporary,
-    })
-    .from(thread)
-    .where(eq(thread.channelId, channelId))
-    .orderBy(asc(thread.createdAt), asc(thread.id))
-    .all()
-    .map((row) => ({
-      id: row.id,
-      title: row.title,
-      main: row.main,
-      ...(row.temporary && { temporary: true }),
-      // A temporary thread never calls anyone back to it.
-      unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
-    }));
+  return (
+    db
+      .select({
+        id: thread.id,
+        title: thread.title,
+        main: thread.isMain,
+        temporary: thread.temporary,
+      })
+      .from(thread)
+      // A workflow's agent works in hidden threads, opened from its runs.
+      .where(and(eq(thread.channelId, channelId), isNull(thread.workflowRunId)))
+      .orderBy(asc(thread.createdAt), asc(thread.id))
+      .all()
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        main: row.main,
+        ...(row.temporary && { temporary: true }),
+        // A temporary thread never calls anyone back to it.
+        unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
+      }))
+  );
 }
 
 export function listDms(db: Database, userId: string): Dm[] {

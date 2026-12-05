@@ -104,6 +104,8 @@ export const thread = sqliteTable("thread", {
   temporary: integer("temporary", { mode: "boolean" }).notNull().default(false),
   /** When the reader of a temporary thread last said they were there. */
   seenAt: integer("seen_at", { mode: "timestamp_ms" }),
+  /** Set on the hidden thread where an agent node of a workflow works. */
+  workflowRunId: text("workflow_run_id"),
   createdAt: createdAt(),
 });
 

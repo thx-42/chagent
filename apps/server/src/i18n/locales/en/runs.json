@@ -35,7 +35,10 @@
     "nodeNoComputer": "@{{agent}} has no computer: give it one in its sheet, or hand this node to another agent.",
     "httpNodeFailed": "The HTTP request to {{url}} failed (network or 30 s timeout): check the address, then run the workflow again.",
     "ifBadPattern": "The condition's regular expression is invalid: fix it, then run the workflow again.",
-    "ifNotNumber": "The condition compares numbers, but one of the values is not one: fix it, then run the workflow again."
+    "ifNotNumber": "The condition compares numbers, but one of the values is not one: fix it, then run the workflow again.",
+    "nodeNoConversation": "The workflow must have been saved by a human for an agent to work in it: open it and save it.",
+    "nodeWaited": "@{{agent}} wanted to ask a question or for approval, which a workflow cannot wait for: give it full access or make the instructions clearer.",
+    "nodeRunFailed": "@{{agent}} could not answer: {{error}}"
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -84,7 +87,9 @@
       "noRoom": "{{node}}: no room with id {{value}}; list_workflows gives the rooms.",
       "noSensor": "{{node}}: no sensor with id {{value}}; list_workflows gives the sensors, and the human adds some in Settings › Sensors.",
       "notFound": "No workflow or draft with id {{id}}: list_workflows gives the ids.",
-      "drafted": "Draft {{id}} saved ({{nodes}} nodes, positions computed). Show it with propose_workflow and this id: it only runs once accepted."
+      "drafted": "Draft {{id}} saved ({{nodes}} nodes, positions computed). Show it with propose_workflow and this id: it only runs once accepted.",
+      "agentInput": "Workflow \"{{workflow}}\". Nobody reads this exchange: only your final answer goes on to the rest of the workflow.\n\nInstructions:\n{{instructions}}\n\nInput:\n{{input}}",
+      "maySkip": "If nothing is worth reporting, answer exactly {{nothing}}, alone: nothing will be sent."
     }
   },
   "tools": {

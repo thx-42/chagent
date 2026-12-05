@@ -28,14 +28,17 @@
     "codexStopped": "Codex s’est arrêté pendant le tour. Relancez-le.",
     "emptyAnswer": "Le modèle a rendu une réponse vide. Relancez un tour ou changez de modèle.",
     "modelFailed": "Le modèle n’a pas répondu : {{detail}}",
-    "quarantineFailed": "Le modèle de quarantaine n’a pas rendu une lecture valable : réessayez, ou choisissez un autre modèle pour cet agent.",
-    "nodeUnsupported": "Le nœud {{node}} n’est pas encore pris en charge : retirez-le ou remplacez-le.",
+    "quarantineFailed": "Le modèle de quarantaine n'a pas rendu une lecture valable : réessaie, ou choisis un autre modèle pour cet agent.",
+    "nodeUnsupported": "Le nœud {{node}} n'est pas encore pris en charge : retire-le ou remplace-le.",
     "nodeNoAgent": "Aucun agent @{{agent}} dans ce workspace : corrigez le nœud.",
     "nodeAsks": "@{{agent}} demande votre accord avant d’agir, ce qu’un workflow ne peut pas attendre : passez son accès en « accès complet » ou retirez ce nœud.",
     "nodeNoComputer": "@{{agent}} n’a pas d’ordinateur : donnez-lui-en un dans sa fiche, ou confiez ce nœud à un autre agent.",
     "httpNodeFailed": "La requête HTTP vers {{url}} a échoué (réseau ou délai de 30 s dépassé) : vérifiez l’adresse, puis relancez le workflow.",
     "ifBadPattern": "L’expression régulière de la condition est invalide : corrigez-la, puis relancez le workflow.",
-    "ifNotNumber": "La condition compare des nombres, mais l’une des valeurs n’en est pas un : corrigez-la, puis relancez le workflow."
+    "ifNotNumber": "La condition compare des nombres, mais l’une des valeurs n’en est pas un : corrigez-la, puis relancez le workflow.",
+    "nodeNoConversation": "Le workflow doit avoir été enregistré par un humain pour qu’un agent y travaille : ouvrez-le et enregistrez-le.",
+    "nodeWaited": "@{{agent}} a voulu poser une question ou demander un accord, ce qu’un workflow ne peut pas attendre : passez-le en accès complet ou précisez la consigne.",
+    "nodeRunFailed": "@{{agent}} n’a pas pu répondre : {{error}}"
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -84,7 +87,9 @@
       "noRoom": "{{node}} : aucun salon d’id {{value}} ; list_workflows donne les salons.",
       "noSensor": "{{node}} : aucun capteur d’id {{value}} ; list_workflows donne les capteurs, et l’humain en ajoute dans Réglages › Capteurs.",
       "notFound": "Aucun workflow ni brouillon d’id {{id}} : list_workflows donne les ids.",
-      "drafted": "Brouillon {{id}} enregistré ({{nodes}} nœuds, positions calculées). Montre-le avec propose_workflow et cet id : il ne tournera qu’une fois accepté."
+      "drafted": "Brouillon {{id}} enregistré ({{nodes}} nœuds, positions calculées). Montre-le avec propose_workflow et cet id : il ne tournera qu’une fois accepté.",
+      "agentInput": "Workflow « {{workflow}} ». Personne ne lit cet échange : seule ta réponse finale passe à la suite du workflow.\n\nConsigne :\n{{instructions}}\n\nEntrée :\n{{input}}",
+      "maySkip": "Si rien ne mérite d’être signalé, réponds exactement {{nothing}}, seul : rien ne sera envoyé."
     }
   },
   "tools": {
