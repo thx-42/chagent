@@ -1,0 +1,66 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test } from "vitest";
+import {
+  GoogleCalendarFields,
+  type GoogleValues,
+} from "./google-calendar-fields.tsx";
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+const values = (overrides: Partial<GoogleValues> = {}): GoogleValues => ({
+  user: "",
+  calendar: "",
+  clientId: "",
+  clientSecret: "",
+  ...overrides,
+});
+
+async function show(entries: GoogleValues): Promise<HTMLElement> {
+  const root = document.createElement("div");
+  await act(async () => {
+    createRoot(root).render(
+      <GoogleCalendarFields
+        values={entries}
+        saving={false}
+        onChange={() => undefined}
+      />,
+    );
+  });
+  return root;
+}
+
+function connectButton(root: HTMLElement): HTMLButtonElement {
+  const button = [...root.querySelectorAll("button")].find(
+    (entry) => entry.textContent === "Se connecter avec Google",
+  );
+  expect(button).toBeDefined();
+  return button as HTMLButtonElement;
+}
+
+test("shows the redirect address to paste in Google's console", async () => {
+  const root = await show(values());
+  const code = root.querySelector("code");
+  expect(code?.textContent).toBe(
+    `${window.location.origin}/api/google-calendar/callback`,
+  );
+  expect(code?.textContent).toMatch(/\/api\/google-calendar\/callback$/);
+});
+
+test("cannot connect without the OAuth client's id and secret", async () => {
+  const missingId = await show(
+    values({ user: "teo@gmail.com", clientSecret: "secret" }),
+  );
+  expect(connectButton(missingId).disabled).toBe(true);
+
+  const missingSecret = await show(
+    values({ user: "teo@gmail.com", clientId: "id" }),
+  );
+  expect(connectButton(missingSecret).disabled).toBe(true);
+
+  const complete = await show(
+    values({ user: "teo@gmail.com", clientId: "id", clientSecret: "secret" }),
+  );
+  expect(connectButton(complete).disabled).toBe(false);
+});

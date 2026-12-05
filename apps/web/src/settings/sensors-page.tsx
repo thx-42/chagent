@@ -1,6 +1,8 @@
 import type { SensorHook, SensorView } from "@chagent/shared";
+import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
@@ -12,6 +14,24 @@ import {
   useSensors,
   useTestSensor,
 } from "./sensors-queries.ts";
+
+/** What Google's return said. */
+function GoogleOutcome() {
+  const { t } = useTranslation("settings");
+  const { google } = useSearch({ from: "/app/settings" });
+  if (!google) return null;
+  return (
+    <p
+      role="status"
+      className={cn(
+        "rounded-sm border border-line p-3 text-sm",
+        google === "connected" ? "text-ok" : "text-danger",
+      )}
+    >
+      {t(`sensors.google.${google}`)}
+    </p>
+  );
+}
 
 function SensorRow({
   workspaceId,
@@ -52,6 +72,13 @@ function SensorRow({
           {t("sensors.remove")}
         </Button>
       </div>
+      {sensor.config.kind === "caldav" ? (
+        <small className="break-all text-xs text-muted">
+          {sensor.config.google
+            ? t("sensors.sources.google")
+            : sensor.config.url}
+        </small>
+      ) : null}
       <small className="text-xs text-muted">
         {sensor.kind === "webhook"
           ? t("sensors.hookUrl", {
@@ -143,6 +170,7 @@ function WorkspaceSensors({
         <CardTitle>{t("sensors.new")}</CardTitle>
         {hook ? <NewHook hook={hook} /> : null}
         <SensorForm
+          workspaceId={workspaceId}
           saving={save.isPending}
           onSave={(data) =>
             save.mutate(
@@ -167,6 +195,7 @@ export function SensorsPage() {
   const workspaces = me.data?.workspaces ?? [];
   return (
     <div className="flex flex-col gap-8">
+      <GoogleOutcome />
       {workspaces.map((workspace) => (
         <WorkspaceSensors
           key={workspace.id}

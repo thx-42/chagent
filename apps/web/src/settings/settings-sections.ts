@@ -28,6 +28,11 @@ export const meSearchSchema = z.object({
     .optional()
     .catch(undefined),
   server: z.string().max(64).optional().catch(undefined),
+  /** How connecting Google Calendar ended. */
+  google: z
+    .enum(["connected", "refused", "expired"])
+    .optional()
+    .catch(undefined),
 });
 
 /** Which page a section lives on: account, cat, providers, MCP… */

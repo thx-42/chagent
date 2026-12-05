@@ -251,7 +251,26 @@
     "password": "Mot de passe",
     "passwordHint": {
       "imap": "Pour Gmail : un mot de passe d’application (Compte Google › Sécurité).",
-      "caldav": "Pour Google Agenda : un mot de passe d’application."
+      "caldav": "Le mot de passe de ton serveur CalDAV. Pour Google Agenda, choisis « Google Agenda » ci-dessus."
+    },
+    "calendarSource": "Source du calendrier",
+    "sources": {
+      "caldav": "Serveur CalDAV",
+      "google": "Google Agenda"
+    },
+    "gmail": "Adresse Gmail",
+    "clientId": "Identifiant du client OAuth",
+    "clientSecret": "Secret du client OAuth",
+    "connectGoogle": "Se connecter avec Google",
+    "googleHelp": {
+      "create": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Google Calendar activée.",
+      "redirect": "Ajoute-y cette adresse de redirection autorisée :",
+      "finish": "Puis connecte-toi."
+    },
+    "google": {
+      "connected": "Google Agenda est connecté.",
+      "refused": "Google n’a pas donné l’accès : vérifie l’identifiant, le secret et l’adresse de redirection du client OAuth.",
+      "expired": "La connexion à Google a expiré : recommence."
     },
     "add": "Ajouter",
     "test": "Tester",

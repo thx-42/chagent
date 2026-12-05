@@ -1,4 +1,6 @@
 import {
+  type GoogleCalendarStart,
+  googleCalendarStartedSchema,
   type SaveSensor,
   sensorCreatedSchema,
   sensorsSchema,
@@ -37,6 +39,17 @@ export function useSaveSensor(workspaceId: string) {
         { method: input.id ? "PUT" : "POST", body: input.data },
       ),
     onSettled: refresh,
+  });
+}
+
+/** Starts Google's sign-in: the browser then goes to the returned URL. */
+export function useStartGoogleCalendar(workspaceId: string) {
+  return useMutation({
+    mutationFn: (input: GoogleCalendarStart) =>
+      api(`${base(workspaceId)}/google`, googleCalendarStartedSchema, {
+        method: "POST",
+        body: input,
+      }),
   });
 }
 

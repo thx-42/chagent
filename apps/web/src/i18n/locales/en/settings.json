@@ -250,7 +250,26 @@
     "password": "Password",
     "passwordHint": {
       "imap": "For Gmail: an app password (Google Account › Security).",
-      "caldav": "For Google Calendar: an app password."
+      "caldav": "Your CalDAV server’s password. For Google Calendar, pick “Google Calendar” above."
+    },
+    "calendarSource": "Calendar source",
+    "sources": {
+      "caldav": "CalDAV server",
+      "google": "Google Calendar"
+    },
+    "gmail": "Gmail address",
+    "clientId": "OAuth client ID",
+    "clientSecret": "OAuth client secret",
+    "connectGoogle": "Connect with Google",
+    "googleHelp": {
+      "create": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Google Calendar API enabled.",
+      "redirect": "Add this authorized redirect URI:",
+      "finish": "Then sign in."
+    },
+    "google": {
+      "connected": "Google Calendar is connected.",
+      "refused": "Google did not grant access: check the client ID, secret and redirect URI.",
+      "expired": "The Google connection expired: start again."
     },
     "add": "Add",
     "test": "Test",
