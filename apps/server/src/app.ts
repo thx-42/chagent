@@ -4,6 +4,7 @@ import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
 import { type ApiDeps, apiRoutes } from "./api/api.ts";
 import { errorHandler } from "./api/errors.ts";
+import { hookRoutes } from "./api/hooks.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
 import type { Setup } from "./auth/setup.ts";
@@ -55,8 +56,12 @@ export function createApp({
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
   mount?.(app);
-  // Mounted last: its session check applies to every remaining /api route.
-  if (api) app.route("/api", apiRoutes(api));
+  if (api) {
+    // Public: a webhook's bearer secret is its only credential.
+    app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
+    // Mounted last: its session check applies to every remaining /api route.
+    app.route("/api", apiRoutes(api));
+  }
   if (webDir) app.route("/", webRoutes(webDir));
   app.notFound((context) =>
     context.req.path.startsWith("/api/")

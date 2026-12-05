@@ -21,6 +21,7 @@ import {
   syncHeartbeats,
 } from "./proactive/agent-wakes.ts";
 import { createScheduler } from "./proactive/scheduler.ts";
+import { createSensorWatch } from "./proactive/sensor-watch.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
@@ -134,6 +135,7 @@ try {
       ),
     heartbeatOf: heartbeatReader(db, logger),
   }).start();
+  createSensorWatch({ db, vault, workflows, logger }).start();
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();

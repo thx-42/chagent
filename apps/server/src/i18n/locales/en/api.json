@@ -26,6 +26,12 @@
     "fileTooLarge": "The file is larger than 20 MB. Send a smaller one.",
     "hierarchyUnknown": "No member @{{handle}} in this workspace: pick a human or an agent who belongs to it.",
     "hierarchyLoop": "@{{handle}} already reports, directly or not, to this agent: pick another chief to avoid a loop.",
-    "hierarchyNotHuman": "The direct line must lead to a human: @{{handle}} is not one."
+    "hierarchyNotHuman": "The direct line must lead to a human: @{{handle}} is not one.",
+    "sensorNotFound": "This sensor is gone from this workspace. Reload the page.",
+    "sensorPasswordRequired": "Enter the mailbox password to save this sensor.",
+    "sensorKindChanged": "A sensor cannot change kind. Delete it, then create a new one.",
+    "sensorNotImap": "This sensor is not a mailbox. The test only applies to IMAP sensors.",
+    "webhookUnauthorized": "Access denied.",
+    "webhookTooLarge": "The content is longer than 100,000 characters. Send a shorter one."
   }
 }

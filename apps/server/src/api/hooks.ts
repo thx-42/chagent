@@ -1,0 +1,108 @@
+import { timingSafeEqual } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { type Context, Hono } from "hono";
+import type { Logger } from "pino";
+import type { Database } from "../db/database.ts";
+import { sensor } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { maxExternalChars } from "../proactive/quarantine.ts";
+import { sensorListeners } from "../proactive/sensor-listeners.ts";
+import type { WorkflowService } from "../proactive/workflows.ts";
+import type { createVault } from "../vault/vault.ts";
+
+type Vault = ReturnType<typeof createVault>;
+
+/** The `Bearer` value, or nothing at all. */
+function bearer(context: Context): string | undefined {
+  const header = context.req.header("authorization");
+  const match = header ? /^Bearer (.+)$/i.exec(header) : null;
+  return match?.[1];
+}
+
+/** Compares without telling where they differ; lengths are checked first. */
+function sameSecret(given: string, expected: string): boolean {
+  const left = Buffer.from(given, "utf8");
+  const right = Buffer.from(expected, "utf8");
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function errorCode(error: unknown): string {
+  return error instanceof AppError ? error.code : "INTERNAL";
+}
+
+/** Starts every listener without waiting, and keeps a failed launch visible. */
+function launchListeners(
+  workflows: WorkflowService,
+  workspaceId: string,
+  listeners: ReturnType<typeof sensorListeners>,
+  body: string,
+  logger: Pick<Logger, "error"> | undefined,
+): void {
+  const launches = listeners.map((listener) =>
+    workflows.launch({
+      workspaceId,
+      workflowId: listener.workflowId,
+      nodeId: listener.nodeId,
+      output: { body },
+    }),
+  );
+  void Promise.allSettled(launches).then((results) => {
+    for (const result of results) {
+      if (result.status === "rejected") {
+        logger?.error(
+          { code: errorCode(result.reason) },
+          "webhook workflow launch failed",
+        );
+      }
+    }
+  });
+}
+
+async function receive(
+  db: Database,
+  vault: Vault,
+  workflows: WorkflowService,
+  logger: Pick<Logger, "error"> | undefined,
+  context: Context,
+) {
+  const id = context.req.param("id");
+  const row = id
+    ? db.select().from(sensor).where(eq(sensor.id, id)).get()
+    : undefined;
+  if (!id || !row || row.config.kind !== "webhook") {
+    throw new AppError("NOT_FOUND", "api:errors.notFound");
+  }
+
+  const given = bearer(context);
+  const expected = vault.resolve(row.workspaceId, row.config.secret);
+  if (!given || !sameSecret(given, expected)) {
+    throw new AppError(
+      "WEBHOOK_UNAUTHORIZED",
+      "api:errors.webhookUnauthorized",
+    );
+  }
+
+  const body = await context.req.text();
+  if (body.length > maxExternalChars) {
+    throw new AppError("WEBHOOK_TOO_LARGE", "api:errors.webhookTooLarge");
+  }
+
+  const listeners = sensorListeners(db, row.workspaceId, "webhook", row.id);
+  launchListeners(workflows, row.workspaceId, listeners, body, logger);
+  return context.json({ launched: listeners.length }, 202);
+}
+
+/**
+ * Public hooks, outside /api and without a session: the bearer secret is the
+ * only credential. Unknown sensors answer 404, a wrong secret 401, nothing more.
+ */
+export function hookRoutes(
+  db: Database,
+  vault: Vault,
+  workflows: WorkflowService,
+  logger?: Pick<Logger, "error">,
+) {
+  return new Hono().post("/hooks/:id", (context) =>
+    receive(db, vault, workflows, logger, context),
+  );
+}

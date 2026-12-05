@@ -18,6 +18,7 @@ export * from "./push.ts";
 export * from "./room.ts";
 export * from "./run.ts";
 export * from "./sensor.ts";
+export * from "./sensor-api.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
 export * from "./skill.ts";

@@ -27,6 +27,7 @@ import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
+import { sensorRoutes } from "./sensors.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
@@ -62,6 +63,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
+    .route("/", sensorRoutes(db, vault))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
