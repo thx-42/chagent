@@ -94,7 +94,8 @@
     "editFile": "est en train de modifier un fichier",
     "python": "exécute du Python",
     "lsp": "analyse du code",
-    "delegate": "attend son sous-agent"
+    "delegate": "attend son sous-agent",
+    "publishSkill": "est en train de publier une skill"
   },
   "approval": {
     "label": "Demande d’approbation",
@@ -177,7 +178,8 @@
     "editFile": "Modification de fichier",
     "python": "Python",
     "lsp": "Analyse du code",
-    "delegate": "Délègue à {{target}}"
+    "delegate": "Délègue à {{target}}",
+    "publishSkill": "Publie la skill {{name}}"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

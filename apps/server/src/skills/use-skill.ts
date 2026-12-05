@@ -1,10 +1,18 @@
-import { defaultLocale, type Locale, type SkillSummary } from "@chagent/shared";
+import {
+  type AgentHeader,
+  defaultLocale,
+  type Locale,
+  type SkillSummary,
+} from "@chagent/shared";
 import { z } from "zod";
+import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { installSkill } from "./install-skill.ts";
+import { readSkillFiles } from "./skill-files.ts";
 import { listSkills, readSkill } from "./skill-store.ts";
 
 export function useSkillInputFor(locale: Locale) {
@@ -95,11 +103,33 @@ export async function listSkillsTool(
   }
 }
 
-/** The body of a skill, as the tool result the agent reads (D-049). */
-export async function useSkill(
-  where: Where & { agentMemberId: string },
-  input: unknown,
-): Promise<Answer> {
+type Reader = Where & {
+  agentMemberId: string;
+  /** Where a skill's files can be copied; absent without a computer. */
+  computers?: ComputerAccess | undefined;
+  header?: AgentHeader | undefined;
+  planning?: boolean | undefined;
+};
+
+function installTarget(where: Reader, name: string) {
+  const { computers, agentMemberId, header, planning } = where;
+  const verdict = authorize({
+    actorMemberId: agentMemberId,
+    targetMemberId: agentMemberId,
+    action: "skill.install",
+    powers: computers ? header : undefined,
+    planning,
+  });
+  return verdict === "allow" && computers
+    ? { computers, agentId: agentMemberId, name }
+    : undefined;
+}
+
+/**
+ * The body of a skill, as the tool result the agent reads (D-049). Its files
+ * are copied into the agent's computer, ready to run (D-083).
+ */
+export async function useSkill(where: Reader, input: unknown): Promise<Answer> {
   const locale = whereLocale(where);
   const parsed = useSkillInput.safeParse(input);
   if (!parsed.success) {
@@ -109,15 +139,19 @@ export async function useSkill(
     return refused(translate(locale, "skills:model.unavailable"));
   }
   try {
-    const skill = await readSkill(
-      where.dataDir,
-      where.workspaceId,
-      parsed.data.name,
-    );
+    const { dataDir, workspaceId } = where;
+    const skill = await readSkill(dataDir, workspaceId, parsed.data.name);
+    const files = await readSkillFiles(dataDir, workspaceId, skill.name);
     const body = { name: skill.name, body: skill.body };
-    return found(translate(locale, "skills:model.body", body));
+    const note = await installSkill(
+      installTarget(where, skill.name),
+      files,
+      locale,
+    );
+    const text = translate(locale, "skills:model.body", body);
+    return found([text, note].filter(Boolean).join("\n\n"));
   } catch (error) {
-    if (error instanceof AppError) return refused(error.message);
+    if (error instanceof AppError) return refused(error.messageIn(locale));
     throw error;
   }
 }

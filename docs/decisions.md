@@ -833,3 +833,23 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Ordinateur seulement : sur téléphone, ni onglets ni raccourci (écran de recherche à décider).
 - Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
   ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).
+
+## D-083 · Skills écrites par les agents, avec leurs fichiers (2026-12-05)
+
+- **Demande de Teo** : les skills sont communes au workspace dès leur création. Un agent qui a
+  réussi une tâche, scripts compris, les remet au propre avec leur gestion d’erreurs, décrit
+  dans le Markdown chaque fichier (pourquoi, comment), puis publie la skill. Pas de bricolage.
+- **Publication** : outil `publish_skill` (nom, description, corps, fichiers pris dans le
+  computer de l’agent). Refusée si un fichier n’est pas cité dans le corps, si un `.sh` ou un
+  `.py` n’a pas de `#!` ou ne se parse pas, ou si un `.sh` n’a pas `set -euo pipefail`. Le reste
+  de la propreté (messages d’erreur, entrées vérifiées, version finale relancée) relève des
+  consignes : le serveur ne peut pas le juger.
+- **Fichiers** : texte seulement, 20 au plus, 200 Ko chacun, à côté de `SKILL.md`. Le dossier
+  est mis en place d’un coup ; remplacer demande `replace` et la liste complète des fichiers.
+- **Utilisation** : `use_skill` copie les fichiers dans le computer de l’agent, sous
+  `skills/<nom>/` (copie refaite à chaque chargement), sauf sans computer ou en mode plan.
+- **Permissions** : `skill.publish` suit l’accès de l’agent (« demander » : approbation ;
+  planification : refus). Un agent en accès complet partage donc sans accord, comme voulu.
+  Risque accepté et dit à Teo : un script écrit par un agent trompé par un contenu extérieur
+  serait exécutable par les autres ; il reste lisible et supprimable dans Paramètres › Skills.
+- Aucune dépendance ajoutée.

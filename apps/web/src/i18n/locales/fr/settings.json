@@ -233,7 +233,9 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "invalid": "Vérifie le nom et la description avant d’enregistrer.",
-    "deleteConfirm": "Supprimer la skill « {{name}} » ?"
+    "deleteConfirm": "Supprimer la skill « {{name}} » ?",
+    "files": "Fichiers",
+    "filesHint": "Joints par un agent ; ils sont copiés dans l’ordinateur de l’agent qui charge la skill."
   },
   "skillsPage": {
     "title": "Skills",

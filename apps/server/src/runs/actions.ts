@@ -9,6 +9,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
+import { publishSkillName, runPublishSkill } from "../skills/publish-skill.ts";
 import {
   computerToolActions,
   isComputerTool,
@@ -34,11 +35,15 @@ import {
   failCall,
   recordCall,
 } from "./tool-calls.ts";
+import { plain } from "./tool-outcome.ts";
 
-/** Calls that act: on the agent's computer, or through an MCP server. */
+/** Calls that act: on the computer, through an MCP server, or on the skills. */
 export function runsAction(name: string): boolean {
   return (
-    isComputerTool(name) || isMcpToolName(name) || name === delegateToolName
+    isComputerTool(name) ||
+    isMcpToolName(name) ||
+    name === delegateToolName ||
+    name === publishSkillName
   );
 }
 
@@ -61,6 +66,24 @@ type Planned = {
 
 const summaryLimit = 200;
 
+function planPublish(
+  job: Job,
+  header: AgentHeader,
+  input: unknown,
+  isPlanning: boolean,
+): Planned {
+  const verdict = authorize({
+    actorMemberId: job.agentMemberId,
+    targetMemberId: job.agentMemberId,
+    action: "skill.publish",
+    powers: header,
+    planning: isPlanning,
+  });
+  const name = (input as { name?: unknown } | null)?.name;
+  const summary = typeof name === "string" ? name.slice(0, summaryLimit) : "";
+  return { toolName: publishSkillName, input, summary, verdict };
+}
+
 /** What a call is, and authorize()'s verdict; undefined for no such tool. */
 function plan(
   deps: ExecuteDeps,
@@ -82,6 +105,9 @@ function plan(
       planning: isPlanning,
     });
     return { toolName, input, summary: parsed.data.task, verdict };
+  }
+  if (toolName === publishSkillName) {
+    return planPublish(job, header, input, isPlanning);
   }
   if (isComputerTool(toolName)) {
     const verdict = authorize({
@@ -153,6 +179,13 @@ async function perform(
   // A delegation never waits for a human, so a decision never starts one.
   if (toolName === delegateToolName && signal) {
     return runDelegation(deps, job, { id: callRowId, input, signal });
+  }
+  if (toolName === publishSkillName) {
+    const { dataDir, computers } = deps;
+    if (dataDir === undefined) {
+      return plain(translate(locale, "skills:model.unavailable"), true);
+    }
+    return runPublishSkill({ ...job, dataDir, computers }, input, locale);
   }
   if (isMcpToolName(toolName)) {
     const { header } = await readAgentFile(

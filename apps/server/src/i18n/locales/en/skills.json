@@ -14,7 +14,9 @@
     "nameMismatch": "Invalid skill file \"{{filePath}}\": the name field \"{{skillName}}\" does not match the folder \"{{name}}\". Make them match.",
     "listFailed": "Cannot list the skills of the folder \"{{directory}}\". Check the read permissions.",
     "writeFailed": "Cannot write the skill file \"{{filePath}}\". Check the folder write permissions and the free disk space.",
-    "deleteFailed": "Cannot delete the skill \"{{name}}\". Check the folder write permissions."
+    "deleteFailed": "Cannot delete the skill \"{{name}}\". Check the folder write permissions.",
+    "fileTooLarge": "The skill file \"{{path}}\" is too large (200 KB at most). Shrink or remove it.",
+    "installFailed": "Cannot copy the skill's files into \"{{folder}}\": {{detail}}"
   },
   "model": {
     "nameDescription": "The skill name, as listed",
@@ -23,6 +25,26 @@
     "unavailable": "Skills are not available here.",
     "empty": "The workspace has no skills.",
     "malformedCall": "Malformed call: provide the `name` of a skill.",
-    "body": "Skill \"{{name}}\":\n\n{{body}}"
+    "body": "Skill \"{{name}}\":\n\n{{body}}",
+    "newName": "Folder name: lowercase, digits, hyphens",
+    "newDescription": "What the skill does and when to use it: all the other agents see before loading it",
+    "newBody": "The Markdown of SKILL.md. For each file, quote its path and say why it is there and how to use it (command, arguments, result, possible errors)",
+    "source": "Path of the file in your computer",
+    "path": "Path in the skill folder, for instance scripts/backup.sh",
+    "replace": "Set to true to replace an existing skill: give all its files then, the others are removed",
+    "filesInstalled": "The skill's files are copied into your computer, under `{{folder}}/`: {{files}}",
+    "filesUnavailable": "This skill has files ({{files}}) that cannot be copied here: it takes a computer, outside plan mode."
+  },
+  "publish": {
+    "done": "Skill \"{{name}}\" published in the workspace (attached files: {{count}}). Every agent sees it.",
+    "malformed": "Malformed call: {{detail}}",
+    "duplicate": "Two files have the same path in the skill. Give each its own.",
+    "undocumented": "The body says nothing of these files: {{files}}. Quote each path, why the file is there and how to use it.",
+    "exists": "The skill \"{{name}}\" already exists. Load it with `use_skill`, then improve it with `replace: true`, or pick another name.",
+    "noComputer": "Attaching files takes a computer, and this agent has none.",
+    "unreadable": "\"{{path}}\" cannot be attached: it is over 200 KB or is not a text file.",
+    "noShebang": "\"{{path}}\" has no \"#!\" first line. Add it, run the script again, then publish.",
+    "noStrictMode": "\"{{path}}\" does not stop at the first error. Clean the script up with `set -euo pipefail` and clear error messages, run it again, then publish.",
+    "syntax": "\"{{path}}\" has a syntax error: {{detail}}"
   }
 }

@@ -7,6 +7,8 @@ export type AgentAction =
   | "ui.show"
   | "user.ask"
   | "skill.read"
+  | "skill.install"
+  | "skill.publish"
   | "computer.read"
   | "computer.write"
   | "computer.exec"
@@ -43,10 +45,11 @@ const harmless: readonly string[] = [
   "computer.read",
 ] satisfies AgentAction[];
 
-/** Actions that change the agent's computer. */
+/** Actions that change the agent's computer, or what the workspace shares. */
 const changing: readonly string[] = [
   "computer.write",
   "computer.exec",
+  "skill.publish",
 ] satisfies AgentAction[];
 
 /**
@@ -97,6 +100,12 @@ export function authorize(request: PermissionRequest): Verdict {
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);
   if (action === "task.delegate") return delegateVerdict(request);
+  // Copying a shared skill's files runs nothing: only a plan forbids it.
+  if (action === "skill.install") {
+    return powers?.computer === true && request.planning !== true
+      ? "allow"
+      : "deny";
+  }
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";
   if (request.planning === true) return "deny";

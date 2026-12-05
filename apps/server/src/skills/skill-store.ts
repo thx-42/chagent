@@ -118,7 +118,8 @@ export async function listSkills(
   const directory = skillsDirectory(dataDir, workspaceId);
   const entries = await listDirectories(directory);
   const names = entries
-    .filter((entry) => entry.isDirectory())
+    // A dot marks a folder being published, not a skill.
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort();
   const skills: SkillSummary[] = [];

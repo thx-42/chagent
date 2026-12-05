@@ -53,6 +53,8 @@ function ownName(call: Call): string {
       return i18n.t("chat:tool.lsp");
     case "use_skill":
       return i18n.t("chat:tool.skill", { name: humanize(call.summary) });
+    case "publish_skill":
+      return i18n.t("chat:tool.publishSkill", { name: humanize(call.summary) });
     case "list_skills":
       return i18n.t("chat:tool.listSkills");
     case "find_tools":
@@ -76,6 +78,9 @@ export function toolView(call: Call): ToolView {
   if (call.toolName === delegateToolName) {
     const name = i18n.t("chat:tool.delegate", { target: target(call) });
     return { name, sentence: true };
+  }
+  if (call.toolName === "publish_skill") {
+    return { name: ownName(call), sentence: true };
   }
   if (!isMcpToolName(call.toolName)) return { name: ownName(call) };
   const [server = "", ...tool] = call.toolName.split("__");

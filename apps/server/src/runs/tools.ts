@@ -17,6 +17,10 @@ import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import {
+  publishSkillInputFor,
+  publishSkillName,
+} from "../skills/publish-skill.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
 import {
   askUserInput,
@@ -97,6 +101,10 @@ function buildTools(locale: Locale) {
     use_skill: {
       description: translate(locale, "runs:tools.useSkill"),
       inputSchema: useSkillInputFor(locale),
+    },
+    publish_skill: {
+      description: translate(locale, "runs:tools.publishSkill"),
+      inputSchema: publishSkillInputFor(locale),
     },
   } satisfies Record<string, { description: string; inputSchema: z.ZodType }>;
 }
@@ -181,6 +189,7 @@ export function runsInLoop(name: string): boolean {
     "ask_user",
     "list_skills",
     "use_skill",
+    publishSkillName,
     findToolsName,
     delegateToolName,
   ];

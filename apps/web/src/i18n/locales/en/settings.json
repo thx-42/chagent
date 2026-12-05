@@ -232,7 +232,9 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "invalid": "Check the name and description before saving.",
-    "deleteConfirm": "Delete the skill “{{name}}”?"
+    "deleteConfirm": "Delete the skill “{{name}}”?",
+    "files": "Files",
+    "filesHint": "Attached by an agent; copied into the computer of the agent that loads the skill."
   },
   "skillsPage": {
     "title": "Skills",

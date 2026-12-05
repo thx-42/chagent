@@ -1,10 +1,16 @@
-import { type Skill, saveSkillSchema, skillNameSchema } from "@chagent/shared";
+import {
+  type Skill,
+  type SkillDetail,
+  saveSkillSchema,
+  skillNameSchema,
+} from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
+import { SkillFiles } from "./skill-files.tsx";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
 const labelClass = "flex flex-col gap-1 text-sm font-semibold";
@@ -242,13 +248,18 @@ export function SkillEditor({
       </p>
     );
   }
+  const detail: SkillDetail | undefined =
+    name === null ? undefined : skill.data;
   return (
-    <SkillEditorFields
-      key={name ?? "new"}
-      workspaceId={workspaceId}
-      name={name}
-      skill={name === null ? undefined : skill.data}
-      onClose={onClose}
-    />
+    <div className="flex min-w-0 flex-col gap-4">
+      <SkillEditorFields
+        key={name ?? "new"}
+        workspaceId={workspaceId}
+        name={name}
+        skill={detail}
+        onClose={onClose}
+      />
+      <SkillFiles files={detail?.files ?? []} />
+    </div>
   );
 }

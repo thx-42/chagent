@@ -66,3 +66,11 @@ test("an MCP tool needs the server to be given, and follows the human's word", (
   expect(authorize({ ...planning, mcp: write })).toBe("deny");
   expect(authorize({ ...planning, mcp: read })).toBe("allow");
 });
+
+test("publishing a skill follows the agent's access, never during a plan", () => {
+  const publish = { ...self, action: "skill.publish" };
+  const ask = { access: "ask" as const };
+  expect(authorize({ ...publish, powers: {} })).toBe("allow");
+  expect(authorize({ ...publish, powers: ask })).toBe("ask");
+  expect(authorize({ ...publish, powers: {}, planning: true })).toBe("deny");
+});

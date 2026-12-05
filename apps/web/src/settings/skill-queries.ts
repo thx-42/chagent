@@ -1,6 +1,7 @@
 import {
   type SaveSkill,
   saveSkillSchema,
+  skillDetailSchema,
   skillSchema,
   skillsSchema,
 } from "@chagent/shared";
@@ -27,11 +28,11 @@ export function useSkills(workspaceId: string, enabled = true) {
   });
 }
 
-/** One skill with its Markdown body; disabled while creating. */
+/** One skill with its Markdown body and files; disabled while creating. */
 export function useSkill(workspaceId: string, name: string | null) {
   return useQuery({
     queryKey: ["skill", workspaceId, name],
-    queryFn: () => api(skillPath(workspaceId, name ?? ""), skillSchema),
+    queryFn: () => api(skillPath(workspaceId, name ?? ""), skillDetailSchema),
     enabled: name !== null,
   });
 }

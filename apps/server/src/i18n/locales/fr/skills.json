@@ -14,7 +14,9 @@
     "nameMismatch": "Fichier de skill invalide « {{filePath}} » : le champ name « {{skillName}} » ne correspond pas au dossier « {{name}} ». Alignez-les.",
     "listFailed": "Impossible de lister les skills du dossier « {{directory}} ». Vérifiez les droits de lecture.",
     "writeFailed": "Impossible d'écrire le fichier de skill « {{filePath}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.",
-    "deleteFailed": "Impossible de supprimer la skill « {{name}} ». Vérifiez les droits d'écriture du dossier."
+    "deleteFailed": "Impossible de supprimer la skill « {{name}} ». Vérifiez les droits d'écriture du dossier.",
+    "fileTooLarge": "Le fichier de skill « {{path}} » est trop gros (200 Ko au plus). Réduisez-le ou retirez-le.",
+    "installFailed": "Impossible de copier les fichiers de la skill dans « {{folder}} » : {{detail}}"
   },
   "model": {
     "nameDescription": "Le nom de la skill, tel que listé",
@@ -23,6 +25,26 @@
     "unavailable": "Les skills ne sont pas disponibles ici.",
     "empty": "Le workspace n’a aucune skill.",
     "malformedCall": "Appel mal formé : donne le `name` d’une skill.",
-    "body": "Skill « {{name}} » :\n\n{{body}}"
+    "body": "Skill « {{name}} » :\n\n{{body}}",
+    "newName": "Nom du dossier : minuscules, chiffres, tirets",
+    "newDescription": "Ce que la skill permet de faire et quand l’utiliser : c’est tout ce que les autres agents voient avant de la charger",
+    "newBody": "Le Markdown de SKILL.md. Pour chaque fichier, cite son chemin et dis pourquoi il est là et comment l’utiliser (commande, arguments, résultat, erreurs possibles)",
+    "source": "Chemin du fichier dans ton ordinateur",
+    "path": "Chemin dans le dossier de la skill, par exemple scripts/sauvegarde.sh",
+    "replace": "À mettre à true pour remplacer une skill qui existe : donne alors tous ses fichiers, les autres sont retirés",
+    "filesInstalled": "Fichiers de la skill copiés dans ton ordinateur, sous `{{folder}}/` : {{files}}",
+    "filesUnavailable": "Cette skill a des fichiers ({{files}}) qui ne peuvent pas être copiés ici : il faut un ordinateur, hors mode plan."
+  },
+  "publish": {
+    "done": "Skill « {{name}} » publiée dans le workspace (fichiers joints : {{count}}). Tous les agents la voient.",
+    "malformed": "Appel mal formé : {{detail}}",
+    "duplicate": "Deux fichiers ont le même chemin dans la skill. Donne un chemin à chacun.",
+    "undocumented": "Le corps ne parle pas de ces fichiers : {{files}}. Cite chaque chemin, pourquoi le fichier est là et comment l’utiliser.",
+    "exists": "La skill « {{name}} » existe déjà. Charge-la avec `use_skill`, puis améliore-la avec `replace: true`, ou choisis un autre nom.",
+    "noComputer": "Joindre des fichiers demande un ordinateur, et cet agent n’en a pas.",
+    "unreadable": "« {{path}} » ne peut pas être joint : il dépasse 200 Ko ou n’est pas un fichier texte.",
+    "noShebang": "« {{path}} » n’a pas de ligne « #! » en tête. Ajoute-la, relance le script, puis publie.",
+    "noStrictMode": "« {{path}} » ne s’arrête pas à la première erreur. Mets le script au propre avec `set -euo pipefail` et des messages d’erreur clairs, relance-le, puis publie.",
+    "syntax": "« {{path}} » a une erreur de syntaxe : {{detail}}"
   }
 }

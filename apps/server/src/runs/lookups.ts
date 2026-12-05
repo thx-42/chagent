@@ -1,11 +1,18 @@
 import type { Locale } from "@chagent/shared";
+import { readAgentFile } from "../agents/agent-store.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { toolTouched } from "./actions.ts";
 import { cut } from "./computer-tools.ts";
-import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
+import {
+  agentFileOf,
+  type ExecuteDeps,
+  type Job,
+  type ToolRequest,
+} from "./execute.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findTools, findToolsName } from "./mcp-specs.ts";
+import { planning } from "./plan.ts";
 import {
   callsByModelId,
   completeCall,
@@ -37,12 +44,19 @@ async function answer(
   }
   const where = { ...deps, ...job };
   if (call.toolName === "list_skills") return listSkillsTool(where);
-  return useSkill(where, call.input);
+  const path = agentFileOf(deps.db, job.agentMemberId);
+  const { header } = await readAgentFile(path);
+  const reader = {
+    ...where,
+    header,
+    planning: planning(deps.db, job.threadId),
+  };
+  return useSkill(reader, call.input);
 }
 
 /**
- * Reading a skill or searching one's tools: it changes nothing, and shows in
- * the conversation like any call. A resumed run reads the journaled answer.
+ * Reading a skill or searching one's tools: it shows in the conversation like
+ * any call. A resumed run reads the journaled answer.
  */
 export async function runLookup(
   where: Where,

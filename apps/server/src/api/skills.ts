@@ -1,6 +1,7 @@
 import {
   type SaveSkill,
   saveSkillSchema,
+  skillDetailSchema,
   skillNameSchema,
   skillSchema,
   skillsSchema,
@@ -8,6 +9,7 @@ import {
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { readSkillFiles } from "../skills/skill-files.ts";
 import {
   deleteSkill,
   listSkills,
@@ -50,8 +52,10 @@ async function list(db: Database, dataDir: string, context: SkillContext) {
 
 async function get(db: Database, dataDir: string, context: SkillContext) {
   const workspaceId = memberWorkspace(db, context);
-  const skill = await readSkill(dataDir, workspaceId, routeName(context));
-  return context.json(skillSchema.parse(skill));
+  const name = routeName(context);
+  const skill = await readSkill(dataDir, workspaceId, name);
+  const files = await readSkillFiles(dataDir, workspaceId, name);
+  return context.json(skillDetailSchema.parse({ ...skill, files }));
 }
 
 async function save(
