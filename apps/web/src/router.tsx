@@ -29,6 +29,7 @@ import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
+import { OrgPage } from "./org/org-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import {
@@ -65,6 +66,12 @@ function AgentTalksRoute() {
   const { thread } = agentTalksRoute.useSearch();
   if (workspaceId === undefined) return null;
   return <AgentTalksPage workspaceId={workspaceId} thread={thread} />;
+}
+
+function OrgRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  if (workspaceId === undefined) return null;
+  return <OrgPage workspaceId={workspaceId} />;
 }
 
 function WorkflowsRoute() {
@@ -126,6 +133,12 @@ const agentTalksRoute = createRoute({
   path: "/w/$workspaceId/agent-talks",
   validateSearch: (search) => agentTalksSearchSchema.parse(search),
   component: AgentTalksRoute,
+});
+
+const orgRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/org",
+  component: OrgRoute,
 });
 
 const messagesRoute = createRoute({
@@ -214,6 +227,7 @@ const routeTree = rootRoute.addChildren([
     threadRoute,
     workflowsRoute,
     agentTalksRoute,
+    orgRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,

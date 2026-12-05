@@ -92,7 +92,8 @@
   "spaces": {
     "label": "Espaces",
     "workflows": "Workflows",
-    "agentTalks": "Entre agents"
+    "agentTalks": "Entre agents",
+    "org": "Organigramme"
   },
   "unnamed": "sans nom",
   "entries": {
@@ -147,5 +148,45 @@
     "limit": "À {{max}}, l’échange s’arrête et attend un humain.",
     "between": "Entre {{first}} et {{second}}.",
     "stop": "Arrêter l’échange"
+  },
+  "org": {
+    "title": "Organigramme",
+    "nobody": "Personne",
+    "human": "Humain",
+    "agent": "Agent",
+    "chief": "Chef",
+    "urgent": "ligne directe @{{handle}}",
+    "proposedBy": "(proposé par {{name}})",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "reportsTo": "Rend compte à",
+    "directLine": "Ligne directe (urgences)",
+    "heartbeat": "Heartbeat : passe régulièrement voir s’il y a quelque chose",
+    "every": "Toutes les (minutes)",
+    "from": "De",
+    "to": "À",
+    "manages": "Peut gérer ses subordonnés",
+    "approvals": "Votre accord est demandé pour :",
+    "approve": {
+      "create": "Créer",
+      "update": "Modifier",
+      "delete": "Retirer"
+    },
+    "limits": "Un chef ne donne à ses subordonnés aucun pouvoir (ordinateur, MCP…) : vous seul les accordez. Il ne modifie ni sa propre zone de pouvoir ni celle de son responsable.",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "history": "Historique des changements",
+    "change": {
+      "create": "Création de {{name}}",
+      "update": "Modification de {{name}}",
+      "retire": "Retrait de {{name}}"
+    },
+    "status": {
+      "pending": "en attente",
+      "applied": "appliqué",
+      "declined": "refusé",
+      "undone": "annulé"
+    },
+    "undo": "Annuler"
   }
 }

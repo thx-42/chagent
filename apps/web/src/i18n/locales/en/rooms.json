@@ -92,7 +92,8 @@
   "spaces": {
     "label": "Spaces",
     "workflows": "Workflows",
-    "agentTalks": "Between agents"
+    "agentTalks": "Between agents",
+    "org": "Org chart"
   },
   "unnamed": "untitled",
   "entries": {
@@ -147,5 +148,45 @@
     "limit": "At {{max}}, the exchange stops and waits for a human.",
     "between": "Between {{first}} and {{second}}.",
     "stop": "Stop the exchange"
+  },
+  "org": {
+    "title": "Org chart",
+    "nobody": "Nobody",
+    "human": "Human",
+    "agent": "Agent",
+    "chief": "Chief",
+    "urgent": "direct line @{{handle}}",
+    "proposedBy": "(proposed by {{name}})",
+    "accept": "Accept",
+    "decline": "Decline",
+    "reportsTo": "Reports to",
+    "directLine": "Direct line (emergencies)",
+    "heartbeat": "Heartbeat: checks in regularly for anything to do",
+    "every": "Every (minutes)",
+    "from": "From",
+    "to": "To",
+    "manages": "May manage its reports",
+    "approvals": "Your approval is asked for:",
+    "approve": {
+      "create": "Creating",
+      "update": "Changing",
+      "delete": "Retiring"
+    },
+    "limits": "A chief gives its reports no power (computer, MCP…): only you grant those. It changes neither its own power zone nor its chief's.",
+    "save": "Save",
+    "saved": "Saved",
+    "history": "Change history",
+    "change": {
+      "create": "{{name}} created",
+      "update": "{{name}} changed",
+      "retire": "{{name}} retired"
+    },
+    "status": {
+      "pending": "waiting",
+      "applied": "applied",
+      "declined": "declined",
+      "undone": "undone"
+    },
+    "undo": "Undo"
   }
 }
