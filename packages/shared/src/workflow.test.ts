@@ -109,7 +109,11 @@ describe("workflow graph", () => {
         {
           id: "check",
           type: "if",
-          config: { mode: "model", question: "Disk over 85 %?" },
+          config: {
+            mode: "model",
+            agent: "minou",
+            question: "Disk over 85 %?",
+          },
         },
       ],
       edges: [

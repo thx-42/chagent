@@ -52,6 +52,10 @@ function refsOf(node: WorkflowNode): Ref[] {
     case "bash":
     case "read_file":
       return [{ set: "agents", value: node.config.computer }];
+    case "if":
+      return node.config.mode === "model"
+        ? [{ set: "agents", value: node.config.agent }]
+        : [];
     case "agent":
     case "quarantine":
       return [{ set: "agents", value: node.config.agent }];

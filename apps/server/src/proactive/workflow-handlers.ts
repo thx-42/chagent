@@ -3,9 +3,10 @@ import type { RunService } from "../runs/service.ts";
 import { runAgentNode } from "./nodes/agent-node.ts";
 import { runBashNode, runReadFileNode } from "./nodes/computer-nodes.ts";
 import { runHttpNode } from "./nodes/http-node.ts";
-import { runIfRule } from "./nodes/if-node.ts";
+import { runIf } from "./nodes/if-node.ts";
 import { runMessageNode } from "./nodes/message-node.ts";
 import { runQuarantineNode } from "./nodes/quarantine-node.ts";
+import { runWaitNode } from "./nodes/wait-node.ts";
 import type { NodeHandlers } from "./workflow-run.ts";
 
 export type HandlerDeps = Pick<
@@ -37,7 +38,8 @@ export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
         },
         run,
       ),
-    if: runIfRule,
+    if: (run) => runIf(deps, run),
+    wait: (run) => runWaitNode({ db }, run),
     agent: (run) => runAgentNode({ db, runs }, run),
     quarantine: (run) => runQuarantineNode(deps, run),
     message: (run) =>

@@ -975,3 +975,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   un message » vers un privé), et un run qui attend l'accord ou la réponse d'un humain (au
   dernier humain du fil). Les fils cachés (workflow, heartbeat) ne notifient pas : ce qui compte
   y est reposté là où l'humain lit.
+
+## D-089 · Nœuds « Si » par modèle et « Attendre » (2026-12-05, tranche 5)
+
+- **Si, question au modèle** : le nœud nomme l'agent dont le modèle répond ; la question est lue
+  **en quarantaine** (sans outils, sortie structurée, D-081) avec ce que les nœuds parents ont
+  apporté, car ils peuvent porter un contenu extérieur. Pas de réponse claire : branche « non ».
+- **Attendre** : N minutes, ou jusqu'à la prochaine HH:MM du fuseau du workspace. L'attente vit
+  dans le serveur ; un redémarrage interrompt l'exécution comme toute autre étape. Une attente
+  durable (au-delà d'un redémarrage) passerait par le planificateur ; pas utile tant que les
+  workflows restent courts.

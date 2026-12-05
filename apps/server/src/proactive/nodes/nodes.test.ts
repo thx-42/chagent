@@ -169,7 +169,8 @@ async function branch(
   values: Values = new Map(),
 ): Promise<NodeOutcome> {
   const node = ifNodeSchema.parse({ id: "check", type: "if", config });
-  return runIfRule(makeRun(node, values));
+  if (node.config.mode !== "rule") throw new Error("a rule is expected");
+  return runIfRule(makeRun(node, values), node.config);
 }
 
 const ruleCases: Array<{
@@ -250,15 +251,5 @@ describe("if node (rule)", () => {
       }),
     );
     expect(number.code).toBe("IF_NOT_NUMBER");
-  });
-
-  it("refuses the model mode", async () => {
-    const node = ifNodeSchema.parse({
-      id: "check",
-      type: "if",
-      config: { mode: "model", question: "Is it fine?" },
-    });
-    const error = await catches(runIfRule(makeRun(node)));
-    expect(error.code).toBe("NODE_UNSUPPORTED");
   });
 });

@@ -96,8 +96,12 @@ export const ifNodeSchema = node(
       operator: z.enum(["equals", "contains", "matches", "gt", "lt"]),
       expected: z.string().max(2000),
     }),
-    /** A yes/no question asked to a model without tools. */
-    z.strictObject({ mode: z.literal("model"), question: template(2000) }),
+    /** A yes/no question asked to an agent's model, without tools. */
+    z.strictObject({
+      mode: z.literal("model"),
+      agent: handleSchema,
+      question: template(2000),
+    }),
   ]),
 );
 export const waitNodeSchema = node(
