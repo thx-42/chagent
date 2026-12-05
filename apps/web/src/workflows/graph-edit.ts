@@ -7,6 +7,142 @@ import {
 type Move = { x: number; y: number };
 type Link = { from: string; to: string; branch?: "yes" | "no" };
 type NodeChange = { config?: unknown; label?: string | undefined };
+type Point = readonly [number, number];
+type CommentInput = { text: string; position?: Move };
+
+/** The ids of every annotation; they stay distinct from each other. */
+function annotationIds(graph: WorkflowGraph): Set<string> {
+  return new Set([
+    ...graph.comments.map((comment) => comment.id),
+    ...graph.groups.map((group) => group.id),
+    ...graph.drawings.map((drawing) => drawing.id),
+  ]);
+}
+
+/** A free annotation id: "note", "note_2", "note_3"… */
+function freeAnnotationId(graph: WorkflowGraph, base: string): string {
+  const taken = annotationIds(graph);
+  if (!taken.has(base)) return base;
+
+  let suffix = 2;
+  while (taken.has(`${base}_${suffix}`)) suffix += 1;
+  return `${base}_${suffix}`;
+}
+
+/** The same graph with one more comment, unless its text is blank. */
+export function addComment(
+  graph: WorkflowGraph,
+  input: CommentInput,
+): WorkflowGraph {
+  const text = input.text.trim().slice(0, 2000);
+  if (text === "" || graph.comments.length >= 50) return graph;
+
+  return {
+    ...graph,
+    comments: [
+      ...graph.comments,
+      {
+        id: freeAnnotationId(graph, "note"),
+        text,
+        ...(input.position ? { position: input.position } : {}),
+      },
+    ],
+  };
+}
+
+/** The same graph with one comment's text changed; an emptied one goes. */
+export function editComment(
+  graph: WorkflowGraph,
+  id: string,
+  text: string,
+): WorkflowGraph {
+  const comment = graph.comments.find((item) => item.id === id);
+  if (comment === undefined) return graph;
+
+  const next = text.trim().slice(0, 2000);
+  if (next === "") {
+    return {
+      ...graph,
+      comments: graph.comments.filter((item) => item.id !== id),
+    };
+  }
+  return {
+    ...graph,
+    comments: graph.comments.map((item) =>
+      item.id === id ? { ...item, text: next } : item,
+    ),
+  };
+}
+
+/** The same graph with one more drawing; short ones are ignored. */
+export function addDrawing(
+  graph: WorkflowGraph,
+  points: readonly Point[],
+): WorkflowGraph {
+  if (graph.drawings.length >= 50) return graph;
+
+  const rounded = points
+    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+    .map(([x, y]) => [Math.round(x), Math.round(y)] as [number, number])
+    .slice(0, 2000);
+  if (rounded.length < 2) return graph;
+
+  return {
+    ...graph,
+    drawings: [
+      ...graph.drawings,
+      { id: freeAnnotationId(graph, "ink"), points: rounded },
+    ],
+  };
+}
+
+/** The same graph with these nodes in a new group, out of their old ones. */
+export function groupNodes(
+  graph: WorkflowGraph,
+  nodeIds: readonly string[],
+  label: string,
+): WorkflowGraph {
+  const known = new Set(graph.nodes.map((node) => node.id));
+  const members = [...new Set(nodeIds)].filter((id) => known.has(id));
+  const text = label.trim().slice(0, 80);
+  if (members.length === 0 || text === "" || graph.groups.length >= 20) {
+    return graph;
+  }
+
+  const moved = new Set(members);
+  const groups = graph.groups
+    .map((group) => ({
+      ...group,
+      nodes: group.nodes.filter((id) => !moved.has(id)),
+    }))
+    .filter((group) => group.nodes.length > 0);
+
+  return {
+    ...graph,
+    groups: [
+      ...groups,
+      { id: freeAnnotationId(graph, "group"), label: text, nodes: members },
+    ],
+  };
+}
+
+/** The same graph with one group's label changed. */
+export function renameGroup(
+  graph: WorkflowGraph,
+  id: string,
+  label: string,
+): WorkflowGraph {
+  const text = label.trim().slice(0, 80);
+  if (text === "" || !graph.groups.some((group) => group.id === id)) {
+    return graph;
+  }
+  return {
+    ...graph,
+    groups: graph.groups.map((group) =>
+      group.id === id ? { ...group, label: text } : group,
+    ),
+  };
+}
 
 /** The same graph with one more node. */
 export function addNode(

@@ -9,39 +9,26 @@ import {
   type NodeMouseHandler,
   ReactFlow,
   ReactFlowProvider,
-  useReactFlow,
-  useViewport,
   ViewportPortal,
 } from "@xyflow/react";
-import type { TFunction } from "i18next";
-import { type JSX, useCallback, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { type JSX, type MouseEvent, useState } from "react";
 import { cn } from "../lib/cn.ts";
-import { CanvasTools } from "./canvas-tools.tsx";
+import { AnnotationActionsProvider } from "./annotation-actions.tsx";
+import { type CanvasTool, CanvasTools } from "./canvas-tools.tsx";
+import { DrawingLayer, DrawingSurface } from "./drawing-layer.tsx";
 import type { FlowData, StepState } from "./flow-model.ts";
 import { addNode } from "./graph-edit.ts";
 import { freeNodeId, newNode } from "./node-defaults.ts";
 import type { RoomOption } from "./node-forms.tsx";
 import { NodeLibrary } from "./node-library.tsx";
 import { SelectedNodePopover } from "./node-popover.tsx";
-import { type CanvasEditing, useCanvasEditing } from "./use-canvas-editing.ts";
+import type { CanvasEditing } from "./use-canvas-editing.ts";
+import { type CanvasView, useCanvasView } from "./use-canvas-view.ts";
 import { nodeTypes } from "./workflow-node.tsx";
 import "./workflow-canvas.css";
 
 type FlowNode = Node<FlowData>;
 type ToScreen = (point: { x: number; y: number }) => { x: number; y: number };
-
-function translateEdge(edge: Edge, t: TFunction<"workflows">): Edge {
-  const branch = edge.data?.branch;
-  if (branch !== "yes" && branch !== "no") return edge;
-  return { ...edge, label: t(`branches.${branch}`) };
-}
-
-function drawingPath(points: [number, number][]): string {
-  return points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
-    .join(" ");
-}
 
 function visibleCenter(element: HTMLElement | null): { x: number; y: number } {
   if (element === null) return { x: 0, y: 0 };
@@ -73,13 +60,25 @@ function CanvasFlow({
   edges,
   editing,
   drawings,
+  preview,
+  selectedDrawingId,
+  selectableDrawings,
+  selectLabel,
+  onSelectDrawing,
   onNodeClick,
+  onPaneClick,
 }: {
   nodes: FlowNode[];
   edges: Edge[];
   editing: CanvasEditing;
   drawings: WorkflowGraph["drawings"];
+  preview: readonly [number, number][];
+  selectedDrawingId: string | undefined;
+  selectableDrawings: boolean;
+  selectLabel: string;
+  onSelectDrawing: (id: string) => void;
   onNodeClick: NodeMouseHandler<FlowNode>;
+  onPaneClick: (event: MouseEvent) => void;
 }): JSX.Element {
   return (
     <ReactFlow
@@ -88,6 +87,7 @@ function CanvasFlow({
       nodeTypes={nodeTypes}
       fitView
       onNodeClick={onNodeClick}
+      onPaneClick={onPaneClick}
       {...editing}
     >
       <Background
@@ -98,11 +98,14 @@ function CanvasFlow({
       />
       <Controls showInteractive={false} />
       <ViewportPortal>
-        <svg className="workflow-ink" aria-hidden="true">
-          {drawings.map((drawing) => (
-            <path key={drawing.id} d={drawingPath(drawing.points)} />
-          ))}
-        </svg>
+        <DrawingLayer
+          drawings={drawings}
+          preview={preview}
+          selectedId={selectedDrawingId}
+          selectable={selectableDrawings}
+          selectLabel={selectLabel}
+          onSelect={onSelectDrawing}
+        />
       </ViewportPortal>
     </ReactFlow>
   );
@@ -126,6 +129,10 @@ function EditingControls({
   container,
   toFlow,
   onChange,
+  tool,
+  onToolChange,
+  selectedCount,
+  onGroup,
 }: {
   graph: WorkflowGraph;
   agents: readonly string[];
@@ -133,6 +140,10 @@ function EditingControls({
   container: HTMLDivElement | null;
   toFlow: ToScreen;
   onChange: (graph: WorkflowGraph) => void;
+  tool: CanvasTool;
+  onToolChange: (tool: CanvasTool) => void;
+  selectedCount: number;
+  onGroup: (label: string) => void;
 }): JSX.Element {
   const [libraryOpen, setLibraryOpen] = useState(false);
 
@@ -144,10 +155,100 @@ function EditingControls({
   return (
     <>
       <CanvasTools
+        tool={tool}
+        onToolChange={onToolChange}
         libraryOpen={libraryOpen}
         onToggleLibrary={() => setLibraryOpen((open) => !open)}
+        groupDisabled={selectedCount === 0}
+        onGroup={onGroup}
       />
       {libraryOpen ? <NodeLibrary onPick={addFromLibrary} /> : null}
+    </>
+  );
+}
+
+function CanvasStage({ view }: { view: CanvasView }): JSX.Element {
+  const nodes =
+    view.annotations.draftNode === undefined
+      ? view.flow.nodes
+      : [...view.flow.nodes, view.annotations.draftNode];
+  const canvas = (
+    <CanvasFlow
+      nodes={nodes}
+      edges={view.labelledEdges}
+      editing={view.editing}
+      drawings={view.graph.drawings}
+      preview={view.annotations.drawingPreview}
+      selectedDrawingId={view.annotations.selectedDrawingId}
+      selectableDrawings={view.editable && view.annotations.tool === "select"}
+      selectLabel={view.selectLabel}
+      onSelectDrawing={view.annotations.selectDrawing}
+      onNodeClick={view.selectNode}
+      onPaneClick={view.clickPane}
+    />
+  );
+
+  return (
+    <>
+      {view.editable ? (
+        <AnnotationActionsProvider actions={view.annotations.actions}>
+          {canvas}
+        </AnnotationActionsProvider>
+      ) : (
+        canvas
+      )}
+      {view.editable && view.annotations.tool === "draw" ? (
+        <DrawingSurface
+          onPreview={view.annotations.previewDrawing}
+          onAdd={view.annotations.addDrawing}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function CanvasOverlays({
+  view,
+  onChange,
+  agents,
+  humans,
+  rooms,
+  human,
+}: {
+  view: CanvasView;
+  onChange: (graph: WorkflowGraph) => void;
+  agents: readonly string[];
+  humans: readonly string[];
+  rooms: readonly RoomOption[];
+  human: string;
+}): JSX.Element {
+  return (
+    <>
+      <SelectedNodePopover
+        graph={view.graph}
+        selectedId={view.selectedId}
+        nodes={view.flow.nodes}
+        zoom={view.zoom}
+        toScreen={view.flowToScreenPosition}
+        container={view.container.current}
+        agents={agents}
+        humans={humans}
+        rooms={rooms}
+        onChange={onChange}
+        onClose={view.closePopover}
+      />
+      <EditingControls
+        graph={view.graph}
+        agents={agents}
+        human={human}
+        container={view.container.current}
+        toFlow={view.screenToFlowPosition}
+        onChange={onChange}
+        tool={view.annotations.tool}
+        onToolChange={view.annotations.setTool}
+        selectedCount={view.annotations.selectedCount}
+        onGroup={view.annotations.groupSelection}
+      />
     </>
   );
 }
@@ -162,66 +263,28 @@ function Canvas({
   humans = [],
   rooms = [],
 }: CanvasProps): JSX.Element {
-  const { t } = useTranslation("workflows");
-  const editable = onChange !== undefined;
-  const container = useRef<HTMLDivElement>(null);
-  const { screenToFlowPosition, flowToScreenPosition } = useReactFlow();
-  const { zoom } = useViewport();
-  const [selectedId, setSelectedId] = useState<string>();
-  const { flow, editing } = useCanvasEditing(graph, states, onChange);
-  const closePopover = useCallback(() => setSelectedId(undefined), []);
-
-  const labelledEdges = useMemo(
-    () => flow.edges.map((edge) => translateEdge(edge, t)),
-    [flow.edges, t],
-  );
-
-  const selectNode: NodeMouseHandler<FlowNode> = (_event, node) => {
-    if (!editable || node.data.kind !== "step") return;
-    setSelectedId(node.id);
-  };
+  const view = useCanvasView({ graph, states, onChange });
 
   return (
     <div
-      ref={container}
+      ref={view.container}
       className={cn(
         "workflow-canvas",
-        editable && "workflow-canvas-editing",
+        view.editable && "workflow-canvas-editing",
         className,
       )}
     >
-      <CanvasFlow
-        nodes={flow.nodes}
-        edges={labelledEdges}
-        editing={editing}
-        drawings={graph.drawings}
-        onNodeClick={selectNode}
-      />
-      {onChange === undefined ? null : (
-        <>
-          <SelectedNodePopover
-            graph={graph}
-            selectedId={selectedId}
-            nodes={flow.nodes}
-            zoom={zoom}
-            toScreen={flowToScreenPosition}
-            container={container.current}
-            agents={agents}
-            humans={humans}
-            rooms={rooms}
-            onChange={onChange}
-            onClose={closePopover}
-          />
-          <EditingControls
-            graph={graph}
-            agents={agents}
-            human={human}
-            container={container.current}
-            toFlow={screenToFlowPosition}
-            onChange={onChange}
-          />
-        </>
-      )}
+      <CanvasStage view={view} />
+      {view.editable && onChange !== undefined ? (
+        <CanvasOverlays
+          view={view}
+          onChange={onChange}
+          agents={agents}
+          humans={humans}
+          rooms={rooms}
+          human={human}
+        />
+      ) : null}
     </div>
   );
 }

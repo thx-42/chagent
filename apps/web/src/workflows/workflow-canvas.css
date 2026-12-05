@@ -42,6 +42,31 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.workflow-canvas .workflow-ink-selectable path {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.workflow-canvas .workflow-ink-selectable path.selected {
+  stroke: var(--danger);
+  stroke-width: 4;
+}
+
+.workflow-canvas .workflow-ink-preview {
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+
+.flow-draw-surface {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
 .workflow-card {
   display: grid;
   gap: 2px;
@@ -201,6 +226,24 @@
   border-color: var(--accent);
 }
 
+.flow-group-form {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.flow-group-form input {
+  width: 132px;
+  height: 36px;
+  padding: 0 6px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+}
+
 .flow-library {
   position: absolute;
   z-index: 7;
@@ -282,6 +325,24 @@
   white-space: pre-wrap;
 }
 
+.workflow-comment-editing {
+  border-color: var(--accent);
+}
+
+.workflow-comment-input {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 2px;
+  padding: 4px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
 .workflow-group {
   width: 100%;
   height: 100%;
@@ -290,11 +351,38 @@
   border-radius: var(--r-sm);
 }
 
-.workflow-group span {
+.workflow-canvas-editing .workflow-group {
+  cursor: grab;
+}
+
+.workflow-group-label {
   position: absolute;
   top: 8px;
   left: 8px;
+  padding: 0;
   color: var(--muted);
+  background: transparent;
+  border: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.workflow-canvas-editing .workflow-group-label {
+  cursor: text;
+}
+
+.workflow-group-name {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: calc(100% - 12px);
+  max-width: 220px;
+  padding: 2px 4px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  font: inherit;
   font-size: var(--text-xs);
   font-weight: 600;
 }

@@ -66,11 +66,25 @@
   },
   "comment": {
     "anonymous": "Commentaire",
-    "meta": "{{author}} · commentaire"
+    "meta": "{{author}} · commentaire",
+    "placeholder": "Écrire un commentaire…"
+  },
+  "group": {
+    "defaultLabel": "Groupe",
+    "nameLabel": "Nom du groupe",
+    "create": "Créer le groupe",
+    "cancel": "Annuler",
+    "rename": "Renommer le groupe"
+  },
+  "drawing": {
+    "select": "Sélectionner le dessin"
   },
   "tools": {
     "label": "Outils du canevas",
     "select": "Sélectionner et déplacer (Maj + clic : plusieurs)",
+    "comment": "Commentaire",
+    "draw": "Dessiner",
+    "group": "Grouper la sélection",
     "add": "Ajouter un nœud"
   },
   "library": {

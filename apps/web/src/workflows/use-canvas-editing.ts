@@ -4,6 +4,7 @@ import {
   type Edge,
   type EdgeChangeset,
   type Node,
+  type NodeChange,
   type NodeChangeset,
   useEdgesState,
   useNodesState,
@@ -11,13 +12,65 @@ import {
 import { useEffect, useState } from "react";
 import {
   applyConnection,
-  applyMoves,
   deleteItems,
+  graphId,
   movedItems,
 } from "./flow-changes.ts";
 import { type FlowData, graphToFlow, type StepState } from "./flow-model.ts";
+import { moveItems } from "./graph-edit.ts";
 
 type FlowNode = Node<FlowData>;
+type Move = { x: number; y: number };
+
+const GROUP_PREFIX = "group:";
+
+/** Group frames become draggable in editing mode, on top of the pane. */
+function editableFlow(
+  flow: { nodes: FlowNode[]; edges: Edge[] },
+  editable: boolean,
+): { nodes: FlowNode[]; edges: Edge[] } {
+  if (!editable) return flow;
+  return {
+    ...flow,
+    nodes: flow.nodes.map((node) =>
+      node.data.kind === "group"
+        ? {
+            ...node,
+            draggable: true,
+            selectable: false,
+            style: { ...node.style, pointerEvents: "auto" as const },
+          }
+        : node,
+    ),
+  };
+}
+
+/** The nodes a dragged group frame carries along, by the frame's shift. */
+function groupMoves(
+  graph: WorkflowGraph,
+  nodes: readonly FlowNode[],
+  changes: Iterable<NodeChange>,
+): Record<string, Move> {
+  const moves: Record<string, Move> = {};
+  for (const change of changes) {
+    if (change.type !== "position" || change.dragging === true) continue;
+    if (change.position === undefined) continue;
+    if (!change.id.startsWith(GROUP_PREFIX)) continue;
+
+    const group = graph.groups.find((entry) => entry.id === graphId(change.id));
+    const frame = nodes.find((entry) => entry.id === change.id);
+    if (group === undefined || frame === undefined) continue;
+
+    const dx = change.position.x - frame.position.x;
+    const dy = change.position.y - frame.position.y;
+    for (const id of group.nodes) {
+      const node = nodes.find((entry) => entry.id === id);
+      if (node)
+        moves[id] = { x: node.position.x + dx, y: node.position.y + dy };
+    }
+  }
+  return moves;
+}
 
 /** The React Flow props that turn the canvas from a preview into an editor. */
 export type CanvasEditing = {
@@ -69,17 +122,20 @@ export function useCanvasEditing(
 ): {
   flow: { nodes: FlowNode[]; edges: Edge[] };
   editing: CanvasEditing;
+  clearSelection: () => void;
 } {
   const editable = onChange !== undefined;
-  const initial = useState(() => graphToFlow(graph, states))[0];
+  const initial = useState(() =>
+    editableFlow(graphToFlow(graph, states), editable),
+  )[0];
   const [nodes, setNodes, applyNodes] = useNodesState<FlowNode>(initial.nodes);
   const [edges, setEdges, applyEdges] = useEdgesState<Edge>(initial.edges);
 
   useEffect(() => {
-    const next = graphToFlow(graph, states);
+    const next = editableFlow(graphToFlow(graph, states), editable);
     setNodes((current) => keepSelection(next.nodes, current));
     setEdges((current) => keepSelection(next.edges, current));
-  }, [graph, states, setNodes, setEdges]);
+  }, [graph, states, editable, setNodes, setEdges]);
 
   function changeNodes(changes: NodeChangeset<FlowNode>): void {
     applyNodes(changes);
@@ -87,9 +143,15 @@ export function useCanvasEditing(
     const list = [...changes];
     // `onDelete` turns removals into graph changes, together with their links.
     if (list.some((change) => change.type === "remove")) return;
-    if (Object.keys(movedItems(list)).length > 0) {
-      onChange(applyMoves(graph, list));
-    }
+    const notGroups = list.filter(
+      (change) =>
+        change.type !== "position" || !change.id.startsWith(GROUP_PREFIX),
+    );
+    const moves = {
+      ...movedItems(notGroups),
+      ...groupMoves(graph, nodes, list),
+    };
+    if (Object.keys(moves).length > 0) onChange(moveItems(graph, moves));
   }
 
   function changeEdges(changes: EdgeChangeset<Edge>): void {
@@ -114,6 +176,14 @@ export function useCanvasEditing(
     onChange?.(applyConnection(graph, connection));
   }
 
+  function clearSelection(): void {
+    setNodes((current) =>
+      current.map((node) =>
+        node.selected ? { ...node, selected: false } : node,
+      ),
+    );
+  }
+
   return {
     flow: { nodes, edges },
     editing: editingProps(editable, {
@@ -122,5 +192,6 @@ export function useCanvasEditing(
       onDelete: deleteSelection,
       onConnect: connectHandles,
     }),
+    clearSelection,
   };
 }

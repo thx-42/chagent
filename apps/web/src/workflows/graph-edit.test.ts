@@ -7,12 +7,17 @@ import {
 } from "@chagent/shared";
 import { describe, expect, test } from "vitest";
 import {
+  addComment,
+  addDrawing,
   addNode,
   connect,
   disconnect,
+  editComment,
   graphIssues,
+  groupNodes,
   moveItems,
   removeItems,
+  renameGroup,
   updateNode,
 } from "./graph-edit.ts";
 import { freeNodeId, newNode } from "./node-defaults.ts";
@@ -237,5 +242,59 @@ describe("newNode", () => {
         ? message.config.destination.human
         : undefined,
     ).toBe("teo");
+  });
+});
+
+describe("annotations", () => {
+  test("adds freely named comments and drops an emptied one", () => {
+    const graph = makeGraph();
+    const first = addComment(graph, {
+      text: " Hi ",
+      position: { x: 1, y: 2 },
+    });
+    const second = addComment(first, { text: "There" });
+    expect(second.comments.map((item) => item.id)).toEqual([
+      "note",
+      "note_2",
+      "note_3",
+    ]);
+    const edited = editComment(second, "note_2", "Changed");
+    expect(edited.comments.find((item) => item.id === "note_2")?.text).toBe(
+      "Changed",
+    );
+    expect(workflowGraphSchema.safeParse(edited).success).toBe(true);
+    expect(
+      editComment(edited, "note_2", " ").comments.map((item) => item.id),
+    ).not.toContain("note_2");
+    expect(addComment(graph, { text: " " }).comments).toHaveLength(1);
+  });
+  test("rounds a drawing and ignores one with a single point", () => {
+    const graph = makeGraph();
+    const drawn = addDrawing(graph, [
+      [1.4, 2.6],
+      [3.2, 4.8],
+    ]);
+    expect(drawn.drawings.at(-1)).toEqual({
+      id: "ink",
+      points: [
+        [1, 3],
+        [3, 5],
+      ],
+    });
+    expect(addDrawing(graph, [[1, 2]]).drawings).toEqual(graph.drawings);
+    expect(workflowGraphSchema.safeParse(drawn).success).toBe(true);
+  });
+  test("groups nodes, emptying an older group", () => {
+    const next = groupNodes(makeGraph(), ["message"], "Pair");
+    expect(next.groups).toEqual([
+      { id: "group", label: "Pair", nodes: ["message"] },
+    ]);
+    expect(workflowGraphSchema.safeParse(next).success).toBe(true);
+    expect(groupNodes(makeGraph(), [], "Pair")).toEqual(makeGraph());
+  });
+  test("renames a group", () => {
+    const next = renameGroup(makeGraph(), "bundle", "Renamed");
+    expect(next.groups[0]?.label).toBe("Renamed");
+    expect(workflowGraphSchema.safeParse(next).success).toBe(true);
   });
 });

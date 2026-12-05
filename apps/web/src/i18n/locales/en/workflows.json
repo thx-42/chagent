@@ -66,11 +66,25 @@
   },
   "comment": {
     "anonymous": "Comment",
-    "meta": "{{author}} · comment"
+    "meta": "{{author}} · comment",
+    "placeholder": "Write a comment…"
+  },
+  "group": {
+    "defaultLabel": "Group",
+    "nameLabel": "Group name",
+    "create": "Create the group",
+    "cancel": "Cancel",
+    "rename": "Rename the group"
+  },
+  "drawing": {
+    "select": "Select the drawing"
   },
   "tools": {
     "label": "Canvas tools",
     "select": "Select and move (Shift + click: several)",
+    "comment": "Comment",
+    "draw": "Draw",
+    "group": "Group the selection",
     "add": "Add a node"
   },
   "library": {

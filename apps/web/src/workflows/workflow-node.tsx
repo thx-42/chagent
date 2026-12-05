@@ -5,8 +5,12 @@ import {
   type NodeTypes,
   Position,
 } from "@xyflow/react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { useAnnotationActions } from "./annotation-actions.tsx";
+import { CommentNote } from "./comment-note.tsx";
+import { graphId } from "./flow-changes.ts";
 import { type FlowData, familyOf } from "./flow-model.ts";
 import { nodeSummary } from "./node-summary.ts";
 
@@ -61,29 +65,84 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
   );
 }
 
-export function CommentNode({ data }: NodeProps<FlowNode>) {
-  const { t } = useTranslation("workflows");
+export function CommentNode({ id, data }: NodeProps<FlowNode>) {
   if (data.kind !== "comment") return null;
+  return <CommentNote id={graphId(id)} text={data.text} author={data.author} />;
+}
+
+function GroupBody({ id, label }: { id: string; label: string }) {
+  const { t } = useTranslation("workflows");
+  const actions = useAnnotationActions();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(label);
+  const cancelled = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+  const groupId = graphId(id);
+
+  useEffect(() => {
+    if (editing) input.current?.select();
+  }, [editing]);
+
+  function start(event: { stopPropagation: () => void }): void {
+    if (actions === undefined) return;
+    event.stopPropagation();
+    cancelled.current = false;
+    setValue(label);
+    setEditing(true);
+  }
+
+  function commit(): void {
+    setEditing(false);
+    if (actions === undefined || cancelled.current) {
+      cancelled.current = false;
+      return;
+    }
+    actions.renameGroup(groupId, value);
+  }
+
+  function keyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.key === "Escape") cancelled.current = true;
+    if (event.key === "Escape" || event.key === "Enter") {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
+  }
 
   return (
-    <aside className="workflow-comment">
-      <small>
-        {data.author
-          ? t("comment.meta", { author: data.author })
-          : t("comment.anonymous")}
-      </small>
-      <p>{data.text}</p>
-    </aside>
+    <div className="workflow-group">
+      {editing ? (
+        <input
+          ref={input}
+          className="nodrag workflow-group-name"
+          aria-label={t("group.rename")}
+          maxLength={80}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onBlur={commit}
+          onKeyDown={keyDown}
+        />
+      ) : (
+        <button
+          type="button"
+          className="nodrag workflow-group-label"
+          aria-label={t("group.rename")}
+          onDoubleClick={start}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            start(event);
+          }}
+        >
+          {label}
+        </button>
+      )}
+    </div>
   );
 }
 
-export function GroupNode({ data }: NodeProps<FlowNode>) {
+export function GroupNode({ id, data }: NodeProps<FlowNode>) {
   if (data.kind !== "group") return null;
-  return (
-    <div className="workflow-group">
-      <span>{data.label}</span>
-    </div>
-  );
+  return <GroupBody id={id} label={data.label} />;
 }
 
 export const nodeTypes: NodeTypes = {
