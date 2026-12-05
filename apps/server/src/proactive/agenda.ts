@@ -1,0 +1,160 @@
+import type { AgendaItem, AgentHeartbeat } from "@chagent/shared";
+import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import {
+  agent,
+  member,
+  schedule,
+  workflow,
+  workflowRun,
+} from "../db/schema.ts";
+import { nextCronTime, nextHeartbeatTime } from "./schedule-times.ts";
+
+type Range = { from: Date; to: Date };
+
+/** At most this many occurrences of one repeating entry. */
+const perEntry = 60;
+
+function occurrences(
+  next: (after: Date) => Date,
+  first: Date,
+  range: Range,
+): Date[] {
+  const found: Date[] = [];
+  let at = first;
+  while (at <= range.to && found.length < perEntry) {
+    if (at >= range.from) found.push(at);
+    at = next(at);
+  }
+  return found;
+}
+
+const item = (
+  kind: AgendaItem["kind"],
+  title: string,
+  start: Date,
+  ref: string | null,
+  rest: Partial<Pick<AgendaItem, "end" | "status">> = {},
+): AgendaItem => ({
+  kind,
+  title,
+  start: start.toISOString(),
+  end: rest.end ?? null,
+  ref,
+  status: rest.status ?? null,
+});
+
+function workflowNames(db: Database, ids: string[]) {
+  if (ids.length === 0) return new Map<string, string>();
+  return new Map(
+    db
+      .select({ id: workflow.id, name: workflow.name })
+      .from(workflow)
+      .where(inArray(workflow.id, ids))
+      .all()
+      .map((row) => [row.id, row.name]),
+  );
+}
+
+function agentHandles(db: Database, ids: string[]) {
+  if (ids.length === 0) return new Map<string, string>();
+  return new Map(
+    db
+      .select({ id: member.id, handle: agent.handle })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(inArray(member.id, ids))
+      .all()
+      .map((row) => [row.id, `@${row.handle}`]),
+  );
+}
+
+/** What is planned: routines and visits repeated over the range, reminders once. */
+function planned(
+  db: Database,
+  workspaceId: string,
+  range: Range,
+  heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
+): AgendaItem[] {
+  const rows = db
+    .select()
+    .from(schedule)
+    .where(eq(schedule.workspaceId, workspaceId))
+    .all();
+  const names = workflowNames(
+    db,
+    rows.filter((row) => row.kind === "workflow").map((row) => row.refId),
+  );
+  const handles = agentHandles(
+    db,
+    rows.filter((row) => row.kind !== "workflow").map((row) => row.refId),
+  );
+  return rows.flatMap((row) => {
+    if (row.kind === "wakeup") {
+      const inside = row.nextAt >= range.from && row.nextAt <= range.to;
+      return inside
+        ? [
+            item(
+              "reminder",
+              row.payload?.note ?? "",
+              row.nextAt,
+              row.payload?.threadId ?? null,
+            ),
+          ]
+        : [];
+    }
+    if (row.kind === "workflow" && row.cron) {
+      const cron = row.cron;
+      return occurrences(
+        (after) => nextCronTime(cron, row.timezone, after),
+        row.nextAt,
+        range,
+      ).map((at) => item("routine", names.get(row.refId) ?? "", at, row.refId));
+    }
+    const beat = heartbeatOf(row.refId);
+    if (row.kind !== "heartbeat" || !beat) return [];
+    return occurrences(
+      (after) => nextHeartbeatTime(beat, row.timezone, after),
+      row.nextAt,
+      range,
+    ).map((at) =>
+      item("heartbeat", handles.get(row.refId) ?? "", at, row.refId),
+    );
+  });
+}
+
+/** What ran: each workflow execution started in the range, with its outcome. */
+function ran(db: Database, workspaceId: string, range: Range): AgendaItem[] {
+  return db
+    .select({ run: workflowRun, name: workflow.name })
+    .from(workflowRun)
+    .innerJoin(workflow, eq(workflow.id, workflowRun.workflowId))
+    .where(
+      and(
+        eq(workflow.workspaceId, workspaceId),
+        gte(workflowRun.startedAt, range.from),
+        lte(workflowRun.startedAt, range.to),
+      ),
+    )
+    .limit(500)
+    .all()
+    .map(({ run, name }) =>
+      item("run", name, run.startedAt, run.workflowId, {
+        end: run.endedAt?.toISOString() ?? null,
+        status: run.status,
+      }),
+    );
+}
+
+/** The workspace's agenda between two instants, in time order. */
+export function agendaItems(
+  db: Database,
+  workspaceId: string,
+  range: Range,
+  heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
+): AgendaItem[] {
+  return [
+    ...planned(db, workspaceId, range, heartbeatOf),
+    ...ran(db, workspaceId, range),
+  ].sort((a, b) => a.start.localeCompare(b.start));
+}

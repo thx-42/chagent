@@ -32,6 +32,7 @@
     "sensorKindChanged": "Un capteur ne change pas de type. Supprimez-le, puis créez-en un nouveau.",
     "sensorNotImap": "Ce capteur n’est pas une boîte mail. Le test ne s’applique qu’aux capteurs IMAP.",
     "webhookUnauthorized": "Accès refusé.",
-    "webhookTooLarge": "Le contenu envoyé dépasse 100 000 caractères. Envoyez un contenu plus court."
+    "webhookTooLarge": "Le contenu envoyé dépasse 100 000 caractères. Envoyez un contenu plus court.",
+    "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus."
   }
 }

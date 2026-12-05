@@ -32,6 +32,7 @@
     "sensorKindChanged": "A sensor cannot change kind. Delete it, then create a new one.",
     "sensorNotImap": "This sensor is not a mailbox. The test only applies to IMAP sensors.",
     "webhookUnauthorized": "Access denied.",
-    "webhookTooLarge": "The content is longer than 100,000 characters. Send a shorter one."
+    "webhookTooLarge": "The content is longer than 100,000 characters. Send a shorter one.",
+    "agendaRange": "Pick a valid period: a start before the end, two months at most."
   }
 }
