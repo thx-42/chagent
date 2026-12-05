@@ -1104,3 +1104,36 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   Un garde qui n'arrive pas à lire bloque.
 - **Passkeys** : non prises en charge ; elles vivent sur les appareils de Teo.
 - **Coût** : un appel au modèle par usage d'un identifiant, aucun autre.
+
+## D-097 · Le coffre-fort (2026-12-05, tranche 7, proposée)
+
+- **Pas « zero-knowledge »** : les agents s'en servent sans Teo, le serveur doit donc pouvoir
+  déchiffrer. Les champs sensibles sont chiffrés au repos avec la clé du coffre actuel
+  (AES-256-GCM, `vault/vault.ts`) ; le déverrouillage protège l'accès des humains, pas le disque.
+- **Données** : tables `vault` (personnel, lié à un utilisateur ; ou partagé, lié au workspace),
+  `vault_member` (membre, droit lecture ou modification), `vault_item` (type `login`, `passkey`,
+  `secret`, `card` ; nom, sites et agents autorisés en clair ; le reste en un JSON chiffré validé
+  par zod au déchiffrement). Les lignes d'`agent_secret` passent dans un coffre partagé créé à la
+  migration ; la table reste (D-084) et n'est plus lue.
+- **Déverrouillage** : `POST /vault/unlock` exige une session récente (passkey ou mot de passe
+  dans les 2 dernières minutes, `freshAge` de better-auth) et un code TOTP ou de secours vérifié
+  par le plugin `twoFactor`. Il crée une autorisation en mémoire liée à la session, valable
+  5 minutes et prolongée par chaque appel au coffre et par un signal d'activité du front. Le
+  front l'annule en quittant l'espace et à `pagehide` (`sendBeacon`). Un redémarrage du serveur
+  verrouille tout. Toute route qui montre une valeur exige l'autorisation ; la liste (noms,
+  sites, types) aussi.
+- **A2F des comptes passkey** : `twoFactor({ allowPasswordless: true })` permet d'activer le TOTP
+  sans mot de passe (remplace la restriction de D-063). L'activation exige une session récente.
+- **Usage par les agents** : `{{vault:nom}}` reste la valeur principale (mot de passe, secret) ;
+  `{{vault:nom.username}}`, `{{vault:nom.totp}}` (code calculé à l'appel, bibliothèque
+  `otpauth`, MIT) et les champs d'une carte. Mêmes règles que D-096 : MCP seulement, garde à
+  chaque usage, valeur masquée dans les réponses. En plus : seuls les agents listés sur
+  l'élément le voient (`list_secrets`) ; un élément **personnel** n'est utilisable que dans un
+  travail lancé par son propriétaire (son message, son workflow) ; une **carte** passe toujours
+  par une approbation humaine (`authorize`, action `secret.card`), en plus du garde.
+- **Journal** : chaque usage (autorisé ou bloqué) est relié à l'élément ; la fiche l'affiche.
+- **Passkeys des agents** : le navigateur de l'ordinateur reçoit un authentificateur virtuel
+  (WebAuthn du protocole CDP, `WebAuthn.addVirtualAuthenticator`) ; une clé créée par un site est
+  lue et rangée dans le coffre, puis remise à l'authentificateur avant chaque usage, après accord
+  du garde. Les clés privées ne sortent jamais par l'API. Les passkeys de Teo restent sur ses
+  appareils.
