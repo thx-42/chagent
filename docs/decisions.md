@@ -1027,3 +1027,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Outils** : `search_library`, `read_note`, `write_note`, `delete_note`, par `authorize()`.
 - **Interface** : la mémoire est un onglet de la Bibliothèque (demande de Teo), et non un espace
   à part comme dans la maquette.
+
+## D-093 · Essai réel sur le Mac sans toucher à l'instance de Teo (2026-12-05)
+
+- Instance de test : `docker compose -p chagent-test` avec un fichier de surcharge hors dépôt
+  (images `chagent-test` et `chagent-computer-test`, port 8797, volumes et réseau à part),
+  supprimée après l'essai (`down -v`, plus les conteneurs et volumes des computers qu'elle a
+  créés, reconnus à leur image de test). Pilotée par Playwright avec une passkey virtuelle ; IA
+  jouée par un faux fournisseur sur le Mac (`host.docker.internal`) : aucun crédit consommé.
