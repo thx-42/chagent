@@ -86,7 +86,7 @@ export function RemoteFields({
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => change({ url: event.target.value })}
-          placeholder="https://exemple.fr/mcp"
+          placeholder={t("custom.urlPlaceholder")}
           className="font-normal"
         />
       </label>
@@ -138,7 +138,7 @@ export function LocalFields({
           value={form.env}
           spellCheck={false}
           onChange={(event) => change({ env: event.target.value })}
-          placeholder="API_TOKEN={{vault:nom}}"
+          placeholder={t("custom.envPlaceholder")}
           className={textClass}
         />
         <span className="text-xs font-normal text-muted">

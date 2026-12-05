@@ -124,6 +124,7 @@
     "nameHint": "Technical name: {{name}}",
     "nameProblem": "Lowercase letters, digits and dashes; starts with a letter (2–32).",
     "url": "URL",
+    "urlPlaceholder": "https://example.com/mcp",
     "auth": {
       "title": "Authentication",
       "none": "None",
@@ -135,12 +136,14 @@
       "callback": "Callback URL:",
       "headerName": "Header name",
       "headerValue": "Value",
+      "headerPlaceholder": "{{vault:name}}",
       "headerHelp": "A value or a {{vault:name}} reference."
     },
     "command": "Command",
     "args": "Arguments",
     "argsHelp": "Separated by spaces; quotes group them.",
     "env": "Environment variables",
+    "envPlaceholder": "API_TOKEN={{vault:name}}",
     "envHelp": "One KEY=value per line.",
     "computer": "Runs in the computer of the agent that uses it.",
     "test": "Test connection",

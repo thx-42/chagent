@@ -125,6 +125,7 @@
     "nameHint": "Nom technique : {{name}}",
     "nameProblem": "Minuscules, chiffres et tirets ; commence par une lettre (2 à 32).",
     "url": "URL",
+    "urlPlaceholder": "https://exemple.fr/mcp",
     "auth": {
       "title": "Authentification",
       "none": "Aucune",
@@ -136,12 +137,14 @@
       "callback": "Adresse de retour :",
       "headerName": "Nom de l’en-tête",
       "headerValue": "Valeur",
+      "headerPlaceholder": "{{vault:nom}}",
       "headerHelp": "Une valeur ou une référence {{vault:nom}}."
     },
     "command": "Commande",
     "args": "Arguments",
     "argsHelp": "Séparés par des espaces ; les guillemets regroupent.",
     "env": "Variables d’environnement",
+    "envPlaceholder": "API_TOKEN={{vault:nom}}",
     "envHelp": "Une CLE=valeur par ligne.",
     "computer": "Tourne dans le computer de l’agent qui s’en sert.",
     "test": "Tester la connexion",

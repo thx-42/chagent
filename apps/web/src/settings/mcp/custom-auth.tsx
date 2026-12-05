@@ -82,7 +82,7 @@ function HeaderFields({
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => change({ headerValue: event.target.value })}
-          placeholder="{{vault:nom}}"
+          placeholder={t("custom.auth.headerPlaceholder")}
           className="font-normal"
         />
       </label>
