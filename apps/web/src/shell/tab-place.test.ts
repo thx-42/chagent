@@ -24,6 +24,18 @@ test("a tab's address tells what it shows", () => {
   });
 });
 
+test("a workspace's spaces are places of their own", () => {
+  expect(tabPlace("/w/a/agent-talks")).toMatchObject({
+    type: "space",
+    space: "agentTalks",
+  });
+  expect(tabPlace("/w/a/library?tab=memory")).toMatchObject({
+    space: "library",
+    view: "memory",
+  });
+  expect(tabPlace("/w/a")).toEqual({ type: "workspace", workspaceId: "a" });
+});
+
 test("the shortcut follows the keyboard: ⌘ on Apple, Ctrl elsewhere", () => {
   expect(shortcutLabel("K", true)).toBe("⌘K");
   expect(shortcutLabel("K", false)).toBe("Ctrl K");

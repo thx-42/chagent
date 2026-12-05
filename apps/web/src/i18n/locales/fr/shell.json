@@ -16,10 +16,12 @@
   },
   "tabStrip": {
     "label": "Onglets ouverts",
-    "new": "Nouvel onglet",
+    "new": "Dupliquer l’onglet",
     "close": "Fermer l’onglet",
     "unread": "Non lu",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "name": "Nom de l’onglet",
+    "rename": "Double-clic pour renommer"
   },
   "search": {
     "open": "Rechercher",

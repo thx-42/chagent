@@ -184,7 +184,7 @@ function agentEntries(
   return entries;
 }
 
-const spacePath: Record<SearchSpace, string> = {
+export const spacePath: Record<SearchSpace, string> = {
   agenda: "agenda",
   library: "library",
   safe: "safe",

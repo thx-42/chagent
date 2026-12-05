@@ -16,10 +16,12 @@
   },
   "tabStrip": {
     "label": "Open tabs",
-    "new": "New tab",
+    "new": "Duplicate tab",
     "close": "Close tab",
     "unread": "Unread",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "name": "Tab name",
+    "rename": "Double-click to rename"
   },
   "search": {
     "open": "Search",

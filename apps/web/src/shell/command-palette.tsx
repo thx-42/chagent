@@ -44,13 +44,7 @@ function PaletteHelp() {
 }
 
 /** The search itself; mounted while the palette is open, so it starts empty. */
-function PaletteSearch({
-  inNewTab,
-  onClose,
-}: {
-  inNewTab: boolean;
-  onClose: () => void;
-}) {
+function PaletteSearch({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
   const commandKey = useRef(false);
   const [query, setQuery] = useState("");
@@ -60,7 +54,7 @@ function PaletteSearch({
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const openHrefs = tabs.state.tabs.map((tab) => tab.href);
   const choose = (entry: SearchEntry) => {
-    tabs.open(entry.href, inNewTab || commandKey.current);
+    tabs.open(entry.href, commandKey.current);
     onClose();
   };
   const item = (entry: SearchEntry) => (
@@ -132,12 +126,10 @@ function PaletteSearch({
  */
 export function CommandPalette({
   open,
-  inNewTab,
   onClose,
 }: {
   open: boolean;
   /** Opened from "+": the choice always goes to a new tab. */
-  inNewTab: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation("shell");
@@ -159,7 +151,7 @@ export function CommandPalette({
       }}
       className="mx-auto mt-[12vh] w-[min(620px,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-sunken/70"
     >
-      {open ? <PaletteSearch inNewTab={inNewTab} onClose={onClose} /> : null}
+      {open ? <PaletteSearch onClose={onClose} /> : null}
     </dialog>
   );
 }

@@ -35,7 +35,7 @@ function useThreadFace(
   dms: readonly Dm[],
   agents: readonly AgentSummary[],
 ): TabFace | undefined {
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "shell"]);
   const sidebar = useSidebar(place?.workspaceId);
   const me = useMe();
   if (place === undefined) return undefined;
@@ -47,7 +47,10 @@ function useThreadFace(
     const thread = dm.threads.find((entry) => entry.id === place.threadId);
     return {
       graphic: agentGraphic(agent),
-      ...(thread?.main === false ? { context: agent?.name ?? "" } : {}),
+      context:
+        thread?.main === false
+          ? `${t("shell:search.crumbs.dms")} › ${agent?.name ?? ""}`
+          : t("shell:search.crumbs.dms"),
       name: thread?.main === false ? thread.title : (agent?.name ?? ""),
       unread: (thread?.unread ?? 0) > 0,
     };
@@ -60,7 +63,10 @@ function useThreadFace(
   const thread = room?.threads.find((entry) => entry.id === place.threadId);
   return {
     graphic: <Glyph name="room" />,
-    context: thread === undefined ? (workspace?.name ?? "") : roomName,
+    context:
+      thread === undefined
+        ? (workspace?.name ?? "")
+        : `${workspace?.name ?? ""} › ${roomName}`,
     name: thread?.title ?? (room === undefined ? "" : roomName),
     unread: false,
   };
@@ -68,7 +74,7 @@ function useThreadFace(
 
 /** The icon, context and name of the tab showing href. */
 export function useTabFace(href: string): TabFace {
-  const { t } = useTranslation(["shell", "settings", "agents"]);
+  const { t } = useTranslation(["shell", "settings", "agents", "rooms"]);
   const place = tabPlace(href);
   const me = useMe();
   const dms = useDms().data?.dms ?? [];
@@ -90,6 +96,18 @@ export function useTabFace(href: string): TabFace {
     case "workspace": {
       const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
       return plain(<Glyph name="workspace" />, ws?.name ?? "");
+    }
+    case "space": {
+      const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
+      const space = t(`rooms:spaces.${place.space}`);
+      const glyph = <Glyph name="workspace" />;
+      return place.view === undefined
+        ? plain(glyph, space, ws?.name ?? "")
+        : plain(
+            glyph,
+            t(`rooms:library.tabs.${place.view}`),
+            `${ws?.name ?? ""} › ${space}`,
+          );
     }
     case "agent": {
       const agent = agents.find((entry) => entry.id === place.agentId);
