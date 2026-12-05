@@ -28,6 +28,8 @@ export function CardView({
   if (card.kind === "choices") {
     return <p className="mt-1 text-md">{card.question}</p>;
   }
+  // The reason is the message's own text; the hand-over sits on the input.
+  if (card.kind === "handover") return null;
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }

@@ -46,6 +46,7 @@ import {
   isComputerTool,
 } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
+import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
@@ -186,6 +187,7 @@ export function toolsFor({
     ...toolsByLocale[locale],
     ...(withComputer ? computerToolsByLocale[locale] : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
+    ...(withComputer ? handoverSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
@@ -204,6 +206,7 @@ export function isCardTool(name: string): boolean {
 export function runsInLoop(name: string): boolean {
   const inLoop = [
     "ask_user",
+    handoverToolName,
     ...selfToolNames,
     "list_workflows",
     "read_workflow",

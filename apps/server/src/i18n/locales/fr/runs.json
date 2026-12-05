@@ -176,7 +176,8 @@
       "done": "Ton profil est modifié ; il s’applique dès ton prochain tour. Un humain peut l’annuler depuis l’organigramme.",
       "nothing": "Rien à changer : donne un nom, une description ou une consigne.",
       "malformed": "Appel mal formé : name, description et body sont des textes facultatifs."
-    }
+    },
+    "handoverMalformed": "Appel mal formé : `reason` (texte) est obligatoire, `url` facultative doit être une adresse complète."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -282,7 +283,10 @@
     "deleteNote": "Met une note à la corbeille de la bibliothèque.",
     "listSecrets": "Liste les éléments du coffre-fort qui te sont confiés (identifiants, secrets, cartes) : nom, usage, sites, champs. Jamais leur valeur.",
     "editSelf": "Change ton propre nom, ta description d’une ligne ou ta consigne, quand un humain te le demande ou qu’une règle de ta consigne s’avère fausse. Jamais tes pouvoirs. Un humain peut annuler depuis l’organigramme.",
-    "editSelfBody": "Ta consigne complète, réécrite en entier."
+    "editSelfBody": "Ta consigne complète, réécrite en entier.",
+    "requestHandover": "Passe la main à l’humain sur ton ordinateur quand tu ne peux pas continuer seul : te connecter à un compte dont les identifiants ne sont pas dans le coffre, un captcha, une double authentification, un paiement. Ouvre d’abord la page voulue dans le navigateur. Ton travail attend qu’il ait fini, puis tu continues avec sa réponse.",
+    "handoverReason": "Ce que l’humain doit faire, en une ou deux phrases.",
+    "handoverUrl": "L’adresse de la page ouverte pour lui, si tu en as une."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -320,7 +324,8 @@
       "htmlSent_many": "{{shown}} Elle a envoyé {{count}} messages.",
       "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages.",
       "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}}).",
-      "workflow": "Tu as proposé un workflow (brouillon {{id}}). `read_workflow` avec cet id dit si l’humain l’a accepté."
+      "workflow": "Tu as proposé un workflow (brouillon {{id}}). `read_workflow` avec cet id dit si l’humain l’a accepté.",
+      "handover": "[Tu as passé la main à l’humain sur ton ordinateur : {{reason}}]"
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
     "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs."

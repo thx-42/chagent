@@ -13,6 +13,7 @@ import {
   type Step,
   type ToolRequest,
 } from "./execute.ts";
+import { asksHuman, handoverAsk, handoverToolName } from "./handover.ts";
 import { stepWithImages } from "./image-step.ts";
 import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
@@ -91,10 +92,9 @@ async function settle(
   const content: ToolResultPart[] = [];
   for (const call of open) {
     const row = rows.find((candidate) => candidate.callId === call.toolCallId);
-    const value =
-      call.toolName === "ask_user"
-        ? answer
-        : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
+    const value = asksHuman(call.toolName)
+      ? answer
+      : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
     if (value === undefined) return undefined;
     content.push({
       type: "tool-result",
@@ -108,6 +108,14 @@ async function settle(
 
 /** Pauses on the first question asked, or on a call that needs a decision. */
 function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
+  const handover = step.calls.find(
+    (call) => call.toolName === handoverToolName,
+  );
+  const handed = handover && handoverAsk(job.agentMemberId, handover.input);
+  if (handed) {
+    pauseRun(deps.db, job, handed);
+    return { status: "waiting" };
+  }
   const asked = step.calls.find((call) => call.toolName === "ask_user");
   const question = askUserInput.safeParse(asked?.input);
   if (!question.success) {

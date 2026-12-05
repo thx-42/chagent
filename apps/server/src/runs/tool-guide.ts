@@ -64,6 +64,11 @@ export function cardAsText(card: Card, locale: Locale): string {
     });
   }
   if (card.kind === "html") return htmlAsText(card, locale);
+  if (card.kind === "handover") {
+    return translate(locale, "runs:guide.card.handover", {
+      reason: card.reason,
+    });
+  }
   if (card.kind === "mcp") {
     return translate(locale, "runs:guide.card.mcp", {
       title: card.title,

@@ -181,7 +181,8 @@ export async function skipQuestion(
   // A question waits either on a card to tick, or on a run that asked.
   const asking =
     waiting !== undefined && pendingOf(db, waiting.id).length === 0;
-  const open = card?.kind === "choices" && !card.dismissed;
+  const open =
+    (card?.kind === "choices" || card?.kind === "handover") && !card.dismissed;
   if (!last || (!open && !asking)) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
   }

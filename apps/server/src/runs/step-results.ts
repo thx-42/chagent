@@ -10,6 +10,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
 import { runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { handoverAsk, handoverToolName } from "./handover.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import { type McpRunTool, resolveMcpCall } from "./mcp-catalog.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
@@ -91,6 +92,14 @@ export async function ownResults(
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName } = call;
     if (toolName === "ask_user") continue;
+    if (toolName === handoverToolName) {
+      if (handoverAsk(job.agentMemberId, call.input)) continue;
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.handoverMalformed"),
+      );
+      continue;
+    }
     // An action gets its result from its journal line; a tool nobody has
     // never reaches the journal.
     if (

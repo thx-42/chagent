@@ -4,6 +4,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { handoverAsk, handoverToolName } from "./handover.ts";
 import { reportActivity } from "./journal.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -53,6 +54,16 @@ async function askUser(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
       },
     }),
   });
+  const answer = await waitForHuman(deps, turn);
+  return answer ?? translate(locale, "runs:model.noAnswer");
+}
+
+/** The agent waits, its turn open, while the human uses its computer. */
+async function handOver(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
+  const locale = workspaceLocale(deps.db, turn.job.workspaceId);
+  const handed = handoverAsk(turn.job.agentMemberId, input);
+  if (!handed) return translate(locale, "runs:model.handoverMalformed");
+  pauseRun(deps.db, turn.job, handed);
   const answer = await waitForHuman(deps, turn);
   return answer ?? translate(locale, "runs:model.noAnswer");
 }
@@ -116,6 +127,9 @@ async function dispatch(
   call: CliToolCall,
 ): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
+  if (call.toolName === handoverToolName) {
+    return handOver(deps, turn, call.input);
+  }
   if (isLookup(call.toolName)) {
     const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
     return runLookup(where, {

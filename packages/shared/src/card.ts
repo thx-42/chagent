@@ -93,6 +93,18 @@ export const htmlCardSchema = z.object({
   sent: z.number().int().nonnegative().optional(),
 });
 
+/**
+ * The agent hands its computer to the human, for what it cannot do alone:
+ * signing in without credentials in the vault, a captcha, a second factor.
+ */
+export const handoverCardSchema = z.object({
+  kind: z.literal("handover"),
+  reason: z.string().min(1).max(500),
+  /** The page the agent left open for the human, if any. */
+  url: z.url().max(2000).optional(),
+  dismissed: z.boolean().optional(),
+});
+
 /** One value a human types to connect a proposed MCP server. */
 export const mcpCardFieldSchema = z.object({
   /** The header or variable it fills; for the catalog, the input's name. */
@@ -146,6 +158,7 @@ export const cardSchema = z.discriminatedUnion("kind", [
   profileCardSchema,
   uiCardSchema,
   htmlCardSchema,
+  handoverCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({
