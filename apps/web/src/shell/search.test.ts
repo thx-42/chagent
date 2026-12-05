@@ -114,6 +114,7 @@ const labels: SearchLabels = {
     chat: "Discussion",
     providers: "Fournisseurs",
     skills: "Compétences",
+    computers: "Ordinateurs",
     mcp: "MCP",
     sensors: "Capteurs",
   },

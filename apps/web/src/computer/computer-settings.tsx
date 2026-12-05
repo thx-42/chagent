@@ -59,12 +59,10 @@ function PowerButtons({
   status,
   busy,
   onControl,
-  onRemove,
 }: {
   status: ComputerStatus;
   busy: boolean;
   onControl: (action: "start" | "stop" | "reset") => void;
-  onRemove: () => void;
 }) {
   const { t } = useTranslation("computer");
   return (
@@ -88,23 +86,11 @@ function PowerButtons({
       >
         {t("power.reset")}
       </Button>
-      <Button
-        variant="secondary"
-        className="text-danger"
-        disabled={busy}
-        onClick={() => {
-          if (window.confirm(t("power.removeConfirm"))) {
-            onRemove();
-          }
-        }}
-      >
-        {t("power.remove")}
-      </Button>
     </div>
   );
 }
 
-/** The computer section of an agent's page: power-zone settings and power. */
+/** The computer section of an agent's page: the right and its use. */
 export function ComputerSettings({
   agentId,
   agentName,
@@ -127,55 +113,63 @@ export function ComputerSettings({
   const busy = settings.isPending || control.isPending;
   const set = (enabled: boolean, access = status.access) =>
     act(() => settings.mutateAsync({ enabled, access }));
+  const stateLine = status.using
+    ? t("statusLine.using")
+    : status.waiting
+      ? t("statusLine.waiting")
+      : t("statusLine.idle");
 
   return (
     <section
       aria-label={t("title")}
       className="grid gap-4 rounded-md border border-line bg-surface p-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">{t("title")}</h2>
-          <p className="text-xs text-muted">
-            {!status.available
-              ? t("unavailable")
-              : status.enabled
-                ? t(`state.${status.state}`)
-                : t("offer")}
-          </p>
-        </div>
-        {status.available && !status.enabled ? (
-          <Button disabled={busy} onClick={() => set(true)}>
-            {t("give")}
-          </Button>
-        ) : null}
-        {status.available && status.enabled ? (
+      <div className="grid gap-1">
+        <h2 className="font-semibold">{t("title")}</h2>
+        {status.available ? (
+          <>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={status.enabled}
+                checked={status.enabled}
+                disabled={busy}
+                onChange={(event) => set(event.target.checked)}
+              />
+              {t("allow")}
+            </label>
+            <p className="text-xs text-muted">{stateLine}</p>
+          </>
+        ) : (
+          <p className="text-xs text-muted">{t("unavailable")}</p>
+        )}
+      </div>
+      {status.available && status.enabled ? (
+        <>
           <PowerButtons
             status={status}
             busy={busy}
             onControl={(action) => act(() => control.mutateAsync({ action }))}
-            onRemove={() => set(false)}
           />
-        ) : null}
-      </div>
-      {status.available && status.enabled ? (
-        screen ? (
-          <ScreenPanel
-            agentId={agentId}
-            agentName={agentName}
-            onClose={() => setScreen(false)}
+          {status.computerId !== null ? (
+            screen ? (
+              <ScreenPanel
+                agentId={agentId}
+                agentName={agentName}
+                onClose={() => setScreen(false)}
+              />
+            ) : (
+              <Button variant="secondary" onClick={() => setScreen(true)}>
+                {t("showScreen")}
+              </Button>
+            )
+          ) : null}
+          <AccessChoice
+            status={status}
+            onChange={(access) => set(true, access)}
           />
-        ) : (
-          <Button variant="secondary" onClick={() => setScreen(true)}>
-            {t("showScreen")}
-          </Button>
-        )
-      ) : null}
-      {status.enabled ? (
-        <AccessChoice
-          status={status}
-          onChange={(access) => set(true, access)}
-        />
+        </>
       ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">

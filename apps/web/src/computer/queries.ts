@@ -1,14 +1,26 @@
 import {
   type ComputerControlInput,
+  type ComputerList,
   type ComputerSettings,
+  computerListSchema,
   computerStatusSchema,
 } from "@chagent/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const path = (agentId: string) =>
   `/api/agents/${encodeURIComponent(agentId)}/computer`;
 const key = (agentId: string) => ["computer", agentId] as const;
+
+const workspacePath = (workspaceId: string) =>
+  `/api/workspaces/${encodeURIComponent(workspaceId)}/computers`;
+const workspaceKey = (workspaceId: string) =>
+  ["computer", "workspace", workspaceId] as const;
 
 export function useComputer(agentId: string | undefined) {
   return useQuery({
@@ -38,8 +50,111 @@ export function useComputerControl(agentId: string) {
   });
 }
 
+/** The workspace's shared computers, their holders and the line waiting. */
+export function useWorkspaceComputers(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: workspaceKey(workspaceId ?? ""),
+    queryFn: () => api(workspacePath(workspaceId ?? ""), computerListSchema),
+    enabled: workspaceId !== undefined && workspaceId !== "",
+    // Agents take and release computers: the line changes on its own.
+    refetchInterval: 10_000,
+  });
+}
+
+/** Writes a list returned by a computer route into the workspace it belongs to. */
+function updateWorkspaceCache(
+  queryClient: QueryClient,
+  list: ComputerList,
+  computerId: string,
+) {
+  queryClient.setQueriesData<ComputerList>(
+    { queryKey: ["computer", "workspace"] },
+    (previous) =>
+      previous?.computers.some((computer) => computer.id === computerId)
+        ? list
+        : previous,
+  );
+}
+
+export function useAddComputer(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      api(workspacePath(workspaceId), computerListSchema, {
+        method: "POST",
+        body: { name: null },
+      }),
+    onSuccess: (list) =>
+      queryClient.setQueryData(workspaceKey(workspaceId), list),
+  });
+}
+
+export function useRenameComputer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      computerId,
+      name,
+    }: {
+      computerId: string;
+      name: string | null;
+    }) =>
+      api(
+        `/api/computers/${encodeURIComponent(computerId)}`,
+        computerListSchema,
+        {
+          method: "PATCH",
+          body: { name },
+        },
+      ),
+    onSuccess: (list, { computerId }) =>
+      updateWorkspaceCache(queryClient, list, computerId),
+  });
+}
+
+export function useRemoveComputer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (computerId: string) =>
+      api(
+        `/api/computers/${encodeURIComponent(computerId)}`,
+        computerListSchema,
+        {
+          method: "DELETE",
+        },
+      ),
+    onSuccess: (list, computerId) =>
+      updateWorkspaceCache(queryClient, list, computerId),
+  });
+}
+
+export function useControlComputer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      computerId,
+      action,
+    }: {
+      computerId: string;
+      action: ComputerControlInput["action"];
+    }) =>
+      api(
+        `/api/computers/${encodeURIComponent(computerId)}/control`,
+        computerListSchema,
+        { method: "POST", body: { action } },
+      ),
+    onSuccess: (list, { computerId }) =>
+      updateWorkspaceCache(queryClient, list, computerId),
+  });
+}
+
 /** Where noVNC connects: the server relays to the computer's screen. */
 export function screenUrl(agentId: string): string {
   const scheme = window.location.protocol === "https:" ? "wss" : "ws";
   return `${scheme}://${window.location.host}${path(agentId).replace("/computer", "/screen")}`;
+}
+
+export function computerScreenUrl(computerId: string): string {
+  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+  return `${scheme}://${window.location.host}/api/computers/${encodeURIComponent(computerId)}/screen`;
 }

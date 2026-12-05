@@ -1,9 +1,13 @@
 {
   "title": "Computer",
   "unavailable": "No spawner is configured on this instance.",
-  "offer": "A Linux desktop of its own, with a terminal, files and Chromium.",
-  "give": "Give it a computer",
   "showScreen": "Show its screen",
+  "allow": "Can use the workspace’s computers",
+  "statusLine": {
+    "using": "Is using a computer right now",
+    "waiting": "Is waiting for a computer to free up",
+    "idle": "Is not using a computer right now"
+  },
   "actionFailed": "The action failed. Check your connection and try again.",
   "state": {
     "absent": "Not started yet: it starts at the agent’s first action",
@@ -27,12 +31,12 @@
     "start": "Start",
     "stop": "Shut down",
     "reset": "Reset…",
-    "resetConfirm": "Reset the computer? Its files will be erased.",
-    "remove": "Remove…",
-    "removeConfirm": "Remove the computer? Its files will be erased."
+    "resetConfirm": "Reset the computer? Its files will be erased."
   },
   "panel": {
-    "title": "{{name}}’s computer",
+    "title": "Computer used by {{name}}",
+    "computerTitle": "{{name}}’s screen",
+    "screenLabel": "Computer screen",
     "held": "You have control · {{name}} is paused",
     "heldHint": "What you type does not go to the model. Accounts you open stay signed in: the agent will be able to use them.",
     "state": {
@@ -49,5 +53,32 @@
   "screen": {
     "connecting": "Connecting to the screen…",
     "reconnect": "Screen disconnected · Reconnect"
+  },
+  "computers": {
+    "title": "Computers",
+    "titleNamed": "Computers · {{name}}",
+    "intro": "Agents with the right take turns using them; if they are all taken, the agent waits for one to free up.",
+    "add": "Add a computer",
+    "empty": "No computer yet.",
+    "number": "Computer {{number}}",
+    "free": "Free",
+    "usedBy": "Used by {{name}}",
+    "takenOver": "Taken over by a human",
+    "waiting": "Waiting: {{names}}",
+    "states": {
+      "running": "On",
+      "stopped": "Off",
+      "absent": "Absent",
+      "error": "Failed"
+    },
+    "screen": "Screen",
+    "start": "Start",
+    "stop": "Stop",
+    "rename": "Rename",
+    "remove": "Delete",
+    "removeConfirm": "Delete “{{name}}”? Its files will be erased.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "namePlaceholder": "Computer name"
   }
 }

@@ -1,9 +1,13 @@
 {
   "title": "Ordinateur",
   "unavailable": "Aucun spawner n’est configuré sur cette instance.",
-  "offer": "Un bureau Linux à lui, avec terminal, fichiers et Chromium.",
-  "give": "Lui donner un ordinateur",
   "showScreen": "Voir son écran",
+  "allow": "Peut utiliser les ordinateurs du workspace",
+  "statusLine": {
+    "using": "Utilise un ordinateur en ce moment",
+    "waiting": "Attend qu’un ordinateur se libère",
+    "idle": "N’utilise pas d’ordinateur en ce moment"
+  },
   "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
   "state": {
     "absent": "Pas encore allumé : il démarre à la première action de l’agent",
@@ -27,12 +31,12 @@
     "start": "Allumer",
     "stop": "Éteindre",
     "reset": "Réinitialiser…",
-    "resetConfirm": "Réinitialiser l’ordinateur ? Ses fichiers seront effacés.",
-    "remove": "Retirer…",
-    "removeConfirm": "Retirer l’ordinateur ? Ses fichiers seront effacés."
+    "resetConfirm": "Réinitialiser l’ordinateur ? Ses fichiers seront effacés."
   },
   "panel": {
-    "title": "Ordinateur de {{name}}",
+    "title": "Ordinateur utilisé par {{name}}",
+    "computerTitle": "Écran de {{name}}",
+    "screenLabel": "Écran de l’ordinateur",
     "held": "Tu as la main · {{name}} est en pause",
     "heldHint": "Tes saisies ne vont pas au modèle. Les comptes que tu ouvres restent connectés : l’agent pourra s’en servir.",
     "state": {
@@ -49,5 +53,32 @@
   "screen": {
     "connecting": "Connexion à l’écran…",
     "reconnect": "Écran déconnecté · Reconnecter"
+  },
+  "computers": {
+    "title": "Ordinateurs",
+    "titleNamed": "Ordinateurs · {{name}}",
+    "intro": "Les agents qui ont le droit s’en servent à tour de rôle ; s’ils sont tous pris, l’agent attend que l’un se libère.",
+    "add": "Ajouter un ordinateur",
+    "empty": "Aucun ordinateur pour l’instant.",
+    "number": "Ordinateur {{number}}",
+    "free": "Libre",
+    "usedBy": "Utilisé par {{name}}",
+    "takenOver": "Pris en main par un humain",
+    "waiting": "En attente : {{names}}",
+    "states": {
+      "running": "Allumé",
+      "stopped": "Éteint",
+      "absent": "Absent",
+      "error": "En erreur"
+    },
+    "screen": "Écran",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "rename": "Renommer",
+    "remove": "Supprimer",
+    "removeConfirm": "Supprimer « {{name}} » ? Ses fichiers seront effacés.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "namePlaceholder": "Nom de l’ordinateur"
   }
 }

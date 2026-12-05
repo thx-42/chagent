@@ -1,7 +1,6 @@
 import type RFB from "@novnc/novnc";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { screenUrl } from "./queries.ts";
 
 type Link = "connecting" | "live" | "closed";
 
@@ -10,7 +9,7 @@ type Link = "connecting" | "live" | "closed";
  * the computer (`control`).
  */
 export function Screen(props: {
-  agentId: string;
+  url: string;
   control: boolean;
   className?: string;
 }) {
@@ -26,12 +25,12 @@ export function Screen(props: {
 }
 
 function ScreenView({
-  agentId,
+  url,
   control,
   className = "",
   onReconnect,
 }: {
-  agentId: string;
+  url: string;
   control: boolean;
   className?: string;
   onReconnect: () => void;
@@ -50,7 +49,7 @@ function ScreenView({
     import("@novnc/novnc")
       .then(({ default: Client }) => {
         if (closed) return;
-        const client = new Client(node, screenUrl(agentId));
+        const client = new Client(node, url);
         client.scaleViewport = true;
         client.viewOnly = !controlRef.current;
         client.addEventListener("connect", () => setLink("live"));
@@ -63,7 +62,7 @@ function ScreenView({
       rfb.current?.disconnect();
       rfb.current = undefined;
     };
-  }, [agentId]);
+  }, [url]);
 
   useEffect(() => {
     controlRef.current = control;
