@@ -53,7 +53,13 @@
     "cardRefusedBridge": "Carte refusée : réponses mal formées ou outil non permis. Corrige l’appel ou écris ta question.",
     "questionMalformed": "Question mal formée : {{detail}}",
     "noAnswer": "L’humain n’a pas répondu ; continue sans sa réponse.",
-    "noResult": "L’action n’a rendu aucun résultat."
+    "noResult": "L’action n’a rendu aucun résultat.",
+    "noToolFound": "Aucun outil ne correspond. Essaie d’autres mots (serveurs disponibles : {{servers}}).",
+    "mcpRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_mcp_server`.\n{{problem}}",
+    "mcpOneSource": "Donne exactement une source : `official`, `remote` ou `local`.",
+    "mcpNoReference": "Aucune référence `{{vault:…}}` ni double accolade : les secrets sont saisis par l’humain sur la carte.",
+    "subAgent": "Tu es un sous-agent temporaire : un autre agent te confie une tâche sur son ordinateur. Fais-la avec tes outils, vérifie ton travail, puis réponds par un compte rendu court : ce qui est fait, les fichiers touchés, le résultat des vérifications, ce qui reste. Tu ne peux poser aucune question.",
+    "noReport": "Le sous-agent a fini sans rendre de compte rendu."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -86,7 +92,39 @@
     "uiComponents": "Composants A2UI 1.0 à plat ; celui d’id « root » est la racine, les enfants sont désignés par leur id",
     "uiData": "Données de départ, lues par les liaisons {\"@path\": \"/champ\"}",
     "uiTooLarge": "Interface trop grosse : réduis-la.",
-    "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}"
+    "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}",
+    "mcpFrom": "[{{server}}]",
+    "browserHint": "Navigateur de ton ordinateur, que l’humain voit sur son écran : pour lire une page, utilise `browser_snapshot`.",
+    "findTools": "Cherche, par mots-clés, parmi les outils de tes serveurs MCP (trop nombreux pour être listés). Rend leur nom, leur description et leurs arguments.",
+    "callFoundTool": "Appelle un outil trouvé avec `find_tools`, par son nom et avec ses arguments.",
+    "images_one": "L’outil a aussi renvoyé {{count}} image.",
+    "images_other": "L’outil a aussi renvoyé {{count}} images.",
+    "proposeMcp": "Propose d’ajouter un serveur MCP (un accès à un service), déjà configuré, sur une carte sous ton message. L’humain y tape ses secrets, choisit les agents et valide. Donne une seule source : `official` (notre catalogue, à préférer), `remote` (adresse d’un serveur distant) ou `local` (commande lancée dans un computer).",
+    "mcp": {
+      "title": "Nom du service, affiché à l’humain",
+      "reason": "Pourquoi tu le proposes, en une phrase",
+      "official": "Identifiant dans le catalogue : rien d’autre à configurer",
+      "remote": "Serveur distant hors catalogue, d’après sa documentation",
+      "auth": "oauth : connexion sur la page du service ; header : clé ou jeton envoyé dans un en-tête (décris-le dans `header`) ; none : serveur ouvert",
+      "local": "Serveur local hors catalogue : sa commande (par exemple `npx -y paquet`) et les variables d’environnement que l’humain devra remplir",
+      "guide": "Étapes courtes en Markdown pour obtenir les valeurs demandées, avec les liens directs"
+    },
+    "bashDescription": "Ce que fait la commande, en quelques mots, affiché à l’humain à sa place",
+    "findToolsServers": "Tu as déjà accès à : {{servers}}. Ne propose pas de les ajouter.",
+    "offset": "Première ligne à lire, à partir de 1",
+    "limit": "Nombre de lignes à lire",
+    "oldText": "Passage exact à remplacer, espaces compris",
+    "line": "Ligne, à partir de 1 ; avec la colonne, requise pour definition, references et hover",
+    "editFile": "Remplace un passage exact d’un fichier texte. Le passage doit y être une seule fois, sauf avec replaceAll.",
+    "python": "Exécute du code Python 3 sur ton ordinateur, dans un interpréteur neuf à chaque appel. Rend ce que le code affiche et le code de retour.",
+    "lsp": "Interroge un serveur de langage (TypeScript, JavaScript, Python) : erreurs (diagnostics), définition, références, survol, symboles d’un fichier.",
+    "lineRange": "(Lignes {{first}} à {{last}} sur {{total}}.)",
+    "editUnreadable": "{{path}} est trop gros ou n’est pas du texte : modifie-le autrement.",
+    "editMissing": "Passage introuvable dans {{path}}. Relis le fichier et recopie-le exactement.",
+    "editAmbiguous": "Le passage apparaît {{count}} fois dans {{path}} : ajoute du contexte, ou utilise replaceAll.",
+    "edited": "{{path}} modifié ({{count}} remplacement(s)).",
+    "delegate": "Confie une tâche de code à un sous-agent temporaire, sur le même ordinateur que toi. Il ne voit pas cette conversation et rend un compte rendu quand il a fini. Disponibles : {{models}}.",
+    "delegateTask": "La tâche complète : contexte, chemins, résultat attendu, comment vérifier"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -122,8 +160,10 @@
       "uiAnswer": "{{shown}} L’humain y a envoyé « {{action}} ».",
       "htmlSent_one": "{{shown}} Elle a envoyé {{count}} message.",
       "htmlSent_many": "{{shown}} Elle a envoyé {{count}} messages.",
-      "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages."
-    }
+      "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages.",
+      "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}})."
+    },
+    "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai."
   },
   "prompt": {
     "dm": "message privé",
@@ -140,6 +180,7 @@
     "recapPartial": " (fin seulement)",
     "answer": "Réponse de l’humain à ta question : {{answer}}",
     "unknownAuthor": "inconnu",
-    "message": "@{{author}} : {{body}}"
+    "message": "@{{author}} : {{body}}",
+    "mcpUnreachable": "Serveurs MCP injoignables pour l’instant, sans leurs outils : {{servers}}. Dis-le à l’humain si ta tâche en a besoin."
   }
 }

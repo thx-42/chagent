@@ -1,5 +1,5 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
-import { type ComponentProps, Fragment, type ReactNode, useState } from "react";
+import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
@@ -7,7 +7,7 @@ import { type CardContext, CardView } from "./card-view.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
-import { ToolLine } from "./tool-line.tsx";
+import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
 /** A picture, or its description as a link when it cannot be loaded. */
 function MarkdownImage({ src, alt }: ComponentProps<"img">) {
@@ -58,9 +58,12 @@ export function Markdown({
 
 type Retry = (runId: string) => Promise<void>;
 
-export type CardActions = Pick<CardContext, "onApplied">;
+export type CardActions = Pick<CardContext, "onApplied" | "workspaceId">;
 
-const noCards: CardActions = { onApplied: () => undefined };
+const noCards: CardActions = {
+  onApplied: () => undefined,
+  workspaceId: undefined,
+};
 
 function RunMessage({
   run,
@@ -133,6 +136,7 @@ function MessageRow({
               context={{
                 ...cards,
                 agentId: member?.agentId,
+                authorMemberId: message.authorMemberId,
                 currentHandle: member?.handle ?? "",
                 messageId: message.id,
               }}
@@ -175,15 +179,6 @@ export function ThreadOrigin({
   );
 }
 
-type ThreadItem = {
-  at: string;
-  key: string;
-  /** The turn it belongs to; a human's message has none. */
-  runId: string | null;
-  /** `continued` when the same turn is just above. */
-  render: (continued: boolean) => ReactNode;
-};
-
 function threadItems(
   messages: readonly Message[],
   runs: readonly Run[],
@@ -219,25 +214,7 @@ function threadItems(
         />
       ),
     })),
-    ...toolCalls.map((call) => {
-      const run = runsById.get(call.runId);
-      const member = run && membersById.get(run.agentMemberId);
-      return {
-        at: call.startedAt,
-        key: `tool-${call.id}`,
-        runId: call.runId,
-        render: (continued: boolean) => (
-          <MessageFrame
-            member={member}
-            run={run}
-            at={call.startedAt}
-            continued={continued}
-          >
-            <ToolLine call={call} />
-          </MessageFrame>
-        ),
-      };
-    }),
+    ...toolItems(toolCalls, runsById, membersById),
     ...pending.map((run) => ({
       // Text being written is always the newest thing in the thread.
       at:
@@ -257,6 +234,16 @@ function threadItems(
       ),
     })),
   ].sort((left, right) => left.at.localeCompare(right.at));
+}
+
+/** One item, told what of its turn sits just above it. */
+function stacked(item: ThreadItem, above: ThreadItem | undefined) {
+  const continued = item.runId !== null && above?.runId === item.runId;
+  return (
+    <Fragment key={item.key}>
+      {item.render(continued, continued && above?.line === true)}
+    </Fragment>
+  );
 }
 
 export function MessageList({
@@ -295,13 +282,7 @@ export function MessageList({
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      {items.map((item, index) => (
-        <Fragment key={item.key}>
-          {item.render(
-            item.runId !== null && items[index - 1]?.runId === item.runId,
-          )}
-        </Fragment>
-      ))}
+      {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );
 }

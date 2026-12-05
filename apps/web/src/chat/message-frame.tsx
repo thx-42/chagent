@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
+import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
 
@@ -73,6 +74,7 @@ export function MessageFrame({
   at,
   continued,
   writing = false,
+  tight = false,
   title,
   children,
 }: {
@@ -81,13 +83,18 @@ export function MessageFrame({
   at?: string | undefined;
   continued: boolean;
   writing?: boolean;
+  /** A line continuing a line: they stack with hardly any space. */
+  tight?: boolean;
   title?: string | undefined;
   children: ReactNode;
 }) {
   if (continued) {
     return (
       <article
-        className="group relative -mt-2 ml-11 min-w-0 pr-12 md:pr-8"
+        className={cn(
+          "group relative ml-11 min-w-0 pr-12 md:pr-8",
+          tight ? "-mt-4" : "-mt-2",
+        )}
         title={title}
       >
         {children}

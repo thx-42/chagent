@@ -1,7 +1,31 @@
 import { z } from "zod";
 
 /** The tools an agent with a computer can call. */
-export const computerToolNames = ["bash", "read_file", "write_file"] as const;
+export const computerToolNames = [
+  "bash",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "python",
+  "lsp",
+] as const;
+
+export const lspActions = [
+  "diagnostics",
+  "definition",
+  "references",
+  "hover",
+  "symbols",
+] as const;
+
+export type ComputerToolName = (typeof computerToolNames)[number];
+
+export function isComputerToolName(name: string): name is ComputerToolName {
+  return computerToolNames.some((known) => known === name);
+}
+
+/** The tool that hands a task to a temporary sub-agent. */
+export const delegateToolName = "delegate_task";
 
 export const toolCallStatusSchema = z.enum([
   /** Waiting for a human to allow or deny it. */
@@ -15,13 +39,28 @@ export const toolCallStatusSchema = z.enum([
 export const toolCallSchema = z.object({
   id: z.string(),
   runId: z.string(),
-  toolName: z.enum(computerToolNames),
-  /** What the line shows: the command, or the path. */
+  /** The delegation whose sub-agent made this call. */
+  parentId: z.string().optional(),
+  /** A computer tool, or an MCP server's `<server>__<tool>`. */
+  toolName: z.string(),
+  /** The call in one string: the command, the path or the arguments. */
   summary: z.string(),
+  /** Its arguments, long ones cut. */
+  input: z.record(z.string(), z.unknown()).optional(),
+  /** The MCP server it went to, and the tool's own title if it has one. */
+  source: z
+    .object({
+      server: z.string(),
+      title: z.string(),
+      tool: z.string().optional(),
+    })
+    .optional(),
   status: toolCallStatusSchema,
   /** Output shown when the line is unfolded, already cut to a readable size. */
   output: z.string().nullable(),
   exitCode: z.number().int().nullable(),
+  /** What the server of a pending call asks the human to confirm. */
+  confirmation: z.string().optional(),
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime().nullable(),
 });

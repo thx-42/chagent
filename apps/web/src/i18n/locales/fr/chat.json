@@ -74,7 +74,6 @@
     "askUser": "est en train de préparer une question",
     "askChoices": "est en train de préparer une question",
     "proposeProfile": "est en train de préparer une proposition",
-    "computerTool": "est en train d’utiliser l’ordinateur ({{tool}})",
     "otherTool": "est en train d’utiliser l’outil {{tool}}",
     "others_one": "{{first}}, {{second}} et {{count}} autre sont actifs…",
     "others_many": "{{first}}, {{second}} et {{count}} autres sont actifs…",
@@ -84,18 +83,35 @@
     "waiting_many": "{{names}} attendent ta réponse",
     "waiting_other": "{{names}} attendent ta réponse",
     "stopTask": "Arrêter la tâche",
-    "stop": "Arrêter"
+    "stop": "Arrêter",
+    "mcpTool": "est en train d’utiliser {{tool}}",
+    "bash": "est en train de lancer une commande",
+    "readFile": "est en train de lire un fichier",
+    "writeFile": "est en train d’écrire un fichier",
+    "skill": "est en train de consulter une skill",
+    "findTools": "est en train de chercher un outil",
+    "proposeMcp": "est en train de préparer un accès",
+    "editFile": "est en train de modifier un fichier",
+    "python": "exécute du Python",
+    "lsp": "analyse du code",
+    "delegate": "attend son sous-agent"
   },
   "approval": {
     "label": "Demande d’approbation",
     "ask": {
       "bash": "{{name}} demande à lancer une commande",
       "read_file": "{{name}} demande à lire un fichier",
-      "write_file": "{{name}} demande à écrire un fichier"
+      "write_file": "{{name}} demande à écrire un fichier",
+      "mcp": "{{name}} demande à utiliser un outil",
+      "edit_file": "{{name}} demande à modifier un fichier",
+      "python": "{{name}} demande à exécuter du Python",
+      "lsp": "{{name}} demande à analyser du code"
     },
     "allow": "Autoriser",
     "always": "Passer en accès complet",
-    "deny": "Refuser"
+    "deny": "Refuser",
+    "alwaysTool": "Toujours autoriser cet outil",
+    "serverAsks": "Le service demande aussi ta confirmation :"
   },
   "conversation": {
     "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
@@ -131,9 +147,15 @@
     "body": "Fil temporaire : effacé dès que tu le quittes. Ce que l’agent fait sur son ordinateur reste."
   },
   "tool": {
-    "read": "lit {{summary}}",
-    "write": "écrit {{summary}}",
-    "seconds": "{{value}} s",
+    "using": "Utilise",
+    "from": "depuis",
+    "terminal": "Terminal",
+    "readFile": "Lecture de fichier",
+    "writeFile": "Écriture de fichier",
+    "skill": "la skill {{name}}",
+    "listSkills": "Liste des skills",
+    "findTools": "Recherche d’outils",
+    "result": "Résultat",
     "exitCode": "code {{code}}",
     "status": {
       "pending": {
@@ -151,7 +173,11 @@
       "denied": {
         "label": "refusé"
       }
-    }
+    },
+    "editFile": "Modification de fichier",
+    "python": "Python",
+    "lsp": "Analyse du code",
+    "delegate": "Délègue à {{target}}"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

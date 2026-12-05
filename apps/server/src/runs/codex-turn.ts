@@ -2,7 +2,7 @@ import type { FixedEffort, RunUsage } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { CodexLink } from "../providers/codex/pool.ts";
-import { type CliTurn, runCliTool } from "./bridge.ts";
+import { type CliResult, type CliTurn, runCliTool } from "./bridge.ts";
 import { createTextWriter, type ExecuteDeps } from "./execute.ts";
 
 const turnStarted = z.object({ turn: z.object({ id: z.string() }) });
@@ -31,21 +31,52 @@ const toolCall = z.object({
 
 export type CodexTurnError = z.infer<typeof turnError>;
 
+/** Where a turn's words go, and what runs its calls of our tools. */
+export type CodexHooks = {
+  signal: AbortSignal;
+  writer: { push(delta: string): void; flush(): void };
+  /** A new message of the same turn begins. */
+  nextMessage(): void;
+  run(call: {
+    callId: string;
+    toolName: string;
+    input: unknown;
+  }): Promise<CliResult>;
+};
+
+/** A run's turn: the text goes to the journal, our tools through the bridge. */
+export function journalHooks(deps: ExecuteDeps, turn: CliTurn): CodexHooks {
+  const writer = createTextWriter(deps, turn.job);
+  return {
+    signal: turn.signal,
+    writer,
+    // Separate messages of one turn read as paragraphs.
+    nextMessage: () => writer.push("\n\n"),
+    run: (call) => runCliTool(deps, turn, call),
+  };
+}
+
 /** Answers what Codex asks during a turn: our tools run, its own are refused. */
 async function answer(
-  deps: ExecuteDeps,
-  turn: CliTurn,
+  hooks: CodexHooks,
   method: string,
   params: unknown,
 ): Promise<unknown> {
   if (method === "item/tool/call") {
     const call = toolCall.parse(params);
-    const text = await runCliTool(deps, turn, {
+    const result = await hooks.run({
       callId: call.callId,
       toolName: call.tool,
       input: call.arguments,
     });
-    return { contentItems: [{ type: "inputText", text }], success: true };
+    const images = (result.images ?? []).map((image) => ({
+      type: "inputImage",
+      imageUrl: `data:${image.mimeType};base64,${image.data}`,
+    }));
+    return {
+      contentItems: [{ type: "inputText", text: result.text }, ...images],
+      success: true,
+    };
   }
   // Codex's own shell and file edits never run on the server (D-041).
   if (
@@ -65,13 +96,8 @@ async function answer(
 type Ended = z.infer<typeof completed>["turn"];
 
 /** Collects the turn's text and usage until Codex says it is over. */
-function follow(
-  deps: ExecuteDeps,
-  turn: CliTurn,
-  link: CodexLink,
-  threadId: string,
-) {
-  const writer = createTextWriter(deps, turn.job);
+function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
+  const { writer } = hooks;
   const usage = { inputTokens: 0, outputTokens: 0 };
   let lastItem: string | undefined;
   let lastError: string | undefined;
@@ -81,13 +107,12 @@ function follow(
       reject(new AppError("CODEX_STOPPED", "runs:errors.codexStopped")),
     );
     unlisten = link.listen(threadId, {
-      onRequest: (method, params) => answer(deps, turn, method, params),
+      onRequest: (method, params) => answer(hooks, method, params),
       onNotification(method, params) {
         if (method === "item/agentMessage/delta") {
           const part = delta.parse(params);
-          // Separate messages of one turn read as paragraphs.
           if (lastItem !== undefined && part.itemId !== lastItem)
-            writer.push("\n\n");
+            hooks.nextMessage();
           lastItem = part.itemId;
           writer.push(part.delta);
         } else if (method === "thread/tokenUsage/updated") {
@@ -106,24 +131,19 @@ function follow(
   return {
     ended,
     usage,
-    writer,
     lastError: () => lastError,
     stop: () => unlisten(),
   };
 }
 
-/**
- * Runs one Codex turn: the text goes to the journal, our tools run through
- * the bridge, "Stop" interrupts it. Throws when the turn failed.
- */
+/** Runs one Codex turn; "Stop" interrupts it. Throws when the turn failed. */
 export async function runCodexTurn(
-  deps: ExecuteDeps,
-  turn: CliTurn,
+  hooks: CodexHooks,
   link: CodexLink,
   input: { threadId: string; text: string; effort: FixedEffort | undefined },
   failed: (error: CodexTurnError | null, fallback?: string) => AppError,
 ): Promise<RunUsage> {
-  const following = follow(deps, turn, link, input.threadId);
+  const following = follow(hooks, link, input.threadId);
   // An interrupt that fails means the turn already ended: nothing to stop.
   const interrupt = (turnId: string) => () => {
     link.rpc
@@ -145,19 +165,19 @@ export async function runCodexTurn(
       turnStarted,
     );
     const stop = interrupt(started.turn.id);
-    turn.signal.addEventListener("abort", stop, { once: true });
+    hooks.signal.addEventListener("abort", stop, { once: true });
     // "Stop" may come before Codex confirmed the turn.
-    if (turn.signal.aborted) stop();
+    if (hooks.signal.aborted) stop();
     const ended = await following.ended.finally(() =>
-      turn.signal.removeEventListener("abort", stop),
+      hooks.signal.removeEventListener("abort", stop),
     );
-    turn.signal.throwIfAborted();
+    hooks.signal.throwIfAborted();
     if (ended.status !== "completed") {
       throw failed(ended.error, following.lastError());
     }
     return following.usage;
   } finally {
     following.stop();
-    following.writer.flush();
+    hooks.writer.flush();
   }
 }

@@ -1,4 +1,4 @@
-import type { ToolDecision } from "@chagent/shared";
+import { isMcpToolName, type ToolDecision } from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { readCard } from "../chat/card.ts";
@@ -8,11 +8,13 @@ import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { confirmationAnswer } from "../mcp/confirmation.ts";
+import { execute, toolTouched } from "./actions.ts";
 import { agentFileOf, type ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
-import { execute, toolTouched } from "./loop.ts";
+import { resolveMcpCall } from "./mcp-catalog.ts";
 import { threadContext } from "./prompt.ts";
-import { callOf, decideCall, runCalls } from "./tool-calls.ts";
+import { callOf, confirmationOf, decideCall, runCalls } from "./tool-calls.ts";
 
 type Resume = (runId: string, answer?: string) => void;
 
@@ -71,6 +73,48 @@ async function grantFullAccess(db: Database, agentMemberId: string) {
   await writeAgentFile(path, { ...file, header });
 }
 
+/** "Always" on a server's tool: that tool no longer asks. */
+async function grantTool(
+  db: Database,
+  job: { agentMemberId: string; workspaceId: string },
+  row: { toolName: string; inputJson: unknown },
+) {
+  const path = agentFileOf(db, job.agentMemberId);
+  const file = await readAgentFile(path);
+  const resolved = resolveMcpCall(
+    db,
+    { ...job, header: file.header },
+    { toolName: row.toolName, input: row.inputJson },
+  );
+  if (!resolved) return;
+  const { server, tool } = resolved.found;
+  const mcp = file.header.mcp?.map((grant) =>
+    grant.server === server.name
+      ? { ...grant, tools: { ...grant.tools, [tool.name]: "allow" as const } }
+      : grant,
+  );
+  await writeAgentFile(path, {
+    ...file,
+    header: { ...file.header, ...(mcp && { mcp }) },
+  });
+}
+
+/** Records "always" and returns the waiting calls it answers. */
+async function grantAlways(
+  db: Database,
+  job: { runId: string; agentMemberId: string; workspaceId: string },
+  row: { toolName: string; inputJson: unknown },
+) {
+  const pending = pendingOf(db, job.runId);
+  if (isMcpToolName(row.toolName)) {
+    await grantTool(db, job, row);
+    return pending.filter((other) => other.toolName === row.toolName);
+  }
+  // Full access answers the other calls that wait too.
+  await grantFullAccess(db, job.agentMemberId);
+  return pending;
+}
+
 /** A human allows or denies a pending call; the run resumes once none waits. */
 export async function decide(
   deps: ExecuteDeps,
@@ -84,9 +128,11 @@ export async function decide(
   threadMember(db, input.userId, job.threadId);
   const { decision, reason } = input.decision;
   const allow = decision !== "deny";
-  if (decision === "always") await grantFullAccess(db, job.agentMemberId);
-  // Full access answers the other calls that wait too.
-  const targets = decision === "always" ? pendingOf(db, row.runId) : [row];
+  if (row.status !== "pending") {
+    throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
+  }
+  const targets =
+    decision === "always" ? await grantAlways(db, job, row) : [row];
   for (const target of targets) {
     const decided = decideCall(db, {
       id: target.id,
@@ -97,10 +143,12 @@ export async function decide(
     if (!decided && target.id === row.id) {
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
-    if (decided && allow) {
+    if (decided && decision !== "deny") {
+      const asked = confirmationOf(target);
       await execute(deps, job, target.id, {
         toolName: target.toolName,
         input: target.inputJson,
+        answer: asked && confirmationAnswer(asked, decision),
       });
     } else if (decided) {
       toolTouched(deps, job, target.id);

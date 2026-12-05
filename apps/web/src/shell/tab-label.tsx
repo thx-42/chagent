@@ -1,0 +1,122 @@
+import type { AgentSummary, Dm } from "@chagent/shared";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { useAgents } from "../agents/queries.ts";
+import { roomOf } from "../app-views/present.ts";
+import { useSidebar } from "../app-views/queries.ts";
+import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useDms } from "../dms/queries.ts";
+import { useMe } from "../onboarding/queries.ts";
+import { Glyph } from "./glyphs.tsx";
+import { type TabPlace, tabPlace } from "./tab-place.ts";
+
+export type TabFace = {
+  graphic: ReactNode;
+  /** Where it lives, shown small before the name. */
+  context?: string;
+  name: string;
+  unread: boolean;
+};
+
+function agentGraphic(agent: AgentSummary | undefined) {
+  if (agent === undefined) return <Glyph name="agents" />;
+  return (
+    <CatAvatar
+      seed={agent.handle}
+      kind="agent"
+      appearance={agent.appearance}
+      size={16}
+    />
+  );
+}
+
+function useThreadFace(
+  place: Extract<TabPlace, { type: "thread" }> | undefined,
+  dms: readonly Dm[],
+  agents: readonly AgentSummary[],
+): TabFace | undefined {
+  const { t } = useTranslation("rooms");
+  const sidebar = useSidebar(place?.workspaceId);
+  const me = useMe();
+  if (place === undefined) return undefined;
+  const dm = dms.find((entry) =>
+    entry.threads.some((thread) => thread.id === place.threadId),
+  );
+  if (dm !== undefined) {
+    const agent = agents.find((entry) => entry.id === dm.agentId);
+    const thread = dm.threads.find((entry) => entry.id === place.threadId);
+    return {
+      graphic: agentGraphic(agent),
+      ...(thread?.main === false ? { context: agent?.name ?? "" } : {}),
+      name: thread?.main === false ? thread.title : (agent?.name ?? ""),
+      unread: (thread?.unread ?? 0) > 0,
+    };
+  }
+  const room = roomOf(sidebar.data, place.threadId);
+  const workspace = me.data?.workspaces.find(
+    (entry) => entry.id === place.workspaceId,
+  );
+  const roomName = `# ${room?.name ?? t("unnamed")}`;
+  const thread = room?.threads.find((entry) => entry.id === place.threadId);
+  return {
+    graphic: <Glyph name="room" />,
+    context: thread === undefined ? (workspace?.name ?? "") : roomName,
+    name: thread?.title ?? (room === undefined ? "" : roomName),
+    unread: false,
+  };
+}
+
+/** The icon, context and name of the tab showing href. */
+export function useTabFace(href: string): TabFace {
+  const { t } = useTranslation(["shell", "settings", "agents"]);
+  const place = tabPlace(href);
+  const me = useMe();
+  const dms = useDms().data?.dms ?? [];
+  const agents = useAgents().data?.agents ?? [];
+  const threadFace = useThreadFace(
+    place.type === "thread" ? place : undefined,
+    dms,
+    agents,
+  );
+  const plain = (graphic: ReactNode, name: string, context?: string) => ({
+    graphic,
+    name,
+    unread: false,
+    ...(context === undefined ? {} : { context }),
+  });
+  switch (place.type) {
+    case "thread":
+      return threadFace ?? plain(null, "");
+    case "workspace": {
+      const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
+      return plain(<Glyph name="workspace" />, ws?.name ?? "");
+    }
+    case "agent": {
+      const agent = agents.find((entry) => entry.id === place.agentId);
+      if (place.tab === undefined) {
+        return plain(
+          agentGraphic(agent),
+          agent?.name ?? "",
+          t("search.crumbs.agents"),
+        );
+      }
+      return plain(
+        agentGraphic(agent),
+        t(`agents:tabs.${place.tab}.label`),
+        agent?.name ?? "",
+      );
+    }
+    case "agents":
+      return plain(<Glyph name="agents" />, t("search.crumbs.agents"));
+    case "messages":
+      return plain(<Glyph name="messages" />, t("search.crumbs.messages"));
+    case "settings":
+      return plain(
+        <Glyph name="settings" />,
+        t(`settings:sections.${place.section}`),
+        t("search.crumbs.settings"),
+      );
+    default:
+      return plain(<Glyph name="workspace" />, "chagent");
+  }
+}

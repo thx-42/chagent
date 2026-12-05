@@ -2,99 +2,40 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type AppearanceChange,
-  agentTaglineSchema,
-  agentTitleSchema,
   appearanceChangeSchema,
   type Card,
   cardSchema,
-  catEyes,
-  catEyewear,
-  catHeadwear,
-  catMoods,
-  catNeckwear,
-  catPatterns,
-  catTones,
   computerToolNames,
   defaultLocale,
-  handleSchema,
+  delegateToolName,
   htmlMaxLength,
+  isMcpToolName,
   type Locale,
 } from "@chagent/shared";
+import type { Schema } from "ai";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
+import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
+import {
+  askUserInput,
+  buildAskInput,
+  buildAskUserInput,
+  buildProposeInput,
+} from "./card-inputs.ts";
 import {
   computerToolDescriptionsFor,
   computerToolInputsFor,
   isComputerTool,
 } from "./computer-tools.ts";
+import { delegateSpecs } from "./delegate/spec.ts";
+import type { McpRunTool } from "./mcp-catalog.ts";
+import { findToolsName, mcpSpecs, zodShape } from "./mcp-specs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
 
-type ToolSpec = { description: string; inputSchema: z.ZodType };
-
-const degrees = z.number().int().min(0).max(359);
-
-function buildLookInput(locale: Locale) {
-  return z
-    .object({
-      hue: degrees.describe(translate(locale, "runs:tools.lookHue")),
-      tone: z.enum(catTones),
-      pattern: z.enum(catPatterns),
-      eyes: z.enum(catEyes),
-      mood: z.enum(catMoods),
-      head: z.enum(catHeadwear),
-      face: z.enum(catEyewear),
-      neck: z.enum(catNeckwear),
-      accent: degrees.describe(translate(locale, "runs:tools.lookAccent")),
-    })
-    .partial()
-    .describe(translate(locale, "runs:tools.look"));
-}
-
-function buildAskInput(locale: Locale) {
-  return z.object({
-    question: z.string().min(1).max(500),
-    options: z.array(z.string().min(1).max(80)).min(1).max(12),
-    multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
-    appearance: buildLookInput(locale).optional(),
-  });
-}
-
-function buildProposeInput(locale: Locale) {
-  return z.object({
-    name: z.string().min(1).max(64),
-    handle: handleSchema.describe(
-      translate(locale, "runs:tools.proposeHandle"),
-    ),
-    title: agentTitleSchema
-      .optional()
-      .describe(translate(locale, "runs:tools.proposeTitle")),
-    description: agentTaglineSchema.describe(
-      translate(locale, "runs:tools.profileDescription"),
-    ),
-    instructions: z
-      .string()
-      .max(20000)
-      .describe(translate(locale, "runs:tools.proposeInstructions")),
-    appearance: buildLookInput(locale).optional(),
-  });
-}
-
-function buildAskUserInput(locale: Locale) {
-  return z.object({
-    question: z.string().min(1).max(500),
-    options: z
-      .array(z.string().min(1).max(80))
-      .max(12)
-      .optional()
-      .describe(translate(locale, "runs:tools.askOptions")),
-    multiple: z.boolean().optional(),
-  });
-}
-
-/** Validation only: the descriptions do not change what is accepted. */
-export const askUserInput = buildAskUserInput(defaultLocale);
+/** Ours are validated with zod; a server's tools keep its own JSON Schema. */
+export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
 function buildShowHtmlInput(locale: Locale) {
   return z.object({
@@ -107,6 +48,8 @@ function buildShowHtmlInput(locale: Locale) {
   });
 }
 
+export { askUserInput };
+
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
@@ -114,6 +57,7 @@ const showHtmlInput = buildShowHtmlInput(defaultLocale);
 const names = [
   "ask_choices",
   "propose_profile",
+  "propose_mcp_server",
   "show_ui",
   "show_html",
 ] as const;
@@ -129,6 +73,10 @@ function buildTools(locale: Locale) {
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
       inputSchema: buildProposeInput(locale),
+    },
+    propose_mcp_server: {
+      description: translate(locale, "runs:tools.proposeMcp"),
+      inputSchema: proposeMcpInputs[locale],
     },
     show_ui: {
       description: translate(locale, "runs:tools.showUi"),
@@ -150,7 +98,7 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.useSkill"),
       inputSchema: useSkillInputFor(locale),
     },
-  } satisfies Record<string, ToolSpec>;
+  } satisfies Record<string, { description: string; inputSchema: z.ZodType }>;
 }
 
 const toolsByLocale = perLocale(buildTools);
@@ -171,32 +119,55 @@ function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
 
 const computerToolsByLocale = perLocale(buildComputerTools);
 
+/** The tools of a computer alone: all a temporary sub-agent gets. */
+export function computerSpecs(locale: Locale): Record<string, ToolSpec> {
+  return computerToolsByLocale[locale];
+}
+
+export type ToolsOf = {
+  header: AgentHeader;
+  computersOnline: boolean;
+  locale: Locale;
+  /** The tools of the agent's MCP servers that it may be offered. */
+  mcp?: McpRunTool[] | undefined;
+};
+
 /** The tools an agent gets: its computer's only when it has one. */
-export function toolsFor(
-  header: AgentHeader,
-  computersOnline: boolean,
-  locale: Locale,
-) {
+export function toolsFor({
+  header,
+  computersOnline,
+  locale,
+  mcp = [],
+}: ToolsOf): Record<string, ToolSpec> {
   const withComputer = header.computer === true && computersOnline;
   return {
     ...toolsByLocale[locale],
     ...(withComputer ? computerToolsByLocale[locale] : {}),
-  } satisfies Record<string, ToolSpec>;
+    ...(withComputer ? delegateSpecs(header, locale) : {}),
+    ...mcpSpecs(mcp, locale),
+  };
+}
+
+function asJsonSchema(spec: ToolSpec): unknown {
+  return spec.inputSchema instanceof z.ZodType
+    ? z.toJSONSchema(spec.inputSchema)
+    : spec.inputSchema.jsonSchema;
+}
+
+/** The properties of a tool's input, as the Claude SDK declares them. */
+export function shapeOf(spec: ToolSpec): Record<string, z.ZodType> {
+  const schema = spec.inputSchema;
+  if (schema instanceof z.ZodObject) return schema.shape;
+  return schema instanceof z.ZodType ? {} : zodShape(schema.jsonSchema);
 }
 
 /** The same tools, as JSON Schema for a subscription CLI (D-040, D-041). */
-export function cliToolSpecs(
-  header: AgentHeader,
-  computersOnline: boolean,
-  locale: Locale,
-) {
-  return Object.entries(toolsFor(header, computersOnline, locale)).map(
-    ([name, spec]: [string, ToolSpec]) => ({
-      name,
-      description: spec.description,
-      inputSchema: z.toJSONSchema(spec.inputSchema),
-    }),
-  );
+export function cliToolSpecs(of: ToolsOf) {
+  return Object.entries(toolsFor(of)).map(([name, spec]) => ({
+    name,
+    description: spec.description,
+    inputSchema: asJsonSchema(spec),
+  }));
 }
 
 /** Tools whose call only becomes a card under the message. */
@@ -206,13 +177,20 @@ export function isCardTool(name: string): boolean {
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
 export function runsInLoop(name: string): boolean {
-  const inLoop = ["ask_user", "list_skills", "use_skill"];
-  return inLoop.includes(name) || isComputerTool(name);
+  const inLoop = [
+    "ask_user",
+    "list_skills",
+    "use_skill",
+    findToolsName,
+    delegateToolName,
+  ];
+  return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
 }
 
 const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
+  propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
   show_html: "ui.show",
 };
@@ -244,6 +222,10 @@ export function cardFromCall(
   if (name === "show_ui") {
     const shown = shownUi(call.input);
     return "card" in shown ? shown.card : undefined;
+  }
+  if (name === "propose_mcp_server") {
+    const proposed = proposedMcp(call.input, defaultLocale);
+    return "card" in proposed ? proposed.card : undefined;
   }
   if (name === "show_html") {
     const input = showHtmlInput.safeParse(call.input);

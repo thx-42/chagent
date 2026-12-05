@@ -4,9 +4,11 @@ import * as additions from "./additions.steps.ts";
 import * as chat from "./chat.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
+import * as mcp from "./mcp.steps.ts";
 import type { Device } from "./passkey.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
+import * as tabs from "./tabs.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
 /** Tranche 3 additions: commands, mentions, skills, generated interfaces. */
@@ -19,6 +21,21 @@ function additionSteps(world: () => World): void {
     interfaces.showsAnInterface(world()));
   test("slice 3, additions. isolated free page", () =>
     interfaces.showsAFreePage(world()));
+}
+
+/** Tranche 4: MCP servers, added every way, then used by the agent. */
+function mcpSteps(world: () => World): void {
+  test("slice 4, 1. catalog and registry", () =>
+    mcp.browsesTheCatalog(world()));
+  test("slice 4, 3. remote server with a header", () =>
+    mcp.addsAHeaderServer(world()));
+  test("slice 4, 2. OAuth server connected", () =>
+    mcp.connectsWithOauth(world()));
+  test("slice 4, 4. imported block", () => mcp.importsABlock(world()));
+  test("slice 4, 5-6. the agent uses a lent server", () =>
+    mcp.lendsAServerToTheAgent(world()));
+  test("slice 4: accepts a server the agent proposes", () =>
+    mcp.acceptsAProposedServer(world()));
 }
 
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
@@ -63,6 +80,7 @@ describe("slice 1 in a real browser", () => {
     account.recoversALostPasskey(world));
 
   additionSteps(() => world);
+  mcpSteps(() => world);
   test("slice 3, 1. ChatGPT connected with a code", () =>
     subscriptions.connectsChatgpt(world));
   test("slice 3, 3-4. an agent answers through Codex", () =>
@@ -70,14 +88,16 @@ describe("slice 1 in a real browser", () => {
 
   test("rooms and categories: create, rename, move, delete", () =>
     rooms.managesRooms(world));
+  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
   test("no console error, no key in the logs", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(
       world.problems.filter((text) => !text.includes(interfaces.pageProbe)),
     ).toEqual([]);
-    expect([...world.logs, world.server.logs()].join("")).not.toContain(
-      API_KEY,
-    );
+    const logs = [...world.logs, world.server.logs()].join("");
+    for (const secret of [API_KEY, "secret-1", "secret-agenda"]) {
+      expect(logs).not.toContain(secret);
+    }
     for (const call of world.fake.calls) {
       expect(call.userAgent).toMatch(/^chagent/);
     }

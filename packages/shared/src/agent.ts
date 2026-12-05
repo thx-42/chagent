@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { agentMcpSchema } from "./mcp.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
 
@@ -21,6 +22,20 @@ export const effortSchema = z.enum([...fixedEfforts, "auto"]);
 export type FixedEffort = z.infer<typeof fixedEffortSchema>;
 export type Effort = z.infer<typeof effortSchema>;
 
+/** A provider the agent may hand a task to, and the model used there. */
+export const agentDelegateSchema = z.strictObject({
+  provider: z.string().min(1).max(64),
+  model: z.string().min(1).max(200),
+});
+
+export const agentDelegatesSchema = z.array(agentDelegateSchema).max(16);
+
+export const delegateSettingsSchema = z.strictObject({
+  delegates: agentDelegatesSchema,
+});
+
+export type AgentDelegate = z.infer<typeof agentDelegateSchema>;
+
 export const agentHeaderSchema = z.strictObject({
   handle: handleSchema,
   provider: z.string().min(1),
@@ -39,6 +54,10 @@ export const agentHeaderSchema = z.strictObject({
   computer: z.literal(true).optional(),
   /** Power zone: ask before each command and write; full access when absent. */
   access: z.literal("ask").optional(),
+  /** Power zone: MCP servers given to the agent. */
+  mcp: z.array(agentMcpSchema).max(64).optional(),
+  /** Power zone: the providers temporary sub-agents may run on. */
+  delegates: agentDelegatesSchema.optional(),
 });
 
 export const agentFileSchema = z.object({

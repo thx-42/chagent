@@ -8,11 +8,22 @@ rapide de faire que de spécifier. Le volume va d'abord à **OpenCode** (quota q
 **Codex est rare** (un seul compte ChatGPT, contre deux comptes Claude) : seulement ce qui exige
 vraiment un autre jugement.
 
+## Qui décide quoi
+
+**Teo ne fait que des choix d'UX et d'UI** : ce qu'il voit, ce qu'il fait, les écrans, les
+textes, les parcours. **Tous les choix techniques sont les miens** (architecture, dépendances,
+protocoles, sécurité, stockage, découpage) : je les tranche, je les note dans `docs/decisions.md`
+et je n'attends pas sa validation pour eux. Une proposition de tranche lui soumet seulement la
+maquette et les parcours ; la partie technique y figure comme décidée. Si un choix technique
+change ce qu'il voit ou ce que ça lui coûte (argent, compte, risque pour ses données), je le lui
+dis en termes d'usage, sans lui demander de trancher la technique.
+
 ## Reprise après coupure
 
 **Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo de faire `/new`,
 `/clear` puis `/reprendre` : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
-seul). Seule une vraie « attente de Teo » (validation, choix qui lui revient) arrête la boucle.
+seul). Seule une vraie « attente de Teo » (validation d'UX ou d'UI, essai, accord pour fusionner) arrête la
+boucle, et seulement pour ce qui en dépend : le travail technique continue pendant ce temps.
 
 Après une coupure (limite atteinte), Teo tape **`/reprendre`** (skill `.claude/skills/reprendre/`). L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
 fait, en cours, prochaine action. Mets-la à jour **après chaque tâche terminée**, avant de

@@ -85,6 +85,8 @@ export function cliPrompt(
     skills?: SkillSummary[];
     /** What a message's # files and $ skills bring, by message id. */
     extras?: Map<string, string>;
+    /** Said in the instructions, such as servers that cannot be reached. */
+    instructionNote?: string | undefined;
   },
 ): { instructions: string; text: string; seen: string | null } {
   const context = threadContext(db, input.threadId);
@@ -122,6 +124,7 @@ export function cliPrompt(
       handles,
       input.skills ?? [],
       allowedIn(db, input.threadId, [...handles.keys()]),
+      input.instructionNote,
     ),
     text,
     seen: lines.at(-1)?.id ?? seen,

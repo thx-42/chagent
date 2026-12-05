@@ -1,11 +1,47 @@
 {
   "members": "Members",
-  "rail": { "workspaces": "Workspaces", "agents": "Agents" },
+  "rail": {
+    "workspaces": "Workspaces",
+    "agents": "Agents"
+  },
   "tabs": {
     "label": "Main navigation",
     "rooms": "Rooms",
     "messages": "Messages",
     "me": "Me"
   },
-  "user": { "editProfile": "Edit my profile", "settings": "Settings" }
+  "user": {
+    "editProfile": "Edit my profile",
+    "settings": "Settings"
+  },
+  "tabStrip": {
+    "label": "Open tabs",
+    "new": "New tab",
+    "close": "Close tab",
+    "unread": "Unread",
+    "loading": "Loading…"
+  },
+  "search": {
+    "open": "Search",
+    "label": "Search for a room, an agent or a feature",
+    "placeholder": "Search for a room, an agent, a feature…",
+    "empty": "Nothing matches “{{query}}”.",
+    "escape": "Esc",
+    "choose": "choose",
+    "openHere": "open",
+    "openNew": "new tab",
+    "opened": "Open",
+    "groups": {
+      "open": "Open tabs",
+      "rooms": "Rooms",
+      "agents": "Agents",
+      "features": "Features"
+    },
+    "crumbs": {
+      "dms": "Direct messages",
+      "agents": "Agents",
+      "messages": "Messages",
+      "settings": "Settings"
+    }
+  }
 }

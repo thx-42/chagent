@@ -64,6 +64,8 @@ export function instructions(
   skills: SkillSummary[],
   /** The members who are in this channel. */
   present: string[],
+  /** What this run should know, such as servers it cannot reach. */
+  note?: string,
 ): string {
   const { workspace: space, channel: room, thread: topic } = context;
   const members = [...handles]
@@ -95,6 +97,7 @@ export function instructions(
     translate(locale, "runs:prompt.handles"),
     toolGuide(file, locale),
     skillCatalog(skills, locale),
+    note,
   ]
     .filter(Boolean)
     .join("\n");
@@ -178,6 +181,7 @@ export function buildPrompt(
     steps: ModelMessage[];
     skills?: SkillSummary[];
     extras?: Map<string, string>;
+    note?: string | undefined;
   },
 ): { instructions: string; messages: ModelMessage[] } {
   const context = threadContext(db, input.threadId);
@@ -205,6 +209,7 @@ export function buildPrompt(
       handles,
       input.skills ?? [],
       allowedIn(db, input.threadId, [...handles.keys()]),
+      input.note,
     ),
     messages,
   };

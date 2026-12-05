@@ -1,17 +1,9 @@
-import type { AgentHeader, Card, RunUsage } from "@chagent/shared";
+import type { Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { AppError } from "../errors.ts";
-import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { authorize } from "../permissions/authorize.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
-import {
-  type ComputerToolName,
-  computerToolActions,
-  isComputerTool,
-  runComputerTool,
-  summarize,
-} from "./computer-tools.ts";
+import { actOnCall, runsAction } from "./actions.ts";
 import {
   type ExecuteDeps,
   type Job,
@@ -21,17 +13,12 @@ import {
   type ToolRequest,
 } from "./execute.ts";
 import { appendEvent } from "./journal.ts";
+import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
-import { planning } from "./plan.ts";
 import { buildPrompt } from "./prompt.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
-import {
-  callsByModelId,
-  completeCall,
-  failCall,
-  recordCall,
-} from "./tool-calls.ts";
+import { callsByModelId } from "./tool-calls.ts";
 import { askUserInput } from "./tools.ts";
 
 export type LoopEnd =
@@ -67,81 +54,20 @@ export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
   deps.notify(job.workspaceId);
 }
 
-/** Records, authorizes and, when allowed, runs one computer call. */
-export async function actOnCall(
-  deps: ExecuteDeps,
-  job: Job,
-  header: AgentHeader,
-  call: ToolRequest & { toolName: ComputerToolName },
-) {
-  const { computers, db } = deps;
-  const { toolName } = call;
-  const verdict = authorize({
-    actorMemberId: job.agentMemberId,
-    targetMemberId: job.agentMemberId,
-    action: computerToolActions[toolName],
-    powers: computers ? header : undefined,
-    planning: planning(db, job.threadId),
-  });
-  const row = recordCall(db, {
-    runId: job.runId,
-    threadId: job.threadId,
-    callId: call.toolCallId,
-    toolName,
-    input: call.input,
-    summary: summarize(toolName, call.input),
-    verdict,
-  });
-  toolTouched(deps, job, row.id);
-  if (verdict === "allow") await execute(deps, job, row.id, call);
-  return row;
-}
-
-/** Records, authorizes and runs the computer calls of a step. */
+/** Records, authorizes and runs the calls of a step that act. */
 async function actOn(
   deps: ExecuteDeps,
   job: Job,
   prepared: Prepared,
-  calls: ToolRequest[],
+  input: { calls: ToolRequest[]; signal: AbortSignal },
 ): Promise<void> {
+  const { header } = prepared.file;
+  const { calls, signal } = input;
   for (const call of calls) {
-    if (!isComputerTool(call.toolName)) continue;
-    const toolName: ComputerToolName = call.toolName;
-    await actOnCall(deps, job, prepared.file.header, { ...call, toolName });
+    const row = await actOnCall(deps, job, header, call, { signal });
+    // This loop gives the model text only.
+    if (row) deps.mcp?.takeImages(row.id);
   }
-}
-
-/** Runs one allowed call; a failure goes back to the agent, not the run. */
-export async function execute(
-  deps: ExecuteDeps,
-  job: Job,
-  callRowId: string,
-  call: { toolName: string; input: unknown },
-): Promise<void> {
-  const { computers, db } = deps;
-  const agentId = job.agentMemberId;
-  const locale = workspaceLocale(db, job.workspaceId);
-  try {
-    if (!computers || !isComputerTool(call.toolName)) {
-      throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
-    }
-    const toolName: ComputerToolName = call.toolName;
-    completeCall(
-      db,
-      callRowId,
-      await runComputerTool(computers, agentId, { ...call, toolName }, locale),
-    );
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    failCall(
-      db,
-      callRowId,
-      translate(workspaceLocale(db, job.workspaceId), "runs:model.callFailed", {
-        reason,
-      }),
-    );
-  }
-  toolTouched(deps, job, callRowId);
 }
 
 const agentOf = (job: Job, prepared: Prepared) => ({
@@ -160,7 +86,11 @@ async function settle(
 ): Promise<ModelMessage | undefined> {
   const { prepared, steps, answer } = input;
   const open = openCalls(steps);
-  const own = await ownResults(deps, job, steps, agentOf(job, prepared));
+  const own = await ownResults(deps, job, steps, {
+    ...agentOf(job, prepared),
+    header: prepared.file.header,
+    offered: prepared.mcp.offered,
+  });
   const rows = callsByModelId(
     deps.db,
     job.runId,
@@ -246,6 +176,10 @@ export async function runLoop(
       steps,
       skills,
       extras,
+      note: unreachableNote(
+        prepared.mcp.unreachable,
+        workspaceLocale(deps.db, job.workspaceId),
+      ),
     });
     const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
@@ -254,10 +188,10 @@ export async function runLoop(
     steps = [...steps, ...step.messages];
     saveSteps(deps.db, job.runId, steps);
     // A question keeps the words before it in its own message.
-    if (step.calls.some((call) => isComputerTool(call.toolName))) {
+    if (step.calls.some((call) => runsAction(call.toolName))) {
       postText(deps.db, job);
     }
-    await actOn(deps, job, prepared, step.calls);
+    await actOn(deps, job, prepared, { calls: step.calls, signal });
     signal.throwIfAborted();
     const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);

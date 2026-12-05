@@ -1,0 +1,186 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "notice": "Tool search: when an agent has many tools, it searches them instead of loading them all.",
+    "connected": "“{{server}}” is connected.",
+    "failed": "Connecting to “{{server}}” failed. Check the client ID and secret, then try again.",
+    "expired": "This connection request has expired. Click “Connect” again."
+  },
+  "servers": {
+    "title": "Connected servers",
+    "empty": "No server yet. Add an access for your agents to use.",
+    "states": {
+      "connected": "Connected",
+      "connect": "To connect",
+      "error": "Not answering",
+      "unchecked": "Tools not read yet"
+    },
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "remove": "Remove",
+    "removeConfirm": "Remove “{{server}}”? Its agents will no longer be able to use it.",
+    "help": "Tick the agents that may use each server. You can also ask an agent to add one: it prepares it, you accept in the conversation.",
+    "refresh": "Read tools again",
+    "reading": "Reading…",
+    "toolCount_one": "{{count}} tool",
+    "toolCount_other": "{{count}} tools",
+    "remote": "Remote",
+    "local": "Local"
+  },
+  "add": {
+    "title": "Add a server",
+    "tabs": {
+      "catalog": "Catalog",
+      "custom": "Custom",
+      "import": "Import"
+    }
+  },
+  "access": {
+    "give": "Give {{server}} to {{agent}}",
+    "needsComputer": "This server runs in a computer: give this agent a computer first.",
+    "tools": "Tools",
+    "toolsTitle": "{{server}} · {{agent}}’s tools",
+    "noTools": "Tools not read yet.",
+    "permissionOf": "Permission of {{tool}}",
+    "permissions": {
+      "allow": "Allow",
+      "ask": "Ask",
+      "deny": "Deny"
+    }
+  },
+  "catalog": {
+    "search": "Search for an MCP server…",
+    "searchLabel": "Search for an MCP server",
+    "added": "Added",
+    "add": "Add",
+    "cancel": "Cancel",
+    "install": "Install",
+    "installing": "Installing…",
+    "loading": "Loading…",
+    "empty": "No matching server.",
+    "registry": "Official MCP registry",
+    "synced": "Synced {{when}}",
+    "neverSynced": "Not synced yet",
+    "unverified": "Unverified",
+    "unverifiedNote": "Unverified third-party servers are flagged.",
+    "googleServices": "Gmail · Calendar · Drive",
+    "columns": {
+      "name": "Name",
+      "publisher": "Publisher",
+      "install": "Installation",
+      "action": "Action"
+    },
+    "installTypes": {
+      "remote": "Remote",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "form": {
+      "title": "Connect {{name}}",
+      "token": "Personal access token",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "tokenMethod": "Personal access token",
+      "clientMethod": "OAuth client",
+      "submit": "Add"
+    },
+    "categories": {
+      "work": "Work and office",
+      "dev": "Development",
+      "business": "Business",
+      "search": "Search and web"
+    },
+    "effort": {
+      "oauth": "One click",
+      "none": "No account",
+      "token-or-client": "One key to paste",
+      "client": "Some setup, guided"
+    },
+    "guide": {
+      "open": "Open the page",
+      "callback": "Callback address:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "github": {
+        "create": "Create a fine-grained token under your name, with the lifetime you want.",
+        "rights": "Pick the repositories, then the permissions: at least Contents, Issues and Pull requests.",
+        "paste": "Generate the token, copy it and paste it below."
+      },
+      "google": {
+        "apis": "Pick or create a project, then enable the six Gmail, Drive and Calendar APIs.",
+        "audience": "Under Audience, add your address as a test user.",
+        "client": "Create a “Web application” OAuth client and add the callback address below to its redirect URIs.",
+        "paste": "Paste the client ID and secret, then connect Gmail, Drive and Calendar."
+      }
+    }
+  },
+  "custom": {
+    "name": "Name",
+    "namePlaceholder": "Travel notes",
+    "type": "Type",
+    "remote": "Remote",
+    "local": "Local",
+    "nameHint": "Technical name: {{name}}",
+    "nameProblem": "Lowercase letters, digits and dashes; starts with a letter (2–32).",
+    "url": "URL",
+    "urlPlaceholder": "https://example.com/mcp",
+    "auth": {
+      "title": "Authentication",
+      "none": "None",
+      "oauth": "OAuth",
+      "header": "Header",
+      "clientId": "Client ID (optional)",
+      "clientSecret": "Client secret (optional)",
+      "oauthHelp": "Leave empty when the service registers them itself (Notion, Linear…).",
+      "callback": "Callback URL:",
+      "headerName": "Header name",
+      "headerValue": "Value",
+      "headerPlaceholder": "{{vault:name}}",
+      "headerHelp": "A value or a {{vault:name}} reference."
+    },
+    "command": "Command",
+    "args": "Arguments",
+    "argsHelp": "Separated by spaces; quotes group them.",
+    "env": "Environment variables",
+    "envPlaceholder": "API_TOKEN={{vault:name}}",
+    "envHelp": "One KEY=value per line.",
+    "computer": "Runs in the computer of the agent that uses it.",
+    "test": "Test connection",
+    "found_one": "✓ {{count}} tool found",
+    "found_other": "✓ {{count}} tools found",
+    "add": "Add",
+    "invalid": "Check the fields: the technical name and the configuration must be valid.",
+    "required": "required",
+    "added": "“{{server}}” is added."
+  },
+  "import": {
+    "label": "JSON configuration",
+    "help": "Claude Desktop, Cursor or VS Code",
+    "analyze": "Analyze",
+    "submit": "Import selection",
+    "detected_one": "{{count}} server detected",
+    "detected_other": "{{count}} servers detected",
+    "secrets_one": "{{count}} secret to store in the vault",
+    "secrets_other": "{{count}} secrets to store in the vault",
+    "none": "No server detected.",
+    "imported_one": "{{count}} server imported",
+    "imported_other": "{{count}} servers imported"
+  },
+  "agent": {
+    "help": "What this agent may use. Each change is saved at once.",
+    "manage": "Manage servers"
+  },
+  "card": {
+    "title": "Add {{title}}?",
+    "official": "From the chagent catalog.",
+    "remote": "Remote server: {{url}}",
+    "local": "Command run in a computer: {{command}}",
+    "agents": "Who may use it",
+    "accept": "Add",
+    "adding": "Adding…",
+    "added": "Added",
+    "removed": "This server has been removed.",
+    "secretNote": "What you type here goes to the vault: the agent does not see it."
+  }
+}

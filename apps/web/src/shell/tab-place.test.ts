@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import { commandHeld, shortcutLabel } from "./shortcut.ts";
+import { tabPlace } from "./tab-place.ts";
+
+test("a tab's address tells what it shows", () => {
+  expect(tabPlace("/w/ws%201/t/th-2")).toEqual({
+    type: "thread",
+    workspaceId: "ws 1",
+    threadId: "th-2",
+  });
+  expect(tabPlace("/agents/a1?tab=tools")).toEqual({
+    type: "agent",
+    agentId: "a1",
+    tab: "tools",
+  });
+  expect(tabPlace("/agents/a1?tab=nope")).toMatchObject({ tab: undefined });
+  expect(tabPlace("/settings?section=mcp")).toEqual({
+    type: "settings",
+    section: "mcp",
+  });
+  expect(tabPlace("/settings")).toEqual({
+    type: "settings",
+    section: "profile",
+  });
+});
+
+test("the shortcut follows the keyboard: ⌘ on Apple, Ctrl elsewhere", () => {
+  expect(shortcutLabel("K", true)).toBe("⌘K");
+  expect(shortcutLabel("K", false)).toBe("Ctrl K");
+  const ctrl = { metaKey: false, ctrlKey: true };
+  expect(commandHeld(ctrl, true)).toBe(false);
+  expect(commandHeld(ctrl, false)).toBe(true);
+});

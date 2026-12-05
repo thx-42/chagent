@@ -1,8 +1,10 @@
 import type { AgentDetail } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
+import { AgentTools } from "../settings/mcp/agent-tools.tsx";
 import { Field } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
+import { DelegatesSettings } from "./delegates-settings.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
@@ -86,6 +88,14 @@ function InstructionsPanel({ form, update }: FieldsProps) {
 /** What one tab shows, in the left column. */
 export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
   const { tab, detail } = props;
+  if (tab === "tools") {
+    return (
+      <div className="flex flex-col gap-4">
+        <AgentTools workspaceId={detail.workspaceId} agentId={detail.id} />
+        <DelegatesSettings detail={detail} />
+      </div>
+    );
+  }
   if (tab === "computer") {
     return (
       <ComputerSettings

@@ -1,0 +1,187 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "notice": "Recherche d’outils : quand un agent a beaucoup d’outils, il les cherche au lieu de tous les charger.",
+    "connected": "« {{server}} » est connecté.",
+    "failed": "La connexion à « {{server}} » a échoué. Vérifie l’ID et le secret client, puis réessaie.",
+    "expired": "Cette demande de connexion a expiré. Clique à nouveau sur « Connecter »."
+  },
+  "servers": {
+    "title": "Serveurs connectés",
+    "empty": "Aucun serveur. Ajoute un accès pour que tes agents s’en servent.",
+    "states": {
+      "connected": "Connecté",
+      "connect": "À connecter",
+      "error": "Ne répond pas",
+      "unchecked": "Outils pas encore lus"
+    },
+    "connect": "Connecter",
+    "reconnect": "Reconnecter",
+    "remove": "Supprimer",
+    "removeConfirm": "Supprimer « {{server}} » ? Ses agents ne pourront plus s’en servir.",
+    "help": "Coche les agents qui peuvent se servir de chaque serveur. Tu peux aussi demander à un agent d’en ajouter un : il le prépare, tu valides dans la discussion.",
+    "refresh": "Relire les outils",
+    "reading": "Lecture…",
+    "toolCount_one": "{{count}} outil",
+    "toolCount_many": "{{count}} outils",
+    "toolCount_other": "{{count}} outils",
+    "remote": "Distant",
+    "local": "Local"
+  },
+  "add": {
+    "title": "Ajouter un serveur",
+    "tabs": {
+      "catalog": "Catalogue",
+      "custom": "Personnalisé",
+      "import": "Importer"
+    }
+  },
+  "access": {
+    "give": "Donner {{server}} à {{agent}}",
+    "needsComputer": "Ce serveur tourne dans un computer : donne d’abord un computer à cet agent.",
+    "tools": "Outils",
+    "toolsTitle": "{{server}} · outils de {{agent}}",
+    "noTools": "Outils pas encore lus.",
+    "permissionOf": "Permission de {{tool}}",
+    "permissions": {
+      "allow": "Autoriser",
+      "ask": "Demander",
+      "deny": "Refuser"
+    }
+  },
+  "catalog": {
+    "search": "Rechercher un serveur MCP…",
+    "searchLabel": "Rechercher un serveur MCP",
+    "added": "Ajouté",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "install": "Installer",
+    "installing": "Installation…",
+    "loading": "Chargement…",
+    "empty": "Aucun serveur ne correspond.",
+    "registry": "Registre MCP officiel",
+    "synced": "Synchronisé {{when}}",
+    "neverSynced": "Pas encore synchronisé",
+    "unverified": "Non vérifié",
+    "unverifiedNote": "Les serveurs tiers non vérifiés sont signalés.",
+    "googleServices": "Gmail · Agenda · Drive",
+    "columns": {
+      "name": "Nom",
+      "publisher": "Éditeur",
+      "install": "Installation",
+      "action": "Action"
+    },
+    "installTypes": {
+      "remote": "Distant",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "form": {
+      "title": "Connecter {{name}}",
+      "token": "Jeton d’accès personnel",
+      "clientId": "ID client",
+      "clientSecret": "Secret client",
+      "tokenMethod": "Jeton d’accès personnel",
+      "clientMethod": "Client OAuth",
+      "submit": "Ajouter"
+    },
+    "categories": {
+      "work": "Travail et bureautique",
+      "dev": "Développement",
+      "business": "Business",
+      "search": "Recherche et web"
+    },
+    "effort": {
+      "oauth": "En 1 clic",
+      "none": "Sans compte",
+      "token-or-client": "Une clé à coller",
+      "client": "À préparer, guidé"
+    },
+    "guide": {
+      "open": "Ouvrir la page",
+      "callback": "Adresse de retour :",
+      "copy": "Copier",
+      "copied": "Copié",
+      "github": {
+        "create": "Crée un jeton « fine-grained » à ton nom, avec la durée que tu veux.",
+        "rights": "Choisis les dépôts, puis les droits : au minimum « Contents », « Issues » et « Pull requests ».",
+        "paste": "Génère le jeton, copie-le et colle-le ci-dessous."
+      },
+      "google": {
+        "apis": "Choisis ou crée un projet, puis active les six API Gmail, Drive et Agenda.",
+        "audience": "Dans « Audience », ajoute ton adresse comme utilisateur test.",
+        "client": "Crée un client OAuth « Application Web » et ajoute l’adresse de retour ci-dessous aux URI de redirection.",
+        "paste": "Colle l’ID client et le secret, puis connecte Gmail, Drive et Agenda."
+      }
+    }
+  },
+  "custom": {
+    "name": "Nom",
+    "namePlaceholder": "Notes de voyage",
+    "type": "Type",
+    "remote": "Distant",
+    "local": "Local",
+    "nameHint": "Nom technique : {{name}}",
+    "nameProblem": "Minuscules, chiffres et tirets ; commence par une lettre (2 à 32).",
+    "url": "URL",
+    "urlPlaceholder": "https://exemple.fr/mcp",
+    "auth": {
+      "title": "Authentification",
+      "none": "Aucune",
+      "oauth": "OAuth",
+      "header": "En-tête",
+      "clientId": "ID client (facultatif)",
+      "clientSecret": "Secret client (facultatif)",
+      "oauthHelp": "Laisse vides si le service les enregistre lui-même (Notion, Linear…).",
+      "callback": "Adresse de retour :",
+      "headerName": "Nom de l’en-tête",
+      "headerValue": "Valeur",
+      "headerPlaceholder": "{{vault:nom}}",
+      "headerHelp": "Une valeur ou une référence {{vault:nom}}."
+    },
+    "command": "Commande",
+    "args": "Arguments",
+    "argsHelp": "Séparés par des espaces ; les guillemets regroupent.",
+    "env": "Variables d’environnement",
+    "envPlaceholder": "API_TOKEN={{vault:nom}}",
+    "envHelp": "Une CLE=valeur par ligne.",
+    "computer": "Tourne dans le computer de l’agent qui s’en sert.",
+    "test": "Tester la connexion",
+    "found_one": "✓ {{count}} outil trouvé",
+    "found_other": "✓ {{count}} outils trouvés",
+    "add": "Ajouter",
+    "invalid": "Vérifie les champs : le nom technique et la configuration doivent être valides.",
+    "required": "requis",
+    "added": "« {{server}} » est ajouté."
+  },
+  "import": {
+    "label": "Configuration JSON",
+    "help": "Claude Desktop, Cursor ou VS Code",
+    "analyze": "Analyser",
+    "submit": "Importer la sélection",
+    "detected_one": "{{count}} serveur détecté",
+    "detected_other": "{{count}} serveurs détectés",
+    "secrets_one": "{{count}} secret à ranger dans le coffre",
+    "secrets_other": "{{count}} secrets à ranger dans le coffre",
+    "none": "Aucun serveur détecté.",
+    "imported_one": "{{count}} serveur importé",
+    "imported_other": "{{count}} serveurs importés"
+  },
+  "agent": {
+    "help": "Ce que cet agent peut utiliser. Chaque changement est enregistré tout de suite.",
+    "manage": "Gérer les serveurs"
+  },
+  "card": {
+    "title": "Ajouter {{title}} ?",
+    "official": "Depuis le catalogue chagent.",
+    "remote": "Serveur distant : {{url}}",
+    "local": "Commande lancée dans un computer : {{command}}",
+    "agents": "Qui peut s’en servir",
+    "accept": "Ajouter",
+    "adding": "Ajout en cours…",
+    "added": "Ajouté",
+    "removed": "Ce serveur a été retiré.",
+    "secretNote": "Ce que tu tapes ici va dans le coffre : l’agent ne le voit pas."
+  }
+}

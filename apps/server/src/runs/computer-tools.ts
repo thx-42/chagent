@@ -1,156 +1,59 @@
-import { computerToolNames, defaultLocale, type Locale } from "@chagent/shared";
-import { z } from "zod";
+import type { Locale } from "@chagent/shared";
 import type { ComputerAccess } from "../computers/access.ts";
-import { perLocale, translate } from "../i18n/i18n.ts";
-import type { AgentAction } from "../permissions/authorize.ts";
+import { translate } from "../i18n/i18n.ts";
+import { runLsp, runPython } from "./code-tools.ts";
+import {
+  type ComputerToolName,
+  computerToolInputs,
+} from "./computer-inputs.ts";
+import { runEdit, runRead } from "./file-tools.ts";
+import { plain, runCommand, type ToolOutcome } from "./tool-outcome.ts";
 
-export type ComputerToolName = (typeof computerToolNames)[number];
+export * from "./computer-inputs.ts";
+export { cut, type ToolOutcome } from "./tool-outcome.ts";
 
-function buildInputs(locale: Locale) {
-  const path = z
-    .string()
-    .min(1)
-    .max(4096)
-    .describe(translate(locale, "runs:tools.path"));
-  return {
-    bash: z.object({
-      command: z.string().min(1).max(20_000),
-      cwd: path.optional(),
-      timeoutSeconds: z.number().int().min(1).max(600).optional(),
-    }),
-    read_file: z.object({ path }),
-    write_file: z.object({ path, content: z.string().max(1_000_000) }),
-  } satisfies Record<ComputerToolName, z.ZodType>;
-}
+type Call = { toolName: ComputerToolName; input: unknown };
 
-const inputsByLocale = perLocale(buildInputs);
-
-/** Inputs as the model sees them, for validation only. */
-export const computerToolInputs = inputsByLocale[defaultLocale];
-
-/** Inputs with their path description, in the model's language. */
-export function computerToolInputsFor(
-  locale: Locale,
-): Record<ComputerToolName, z.ZodType> {
-  return inputsByLocale[locale];
-}
-
-function buildDescriptions(locale: Locale): Record<ComputerToolName, string> {
-  return {
-    bash: translate(locale, "runs:tools.bash"),
-    read_file: translate(locale, "runs:tools.readFile"),
-    write_file: translate(locale, "runs:tools.writeFile"),
-  };
-}
-
-const descriptionsByLocale = perLocale(buildDescriptions);
-
-/** Tool descriptions in the model's language. */
-export function computerToolDescriptionsFor(
-  locale: Locale,
-): Record<ComputerToolName, string> {
-  return descriptionsByLocale[locale];
-}
-
-export const computerToolActions: Record<ComputerToolName, AgentAction> = {
-  bash: "computer.exec",
-  read_file: "computer.read",
-  write_file: "computer.write",
-};
-
-export function isComputerTool(name: string): name is ComputerToolName {
-  return computerToolNames.some((known) => known === name);
-}
-
-/** The line shown in the conversation. */
-export function summarize(name: ComputerToolName, input: unknown): string {
-  const parsed = computerToolInputs[name].safeParse(input);
-  if (!parsed.success) return name;
-  const data: { command?: string; path?: string } = parsed.data;
-  return data.command ?? data.path ?? name;
-}
-
-export type ToolOutcome = {
-  /** What goes back to the model. */
-  forModel: string;
-  /** What a human sees when the line is unfolded. */
-  display: string;
-  exitCode: number | null;
-  failed: boolean;
-};
-
-const shown = 8000;
-
-function cut(text: string, locale: Locale): string {
-  return text.length > shown
-    ? `${text.slice(0, shown)}\n${translate(locale, "runs:tools.truncated")}`
-    : text;
-}
-
-async function runBash(
+type Runner = (
   access: ComputerAccess,
   agentId: string,
-  input: z.infer<(typeof computerToolInputs)["bash"]>,
+  input: unknown,
   locale: Locale,
-): Promise<ToolOutcome> {
-  const result = await access.exec(agentId, {
-    command: input.command,
-    cwd: input.cwd,
-    timeoutMs: (input.timeoutSeconds ?? 120) * 1000,
-  });
-  const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
-  const notes = [
-    result.truncated ? translate(locale, "runs:tools.outputCut") : "",
-    result.timedOut ? translate(locale, "runs:tools.timedOut") : "",
-  ].filter(Boolean);
-  const forModel = [
-    translate(locale, "runs:tools.exitCode", { code: result.exitCode }),
-    ...notes,
-    result.stdout && `stdout:\n${result.stdout}`,
-    result.stderr && `stderr:\n${result.stderr}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-  return {
-    forModel,
-    display: cut([output, ...notes].filter(Boolean).join("\n"), locale),
-    exitCode: result.exitCode,
-    failed: result.exitCode !== 0,
-  };
-}
+) => Promise<ToolOutcome>;
+
+const runners: Record<ComputerToolName, Runner> = {
+  bash: (access, agentId, raw, locale) => {
+    const input = computerToolInputs.bash.parse(raw);
+    const timeoutMs = (input.timeoutSeconds ?? 120) * 1000;
+    const command = { command: input.command, cwd: input.cwd, timeoutMs };
+    return runCommand(access, agentId, command, locale);
+  },
+  read_file: (access, agentId, raw, locale) =>
+    runRead(access, agentId, computerToolInputs.read_file.parse(raw), locale),
+  write_file: async (access, agentId, raw, locale) => {
+    const input = computerToolInputs.write_file.parse(raw);
+    const written = await access.writeFile(agentId, input);
+    return plain(
+      translate(locale, "runs:tools.bytesWritten", {
+        bytes: written.bytes,
+        path: input.path,
+      }),
+    );
+  },
+  edit_file: (access, agentId, raw, locale) =>
+    runEdit(access, agentId, computerToolInputs.edit_file.parse(raw), locale),
+  python: (access, agentId, raw, locale) =>
+    runPython(access, agentId, computerToolInputs.python.parse(raw), locale),
+  lsp: (access, agentId, raw, locale) =>
+    runLsp(access, agentId, computerToolInputs.lsp.parse(raw), locale),
+};
 
 /** Runs an allowed call. Throws when the computer cannot be reached. */
 export async function runComputerTool(
   access: ComputerAccess,
   agentId: string,
-  call: { toolName: ComputerToolName; input: unknown },
+  call: Call,
   locale: Locale,
 ): Promise<ToolOutcome> {
-  if (call.toolName === "bash") {
-    const input = computerToolInputs.bash.parse(call.input);
-    return runBash(access, agentId, input, locale);
-  }
-  if (call.toolName === "read_file") {
-    const input = computerToolInputs.read_file.parse(call.input);
-    const read = await access.readFile(agentId, {
-      path: input.path,
-      maxBytes: 1_000_000,
-    });
-    const note = read.truncated
-      ? `\n${translate(locale, "runs:tools.fileTruncated")}`
-      : "";
-    return {
-      forModel: `${read.content}${note}`,
-      display: cut(read.content, locale),
-      exitCode: null,
-      failed: false,
-    };
-  }
-  const input = computerToolInputs.write_file.parse(call.input);
-  const written = await access.writeFile(agentId, input);
-  const forModel = translate(locale, "runs:tools.bytesWritten", {
-    bytes: written.bytes,
-    path: input.path,
-  });
-  return { forModel, display: forModel, exitCode: null, failed: false };
+  return runners[call.toolName](access, agentId, call.input, locale);
 }

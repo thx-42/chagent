@@ -14,7 +14,7 @@ moins cher qu'une longue. Puis **enchaîne sans t'arrêter** jusqu'à la limite 
 1. `docs/feuille-de-route.md` : la tranche marquée 🟨 est la tranche en cours. **S'il n'y en a
    aucune** (la précédente vient d'être validée), ouvre la première ⬜ : passe-la en 🟨, crée
    `tranche-<n>` depuis `main` et pousse-la, écris `docs/tranches/<n>.md` avec sa section « État »
-   (prochaine action : proposition et maquette à soumettre à Teo), commite et pousse.
+   (prochaine action : maquette et parcours à soumettre à Teo, choix techniques décidés et notés), commite et pousse.
 2. `docs/tranches/<n>.md` de cette tranche, **en entier**, et surtout sa section **« État »**
    (fait, en cours, prochaine action, points d'attente).
 3. `git status`, `git branch --show-current`, `git log --oneline -10`, `git worktree list`.
@@ -38,8 +38,10 @@ le volume va à OpenCode, Codex avec parcimonie ; tâches de 300 s max).
 ## 3. Rendre compte en 5 lignes maximum
 
 À Teo, en français : tranche en cours, ce qui est fait, ce que tu vas faire maintenant.
-Si l'« État » indique **« attente de Teo »** (validation, retour sur une maquette, accord pour
-fusionner), **arrête-toi là** et pose la question en suspens. Ne la contourne pas.
+Si l'« État » indique **« attente de Teo »** (retour sur une maquette, essai, accord pour
+fusionner), pose la question en suspens, puis avance sur tout ce qui n'en dépend pas (le
+travail technique). Teo ne tranche que l'UX et l'UI : ne lui soumets jamais un choix technique,
+décide-le et note-le dans `docs/decisions.md` (voir `CLAUDE.md`, « Qui décide quoi »).
 
 ## 4. Avancer
 
@@ -60,8 +62,8 @@ Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
 - **N'arrête jamais la boucle** pour proposer `/new`, `/clear` ou `/reprendre`, et ne demande pas
   la permission de continuer : enchaîne les tâches jusqu'à la limite de quota. Le contexte est
   résumé automatiquement ; l'« État » à jour suffit à reprendre après une coupure.
-- Seule une vraie « attente de Teo » (validation de fin de tranche, décision qui lui revient)
-  arrête la boucle.
+- Seule une vraie « attente de Teo » (UX ou UI, essai, accord pour fusionner) arrête la boucle,
+  et seulement pour ce qui en dépend.
 - Ne lis pas de gros fichiers en entier sans besoin ; délègue les lectures volumineuses à OpenCode.
 - Ne recopie pas les sorties des délégués dans ta réponse : résume.
 

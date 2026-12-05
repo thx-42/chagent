@@ -164,9 +164,9 @@ export const toolCall = sqliteTable(
     threadId: text("thread_id").notNull(),
     /** The id the model gave the call, to send its result back. */
     callId: text("call_id").notNull(),
-    toolName: text("tool_name", {
-      enum: ["bash", "read_file", "write_file"],
-    }).notNull(),
+    parentId: text("parent_id"),
+    /** A computer tool, or an MCP server's `<server>__<tool>`. */
+    toolName: text("tool_name").notNull(),
     inputJson: text("input_json", { mode: "json" }).$type<unknown>().notNull(),
     summary: text("summary").notNull(),
     /** What authorize() said: the decision journal. */
@@ -178,6 +178,8 @@ export const toolCall = sqliteTable(
     decidedBy: text("decided_by"),
     resultText: text("result_text"),
     displayText: text("display_text"),
+    /** An MCP server's own confirmation, while a human has to answer it. */
+    confirmation: text("confirmation_json", { mode: "json" }).$type<unknown>(),
     exitCode: integer("exit_code"),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),
@@ -289,6 +291,7 @@ export const provider = sqliteTable("provider", {
   apiKeyRef: text("api_key_ref"),
 });
 
+export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export {
   channel,
   channelMember,

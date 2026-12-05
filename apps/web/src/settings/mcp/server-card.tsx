@@ -1,0 +1,151 @@
+import type { McpServerStatus } from "@chagent/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../../lib/cn.ts";
+import { Button } from "../../ui/button.tsx";
+import { Card } from "../../ui/card.tsx";
+import { ServiceLogo } from "../../ui/service-logo.tsx";
+import { errorText } from "../errors.ts";
+import { type AccessAgent, withServer } from "./access-grants.ts";
+import { AgentChips } from "./agent-chips.tsx";
+import {
+  useCheckServer,
+  useConnectServer,
+  useRemoveServer,
+  useSetMcpAccess,
+} from "./queries.ts";
+import { ServerTools } from "./server-tools.tsx";
+
+export const stateTones: Record<McpServerStatus["state"], string> = {
+  connected: "text-ok",
+  connect: "text-warn",
+  error: "text-danger",
+  unchecked: "text-muted",
+};
+
+type Props = {
+  workspaceId: string;
+  server: McpServerStatus;
+  agents: AccessAgent[];
+};
+
+function useServerActions(workspaceId: string, server: McpServerStatus) {
+  const connect = useConnectServer(workspaceId);
+  const check = useCheckServer(workspaceId);
+  const remove = useRemoveServer(workspaceId);
+  return {
+    connect,
+    check,
+    remove,
+    error: connect.error ?? check.error ?? remove.error,
+    oauth: server.config.kind === "remote" && server.config.oauth !== undefined,
+  };
+}
+
+function Actions({ workspaceId, server }: Omit<Props, "agents">) {
+  const { t } = useTranslation("mcp");
+  const { connect, check, remove, error, oauth } = useServerActions(
+    workspaceId,
+    server,
+  );
+  const question = t("servers.removeConfirm", { server: server.title });
+  const waiting = server.state === "connect";
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {oauth ? (
+          <Button
+            variant={waiting ? "primary" : "ghost"}
+            disabled={connect.isPending}
+            onClick={() => connect.mutate(server.name)}
+          >
+            {waiting ? t("servers.connect") : t("servers.reconnect")}
+          </Button>
+        ) : null}
+        {waiting ? null : (
+          <Button
+            variant="ghost"
+            disabled={check.isPending}
+            onClick={() => check.mutate(server.name)}
+          >
+            {check.isPending ? t("servers.reading") : t("servers.refresh")}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          className="text-danger"
+          disabled={remove.isPending}
+          onClick={() => window.confirm(question) && remove.mutate(server.name)}
+        >
+          {t("servers.remove")}
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(error)}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** One connected server: its state, who may use it, and its tools. */
+export function ServerCard({ workspaceId, server, agents }: Props) {
+  const { t } = useTranslation("mcp");
+  const [open, setOpen] = useState(false);
+  const save = useSetMcpAccess(workspaceId);
+  const given = (agent: AccessAgent) =>
+    agent.mcp.some((grant) => grant.server === server.name);
+  return (
+    <Card
+      role="group"
+      aria-label={server.title}
+      className="flex min-w-0 flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong className="flex items-center gap-2 text-ink">
+          <ServiceLogo name={server.name} title={server.title} />
+          {server.title}
+        </strong>
+        <span className={cn("text-sm", stateTones[server.state])}>
+          {t(`servers.states.${server.state}`)}
+        </span>
+      </div>
+      <AgentChips
+        server={server.title}
+        agents={agents}
+        local={server.config.kind === "local"}
+        given={given}
+        disabled={save.isPending}
+        onToggle={(agent) =>
+          save.mutate({
+            memberId: agent.memberId,
+            mcp: withServer(agent.mcp, server.name, !given(agent)),
+          })
+        }
+      />
+      {save.error ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(save.error)}
+        </p>
+      ) : null}
+      {server.tools.length > 0 ? (
+        <Button
+          variant="secondary"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {t("servers.toolCount", { count: server.tools.length })}
+        </Button>
+      ) : null}
+      {open ? (
+        <ServerTools
+          server={server}
+          holders={agents.filter(given)}
+          save={save}
+        />
+      ) : null}
+      <Actions workspaceId={workspaceId} server={server} />
+    </Card>
+  );
+}

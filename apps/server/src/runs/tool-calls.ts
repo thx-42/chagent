@@ -1,13 +1,24 @@
 import type { ToolCall } from "@chagent/shared";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale, delegateToolName } from "@chagent/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { run, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import {
+  type McpConfirmation,
+  mcpConfirmationSchema,
+} from "../mcp/confirmation.ts";
+import { serverTools } from "../mcp/store.ts";
 import type { Verdict } from "../permissions/authorize.ts";
-import type { ComputerToolName, ToolOutcome } from "./computer-tools.ts";
+import {
+  delegateSource,
+  providerTargets,
+  shownInput,
+  sourceOf,
+} from "./call-view.ts";
+import type { ToolOutcome } from "./computer-tools.ts";
 import { threadContext } from "./prompt.ts";
 
 type Row = typeof toolCall.$inferSelect;
@@ -29,10 +40,11 @@ export function recordCall(
     runId: string;
     threadId: string;
     callId: string;
-    toolName: ComputerToolName;
+    toolName: string;
     input: unknown;
     summary: string;
     verdict: Verdict;
+    parentId?: string | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
@@ -41,6 +53,7 @@ export function recordCall(
     runId: input.runId,
     threadId: input.threadId,
     callId: input.callId,
+    parentId: input.parentId ?? null,
     toolName: input.toolName,
     inputJson: input.input,
     summary: input.summary,
@@ -51,6 +64,7 @@ export function recordCall(
       ? translate(localeOf(db, input.threadId), "runs:model.refusedByRule")
       : null,
     displayText: null,
+    confirmation: null,
     exitCode: null,
     startedAt: new Date(),
     endedAt: denied ? new Date() : null,
@@ -70,10 +84,29 @@ export function completeCall(
       resultText: outcome.forModel,
       displayText: outcome.display,
       exitCode: outcome.exitCode,
+      confirmation: null,
       endedAt: new Date(),
     })
     .where(eq(toolCall.id, id))
     .run();
+}
+
+/** The server of an allowed call asks a human first: the call waits again. */
+export function awaitConfirmation(
+  db: Database,
+  id: string,
+  confirmation: McpConfirmation,
+): void {
+  db.update(toolCall)
+    .set({ status: "pending", confirmation })
+    .where(eq(toolCall.id, id))
+    .run();
+}
+
+/** The server's question a pending call waits on, if that is why it waits. */
+export function confirmationOf(row: Row): McpConfirmation | undefined {
+  if (row.confirmation === null) return undefined;
+  return mcpConfirmationSchema.parse(row.confirmation);
 }
 
 export function failCall(db: Database, id: string, reason: string): void {
@@ -82,6 +115,7 @@ export function failCall(db: Database, id: string, reason: string): void {
       status: "error",
       resultText: reason,
       displayText: reason,
+      confirmation: null,
       endedAt: new Date(),
     })
     .where(eq(toolCall.id, id))
@@ -141,6 +175,32 @@ export function callsByModelId(
     .all();
 }
 
+/**
+ * At startup: a sub-agent died with the server, so what it asked for is
+ * dropped. Returns true when the run had one waiting on a human.
+ */
+export function dropDelegatedCalls(db: Database, runId: string): boolean {
+  const orphans = runCalls(db, runId).filter(
+    (row) => row.parentId !== null && row.status === "pending",
+  );
+  for (const row of orphans) {
+    const text = translate(
+      localeOf(db, row.threadId),
+      "runs:model.interruptedByRestart",
+    );
+    db.update(toolCall)
+      .set({
+        status: "denied",
+        resultText: text,
+        displayText: text,
+        endedAt: new Date(),
+      })
+      .where(eq(toolCall.id, row.id))
+      .run();
+  }
+  return orphans.length > 0;
+}
+
 /** At startup: a call cut short by a restart did not finish. */
 export function interruptCalls(db: Database, runId: string): void {
   const row = db
@@ -164,21 +224,34 @@ export function interruptCalls(db: Database, runId: string): void {
 }
 
 export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
-  return db
+  const rows = db
     .select()
     .from(toolCall)
     .where(eq(toolCall.threadId, threadId))
     .orderBy(asc(toolCall.id))
-    .all()
-    .map((row) => ({
-      id: row.id,
-      runId: row.runId,
-      toolName: row.toolName,
-      summary: row.summary,
-      status: row.status,
-      output: row.displayText,
-      exitCode: row.exitCode,
-      startedAt: row.startedAt.toISOString(),
-      endedAt: row.endedAt?.toISOString() ?? null,
-    }));
+    .all();
+  if (rows.length === 0) return [];
+  const { workspace } = threadContext(db, threadId);
+  const servers = serverTools(db, workspace.id);
+  const targets = providerTargets(db, workspace.id);
+  return rows.map((row) => ({
+    id: row.id,
+    runId: row.runId,
+    ...(row.parentId !== null && { parentId: row.parentId }),
+    toolName: row.toolName,
+    summary: row.summary,
+    input: shownInput(row.inputJson),
+    source:
+      row.toolName === delegateToolName
+        ? delegateSource(row.inputJson, targets)
+        : sourceOf(row.toolName, servers),
+    status: row.status,
+    output: row.displayText,
+    ...(row.status === "pending" && {
+      confirmation: confirmationOf(row)?.message,
+    }),
+    exitCode: row.exitCode,
+    startedAt: row.startedAt.toISOString(),
+    endedAt: row.endedAt?.toISOString() ?? null,
+  }));
 }

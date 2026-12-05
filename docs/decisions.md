@@ -658,3 +658,178 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** (Teo) : la tranche 3 bis se clôt sur les clés API (D-065) et la preuve faite sur
   OpenCode. Le moteur ACP sera construit quand un abonnement réel l'attendra (règle « rien en
   avance »), en rejouant la méthode de preuve de `docs/tranches/3bis.md`.
+
+## D-068 · Tranche 4 : MCP et navigateur, choix techniques (2026-12-04)
+
+- **Qui décide** : Teo ne tranche que l'UX et l'UI ; les choix techniques sont décidés par
+  Claude et notés ici (règle ajoutée à `CLAUDE.md`, « Qui décide quoi »).
+- **Choix** : ceux du tableau « Choix techniques » de `docs/tranches/4.md` : SDK MCP officiel
+  (`@modelcontextprotocol/sdk`, MIT) pour les distants, appelés par le serveur, OAuth du protocole
+  avec jetons au coffre ; serveurs locaux et Playwright MCP (`@playwright/mcp`, Apache-2.0) dans le
+  computer par un `exec` en flux du spawner, **sous un utilisateur `mcp`** distinct d'`agent`
+  pour que l'agent ne lise ni leurs secrets (`/proc/<pid>/environ`) ni le profil du navigateur ;
+  liste blanche d'outils par agent ; `readOnlyHint` traité comme une lecture ; `find_tools`
+  au-delà de 40 outils ; copie locale du registre MCP synchronisée chaque jour.
+
+## D-069 · `jsonc-parser` pour l'import des configurations MCP (2026-12-04, tranche 4)
+
+- **Choix** : `jsonc-parser` 3.3.1 (MIT, Microsoft, celui de VS Code) lit le bloc collé : les
+  fichiers MCP de VS Code acceptent commentaires et virgules finales, que `JSON.parse` refuse.
+
+## D-070 · Secrets des serveurs MCP (2026-12-04, tranche 4)
+
+- Un secret détecté (variable ou en-tête au nom évocateur, `clientSecret` OAuth) part au coffre
+  sous `mcp-<serveur>_<variable>` : `_` ne peut apparaître ni dans un nom de serveur ni dans la
+  variable normalisée, donc deux serveurs ne partagent jamais un secret.
+- Supprimer un serveur ne retire du coffre que **ses** secrets (ce préfixe) : une configuration
+  peut citer un autre secret du coffre, qui doit survivre.
+- Limite connue : un secret placé dans `args` ou dans l'URL n'est pas détecté.
+
+## D-071 · Les écrans de la tranche 4 viennent de la maquette Vision (2026-12-04)
+
+- **Contexte** : Claude a dessiné une maquette `tranche-4.html` sans reprendre l'écran MCP déjà
+  présent dans la maquette Claude Design « Vision » ; Teo l'a relevé.
+- **Décision** : la référence est `vision.html#param-mcp` ; le doublon est supprimé. Pour les
+  tranches suivantes, partir d'abord des maquettes Claude Design existantes.
+- **Conséquence** : permission par outil et par agent (Autoriser, Demander, Refuser), à porter
+  dans l'en-tête `mcp` de l'agent.
+
+## D-072 · Outils MCP dans les runs (2026-12-04, tranche 4)
+
+- **Liste des outils** : lue au début de chaque run et gardée dans `mcp_server`. Un serveur local
+  déjà connu n'est pas relancé (ni son computer) tant qu'aucun de ses outils n'est appelé ; sa
+  liste est relue au bout d'un jour.
+- **Permission par outil** (maquette) : `mcp[].tools` de l'en-tête vaut `allow`, `ask` ou `deny`
+  par outil. Sans choix écrit, un outil « lecture seule » passe, les autres suivent l'accès de
+  l'agent. Sur une demande d'un outil MCP, le troisième bouton devient « Toujours autoriser cet
+  outil » (il n'ouvre pas l'accès complet).
+- **Plus de 40 outils** : `find_tools` puis `call_found_tool` ; la ligne d'action garde le vrai
+  nom de l'outil.
+- **Images** d'un résultat : rendues à Claude et Codex ; aux agents à clé API, seulement leur
+  nombre (beaucoup d'API compatibles refusent une image dans un résultat d'outil).
+- Tout résultat repasse par le masque des secrets du coffre avant le modèle.
+- Corrigé en route : l'import et l'ajout d'un serveur prenaient `Bearer {{vault:x}}` pour un
+  secret en clair et le remplaçaient.
+
+## D-073 · OAuth des serveurs MCP (2026-12-04, tranche 4)
+
+- Le flux est celui du SDK MCP ; chagent s'enregistre sous son nom. Client (enregistré ou saisi)
+  et jetons vivent au coffre (`mcp-<serveur>_oauth-client`, `…_oauth-tokens`), effacés avec le
+  serveur ; une autorisation en cours ne reste qu'en mémoire, 10 minutes, liée à son utilisateur.
+- Un run renouvelle un jeton mais ne demande jamais rien : le serveur passe « À reconnecter ».
+- **GitHub n'accepte pas l'enregistrement automatique** (vérifié le 2026-12-04) : son entrée
+  officielle prend un jeton d'accès personnel, ou l'ID et le secret d'une application OAuth.
+  Google Workspace exige ton client Google Cloud ; Notion et Linear s'enregistrent seuls.
+- Donner un computer à un agent lui coche le navigateur ; l'ajouter le coche à ceux qui en ont un.
+
+## D-074 · Services officiels et brouillons du registre (2026-12-04, tranche 4)
+
+- Officiels maintenus dans le code (`mcp/officials.ts`) : GitHub, Google Workspace (trois
+  serveurs : Gmail, Drive, Agenda), Notion, Linear, Playwright.
+- « Installer » depuis le registre ne crée rien d'office : il prépare un brouillon que l'humain
+  relit et complète (secrets, variables) dans « Personnalisé ». Un paquet npm ou PyPI se lance
+  par `npx` ou `uvx` à la version publiée.
+
+## D-075 · Un computer suit les mises à jour de son image (2026-12-04, tranche 4)
+
+- **Constat** : un conteneur créé garde son image ; après une mise à jour, un agent existant
+  n'aurait ni Node ni le navigateur.
+- **Décision** : au démarrage d'un computer, le `spawner` recrée le conteneur si l'image a
+  changé (un computer resté allumé suit à son prochain démarrage). Les volumes (fichiers de
+  l'agent, profil du navigateur) restent ; seul `/tmp` et ce qui est hors de ces dossiers repart
+  de l'image.
+
+## D-076 · SDK MCP v2 et confirmations demandées par un serveur (2026-12-05, tranche 4)
+
+- **Constat** à l'essai : Gmail se connectait mais retirait tous les mails
+  (`DATA_PROTECTION_POLICY`). D'après le guide Google « mcp-elicitation », le client doit parler
+  le protocole 2026-07-28 et déclarer l'élicitation par formulaire.
+- **Dépendances** : `@modelcontextprotocol/client` et `/core` 2.4.0 (SDK officiel, Apache-2.0)
+  remplacent `@modelcontextprotocol/sdk`, gardé en développement comme faux serveur ancien ;
+  `/server` et `/node` pour le faux serveur récent.
+- Un serveur distant est sondé en 2026-07-28 (repli sur l'ancien protocole). SSE et serveurs
+  locaux restent sur l'ancien : un ancien serveur local peut s'arrêter sur la sonde.
+- Quand le serveur demande une confirmation (`input_required`), l'appel **revient en attente** et
+  utilise les approbations existantes : « Autoriser » envoie `ALLOW_ONCE`, « Toujours »
+  `ALLOW_TOOL_ALWAYS`, « Refuser » n'envoie rien. Jamais de réponse automatique, même en accès
+  complet. La question est gardée en base (`tool_call.confirmation_json`, migration `0018`).
+- Seul un choix unique contenant `ALLOW_ONCE` est géré ; toute autre question échoue avec un
+  message clair. Un ancien serveur qui interroge pendant l'appel reçoit un refus.
+
+## D-077 · Catalogue à nous, serveur proposé par l'agent, accès en une coche (2026-12-05, tranche 4)
+
+- **Demande de Teo** : pas de Composio pour l'instant ; un catalogue à nous ; un agent capable de
+  proposer et préconfigurer un serveur puis d'accompagner ; une activation sans détour.
+- **Catalogue** (`mcp/catalog.ts`) : 31 entrées en quatre catégories. Les adresses distantes ont
+  répondu le 2026-12-05 ; les entrées « en 1 clic » annoncent l'enregistrement automatique du
+  client (non rejoué service par service). Asana et Slack, qui ne l'annoncent pas, sont écartés.
+  GitHub (jeton) et Google (client OAuth) ont un guide pas à pas.
+- **Outil `propose_mcp_server`** : une carte dans le chat, rien n'est ajouté sans un clic humain.
+  Trois sources : le catalogue, une adresse distante, une commande lancée dans un computer. La
+  carte montre l'adresse ou la commande. Les valeurs sont tapées par l'humain, les secrètes vont
+  au coffre ; une proposition contenant `{{…}}` est refusée (elle enverrait un autre secret à ce
+  serveur). L'agent ne s'accorde jamais rien : l'humain coche qui reçoit le serveur.
+- Après validation (ou retour de la connexion OAuth, qui revient dans le fil), l'agent reçoit un
+  message caché avec l'état et le nombre d'outils, sans texte venu du serveur, et enchaîne.
+- **Activation** : un serveur ajouté depuis l'interface est donné à **tous les agents** et ses
+  outils sont lus aussitôt (un serveur local : aux agents qui ont un computer) ; on décoche
+  ensuite. La page montre une carte par serveur avec une pastille par agent ; le tableau « Accès
+  par agent » et la case « Activé » par outil disparaissent (la permission « Refuser » suffit).
+  S'écarte de la maquette `#param-mcp`.
+- La synchro du registre officiel accepte désormais jusqu'à 2 000 pages (il en dépasse 200).
+
+## D-078 · Un appel d'outil se lit en une ligne (2026-12-05, tranche 4)
+
+- **Demande de Teo** (format donné par lui) : état (spinner, coche verte, croix rouge) ·
+  « Utilise <outil> » [depuis <logo> Fournisseur], le fournisseur seulement pour un outil MCP.
+  Traduit comme le reste ; le nom d'un outil MCP reste celui que son serveur annonce.
+- La ligne se déplie sur les arguments et le résultat. Une commande n'apparaît plus sur la
+  ligne : `bash` accepte une `description` en quelques mots, affichée à sa place (sinon
+  « Terminal »). La demande d'approbation montre toujours la commande et tous les arguments.
+- Les lectures de skill et la recherche d'outils (`list_skills`, `use_skill`, `find_tools`)
+  entrent au journal des appels et s'affichent ; jusque-là elles étaient invisibles.
+- **Dépendance** : `simple-icons` 16.39.0 (CC0-1.0) pour les logos des services, dans le chat,
+  le catalogue et les serveurs connectés. Un service sans logo montre son initiale.
+
+## D-079 · Outils de code et sous-agents temporaires (2026-12-05, tranche 4)
+
+- **Demande de Teo** : bash, LSP, lecture, modification, interpréteur Python ; délégation de code
+  à Claude Code, Codex, OpenCode… s'ils sont déjà connectés. Il choisit les fournisseurs permis
+  sur la fiche de l'agent et voit la délégation sur une ligne du chat.
+- **Outils** : `edit_file` remplace un texte exact (refusé s'il est absent, ambigu, ou si le
+  fichier n'est pas du texte) ; `python` lance un interpréteur neuf à chaque appel, avec la
+  permission de `bash`.
+- **LSP** : un appel de `chagent-lsp` (script de l'image) démarre le serveur de langage, pose une
+  question et s'arrête. Pas de serveur de langage qui dure ni de changement du spawner ; le prix
+  est quelques secondes par question. Le tsserver est celui de l'image, jamais celui du projet.
+- **Sous-agent** : un tour de nos moteurs (clé API, SDK Claude, `codex app-server`) avec les
+  seuls outils du computer, contexte neuf, ni question à l'humain ni sous-délégation. Le modèle
+  est celui coché avec le fournisseur (`delegates`, zone de pouvoir). Déléguer ne demande pas
+  d'accord (planification exceptée) ; chaque action du sous-agent passe par `authorize()` avec
+  l'accès de l'agent. Seul son compte rendu revient à l'agent.
+- **Redémarrage** : un sous-agent ne se reprend pas ; sa délégation passe en échec et ses
+  demandes en attente sont refusées.
+- **Raison** : les identifiants restent dans le serveur, hors de portée de l'agent (D-036). Le
+  prix : le sous-agent n'a ni les outils natifs ni les réglages propres à ces CLI.
+- **Dépendances** : `vscode-jsonrpc` 10.0.2 (MIT) ; dans l'image,
+  `typescript-language-server` 5.3.0 (Apache-2.0), `typescript` 5.9.3 (Apache-2.0, la 7 n'a pas
+  de tsserver) et `pyright` 1.1.414 (MIT).
+
+## D-080 · Onglets et recherche ⌘K (2026-12-05, tranche 4)
+
+- **Demande de Teo** : des onglets en haut (un salon, un MP, les paramètres…) et ⌘K (Ctrl K
+  hors Apple) pour chercher un salon, un agent ou une fonctionnalité, montrés en fil d'Ariane.
+  Maquette : `vision.html`, « Onglets et recherche ».
+- **Décision** : un onglet est une **adresse** de l'application ; en changer, c'est y naviguer
+  (le routeur reste seul maître de l'écran). L'onglet actif suit chaque navigation. Les onglets
+  sont gardés dans `localStorage` par personne (`chagent.tabs.<id>`), lus par un schéma zod qui
+  n'accepte que des chemins de l'application (`/…`, jamais `//…` ni une URL). 20 onglets au plus.
+- Recherche : les entrées viennent des données déjà chargées (workspaces, barres latérales,
+  MP, agents, sections des paramètres et onglets d'un agent). Tri à nous (accents ignorés,
+  tous les mots requis, le nom lui-même avant son chemin). « ↵ » revient à l'onglet qui montre
+  déjà la page, sinon remplace l'onglet courant ; « ⌘↵ » ou « + » ouvrent un nouvel onglet.
+- **Dépendance** : `cmdk` 1.1.1 (MIT) pour la liste au clavier de la palette, dans un
+  `<dialog>` natif (pas de second système de fenêtres).
+- Ordinateur seulement : sur téléphone, ni onglets ni raccourci (écran de recherche à décider).
+- Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
+  ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).

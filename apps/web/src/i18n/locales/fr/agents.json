@@ -1,5 +1,8 @@
 {
-  "identity": { "sendDm": "Envoyer un message", "opening": "Ouverture…" },
+  "identity": {
+    "sendDm": "Envoyer un message",
+    "opening": "Ouverture…"
+  },
   "profile": {
     "name": "Nom",
     "title": "Titre (son rôle)",
@@ -42,11 +45,30 @@
     "settingsLabel": "Paramètres de l’agent",
     "settings": "Paramètres",
     "agentFallback": "Agent",
-    "profile": { "label": "Profil", "hint": "Nom, rôle, description" },
-    "model": { "label": "Modèle", "hint": "Fournisseur, modèle, effort" },
-    "instructions": { "label": "Instructions", "hint": "Son fichier .md" },
-    "appearance": { "label": "Apparence", "hint": "Son chat, en grand" },
-    "computer": { "label": "Ordinateur", "hint": "Écran et permissions" }
+    "profile": {
+      "label": "Profil",
+      "hint": "Nom, rôle, description"
+    },
+    "model": {
+      "label": "Modèle",
+      "hint": "Fournisseur, modèle, effort"
+    },
+    "instructions": {
+      "label": "Instructions",
+      "hint": "Son fichier .md"
+    },
+    "appearance": {
+      "label": "Apparence",
+      "hint": "Son chat, en grand"
+    },
+    "computer": {
+      "label": "Ordinateur",
+      "hint": "Écran et permissions"
+    },
+    "tools": {
+      "label": "Outils",
+      "hint": "Serveurs MCP et permissions"
+    }
   },
   "model": {
     "provider": "Fournisseur",
@@ -58,5 +80,12 @@
     "model": "Modèle",
     "chooseModel": "Choisir un modèle…",
     "modelsError": "Les modèles de ce fournisseur n’ont pas pu être chargés."
+  },
+  "delegates": {
+    "title": "Sous-agents",
+    "help": "Pour du code plus poussé, {{name}} peut confier une tâche à un agent temporaire qui travaille dans son ordinateur et lui rend un compte rendu. Cela consomme le quota ou les crédits du fournisseur choisi.",
+    "needsComputer": "Donne d’abord un ordinateur à cet agent.",
+    "model": "Modèle pour {{provider}}",
+    "none": "Aucun fournisseur connecté."
   }
 }

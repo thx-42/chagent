@@ -3,6 +3,7 @@ import { csrf } from "hono/csrf";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { McpAccess } from "../mcp/agent-access.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
@@ -14,6 +15,8 @@ import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { fileRoutes } from "./files.ts";
 import { identityRoutes } from "./identity.ts";
+import { mcpRoutes } from "./mcp.ts";
+import { mcpCardRoutes } from "./mcp-card.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { roomRoutes } from "./rooms.ts";
@@ -32,6 +35,7 @@ export type ApiDeps = {
   dataDir: string;
   vault: ReturnType<typeof createVault>;
   runs: RunService;
+  mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
@@ -48,6 +52,8 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", profileRoutes(db, dataDir))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
+    .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
+    .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))

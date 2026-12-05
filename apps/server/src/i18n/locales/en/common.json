@@ -32,6 +32,7 @@
     "CHAGENT_TRUST_PROXY": "to none, cloudflare or x-forwarded-for:<n> (n from 1 to 9 trusted proxies)",
     "CHAGENT_WEB_DIR": "to the built front folder (apps/web/dist), or remove it",
     "CHAGENT_SPAWNER_TOKEN_FILE": "to the path of the token shared with the spawner, or remove it",
+    "CHAGENT_MCP_REGISTRY_URL": "to the MCP registry URL (https://registry.modelcontextprotocol.io by default), or an empty string to disable the sync",
     "unknown": "to a valid value"
   }
 }

@@ -1,11 +1,47 @@
 {
   "members": "Membres",
-  "rail": { "workspaces": "Workspaces", "agents": "Agents" },
+  "rail": {
+    "workspaces": "Workspaces",
+    "agents": "Agents"
+  },
   "tabs": {
     "label": "Navigation principale",
     "rooms": "Salons",
     "messages": "Messages",
     "me": "Moi"
   },
-  "user": { "editProfile": "Modifier mon profil", "settings": "Paramètres" }
+  "user": {
+    "editProfile": "Modifier mon profil",
+    "settings": "Paramètres"
+  },
+  "tabStrip": {
+    "label": "Onglets ouverts",
+    "new": "Nouvel onglet",
+    "close": "Fermer l’onglet",
+    "unread": "Non lu",
+    "loading": "Chargement…"
+  },
+  "search": {
+    "open": "Rechercher",
+    "label": "Rechercher un salon, un agent ou une fonctionnalité",
+    "placeholder": "Chercher un salon, un agent, une fonctionnalité…",
+    "empty": "Rien ne correspond à « {{query}} ».",
+    "escape": "Échap",
+    "choose": "choisir",
+    "openHere": "ouvrir",
+    "openNew": "nouvel onglet",
+    "opened": "Ouvert",
+    "groups": {
+      "open": "Onglets ouverts",
+      "rooms": "Salons",
+      "agents": "Agents",
+      "features": "Fonctionnalités"
+    },
+    "crumbs": {
+      "dms": "Messages privés",
+      "agents": "Agents",
+      "messages": "Messages",
+      "settings": "Paramètres"
+    }
+  }
 }

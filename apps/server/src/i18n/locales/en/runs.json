@@ -53,7 +53,13 @@
     "cardRefusedBridge": "Card refused: malformed answers or tool not allowed. Fix the call or write your question.",
     "questionMalformed": "Malformed question: {{detail}}",
     "noAnswer": "The human did not answer; continue without their answer.",
-    "noResult": "The action returned no result."
+    "noResult": "The action returned no result.",
+    "noToolFound": "No tool matches. Try other words (available servers: {{servers}}).",
+    "mcpRefused": "Proposal refused, nothing is shown. Fix it and call `propose_mcp_server` again.\n{{problem}}",
+    "mcpOneSource": "Give exactly one source: `official`, `remote` or `local`.",
+    "mcpNoReference": "No `{{vault:…}}` reference or double braces: the human types secrets on the card.",
+    "subAgent": "You are a temporary sub-agent: another agent hands you a task on its computer. Do it with your tools, check your work, then answer with a short report: what is done, files touched, results of the checks, what is left. You cannot ask any question.",
+    "noReport": "The sub-agent finished without a report."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
@@ -86,7 +92,39 @@
     "uiComponents": "Flat A2UI 1.0 components; the one with id “root” is the root, children are referred to by their id",
     "uiData": "Initial data, read by the bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Interface too large: make it smaller.",
-    "uiRefused": "Interface refused, nothing is shown. Fix it and call `show_ui` again.\n{{problem}}"
+    "uiRefused": "Interface refused, nothing is shown. Fix it and call `show_ui` again.\n{{problem}}",
+    "mcpFrom": "[{{server}}]",
+    "browserHint": "Your computer’s browser, which the human sees on its screen: to read a page, use `browser_snapshot`.",
+    "findTools": "Searches, by keywords, the tools of your MCP servers (too many to be listed). Returns their name, description and arguments.",
+    "callFoundTool": "Calls a tool found with `find_tools`, by its name and with its arguments.",
+    "images_one": "The tool also returned {{count}} image.",
+    "images_other": "The tool also returned {{count}} images.",
+    "proposeMcp": "Proposes adding an MCP server (access to a service), already configured, on a card under your message. The human types their secrets there, picks the agents and accepts. Give exactly one source: `official` (our catalog, preferred), `remote` (address of a remote server) or `local` (a command run in a computer).",
+    "mcp": {
+      "title": "Name of the service, shown to the human",
+      "reason": "Why you propose it, in one sentence",
+      "official": "Id in the catalog: nothing else to configure",
+      "remote": "A remote server outside the catalog, from its documentation",
+      "auth": "oauth: sign-in on the service’s page; header: a key or token sent in a header (describe it in `header`); none: open server",
+      "local": "A local server outside the catalog: its command (such as `npx -y package`) and the environment variables the human will fill in",
+      "guide": "Short Markdown steps to get the requested values, with direct links"
+    },
+    "bashDescription": "What the command does, in a few words, shown to the human in its place",
+    "findToolsServers": "You already have access to: {{servers}}. Do not propose adding them.",
+    "offset": "First line to read, starting at 1",
+    "limit": "Number of lines to read",
+    "oldText": "Exact passage to replace, spaces included",
+    "line": "Line, starting at 1; with the column, required for definition, references and hover",
+    "editFile": "Replaces an exact passage of a text file. The passage must appear only once, unless replaceAll is set.",
+    "python": "Runs Python 3 code on your computer, in a fresh interpreter at each call. Returns what the code prints and the exit code.",
+    "lsp": "Asks a language server (TypeScript, JavaScript, Python): errors (diagnostics), definition, references, hover, symbols of a file.",
+    "lineRange": "(Lines {{first}} to {{last}} of {{total}}.)",
+    "editUnreadable": "{{path}} is too large or not text: change it another way.",
+    "editMissing": "Passage not found in {{path}}. Read the file again and copy it exactly.",
+    "editAmbiguous": "The passage appears {{count}} times in {{path}}: add context, or use replaceAll.",
+    "edited": "{{path}} edited ({{count}} replacement(s)).",
+    "delegate": "Hands a coding task to a temporary sub-agent, on the same computer as you. It does not see this conversation and returns a report when done. Available: {{models}}.",
+    "delegateTask": "The whole task: context, paths, expected result, how to check it"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -121,8 +159,10 @@
       "htmlSent_one": "{{shown}} It sent {{count}} message.",
       "htmlSent_other": "{{shown}} It sent {{count}} messages.",
       "ui": "I showed an interface{{title}} ({{components}} components).",
-      "uiAnswer": "{{shown}} The human sent “{{action}}” from it."
-    }
+      "uiAnswer": "{{shown}} The human sent “{{action}}” from it.",
+      "mcp": "I proposed adding the MCP server “{{title}}” ({{state}})."
+    },
+    "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try."
   },
   "prompt": {
     "dm": "direct message",
@@ -139,6 +179,7 @@
     "recapPartial": " (end only)",
     "answer": "The human’s answer to your question: {{answer}}",
     "unknownAuthor": "unknown",
-    "message": "@{{author}}: {{body}}"
+    "message": "@{{author}}: {{body}}",
+    "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them."
   }
 }

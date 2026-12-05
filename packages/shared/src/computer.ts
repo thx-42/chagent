@@ -47,6 +47,21 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   }),
   /** The spawner opens a socket to the server's screen relay for this session. */
   requestOf("screen.open", { computerId, sessionId: z.string().min(1) }),
+  /**
+   * Starts a process as the `mcp` user; the spawner opens a socket to the server
+   * for its standard input and output.
+   */
+  requestOf("process.open", {
+    computerId,
+    sessionId: z.string().min(1),
+    command: z.array(z.string().min(1).max(2000)).min(1).max(64),
+    env: z
+      .record(
+        z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+        z.string().max(8000),
+      )
+      .default({}),
+  }),
 ]);
 
 const stateResult = z.object({ state: computerStateSchema });
@@ -71,6 +86,7 @@ export const spawnerResultSchemas = {
   "file.read": z.object({ content: z.string(), truncated: z.boolean() }),
   "file.write": z.object({ bytes: z.number().int().nonnegative() }),
   "screen.open": z.object({}),
+  "process.open": z.object({}),
 } satisfies Record<SpawnerRequest["type"], z.ZodType>;
 
 export const spawnerErrorCodeSchema = z.enum([

@@ -4,6 +4,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
 import { createSpawnerLink } from "./link.ts";
+import { createProcessRelay } from "./process-relay.ts";
 import { createScreenRelay } from "./screen-relay.ts";
 import { mountScreen } from "./screen-route.ts";
 import { createComputers } from "./service.ts";
@@ -31,11 +32,15 @@ export async function startComputers(input: {
   const computers = createComputers({ ...input, link });
   setInterval(() => void computers.sweep(), sweepEveryMs).unref();
   const relay = createScreenRelay();
+  const processes = createProcessRelay();
   let inject: ReturnType<typeof mountSpawner>["injectWebSocket"] | undefined;
   return {
     computers,
+    /** Processes run in computers (MCP servers), reached through the spawner. */
+    processes,
+    link,
     mount(app: Hono): void {
-      const sockets = mountSpawner(app, { token, link, relay });
+      const sockets = mountSpawner(app, { token, link, relay, processes });
       mountScreen(app, sockets.upgradeWebSocket, {
         auth: input.auth,
         db: input.db,

@@ -116,3 +116,48 @@ test("heads an agent’s actions with its name, apart from the human", () => {
   // One heading for the whole turn: its message follows without another.
   expect(html.split("AGENT").length).toBe(2);
 });
+
+test("shows a sub-agent’s actions inside its delegation’s line", () => {
+  const call = {
+    runId: "r1",
+    status: "done" as const,
+    output: "Rapport",
+    exitCode: null,
+    startedAt: "2026-12-04T10:00:02.000Z",
+    endedAt: "2026-12-04T10:00:03.000Z",
+  };
+  const html = renderToStaticMarkup(
+    <MessageList
+      messages={[]}
+      runs={[run({ status: "done" })]}
+      members={[]}
+      onRetry={async () => undefined}
+      toolCalls={[
+        {
+          ...call,
+          id: "t1",
+          toolName: "delegate_task",
+          summary: "Corrige le test",
+          input: { provider: "chatgpt", task: "Corrige le test" },
+          source: { server: "chatgpt", title: "chatgpt" },
+        },
+        {
+          ...call,
+          id: "t2",
+          parentId: "t1",
+          toolName: "edit_file",
+          summary: "a.ts",
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain("Délègue à Codex");
+  // One line at the top level, the sub-agent's nested in it.
+  expect(html.match(/<details/g)).toHaveLength(2);
+  expect(html.indexOf("Modification de fichier")).toBeLessThan(
+    html.lastIndexOf("</details>"),
+  );
+  expect(html.indexOf("Modification de fichier")).toBeLessThan(
+    html.indexOf("Rapport"),
+  );
+});

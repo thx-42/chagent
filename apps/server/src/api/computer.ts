@@ -1,7 +1,9 @@
 import {
+  type AgentDelegate,
   type ComputerStatus,
   computerControlSchema,
   computerSettingsSchema,
+  delegateSettingsSchema,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -11,6 +13,8 @@ import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { grantBrowser } from "../mcp/grants.ts";
+import { providerTargets } from "../runs/call-view.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -37,6 +41,24 @@ async function status(
     state: computers?.stateOf(agent.memberId) ?? "absent",
     takenOver: computers?.takenOver(agent.memberId) ?? false,
   };
+}
+
+/** A sub-agent only runs on a provider of the workspace, named once. */
+function assertProviders(
+  db: Database,
+  workspaceId: string,
+  delegates: AgentDelegate[],
+): void {
+  const known = new Set(
+    providerTargets(db, workspaceId).map((entry) => entry.name),
+  );
+  for (const { provider } of delegates) {
+    if (!known.delete(provider)) {
+      throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
+        params: { name: provider },
+      });
+    }
+  }
 }
 
 function requireComputers(computers: Computers | undefined): Computers {
@@ -66,9 +88,30 @@ export function computerRoutes(db: Database, computers: Computers | undefined) {
           ...(access === "ask" && { access }),
         };
         await writeAgentFile(agent.filePath, { ...file, header });
+        // A new computer comes with its browser, ticked.
+        if (enabled && file.header.computer !== true) {
+          await grantBrowser(db, agent.workspaceId, agent.filePath);
+        }
         // Taking the computer away deletes it, files included.
         if (!enabled) await computers?.control(agent.memberId, "remove");
         return context.json(await status(computers, agent));
+      },
+    )
+    .put(
+      "/agents/:id/delegates",
+      jsonBody(delegateSettingsSchema),
+      async (context) => {
+        const agent = agentOf(db, context.var.userId, context.req.param("id"));
+        const { delegates } = context.req.valid("json");
+        assertProviders(db, agent.workspaceId, delegates);
+        const file = await readAgentFile(agent.filePath);
+        const { delegates: _previous, ...rest } = file.header;
+        const header = {
+          ...rest,
+          ...(delegates.length > 0 && { delegates }),
+        };
+        await writeAgentFile(agent.filePath, { ...file, header });
+        return context.json({ delegates });
       },
     )
     .post(

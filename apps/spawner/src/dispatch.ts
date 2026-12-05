@@ -5,12 +5,18 @@ import type {
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 
-export type Screens = (computerId: string, sessionId: string) => Promise<void>;
+type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
+
+/** How the spawner joins a live session to the server. */
+export type Openers = {
+  screen(computerId: string, sessionId: string): Promise<void>;
+  process(request: ProcessRequest): Promise<void>;
+};
 
 /** What one request answers with, from the driver. */
 async function perform(
   driver: DockerDriver,
-  screens: Screens,
+  openers: Openers,
   request: SpawnerRequest,
 ) {
   switch (request.type) {
@@ -29,7 +35,10 @@ async function perform(
     case "file.write":
       return driver.writeFile(request);
     case "screen.open":
-      await screens(request.computerId, request.sessionId);
+      await openers.screen(request.computerId, request.sessionId);
+      return {};
+    case "process.open":
+      await openers.process(request);
       return {};
   }
 }
@@ -48,11 +57,11 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
 /** Answers a request; a failure becomes an error reply, never a throw. */
 export async function dispatch(
   driver: DockerDriver,
-  screens: Screens,
+  openers: Openers,
   request: SpawnerRequest,
 ): Promise<SpawnerMessage> {
   try {
-    const result = await perform(driver, screens, request);
+    const result = await perform(driver, openers, request);
     return { id: request.id, ok: true, result };
   } catch (error) {
     return { id: request.id, ok: false, error: errorOf(error) };
