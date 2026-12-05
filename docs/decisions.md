@@ -1218,3 +1218,32 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Ce que l'humain tape dans le navigateur de l'ordinateur (mot de passe compris) ne passe jamais
   par le modèle ; seule la session ouverte reste, visible des agents qui utilisent cet ordinateur
   (D-098).
+
+## D-103 · Google Agenda par OAuth (2026-12-05, tranche 8)
+
+- Google n'accepte CalDAV qu'en OAuth. chagent n'a pas de client Google à lui (ce serait imiter
+  un client, ou exiger une validation de Google) : l'utilisateur crée son propre client OAuth
+  « Application Web » dans Google Cloud, avec l'API Google Calendar et l'adresse de retour
+  `<origine>/api/google-calendar/callback`.
+- Flux : `POST /workspaces/:ws/sensors/google` garde en mémoire un état à usage unique (10 min,
+  lié à l'utilisateur) et renvoie l'adresse d'autorisation (`access_type=offline`,
+  `prompt=consent`, portée `calendar`) ; le retour échange le code contre un jeton de
+  rafraîchissement (`fetchOauthTokens` de `tsdav`), puis crée un capteur CalDAV ordinaire sur
+  `https://apidata.googleusercontent.com/caldav/v2/`.
+- Stockage : le jeton de rafraîchissement prend la place du mot de passe (`sensor-<id>`), le
+  secret du client va dans `sensor-<id>-client` ; la config ne garde que l'identifiant du client
+  et des références. `tsdav` (`authMethod: "Oauth"`) obtient un jeton d'accès à chaque
+  connexion. Agenda, déclencheurs et nœud « Événement » marchent sans changement.
+
+## D-104 · Pas de code arbitraire dans le serveur du navigateur ; passkeys d'agents reportées (2026-12-05, tranche 8)
+
+- Playwright MCP 0.0.86 offre `browser_run_code_unsafe` parmi ses outils de base : il exécute du
+  JavaScript dans son propre processus, qui tourne en tant que `mcp`. Un agent pourrait y lire le
+  profil du navigateur (sessions) et l'environnement des autres serveurs MCP de l'ordinateur
+  (secrets du coffre), ce que la séparation `agent`/`mcp` doit empêcher. `authorize()` le
+  refuse toujours, même coché par un humain ; refusé, il n'est pas offert au modèle.
+- **Passkeys des agents** : restent reportées (D-097). Un authentificateur virtuel du navigateur
+  garde la clé privée dans le processus que l'agent pilote ; il faudrait un authentificateur
+  hors de sa portée (dans le `spawner`, qui signerait sans jamais rendre la clé) et une façon de
+  le brancher à Chromium sans CDP accessible à l'agent. C'est une tranche à part ; d'ici là, la
+  passation (D-102) couvre les sites à passkey : l'humain se connecte lui-même.

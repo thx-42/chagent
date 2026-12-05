@@ -67,6 +67,25 @@ test("an MCP tool needs the server to be given, and follows the human's word", (
   expect(authorize({ ...planning, mcp: read })).toBe("allow");
 });
 
+test("running code in the browser server's process is never allowed", () => {
+  const unsafe = {
+    server: "browser",
+    tool: "browser_run_code_unsafe",
+    readOnly: false,
+  };
+  const ticked = {
+    mcp: [
+      {
+        server: "browser",
+        tools: { browser_run_code_unsafe: "allow" as const },
+      },
+    ],
+  };
+  expect(
+    authorize({ ...self, action: "mcp.call", mcp: unsafe, powers: ticked }),
+  ).toBe("deny");
+});
+
 test("a chief manages only the agents whose chain leads to it (D-085)", () => {
   const manageReports = {
     approve: { create: true, update: false, delete: true },

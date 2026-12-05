@@ -94,9 +94,17 @@ const changing: readonly string[] = [
  * wins; otherwise a tool its server marks read-only runs, and the others follow
  * the agent's access. A plan only lets read-only tools run (D-050).
  */
+/**
+ * Tools no agent gets, whoever ticks them: running code inside the server's
+ * process would read what it guards (the browser's sessions, other servers'
+ * secrets), out of the agent's reach otherwise.
+ */
+const neverAllowedTools: readonly string[] = ["browser_run_code_unsafe"];
+
 function mcpVerdict({ powers, mcp, planning }: PermissionRequest): Verdict {
   const grant = powers?.mcp?.find((entry) => entry.server === mcp?.server);
   if (!grant || !mcp) return "deny";
+  if (neverAllowedTools.includes(mcp.tool)) return "deny";
   const chosen: ToolPermission | undefined = Object.hasOwn(
     grant.tools ?? {},
     mcp.tool,
