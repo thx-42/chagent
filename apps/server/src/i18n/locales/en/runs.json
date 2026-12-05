@@ -28,7 +28,8 @@
     "codexStopped": "Codex stopped during the turn. Start it again.",
     "emptyAnswer": "The model returned an empty response. Start another turn or change the model.",
     "modelFailed": "The model did not respond: {{detail}}",
-    "quarantineFailed": "The quarantine model did not return a valid reading: try again, or pick another model for this agent."
+    "quarantineFailed": "The quarantine model did not return a valid reading: try again, or pick another model for this agent.",
+    "nodeUnsupported": "The node {{node}} is not supported yet: remove or replace it."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

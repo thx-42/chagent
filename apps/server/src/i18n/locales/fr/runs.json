@@ -28,7 +28,8 @@
     "codexStopped": "Codex s’est arrêté pendant le tour. Relancez-le.",
     "emptyAnswer": "Le modèle a rendu une réponse vide. Relancez un tour ou changez de modèle.",
     "modelFailed": "Le modèle n’a pas répondu : {{detail}}",
-    "quarantineFailed": "Le modèle de quarantaine n'a pas rendu une lecture valable : réessaie, ou choisis un autre modèle pour cet agent."
+    "quarantineFailed": "Le modèle de quarantaine n'a pas rendu une lecture valable : réessaie, ou choisis un autre modèle pour cet agent.",
+    "nodeUnsupported": "Le nœud {{node}} n'est pas encore pris en charge : retire-le ou remplace-le."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
