@@ -13,6 +13,7 @@ export * from "./mcp-api.ts";
 export * from "./provider.ts";
 export * from "./room.ts";
 export * from "./run.ts";
+export * from "./sensor.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
 export * from "./skill.ts";

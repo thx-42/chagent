@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+/** A `{{vault:name}}` reference: secrets never sit in a sensor's config. */
+const vaultReference = z
+  .string()
+  .regex(/^\{\{vault:[a-z0-9][a-z0-9_-]{0,63}\}\}$/);
+
+const everyMinutes = z.union([z.literal(5), z.literal(15), z.literal(30)]);
+
+export const imapSensorConfigSchema = z.strictObject({
+  kind: z.literal("imap"),
+  host: z.string().trim().min(1).max(253),
+  port: z.int().min(1).max(65_535).default(993),
+  /** TLS from the start (993); STARTTLS otherwise. */
+  secure: z.boolean().default(true),
+  user: z.string().trim().min(1).max(320),
+  password: vaultReference,
+  mailbox: z.string().trim().min(1).max(200).default("INBOX"),
+  everyMinutes: everyMinutes.default(5),
+});
+
+export const caldavSensorConfigSchema = z.strictObject({
+  kind: z.literal("caldav"),
+  url: z.url({ protocol: /^https$/ }),
+  user: z.string().trim().min(1).max(320),
+  password: vaultReference,
+  /** The calendar's display name; all calendars when absent. */
+  calendar: z.string().trim().max(200).optional(),
+  everyMinutes: everyMinutes.default(15),
+});
+
+export const webhookSensorConfigSchema = z.strictObject({
+  kind: z.literal("webhook"),
+  /** The bearer secret callers send. */
+  secret: vaultReference,
+});
+
+export const sensorConfigSchema = z.discriminatedUnion("kind", [
+  imapSensorConfigSchema,
+  caldavSensorConfigSchema,
+  webhookSensorConfigSchema,
+]);
+
+export type ImapSensorConfig = z.infer<typeof imapSensorConfigSchema>;
+export type CaldavSensorConfig = z.infer<typeof caldavSensorConfigSchema>;
+export type WebhookSensorConfig = z.infer<typeof webhookSensorConfigSchema>;
+export type SensorConfig = z.infer<typeof sensorConfigSchema>;
