@@ -14,6 +14,7 @@ export function useSensors(workspaceId: string) {
   return useQuery({
     queryKey: ["sensors", workspaceId],
     queryFn: () => api(base(workspaceId), sensorsSchema),
+    enabled: workspaceId !== "",
   });
 }
 

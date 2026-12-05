@@ -97,6 +97,10 @@ export function AppLayout() {
   );
 }
 
+/** The workspace's spaces take the whole width: no member list beside them. */
+const isSpacePage = (pathname: string) =>
+  /^\/w\/[^/]+\/(workflows|org|agenda|agent-talks|library)$/.test(pathname);
+
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const params = useParams({ strict: false });
@@ -138,7 +142,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
           <Outlet />
         </div>
       }
-      {...(workspaceId === undefined
+      {...(workspaceId === undefined || isSpacePage(pathname)
         ? {}
         : {
             members: (

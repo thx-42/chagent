@@ -1,20 +1,30 @@
+import type { SensorView } from "@chagent/shared";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { type ConfigOf, NumberField, TextField } from "./node-forms-fields.tsx";
+import {
+  type ConfigOf,
+  NumberField,
+  SelectField,
+  TextField,
+} from "./node-forms-fields.tsx";
+import { sensorChoices, useWorkspaceSensors } from "./sensor-options.ts";
 
-function SensorField({
+export function SensorField({
+  kind,
   sensor,
   onChange,
 }: {
+  kind: SensorView["kind"];
   sensor: string;
   onChange: (sensor: string) => void;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
+  const sensors = useWorkspaceSensors();
   return (
-    <TextField
+    <SelectField
       label={t("forms.sensor")}
       value={sensor}
-      maxLength={100}
+      options={sensorChoices(sensors, kind, sensor, t("forms.choose"))}
       onChange={onChange}
     />
   );
@@ -47,6 +57,7 @@ export function MailForm({
 }): JSX.Element {
   return (
     <SensorField
+      kind="imap"
       sensor={config.sensor}
       onChange={(sensor) => onChange({ ...config, sensor })}
     />
@@ -62,6 +73,7 @@ export function WebhookForm({
 }): JSX.Element {
   return (
     <SensorField
+      kind="webhook"
       sensor={config.sensor}
       onChange={(sensor) => onChange({ ...config, sensor })}
     />
@@ -79,6 +91,7 @@ export function CalendarForm({
   return (
     <>
       <SensorField
+        kind="caldav"
         sensor={config.sensor}
         onChange={(sensor) => onChange({ ...config, sensor })}
       />

@@ -71,7 +71,7 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-6">
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-xl font-bold">
+        <h1 className="mr-auto text-lg font-bold">
           {t("agenda.week", {
             from: label(start, { day: "numeric", month: "long" }),
             to: label(new Date(end.getTime() - 1), {
@@ -81,13 +81,25 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
             }),
           })}
         </h1>
-        <Button variant="secondary" onClick={() => setOffset(offset - 1)}>
+        <Button
+          variant="secondary"
+          className="px-2"
+          onClick={() => setOffset(offset - 1)}
+        >
           {t("agenda.previous")}
         </Button>
-        <Button variant="secondary" onClick={() => setOffset(0)}>
+        <Button
+          variant="secondary"
+          className="px-2"
+          onClick={() => setOffset(0)}
+        >
           {t("agenda.today")}
         </Button>
-        <Button variant="secondary" onClick={() => setOffset(offset + 1)}>
+        <Button
+          variant="secondary"
+          className="px-2"
+          onClick={() => setOffset(offset + 1)}
+        >
           {t("agenda.next")}
         </Button>
       </header>
