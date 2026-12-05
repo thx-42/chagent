@@ -21,7 +21,7 @@ export function ToolLine({ call }: { call: ToolCall }) {
   const { t } = useTranslation("chat");
   return (
     <details className="max-w-2xl">
-      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-sm hover:bg-sunken">
+      <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 rounded-sm hover:bg-sunken">
         <ToolStatus status={call.status} />
         <span aria-hidden="true" className="text-muted">
           ·

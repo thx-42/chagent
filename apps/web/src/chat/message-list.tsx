@@ -184,9 +184,41 @@ type ThreadItem = {
   key: string;
   /** The turn it belongs to; a human's message has none. */
   runId: string | null;
-  /** `continued` when the same turn is just above. */
-  render: (continued: boolean) => ReactNode;
+  /** A line of one tool call. */
+  line?: boolean;
+  /**
+   * `continued` when the same turn is just above, `afterLine` when what is
+   * just above is one of its tool lines.
+   */
+  render: (continued: boolean, afterLine: boolean) => ReactNode;
 };
+
+/** One tool call of a turn, as a line under its agent. */
+function toolItem(
+  call: ToolCall,
+  runsById: Map<string, Run>,
+  membersById: Map<string, SidebarMember>,
+): ThreadItem {
+  const run = runsById.get(call.runId);
+  const member = run && membersById.get(run.agentMemberId);
+  return {
+    at: call.startedAt,
+    key: `tool-${call.id}`,
+    runId: call.runId,
+    line: true,
+    render: (continued, afterLine) => (
+      <MessageFrame
+        member={member}
+        run={run}
+        at={call.startedAt}
+        continued={continued}
+        tight={afterLine}
+      >
+        <ToolLine call={call} />
+      </MessageFrame>
+    ),
+  };
+}
 
 function threadItems(
   messages: readonly Message[],
@@ -223,25 +255,7 @@ function threadItems(
         />
       ),
     })),
-    ...toolCalls.map((call) => {
-      const run = runsById.get(call.runId);
-      const member = run && membersById.get(run.agentMemberId);
-      return {
-        at: call.startedAt,
-        key: `tool-${call.id}`,
-        runId: call.runId,
-        render: (continued: boolean) => (
-          <MessageFrame
-            member={member}
-            run={run}
-            at={call.startedAt}
-            continued={continued}
-          >
-            <ToolLine call={call} />
-          </MessageFrame>
-        ),
-      };
-    }),
+    ...toolCalls.map((call) => toolItem(call, runsById, membersById)),
     ...pending.map((run) => ({
       // Text being written is always the newest thing in the thread.
       at:
@@ -261,6 +275,16 @@ function threadItems(
       ),
     })),
   ].sort((left, right) => left.at.localeCompare(right.at));
+}
+
+/** One item, told what of its turn sits just above it. */
+function stacked(item: ThreadItem, above: ThreadItem | undefined) {
+  const continued = item.runId !== null && above?.runId === item.runId;
+  return (
+    <Fragment key={item.key}>
+      {item.render(continued, continued && above?.line === true)}
+    </Fragment>
+  );
 }
 
 export function MessageList({
@@ -299,13 +323,7 @@ export function MessageList({
 
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
-      {items.map((item, index) => (
-        <Fragment key={item.key}>
-          {item.render(
-            item.runId !== null && items[index - 1]?.runId === item.runId,
-          )}
-        </Fragment>
-      ))}
+      {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );
 }
