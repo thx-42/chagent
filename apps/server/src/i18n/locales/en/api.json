@@ -49,6 +49,8 @@
     "safePasskeyFixed": "A passkey cannot be edited: only its name, use, sites and agents change.",
     "safeItemExists": "An item is already called “{{name}}” in this workspace: choose another name.",
     "safeForbidden": "You cannot do this in this vault: ask its owner.",
-    "safeFixed": "This vault cannot be renamed or deleted, and only shared vaults have members."
+    "safeFixed": "This vault cannot be renamed or deleted, and only shared vaults have members.",
+    "googleExpired": "The Google sign-in expired or was not started by you: start again from ⚙ › Sensors.",
+    "googleRefused": "Google gave no offline access: check the OAuth client's ID and secret, and that the return address is added to it, then try again."
   }
 }

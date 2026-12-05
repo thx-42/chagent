@@ -53,9 +53,9 @@ export async function runCalendarEventNode(
 ): Promise<NodeOutcome> {
   const { config } = run.node;
   const sensorConfig = calendarConfig(deps.db, run.workspaceId, config.sensor);
-  const password = deps.vault.resolve(run.workspaceId, sensorConfig.password);
+  const resolve = (ref: string) => deps.vault.resolve(run.workspaceId, ref);
   const write = deps.addEvent ?? addEvent;
-  const { uid } = await write(connectionOf(sensorConfig, password), {
+  const { uid } = await write(connectionOf(sensorConfig, resolve), {
     title: run.fill(config.title).trim(),
     start: startOf(run),
     durationMinutes: config.durationMinutes,

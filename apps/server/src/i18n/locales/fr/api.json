@@ -49,6 +49,8 @@
     "safePasskeyFixed": "Une passkey ne se modifie pas : seuls son nom, son usage, ses sites et ses agents changent.",
     "safeItemExists": "Un élément s’appelle déjà « {{name}} » dans ce workspace : choisissez un autre nom.",
     "safeForbidden": "Vous ne pouvez pas faire cela dans ce coffre : demandez à son propriétaire.",
-    "safeFixed": "Ce coffre ne se renomme ni ne se supprime, et seuls les coffres partagés ont des membres."
+    "safeFixed": "Ce coffre ne se renomme ni ne se supprime, et seuls les coffres partagés ont des membres.",
+    "googleExpired": "La connexion à Google a expiré ou ne vient pas de toi : recommence depuis ⚙ › Capteurs.",
+    "googleRefused": "Google n’a pas donné d’accès hors ligne : vérifie l’identifiant et le secret du client OAuth, et que l’adresse de retour y est bien ajoutée, puis recommence."
   }
 }

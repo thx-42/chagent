@@ -13,9 +13,9 @@ const imapSensorInputSchema = imapSensorConfigSchema
   .omit({ password: true })
   .extend({ password: inputSecret.optional() });
 
-/** A CalDAV calendar as a human saves it: same rule as IMAP. */
+/** A CalDAV calendar as a human saves it: same rule as IMAP; Google is kept. */
 const caldavSensorInputSchema = caldavSensorConfigSchema
-  .omit({ password: true })
+  .omit({ password: true, google: true })
   .extend({ password: inputSecret.optional() });
 
 /** A webhook as a human saves it: without a secret, one is generated. */
@@ -34,9 +34,9 @@ export const saveSensorSchema = z.strictObject({
 });
 
 const imapSensorViewSchema = imapSensorConfigSchema.omit({ password: true });
-const caldavSensorViewSchema = caldavSensorConfigSchema.omit({
-  password: true,
-});
+const caldavSensorViewSchema = caldavSensorConfigSchema
+  .omit({ password: true, google: true })
+  .extend({ google: z.object({ clientId: z.string() }).optional() });
 const webhookSensorViewSchema = webhookSensorConfigSchema.omit({
   secret: true,
 });
@@ -72,6 +72,19 @@ export const sensorsSchema = z.object({
   sensors: z.array(sensorViewSchema),
 });
 
+/** Connecting Google Calendar: the human's own OAuth client (D-103). */
+export const googleCalendarStartSchema = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  user: z.email().max(320),
+  calendar: z.string().trim().max(200).optional(),
+  clientId: z.string().trim().min(1).max(300),
+  clientSecret: inputSecret.max(300),
+});
+
+/** Where the browser goes to sign in with Google. */
+export const googleCalendarStartedSchema = z.object({ url: z.url() });
+
+export type GoogleCalendarStart = z.infer<typeof googleCalendarStartSchema>;
 export type SaveSensor = z.infer<typeof saveSensorSchema>;
 export type SensorViewConfig = z.infer<typeof sensorViewConfigSchema>;
 export type SensorView = z.infer<typeof sensorViewSchema>;

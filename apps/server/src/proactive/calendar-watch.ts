@@ -124,9 +124,9 @@ export async function checkCalendarSensor(
   now: Date,
 ): Promise<void> {
   try {
-    const password = deps.vault.resolve(row.workspaceId, row.config.password);
+    const resolve = (ref: string) => deps.vault.resolve(row.workspaceId, ref);
     const events = await deps.listCalendar(
-      connectionOf(row.config, password),
+      connectionOf(row.config, resolve),
       calendarWindow(now),
     );
     replaceEntries(deps, row, events, now);

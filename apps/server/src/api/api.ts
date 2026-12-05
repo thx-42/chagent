@@ -20,6 +20,7 @@ import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { fileRoutes } from "./files.ts";
+import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { libraryRoutes } from "./library.ts";
@@ -55,6 +56,8 @@ export type ApiDeps = {
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
   vapid: VapidKeys;
+  /** Tests answer Google's token endpoint themselves. */
+  googleFetch?: typeof fetch | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */
@@ -70,6 +73,10 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
     .route("/", sensorRoutes(db, vault))
+    .route(
+      "/",
+      googleCalendarRoutes({ db, vault, origin, fetch: deps.googleFetch }),
+    )
     .route("/", safeRoutes(db, vault, deps.unlocks))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))

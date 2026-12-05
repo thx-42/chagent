@@ -9,6 +9,7 @@ import {
 import { createDAVClient, type DAVCalendar } from "tsdav";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
+import { googleTokenUrl } from "./google-tokens.ts";
 
 export type CalendarEvent = {
   uid: string;
@@ -18,11 +19,15 @@ export type CalendarEvent = {
   description: string;
 };
 
-/** The config with its password already taken from the vault. */
+/** The config with its secrets already taken from the vault. */
 export type CaldavConnection = Omit<
   CaldavSensorConfig,
-  "password" | "kind" | "everyMinutes"
-> & { password: string };
+  "password" | "kind" | "everyMinutes" | "google"
+> & {
+  /** For Google, the refresh token. */
+  password: string;
+  google?: { clientId: string; clientSecret: string } | undefined;
+};
 
 export type CalendarRange = { from: Date; to: Date };
 
@@ -32,16 +37,23 @@ export type NewCalendarEvent = {
   durationMinutes: number;
 };
 
-/** The config with its password taken from the vault, ready to connect. */
+/** The config with its secrets taken from the vault, ready to connect. */
 export function connectionOf(
   config: CaldavSensorConfig,
-  password: string,
+  resolve: (ref: string) => string,
 ): CaldavConnection {
+  const { google } = config;
   return {
     url: config.url,
     user: config.user,
-    password,
+    password: resolve(config.password),
     ...(config.calendar === undefined ? {} : { calendar: config.calendar }),
+    ...(google && {
+      google: {
+        clientId: google.clientId,
+        clientSecret: resolve(google.clientSecret),
+      },
+    }),
   };
 }
 
@@ -104,6 +116,22 @@ export function eventsFromIcs(
 }
 
 function connect(connection: CaldavConnection) {
+  const { google } = connection;
+  if (google) {
+    // tsdav trades the refresh token for an access token on each connection.
+    return createDAVClient({
+      serverUrl: connection.url,
+      credentials: {
+        username: connection.user,
+        refreshToken: connection.password,
+        clientId: google.clientId,
+        clientSecret: google.clientSecret,
+        tokenUrl: googleTokenUrl,
+      },
+      authMethod: "Oauth",
+      defaultAccountType: "caldav",
+    });
+  }
   return createDAVClient({
     serverUrl: connection.url,
     credentials: { username: connection.user, password: connection.password },

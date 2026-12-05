@@ -78,6 +78,8 @@ type AppOptions = {
   codexCommand?: string[];
   /** Where local MCP servers start, standing in for the spawner. */
   mcpComputers?: McpAccessDeps["computers"];
+  /** Answers Google's token endpoint. */
+  googleFetch?: typeof fetch;
 };
 
 /** A real server on a temporary database, with the first account signed in. */
@@ -88,6 +90,7 @@ export async function createSignedInApp({
   claude,
   codexCommand,
   mcpComputers,
+  googleFetch,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
@@ -131,6 +134,7 @@ export async function createSignedInApp({
       claude,
       codex,
       vapid,
+      googleFetch,
     },
   });
   const browser = await signIn(app, issueToken(db, "setup"));

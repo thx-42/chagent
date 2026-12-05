@@ -47,10 +47,17 @@ function storedSecret(
     : undefined;
 }
 
-function withSecret(config: SaveSensor["config"], ref: string): SensorConfig {
+function withSecret(
+  config: SaveSensor["config"],
+  ref: string,
+  existing: SensorRow | undefined,
+): SensorConfig {
+  // A Google calendar stays signed in when its name or calendar changes.
+  const google =
+    existing?.config.kind === "caldav" ? existing.config.google : undefined;
   return sensorConfigSchema.parse(
     config.kind === "imap" || config.kind === "caldav"
-      ? { ...config, password: ref }
+      ? { ...config, password: ref, ...(google && { google }) }
       : { ...config, secret: ref },
   );
 }
@@ -62,8 +69,8 @@ function withoutSecret(config: SensorConfig): SensorViewConfig {
       return rest;
     }
     case "caldav": {
-      const { password: _password, ...rest } = config;
-      return rest;
+      const { password: _password, google, ...rest } = config;
+      return google ? { ...rest, google: { clientId: google.clientId } } : rest;
     }
     case "webhook": {
       const { secret: _secret, ...rest } = config;
@@ -150,7 +157,7 @@ export function saveSensor(
     hookSecret = randomBytes(32).toString("base64url");
     ref = vault.set(input.workspaceId, name, hookSecret);
   }
-  const config = withSecret(data.config, ref);
+  const config = withSecret(data.config, ref, existing);
 
   if (existing) {
     db.update(sensor)
@@ -187,5 +194,6 @@ export function deleteSensor(
 ): void {
   sensorIn(db, workspaceId, id);
   vault.remove(workspaceId, secretName(id));
+  vault.remove(workspaceId, `${secretName(id)}-client`);
   db.delete(sensor).where(eq(sensor.id, id)).run();
 }

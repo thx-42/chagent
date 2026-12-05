@@ -8,7 +8,7 @@ import {
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
-import { testCalendar } from "../proactive/caldav.ts";
+import { connectionOf, testCalendar } from "../proactive/caldav.ts";
 import { testMailbox } from "../proactive/imap.ts";
 import {
   deleteSensor,
@@ -110,14 +110,9 @@ async function test(db: Database, vault: Vault, context: SensorContext) {
     );
   }
   if (config.kind === "caldav") {
-    const {
-      kind: _kind,
-      everyMinutes: _every,
-      password: ref,
-      ...rest
-    } = config;
+    const resolve = (ref: string) => vault.resolve(workspaceId, ref);
     return tested(context, async () =>
-      testCalendar({ ...rest, password: vault.resolve(workspaceId, ref) }),
+      testCalendar(connectionOf(config, resolve)),
     );
   }
   throw new AppError("SENSOR_NOT_TESTABLE", "api:errors.sensorNotTestable");

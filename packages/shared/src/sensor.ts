@@ -27,6 +27,16 @@ export const caldavSensorConfigSchema = z.strictObject({
   /** The calendar's display name; all calendars when absent. */
   calendar: z.string().trim().max(200).optional(),
   everyMinutes: everyMinutes.default(15),
+  /**
+   * Google Calendar, signed in with the human's own OAuth client: the vault's
+   * "password" is then the refresh token (D-103).
+   */
+  google: z
+    .strictObject({
+      clientId: z.string().trim().min(1).max(300),
+      clientSecret: vaultReference,
+    })
+    .optional(),
 });
 
 export const webhookSensorConfigSchema = z.strictObject({
