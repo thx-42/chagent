@@ -15,6 +15,8 @@ import { createLogger } from "./logger.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
+import { createScheduler } from "./proactive/scheduler.ts";
+import { createWorkflowService } from "./proactive/workflows.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
@@ -84,6 +86,29 @@ try {
     codex,
     dataDir,
   });
+  const workflows = createWorkflowService({
+    db,
+    vault,
+    registry,
+    modelFactory: apiKeyModel,
+    dataDir,
+    codex,
+    computers: spawner?.computers.access,
+    runs,
+    logger,
+  });
+  createScheduler({
+    db,
+    logger,
+    onDue: workflows.onDue,
+    onMissed: (due) =>
+      logger.warn(
+        { scheduleId: due.id, kind: due.kind },
+        "Scheduled task missed while the server was down: not replayed",
+      ),
+    // TODO(tranche 5, T6): the agents' heartbeats, read from their files.
+    heartbeatOf: () => null,
+  }).start();
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();

@@ -40,7 +40,9 @@
     "nodeRunFailed": "@{{agent}} n’a pas pu répondre : {{error}}",
     "nodeNoMember": "Personne n’a le handle @{{handle}} dans ce workspace : corrigez le nœud.",
     "nodeNoRoom": "Le salon {{room}} n’existe plus : choisissez une autre destination.",
-    "nodeNotInRoom": "@{{agent}} n’a pas accès à ce salon : ajoutez-le au salon ou changez de destination."
+    "nodeNotInRoom": "@{{agent}} n’a pas accès à ce salon : ajoutez-le au salon ou changez de destination.",
+    "workflowNotFound": "Ce workflow n’existe plus dans ce workspace : rechargez la page.",
+    "proposalNotFound": "Cette proposition n’existe plus ou a déjà été décidée : rechargez la page."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",

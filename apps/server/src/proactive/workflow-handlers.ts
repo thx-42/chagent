@@ -1,0 +1,41 @@
+import type { RunServiceDeps } from "../runs/job.ts";
+import type { RunService } from "../runs/service.ts";
+import { runAgentNode } from "./nodes/agent-node.ts";
+import { runBashNode, runReadFileNode } from "./nodes/computer-nodes.ts";
+import { runHttpNode } from "./nodes/http-node.ts";
+import { runIfRule } from "./nodes/if-node.ts";
+import { runMessageNode } from "./nodes/message-node.ts";
+import { runQuarantineNode } from "./nodes/quarantine-node.ts";
+import type { NodeHandlers } from "./workflow-run.ts";
+
+export type HandlerDeps = Pick<
+  RunServiceDeps,
+  | "db"
+  | "vault"
+  | "registry"
+  | "modelFactory"
+  | "dataDir"
+  | "codex"
+  | "computers"
+> & { runs: Pick<RunService, "work" | "cancel" | "signals"> };
+
+/** What runs each kind of node; triggers have none, they fired already. */
+export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
+  const { db, runs } = deps;
+  return {
+    bash: (run) => runBashNode(deps, run),
+    read_file: (run) => runReadFileNode(deps, run),
+    http: (run) =>
+      runHttpNode(
+        {
+          resolveSecret: deps.vault.resolve,
+          mask: deps.registry.mask,
+        },
+        run,
+      ),
+    if: runIfRule,
+    agent: (run) => runAgentNode({ db, runs }, run),
+    quarantine: (run) => runQuarantineNode(deps, run),
+    message: (run) => runMessageNode({ db, notify: runs.signals.notify }, run),
+  };
+}

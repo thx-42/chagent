@@ -40,7 +40,9 @@
     "nodeRunFailed": "@{{agent}} could not answer: {{error}}",
     "nodeNoMember": "Nobody has the handle @{{handle}} in this workspace: fix the node.",
     "nodeNoRoom": "The room {{room}} no longer exists: choose another destination.",
-    "nodeNotInRoom": "@{{agent}} has no access to this room: add it to the room or change the destination."
+    "nodeNotInRoom": "@{{agent}} has no access to this room: add it to the room or change the destination.",
+    "workflowNotFound": "This workflow no longer exists in this workspace: reload the page.",
+    "proposalNotFound": "This proposal no longer exists or was already decided: reload the page."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
