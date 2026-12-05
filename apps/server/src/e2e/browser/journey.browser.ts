@@ -5,6 +5,7 @@ import * as chat from "./chat.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
+import * as memory from "./memory.steps.ts";
 import type { Device } from "./passkey.ts";
 import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
@@ -37,6 +38,14 @@ function mcpSteps(world: () => World): void {
     mcp.lendsAServerToTheAgent(world()));
   test("slice 4: accepts a server the agent proposes", () =>
     mcp.acceptsAProposedServer(world()));
+}
+
+/** Tranche 6: memory the agents write, the library's notes. */
+function memorySteps(world: () => World): void {
+  test("slice 6, 1-3. remembered, shown in chat and in the Memory tab", () =>
+    memory.remembers(world()));
+  test("slice 6, 5. a linked note written by the agent", () =>
+    memory.keepsNotes(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look. */
@@ -114,6 +123,7 @@ describe("slice 1 in a real browser", () => {
     rooms.managesRooms(world));
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
   proactiveSteps(() => world);
+  memorySteps(() => world);
   test("no console error, no key in the logs", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(

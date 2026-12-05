@@ -40,7 +40,7 @@ function labelPlacement(x: number, y: number) {
   if (Math.abs(x - cx) < 6) {
     return {
       labelX: x,
-      labelY: y + (y < cy ? 15 : -9),
+      labelY: y + (y < cy ? -9 : 15),
       anchor: "middle" as const,
     };
   }

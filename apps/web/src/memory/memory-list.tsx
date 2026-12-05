@@ -52,7 +52,7 @@ export function MemoryList({
             })}
           </span>
           <progress
-            className="w-full accent-accent"
+            className="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-sunken [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-sunken [&::-webkit-progress-value]:bg-accent"
             value={data.usedTokens}
             max={data.budgetTokens}
           />

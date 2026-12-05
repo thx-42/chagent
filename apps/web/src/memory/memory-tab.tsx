@@ -43,7 +43,7 @@ function Preview({
   const { t } = useTranslation("rooms");
   const preview = useMemoryPreview(workspaceId, agent);
   return (
-    <aside className="hidden w-64 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-bg p-4 lg:flex">
+    <aside className="hidden w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-bg p-4 lg:flex xl:w-96">
       <h2 className="text-md font-semibold">{t("memory.preview")}</h2>
       <label className="flex flex-col gap-1 text-sm">
         {t("memory.previewAgent")}
