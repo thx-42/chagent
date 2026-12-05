@@ -11,7 +11,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 3 | **Mes abonnements** : Claude (Claude Agent SDK) et Codex (`codex app-server`) lancés par le serveur, outils intégrés coupés, nos outils agissant dans le computer (D-036, D-037), connexion par leur propre login, quotas (D-040, D-041) ; interfaces générées (A2UI, HTML isolé), fichiers, skills, commandes `/` et mentions `@ # $` (D-047 à D-050) ; comptes par mot de passe et TOTP, interface traduite | ✅ |
 | 3 bis | **Autres fournisseurs** : OpenAI, Anthropic, OpenRouter et Inception par clé API ; moteur ACP remis à plus tard faute d'abonnement à brancher (D-067) | ✅ |
 | 4 | **MCP et navigateur** : client MCP (stdio, HTTP, OAuth), Playwright MCP dans le computer ; outils de code, sous-agents, onglets et ⌘K | ✅ |
-| 5 | **Proactivité** : déclencheurs, heartbeat, mails IMAP en quarantaine, **scénario TDAC de bout en bout** | 🟨 en cours |
+| 5 | **Proactivité** : déclencheurs, heartbeat, mails IMAP en quarantaine, **scénario TDAC de bout en bout** | 🟨 à valider |
 | 6+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · hiérarchie, goals, tâches · mémoire, skills, auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,
