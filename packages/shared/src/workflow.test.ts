@@ -89,8 +89,17 @@ describe("workflow graph", () => {
     graph.edges = graph.edges.filter((e) => e.from !== "stats");
     graph.edges.push({ from: "hourly", to: "review" });
     expect(messages(graph)).toContain(
-      "review uses {{ stats.… }}: stats must run before it.",
+      "review uses {{ stats.output }}: stats must run before it.",
     );
+  });
+
+  it("says which fields a node leaves when a reference names another", () => {
+    const graph = structuredClone(serverWatch);
+    const post = graph.nodes[3];
+    if (post?.type === "message") post.config.text = "{{ review.answer }}";
+    expect(messages(graph)).toEqual([
+      "post uses {{ review.answer }}: review leaves reply.",
+    ]);
   });
 
   it("refuses loops, branchless if links and groups of missing nodes", () => {

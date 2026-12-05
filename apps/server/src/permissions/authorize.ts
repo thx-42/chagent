@@ -11,7 +11,10 @@ export type AgentAction =
   | "computer.write"
   | "computer.exec"
   | "mcp.call"
-  | "task.delegate";
+  | "task.delegate"
+  | "workflow.read"
+  | "workflow.draft"
+  | "workflow.propose";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -41,6 +44,9 @@ const harmless: readonly string[] = [
   "user.ask",
   "skill.read",
   "computer.read",
+  "workflow.read",
+  "workflow.draft",
+  "workflow.propose",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */

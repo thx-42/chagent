@@ -17,6 +17,12 @@ import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import {
+  draftWorkflowInputFor,
+  listWorkflowsInput,
+  proposeWorkflowInputFor,
+  readWorkflowInputFor,
+} from "../proactive/workflow-tools.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
 import {
   askUserInput,
@@ -53,6 +59,7 @@ export { askUserInput };
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
+const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
 
 const names = [
   "ask_choices",
@@ -60,6 +67,7 @@ const names = [
   "propose_mcp_server",
   "show_ui",
   "show_html",
+  "propose_workflow",
 ] as const;
 type ToolName = (typeof names)[number];
 
@@ -85,6 +93,22 @@ function buildTools(locale: Locale) {
     show_html: {
       description: translate(locale, "runs:tools.showHtml"),
       inputSchema: buildShowHtmlInput(locale),
+    },
+    propose_workflow: {
+      description: translate(locale, "runs:tools.proposeWorkflow"),
+      inputSchema: proposeWorkflowInputFor(locale),
+    },
+    list_workflows: {
+      description: translate(locale, "runs:tools.listWorkflows"),
+      inputSchema: listWorkflowsInput,
+    },
+    read_workflow: {
+      description: translate(locale, "runs:tools.readWorkflow"),
+      inputSchema: readWorkflowInputFor(locale),
+    },
+    draft_workflow: {
+      description: translate(locale, "runs:tools.draftWorkflow"),
+      inputSchema: draftWorkflowInputFor(locale),
     },
     ask_user: {
       description: translate(locale, "runs:tools.askUser"),
@@ -181,6 +205,9 @@ export function runsInLoop(name: string): boolean {
     "ask_user",
     "list_skills",
     "use_skill",
+    "list_workflows",
+    "read_workflow",
+    "draft_workflow",
     findToolsName,
     delegateToolName,
   ];
@@ -193,6 +220,7 @@ const actions: Record<ToolName, AgentAction> = {
   propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
   show_html: "ui.show",
+  propose_workflow: "workflow.propose",
 };
 
 function merged(current: AgentAppearance, change: unknown): AgentAppearance {
@@ -226,6 +254,10 @@ export function cardFromCall(
   if (name === "propose_mcp_server") {
     const proposed = proposedMcp(call.input, defaultLocale);
     return "card" in proposed ? proposed.card : undefined;
+  }
+  if (name === "propose_workflow") {
+    const input = proposeWorkflowInput.safeParse(call.input);
+    return input.success ? { kind: "workflow", ...input.data } : undefined;
   }
   if (name === "show_html") {
     const input = showHtmlInput.safeParse(call.input);

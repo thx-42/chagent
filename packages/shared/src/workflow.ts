@@ -7,8 +7,10 @@ import {
   workflowNodeSchema,
   workflowPositionSchema,
 } from "./workflow-nodes.ts";
+import { outputsOf } from "./workflow-outputs.ts";
 
 export * from "./workflow-nodes.ts";
+export * from "./workflow-outputs.ts";
 
 export const workflowEdgeSchema = z.strictObject({
   from: workflowNodeIdSchema,
@@ -44,20 +46,22 @@ export const workflowDrawingSchema = z.strictObject({
 /** `{{ node.field }}`; `{{vault:name}}` is a secret reference, not a node. */
 const referencePattern = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_.]*)\s*\}\}/g;
 
-/** The node ids a node's text fields refer to. */
-export function workflowReferences(node: WorkflowNode): string[] {
-  const found = new Set<string>();
+/** The `{{ node.field }}` a node's text fields refer to, each once. */
+export function workflowReferences(
+  node: WorkflowNode,
+): { node: string; field: string }[] {
+  const found = new Map<string, { node: string; field: string }>();
   const visit = (value: unknown): void => {
     if (typeof value === "string") {
-      for (const match of value.matchAll(referencePattern)) {
-        if (match[1]) found.add(match[1]);
+      for (const [whole, id, field] of value.matchAll(referencePattern)) {
+        if (id && field) found.set(whole, { node: id, field });
       }
     } else if (value && typeof value === "object") {
       for (const inner of Object.values(value)) visit(inner);
     }
   };
   visit(node.config);
-  return [...found];
+  return [...found.values()];
 }
 
 type Graph = {
@@ -130,12 +134,17 @@ function checkReferences(
 ): void {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   for (const node of graph.nodes) {
-    for (const id of workflowReferences(node)) {
+    for (const { node: id, field } of workflowReferences(node)) {
       const target = byId.get(id);
       if (!target || !ancestors.get(node.id)?.has(id)) {
-        issue(`${node.id} uses {{ ${id}.… }}: ${id} must run before it.`);
+        issue(
+          `${node.id} uses {{ ${id}.${field} }}: ${id} must run before it.`,
+        );
       } else if (isExternal(target) && node.type !== "quarantine") {
         issue(`${node.id} reads ${id} directly: only a quarantine node may.`);
+      } else if (!outputsOf(target).includes(field)) {
+        const known = outputsOf(target).join(", ") || "nothing";
+        issue(`${node.id} uses {{ ${id}.${field} }}: ${id} leaves ${known}.`);
       }
     }
   }

@@ -125,8 +125,11 @@ export const quarantineNodeSchema = node(
   z.strictObject({
     /** Whose model reads the content, without any tool. */
     agent: handleSchema,
-    /** Fields to extract, besides the title and the summary. */
-    fields: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+    /** Fields to extract, besides the title and the summary: their names. */
+    fields: z
+      .array(z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, "snake_case names"))
+      .max(20)
+      .default([]),
   }),
 );
 

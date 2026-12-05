@@ -1,5 +1,10 @@
 import type { Locale } from "@chagent/shared";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import {
+  draftWorkflowTool,
+  listWorkflowsTool,
+  readWorkflowTool,
+} from "../proactive/workflow-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { toolTouched } from "./actions.ts";
 import { cut } from "./computer-tools.ts";
@@ -14,14 +19,25 @@ import {
 } from "./tool-calls.ts";
 
 export function isLookup(name: string): boolean {
-  return ["list_skills", "use_skill", findToolsName].includes(name);
+  return [
+    "list_skills",
+    "use_skill",
+    "list_workflows",
+    "read_workflow",
+    "draft_workflow",
+    findToolsName,
+  ].includes(name);
 }
 
 /** The word of a lookup its line shows: the skill, or what is searched. */
 function summaryOf(input: unknown): string {
   if (typeof input !== "object" || input === null) return "";
-  const { name, query } = input as { name?: unknown; query?: unknown };
-  const found = name ?? query;
+  const { name, query, id } = input as {
+    name?: unknown;
+    query?: unknown;
+    id?: unknown;
+  };
+  const found = name ?? query ?? id;
   return typeof found === "string" ? found.slice(0, 200) : "";
 }
 
@@ -37,6 +53,13 @@ async function answer(
   }
   const where = { ...deps, ...job };
   if (call.toolName === "list_skills") return listSkillsTool(where);
+  if (call.toolName === "list_workflows") return listWorkflowsTool(where);
+  if (call.toolName === "read_workflow") {
+    return readWorkflowTool(where, call.input);
+  }
+  if (call.toolName === "draft_workflow") {
+    return draftWorkflowTool(where, call.input);
+  }
   return useSkill(where, call.input);
 }
 

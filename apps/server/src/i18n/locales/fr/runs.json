@@ -70,6 +70,15 @@
       "summary": "Résumé fidèle et neutre du contenu.",
       "answer": "Réponse à la question, ou null s'il n'y en a pas.",
       "field": "Valeur trouvée pour « {{name}} », vide si absente."
+    },
+    "workflow": {
+      "invalid": "Brouillon refusé. Corrige puis rappelle draft_workflow :\n{{issues}}",
+      "noAgent": "{{node}} : aucun agent @{{value}} dans ce workspace.",
+      "noHuman": "{{node}} : aucun humain @{{value}} dans ce workspace.",
+      "noRoom": "{{node}} : aucun salon d’id {{value}} ; list_workflows donne les salons.",
+      "noSensor": "{{node}} : aucun capteur d’id {{value}} ; list_workflows donne les capteurs, et l’humain en ajoute dans Réglages › Capteurs.",
+      "notFound": "Aucun workflow ni brouillon d’id {{id}} : list_workflows donne les ids.",
+      "drafted": "Brouillon {{id}} enregistré ({{nodes}} nœuds, positions calculées). Montre-le avec propose_workflow et cet id : il ne tournera qu’une fois accepté."
     }
   },
   "tools": {
@@ -135,7 +144,14 @@
     "editAmbiguous": "Le passage apparaît {{count}} fois dans {{path}} : ajoute du contexte, ou utilise replaceAll.",
     "edited": "{{path}} modifié ({{count}} remplacement(s)).",
     "delegate": "Confie une tâche de code à un sous-agent temporaire, sur le même ordinateur que toi. Il ne voit pas cette conversation et rend un compte rendu quand il a fini. Disponibles : {{models}}.",
-    "delegateTask": "La tâche complète : contexte, chemins, résultat attendu, comment vérifier"
+    "delegateTask": "La tâche complète : contexte, chemins, résultat attendu, comment vérifier",
+    "listWorkflows": "Liste les workflows du workspace, tes brouillons en attente, et ce qu’un workflow peut utiliser : capteurs (mail, webhook, agenda) et salons, avec leurs ids.",
+    "readWorkflow": "Lit un workflow ou un brouillon par son id : nom, description, état et graphe complet (nœuds, liens, commentaires, groupes).",
+    "draftWorkflow": "Écrit un workflow entier en brouillon, ou la nouvelle version d’un workflow existant (avec workflowId). Rend les erreurs à corriger, ou l’id du brouillon. Rien ne tourne.",
+    "proposeWorkflow": "Montre un brouillon à l’humain : une carte avec son nom, sa description, « Prévisualiser » et « Accepter ». Termine ton tour juste après.",
+    "workflowId": "L’id du workflow que ce brouillon remplace ; absent pour un nouveau workflow",
+    "workflowOrDraftId": "L’id d’un workflow ou d’un brouillon, donné par list_workflows ou draft_workflow",
+    "draftId": "L’id rendu par draft_workflow"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -172,9 +188,11 @@
       "htmlSent_one": "{{shown}} Elle a envoyé {{count}} message.",
       "htmlSent_many": "{{shown}} Elle a envoyé {{count}} messages.",
       "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages.",
-      "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}})."
+      "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}}).",
+      "workflow": "Tu as proposé un workflow (brouillon {{id}}). `read_workflow` avec cet id dit si l’humain l’a accepté."
     },
-    "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai."
+    "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
+    "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs."
   },
   "prompt": {
     "dm": "message privé",

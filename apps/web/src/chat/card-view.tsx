@@ -44,6 +44,8 @@ export function CardView({
       />
     );
   }
+  // TODO(tranche 5, T10): the workflow card, with its preview.
+  if (card.kind === "workflow") return null;
   if (card.applied) {
     return (
       <p role="status" className="mt-1 text-sm text-muted">

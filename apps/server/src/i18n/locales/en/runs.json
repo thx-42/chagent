@@ -70,6 +70,15 @@
       "summary": "Faithful and neutral summary of the content.",
       "answer": "Answer to the question, or null when there is none.",
       "field": "Value found for \"{{name}}\", empty when absent."
+    },
+    "workflow": {
+      "invalid": "Draft refused. Fix it and call draft_workflow again:\n{{issues}}",
+      "noAgent": "{{node}}: no agent @{{value}} in this workspace.",
+      "noHuman": "{{node}}: no human @{{value}} in this workspace.",
+      "noRoom": "{{node}}: no room with id {{value}}; list_workflows gives the rooms.",
+      "noSensor": "{{node}}: no sensor with id {{value}}; list_workflows gives the sensors, and the human adds some in Settings › Sensors.",
+      "notFound": "No workflow or draft with id {{id}}: list_workflows gives the ids.",
+      "drafted": "Draft {{id}} saved ({{nodes}} nodes, positions computed). Show it with propose_workflow and this id: it only runs once accepted."
     }
   },
   "tools": {
@@ -135,7 +144,14 @@
     "editAmbiguous": "The passage appears {{count}} times in {{path}}: add context, or use replaceAll.",
     "edited": "{{path}} edited ({{count}} replacement(s)).",
     "delegate": "Hands a coding task to a temporary sub-agent, on the same computer as you. It does not see this conversation and returns a report when done. Available: {{models}}.",
-    "delegateTask": "The whole task: context, paths, expected result, how to check it"
+    "delegateTask": "The whole task: context, paths, expected result, how to check it",
+    "listWorkflows": "Lists the workspace's workflows, your pending drafts, and what a workflow may use: sensors (mail, webhook, calendar) and rooms, with their ids.",
+    "readWorkflow": "Reads a workflow or a draft by its id: name, description, state and full graph (nodes, links, comments, groups).",
+    "draftWorkflow": "Writes a whole workflow as a draft, or the new version of an existing one (with workflowId). Returns what to fix, or the draft's id. Nothing runs.",
+    "proposeWorkflow": "Shows a draft to the human: a card with its name, its description, \"Preview\" and \"Accept\". End your turn right after.",
+    "workflowId": "The id of the workflow this draft replaces; leave out for a new workflow",
+    "workflowOrDraftId": "The id of a workflow or a draft, from list_workflows or draft_workflow",
+    "draftId": "The id draft_workflow returned"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -171,9 +187,11 @@
       "htmlSent_other": "{{shown}} It sent {{count}} messages.",
       "ui": "I showed an interface{{title}} ({{components}} components).",
       "uiAnswer": "{{shown}} The human sent “{{action}}” from it.",
-      "mcp": "I proposed adding the MCP server “{{title}}” ({{state}})."
+      "mcp": "I proposed adding the MCP server “{{title}}” ({{state}}).",
+      "workflow": "You proposed a workflow (draft {{id}}). `read_workflow` with this id tells whether the human accepted it."
     },
-    "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try."
+    "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
+    "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields."
   },
   "prompt": {
     "dm": "direct message",

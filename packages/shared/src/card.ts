@@ -128,7 +128,17 @@ export const applyMcpCardSchema = z.strictObject({
   agents: z.array(z.string().max(100)).max(200),
 });
 
+/**
+ * A workflow an agent drafted: the card points to the proposal, which holds
+ * the graph and whether a human accepted it.
+ */
+export const workflowCardSchema = z.object({
+  kind: z.literal("workflow"),
+  proposalId: z.string().min(1).max(64),
+});
+
 export const cardSchema = z.discriminatedUnion("kind", [
+  workflowCardSchema,
   mcpCardSchema,
   choicesCardSchema,
   profileCardSchema,
