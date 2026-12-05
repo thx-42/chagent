@@ -74,7 +74,6 @@
     "askUser": "is preparing a question",
     "askChoices": "is preparing a question",
     "proposeProfile": "is preparing a proposal",
-    "computerTool": "is using the computer ({{tool}})",
     "otherTool": "is using the {{tool}} tool",
     "others_one": "{{first}}, {{second}} and {{count}} other is active…",
     "others_other": "{{first}}, {{second}} and {{count}} others are active…",
@@ -82,7 +81,14 @@
     "waiting_one": "{{names}} is waiting for your answer",
     "waiting_other": "{{names}} are waiting for your answer",
     "stopTask": "Stop the task",
-    "stop": "Stop"
+    "stop": "Stop",
+    "mcpTool": "is using {{tool}}",
+    "bash": "is running a command",
+    "readFile": "is reading a file",
+    "writeFile": "is writing a file",
+    "skill": "is reading a skill",
+    "findTools": "is searching for a tool",
+    "proposeMcp": "is preparing an access"
   },
   "approval": {
     "label": "Approval request",
@@ -132,9 +138,15 @@
     "body": "Temporary thread: erased as soon as you leave it. What the agent does on its computer remains."
   },
   "tool": {
-    "read": "reads {{summary}}",
-    "write": "writes {{summary}}",
-    "seconds": "{{value}} s",
+    "using": "Using",
+    "from": "from",
+    "terminal": "Terminal",
+    "readFile": "Read file",
+    "writeFile": "Write file",
+    "skill": "{{name}} skill",
+    "listSkills": "Skill list",
+    "findTools": "Tool search",
+    "result": "Result",
     "exitCode": "exit code {{code}}",
     "status": {
       "pending": {

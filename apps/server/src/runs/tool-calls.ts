@@ -10,7 +10,9 @@ import {
   type McpConfirmation,
   mcpConfirmationSchema,
 } from "../mcp/confirmation.ts";
+import { serverTools } from "../mcp/store.ts";
 import type { Verdict } from "../permissions/authorize.ts";
+import { shownInput, sourceOf } from "./call-view.ts";
 import type { ToolOutcome } from "./computer-tools.ts";
 import { threadContext } from "./prompt.ts";
 
@@ -189,24 +191,28 @@ export function interruptCalls(db: Database, runId: string): void {
 }
 
 export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
-  return db
+  const rows = db
     .select()
     .from(toolCall)
     .where(eq(toolCall.threadId, threadId))
     .orderBy(asc(toolCall.id))
-    .all()
-    .map((row) => ({
-      id: row.id,
-      runId: row.runId,
-      toolName: row.toolName,
-      summary: row.summary,
-      status: row.status,
-      output: row.displayText,
-      ...(row.status === "pending" && {
-        confirmation: confirmationOf(row)?.message,
-      }),
-      exitCode: row.exitCode,
-      startedAt: row.startedAt.toISOString(),
-      endedAt: row.endedAt?.toISOString() ?? null,
-    }));
+    .all();
+  if (rows.length === 0) return [];
+  const servers = serverTools(db, threadContext(db, threadId).workspace.id);
+  return rows.map((row) => ({
+    id: row.id,
+    runId: row.runId,
+    toolName: row.toolName,
+    summary: row.summary,
+    input: shownInput(row.inputJson),
+    source: sourceOf(row.toolName, servers),
+    status: row.status,
+    output: row.displayText,
+    ...(row.status === "pending" && {
+      confirmation: confirmationOf(row)?.message,
+    }),
+    exitCode: row.exitCode,
+    startedAt: row.startedAt.toISOString(),
+    endedAt: row.endedAt?.toISOString() ?? null,
+  }));
 }

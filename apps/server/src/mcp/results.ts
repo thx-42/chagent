@@ -41,8 +41,10 @@ export async function fetchTools(client: Client): Promise<McpTool[]> {
       cursor === undefined ? undefined : { cursor },
     );
     for (const tool of page.tools) {
+      const title = tool.title ?? tool.annotations?.title;
       tools.push({
         name: tool.name,
+        ...(title && { title: title.slice(0, 80) }),
         description: (tool.description ?? "").slice(0, DESCRIPTION_LIMIT),
         readOnly: tool.annotations?.readOnlyHint === true,
         inputSchema: tool.inputSchema,

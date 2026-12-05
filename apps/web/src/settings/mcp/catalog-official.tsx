@@ -1,20 +1,11 @@
 import type { AddOfficial, Official } from "@chagent/shared";
-import github from "@lobehub/icons-static-svg/icons/github.svg?no-inline";
-import google from "@lobehub/icons-static-svg/icons/google-color.svg?no-inline";
-import notion from "@lobehub/icons-static-svg/icons/notion.svg?no-inline";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Logo } from "../../models/brand-logo.tsx";
 import { Button } from "../../ui/button.tsx";
 import { Card } from "../../ui/card.tsx";
 import { Input } from "../../ui/input.tsx";
+import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
-
-const brands: Record<string, { url: string; mono: boolean }> = {
-  github: { url: github, mono: true },
-  google: { url: google, mono: false },
-  notion: { url: notion, mono: true },
-};
 
 /** One official server, with its add action. */
 export function OfficialCard({
@@ -25,13 +16,12 @@ export function OfficialCard({
   onAdd: (official: Official) => void;
 }) {
   const { t } = useTranslation("mcp");
-  const brand = brands[official.id];
   return (
     <Card className="flex flex-col justify-between gap-3">
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
           <strong className="flex items-center gap-2 text-ink">
-            {brand ? <Logo url={brand.url} mono={brand.mono} /> : null}
+            <ServiceLogo name={official.id} title={official.title} />
             {official.title}
           </strong>
         </div>

@@ -128,6 +128,7 @@ export const registryDraftSchema = z.object({
 /** A tool a server offers, as the agent's settings list it. */
 export const mcpToolSchema = z.object({
   name: z.string().min(1).max(128),
+  title: z.string().optional(),
   description: z.string().max(4000),
   readOnly: z.boolean(),
   /** JSON Schema of the tool's arguments, as the server gives it. */

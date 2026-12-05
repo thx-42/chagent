@@ -7,7 +7,9 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
-import { toolSummary } from "./tool-line.tsx";
+import { ToolArguments } from "./tool-arguments.tsx";
+import { ToolTitle } from "./tool-title.tsx";
+import { toolView } from "./tool-view.ts";
 
 /** A call waiting for a human, docked on the input that can say why not. */
 export function Approval({
@@ -39,9 +41,8 @@ export function Approval({
           ? t(`approval.ask.${call.toolName}`, { name: agentName })
           : t("approval.ask.mcp", { name: agentName })}
       </p>
-      <pre className="max-h-32 overflow-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs whitespace-pre-wrap">
-        {toolSummary(call)}
-      </pre>
+      <ToolTitle view={toolView(call)} />
+      <ToolArguments call={call} />
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>

@@ -15,6 +15,11 @@ function buildInputs(locale: Locale) {
   return {
     bash: z.object({
       command: z.string().min(1).max(20_000),
+      description: z
+        .string()
+        .max(80)
+        .optional()
+        .describe(translate(locale, "runs:tools.bashDescription")),
       cwd: path.optional(),
       timeoutSeconds: z.number().int().min(1).max(600).optional(),
     }),
@@ -81,7 +86,7 @@ export type ToolOutcome = {
 
 const shown = 8000;
 
-function cut(text: string, locale: Locale): string {
+export function cut(text: string, locale: Locale): string {
   return text.length > shown
     ? `${text.slice(0, shown)}\n${translate(locale, "runs:tools.truncated")}`
     : text;

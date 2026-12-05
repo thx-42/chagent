@@ -1,12 +1,9 @@
-import {
-  computerToolNames,
-  type Run,
-  type SidebarMember,
-} from "@chagent/shared";
+import { isMcpToolName, type Run, type SidebarMember } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
+import { humanize, toolView } from "./tool-view.ts";
 
 export type ActiveAgent = {
   name: string;
@@ -16,10 +13,26 @@ export type ActiveAgent = {
 
 function phrase(doing: string | null): string {
   if (doing === null) return i18n.t("chat:activity.thinking");
-  if ((computerToolNames as readonly string[]).includes(doing)) {
-    return i18n.t("chat:activity.computerTool", { tool: doing });
+  if (isMcpToolName(doing)) {
+    const { name, provider } = toolView({ toolName: doing, summary: "" });
+    return i18n.t("chat:activity.mcpTool", {
+      tool: `${provider?.title} · ${name}`,
+    });
   }
   switch (doing) {
+    case "bash":
+      return i18n.t("chat:activity.bash");
+    case "read_file":
+      return i18n.t("chat:activity.readFile");
+    case "write_file":
+      return i18n.t("chat:activity.writeFile");
+    case "use_skill":
+    case "list_skills":
+      return i18n.t("chat:activity.skill");
+    case "find_tools":
+      return i18n.t("chat:activity.findTools");
+    case "propose_mcp_server":
+      return i18n.t("chat:activity.proposeMcp");
     case "writing":
       return i18n.t("chat:activity.writing");
     case "show_ui":
@@ -33,7 +46,7 @@ function phrase(doing: string | null): string {
     case "propose_profile":
       return i18n.t("chat:activity.proposeProfile");
     default:
-      return i18n.t("chat:activity.otherTool", { tool: doing });
+      return i18n.t("chat:activity.otherTool", { tool: humanize(doing) });
   }
 }
 

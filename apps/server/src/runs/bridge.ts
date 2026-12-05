@@ -2,12 +2,11 @@ import type { AgentHeader, Card } from "@chagent/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
-import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { reportActivity } from "./journal.ts";
+import { isLookup, runLookup } from "./lookups.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
-import { findTools, findToolsName } from "./mcp-specs.ts";
 import { pauseRun, postText } from "./pause.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
 import { secondCard } from "./step-results.ts";
@@ -114,16 +113,15 @@ async function dispatch(
   call: CliToolCall,
 ): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
-  if (call.toolName === "list_skills") {
-    return listSkillsTool({ ...deps, ...turn.job });
-  }
-  if (call.toolName === "use_skill") {
-    return useSkill({ ...deps, ...turn.job }, call.input);
+  if (isLookup(call.toolName)) {
+    const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
+    return runLookup(where, {
+      toolCallId: call.callId,
+      toolName: call.toolName,
+      input: call.input,
+    });
   }
   const locale = workspaceLocale(deps.db, turn.job.workspaceId);
-  if (call.toolName === findToolsName) {
-    return findTools(turn.mcp ?? [], call.input, locale);
-  }
   const agent = {
     memberId: turn.job.agentMemberId,
     appearance: turn.header.appearance,

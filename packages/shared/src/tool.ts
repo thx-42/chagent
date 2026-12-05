@@ -23,8 +23,18 @@ export const toolCallSchema = z.object({
   runId: z.string(),
   /** A computer tool, or an MCP server's `<server>__<tool>`. */
   toolName: z.string(),
-  /** What the line shows: the command, or the path. */
+  /** The call in one string: the command, the path or the arguments. */
   summary: z.string(),
+  /** Its arguments, long ones cut. */
+  input: z.record(z.string(), z.unknown()).optional(),
+  /** The MCP server it went to, and the tool's own title if it has one. */
+  source: z
+    .object({
+      server: z.string(),
+      title: z.string(),
+      tool: z.string().optional(),
+    })
+    .optional(),
   status: toolCallStatusSchema,
   /** Output shown when the line is unfolded, already cut to a readable size. */
   output: z.string().nullable(),

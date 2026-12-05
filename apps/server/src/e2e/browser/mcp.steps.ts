@@ -126,7 +126,7 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await write(page, "Essaie l’écho.");
   await answered(page, "L’écho répond.");
   expect(fake.calls.at(-1)?.body).toContain("coucou");
-  const line = page.getByText(/^echo · echo/).last();
+  const line = page.locator("summary", { hasText: "Utilise" }).last();
   await line.waitFor();
   // The thread follows the answer, though pages above it grow after loading.
   const height = page.viewportSize()?.height ?? 0;

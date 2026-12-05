@@ -106,7 +106,8 @@
       "auth": "oauth: sign-in on the service’s page; header: a key or token sent in a header (describe it in `header`); none: open server",
       "local": "A local server outside the catalog: its command (such as `npx -y package`) and the environment variables the human will fill in",
       "guide": "Short Markdown steps to get the requested values, with direct links"
-    }
+    },
+    "bashDescription": "What the command does, in a few words, shown to the human in its place"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

@@ -106,7 +106,8 @@
       "auth": "oauth : connexion sur la page du service ; header : clé ou jeton envoyé dans un en-tête (décris-le dans `header`) ; none : serveur ouvert",
       "local": "Serveur local hors catalogue : sa commande (par exemple `npx -y paquet`) et les variables d’environnement que l’humain devra remplir",
       "guide": "Étapes courtes en Markdown pour obtenir les valeurs demandées, avec les liens directs"
-    }
+    },
+    "bashDescription": "Ce que fait la commande, en quelques mots, affiché à l’humain à sa place"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

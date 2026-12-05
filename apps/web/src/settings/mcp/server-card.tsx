@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../../ui/button.tsx";
 import { Card } from "../../ui/card.tsx";
+import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
 import { type AccessAgent, withServer } from "./access-grants.ts";
 import { AgentChips } from "./agent-chips.tsx";
@@ -101,8 +102,11 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
       aria-label={server.title}
       className="flex min-w-0 flex-col gap-3"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <strong className="text-ink">{server.title}</strong>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong className="flex items-center gap-2 text-ink">
+          <ServiceLogo name={server.name} title={server.title} />
+          {server.title}
+        </strong>
         <span className={cn("text-sm", stateTones[server.state])}>
           {t(`servers.states.${server.state}`)}
         </span>

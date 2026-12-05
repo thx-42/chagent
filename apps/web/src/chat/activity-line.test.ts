@@ -44,14 +44,13 @@ describe("activityText", () => {
 
   it("names the tool being used", () => {
     const one = (doing: string) => activityText([{ name: "Minou", doing }]);
-    expect(one("bash")).toBe(
-      "Minou est en train d’utiliser l’ordinateur (bash)…",
+    expect(one("bash")).toBe("Minou est en train de lancer une commande…");
+    expect(one("gmail__search_threads")).toBe(
+      "Minou est en train d’utiliser Gmail · Search threads…",
     );
     expect(one("show_ui")).toBe(
       "Minou est en train de peaufiner une interface…",
     );
-    expect(one("use_skill")).toBe(
-      "Minou est en train d’utiliser l’outil use_skill…",
-    );
+    expect(one("use_skill")).toBe("Minou est en train de consulter une skill…");
   });
 });

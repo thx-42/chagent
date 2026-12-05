@@ -15,6 +15,7 @@ import { useOfficials } from "../settings/mcp/catalog-queries.ts";
 import { useMcpAccess, useReloadMcp } from "../settings/mcp/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
+import { ServiceLogo } from "../ui/service-logo.tsx";
 import { McpCardFields } from "./mcp-card-fields.tsx";
 import { McpCardServers } from "./mcp-card-servers.tsx";
 
@@ -109,7 +110,13 @@ export function McpCardView(props: Props) {
   const { card } = props;
   return (
     <Card className="mt-2 flex max-w-2xl flex-col gap-3">
-      <CardTitle>{t("card.title", { title: card.title })}</CardTitle>
+      <div className="flex items-center gap-3">
+        <ServiceLogo
+          name={card.official ?? card.server?.name ?? ""}
+          title={card.title}
+        />
+        <CardTitle>{t("card.title", { title: card.title })}</CardTitle>
+      </div>
       {card.reason ? <p className="text-sm">{card.reason}</p> : null}
       <Destination card={card} />
       {card.guide ? (

@@ -61,18 +61,26 @@ function mayRead(where: { agentMemberId: string }): boolean {
 
 export const listSkillsInput = z.object({});
 
+/** A tool result, and whether the lookup failed. */
+type Answer = { text: string; failed: boolean };
+
+const found = (text: string): Answer => ({ text, failed: false });
+const refused = (text: string): Answer => ({ text, failed: true });
+
 /** The workspace's skills, as the tool result the agent reads. */
 export async function listSkillsTool(
   where: Where & { agentMemberId: string },
-): Promise<string> {
+): Promise<Answer> {
   const locale = whereLocale(where);
   if (!mayRead(where) || where.dataDir === undefined) {
-    return translate(locale, "skills:model.unavailable");
+    return refused(translate(locale, "skills:model.unavailable"));
   }
   try {
     const skills = await listSkills(where.dataDir, where.workspaceId);
-    if (skills.length === 0) return translate(locale, "skills:model.empty");
-    return skills
+    if (skills.length === 0) {
+      return found(translate(locale, "skills:model.empty"));
+    }
+    const lines = skills
       .map((skill) =>
         translate(locale, "skills:model.catalogItem", {
           name: skill.name,
@@ -80,8 +88,9 @@ export async function listSkillsTool(
         }),
       )
       .join("\n");
+    return found(lines);
   } catch (error) {
-    if (error instanceof AppError) return error.message;
+    if (error instanceof AppError) return refused(error.message);
     throw error;
   }
 }
@@ -90,12 +99,14 @@ export async function listSkillsTool(
 export async function useSkill(
   where: Where & { agentMemberId: string },
   input: unknown,
-): Promise<string> {
+): Promise<Answer> {
   const locale = whereLocale(where);
   const parsed = useSkillInput.safeParse(input);
-  if (!parsed.success) return translate(locale, "skills:model.malformedCall");
+  if (!parsed.success) {
+    return refused(translate(locale, "skills:model.malformedCall"));
+  }
   if (!mayRead(where) || where.dataDir === undefined) {
-    return translate(locale, "skills:model.unavailable");
+    return refused(translate(locale, "skills:model.unavailable"));
   }
   try {
     const skill = await readSkill(
@@ -103,12 +114,10 @@ export async function useSkill(
       where.workspaceId,
       parsed.data.name,
     );
-    return translate(locale, "skills:model.body", {
-      name: skill.name,
-      body: skill.body,
-    });
+    const body = { name: skill.name, body: skill.body };
+    return found(translate(locale, "skills:model.body", body));
   } catch (error) {
-    if (error instanceof AppError) return error.message;
+    if (error instanceof AppError) return refused(error.message);
     throw error;
   }
 }

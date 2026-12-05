@@ -143,6 +143,20 @@ export function addServers(
   });
 }
 
+/** Each server with the tools last read from it. */
+export function serverTools(db: Database, workspaceId: string) {
+  return db
+    .select({
+      name: mcpServer.name,
+      title: mcpServer.title,
+      tools: mcpServer.tools,
+    })
+    .from(mcpServer)
+    .where(eq(mcpServer.workspaceId, workspaceId))
+    .all()
+    .map((row) => ({ ...row, tools: row.tools ?? [] }));
+}
+
 export function removeServer(
   db: Database,
   vault: Vault,

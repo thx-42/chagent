@@ -777,3 +777,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   par agent » et la case « Activé » par outil disparaissent (la permission « Refuser » suffit).
   S'écarte de la maquette `#param-mcp`.
 - La synchro du registre officiel accepte désormais jusqu'à 2 000 pages (il en dépasse 200).
+
+## D-078 · Un appel d'outil se lit en une ligne (2026-12-05, tranche 4)
+
+- **Demande de Teo** (format donné par lui) : état (spinner, coche verte, croix rouge) ·
+  « Utilise <outil> » [depuis <logo> Fournisseur], le fournisseur seulement pour un outil MCP.
+  Traduit comme le reste ; le nom d'un outil MCP reste celui que son serveur annonce.
+- La ligne se déplie sur les arguments et le résultat. Une commande n'apparaît plus sur la
+  ligne : `bash` accepte une `description` en quelques mots, affichée à sa place (sinon
+  « Terminal »). La demande d'approbation montre toujours la commande et tous les arguments.
+- Les lectures de skill et la recherche d'outils (`list_skills`, `use_skill`, `find_tools`)
+  entrent au journal des appels et s'affichent ; jusque-là elles étaient invisibles.
+- **Dépendance** : `simple-icons` 16.39.0 (CC0-1.0) pour les logos des services, dans le chat,
+  le catalogue et les serveurs connectés. Un service sans logo montre son initiale.
