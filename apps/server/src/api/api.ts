@@ -4,6 +4,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
+import type { WorkflowService } from "../proactive/workflows.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { RunService } from "../runs/service.ts";
@@ -26,6 +27,7 @@ import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
+import { workflowRoutes } from "./workflows.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -39,6 +41,7 @@ export type ApiDeps = {
   computers?: Computers | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
+  workflows: WorkflowService;
 };
 
 /** Everything under /api that needs a signed-in user. */
@@ -59,6 +62,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))
     .route("/", uiActionRoutes(db, runs))
+    .route("/", workflowRoutes(db, deps.workflows))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.computers))

@@ -139,6 +139,7 @@ try {
           dataDir,
           vault,
           runs,
+          workflows,
           mcp,
           computers: spawner?.computers,
           codex,

@@ -1,122 +1,98 @@
-import { triggerTypes, type WorkflowGraph } from "@chagent/shared";
-import { and, eq } from "drizzle-orm";
+import {
+  outputsOf,
+  type SaveWorkflow,
+  triggerTypes,
+  type WorkflowGraph,
+} from "@chagent/shared";
 import type { Logger } from "pino";
-import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
-import { workflow, workflowProposal, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { DueSchedule } from "./scheduler.ts";
-import { removeSchedules, setCronSchedule } from "./scheduler.ts";
+import { workspaceIssues } from "./workflow-checks.ts";
 import { type HandlerDeps, workflowHandlers } from "./workflow-handlers.ts";
 import { executeWorkflow } from "./workflow-run.ts";
+import {
+  decideProposal,
+  deleteWorkflow,
+  saveWorkflow,
+  workflowIn,
+} from "./workflow-store.ts";
 
 export type WorkflowServiceDeps = HandlerDeps & {
   logger: Pick<Logger, "warn" | "error">;
   now?: () => Date;
 };
 
-function timezoneOf(db: Database, workspaceId: string): string {
-  return (
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, workspaceId))
-      .get()?.timezone ?? "UTC"
+type Decision = { workspaceId: string; proposalId: string; memberId: string };
+
+type LaunchInput = {
+  workspaceId: string;
+  workflowId: string;
+  output: Record<string, string>;
+  by?: string | undefined;
+};
+
+/** A launch by hand: from the manual trigger if there is one. */
+type ByHand = {
+  workspaceId: string;
+  workflowId: string;
+  /** The human's handle, which the trigger's `by` leaves. */
+  handle: string;
+  by: string;
+};
+
+function byHand(graph: WorkflowGraph, input: ByHand, now: Date) {
+  const triggers = graph.nodes.filter((node) =>
+    (triggerTypes as readonly string[]).includes(node.type),
   );
+  const trigger =
+    triggers.find((node) => node.type === "manual") ?? triggers[0];
+  // What the trigger would have left, as far as a click can say.
+  const known: Record<string, string> = {
+    by: input.handle,
+    time: now.toISOString(),
+  };
+  const output = Object.fromEntries(
+    (trigger ? outputsOf(trigger) : []).map((field) => [
+      field,
+      known[field] ?? "",
+    ]),
+  );
+  return { nodeId: trigger?.id, output };
 }
 
-function workflowIn(db: Database, workspaceId: string, id: string) {
-  const row = db
-    .select()
-    .from(workflow)
-    .where(and(eq(workflow.id, id), eq(workflow.workspaceId, workspaceId)))
-    .get();
-  if (!row) throw new AppError("NOT_FOUND", "runs:errors.workflowNotFound");
-  return row;
-}
-
-/** The schedule entries of a workflow: one per timed trigger, while active. */
-function syncSchedules(
-  db: Database,
-  row: {
-    id: string;
-    workspaceId: string;
-    active: boolean;
-    graph: WorkflowGraph;
-  },
-  now: Date,
+/** Runs in the background; a started run records its own failure. */
+function startInBackground(
+  deps: WorkflowServiceDeps,
+  launch: (input: LaunchInput) => Promise<unknown>,
+  input: LaunchInput & { nodeId?: string | undefined },
 ): void {
-  removeSchedules(db, { kind: "workflow", refId: row.id });
-  if (!row.active) return;
-  const timezone = timezoneOf(db, row.workspaceId);
-  for (const node of row.graph.nodes) {
-    if (node.type !== "schedule") continue;
-    setCronSchedule(db, {
-      workspaceId: row.workspaceId,
-      kind: "workflow",
-      refId: row.id,
-      nodeId: node.id,
-      cron: node.config.cron,
-      timezone,
-      now,
+  void launch(input).catch((error: unknown) => {
+    deps.logger.error(
+      {
+        err: error,
+        workspaceId: input.workspaceId,
+        workflowId: input.workflowId,
+      },
+      "workflow launch failed",
+    );
+  });
+}
+
+/** A draft may stay unfinished; an active workflow must be able to run. */
+function checkActive(
+  db: WorkflowServiceDeps["db"],
+  workspaceId: string,
+  data: SaveWorkflow,
+): void {
+  if (!data.active) return;
+  const locale = workspaceLocale(db, workspaceId);
+  const issues = workspaceIssues(db, workspaceId, data.graph, locale);
+  if (issues.length > 0) {
+    throw new AppError("INVALID_REQUEST", "runs:errors.workflowIssues", {
+      params: { issues: issues.join(" ") },
     });
   }
-}
-
-/** Accepting a proposal: a human's click creates or replaces the workflow. */
-function accept(
-  db: Database,
-  input: { workspaceId: string; proposalId: string; memberId: string },
-  now: Date,
-) {
-  const proposal = db
-    .select()
-    .from(workflowProposal)
-    .where(
-      and(
-        eq(workflowProposal.id, input.proposalId),
-        eq(workflowProposal.workspaceId, input.workspaceId),
-        eq(workflowProposal.status, "pending"),
-      ),
-    )
-    .get();
-  if (!proposal) {
-    throw new AppError("NOT_FOUND", "runs:errors.proposalNotFound");
-  }
-  const id = proposal.workflowId ?? newId();
-  const fields = {
-    name: proposal.name,
-    description: proposal.description,
-    graph: proposal.graph,
-    updatedByMemberId: input.memberId,
-    updatedAt: now,
-  };
-  db.transaction((tx) => {
-    if (proposal.workflowId) {
-      workflowIn(tx, input.workspaceId, id);
-      tx.update(workflow).set(fields).where(eq(workflow.id, id)).run();
-    } else {
-      tx.insert(workflow)
-        .values({
-          id,
-          workspaceId: input.workspaceId,
-          createdAt: now,
-          ...fields,
-        })
-        .run();
-    }
-    tx.update(workflowProposal)
-      .set({
-        status: "accepted",
-        decidedByMemberId: input.memberId,
-        decidedAt: now,
-      })
-      .where(eq(workflowProposal.id, proposal.id))
-      .run();
-  });
-  const row = workflowIn(db, input.workspaceId, id);
-  syncSchedules(db, row, now);
-  return row;
 }
 
 export function createWorkflowService(deps: WorkflowServiceDeps) {
@@ -125,13 +101,7 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
   const handlers = workflowHandlers(deps);
 
   /** Runs the workflow from one of its triggers, to the end. */
-  async function launch(input: {
-    workspaceId: string;
-    workflowId: string;
-    nodeId?: string | undefined;
-    output: Record<string, string>;
-    by?: string | undefined;
-  }) {
+  async function launch(input: LaunchInput & { nodeId?: string | undefined }) {
     const row = workflowIn(db, input.workspaceId, input.workflowId);
     const trigger = row.graph.nodes.find((node) =>
       input.nodeId === undefined
@@ -158,7 +128,26 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
 
   return {
     launch,
-    accept: (input: Parameters<typeof accept>[1]) => accept(db, input, now()),
+    start: (input: ByHand) => {
+      const row = workflowIn(db, input.workspaceId, input.workflowId);
+      const from = byHand(row.graph, input, now());
+      startInBackground(deps, launch, { ...input, ...from });
+    },
+    accept: (input: Decision) => {
+      const saved = decideProposal(db, input, true, now());
+      if (!saved)
+        throw new AppError("NOT_FOUND", "runs:errors.proposalNotFound");
+      return saved;
+    },
+    decline: (input: Decision) => {
+      decideProposal(db, input, false, now());
+    },
+    save: (input: Parameters<typeof saveWorkflow>[1], data: SaveWorkflow) => {
+      checkActive(db, input.workspaceId, data);
+      return saveWorkflow(db, input, data, now());
+    },
+    remove: (workspaceId: string, id: string) =>
+      deleteWorkflow(db, workspaceId, id),
     /** Called by the scheduler when a timed trigger is due. */
     async onDue(due: DueSchedule): Promise<void> {
       if (due.kind !== "workflow") return;

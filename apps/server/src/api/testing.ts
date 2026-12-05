@@ -15,6 +15,7 @@ import { createSoftwareAuthenticator } from "../auth/testing/software-authentica
 import type { ComputerAccess } from "../computers/access.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
+import { createWorkflowService } from "../proactive/workflows.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -45,6 +46,17 @@ async function signIn(app: ReturnType<typeof createApp>, token: string) {
     throw new Error(`Passkey registration failed: ${registered.status}`);
   }
   return browser;
+}
+
+/** The runs and the workflows of a test server, on the same model. */
+function services(deps: Parameters<typeof createRunService>[0]) {
+  const runs = createRunService(deps);
+  const workflows = createWorkflowService({
+    ...deps,
+    runs,
+    logger: pino({ level: "silent" }),
+  });
+  return { runs, workflows };
 }
 
 /** A real server on a temporary database, with the first account signed in. */
@@ -83,7 +95,7 @@ export async function createSignedInApp({
       })
     : undefined;
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
-  const runs = createRunService({
+  const { runs, workflows } = services({
     db,
     vault,
     mcp,
@@ -103,6 +115,7 @@ export async function createSignedInApp({
       dataDir,
       vault,
       runs,
+      workflows,
       mcp,
       claude,
       codex,
@@ -116,6 +129,7 @@ export async function createSignedInApp({
     dataDir,
     vault,
     runs,
+    workflows,
     async cleanup() {
       try {
         await runs.idle();
