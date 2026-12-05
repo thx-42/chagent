@@ -5,6 +5,14 @@ import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
+import { listEvents } from "./caldav.ts";
+import {
+  type CalendarWatchDeps,
+  checkCalendarSensor,
+  fireDueEvents,
+  isCaldav,
+  isCalendarDue,
+} from "./calendar-watch.ts";
 import {
   fetchNewMail,
   type ImapConnection,
@@ -25,6 +33,8 @@ export type SensorWatchDeps = {
   now?: () => Date;
   /** The IMAP reader; tests replace it. */
   fetchMail?: typeof fetchNewMail;
+  /** The CalDAV reader; tests replace it. */
+  listCalendar?: typeof listEvents;
 };
 
 type ImapRow = SensorRow & { config: ImapSensorConfig };
@@ -150,20 +160,52 @@ async function checkSensor(
   }
 }
 
+function logFailure(
+  deps: SensorWatchDeps,
+  row: SensorRow,
+  error: unknown,
+): void {
+  deps.logger.error(
+    {
+      code: errorCode(error),
+      sensorId: row.id,
+      workspaceId: row.workspaceId,
+    },
+    "sensor check failed",
+  );
+}
+
+function calendarDeps(deps: SensorWatchDeps): CalendarWatchDeps {
+  return {
+    db: deps.db,
+    vault: deps.vault,
+    workflows: deps.workflows,
+    logger: deps.logger,
+    listCalendar: deps.listCalendar ?? listEvents,
+  };
+}
+
+/** IMAP reads on their turn; calendars are refreshed, then always checked. */
 async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
+  const calendars = calendarDeps(deps);
   for (const row of deps.db.select().from(sensor).all()) {
-    if (!isImap(row) || !isDue(row, now)) continue;
+    if (isImap(row)) {
+      if (!isDue(row, now)) continue;
+      try {
+        await checkSensor(deps, row, now);
+      } catch (error) {
+        logFailure(deps, row, error);
+      }
+      continue;
+    }
+    if (!isCaldav(row)) continue;
     try {
-      await checkSensor(deps, row, now);
+      if (isCalendarDue(row, now)) {
+        await checkCalendarSensor(calendars, row, now);
+      }
+      await fireDueEvents(calendars, row, now);
     } catch (error) {
-      deps.logger.error(
-        {
-          code: errorCode(error),
-          sensorId: row.id,
-          workspaceId: row.workspaceId,
-        },
-        "sensor check failed",
-      );
+      logFailure(deps, row, error);
     }
   }
 }

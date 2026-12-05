@@ -28,9 +28,9 @@
     "hierarchyLoop": "@{{handle}} rend déjà compte, directement ou non, à cet agent : choisissez un autre responsable pour éviter une boucle.",
     "hierarchyNotHuman": "La ligne directe doit mener à un humain : @{{handle}} n’en est pas un.",
     "sensorNotFound": "Ce capteur n’existe plus dans cet espace de travail. Rechargez la page.",
-    "sensorPasswordRequired": "Renseignez le mot de passe de la boîte pour enregistrer ce capteur.",
+    "sensorPasswordRequired": "Renseignez le mot de passe de la boîte mail ou de l’agenda pour enregistrer ce capteur.",
     "sensorKindChanged": "Un capteur ne change pas de type. Supprimez-le, puis créez-en un nouveau.",
-    "sensorNotImap": "Ce capteur n’est pas une boîte mail. Le test ne s’applique qu’aux capteurs IMAP.",
+    "sensorNotTestable": "Ce capteur ne se teste pas : seuls les capteurs de boîte mail et d’agenda CalDAV ont un test de connexion.",
     "webhookUnauthorized": "Accès refusé.",
     "webhookTooLarge": "Le contenu envoyé dépasse 100 000 caractères. Envoyez un contenu plus court.",
     "agendaRange": "Choisissez une période valide : un début avant la fin, deux mois au plus."

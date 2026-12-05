@@ -992,3 +992,18 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   D-084) : quel que soit le moteur (clé d'API, abonnement Claude, ChatGPT), le run n'est offert
   **aucun** outil, ni ordinateur, ni MCP, ni carte, ni question. L'agent lit l'entrée et répond.
   Utile pour juger un rapport sans risque d'action.
+
+## D-091 · Capteur CalDAV : tsdav, node-ical et ical-generator (2026-12-05, tranche 5)
+
+- **Lecture** : `tsdav` 2.5.2 (MIT) parle CalDAV en Basic ; `node-ical` 0.27.7 (Apache-2.0) lit
+  chaque VEVENT et développe les récurrences dans la fenêtre de deux semaines. L'écriture passe
+  par `ical-generator` 11.1.4 (MIT), puis `createCalendarObject` sur le premier calendrier
+  retenu. On s'annonce `chagent` (nom du calendrier généré), jamais comme un client officiel.
+- **Stockage** : `calendar_entry` garde les événements lus (`uid`, début, fin, description) et
+  `calendar_fire` note chaque couple entrée/workflow/nœud déjà déclenché, pour ne jamais lancer
+  deux fois. Les entrées futures non déclenchées sont remplacées à chaque relève ; celles qui
+  ont déjà déclenché restent.
+- **Erreurs** : réseau et authentification deviennent `CALDAV_UNREACHABLE` ; le mot de passe
+  n'entre ni dans le message, ni dans le journal. Le code seul est gardé dans `sensor.error`.
+- **Migrations** : les deux tables sont ajoutées par `0027_calendar_entry.sql`, sans recréer de
+  table existante (D-084).

@@ -33,6 +33,8 @@
     "nodeAsks": "@{{agent}} demande votre accord avant d’agir, ce qu’un workflow ne peut pas attendre : passez son accès en « accès complet » ou retirez ce nœud.",
     "nodeNoComputer": "@{{agent}} n’a pas d’ordinateur : donnez-lui-en un dans sa fiche, ou confiez ce nœud à un autre agent.",
     "httpNodeFailed": "La requête HTTP vers {{url}} a échoué (réseau ou délai de 30 s dépassé) : vérifiez l’adresse, puis relancez le workflow.",
+    "calendarEventNoSensor": "Le nœud agenda {{sensor}} ne trouve pas de capteur CalDAV dans ce workspace : choisissez un capteur d’agenda existant ou créez-le.",
+    "calendarEventBadStart": "La date de début « {{start}} » de l’événement n’est pas une date ISO valide : corrigez le nœud ou le champ d’où elle vient.",
     "ifBadPattern": "L’expression régulière de la condition est invalide : corrigez-la, puis relancez le workflow.",
     "ifNotNumber": "La condition compare des nombres, mais l’une des valeurs n’en est pas un : corrigez-la, puis relancez le workflow.",
     "nodeNoConversation": "Le workflow doit avoir été enregistré par un humain pour qu’un agent y travaille : ouvrez-le et enregistrez-le.",

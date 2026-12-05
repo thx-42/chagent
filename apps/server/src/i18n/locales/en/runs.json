@@ -33,6 +33,8 @@
     "nodeAsks": "@{{agent}} asks for your approval before acting, which a workflow cannot wait for: give it full access or remove this node.",
     "nodeNoComputer": "@{{agent}} has no computer: give it one in its sheet, or hand this node to another agent.",
     "httpNodeFailed": "The HTTP request to {{url}} failed (network or 30 s timeout): check the address, then run the workflow again.",
+    "calendarEventNoSensor": "The calendar node {{sensor}} finds no CalDAV sensor in this workspace: pick an existing calendar sensor or create one.",
+    "calendarEventBadStart": "The event's start “{{start}}” is not a valid ISO date: fix the node or the field it comes from.",
     "ifBadPattern": "The condition's regular expression is invalid: fix it, then run the workflow again.",
     "ifNotNumber": "The condition compares numbers, but one of the values is not one: fix it, then run the workflow again.",
     "nodeNoConversation": "The workflow must have been saved by a human for an agent to work in it: open it and save it.",

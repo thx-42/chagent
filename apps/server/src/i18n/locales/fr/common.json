@@ -13,6 +13,8 @@
     },
     "imapUnreachable": "Impossible de joindre la boîte {{host}} : vérifiez le serveur, le port et le mot de passe d’application.",
     "imapNoMailbox": "Le dossier {{mailbox}} n’existe pas dans cette boîte.",
+    "caldavUnreachable": "Impossible de joindre l’agenda {{url}} : vérifiez l’adresse, le nom d’utilisateur et le mot de passe d’application.",
+    "caldavNoCalendar": "Aucun calendrier ne correspond à « {{calendar}} » : vérifiez son nom ou le compte CalDAV.",
     "vault": {
       "secretNotFound": "Vérifiez la référence ou enregistrez le secret dans cet espace de travail.",
       "secretUnreadable": "Restaurez la clé du coffre ou enregistrez de nouveau le secret.",

@@ -3,6 +3,7 @@ import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   agent,
+  calendarEntry,
   member,
   schedule,
   workflow,
@@ -146,6 +147,27 @@ function ran(db: Database, workspaceId: string, range: Range): AgendaItem[] {
     );
 }
 
+/** Your calendar's events, as the last CalDAV check left them. */
+function events(db: Database, workspaceId: string, range: Range): AgendaItem[] {
+  return db
+    .select()
+    .from(calendarEntry)
+    .where(
+      and(
+        eq(calendarEntry.workspaceId, workspaceId),
+        lte(calendarEntry.startsAt, range.to),
+        gte(calendarEntry.endsAt, range.from),
+      ),
+    )
+    .limit(500)
+    .all()
+    .map((entry) =>
+      item("event", entry.title, entry.startsAt, entry.sensorId, {
+        end: entry.endsAt.toISOString(),
+      }),
+    );
+}
+
 /** The workspace's agenda between two instants, in time order. */
 export function agendaItems(
   db: Database,
@@ -154,6 +176,7 @@ export function agendaItems(
   heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
 ): AgendaItem[] {
   return [
+    ...events(db, workspaceId, range),
     ...planned(db, workspaceId, range, heartbeatOf),
     ...ran(db, workspaceId, range),
   ].sort((a, b) => a.start.localeCompare(b.start));

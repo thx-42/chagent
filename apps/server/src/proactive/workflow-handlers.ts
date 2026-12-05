@@ -1,6 +1,7 @@
 import type { RunServiceDeps } from "../runs/job.ts";
 import type { RunService } from "../runs/service.ts";
 import { runAgentNode } from "./nodes/agent-node.ts";
+import { runCalendarEventNode } from "./nodes/calendar-event-node.ts";
 import { runBashNode, runReadFileNode } from "./nodes/computer-nodes.ts";
 import { runHttpNode } from "./nodes/http-node.ts";
 import { runIf } from "./nodes/if-node.ts";
@@ -42,6 +43,7 @@ export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
     wait: (run) => runWaitNode({ db }, run),
     agent: (run) => runAgentNode({ db, runs }, run),
     quarantine: (run) => runQuarantineNode(deps, run),
+    calendar_event: (run) => runCalendarEventNode(deps, run),
     message: (run) =>
       runMessageNode(
         { db, notify: runs.signals.notify, onPosted: deps.onPosted },

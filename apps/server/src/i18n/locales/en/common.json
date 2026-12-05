@@ -13,6 +13,8 @@
     },
     "imapUnreachable": "Could not reach the mailbox on {{host}}: check the server, the port and the app password.",
     "imapNoMailbox": "The folder {{mailbox}} does not exist in this mailbox.",
+    "caldavUnreachable": "Could not reach the calendar at {{url}}: check the address, the user name and the app password.",
+    "caldavNoCalendar": "No calendar matches “{{calendar}}”: check its name or the CalDAV account.",
     "vault": {
       "secretNotFound": "Check the reference or store the secret in this workspace.",
       "secretUnreadable": "Restore the vault key or store the secret again.",

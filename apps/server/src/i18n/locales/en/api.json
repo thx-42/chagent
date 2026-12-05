@@ -28,9 +28,9 @@
     "hierarchyLoop": "@{{handle}} already reports, directly or not, to this agent: pick another chief to avoid a loop.",
     "hierarchyNotHuman": "The direct line must lead to a human: @{{handle}} is not one.",
     "sensorNotFound": "This sensor is gone from this workspace. Reload the page.",
-    "sensorPasswordRequired": "Enter the mailbox password to save this sensor.",
+    "sensorPasswordRequired": "Enter the mailbox or calendar password to save this sensor.",
     "sensorKindChanged": "A sensor cannot change kind. Delete it, then create a new one.",
-    "sensorNotImap": "This sensor is not a mailbox. The test only applies to IMAP sensors.",
+    "sensorNotTestable": "This sensor cannot be tested: only mailbox and CalDAV calendar sensors have a connection test.",
     "webhookUnauthorized": "Access denied.",
     "webhookTooLarge": "The content is longer than 100,000 characters. Send a shorter one.",
     "agendaRange": "Pick a valid period: a start before the end, two months at most."

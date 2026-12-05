@@ -8,6 +8,7 @@ import {
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { testCalendar } from "../proactive/caldav.ts";
 import { testMailbox } from "../proactive/imap.ts";
 import {
   deleteSensor,
@@ -75,23 +76,13 @@ function remove(db: Database, vault: Vault, context: SensorContext) {
   return context.body(null, 204);
 }
 
-/** The "Test" button: connects with the vault's password and counts messages. */
-async function test(db: Database, vault: Vault, context: SensorContext) {
-  const workspaceId = memberWorkspace(db, context);
-  const row = sensorIn(db, workspaceId, requiredParam(context, "id"));
-  if (row.config.kind !== "imap") {
-    throw new AppError("SENSOR_NOT_IMAP", "api:errors.sensorNotImap");
-  }
-  const {
-    kind: _kind,
-    everyMinutes: _every,
-    password: ref,
-    ...rest
-  } = row.config;
+/** Runs the connection test; the reader's own message comes back as a 422. */
+async function tested<T>(
+  context: SensorContext,
+  action: () => Promise<T>,
+): Promise<Response> {
   try {
-    const password = vault.resolve(workspaceId, ref);
-    const result = await testMailbox({ ...rest, password });
-    return context.json(result);
+    return context.json(await action());
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     // The reader's own message, but a 422: the sensor could not be tested.
@@ -100,6 +91,36 @@ async function test(db: Database, vault: Vault, context: SensorContext) {
       cause: error,
     });
   }
+}
+
+/** The "Test" button: connects with the vault's password. */
+async function test(db: Database, vault: Vault, context: SensorContext) {
+  const workspaceId = memberWorkspace(db, context);
+  const row = sensorIn(db, workspaceId, requiredParam(context, "id"));
+  const { config } = row;
+  if (config.kind === "imap") {
+    const {
+      kind: _kind,
+      everyMinutes: _every,
+      password: ref,
+      ...rest
+    } = config;
+    return tested(context, async () =>
+      testMailbox({ ...rest, password: vault.resolve(workspaceId, ref) }),
+    );
+  }
+  if (config.kind === "caldav") {
+    const {
+      kind: _kind,
+      everyMinutes: _every,
+      password: ref,
+      ...rest
+    } = config;
+    return tested(context, async () =>
+      testCalendar({ ...rest, password: vault.resolve(workspaceId, ref) }),
+    );
+  }
+  throw new AppError("SENSOR_NOT_TESTABLE", "api:errors.sensorNotTestable");
 }
 
 export function sensorRoutes(db: Database, vault: Vault) {

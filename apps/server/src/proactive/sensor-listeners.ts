@@ -8,6 +8,9 @@ export type SensorListener = {
   nodeId: string;
 };
 
+/** A calendar trigger that watches a sensor, and when it wants to fire. */
+export type CalendarListener = SensorListener & { minutesBefore: number };
+
 /**
  * The active workflows of a workspace with a trigger of this kind on this
  * sensor, one entry per workflow: the first matching node starts the run.
@@ -32,4 +35,35 @@ export function sensorListeners(
       );
       return node ? [{ workflowId: row.id, nodeId: node.id }] : [];
     });
+}
+
+/**
+ * Every active calendar trigger of a workspace on this sensor, with its own
+ * lead time: two nodes may watch the same event at different moments.
+ */
+export function calendarListeners(
+  db: Database,
+  workspaceId: string,
+  sensorId: string,
+): CalendarListener[] {
+  return db
+    .select()
+    .from(workflow)
+    .where(
+      and(eq(workflow.workspaceId, workspaceId), eq(workflow.active, true)),
+    )
+    .all()
+    .flatMap((row) =>
+      row.graph.nodes.flatMap((node) =>
+        node.type === "calendar" && node.config.sensor === sensorId
+          ? [
+              {
+                workflowId: row.id,
+                nodeId: node.id,
+                minutesBefore: node.config.minutesBefore,
+              },
+            ]
+          : [],
+      ),
+    );
 }

@@ -20,7 +20,7 @@ export const workflowNodeOutputs = {
   quarantine: ["title", "summary"],
   message: [],
   notify: [],
-  calendar_event: [],
+  calendar_event: ["uid"],
 } as const satisfies Record<WorkflowNodeType, readonly string[]>;
 
 /** The fields one node leaves, its quarantine fields included. */

@@ -1,7 +1,10 @@
 // The agenda gathers what is planned and what ran, in time order.
 import { agendaSchema, workflowGraphSchema } from "@chagent/shared";
 import { afterEach, expect, test } from "vitest";
+import { newId } from "../db/id.ts";
+import { calendarEntry } from "../db/schema.ts";
 import { addWakeup } from "../proactive/scheduler.ts";
+import { saveSensor } from "../proactive/sensor-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -27,6 +30,38 @@ const graph = workflowGraphSchema.parse({
     { from: "now", to: "tell" },
   ],
 });
+
+/** An event the last CalDAV check would have left. */
+function seedCalendar(ws: string, now: Date) {
+  const calendar = saveSensor(
+    server.db,
+    server.vault,
+    { workspaceId: ws },
+    {
+      name: "Agenda",
+      config: {
+        kind: "caldav",
+        url: "https://dav.example.test",
+        user: "teo",
+        password: "p",
+        everyMinutes: 15,
+      },
+    },
+  );
+  server.db
+    .insert(calendarEntry)
+    .values({
+      id: newId(),
+      workspaceId: ws,
+      sensorId: calendar.sensor.id,
+      uid: "bkk",
+      title: "Vol pour Bangkok",
+      startsAt: new Date(now.getTime() + 90 * 60_000),
+      endsAt: new Date(now.getTime() + 150 * 60_000),
+      description: "",
+    })
+    .run();
+}
 
 test("routines, a heartbeat, a reminder and a run, between two instants", async () => {
   server = await createSignedInApp();
@@ -60,6 +95,7 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
     nodeId: "now",
     output: { by: "teo" },
   });
+  seedCalendar(ws, now);
   const from = new Date(now.getTime() - 60_000).toISOString();
   const to = new Date(now.getTime() + 3 * 3_600_000 + 60_000).toISOString();
   const response = await server.browser.get(
@@ -78,6 +114,9 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
     .map((entry) => Date.parse(entry.start));
   expect(beats.length).toBeGreaterThanOrEqual(2);
   expect(beats[1] ?? 0).toBe((beats[0] ?? 0) + 3_600_000);
+  expect(items.find((entry) => entry.kind === "event")?.title).toBe(
+    "Vol pour Bangkok",
+  );
   expect(items.find((entry) => entry.kind === "reminder")?.title).toBe(
     "boire de l'eau",
   );

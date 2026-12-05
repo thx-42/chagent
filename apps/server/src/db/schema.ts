@@ -288,6 +288,7 @@ export const vaultSecret = sqliteTable(
 );
 
 export * from "./agent-change-schema.ts";
+export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./proactive-schema.ts";
 export { provider } from "./provider-schema.ts";

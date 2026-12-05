@@ -138,7 +138,7 @@ test("a webhook gets a secret once, and only a mailbox can be tested", async () 
     {},
   );
   expect(tested.status).toBe(422);
-  expect(await tested.json()).toMatchObject({ code: "SENSOR_NOT_IMAP" });
+  expect(await tested.json()).toMatchObject({ code: "SENSOR_NOT_TESTABLE" });
 });
 
 test("a CalDAV calendar keeps its password in the vault, never in the answer", async () => {
