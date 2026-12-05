@@ -23,12 +23,13 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY apps/spawner/package.json apps/spawner/
-# Optional peers of Better Auth (build tools, React) and the SQLite sources are
-# never loaded by the server.
+# Optional peers of Better Auth (build tools, React), the SQLite sources and
+# Codex's voice host are never loaded by the server.
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/server..." --filter "@chagent/spawner..." \
  && cd node_modules/.pnpm \
  && rm -rf esbuild@* @esbuild* drizzle-kit@* @types+* react@* react-dom@* \
-      better-sqlite3@*/node_modules/better-sqlite3/deps
+      better-sqlite3@*/node_modules/better-sqlite3/deps \
+ && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 
 FROM node:26-slim AS runtime
 WORKDIR /app

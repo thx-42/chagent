@@ -1140,3 +1140,81 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   à part. Le type « passkey » existe déjà dans le coffre (affichage, suppression).
 - **Tests** : better-auth compte les essais par adresse dans une mémoire commune à tout un
   fichier de tests ; chaque serveur de test a donc sa propre adresse (`x-forwarded-for`).
+
+## D-098 · Ordinateurs du workspace et file d'attente (2026-12-05, tranche 8)
+
+- **Les ordinateurs appartiennent au workspace**, plus à un agent (migration 0032 : `computer`
+  perd `agent_member_id`, gagne `name` et `last_used_at` ; les anciens ordinateurs d'agents
+  deviennent ceux du workspace). Le droit « utiliser les ordinateurs » reste dans l'en-tête de
+  l'agent (`computer: true`) ; le retirer ne détruit plus rien.
+- **Bail en mémoire** (`computers/leases.ts`) : un agent qui agit prend un ordinateur libre (de
+  préférence le dernier qu'il a utilisé) ; sinon il entre dans une file FIFO par workspace et son
+  outil attend. Dès qu'un ordinateur se libère, le premier de la file le prend. Le bail tombe à
+  la fin du tour de l'agent (`onRunEnded`), après 10 s de grâce sans action en cours ; un agent
+  qui finit son tour en file en sort avec une erreur lisible. Un redémarrage vide les baux : c'est
+  voulu, aucun run ne survit en `running`.
+- **Partage assumé** : fichiers et sessions du navigateur d'un ordinateur sont vus par tous les
+  agents qui s'en servent tour à tour. Ce qui doit rester à un seul agent passe par le coffre
+  (D-097), pas par le disque de l'ordinateur.
+- Le premier ordinateur est créé à la première demande ; ⚙ › Ordinateurs en ajoute, renomme,
+  supprime (refusé tant qu'il est pris : `COMPUTER_IN_USE`) et prend la main sur l'un d'eux. Un
+  conteneur inutilisé depuis 15 min est arrêté (le `spawner` reste seul à parler à Docker).
+
+## D-099 · Skills, `edit_self`, @mention entre agents, images, reprise (2026-12-05, tranche 8)
+
+- **Skills** (migration 0033) : `skill_revision` garde chaque version (auteur humain ou agent,
+  contenu complet) ; `skill_use` chaque usage (agent, fil, date). Outil `write_skill` (action
+  `skill.write` dans `authorize`) : un agent crée ou améliore une skill du workspace ; chaque
+  écriture est une révision restaurable. Segment Skills de la Bibliothèque : liste, auteur,
+  dernières modifications, agents qui s'en servent ; ⚙ › Skills disparaît.
+- **`edit_self`** : un agent réécrit son nom, sa description et sa consigne, jamais son en-tête
+  de pouvoir (modèle, droits, ordinateurs). Journalisé comme un changement du chef (`recordChange`,
+  appliqué tout de suite), donc annulable depuis l'organigramme.
+- **@mention entre agents** : un agent nommé par `@handle` dans la réponse d'un autre répond
+  ensuite dans le même fil ; six réponses d'agents d'affilée au plus, pour couper une boucle.
+- **Images jointes** : jusqu'à 4 images (png, jpeg, gif, webp, 5 Mo chacune) montrées au modèle
+  (part `file` du SDK `ai`, `localImage` pour Codex, bloc image pour Claude). Si le fournisseur
+  refuse les images (4xx hors 401/403/408/429), le pas est refait sans elles.
+- **Reprise après redémarrage** (migration 0034 : `workflow_step.branch`) : une exécution de
+  workflow reprend où elle s'était arrêtée. Les nœuds qui ne font que lire, penser ou attendre
+  (`wait`, `agent`, `quarantine`, `if`, `read_file`) sont relancés (une attente pour ce qui en
+  restait) ; un nœud coupé qui agit dehors (envoi, écriture, appel) arrête l'exécution en
+  `interrupted` plutôt que de risquer de le refaire. Une délégation coupée repasse en attente et
+  reprend.
+
+## D-100 · « Membre depuis » et agents occupés (2026-12-05, tranche 8)
+
+- `member.joined_at` (migration 0035, nullable) : rempli à la création d'un membre ; pour les
+  anciens, la date du compte (humain) ou du premier message (agent), à défaut celle du workspace.
+- Un agent est **occupé** quand un de ses runs est `running` (un run `waiting` attend un humain :
+  l'agent reste disponible). Calculé à la lecture de `/api/agents`, sans colonne.
+- Recadrage de la photo de profil : `react-easy-crop` (MIT, typé, très utilisé) ; le navigateur
+  découpe le carré choisi puis réduit à 256 px comme avant.
+- Clavier tactile pendant la prise de main : un champ invisible ouvre le clavier du téléphone ;
+  chaque caractère part en keysym X11 (Latin-1 tel quel, le reste en keysym Unicode
+  `0x01000000 | code`), sans dépendre de la table interne de noVNC.
+
+## D-101 · Taille de l'image `chagent` (2026-12-05, tranche 8)
+
+- Mesure : 1,84 Go, dont ~810 Mo pour les deux moteurs embarqués (binaire Codex 300 Mo et son
+  hôte « code mode » 64 Mo ; binaire Claude 400 Mo) et 150 Mo pour Node. L'objectif de 300 Mo
+  (AGENTS.md) date d'avant les abonnements : il n'est pas tenable tant que l'image porte Codex et
+  Claude, qui ne s'installent pas ailleurs (le `spawner` ne doit pas les lancer, et les
+  télécharger au premier usage déplacerait le poids sur `/data` sans rien gagner).
+- Retiré : l'hôte vocal de Codex (42 Mo, jamais utilisé) ; l'image passe à 1,80 Go. npm reste :
+  il est dans la couche de `node:26-slim`, l'effacer plus haut n'allège rien.
+
+## D-102 · Un agent passe la main à l'humain (2026-12-05, tranche 8)
+
+- Demandé par Teo : quand un agent ne peut pas continuer seul (identifiants absents du coffre,
+  captcha, double authentification, paiement), il appelle `request_handover` (raison, adresse de
+  la page ouverte). Offert seulement avec les outils de l'ordinateur.
+- Même mécanique qu'`ask_user` : le run passe en `waiting`, la raison devient un message avec une
+  carte `handover` ; la réponse écrite de l'humain (« C'est fait », « Je n'y arrive pas », ou ses
+  mots) devient le résultat de l'outil et l'agent reprend. « Passer » marche aussi. Moteurs CLI :
+  le tour reste ouvert pendant l'attente, comme pour une question.
+- Autorisé par l'action `user.ask` (inoffensive : demander n'agit sur rien). La prise de main
+  elle-même reste celle de l'ordinateur : pendant qu'un humain la tient, aucun agent n'y agit.
+- Ce que l'humain tape dans le navigateur de l'ordinateur (mot de passe compris) ne passe jamais
+  par le modèle ; seule la session ouverte reste, visible des agents qui utilisent cet ordinateur
+  (D-098).
