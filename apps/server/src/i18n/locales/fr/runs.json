@@ -94,7 +94,10 @@
       "notFound": "Aucun workflow ni brouillon d’id {{id}} : list_workflows donne les ids.",
       "drafted": "Brouillon {{id}} enregistré ({{nodes}} nœuds, positions calculées). Montre-le avec propose_workflow et cet id : il ne tournera qu’une fois accepté.",
       "agentInput": "Workflow « {{workflow}} ». Personne ne lit cet échange : seule ta réponse finale passe à la suite du workflow.\n\nConsigne :\n{{instructions}}\n\nEntrée :\n{{input}}",
-      "maySkip": "Si rien ne mérite d’être signalé, réponds exactement {{nothing}}, seul : rien ne sera envoyé."
+      "maySkip": "Si rien ne mérite d’être signalé, réponds exactement {{nothing}}, seul : rien ne sera envoyé.",
+      "notOwnMessage": "Le nœud {{nodeId}} n’est pas un message que tu écris dans ce workflow : seul l’agent qui l’écrit peut le déplacer. Lis le workflow avec read_workflow.",
+      "notInRoom": "Tu n’as pas accès à ce salon : un humain doit t’y ajouter d’abord.",
+      "moved": "C’est fait : « {{name}} » enverra désormais son message à la nouvelle destination. Dis-le à l’humain."
     },
     "peers": {
       "self": "Tu ne peux pas t’écrire à toi-même.",
@@ -191,7 +194,9 @@
     "updateAgent": "Change le nom, la description ou la consigne d’un agent dont la chaîne te mène. Jamais ses pouvoirs.",
     "retireAgent": "Retire un agent dont la chaîne te mène : il ne répond plus, ses messages restent. Un humain peut annuler.",
     "chiefHandle": "Handle de l’agent, sans @.",
-    "chiefBody": "Sa consigne complète : rôle, ton, ce qu’il doit faire et ne pas faire."
+    "chiefBody": "Sa consigne complète : rôle, ton, ce qu’il doit faire et ne pas faire.",
+    "moveOutput": "Change où un workflow envoie un message que tu écris : en privé à un humain, ou dans un salon. Sers-t’en quand un humain te le demande (« envoie ça dans #infra »). Les ids viennent de list_workflows et read_workflow.",
+    "moveOutputNode": "Id du nœud « Envoyer un message » dont tu es l’auteur."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

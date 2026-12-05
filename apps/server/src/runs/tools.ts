@@ -19,6 +19,7 @@ import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
 import {
   draftWorkflowInputFor,
   listWorkflowsInput,
@@ -111,6 +112,10 @@ function buildTools(locale: Locale) {
     draft_workflow: {
       description: translate(locale, "runs:tools.draftWorkflow"),
       inputSchema: draftWorkflowInputFor(locale),
+    },
+    move_workflow_output: {
+      description: translate(locale, "runs:tools.moveOutput"),
+      inputSchema: moveOutputInputFor(locale),
     },
     message_agent: {
       description: translate(locale, "runs:tools.messageAgent"),
@@ -216,6 +221,7 @@ export function runsInLoop(name: string): boolean {
     "read_workflow",
     "draft_workflow",
     "message_agent",
+    "move_workflow_output",
     ...chiefToolNames,
     findToolsName,
     delegateToolName,

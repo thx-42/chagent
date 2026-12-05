@@ -16,6 +16,7 @@ export type AgentAction =
   | "workflow.draft"
   | "workflow.propose"
   | "message.post"
+  | "workflow.move"
   | "agent.create"
   | "agent.update"
   | "agent.retire"
@@ -60,6 +61,8 @@ const harmless: readonly string[] = [
   "workflow.read",
   "workflow.draft",
   "workflow.propose",
+  // Only the agent's own message, on a human's word (D-086).
+  "workflow.move",
   "message.post",
   "agent.message",
 ] satisfies AgentAction[];

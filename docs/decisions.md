@@ -933,3 +933,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Retirer plutôt qu'effacer** : un agent a écrit des messages qui doivent rester lisibles ;
   « supprimer » le **retire** (`agent.retired_at`) : il ne répond plus, ne figure plus dans les
   listes ni dans l'organigramme, et revient si l'on annule. Colonne ajoutée (D-084).
+
+## D-086 · Un agent déplace la sortie de ses workflows sur la parole d'un humain (2026-12-05, tranche 5)
+
+- **Besoin** (Teo) : « si je lui dis de me les envoyer en privé, il me les envoie en privé ; dans
+  un salon, il le fait dans un salon ; il doit pouvoir le déplacer ».
+- **Outil** `move_workflow_output` (workflow, nœud, destination), appliqué tout de suite, sans
+  carte d'accord : seule la destination d'un nœud « Envoyer un message » dont l'agent est
+  l'auteur change ; la destination doit exister et l'agent doit pouvoir y écrire. Le nœud garde
+  `moved: { by, at }`, que l'en-tête du workflow affiche (« déplacé par Minou le 4 déc. »).
+- **Le propriétaire ne change pas** : `updated_by_member_id` reste l'humain qui a enregistré le
+  workflow, car le nœud agent travaille dans sa conversation privée avec lui (D-083).
+- Tout autre changement d'un workflow par un agent passe par un brouillon et « Accepter ».

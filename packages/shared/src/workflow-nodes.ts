@@ -146,6 +146,10 @@ export const messageNodeSchema = node(
     agent: handleSchema,
     destination: workflowDestinationSchema,
     text: template(20_000).min(1),
+    /** Set when an agent moved the destination on a human's word. */
+    moved: z
+      .strictObject({ by: handleSchema, at: z.iso.datetime() })
+      .optional(),
   }),
 );
 export const notifyNodeSchema = node(

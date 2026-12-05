@@ -94,7 +94,10 @@
       "notFound": "No workflow or draft with id {{id}}: list_workflows gives the ids.",
       "drafted": "Draft {{id}} saved ({{nodes}} nodes, positions computed). Show it with propose_workflow and this id: it only runs once accepted.",
       "agentInput": "Workflow \"{{workflow}}\". Nobody reads this exchange: only your final answer goes on to the rest of the workflow.\n\nInstructions:\n{{instructions}}\n\nInput:\n{{input}}",
-      "maySkip": "If nothing is worth reporting, answer exactly {{nothing}}, alone: nothing will be sent."
+      "maySkip": "If nothing is worth reporting, answer exactly {{nothing}}, alone: nothing will be sent.",
+      "notOwnMessage": "Node {{nodeId}} is not a message you write in this workflow: only the agent that writes it may move it. Read the workflow with read_workflow.",
+      "notInRoom": "You have no access to that room: a human must add you first.",
+      "moved": "Done: “{{name}}” will now send its message to the new destination. Tell the human."
     },
     "peers": {
       "self": "You cannot write to yourself.",
@@ -191,7 +194,9 @@
     "updateAgent": "Changes the name, description or instructions of an agent whose chain leads to you. Never its powers.",
     "retireAgent": "Retires an agent whose chain leads to you: it no longer answers, its messages stay. A human can undo it.",
     "chiefHandle": "The agent's handle, without @.",
-    "chiefBody": "Its full instructions: role, tone, what it should and should not do."
+    "chiefBody": "Its full instructions: role, tone, what it should and should not do.",
+    "moveOutput": "Changes where a workflow sends a message you write: privately to a human, or to a room. Use it when a human asks you (\"send that to #infra\"). Ids come from list_workflows and read_workflow.",
+    "moveOutputNode": "Id of the \"Send a message\" node you write."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
