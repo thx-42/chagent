@@ -86,7 +86,8 @@
     "about": "About",
     "noDescription": "No description yet.",
     "model": "Model",
-    "file": "File"
+    "file": "File",
+    "memberSince": "Member since"
   },
   "navLabel": "Rooms and threads",
   "spaces": {

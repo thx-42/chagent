@@ -86,7 +86,8 @@
     "about": "À propos",
     "noDescription": "Aucune description pour l’instant.",
     "model": "Modèle",
-    "file": "Fichier"
+    "file": "Fichier",
+    "memberSince": "Membre depuis"
   },
   "navLabel": "Salons et fils",
   "spaces": {

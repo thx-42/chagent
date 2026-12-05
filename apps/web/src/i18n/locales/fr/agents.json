@@ -38,7 +38,24 @@
     "dmError": "Le message privé n’a pas pu être ouvert.",
     "loadError": "La liste des agents n’a pas pu être chargée.",
     "empty": "Aucun agent pour l’instant.",
-    "noMatch": "Aucun agent ne correspond."
+    "noMatch": "Aucun agent ne correspond.",
+    "filterLabel": "Filtrer par disponibilité",
+    "filters": {
+      "all": "Tous",
+      "available": "Disponibles",
+      "busy": "Occupés"
+    },
+    "available": "Disponible",
+    "busy": "Occupé"
+  },
+  "profilePanel": {
+    "label": "Profil de l’agent",
+    "empty": "Choisis un agent pour voir son profil.",
+    "noDescription": "Aucune description pour l’instant.",
+    "model": "Modèle",
+    "workspace": "Workspace",
+    "memberSince": "Membre depuis",
+    "open": "Voir la fiche"
   },
   "tabs": {
     "label": "Onglets",

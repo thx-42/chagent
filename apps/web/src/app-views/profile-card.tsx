@@ -7,6 +7,7 @@ import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { formatMemberSince } from "../lib/member-since.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
@@ -122,7 +123,7 @@ function Actions({
 }
 
 function ProfileContent(props: ContentProps) {
-  const { t } = useTranslation("rooms");
+  const { t, i18n } = useTranslation("rooms");
   const { member, agent, error, onClose } = props;
   const isAgent = member.kind === "agent";
   return (
@@ -159,6 +160,11 @@ function ProfileContent(props: ContentProps) {
             >{`${member.handle}.md`}</InfoSection>
           </>
         ) : null}
+        {member.memberSince === undefined ? null : (
+          <InfoSection title={t("profileCard.memberSince")}>
+            {formatMemberSince(member.memberSince, i18n.language)}
+          </InfoSection>
+        )}
       </div>
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">

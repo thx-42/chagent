@@ -38,7 +38,24 @@
     "dmError": "The private message could not be opened.",
     "loadError": "The agent list could not be loaded.",
     "empty": "No agents yet.",
-    "noMatch": "No agent matches."
+    "noMatch": "No agent matches.",
+    "filterLabel": "Filter by availability",
+    "filters": {
+      "all": "All",
+      "available": "Available",
+      "busy": "Busy"
+    },
+    "available": "Available",
+    "busy": "Busy"
+  },
+  "profilePanel": {
+    "label": "Agent profile",
+    "empty": "Choose an agent to see its profile.",
+    "noDescription": "No description yet.",
+    "model": "Model",
+    "workspace": "Workspace",
+    "memberSince": "Member since",
+    "open": "View profile"
   },
   "tabs": {
     "label": "Tabs",
