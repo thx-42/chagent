@@ -9,6 +9,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { pushSubscription, user } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import { createPresence } from "../presence/presence.ts";
 import { createPusher, type PushNotice } from "./pusher.ts";
 import { loadVapid } from "./vapid.ts";
 
@@ -118,6 +119,30 @@ test("sends to every subscription and forgets a gone endpoint", async () => {
 
   const remaining = db.select().from(pushSubscription).all();
   expect(remaining.map((row) => row.endpoint)).toEqual([liveEndpoint]);
+});
+
+test("do not disturb sends nothing", async () => {
+  const db = database.db;
+  const userId = seedUser(db);
+  seedSubscription(
+    db,
+    userId,
+    "https://push.example.test/send/live",
+    await clientKeys(),
+  );
+  createPresence(db).choose(userId, "dnd");
+  let sent = 0;
+  const counting: typeof fetch = async () => {
+    sent += 1;
+    return new Response(null, { status: 201 });
+  };
+  await createPusher({
+    db,
+    vapid,
+    logger: pino({ level: "silent" }),
+    fetch: counting,
+  }).notifyUser(userId, notice);
+  expect(sent).toBe(0);
 });
 
 test("a failing service never makes notifyUser reject", async () => {

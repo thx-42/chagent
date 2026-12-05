@@ -5,6 +5,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
+import { createPresence } from "../presence/presence.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
@@ -28,6 +29,7 @@ import { libraryRoutes } from "./library.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
+import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
@@ -71,6 +73,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", workspaceRoutes(db))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
+    .route("/", presenceRoutes(db, createPresence(db), deps.computers))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
     .route("/", sensorRoutes(db, vault))

@@ -1,4 +1,8 @@
-import type { AgentSummary, SidebarMember } from "@chagent/shared";
+import type {
+  AgentSummary,
+  MemberStatus,
+  SidebarMember,
+} from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +16,7 @@ import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
@@ -34,6 +39,7 @@ function InfoSection({
 
 type ContentProps = {
   member: SidebarMember;
+  status: MemberStatus | undefined;
   agent: AgentSummary | undefined;
   workspaceName: string | undefined;
   canSendDm: boolean;
@@ -46,8 +52,9 @@ type ContentProps = {
 };
 
 /** Name with its tag, role and handle beside the avatar, as on Discord. */
-function Identity({ member, workspaceName }: ContentProps) {
+function Identity({ member, status, workspaceName }: ContentProps) {
   const { t } = useTranslation("rooms");
+  const label = useStatusLabel();
   const isAgent = member.kind === "agent";
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
@@ -64,6 +71,7 @@ function Identity({ member, workspaceName }: ContentProps) {
         <span className="font-mono">@{member.handle}</span>
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
+      {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
     </div>
   );
 }
@@ -139,7 +147,9 @@ function ProfileContent(props: ContentProps) {
       </Button>
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
         <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-surface">
-          <MemberAvatar member={member} size={64} />
+          <WithStatus status={props.status}>
+            <MemberAvatar member={member} size={64} />
+          </WithStatus>
         </span>
         <Identity {...props} />
         <Actions {...props} />
@@ -177,10 +187,12 @@ function ProfileContent(props: ContentProps) {
 
 export function ProfileCard({
   member,
+  status,
   workspaceId,
   onClose,
 }: {
   member: SidebarMember;
+  status?: MemberStatus | undefined;
   workspaceId?: string;
   onClose: () => void;
 }) {
@@ -229,6 +241,7 @@ export function ProfileCard({
         />
         <ProfileContent
           member={member}
+          status={status}
           agent={agent}
           workspaceName={workspaceName}
           canSendDm={

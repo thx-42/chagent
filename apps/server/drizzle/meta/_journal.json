@@ -253,6 +253,13 @@
       "when": 1796493777127,
       "tag": "0035_member_joined",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1796513545242,
+      "tag": "0036_presence_choice",
+      "breakpoints": true
     }
   ]
 }

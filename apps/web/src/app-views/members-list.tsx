@@ -1,6 +1,7 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { MemberStatus, SidebarMember } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useStatuses } from "../presence/queries.ts";
 import { MemberRow } from "./member-row.tsx";
 import { ProfileCard } from "./profile-card.tsx";
 
@@ -8,10 +9,12 @@ type Group = { title: string; members: readonly SidebarMember[] };
 
 function MemberGroup({
   group,
+  statuses,
   workspaceId,
   onSelect,
 }: {
   group: Group;
+  statuses: Record<string, MemberStatus> | undefined;
   workspaceId: string | undefined;
   onSelect: (member: SidebarMember) => void;
 }) {
@@ -26,6 +29,7 @@ function MemberGroup({
           <MemberRow
             key={member.id}
             member={member}
+            status={statuses?.[member.id]}
             workspaceId={workspaceId}
             onSelect={onSelect}
           />
@@ -44,6 +48,7 @@ export function MembersList({
 }) {
   const [selected, setSelected] = useState<SidebarMember>();
   const { t } = useTranslation("rooms");
+  const statuses = useStatuses(workspaceId);
   const groups: readonly Group[] = [
     {
       title: t("membersList.humans"),
@@ -66,6 +71,7 @@ export function MembersList({
           <MemberGroup
             key={group.title}
             group={group}
+            statuses={statuses}
             workspaceId={workspaceId}
             onSelect={setSelected}
           />
@@ -74,6 +80,7 @@ export function MembersList({
       {selected === undefined ? null : (
         <ProfileCard
           member={selected}
+          status={statuses?.[selected.id]}
           {...(workspaceId === undefined ? {} : { workspaceId })}
           onClose={() => setSelected(undefined)}
         />

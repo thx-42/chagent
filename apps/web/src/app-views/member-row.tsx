@@ -1,14 +1,16 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { MemberStatus, SidebarMember } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { type MenuEntry, RightClickMenu } from "./menu.tsx";
 
 type Props = {
   member: SidebarMember;
+  status: MemberStatus | undefined;
   workspaceId: string | undefined;
   onSelect: (member: SidebarMember) => void;
 };
@@ -16,8 +18,14 @@ type Props = {
 const rowClass =
   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
-function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
+function RowButton({
+  member,
+  status,
+  onSelect,
+  ...props
+}: Omit<Props, "workspaceId">) {
   const { t } = useTranslation("rooms");
+  const label = useStatusLabel();
   return (
     <button
       type="button"
@@ -25,9 +33,14 @@ function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
       onClick={() => onSelect(member)}
       className={rowClass}
     >
-      <MemberAvatar member={member} size={28} />
-      <span className="min-w-0 flex-1 truncate text-sm">
-        {member.displayName}
+      <WithStatus status={status}>
+        <MemberAvatar member={member} size={32} />
+      </WithStatus>
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="truncate text-sm">{member.displayName}</span>
+        {status === undefined ? null : (
+          <span className="truncate text-xs text-muted">{label(status)}</span>
+        )}
       </span>
       {member.kind === "agent" ? (
         <Badge variant="agent">{t("badge.agent")}</Badge>
@@ -39,7 +52,7 @@ function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
 /** An agent's row: a right click reaches it without opening its profile. */
 function AgentRow(props: Props & { agentId: string }) {
   const { t } = useTranslation("rooms");
-  const { member, agentId, workspaceId, onSelect } = props;
+  const { member, status, agentId, workspaceId, onSelect } = props;
   const computer = useComputer(agentId).data;
   const navigate = useNavigate();
   const { error, sendDm } = useDmSender(workspaceId, () => undefined);
@@ -61,7 +74,7 @@ function AgentRow(props: Props & { agentId: string }) {
     <li>
       <RightClickMenu entries={entries}>
         <div>
-          <RowButton member={member} onSelect={onSelect} />
+          <RowButton member={member} status={status} onSelect={onSelect} />
         </div>
       </RightClickMenu>
       {error === undefined ? null : (
@@ -78,7 +91,11 @@ export function MemberRow(props: Props) {
   if (agentId !== undefined) return <AgentRow {...props} agentId={agentId} />;
   return (
     <li>
-      <RowButton member={props.member} onSelect={props.onSelect} />
+      <RowButton
+        member={props.member}
+        status={props.status}
+        onSelect={props.onSelect}
+      />
     </li>
   );
 }

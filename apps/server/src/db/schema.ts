@@ -21,6 +21,7 @@ export {
   verification,
 } from "./auth-schema.ts";
 export { cliSession } from "./cli-schema.ts";
+export { presenceChoice } from "./presence-schema.ts";
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();

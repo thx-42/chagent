@@ -53,5 +53,21 @@
       "agentTalks": "conversations between agents",
       "org": "hierarchy team"
     }
+  },
+  "status": {
+    "change": "Change my status",
+    "online": "Online",
+    "idle": "Idle",
+    "dnd": "Do not disturb",
+    "offline": "Offline",
+    "working": "Working",
+    "computing": "Computing",
+    "waiting": "Waiting",
+    "choice": {
+      "online": "Online",
+      "idle": "Idle",
+      "dnd": "Do not disturb (silences notifications)",
+      "invisible": "Invisible"
+    }
   }
 }

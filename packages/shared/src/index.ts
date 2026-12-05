@@ -16,6 +16,7 @@ export * from "./library.ts";
 export * from "./locale.ts";
 export * from "./mcp.ts";
 export * from "./mcp-api.ts";
+export * from "./presence.ts";
 export * from "./provider.ts";
 export * from "./push.ts";
 export * from "./room.ts";

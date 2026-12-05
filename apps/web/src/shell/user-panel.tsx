@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { useMyPresence } from "../presence/queries.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { StatusMenu } from "../presence/status-menu.tsx";
 
 function GearIcon() {
   return (
@@ -28,6 +31,8 @@ function GearIcon() {
 export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
   const { t } = useTranslation("shell");
   const profile = useMe().data?.user;
+  const { mine, choose } = useMyPresence();
+  const label = useStatusLabel();
   if (profile === undefined) return null;
   const member = {
     id: profile.id,
@@ -39,18 +44,28 @@ export function UserPanel({ createMenu }: { createMenu?: ReactNode }) {
   };
   return (
     <div className="flex items-center gap-1 border-t border-line bg-surface px-2 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3">
+      <StatusMenu current={mine?.choice} onChoose={choose.mutate}>
+        <WithStatus status={mine?.status}>
+          <MemberAvatar member={member} size={32} />
+        </WithStatus>
+      </StatusMenu>
       <Link
         to="/settings"
         search={{ section: "profile" }}
         title={t("user.editProfile")}
         className="flex min-w-0 flex-1 items-center gap-2 rounded-sm p-1 hover:bg-sunken"
       >
-        <MemberAvatar member={member} size={32} />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm font-semibold">
             {profile.displayName}
           </span>
-          <span className="truncate text-xs text-muted">@{profile.handle}</span>
+          <span className="truncate text-xs text-muted">
+            {mine === undefined
+              ? `@${profile.handle}`
+              : mine.choice === "invisible"
+                ? t("status.choice.invisible")
+                : label(mine.status)}
+          </span>
         </span>
       </Link>
       {createMenu}

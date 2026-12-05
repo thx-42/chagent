@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { pushSubscription } from "../db/schema.ts";
+import { choiceOf } from "../presence/presence.ts";
 
 export type PushNotice = {
   title: string;
@@ -87,6 +88,8 @@ export function createPusher(deps: {
   return {
     /** Sends to every subscription of the user; a gone one is deleted. */
     async notifyUser(userId: string, notice: PushNotice): Promise<void> {
+      // "Do not disturb" silences every notification.
+      if (choiceOf(deps.db, userId) === "dnd") return;
       try {
         const rows = deps.db
           .select()

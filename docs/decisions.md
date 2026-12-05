@@ -1271,3 +1271,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   aucun coché : plus d'ordinateur, ni terminal, ni navigateur, ni écran.
 - La file d'attente ne donne à un agent qu'un ordinateur de sa liste ; en retirer un le lui
   reprend aussitôt. L'écran « d'un agent » ne montre jamais un ordinateur hors de sa liste.
+
+## D-108 · La présence vit en mémoire, seul le choix du statut est stocké (2026-12-06, tranche 9)
+
+- Une page ouverte se signale toutes les 30 s en disant si l'humain y a touché ; sans signal
+  depuis 150 s (un onglet en arrière-plan ralentit ses minuteries), il est « Hors ligne » ;
+  sans geste depuis 10 minutes, « Inactif ». Rien de cela n'est écrit en base.
+- Le statut choisi (`presence_choice`) est stocké ; « Ne pas déranger » arrête toute
+  notification push, même page fermée.
+- Le statut d'un agent n'est jamais stocké : déduit, dans cet ordre, de son fournisseur absent
+  (Hors ligne), d'une demande en attente ou d'une file d'ordinateur (Waiting), d'un ordinateur
+  tenu (Computing), d'un tour en cours (Working).
+- Le front le relit toutes les 5 s plutôt que par un flux : c'est assez frais pour l'usage.

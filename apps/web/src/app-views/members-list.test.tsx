@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { agentAppearanceSchema } from "@chagent/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MembersList } from "./members-list.tsx";
@@ -16,8 +17,22 @@ const members: SidebarMember[] = [
   },
 ];
 
+function List({
+  members,
+  client = new QueryClient(),
+}: {
+  members: SidebarMember[];
+  client?: QueryClient;
+}) {
+  return (
+    <QueryClientProvider client={client}>
+      <MembersList members={members} workspaceId="w1" />
+    </QueryClientProvider>
+  );
+}
+
 test("groups humans before agents and marks agents", () => {
-  const html = renderToStaticMarkup(<MembersList members={members} />);
+  const html = renderToStaticMarkup(<List members={members} />);
   expect(html.indexOf("Humains")).toBeLessThan(html.indexOf("Teo"));
   expect(html.indexOf("Teo")).toBeLessThan(html.indexOf("Agents"));
   expect(html.indexOf("Agents")).toBeLessThan(html.indexOf("Mimi"));
@@ -26,6 +41,16 @@ test("groups humans before agents and marks agents", () => {
 });
 
 test("says when there is no member", () => {
-  const html = renderToStaticMarkup(<MembersList members={[]} />);
+  const html = renderToStaticMarkup(<List members={[]} />);
   expect(html).toContain("Aucun membre");
+});
+
+test("shows each status under the name, with its dot on the photo", () => {
+  const client = new QueryClient();
+  client.setQueryData(["presence", "statuses", "w1"], {
+    statuses: { h1: "dnd", a1: "computing" },
+  });
+  const html = renderToStaticMarkup(<List members={members} client={client} />);
+  expect(html).toContain('data-status="dnd"');
+  expect(html.indexOf("Mimi")).toBeLessThan(html.indexOf("Computing"));
 });

@@ -9,6 +9,7 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { usePresenceBeat } from "../presence/queries.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
@@ -81,6 +82,7 @@ export function AppLayout() {
     select: (state) => state.location.pathname,
   });
   const me = useMe();
+  usePresenceBeat();
   const href = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
     if (pathname !== "/settings") rememberPage(href);

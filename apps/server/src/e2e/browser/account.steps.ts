@@ -22,7 +22,7 @@ import { type World, watch } from "./world.ts";
 export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
   // As on Discord: oneself at the bottom left opens the profile settings.
-  await page.getByRole("link", { name: /@teo/ }).click();
+  await page.getByTitle("Modifier mon profil").click();
   await page.waitForURL(/\/settings\?section=profile/);
   await page.locator("#profile-name").fill("Théo");
   await page.locator("#profile-handle").fill("theo");
@@ -37,8 +37,8 @@ export async function editsTheProfile(world: World): Promise<void> {
   await saveChanges(page);
   await shot(page, "09-profile");
   await closeSettings(page);
-  await page.getByRole("link", { name: /@theo/ }).waitFor();
-  await page.getByRole("link", { name: /@theo/ }).click();
+  const oneself = page.getByTitle("Modifier mon profil");
+  await oneself.filter({ hasText: "Théo" }).click();
   const picture = page.getByRole("img", { name: "Avatar de Théo" });
   await picture.waitFor();
   const before = await picture.getAttribute("src");

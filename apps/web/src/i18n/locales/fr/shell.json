@@ -53,5 +53,21 @@
       "agentTalks": "conversations entre agents",
       "org": "hiérarchie équipe"
     }
+  },
+  "status": {
+    "change": "Changer mon statut",
+    "online": "En ligne",
+    "idle": "Inactif",
+    "dnd": "Ne pas déranger",
+    "offline": "Hors ligne",
+    "working": "Working",
+    "computing": "Computing",
+    "waiting": "Waiting",
+    "choice": {
+      "online": "En ligne",
+      "idle": "Inactif",
+      "dnd": "Ne pas déranger (coupe les notifications)",
+      "invisible": "Invisible"
+    }
   }
 }
