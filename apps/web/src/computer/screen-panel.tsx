@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import {
@@ -12,11 +12,7 @@ import {
 
 import { Screen } from "./screen.tsx";
 
-type Common = {
-  onClose: () => void;
-  /** Its size and edges where it is placed: beside the messages by default. */
-  className?: string;
-};
+type Common = { onClose: () => void };
 
 type AgentPanel = Common & { agentId: string; agentName: string };
 type ComputerPanel = Common & {
@@ -33,7 +29,6 @@ function ScreenPanelView({
   url,
   onTake,
   onClose,
-  className = "md:w-[520px] md:border-l",
 }: {
   title: string;
   hint: string;
@@ -42,14 +37,28 @@ function ScreenPanelView({
   url: string;
   onTake: () => void;
   onClose: () => void;
-  className?: string;
 }) {
   const { t } = useTranslation("computer");
   const frame = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (dialog.current?.open === false) dialog.current.showModal();
+  }, []);
   return (
-    <aside
+    <dialog
+      ref={dialog}
       aria-label={t("panel.screenLabel")}
-      className={`flex min-h-0 flex-none flex-col border-line bg-bg ${className}`}
+      // While the human holds the computer, Escape belongs to it.
+      onCancel={(event) => {
+        event.stopPropagation();
+        if (held) event.preventDefault();
+      }}
+      // A card may hold this dialog: closing it must not close the card.
+      onClose={(event) => {
+        event.stopPropagation();
+        onClose();
+      }}
+      className="m-auto h-[92dvh] max-h-none w-[94vw] max-w-none flex-col rounded-md border border-line bg-bg p-0 text-ink shadow-soft backdrop:bg-black/60 open:flex max-md:h-dvh max-md:w-screen max-md:rounded-none"
     >
       <header
         className={`flex flex-wrap items-center gap-2 border-b px-3 py-2 ${held ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
@@ -84,20 +93,15 @@ function ScreenPanelView({
           ×
         </Button>
       </header>
-      <div ref={frame} className="m-3 aspect-[16/10] border border-ink">
+      <div ref={frame} className="m-3 flex min-h-0 flex-1 border border-ink">
         <Screen url={url} control={held} className="h-full w-full" />
       </div>
-    </aside>
+    </dialog>
   );
 }
 
-/** The agent's screen beside the conversation, with the take-over controls. */
-function AgentScreenPanel({
-  agentId,
-  agentName,
-  onClose,
-  className,
-}: AgentPanel) {
+/** The agent's screen over most of the page, with the take-over controls. */
+function AgentScreenPanel({ agentId, agentName, onClose }: AgentPanel) {
   const { t } = useTranslation("computer");
   const status = useComputer(agentId).data;
   const control = useComputerControl(agentId);
@@ -119,7 +123,6 @@ function AgentScreenPanel({
       url={screenUrl(agentId)}
       onTake={() => control.mutate({ action: held ? "give" : "take" })}
       onClose={onClose}
-      {...(className === undefined ? {} : { className })}
     />
   );
 }
@@ -130,7 +133,6 @@ function ComputerScreenPanel({
   computerName,
   workspaceId,
   onClose,
-  className,
 }: ComputerPanel) {
   const { t } = useTranslation("computer");
   const computer = useWorkspaceComputers(workspaceId).data?.computers.find(
@@ -157,7 +159,6 @@ function ComputerScreenPanel({
         control.mutate({ computerId, action: held ? "give" : "take" })
       }
       onClose={onClose}
-      {...(className === undefined ? {} : { className })}
     />
   );
 }

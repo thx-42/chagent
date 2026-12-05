@@ -142,7 +142,6 @@ function WorkspaceComputers({
           computerName={screenName}
           workspaceId={workspaceId}
           onClose={() => setScreen(undefined)}
-          className="w-full border border-line"
         />
       ) : null}
     </section>
