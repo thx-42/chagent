@@ -833,3 +833,27 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Ordinateur seulement : sur téléphone, ni onglets ni raccourci (écran de recherche à décider).
 - Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
   ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).
+
+## D-081 · Proactivité : workflows, planificateur, quarantaine (2026-12-05, tranche 5)
+
+- **Contexte** : un agent doit agir sans message : à heure fixe, à intervalle, quand il l'a
+  prévu, ou sur un événement extérieur (mail, webhook). Le contenu extérieur peut contenir des
+  instructions malveillantes (injection de prompt).
+- **Décision** : un seul concept d'automatisation, le **workflow** (déclencheur horaire, mail ou
+  webhook ; condition en langue naturelle ; agent et consigne). Le **heartbeat** est un champ de
+  la zone de pouvoir de l'agent ; un **rappel** est prévu par l'agent (`schedule_wakeup`, par
+  `authorize()`, 20 au plus). Une routine proposée par un agent demande toujours l'accord.
+- **Planification** : table `schedule` et une boucle du serveur toutes les 15 s (pas de file
+  externe : un seul processus, SQLite). `croner` 11.0.1 (MIT) calcule les échéances dans le
+  fuseau du workspace. Manquée de moins d'une heure : lancée au redémarrage, sinon notée.
+- **Quarantaine** (motif « double modèle ») : le contenu extérieur est lu par le modèle de
+  l'agent **sans outils**, en sortie structurée validée par zod (titre, résumé, condition,
+  champs). L'agent ne voit jamais le texte brut ; la sortie lui arrive balisée comme donnée
+  externe. Une injection peut au pire fausser un résumé, pas déclencher une action.
+- **Mails** : `imapflow` 2.12.2 (MIT) en relève, `BODY.PEEK`, `UIDVALIDITY` + dernier UID ;
+  `mailparser` 3.15.2 (MIT). Gmail par mot de passe d'application, au coffre. Relève plutôt
+  qu'IDLE : une connexion de moins à garder, et la fréquence choisie suffit.
+- **Webhooks** : `POST /hooks/<id>`, secret porteur au coffre comparé en temps constant
+  (`crypto.timingSafeEqual`), 256 Ko au plus.
+- **Raison** : peu de pièces nouvelles, tout passe par les runs, `authorize()` et le journal
+  existants ; la quarantaine coupe le chemin entre un texte extérieur et les outils de l'agent.
