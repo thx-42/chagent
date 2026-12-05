@@ -115,6 +115,7 @@ const labels: SearchLabels = {
     providers: "Fournisseurs",
     skills: "Compétences",
     mcp: "MCP",
+    sensors: "Capteurs",
   },
   agentTabs: {
     profile: "Profil",

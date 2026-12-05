@@ -55,7 +55,8 @@
     "chat": "Mon chat",
     "providers": "Fournisseurs",
     "skills": "Skills",
-    "mcp": "MCP"
+    "mcp": "MCP",
+    "sensors": "Capteurs"
   },
   "groups": {
     "account": "Mon compte",
@@ -248,5 +249,39 @@
     "titleNamed": "Skills · {{name}}",
     "new": "+ Nouvelle skill",
     "empty": "Aucune skill. Une skill apprend une façon de faire à tous les agents du workspace ; on l’impose dans un message avec $nom."
+  },
+  "sensors": {
+    "title": "Capteurs",
+    "titleIn": "Capteurs de {{name}}",
+    "intro": "Ce qui déclenche les workflows : une boîte mail relevée toutes les 5 minutes, ton calendrier, une adresse webhook. Les mots de passe vont au coffre ; aucun agent ne les voit.",
+    "empty": "Aucun capteur pour l’instant.",
+    "new": "Ajouter un capteur",
+    "kind": "Type",
+    "kinds": {
+      "imap": "Boîte mail (IMAP)",
+      "caldav": "Calendrier (CalDAV)",
+      "webhook": "Webhook"
+    },
+    "name": "Nom",
+    "host": "Serveur IMAP",
+    "url": "Adresse CalDAV",
+    "calendar": "Nom du calendrier (vide : tous)",
+    "user": "Identifiant",
+    "password": "Mot de passe",
+    "passwordHint": {
+      "imap": "Pour Gmail : un mot de passe d’application (Compte Google › Sécurité).",
+      "caldav": "Pour Google Agenda : un mot de passe d’application."
+    },
+    "add": "Ajouter",
+    "test": "Tester",
+    "remove": "Supprimer",
+    "checked": "Relevé le {{at}}",
+    "never": "Pas encore relevé",
+    "failed": "Dernier relevé en échec ({{code}}). Vérifiez l’adresse et le mot de passe, puis « Tester ».",
+    "messages_one": "Connexion réussie : {{count}} message dans la boîte.",
+    "messages_other": "Connexion réussie : {{count}} messages dans la boîte.",
+    "calendars": "Connexion réussie : {{names}}.",
+    "hookUrl": "Adresse : {{url}}",
+    "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
   }
 }

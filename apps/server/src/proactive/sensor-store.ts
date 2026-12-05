@@ -39,10 +39,8 @@ function storedSecret(
   kind: SaveSensor["config"]["kind"],
 ): string | undefined {
   if (!existing) return undefined;
-  if (kind === "imap") {
-    return existing.config.kind === "imap"
-      ? existing.config.password
-      : undefined;
+  if (kind === "imap" || kind === "caldav") {
+    return existing.config.kind === kind ? existing.config.password : undefined;
   }
   return existing.config.kind === "webhook"
     ? existing.config.secret
@@ -51,7 +49,7 @@ function storedSecret(
 
 function withSecret(config: SaveSensor["config"], ref: string): SensorConfig {
   return sensorConfigSchema.parse(
-    config.kind === "imap"
+    config.kind === "imap" || config.kind === "caldav"
       ? { ...config, password: ref }
       : { ...config, secret: ref },
   );
@@ -131,7 +129,7 @@ export function saveSensor(
   const kept = storedSecret(existing, data.config.kind);
   let ref: string;
   let hookSecret: string | undefined;
-  if (data.config.kind === "imap") {
+  if (data.config.kind === "imap" || data.config.kind === "caldav") {
     const password = data.config.password;
     if (password !== undefined) {
       ref = vault.set(input.workspaceId, name, password);

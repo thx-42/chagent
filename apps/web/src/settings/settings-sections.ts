@@ -10,6 +10,7 @@ export const settingsSections = [
   { id: "providers", group: "workspace" },
   { id: "skills", group: "workspace" },
   { id: "mcp", group: "workspace" },
+  { id: "sensors", group: "workspace" },
 ] as const;
 
 export type SettingsSection = (typeof settingsSections)[number]["id"];
@@ -32,13 +33,14 @@ export const meSearchSchema = z.object({
 /** Which page a section lives on: account, cat, providers, skills or MCP. */
 export function settingsPage(
   search: unknown,
-): "account" | "chat" | "providers" | "skills" | "mcp" {
+): "account" | "chat" | "providers" | "skills" | "mcp" | "sensors" {
   const section = meSearchSchema.parse(search ?? {}).section ?? "profile";
   if (
     section === "chat" ||
     section === "providers" ||
     section === "skills" ||
-    section === "mcp"
+    section === "mcp" ||
+    section === "sensors"
   ) {
     return section;
   }

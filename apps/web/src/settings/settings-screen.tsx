@@ -8,6 +8,7 @@ import { CatPage } from "./cat-page.tsx";
 import { McpPage } from "./mcp/mcp-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
+import { SensorsPage } from "./sensors-page.tsx";
 import { type SettingsSection, settingsSections } from "./settings-sections.ts";
 import { SkillsPage } from "./skills-page.tsx";
 
@@ -108,6 +109,8 @@ export function SettingsScreen() {
             <SkillsPage />
           ) : section === "mcp" ? (
             <McpPage />
+          ) : section === "sensors" ? (
+            <SensorsPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

@@ -13,6 +13,11 @@ const imapSensorInputSchema = imapSensorConfigSchema
   .omit({ password: true })
   .extend({ password: inputSecret.optional() });
 
+/** A CalDAV calendar as a human saves it: same rule as IMAP. */
+const caldavSensorInputSchema = caldavSensorConfigSchema
+  .omit({ password: true })
+  .extend({ password: inputSecret.optional() });
+
 /** A webhook as a human saves it: without a secret, one is generated. */
 const webhookSensorInputSchema = webhookSensorConfigSchema
   .omit({ secret: true })
@@ -23,6 +28,7 @@ export const saveSensorSchema = z.strictObject({
   name: z.string().trim().min(1).max(80),
   config: z.discriminatedUnion("kind", [
     imapSensorInputSchema,
+    caldavSensorInputSchema,
     webhookSensorInputSchema,
   ]),
 });

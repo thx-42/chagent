@@ -55,7 +55,8 @@
     "chat": "My cat",
     "providers": "Providers",
     "skills": "Skills",
-    "mcp": "MCP"
+    "mcp": "MCP",
+    "sensors": "Sensors"
   },
   "groups": {
     "account": "My account",
@@ -247,5 +248,39 @@
     "titleNamed": "Skills · {{name}}",
     "new": "+ New skill",
     "empty": "No skills yet. A skill teaches every agent in the workspace one way of doing things; you invoke it in a message with $name."
+  },
+  "sensors": {
+    "title": "Sensors",
+    "titleIn": "Sensors of {{name}}",
+    "intro": "What starts workflows: a mailbox checked every 5 minutes, your calendar, a webhook address. Passwords go to the vault; no agent sees them.",
+    "empty": "No sensor yet.",
+    "new": "Add a sensor",
+    "kind": "Type",
+    "kinds": {
+      "imap": "Mailbox (IMAP)",
+      "caldav": "Calendar (CalDAV)",
+      "webhook": "Webhook"
+    },
+    "name": "Name",
+    "host": "IMAP server",
+    "url": "CalDAV address",
+    "calendar": "Calendar name (empty: all)",
+    "user": "Username",
+    "password": "Password",
+    "passwordHint": {
+      "imap": "For Gmail: an app password (Google Account › Security).",
+      "caldav": "For Google Calendar: an app password."
+    },
+    "add": "Add",
+    "test": "Test",
+    "remove": "Delete",
+    "checked": "Checked on {{at}}",
+    "never": "Not checked yet",
+    "failed": "Last check failed ({{code}}). Check the address and password, then « Test ».",
+    "messages_one": "Connected: {{count}} message in the mailbox.",
+    "messages_other": "Connected: {{count}} messages in the mailbox.",
+    "calendars": "Connected: {{names}}.",
+    "hookUrl": "Address: {{url}}",
+    "hookOnce": "Copy it now: the secret will not be shown again."
   }
 }
