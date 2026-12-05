@@ -862,6 +862,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `web-push`, plus répandu, est en MPL-2.0, hors de nos licences.
 - **Raison** : peu de pièces nouvelles, tout passe par les runs, `authorize()` et le journal
   existants ; la quarantaine coupe le chemin entre un texte extérieur et les outils.
+- **Workflows faits par un agent** (demande de Teo) : l'agent écrit le graphe entier en un
+  outil (`draft_workflow`) plutôt que nœud par nœud : moins d'appels, et le schéma zod rejette
+  tout graphe incohérent avec un message qui dit quoi corriger. Positions calculées par
+  `@dagrejs/dagre` 3.1.4 (MIT) quand l'agent n'en donne pas. Un brouillon ne s'exécute pas ;
+  « Accepter » est un clic humain, comme pour un serveur MCP proposé (D-077) : un workflow
+  coûte des appels et lance des scripts.
 
 ## D-082 · Organigramme : hiérarchie, conscience des autres, messages entre agents (2026-12-05, tranche 5)
 
