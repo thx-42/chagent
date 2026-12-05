@@ -883,3 +883,30 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Chef** : `create_agent`, `update_agent`, `delete_agent` sur ses subordonnés, par
   `authorize()` : pouvoir inclus dans le sien, jamais sa zone ni celle de son chef ; l'ancien
   `.md` est gardé pour « Annuler ».
+
+## D-083 · Exécution des nœuds d'un workflow (2026-12-05, tranche 5)
+
+- **Nœud agent** : un run ordinaire de l'agent (ses outils, `authorize()`, son journal), dans un
+  **fil caché** (`thread.workflow_run_id`) de sa conversation privée avec l'humain qui a
+  enregistré le workflow. Ce fil n'apparaît pas dans la barre latérale ; il s'ouvrira depuis
+  « Exécutions ». L'entrée et la consigne y sont un message caché ; la réponse devient
+  `{{ nœud.reply }}`. `NOTHING` (avec « Peut ne rien envoyer ») arrête la branche en silence.
+- **Pas d'attente dans un workflow** : un agent réglé sur « demander d'abord », ou qui pose une
+  question pendant un nœud, fait échouer le nœud avec ce qu'il faut changer. Un workflow tourne
+  sans personne devant l'écran ; une attente le bloquerait sans fin.
+- **Script et lecture** : dans l'ordinateur de l'agent nommé, par `authorize()`
+  (`computer.exec`, `computer.read`). Un code de sortie non nul est un résultat, pas une erreur.
+- **HTTP** : les `{{vault:…}}` sont résolus à l'appel seulement ; la réponse est masquée par le
+  registre des secrets avant d'aller plus loin ; on s'annonce `user-agent: chagent`.
+- **Champs laissés** par chaque type de nœud (`workflow-outputs.ts`) : une référence vers un
+  champ inconnu est refusée dès l'enregistrement.
+
+## D-084 · Migrations : ne jamais recréer une table référencée (2026-12-05, tranche 5)
+
+- **Constat** : drizzle applique les migrations dans une transaction, où
+  `PRAGMA foreign_keys=OFF` est sans effet. Une migration générée qui recrée une table
+  (`__new_…`, `DROP TABLE`) déclenche donc les `ON DELETE CASCADE` des tables qui la
+  référencent. Vérifié : changer le `CHECK` de `channel` effaçait **tous** les fils.
+- **Règle** : une migration qui recrée une table référencée par une clé étrangère est refusée ;
+  on ajoute une colonne (`ALTER TABLE … ADD`) ou une table à la place. Relire chaque `.sql`
+  généré avant de le commiter.
