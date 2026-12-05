@@ -108,7 +108,19 @@
       "guide": "Short Markdown steps to get the requested values, with direct links"
     },
     "bashDescription": "What the command does, in a few words, shown to the human in its place",
-    "findToolsServers": "You already have access to: {{servers}}. Do not propose adding them."
+    "findToolsServers": "You already have access to: {{servers}}. Do not propose adding them.",
+    "offset": "First line to read, starting at 1",
+    "limit": "Number of lines to read",
+    "oldText": "Exact passage to replace, spaces included",
+    "line": "Line, starting at 1; with the column, required for definition, references and hover",
+    "editFile": "Replaces an exact passage of a text file. The passage must appear only once, unless replaceAll is set.",
+    "python": "Runs Python 3 code on your computer, in a fresh interpreter at each call. Returns what the code prints and the exit code.",
+    "lsp": "Asks a language server (TypeScript, JavaScript, Python): errors (diagnostics), definition, references, hover, symbols of a file.",
+    "lineRange": "(Lines {{first}} to {{last}} of {{total}}.)",
+    "editUnreadable": "{{path}} is too large or not text: change it another way.",
+    "editMissing": "Passage not found in {{path}}. Read the file again and copy it exactly.",
+    "editAmbiguous": "The passage appears {{count}} times in {{path}}: add context, or use replaceAll.",
+    "edited": "{{path}} edited ({{count}} replacement(s))."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

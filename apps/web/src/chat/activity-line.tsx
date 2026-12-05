@@ -26,6 +26,12 @@ function phrase(doing: string | null): string {
       return i18n.t("chat:activity.readFile");
     case "write_file":
       return i18n.t("chat:activity.writeFile");
+    case "edit_file":
+      return i18n.t("chat:activity.editFile");
+    case "python":
+      return i18n.t("chat:activity.python");
+    case "lsp":
+      return i18n.t("chat:activity.lsp");
     case "use_skill":
     case "list_skills":
       return i18n.t("chat:activity.skill");

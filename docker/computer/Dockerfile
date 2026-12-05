@@ -42,6 +42,19 @@ ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 RUN npm install --global --no-fund --no-audit @playwright/mcp@0.0.86 \
  && npm cache clean --force
 
+# The language servers behind the agent's `lsp` tool, and the script that asks
+# them one question. Its tests run outside the image (docker/computer/lsp).
+RUN npm install --global --no-fund --no-audit \
+      typescript-language-server@5.3.0 typescript@5.9.3 pyright@1.1.414 \
+ && npm cache clean --force
+COPY lsp/package.json lsp/chagent-lsp.mjs /opt/chagent-lsp/
+COPY lsp/lib/ /opt/chagent-lsp/lib/
+RUN cd /opt/chagent-lsp \
+ && npm install --omit=dev --no-fund --no-audit --no-package-lock \
+ && npm cache clean --force \
+ && chmod 755 chagent-lsp.mjs \
+ && ln -s /opt/chagent-lsp/chagent-lsp.mjs /usr/local/bin/chagent-lsp
+
 # Unprivileged desktop user (no sudo) with a persistent home volume.
 # MCP servers run as `mcp`, whose home (its own volume) and processes the agent
 # cannot read: their secrets and the browser's sessions stay out of its reach.

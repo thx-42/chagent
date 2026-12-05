@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - docker/computer/lsp
 allowBuilds:
   esbuild: true
   lefthook: true

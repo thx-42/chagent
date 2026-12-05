@@ -20,6 +20,9 @@ export function ToolArguments({
   if (call.toolName === "bash") {
     return <pre className={block}>$ {call.summary}</pre>;
   }
+  if (call.toolName === "python") {
+    return <pre className={block}>{call.summary}</pre>;
+  }
   const entries = Object.entries(call.input ?? {});
   if (entries.length === 0) {
     return call.summary ? <pre className={block}>{call.summary}</pre> : null;

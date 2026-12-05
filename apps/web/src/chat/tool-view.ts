@@ -33,6 +33,16 @@ function ownName(call: Call): string {
       return i18n.t("chat:tool.readFile");
     case "write_file":
       return i18n.t("chat:tool.writeFile");
+    case "edit_file":
+      return i18n.t("chat:tool.editFile");
+    case "python": {
+      const told = call.input?.description;
+      return typeof told === "string" && told !== ""
+        ? told
+        : i18n.t("chat:tool.python");
+    }
+    case "lsp":
+      return i18n.t("chat:tool.lsp");
     case "use_skill":
       return i18n.t("chat:tool.skill", { name: humanize(call.summary) });
     case "list_skills":

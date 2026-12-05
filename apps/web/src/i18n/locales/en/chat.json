@@ -88,7 +88,10 @@
     "writeFile": "is writing a file",
     "skill": "is reading a skill",
     "findTools": "is searching for a tool",
-    "proposeMcp": "is preparing an access"
+    "proposeMcp": "is preparing an access",
+    "editFile": "is editing a file",
+    "python": "is running Python",
+    "lsp": "is analysing code"
   },
   "approval": {
     "label": "Approval request",
@@ -96,7 +99,10 @@
       "bash": "{{name}} asks to run a command",
       "read_file": "{{name}} asks to read a file",
       "write_file": "{{name}} asks to write a file",
-      "mcp": "{{name}} asks to use a tool"
+      "mcp": "{{name}} asks to use a tool",
+      "edit_file": "{{name}} asks to edit a file",
+      "python": "{{name}} asks to run Python",
+      "lsp": "{{name}} asks to analyse code"
     },
     "allow": "Allow",
     "always": "Switch to full access",
@@ -164,7 +170,10 @@
       "denied": {
         "label": "denied"
       }
-    }
+    },
+    "editFile": "File edit",
+    "python": "Python",
+    "lsp": "Code analysis"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."

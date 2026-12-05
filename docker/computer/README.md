@@ -16,6 +16,8 @@ visible à distance par VNC. L'image ne contient aucun code de chagent.
   procps, less, unzip et tini.
 - Node (`npx`) et `uv` (`uvx`) pour les serveurs MCP locaux, et Playwright MCP
   (`chagent-browser-mcp`, sur le Chromium de l'image et l'écran `:1`) ;
+- les serveurs de langage TypeScript et Python (pyright), interrogés par
+  `chagent-lsp` (`lsp/`) pour l'outil `lsp` de l'agent ;
 - l'utilisateur `mcp` (uid 1001), sous lequel le spawner lance les serveurs MCP :
   son dossier (`/home/mcp`, 0700, volume à part) et ses processus sont illisibles
   pour l'agent, qui ne voit donc ni leurs secrets ni le profil du navigateur.

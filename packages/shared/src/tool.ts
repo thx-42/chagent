@@ -1,7 +1,22 @@
 import { z } from "zod";
 
 /** The tools an agent with a computer can call. */
-export const computerToolNames = ["bash", "read_file", "write_file"] as const;
+export const computerToolNames = [
+  "bash",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "python",
+  "lsp",
+] as const;
+
+export const lspActions = [
+  "diagnostics",
+  "definition",
+  "references",
+  "hover",
+  "symbols",
+] as const;
 
 export type ComputerToolName = (typeof computerToolNames)[number];
 

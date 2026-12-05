@@ -108,7 +108,19 @@
       "guide": "Étapes courtes en Markdown pour obtenir les valeurs demandées, avec les liens directs"
     },
     "bashDescription": "Ce que fait la commande, en quelques mots, affiché à l’humain à sa place",
-    "findToolsServers": "Tu as déjà accès à : {{servers}}. Ne propose pas de les ajouter."
+    "findToolsServers": "Tu as déjà accès à : {{servers}}. Ne propose pas de les ajouter.",
+    "offset": "Première ligne à lire, à partir de 1",
+    "limit": "Nombre de lignes à lire",
+    "oldText": "Passage exact à remplacer, espaces compris",
+    "line": "Ligne, à partir de 1 ; avec la colonne, requise pour definition, references et hover",
+    "editFile": "Remplace un passage exact d’un fichier texte. Le passage doit y être une seule fois, sauf avec replaceAll.",
+    "python": "Exécute du code Python 3 sur ton ordinateur, dans un interpréteur neuf à chaque appel. Rend ce que le code affiche et le code de retour.",
+    "lsp": "Interroge un serveur de langage (TypeScript, JavaScript, Python) : erreurs (diagnostics), définition, références, survol, symboles d’un fichier.",
+    "lineRange": "(Lignes {{first}} à {{last}} sur {{total}}.)",
+    "editUnreadable": "{{path}} est trop gros ou n’est pas du texte : modifie-le autrement.",
+    "editMissing": "Passage introuvable dans {{path}}. Relis le fichier et recopie-le exactement.",
+    "editAmbiguous": "Le passage apparaît {{count}} fois dans {{path}} : ajoute du contexte, ou utilise replaceAll.",
+    "edited": "{{path}} modifié ({{count}} remplacement(s))."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
