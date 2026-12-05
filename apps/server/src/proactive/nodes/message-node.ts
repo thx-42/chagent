@@ -16,6 +16,7 @@ export type MessageNodeDeps = {
   db: Database;
   /** Tells the browsers of the workspace something changed. */
   notify: (workspaceId: string) => void;
+  onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
 };
 
 /** The main thread of the destination, opening the private one if needed. */
@@ -90,6 +91,7 @@ export async function runMessageNode(
     bodyMd: text,
   });
   deps.notify(run.workspaceId);
+  deps.onPosted?.(threadId, agent.id);
   return {
     status: "done",
     output: { message_id: posted.id, thread_id: threadId },

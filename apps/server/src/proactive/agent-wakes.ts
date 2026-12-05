@@ -32,6 +32,8 @@ export type WakeDeps = {
   };
   /** Tells the browsers of the workspace something changed. */
   notify: (workspaceId: string) => void;
+  /** An agent posted where a human reads it: a notification may follow. */
+  onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
 };
 
 type AgentRow = { memberId: string; agentId: string; filePath: string };
@@ -192,6 +194,7 @@ async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
     bodyMd: done.reply,
   });
   deps.notify(due.workspaceId);
+  deps.onPosted?.(work.mainId, row.memberId);
 }
 
 const wakeupPayload = z.object({

@@ -1,0 +1,132 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { agent, channel, member, message, thread } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { Job } from "../runs/execute.ts";
+import type { PushNotice } from "./pusher.ts";
+
+type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
+
+/** Where the thread is, and the human of a private conversation. */
+function placeOf(db: Database, threadId: string) {
+  return db
+    .select({
+      workspaceId: channel.workspaceId,
+      kind: channel.kind,
+      dmMember: channel.dmMemberId,
+      hidden: thread.hidden,
+      workflowRunId: thread.workflowRunId,
+    })
+    .from(thread)
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .where(eq(thread.id, threadId))
+    .get();
+}
+
+function userOf(db: Database, memberId: string | null): string | undefined {
+  if (!memberId) return undefined;
+  return (
+    db
+      .select({ userId: member.userId })
+      .from(member)
+      .where(eq(member.id, memberId))
+      .get()?.userId ?? undefined
+  );
+}
+
+/** The human who last wrote in the thread: the one an approval concerns. */
+function lastHuman(db: Database, threadId: string): string | undefined {
+  const rows = db
+    .select({ userId: member.userId })
+    .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
+    .where(eq(message.threadId, threadId))
+    .orderBy(desc(message.createdAt), desc(message.id))
+    .limit(50)
+    .all();
+  return rows.find((row) => row.userId !== null)?.userId ?? undefined;
+}
+
+function handleOf(db: Database, memberId: string): string {
+  return (
+    db
+      .select({ handle: agent.handle })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(eq(member.id, memberId))
+      .get()?.handle ?? ""
+  );
+}
+
+function lastText(
+  db: Database,
+  threadId: string,
+  authorMemberId: string,
+): string {
+  const row = db
+    .select({ body: message.bodyMd })
+    .from(message)
+    .where(
+      and(
+        eq(message.threadId, threadId),
+        eq(message.authorMemberId, authorMemberId),
+      ),
+    )
+    .orderBy(desc(message.createdAt), desc(message.id))
+    .get();
+  const text = (row?.body ?? "").replace(/\s+/g, " ").trim();
+  return text.length > 140 ? `${text.slice(0, 139)}…` : text;
+}
+
+/**
+ * Which notification an agent's words deserve (Teo: private messages and
+ * approval requests). Hidden threads stay silent: what matters there is
+ * posted again where a human reads it.
+ */
+export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
+  const { db, pusher } = deps;
+  function send(
+    userId: string | undefined,
+    threadId: string,
+    notice: Omit<PushNotice, "url">,
+  ) {
+    const place = placeOf(db, threadId);
+    if (!userId || !place) return;
+    const url = `/w/${place.workspaceId}/t/${threadId}`;
+    void pusher.notifyUser(userId, { ...notice, url });
+  }
+  /** A message an agent posted on its own, or as the end of its turn. */
+  function spoke(threadId: string, agentMemberId: string): void {
+    const place = placeOf(db, threadId);
+    if (!place || place.kind !== "dm" || place.hidden || place.workflowRunId)
+      return;
+    const locale = workspaceLocale(db, place.workspaceId);
+    send(userOf(db, place.dmMember), threadId, {
+      title: translate(locale, "runs:push.message", {
+        handle: handleOf(db, agentMemberId),
+      }),
+      body: lastText(db, threadId, agentMemberId),
+      tag: threadId,
+    });
+  }
+  return {
+    spoke,
+    onTurn(job: Job, status: "done" | "waiting"): void {
+      if (status === "done") {
+        spoke(job.threadId, job.agentMemberId);
+        return;
+      }
+      const place = placeOf(db, job.threadId);
+      if (!place || place.hidden || place.workflowRunId) return;
+      const locale = workspaceLocale(db, job.workspaceId);
+      send(lastHuman(db, job.threadId), job.threadId, {
+        title: translate(locale, "runs:push.waiting", {
+          handle: handleOf(db, job.agentMemberId),
+        }),
+        body: lastText(db, job.threadId, job.agentMemberId),
+        tag: `wait-${job.runId}`,
+      });
+    },
+  };
+}

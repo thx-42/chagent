@@ -273,5 +273,9 @@
       "yourBoss": "You report to @{{handle}}: tell them what goes beyond your mission.",
       "directLine": "When it is urgent, you may write directly to @{{handle}}."
     }
+  },
+  "push": {
+    "message": "@{{handle}} wrote to you",
+    "waiting": "@{{handle}} waits for your approval"
   }
 }

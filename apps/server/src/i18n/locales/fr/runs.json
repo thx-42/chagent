@@ -274,5 +274,9 @@
       "yourBoss": "Tu rends compte à @{{handle}} : signale-lui ce qui dépasse ta mission.",
       "directLine": "En cas d’urgence, tu peux écrire directement à @{{handle}}."
     }
+  },
+  "push": {
+    "message": "@{{handle}} vous a écrit",
+    "waiting": "@{{handle}} attend votre accord"
   }
 }

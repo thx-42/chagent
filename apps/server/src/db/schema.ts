@@ -289,6 +289,7 @@ export * from "./agent-change-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./proactive-schema.ts";
 export { provider } from "./provider-schema.ts";
+export * from "./push-schema.ts";
 export * from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";
 export * from "./workflow-schema.ts";

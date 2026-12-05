@@ -960,3 +960,18 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   l'heure dite, la note arrive comme message caché **dans le fil d'où vient la demande**, et
   l'agent y reprend la parole, visiblement (« Rappel : boire de l'eau »).
 - **Colonne ajoutée** `thread.hidden` (D-084), en plus de `workflow_run_id`.
+
+## D-088 · Notifications Web Push : quoi, à qui, comment (2026-12-05, tranche 5)
+
+- **Envoi** : `@block65/webcrypto-web-push` 2.0.0 (D-081) ; abonnements dans `push_subscription`
+  (un par navigateur, lié à l'utilisateur ; un point de terminaison disparu, 404 ou 410, est
+  oublié). Les journaux ne gardent que l'origine du service de push, jamais l'adresse complète
+  (elle vaut une autorisation).
+- **Clés VAPID** : générées au premier démarrage dans `<data>/vapid.json` (mode 600), et non au
+  coffre : le coffre est par workspace, ces clés sont celles de l'instance. Sujet VAPID :
+  l'origine du serveur (aucune adresse mail).
+- **Quand** (Teo : « messages privés et demandes d'approbation ») : la fin d'un tour d'agent dans
+  une conversation privée, un message posté par un agent de lui-même (heartbeat, nœud « Envoyer
+  un message » vers un privé), et un run qui attend l'accord ou la réponse d'un humain (au
+  dernier humain du fil). Les fils cachés (workflow, heartbeat) ne notifient pas : ce qui compte
+  y est reposté là où l'humain lit.

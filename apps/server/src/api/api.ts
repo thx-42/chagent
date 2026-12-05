@@ -1,3 +1,4 @@
+import type { VapidKeys } from "@block65/webcrypto-web-push";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import type { Auth } from "../auth/auth.ts";
@@ -22,6 +23,7 @@ import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
+import { pushRoutes } from "./push.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
@@ -44,6 +46,7 @@ export type ApiDeps = {
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
+  vapid: VapidKeys;
 };
 
 /** Everything under /api that needs a signed-in user. */
@@ -55,6 +58,7 @@ export function apiRoutes(deps: ApiDeps) {
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
     .route("/", profileRoutes(db, dataDir))
+    .route("/", pushRoutes(db, deps.vapid))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))

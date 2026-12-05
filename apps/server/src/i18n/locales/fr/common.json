@@ -24,7 +24,9 @@
     },
     "invalidEnv": "Configuration invalide. {{details}}",
     "envVariable": "Définissez {{name}} {{help}}.",
-    "keyFileUnreadable": "Le fichier de clé « {{path}} » est illisible. Restaurez-le depuis une sauvegarde."
+    "keyFileUnreadable": "Le fichier de clé « {{path}} » est illisible. Restaurez-le depuis une sauvegarde.",
+    "vapidFileUnreadable": "Le fichier de clés Web Push « {{path}} » est illisible. Restaurez-le depuis une sauvegarde, ou supprimez-le pour en générer un nouveau.",
+    "vapidKeyFailed": "Impossible de préparer les clés Web Push. Vérifiez que Node dispose de WebCrypto."
   },
   "env": {
     "CHAGENT_CODEX_COMMAND": "au format JSON, un tableau de chaînes (réservé aux tests ; laissez-la vide)",

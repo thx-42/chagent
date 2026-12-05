@@ -37,6 +37,7 @@ async function drive(
     const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
       execution.notify(job.workspaceId);
+      deps.onTurn?.(job, "waiting");
       return;
     }
     outcome = end;
@@ -57,6 +58,7 @@ async function drive(
   }
   finishRun(deps.db, job, outcome);
   execution.notify(job.workspaceId);
+  if (outcome.status === "done") deps.onTurn?.(job, "done");
 }
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {

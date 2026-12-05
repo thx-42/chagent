@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+/** The server's VAPID public key, given to the browser before subscribing. */
+export const pushKeySchema = z.object({
+  publicKey: z.string().min(1),
+});
+
+/** A browser's subscription, as `PushManager.subscribe()` returns it. */
+export const pushSubscriptionSchema = z.strictObject({
+  endpoint: z.url({ protocol: /^https$/ }),
+  keys: z.strictObject({
+    p256dh: z.string().min(1),
+    auth: z.string().min(1),
+  }),
+});
+
+/** The endpoint to forget when notifications are turned off. */
+export const pushUnsubscribeSchema = z.strictObject({
+  endpoint: z.url({ protocol: /^https$/ }),
+});
+
+export type PushKey = z.infer<typeof pushKeySchema>;
+export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
+export type PushUnsubscribe = z.infer<typeof pushUnsubscribeSchema>;

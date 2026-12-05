@@ -24,7 +24,9 @@
     },
     "invalidEnv": "Invalid configuration. {{details}}",
     "envVariable": "Set {{name}} {{help}}.",
-    "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup."
+    "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup.",
+    "vapidFileUnreadable": "The Web Push key file \"{{path}}\" cannot be read. Restore it from a backup, or delete it to generate a new one.",
+    "vapidKeyFailed": "The Web Push keys cannot be prepared. Check that Node provides WebCrypto."
   },
   "env": {
     "CHAGENT_CODEX_COMMAND": "as JSON, an array of strings (reserved for tests; leave it empty)",

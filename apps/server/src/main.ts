@@ -23,6 +23,9 @@ import {
 import { createScheduler } from "./proactive/scheduler.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
+import { createAgentNotices } from "./push/agent-notices.ts";
+import { createPusher } from "./push/pusher.ts";
+import { loadVapid } from "./push/vapid.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
@@ -54,6 +57,7 @@ try {
   });
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
+  const vapid = await loadVapid(dataDir, origin);
   const spawner =
     env.spawnerTokenFile === undefined
       ? undefined
@@ -80,7 +84,12 @@ try {
       openProcess: computerProcess(spawner.processes, spawner.link),
     },
   });
+  const notices = createAgentNotices({
+    db,
+    pusher: createPusher({ db, vapid, logger }),
+  });
   const runs = createRunService({
+    onTurn: notices.onTurn,
     db,
     vault,
     mcp,
@@ -101,8 +110,15 @@ try {
     computers: spawner?.computers.access,
     runs,
     logger,
+    onPosted: notices.spoke,
   });
-  const wakes = createWakes({ db, logger, runs, notify: runs.signals.notify });
+  const wakes = createWakes({
+    db,
+    logger,
+    runs,
+    notify: runs.signals.notify,
+    onPosted: notices.spoke,
+  });
   syncHeartbeats(db, logger, new Date());
   createScheduler({
     db,
@@ -152,6 +168,7 @@ try {
           mcp,
           computers: spawner?.computers,
           codex,
+          vapid,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

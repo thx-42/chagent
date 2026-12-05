@@ -18,6 +18,7 @@ import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
+import { loadVapid } from "../push/vapid.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
@@ -77,6 +78,7 @@ export async function createSignedInApp({
 } = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
+  const vapid = await loadVapid(dataDir, testOrigin);
   const { db } = database;
   const setup = createSetup(db);
   const auth = createAuth({
@@ -119,6 +121,7 @@ export async function createSignedInApp({
       mcp,
       claude,
       codex,
+      vapid,
     },
   });
   const browser = await signIn(app, issueToken(db, "setup"));

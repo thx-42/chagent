@@ -17,7 +17,11 @@ export type HandlerDeps = Pick<
   | "dataDir"
   | "codex"
   | "computers"
-> & { runs: Pick<RunService, "work" | "cancel" | "signals"> };
+> & {
+  runs: Pick<RunService, "work" | "cancel" | "signals">;
+  /** An agent posted where a human reads it: a notification may follow. */
+  onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
+};
 
 /** What runs each kind of node; triggers have none, they fired already. */
 export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
@@ -36,6 +40,10 @@ export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
     if: runIfRule,
     agent: (run) => runAgentNode({ db, runs }, run),
     quarantine: (run) => runQuarantineNode(deps, run),
-    message: (run) => runMessageNode({ db, notify: runs.signals.notify }, run),
+    message: (run) =>
+      runMessageNode(
+        { db, notify: runs.signals.notify, onPosted: deps.onPosted },
+        run,
+      ),
   };
 }
