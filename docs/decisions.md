@@ -877,9 +877,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   (humain joignable en urgence) et `manage_reports` (avec approbation requise pour créer,
   modifier, supprimer). La liste des agents du workspace (nom, handle, description,
   responsable) entre dans le prompt système de chacun.
-- **Messages** : outil `message_agent` ; le message part dans le fil privé des deux agents et
-  lance un run du destinataire ; sa réponse réveille l'expéditeur. Au plus 10 échanges d'affilée
-  sans humain, contre les boucles.
+- **Messages** : outil `message_agent` ; le message part dans le fil privé des deux agents (un
+  canal `dm` dont les deux membres sont des agents) et lance un run du destinataire ; l'outil
+  **attend** ce run et rend sa réponse à l'expéditeur, dans le même run (plus simple et plus sûr
+  qu'un réveil). Au plus 10 messages d'affilée sans humain dans ce fil. Pas d'interblocage : si
+  le fil du destinataire est déjà occupé (il est en train de répondre à l'expéditeur), l'outil
+  refuse et lui dit de répondre dans son message. Si le destinataire attend une approbation,
+  l'expéditeur l'apprend et continue.
 - **Chef** : `create_agent`, `update_agent`, `delete_agent` sur ses subordonnés, par
   `authorize()` : pouvoir inclus dans le sien, jamais sa zone ni celle de son chef ; l'ancien
   `.md` est gardé pour « Annuler ».
