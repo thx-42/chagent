@@ -54,10 +54,13 @@ function deltaChunk(content: string): string {
   });
 }
 
+let toolCalls = 0;
+
 function toolChunk(tool: { name: string; input: unknown }): string {
   const call = {
     index: 0,
-    id: "call-e2e",
+    // Unique, as a real provider's: a repeated id reads as a resumed call.
+    id: `call-e2e-${++toolCalls}`,
     type: "function",
     function: { name: tool.name, arguments: JSON.stringify(tool.input) },
   };
