@@ -22,11 +22,11 @@ const log: Log = (message, detail) => {
 
 /** The token the server wrote in the shared volume, once it exists. */
 async function waitForToken(path: string): Promise<string> {
-  for (;;) {
+  for (let attempt = 0; ; attempt += 1) {
     try {
       return (await readFile(path, "utf8")).trim();
     } catch {
-      log("En attente du jeton du serveur…");
+      if (attempt === 0) log("Waiting for the server's token…");
       await new Promise((done) => setTimeout(done, 2000));
     }
   }

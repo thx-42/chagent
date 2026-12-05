@@ -7,6 +7,38 @@ import { openScreen } from "./screen.ts";
 export type Log = (message: string, detail?: unknown) => void;
 
 const maxDelayMs = 30_000;
+/** How long the server may stay away before it is worth a warning. */
+const defaultPatienceMs = 60_000;
+
+/**
+ * A server that starts or restarts is expected: waiting for it is said once,
+ * and only a long absence is reported with its cause.
+ */
+function createWaiting(log: Log, patienceMs: number) {
+  let since: number | undefined;
+  let warned = false;
+  let cause: unknown;
+  return {
+    failed(error: unknown) {
+      cause = error;
+    },
+    closed() {
+      if (since === undefined) {
+        since = Date.now();
+        log("Waiting for the server…");
+      } else if (!warned && Date.now() - since >= patienceMs) {
+        warned = true;
+        log("The server still does not answer: check that it runs.", cause);
+      }
+    },
+    connected() {
+      since = undefined;
+      warned = false;
+      cause = undefined;
+      log("Connected to the server.");
+    },
+  };
+}
 
 function send(socket: WebSocket, message: SpawnerMessage): void {
   if (socket.readyState === WebSocket.OPEN)
@@ -74,8 +106,13 @@ export function connect(input: {
   driver: DockerDriver;
   log: Log;
   signal: AbortSignal;
+  patienceMs?: number;
 }): void {
   let delay = 1000;
+  const waiting = createWaiting(
+    input.log,
+    input.patienceMs ?? defaultPatienceMs,
+  );
   const open = () => {
     if (input.signal.aborted) return;
     const socket = new WebSocket(input.url, {
@@ -85,14 +122,15 @@ export function connect(input: {
     input.signal.addEventListener("abort", stop, { once: true });
     socket.on("open", () => {
       delay = 1000;
-      input.log("Connected to the server.");
+      waiting.connected();
       void hello(socket, input.driver, input.log);
     });
     socket.on("message", onMessage(socket, input));
-    socket.on("error", (error) => input.log("Connection failed.", error));
+    socket.on("error", waiting.failed);
     socket.on("close", () => {
       input.signal.removeEventListener("abort", stop);
       if (input.signal.aborted) return;
+      waiting.closed();
       setTimeout(open, delay);
       delay = Math.min(delay * 2, maxDelayMs);
     });
