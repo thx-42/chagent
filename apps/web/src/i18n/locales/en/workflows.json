@@ -68,6 +68,36 @@
     "anonymous": "Comment",
     "meta": "{{author}} · comment"
   },
+  "tools": {
+    "label": "Canvas tools",
+    "select": "Select and move (Shift + click: several)",
+    "add": "Add a node"
+  },
+  "library": {
+    "title": "Add a node",
+    "hints": {
+      "schedule": "Every hour, every Monday at 8:00…",
+      "mail": "An IMAP box from ⚙ › Sensors",
+      "webhook": "An address to call, with a secret",
+      "calendar": "CalDAV · before or at the start",
+      "manual": "A ▶ button, or asked by an agent",
+      "bash": "In a computer; output and exit code",
+      "http": "Vault secrets in headers",
+      "mcp": "A tool from a connected server",
+      "read_file": "In a computer",
+      "if": "A rule, or a question to a model",
+      "wait": "A delay or a time",
+      "agent": "An agent, an input, instructions",
+      "quarantine": "Outside content, model without tools",
+      "message": "Direct message or room",
+      "notify": "Phone and computer",
+      "calendar_event": "A CalDAV event"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} other",
+    "more_other": "+ {{count}} others"
+  },
   "page": {
     "empty": "No workflow. Ask an agent to build one, or create one."
   },

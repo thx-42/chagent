@@ -50,13 +50,11 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
       <Handle
         type="target"
         position={Position.Left}
-        isConnectable={false}
         className="workflow-handle"
       />
       <Handle
         type="source"
         position={Position.Right}
-        isConnectable={false}
         className="workflow-handle"
       />
     </div>

@@ -1,17 +1,31 @@
+import type {
+  WorkflowGraph,
+  WorkflowRunView,
+  WorkflowSummary,
+} from "@chagent/shared";
 import { z } from "@chagent/shared";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSidebar } from "../app-views/queries.ts";
+import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
+import { UnsavedBar } from "../ui/unsaved-bar.tsx";
+import type { StepState } from "./flow-model.ts";
 import { useWorkflow, useWorkflowRuns, useWorkflows } from "./queries.ts";
 import { statesOf } from "./run-cells.ts";
 import { RunsPanel } from "./runs-panel.tsx";
 import { WorkflowBar } from "./workflow-bar.tsx";
 import { WorkflowCanvas } from "./workflow-canvas.tsx";
+import { useWorkflowDraft } from "./workflow-editor-state.ts";
 
 /** `id`: the open workflow; the first of the list when absent. */
 export const workflowsSearchSchema = z.object({
   id: z.string().optional().catch(undefined),
 });
+
+type DetailQuery = ReturnType<typeof useWorkflow>;
+type DraftState = ReturnType<typeof useWorkflowDraft>;
+type LastRun = Pick<WorkflowRunView, "startedAt" | "status">;
 
 function Centered({
   children,
@@ -31,7 +45,163 @@ function Centered({
   );
 }
 
-/** The workspace's workflows: read, launch and switch on or off. */
+function IssueBanner({ issues }: { issues: readonly string[] }) {
+  const { t } = useTranslation("workflows");
+  if (issues.length === 0) return null;
+  return (
+    <div
+      role="status"
+      className="flex-none border-b border-warn bg-warn/10 px-3 py-1 text-xs text-warn"
+    >
+      {issues[0]}
+      {issues.length > 1 ? (
+        <span className="ml-2 font-semibold">
+          {t("issues.more", { count: issues.length - 1 })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function CanvasArea({
+  detail,
+  graph,
+  states,
+  onChange,
+  agents,
+  human,
+}: {
+  detail: DetailQuery;
+  graph: WorkflowGraph | undefined;
+  states: Record<string, StepState> | undefined;
+  onChange: (graph: WorkflowGraph) => void;
+  agents: readonly string[];
+  human: string;
+}) {
+  const { t } = useTranslation(["workflows", "common"]);
+  if (detail.data === undefined) {
+    return (
+      <Centered {...(detail.isError ? { role: "alert", danger: true } : {})}>
+        {detail.isError ? errorText(detail.error) : t("common:loading")}
+      </Centered>
+    );
+  }
+  return (
+    <WorkflowCanvas
+      graph={graph ?? detail.data.graph}
+      {...(states === undefined ? {} : { states })}
+      onChange={onChange}
+      agents={agents}
+      human={human}
+      className="min-h-0 flex-1"
+    />
+  );
+}
+
+function EditorCanvas({
+  detail,
+  graph,
+  states,
+  onChange,
+  agents,
+  human,
+  runs,
+  shownRun,
+  runsOpen,
+  onSelectRun,
+  onCloseRuns,
+}: {
+  detail: DetailQuery;
+  graph: WorkflowGraph | undefined;
+  states: Record<string, StepState> | undefined;
+  onChange: (graph: WorkflowGraph) => void;
+  agents: readonly string[];
+  human: string;
+  runs: readonly WorkflowRunView[];
+  shownRun: WorkflowRunView | undefined;
+  runsOpen: boolean;
+  onSelectRun: (id: string) => void;
+  onCloseRuns: () => void;
+}) {
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <CanvasArea
+        detail={detail}
+        graph={graph}
+        states={states}
+        onChange={onChange}
+        agents={agents}
+        human={human}
+      />
+      {runsOpen && graph !== undefined ? (
+        <RunsPanel
+          graph={graph}
+          runs={runs}
+          selectedRunId={shownRun?.id}
+          onSelect={onSelectRun}
+          onClose={onCloseRuns}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+type EditorProps = {
+  workspaceId: string;
+  summaries: readonly WorkflowSummary[];
+  selectedId: string;
+  detail: DetailQuery;
+  lastRun: LastRun | null | undefined;
+  draft: DraftState;
+  runs: readonly WorkflowRunView[];
+  shownRun: WorkflowRunView | undefined;
+  states: Record<string, StepState> | undefined;
+  runsOpen: boolean;
+  onToggleRuns: () => void;
+  onSelectRun: (id: string) => void;
+  onCloseRuns: () => void;
+  agents: readonly string[];
+  human: string;
+};
+
+function WorkflowEditor(props: EditorProps) {
+  return (
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <WorkflowBar
+        workspaceId={props.workspaceId}
+        workflows={props.summaries}
+        selectedId={props.selectedId}
+        workflow={props.detail.data}
+        lastRun={props.lastRun}
+        runsOpen={props.runsOpen}
+        onToggleRuns={props.onToggleRuns}
+      />
+      <IssueBanner issues={props.draft.issues} />
+      <EditorCanvas
+        detail={props.detail}
+        graph={props.draft.graph}
+        states={props.states}
+        onChange={props.draft.changeGraph}
+        agents={props.agents}
+        human={props.human}
+        runs={props.runs}
+        shownRun={props.shownRun}
+        runsOpen={props.runsOpen}
+        onSelectRun={props.onSelectRun}
+        onCloseRuns={props.onCloseRuns}
+      />
+      <UnsavedBar
+        dirty={props.draft.dirty}
+        saving={props.draft.saving}
+        error={props.draft.error}
+        onReset={props.draft.reset}
+        onSave={props.draft.saveDraft}
+      />
+    </section>
+  );
+}
+
+/** The workspace's workflows: read, edit, launch and switch on or off. */
 export function WorkflowsPage({
   workspaceId,
   id,
@@ -45,8 +215,17 @@ export function WorkflowsPage({
   const selectedId = id ?? summaries[0]?.id;
   const detail = useWorkflow(workspaceId, selectedId);
   const runs = useWorkflowRuns(workspaceId, selectedId);
+  const sidebar = useSidebar(workspaceId);
+  const me = useMe();
+  const draft = useWorkflowDraft(workspaceId, selectedId, detail.data);
   const [runsOpen, setRunsOpen] = useState(false);
   const [pickedRunId, setPickedRunId] = useState<string>();
+  const runList = runs.data?.runs ?? [];
+  const shownRun = runList.find((run) => run.id === pickedRunId) ?? runList[0];
+  const states = useMemo(
+    () => (shownRun === undefined ? undefined : statesOf(shownRun)),
+    [shownRun],
+  );
 
   if (list.isPending) return <Centered>{t("common:loading")}</Centered>;
   if (list.isError) {
@@ -59,46 +238,27 @@ export function WorkflowsPage({
   if (selectedId === undefined) return <Centered>{t("page.empty")}</Centered>;
 
   const summary = summaries.find((entry) => entry.id === selectedId);
-  const runList = runs.data?.runs ?? [];
-  const shownRun = runList.find((run) => run.id === pickedRunId) ?? runList[0];
-  const states = shownRun === undefined ? undefined : statesOf(shownRun);
-  const lastRun = runList[0] ?? summary?.lastRun;
+  const agents = (sidebar.data?.members ?? [])
+    .filter((member) => member.kind === "agent")
+    .map((member) => member.handle);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <WorkflowBar
-        workspaceId={workspaceId}
-        workflows={summaries}
-        selectedId={selectedId}
-        workflow={detail.data}
-        lastRun={lastRun}
-        runsOpen={runsOpen}
-        onToggleRuns={() => setRunsOpen((open) => !open)}
-      />
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {detail.data === undefined ? (
-          <Centered
-            {...(detail.isError ? { role: "alert", danger: true } : {})}
-          >
-            {detail.isError ? errorText(detail.error) : t("common:loading")}
-          </Centered>
-        ) : (
-          <WorkflowCanvas
-            graph={detail.data.graph}
-            {...(states === undefined ? {} : { states })}
-            className="min-h-0 flex-1"
-          />
-        )}
-        {runsOpen && detail.data !== undefined ? (
-          <RunsPanel
-            graph={detail.data.graph}
-            runs={runList}
-            selectedRunId={shownRun?.id}
-            onSelect={setPickedRunId}
-            onClose={() => setRunsOpen(false)}
-          />
-        ) : null}
-      </div>
-    </section>
+    <WorkflowEditor
+      workspaceId={workspaceId}
+      summaries={summaries}
+      selectedId={selectedId}
+      detail={detail}
+      lastRun={runList[0] ?? summary?.lastRun}
+      draft={draft}
+      runs={runList}
+      shownRun={shownRun}
+      states={states}
+      runsOpen={runsOpen}
+      onToggleRuns={() => setRunsOpen((open) => !open)}
+      onSelectRun={setPickedRunId}
+      onCloseRuns={() => setRunsOpen(false)}
+      agents={agents}
+      human={me.data?.user.handle ?? ""}
+    />
   );
 }

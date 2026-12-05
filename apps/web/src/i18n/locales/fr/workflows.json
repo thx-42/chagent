@@ -68,6 +68,37 @@
     "anonymous": "Commentaire",
     "meta": "{{author}} · commentaire"
   },
+  "tools": {
+    "label": "Outils du canevas",
+    "select": "Sélectionner et déplacer (Maj + clic : plusieurs)",
+    "add": "Ajouter un nœud"
+  },
+  "library": {
+    "title": "Ajouter un nœud",
+    "hints": {
+      "schedule": "Toutes les heures, chaque lundi à 8:00…",
+      "mail": "Une boîte IMAP de ⚙ › Capteurs",
+      "webhook": "Une adresse à appeler, avec secret",
+      "calendar": "CalDAV · avant ou au début",
+      "manual": "Bouton ▶, ou demandé à un agent",
+      "bash": "Dans un computer ; sortie et code",
+      "http": "Secrets du coffre en en-têtes",
+      "mcp": "Un outil d’un serveur connecté",
+      "read_file": "Dans un computer",
+      "if": "Une règle, ou une question à un modèle",
+      "wait": "Un délai ou une heure",
+      "agent": "Un agent, une entrée, une consigne",
+      "quarantine": "Contenu externe, modèle sans outils",
+      "message": "Message privé ou salon",
+      "notify": "Téléphone et ordinateur",
+      "calendar_event": "Un événement CalDAV"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} autre",
+    "more_many": "+ {{count}} autres",
+    "more_other": "+ {{count}} autres"
+  },
   "page": {
     "empty": "Aucun workflow. Demandez à un agent d’en construire un, ou créez-en un."
   },
