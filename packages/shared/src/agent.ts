@@ -36,6 +36,27 @@ export const delegateSettingsSchema = z.strictObject({
 
 export type AgentDelegate = z.infer<typeof agentDelegateSchema>;
 
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "HH:MM");
+
+/** A regular visit, between two times of the workspace's day. */
+export const agentHeartbeatSchema = z.strictObject({
+  everyMinutes: z.int().min(5).max(1440),
+  from: clock.optional(),
+  to: clock.optional(),
+});
+
+/** What a chief may do to its reports, and whether each needs a human's yes. */
+export const manageReportsSchema = z.strictObject({
+  approve: z.strictObject({
+    create: z.boolean().default(true),
+    update: z.boolean().default(true),
+    delete: z.boolean().default(true),
+  }),
+});
+
+export type AgentHeartbeat = z.infer<typeof agentHeartbeatSchema>;
+export type ManageReports = z.infer<typeof manageReportsSchema>;
+
 export const agentHeaderSchema = z.strictObject({
   handle: handleSchema,
   provider: z.string().min(1),
@@ -58,6 +79,14 @@ export const agentHeaderSchema = z.strictObject({
   mcp: z.array(agentMcpSchema).max(64).optional(),
   /** Power zone: the providers temporary sub-agents may run on. */
   delegates: agentDelegatesSchema.optional(),
+  /** Power zone: wakes on its own at this rhythm. */
+  heartbeat: agentHeartbeatSchema.optional(),
+  /** Power zone: the handle of the agent or human it answers to. */
+  reportsTo: handleSchema.optional(),
+  /** Power zone: a human it may reach directly when it is urgent. */
+  directLine: handleSchema.optional(),
+  /** Power zone: it may manage the agents whose chain leads to it. */
+  manageReports: manageReportsSchema.optional(),
 });
 
 export const agentFileSchema = z.object({

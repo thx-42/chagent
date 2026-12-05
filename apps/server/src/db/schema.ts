@@ -292,9 +292,6 @@ export const provider = sqliteTable("provider", {
 });
 
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
-export {
-  channel,
-  channelMember,
-  roomCategory,
-} from "./room-schema.ts";
+export * from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";
+export * from "./workflow-schema.ts";
