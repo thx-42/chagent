@@ -47,7 +47,8 @@
     "workflowNotFound": "This workflow no longer exists in this workspace: reload the page.",
     "proposalNotFound": "This proposal no longer exists or was already decided: reload the page.",
     "workflowIssues": "This workflow cannot be turned on: {{issues}} Fix it or save it inactive.",
-    "workflowCut": "Run cut by a server restart during “{{node}}”: this node acts outside, so it is not run again, to avoid repeating its effect. Launch the workflow again if needed."
+    "workflowCut": "Run cut by a server restart during “{{node}}”: this node acts outside, so it is not run again, to avoid repeating its effect. Launch the workflow again if needed.",
+    "modelSilent": "The model's provider sent nothing for several minutes: the task was stopped. Try again, or pick another model if it is often slow."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -159,10 +160,10 @@
       "failed": "The guard could not check this use ({{detail}}).",
       "refused": "Blocked by the guard: {{reason}} The human is told. Do not try again; say so in your answer.",
       "onlyTools": "Refused: a `{{vault:name}}` login is only used in a browser or MCP server tool (a login field, for instance), never in a command, a script or a file, which could reveal it.",
-      "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space."
+      "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on."
     },
     "secrets": {
-      "none": "No vault item is given to you. To use one, ask the human to give it to you in the Vault space.",
+      "none": "No vault item is given to you. To use one, ask the human to give it to you in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on.",
       "how": "To sign in, write `{{vault:name}}` (or `{{vault:name.field}}`) in the right field of a browser or MCP server tool (never in a command or a file): chagent fills in the value at the last moment, you never see it. `{{vault:name}}` alone gives the password, a secret's value or a card's number; `.totp` gives the site's current 2FA code. The guard checks every use, and only on the item's sites; a card payment waits for the human's approval.",
       "item": "- {{name}} ({{kind}}): {{description}} (sites: {{sites}}; other fields: {{fields}})",
       "kinds": {

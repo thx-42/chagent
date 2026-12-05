@@ -19,7 +19,7 @@ import { createWorkflowService } from "../proactive/workflows.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import { loadVapid } from "../push/vapid.ts";
-import type { ModelFactory } from "../runs/model.ts";
+import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
@@ -63,22 +63,32 @@ function services(deps: Parameters<typeof createRunService>[0]) {
   return { runs, workflows };
 }
 
-/** A real server on a temporary database, with the first account signed in. */
-export async function createSignedInApp({
-  modelFactory = () => scriptedModel(["Bonjour !"]),
-  computers,
-  claude,
-  codexCommand,
-  mcpComputers,
-}: {
+function testCodex(dataDir: string, command: string[] | undefined) {
+  return command
+    ? createCodexPool({ dataDir, logger: pino({ level: "silent" }), command })
+    : undefined;
+}
+
+type AppOptions = {
   modelFactory?: ModelFactory;
+  modelTimeout?: ModelTimeout;
   computers?: ComputerAccess;
   claude?: ClaudeAccess;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
   /** Where local MCP servers start, standing in for the spawner. */
   mcpComputers?: McpAccessDeps["computers"];
-} = {}) {
+};
+
+/** A real server on a temporary database, with the first account signed in. */
+export async function createSignedInApp({
+  modelFactory = () => scriptedModel(["Bonjour !"]),
+  modelTimeout,
+  computers,
+  claude,
+  codexCommand,
+  mcpComputers,
+}: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
   const vapid = await loadVapid(dataDir, testOrigin);
@@ -92,13 +102,7 @@ export async function createSignedInApp({
   });
   const registry = createSecretRegistry();
   const vault = createVault({ db, key: randomBytes(32), registry });
-  const codex = codexCommand
-    ? createCodexPool({
-        dataDir,
-        logger: pino({ level: "silent" }),
-        command: codexCommand,
-      })
-    : undefined;
+  const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { runs, workflows } = services({
     db,
@@ -106,6 +110,7 @@ export async function createSignedInApp({
     mcp,
     registry,
     modelFactory,
+    modelTimeout,
     computers,
     codex,
     dataDir,

@@ -20,6 +20,10 @@ function failure(
   locale: ReturnType<typeof workspaceLocale>,
 ): string {
   if (error instanceof AppError) return error.messageIn(locale);
+  // The SDK aborts a step whose provider went silent (modelTimeout).
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return translate(locale, "runs:errors.modelSilent");
+  }
   const detail = error instanceof Error ? error.message : String(error);
   return translate(locale, "runs:errors.modelFailed", {
     detail: registry.mask(detail.slice(0, 500)),

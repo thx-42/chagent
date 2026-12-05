@@ -47,7 +47,8 @@
     "workflowNotFound": "Ce workflow n’existe plus dans ce workspace : rechargez la page.",
     "proposalNotFound": "Cette proposition n’existe plus ou a déjà été décidée : rechargez la page.",
     "workflowIssues": "Ce workflow ne peut pas être activé : {{issues}} Corrigez-le ou enregistrez-le inactif.",
-    "workflowCut": "Exécution coupée par un redémarrage du serveur pendant « {{node}} » : ce nœud agit au dehors, il n’est pas relancé pour ne pas répéter son effet. Relancez le workflow si besoin."
+    "workflowCut": "Exécution coupée par un redémarrage du serveur pendant « {{node}} » : ce nœud agit au dehors, il n’est pas relancé pour ne pas répéter son effet. Relancez le workflow si besoin.",
+    "modelSilent": "Le fournisseur du modèle n’a plus rien envoyé pendant plusieurs minutes : la tâche est arrêtée. Réessaie, ou choisis un autre modèle s’il est souvent lent."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -159,10 +160,10 @@
       "failed": "Le garde n’a pas pu vérifier cet usage ({{detail}}).",
       "refused": "Bloqué par le garde : {{reason}} L’humain est prévenu. Ne réessaie pas ; dis-le dans ta réponse.",
       "onlyTools": "Refusé : un identifiant `{{vault:nom}}` ne s’utilise que dans un outil du navigateur ou d’un serveur MCP (par exemple un champ de connexion), jamais dans une commande, un script ou un fichier, qui pourraient le révéler.",
-      "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort."
+      "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues."
     },
     "secrets": {
-      "none": "Aucun élément du coffre-fort ne t’est confié. Pour en utiliser un, demande à l’humain de te le confier dans l’espace Coffre-fort.",
+      "none": "Aucun élément du coffre-fort ne t’est confié. Pour en utiliser un, demande à l’humain de te le confier dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues.",
       "how": "Pour te connecter, écris `{{vault:nom}}` (ou `{{vault:nom.champ}}`) dans le champ voulu d’un outil du navigateur ou d’un serveur MCP (jamais dans une commande ni un fichier) : chagent y met la valeur au dernier moment, tu ne la vois jamais. `{{vault:nom}}` seul donne le mot de passe, la valeur d’un secret ou le numéro d’une carte ; `.totp` donne le code A2F du site du moment. Chaque usage est vérifié par le garde, et seulement sur les sites prévus ; un paiement par carte attend l’accord de l’humain.",
       "item": "- {{name}} ({{kind}}) : {{description}} (sites : {{sites}} ; autres champs : {{fields}})",
       "kinds": {

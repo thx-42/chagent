@@ -21,7 +21,7 @@ import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
-import type { ModelFactory } from "./model.ts";
+import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers } from "./peers.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
@@ -53,6 +53,8 @@ export type ExecuteDeps = {
   peers?: Peers | undefined;
   /** Tells a human the guard blocked a login (D-096). */
   notices?: { guardBlocked(job: Job, reason: string): void } | undefined;
+  /** How long a silent provider may hold a step; tests shorten it. */
+  modelTimeout?: ModelTimeout | undefined;
 };
 
 const flushMs = 80;
@@ -179,6 +181,7 @@ type Agent = { memberId: string; appearance: AgentAppearance };
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
 function callModel(
+  timeout: ModelTimeout,
   model: Prepared["model"],
   prompt: { instructions: string; messages: ModelMessage[] },
   tools: ToolSet,
@@ -190,6 +193,7 @@ function callModel(
     ...prompt,
     tools,
     abortSignal: signal,
+    timeout,
     ...(reasoning === undefined ? {} : { reasoning }),
     // Errors also come through the stream, where they are rethrown.
     onError: () => undefined,
@@ -266,7 +270,14 @@ export async function streamStep(
       toolsOff: toolsOffIn(deps.db, job.threadId),
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
-    const result = callModel(prepared.model, prompt, tools, signal, reasoning);
+    const result = callModel(
+      deps.modelTimeout ?? modelTimeout,
+      prepared.model,
+      prompt,
+      tools,
+      signal,
+      reasoning,
+    );
     const agent = {
       memberId: job.agentMemberId,
       appearance: prepared.file.header.appearance,

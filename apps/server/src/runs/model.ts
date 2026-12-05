@@ -4,6 +4,13 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { ApiKeyPreset } from "@chagent/shared";
 import type { LanguageModel } from "ai";
 
+/**
+ * A provider that stops sending would hold the run, and its computer, for
+ * ever: the step fails instead (reasoning counts as output).
+ */
+export const modelTimeout = { firstChunkMs: 180_000, chunkMs: 120_000 };
+export type ModelTimeout = typeof modelTimeout;
+
 export type ModelFactory = (input: {
   preset: ApiKeyPreset;
   providerName: string;

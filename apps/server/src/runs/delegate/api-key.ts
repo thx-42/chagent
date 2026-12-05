@@ -7,6 +7,7 @@ import {
 } from "ai";
 import { AppError } from "../../errors.ts";
 import { apiKeyRefOf, conversationHeaders } from "../../providers/presets.ts";
+import { modelTimeout } from "../model.ts";
 import { computerSpecs } from "../tools.ts";
 import type { SubAgent } from "./types.ts";
 
@@ -31,6 +32,7 @@ async function step(sub: SubAgent, messages: ModelMessage[]) {
     messages,
     tools: computerSpecs(sub.locale) as ToolSet,
     abortSignal: sub.signal,
+    timeout: modelTimeout,
     // Errors also come through the stream, where they are rethrown.
     onError: () => undefined,
   });

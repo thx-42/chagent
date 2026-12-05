@@ -36,12 +36,16 @@ test("l’agent se présente dans #général, avec les tokens comptés", async (
 
 test("un fil garde son contexte, un autre ne le voit pas", async () => {
   const first = await newThread(live, "Mémoire");
-  await ask(live, first, "Retiens ce mot : ananas-42. Réponds juste OK.");
-  expect(await ask(live, first, "Quel mot t’ai-je donné ?")).toContain(
+  await ask(
+    live,
+    first,
+    "Dans ce fil seulement, le mot du jour est ananas-42 : ne le mets pas en mémoire. Réponds juste OK.",
+  );
+  expect(await ask(live, first, "Quel est le mot du jour ?")).toContain(
     "ananas-42",
   );
   const second = await newThread(live, "Ailleurs");
-  expect(await ask(live, second, "Quel mot t’ai-je donné ?")).not.toContain(
+  expect(await ask(live, second, "Quel est le mot du jour ?")).not.toContain(
     "ananas-42",
   );
 });
