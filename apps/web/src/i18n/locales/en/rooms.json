@@ -93,7 +93,8 @@
     "label": "Spaces",
     "workflows": "Workflows",
     "agentTalks": "Between agents",
-    "org": "Org chart"
+    "org": "Org chart",
+    "agenda": "Agenda"
   },
   "unnamed": "untitled",
   "entries": {
@@ -188,5 +189,27 @@
       "undone": "undone"
     },
     "undo": "Undo"
+  },
+  "agenda": {
+    "week": "From {{from}} to {{to}}",
+    "previous": "‹ Previous week",
+    "today": "Today",
+    "next": "Next week ›",
+    "legend": "Calendar (CalDAV) · routines and heartbeats · reminders · past runs. Add your calendar in ⚙ › Sensors.",
+    "kinds": {
+      "event": "Calendar",
+      "routine": "Routine",
+      "heartbeat": "Heartbeat",
+      "reminder": "Reminder",
+      "run": "Run"
+    },
+    "status": {
+      "running": "running",
+      "done": "done",
+      "silent": "silent",
+      "failed": "failed",
+      "interrupted": "interrupted",
+      "waiting": "waiting"
+    }
   }
 }

@@ -7,6 +7,7 @@ import {
   redirect,
   useParams,
 } from "@tanstack/react-router";
+import { AgendaPage } from "./agenda/agenda-page.tsx";
 import {
   AgentTalksPage,
   agentTalksSearchSchema,
@@ -66,6 +67,12 @@ function AgentTalksRoute() {
   const { thread } = agentTalksRoute.useSearch();
   if (workspaceId === undefined) return null;
   return <AgentTalksPage workspaceId={workspaceId} thread={thread} />;
+}
+
+function AgendaRoute() {
+  const { workspaceId } = useParams({ strict: false });
+  if (workspaceId === undefined) return null;
+  return <AgendaPage workspaceId={workspaceId} />;
 }
 
 function OrgRoute() {
@@ -133,6 +140,12 @@ const agentTalksRoute = createRoute({
   path: "/w/$workspaceId/agent-talks",
   validateSearch: (search) => agentTalksSearchSchema.parse(search),
   component: AgentTalksRoute,
+});
+
+const agendaRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/agenda",
+  component: AgendaRoute,
 });
 
 const orgRoute = createRoute({
@@ -228,6 +241,7 @@ const routeTree = rootRoute.addChildren([
     workflowsRoute,
     agentTalksRoute,
     orgRoute,
+    agendaRoute,
     messagesRoute,
     agentsRoute,
     agentDetailRoute,

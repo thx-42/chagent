@@ -93,7 +93,8 @@
     "label": "Espaces",
     "workflows": "Workflows",
     "agentTalks": "Entre agents",
-    "org": "Organigramme"
+    "org": "Organigramme",
+    "agenda": "Agenda"
   },
   "unnamed": "sans nom",
   "entries": {
@@ -188,5 +189,27 @@
       "undone": "annulé"
     },
     "undo": "Annuler"
+  },
+  "agenda": {
+    "week": "Du {{from}} au {{to}}",
+    "previous": "‹ Semaine précédente",
+    "today": "Aujourd’hui",
+    "next": "Semaine suivante ›",
+    "legend": "Calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Ton calendrier s’ajoute dans ⚙ › Capteurs.",
+    "kinds": {
+      "event": "Calendrier",
+      "routine": "Routine",
+      "heartbeat": "Heartbeat",
+      "reminder": "Rappel",
+      "run": "Exécution"
+    },
+    "status": {
+      "running": "en cours",
+      "done": "terminé",
+      "silent": "silence",
+      "failed": "échec",
+      "interrupted": "interrompu",
+      "waiting": "en attente"
+    }
   }
 }

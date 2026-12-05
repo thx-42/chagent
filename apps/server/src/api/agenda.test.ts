@@ -68,8 +68,16 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
   const { items } = agendaSchema.parse(await response.json());
   const count = (kind: string) =>
     items.filter((entry) => entry.kind === kind).length;
-  expect(count("routine")).toBe(3);
-  expect(count("heartbeat")).toBe(3);
+  // One routine per full hour in the range, whatever time the test runs at.
+  const hours =
+    Math.floor(Date.parse(to) / 3_600_000) -
+    Math.floor(Date.parse(from) / 3_600_000);
+  expect(count("routine")).toBe(hours);
+  const beats = items
+    .filter((entry) => entry.kind === "heartbeat")
+    .map((entry) => Date.parse(entry.start));
+  expect(beats.length).toBeGreaterThanOrEqual(2);
+  expect(beats[1] ?? 0).toBe((beats[0] ?? 0) + 3_600_000);
   expect(items.find((entry) => entry.kind === "reminder")?.title).toBe(
     "boire de l'eau",
   );
