@@ -1,4 +1,5 @@
 import {
+  type HandoverOutcome,
   type Mentions,
   messageSchema,
   runStartedSchema,
@@ -78,6 +79,21 @@ function useMarkRead(lastMessageId: string | undefined, threadId: string) {
   }, [lastMessageId, threadId, queryClient]);
 }
 
+/** What a human answers a waiting agent with a button, not a message. */
+function useQuestion(threadId: string) {
+  const queryClient = useQueryClient();
+  async function send(path: string, body: object): Promise<void> {
+    await api(`/api/threads/${encoded(threadId)}/${path}`, okSchema, { body });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+  return {
+    /** Passes the open question; the agent is told (D-046). */
+    skip: () => send("skip-question", {}),
+    /** Says how a hand-over went (D-102). */
+    handover: (outcome: HandoverOutcome) => send("handover", { outcome }),
+  };
+}
+
 /**
  * Loads a thread and keeps it live through the workspace event stream.
  * Stale events trigger a reload so messages the event only names are fetched.
@@ -125,14 +141,6 @@ export function useThread(workspaceId: string, threadId: string) {
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
 
-  /** Passes the open question; the agent is told (D-046). */
-  async function skip(): Promise<void> {
-    await api(`/api/threads/${encoded(threadId)}/skip-question`, okSchema, {
-      body: {},
-    });
-    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
-  }
-
   async function cancel(runId: string): Promise<void> {
     await api(`/api/runs/${encoded(runId)}/cancel`, okSchema, { body: {} });
   }
@@ -153,6 +161,6 @@ export function useThread(workspaceId: string, threadId: string) {
     cancel,
     retry,
     decide,
-    skip,
+    ...useQuestion(threadId),
   };
 }

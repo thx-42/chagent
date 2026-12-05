@@ -111,7 +111,7 @@ function ComposerArea({
                 agentName={
                   author?.displayName ?? t("conversation.agentFallback")
                 }
-                onAnswer={thread.post}
+                onAnswer={thread.handover}
               />
             )
           ) : (

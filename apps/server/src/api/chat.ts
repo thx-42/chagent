@@ -1,4 +1,5 @@
 import {
+  handoverAnswerSchema,
   type Message,
   markReadSchema,
   type PostMessage,
@@ -95,16 +96,26 @@ export function chatRoutes(db: Database, runs: RunService) {
     );
 }
 
-/** Passing a question: the agent is told (D-046). */
+/** Passing a question (D-046), or saying how a hand-over went (D-102). */
 export function questionRoutes(runs: RunService) {
-  return new Hono<SessionEnv>().post(
-    "/threads/:id/skip-question",
-    async (context) => {
+  return new Hono<SessionEnv>()
+    .post("/threads/:id/skip-question", async (context) => {
       await runs.skip({
         threadId: context.req.param("id"),
         userId: context.var.userId,
       });
       return context.json({ ok: true });
-    },
-  );
+    })
+    .post(
+      "/threads/:id/handover",
+      jsonBody(handoverAnswerSchema),
+      (context) => {
+        runs.handover({
+          threadId: context.req.param("id"),
+          userId: context.var.userId,
+          outcome: context.req.valid("json").outcome,
+        });
+        return context.json({ ok: true });
+      },
+    );
 }

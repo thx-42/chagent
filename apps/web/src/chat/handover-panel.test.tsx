@@ -79,7 +79,7 @@ test("says it is done, which answers the waiting agent", async () => {
     />,
   );
   await click(root, "C’est fait");
-  expect(answers).toEqual(["C’est fait, tu peux reprendre."]);
+  expect(answers).toEqual(["done"]);
   // No computer to take: only the two answers remain.
   expect(root.textContent).not.toContain("Prendre la main");
 });

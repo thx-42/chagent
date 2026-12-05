@@ -178,7 +178,9 @@
       "nothing": "Nothing to change: give a name, a description or instructions.",
       "malformed": "Malformed call: name, description and body are optional texts."
     },
-    "handoverMalformed": "Malformed call: `reason` (text) is required; the optional `url` must be a full address."
+    "handoverMalformed": "Malformed call: `reason` (text) is required; the optional `url` must be a full address.",
+    "handoverDone": "The human says it is done: you can carry on.",
+    "handoverFailed": "The human says they could not do it. Find another way, or tell them what blocks you."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",

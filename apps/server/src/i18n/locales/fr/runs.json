@@ -178,7 +178,9 @@
       "nothing": "Rien à changer : donne un nom, une description ou une consigne.",
       "malformed": "Appel mal formé : name, description et body sont des textes facultatifs."
     },
-    "handoverMalformed": "Appel mal formé : `reason` (texte) est obligatoire, `url` facultative doit être une adresse complète."
+    "handoverMalformed": "Appel mal formé : `reason` (texte) est obligatoire, `url` facultative doit être une adresse complète.",
+    "handoverDone": "L’humain indique que c’est fait : tu peux reprendre.",
+    "handoverFailed": "L’humain indique ne pas y être arrivé. Fais autrement, ou dis-lui ce qui bloque."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",

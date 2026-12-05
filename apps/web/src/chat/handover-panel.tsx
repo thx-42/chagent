@@ -1,3 +1,4 @@
+import type { HandoverOutcome } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,18 +19,18 @@ export function HandoverPanel({
   card: HandoverCard;
   agentId: string | undefined;
   agentName: string;
-  onAnswer: (text: string) => Promise<void>;
+  onAnswer: (outcome: HandoverOutcome) => Promise<void>;
 }) {
   const { t } = useTranslation("chat");
   const navigate = useNavigate();
   const control = useComputerControl(agentId ?? "");
   const [busy, setBusy] = useState(false);
 
-  async function answer(text: string): Promise<void> {
+  async function answer(outcome: HandoverOutcome): Promise<void> {
     setBusy(true);
     try {
       if (agentId !== undefined) control.mutate({ action: "give" });
-      await onAnswer(text);
+      await onAnswer(outcome);
     } finally {
       setBusy(false);
     }
@@ -67,7 +68,7 @@ export function HandoverPanel({
         <Button
           variant={agentId === undefined ? "primary" : "secondary"}
           disabled={busy}
-          onClick={() => void answer(t("handover.doneMessage"))}
+          onClick={() => void answer("done")}
         >
           {t("handover.done")}
         </Button>
@@ -75,7 +76,7 @@ export function HandoverPanel({
           variant="secondary"
           className="text-danger"
           disabled={busy}
-          onClick={() => void answer(t("handover.failedMessage"))}
+          onClick={() => void answer("failed")}
         >
           {t("handover.failed")}
         </Button>

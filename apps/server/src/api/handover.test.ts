@@ -33,6 +33,32 @@ test("waits for the human, then goes on with their word", async () => {
   expect(after.messages.at(-1)?.bodyMd).toBe("Merci, je reprends.");
 });
 
+test("a button answers the agent without writing in the human's name", async () => {
+  const { threadId, script } = await setUp([
+    handover({ reason: "Passe le captcha." }),
+    { text: "Merci, je reprends." },
+  ]);
+  await post(threadId, "Cherche des photos de chats.");
+  await server.runs.idle();
+  const answer = () =>
+    server.browser.post(`/api/threads/${threadId}/handover`, {
+      outcome: "done",
+    });
+  expect((await answer()).status).toBe(200);
+  await server.runs.idle();
+  expect(script().prompts[1]).toContain("c’est fait : tu peux reprendre");
+  const after = await state(threadId);
+  expect(after.messages.map((entry) => entry.bodyMd)).toEqual([
+    "Salut.",
+    "Cherche des photos de chats.",
+    "Il me faut ton aide.\n\nPasse le captcha.",
+    "Merci, je reprends.",
+  ]);
+  expect(after.messages[2]?.card).toMatchObject({ dismissed: true });
+  // Answered once: a second click has nothing left to answer.
+  expect((await answer()).ok).toBe(false);
+});
+
 test("a malformed handover is told so and does not wait", async () => {
   const { threadId, script } = await setUp([
     handover({ url: "pas une adresse" }),

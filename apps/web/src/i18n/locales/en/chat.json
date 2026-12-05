@@ -228,9 +228,7 @@
     "url": "Open page: {{url}}",
     "take": "Take over",
     "done": "Done",
-    "failed": "I cannot do it",
-    "doneMessage": "Done, you can carry on.",
-    "failedMessage": "I could not do it."
+    "failed": "I cannot do it"
   },
   "commands": {
     "new": "A new thread here; its name can follow",

@@ -1,4 +1,9 @@
-import { isMcpToolName, type ToolDecision } from "@chagent/shared";
+import {
+  type Card,
+  type HandoverOutcome,
+  isMcpToolName,
+  type ToolDecision,
+} from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { readCard } from "../chat/card.ts";
@@ -18,6 +23,11 @@ import { callOf, confirmationOf, decideCall, runCalls } from "./tool-calls.ts";
 import { toolTouched } from "./touched.ts";
 
 type Resume = (runId: string, answer?: string) => void;
+
+const handoverAnswers = {
+  done: "runs:model.handoverDone",
+  failed: "runs:model.handoverFailed",
+} as const;
 
 function waitingRun(db: Database, threadId: string) {
   return db
@@ -158,6 +168,46 @@ export async function decide(
   if (pendingOf(db, row.runId).length === 0) resume(row.runId);
 }
 
+/** The question that ends a thread, and the run waiting on it, if any. */
+function lastAsk(db: Database, threadId: string) {
+  const last = db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, threadId))
+    .orderBy(desc(message.id))
+    .get();
+  const card = last ? readCard(last.card) : null;
+  return { last, card, waiting: waitingRun(db, threadId) };
+}
+
+function closeCard(db: Database, messageId: string, card: Card) {
+  db.update(message)
+    .set({ card: { ...card, dismissed: true } })
+    .where(eq(message.id, messageId))
+    .run();
+}
+
+/**
+ * A human says how a hand-over went, with a button: the agent is told and
+ * nothing is written in the thread in their name.
+ */
+export function answerHandover(
+  db: Database,
+  input: { threadId: string; userId: string; outcome: HandoverOutcome },
+  resume: Resume,
+): string {
+  const context = threadContext(db, input.threadId);
+  threadMember(db, input.userId, input.threadId);
+  const { last, card, waiting } = lastAsk(db, input.threadId);
+  if (!last || card?.kind !== "handover" || card.dismissed || !waiting) {
+    throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
+  }
+  closeCard(db, last.id, card);
+  const locale = workspaceLocale(db, context.workspace.id);
+  resume(waiting.id, translate(locale, handoverAnswers[input.outcome]));
+  return context.workspace.id;
+}
+
 /**
  * A human passes the question that ends the thread: the card says so, and a
  * run waiting on it goes on with that news. The questions of an agent's birth
@@ -170,14 +220,7 @@ export async function skipQuestion(
 ): Promise<string> {
   const context = threadContext(db, input.threadId);
   threadMember(db, input.userId, input.threadId);
-  const last = db
-    .select()
-    .from(message)
-    .where(eq(message.threadId, input.threadId))
-    .orderBy(desc(message.id))
-    .get();
-  const card = last ? readCard(last.card) : null;
-  const waiting = waitingRun(db, input.threadId);
+  const { last, card, waiting } = lastAsk(db, input.threadId);
   // A question waits either on a card to tick, or on a run that asked.
   const asking =
     waiting !== undefined && pendingOf(db, waiting.id).length === 0;
@@ -190,12 +233,7 @@ export async function skipQuestion(
   if (author.header.nascent) {
     throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
   }
-  if (open) {
-    db.update(message)
-      .set({ card: { ...card, dismissed: true } })
-      .where(eq(message.id, last.id))
-      .run();
-  }
+  if (open) closeCard(db, last.id, card);
   if (asking) {
     const locale = workspaceLocale(db, context.workspace.id);
     resume(waiting.id, translate(locale, "runs:model.skippedAnswer"));

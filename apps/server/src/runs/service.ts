@@ -5,7 +5,12 @@ import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
+import {
+  answerHandover,
+  answerWaiting,
+  decide,
+  skipQuestion,
+} from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
@@ -168,6 +173,9 @@ export function createRunService(deps: RunServiceDeps) {
       decide(execution, input, queue.resume),
     async skip(input: { threadId: string; userId: string }): Promise<void> {
       signals.notify(await skipQuestion(deps.db, input, queue.resume));
+    },
+    handover(input: Parameters<typeof answerHandover>[1]): void {
+      signals.notify(answerHandover(deps.db, input, queue.resume));
     },
     idle: queue.idle,
     /** A workflow's agent node: the run, once it stopped (D-081). */

@@ -105,6 +105,13 @@ export const handoverCardSchema = z.object({
   dismissed: z.boolean().optional(),
 });
 
+/** What a human says, by a button, once they had the computer. */
+export const handoverAnswerSchema = z.strictObject({
+  outcome: z.enum(["done", "failed"]),
+});
+
+export type HandoverOutcome = z.infer<typeof handoverAnswerSchema>["outcome"];
+
 /** One value a human types to connect a proposed MCP server. */
 export const mcpCardFieldSchema = z.object({
   /** The header or variable it fills; for the catalog, the input's name. */

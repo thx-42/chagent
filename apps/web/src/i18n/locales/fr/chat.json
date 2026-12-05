@@ -230,9 +230,7 @@
     "url": "Page ouverte : {{url}}",
     "take": "Prendre la main",
     "done": "C’est fait",
-    "failed": "Je n’y arrive pas",
-    "doneMessage": "C’est fait, tu peux reprendre.",
-    "failedMessage": "Je n’ai pas pu le faire."
+    "failed": "Je n’y arrive pas"
   },
   "commands": {
     "new": "Un nouveau fil ici ; son nom peut suivre",
