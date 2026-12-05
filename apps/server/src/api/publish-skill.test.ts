@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   createAgentResponseSchema,
   skillDetailSchema,
+  threadStateSchema,
   workspaceSchema,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
@@ -164,6 +165,16 @@ test("a published script reaches another agent, ready to run", async () => {
   ]);
   expect(script.prompts[1]).toContain("skills/sauvegarde/");
   expect(script.prompts[2]).toContain("sauvegarde faite");
+  // Each step is a line of the conversation; copying the files is not one.
+  const thread = threadStateSchema.parse(
+    await (
+      await server.browser.get(`/api/threads/${other.threadId}/messages`)
+    ).json(),
+  );
+  expect(thread.toolCalls.map((call) => call.toolName)).toEqual([
+    "use_skill",
+    "bash",
+  ]);
   const copy = join(other.home, "skills/sauvegarde/scripts/save.sh");
   expect(await readFile(copy, "utf8")).toBe(good);
 });

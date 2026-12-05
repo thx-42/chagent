@@ -95,7 +95,8 @@
     "python": "exécute du Python",
     "lsp": "analyse du code",
     "delegate": "attend son sous-agent",
-    "publishSkill": "est en train de publier une skill"
+    "publishSkill": "est en train de publier une skill",
+    "listSkills": "consulte la liste des skills"
   },
   "approval": {
     "label": "Demande d’approbation",
@@ -153,8 +154,8 @@
     "terminal": "Terminal",
     "readFile": "Lecture de fichier",
     "writeFile": "Écriture de fichier",
-    "skill": "la skill {{name}}",
-    "listSkills": "Liste des skills",
+    "skill": "Utilise la skill {{name}}",
+    "listSkills": "Consulte la liste des skills",
     "findTools": "Recherche d’outils",
     "result": "Résultat",
     "exitCode": "code {{code}}",
@@ -179,7 +180,8 @@
     "python": "Python",
     "lsp": "Analyse du code",
     "delegate": "Délègue à {{target}}",
-    "publishSkill": "Publie la skill {{name}}"
+    "publishSkill": "Publie la skill {{name}}",
+    "skillCommand": "Utilise la skill {{name}} · {{detail}}"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

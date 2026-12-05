@@ -6,6 +6,7 @@ import {
 } from "@chagent/shared";
 import { i18n } from "../i18n/i18n.ts";
 import { providerBrand } from "../models/provider-brand.ts";
+import { skillSentence } from "./skill-view.ts";
 
 /** How a call introduces itself: what is used, and who provides it. */
 export type ToolView = {
@@ -51,12 +52,6 @@ function ownName(call: Call): string {
     }
     case "lsp":
       return i18n.t("chat:tool.lsp");
-    case "use_skill":
-      return i18n.t("chat:tool.skill", { name: humanize(call.summary) });
-    case "publish_skill":
-      return i18n.t("chat:tool.publishSkill", { name: humanize(call.summary) });
-    case "list_skills":
-      return i18n.t("chat:tool.listSkills");
     case "find_tools":
       return i18n.t("chat:tool.findTools");
     default:
@@ -79,9 +74,8 @@ export function toolView(call: Call): ToolView {
     const name = i18n.t("chat:tool.delegate", { target: target(call) });
     return { name, sentence: true };
   }
-  if (call.toolName === "publish_skill") {
-    return { name: ownName(call), sentence: true };
-  }
+  const skill = skillSentence(call);
+  if (skill !== undefined) return { name: skill, sentence: true };
   if (!isMcpToolName(call.toolName)) return { name: ownName(call) };
   const [server = "", ...tool] = call.toolName.split("__");
   return {

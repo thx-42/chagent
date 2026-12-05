@@ -853,3 +853,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   Risque accepté et dit à Teo : un script écrit par un agent trompé par un contenu extérieur
   serait exécutable par les autres ; il reste lisible et supprimable dans Paramètres › Skills.
 - Aucune dépendance ajoutée.
+- **Dans le chat** (demande de Teo) : liste, chargement, publication et lancement d’un fichier de
+  skill se lisent en une phrase (« Utilise la skill Sauvegarde »), jamais en commande ; la
+  commande reste visible en dépliant la ligne et dans la demande d’approbation. Un lancement est
+  reconnu à son chemin `skills/<nom>/` à la racine du computer.

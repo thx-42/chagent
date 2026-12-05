@@ -117,6 +117,8 @@ async function dispatch(
 ): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
   if (isLookup(call.toolName)) {
+    // What the agent wrote before looking shows above the line, as for actions.
+    postText(deps.db, turn.job);
     const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
     return runLookup(where, {
       toolCallId: call.callId,

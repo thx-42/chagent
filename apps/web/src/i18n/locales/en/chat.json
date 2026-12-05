@@ -93,7 +93,8 @@
     "python": "is running Python",
     "lsp": "is analysing code",
     "delegate": "is waiting for its sub-agent",
-    "publishSkill": "is publishing a skill"
+    "publishSkill": "is publishing a skill",
+    "listSkills": "is reading the list of skills"
   },
   "approval": {
     "label": "Approval request",
@@ -151,8 +152,8 @@
     "terminal": "Terminal",
     "readFile": "Read file",
     "writeFile": "Write file",
-    "skill": "{{name}} skill",
-    "listSkills": "Skill list",
+    "skill": "Using the skill {{name}}",
+    "listSkills": "Reading the list of skills",
     "findTools": "Tool search",
     "result": "Result",
     "exitCode": "exit code {{code}}",
@@ -177,7 +178,8 @@
     "python": "Python",
     "lsp": "Code analysis",
     "delegate": "Delegating to {{target}}",
-    "publishSkill": "Publishing the skill {{name}}"
+    "publishSkill": "Publishing the skill {{name}}",
+    "skillCommand": "Using the skill {{name}} · {{detail}}"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
