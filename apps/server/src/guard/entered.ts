@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, message, thread } from "../db/schema.ts";
 import { runCalls } from "../runs/tool-calls.ts";
-import { readsOutside } from "./important.ts";
+import { readsOutside } from "./outside.ts";
 
 /** What reached an agent during one run, sorted by whom it can be trusted. */
 export type Entered = {
@@ -13,6 +13,8 @@ export type Entered = {
   outside: string[];
   /** Nobody can answer a question now: a workflow, a heartbeat, a peer. */
   noHuman: boolean;
+  /** Who started the work. */
+  origin: "human" | "workflow" | "heartbeat" | "agent";
 };
 
 const perItem = 3000;
@@ -94,11 +96,15 @@ function fromThread(
     break;
   }
   // Another agent spoke last: its message, not a human, started this run.
-  const noHuman =
-    place?.workflowRunId != null ||
-    place?.hidden === true ||
-    outside.length > 0;
-  return { request, outside, noHuman };
+  const origin: Entered["origin"] =
+    place?.workflowRunId != null
+      ? "workflow"
+      : place?.hidden === true
+        ? "heartbeat"
+        : outside.length > 0
+          ? "agent"
+          : "human";
+  return { request, outside, noHuman: origin !== "human", origin };
 }
 
 /**

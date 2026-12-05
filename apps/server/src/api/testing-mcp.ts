@@ -64,6 +64,8 @@ async function setUp(
   steps: ScriptedStep[],
   servers: unknown[],
   header: Partial<AgentHeader>,
+  /** What the hidden guard answers (D-096). */
+  guard?: unknown,
 ) {
   const { db, runs } = context.server;
   const workspaceId = await createWorkspace(context);
@@ -93,7 +95,7 @@ async function setUp(
     ...file,
     header: { ...file.header, ...header },
   });
-  context.script = sequenceModel(steps);
+  context.script = sequenceModel(steps, guard);
   return { threadId: created.threadId ?? "", path, workspaceId };
 }
 
@@ -146,8 +148,16 @@ export async function createMcpRunHarness() {
     },
     idle: () => context.server.runs.idle(),
     request: (path: string) => context.server.browser.get(path),
-    setUp: (...input: [ScriptedStep[], unknown[], Partial<AgentHeader>]) =>
-      setUp(context, ...input),
+    put: (path: string, body: unknown) =>
+      context.server.browser.get(path, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    setUp: (
+      ...input: [ScriptedStep[], unknown[], Partial<AgentHeader>, unknown?]
+    ) => setUp(context, ...input),
+    guardPrompts: () => context.script.guardPrompts,
     say: (threadId: string, bodyMd: string) => say(context, threadId, bodyMd),
     state: (threadId: string) => state(context, threadId),
     decide: (id: string | undefined, decision: ToolDecision["decision"]) =>

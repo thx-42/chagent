@@ -12,6 +12,7 @@ import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agendaRoutes } from "./agenda.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
+import { agentSecretRoutes } from "./agent-secrets.ts";
 import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
 import { branchRoutes } from "./branches.ts";
@@ -67,6 +68,7 @@ export function apiRoutes(deps: ApiDeps) {
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", skillRoutes(db, dataDir))
     .route("/", sensorRoutes(db, vault))
+    .route("/", agentSecretRoutes(db, vault))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))

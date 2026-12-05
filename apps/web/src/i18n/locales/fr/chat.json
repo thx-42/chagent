@@ -111,9 +111,7 @@
     "always": "Passer en accès complet",
     "deny": "Refuser",
     "alwaysTool": "Toujours autoriser cet outil",
-    "serverAsks": "Le service demande aussi ta confirmation :",
-    "guard": "Le garde a un doute",
-    "guardWhy": "Du contenu venu de l’extérieur (une page, un mail, un autre agent) a été lu pendant ce travail, et le garde n’est pas sûr que tu aies demandé cette action :"
+    "serverAsks": "Le service demande aussi ta confirmation :"
   },
   "conversation": {
     "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
@@ -191,7 +189,8 @@
       "read": "Lit la note : {{text}}",
       "written": "Note écrite : {{text}}",
       "deleted": "Note mise à la corbeille : {{text}}"
-    }
+    },
+    "listSecrets": "Consulte le coffre des agents"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

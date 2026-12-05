@@ -127,12 +127,7 @@ export async function decide(
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
   threadMember(db, input.userId, job.threadId);
-  const { reason } = input.decision;
-  // "Always" never answers the guard: its doubt is about this call alone.
-  const decision =
-    row.guardReason !== null && input.decision.decision === "always"
-      ? "allow"
-      : input.decision.decision;
+  const { decision, reason } = input.decision;
   const allow = decision !== "deny";
   if (row.status !== "pending") {
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");

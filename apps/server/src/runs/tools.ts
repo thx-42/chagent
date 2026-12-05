@@ -32,6 +32,7 @@ import {
   proposeWorkflowInputFor,
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
+import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { listSkillsInput, useSkillInputFor } from "../skills/use-skill.ts";
 import {
   askUserInput,
@@ -196,6 +197,7 @@ export function toolsFor({
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
+    ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
   };
 }
@@ -219,6 +221,7 @@ export function runsInLoop(name: string): boolean {
     "schedule_wakeup",
     ...chiefToolNames,
     ...memoryToolNames,
+    secretToolName,
     ...libraryToolNames,
     findToolsName,
     delegateToolName,

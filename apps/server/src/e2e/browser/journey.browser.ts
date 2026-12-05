@@ -46,6 +46,8 @@ function memorySteps(world: () => World): void {
     memory.remembers(world()));
   test("slice 6, 5. a linked note written by the agent", () =>
     memory.keepsNotes(world()));
+  test("guard: a login kept in the agents' vault", () =>
+    memory.keepsALogin(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look. */

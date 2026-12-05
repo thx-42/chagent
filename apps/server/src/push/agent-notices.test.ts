@@ -81,3 +81,48 @@ test("a private message and an approval notify the human, a hidden thread does n
   );
   expect(sent.at(-1)?.notice.title).toBe("@moka attend votre accord");
 });
+
+test("a login blocked by the guard reaches the human, even from a hidden thread", async () => {
+  server = await createSignedInApp();
+  const { ws, humanId, agentId } = await workspaceWithMoka(server);
+  const mokaId =
+    server.db
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.agentId, agentId))
+      .get()?.id ?? "";
+  const teo = server.db.select({ id: user.id }).from(user).get()?.id;
+  const dm = dmResponseSchema.parse(
+    await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const hidden = newId();
+  server.db
+    .insert(thread)
+    .values({
+      id: hidden,
+      channelId: dm.channelId,
+      title: "Heartbeat",
+      hidden: true,
+      createdByMemberId: humanId,
+      createdAt: new Date(),
+    })
+    .run();
+  const sent: { userId: string; notice: PushNotice }[] = [];
+  const notices = createAgentNotices({
+    db: server.db,
+    pusher: {
+      notifyUser: async (userId, notice) => void sent.push({ userId, notice }),
+    },
+  });
+  const job = { runId: "r1", threadId: hidden, workspaceId: ws };
+  notices.guardBlocked({ ...job, agentMemberId: mokaId }, "Page suspecte.");
+  expect(sent).toEqual([
+    {
+      userId: teo,
+      notice: expect.objectContaining({
+        title: "Le garde a bloqué un identifiant demandé par @moka",
+        body: "Page suspecte.",
+      }),
+    },
+  ]);
+});

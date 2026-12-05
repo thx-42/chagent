@@ -37,6 +37,8 @@
     "memoryNotFound": "Ce souvenir n’existe plus. Rechargez la page.",
     "memoryNeedsExpiry": "Choisissez une date d’expiration pour un souvenir temporaire.",
     "memoryOwner": "Choisissez un agent de ce workspace, ou la mémoire globale.",
-    "notePath": "Chemin de note invalide. Exemple : « Voyages/Thaïlande »."
+    "notePath": "Chemin de note invalide. Exemple : « Voyages/Thaïlande ».",
+    "secretValueRequired": "Un nouvel identifiant a besoin de sa valeur : saisissez-la, puis enregistrez.",
+    "secretName": "Le nom d’un identifiant s’écrit en minuscules, chiffres, - ou _, sans espace (48 caractères au plus), par exemple gmail-mot-de-passe."
   }
 }

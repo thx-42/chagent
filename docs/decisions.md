@@ -1038,6 +1038,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-094 · Le garde : un agent caché vérifie les actions importantes (2026-12-05, tranche 6)
 
+> **Remplacée en partie par D-096** : sur la demande de Teo, le garde n'intervient plus que
+> lorsqu'un agent demande un identifiant. Restent de D-094 : le modèle sans outils
+> (`runs/toolless.ts`), les balises de l'entrée d'un nœud Agent, la colonne `guard_reason`.
+
+
 - **Besoin** (Teo, après relecture de la tranche 5) : « un système d'agent caché qui vérifie
   chaque chose qui rentre dans l'agent dans le cas de demande importante, pour éviter la
   prompt injection », à la manière du nœud Guardrails de n8n.
@@ -1075,3 +1080,27 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - La sortie d'un nœud HTTP ou script peut toujours aller à un nœud Agent (cas courant :
   « fais une revue du rapport ») : elle lui arrive balisée comme donnée et ses actions
   importantes passent le garde (D-094), plutôt que d'imposer une quarantaine.
+
+## D-096 · Le garde ne vérifie que les identifiants ; coffre des agents (2026-12-05, tranche 6)
+
+- **Besoin** (Teo) : « il faut qu'il intervienne que quand un secret est demandé (login,
+  passkey, identifiant…) ; il doit analyser la source de la demande, pourquoi et comment, et
+  bloquer ou non ». Choix de Teo : **bloquer et le prévenir** (pas de demande d'accord) ; tous
+  les identifiants du workspace ; plus de surveillance des autres actions.
+- **Coffre des agents** (⚙ › Coffre, table `agent_secret`, migration 0030) : nom, usage, sites,
+  valeur au coffre sous `agent-<nom>`. La valeur entre et ne ressort jamais. Les clés et jetons
+  de chagent (fournisseurs, abonnements, OAuth, capteurs, webhooks) restent hors de portée : un
+  `{{vault:nom}}` d'agent ne désigne qu'un identifiant de ce coffre (charpente §7).
+- **Usage** : l'agent écrit `{{vault:nom}}` dans un argument d'un outil MCP (navigateur compris) ;
+  `list_secrets` lui donne noms, usages et sites. La valeur n'est mise qu'à l'appel
+  (`secrets/secret-refs.ts`, `runs/mcp-run.ts`) ; le journal garde la référence, la réponse est
+  masquée. Dans une commande, un script, un fichier ou une délégation : refus d'office (une
+  commande pourrait réécrire le secret et le révéler). Nom inconnu : refus d'office.
+- **Le garde** (`guard/guard.ts`) : à chaque usage, le modèle de l'agent sans outils lit qui a
+  lancé le travail (humain, workflow, heartbeat, autre agent), la demande de l'humain,
+  l'identifiant (usage, sites), l'action, et les textes extérieurs lus (la page en cours y
+  figure) ; il rend `source`, `why`, `how`, `allow` ou `block`, et une raison. Un blocage est
+  définitif : l'agent le sait, l'humain reçoit une notification (`runs:push.guardBlocked`).
+  Un garde qui n'arrive pas à lire bloque.
+- **Passkeys** : non prises en charge ; elles vivent sur les appareils de Teo.
+- **Coût** : un appel au modèle par usage d'un identifiant, aucun autre.

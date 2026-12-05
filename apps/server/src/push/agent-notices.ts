@@ -15,6 +15,7 @@ function placeOf(db: Database, threadId: string) {
       workspaceId: channel.workspaceId,
       kind: channel.kind,
       dmMember: channel.dmMemberId,
+      createdBy: thread.createdByMemberId,
       hidden: thread.hidden,
       workflowRunId: thread.workflowRunId,
     })
@@ -110,8 +111,34 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
       tag: threadId,
     });
   }
+  /**
+   * The guard blocked a login (D-096): told to the human who asked, or to the
+   * one whose workflow or agent was working alone.
+   */
+  function guardBlocked(job: Job, reason: string): void {
+    const place = placeOf(db, job.threadId);
+    if (!place) return;
+    const alone = place.hidden || place.workflowRunId !== null;
+    const userId = alone
+      ? userOf(db, place.createdBy)
+      : lastHuman(db, job.threadId);
+    if (!userId) return;
+    const locale = workspaceLocale(db, job.workspaceId);
+    const url = place.workflowRunId
+      ? `/w/${place.workspaceId}/workflows`
+      : `/w/${place.workspaceId}/t/${job.threadId}`;
+    void pusher.notifyUser(userId, {
+      title: translate(locale, "runs:push.guardBlocked", {
+        handle: handleOf(db, job.agentMemberId),
+      }),
+      body: reason,
+      url,
+      tag: `guard-${job.runId}`,
+    });
+  }
   return {
     spoke,
+    guardBlocked,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {
         spoke(job.threadId, job.agentMemberId);

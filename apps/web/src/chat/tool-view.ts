@@ -57,6 +57,8 @@ function ownName(call: Call): string {
       return i18n.t("chat:tool.listSkills");
     case "find_tools":
       return i18n.t("chat:tool.findTools");
+    case "list_secrets":
+      return i18n.t("chat:tool.listSecrets");
     default:
       return humanize(call.toolName);
   }

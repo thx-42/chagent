@@ -25,7 +25,8 @@ export type AgentAction =
   | "agent.create"
   | "agent.update"
   | "agent.retire"
-  | "agent.message";
+  | "agent.message"
+  | "secret.list";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -76,6 +77,8 @@ const harmless: readonly string[] = [
   "library.read",
   "message.post",
   "agent.message",
+  // Names, uses and sites of the logins, never a value (D-096).
+  "secret.list",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */

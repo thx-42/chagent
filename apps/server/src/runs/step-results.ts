@@ -102,9 +102,7 @@ export async function ownResults(
     }
     if (isLookup(toolName)) {
       const where = { deps, job, offered: agent.offered };
-      const text = await runLookup(where, call);
-      // Held back by the guard: the call waits for a human.
-      if (text !== undefined) results.set(toolCallId, text);
+      results.set(toolCallId, await runLookup(where, call));
     } else if (isCardTool(toolName)) {
       results.set(toolCallId, cardResult(call, steps, agent, locale));
     } else {

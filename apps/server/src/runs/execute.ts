@@ -51,6 +51,8 @@ export type ExecuteDeps = {
   notify(workspaceId: string): void;
   /** How an agent's message reaches another agent (D-082). */
   peers?: Peers | undefined;
+  /** Tells a human the guard blocked a login (D-096). */
+  notices?: { guardBlocked(job: Job, reason: string): void } | undefined;
 };
 
 const flushMs = 80;

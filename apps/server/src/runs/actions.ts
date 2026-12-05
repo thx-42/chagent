@@ -5,11 +5,11 @@ import {
 } from "@chagent/shared";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { AppError } from "../errors.ts";
-import { guardCall } from "../guard/guard.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
+import { gateSecrets } from "../secrets/secret-gate.ts";
 import {
   computerToolActions,
   isComputerTool,
@@ -25,7 +25,6 @@ import {
   type Job,
   type ToolRequest,
 } from "./execute.ts";
-import { isLookup, lookupOutcome } from "./lookups.ts";
 import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
@@ -49,11 +48,7 @@ type Planned = {
   input: unknown;
   summary: string;
   verdict: Verdict;
-  /** It changes something: the guard checks it (D-094). */
-  important: boolean;
 };
-
-const changes: readonly string[] = ["computer.write", "computer.exec"];
 
 const summaryLimit = 200;
 
@@ -77,21 +72,17 @@ function plan(
       delegate: parsed.data.provider,
       planning: isPlanning,
     });
-    const summary = parsed.data.task;
-    return { toolName, input, summary, verdict, important: true };
+    return { toolName, input, summary: parsed.data.task, verdict };
   }
   if (isComputerTool(toolName)) {
-    const action = computerToolActions[toolName];
     const verdict = authorize({
       actorMemberId: job.agentMemberId,
       targetMemberId: job.agentMemberId,
-      action,
+      action: computerToolActions[toolName],
       powers: deps.computers ? header : undefined,
       planning: isPlanning,
     });
-    const summary = summarize(toolName, input);
-    const important = changes.includes(action);
-    return { toolName, input, summary, verdict, important };
+    return { toolName, input, summary: summarize(toolName, input), verdict };
   }
   const resolved = resolveMcpCall(deps.db, { ...job, header }, call);
   if (!resolved) return undefined;
@@ -107,7 +98,6 @@ function plan(
     input: args,
     summary: text.slice(0, summaryLimit),
     verdict,
-    important: !found.tool.readOnly,
   };
 }
 
@@ -128,17 +118,14 @@ export async function actOnCall(
   if (!runsAction(call.toolName)) return undefined;
   const planned = plan(deps, job, header, call);
   if (!planned) return undefined;
-  const { important, ...decided } = planned;
-  const locale = workspaceLocale(deps.db, job.workspaceId);
-  const guarded = important
-    ? await guardCall(deps, job, planned, { verdict: planned.verdict, locale })
-    : { verdict: planned.verdict };
+  // A call that names a login first passes the guard (D-096).
+  const guarded = await gateSecrets(deps, job, planned);
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
     callId: call.toolCallId,
     parentId: within.parentId,
-    ...decided,
+    ...planned,
     ...guarded,
   });
   toolTouched(deps, job, row.id);
@@ -160,14 +147,6 @@ async function perform(
   // A delegation never waits for a human, so a decision never starts one.
   if (toolName === delegateToolName && signal) {
     return runDelegation(deps, job, { id: callRowId, input, signal });
-  }
-  // One of our own tools the guard held back, now allowed by a human.
-  if (isLookup(toolName)) {
-    return lookupOutcome(
-      { deps, job, offered: [] },
-      { toolName, input },
-      locale,
-    );
   }
   if (isMcpToolName(toolName)) {
     const { header } = await readAgentFile(

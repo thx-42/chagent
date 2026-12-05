@@ -109,9 +109,7 @@
     "always": "Switch to full access",
     "deny": "Deny",
     "alwaysTool": "Always allow this tool",
-    "serverAsks": "The service also asks you to confirm:",
-    "guard": "The guard has a doubt",
-    "guardWhy": "Content from outside (a page, a mail, another agent) was read during this work, and the guard is not sure you asked for this action:"
+    "serverAsks": "The service also asks you to confirm:"
   },
   "conversation": {
     "actionFailed": "The action failed. Check your connection and try again.",
@@ -189,7 +187,8 @@
       "read": "Reads the note: {{text}}",
       "written": "Note written: {{text}}",
       "deleted": "Note moved to the trash: {{text}}"
-    }
+    },
+    "listSecrets": "Checks the agents' vault"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."

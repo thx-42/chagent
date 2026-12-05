@@ -211,6 +211,13 @@
       "when": 1796484994764,
       "tag": "0029_guard_reason",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796486091498,
+      "tag": "0030_agent_secret",
+      "breakpoints": true
     }
   ]
 }

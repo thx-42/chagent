@@ -41,13 +41,6 @@ export function Approval({
           ? t(`approval.ask.${call.toolName}`, { name: agentName })
           : t("approval.ask.mcp", { name: agentName })}
       </p>
-      {call.guard === undefined ? null : (
-        <div className="grid gap-1 rounded-sm bg-surface p-2 text-sm">
-          <p className="font-bold text-danger">{t("approval.guard")}</p>
-          <p>{t("approval.guardWhy")}</p>
-          <p className="whitespace-pre-wrap text-muted">{call.guard}</p>
-        </div>
-      )}
       <ToolTitle view={toolView(call)} />
       <ToolArguments call={call} />
       {call.confirmation === undefined ? null : (
@@ -62,20 +55,17 @@ export function Approval({
         <Button disabled={busy} onClick={() => void decide("allow")}>
           {t("approval.allow")}
         </Button>
-        {/* A doubt is about this call alone: nothing to grant for good. */}
-        {call.guard === undefined ? (
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => void decide("always")}
-          >
-            {t(
-              isMcpToolName(call.toolName)
-                ? "approval.alwaysTool"
-                : "approval.always",
-            )}
-          </Button>
-        ) : null}
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void decide("always")}
+        >
+          {t(
+            isMcpToolName(call.toolName)
+              ? "approval.alwaysTool"
+              : "approval.always",
+          )}
+        </Button>
         <Button
           variant="secondary"
           className="text-danger"

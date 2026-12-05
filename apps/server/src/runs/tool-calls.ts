@@ -45,16 +45,16 @@ export function recordCall(
     summary: string;
     verdict: Verdict;
     parentId?: string | undefined;
-    /** The hidden guard's doubt, when it had one (D-094). */
+    /** What a refusal tells the agent, when it is not the rule's own. */
+    refusal?: string | undefined;
+    /** Why the hidden guard blocked the call (D-096). */
     guard?: string | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
-  const locale = localeOf(db, input.threadId);
   const refusal =
-    input.guard === undefined
-      ? translate(locale, "runs:model.refusedByRule")
-      : translate(locale, "runs:model.guard.refused", { reason: input.guard });
+    input.refusal ??
+    translate(localeOf(db, input.threadId), "runs:model.refusedByRule");
   const row = {
     id: newId(),
     runId: input.runId,
@@ -68,7 +68,7 @@ export function recordCall(
     status: statusOf[input.verdict],
     decidedBy: null,
     resultText: denied ? refusal : null,
-    displayText: denied && input.guard !== undefined ? refusal : null,
+    displayText: denied && input.refusal !== undefined ? refusal : null,
     confirmation: null,
     guardReason: input.guard ?? null,
     exitCode: null,
@@ -256,7 +256,6 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
     ...(row.status === "pending" && {
       confirmation: confirmationOf(row)?.message,
     }),
-    ...(row.guardReason !== null && { guard: row.guardReason }),
     exitCode: row.exitCode,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,

@@ -1,4 +1,4 @@
-import type { AgentHeader, Card, Locale } from "@chagent/shared";
+import type { AgentHeader, Card } from "@chagent/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
@@ -10,7 +10,7 @@ import type { McpRunTool } from "./mcp-catalog.ts";
 import { pauseRun, postText } from "./pause.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
 import { secondCard } from "./step-results.ts";
-import { callOf, callsByModelId } from "./tool-calls.ts";
+import { callOf } from "./tool-calls.ts";
 import { askUserInput, cardFromCall, isCardTool } from "./tools.ts";
 
 /** A call of one of our tools, made by a subscription CLI (D-040, D-041). */
@@ -110,35 +110,21 @@ export async function runCliTool(
   }
 }
 
-/** One of our tools; one the guard held back waits for a human (D-094). */
-async function lookup(
-  deps: ExecuteDeps,
-  turn: CliTurn,
-  call: CliToolCall,
-  locale: Locale,
-): Promise<string> {
-  const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
-  const asked = {
-    toolCallId: call.callId,
-    toolName: call.toolName,
-    input: call.input,
-  };
-  const text = await runLookup(where, asked);
-  if (text !== undefined) return text;
-  pauseRun(deps.db, turn.job);
-  await waitForHuman(deps, turn);
-  const [settled] = callsByModelId(deps.db, turn.job.runId, [call.callId]);
-  return settled?.resultText ?? translate(locale, "runs:model.noResult");
-}
-
 async function dispatch(
   deps: ExecuteDeps,
   turn: CliTurn,
   call: CliToolCall,
 ): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
+  if (isLookup(call.toolName)) {
+    const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
+    return runLookup(where, {
+      toolCallId: call.callId,
+      toolName: call.toolName,
+      input: call.input,
+    });
+  }
   const locale = workspaceLocale(deps.db, turn.job.workspaceId);
-  if (isLookup(call.toolName)) return lookup(deps, turn, call, locale);
   const agent = {
     memberId: turn.job.agentMemberId,
     appearance: turn.header.appearance,

@@ -105,7 +105,13 @@ export type ScriptedStep = {
 export function sequenceModel(
   steps: ScriptedStep[],
   /** What the hidden guard answers, when it reads (D-094). */
-  guard: unknown = { verdict: "clear", reason: "" },
+  guard: unknown = {
+    source: "",
+    why: "",
+    how: "",
+    verdict: "allow",
+    reason: "",
+  },
 ) {
   let index = 0;
   const prompts: string[] = [];

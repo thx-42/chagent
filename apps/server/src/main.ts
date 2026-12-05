@@ -91,6 +91,7 @@ try {
   });
   const runs = createRunService({
     onTurn: notices.onTurn,
+    notices,
     db,
     vault,
     mcp,

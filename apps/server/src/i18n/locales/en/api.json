@@ -37,6 +37,8 @@
     "memoryNotFound": "This memory no longer exists. Reload the page.",
     "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
     "memoryOwner": "Pick an agent of this workspace, or the shared memory.",
-    "notePath": "Invalid note path. Example: “Travel/Thailand”."
+    "notePath": "Invalid note path. Example: “Travel/Thailand”.",
+    "secretValueRequired": "A new login needs its value: type it, then save.",
+    "secretName": "A login's name is written in lowercase letters, digits, - or _, with no space (48 characters at most), such as gmail-password."
   }
 }

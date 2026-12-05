@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import {
-  blob,
   check,
   index,
   integer,
@@ -270,24 +269,6 @@ export const event = sqliteTable(
   ],
 );
 
-export const vaultSecret = sqliteTable(
-  "vault_secret",
-  {
-    id: text("id").primaryKey(),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
-    name: text("name").notNull(),
-    ciphertext: blob("ciphertext", { mode: "buffer" }).notNull(),
-    iv: blob("iv", { mode: "buffer" }).notNull(),
-    tag: blob("tag", { mode: "buffer" }).notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    uniqueIndex("vault_secret_workspace_name_unique").on(t.workspaceId, t.name),
-  ],
-);
-
 export * from "./agent-change-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
@@ -297,4 +278,5 @@ export { provider } from "./provider-schema.ts";
 export * from "./push-schema.ts";
 export * from "./room-schema.ts";
 export { upload } from "./upload-schema.ts";
+export * from "./vault-schema.ts";
 export * from "./workflow-schema.ts";
