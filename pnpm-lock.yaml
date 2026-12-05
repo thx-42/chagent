@@ -379,6 +379,9 @@ importers:
       '@chagent/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@github/markdown-toolbar-element':
+        specifier: ^2.2.3
+        version: 2.2.3
       '@lobehub/icons-static-svg':
         specifier: ^1.107.0
         version: 1.107.0
@@ -1349,6 +1352,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@github/markdown-toolbar-element@2.2.3':
+    resolution: {integrity: sha512-AlquKGee+IWiAMYVB0xyHFZRMnu4n3X4HTvJHu79GiVJ1ojTukCWyxMlF5NMsecoLcBKsuBhx3QPv2vkE/zQ0A==}
 
   '@grpc/grpc-js@1.14.7':
     resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
@@ -5199,6 +5205,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@github/markdown-toolbar-element@2.2.3': {}
 
   '@grpc/grpc-js@1.14.7':
     dependencies:

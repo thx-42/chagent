@@ -260,8 +260,6 @@
     "searchEmpty": "Aucune note ne correspond.",
     "treeLabel": "Arbre des notes",
     "new": "Nouvelle note",
-    "newPath": "Chemin de la note",
-    "newPathPlaceholder": "Voyages/Thaïlande",
     "create": "Créer",
     "cancel": "Annuler",
     "invalidPath": "Chemin invalide : dossiers séparés par « / », sans caractère réservé.",
@@ -285,7 +283,33 @@
     "graph": "Graphe de liens",
     "graphLabel": "{{title}} et ses voisins",
     "openNote": "Ouvrir {{title}}",
-    "createNote": "Créer {{title}}"
+    "createNote": "Créer {{title}}",
+    "newName": "Nom",
+    "newNamePlaceholder": "Thaïlande",
+    "newFolder": "Dossier (facultatif)",
+    "newFolderPlaceholder": "Voyages/Asie",
+    "pathPreview": "Chemin : {{path}}",
+    "editor": {
+      "modes": {
+        "write": "Code",
+        "split": "Côte à côte",
+        "preview": "Aperçu"
+      },
+      "tools": {
+        "h1": "Titre 1",
+        "h2": "Titre 2",
+        "h3": "Titre 3",
+        "bold": "Gras",
+        "italic": "Italique",
+        "strike": "Barré",
+        "bullets": "Liste à puces",
+        "numbers": "Liste numérotée",
+        "tasks": "Liste de tâches",
+        "quote": "Citation",
+        "code": "Code",
+        "link": "Lien"
+      }
+    }
   },
   "library": {
     "title": "Bibliothèque",

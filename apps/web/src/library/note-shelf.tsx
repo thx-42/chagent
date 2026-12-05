@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
-import { NewNoteForm } from "./note-create.tsx";
+import { NewNoteDialog } from "./new-note-dialog.tsx";
+import { noteFolders } from "./note-path.ts";
 import { buildTree, type NoteTreeNode } from "./note-tree.ts";
 
 function TreeList({
@@ -125,17 +126,17 @@ export function NoteShelf({
           <Button
             variant="secondary"
             className="min-h-0 px-2 py-1 text-xs"
-            aria-expanded={creating}
-            onClick={() => setCreating((open) => !open)}
+            onClick={() => setCreating(true)}
           >
             {t("notes.new")}
           </Button>
           {creating ? (
-            <NewNoteForm
+            <NewNoteDialog
+              folders={noteFolders((notes ?? []).map((entry) => entry.path))}
               busy={createBusy}
               error={createError}
-              onCreate={create}
-              onCancel={() => setCreating(false)}
+              onCreate={(path) => void create(path)}
+              onClose={() => setCreating(false)}
             />
           ) : null}
           {notes === undefined ? (

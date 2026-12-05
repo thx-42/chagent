@@ -2,9 +2,9 @@ import { type Note, notePathSchema } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
-import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { NoteEditor } from "./note-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
 import { useRemoveNote, useRenameNote, useSaveNote } from "./queries.ts";
 
@@ -26,58 +26,6 @@ function Byline({ note }: { note: Note }) {
         ? t("notes.modified", { date })
         : t("notes.modifiedBy", { name: note.modifiedBy, date })}
     </p>
-  );
-}
-
-function Editor({
-  draft,
-  busy,
-  error,
-  onChange,
-  onSave,
-  onCancel,
-}: {
-  draft: string;
-  busy: boolean;
-  error: unknown;
-  onChange: (body: string) => void;
-  onSave: () => void;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSave();
-      }}
-    >
-      <textarea
-        aria-label={t("notes.bodyLabel")}
-        className={cn(fieldClass, "min-h-64 resize-y py-2 font-mono text-sm")}
-        value={draft}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {error ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(error)}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <Button type="submit" className={small} disabled={busy}>
-          {t("notes.save")}
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          className={small}
-          onClick={onCancel}
-        >
-          {t("notes.cancel")}
-        </Button>
-      </div>
-    </form>
   );
 }
 
@@ -210,6 +158,68 @@ function ViewActions({
   );
 }
 
+/** What a human does with a note: edit, rename or delete it. */
+function NoteActions({
+  workspaceId,
+  path,
+  mode,
+  onMode,
+  onEdit,
+  onOpen,
+  onRemoved,
+}: {
+  workspaceId: string;
+  path: string;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+  onEdit: () => void;
+  onOpen: (path: string) => void;
+  onRemoved: () => void;
+}) {
+  const rename = useRenameNote(workspaceId);
+  const remove = useRemoveNote(workspaceId);
+  const submitRename = async (to: string): Promise<boolean> => {
+    try {
+      await rename.mutateAsync({ from: path, to });
+      onOpen(to);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (mode === "view") {
+    return (
+      <ViewActions
+        onEdit={onEdit}
+        onRename={() => onMode("rename")}
+        onDelete={() => onMode("delete")}
+      />
+    );
+  }
+  if (mode === "rename") {
+    return (
+      <RenameForm
+        initial={path}
+        busy={rename.isPending}
+        error={rename.error}
+        onSubmit={submitRename}
+        onCancel={() => onMode("view")}
+      />
+    );
+  }
+  if (mode === "delete") {
+    return (
+      <DeleteConfirm
+        busy={remove.isPending}
+        error={remove.error}
+        onConfirm={() => remove.mutate(path, { onSuccess: onRemoved })}
+        onCancel={() => onMode("view")}
+      />
+    );
+  }
+  return null;
+}
+
 /** The centre column: the note, its editor, and the human's actions. */
 export function NoteView({
   workspaceId,
@@ -225,56 +235,39 @@ export function NoteView({
   onRemoved: () => void;
 }) {
   const save = useSaveNote(workspaceId);
-  const rename = useRenameNote(workspaceId);
-  const remove = useRemoveNote(workspaceId);
-  const [mode, setMode] = useState<Mode>("view");
+  // A note just created is empty: it opens ready to be written.
+  const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
   const [draft, setDraft] = useState(note.body);
   const startEdit = () => {
     setDraft(note.body);
     setMode("edit");
   };
-  const submitRename = async (to: string): Promise<boolean> => {
-    try {
-      await rename.mutateAsync({ from: note.path, to });
-      onOpen(to);
-      return true;
-    } catch {
-      return false;
-    }
-  };
   return (
-    <article className="flex flex-col gap-3 p-4">
+    <article className="flex min-h-full flex-col gap-3 p-4">
       <header>
         <h2 className="text-xl font-bold">{note.title}</h2>
         <Byline note={note} />
       </header>
-      {mode === "view" ? (
-        <ViewActions
-          onEdit={startEdit}
-          onRename={() => setMode("rename")}
-          onDelete={() => setMode("delete")}
-        />
-      ) : null}
-      {mode === "rename" ? (
-        <RenameForm
-          initial={note.path}
-          busy={rename.isPending}
-          error={rename.error}
-          onSubmit={submitRename}
-          onCancel={() => setMode("view")}
-        />
-      ) : null}
-      {mode === "delete" ? (
-        <DeleteConfirm
-          busy={remove.isPending}
-          error={remove.error}
-          onConfirm={() => remove.mutate(note.path, { onSuccess: onRemoved })}
-          onCancel={() => setMode("view")}
-        />
-      ) : null}
+      <NoteActions
+        workspaceId={workspaceId}
+        path={note.path}
+        mode={mode}
+        onMode={setMode}
+        onEdit={startEdit}
+        onOpen={onOpen}
+        onRemoved={onRemoved}
+      />
       {mode === "edit" ? (
-        <Editor
+        <NoteEditor
           draft={draft}
+          preview={(body) => (
+            <NoteMarkdown
+              body={body}
+              links={note.links}
+              onOpen={onOpen}
+              onCreate={onCreate}
+            />
+          )}
           busy={save.isPending}
           error={save.error}
           onChange={setDraft}

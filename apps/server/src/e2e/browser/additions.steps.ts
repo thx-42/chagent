@@ -43,7 +43,9 @@ export async function sendsAFileAndASkill(world: World): Promise<void> {
   await button(page, "+ Nouvelle skill").click();
   await page.locator("#skill-name").fill("courses");
   await page.locator("#skill-description").fill("Ranger une liste de courses");
-  await page.locator("#skill-body").fill("Toujours trier par rayon.");
+  await page
+    .getByRole("textbox", { name: "Corps" })
+    .fill("Toujours trier par rayon.");
   await button(page, "Enregistrer").click();
   await sees(page, "Ranger une liste de courses");
   await page.goto(thread);

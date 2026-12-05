@@ -5,11 +5,11 @@ import { i18n } from "../i18n/i18n.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { MarkdownEditor } from "./markdown-editor.tsx";
+import { NoteMarkdown } from "./note-markdown.tsx";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
 const labelClass = "flex flex-col gap-1 text-sm font-semibold";
-const textClass =
-  "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 type Draft = { name: string; description: string; body: string };
 
@@ -75,19 +75,26 @@ function SkillFields({
           className="font-normal"
         />
       </label>
-      <label htmlFor="skill-body" className={labelClass}>
+      <div className={labelClass}>
         {t("library.skills.editor.body")}
-        <textarea
-          id="skill-body"
-          value={draft.body}
-          onChange={(event) => onChange({ body: event.target.value })}
-          rows={12}
-          maxLength={50000}
-          spellCheck={false}
-          placeholder={t("library.skills.editor.bodyPlaceholder")}
-          className={textClass}
-        />
-      </label>
+        <div className="flex flex-col font-normal">
+          <MarkdownEditor
+            label={t("library.skills.editor.body")}
+            value={draft.body}
+            onChange={(body) => onChange({ body })}
+            maxLength={50000}
+            placeholder={t("library.skills.editor.bodyPlaceholder")}
+            preview={(body) => (
+              <NoteMarkdown
+                body={body}
+                links={[]}
+                onOpen={() => {}}
+                onCreate={() => {}}
+              />
+            )}
+          />
+        </div>
+      </div>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { expect } from "vitest";
 import { answered, button, sees, shot, write } from "./actions.ts";
 import type { World } from "./world.ts";
 
@@ -69,4 +70,25 @@ export async function keepsNotes(world: World): Promise<void> {
   await page.getByText("Thaïlande", { exact: true }).first().click();
   await page.getByRole("link", { name: "Bangkok" }).first().waitFor();
   await shot(page, "72-library-note");
+
+  // A new note: its name and folder in a popup, then the Markdown tool.
+  await button(page, "Nouvelle note").click();
+  await page.getByLabel("Nom", { exact: true }).fill("Bagages");
+  await page.getByLabel("Dossier (facultatif)").fill("Voyages");
+  await page
+    .getByRole("dialog", { name: "Nouvelle note" })
+    .getByRole("button", { name: "Créer", exact: true })
+    .click();
+  const body = page.getByRole("textbox", { name: "Contenu de la note" });
+  await body.fill("passeport");
+  await body.selectText();
+  await button(page, "Gras").click();
+  await expect.poll(() => body.inputValue()).toBe("**passeport**");
+  await page
+    .getByRole("region", { name: "Contenu de la note" })
+    .getByText("passeport")
+    .waitFor();
+  await shot(page, "73-markdown-editor");
+  await button(page, "Enregistrer").click();
+  await button(page, "Modifier").waitFor();
 }

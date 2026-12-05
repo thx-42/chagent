@@ -1256,3 +1256,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Donner un ordinateur à un agent installe ce serveur dans le workspace s'il manque, et le coche.
   Au démarrage, un workspace qui a des ordinateurs sans ce serveur le reçoit. S'il existe déjà,
   les cases des agents ne sont pas touchées : décocher reste la façon de retirer le navigateur.
+
+## D-106 · Éditeur Markdown : barre d'outils de GitHub (2026-12-06, tranche 9)
+
+- `@github/markdown-toolbar-element` (MIT, GitHub, sans dépendance) pose gras, italique, titres,
+  listes, etc. sur un `textarea` ; l'aperçu reste `streamdown`, avec nos wikiliens. Écarté :
+  les éditeurs complets (`@uiw/react-md-editor`, MDXEditor), qui apporteraient un second rendu
+  Markdown ou un modèle WYSIWYG qui réécrit le fichier.
