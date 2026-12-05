@@ -1,14 +1,16 @@
 /**
  * Who uses which computer of a workspace, and who waits for one.
  *
- * An agent holds at most one computer. When every computer is taken, it
- * waits in the workspace's line; the first in line takes the next computer
- * that frees up. An agent gets back the computer it used last when that one
+ * An agent holds at most one computer, among those it may use. When they are
+ * all taken, it waits in the workspace's line; a computer that frees up goes
+ * to the first in line who may use it. An agent gets back the computer it used last when that one
  * is free, so its files are where it left them.
  */
 
 type Waiter = {
   agentMemberId: string;
+  /** The computers it may take; any of them when absent. */
+  allowed: readonly string[] | undefined;
   grant(computerId: string): void;
   fail(reason: Error): void;
 };
@@ -49,12 +51,13 @@ function workspaceOf(state: State, workspaceId: string): Workspace {
 function free(
   state: State,
   workspaceId: string,
-  preferred?: string,
+  allowed: readonly string[] | undefined,
+  preferred: string | undefined,
 ): string | undefined {
   const { holders } = workspaceOf(state, workspaceId);
   const all = state.deps
     .computersOf(workspaceId)
-    .filter((id) => !holders.has(id));
+    .filter((id) => !holders.has(id) && (allowed?.includes(id) ?? true));
   if (preferred !== undefined && all.includes(preferred)) return preferred;
   return all[0];
 }
@@ -70,19 +73,20 @@ function give(
   state.last.set(agent, computerId);
 }
 
-/** Hands free computers to those waiting, in order. */
+/** Hands free computers to those waiting who may use them, in order. */
 function serve(state: State, workspaceId: string): void {
   const { line } = workspaceOf(state, workspaceId);
-  for (let first = line[0]; first; first = line[0]) {
+  for (const waiter of [...line]) {
     const computerId = free(
       state,
       workspaceId,
-      state.last.get(first.agentMemberId),
+      waiter.allowed,
+      state.last.get(waiter.agentMemberId),
     );
-    if (computerId === undefined) return;
-    line.shift();
-    give(state, workspaceId, computerId, first.agentMemberId);
-    first.grant(computerId);
+    if (computerId === undefined) continue;
+    line.splice(line.indexOf(waiter), 1);
+    give(state, workspaceId, computerId, waiter.agentMemberId);
+    waiter.grant(computerId);
   }
 }
 
@@ -90,20 +94,15 @@ function acquire(
   state: State,
   workspaceId: string,
   agentMemberId: string,
+  allowed: readonly string[] | undefined,
 ): Promise<string> {
   const current = state.held.get(agentMemberId);
   if (current) return Promise.resolve(current.computerId);
   const waiting = state.pending.get(agentMemberId);
   if (waiting) return waiting;
   const { line } = workspaceOf(state, workspaceId);
-  const computerId = free(state, workspaceId, state.last.get(agentMemberId));
-  if (computerId !== undefined && line.length === 0) {
-    give(state, workspaceId, computerId, agentMemberId);
-    state.deps.onChange(workspaceId);
-    return Promise.resolve(computerId);
-  }
   const { promise, resolve, reject } = Promise.withResolvers<string>();
-  line.push({ agentMemberId, grant: resolve, fail: reject });
+  line.push({ agentMemberId, allowed, grant: resolve, fail: reject });
   state.pending.set(agentMemberId, promise);
   const done = () => state.pending.delete(agentMemberId);
   promise.then(done, done);
@@ -134,6 +133,30 @@ function release(state: State, agentMemberId: string): void {
   state.deps.onChange(current.workspaceId);
 }
 
+/**
+ * What the agent may use changed: it gives back a computer it lost, and its
+ * wait follows the new list, or fails when nothing is left.
+ */
+function restrict(
+  state: State,
+  agentMemberId: string,
+  allowed: readonly string[],
+  reason: Error,
+): void {
+  const current = state.held.get(agentMemberId);
+  if (current && !allowed.includes(current.computerId)) {
+    release(state, agentMemberId);
+  }
+  if (allowed.length === 0) leave(state, agentMemberId, reason);
+  for (const [workspaceId, entry] of state.workspaces) {
+    const waiter = entry.line.find((w) => w.agentMemberId === agentMemberId);
+    if (!waiter) continue;
+    waiter.allowed = allowed;
+    serve(state, workspaceId);
+    state.deps.onChange(workspaceId);
+  }
+}
+
 /** Computers were added or removed: forget the gone ones, serve the line. */
 function refresh(state: State, workspaceId: string): void {
   const { holders } = workspaceOf(state, workspaceId);
@@ -157,8 +180,16 @@ export function createLeases(deps: LeasesDeps) {
   };
   return {
     /** The agent's computer: at once when one is free, else after its turn. */
-    acquire: (workspaceId: string, agentMemberId: string) =>
-      acquire(state, workspaceId, agentMemberId),
+    acquire: (
+      workspaceId: string,
+      agentMemberId: string,
+      allowed?: readonly string[],
+    ) => acquire(state, workspaceId, agentMemberId, allowed),
+    restrict: (
+      agentMemberId: string,
+      allowed: readonly string[],
+      reason: Error,
+    ) => restrict(state, agentMemberId, allowed, reason),
     /** The agent is done for now: its computer goes to the next in line. */
     release: (agentMemberId: string) => release(state, agentMemberId),
     leave: (agentMemberId: string, reason: Error) =>

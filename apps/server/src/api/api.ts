@@ -19,6 +19,7 @@ import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
+import { computerRightRoutes } from "./computer-rights.ts";
 import { fileRoutes } from "./files.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -96,6 +97,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.vault, deps.computers))
     .route("/", workspaceComputerRoutes(db, deps.computers))
+    .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
     .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))

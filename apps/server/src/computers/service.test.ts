@@ -4,7 +4,8 @@ import { newId } from "../db/id.ts";
 import { member, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import type { SpawnerLink } from "./link.ts";
-import { addComputer, createComputers } from "./service.ts";
+import { addComputer } from "./rows.ts";
+import { createComputers } from "./service.ts";
 
 let db: Database;
 let cleanup: () => Promise<void>;

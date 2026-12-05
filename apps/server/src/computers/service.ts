@@ -1,14 +1,15 @@
 import type { ComputerState } from "@chagent/shared";
-import { and, asc, eq, lt } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
 import { computer, member, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { appendEvent } from "../runs/journal.ts";
 import type { ComputerAccess } from "./access.ts";
 import { createLeases, type Leases } from "./leases.ts";
 import type { SpawnerLink } from "./link.ts";
+import { takeAllowed } from "./rights.ts";
+import { addComputer, computerIds, workspaceOf } from "./rows.ts";
 
 export type ComputerControl = "start" | "stop" | "reset";
 
@@ -30,6 +31,8 @@ type Context = Deps & {
   /** Computers a human holds: the actions on them wait. */
   paused: Map<string, Pause>;
   leases: Leases;
+  /** agent → its last ended turn. */
+  ended: Map<string, symbol>;
   /** agent → actions in progress on its computer. */
   inFlight: Map<string, number>;
   /** agent → when it last acted on a computer. */
@@ -39,40 +42,6 @@ type Context = Deps & {
 function pause(): Pause {
   const { promise, resolve } = Promise.withResolvers<void>();
   return { done: promise, release: () => resolve() };
-}
-
-function computerIds(db: Database, workspaceId: string): string[] {
-  return db
-    .select({ id: computer.id })
-    .from(computer)
-    .where(eq(computer.workspaceId, workspaceId))
-    .orderBy(asc(computer.createdAt), asc(computer.id))
-    .all()
-    .map((row) => row.id);
-}
-
-function workspaceOf(db: Database, agentMemberId: string): string {
-  const owner = db
-    .select({ workspaceId: member.workspaceId })
-    .from(member)
-    .where(eq(member.id, agentMemberId))
-    .get();
-  if (!owner) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
-  return owner.workspaceId;
-}
-
-/** Adds a computer to the workspace. */
-export function addComputer(
-  db: Database,
-  workspaceId: string,
-  name: string | null = null,
-): string {
-  const id = newId();
-  const now = new Date();
-  db.insert(computer)
-    .values({ id, workspaceId, name, lastUsedAt: now, createdAt: now })
-    .run();
-  return id;
 }
 
 function changed(context: Context, workspaceId: string): void {
@@ -95,6 +64,17 @@ function setState(
   if (row) changed(context, row.workspaceId);
 }
 
+const waitEnded = () =>
+  new AppError("COMPUTER_WAIT_ENDED", "computers:errors.waitEnded");
+
+/** Throws once the agent's turn ended after this call. */
+function turnGuard(context: Context, agentMemberId: string): () => void {
+  const turn = context.ended.get(agentMemberId);
+  return () => {
+    if (context.ended.get(agentMemberId) !== turn) throw waitEnded();
+  };
+}
+
 /** Its computer for an action: taken in turn, started if needed. */
 async function ready(context: Context, agentMemberId: string) {
   const { db, link, states, leases } = context;
@@ -103,7 +83,12 @@ async function ready(context: Context, agentMemberId: string) {
   if (computerIds(db, workspaceId).length === 0) {
     addComputer(db, workspaceId);
   }
-  const computerId = await leases.acquire(workspaceId, agentMemberId);
+  const computerId = await takeAllowed(db, leases, {
+    workspaceId,
+    agentMemberId,
+    all: computerIds(db, workspaceId),
+    assertStillWanted: turnGuard(context, agentMemberId),
+  });
   context.lastAction.set(agentMemberId, Date.now());
   await context.paused.get(computerId)?.done;
   db.update(computer)
@@ -234,6 +219,7 @@ export function createComputers(deps: Deps) {
     ...deps,
     states: new Map(),
     paused: new Map(),
+    ended: new Map(),
     inFlight: new Map(),
     lastAction: new Map(),
     leases: createLeases({
@@ -270,10 +256,8 @@ export function createComputers(deps: Deps) {
     /** An agent's turn ended: its computer goes to the next in line. */
     turnEnded(agentMemberId: string): void {
       if (running(deps.db, agentMemberId)) return;
-      context.leases.leave(
-        agentMemberId,
-        new AppError("COMPUTER_WAIT_ENDED", "computers:errors.waitEnded"),
-      );
+      context.ended.set(agentMemberId, Symbol());
+      context.leases.leave(agentMemberId, waitEnded());
       releaseIfIdle(context, agentMemberId);
     },
     /** What the spawner reports when it (re)connects. */

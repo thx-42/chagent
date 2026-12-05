@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import {
   useAddComputer,
+  useComputerRight,
   useControlComputer,
   useRemoveComputer,
   useRenameComputer,
@@ -12,18 +13,25 @@ import {
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { type ComputerActions, ComputerRow } from "./computer-row.tsx";
+import {
+  type ComputerActions,
+  type ComputerAgent,
+  ComputerRow,
+} from "./computer-row.tsx";
 import { errorText } from "./errors.ts";
 
 /** The workspace's computers and the line of agents waiting for one. */
 export function ComputersList({
   computers,
   waiting,
+  agents,
   agentName,
   actions,
 }: {
   computers: WorkspaceComputer[];
   waiting: string[];
+  /** The workspace's agents, any of which may be allowed. */
+  agents: readonly ComputerAgent[];
   agentName: (id: string) => string | undefined;
   actions: ComputerActions;
 }) {
@@ -43,6 +51,7 @@ export function ComputersList({
                   ? undefined
                   : agentName(computer.holderAgentId)
               }
+              agents={agents}
               actions={actions}
             />
           ))}
@@ -59,6 +68,32 @@ export function ComputersList({
   );
 }
 
+/** What a human does to the workspace's computers. */
+function useActions(
+  workspaceId: string,
+  show: (computer: WorkspaceComputer) => void,
+) {
+  const add = useAddComputer(workspaceId);
+  const rename = useRenameComputer();
+  const remove = useRemoveComputer();
+  const control = useControlComputer();
+  const right = useComputerRight();
+  const actions: ComputerActions = {
+    screen: show,
+    power: (computer) =>
+      control.mutate({
+        computerId: computer.id,
+        action: computer.state === "running" ? "stop" : "start",
+      }),
+    rename: (computer, next) =>
+      rename.mutate({ computerId: computer.id, name: next }),
+    remove: (computer) => remove.mutate(computer.id),
+    allow: (computer, agentId, allowed) =>
+      right.mutate({ computerId: computer.id, agentId, allowed }),
+  };
+  return { add, actions, mutations: [add, rename, remove, control, right] };
+}
+
 function WorkspaceComputers({
   workspaceId,
   name,
@@ -71,27 +106,12 @@ function WorkspaceComputers({
   const { t } = useTranslation(["computer", "common"]);
   const list = useWorkspaceComputers(workspaceId);
   const agents = useAgents();
-  const add = useAddComputer(workspaceId);
-  const rename = useRenameComputer();
-  const remove = useRemoveComputer();
-  const control = useControlComputer();
   const [screen, setScreen] = useState<WorkspaceComputer>();
   const names = new Map(
     (agents.data?.agents ?? []).map((agent) => [agent.id, agent.name]),
   );
-  const actions: ComputerActions = {
-    screen: setScreen,
-    power: (computer) =>
-      control.mutate({
-        computerId: computer.id,
-        action: computer.state === "running" ? "stop" : "start",
-      }),
-    rename: (computer, next) =>
-      rename.mutate({ computerId: computer.id, name: next }),
-    remove: (computer) => remove.mutate(computer.id),
-  };
-  const failure =
-    list.error ?? add.error ?? rename.error ?? remove.error ?? control.error;
+  const { add, actions, mutations } = useActions(workspaceId, setScreen);
+  const failure = [list, ...mutations].find((entry) => entry.error)?.error;
   const data = list.data;
   const screenName =
     screen === undefined
@@ -132,6 +152,9 @@ function WorkspaceComputers({
         <ComputersList
           computers={data.computers}
           waiting={data.waiting}
+          agents={(agents.data?.agents ?? []).filter(
+            (agent) => agent.workspaceId === workspaceId,
+          )}
           agentName={(id) => names.get(id)}
           actions={actions}
         />

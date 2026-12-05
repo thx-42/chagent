@@ -8,7 +8,56 @@ export type ComputerActions = {
   power: (computer: WorkspaceComputer) => void;
   rename: (computer: WorkspaceComputer, name: string | null) => void;
   remove: (computer: WorkspaceComputer) => void;
+  allow: (
+    computer: WorkspaceComputer,
+    agentId: string,
+    allowed: boolean,
+  ) => void;
 };
+
+export type ComputerAgent = { id: string; name: string };
+
+/** Who may use this computer: what is ticked is all there is to know. */
+function AllowedAgents({
+  computer,
+  label,
+  agents,
+  onAllow,
+}: {
+  computer: WorkspaceComputer;
+  label: string;
+  agents: readonly ComputerAgent[];
+  onAllow: (agentId: string, allowed: boolean) => void;
+}) {
+  const { t } = useTranslation("computer");
+  return (
+    <fieldset className="flex flex-wrap items-center gap-2">
+      <legend className="sr-only">
+        {t("computers.allowedLegend", { name: label })}
+      </legend>
+      <span aria-hidden="true" className="text-xs font-semibold text-muted">
+        {t("computers.allowed")}
+      </span>
+      {agents.map((agent) => (
+        <label
+          key={agent.id}
+          className="flex cursor-pointer items-center gap-1 rounded-sm border border-line px-2 py-1 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+        >
+          <input
+            type="checkbox"
+            className="accent-accent"
+            checked={computer.agentIds.includes(agent.id)}
+            onChange={(event) => onAllow(agent.id, event.target.checked)}
+          />
+          {agent.name}
+        </label>
+      ))}
+      {computer.agentIds.length === 0 ? (
+        <span className="text-xs text-warn">{t("computers.nobody")}</span>
+      ) : null}
+    </fieldset>
+  );
+}
 
 function StateDot({ state }: { state: WorkspaceComputer["state"] }) {
   const { t } = useTranslation("computer");
@@ -124,10 +173,12 @@ function RowButtons({
 export function ComputerRow({
   computer,
   holderName,
+  agents,
   actions,
 }: {
   computer: WorkspaceComputer;
   holderName: string | undefined;
+  agents: readonly ComputerAgent[];
   actions: ComputerActions;
 }) {
   const { t } = useTranslation("computer");
@@ -168,6 +219,14 @@ export function ComputerRow({
           : t("computers.usedBy", { name: holder })}
         {computer.takenOver ? ` · ${t("computers.takenOver")}` : ""}
       </small>
+      <AllowedAgents
+        computer={computer}
+        label={label}
+        agents={agents}
+        onAllow={(agentId, allowed) =>
+          actions.allow(computer, agentId, allowed)
+        }
+      />
     </li>
   );
 }

@@ -2,7 +2,6 @@
   "title": "Computer",
   "unavailable": "No spawner is configured on this instance.",
   "showScreen": "Show its screen",
-  "allow": "Can use the workspace’s computers",
   "statusLine": {
     "using": "Is using a computer right now",
     "waiting": "Is waiting for a computer to free up",
@@ -34,7 +33,7 @@
     "resetConfirm": "Reset the computer? Its files will be erased."
   },
   "panel": {
-    "title": "Computer used by {{name}}",
+    "title": "{{computer}} · used by {{name}}",
     "computerTitle": "{{name}}’s screen",
     "screenLabel": "Computer screen",
     "held": "You have control · {{name}} is paused",
@@ -48,7 +47,8 @@
     "fullscreen": "Full screen",
     "take": "Take control",
     "give": "Hand back",
-    "close": "Close the screen"
+    "close": "Close the screen",
+    "idleTitle": "{{computer}} · {{name}} is not on it right now"
   },
   "screen": {
     "connecting": "Connecting to the screen…",
@@ -59,7 +59,7 @@
   "computers": {
     "title": "Computers",
     "titleNamed": "Computers · {{name}}",
-    "intro": "Agents with the right take turns using them; if they are all taken, the agent waits for one to free up.",
+    "intro": "Tick the agents that may use each computer. A computer serves one agent at a time; the others wait their turn.",
     "add": "Add a computer",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
@@ -81,6 +81,16 @@
     "removeConfirm": "Delete “{{name}}”? Its files will be erased.",
     "save": "Save",
     "cancel": "Cancel",
-    "namePlaceholder": "Computer name"
+    "namePlaceholder": "Computer name",
+    "allowed": "Allowed agents",
+    "allowedLegend": "Agents allowed to use {{name}}",
+    "nobody": "No agent may use it."
+  },
+  "agent": {
+    "legend": "Computers {{name}} may use",
+    "hint": "A ticked computer gives the agent its terminal, browser and screen. Without any, it has none of them.",
+    "none": "{{name}} has no computer: no terminal, no browser, no screen.",
+    "some": "{{name}} may use: {{list}}.",
+    "first": "Create a computer and give it to them"
   }
 }

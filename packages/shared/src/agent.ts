@@ -73,6 +73,8 @@ export const agentHeaderSchema = z.strictObject({
   nascent: z.literal(true).optional(),
   /** Power zone: the agent has its own computer. */
   computer: z.literal(true).optional(),
+  /** Power zone: the computers it may use; all of them when absent. */
+  computers: z.array(z.string().min(1).max(64)).max(50).optional(),
   /** Power zone: ask before each command and write; full access when absent. */
   access: z.literal("ask").optional(),
   /** Power zone: MCP servers given to the agent. */

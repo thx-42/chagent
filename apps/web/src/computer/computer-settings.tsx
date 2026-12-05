@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
+import { ComputerRights } from "./agent-computers.tsx";
 import {
   useComputer,
   useComputerControl,
@@ -90,6 +91,18 @@ function PowerButtons({
   );
 }
 
+function Heading({ available }: { available: boolean }) {
+  const { t } = useTranslation("computer");
+  return (
+    <div className="grid gap-1">
+      <h2 className="font-semibold">{t("title")}</h2>
+      <p className="text-xs text-muted">
+        {t(available ? "agent.hint" : "unavailable")}
+      </p>
+    </div>
+  );
+}
+
 /** The computer section of an agent's page: the right and its use. */
 export function ComputerSettings({
   agentId,
@@ -124,27 +137,19 @@ export function ComputerSettings({
       aria-label={t("title")}
       className="grid gap-4 rounded-md border border-line bg-surface p-4"
     >
-      <div className="grid gap-1">
-        <h2 className="font-semibold">{t("title")}</h2>
-        {status.available ? (
-          <>
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={status.enabled}
-                checked={status.enabled}
-                disabled={busy}
-                onChange={(event) => set(event.target.checked)}
-              />
-              {t("allow")}
-            </label>
-            <p className="text-xs text-muted">{stateLine}</p>
-          </>
-        ) : (
-          <p className="text-xs text-muted">{t("unavailable")}</p>
-        )}
-      </div>
+      <Heading available={status.available} />
+      {status.available ? (
+        <ComputerRights
+          agentId={agentId}
+          agentName={agentName}
+          status={status}
+          busy={busy}
+          onFirst={() => set(true)}
+        />
+      ) : null}
+      {status.enabled ? (
+        <p className="text-xs text-muted">{stateLine}</p>
+      ) : null}
       {status.available && status.enabled ? (
         <>
           <PowerButtons

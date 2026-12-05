@@ -10,16 +10,21 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
+import { allowedComputers } from "../computers/rights.ts";
+import { addComputer } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
+import { writeComputers } from "../computers/set-rights.ts";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { grantBrowser } from "../mcp/grants.ts";
 import { providerTargets } from "../runs/call-view.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
-import { workspaceComputerIds } from "./workspace-computers.ts";
+import {
+  workspaceComputerIds,
+  workspaceComputers,
+} from "./workspace-computers.ts";
 
 export function agentOf(db: Database, userId: string, agentId: string) {
   const row = loadAgentForUser(db, userId, agentId);
@@ -34,17 +39,26 @@ export function agentOf(db: Database, userId: string, agentId: string) {
 
 type Vault = ReturnType<typeof createVault>;
 
-/** The computer an agent uses, else the one it used last, else the first. */
+/** The computer an agent uses, else the one it used last, else its first. */
 export function agentComputer(
-  db: Database,
   computers: Computers,
-  agent: { memberId: string; workspaceId: string },
+  agent: { memberId: string },
+  /** The computers it may use: never another one. */
+  known: readonly string[],
 ): string | null {
   const { leases } = computers;
-  const known = workspaceComputerIds(db, agent.workspaceId);
   const wanted = leases.heldBy(agent.memberId) ?? leases.lastOf(agent.memberId);
   if (wanted !== undefined && known.includes(wanted)) return wanted;
   return known[0] ?? null;
+}
+
+/** The computers the agent's file allows it. */
+export async function agentAllowed(
+  db: Database,
+  agent: { filePath: string; workspaceId: string },
+): Promise<string[]> {
+  const { header } = await readAgentFile(agent.filePath);
+  return allowedComputers(header, workspaceComputerIds(db, agent.workspaceId));
 }
 
 async function status(
@@ -53,13 +67,26 @@ async function status(
   agent: ReturnType<typeof agentOf>,
 ): Promise<ComputerStatus> {
   const { header } = await readAgentFile(agent.filePath);
-  const computerId = computers ? agentComputer(db, computers, agent) : null;
+  const rows = workspaceComputers(db, agent.workspaceId);
+  const allowed = allowedComputers(
+    header,
+    rows.map((row) => row.id),
+  );
+  const computerId = computers
+    ? agentComputer(computers, agent, allowed)
+    : null;
   const held = computers?.leases.heldBy(agent.memberId);
   return {
     available: computers !== undefined,
     enabled: header.computer === true,
     access: header.access ?? "full",
     computerId,
+    computers: rows.map((row, index) => ({
+      id: row.id,
+      name: row.name,
+      number: index + 1,
+      allowed: allowed.includes(row.id),
+    })),
     state: computers && computerId ? computers.stateOf(computerId) : "absent",
     takenOver:
       computers && computerId ? computers.takenOver(computerId) : false,
@@ -103,6 +130,30 @@ export function requireComputers(computers: Computers | undefined): Computers {
   throw new AppError("NO_SPAWNER", "api:errors.noSpawner");
 }
 
+/**
+ * The switch: on gives every computer, and the first one to a workspace that
+ * has none, so there is a screen to see; off takes them all back.
+ */
+async function switchComputers(
+  deps: { db: Database; vault: Vault; computers: Computers | undefined },
+  agent: ReturnType<typeof agentOf> & { enabled: boolean },
+): Promise<void> {
+  const { db } = deps;
+  if (
+    agent.enabled &&
+    workspaceComputerIds(db, agent.workspaceId).length === 0
+  ) {
+    addComputer(db, agent.workspaceId);
+    deps.computers?.added(agent.workspaceId);
+  }
+  await writeComputers(deps, {
+    workspaceId: agent.workspaceId,
+    memberId: agent.memberId,
+    path: agent.filePath,
+    computers: agent.enabled ? workspaceComputerIds(db, agent.workspaceId) : [],
+  });
+}
+
 /** An agent's computer: its power-zone settings, and on / off / reset. */
 export function computerRoutes(
   db: Database,
@@ -122,16 +173,16 @@ export function computerRoutes(
         const { enabled, access } = context.req.valid("json");
         if (enabled) requireComputers(computers);
         const file = await readAgentFile(agent.filePath);
-        const { computer: _computer, access: _access, ...rest } = file.header;
-        const header = {
-          ...rest,
-          ...(enabled && { computer: true as const }),
-          ...(access === "ask" && { access }),
-        };
-        await writeAgentFile(agent.filePath, { ...file, header });
-        // A new computer comes with its browser, ticked.
-        if (enabled && file.header.computer !== true) {
-          await grantBrowser(db, vault, agent.workspaceId, agent.filePath);
+        const { access: _access, ...rest } = file.header;
+        await writeAgentFile(agent.filePath, {
+          ...file,
+          header: { ...rest, ...(access === "ask" && { access }) },
+        });
+        if (enabled !== (file.header.computer === true)) {
+          await switchComputers(
+            { db, vault, computers },
+            { ...agent, enabled },
+          );
         }
         // Without the right, the agent's next actions are refused.
         return context.json(await status(db, computers, agent));
@@ -161,7 +212,11 @@ export function computerRoutes(
         const agent = agentOf(db, context.var.userId, context.req.param("id"));
         const { action } = context.req.valid("json");
         const service = requireComputers(computers);
-        const computerId = agentComputer(db, service, agent);
+        const computerId = agentComputer(
+          service,
+          agent,
+          await agentAllowed(db, agent),
+        );
         if (computerId === null) {
           throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
         }

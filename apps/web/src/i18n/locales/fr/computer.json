@@ -2,7 +2,6 @@
   "title": "Ordinateur",
   "unavailable": "Aucun spawner n’est configuré sur cette instance.",
   "showScreen": "Voir son écran",
-  "allow": "Peut utiliser les ordinateurs du workspace",
   "statusLine": {
     "using": "Utilise un ordinateur en ce moment",
     "waiting": "Attend qu’un ordinateur se libère",
@@ -34,7 +33,7 @@
     "resetConfirm": "Réinitialiser l’ordinateur ? Ses fichiers seront effacés."
   },
   "panel": {
-    "title": "Ordinateur utilisé par {{name}}",
+    "title": "{{computer}} · utilisé par {{name}}",
     "computerTitle": "Écran de {{name}}",
     "screenLabel": "Écran de l’ordinateur",
     "held": "Tu as la main · {{name}} est en pause",
@@ -48,7 +47,8 @@
     "fullscreen": "Plein écran",
     "take": "Prendre la main",
     "give": "Rendre la main",
-    "close": "Fermer l’écran"
+    "close": "Fermer l’écran",
+    "idleTitle": "{{computer}} · {{name}} n’est pas dessus en ce moment"
   },
   "screen": {
     "connecting": "Connexion à l’écran…",
@@ -59,7 +59,7 @@
   "computers": {
     "title": "Ordinateurs",
     "titleNamed": "Ordinateurs · {{name}}",
-    "intro": "Les agents qui ont le droit s’en servent à tour de rôle ; s’ils sont tous pris, l’agent attend que l’un se libère.",
+    "intro": "Coche les agents qui peuvent utiliser chaque ordinateur. Un ordinateur sert à un agent à la fois ; les autres attendent leur tour.",
     "add": "Ajouter un ordinateur",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
@@ -81,6 +81,16 @@
     "removeConfirm": "Supprimer « {{name}} » ? Ses fichiers seront effacés.",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "namePlaceholder": "Nom de l’ordinateur"
+    "namePlaceholder": "Nom de l’ordinateur",
+    "allowed": "Agents autorisés",
+    "allowedLegend": "Agents autorisés à utiliser {{name}}",
+    "nobody": "Aucun agent ne peut s’en servir."
+  },
+  "agent": {
+    "legend": "Ordinateurs que {{name}} peut utiliser",
+    "hint": "Un ordinateur coché donne à l’agent son terminal, son navigateur et son écran. Sans aucun, il n’a rien de tout cela.",
+    "none": "{{name}} n’a aucun ordinateur : ni terminal, ni navigateur, ni écran.",
+    "some": "{{name}} peut utiliser : {{list}}.",
+    "first": "Créer un ordinateur et le lui donner"
   }
 }

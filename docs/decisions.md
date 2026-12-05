@@ -1263,3 +1263,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   listes, etc. sur un `textarea` ; l'aperçu reste `streamdown`, avec nos wikiliens. Écarté :
   les éditeurs complets (`@uiw/react-md-editor`, MDXEditor), qui apporteraient un second rendu
   Markdown ou un modèle WYSIWYG qui réécrit le fichier.
+
+## D-107 · Chaque agent a la liste des ordinateurs qu'il peut utiliser (2026-12-06, tranche 9)
+
+- La fiche de l'agent garde `computer: true` et gagne `computers`, la liste de ceux qu'un humain
+  lui a cochés (zone de pouvoir). Sans cette liste (fiches antérieures), il les a tous. Plus
+  aucun coché : plus d'ordinateur, ni terminal, ni navigateur, ni écran.
+- La file d'attente ne donne à un agent qu'un ordinateur de sa liste ; en retirer un le lui
+  reprend aussitôt. L'écran « d'un agent » ne montre jamais un ordinateur hors de sa liste.

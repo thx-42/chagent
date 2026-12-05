@@ -1,8 +1,7 @@
 import { Hono } from "hono";
 import type { UpgradeWebSocket, WSContext } from "hono/ws";
 import type { Logger } from "pino";
-import { readAgentFile } from "../agents/agent-store.ts";
-import { agentComputer, agentOf } from "../api/computer.ts";
+import { agentAllowed, agentComputer, agentOf } from "../api/computer.ts";
 import { requireUser, type SessionEnv } from "../api/session.ts";
 import { computerFor } from "../api/workspace-computers.ts";
 import type { Auth } from "../auth/auth.ts";
@@ -40,11 +39,11 @@ type Deps = {
 async function target(deps: Deps, userId: string, path: string, id: string) {
   if (path.includes("/computers/")) return computerFor(deps.db, userId, id).id;
   const agent = agentOf(deps.db, userId, id);
-  const { header } = await readAgentFile(agent.filePath);
-  const computerId =
-    header.computer === true
-      ? agentComputer(deps.db, deps.computers, agent)
-      : null;
+  const computerId = agentComputer(
+    deps.computers,
+    agent,
+    await agentAllowed(deps.db, agent),
+  );
   if (computerId === null) {
     throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
   }

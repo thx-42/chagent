@@ -13,6 +13,7 @@ const computer = (
   holderAgentId: null,
   takenOver: false,
   lastUsedAt: 0,
+  agentIds: [],
   ...overrides,
 });
 
@@ -21,6 +22,7 @@ const actions = {
   power: () => undefined,
   rename: () => undefined,
   remove: () => undefined,
+  allow: () => undefined,
 };
 
 const names = new Map([
@@ -36,6 +38,7 @@ test("a used computer names its holder and disables removal", () => {
         computer({ id: "c2", number: 2 }),
       ]}
       waiting={["a2"]}
+      agents={[]}
       agentName={(id) => names.get(id)}
       actions={actions}
     />,
@@ -47,4 +50,22 @@ test("a used computer names its holder and disables removal", () => {
   expect(usedRow).toContain('disabled=""');
   expect(freeRow).toContain("Libre");
   expect(freeRow).not.toContain('disabled=""');
+});
+
+test("says which agents may use each computer", () => {
+  const html = renderToStaticMarkup(
+    <ComputersList
+      computers={[computer({ agentIds: ["a2"] })]}
+      waiting={[]}
+      agents={[
+        { id: "a1", name: "Boby" },
+        { id: "a2", name: "Eva" },
+      ]}
+      agentName={(id) => names.get(id)}
+      actions={actions}
+    />,
+  );
+  const [boby, eva] = html.split('type="checkbox"').slice(1);
+  expect(boby).not.toContain('checked=""');
+  expect(eva).toContain('checked=""');
 });

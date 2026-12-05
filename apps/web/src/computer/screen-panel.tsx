@@ -106,12 +106,22 @@ function AgentScreenPanel({ agentId, agentName, onClose }: AgentPanel) {
   const status = useComputer(agentId).data;
   const control = useComputerControl(agentId);
   const held = status?.takenOver ?? false;
+  const shown = status?.computers.find(
+    (entry) => entry.id === status.computerId,
+  );
+  const computer =
+    shown === undefined
+      ? ""
+      : (shown.name ?? t("computers.number", { number: shown.number }));
   return (
     <ScreenPanelView
       title={
         held
           ? t("panel.held", { name: agentName })
-          : t("panel.title", { name: agentName })
+          : t(status?.using ? "panel.title" : "panel.idleTitle", {
+              name: agentName,
+              computer,
+            })
       }
       hint={
         held

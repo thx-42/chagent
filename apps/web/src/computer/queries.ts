@@ -164,3 +164,26 @@ export function computerScreenUrl(computerId: string): string {
   const scheme = window.location.protocol === "https:" ? "wss" : "ws";
   return `${scheme}://${window.location.host}/api/computers/${encodeURIComponent(computerId)}/screen`;
 }
+
+/** Allows an agent a computer, or takes it back. */
+export function useComputerRight() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      computerId,
+      agentId,
+      allowed,
+    }: {
+      computerId: string;
+      agentId: string;
+      allowed: boolean;
+    }) =>
+      api(
+        `/api/computers/${encodeURIComponent(computerId)}/agents/${encodeURIComponent(agentId)}`,
+        computerListSchema,
+        { method: "PUT", body: { allowed } },
+      ),
+    // The lists and each agent's own status say the same thing.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["computer"] }),
+  });
+}

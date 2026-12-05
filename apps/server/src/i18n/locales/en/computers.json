@@ -8,6 +8,7 @@
     "processTimeout": "The process did not start in the agent’s computer. Check that its computer is running, then try again.",
     "inUse": "An agent is using this computer: wait until it is done, then try again.",
     "waitEnded": "The agent's turn ended before a computer became free.",
-    "notFound": "Computer not found: it may have been deleted."
+    "notFound": "Computer not found: it may have been deleted.",
+    "noneAllowed": "No computer is allowed to this agent: pick one in Settings › Computers or on its page."
   }
 }
