@@ -178,7 +178,12 @@ export async function runCodex(
     const usage = await runCodexTurn(
       journalHooks(deps, turn),
       link,
-      { threadId: opened.threadId, text, effort },
+      {
+        threadId: opened.threadId,
+        text,
+        effort,
+        images: opened.prompt.images.map((image) => image.path),
+      },
       turnFailure(
         pool,
         source.id,

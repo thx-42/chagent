@@ -5,6 +5,7 @@ import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { interruptedNote } from "./cli-prompt.ts";
 import type { ExecuteDeps, Job, RunMcp } from "./execute.ts";
+import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 
@@ -29,5 +30,6 @@ export async function cliBase(
     note: interruptedNote(deps.db, job),
     skills: await workspaceSkills({ ...deps, ...job }),
     extras: await mentionedExtras({ ...deps, ...job }, job.threadId),
+    images: await joinedImages(deps, job.threadId),
   };
 }

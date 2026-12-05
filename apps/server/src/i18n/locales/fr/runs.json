@@ -64,6 +64,7 @@
     "sizeBytes": "{{bytes}} o",
     "sizeKilobytes": "{{kilobytes}} Ko",
     "fileHeader": "Fichier « {{name}} » ({{mediaType}}, {{size}})",
+    "fileImage": "{{head}} : l’image est jointe à ce message (si ton modèle ne lit pas les images, dis-le à l’humain).",
     "fileNotReadable": "{{head}} : son contenu ne t’est pas lisible ici.",
     "fileStartOnly": " (début seulement)",
     "skillImposed": "Skill « {{name}} » imposée par l’humain : suis-la pour ce tour.\n\n{{body}}",

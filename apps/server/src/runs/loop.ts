@@ -11,9 +11,10 @@ import {
   type Job,
   prepare,
   type Step,
-  streamStep,
   type ToolRequest,
 } from "./execute.ts";
+import { stepWithImages } from "./image-step.ts";
+import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
@@ -145,6 +146,7 @@ export async function runLoop(
   const roster = await rosterNote(deps.db, job, locale);
   const memories = memoryBlock(deps.db, job, locale);
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
+  const images = { current: await joinedImages(deps, job.threadId) };
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   // An interface shown beside other calls still ends up under the message.
@@ -164,21 +166,28 @@ export async function runLoop(
       steps = [...steps, results];
       saveSteps(deps.db, job.runId, steps);
     }
-    const prompt = buildPrompt(deps.db, {
-      ...job,
-      file: prepared.file,
-      steps,
-      skills,
-      extras,
-      note: [
-        unreachableNote(prepared.mcp.unreachable, locale),
-        roster,
-        memories,
-      ]
-        .filter(Boolean)
-        .join("\n"),
+    const build = (shown: typeof images.current) =>
+      buildPrompt(deps.db, {
+        ...job,
+        file: prepared.file,
+        steps,
+        skills,
+        extras,
+        images: shown,
+        note: [
+          unreachableNote(prepared.mcp.unreachable, locale),
+          roster,
+          memories,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    const step = await stepWithImages(deps, job, {
+      prepared,
+      signal,
+      images,
+      build,
     });
-    const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
     card ??= step.card;
     if (step.calls.length === 0) return { status: "done", usage, card };

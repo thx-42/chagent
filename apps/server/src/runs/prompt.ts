@@ -21,6 +21,7 @@ import {
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
+import type { JoinedImage } from "./images.ts";
 import { isPlanRequest, planNote } from "./plan.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
@@ -107,6 +108,8 @@ export type TranscriptLine = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** Images the message joined, for the models that read them. */
+  images?: JoinedImage[] | undefined;
 };
 
 /** The thread as the agent sees it, without the messages of this run. */
@@ -118,6 +121,7 @@ export function transcript(
     runId: string;
     /** What a message's # files and $ skills bring, by message id. */
     extras?: Map<string, string> | undefined;
+    images?: Map<string, JoinedImage[]> | undefined;
   },
   handles: Handles,
   locale: Locale,
@@ -150,20 +154,33 @@ export function transcript(
         content: [said, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
+        images: input.images?.get(row.id),
       };
     });
 }
 
 function history(
   db: Database,
-  input: { threadId: string; agentMemberId: string; runId: string },
+  input: Parameters<typeof transcript>[1],
   handles: Handles,
   locale: Locale,
 ): ModelMessage[] {
-  return transcript(db, input, handles, locale).map(({ role, content }) => ({
-    role,
-    content,
-  }));
+  return transcript(db, input, handles, locale).map(
+    ({ role, content, images }): ModelMessage =>
+      role === "user" && images && images.length > 0
+        ? {
+            role,
+            content: [
+              { type: "text", text: content },
+              ...images.map((image) => ({
+                type: "image" as const,
+                image: image.data,
+                mediaType: image.mediaType,
+              })),
+            ],
+          }
+        : { role, content },
+  );
 }
 
 /**
@@ -181,6 +198,7 @@ export function buildPrompt(
     steps: ModelMessage[];
     skills?: SkillSummary[];
     extras?: Map<string, string>;
+    images?: Map<string, JoinedImage[]> | undefined;
     note?: string | undefined;
   },
 ): { instructions: string; messages: ModelMessage[] } {

@@ -144,6 +144,8 @@ export async function runCodexTurn(
     threadId: string;
     text: string;
     effort: FixedEffort | undefined;
+    /** Images on the server's disk, joined to the text. */
+    images?: string[] | undefined;
     /** JSON Schema the turn's last message must follow. */
     outputSchema?: unknown;
   },
@@ -165,7 +167,10 @@ export async function runCodexTurn(
       "turn/start",
       {
         threadId: input.threadId,
-        input: [{ type: "text", text: input.text, text_elements: [] }],
+        input: [
+          { type: "text", text: input.text, text_elements: [] },
+          ...(input.images ?? []).map((path) => ({ type: "localImage", path })),
+        ],
         ...(input.effort && { effort: input.effort }),
         ...(input.outputSchema !== undefined && {
           outputSchema: input.outputSchema,

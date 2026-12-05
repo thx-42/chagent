@@ -8,6 +8,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { readSkill } from "../skills/skill-store.ts";
+import { isModelImage } from "./images.ts";
 
 /** Beyond this, a text file is cut before the agent reads it. */
 const textMax = 100_000;
@@ -40,6 +41,10 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
       mediaType: row.mediaType,
       size: size(row.size, locale),
     });
+    if (isModelImage(row)) {
+      parts.push(translate(locale, "runs:model.fileImage", { head }));
+      continue;
+    }
     if (!textual.test(row.mediaType)) {
       parts.push(translate(locale, "runs:model.fileNotReadable", { head }));
       continue;

@@ -64,6 +64,7 @@
     "sizeBytes": "{{bytes}} B",
     "sizeKilobytes": "{{kilobytes}} KB",
     "fileHeader": "File \"{{name}}\" ({{mediaType}}, {{size}})",
+    "fileImage": "{{head}}: the image is attached to this message (if your model cannot read images, tell the human).",
     "fileNotReadable": "{{head}}: its content cannot be read here.",
     "fileStartOnly": " (start only)",
     "skillImposed": "Skill \"{{name}}\" required by the human: follow it for this turn.\n\n{{body}}",
