@@ -31,13 +31,24 @@ export type SearchSources = {
   agents: readonly AgentSummary[];
 };
 /** Already translated texts; the module has no i18n. */
+export const searchSpaces = [
+  "agenda",
+  "library",
+  "safe",
+  "workflows",
+  "agentTalks",
+  "org",
+] as const;
+export type SearchSpace = (typeof searchSpaces)[number];
 export type SearchLabels = {
   unnamedRoom: string;
   dms: string;
   agents: string;
   messages: string;
   settings: string;
-  library: string;
+  /** A workspace's spaces, each with the other words that find it. */
+  spaces: Record<SearchSpace, { name: string; keywords: string }>;
+  memory: string;
   skills: string;
   settingsSections: Record<SettingsSection, string>;
   agentTabs: Record<AgentTab, string>;
@@ -173,10 +184,47 @@ function agentEntries(
   return entries;
 }
 
-function featureEntries(
+const spacePath: Record<SearchSpace, string> = {
+  agenda: "agenda",
+  library: "library",
+  safe: "safe",
+  workflows: "workflows",
+  agentTalks: "agent-talks",
+  org: "org",
+};
+
+function spaceEntries(
   sources: SearchSources,
   labels: SearchLabels,
 ): SearchEntry[] {
+  return sources.workspaces.flatMap((workspace) => {
+    const base = `/w/${encodeURIComponent(workspace.id)}`;
+    const entry = (
+      id: string,
+      crumbs: string[],
+      path: string,
+      keywords: string[],
+    ): SearchEntry => ({
+      id: `${id}:${workspace.id}`,
+      kind: "features",
+      crumbs: [workspace.name, ...crumbs],
+      href: `${base}/${path}`,
+      keywords,
+      icon: "library",
+    });
+    const library = labels.spaces.library.name;
+    return [
+      ...searchSpaces.map((space) => {
+        const { name, keywords } = labels.spaces[space];
+        return entry(space, [name], spacePath[space], [keywords]);
+      }),
+      entry("memory", [library, labels.memory], "library?tab=memory", []),
+      entry("skills", [library, labels.skills], "library?tab=skills", []),
+    ];
+  });
+}
+
+function featureEntries(labels: SearchLabels): SearchEntry[] {
   const entries: SearchEntry[] = [
     {
       id: "page:messages",
@@ -195,16 +243,6 @@ function featureEntries(
       icon: "agents",
     },
   ];
-  for (const workspace of sources.workspaces) {
-    entries.push({
-      id: `library:${workspace.id}:skills`,
-      kind: "features",
-      crumbs: [workspace.name, labels.library, labels.skills],
-      href: `/w/${encodeURIComponent(workspace.id)}/library?tab=skills`,
-      keywords: [],
-      icon: "library",
-    });
-  }
   for (const section of settingsSections) {
     entries.push({
       id: `settings:${section.id}`,
@@ -228,6 +266,7 @@ export function searchEntries(
     ...roomAgentEntries(sources, labels),
     ...dmEntries(sources, labels),
     ...agentEntries(sources, labels),
-    ...featureEntries(sources, labels),
+    ...spaceEntries(sources, labels),
+    ...featureEntries(labels),
   ];
 }

@@ -1,9 +1,4 @@
-import {
-  memoriesSchema,
-  memoryPreviewSchema,
-  memorySchema,
-  type SaveMemory,
-} from "@chagent/shared";
+import { memoriesSchema, memorySchema, type SaveMemory } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 
@@ -22,27 +17,11 @@ export function useMemories(workspaceId: string, owner: string | null) {
   });
 }
 
-export function useMemoryPreview(workspaceId: string, agentMemberId: string) {
-  return useQuery({
-    queryKey: ["memory-preview", workspaceId, agentMemberId],
-    queryFn: () =>
-      api(
-        `${base(workspaceId)}/memory-preview?agent=${encodeURIComponent(agentMemberId)}`,
-        memoryPreviewSchema,
-      ),
-    enabled: agentMemberId !== "",
-    refetchInterval: 10_000,
-  });
-}
-
 function useRefresh(workspaceId: string) {
   const queryClient = useQueryClient();
   return async () => {
     await queryClient.invalidateQueries({
       queryKey: ["memories", workspaceId],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["memory-preview", workspaceId],
     });
   };
 }

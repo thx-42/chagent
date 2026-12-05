@@ -211,5 +211,11 @@
     "close": "Fermer",
     "time": "Heure",
     "empty": "Aucune exécution pour l’instant."
+  },
+  "create": {
+    "open": "+ Nouveau workflow",
+    "title": "Nouveau workflow",
+    "name": "Nom du workflow",
+    "submit": "Créer"
   }
 }

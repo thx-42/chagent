@@ -10,6 +10,7 @@ import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
+import { NewWorkflowButton } from "./new-workflow.tsx";
 import { useLaunchWorkflow, useSaveWorkflow } from "./queries.ts";
 import { timeLabel } from "./run-cells.ts";
 import { RUNS_PANEL_ID } from "./runs-panel.tsx";
@@ -96,6 +97,9 @@ export function WorkflowBar({
           />
         ))}
       </nav>
+      <div className="mr-auto pb-1">
+        <NewWorkflowButton workspaceId={workspaceId} />
+      </div>
       <div className="flex flex-wrap items-center gap-2 pb-1">
         <Button
           variant="secondary"

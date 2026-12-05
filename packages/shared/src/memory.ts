@@ -54,7 +54,6 @@ export const memoriesSchema = z.object({
 });
 
 /** « Que voit l'agent ? » : the block as it enters its prompt. */
-export const memoryPreviewSchema = z.object({ text: z.string() });
 
 export type MemoryType = z.infer<typeof memoryTypeSchema>;
 export type MemoryConfidence = z.infer<typeof memoryConfidenceSchema>;

@@ -108,7 +108,15 @@ const labels: SearchLabels = {
   agents: "Agents",
   messages: "Messages",
   settings: "Paramètres",
-  library: "Bibliothèque",
+  spaces: {
+    agenda: { name: "Agenda", keywords: "calendrier" },
+    library: { name: "Bibliothèque", keywords: "notes" },
+    safe: { name: "Coffre-fort", keywords: "secrets" },
+    workflows: { name: "Workflows", keywords: "automatisations" },
+    agentTalks: { name: "Entre agents", keywords: "" },
+    org: { name: "Organigramme", keywords: "hiérarchie" },
+  },
+  memory: "Mémoire",
   skills: "Skills",
   settingsSections: {
     profile: "Profil",
@@ -213,7 +221,7 @@ describe("searchEntries features", () => {
       href: "/settings?section=mcp",
       icon: "settings",
     });
-    expect(entry("library:maison:skills")).toMatchObject({
+    expect(entry("skills:maison")).toMatchObject({
       crumbs: ["Maison", "Bibliothèque", "Skills"],
       href: "/w/maison/library?tab=skills",
       icon: "library",

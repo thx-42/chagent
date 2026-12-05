@@ -11,7 +11,7 @@ const icons = {
   org: "M5 1h2v3H5z M5 4h2v2H5z M1 6h10v1H1z M1 7h2v2H1z M9 7h2v2H9z M5 7h2v2H5z M0 9h4v2H0z M4 9h4v2H4z M8 9h4v2H8z",
 } as const;
 
-const spaces = [
+export const spaces = [
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
   { key: "safe", to: "/w/$workspaceId/safe" },

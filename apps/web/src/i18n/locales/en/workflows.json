@@ -210,5 +210,11 @@
     "close": "Close",
     "time": "Time",
     "empty": "No run yet."
+  },
+  "create": {
+    "open": "+ New workflow",
+    "title": "New workflow",
+    "name": "Workflow name",
+    "submit": "Create"
   }
 }

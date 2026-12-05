@@ -242,8 +242,6 @@
     "unpin": "Unpin",
     "edit": "Edit",
     "forget": "Forget",
-    "preview": "What does the agent see?",
-    "previewAgent": "Agent",
     "types": {
       "permanent": "Permanent",
       "mentioned": "Mentioned",

@@ -1,15 +1,12 @@
 import {
   memoriesSchema,
-  memoryPreviewSchema,
   memorySchema,
   saveMemorySchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { budgets, injected, isExpired } from "../memory/memory-block.ts";
-import { memoryBlock } from "../memory/memory-note.ts";
 import {
   addMemory,
   forgetMemory,
@@ -97,15 +94,5 @@ export function memoryRoutes(db: Database) {
       const { workspaceId } = human(db, context);
       forgetMemory(db, workspaceId, param(context, "id"));
       return context.body(null, 204);
-    })
-    .get("/workspaces/:ws/memory-preview", (context) => {
-      const { workspaceId } = human(db, context);
-      const agentMemberId = context.req.query("agent") ?? "";
-      const locale = workspaceLocale(db, workspaceId);
-      return context.json(
-        memoryPreviewSchema.parse({
-          text: memoryBlock(db, { workspaceId, agentMemberId }, locale),
-        }),
-      );
     });
 }

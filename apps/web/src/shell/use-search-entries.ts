@@ -14,6 +14,7 @@ import {
   type SearchEntry,
   type SearchLabels,
   searchEntries,
+  searchSpaces,
 } from "./search-entries.ts";
 
 function useSearchLabels(): SearchLabels {
@@ -30,7 +31,16 @@ function useSearchLabels(): SearchLabels {
     agents: t("search.crumbs.agents"),
     messages: t("search.crumbs.messages"),
     settings: t("search.crumbs.settings"),
-    library: t("rooms:library.title"),
+    spaces: Object.fromEntries(
+      searchSpaces.map((space) => [
+        space,
+        {
+          name: t(`rooms:spaces.${space}`),
+          keywords: t(`search.keywords.${space}`),
+        },
+      ]),
+    ) as SearchLabels["spaces"],
+    memory: t("rooms:library.tabs.memory"),
     skills: t("rooms:library.tabs.skills"),
     settingsSections: settings,
     agentTabs: tabs,

@@ -12,6 +12,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import type { StepState } from "./flow-model.ts";
+import { NoWorkflow } from "./new-workflow.tsx";
 import type { RoomOption } from "./node-forms.tsx";
 import { useWorkflow, useWorkflowRuns, useWorkflows } from "./queries.ts";
 import { statesOf } from "./run-cells.ts";
@@ -275,7 +276,7 @@ export function WorkflowsPage({
       </Centered>
     );
   }
-  if (selectedId === undefined) return <Centered>{t("page.empty")}</Centered>;
+  if (selectedId === undefined) return <NoWorkflow workspaceId={workspaceId} />;
 
   const summary = summaries.find((entry) => entry.id === selectedId);
   const agents = (sidebar.data?.members ?? [])

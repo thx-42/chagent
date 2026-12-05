@@ -42,6 +42,14 @@
       "agents": "Agents",
       "messages": "Messages",
       "settings": "Settings"
+    },
+    "keywords": {
+      "agenda": "calendar events",
+      "library": "notes pages documents",
+      "safe": "passwords credentials secrets",
+      "workflows": "automations",
+      "agentTalks": "conversations between agents",
+      "org": "hierarchy team"
     }
   }
 }

@@ -1,12 +1,9 @@
-import type { SidebarMember } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { MemoryList } from "./memory-list.tsx";
-import { useMemoryPreview } from "./queries.ts";
 
 function ScopeButton(props: {
   selected: boolean;
@@ -28,52 +25,12 @@ function ScopeButton(props: {
   );
 }
 
-/** « Que voit l'agent ? » : its memory block as it enters the prompt. */
-function Preview({
-  workspaceId,
-  agents,
-  agent,
-  onPick,
-}: {
-  workspaceId: string;
-  agents: readonly SidebarMember[];
-  agent: string;
-  onPick: (id: string) => void;
-}) {
-  const { t } = useTranslation("rooms");
-  const preview = useMemoryPreview(workspaceId, agent);
-  return (
-    <aside className="hidden w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-bg p-4 lg:flex xl:w-96">
-      <h2 className="text-md font-semibold">{t("memory.preview")}</h2>
-      <label className="flex flex-col gap-1 text-sm">
-        {t("memory.previewAgent")}
-        <select
-          className={fieldClass}
-          value={agent}
-          onChange={(event) => onPick(event.target.value)}
-        >
-          {agents.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.displayName}
-            </option>
-          ))}
-        </select>
-      </label>
-      <pre className="overflow-x-hidden whitespace-pre-wrap break-words rounded-sm border border-line bg-sunken p-3 font-pixel text-xs">
-        {preview.data?.text ?? ""}
-      </pre>
-    </aside>
-  );
-}
-
-/** The workspace's memories: the shared one, each agent's, and what they see. */
+/** The workspace's memories: the shared one and each agent's. */
 export function MemoryTab({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const members = useSidebar(workspaceId).data?.members ?? [];
   const agents = members.filter((member) => member.kind === "agent");
   const [owner, setOwner] = useState<string | null>(null);
-  const [previewed, setPreviewed] = useState("");
-  const shown = previewed || agents[0]?.id || "";
   const current = agents.find((member) => member.id === owner);
   return (
     <div className="flex min-h-0 flex-1">
@@ -94,10 +51,7 @@ export function MemoryTab({ workspaceId }: { workspaceId: string }) {
           <ScopeButton
             key={member.id}
             selected={owner === member.id}
-            onClick={() => {
-              setOwner(member.id);
-              setPreviewed(member.id);
-            }}
+            onClick={() => setOwner(member.id)}
           >
             <MemberAvatar member={member} size={20} />
             {member.displayName}
@@ -114,12 +68,6 @@ export function MemoryTab({ workspaceId }: { workspaceId: string }) {
             ? t("memory.shared")
             : t("memory.of", { name: current?.displayName ?? "" })
         }
-      />
-      <Preview
-        workspaceId={workspaceId}
-        agents={agents}
-        agent={shown}
-        onPick={setPreviewed}
       />
     </div>
   );
