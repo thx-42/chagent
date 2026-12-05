@@ -1007,3 +1007,23 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   n'entre ni dans le message, ni dans le journal. Le code seul est gardé dans `sensor.error`.
 - **Migrations** : les deux tables sont ajoutées par `0027_calendar_entry.sql`, sans recréer de
   table existante (D-084).
+
+## D-092 · Mémoire et bibliothèque (2026-12-05, tranche 6)
+
+- **Mémoire en base** (table `memory`) : portée (workspace entier ou un agent), type
+  `permanent` / `mentioned` / `inferred` (confiance `sure` / `likely` / `guess`) / `temporary`
+  (expiration), épinglé, texte (500 caractères au plus), source (fil et message), auteur, dates.
+- **Injection bornée** : dans le prompt de chaque agent, la mémoire globale puis la sienne :
+  permanents et épinglés d'abord, puis les plus récents, jusqu'à 2 000 tokens (global) et 1 000
+  (agent), estimés à 4 caractères par token. Un souvenir expiré n'est jamais injecté. Ce qui ne
+  tient pas reste **navigable** : outil `search_memory`.
+- **Outils** : `remember`, `update_memory`, `forget_memory`, `search_memory`, par `authorize()`.
+  Un agent écrit la mémoire globale et la sienne, jamais celle d'un autre. Chaque appel s'affiche
+  dans la conversation comme tout outil.
+- **Bibliothèque en fichiers** : `data/workspaces/<ws>/library/**/*.md`, format Obsidian
+  (en-tête YAML `modified_by`, liens `[[Titre]]` résolus par nom de fichier). Le fichier fait
+  foi : on peut ouvrir le dossier dans Obsidian. Index FTS5 (`library_fts`), resynchronisé à la
+  recherche d'après la date des fichiers, donc aussi après une édition extérieure.
+- **Outils** : `search_library`, `read_note`, `write_note`, `delete_note`, par `authorize()`.
+- **Interface** : la mémoire est un onglet de la Bibliothèque (demande de Teo), et non un espace
+  à part comme dans la maquette.
