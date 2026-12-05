@@ -13,17 +13,23 @@ import { CommentNote } from "./comment-note.tsx";
 import { graphId } from "./flow-changes.ts";
 import { type FlowData, familyOf } from "./flow-model.ts";
 import { nodeSummary } from "./node-summary.ts";
+import { useWorkspaceSensors } from "./sensor-options.ts";
 
 type FlowNode = Node<FlowData>;
 
 export function StepNode({ data }: NodeProps<FlowNode>) {
   const { t } = useTranslation("workflows");
+  const sensors = useWorkspaceSensors();
   if (data.kind !== "step") return null;
 
   const { node, state } = data;
   const family = familyOf(node.type);
   const title = node.label ?? t(`titles.${node.type}`);
-  const summary = nodeSummary(node, t);
+  const summary = nodeSummary(
+    node,
+    t,
+    (id) => sensors.find((sensor) => sensor.id === id)?.name,
+  );
   const quarantine = node.type === "quarantine";
 
   return (

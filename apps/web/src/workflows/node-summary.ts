@@ -29,14 +29,22 @@ function firstLine(script: string): string {
   return script.split("\n")[0] ?? "";
 }
 
-function triggerSummary(node: TriggerNode, t: TFunction<"workflows">): string {
+type SensorName = (id: string) => string | undefined;
+
+function triggerSummary(
+  node: TriggerNode,
+  t: TFunction<"workflows">,
+  sensorName: SensorName,
+): string {
   switch (node.type) {
     case "schedule":
       return t("summary.schedule", { cron: node.config.cron });
     case "mail":
     case "webhook":
     case "calendar":
-      return t("summary.sensor", { sensor: node.config.sensor });
+      return t("summary.sensor", {
+        sensor: sensorName(node.config.sensor) ?? node.config.sensor,
+      });
     case "manual":
       return t("summary.manual");
   }
@@ -129,6 +137,7 @@ function outputSummary(node: OutputNode, t: TFunction<"workflows">): string {
 export function nodeSummary(
   node: WorkflowNode,
   t: TFunction<"workflows">,
+  sensorName: SensorName = () => undefined,
 ): string {
   switch (node.type) {
     case "schedule":
@@ -136,7 +145,7 @@ export function nodeSummary(
     case "webhook":
     case "calendar":
     case "manual":
-      return triggerSummary(node, t);
+      return triggerSummary(node, t, sensorName);
     case "bash":
     case "http":
     case "mcp":

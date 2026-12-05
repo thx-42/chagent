@@ -11,6 +11,7 @@ import {
   TextAreaField,
   TextField,
 } from "./node-forms-fields.tsx";
+import { SensorField } from "./node-forms-trigger.tsx";
 
 export function MessageForm({
   config,
@@ -135,10 +136,9 @@ export function CalendarEventForm({
   const { t } = useTranslation("workflows");
   return (
     <>
-      <TextField
-        label={t("forms.sensor")}
-        value={config.sensor}
-        maxLength={100}
+      <SensorField
+        kind="caldav"
+        sensor={config.sensor}
         onChange={(sensor) => onChange({ ...config, sensor })}
       />
       <TextField
