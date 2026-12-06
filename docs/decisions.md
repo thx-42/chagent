@@ -1572,3 +1572,20 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   l'indication de passer par `edit_artifact` et ce slug pour le modifier.
 - `/a/<slug>` n'affiche plus « Ouvrir dans chagent » ni « Fait avec chagent » : l'artefact
   seul, plein écran (demande de Teo).
+
+## D-130 · Activité, non lu par tâche et sourdine (2026-12-06, tranche 9)
+
+- **Narration** : le prompt des agents (`runs:prompt.narration`) impose de dire ce qu'ils vont
+  faire avant tout outil, de commenter brièvement entre deux actions (échec compris) et
+  d'annoncer le plan. Le texte écrit avant une action était déjà posté en message (`postText`).
+- **Activité** : la barre latérale donne, par fil et par salon, les agents dont un `run` est
+  `running` (`working`, ids de membres) ; trois points qui battent s'affichent à côté du salon
+  ou du fil. La barre latérale se rafraîchit toutes les 4 s.
+- **Non lu** (`chat/unread.ts`, remplace le compte des messages des conversations privées) :
+  chaque message qui ne vient pas d'un `run` + chaque `run` terminé ayant posté après le repère
+  de lecture, quel que soit son nombre de messages : une tâche finie vaut « 1 ». Les messages
+  cachés et les siens ne comptent pas. Le total par workspace (rail) additionne conversations
+  privées et salons (`GET /api/me/room-unread`) ; le fil ouvert se marque lu et rafraîchit tout.
+- **Sourdine** : table `channel_mute` (migration `0043`), `POST /api/channels/:id/mute`, par
+  membre et par conversation (salon ou privée, fils compris) : plus de pastille ni de
+  notification push ; l'icône d'activité reste. Clic droit › « Mettre en sourdine ».

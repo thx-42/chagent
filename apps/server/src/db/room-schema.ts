@@ -58,3 +58,17 @@ export const channelMember = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.channelId, t.memberId] })],
 );
+
+/** A conversation a member silenced: no badge, no notification (D-130). */
+export const channelMute = sqliteTable(
+  "channel_mute",
+  {
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channel.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.memberId] })],
+);

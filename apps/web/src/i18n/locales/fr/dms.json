@@ -1,4 +1,6 @@
 {
+  "mute": "Mettre en sourdine",
+  "unmute": "Réactiver le son",
   "unread_one": "{{count}} message non lu",
   "unread_many": "{{count}} messages non lus",
   "unread_other": "{{count}} messages non lus",

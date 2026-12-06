@@ -15,6 +15,7 @@ const dm: Dm = {
   workspaceId: "maison",
   agentId: "agent-1",
   unread: 4,
+  muted: false,
   threads: [{ id: "thread-1", title: "Conversation", main: true, unread: 4 }],
 };
 

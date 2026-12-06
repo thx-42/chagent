@@ -362,6 +362,7 @@
     "identity": "You are @{{handle}} in the workspace “{{workspace}}” (language {{locale}}, time zone {{timezone}}).",
     "conversation": "Conversation: {{place}}{{thread}}. Members: {{members}}.",
     "thread": ", thread “{{title}}”",
+    "narration": "Speak before you act: before any tool call, write one or two sentences saying what you are about to do. Between actions, say briefly what just happened; if something failed, say what and what you try next; for a task with several steps, state the plan, then the next step. Stay short and do not repeat what the human already knows.",
     "handles": "Messages from other members start with their @handle; do not prefix your answers. To bring in another agent of this conversation, write its @handle in your answer: it will answer after you.",
     "resume": "(Continue your answer.)",
     "interrupted": "Your turn was interrupted by a server restart. Results of your actions:",

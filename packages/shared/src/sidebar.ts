@@ -83,6 +83,10 @@ export const sidebarThreadSchema = z.object({
   title: z.string(),
   /** Never listed; erased once its reader leaves it. */
   temporary: z.boolean().optional(),
+  /** Messages and finished runs not read yet (D-130). */
+  unread: z.number().int().nonnegative(),
+  /** Agents (member ids) writing or thinking in it right now. */
+  working: z.array(z.string()),
 });
 
 export const roomCategorySchema = z.object({
@@ -107,6 +111,12 @@ export const sidebarRoomSchema = z.object({
   principalAgentMemberId: z.string().nullable(),
   /** The category the room sits in; none when it is at the top of the list. */
   categoryId: z.string().nullable(),
+  /** The reader silenced it: no badge, no notification. */
+  muted: z.boolean(),
+  /** Unread of the room's own conversation. */
+  unread: z.number().int().nonnegative(),
+  /** Agents working in the room or any of its threads. */
+  working: z.array(z.string()),
   /** Threads opened under a message, oldest first. */
   threads: z.array(sidebarThreadSchema),
 });
@@ -134,6 +144,13 @@ export const sidebarMemberSchema = z.object({
   memberSince: z.string().optional(),
 });
 
+export const muteSchema = z.strictObject({ muted: z.boolean() });
+
+/** What each workspace has unread in its rooms, silenced ones left out. */
+export const roomUnreadSchema = z.object({
+  workspaces: z.record(z.string(), z.number().int().nonnegative()),
+});
+
 export const sidebarSchema = z.object({
   categories: z.array(roomCategorySchema),
   rooms: z.array(sidebarRoomSchema),
@@ -145,6 +162,7 @@ export type UpdateAgent = z.infer<typeof updateAgentSchema>;
 export type AgentSummary = z.infer<typeof agentSummarySchema>;
 export type AgentDetail = z.infer<typeof agentDetailSchema>;
 export type CreateAgentResponse = z.infer<typeof createAgentResponseSchema>;
+export type RoomUnread = z.infer<typeof roomUnreadSchema>;
 export type Sidebar = z.infer<typeof sidebarSchema>;
 export type RoomCategory = z.infer<typeof roomCategorySchema>;
 export type CreateRoomCategory = z.infer<typeof createRoomCategorySchema>;

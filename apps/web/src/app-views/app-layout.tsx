@@ -25,7 +25,7 @@ import { useSpace } from "../space/queries.ts";
 import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { presentIn, roomOf } from "./present.ts";
-import { useSidebar } from "./queries.ts";
+import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
 function param(value: unknown): string | undefined {
@@ -108,6 +108,18 @@ const isSpacePage = (pathname: string) =>
     pathname,
   );
 
+/** Private and room unread added up, per workspace. */
+function withRooms(
+  dms: Readonly<Record<string, number>>,
+  rooms: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const total: Record<string, number> = { ...dms };
+  for (const [id, count] of Object.entries(rooms)) {
+    total[id] = (total[id] ?? 0) + count;
+  }
+  return total;
+}
+
 /** Where one is: in a workspace, or in the private messages, outside any. */
 function useWhere(pathname: string) {
   const params = useParams({ strict: false });
@@ -158,6 +170,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const { dms, workspaceId, messages } = where;
   const me = useMe();
   const sidebar = useSidebar(where.urlWorkspace);
+  const roomUnread = useRoomUnread();
   const agents = useAgents();
   const search = useRouterState({ select: (state) => state.location.search });
   const workspace = me.data?.workspaces.find(
@@ -176,7 +189,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         <Rail
           workspaces={workspaces}
           inMessages={messages}
-          unreadByWorkspace={unreadByWorkspace(dms)}
+          unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
             ? {}

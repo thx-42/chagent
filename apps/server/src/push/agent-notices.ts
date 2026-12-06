@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { isMuted } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -12,6 +13,7 @@ type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
 function placeOf(db: Database, threadId: string) {
   return db
     .select({
+      channelId: channel.id,
       workspaceId: channel.workspaceId,
       kind: channel.kind,
       dmMember: channel.dmMemberId,
@@ -34,6 +36,21 @@ function userOf(db: Database, memberId: string | null): string | undefined {
       .where(eq(member.id, memberId))
       .get()?.userId ?? undefined
   );
+}
+
+/** A conversation the human silenced sends them nothing (D-130). */
+function silenced(
+  db: Database,
+  channelId: string,
+  workspaceId: string,
+  userId: string,
+): boolean {
+  const me = db
+    .select({ id: member.id })
+    .from(member)
+    .where(and(eq(member.workspaceId, workspaceId), eq(member.userId, userId)))
+    .get();
+  return me !== undefined && isMuted(db, channelId, me.id);
 }
 
 /** The human who last wrote in the thread: the one an approval concerns. */
@@ -94,6 +111,7 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   ) {
     const place = placeOf(db, threadId);
     if (!userId || !place) return;
+    if (silenced(db, place.channelId, place.workspaceId, userId)) return;
     const url = `/w/${place.workspaceId}/t/${threadId}`;
     void pusher.notifyUser(userId, { ...notice, url });
   }

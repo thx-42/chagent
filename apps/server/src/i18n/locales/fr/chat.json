@@ -11,6 +11,7 @@
     "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par chagent.send(texte).",
     "noInterface": "Ce message n’a pas d’interface. Recharge le fil.",
     "messageNotFound": "Message introuvable.",
+    "channelNotFound": "Conversation introuvable.",
     "threadNotFound": "Fil introuvable.",
     "messageNotInThread": "Message introuvable dans ce fil. Rafraîchissez la conversation.",
     "categoryNotFound": "Catégorie introuvable.",

@@ -43,6 +43,7 @@ const dms: Dm[] = [
     workspaceId: "maison",
     agentId: "a1",
     unread: 3,
+    muted: false,
     threads: [
       { id: "t1", title: "Conversation", main: true, unread: 0 },
       { id: "t2", title: "Projet", main: true, unread: 3 },
@@ -53,6 +54,7 @@ const dms: Dm[] = [
     workspaceId: "boulot",
     agentId: "a2",
     unread: 0,
+    muted: false,
     threads: [{ id: "t3", title: "Conversation", main: true, unread: 0 }],
   },
 ];

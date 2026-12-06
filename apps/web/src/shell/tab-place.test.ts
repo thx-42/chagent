@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { commandHeld, shortcutLabel } from "./shortcut.ts";
-import { tabPlace } from "./tab-place.ts";
+import { newTabHref, tabPlace } from "./tab-place.ts";
 
 test("a tab's address tells what it shows", () => {
   expect(tabPlace("/w/ws%201/t/th-2")).toEqual({
@@ -42,4 +42,12 @@ test("the shortcut follows the keyboard: ⌘ on Apple, Ctrl elsewhere", () => {
   const ctrl = { metaKey: false, ctrlKey: true };
   expect(commandHeld(ctrl, true)).toBe(false);
   expect(commandHeld(ctrl, false)).toBe(true);
+});
+
+test("a new tab starts at the workspace home, or the agents home when private", () => {
+  expect(newTabHref("/w/ws1/t/th-2")).toBe("/w/ws1");
+  expect(newTabHref("/w/ws1/library?tab=notes")).toBe("/w/ws1");
+  expect(newTabHref("/agents/a1?tab=tools")).toBe("/agents");
+  expect(newTabHref("/messages")).toBe("/agents");
+  expect(newTabHref("/settings?section=mcp")).toBe("/settings?section=mcp");
 });

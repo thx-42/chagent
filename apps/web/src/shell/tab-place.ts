@@ -54,3 +54,23 @@ export function tabPlace(href: string): TabPlace {
   }
   return { type: "other" };
 }
+
+/**
+ * Where a new tab starts: the home of the workspace the page belongs to, or
+ * the agents home when it is private; any other page is shown again.
+ */
+export function newTabHref(href: string): string {
+  const place = tabPlace(href);
+  switch (place.type) {
+    case "thread":
+    case "workspace":
+    case "space":
+      return `/w/${encodeURIComponent(place.workspaceId)}`;
+    case "agent":
+    case "agents":
+    case "messages":
+      return "/agents";
+    default:
+      return href;
+  }
+}

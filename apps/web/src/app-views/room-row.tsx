@@ -1,10 +1,12 @@
 import type { Sidebar, SidebarRoom } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
 import { draggableAs, dropTarget } from "./room-drag.ts";
 import { type Actions, editing, roomEntries } from "./room-entries.ts";
+import { WorkingIcon } from "./working-icon.tsx";
 
 export const linkClass =
   "flex min-h-[var(--touch)] min-w-0 items-center rounded-sm border border-transparent px-2 py-1.5 text-sm no-underline hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0";
@@ -14,9 +16,11 @@ export const dotsClass =
 function RoomName({
   workspaceId,
   room,
+  members,
 }: {
   workspaceId: string;
   room: SidebarRoom;
+  members: Sidebar["members"];
 }) {
   const { t } = useTranslation("rooms");
   return (
@@ -24,10 +28,23 @@ function RoomName({
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId, threadId: room.mainThreadId }}
       draggable={false}
-      className={`${linkClass} flex-1 font-semibold`}
+      className={`${linkClass} flex-1 gap-1 font-semibold ${room.muted ? "text-muted" : ""}`}
       activeProps={{ className: "!border-accent bg-accent-soft" }}
     >
       <span className="truncate"># {room.name ?? t("unnamed")}</span>
+      {room.muted ? (
+        <span
+          role="img"
+          title={t("muted")}
+          aria-label={t("muted")}
+          className="text-xs"
+        >
+          🔕
+        </span>
+      ) : null}
+      <span className="flex-1" />
+      <WorkingIcon ids={room.working} members={members} />
+      {room.muted ? null : <UnreadBadge count={room.unread} />}
     </Link>
   );
 }
@@ -36,10 +53,14 @@ function RoomName({
 function ThreadRow({
   workspaceId,
   thread,
+  muted,
+  members,
   actions,
 }: {
   workspaceId: string;
   thread: SidebarRoom["threads"][number];
+  muted: boolean;
+  members: Sidebar["members"];
   actions: Actions;
 }) {
   const { id, title } = thread;
@@ -55,7 +76,9 @@ function ThreadRow({
           className={`${linkClass} text-muted`}
           activeProps={{ className: "!border-accent bg-accent-soft !text-ink" }}
         >
-          <span className="truncate">↳ {title}</span>
+          <span className="flex-1 truncate">↳ {title}</span>
+          <WorkingIcon ids={thread.working} members={members} />
+          {muted ? null : <UnreadBadge count={thread.unread} />}
         </Link>
       </RightClickMenu>
     </li>
@@ -90,7 +113,11 @@ export function RoomRow({
           className="group flex items-center gap-1"
           {...draggableAs("room", room.id)}
         >
-          <RoomName workspaceId={workspaceId} room={room} />
+          <RoomName
+            workspaceId={workspaceId}
+            room={room}
+            members={sidebar.members}
+          />
           <ButtonMenu
             label={t("roomRow.actions", {
               name: room.name ?? t("unnamed"),
@@ -110,6 +137,8 @@ export function RoomRow({
               key={thread.id}
               workspaceId={workspaceId}
               thread={thread}
+              muted={room.muted}
+              members={sidebar.members}
               actions={actions}
             />
           ))}

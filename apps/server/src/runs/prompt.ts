@@ -96,6 +96,7 @@ export function instructions(
       members,
     }),
     translate(locale, "runs:prompt.handles"),
+    translate(locale, "runs:prompt.narration"),
     toolGuide(file, locale),
     skillCatalog(skills, locale),
     note,

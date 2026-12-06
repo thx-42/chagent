@@ -17,11 +17,13 @@ import {
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
+import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
+import { workingIn } from "../runs/working.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
@@ -149,7 +151,14 @@ function roomRows(
             id,
             title,
             ...(temporary && { temporary }),
+            unread: temporary ? 0 : unreadCount(db, id, reader),
+            working: workingIn(db, id),
           })),
+        muted: isMuted(db, room.id, reader),
+        unread: unreadCount(db, main.id, reader),
+        working: [
+          ...new Set(threads.flatMap((entry) => workingIn(db, entry.id))),
+        ],
       };
     });
 }

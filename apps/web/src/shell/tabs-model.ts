@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newTabHref } from "./tab-place.ts";
 
 /** A same-origin app path: starts with "/" but not "//", at most 2000 chars. */
 export const tabHrefSchema: z.ZodType<string> = z
@@ -68,9 +69,9 @@ export function openTab(
   return { tabs: [...state.tabs, { id, href }], activeId: id };
 }
 
-/** A second tab on the page the active one shows. */
+/** A second tab, at the start of where the active one is (see newTabHref). */
 export function duplicateTab(state: TabsState, newId: () => string): TabsState {
-  return openTab(state, activeTab(state).href, newId);
+  return openTab(state, newTabHref(activeTab(state).href), newId);
 }
 
 /** Names a tab; an empty name gives it back the one of its page. */

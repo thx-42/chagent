@@ -95,6 +95,7 @@ export const dmSchema = z.object({
   workspaceId: z.string(),
   agentId: z.string(),
   unread: z.number().int().nonnegative(),
+  muted: z.boolean(),
   threads: z.array(dmThreadSchema),
 });
 

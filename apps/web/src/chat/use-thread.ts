@@ -75,7 +75,13 @@ function useMarkRead(lastMessageId: string | undefined, threadId: string) {
     api(`/api/threads/${encoded(threadId)}/read`, okSchema, {
       body: { messageId: lastMessageId },
     })
-      .then(() => queryClient.invalidateQueries({ queryKey: ["dms"] }))
+      .then(() =>
+        Promise.all(
+          ["dms", "sidebar", "room-unread"].map((name) =>
+            queryClient.invalidateQueries({ queryKey: [name] }),
+          ),
+        ),
+      )
       .catch(() => {
         // A failed marker is retried on the next message or reload.
         lastReadRef.current = undefined;

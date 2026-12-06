@@ -112,6 +112,8 @@
   },
   "unnamed": "sans nom",
   "entries": {
+    "mute": "Mettre en sourdine",
+    "unmute": "Réactiver le son",
     "up": "Monter",
     "down": "Descendre",
     "rename": "Renommer",
@@ -121,6 +123,8 @@
     "moveTo": "Déplacer vers",
     "newRoomHere": "Nouveau salon ici"
   },
+  "working": "écrit ou réfléchit…",
+  "muted": "Sourdine",
   "roomPicker": {
     "title": "Salons à y placer"
   },

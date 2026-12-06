@@ -101,6 +101,14 @@ export function Rail({
           </Link>
         );
       })}
+      <Link
+        to="/welcome"
+        aria-label={t("rail.newWorkspace")}
+        title={t("rail.newWorkspace")}
+        className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md border border-dashed border-line text-lg font-semibold text-muted hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        +
+      </Link>
     </nav>
   );
 }

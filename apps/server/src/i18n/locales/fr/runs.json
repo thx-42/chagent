@@ -363,6 +363,7 @@
     "identity": "Tu es @{{handle}} dans le workspace « {{workspace}} » (langue {{locale}}, fuseau {{timezone}}).",
     "conversation": "Conversation : {{place}}{{thread}}. Membres : {{members}}.",
     "thread": ", fil « {{title}} »",
+    "narration": "Parle avant d’agir : avant tout appel d’outil, écris en une ou deux phrases ce que tu vas faire. Entre deux actions, dis brièvement ce qui vient de se passer ; si quelque chose a échoué, dis quoi et ce que tu essaies ensuite ; en cas de tâche à plusieurs étapes, annonce le plan puis la suite. Reste court, sans répéter ce que l’humain sait déjà.",
     "handles": "Les messages des autres membres commencent par leur @handle ; ne préfixe pas tes réponses. Pour faire intervenir un autre agent de cette conversation, écris son @handle dans ta réponse : il répondra après toi.",
     "resume": "(Reprends ta réponse.)",
     "interrupted": "Ton tour a été interrompu par un redémarrage du serveur. Résultats de tes actions :",

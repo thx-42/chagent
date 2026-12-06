@@ -1,7 +1,10 @@
 import type { AgentSummary, MemberStatus } from "@chagent/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { RightClickMenu } from "../app-views/menu.tsx";
+import { setMuted } from "../app-views/room-api.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
@@ -56,6 +59,8 @@ function Row({
   threadId: string | undefined;
 }) {
   const { agent, dm } = entry;
+  const { t } = useTranslation("dms");
+  const queryClient = useQueryClient();
   const { error, sendDm } = useDmSender(agent.workspaceId, () => undefined);
   const main = dm?.threads[0];
   const active = dm?.threads.some((thread) => thread.id === threadId) ?? false;
@@ -71,15 +76,35 @@ function Row({
           {face}
         </button>
       ) : (
-        <Link
-          to="/w/$workspaceId/t/$threadId"
-          params={{ workspaceId: dm.workspaceId, threadId: main.id }}
-          aria-current={active ? "page" : undefined}
-          className={cn(rowClass, active && "bg-accent-soft")}
+        <RightClickMenu
+          entries={[
+            {
+              label: t(dm.muted ? "unmute" : "mute"),
+              onSelect: () =>
+                void setMuted(dm.channelId, !dm.muted).then(() =>
+                  queryClient.invalidateQueries({ queryKey: ["dms"] }),
+                ),
+            },
+          ]}
         >
-          {face}
-          <UnreadBadge count={dm.unread} />
-        </Link>
+          <Link
+            to="/w/$workspaceId/t/$threadId"
+            params={{ workspaceId: dm.workspaceId, threadId: main.id }}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              rowClass,
+              active && "bg-accent-soft",
+              dm.muted && "opacity-60",
+            )}
+          >
+            {face}
+            {dm.muted ? (
+              <span aria-hidden>🔕</span>
+            ) : (
+              <UnreadBadge count={dm.unread} />
+            )}
+          </Link>
+        </RightClickMenu>
       )}
       {dm === undefined ? null : <DmThreadLinks dm={dm} />}
       {error === undefined ? null : (

@@ -11,6 +11,7 @@
     "pageSendLength": "A page sends a text of 1 to {{max}} characters through chagent.send(text).",
     "noInterface": "This message has no interface. Reload the thread.",
     "messageNotFound": "Message not found.",
+    "channelNotFound": "Conversation not found.",
     "threadNotFound": "Thread not found.",
     "messageNotInThread": "Message not found in this thread. Refresh the conversation.",
     "categoryNotFound": "Category not found.",

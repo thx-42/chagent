@@ -15,6 +15,7 @@ import {
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { isMuted, unreadCount } from "./unread.ts";
 
 function membership(
   db: Database,
@@ -106,39 +107,6 @@ export function openDm(
   return { channelId, threadId };
 }
 
-function unreadCount(
-  db: Database,
-  threadId: string,
-  userMemberId: string,
-): number {
-  const marker = db
-    .select({ lastReadMessageId: readMarker.lastReadMessageId })
-    .from(readMarker)
-    .where(
-      and(
-        eq(readMarker.memberId, userMemberId),
-        eq(readMarker.threadId, threadId),
-      ),
-    )
-    .get();
-  const condition = marker
-    ? and(
-        eq(message.threadId, threadId),
-        ne(message.authorMemberId, userMemberId),
-        gt(message.id, marker.lastReadMessageId),
-      )
-    : and(
-        eq(message.threadId, threadId),
-        ne(message.authorMemberId, userMemberId),
-      );
-  const row = db
-    .select({ value: count() })
-    .from(message)
-    .where(condition)
-    .get();
-  return row?.value ?? 0;
-}
-
 function threadSummaries(
   db: Database,
   channelId: string,
@@ -207,6 +175,7 @@ export function listDms(db: Database, userId: string): Dm[] {
       channelId: row.channelId,
       workspaceId: row.workspaceId,
       agentId: row.agentId,
+      muted: isMuted(db, row.channelId, row.userMemberId),
       unread: threads.reduce((total, entry) => total + entry.unread, 0),
       threads,
     };

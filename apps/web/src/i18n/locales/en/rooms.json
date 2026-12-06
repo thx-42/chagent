@@ -112,6 +112,8 @@
   },
   "unnamed": "untitled",
   "entries": {
+    "mute": "Mute",
+    "unmute": "Unmute",
     "up": "Move up",
     "down": "Move down",
     "rename": "Rename",
@@ -121,6 +123,8 @@
     "moveTo": "Move to",
     "newRoomHere": "New room here"
   },
+  "working": "is writing or thinking…",
+  "muted": "Muted",
   "roomPicker": {
     "title": "Rooms to put in it"
   },
