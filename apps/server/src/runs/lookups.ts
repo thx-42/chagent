@@ -7,6 +7,10 @@ import {
 } from "../agents/chief-tools.ts";
 import { editSelfTool, editSelfToolName } from "../agents/edit-self.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
+import {
+  artifactTool,
+  artifactToolNames,
+} from "../artifacts/artifact-tools.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -53,6 +57,7 @@ export function isLookup(name: string): boolean {
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,
+    ...artifactToolNames,
     findToolsName,
   ].includes(name);
 }
@@ -60,7 +65,9 @@ export function isLookup(name: string): boolean {
 /** The word of a lookup its line shows: the skill, or what is searched. */
 function summaryOf(input: unknown): string {
   if (typeof input !== "object" || input === null) return "";
-  const { name, query, id, to, text, path } = input as {
+  const { name, query, id, to, text, path, title, artifact } = input as {
+    title?: unknown;
+    artifact?: unknown;
     path?: unknown;
     text?: unknown;
     name?: unknown;
@@ -69,6 +76,8 @@ function summaryOf(input: unknown): string {
     to?: unknown;
   };
   const found =
+    title ??
+    artifact ??
     name ??
     path ??
     text ??
@@ -108,6 +117,9 @@ async function answer(
   if (call.toolName === secretToolName) return listSecretsTool(where);
   if (libraryToolNames.includes(call.toolName)) {
     return libraryTool(where, call.toolName, call.input);
+  }
+  if (artifactToolNames.includes(call.toolName)) {
+    return artifactTool(where, call.toolName, call.input);
   }
   if (memoryToolNames.includes(call.toolName)) {
     return memoryTool(where, call.toolName, call.input);
@@ -149,10 +161,15 @@ export async function runLookup(
   });
   toolTouched(deps, job, row.id);
   try {
-    const { text, failed } = await answer(where, call, locale);
+    const result = await answer(where, call, locale);
+    const { text, failed } = result;
+    const shown =
+      "display" in result && typeof result.display === "string"
+        ? result.display
+        : undefined;
     completeCall(deps.db, row.id, {
       forModel: text,
-      display: cut(text, locale),
+      display: shown ?? cut(text, locale),
       exitCode: null,
       failed,
     });

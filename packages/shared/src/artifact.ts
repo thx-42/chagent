@@ -69,6 +69,22 @@ export const canvasSchema = z.object({
 });
 export type Canvas = z.infer<typeof canvasSchema>;
 
+/**
+ * What the conversation shows of a call that published an artifact: the
+ * call's display text, as JSON (D-118).
+ */
+export const artifactShownSchema = z.object({
+  artifactId: z.string(),
+  slug: z.string(),
+  title: z.string(),
+  kind: artifactKindSchema,
+  version: z.number().int().positive(),
+});
+export type ArtifactShown = z.infer<typeof artifactShownSchema>;
+
+/** The tools that publish an artifact version. */
+export const artifactPublishTools = ["create_artifact", "edit_artifact"];
+
 /** An artifact as lists and panels show it. */
 export const artifactSummarySchema = z.object({
   id: z.string(),

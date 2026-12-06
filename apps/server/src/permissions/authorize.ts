@@ -24,6 +24,8 @@ export type AgentAction =
   | "memory.write"
   | "library.read"
   | "library.write"
+  | "artifact.read"
+  | "artifact.write"
   | "agent.create"
   | "agent.update"
   | "agent.retire"
@@ -77,6 +79,7 @@ const harmless: readonly string[] = [
   "wakeup.schedule",
   "memory.read",
   "library.read",
+  "artifact.read",
   "message.post",
   "agent.message",
   // Names, uses and sites of the logins, never a value (D-096).
@@ -175,6 +178,7 @@ export function authorize(request: PermissionRequest): Verdict {
   if (
     action === "memory.write" ||
     action === "library.write" ||
+    action === "artifact.write" ||
     action === "skill.write" ||
     action === "self.edit"
   ) {
