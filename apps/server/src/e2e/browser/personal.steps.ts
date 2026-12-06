@@ -44,7 +44,7 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await page.goto(`${origin}/w/${other}`);
   // Its row in the member list: avatar, name, status and tag.
   await page
-    .getByRole("button", { name: /Nouvel agent.+agent$/i })
+    .getByRole("button", { name: /Nouvel agent.+agent/i })
     .first()
     .click();
   const card = page.getByRole("dialog", { name: /Nouvel agent/ });

@@ -15,7 +15,6 @@
   "agentFallback": "Agent",
   "space": {
     "allAgents": "Tous les agents",
-    "pick": "Choisis une conversation à gauche.",
     "profile": "Profil",
     "about": "À propos",
     "model": "Modèle",
@@ -24,6 +23,7 @@
     "settings": "Réglages de l’agent",
     "personal": "Personnel",
     "everywhere": "Tous les tiens",
-    "agent": "Agent"
+    "agent": "Agent",
+    "subtitle": "Tous tes agents"
   }
 }

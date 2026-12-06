@@ -1363,3 +1363,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - La création s'ouvre en pop-up sur grand écran et reste une page entière pour le tout premier agent
   et sur téléphone. Nouvelle dépendance : `@radix-ui/react-dialog` (MIT, déjà présente via `cmdk`),
   pour que menus et boîtes natives de la conversation s'empilent correctement par-dessus.
+
+## D-117 · Le logo ouvre l'accueil des agents (2026-12-06, tranche 9)
+
+- Sur ordinateur, `/messages` renvoie vers `/agents` : bandeau, cartes aux couleurs de chaque chat,
+  onglets de disponibilité, colonne « En ce moment » (agents au travail, réponses non lues) ou fiche
+  de l'agent choisi. Sur téléphone, `/messages` reste la liste des conversations.
+- L'ouverture automatique du salon par défaut s'efface devant un clic déjà parti ailleurs.

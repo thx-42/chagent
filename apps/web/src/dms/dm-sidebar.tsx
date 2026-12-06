@@ -6,6 +6,7 @@ import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { sideHeadingClass, sideLinkClass, wovenClass } from "../ui/woven.ts";
 import { type DmEntry, dmEntries } from "./dm-list.ts";
 import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
@@ -97,18 +98,20 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
   const statuses = useAgentStatuses();
   return (
     <div className="flex flex-col bg-bg">
-      <header className="border-b border-line p-4">
-        <h2 className="text-xl font-bold">{t("page.title")}</h2>
+      <header className={`${wovenClass} border-b border-line p-4`}>
+        <h2 className="text-lg font-bold leading-tight">{t("page.title")}</h2>
+        <p className="text-xs text-muted">{t("space.subtitle")}</p>
       </header>
       <nav aria-label={t("page.title")} className="flex flex-col gap-2 p-2">
         <Link
           to="/agents"
-          className={cn(rowClass, "text-sm font-semibold")}
-          activeProps={{ className: "bg-accent-soft" }}
+          className={sideLinkClass}
+          activeProps={{ className: "!border-accent bg-accent-soft" }}
         >
           {t("space.allAgents")}
         </Link>
-        <ul className="flex flex-col gap-0.5 border-t border-line pt-2">
+        <h3 className={`${sideHeadingClass} pt-2`}>{t("page.title")}</h3>
+        <ul className="flex flex-col gap-0.5">
           {dmEntries(agents, dms).map((entry) => (
             <Row
               key={entry.agent.id}

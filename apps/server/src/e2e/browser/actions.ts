@@ -63,13 +63,15 @@ export async function closeSettings(page: Page): Promise<void> {
     throw new Error("Les paramètres ne se ferment pas.");
 }
 
-/** The logo opens the private messages; the list of agents is one click in. */
+/** The logo opens the private messages: on a computer, the agents' home. */
 export async function openAgentsSpace(page: Page): Promise<void> {
   await page
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("link", { name: "Messages privés", exact: true })
     .click();
-  await page.getByRole("link", { name: "Tous les agents" }).click();
+  await page.waitForURL(/\/agents$/);
+  // The address moves before the page does.
+  await page.getByLabel("Rechercher un agent").waitFor();
 }
 
 /** Back from the private messages into the workspace, by the rail. */
