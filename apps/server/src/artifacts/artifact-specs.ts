@@ -76,6 +76,13 @@ export const artifactSpecs = perLocale((locale: Locale) => {
           .min(1)
           .max(1500)
           .describe(say("artifacts:model.plan")),
+        announce: z
+          .string()
+          .trim()
+          .min(1)
+          .max(500)
+          .optional()
+          .describe(say("artifacts:model.announce")),
       }),
     },
     create_artifact: {

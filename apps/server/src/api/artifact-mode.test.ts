@@ -18,11 +18,15 @@ const files = [
 const create: ScriptedStep = {
   tool: { name: "create_artifact", input: { title: "Visas", files } },
 };
-const begin = (text?: string): ScriptedStep => ({
+const begin = (text?: string, announce?: string): ScriptedStep => ({
   ...(text === undefined ? {} : { text }),
   tool: {
     name: "begin_artifact",
-    input: { title: "Visas", plan: "Un tableau des visas." },
+    input: {
+      title: "Visas",
+      plan: "Un tableau des visas.",
+      ...(announce === undefined ? {} : { announce }),
+    },
   },
 });
 
@@ -51,27 +55,32 @@ async function inDm() {
           await server.browser.get(`/api/workspaces/${ws}/artifacts`)
         ).json(),
       ).artifacts;
-  return { say, made, script };
+  const messages = async () =>
+    JSON.stringify(
+      await (
+        await server.browser.get(`/api/threads/${dm.threadId}/messages`)
+      ).json(),
+    );
+  return { say, made, script, messages };
 }
 
-test("Moka answers, announces creation mode, then creates", async () => {
-  const { say, made } = await inDm();
+test("Moka announces creation mode, then creates, even in a later turn", async () => {
+  const { say, made, messages } = await inDm();
   // Straight to the page: refused, the model is told to announce first.
   expect(await say([create, { text: "ok" }])).toContain(
     "Appelle d'abord begin_artifact",
   );
-  // Announcing without a word to the human first: refused too.
-  expect(await say([begin(), { text: "ok" }])).toContain(
-    "Réponds d'abord à l'humain",
-  );
   expect(await made()).toEqual([]);
+  // Nothing said yet: the announcement given to the tool is posted for it.
   const prompts = await say([
-    begin("Je te fais ça."),
-    create,
-    { text: "Voilà." },
+    begin(undefined, "Je te fais un tableau."),
+    { text: "Je m'y mets." },
   ]);
   // The rules of a good page come back with creation mode.
   expect(prompts).toContain("Tu es en mode création d'artefact");
+  expect(await messages()).toContain("Je te fais un tableau.");
+  // A later turn of the same conversation creates without announcing again.
+  await say([create, { text: "Voilà." }]);
   expect((await made()).map((artifact) => artifact.title)).toEqual(["Visas"]);
 });
 

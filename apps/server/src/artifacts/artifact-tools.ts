@@ -7,6 +7,7 @@ import type {
 } from "@chagent/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member, message, thread, toolCall } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -106,14 +107,21 @@ function published(where: Ready, found: ArtifactSummary): Answer {
 }
 
 /**
- * Creation mode (D-125): the agent has told the human what it will make,
- * says it here for everyone to see, and gets the rules of a good page.
+ * Creation mode (D-125, D-130): the human hears what the agent will make (its
+ * own words, or the announcement it gives here), sees the plan, and the agent
+ * gets the rules of a good page. Never refused: a refusal ends many turns.
  */
 function begin(where: Ready, raw: unknown): Answer {
   const input =
     artifactSpecs[where.locale].begin_artifact.inputSchema.parse(raw);
-  if (runText(where.db, where.runId).trim() === "") {
-    throw new AppError("ARTIFACT_SAY_FIRST", "artifacts:errors.sayFirst");
+  const silent = runText(where.db, where.runId).trim() === "";
+  if (silent && input.announce !== undefined) {
+    postMessage(where.db, {
+      threadId: where.threadId,
+      authorMemberId: where.agentMemberId,
+      bodyMd: input.announce,
+      runId: where.runId,
+    });
   }
   const shown: ArtifactBegun = {
     title: input.title,
@@ -127,14 +135,14 @@ function begin(where: Ready, raw: unknown): Answer {
   };
 }
 
-/** Whether this turn already entered creation mode. */
+/** Whether creation mode was entered in this conversation, any turn. */
 function begun(where: Ready): boolean {
   const call = where.db
     .select({ id: toolCall.id })
     .from(toolCall)
     .where(
       and(
-        eq(toolCall.runId, where.runId),
+        eq(toolCall.threadId, where.threadId),
         eq(toolCall.toolName, "begin_artifact"),
         eq(toolCall.status, "done"),
       ),

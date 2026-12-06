@@ -1589,3 +1589,17 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Sourdine** : table `channel_mute` (migration `0043`), `POST /api/channels/:id/mute`, par
   membre et par conversation (salon ou privée, fils compris) : plus de pastille ni de
   notification push ; l'icône d'activité reste. Clic droit › « Mettre en sourdine ».
+
+## D-130 · Le mode création ne bloque plus l'agent (2026-12-06, tranche 9)
+
+- Constaté par Teo (maquette de pizzeria ratée plusieurs fois, GPT-6 Luna) : chaque refus
+  « d'ordre » faisait écrire une phrase à l'agent, qui terminait alors son tour sans rien créer.
+- `begin_artifact` n'est plus jamais refusé : il prend un champ facultatif `announce` (une ou
+  deux phrases), posté comme message de l'agent s'il n'a encore rien écrit dans ce tour.
+  Remplace le refus `ARTIFACT_SAY_FIRST` de D-125.
+- Le mode création vaut pour **toute la conversation** : un `begin_artifact` réussi dans le fil
+  suffit à `create_artifact` lors d'un tour suivant (corriger une page refusée, par exemple).
+- Les refus restants (`beginFirst`, problèmes de page) et la description de `create_artifact`
+  disent de corriger et de rappeler l'outil dans le même tour, sans attendre l'humain.
+- Le guide précise que les photos d'Unsplash ou d'autres sites sont bloquées (pistage possible
+  depuis une page qui lit `chagent.storage`) : illustrations en SVG ou en CSS.
