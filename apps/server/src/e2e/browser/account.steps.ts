@@ -42,7 +42,8 @@ export async function editsTheProfile(world: World): Promise<void> {
   const picture = page.getByRole("img", { name: "Avatar de Théo" });
   await picture.waitFor();
   const before = await picture.getAttribute("src");
-  await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  // The banner has its own field beside it.
+  await page.getByLabel("Choisir une photo").setInputFiles(await photo(page));
   // The photo is framed before it is kept.
   await button(page, "Valider").click();
   await page
