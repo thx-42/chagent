@@ -1,0 +1,91 @@
+{
+  "kind": {
+    "app": "Application",
+    "design": "Design"
+  },
+  "card": {
+    "open": "Ouvrir",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · modifiée"
+  },
+  "panel": {
+    "label": "Artefact « {{title}} »",
+    "preview": "Aperçu",
+    "code": "Code",
+    "share": "Partager",
+    "fullscreen": "Ouvrir seul",
+    "more": "Plus",
+    "close": "Fermer",
+    "version": "v{{version}}",
+    "versionOf": "Version {{version}} · {{date}}",
+    "latest": "dernière",
+    "olderNote": "Version {{version}}, en lecture.",
+    "restore": "Revenir à cette version",
+    "rename": "Renommer",
+    "renamePrompt": "Nouveau titre",
+    "download": "Télécharger les fichiers",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer « {{title}} » et toutes ses versions ? Le lien public cessera de marcher.",
+    "conversation": "Conversation",
+    "loading": "Chargement de l'artefact…",
+    "notFound": "Cet artefact est introuvable.",
+    "back": "Retour"
+  },
+  "share": {
+    "title": "Qui peut l'ouvrir ?",
+    "private": "Moi seul",
+    "privateHint": "Par défaut dans une conversation privée.",
+    "workspace": "Les membres du workspace",
+    "workspaceHint": "Connectés à chagent. Par défaut dans un salon.",
+    "public": "Tout le monde, avec le lien",
+    "publicHint": "Sans compte. Le lien montre toujours la dernière version.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "data": "Les données qu'un visiteur saisit restent dans son navigateur ; celles des membres connectés les suivent d'un appareil à l'autre."
+  },
+  "visibility": {
+    "private": "Moi seul",
+    "workspace": "Membres",
+    "public": "Public"
+  },
+  "list": {
+    "title": "Artefacts",
+    "all": "Tous",
+    "apps": "Applications",
+    "designs": "Designs",
+    "empty": "Aucun artefact pour l'instant. Demandez à un agent une application ou un design : il apparaîtra ici.",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "message privé"
+  },
+  "public": {
+    "made": "Fait avec chagent",
+    "openInApp": "Ouvrir dans chagent",
+    "signIn": "Cet artefact est réservé aux membres de son workspace.",
+    "signInAction": "Se connecter",
+    "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec vous."
+  },
+  "bridge": {
+    "signIn": "Connectez-vous à chagent pour enregistrer ces données.",
+    "failed": "L'enregistrement a échoué."
+  },
+  "design": {
+    "select": "Sélection",
+    "hand": "Main",
+    "comment": "Commenter",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "fit": "Ajuster",
+    "back": "Retour au canevas",
+    "broken": "Le canevas de ce design est illisible : demandez à l'agent de corriger « canvas.json ».",
+    "on": "Sur « {{board}} »",
+    "sentTo": "Envoyé à l'agent dans la conversation d'origine.",
+    "cancel": "Annuler",
+    "send": "Envoyer",
+    "prototype": "Prototype ▶",
+    "boards": "Plans",
+    "comments": "Commentaires",
+    "noComments": "Aucun commentaire. Choisissez « Commenter » puis cliquez sur un plan.",
+    "settled": "réglé par une version suivante",
+    "open": "en cours · fait sur la v{{version}}"
+  }
+}

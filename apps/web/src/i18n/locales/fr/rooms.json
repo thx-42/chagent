@@ -104,7 +104,8 @@
     "org": "Organigramme",
     "agenda": "Agenda",
     "library": "Bibliothèque",
-    "safe": "Coffre-fort"
+    "safe": "Coffre-fort",
+    "artifacts": "Artefacts"
   },
   "unnamed": "sans nom",
   "entries": {

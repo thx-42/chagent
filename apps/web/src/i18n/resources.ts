@@ -1,4 +1,5 @@
 import en_agents from "./locales/en/agents.json" with { type: "json" };
+import en_artifacts from "./locales/en/artifacts.json" with { type: "json" };
 import en_auth from "./locales/en/auth.json" with { type: "json" };
 import en_avatar from "./locales/en/avatar.json" with { type: "json" };
 import en_birth from "./locales/en/birth.json" with { type: "json" };
@@ -15,6 +16,7 @@ import en_settings from "./locales/en/settings.json" with { type: "json" };
 import en_shell from "./locales/en/shell.json" with { type: "json" };
 import en_workflows from "./locales/en/workflows.json" with { type: "json" };
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
+import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };
 import fr_avatar from "./locales/fr/avatar.json" with { type: "json" };
 import fr_birth from "./locales/fr/birth.json" with { type: "json" };
@@ -35,6 +37,7 @@ const fr = {
   common: fr_common,
   agents: fr_agents,
   rooms: fr_rooms,
+  artifacts: fr_artifacts,
   auth: fr_auth,
   avatar: fr_avatar,
   birth: fr_birth,
@@ -54,6 +57,7 @@ const en = {
   common: en_common,
   agents: en_agents,
   rooms: en_rooms,
+  artifacts: en_artifacts,
   auth: en_auth,
   avatar: en_avatar,
   birth: en_birth,

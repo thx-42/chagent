@@ -8,12 +8,14 @@ const icons = {
   workflows: "M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z",
   agentTalks: "M1 2h6v4H3l-2 2z M5 7h6v4l-2-2H5z",
   safe: "M1 1h10v10H1z M2 2v8h8V2z M5 4h2v1h1v2H7v1H5V7H4V5h1z",
+  artifacts: "M1 1h10v10H1z M2 3v7h8V3z M3 4h4v1H3z M3 6h6v1H3z M3 8h5v1H3z",
   org: "M5 1h2v3H5z M5 4h2v2H5z M1 6h10v1H1z M1 7h2v2H1z M9 7h2v2H9z M5 7h2v2H5z M0 9h4v2H0z M4 9h4v2H4z M8 9h4v2H8z",
 } as const;
 
 export const spaces = [
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
+  { key: "artifacts", to: "/w/$workspaceId/artifacts" },
   { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
   { key: "agentTalks", to: "/w/$workspaceId/agent-talks" },

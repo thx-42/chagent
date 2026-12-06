@@ -7,6 +7,7 @@ import {
   redirect,
   useParams,
 } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { AgendaPage } from "./agenda/agenda-page.tsx";
 import {
   AgentTalksPage,
@@ -18,6 +19,7 @@ import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
+import { artifactsRoute, publicArtifactRoute } from "./artifacts/routes.tsx";
 import { authClient } from "./auth/client.ts";
 import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
@@ -84,22 +86,14 @@ function LibraryRoute() {
   );
 }
 
-function SafeRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  if (workspaceId === undefined) return null;
-  return <SafePage workspaceId={workspaceId} />;
-}
-
-function AgendaRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  if (workspaceId === undefined) return null;
-  return <AgendaPage workspaceId={workspaceId} />;
-}
-
-function OrgRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  if (workspaceId === undefined) return null;
-  return <OrgPage workspaceId={workspaceId} />;
+/** A page that needs only its workspace from the address. */
+function inWorkspace(Page: (props: { workspaceId: string }) => ReactNode) {
+  return function WorkspacePageRoute() {
+    const { workspaceId } = useParams({ strict: false });
+    return workspaceId === undefined ? null : (
+      <Page workspaceId={workspaceId} />
+    );
+  };
 }
 
 function WorkflowsRoute() {
@@ -173,19 +167,19 @@ const libraryRoute = createRoute({
 const safeRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/safe",
-  component: SafeRoute,
+  component: inWorkspace(SafePage),
 });
 
 const agendaRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/agenda",
-  component: AgendaRoute,
+  component: inWorkspace(AgendaPage),
 });
 
 const orgRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/org",
-  component: OrgRoute,
+  component: inWorkspace(OrgPage),
 });
 
 const messagesRoute = createRoute({
@@ -277,6 +271,7 @@ const routeTree = rootRoute.addChildren([
     orgRoute,
     agendaRoute,
     libraryRoute,
+    artifactsRoute(appRoute),
     safeRoute,
     messagesRoute,
     agentsRoute,
@@ -289,6 +284,7 @@ const routeTree = rootRoute.addChildren([
     agentRoute,
     birthRoute,
   ]),
+  publicArtifactRoute(rootRoute),
   installationRoute,
   recoveryRoute,
   loginRoute,

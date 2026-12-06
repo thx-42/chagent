@@ -7,6 +7,7 @@ import {
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
@@ -17,9 +18,13 @@ import { useTemporaryThread } from "./temporary.ts";
 
 type ScreenAgent = { id: string; name: string };
 
-/** `screen`: the agent whose screen opens with the thread. */
+/**
+ * `screen`: the agent whose screen opens with the thread; `artifact`: the
+ * artifact open beside it.
+ */
 export const threadSearchSchema = z.object({
   screen: z.string().optional().catch(undefined),
+  artifact: z.string().optional().catch(undefined),
 });
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
@@ -39,10 +44,12 @@ function screenAgents(
 function AgentConversation({
   agents,
   screen,
+  artifact,
   ...props
 }: {
   agents: ScreenAgent[];
   screen: string | undefined;
+  artifact: string | undefined;
   workspaceId: string;
   threadId: string;
   title: string;
@@ -59,6 +66,16 @@ function AgentConversation({
       params: { workspaceId: props.workspaceId, threadId: props.threadId },
       search: {},
     });
+  if (artifact !== undefined) {
+    return (
+      <Conversation
+        {...props}
+        aside={() => (
+          <ArtifactPanel key={artifact} artifactId={artifact} onClose={close} />
+        )}
+      />
+    );
+  }
   return (
     <Conversation
       {...props}
@@ -142,7 +159,7 @@ export function ThreadView({
   );
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
   const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
-  const { screen } = useSearch({ strict: false });
+  const { screen, artifact } = useSearch({ strict: false });
   const temporary =
     (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
   useTemporaryThread(workspaceId, threadId, temporary);
@@ -177,6 +194,7 @@ export function ThreadView({
         <AgentConversation
           key={threadId}
           screen={screen}
+          artifact={artifact}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
           present={present}

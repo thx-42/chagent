@@ -1,0 +1,91 @@
+{
+  "kind": {
+    "app": "App",
+    "design": "Design"
+  },
+  "card": {
+    "open": "Open",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · changed"
+  },
+  "panel": {
+    "label": "Artifact “{{title}}”",
+    "preview": "Preview",
+    "code": "Code",
+    "share": "Share",
+    "fullscreen": "Open alone",
+    "more": "More",
+    "close": "Close",
+    "version": "v{{version}}",
+    "versionOf": "Version {{version}} · {{date}}",
+    "latest": "latest",
+    "olderNote": "Version {{version}}, read-only.",
+    "restore": "Go back to this version",
+    "rename": "Rename",
+    "renamePrompt": "New title",
+    "download": "Download the files",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{{title}}” and all its versions? The public link will stop working.",
+    "conversation": "Conversation",
+    "loading": "Loading the artifact…",
+    "notFound": "This artifact cannot be found.",
+    "back": "Back"
+  },
+  "share": {
+    "title": "Who can open it?",
+    "private": "Only me",
+    "privateHint": "The default in a private conversation.",
+    "workspace": "The workspace's members",
+    "workspaceHint": "Signed in to chagent. The default in a room.",
+    "public": "Anyone with the link",
+    "publicHint": "No account needed. The link always shows the latest version.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "data": "What a visitor types stays in their browser; signed-in members find theirs on every device."
+  },
+  "visibility": {
+    "private": "Only me",
+    "workspace": "Members",
+    "public": "Public"
+  },
+  "list": {
+    "title": "Artifacts",
+    "all": "All",
+    "apps": "Apps",
+    "designs": "Designs",
+    "empty": "No artifact yet. Ask an agent for an app or a design: it will show up here.",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "private message"
+  },
+  "public": {
+    "made": "Made with chagent",
+    "openInApp": "Open in chagent",
+    "signIn": "This artifact is for the members of its workspace.",
+    "signInAction": "Sign in",
+    "notFound": "This artifact cannot be found, or it is not shared with you."
+  },
+  "bridge": {
+    "signIn": "Sign in to chagent to save this data.",
+    "failed": "Saving failed."
+  },
+  "design": {
+    "select": "Select",
+    "hand": "Hand",
+    "comment": "Comment",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "back": "Back to the canvas",
+    "broken": "This design's canvas cannot be read: ask the agent to fix “canvas.json”.",
+    "on": "On “{{board}}”",
+    "sentTo": "Sent to the agent in the conversation it was born in.",
+    "cancel": "Cancel",
+    "send": "Send",
+    "prototype": "Prototype ▶",
+    "boards": "Boards",
+    "comments": "Comments",
+    "noComments": "No comment. Choose “Comment”, then click on a board.",
+    "settled": "settled by a later version",
+    "open": "open · made on v{{version}}"
+  }
+}
