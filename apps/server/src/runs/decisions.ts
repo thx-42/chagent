@@ -6,6 +6,7 @@ import {
 } from "@chagent/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { readSeatFile, seatOf } from "../agents/seat.ts";
 import { readCard } from "../chat/card.ts";
 import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -78,6 +79,7 @@ export function answerWaiting(
 
 /** Gives the agent full access: a human click on its power zone. */
 async function grantFullAccess(db: Database, agentMemberId: string) {
+  if (seatOf(db, agentMemberId)?.away) return;
   const path = agentFileOf(db, agentMemberId);
   const file = await readAgentFile(path);
   const { access: _dropped, ...header } = file.header;
@@ -90,6 +92,7 @@ async function grantTool(
   job: { agentMemberId: string; workspaceId: string },
   row: { toolName: string; inputJson: unknown },
 ) {
+  if (seatOf(db, job.agentMemberId)?.away) return;
   const path = agentFileOf(db, job.agentMemberId);
   const file = await readAgentFile(path);
   const resolved = resolveMcpCall(
@@ -229,7 +232,7 @@ export async function skipQuestion(
   if (!last || (!open && !asking)) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
   }
-  const author = await readAgentFile(agentFileOf(db, last.authorMemberId));
+  const author = await readSeatFile(db, last.authorMemberId);
   if (author.header.nascent) {
     throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
   }

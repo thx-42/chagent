@@ -82,9 +82,10 @@ function reschedule(db: Database, row: EventRow, now: Date): void {
     .run();
 }
 
-function valuesOf(db: Database, workspaceId: string, input: EventInput) {
+function valuesOf(db: Database, author: Author, input: EventInput) {
+  const { workspaceId } = author;
   const found = db
-    .select({ id: member.id })
+    .select({ owner: agent.ownerUserId })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(
@@ -95,7 +96,15 @@ function valuesOf(db: Database, workspaceId: string, input: EventInput) {
       ),
     )
     .get();
-  if (!found) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  const writer = db
+    .select({ userId: member.userId })
+    .from(member)
+    .where(eq(member.id, author.memberId))
+    .get();
+  // A personal agent is asked by its own human only.
+  if (!found || (found.owner && found.owner !== writer?.userId)) {
+    throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  }
   return {
     title: input.title,
     description: input.description,
@@ -121,7 +130,7 @@ export function createEvent(
 ): void {
   assertAhead(input, now);
   const row = {
-    ...valuesOf(db, author.workspaceId, input),
+    ...valuesOf(db, author, input),
     id: newId(),
     workspaceId: author.workspaceId,
     createdByMemberId: author.memberId,
@@ -141,7 +150,11 @@ export function updateEvent(
   if (Date.parse(input.start) !== row.startsAt.getTime()) {
     assertAhead(input, now);
   }
-  const next = { ...row, ...valuesOf(db, row.workspaceId, input) };
+  const author = {
+    workspaceId: row.workspaceId,
+    memberId: row.createdByMemberId,
+  };
+  const next = { ...row, ...valuesOf(db, author, input) };
   db.update(plannedEvent).set(next).where(eq(plannedEvent.id, row.id)).run();
   reschedule(db, next, now);
 }

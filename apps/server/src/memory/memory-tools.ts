@@ -7,6 +7,7 @@ import {
 } from "@chagent/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
@@ -15,8 +16,10 @@ import { authorize } from "../permissions/authorize.ts";
 import { line } from "./memory-block.ts";
 import {
   addMemory,
+  broughtMemories,
   findMemory,
   forgetMemory,
+  keepHome,
   type MemoryRow,
   memoryIn,
   searchMemories,
@@ -126,6 +129,12 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
   if (input.type === "temporary" && !input.expiresInDays) {
     return say(locale, "runs:model.memory.needsDays", {}, true);
   }
+  if (
+    input.scope === "shared" &&
+    isOwnPrivateThread(where.db, where.threadId)
+  ) {
+    return say(locale, "runs:model.memory.privateHere", {}, true);
+  }
   const data: SaveMemory = {
     ownerMemberId: input.scope === "own" ? where.agentMemberId : null,
     type: input.type,
@@ -168,6 +177,7 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
     text: input.text ?? row.text,
     expiresAt: type === "temporary" ? expiresAt : null,
   });
+  if (!isOwnPrivateThread(where.db, where.threadId)) keepHome(where.db, row.id);
   return say(locale, "runs:model.memory.updated", {
     before: row.text,
     after: next.text,
@@ -186,7 +196,14 @@ function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
 
 function found(where: Where, locale: Locale, raw: unknown): Answer {
   const { query } = memorySpecs[locale].search_memory.inputSchema.parse(raw);
-  const rows = searchMemories(where.db, { ...where, query });
+  const outside = isOwnPrivateThread(where.db, where.threadId);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = [
+    ...searchMemories(where.db, { ...where, query }),
+    ...broughtMemories(where.db, where.agentMemberId).filter((row) =>
+      words.every((word) => row.text.toLowerCase().includes(word)),
+    ),
+  ].filter((row) => !(outside && row.ownerMemberId === null));
   return rows.length === 0
     ? say(locale, "runs:model.memory.nothing", { query })
     : { text: rows.map((row) => line(row, locale)).join("\n"), failed: false };

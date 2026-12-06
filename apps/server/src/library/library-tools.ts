@@ -1,6 +1,7 @@
 import { type Locale, notePathSchema } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -59,6 +60,7 @@ type Where = {
   dataDir?: string | undefined;
   workspaceId: string;
   agentMemberId: string;
+  threadId?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
 type Ready = Where & { dataDir: string; locale: Locale };
@@ -175,6 +177,13 @@ export async function libraryTool(
       targetMemberId: where.agentMemberId,
       action,
     });
+  // A personal agent's private conversation reads no workspace's library.
+  if (where.threadId && isOwnPrivateThread(where.db, where.threadId)) {
+    return {
+      text: translate(locale, "runs:model.library.privateHere"),
+      failed: true,
+    };
+  }
   if (verdict !== "allow" || !handler || !where.dataDir) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),

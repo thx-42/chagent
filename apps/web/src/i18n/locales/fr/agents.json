@@ -46,7 +46,8 @@
       "busy": "Occupés"
     },
     "available": "Disponible",
-    "busy": "Occupé"
+    "busy": "Occupé",
+    "personal": "Personnel · tous tes workspaces"
   },
   "profilePanel": {
     "label": "Profil de l’agent",

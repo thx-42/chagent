@@ -3,7 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
-import { readAgentFile } from "./agent-store.ts";
+import { readSeatFile } from "./seat.ts";
 
 /**
  * The workspace's agents as one agent should know them: who they are, what
@@ -25,7 +25,7 @@ export async function rosterNote(
   const files = await Promise.all(
     rows.map(async (row) => ({
       ...row,
-      ...(await readAgentFile(row.filePath)),
+      ...(await readSeatFile(db, row.id)),
     })),
   );
   const self = files.find((file) => file.id === input.agentMemberId)?.header;

@@ -68,7 +68,7 @@ function AgentCard({
               @{agent.handle}
             </span>
             <span className="mt-1 block truncate text-xs text-muted">
-              {workspaceName}
+              {agent.personal ? t("list.personal") : workspaceName}
             </span>
             <span className="mt-1 flex items-center gap-1 text-xs text-muted">
               <span

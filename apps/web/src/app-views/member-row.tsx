@@ -53,10 +53,11 @@ function RowButton({
 function AgentRow(props: Props & { agentId: string }) {
   const { t } = useTranslation("rooms");
   const { member, status, agentId, workspaceId, onSelect } = props;
-  const computer = useComputer(agentId).data;
+  // Someone else's agent opens its card, and nothing more.
+  const computer = useComputer(member.theirs ? undefined : agentId).data;
   const navigate = useNavigate();
   const { error, sendDm } = useDmSender(workspaceId, () => undefined);
-  const entries: MenuEntry[] = [
+  const all: MenuEntry[] = [
     { label: t("memberRow.dm"), onSelect: () => void sendDm(agentId) },
     {
       label: t("memberRow.screen"),
@@ -70,6 +71,11 @@ function AgentRow(props: Props & { agentId: string }) {
         void navigate({ to: "/agents/$agentId", params: { agentId } }),
     },
   ];
+  const card = all.filter((entry) => entry.label === t("memberRow.profile"));
+  const here = member.away
+    ? all.filter((entry) => entry.label !== t("memberRow.screen"))
+    : all;
+  const entries = member.theirs ? card : here;
   return (
     <li>
       <RightClickMenu entries={entries}>

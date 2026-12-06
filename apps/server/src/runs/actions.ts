@@ -3,7 +3,7 @@ import {
   delegateToolName,
   isMcpToolName,
 } from "@chagent/shared";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readSeatFile } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -19,12 +19,7 @@ import {
 } from "./computer-tools.ts";
 import { runDelegation } from "./delegate/run.ts";
 import { delegateInput } from "./delegate/spec.ts";
-import {
-  agentFileOf,
-  type ExecuteDeps,
-  type Job,
-  type ToolRequest,
-} from "./execute.ts";
+import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
@@ -149,9 +144,7 @@ async function perform(
     return runDelegation(deps, job, { id: callRowId, input, signal });
   }
   if (isMcpToolName(toolName)) {
-    const { header } = await readAgentFile(
-      agentFileOf(deps.db, job.agentMemberId),
-    );
+    const { header } = await readSeatFile(deps.db, job.agentMemberId);
     const { images, ...outcome } = await runMcpTool(deps, job, {
       header,
       call,

@@ -11,6 +11,8 @@ import { agentAppearanceSchema } from "./appearance.ts";
 import { lineSchema } from "./text.ts";
 
 export const createAgentSchema = z.strictObject({
+  /** The creator's own agent, in every workspace of theirs. */
+  personal: z.boolean().optional(),
   handle: handleSchema,
   name: z.string().trim().min(1).max(64),
   title: agentTitleSchema.optional(),
@@ -36,6 +38,8 @@ export const updateAgentSchema = z.strictObject({
 });
 
 export const agentSummarySchema = z.object({
+  /** One human's own agent, present in each of their workspaces. */
+  personal: z.boolean().optional(),
   id: z.string(),
   workspaceId: z.string(),
   handle: z.string(),
@@ -109,6 +113,12 @@ export const sidebarMemberSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   nascent: z.boolean().optional(),
+  /** An agent that is one human's own, wherever they are. */
+  personal: z.literal(true).optional(),
+  /** A personal agent outside its home: no power of its own here. */
+  away: z.literal(true).optional(),
+  /** Someone else's personal agent: met in rooms, nowhere else. */
+  theirs: z.literal(true).optional(),
   /** ISO date the member joined the workspace, when known. */
   memberSince: z.string().optional(),
 });

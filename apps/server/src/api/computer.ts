@@ -6,7 +6,7 @@ import {
   computerSettingsSchema,
   delegateSettingsSchema,
 } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
@@ -31,7 +31,9 @@ export function agentOf(db: Database, userId: string, agentId: string) {
   const self = db
     .select({ id: member.id })
     .from(member)
-    .where(eq(member.agentId, row.id))
+    .where(
+      and(eq(member.agentId, row.id), eq(member.workspaceId, row.workspaceId)),
+    )
     .get();
   if (!self) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   return { ...row, memberId: self.id };

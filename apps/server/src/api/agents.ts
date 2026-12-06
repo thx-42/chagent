@@ -3,11 +3,10 @@ import {
   type AgentSummary,
   createAgentSchema,
   type Sidebar,
-  type SidebarMember,
   type SidebarRoom,
   updateAgentSchema,
 } from "@chagent/shared";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
@@ -19,16 +18,12 @@ import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
 import type { Database } from "../db/database.ts";
-import { agent, channel, member, run, thread, user } from "../db/schema.ts";
+import { agent, channel, member, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { toAppearance, toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
+import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
-
-function sinceOf(joinedAt: Date | null) {
-  return joinedAt ? { memberSince: joinedAt.toISOString() } : {};
-}
 
 /** Agent member id → when it joined, and whether one of its runs is going on. */
 function agentMembers(db: Database) {
@@ -41,13 +36,27 @@ function agentMembers(db: Database) {
       .map((row) => row.id),
   );
   const rows = db
-    .select({ id: member.id, agentId: member.agentId, at: member.joinedAt })
+    .select({
+      id: member.id,
+      agentId: member.agentId,
+      at: member.joinedAt,
+      away: sql<number>`${member.workspaceId} <> ${agent.workspaceId}`,
+    })
     .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
     .where(isNotNull(member.agentId))
-    .all();
-  return new Map(
-    rows.map((row) => [row.agentId, { at: row.at, busy: busy.has(row.id) }]),
-  );
+    .all()
+    // A personal agent has a seat per workspace; at home comes first.
+    .sort((a, b) => Number(a.away) - Number(b.away));
+  const found = new Map<string | null, { at: Date | null; busy: boolean }>();
+  for (const row of rows) {
+    const known = found.get(row.agentId);
+    found.set(row.agentId, {
+      at: known ? known.at : row.at,
+      busy: (known?.busy ?? false) || busy.has(row.id),
+    });
+  }
+  return found;
 }
 
 async function listAgents(
@@ -60,13 +69,19 @@ async function listAgents(
       id: agent.id,
       workspaceId: agent.workspaceId,
       filePath: agent.filePath,
+      ownerUserId: agent.ownerUserId,
     })
     .from(agent)
     .innerJoin(
       member,
       and(eq(member.workspaceId, agent.workspaceId), eq(member.userId, userId)),
     )
-    .where(isNull(agent.retiredAt))
+    .where(
+      and(
+        isNull(agent.retiredAt),
+        or(isNull(agent.ownerUserId), eq(agent.ownerUserId, userId)),
+      ),
+    )
     .orderBy(asc(agent.id))
     .all();
   return Promise.all(
@@ -83,6 +98,7 @@ async function listAgents(
         provider: file.header.provider,
         model: file.header.model,
         busy: members.get(row.id)?.busy ?? false,
+        ...(row.ownerUserId && { personal: true }),
         ...sinceOf(members.get(row.id)?.at ?? null),
       };
     }),
@@ -134,76 +150,6 @@ function roomRows(
     });
 }
 
-async function memberRows(
-  db: Database,
-  workspaceId: string,
-): Promise<SidebarMember[]> {
-  const rows = db
-    .select({
-      id: member.id,
-      userId: member.userId,
-      agentId: member.agentId,
-      userHandle: user.handle,
-      userDisplayName: user.name,
-      userImage: user.image,
-      userAppearance: user.appearance,
-      agentFilePath: agent.filePath,
-      joinedAt: member.joinedAt,
-    })
-    .from(member)
-    .leftJoin(user, eq(user.id, member.userId))
-    .leftJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.workspaceId, workspaceId))
-    .orderBy(asc(member.id))
-    .all();
-  return Promise.all(rows.map((row) => toSidebarMember(row)));
-}
-
-function appearanceOf(stored: unknown) {
-  const appearance = toAppearance(stored);
-  return appearance ? { appearance } : {};
-}
-
-async function toSidebarMember(row: {
-  id: string;
-  userId: string | null;
-  agentId: string | null;
-  userHandle: string | null;
-  userDisplayName: string | null;
-  userImage: string | null;
-  userAppearance: unknown;
-  agentFilePath: string | null;
-  joinedAt: Date | null;
-}): Promise<SidebarMember> {
-  if (row.userId && row.userHandle && row.userDisplayName) {
-    return {
-      id: row.id,
-      kind: "human",
-      handle: row.userHandle,
-      displayName: row.userDisplayName,
-      avatarUrl: toAvatarUrl(row.userImage),
-      ...appearanceOf(row.userAppearance),
-      ...sinceOf(row.joinedAt),
-    };
-  }
-  if (row.agentId && row.agentFilePath) {
-    const { header } = await readAgentFile(row.agentFilePath);
-    return {
-      id: row.id,
-      kind: "agent",
-      handle: header.handle,
-      displayName: header.name,
-      agentId: row.agentId,
-      appearance: header.appearance,
-      ...(header.title ? { title: header.title } : {}),
-      description: header.description,
-      ...(header.nascent && { nascent: true }),
-      ...sinceOf(row.joinedAt),
-    };
-  }
-  throw new AppError("MEMBER_INVALID", "api:errors.memberWithoutIdentity");
-}
-
 async function sidebar(
   db: Database,
   workspaceId: string,
@@ -212,7 +158,7 @@ async function sidebar(
   return {
     categories: listRoomCategories(db, workspaceId),
     rooms: roomRows(db, workspaceId, reader),
-    members: await memberRows(db, workspaceId),
+    members: await memberRows(db, workspaceId, reader),
   };
 }
 
@@ -257,12 +203,11 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
       async (context) => {
         const workspaceId = context.req.param("ws");
         requireMember(db, context.var.userId, workspaceId);
-        const created = await createAgent(
-          db,
-          dataDir,
-          workspaceId,
-          context.req.valid("json"),
-        );
+        const { personal, ...input } = context.req.valid("json");
+        const created = await createAgent(db, dataDir, workspaceId, {
+          ...input,
+          ...(personal && { ownerUserId: context.var.userId }),
+        });
         // The first agent opens #general by introducing itself.
         if (created.threadId) runs.respond(created.threadId);
         return context.json(created, 201);

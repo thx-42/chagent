@@ -1,6 +1,7 @@
 import type { Card, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { rosterNote } from "../agents/roster.ts";
+import { isOwnPrivateThread } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
@@ -152,7 +153,11 @@ export async function runLoop(
   const skills = await workspaceSkills({ ...deps, ...job });
   const locale = workspaceLocale(deps.db, job.workspaceId);
   const roster = await rosterNote(deps.db, job, locale);
-  const memories = memoryBlock(deps.db, job, locale);
+  const memories = memoryBlock(
+    deps.db,
+    { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },
+    locale,
+  );
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   const images = { current: await joinedImages(deps, job.threadId) };
   let steps = loadSteps(deps.db, job.runId);

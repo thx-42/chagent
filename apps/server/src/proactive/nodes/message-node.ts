@@ -1,5 +1,6 @@
 import type { WorkflowNode } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
+import { seatOf } from "../../agents/seat.ts";
 import { allowedIn } from "../../chat/access.ts";
 import { openDm } from "../../chat/dms.ts";
 import { postMessage } from "../../chat/post-message.ts";
@@ -25,12 +26,17 @@ function destinationThread(
   workspaceId: string,
   node: MessageNode,
   agentId: string,
+  visiting: boolean,
 ): string {
   const { destination } = node.config;
   if (destination.kind === "dm") {
     const human = memberByHandle(db, workspaceId, destination.human, "human");
     if (!human.userId)
       throw new AppError("NOT_FOUND", "runs:errors.nodeNoConversation");
+    // A visitor's private conversation is at home: nothing is carried there.
+    if (visiting) {
+      throw new AppError("FORBIDDEN", "runs:errors.nodeVisitorDm");
+    }
     return openDm(db, human.userId, agentId).threadId;
   }
   const row = db
@@ -77,6 +83,7 @@ export async function runMessageNode(
     run.workspaceId,
     run.node,
     agent.agentId,
+    seatOf(db, agent.id)?.away ?? false,
   );
   if (verdict !== "allow" || allowedIn(db, threadId, [agent.id]).length === 0) {
     throw new AppError("FORBIDDEN", "runs:errors.nodeNotInRoom", {

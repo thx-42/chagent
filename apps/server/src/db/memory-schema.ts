@@ -22,6 +22,8 @@ export const memory = sqliteTable(
     confidence: text("confidence", { enum: ["sure", "likely", "guess"] }),
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
     text: text("text").notNull(),
+    /** A personal agent takes it into every workspace (D-112). */
+    travels: integer("travels", { mode: "boolean" }).notNull().default(false),
     authorMemberId: text("author_member_id")
       .notNull()
       .references(() => member.id),

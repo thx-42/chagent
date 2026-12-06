@@ -20,6 +20,8 @@
     "model": "Model",
     "workspace": "Workspace",
     "screen": "View its screen",
-    "settings": "Agent settings"
+    "settings": "Agent settings",
+    "personal": "Personal",
+    "everywhere": "All of yours"
   }
 }

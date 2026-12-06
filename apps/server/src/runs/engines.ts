@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider } from "../db/schema.ts";
 import { runClaude } from "./claude-run.ts";
 import { runCodex } from "./codex-run.ts";
-import { agentFileOf, type ExecuteDeps, type Job } from "./execute.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
 import { type LoopEnd, runLoop } from "./loop.ts";
 
 /** The provider preset the agent answers with, if its provider still exists. */
@@ -11,13 +11,13 @@ async function presetOf(
   deps: ExecuteDeps,
   job: Job,
 ): Promise<string | undefined> {
-  const file = await readAgentFile(agentFileOf(deps.db, job.agentMemberId));
+  const file = await readSeatFile(deps.db, job.agentMemberId);
   return deps.db
     .select({ preset: provider.preset })
     .from(provider)
     .where(
       and(
-        eq(provider.workspaceId, job.workspaceId),
+        eq(provider.workspaceId, homeOf(deps.db, job.agentMemberId)),
         eq(provider.name, file.header.provider),
       ),
     )

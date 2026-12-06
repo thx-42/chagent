@@ -1,10 +1,9 @@
 import type { WorkflowNode } from "@chagent/shared";
-import { readAgentFile } from "../../agents/agent-store.ts";
+import { readSeatFile } from "../../agents/seat.ts";
 import type { ComputerAccess } from "../../computers/access.ts";
 import type { Database } from "../../db/database.ts";
 import { AppError } from "../../errors.ts";
 import { type AgentAction, authorize } from "../../permissions/authorize.ts";
-import { agentFileOf } from "../../runs/execute.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
 import { memberByHandle } from "./member-lookup.ts";
 
@@ -31,7 +30,7 @@ async function computerOf(
   action: AgentAction,
 ): Promise<{ computers: ComputerAccess; memberId: string }> {
   const memberId = memberByHandle(deps.db, workspaceId, agent, "agent").id;
-  const { header } = await readAgentFile(agentFileOf(deps.db, memberId));
+  const { header } = await readSeatFile(deps.db, memberId);
   const verdict = authorize({
     actorMemberId: memberId,
     targetMemberId: memberId,

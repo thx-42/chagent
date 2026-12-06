@@ -31,6 +31,13 @@ function memberIdOf(db: Database, agentId: string): string {
   const row = db
     .select({ id: member.id })
     .from(member)
+    .innerJoin(
+      agent,
+      and(
+        eq(agent.id, member.agentId),
+        eq(agent.workspaceId, member.workspaceId),
+      ),
+    )
     .where(eq(member.agentId, agentId))
     .get();
   if (!row) {

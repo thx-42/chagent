@@ -12,6 +12,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange } from "./chief-changes.ts";
+import { seatOf } from "./seat.ts";
 
 export const editSelfToolName = "edit_self";
 
@@ -67,7 +68,9 @@ export async function editSelfTool(where: Where, raw: unknown) {
     targetMemberId: where.agentMemberId,
     action: "self.edit",
   });
-  if (!self || verdict !== "allow" || !where.dataDir) {
+  // What a visitor read here must not reshape who it is everywhere.
+  const away = seatOf(where.db, where.agentMemberId)?.away ?? false;
+  if (!self || verdict !== "allow" || !where.dataDir || away) {
     return say("runs:model.refusedByRule", true);
   }
   const before = await readAgentFile(self.filePath);

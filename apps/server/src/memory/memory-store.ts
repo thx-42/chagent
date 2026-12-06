@@ -1,5 +1,6 @@
 import type { SaveMemory } from "@chagent/shared";
 import { and, desc, eq, isNull, like, or } from "drizzle-orm";
+import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { member, memory } from "../db/schema.ts";
@@ -79,6 +80,40 @@ function checked(db: Database, workspaceId: string, data: SaveMemory) {
   };
 }
 
+/**
+ * Whether a personal agent takes the memory with it: only its own, kept at
+ * home from its private conversation or written there by a human (D-112).
+ */
+function mayTravel(
+  db: Database,
+  ownerMemberId: string | null,
+  sourceThreadId: string | undefined,
+): boolean {
+  if (ownerMemberId === null) return false;
+  if (homeMemberOf(db, ownerMemberId) !== ownerMemberId) return false;
+  return !sourceThreadId || isOwnPrivateThread(db, sourceThreadId);
+}
+
+/** What a visitor brought from home. */
+export function broughtMemories(
+  db: Database,
+  agentMemberId: string,
+): MemoryRow[] {
+  const home = homeMemberOf(db, agentMemberId);
+  if (!home || home === agentMemberId) return [];
+  return db
+    .select()
+    .from(memory)
+    .where(and(eq(memory.ownerMemberId, home), eq(memory.travels, true)))
+    .orderBy(desc(memory.updatedAt))
+    .all();
+}
+
+/** A memory rewritten outside the private conversation stays where it is. */
+export function keepHome(db: Database, id: string): void {
+  db.update(memory).set({ travels: false }).where(eq(memory.id, id)).run();
+}
+
 export function addMemory(
   db: Database,
   input: {
@@ -94,6 +129,7 @@ export function addMemory(
     id: newId(),
     workspaceId: input.workspaceId,
     ...checked(db, input.workspaceId, data),
+    travels: mayTravel(db, data.ownerMemberId, input.sourceThreadId),
     authorMemberId: input.authorMemberId,
     sourceThreadId: input.sourceThreadId ?? null,
     sourceMessageId: input.sourceMessageId ?? null,

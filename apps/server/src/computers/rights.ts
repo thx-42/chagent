@@ -1,8 +1,6 @@
 import type { AgentHeader } from "@chagent/shared";
-import { eq } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readSeatFile, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { Leases } from "./leases.ts";
 
@@ -25,15 +23,10 @@ async function computersOfAgent(
   agentMemberId: string,
   all: readonly string[],
 ): Promise<string[]> {
-  const row = db
-    .select({ path: agent.filePath })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, agentMemberId))
-    .get();
   // A member without an agent file has nothing that narrows its choice.
-  if (!row) return [...all];
-  return allowedComputers((await readAgentFile(row.path)).header, all);
+  if (!seatOf(db, agentMemberId)) return [...all];
+  const { header } = await readSeatFile(db, agentMemberId);
+  return allowedComputers(header, all);
 }
 
 /** The agent's turn on one of the computers it may use. */

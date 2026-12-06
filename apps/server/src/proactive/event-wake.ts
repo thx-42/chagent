@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { openDm } from "../chat/dms.ts";
-import { agent, member } from "../db/schema.ts";
+import { agent, channel, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { WakeDeps } from "./agent-wakes.ts";
@@ -42,13 +42,23 @@ export async function eventStarts(
     return;
   }
   const { event, agentId, userId } = found;
-  const { threadId } = openDm(deps.db, userId, agentId);
+  // The private conversation is at the agent's home, with its members there.
+  const { threadId, channelId } = openDm(deps.db, userId, agentId);
+  const pair = deps.db
+    .select({
+      agent: channel.principalAgentMemberId,
+      human: channel.dmMemberId,
+    })
+    .from(channel)
+    .where(eq(channel.id, channelId))
+    .get();
+  if (!pair?.agent || !pair.human) return;
   const ask = translate(
     workspaceLocale(deps.db, due.workspaceId),
     "runs:model.event.ask",
     { title: event.title, description: event.description },
   );
-  hiddenAsk(deps.db, threadId, event.createdByMemberId, ask);
-  await deps.runs.work(threadId, event.agentMemberId);
+  hiddenAsk(deps.db, threadId, pair.human, ask);
+  await deps.runs.work(threadId, pair.agent);
   deps.notify(due.workspaceId);
 }

@@ -2,7 +2,7 @@ import type { ComputerState } from "@chagent/shared";
 import { and, eq, lt } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
-import { computer, member, run } from "../db/schema.ts";
+import { computer, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { appendEvent } from "../runs/journal.ts";
 import type { ComputerAccess } from "./access.ts";

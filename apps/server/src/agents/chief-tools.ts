@@ -13,6 +13,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
+import { readSeatFile } from "./seat.ts";
 
 export const chiefToolNames = ["create_agent", "update_agent", "retire_agent"];
 
@@ -84,7 +85,7 @@ async function named(db: Database, workspaceId: string, value: string) {
     .where(and(eq(handle.handle, value), eq(member.workspaceId, workspaceId)))
     .get();
   if (!row) return undefined;
-  const file = row.filePath ? await readAgentFile(row.filePath) : undefined;
+  const file = row.filePath ? await readSeatFile(db, row.id) : undefined;
   return { id: row.id, agentId: row.agentId, file };
 }
 

@@ -7,6 +7,7 @@ import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
 import type { Device } from "./passkey.ts";
+import { personalSteps } from "./personal.steps.ts";
 import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as safe from "./safe.steps.ts";
@@ -127,6 +128,7 @@ describe("slice 1 in a real browser", () => {
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
   proactiveSteps(() => world);
   memorySteps(() => world);
+  personalSteps(() => world);
   test("no console error, no key in the logs", () => {
     // Only the free page's refused request is expected (interfaces.steps.ts).
     expect(

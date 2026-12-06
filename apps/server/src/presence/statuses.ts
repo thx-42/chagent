@@ -50,18 +50,23 @@ export async function workspaceStatuses(
 ): Promise<Record<string, MemberStatus>> {
   const { db } = deps;
   const rows = db
-    .select({ id: member.id, userId: member.userId, path: agent.filePath })
+    .select({
+      id: member.id,
+      userId: member.userId,
+      path: agent.filePath,
+      home: agent.workspaceId,
+    })
     .from(member)
     .leftJoin(agent, and(eq(agent.id, member.agentId), isNull(agent.retiredAt)))
     .where(eq(member.workspaceId, workspaceId))
     .all();
+  // A visitor thinks with a provider of its home.
   const providers = new Set(
     db
-      .select({ name: provider.name })
+      .select({ workspaceId: provider.workspaceId, name: provider.name })
       .from(provider)
-      .where(eq(provider.workspaceId, workspaceId))
       .all()
-      .map((row) => row.name),
+      .map((row) => `${row.workspaceId} ${row.name}`),
   );
   const runs = openRuns(
     db,
@@ -73,7 +78,9 @@ export async function workspaceStatuses(
       if (!row.path) return [row.id, "offline"];
       const { header } = await readAgentFile(row.path);
       // Without its model, it cannot answer whatever is asked of it.
-      if (!providers.has(header.provider)) return [row.id, "offline"];
+      if (!providers.has(`${row.home} ${header.provider}`)) {
+        return [row.id, "offline"];
+      }
       return [row.id, activity(deps, workspaceId, row.id, runs)];
     }),
   );

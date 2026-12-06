@@ -1310,3 +1310,23 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   bouton de workspace, aucun « + » de workspace. Liens, notifications et onglets existants restent
   valables.
 - La liste de tous les agents (`/agents`) devient une entrée de cette colonne.
+
+## D-112 · Un agent personnel a un seul fichier et un siège dans chaque workspace (2026-12-06, tranche 9)
+
+- `agent.owner_user_id` marque l'agent personnel ; son `workspace_id` reste son **chez-lui**
+  (fichier, pouvoirs, fournisseur, conversation privée). Il reçoit un membre dans chaque workspace
+  de son humain, y compris ceux créés ensuite. Pas de copies synchronisées : le handle reste unique.
+- Ailleurs que chez lui, il est **en visite** : `readSeatFile` retire toute la zone de pouvoir du
+  fichier (ordinateurs, accès, MCP, délégations, rythme, hiérarchie) avant que quoi que ce soit ne
+  la lise, et il ne peut pas réécrire sa propre fiche. Son modèle est servi par le fournisseur de
+  son chez-lui, avec la clé de celui-ci.
+- Mémoire : un souvenir ne voyage (`memory.travels`) que s'il est le sien et vient de sa
+  conversation privée, ou a été saisi par un humain chez lui. La conversation privée n'a ni mémoire
+  globale ni bibliothèque : sinon ce qu'il y lirait pourrait repartir ailleurs. Les workflows n'y
+  comptent pas comme privés.
+- Seul son humain lui parle en privé, le modifie ou le met à son calendrier ; les autres le
+  rencontrent dans les salons.
+- Limites assumées : l'ordinateur et les outils de son chez-lui restent utilisables dans la
+  conversation privée, donc ce qu'ils contiennent peut y être lu ; un autre membre qui le
+  mentionne dans un salon consomme le fournisseur de son humain. Les agents existants restent des
+  agents de workspace (pas de conversion).

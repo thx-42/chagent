@@ -1,5 +1,6 @@
 import type { WorkflowNode } from "@chagent/shared";
 import { eq, inArray } from "drizzle-orm";
+import { seatOf } from "../../agents/seat.ts";
 import { openDm } from "../../chat/dms.ts";
 import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";
@@ -67,7 +68,8 @@ function workThread(
   if (!human?.userId || !agentId) {
     throw new AppError("NOT_FOUND", "runs:errors.nodeNoConversation");
   }
-  const { channelId } = openDm(db, human.userId, agentId);
+  const at = seatOf(db, input.agentMemberId)?.workspaceId;
+  const { channelId } = openDm(db, human.userId, agentId, at);
   const id = newId();
   db.insert(thread)
     .values({

@@ -49,6 +49,15 @@ type ContentProps = {
   onClose: () => void;
 };
 
+/** What being someone's own agent changes, said where one meets it. */
+function PersonalNote({ member }: { member: SidebarMember }) {
+  const { t } = useTranslation("rooms");
+  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
+  return (
+    <p className="text-xs text-muted">{t(`profileCard.personal.${key}`)}</p>
+  );
+}
+
 /** Name with its tag, role and handle beside the avatar, as on Discord. */
 function Identity({ member, status, workspaceName }: ContentProps) {
   const { t } = useTranslation("rooms");
@@ -61,6 +70,7 @@ function Identity({ member, status, workspaceName }: ContentProps) {
         <Badge variant={isAgent ? "agent" : "human"}>
           {isAgent ? t("badge.agent") : t("badge.human")}
         </Badge>
+        {member.personal ? <Badge>{t("badge.personal")}</Badge> : null}
       </h2>
       {member.title ? (
         <p className="text-sm font-medium text-accent">{member.title}</p>
@@ -95,7 +105,9 @@ function Actions({
           {t("profileCard.screen")}
         </Button>
       )}
-      {member.kind === "agent" && member.agentId !== undefined ? (
+      {member.kind === "agent" &&
+      member.agentId !== undefined &&
+      !member.theirs ? (
         <Link
           to="/agents/$agentId"
           params={{ agentId: member.agentId }}
@@ -155,6 +167,7 @@ function ProfileContent(props: ContentProps) {
           </InfoSection>
         )}
       </div>
+      {member.personal ? <PersonalNote member={member} /> : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -178,7 +191,7 @@ export function ProfileCard({
   const { t } = useTranslation("rooms");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const agentId = member.agentId;
-  const computer = useComputer(agentId).data;
+  const computer = useComputer(member.theirs ? undefined : agentId).data;
   const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
   const me = useMe();
@@ -226,7 +239,8 @@ export function ProfileCard({
           canSendDm={
             member.kind === "agent" &&
             agentId !== undefined &&
-            workspaceId !== undefined
+            workspaceId !== undefined &&
+            !member.theirs
           }
           pending={pending}
           error={error}
@@ -234,7 +248,9 @@ export function ProfileCard({
             if (agentId !== undefined) void sendDm(agentId);
           }}
           onScreen={
-            computer?.enabled === true ? () => setScreen(true) : undefined
+            computer?.enabled === true && !member.away
+              ? () => setScreen(true)
+              : undefined
           }
           onClose={onClose}
         />

@@ -8,7 +8,7 @@ import {
 } from "@chagent/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { homeOf, readSeatFile } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
@@ -76,14 +76,14 @@ export function agentFileOf(db: Database, agentMemberId: string): string {
  */
 export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
-  const file = await readAgentFile(agentFileOf(db, job.agentMemberId));
+  const file = await readSeatFile(db, job.agentMemberId);
   const { provider: providerName, model: modelId } = file.header;
   const source = db
     .select()
     .from(provider)
     .where(
       and(
-        eq(provider.workspaceId, job.workspaceId),
+        eq(provider.workspaceId, homeOf(db, job.agentMemberId)),
         eq(provider.name, providerName),
       ),
     )
@@ -129,7 +129,7 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
   const model = deps.modelFactory({
     providerName: source.name,
     baseUrl: source.baseUrl,
-    apiKey: deps.vault.resolve(job.workspaceId, apiKeyRefOf(source)),
+    apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
     modelId: file.header.model,
     preset,
     headers: conversationHeaders(preset, job.threadId),

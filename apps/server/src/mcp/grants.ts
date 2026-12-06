@@ -14,13 +14,21 @@ export const browserServer = "browser";
 type Vault = ReturnType<typeof createVault>;
 
 export function workspaceAgents(db: Database, workspaceId: string) {
-  return db
-    .select({ memberId: member.id, agentId: agent.id, path: agent.filePath })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(and(eq(member.workspaceId, workspaceId)))
-    .orderBy(asc(agent.id))
-    .all();
+  return (
+    db
+      .select({ memberId: member.id, agentId: agent.id, path: agent.filePath })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      // Visitors are given nothing here: their powers are their home's.
+      .where(
+        and(
+          eq(member.workspaceId, workspaceId),
+          eq(agent.workspaceId, workspaceId),
+        ),
+      )
+      .orderBy(asc(agent.id))
+      .all()
+  );
 }
 
 /** The agents of a workspace with what their files say of MCP. */

@@ -5,6 +5,7 @@ import {
 } from "@chagent/shared";
 import { asc, eq, getTableColumns } from "drizzle-orm";
 import { Hono } from "hono";
+import { seatPersonalAgents } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { member, workspace } from "../db/schema.ts";
@@ -46,6 +47,7 @@ export function workspaceRoutes(db: Database) {
             joinedAt: new Date(),
           })
           .run();
+        seatPersonalAgents(tx, context.var.userId, created.id);
       });
       return context.json(created, 201);
     });

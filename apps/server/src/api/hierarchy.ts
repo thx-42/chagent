@@ -19,16 +19,25 @@ import { jsonBody } from "./validate.ts";
 
 /** Who a handle is in the workspace: a human, an agent (with its file), or nobody. */
 function whoIs(db: Database, workspaceId: string, name: string) {
-  return db
-    .select({ userId: member.userId, filePath: agent.filePath })
-    .from(handle)
-    .innerJoin(
-      member,
-      or(eq(member.agentId, handle.agentId), eq(member.userId, handle.userId)),
-    )
-    .leftJoin(agent, eq(agent.id, member.agentId))
-    .where(and(eq(handle.handle, name), eq(member.workspaceId, workspaceId)))
-    .get();
+  return (
+    db
+      .select({ userId: member.userId, filePath: agent.filePath })
+      .from(handle)
+      .innerJoin(
+        member,
+        or(
+          eq(member.agentId, handle.agentId),
+          eq(member.userId, handle.userId),
+        ),
+      )
+      // A visitor has no chain here: its file speaks of its home.
+      .leftJoin(
+        agent,
+        and(eq(agent.id, member.agentId), eq(agent.workspaceId, workspaceId)),
+      )
+      .where(and(eq(handle.handle, name), eq(member.workspaceId, workspaceId)))
+      .get()
+  );
 }
 
 const refuse = (

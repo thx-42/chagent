@@ -61,6 +61,13 @@ export const agent = sqliteTable(
       .notNull()
       .references(() => handle.handle),
     filePath: text("file_path").notNull(),
+    /**
+     * Set for a personal agent: its human's, in each of their workspaces.
+     * `workspaceId` is then its home, where its file and powers are (D-112).
+     */
+    ownerUserId: text("owner_user_id").references(() => user.id, {
+      onDelete: "cascade",
+    }),
     /** Set while the agent is retired: it keeps its messages, nothing else (D-085). */
     retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
   },

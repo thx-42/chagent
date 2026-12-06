@@ -3,7 +3,7 @@ import { apiKeyPresetSchema, type Locale } from "@chagent/shared";
 import { generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -13,7 +13,7 @@ import { followClaude } from "./claude-stream.ts";
 import { claudeServer } from "./claude-tools.ts";
 import { threadOpened, turnFailure } from "./codex-run.ts";
 import { runCodexTurn } from "./codex-turn.ts";
-import { agentFileOf, type ExecuteDeps } from "./execute.ts";
+import type { ExecuteDeps } from "./execute.ts";
 
 export type ToollessDeps = Pick<
   ExecuteDeps,
@@ -44,15 +44,13 @@ type Asker = ToollessAsk & {
 
 /** The agent's provider and model: whose model reads, without any tool. */
 async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
-  const { header } = await readAgentFile(
-    agentFileOf(deps.db, ask.agentMemberId),
-  );
+  const { header } = await readSeatFile(deps.db, ask.agentMemberId);
   const source = deps.db
     .select()
     .from(provider)
     .where(
       and(
-        eq(provider.workspaceId, ask.workspaceId),
+        eq(provider.workspaceId, homeOf(deps.db, ask.agentMemberId)),
         eq(provider.name, header.provider),
       ),
     )
@@ -83,7 +81,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
     model: deps.modelFactory({
       providerName: source.name,
       baseUrl: source.baseUrl,
-      apiKey: deps.vault.resolve(asker.workspaceId, apiKeyRefOf(source)),
+      apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
       modelId: asker.model,
       preset,
     }),

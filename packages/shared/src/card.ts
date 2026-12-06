@@ -169,6 +169,8 @@ export const cardSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const birthSchema = z.strictObject({
+  /** A personal agent follows its human into every workspace. */
+  personal: z.boolean().optional(),
   provider: z.string().min(1),
   model: z.string().min(1),
 });

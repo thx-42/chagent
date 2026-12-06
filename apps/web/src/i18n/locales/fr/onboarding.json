@@ -19,7 +19,18 @@
     "intro": "Choisis le modèle qui le fera penser. Le reste, vous le déciderez ensemble en discutant. Prends un modèle capable d’appeler des outils.",
     "createFailed": "La création de l’agent a échoué. Réessayez dans un instant.",
     "creating": "Création…",
-    "submit": "Faire sa connaissance"
+    "submit": "Faire sa connaissance",
+    "kind": {
+      "label": "Quel genre d’agent ?",
+      "workspace": {
+        "title": "Du workspace",
+        "text": "Reste dans ce workspace, au service de tous ses membres."
+      },
+      "personal": {
+        "title": "Personnel",
+        "text": "Te suit dans tous tes workspaces ; toi seul lui parles en privé. Il garde sa personnalité et sa mémoire, sans rien emporter de ce qu’il a lu dans un autre. Son ordinateur et ses outils restent ici."
+      }
+    }
   },
   "arrival": {
     "label": "Prochaines étapes",

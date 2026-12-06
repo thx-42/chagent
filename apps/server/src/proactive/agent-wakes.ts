@@ -8,14 +8,7 @@ import { openDm } from "../chat/dms.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  agent,
-  handle,
-  member,
-  message,
-  thread,
-  workspace,
-} from "../db/schema.ts";
+import { agent, handle, member, thread, workspace } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { runOutcome } from "../runs/outcome.ts";
@@ -38,7 +31,12 @@ export type WakeDeps = {
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
 };
 
-type AgentRow = { memberId: string; agentId: string; filePath: string };
+type AgentRow = {
+  memberId: string;
+  agentId: string;
+  filePath: string;
+  ownerUserId: string | null;
+};
 
 function agentOf(db: Database, memberId: string): AgentRow | undefined {
   return db
@@ -46,6 +44,7 @@ function agentOf(db: Database, memberId: string): AgentRow | undefined {
       memberId: member.id,
       agentId: agent.id,
       filePath: agent.filePath,
+      ownerUserId: agent.ownerUserId,
     })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
@@ -95,7 +94,13 @@ export function syncHeartbeats(
   const rows = db
     .select({ memberId: member.id, workspaceId: member.workspaceId })
     .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
+    .innerJoin(
+      agent,
+      and(
+        eq(agent.id, member.agentId),
+        eq(agent.workspaceId, member.workspaceId),
+      ),
+    )
     .where(isNull(agent.retiredAt))
     .all();
   for (const row of rows) {
@@ -114,14 +119,21 @@ export function syncHeartbeats(
 type Human = { id: string; userId: string };
 
 /** The human an agent talks to on its own: its chief, its direct line, or the first human. */
-function humanOf(db: Database, workspaceId: string, file: AgentFile) {
+function humanOf(
+  db: Database,
+  workspaceId: string,
+  file: AgentFile,
+  /** A personal agent speaks to its own human only. */
+  owner: string | null,
+) {
   const humans = db
     .select({ id: member.id, userId: member.userId, handle: handle.handle })
     .from(member)
     .innerJoin(handle, eq(handle.userId, member.userId))
     .where(and(eq(member.workspaceId, workspaceId), isNotNull(member.userId)))
     .orderBy(asc(member.id))
-    .all();
+    .all()
+    .filter((row) => owner === null || row.userId === owner);
   const wanted = [file.header.reportsTo, file.header.directLine];
   const found =
     wanted.flatMap((name) => humans.filter((row) => row.handle === name))[0] ??
@@ -163,7 +175,7 @@ async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   const row = agentOf(db, due.refId);
   if (!row) return;
   const file = parseAgentFile(readFileSync(row.filePath, "utf8"));
-  const human = humanOf(db, due.workspaceId, file);
+  const human = humanOf(db, due.workspaceId, file, row.ownerUserId);
   if (!human) return;
   const locale = workspaceLocale(db, due.workspaceId);
   const work = heartbeatThread(db, row, human, locale);

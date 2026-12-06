@@ -21,6 +21,8 @@
     "model": "Modèle",
     "workspace": "Workspace",
     "screen": "Voir son écran",
-    "settings": "Réglages de l’agent"
+    "settings": "Réglages de l’agent",
+    "personal": "Personnel",
+    "everywhere": "Tous les tiens"
   }
 }

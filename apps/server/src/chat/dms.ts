@@ -4,7 +4,14 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { channel, member, message, readMarker, thread } from "../db/schema.ts";
+import {
+  agent,
+  channel,
+  member,
+  message,
+  readMarker,
+  thread,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -45,8 +52,11 @@ export function openDm(
   db: Database,
   userId: string,
   agentId: string,
+  /** Another workspace than its home: where a visitor's workflows work. */
+  at?: string,
 ): DmResponse {
-  const agentRow = loadAgentForUser(db, userId, agentId);
+  const found = loadAgentForUser(db, userId, agentId);
+  const agentRow = { ...found, workspaceId: at ?? found.workspaceId };
   const userMember = membership(db, agentRow.workspaceId, { userId });
   const agentMember = membership(db, agentRow.workspaceId, { agentId });
 
@@ -176,6 +186,14 @@ export function listDms(db: Database, userId: string): Dm[] {
     .from(channel)
     .innerJoin(member, eq(member.id, channel.dmMemberId))
     .innerJoin(agentMember, eq(agentMember.id, channel.principalAgentMemberId))
+    .innerJoin(
+      agent,
+      // Where a visitor's workflows work is not a conversation to list.
+      and(
+        eq(agent.id, agentMember.agentId),
+        eq(agent.workspaceId, channel.workspaceId),
+      ),
+    )
     .where(and(eq(channel.kind, "dm"), eq(member.userId, userId)))
     .orderBy(asc(channel.id))
     .all();

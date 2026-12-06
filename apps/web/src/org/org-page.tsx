@@ -44,7 +44,9 @@ export function OrgPage({ workspaceId }: { workspaceId: string }) {
   const drops = useDrops(members, hierarchies);
   if (!sidebar.data)
     return <p className="p-6 text-sm text-muted">{t("common:loading")}</p>;
-  const forest = orgForest(members, hierarchies, pending);
+  // A visiting personal agent has no place in this workspace's chain.
+  const staff = members.filter((member) => !member.away);
+  const forest = orgForest(staff, hierarchies, pending);
   const open = members.find((member) => member.id === selected);
   const openHierarchy = open?.agentId
     ? hierarchies.get(open.agentId)

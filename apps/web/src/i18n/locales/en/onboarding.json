@@ -19,7 +19,18 @@
     "intro": "Choose the model that will make it think. You will decide the rest together as you talk. Pick a model that can call tools.",
     "createFailed": "Creating the agent failed. Try again in a moment.",
     "creating": "Creating…",
-    "submit": "Meet it"
+    "submit": "Meet it",
+    "kind": {
+      "label": "What kind of agent?",
+      "workspace": {
+        "title": "Workspace agent",
+        "text": "Stays in this workspace, at the service of all its members."
+      },
+      "personal": {
+        "title": "Personal",
+        "text": "Follows you into all your workspaces; only you talk to it privately. It keeps its personality and memory, and carries nothing it read from one into another. Its computer and tools stay here."
+      }
+    }
   },
   "arrival": {
     "label": "Next steps",

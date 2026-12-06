@@ -10,9 +10,11 @@ import { ModelLine } from "../models/model-line.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 
 function Identity({ agent }: { agent: AgentSummary }) {
+  const { t } = useTranslation("dms");
   const status = useAgentStatuses()?.[agent.id];
   const label = useStatusLabel();
   return (
@@ -27,6 +29,7 @@ function Identity({ agent }: { agent: AgentSummary }) {
       </WithStatus>
       <h2 className="text-lg font-bold">{agent.name}</h2>
       <p className="font-mono text-xs text-muted">@{agent.handle}</p>
+      {agent.personal ? <Badge>{t("space.personal")}</Badge> : null}
       {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
       {agent.title ? (
         <p className="text-sm font-medium text-accent">{agent.title}</p>
@@ -56,7 +59,9 @@ function Details({ agent }: { agent: AgentSummary }) {
       </div>
       <div>
         <dt>{t("space.workspace")}</dt>
-        <dd>{workspace?.name ?? ""}</dd>
+        <dd>
+          {agent.personal ? t("space.everywhere") : (workspace?.name ?? "")}
+        </dd>
       </div>
     </dl>
   );
