@@ -135,15 +135,9 @@ function Header(props: {
         <h2 className="min-w-0 flex-1 truncate text-md font-semibold">
           {view.artifact.title}
         </h2>
-        <button
-          type="button"
-          title={t("panel.close")}
-          aria-label={t("panel.close")}
-          onClick={props.onClose}
-          className={iconButton}
-        >
-          ×
-        </button>
+        <Button variant="secondary" onClick={props.onClose}>
+          × {t("panel.closeLabel")}
+        </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <VersionSelect view={view} onChoose={props.onVersion} />

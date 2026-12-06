@@ -33,7 +33,13 @@ export function ArtifactWindow({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className={cn("fixed inset-0 z-30 flex", !full && "md:p-6")}>
+    <div
+      className={cn(
+        "fixed inset-0 z-30 flex",
+        // The tab strip (min-h-11, desktop only) stays visible in full.
+        full ? "md:top-11" : "md:p-6",
+      )}
+    >
       {full ? null : (
         <button
           type="button"

@@ -9,6 +9,7 @@
     "edited": "{{kind}} · v{{version}} · modifiée"
   },
   "panel": {
+    "closeLabel": "Fermer",
     "label": "Artefact « {{title}} »",
     "preview": "Aperçu",
     "code": "Code",
