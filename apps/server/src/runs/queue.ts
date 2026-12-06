@@ -10,6 +10,7 @@ import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
+import { releaseHeld } from "./held.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
 import { resumeRun } from "./pause.ts";
 
@@ -42,6 +43,8 @@ async function drive(
   try {
     const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
+      // What waited for the run's end goes to the next one.
+      releaseHeld(deps.db, job.runId, "later");
       execution.notify(job.workspaceId);
       deps.onTurn?.(job, "waiting");
       return [];
@@ -64,11 +67,14 @@ async function drive(
     }
   }
   finishRun(deps.db, job, outcome);
+  const missed = releaseHeld(deps.db, job.runId);
   execution.notify(job.workspaceId);
   if (outcome.status !== "done") return [];
   deps.onTurn?.(job, "done");
-  // The agents its message names by @handle answer after it.
-  return agentsNamedBy(deps.db, job);
+  // The agents its message names by @handle answer after it; a message meant
+  // for it that came too late gets its own answer.
+  const named = agentsNamedBy(deps.db, job);
+  return missed ? [job.agentMemberId, ...named] : named;
 }
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {

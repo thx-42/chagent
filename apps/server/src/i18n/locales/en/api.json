@@ -1,5 +1,6 @@
 {
   "errors": {
+    "replyNotFound": "The message you are replying to is no longer in this thread. Remove the reply and send again.",
     "registrationChanged": "The sign-up details changed. Start the sign-up again.",
     "registrationClosed": "Sign-up is closed. Contact the instance administrator.",
     "handleTaken": "This handle is already taken. Choose another one.",

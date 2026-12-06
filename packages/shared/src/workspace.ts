@@ -34,6 +34,8 @@ export const profileSchema = z.object({
   /** One line about the person, shown on their profile card. */
   description: z.string().nullable(),
   avatarUrl: z.string().nullable(),
+  /** Wide image above the profile card; null for the default colour. */
+  bannerUrl: z.string().nullable(),
   /** The cat the person dressed; null until they choose one. */
   appearance: agentAppearanceSchema.nullable(),
 });

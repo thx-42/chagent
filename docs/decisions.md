@@ -1489,3 +1489,34 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   ressources non chargées et refus de CSP (10 au plus par page). Le panneau les affiche ; le
   bouton « Demander à l'agent de corriger » appelle `POST /api/artifacts/:id/problems`, qui poste
   dans le fil d'origine un message qui mentionne l'agent auteur et le réveille.
+
+## D-126 · Écrire à un agent qui travaille : maintenant ou après sa tâche (2026-12-06, tranche 9)
+
+- Demandé par Teo : un message envoyé pendant qu'un agent travaille est lu **à la fin de sa
+  tâche** (par défaut) ou **à sa prochaine étape** ; défaut réglable (Paramètres › Messages),
+  choix changeable pour un message par un clic au-dessus du champ.
+- Le message est enregistré tout de suite (`message.during_run_id`, `delivery`) ; le run en
+  cours ne le voit pas dans l'historique. « Après » : il est libéré à la fin du run
+  (`delivered_at`) et la réponse suivante le lit, comme avant (D-048). « Maintenant » : notre
+  boucle l'ajoute en message utilisateur après les derniers résultats d'outils ; pour les
+  abonnements (Claude, Codex), dont nous ne tenons pas la boucle, il est joint au résultat du
+  prochain de nos outils qu'ils appellent. Un tel message que le run n'a pas lu avant de finir
+  reçoit sa propre réponse. Limite : un abonnement qui finit sans appeler d'outil ne le lit
+  qu'au tour suivant ; il peut alors relire ce message une seconde fois dans sa session.
+- Les deux secondes pour reprendre un message (Échap deux fois) sont gardées côté navigateur,
+  avant l'envoi : rien à annuler côté serveur. Désactivables ; préférences dans le
+  `localStorage`, comme le thème.
+
+## D-127 · Répondre à un message, comme sur Discord (2026-12-06, tranche 9)
+
+- Clic droit › « Répondre » : barre « Réponse à X » au-dessus du champ (× ou Échap), citation
+  cliquable au-dessus du message envoyé. `message.reply_to_id`, vérifié dans le même fil.
+- Répondre à un message d'agent le réveille, comme une mention ; l'agent lit
+  « (en réponse à @x : « début du message ») » devant le message.
+
+## D-128 · Bannières de profil (2026-12-06, tranche 9)
+
+- Une image large au-dessus de la carte de profil, pour les humains et les agents ; sans image,
+  une bande de la couleur du chat. Rangée avec les avatars (`<data>/avatars`, mêmes contrôles
+  de type), 1 Mo au plus, sans recadrage. Celle d'un agent se change par qui peut modifier
+  l'agent (`loadAgentForUser`).

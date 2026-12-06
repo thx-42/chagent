@@ -32,9 +32,16 @@ export const mentionsSchema = z.strictObject({
   skills: z.array(z.string().min(1).max(64)).max(5).default([]),
 });
 
+/** While the agent works: steer it now, or wait for its run to end. */
+export const deliverySchema = z.enum(["now", "later"]);
+
 export const postMessageSchema = z.strictObject({
   bodyMd: messageBodySchema,
   mentions: mentionsSchema.optional(),
+  /** The message it answers, in the same thread. */
+  replyToId: z.string().min(1).optional(),
+  /** Only matters while an agent works; "later" by default. */
+  delivery: deliverySchema.optional(),
 });
 
 export const markReadSchema = z.strictObject({
@@ -57,6 +64,10 @@ export const messageSchema = z.object({
   createdAt: z.iso.datetime(),
   card: cardSchema.nullable(),
   mentions: mentionsSchema,
+  /** The message it answers, as on Discord. */
+  replyToId: z.string().optional(),
+  /** Sent while an agent worked and not read by it yet: waits its turn. */
+  pending: z.enum(["now", "later"]).optional(),
 });
 
 export const messagesSchema = z.object({
@@ -95,6 +106,7 @@ export const handleAvailabilitySchema = z.object({
 
 export type Mentions = z.infer<typeof mentionsSchema>;
 export type PostMessage = z.infer<typeof postMessageSchema>;
+export type Delivery = z.infer<typeof deliverySchema>;
 export type Thread = z.infer<typeof threadSchema>;
 export type Message = z.infer<typeof messageSchema>;
 export type DmResponse = z.infer<typeof dmResponseSchema>;

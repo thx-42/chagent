@@ -56,7 +56,8 @@
     "providers": "Fournisseurs",
     "computers": "Ordinateurs",
     "mcp": "MCP",
-    "sensors": "Capteurs"
+    "sensors": "Capteurs",
+    "messages": "Messages"
   },
   "groups": {
     "account": "Mon compte",
@@ -283,5 +284,13 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
+  },
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
+    "now": "À sa prochaine étape",
+    "later": "À la fin de sa tâche",
+    "deliveryHint": "Vous pouvez changer pour un message en cliquant sur le choix, au-dessus du champ.",
+    "undo": "Attendre 2 secondes avant d’envoyer (Échap deux fois pour annuler)"
   }
 }

@@ -56,7 +56,8 @@
     "providers": "Providers",
     "computers": "Computers",
     "mcp": "MCP",
-    "sensors": "Sensors"
+    "sensors": "Sensors",
+    "messages": "Messages"
   },
   "groups": {
     "account": "My account",
@@ -282,5 +283,13 @@
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
     "hookOnce": "Copy it now: the secret will not be shown again."
+  },
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "While an agent works, it reads your new messages",
+    "now": "At its next step",
+    "later": "When its task is done",
+    "deliveryHint": "You can change it for one message by clicking the choice above the field.",
+    "undo": "Wait 2 seconds before sending (Esc twice to cancel)"
   }
 }

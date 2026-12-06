@@ -129,7 +129,8 @@ test("posts a message, lists it and records message.created", async () => {
       await server.browser.get(`/api/threads/${created.id}/messages`)
     ).json(),
   );
-  expect(listed.messages).toEqual([posted]);
+  // Sent while the greeting ran, it no longer waits once that run ended.
+  expect(listed.messages).toEqual([{ ...posted, pending: undefined }]);
 
   const events = server.db
     .select()

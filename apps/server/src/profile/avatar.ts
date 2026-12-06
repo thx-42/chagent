@@ -59,6 +59,7 @@ export function userProfile(db: Database, userId: string): Profile {
     displayName: account.name,
     description: account.description,
     avatarUrl: toAvatarUrl(account.image),
+    bannerUrl: toAvatarUrl(account.banner),
     appearance: toAppearance(account.appearance),
   };
 }

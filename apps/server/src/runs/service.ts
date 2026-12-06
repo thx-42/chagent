@@ -169,6 +169,12 @@ export function createRunService(deps: RunServiceDeps) {
         answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
       if (!answered) queue.respond(threadId, agents);
     },
+    /** A message the working agent reads now: only the others it names wait. */
+    steer(threadId: string, agents: string[]): void {
+      if (agents.length > 0) queue.respond(threadId, agents);
+    },
+    /** The run at work in the thread, if any. */
+    runningIn: queue.runningIn,
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
     async skip(input: { threadId: string; userId: string }): Promise<void> {

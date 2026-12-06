@@ -49,6 +49,8 @@ export const agentSummarySchema = z.object({
   title: z.string(),
   description: z.string(),
   appearance: agentAppearanceSchema,
+  /** Wide image above the profile card, when one was chosen. */
+  bannerUrl: z.string().nullable().optional(),
   provider: z.string(),
   model: z.string(),
   /** A run of the agent is going on now. */
@@ -110,6 +112,8 @@ export const sidebarMemberSchema = z.object({
   handle: z.string(),
   displayName: z.string(),
   avatarUrl: z.string().nullable().optional(),
+  /** Wide image above the profile card, when one was chosen. */
+  bannerUrl: z.string().nullable().optional(),
   agentId: z.string().optional(),
   appearance: agentAppearanceSchema.optional(),
   title: z.string().optional(),

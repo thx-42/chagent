@@ -1,4 +1,4 @@
-import type { ChoicesCard, Upload } from "@chagent/shared";
+import type { ChoicesCard, Message, Upload } from "@chagent/shared";
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -14,7 +14,8 @@ import { Attachments } from "./attachments.tsx";
 import { ChoicePicker } from "./choice-picker.tsx";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
-import { type Send, useDraft } from "./use-draft.ts";
+import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
+import { useDraft } from "./use-draft.ts";
 
 function placeholder(
   label: string,
@@ -32,6 +33,9 @@ export function Composer({
   choices,
   approval,
   onSend,
+  reply,
+  onReply = () => undefined,
+  workingAgent,
   onAttach,
   onSkip,
   suggest,
@@ -44,7 +48,12 @@ export function Composer({
   choices?: ChoicesCard | undefined;
   /** A request waiting for a decision; a message then explains a refusal. */
   approval?: ReactNode;
-  onSend: Send;
+  onSend: SendWith;
+  /** The message being answered, picked by a right click. */
+  reply?: Reply | undefined;
+  onReply?: (message: Message | undefined) => void;
+  /** The agent at work in the thread: it reads now, or after its task. */
+  workingAgent?: string | undefined;
   /** Sends a file in the thread; absent where files are not offered. */
   onAttach?: ((file: File) => Promise<Upload>) | undefined;
   /** Passes the open question (× or Escape); absent when it must be answered. */
@@ -59,7 +68,8 @@ export function Composer({
   onTemporary?: (() => Promise<void>) | undefined;
 }) {
   const { t } = useTranslation("chat");
-  const draft = useDraft(choices, onSend);
+  const flow = useSendFlow({ onSend, reply, onReply, workingAgent });
+  const draft = useDraft(choices, flow.send);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
     onNewThread,
@@ -70,17 +80,11 @@ export function Composer({
       void draft.files.attach(files, onAttach, draft.setError);
     }
   };
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-    if (mention.onKeyDown(event)) return;
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
-      event.preventDefault();
-      submit();
-    }
-  }
+  const onKeyDown = keyHandler({
+    menu: mention.onKeyDown,
+    submit,
+    ...(reply && { dropReply: () => onReply(undefined) }),
+  });
 
   return (
     <form
@@ -112,6 +116,7 @@ export function Composer({
         />
       )}
       <Attachments files={draft.files.attached} onRemove={draft.files.remove} />
+      {flow.panel}
       <div className="relative flex items-end gap-2">
         {mention.menu}
         {onAttach ? <AttachButton onPick={attach} /> : null}
@@ -146,6 +151,30 @@ export function Composer({
       ) : null}
     </form>
   );
+}
+
+/** Enter sends, Escape gives up the reply; the / @ # $ menu comes first. */
+function keyHandler(input: {
+  menu: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
+  submit: () => void;
+  dropReply?: () => void;
+}) {
+  return (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (input.menu(event)) return;
+    if (event.key === "Escape" && input.dropReply) {
+      event.preventDefault();
+      input.dropReply();
+      return;
+    }
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      input.submit();
+    }
+  };
 }
 
 function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {

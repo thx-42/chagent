@@ -63,7 +63,8 @@
     "menuLabel": "Actions du message",
     "deleteTitle": "Supprimer ce message ?",
     "deleteConfirm": "Supprimer",
-    "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent."
+    "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent.",
+    "reply": "Répondre"
   },
   "activity": {
     "unknownAgent": "Un agent",
@@ -253,5 +254,23 @@
     "someone": "quelqu’un",
     "close": "Fermer",
     "previewTitle": "Aperçu de « {{name}} »"
+  },
+  "reply": {
+    "to": "Réponse à {{name}}",
+    "cancel": "Ne plus répondre",
+    "cancelTitle": "Ne plus répondre (Échap)",
+    "jump": "Aller au message de {{name}}",
+    "gone": "Message d’origine supprimé"
+  },
+  "pending": {
+    "now": "Pas encore lu : il le lira à sa prochaine étape.",
+    "later": "En attente : il le lira à la fin de sa tâche."
+  },
+  "delivery": {
+    "working": "{{name}} travaille. Votre message sera lu",
+    "now": "à sa prochaine étape",
+    "later": "à la fin de sa tâche",
+    "switchTitle": "Changer pour ce message",
+    "undoHint": "Envoi dans 2 s · Échap deux fois pour annuler"
   }
 }

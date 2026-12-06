@@ -104,6 +104,12 @@ export function instructions(
     .join("\n");
 }
 
+/** The start of a message, on one line, as a reply quotes it. */
+function excerpt(body: string): string {
+  const line = body.replace(/\s+/g, " ").trim();
+  return line.length > 200 ? `${line.slice(0, 200)}…` : line;
+}
+
 export type TranscriptLine = {
   id: string;
   role: "user" | "assistant";
@@ -127,8 +133,14 @@ export function transcript(
   locale: Locale,
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
-  return contextMessages(db, threadId)
-    .filter((row) => row.runId !== runId)
+  const rows = contextMessages(db, threadId);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const authorOf = (memberId: string) =>
+    handles.get(memberId)?.handle ??
+    translate(locale, "runs:prompt.unknownAuthor");
+  // What came during this run reaches it through its steps, or after it.
+  return rows
+    .filter((row) => row.runId !== runId && row.duringRunId !== runId)
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {
         const card = readCard(row.card);
@@ -140,18 +152,22 @@ export function transcript(
           .join("\n\n");
         return { id: row.id, role: "assistant", content };
       }
-      const author =
-        handles.get(row.authorMemberId)?.handle ??
-        translate(locale, "runs:prompt.unknownAuthor");
       const note = isPlanRequest(row.bodyMd) ? planNote(locale) : undefined;
       const said = translate(locale, "runs:prompt.message", {
-        author,
+        author: authorOf(row.authorMemberId),
         body: row.bodyMd,
       });
+      const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
+      const reply =
+        answered &&
+        translate(locale, "runs:prompt.replyTo", {
+          author: authorOf(answered.authorMemberId),
+          excerpt: excerpt(answered.bodyMd),
+        });
       return {
         id: row.id,
         role: "user",
-        content: [said, input.extras?.get(row.id), note]
+        content: [reply, said, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
         images: input.images?.get(row.id),
