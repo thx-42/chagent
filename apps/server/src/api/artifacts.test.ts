@@ -236,3 +236,28 @@ test("a pin on a design's board wakes its agent, and a later version settles it"
   ]);
   expect(await settled()).toEqual([true]);
 });
+
+test("an app asks Moka's model for a member, never for a visitor", async () => {
+  const { made, script } = await withArtifact();
+  // A question without tools is a generate call: the model answers in JSON.
+  script.current = sequenceModel([], { answer: "Loyer de décembre : 845 €." });
+  const ask = `/api/public/artifacts/${made.slug}/ask`;
+  const asked = await server.browser.post(ask, {
+    prompt: "Résume la quittance.",
+  });
+  expect(await asked.json()).toEqual({ text: "Loyer de décembre : 845 €." });
+  expect(JSON.stringify(script.current.guardPrompts)).toContain(
+    "Résume la quittance.",
+  );
+  await server.browser.get(`/api/artifacts/${made.id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ visibility: "public" }),
+  });
+  const visitor = await server.app.request(ask, {
+    method: "POST",
+    headers: { origin: testOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ prompt: "Dépense ses crédits." }),
+  });
+  expect(visitor.status).toBe(401);
+});

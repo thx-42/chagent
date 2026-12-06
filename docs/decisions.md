@@ -1421,3 +1421,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   marquage par l'agent : rien à retenir pour lui, et l'humain voit sur quelle version il porte).
 - La page publique `/a/<slug>` ne dit où l'artefact est né (workspace, conversation) qu'à un
   membre qui le gère, pour son bouton « Ouvrir dans chagent » ; un visiteur n'apprend rien.
+
+## D-121 · `chagent.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
+
+- Tranché par Teo côté usage : seuls les **membres connectés** qui gèrent l'artefact peuvent
+  faire répondre l'IA ; un visiteur du lien public reçoit un refus (401, « connectez-vous »),
+  un connecté hors du workspace un 403. Sinon n'importe qui dépenserait les crédits du workspace.
+- `await chagent.ask(question)` passe par le pont (`postMessage`) au cadre parent, qui appelle
+  `POST /api/public/artifacts/:slug/ask` (même contrôle CSRF que le stockage). Le serveur
+  réutilise `askWithoutTools` (D-081, D-094) : le modèle et le fournisseur de l'**agent auteur**,
+  **sans aucun outil**, réponse JSON `{ answer }` vérifiée par zod, délai de 120 s. Une question
+  ne peut donc rien faire d'autre que produire du texte : pas besoin de `authorize()`, ce n'est
+  pas une action d'agent. Question limitée à 20 000 caractères.
+- Agent auteur supprimé : refus explicite (« demandez à un autre agent de la reprendre »).

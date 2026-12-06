@@ -29,7 +29,7 @@ export function filesPolicy(prefix: string): string {
 
 /**
  * The bridge to the frame around the page: `chagent.storage`, `.shared`
- * beside it, and the viewer's theme as `data-theme`. Opened alone, outside
+ * beside it, `chagent.ask` (D-121), and the viewer's theme as `data-theme`. Opened alone, outside
  * chagent, its calls fail at once instead of waiting forever.
  */
 const bridge = `(() => {
@@ -63,6 +63,7 @@ const bridge = `(() => {
   });
   window.chagent = Object.freeze({
     storage: Object.freeze({ ...scope("me"), shared: scope("shared") }),
+    ask: (prompt) => call("ask", { prompt: String(prompt) }),
   });
 })();`;
 

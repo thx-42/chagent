@@ -179,6 +179,7 @@ try {
           computers: spawner?.computers,
           codex,
           vapid,
+          modelFactory: apiKeyModel,
           artifactKey,
         },
         logger,

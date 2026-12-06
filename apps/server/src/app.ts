@@ -74,6 +74,7 @@ export function createApp({
         auth,
         key: api.artifactKey,
         origin: api.origin,
+        models: api,
       }),
     );
     // Mounted last: its session check applies to every remaining /api route.

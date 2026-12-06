@@ -9,6 +9,7 @@ import { createPresence } from "../presence/presence.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -62,6 +63,8 @@ export type ApiDeps = {
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
   vapid: VapidKeys;
+  /** Answers an artifact's `chagent.ask` (D-121). */
+  modelFactory: ModelFactory;
   /** Signs the addresses of artifacts' files (D-117). */
   artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */

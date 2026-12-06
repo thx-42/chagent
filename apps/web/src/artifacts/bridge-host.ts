@@ -10,12 +10,14 @@ export const bridgeCallSchema = z.object({
     "storage.set",
     "storage.delete",
     "storage.list",
+    "ask",
   ]),
   args: z.object({
-    scope: z.enum(["me", "shared"]),
+    scope: z.enum(["me", "shared"]).default("me"),
     key: z.string().max(200).optional(),
     value: z.json().optional(),
     prefix: z.string().max(200).optional(),
+    prompt: z.string().max(20_000).optional(),
   }),
 });
 export type BridgeCall = z.infer<typeof bridgeCallSchema>;
@@ -60,6 +62,14 @@ export async function answerCall(
   signedIn: boolean,
   call: BridgeCall,
 ): Promise<unknown> {
+  if (call.method === "ask") {
+    const { text } = await api(
+      `/api/public/artifacts/${encodeURIComponent(slug)}/ask`,
+      z.object({ text: z.string() }),
+      { body: { prompt: call.args.prompt ?? "" } },
+    );
+    return text;
+  }
   if (call.args.scope === "me" && !signedIn) {
     return localStorageCall(window.localStorage, slug, call);
   }
