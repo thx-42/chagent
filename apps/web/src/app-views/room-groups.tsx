@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { sideHeadingClass } from "../ui/woven.ts";
 import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 import { moveCategory, moveRoom, useSidebarMutation } from "./room-api.ts";
@@ -11,8 +12,7 @@ import { draggableAs, dropTarget } from "./room-drag.ts";
 import { type Actions, categoryEntries } from "./room-entries.ts";
 import { dotsClass, RoomRow } from "./room-row.tsx";
 
-const headingClass =
-  "min-w-0 flex-1 truncate px-2 text-xs font-semibold uppercase tracking-wide text-muted";
+const headingClass = `${sideHeadingClass} min-w-0 flex-1 truncate`;
 
 type Props = { workspaceId: string; sidebar: Sidebar; actions: Actions };
 
