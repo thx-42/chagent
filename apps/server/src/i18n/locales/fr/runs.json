@@ -138,7 +138,7 @@
       "notYours": "Ce souvenir appartient à un autre agent : tu ne peux pas le toucher.",
       "needsDays": "Un souvenir temporaire a besoin de expiresInDays.",
       "nothing": "Aucun souvenir ne contient « {{query}} ».",
-      "privateHere": "Depuis ta conversation privée, retiens avec la portée own : la mémoire globale appartient à un workspace."
+      "addedOwn": "Souvenir ajouté à ta mémoire [{{id}}] : {{text}}"
     },
     "library": {
       "nothing": "Aucune note ne correspond.",
@@ -278,7 +278,7 @@
     "forgetMemory": "Efface un souvenir faux ou périmé, ou qu’on te demande d’oublier.",
     "searchMemory": "Cherche dans ta mémoire et la mémoire globale, y compris ce qui n’est pas chargé.",
     "memoryText": "Le souvenir, en une ou deux phrases autonomes (qui, quoi).",
-    "memoryScope": "shared : tous les agents le liront ; own : toi seul.",
+    "memoryScope": "own (par défaut) : ta mission et la façon dont on veut que tu travailles ; shared : un fait dont les autres agents ont aussi besoin.",
     "memoryType": "permanent, mentioned, inferred ou temporary.",
     "memoryConfidence": "Pour inferred : sure, likely ou guess.",
     "memoryDays": "Pour temporary : dans combien de jours il expire.",
@@ -370,7 +370,7 @@
     "guardBlocked": "Le garde a bloqué un identifiant demandé par @{{handle}}"
   },
   "memory": {
-    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Portée : shared si tous les agents doivent le savoir (faits sur les humains, leurs préférences), own pour ce qui ne regarde que ton rôle. Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici. Bibliothèque (second cerveau, notes Markdown liées, jamais chargée d’office) : avant de répondre sur un sujet suivi, cherche avec `search_library` ; range les savoirs longs avec `write_note`, reliés par [[Titre]].",
+    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici. Bibliothèque (second cerveau, notes Markdown liées, jamais chargée d’office) : avant de répondre sur un sujet suivi, cherche avec `search_library` ; range les savoirs longs avec `write_note`, reliés par [[Titre]].",
     "shared": "[Mémoire globale, partagée par tous les agents]",
     "own": "[Ta mémoire]",
     "empty": "(vide)",
@@ -387,6 +387,7 @@
       "guess": "déduit, hypothèse"
     },
     "until": "jusqu’au {{date}}",
-    "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Ta mémoire d’ici te suit partout ; la mémoire globale et la bibliothèque n’y sont pas."
+    "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Tout ce que tu retiens ici est à toi (portée own) et te suit partout ; la mémoire globale et la bibliothèque n’y sont pas.",
+    "scope": "Portée : own par défaut, pour tout ce qui touche à ta mission : ce qu’on attend de toi, comment on veut que tu travailles ou que tu parles. shared seulement pour un fait sur les humains dont les autres agents ont eux aussi besoin (prénom, ville, allergie)."
   }
 }

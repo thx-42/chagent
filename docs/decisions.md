@@ -1340,3 +1340,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   résumé de la conversation.
 - Le navigateur de l'ordinateur n'est jamais caché derrière la recherche d'outils : seuls les
   autres serveurs le sont quand ils dépassent quarante outils.
+
+## D-114 · La mémoire d'un agent est la sienne par défaut (2026-12-06, tranche 9)
+
+- La consigne poussait les préférences vers la mémoire globale. Désormais `own` pour tout ce qui
+  touche à la mission de l'agent, `shared` seulement pour un fait dont les autres ont besoin.
+- Dans la conversation privée d'un agent personnel, une demande `shared` est gardée en `own` au
+  lieu d'échouer : l'humain n'a pas à voir ces allers-retours.

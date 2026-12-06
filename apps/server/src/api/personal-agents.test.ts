@@ -10,7 +10,7 @@ import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import { readSeatFile } from "../agents/seat.ts";
-import { agent, member, user } from "../db/schema.ts";
+import { agent, member, memory, user } from "../db/schema.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { addMemory } from "../memory/memory-store.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
@@ -144,7 +144,7 @@ test("takes its private memories with it, and nothing read in a workspace", asyn
   expect(inPrivate).not.toContain("Secret du premier workspace.");
 });
 
-test("cannot write the shared memory from its private conversation", async () => {
+test("keeps as its own what it saves as shared from its private conversation", async () => {
   const { home, id } = await setUp();
   const dm = await server.browser.post(`/api/agents/${id}/dm`, {});
   const { threadId } = dmResponseSchema.parse(await dm.json());
@@ -158,7 +158,10 @@ test("cannot write the shared memory from its private conversation", async () =>
     "remember",
     { scope: "shared", type: "permanent", text: "Aime le café." },
   );
-  expect(answer.failed).toBe(true);
+  expect(answer.failed).toBe(false);
+  expect(server.db.select().from(memory).all()).toMatchObject([
+    { ownerMemberId: memberIn(id, home), travels: true },
+  ]);
 });
 
 test("is its human's alone outside the rooms", async () => {

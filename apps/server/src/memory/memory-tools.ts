@@ -129,14 +129,12 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
   if (input.type === "temporary" && !input.expiresInDays) {
     return say(locale, "runs:model.memory.needsDays", {}, true);
   }
-  if (
-    input.scope === "shared" &&
-    isOwnPrivateThread(where.db, where.threadId)
-  ) {
-    return say(locale, "runs:model.memory.privateHere", {}, true);
-  }
+  // A private conversation has no shared memory: what is kept there is own.
+  const kept =
+    input.scope === "shared" && isOwnPrivateThread(where.db, where.threadId);
+  const own = kept || input.scope === "own";
   const data: SaveMemory = {
-    ownerMemberId: input.scope === "own" ? where.agentMemberId : null,
+    ownerMemberId: own ? where.agentMemberId : null,
     type: input.type,
     confidence: input.confidence ?? null,
     pinned: input.pinned ?? false,
@@ -153,7 +151,8 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
     },
     data,
   );
-  return say(locale, "runs:model.memory.added", { id: row.id, text: row.text });
+  const key = kept ? "runs:model.memory.addedOwn" : "runs:model.memory.added";
+  return say(locale, key, { id: row.id, text: row.text });
 }
 
 function changed(where: Where, locale: Locale, raw: unknown): Answer {

@@ -40,6 +40,8 @@ export function memoryBlock(
           : []),
       ].join("\n");
     });
-  if (outside) parts.unshift(translate(locale, "runs:memory.private"));
+  parts.unshift(
+    translate(locale, outside ? "runs:memory.private" : "runs:memory.scope"),
+  );
   return [translate(locale, "runs:memory.guide"), ...parts].join("\n");
 }
