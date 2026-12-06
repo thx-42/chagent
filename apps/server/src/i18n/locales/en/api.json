@@ -55,6 +55,11 @@
     "safeFixed": "This vault cannot be renamed or deleted, and only shared vaults have members.",
     "googleExpired": "The Google sign-in expired or was not started by you: start again from ⚙ › Sensors.",
     "googleRefused": "Google gave no offline access: check the OAuth client's ID and secret, and that the return address is added to it, then try again.",
-    "eventInThePast": "This event starts in the past: pick a date ahead or a repetition."
+    "eventInThePast": "This event starts in the past: pick a date ahead or a repetition.",
+    "orgMemberUnknown": "This member is no longer in this workspace. Reload the org chart.",
+    "orgLoop": "This agent is already above that chief: pick another one to avoid a loop.",
+    "orgGroupUnknown": "This group no longer exists. Reload the org chart.",
+    "orgGroupNameTaken": "A group is already called {{name}}: pick another name.",
+    "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first."
   }
 }
