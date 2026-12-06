@@ -20,6 +20,9 @@ export type AgentAction =
   | "message.post"
   | "workflow.move"
   | "wakeup.schedule"
+  | "event.read"
+  | "event.create"
+  | "event.delete"
   | "memory.read"
   | "memory.write"
   | "library.read"
@@ -77,6 +80,9 @@ const harmless: readonly string[] = [
   "workflow.draft",
   "workflow.propose",
   "wakeup.schedule",
+  "event.read",
+  "event.create",
+  "event.delete",
   "memory.read",
   "library.read",
   "artifact.read",

@@ -18,6 +18,7 @@ import {
   memoryTool,
   memoryToolNames,
 } from "../memory/memory-tools.ts";
+import { eventTool, eventToolNames } from "../proactive/event-tools.ts";
 import { moveOutputTool } from "../proactive/move-output-tool.ts";
 import { wakeupTool } from "../proactive/wakeup-tool.ts";
 import {
@@ -53,6 +54,7 @@ export function isLookup(name: string): boolean {
     "message_agent",
     "move_workflow_output",
     "schedule_wakeup",
+    ...eventToolNames,
     ...chiefToolNames,
     ...memoryToolNames,
     secretToolName,
@@ -111,6 +113,9 @@ async function answer(
   if (call.toolName === "retire_agent")
     return retireAgentTool(where, call.input);
   if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
+  if (eventToolNames.includes(call.toolName)) {
+    return eventTool(where, call.toolName, call.input);
+  }
   if (call.toolName === editSelfToolName) {
     return editSelfTool(where, call.input);
   }

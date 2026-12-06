@@ -185,7 +185,13 @@
     "handoverDone": "L’humain indique que c’est fait : tu peux reprendre.",
     "handoverFailed": "L’humain indique ne pas y être arrivé. Fais autrement, ou dis-lui ce qui bloque.",
     "event": {
-      "ask": "Un événement de l’agenda commence : « {{title}} ». Voici la demande :\n\n{{description}}\n\nFais-la maintenant et réponds ici en rappelant de quel événement il s’agit."
+      "ask": "Un événement de l’agenda commence : « {{title}} ». Voici la demande :\n\n{{description}}\n\nFais-la maintenant et réponds ici en rappelant de quel événement il s’agit.",
+      "created": "Événement « {{title}} » créé dans l’agenda. list_events donne son id.",
+      "deleted": "Événement « {{title}} » supprimé de l’agenda.",
+      "noHuman": "Refusé : aucun humain n’a écrit dans cette conversation. Un événement de l’agenda s’écrit au nom d’un humain : demande-lui de te parler directement.",
+      "notYours": "Refusé : cet événement a été écrit par un autre humain, tu ne peux pas le supprimer.",
+      "notFound": "Aucun événement d’id {{id}} dans ce workspace. list_events donne les ids.",
+      "invalid": "Appel refusé. Corrige puis rappelle l’outil :\n{{issues}}"
     }
   },
   "tools": {
@@ -273,6 +279,15 @@
     "wakeup": "Programme ton propre retour dans cette conversation : à l’heure dite, la note te revient et tu reprends la parole. Pour un rappel demandé par l’humain (« rappelle-moi dans 2 minutes de boire de l’eau ») ou pour revenir sur une tâche plus tard.",
     "wakeupMinutes": "Dans combien de minutes.",
     "wakeupNote": "Ce qu’il faudra faire ou rappeler, écrit pour toi.",
+    "listEvents": "Liste les événements à venir de l’agenda du workspace, avec leur id, titre, début, fin et récurrence.",
+    "createEvent": "Crée un événement dans l’agenda du workspace, au nom de l’humain qui vient de te parler. À son début, c’est toi qui es réveillé pour traiter sa description.",
+    "deleteEvent": "Supprime un événement de l’agenda, seulement s’il a été écrit par l’humain de cette conversation. list_events donne les ids.",
+    "eventTitle": "Titre court de l’événement",
+    "eventDescription": "Ce qu’il faudra faire quand l’événement commence, écrit pour toi",
+    "eventStart": "Début, en ISO 8601 avec fuseau (par exemple 2026-12-07T09:00:00+01:00)",
+    "eventEnd": "Fin, après le début, au même format",
+    "eventRepeat": "none, daily, weekdays, weekly ou monthly",
+    "eventId": "L’id d’un événement, donné par list_events",
     "remember": "Ajoute un souvenir à ta mémoire ou à la mémoire globale. L’appel est visible dans la conversation.",
     "updateMemory": "Corrige un souvenir existant (id donné dans ta mémoire ou par search_memory).",
     "forgetMemory": "Efface un souvenir faux ou périmé, ou qu’on te demande d’oublier.",

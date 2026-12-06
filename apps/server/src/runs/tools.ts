@@ -25,6 +25,7 @@ import {
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { eventToolSpecs } from "../proactive/event-tools.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
 import { wakeupInputFor } from "../proactive/wakeup-tool.ts";
 import {
@@ -126,6 +127,7 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.wakeup"),
       inputSchema: wakeupInputFor(locale),
     },
+    ...eventToolSpecs(locale),
     move_workflow_output: {
       description: translate(locale, "runs:tools.moveOutput"),
       inputSchema: moveOutputInputFor(locale),
@@ -216,6 +218,9 @@ export function runsInLoop(name: string): boolean {
     "message_agent",
     "move_workflow_output",
     "schedule_wakeup",
+    "list_events",
+    "create_event",
+    "delete_event",
     ...chiefToolNames,
     ...memoryToolNames,
     secretToolName,

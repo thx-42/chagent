@@ -185,7 +185,13 @@
     "handoverDone": "The human says it is done: you can carry on.",
     "handoverFailed": "The human says they could not do it. Find another way, or tell them what blocks you.",
     "event": {
-      "ask": "An agenda event is starting: “{{title}}”. Here is the request:\n\n{{description}}\n\nDo it now and answer here, saying which event this is about."
+      "ask": "An agenda event is starting: “{{title}}”. Here is the request:\n\n{{description}}\n\nDo it now and answer here, saying which event this is about.",
+      "created": "Event “{{title}}” created in the agenda. list_events gives its id.",
+      "deleted": "Event “{{title}}” deleted from the agenda.",
+      "noHuman": "Refused: no human has written in this conversation. An agenda event is written in a human's name: ask them to speak to you directly.",
+      "notYours": "Refused: another human wrote this event, you cannot delete it.",
+      "notFound": "No event with id {{id}} in this workspace. list_events gives the ids.",
+      "invalid": "Call refused. Fix it, then call the tool again:\n{{issues}}"
     }
   },
   "tools": {
@@ -273,6 +279,15 @@
     "wakeup": "Schedules your own return to this conversation: at the given time, the note comes back to you and you speak again. For a reminder the human asks for (\"remind me in 2 minutes to drink water\") or to come back to a task later.",
     "wakeupMinutes": "In how many minutes.",
     "wakeupNote": "What to do or remind, written for yourself.",
+    "listEvents": "Lists the workspace agenda's upcoming events, with their id, title, start, end and recurrence.",
+    "createEvent": "Creates an event in the workspace agenda, in the name of the human who just spoke to you. When it starts, you are woken to handle its description.",
+    "deleteEvent": "Deletes an event from the agenda, only one written by the human of this conversation. list_events gives the ids.",
+    "eventTitle": "Short title of the event",
+    "eventDescription": "What to do when the event starts, written for yourself",
+    "eventStart": "Start, in ISO 8601 with a time zone (for example 2026-12-07T09:00:00+01:00)",
+    "eventEnd": "End, after the start, in the same format",
+    "eventRepeat": "none, daily, weekdays, weekly or monthly",
+    "eventId": "The id of an event, from list_events",
     "remember": "Adds a memory to yours or to the shared one. The call shows in the conversation.",
     "updateMemory": "Corrects an existing memory (id given in your memory or by search_memory).",
     "forgetMemory": "Erases a memory that is wrong or outdated, or that you are asked to forget.",
