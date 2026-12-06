@@ -4,7 +4,7 @@ import {
   type ToolCall,
 } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ToolLine } from "../chat/tool-line.tsx";
 import { Button } from "../ui/button.tsx";
@@ -45,21 +45,26 @@ export function ArtifactMark() {
   );
 }
 
+/** When this page was opened: a call started later was made under its eyes. */
+const pageOpenedAt = Date.now();
+/** Calls whose artifact was already opened by itself: never twice. */
+const opened = new Set<string>();
+
 /**
  * A call that made or changed an artifact, as a card. Published while the
- * conversation is open, it opens beside it, and every view of it reloads.
+ * page is open, it opens beside the conversation, and every view reloads.
  */
 export function ArtifactCallCard({ call }: { call: ToolCall }) {
   const { t } = useTranslation("artifacts");
   const open = useOpenArtifact();
   const changed = useArtifactChanged();
   const shown = shownBy(call);
-  const seenRunning = useRef(call.status !== "done");
   const id = shown?.artifactId;
+  const fresh = Date.parse(call.startedAt) >= pageOpenedAt;
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per publication, not per render.
   useEffect(() => {
-    if (id === undefined || !seenRunning.current) return;
-    seenRunning.current = false;
+    if (id === undefined || !fresh || opened.has(call.id)) return;
+    opened.add(call.id);
     void changed();
     open(id);
   }, [id]);

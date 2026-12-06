@@ -1,6 +1,6 @@
 import type { Locator, Page } from "playwright";
 
-export function button(page: Page, name: string): Locator {
+export function button(page: Page | Locator, name: string): Locator {
   return page.getByRole("button", { name, exact: true });
 }
 

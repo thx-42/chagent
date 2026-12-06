@@ -75,6 +75,10 @@ test("Moka's app is private to its human and served sandboxed under a token", as
   expect(html.indexOf("window.chagent")).toBeLessThan(html.indexOf("app.js"));
   const script = await server.app.request(`${contentUrl}app.js`);
   expect(script.headers.get("content-type")).toContain("text/javascript");
+  // Loaded from the frame's opaque origin: cross-origin, without credentials.
+  expect(script.headers.get("cross-origin-resource-policy")).toBe(
+    "cross-origin",
+  );
   const forged = contentUrl.replace(/\.[^./]+\/$/, ".AAAA/");
   expect((await server.app.request(forged)).status).toBe(404);
   expect((await server.app.request(`${contentUrl}../x.js`)).status).toBe(404);

@@ -46,6 +46,10 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
       "content-type": artifactTypes[extension] ?? "text/plain; charset=utf-8",
       "content-security-policy": filesPolicy(filesPrefix(origin, token)),
       "x-frame-options": "SAMEORIGIN",
+      // The page runs in an opaque origin: its own scripts, styles and data
+      // are cross-origin requests to it. The token alone grants them.
+      "cross-origin-resource-policy": "cross-origin",
+      "access-control-allow-origin": "*",
       "cache-control": "private, max-age=3600",
     });
   });

@@ -39,7 +39,7 @@ function Toolbar({
 }) {
   const { t } = useTranslation("artifacts");
   return (
-    <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-sm border border-ink bg-surface p-0.5">
+    <div className="pointer-events-auto flex gap-0.5 rounded-sm border border-ink bg-surface p-0.5">
       {tools.map((name) => (
         <button
           key={name}
@@ -64,7 +64,7 @@ function Zoom() {
   const { zoom } = useViewport();
   const button = "min-h-7 px-2 text-sm";
   return (
-    <div className="absolute right-3 bottom-3 z-10 flex items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5 font-mono text-xs">
+    <div className="pointer-events-auto ml-auto flex items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5 font-mono text-xs">
       <button
         type="button"
         className={button}
@@ -198,8 +198,11 @@ function CanvasBody({
             color="var(--line)"
           />
         </ReactFlow>
-        {member ? <Toolbar tool={tool} onTool={setTool} /> : null}
-        <Zoom />
+        {/* One bar: the tools and the zoom never cover each other. */}
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-end gap-2">
+          {member ? <Toolbar tool={tool} onTool={setTool} /> : null}
+          <Zoom />
+        </div>
         {pin ? (
           <CommentBubble
             artifactId={view.artifact.id}

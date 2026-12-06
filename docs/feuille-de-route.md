@@ -16,7 +16,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 7 | **Coffre-fort** : identifiants des sites, garde des connexions | 🟨 à valider |
 | 8 | **Ordinateurs partagés, skills et restes** : file d'attente des ordinateurs, Bibliothèque › Skills, passation à l'humain, Google Agenda par OAuth | 🟨 à valider |
 | 9 | **Retours d'essai** : navigation à la Discord, agents personnels, calendrier, onglets, organigramme, statuts, bibliothèque, ordinateur | 🟨 à valider |
-| 10 | **Artefacts et designs** : applications web et designs créés par les agents, versionnés, ouverts à côté du chat, publiables par lien (comme les artefacts de Claude et Claude Design) | 🟨 en cours |
+| 10 | **Artefacts et designs** : applications web et designs créés par les agents, versionnés, ouverts à côté du chat, publiables par lien (comme les artefacts de Claude et Claude Design) | 🟨 à valider |
 | 11+ | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · goals, tâches · skills, auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,

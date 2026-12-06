@@ -11,7 +11,7 @@ import {
 } from "./actions.ts";
 import type { World } from "./world.ts";
 
-async function openPixel(page: Page, world: World): Promise<void> {
+export async function openPixel(page: Page, world: World): Promise<void> {
   await page.goto(world.server.origin);
   await openAgentsSpace(page);
   await page.getByLabel("Rechercher un agent").fill("pix");

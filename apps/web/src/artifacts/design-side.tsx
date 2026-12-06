@@ -20,7 +20,7 @@ export function DesignSide({
   const flow = useReactFlow();
   const first = canvas.boards[0];
   return (
-    <aside className="hidden w-64 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-3 text-sm lg:flex">
+    <aside className="hidden w-52 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-3 text-sm lg:flex">
       {first ? (
         <Button variant="secondary" onClick={() => onPlay(first.file)}>
           {t("design.prototype")}

@@ -3,7 +3,7 @@ import {
   type ArtifactVisibility,
   artifactVisibilities,
 } from "@chagent/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -26,14 +26,22 @@ export function SharePopover({
   const change = useChangeArtifact(artifact.id);
   const [copied, setCopied] = useState(false);
   const link = publicLink(artifact.slug);
-  const choose = (visibility: ArtifactVisibility) =>
-    change.mutate({ visibility });
+  // Shown at once; the server's answer, or its refusal, has the last word.
+  const [current, setCurrent] = useState(artifact.visibility);
+  useEffect(() => setCurrent(artifact.visibility), [artifact.visibility]);
+  const choose = (visibility: ArtifactVisibility) => {
+    setCurrent(visibility);
+    change.mutate(
+      { visibility },
+      { onError: () => setCurrent(artifact.visibility) },
+    );
+  };
   return (
     <div
       role="dialog"
       aria-label={t("share.title")}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute top-12 right-3 z-30 grid w-[min(92vw,340px)] gap-2 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft"
+      className="absolute top-24 right-3 z-30 grid w-[min(92vw,340px)] gap-2 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft"
     >
       <b>{t("share.title")}</b>
       {artifactVisibilities.map((visibility) => (
@@ -41,7 +49,7 @@ export function SharePopover({
           key={visibility}
           className={cn(
             "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-sm border p-2",
-            artifact.visibility === visibility
+            current === visibility
               ? "border-accent bg-accent-soft"
               : "border-line",
           )}
@@ -50,7 +58,7 @@ export function SharePopover({
             type="radio"
             name="visibility"
             className="mt-1 accent-[var(--accent)]"
-            checked={artifact.visibility === visibility}
+            checked={current === visibility}
             disabled={change.isPending}
             onChange={() => choose(visibility)}
           />
@@ -63,7 +71,7 @@ export function SharePopover({
           </span>
         </label>
       ))}
-      {artifact.visibility === "private" ? null : (
+      {current === "private" ? null : (
         <div className="flex gap-2">
           <input
             readOnly

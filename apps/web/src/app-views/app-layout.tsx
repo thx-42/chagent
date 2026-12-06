@@ -100,7 +100,9 @@ export function AppLayout() {
 
 /** The workspace's spaces take the whole width: no member list beside them. */
 const isSpacePage = (pathname: string) =>
-  /^\/w\/[^/]+\/(workflows|org|agenda|agent-talks|library)$/.test(pathname);
+  /^\/w\/[^/]+\/(workflows|org|agenda|agent-talks|library|artifacts)$/.test(
+    pathname,
+  );
 
 /** Where one is: in a workspace, or in the private messages, outside any. */
 function useWhere(pathname: string) {
@@ -154,7 +156,11 @@ function LayoutShell({ pathname }: { pathname: string }) {
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
-  const right = rightColumn(where, pathname, sidebar.data);
+  // An open artifact takes the right column's place (D-118).
+  const right =
+    "artifact" in search && search.artifact
+      ? undefined
+      : rightColumn(where, pathname, sidebar.data);
   return (
     <AppShell
       rail={

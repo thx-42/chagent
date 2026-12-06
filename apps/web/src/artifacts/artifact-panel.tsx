@@ -126,50 +126,54 @@ function Header(props: {
     downloadFiles(files);
   };
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-      <h2 className="mr-auto min-w-0 flex-1 truncate text-md font-semibold">
-        {view.artifact.title}
-      </h2>
-      <VersionSelect view={view} onChoose={props.onVersion} />
-      <Tabs tab={props.tab} onTab={props.onTab} />
-      <Button onClick={props.onShare}>{t("panel.share")}</Button>
-      <a
-        href={`/a/${view.artifact.slug}`}
-        target="_blank"
-        rel="noreferrer"
-        title={t("panel.fullscreen")}
-        aria-label={t("panel.fullscreen")}
-        className={iconButton}
-      >
-        ⤢
-      </a>
-      <ButtonMenu
-        label={t("panel.more")}
-        className={iconButton}
-        entries={[
-          {
-            label: t("panel.rename"),
-            onSelect: () => props.onDialog("rename"),
-          },
-          { label: t("panel.download"), onSelect: () => void download() },
-          {
-            label: t("panel.delete"),
-            danger: true,
-            onSelect: () => props.onDialog("delete"),
-          },
-        ]}
-      >
-        ⋯
-      </ButtonMenu>
-      <button
-        type="button"
-        title={t("panel.close")}
-        aria-label={t("panel.close")}
-        onClick={props.onClose}
-        className={iconButton}
-      >
-        ×
-      </button>
+    <header className="grid gap-2 border-b border-line px-3 py-2">
+      <div className="flex items-center gap-2">
+        <h2 className="min-w-0 flex-1 truncate text-md font-semibold">
+          {view.artifact.title}
+        </h2>
+        <button
+          type="button"
+          title={t("panel.close")}
+          aria-label={t("panel.close")}
+          onClick={props.onClose}
+          className={iconButton}
+        >
+          ×
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <VersionSelect view={view} onChoose={props.onVersion} />
+        <Tabs tab={props.tab} onTab={props.onTab} />
+        <Button onClick={props.onShare}>{t("panel.share")}</Button>
+        <a
+          href={`/a/${view.artifact.slug}`}
+          target="_blank"
+          rel="noreferrer"
+          title={t("panel.fullscreen")}
+          aria-label={t("panel.fullscreen")}
+          className={iconButton}
+        >
+          ⤢
+        </a>
+        <ButtonMenu
+          label={t("panel.more")}
+          className={iconButton}
+          entries={[
+            {
+              label: t("panel.rename"),
+              onSelect: () => props.onDialog("rename"),
+            },
+            { label: t("panel.download"), onSelect: () => void download() },
+            {
+              label: t("panel.delete"),
+              danger: true,
+              onSelect: () => props.onDialog("delete"),
+            },
+          ]}
+        >
+          ⋯
+        </ButtonMenu>
+      </div>
     </header>
   );
 }

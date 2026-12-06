@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
+import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
@@ -50,6 +51,10 @@ function memorySteps(world: () => World): void {
     memory.keepsNotes(world()));
   test("slice 7, 1-3. the vault: 2FA, a login, locked again", () =>
     safe.keepsALogin(world()));
+  test("artifacts, 1-5. an app made, used, shared by link", () =>
+    artifacts.makesAndSharesAnApp(world()));
+  test("artifacts, 6. a design commented, its agent woken", () =>
+    artifacts.commentsADesign(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look. */
