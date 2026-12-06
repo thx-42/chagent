@@ -1,6 +1,7 @@
 import {
   type AgentFile,
   agentTaglineSchema,
+  appearanceChangeSchema,
   type Locale,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
@@ -13,6 +14,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange } from "./chief-changes.ts";
 import { seatOf } from "./seat.ts";
+import { changedLook } from "./try-on.ts";
 
 export const editSelfToolName = "edit_self";
 
@@ -26,6 +28,9 @@ export function editSelfInputFor(locale: Locale) {
       .max(20000)
       .optional()
       .describe(translate(locale, "runs:tools.editSelfBody")),
+    appearance: appearanceChangeSchema
+      .optional()
+      .describe(translate(locale, "runs:tools.editSelfLook")),
   });
 }
 
@@ -59,8 +64,8 @@ export async function editSelfTool(where: Where, raw: unknown) {
   const parsed = editSelfInputFor(locale).safeParse(raw);
   if (!parsed.success) return say("runs:model.self.malformed", true);
   const input = parsed.data;
-  if (input.name === undefined && input.description === undefined) {
-    if (input.body === undefined) return say("runs:model.self.nothing", true);
+  if (Object.values(input).every((value) => value === undefined)) {
+    return say("runs:model.self.nothing", true);
   }
   const self = selfOf(where.db, where.agentMemberId);
   const verdict = authorize({
@@ -80,6 +85,9 @@ export async function editSelfTool(where: Where, raw: unknown) {
       ...(input.name !== undefined && { name: input.name }),
       ...(input.description !== undefined && {
         description: input.description,
+      }),
+      ...(input.appearance && {
+        appearance: changedLook(before.header.appearance, input.appearance),
       }),
     },
     body: input.body ?? before.body,

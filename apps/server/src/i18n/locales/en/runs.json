@@ -291,11 +291,12 @@
     "noteMode": "replace replaces the note; append adds at the end.",
     "deleteNote": "Moves a note to the library's trash.",
     "listSecrets": "Lists the vault items given to you (logins, secrets, cards): name, use, sites, fields. Never their value.",
-    "editSelf": "Changes your own name, one-line description or instructions, when a human asks or a rule of your instructions turns out wrong. Never your powers. A human can undo it from the org chart.",
+    "editSelf": "Change your own name, one-line description, instructions or appearance, when a human asks or a rule of your instructions proves wrong. Never your powers. A human can undo it from the org chart.",
     "editSelfBody": "Your full instructions, rewritten whole.",
     "requestHandover": "Hand your computer over to the human when you cannot go on alone: signing in to an account whose credentials are not in the vault, a captcha, a second factor, a payment. Open the page first in the browser. Your work waits until they are done, then you go on with their answer.",
     "handoverReason": "What the human has to do, in one or two sentences.",
-    "handoverUrl": "The address of the page you opened for them, if any."
+    "handoverUrl": "The address of the page you opened for them, if any.",
+    "editSelfLook": "The traits of your cat to change: it shows that way everywhere at once."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -312,7 +313,7 @@
       "send": "In the page, `chagent.send(text)` sends you a text as a message from the human (2,000 characters at most, one send per second): end your turn right after `show_html` if you expect an answer."
     },
     "birth": {
-      "steps": "You have just been born: you have neither a name nor a role. Set yourself up with the human, one question at a time with `ask_choices`, in this order: what to help them with (several answers), your tone, how you address them, what you should know about them, your appearance (fill in `appearance` so they see the preview), then what to call you.",
+      "steps": "You have just been born: you have neither a name nor a role. Set yourself up with the human, one question at a time with `ask_choices`, in this order: what to help them with (several answers), your tone, how you address them, what you should know about them, your appearance (fill in `appearance` so they see the preview), then what to call you. The cat shown with a question becomes yours at once: if the human does not want it, offer another or the previous one.",
       "answers": "The human can tick, write, or both. For an open question, such as what you should know about them, simply write it without `ask_choices`. Once the name is chosen, call `propose_profile` with `instructions` that sum everything up."
     },
     "opening": {

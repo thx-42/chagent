@@ -113,6 +113,24 @@ test("shows the choices a newborn agent offers", async () => {
   expect(agent).toMatchObject({ nascent: true, displayName: "Nouvel agent" });
 });
 
+test("wears at once the look a newborn asks about", async () => {
+  next = () =>
+    toolModel(
+      "ask_choices",
+      {
+        question: "Ce style ?",
+        options: ["Oui", "Non"],
+        multiple: false,
+        appearance: { head: "crown" },
+      },
+      "Regarde.",
+    );
+  await birth();
+  const { header } = await fileOf("nouveau1");
+  expect(header).toMatchObject({ nascent: true, name: "Nouvel agent" });
+  expect(header.appearance.head).toBe("crown");
+});
+
 test("changes nothing until the human applies the proposal", async () => {
   const { card } = await proposed();
   expect(card).toMatchObject({ handle: "moka", applied: false });

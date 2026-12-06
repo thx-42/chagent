@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { tryOn } from "../agents/try-on.ts";
 import { allowedIn } from "../chat/access.ts";
 import { agent, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -45,6 +46,7 @@ async function drive(
       deps.onTurn?.(job, "waiting");
       return [];
     }
+    await tryOn(execution.db, job.agentMemberId, end.card);
     outcome = end;
   } catch (error) {
     if (signal.aborted) {

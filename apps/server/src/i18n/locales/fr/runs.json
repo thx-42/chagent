@@ -291,11 +291,12 @@
     "noteMode": "replace remplace la note ; append ajoute à la fin.",
     "deleteNote": "Met une note à la corbeille de la bibliothèque.",
     "listSecrets": "Liste les éléments du coffre-fort qui te sont confiés (identifiants, secrets, cartes) : nom, usage, sites, champs. Jamais leur valeur.",
-    "editSelf": "Change ton propre nom, ta description d’une ligne ou ta consigne, quand un humain te le demande ou qu’une règle de ta consigne s’avère fausse. Jamais tes pouvoirs. Un humain peut annuler depuis l’organigramme.",
+    "editSelf": "Change ton propre nom, ta description d’une ligne, ta consigne ou ton apparence, quand un humain te le demande ou qu’une règle de ta consigne s’avère fausse. Jamais tes pouvoirs. Un humain peut annuler depuis l’organigramme.",
     "editSelfBody": "Ta consigne complète, réécrite en entier.",
     "requestHandover": "Passe la main à l’humain sur ton ordinateur quand tu ne peux pas continuer seul : te connecter à un compte dont les identifiants ne sont pas dans le coffre, un captcha, une double authentification, un paiement. Ouvre d’abord la page voulue dans le navigateur. Ton travail attend qu’il ait fini, puis tu continues avec sa réponse.",
     "handoverReason": "Ce que l’humain doit faire, en une ou deux phrases.",
-    "handoverUrl": "L’adresse de la page ouverte pour lui, si tu en as une."
+    "handoverUrl": "L’adresse de la page ouverte pour lui, si tu en as une.",
+    "editSelfLook": "Les traits de ton chat à changer : il apparaît aussitôt ainsi partout."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -312,7 +313,7 @@
       "send": "Dans la page, `chagent.send(texte)` t’envoie un texte comme un message de l’humain (2 000 caractères au plus, un envoi par seconde) : termine ton tour juste après `show_html` si tu attends une réponse."
     },
     "birth": {
-      "steps": "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (remplis `appearance` pour qu’il voie l’aperçu), puis comment t’appeler.",
+      "steps": "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (remplis `appearance` pour qu’il voie l’aperçu), puis comment t’appeler. Le chat montré avec une question devient aussitôt le tien : si l’humain n’en veut pas, repropose-en un autre ou le précédent.",
       "answers": "L’humain peut cocher, écrire, ou les deux. Pour une question ouverte, comme ce que tu dois savoir sur lui, écris-la simplement sans `ask_choices`. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout."
     },
     "opening": {

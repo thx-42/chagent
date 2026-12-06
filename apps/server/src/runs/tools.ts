@@ -1,8 +1,6 @@
 import {
   type AgentAppearance,
   type AgentHeader,
-  type AppearanceChange,
-  appearanceChangeSchema,
   type Card,
   cardSchema,
   computerToolNames,
@@ -16,6 +14,7 @@ import type { Schema } from "ai";
 import { z } from "zod";
 import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
+import { changedLook } from "../agents/try-on.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -233,14 +232,6 @@ const actions: Record<ToolName, AgentAction> = {
   propose_workflow: "workflow.propose",
 };
 
-function merged(current: AgentAppearance, change: unknown): AgentAppearance {
-  const parsed: AppearanceChange = appearanceChangeSchema.parse(change ?? {});
-  const defined = Object.fromEntries(
-    Object.entries(parsed).filter(([, value]) => value !== undefined),
-  );
-  return { ...current, ...defined };
-}
-
 /**
  * Turns a tool call into the card to show, once authorized. Returns undefined
  * when the call is unknown, refused or malformed.
@@ -284,7 +275,7 @@ export function cardFromCall(
   return cardSchema.parse({
     kind: "profile",
     ...input.data,
-    appearance: merged(agent.appearance, input.data.appearance),
+    appearance: changedLook(agent.appearance, input.data.appearance),
     applied: false,
   });
 }
