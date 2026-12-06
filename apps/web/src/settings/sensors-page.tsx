@@ -3,7 +3,7 @@ import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { useMe } from "../onboarding/queries.ts";
+import { usePlaces } from "../space/places.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
@@ -191,8 +191,8 @@ function WorkspaceSensors({
 
 /** ⚙ › Sensors: mailboxes, calendars and webhooks that start workflows. */
 export function SensorsPage() {
-  const me = useMe();
-  const workspaces = me.data?.workspaces ?? [];
+  // One's own calendar is plugged into one's own space.
+  const workspaces = usePlaces();
   return (
     <div className="flex flex-col gap-8">
       <GoogleOutcome />

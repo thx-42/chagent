@@ -12,7 +12,7 @@ export const askBodySchema = z.strictObject({
 const answerSchema = z.object({ answer: z.string() });
 
 /**
- * `chagent.ask` (D-121): an app's question, put by a signed-in member, read
+ * `chagent.ask` (D-124): an app's question, put by a signed-in member, read
  * by the model of the agent that made the app, on its provider, without any
  * tool. The answer goes back to the page as it is.
  */

@@ -39,7 +39,7 @@ export function reachOf(
 
 /**
  * An agent reaches the artifacts of its workspace that are not private, and
- * a private one only from the conversation it was born in (D-118).
+ * a private one only from the conversation it was born in (D-121).
  */
 export function agentReaches(
   found: ArtifactSummary,

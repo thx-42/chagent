@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { answered, button, openWorkspace, sees, shot } from "./actions.ts";
+import {
+  answered,
+  button,
+  gone,
+  openAgentsSpace,
+  openWorkspace,
+  sees,
+  shot,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 const hello = "Je te suivrai partout.";
@@ -37,7 +45,7 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await page.goto(`${origin}/w/${other}`);
   // Its row in the member list: avatar, name, status and tag.
   await page
-    .getByRole("button", { name: /Nouvel agent.+agent$/i })
+    .getByRole("button", { name: /Nouvel agent.+agent/i })
     .first()
     .click();
   const card = page.getByRole("dialog", { name: /Nouvel agent/ });
@@ -50,7 +58,50 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   expect(page.url()).toContain(home);
 }
 
+/** A creation opened over the workspace, then given up without a trace. */
+async function givesUpACreation(world: World): Promise<void> {
+  const { page, fake } = world;
+  await page.goto(world.server.origin);
+  await openWorkspace(page);
+  await page.waitForURL(/\/w\//);
+  await button(page, "Créer").click();
+  await page.getByRole("menuitem", { name: "Nouvel agent" }).click();
+  const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
+  await popup.locator("select").nth(0).selectOption({ index: 1 });
+  await popup.locator("select").nth(1).selectOption("demo");
+  await shot(page, "t9-new-agent");
+  fake.queue({ chunks: ["Miaou, qui suis-je ?"] });
+  await popup.getByRole("button", { name: "Faire sa connaissance" }).click();
+  await popup.getByText("Miaou, qui suis-je ?").waitFor();
+  await shot(page, "t9-new-agent-birth");
+  await popup.getByRole("button", { name: "Annuler la création" }).click();
+  await popup.getByRole("button", { name: "Effacer l’agent" }).click();
+  await gone(popup);
+  await gone(page.getByText("Miaou, qui suis-je ?"));
+}
+
+/** One's own space, reached from the private messages, in no workspace. */
+async function keepsASpaceOfOnesOwn(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await openAgentsSpace(page);
+  const mine = page.getByRole("navigation", { name: "Mon espace" });
+  await mine.getByRole("link", { name: "Bibliothèque" }).click();
+  await page.waitForURL(/\/library$/);
+  await button(page, "Nouvelle note").waitFor();
+  await shot(page, "t9-space-library");
+  await mine.getByRole("link", { name: "Agenda" }).click();
+  await button(page, "+ Événement").waitFor();
+  await shot(page, "t9-space-agenda");
+  await openWorkspace(page);
+  await gone(mine);
+}
+
 export function personalSteps(world: () => World): void {
+  test("slice 9: a space of one's own, outside the workspaces", () =>
+    keepsASpaceOfOnesOwn(world()));
+  test("slice 9: a new agent can be given up halfway", () =>
+    givesUpACreation(world()));
   test("slice 9: a personal agent follows its human", () =>
     takesAPersonalAgentAlong(world()));
 }

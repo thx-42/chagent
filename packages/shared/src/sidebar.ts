@@ -40,6 +40,8 @@ export const updateAgentSchema = z.strictObject({
 export const agentSummarySchema = z.object({
   /** One human's own agent, present in each of their workspaces. */
   personal: z.boolean().optional(),
+  /** Still working out who it is: its creation can be given up. */
+  nascent: z.boolean().optional(),
   id: z.string(),
   workspaceId: z.string(),
   handle: z.string(),

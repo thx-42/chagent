@@ -1,4 +1,4 @@
-/** Where an artifact's scripts, styles and fonts may come from (D-117). */
+/** Where an artifact's scripts, styles and fonts may come from (D-120). */
 const cdns = [
   "https://cdn.jsdelivr.net",
   "https://cdnjs.cloudflare.com",
@@ -29,7 +29,7 @@ export function filesPolicy(prefix: string): string {
 
 /**
  * The bridge to the frame around the page: `chagent.storage`, `.shared`
- * beside it, `chagent.ask` (D-121), and the viewer's theme as `data-theme`. Opened alone, outside
+ * beside it, `chagent.ask` (D-124), and the viewer's theme as `data-theme`. Opened alone, outside
  * chagent, its calls fail at once instead of waiting forever.
  */
 const bridge = `(() => {

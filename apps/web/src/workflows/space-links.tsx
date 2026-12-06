@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 
 /** Pixel icons, 12×12, as in the mockup. */
 const icons = {
@@ -22,41 +23,56 @@ export const spaces = [
   { key: "org", to: "/w/$workspaceId/org" },
 ] as const;
 
+export type SpaceKey = (typeof spaces)[number]["key"];
+
 /** The workspace's spaces above its rooms. */
-export function SpaceLinks({ workspaceId }: { workspaceId: string }) {
+export function SpaceLinks({
+  workspaceId,
+  title,
+  only,
+}: {
+  workspaceId: string;
+  title?: string;
+  /** The spaces offered; all of them by default. */
+  only?: readonly SpaceKey[];
+}) {
   const { t } = useTranslation("rooms");
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
   return (
-    <nav
-      aria-label={t("spaces.label")}
-      // A band of its own, so the spaces never read as more rooms.
-      className="-mx-3 -mt-3 mb-1 flex flex-col gap-1 border-b-4 border-line bg-sunken p-3"
-    >
-      {spaces.map((space) => (
-        <Link
-          key={space.key}
-          to={space.to}
-          params={{ workspaceId }}
-          aria-current={
-            pathname === space.to.replace("$workspaceId", workspaceId)
-              ? "page"
-              : undefined
-          }
-          className="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2 text-sm font-semibold no-underline aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft"
-        >
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            shapeRendering="crispEdges"
-            className="h-3 w-3 flex-none fill-current"
-          >
-            <path fillRule="evenodd" d={icons[space.key]} />
-          </svg>
-          {t(`spaces.${space.key}`)}
-        </Link>
-      ))}
-    </nav>
+    <section className="flex flex-col gap-1">
+      <h3 className={sideHeadingClass}>{title ?? t("spaces.label")}</h3>
+      <nav
+        aria-label={title ?? t("spaces.label")}
+        className="flex flex-col gap-0.5"
+      >
+        {spaces
+          .filter((space) => only?.includes(space.key) ?? true)
+          .map((space) => (
+            <Link
+              key={space.key}
+              to={space.to}
+              params={{ workspaceId }}
+              aria-current={
+                pathname === space.to.replace("$workspaceId", workspaceId)
+                  ? "page"
+                  : undefined
+              }
+              className={sideLinkClass}
+            >
+              <svg
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+                shapeRendering="crispEdges"
+                className="size-4 flex-none fill-current"
+              >
+                <path fillRule="evenodd" d={icons[space.key]} />
+              </svg>
+              {t(`spaces.${space.key}`)}
+            </Link>
+          ))}
+      </nav>
+    </section>
   );
 }

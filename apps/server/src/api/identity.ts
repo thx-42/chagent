@@ -2,6 +2,7 @@ import { applyProfileSchema, birthSchema } from "@chagent/shared";
 import { Hono } from "hono";
 import { applyProfile } from "../agents/apply-profile.ts";
 import { giveBirth } from "../agents/birth.ts";
+import { discardNewborn } from "../agents/discard.ts";
 import type { Database } from "../db/database.ts";
 import type { RunService } from "../runs/service.ts";
 import { agentDetail } from "./agents.ts";
@@ -30,6 +31,15 @@ export function identityRoutes(
         return context.json(born, 201);
       },
     )
+    .delete("/agents/:id/birth", async (context) => {
+      await discardNewborn(
+        db,
+        runs,
+        context.var.userId,
+        context.req.param("id"),
+      );
+      return context.body(null, 204);
+    })
     .post(
       "/agents/:id/profile",
       jsonBody(applyProfileSchema),

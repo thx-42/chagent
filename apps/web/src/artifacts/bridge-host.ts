@@ -1,7 +1,7 @@
 import { z } from "@chagent/shared";
 import { ApiError, api } from "../lib/api.ts";
 
-/** A call from an artifact's page, as its bridge posts it (D-117, D-119). */
+/** A call from an artifact's page, as its bridge posts it (D-120, D-122). */
 export const bridgeCallSchema = z.object({
   chagent: z.literal("call"),
   id: z.number(),

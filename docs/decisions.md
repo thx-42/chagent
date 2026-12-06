@@ -1355,7 +1355,34 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Aucune dépendance de plus. Le menu n'est pas porté hors de son parent : il doit rester dans les
   boîtes de dialogue modales qui l'emploient.
 
-## D-116 · Un artefact est un jeu de fichiers texte versionné, gardé dans la base (2026-12-06, tranche 10)
+## D-116 · Annuler une naissance efface l'agent (2026-12-06, tranche 9)
+
+- `DELETE /api/agents/:id/birth` : tant que l'agent n'a pas d'identité (`nascent`), il disparaît avec
+  sa conversation privée, sa mémoire, son fichier et le salon ouvert pour lui si personne n'y a parlé.
+  Après la naissance, la route refuse (409) : un agent se retire et garde ses messages (D-085).
+- La création s'ouvre en pop-up sur grand écran et reste une page entière pour le tout premier agent
+  et sur téléphone. Nouvelle dépendance : `@radix-ui/react-dialog` (MIT, déjà présente via `cmdk`),
+  pour que menus et boîtes natives de la conversation s'empilent correctement par-dessus.
+
+## D-117 · Le logo ouvre l'accueil des agents (2026-12-06, tranche 9)
+
+- Sur ordinateur, `/messages` renvoie vers `/agents` : bandeau, cartes aux couleurs de chaque chat,
+  onglets de disponibilité, colonne « En ce moment » (agents au travail, réponses non lues) ou fiche
+  de l'agent choisi. Sur téléphone, `/messages` reste la liste des conversations.
+- L'ouverture automatique du salon par défaut s'efface devant un clic déjà parti ailleurs.
+
+## D-118 · « Mon espace » est un workspace qui n'appartient qu'à son humain (2026-12-06, tranche 9)
+
+- `workspace.owner_user_id` (unique) : ouvert à la première demande (`POST /api/me/space`), absent de
+  la liste des workspaces et de la barre de gauche, atteint depuis les messages privés. Aucun autre
+  humain ne peut y entrer : bibliothèque, coffre-fort, agenda, workflows et capteurs y réutilisent
+  tout l'existant, sans second modèle de droits.
+- Seuls les agents personnels y siègent, comme visiteurs (D-112) : ils pensent avec le fournisseur de
+  leur domicile et n'y ont ni ordinateur ni serveurs MCP.
+- Exception à D-112 : depuis « Mon espace » seulement, un workflow peut écrire à son humain ; le
+  message arrive dans la conversation privée, au domicile de l'agent. Rien n'y vient d'un autre humain.
+
+## D-119 · Un artefact est un jeu de fichiers texte versionné, gardé dans la base (2026-12-06, tranche 10)
 
 - Tables `artifact` (workspace, `slug` public aléatoire de 16 caractères base62, genre `app` ou
   `design`, titre, visibilité, agent auteur, fil d'origine, humain qui l'a demandé, version
@@ -1368,7 +1395,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   2 Mo par version ; les images sont en `data:` ou en SVG. Dans la base plutôt que sur disque :
   versions et contrôle de concurrence transactionnels, sauvegardés avec `chagent.db`.
 
-## D-117 · Les artefacts sont servis sous jeton signé, dans une origine opaque (2026-12-06, tranche 10)
+## D-120 · Les artefacts sont servis sous jeton signé, dans une origine opaque (2026-12-06, tranche 10)
 
 - `/a/:slug` est une page du front, publique : un cadre et, pour un membre, ses commandes. Le
   contenu vient de `/artifact-files/:token/<chemin>` ; le jeton (HMAC-SHA256, clé
@@ -1387,7 +1414,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Pas de domaine séparé pour l'instant : l'origine opaque suffit. Une variable
   `CHAGENT_ARTIFACT_ORIGIN` pourra venir si un besoin le montre.
 
-## D-118 · L'agent crée, modifie, lit et liste ; seul un humain partage (2026-12-06, tranche 10)
+## D-121 · L'agent crée, modifie, lit et liste ; seul un humain partage (2026-12-06, tranche 10)
 
 - Outils `create_artifact`, `edit_artifact` (remplacements uniques ou fichiers entiers, chemins à
   retirer, `base_version`), `read_artifact`, `list_artifacts`. Actions `artifact.read` (sans
@@ -1399,7 +1426,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Les appels apparaissent dans le fil comme une carte d'artefact (titre, genre, version), sans
   carte de message à part : la ligne d'outil suffit.
 
-## D-119 · Le stockage d'une application : des clés, à soi ou partagées (2026-12-06, tranche 10)
+## D-122 · Le stockage d'une application : des clés, à soi ou partagées (2026-12-06, tranche 10)
 
 - `chagent.storage.get/set/delete/list(prefix)`, portée `me` (défaut) ou `shared`. Table
   `artifact_datum` (artefact, propriétaire `shared` ou id d'humain, clé, valeur JSON). 64 Ko par
@@ -1409,7 +1436,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   par l'artefact), jamais sur le serveur.
 - Les agents ne lisent pas ces données (rien ne le demande encore).
 
-## D-120 · Un design : des plans HTML posés sur un canevas React Flow (2026-12-06, tranche 10)
+## D-123 · Un design : des plans HTML posés sur un canevas React Flow (2026-12-06, tranche 10)
 
 - Un artefact `design` porte un `canvas.json` (zod : `boards` avec fichier, titre, `x`, `y`,
   `w`, `h`) et un fichier HTML par plan. Le canevas réutilise `@xyflow/react`, déjà là pour les
@@ -1422,7 +1449,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - La page publique `/a/<slug>` ne dit où l'artefact est né (workspace, conversation) qu'à un
   membre qui le gère, pour son bouton « Ouvrir dans chagent » ; un visiteur n'apprend rien.
 
-## D-121 · `chagent.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
+## D-124 · `chagent.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
 
 - Tranché par Teo côté usage : seuls les **membres connectés** qui gèrent l'artefact peuvent
   faire répondre l'IA ; un visiteur du lien public reçoit un refus (401, « connectez-vous »),

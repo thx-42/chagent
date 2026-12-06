@@ -4,5 +4,12 @@
   "preview": "Agent preview",
   "proposedName": "{{name}} (proposed)",
   "backToChat": "Back to the chat",
-  "fillMyself": "Fill it in myself"
+  "fillMyself": "Fill it in myself",
+  "discard": {
+    "ask": "Cancel the creation",
+    "warning": "The agent and this conversation will be erased.",
+    "confirm": "Erase the agent",
+    "keep": "Keep creating",
+    "unfinished": "Its creation is not finished: answer it, or cancel it."
+  }
 }

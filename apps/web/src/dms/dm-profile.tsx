@@ -1,9 +1,10 @@
 import type { AgentSummary } from "@chagent/shared";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { DiscardButton } from "../birth/discard-button.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { ModelLine } from "../models/model-line.tsx";
@@ -72,6 +73,21 @@ function Details({ agent }: { agent: AgentSummary }) {
   );
 }
 
+/** A birth left on the way: it can still be given up from its conversation. */
+function Unfinished({ agentId }: { agentId: string }) {
+  const { t } = useTranslation("birth");
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-line bg-sunken p-3 text-sm">
+      <p>{t("discard.unfinished")}</p>
+      <DiscardButton
+        agentId={agentId}
+        onDiscarded={() => void navigate({ to: "/messages" })}
+      />
+    </div>
+  );
+}
+
 /** Who one is talking to, at the right of a private conversation. */
 export function DmProfile({ agentId }: { agentId: string }) {
   const { t } = useTranslation("dms");
@@ -82,6 +98,7 @@ export function DmProfile({ agentId }: { agentId: string }) {
   return (
     <div className="flex flex-col gap-4 p-4">
       <Identity agent={agent} />
+      {agent.nascent ? <Unfinished agentId={agentId} /> : null}
       {computer?.enabled === true ? (
         <Button variant="secondary" onClick={() => setScreen(true)}>
           {t("space.screen")}

@@ -14,7 +14,7 @@ export function publicLink(slug: string): string {
   return `${window.location.origin}/a/${slug}`;
 }
 
-/** Who may open the artifact: only a human chooses (D-118). */
+/** Who may open the artifact: only a human chooses (D-121). */
 export function SharePopover({
   artifact,
   onClose,

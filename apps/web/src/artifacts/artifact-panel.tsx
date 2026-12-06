@@ -179,7 +179,7 @@ function Header(props: {
 }
 
 /**
- * An artifact beside the conversation (D-118): its preview or its code, at
+ * An artifact beside the conversation (D-121): its preview or its code, at
  * any version, shared from here. On a phone it takes the whole screen.
  */
 export function ArtifactPanel({

@@ -63,9 +63,9 @@ export type ApiDeps = {
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
   vapid: VapidKeys;
-  /** Answers an artifact's `chagent.ask` (D-121). */
+  /** Answers an artifact's `chagent.ask` (D-124). */
   modelFactory: ModelFactory;
-  /** Signs the addresses of artifacts' files (D-117). */
+  /** Signs the addresses of artifacts' files (D-120). */
   artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */
   googleFetch?: typeof fetch | undefined;

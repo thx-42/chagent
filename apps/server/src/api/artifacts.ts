@@ -62,7 +62,7 @@ function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
   return version;
 }
 
-/** Members' side: the list, a version to show, its code, sharing (D-118). */
+/** Members' side: the list, a version to show, its code, sharing (D-121). */
 export function artifactRoutes(db: Database, key: Buffer) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/artifacts", (context) => {

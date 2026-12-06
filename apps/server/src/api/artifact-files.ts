@@ -22,7 +22,7 @@ export function filesPrefix(origin: string, token: string): string {
 }
 
 /**
- * An artifact's files, for whoever holds a token (D-117). No session: the
+ * An artifact's files, for whoever holds a token (D-120). No session: the
  * frame is an opaque origin, and the token was handed out after the check.
  */
 export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {

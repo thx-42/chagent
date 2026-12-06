@@ -87,31 +87,31 @@ function PanelActions({
   );
 }
 
+/** Who the chosen agent is, in the home's right column. */
 export function AgentProfilePanel({
   agent,
   workspaceName,
   pending,
   onSendDm,
+  onClose,
 }: {
-  agent: AgentSummary | undefined;
+  agent: AgentSummary;
   workspaceName: string;
   pending: boolean;
   onSendDm: (agent: AgentSummary) => void;
+  onClose: () => void;
 }) {
   const { t } = useTranslation("agents");
   return (
-    <aside
+    <section
       aria-label={t("profilePanel.label")}
-      className="hidden flex-col gap-4 self-start rounded-md border border-line bg-surface p-4 md:flex"
+      className="flex flex-col gap-4"
     >
-      {agent === undefined ? (
-        <p className="text-sm text-muted">{t("profilePanel.empty")}</p>
-      ) : (
-        <>
-          <ProfileDetails agent={agent} workspaceName={workspaceName} />
-          <PanelActions agent={agent} pending={pending} onSendDm={onSendDm} />
-        </>
-      )}
-    </aside>
+      <Button variant="ghost" className="self-end" onClick={onClose}>
+        {t("profilePanel.close")}
+      </Button>
+      <ProfileDetails agent={agent} workspaceName={workspaceName} />
+      <PanelActions agent={agent} pending={pending} onSendDm={onSendDm} />
+    </section>
   );
 }

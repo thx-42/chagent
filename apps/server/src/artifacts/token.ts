@@ -17,7 +17,7 @@ function signature(key: Buffer, payload: string): string {
 }
 
 /**
- * The part of a file address that grants a version for a while (D-117): in
+ * The part of a file address that grants a version for a while (D-120): in
  * the path, so a page's relative links keep it, and no cookie is needed.
  */
 export function signFiles(

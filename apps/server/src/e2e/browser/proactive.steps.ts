@@ -206,9 +206,16 @@ async function writesAnEvent(world: World): Promise<void> {
 export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
   await page.goto(`${world.server.origin}/settings?section=sensors`);
-  await page.getByRole("combobox", { name: /^Type/ }).selectOption("webhook");
-  await page.getByLabel("Nom", { exact: true }).fill("Formulaire du site");
-  await button(page, "Ajouter").click();
+  // The workspace's sensors come first, one's own space after them.
+  await page
+    .getByRole("combobox", { name: /^Type/ })
+    .first()
+    .selectOption("webhook");
+  await page
+    .getByLabel("Nom", { exact: true })
+    .first()
+    .fill("Formulaire du site");
+  await button(page, "Ajouter").first().click();
   await sees(page, "À copier maintenant : le secret ne sera plus affiché.");
   await sees(page, "Formulaire du site");
   await page.goto(`${world.server.origin}/settings?section=notifications`);

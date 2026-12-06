@@ -7,7 +7,7 @@ import { draggableAs, dropTarget } from "./room-drag.ts";
 import { type Actions, editing, roomEntries } from "./room-entries.ts";
 
 export const linkClass =
-  "flex min-h-[var(--touch)] min-w-0 items-center rounded-md px-2 py-1.5 text-sm hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0";
+  "flex min-h-[var(--touch)] min-w-0 items-center rounded-sm border border-transparent px-2 py-1.5 text-sm no-underline hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0";
 export const dotsClass =
   "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
 
@@ -24,8 +24,8 @@ function RoomName({
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId, threadId: room.mainThreadId }}
       draggable={false}
-      className={`${linkClass} flex-1 font-semibold md:font-normal`}
-      activeProps={{ className: "bg-accent-soft text-accent" }}
+      className={`${linkClass} flex-1 font-semibold`}
+      activeProps={{ className: "!border-accent bg-accent-soft" }}
     >
       <span className="truncate"># {room.name ?? t("unnamed")}</span>
     </Link>
@@ -52,8 +52,8 @@ function ThreadRow({
           to="/w/$workspaceId/t/$threadId"
           params={{ workspaceId, threadId: id }}
           draggable={false}
-          className={linkClass}
-          activeProps={{ className: "bg-accent-soft text-accent" }}
+          className={`${linkClass} text-muted`}
+          activeProps={{ className: "!border-accent bg-accent-soft !text-ink" }}
         >
           <span className="truncate">↳ {title}</span>
         </Link>

@@ -47,16 +47,20 @@
     },
     "available": "Disponible",
     "busy": "Occupé",
-    "personal": "Personnel · tous tes workspaces"
+    "personal": "Personnel · tous tes workspaces",
+    "count_one": "{{count}} agent",
+    "count_other": "{{count}} agents",
+    "online_one": "{{count}} agent en ligne",
+    "online_other": "{{count}} agents en ligne"
   },
   "profilePanel": {
     "label": "Profil de l’agent",
-    "empty": "Choisis un agent pour voir son profil.",
     "noDescription": "Aucune description pour l’instant.",
     "model": "Modèle",
     "workspace": "Workspace",
     "memberSince": "Membre depuis",
-    "open": "Voir la fiche"
+    "open": "Voir la fiche",
+    "close": "Fermer le profil"
   },
   "tabs": {
     "label": "Onglets",
@@ -105,5 +109,10 @@
     "needsComputer": "Donne d’abord un ordinateur à cet agent.",
     "model": "Modèle pour {{provider}}",
     "none": "Aucun fournisseur connecté."
+  },
+  "activity": {
+    "title": "En ce moment",
+    "quiet": "Tout est calme",
+    "quietHint": "Les agents au travail et les réponses à lire apparaîtront ici."
   }
 }

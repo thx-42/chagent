@@ -99,7 +99,7 @@ function Tile({
   );
 }
 
-/** Every artifact one can manage in the workspace, newest first (D-118). */
+/** Every artifact one can manage in the workspace, newest first (D-121). */
 export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("artifacts");
   const [filter, setFilter] = useState<Filter>("all");

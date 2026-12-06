@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { answerCall, bridgeCallSchema, failureOf } from "./bridge-host.ts";
 
-/** What an artifact's page may do in its frame, as its policy says (D-117). */
+/** What an artifact's page may do in its frame, as its policy says (D-120). */
 const sandbox =
   "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox";
 

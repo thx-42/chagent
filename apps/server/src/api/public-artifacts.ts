@@ -49,7 +49,7 @@ async function reached(deps: PublicDeps, slug: string, headers: Headers) {
   return { found, userId, reach };
 }
 
-/** A page's calls through its bridge: storage (D-119) and AI (D-121). */
+/** A page's calls through its bridge: storage (D-122) and AI (D-124). */
 function bridgeRoutes(deps: PublicDeps) {
   return new Hono()
     .post("/storage", jsonBody(storageBodySchema), async (context) => {
@@ -91,7 +91,7 @@ function bridgeRoutes(deps: PublicDeps) {
 }
 
 /**
- * What `/a/<slug>` shows (D-117): anyone reaches a public artifact, members
+ * What `/a/<slug>` shows (D-120): anyone reaches a public artifact, members
  * the others. A members-only one asks an anonymous visitor to sign in; any
  * other refusal says only that it cannot be found.
  */

@@ -53,7 +53,7 @@ function OpenInApp({ shown }: { shown: PublicArtifact }) {
 }
 
 /**
- * `/a/<slug>` (D-117): the artifact alone, full screen, without chagent's
+ * `/a/<slug>` (D-120): the artifact alone, full screen, without chagent's
  * interface around it; a visitor needs no account for a public one.
  */
 export function PublicArtifactPage({ slug }: { slug: string }) {

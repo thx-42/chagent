@@ -47,16 +47,20 @@
     },
     "available": "Available",
     "busy": "Busy",
-    "personal": "Personal · all your workspaces"
+    "personal": "Personal · all your workspaces",
+    "count_one": "{{count}} agent",
+    "count_other": "{{count}} agents",
+    "online_one": "{{count}} agent online",
+    "online_other": "{{count}} agents online"
   },
   "profilePanel": {
     "label": "Agent profile",
-    "empty": "Choose an agent to see its profile.",
     "noDescription": "No description yet.",
     "model": "Model",
     "workspace": "Workspace",
     "memberSince": "Member since",
-    "open": "View profile"
+    "open": "View profile",
+    "close": "Close the profile"
   },
   "tabs": {
     "label": "Tabs",
@@ -105,5 +109,10 @@
     "needsComputer": "Give this agent a computer first.",
     "model": "Model for {{provider}}",
     "none": "No provider connected."
+  },
+  "activity": {
+    "title": "Right now",
+    "quiet": "All quiet",
+    "quietHint": "Agents at work and replies to read will show up here."
   }
 }

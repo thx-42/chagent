@@ -8,7 +8,7 @@ import {
 import { z } from "zod";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 
-/** The artifact tools, described in the model's language (D-118). */
+/** The artifact tools, described in the model's language (D-121). */
 export const artifactSpecs = perLocale((locale: Locale) => {
   const say = (key: TextKey) => translate(locale, key);
   const title = z

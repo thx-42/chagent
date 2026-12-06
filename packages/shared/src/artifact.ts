@@ -8,7 +8,7 @@ export const artifactVisibilities = ["private", "workspace", "public"] as const;
 export const artifactVisibilitySchema = z.enum(artifactVisibilities);
 export type ArtifactVisibility = z.infer<typeof artifactVisibilitySchema>;
 
-/** Limits of one version (D-116). */
+/** Limits of one version (D-119). */
 export const artifactLimits = {
   files: 100,
   bytes: 2_000_000,
@@ -51,7 +51,7 @@ export const artifactFileSchema = z.object({
 });
 export type ArtifactFile = z.infer<typeof artifactFileSchema>;
 
-/** A design's index: where each board sits on the canvas (D-120). */
+/** A design's index: where each board sits on the canvas (D-123). */
 export const canvasSchema = z.object({
   boards: z
     .array(
@@ -71,7 +71,7 @@ export type Canvas = z.infer<typeof canvasSchema>;
 
 /**
  * What the conversation shows of a call that published an artifact: the
- * call's display text, as JSON (D-118).
+ * call's display text, as JSON (D-121).
  */
 export const artifactShownSchema = z.object({
   artifactId: z.string(),

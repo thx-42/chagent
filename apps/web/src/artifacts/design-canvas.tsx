@@ -231,7 +231,7 @@ function CanvasBody({
   );
 }
 
-/** A design: its boards on a canvas that pans and zooms (D-120). */
+/** A design: its boards on a canvas that pans and zooms (D-123). */
 export function DesignCanvas({
   view,
   signedIn,

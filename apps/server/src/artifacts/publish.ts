@@ -128,7 +128,7 @@ function checkCanvas(files: Map<string, string>): void {
   }
 }
 
-/** Refuses a version that breaks an artifact's rules (D-116). */
+/** Refuses a version that breaks an artifact's rules (D-119). */
 export function checkFiles(kind: ArtifactKind, files: ArtifactFile[]): void {
   if (files.length === 0) {
     throw new AppError("ARTIFACT_EMPTY", "artifacts:errors.empty");

@@ -14,7 +14,7 @@ import { member, thread, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
-/** A web page or a design an agent made, with its versions (D-116). */
+/** A web page or a design an agent made, with its versions (D-119). */
 export const artifact = sqliteTable(
   "artifact",
   {
@@ -96,7 +96,7 @@ export const artifactBlob = sqliteTable("artifact_blob", {
   size: integer("size").notNull(),
 });
 
-/** What an app keeps with `chagent.storage` (D-119). */
+/** What an app keeps with `chagent.storage` (D-122). */
 export const artifactDatum = sqliteTable(
   "artifact_datum",
   {
@@ -113,7 +113,7 @@ export const artifactDatum = sqliteTable(
   (t) => [primaryKey({ columns: [t.artifactId, t.owner, t.key] })],
 );
 
-/** A pin a human put on a design's board, sent to its agent (D-120). */
+/** A pin a human put on a design's board, sent to its agent (D-123). */
 export const artifactComment = sqliteTable(
   "artifact_comment",
   {

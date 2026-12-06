@@ -32,7 +32,7 @@ function managed(db: Database, id: string, userId: string) {
 }
 
 /**
- * Pins on a design's boards (D-120): each is kept, and said in the
+ * Pins on a design's boards (D-123): each is kept, and said in the
  * conversation the design was born in, which wakes its agent.
  */
 export function artifactCommentRoutes(db: Database, runs: RunService) {

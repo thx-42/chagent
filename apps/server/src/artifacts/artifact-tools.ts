@@ -42,7 +42,7 @@ type Answer = { text: string; failed: boolean; display?: string };
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
-/** What a private conversation's artifact is for: its human alone (D-118). */
+/** What a private conversation's artifact is for: its human alone (D-121). */
 function birthplace(
   db: Database,
   threadId: string,
@@ -168,7 +168,7 @@ const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
 
 const writing = ["create_artifact", "edit_artifact"];
 
-/** The four artifact tools; each call shows in the conversation (D-118). */
+/** The four artifact tools; each call shows in the conversation (D-121). */
 export function artifactTool(
   where: Where,
   name: string,

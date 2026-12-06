@@ -65,7 +65,7 @@ export function createApp({
     app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
     // Public: a webhook's bearer secret is its only credential.
     app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
-    // Public: a token, or the artifact's own visibility, decides (D-117).
+    // Public: a token, or the artifact's own visibility, decides (D-120).
     app.route("/", artifactFileRoutes(api.db, api.artifactKey, api.origin));
     app.route(
       "/",
