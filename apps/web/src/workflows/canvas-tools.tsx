@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { Glyph } from "./node-icon.tsx";
 
 export type CanvasTool = "select" | "comment" | "draw";
 
@@ -25,7 +26,7 @@ function ToolButton({
       title={label}
       onClick={onClick}
     >
-      <span aria-hidden="true">{glyph}</span>
+      <Glyph name={glyph} />
     </Button>
   );
 }
@@ -74,7 +75,7 @@ function GroupForm({
         aria-label={t("group.create")}
         title={t("group.create")}
       >
-        <span aria-hidden="true">✓</span>
+        <Glyph name="check" />
       </Button>
       <Button
         variant="ghost"
@@ -84,7 +85,7 @@ function GroupForm({
         title={t("group.cancel")}
         onClick={onCancel}
       >
-        <span aria-hidden="true">×</span>
+        <Glyph name="close" />
       </Button>
     </form>
   );
@@ -113,19 +114,19 @@ export function CanvasTools({
     <div className="flow-tools" role="toolbar" aria-label={t("tools.label")}>
       <ToolButton
         active={tool === "select"}
-        glyph="↖"
+        glyph="arrow_selector_tool"
         label={t("tools.select")}
         onClick={() => onToolChange("select")}
       />
       <ToolButton
         active={tool === "comment"}
-        glyph="✎"
+        glyph="sticky_note_2"
         label={t("tools.comment")}
         onClick={() => onToolChange("comment")}
       />
       <ToolButton
         active={tool === "draw"}
-        glyph="〰"
+        glyph="draw"
         label={t("tools.draw")}
         onClick={() => onToolChange("draw")}
       />
@@ -138,7 +139,7 @@ export function CanvasTools({
         title={t("tools.group")}
         onClick={() => setGroupOpen(true)}
       >
-        <span aria-hidden="true">▣</span>
+        <Glyph name="select_all" />
       </Button>
       {groupOpen ? (
         <GroupForm
@@ -158,7 +159,7 @@ export function CanvasTools({
         title={t("tools.add")}
         onClick={onToggleLibrary}
       >
-        <span aria-hidden="true">+</span>
+        <Glyph name="add_box" />
       </Button>
     </div>
   );

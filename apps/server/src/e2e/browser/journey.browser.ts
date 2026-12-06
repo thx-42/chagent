@@ -15,6 +15,7 @@ import * as rooms from "./rooms.steps.ts";
 import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
+import { addsABlockByRightClick } from "./workflow-editing.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
 /** Tranche 3 additions: commands, mentions, skills, generated interfaces. */
@@ -76,6 +77,8 @@ function proactiveSteps(world: () => World): void {
     proactive.acceptsAWorkflow(world()));
   test("slice 5, 1. launched by hand, each step in the runs", () =>
     proactive.launchesTheWorkflow(world()));
+  test("slice 9. right click adds a block, the if leads yes or no", () =>
+    addsABlockByRightClick(world()));
   test("slice 5, 7, 4. org chart, heartbeat, between agents, agenda", () =>
     proactive.organizesTheAgents(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>

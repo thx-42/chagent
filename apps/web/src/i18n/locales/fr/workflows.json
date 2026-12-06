@@ -62,8 +62,8 @@
     "noTools": "sans outils"
   },
   "branches": {
-    "yes": "oui",
-    "no": "non"
+    "yes": "Oui",
+    "no": "Non"
   },
   "comment": {
     "anonymous": "Commentaire",
@@ -86,10 +86,20 @@
     "comment": "Commentaire",
     "draw": "Dessiner",
     "group": "Grouper la sélection",
-    "add": "Ajouter un nœud"
+    "add": "Ajouter un bloc"
   },
   "library": {
-    "title": "Ajouter un nœud",
+    "title": "Ajouter un bloc",
+    "search": "Chercher un bloc…",
+    "none": "Aucun bloc ne correspond.",
+    "tip": "Astuce : clic droit sur le canevas pour ajouter un bloc à cet endroit, ou glissez-le depuis cette liste.",
+    "families": {
+      "trigger": "Démarrer quand…",
+      "ai": "Confier à l’IA",
+      "action": "Agir",
+      "logic": "Décider ou attendre",
+      "output": "Prévenir et envoyer"
+    },
     "hints": {
       "schedule": "Toutes les heures, chaque lundi à 8:00…",
       "mail": "Une boîte IMAP de ⚙ › Capteurs",
