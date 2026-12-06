@@ -5,6 +5,7 @@
     "handleTaken": "The handle \"{{handle}}\" is already taken. Choose another one.",
     "createFailed": "The agent could not be saved. Try again; if the problem persists, check the server log.",
     "createFailedCleanup": "The agent could not be saved and its file could not be deleted. Check the permissions of the data folder.",
+    "alreadyBorn": "This agent already has an identity: retire it from its page instead of cancelling its creation.",
     "profileProposalGone": "This proposal no longer exists or has already been applied. Ask for a new one.",
     "agentFile": {
       "missingHeader": "The YAML header is missing: the agent file must start with a \"---\" line. Add the header or regenerate the file.",

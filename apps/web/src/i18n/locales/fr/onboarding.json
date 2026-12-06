@@ -30,7 +30,13 @@
         "title": "Personnel",
         "text": "Te suit dans tous tes workspaces ; toi seul lui parles en privé. Il garde sa personnalité et sa mémoire, sans rien emporter de ce qu’il a lu dans un autre. Son ordinateur et ses outils restent ici."
       }
-    }
+    },
+    "steps": {
+      "model": "Choisis ce qui le fera penser.",
+      "talk": "Il choisit son nom, son visage et son rôle en discutant avec toi.",
+      "accept": "Tu valides, et il se met au travail."
+    },
+    "cancel": "Annuler"
   },
   "arrival": {
     "label": "Prochaines étapes",

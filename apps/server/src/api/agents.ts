@@ -95,6 +95,7 @@ async function listAgents(
         title: file.header.title ?? "",
         description: file.header.description,
         appearance: file.header.appearance,
+        ...(file.header.nascent && { nascent: true }),
         provider: file.header.provider,
         model: file.header.model,
         busy: members.get(row.id)?.busy ?? false,

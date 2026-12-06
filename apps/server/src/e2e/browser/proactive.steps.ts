@@ -149,6 +149,8 @@ export async function launchesTheWorkflow(world: World): Promise<void> {
 export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
+  // The home still sends on to its default room: a click before that is lost.
+  await page.waitForURL(/\/t\//);
   await page.getByRole("link", { name: "Organigramme", exact: true }).click();
   // Dragged onto oneself, then back out: the chart's lines follow.
   const card = page.getByRole("button", { name: "Pixel Agent", exact: true });

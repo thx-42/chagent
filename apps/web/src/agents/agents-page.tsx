@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useNewAgent } from "../birth/new-agent.tsx";
 import { useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { ModelLabel } from "../models/model-label.tsx";
@@ -103,17 +104,17 @@ function NewAgentLinks({
   workspaces: { id: string; name: string }[];
 }) {
   const { t } = useTranslation("agents");
+  const newAgent = useNewAgent();
   return workspaces.map((workspace) => (
-    <Link
+    <Button
       key={workspace.id}
-      to="/welcome/$workspaceId/agent"
-      params={{ workspaceId: workspace.id }}
-      className="inline-flex min-h-[var(--touch)] items-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
+      variant="secondary"
+      onClick={() => newAgent(workspace.id)}
     >
       {workspaces.length > 1
         ? t("list.newIn", { workspace: workspace.name })
         : t("list.new")}
-    </Link>
+    </Button>
   ));
 }
 

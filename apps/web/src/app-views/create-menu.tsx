@@ -1,6 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNewAgent } from "../birth/new-agent.tsx";
 import { ButtonMenu, type MenuEntry } from "./menu.tsx";
 import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
 
@@ -22,7 +22,7 @@ function PlusIcon() {
 export function CreateMenu({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const [request, setRequest] = useState<RoomDialogRequest>();
-  const navigate = useNavigate();
+  const newAgent = useNewAgent();
   const entries: MenuEntry[] = [
     {
       label: t("createMenu.room"),
@@ -30,11 +30,7 @@ export function CreateMenu({ workspaceId }: { workspaceId: string }) {
     },
     {
       label: t("createMenu.agent"),
-      onSelect: () =>
-        void navigate({
-          to: "/welcome/$workspaceId/agent",
-          params: { workspaceId },
-        }),
+      onSelect: () => newAgent(workspaceId),
     },
     {
       label: t("createMenu.category"),

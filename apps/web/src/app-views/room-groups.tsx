@@ -1,8 +1,8 @@
 import type { RoomCategory, Sidebar } from "@chagent/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNewAgent } from "../birth/new-agent.tsx";
 import { sideHeadingClass } from "../ui/woven.ts";
 import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
@@ -92,7 +92,7 @@ export function RoomGroups({
     room: (id) =>
       actions.change(() => moveRoom(id, { categoryId: null, beforeId: null })),
   });
-  const navigate = useNavigate();
+  const newAgent = useNewAgent();
   // A right click on the empty part of the list creates something.
   const blank: MenuEntry[] = [
     {
@@ -105,11 +105,7 @@ export function RoomGroups({
     },
     {
       label: t("createMenu.agent"),
-      onSelect: () =>
-        void navigate({
-          to: "/welcome/$workspaceId/agent",
-          params: { workspaceId },
-        }),
+      onSelect: () => newAgent(workspaceId),
     },
   ];
   return (

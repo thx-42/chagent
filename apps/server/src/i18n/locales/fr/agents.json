@@ -5,6 +5,7 @@
     "handleTaken": "Le handle « {{handle}} » est déjà utilisé. Choisissez-en un autre.",
     "createFailed": "L'agent n'a pas pu être enregistré. Réessayez ; si le problème persiste, consultez le journal du serveur.",
     "createFailedCleanup": "L'agent n'a pas pu être enregistré et son fichier n'a pas pu être supprimé. Vérifiez les droits du dossier de données.",
+    "alreadyBorn": "Cet agent a déjà une identité : retire-le depuis sa fiche au lieu d’annuler sa création.",
     "profileProposalGone": "Cette proposition n’existe plus ou a déjà été appliquée. Demandez-en une nouvelle.",
     "agentFile": {
       "missingHeader": "L'en-tête YAML est absent : le fichier d'agent doit commencer par une ligne « --- ». Ajoutez l'en-tête ou régénérez le fichier.",

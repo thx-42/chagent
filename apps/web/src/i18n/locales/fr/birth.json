@@ -4,5 +4,12 @@
   "preview": "Aperçu de l’agent",
   "proposedName": "{{name}} (proposé)",
   "backToChat": "Revenir à la discussion",
-  "fillMyself": "Remplir moi-même"
+  "fillMyself": "Remplir moi-même",
+  "discard": {
+    "ask": "Annuler la création",
+    "warning": "L’agent et cette conversation seront effacés.",
+    "confirm": "Effacer l’agent",
+    "keep": "Continuer la création",
+    "unfinished": "Sa création n’est pas terminée : réponds-lui, ou annule-la."
+  }
 }

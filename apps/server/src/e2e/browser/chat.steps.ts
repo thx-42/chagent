@@ -90,6 +90,12 @@ async function leavesNothingBehind(world: World): Promise<void> {
   );
 }
 
+/** A command typed next must land in the room, not in the thread being left. */
+async function backToRoom(page: Page): Promise<void> {
+  await room(page).click();
+  await page.getByRole("heading", { name: "# général" }).waitFor();
+}
+
 export async function keepsThreadsApart(world: World): Promise<void> {
   const { page, fake } = world;
   fake.queue({ chunks: ["Cap sur Kyoto."] });
@@ -120,13 +126,11 @@ export async function keepsThreadsApart(world: World): Promise<void> {
     .waitFor();
   await shot(page, "05-ter-thread");
 
-  await room(page).click();
+  await backToRoom(page);
   await write(page, "/new Courses de <samedi>");
   await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
 
-  await room(page).click();
-  // The command must be typed in the room, not in the thread being left.
-  await page.getByRole("heading", { name: "# général" }).waitFor();
+  await backToRoom(page);
   await leavesNothingBehind(world);
 
   await onMessage(page, "Prépare le Japon.", "Supprimer");

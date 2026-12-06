@@ -1354,3 +1354,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   de chat ou photo à gauche, nom, puis la coche.
 - Aucune dépendance de plus. Le menu n'est pas porté hors de son parent : il doit rester dans les
   boîtes de dialogue modales qui l'emploient.
+
+## D-116 · Annuler une naissance efface l'agent (2026-12-06, tranche 9)
+
+- `DELETE /api/agents/:id/birth` : tant que l'agent n'a pas d'identité (`nascent`), il disparaît avec
+  sa conversation privée, sa mémoire, son fichier et le salon ouvert pour lui si personne n'y a parlé.
+  Après la naissance, la route refuse (409) : un agent se retire et garde ses messages (D-085).
+- La création s'ouvre en pop-up sur grand écran et reste une page entière pour le tout premier agent
+  et sur téléphone. Nouvelle dépendance : `@radix-ui/react-dialog` (MIT, déjà présente via `cmdk`),
+  pour que menus et boîtes natives de la conversation s'empilent correctement par-dessus.

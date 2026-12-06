@@ -7,6 +7,7 @@ import {
   agentSearchSchema,
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
+import { NewAgentProvider } from "../birth/new-agent.tsx";
 import { DmProfile } from "../dms/dm-profile.tsx";
 import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
@@ -87,14 +88,16 @@ export function AppLayout() {
     if (pathname !== "/settings") rememberPage(href);
   }, [pathname, href]);
   return (
-    <DesktopFrame userId={me.data?.user.id}>
-      {/* The settings take the whole screen under the tabs, as in the mockup. */}
-      {pathname === "/settings" ? (
-        <Outlet />
-      ) : (
-        <LayoutShell pathname={pathname} />
-      )}
-    </DesktopFrame>
+    <NewAgentProvider>
+      <DesktopFrame userId={me.data?.user.id}>
+        {/* The settings take the whole screen under the tabs, as in the mockup. */}
+        {pathname === "/settings" ? (
+          <Outlet />
+        ) : (
+          <LayoutShell pathname={pathname} />
+        )}
+      </DesktopFrame>
+    </NewAgentProvider>
   );
 }
 
