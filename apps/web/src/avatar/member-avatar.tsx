@@ -7,7 +7,9 @@ export function MemberAvatar({
   size,
   writing = false,
 }: {
-  member: SidebarMember | undefined;
+  member:
+    | Pick<SidebarMember, "handle" | "kind" | "appearance" | "avatarUrl">
+    | undefined;
   size: number;
   writing?: boolean;
 }) {

@@ -2,6 +2,7 @@ import type { Sidebar, SidebarRoom } from "@chagent/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentSelect } from "../picker/agent-select.tsx";
 import {
   type Access,
   AccessFields,
@@ -16,7 +17,6 @@ import {
   type Target,
   useSidebarMutation,
 } from "./room-api.ts";
-import { SelectField } from "./room-fields.tsx";
 
 type Props = { workspaceId: string; target: Target; onClose: () => void };
 
@@ -90,11 +90,12 @@ export function EditRoomDialog({
         rows={3}
         className={`${fieldClass} py-2`}
       />
-      <SelectField
+      <AgentSelect
         label={t("editRoom.agent")}
         value={agent}
         onChange={setAgent}
-        options={agents.map((m) => ({ value: m.id, label: m.displayName }))}
+        options={agents}
+        placeholder={t("editRoom.agent")}
       />
       <AccessFields members={members} access={access} onChange={setAccess} />
     </FormDialog>

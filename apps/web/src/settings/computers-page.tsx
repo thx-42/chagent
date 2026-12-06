@@ -12,6 +12,7 @@ import {
 } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { pickableAgent } from "../picker/pickable.ts";
 import { Button } from "../ui/button.tsx";
 import {
   type ComputerActions,
@@ -152,9 +153,9 @@ function WorkspaceComputers({
         <ComputersList
           computers={data.computers}
           waiting={data.waiting}
-          agents={(agents.data?.agents ?? []).filter(
-            (agent) => agent.workspaceId === workspaceId,
-          )}
+          agents={(agents.data?.agents ?? [])
+            .filter((agent) => agent.workspaceId === workspaceId)
+            .map((agent) => pickableAgent(agent, agent.id))}
           agentName={(id) => names.get(id)}
           actions={actions}
         />

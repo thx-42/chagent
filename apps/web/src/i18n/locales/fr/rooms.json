@@ -4,7 +4,8 @@
     "kind": {
       "agent": "agent",
       "human": "humain"
-    }
+    },
+    "who": "Qui est dans le salon"
   },
   "badge": {
     "agent": "AGENT",

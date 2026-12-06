@@ -1,6 +1,8 @@
 import type { WorkspaceComputer } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentChecks } from "../picker/agent-checks.tsx";
+import type { Pickable } from "../picker/pickable.ts";
 import { Button } from "../ui/button.tsx";
 
 export type ComputerActions = {
@@ -15,7 +17,7 @@ export type ComputerActions = {
   ) => void;
 };
 
-export type ComputerAgent = { id: string; name: string };
+export type ComputerAgent = Pickable;
 
 /** Who may use this computer: what is ticked is all there is to know. */
 function AllowedAgents({
@@ -31,31 +33,21 @@ function AllowedAgents({
 }) {
   const { t } = useTranslation("computer");
   return (
-    <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="sr-only">
-        {t("computers.allowedLegend", { name: label })}
-      </legend>
+    <div className="flex flex-col gap-1">
       <span aria-hidden="true" className="text-xs font-semibold text-muted">
         {t("computers.allowed")}
       </span>
-      {agents.map((agent) => (
-        <label
-          key={agent.id}
-          className="flex cursor-pointer items-center gap-1 rounded-sm border border-line px-2 py-1 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
-        >
-          <input
-            type="checkbox"
-            className="accent-accent"
-            checked={computer.agentIds.includes(agent.id)}
-            onChange={(event) => onAllow(agent.id, event.target.checked)}
-          />
-          {agent.name}
-        </label>
-      ))}
+      <AgentChecks
+        legend={t("computers.allowedLegend", { name: label })}
+        hideLegend
+        options={agents}
+        picked={computer.agentIds}
+        onToggle={onAllow}
+      />
       {computer.agentIds.length === 0 ? (
         <span className="text-xs text-warn">{t("computers.nobody")}</span>
       ) : null}
-    </fieldset>
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 import type { SidebarMember, Upload } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { useSkillList } from "../library/skill-queries.ts";
 import {
@@ -18,7 +19,14 @@ export type SuggestSource = {
   files: readonly Upload[];
 };
 
-type Item = { key: string; token: string; hint: string; pick?: Pick };
+type Item = {
+  key: string;
+  token: string;
+  hint: string;
+  pick?: Pick;
+  /** The member named, shown with their face. */
+  member?: SidebarMember;
+};
 
 const limit = 8;
 
@@ -55,6 +63,7 @@ function itemsFor(
           key: m.id,
           token,
           hint,
+          member: m,
           pick: { kind: "member", id: m.id, token },
         };
       });
@@ -158,12 +167,13 @@ function MentionList({
           key={item.key}
           role="option"
           aria-selected={index === active}
-          className="flex min-h-[var(--touch)] cursor-pointer items-baseline gap-3 px-3 py-2 aria-selected:bg-sunken"
+          className="flex min-h-[var(--touch)] cursor-pointer items-center gap-3 px-3 py-2 aria-selected:bg-sunken"
           onMouseDown={(event) => {
             event.preventDefault();
             onChoose(item);
           }}
         >
+          {item.member ? <MemberAvatar member={item.member} size={24} /> : null}
           <span className="font-mono text-sm text-ink">{item.token}</span>
           <span className="truncate text-xs text-muted">{item.hint}</span>
         </div>

@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
+import { AgentChecks } from "../picker/agent-checks.tsx";
 
 type Access = { allAgents: boolean; agentIds: string[] };
 
@@ -29,18 +30,15 @@ export function AgentsPicker(props: {
         />
         {t("form.allAgents")}
       </label>
-      {value.allAgents
-        ? null
-        : agents.map((agent) => (
-            <label key={agent.id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={value.agentIds.includes(agent.id)}
-                onChange={(event) => toggle(agent.id, event.target.checked)}
-              />
-              {agent.displayName}
-            </label>
-          ))}
+      {value.allAgents ? null : (
+        <AgentChecks
+          legend={t("form.agents")}
+          hideLegend
+          options={agents}
+          picked={value.agentIds}
+          onToggle={toggle}
+        />
+      )}
       <small className="text-xs text-muted">{t("form.agentsHint")}</small>
     </fieldset>
   );

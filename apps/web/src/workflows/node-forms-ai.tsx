@@ -1,12 +1,11 @@
 import type { JSX } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { HandleSelect } from "../picker/handle-select.tsx";
 import {
   type ConfigOf,
   Hint,
-  handleChoices,
   type RegisterFocus,
-  SelectField,
   SwitchField,
   TextAreaField,
   TextField,
@@ -26,10 +25,12 @@ export function AgentForm({
   const { t } = useTranslation("workflows");
   return (
     <>
-      <SelectField
+      <HandleSelect
         label={t("forms.agent.agent")}
         value={config.agent}
-        options={handleChoices(agents, config.agent, t("forms.choose"))}
+        handles={agents}
+        kind="agent"
+        placeholder={t("forms.choose")}
         onChange={(agent) => onChange({ ...config, agent })}
       />
       <TextAreaField
@@ -90,10 +91,12 @@ export function QuarantineForm({
 
   return (
     <>
-      <SelectField
+      <HandleSelect
         label={t("forms.quarantine.agent")}
         value={config.agent}
-        options={handleChoices(agents, config.agent, t("forms.choose"))}
+        handles={agents}
+        kind="agent"
+        placeholder={t("forms.choose")}
         onChange={(agent) => onChange({ ...config, agent })}
       />
       <TextField

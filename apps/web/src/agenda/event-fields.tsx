@@ -2,6 +2,7 @@ import { eventRepeatSchema, type SidebarMember } from "@chagent/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
+import { AgentSelect } from "../picker/agent-select.tsx";
 import { type EventDraft, withStart } from "./event-draft.ts";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -67,22 +68,13 @@ function Who({ draft, agents, onChange }: Props) {
           ))}
         </select>
       </Field>
-      <Field label={t("agenda.event.agent")}>
-        <select
-          className={fieldClass}
-          value={draft.agentMemberId}
-          onChange={(event) =>
-            onChange({ ...draft, agentMemberId: event.target.value })
-          }
-        >
-          <option value="">{t("agenda.event.pickAgent")}</option>
-          {agents.map((agent) => (
-            <option key={agent.id} value={agent.id}>
-              {agent.displayName}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <AgentSelect
+        label={t("agenda.event.agent")}
+        value={draft.agentMemberId}
+        options={agents}
+        placeholder={t("agenda.event.pickAgent")}
+        onChange={(agentMemberId) => onChange({ ...draft, agentMemberId })}
+      />
     </div>
   );
 }

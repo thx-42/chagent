@@ -27,7 +27,12 @@ function Identity({ agent }: { agent: AgentSummary }) {
           size={80}
         />
       </WithStatus>
-      <h2 className="text-lg font-bold">{agent.name}</h2>
+      <h2 className="flex items-center gap-1.5 text-lg font-bold">
+        {agent.name}
+        <Badge variant="agent" size="tag">
+          {t("space.agent")}
+        </Badge>
+      </h2>
       <p className="font-mono text-xs text-muted">@{agent.handle}</p>
       {agent.personal ? <Badge>{t("space.personal")}</Badge> : null}
       {status === undefined ? null : <p className="text-sm">{label(status)}</p>}

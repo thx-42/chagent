@@ -125,6 +125,8 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
 
   await room(page).click();
+  // The command must be typed in the room, not in the thread being left.
+  await page.getByRole("heading", { name: "# général" }).waitFor();
   await leavesNothingBehind(world);
 
   await onMessage(page, "Prépare le Japon.", "Supprimer");

@@ -67,10 +67,12 @@ function Identity({ member, status, workspaceName }: ContentProps) {
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
       <h2 className="flex items-center gap-2 text-xl font-semibold">
         {member.displayName}
-        <Badge variant={isAgent ? "agent" : "human"}>
+        <Badge variant={isAgent ? "agent" : "human"} size="tag">
           {isAgent ? t("badge.agent") : t("badge.human")}
         </Badge>
-        {member.personal ? <Badge>{t("badge.personal")}</Badge> : null}
+        {member.personal ? (
+          <Badge size="tag">{t("badge.personal")}</Badge>
+        ) : null}
       </h2>
       {member.title ? (
         <p className="text-sm font-medium text-accent">{member.title}</p>

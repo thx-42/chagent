@@ -48,7 +48,9 @@ export function Byline({
         {member?.displayName ?? t("messageFrame.unknownMember")}
       </strong>
       {agent ? (
-        <Badge variant="agent">{t("messageFrame.agentBadge")}</Badge>
+        <Badge variant="agent" size="tag" className="-ml-0.5">
+          {t("messageFrame.agentBadge")}
+        </Badge>
       ) : null}
       {run === undefined ? null : (
         <span className="text-xs text-muted" title={runTitle(run)}>

@@ -5,6 +5,7 @@ import type {
 } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentSelect } from "../picker/agent-select.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
@@ -12,7 +13,7 @@ import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
 const field =
   "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-2 text-sm";
 
-function HandleSelect(props: {
+function MemberSelect(props: {
   label: string;
   value: string | null;
   options: readonly SidebarMember[];
@@ -20,21 +21,17 @@ function HandleSelect(props: {
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {props.label}
-      <select
-        className={field}
-        value={props.value ?? ""}
-        onChange={(event) => props.onChange(event.target.value || null)}
-      >
-        <option value="">{t("org.nobody")}</option>
-        {props.options.map((member) => (
-          <option key={member.id} value={member.handle}>
-            {member.displayName} (@{member.handle})
-          </option>
-        ))}
-      </select>
-    </label>
+    <AgentSelect
+      label={props.label}
+      value={props.value ?? ""}
+      options={props.options.map((member) => ({
+        ...member,
+        id: member.handle,
+      }))}
+      placeholder={t("org.nobody")}
+      clearable
+      onChange={(value) => props.onChange(value || null)}
+    />
   );
 }
 
@@ -190,13 +187,13 @@ export function AgentPanel({
     <aside className="flex w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-4">
       <h2 className="text-lg font-semibold">{member.displayName}</h2>
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <HandleSelect
+        <MemberSelect
           label={t("org.reportsTo")}
           value={draft.reportsTo}
           options={others}
           onChange={(reportsTo) => setDraft({ ...draft, reportsTo })}
         />
-        <HandleSelect
+        <MemberSelect
           label={t("org.directLine")}
           value={draft.directLine}
           options={humans}

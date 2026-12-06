@@ -1347,3 +1347,10 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   touche à la mission de l'agent, `shared` seulement pour un fait dont les autres ont besoin.
 - Dans la conversation privée d'un agent personnel, une demande `shared` est gardée en `own` au
   lieu d'échouer : l'humain n'a pas à voir ces allers-retours.
+
+## D-115 · Un seul sélecteur de membres, sur le menu Radix déjà présent (2026-12-06, tranche 9)
+
+- `picker/` : `AgentSelect` (un seul, menu à choix unique) et `AgentChecks` (tuiles à cocher). Tête
+  de chat ou photo à gauche, nom, puis la coche.
+- Aucune dépendance de plus. Le menu n'est pas porté hors de son parent : il doit rester dans les
+  boîtes de dialogue modales qui l'emploient.

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../../avatar/cat-avatar.tsx";
-import { cn } from "../../lib/cn.ts";
+import { AgentChecks } from "../../picker/agent-checks.tsx";
+import { pickableAgent } from "../../picker/pickable.ts";
 import type { AccessAgent } from "./access-grants.ts";
 
 type Props = {
@@ -21,38 +21,21 @@ export function AgentChips(props: Props) {
   const blocked = agents.some((agent) => local && !agent.computer);
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap gap-2">
-        {agents.map((agent) => {
-          const on = given(agent);
-          const impossible = local && !agent.computer && !on;
-          return (
-            <label
-              key={agent.memberId}
-              className={cn(
-                "flex min-h-[var(--touch)] items-center gap-2 rounded-full border px-3 text-sm",
-                on ? "border-accent bg-accent-soft" : "border-line",
-                impossible && "opacity-50",
-              )}
-            >
-              <input
-                type="checkbox"
-                checked={on}
-                disabled={disabled || impossible}
-                aria-label={t("access.give", { agent: agent.name, server })}
-                onChange={() => onToggle(agent)}
-              />
-              <CatAvatar
-                seed={agent.handle}
-                kind="agent"
-                appearance={agent.appearance}
-                size={20}
-                still
-              />
-              {agent.name}
-            </label>
-          );
-        })}
-      </div>
+      <AgentChecks
+        legend={server}
+        hideLegend
+        options={agents.map((agent) => ({
+          ...pickableAgent(agent, agent.memberId),
+          disabled: local && !agent.computer && !given(agent),
+        }))}
+        picked={agents.filter(given).map((agent) => agent.memberId)}
+        disabled={disabled === true}
+        boxLabel={(one) => t("access.give", { agent: one.displayName, server })}
+        onToggle={(id) => {
+          const agent = agents.find((entry) => entry.memberId === id);
+          if (agent) onToggle(agent);
+        }}
+      />
       {blocked ? (
         <p className="text-xs text-muted">{t("access.needsComputer")}</p>
       ) : null}

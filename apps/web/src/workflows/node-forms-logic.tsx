@@ -1,9 +1,9 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { HandleSelect } from "../picker/handle-select.tsx";
 import {
   type Choice,
   type ConfigOf,
-  handleChoices,
   NumberField,
   type RegisterFocus,
   SelectField,
@@ -78,10 +78,12 @@ export function IfForm({
         </>
       ) : (
         <>
-          <SelectField
+          <HandleSelect
             label={t("forms.if.agent")}
             value={config.agent}
-            options={handleChoices(agents, config.agent, t("forms.choose"))}
+            handles={agents}
+            kind="agent"
+            placeholder={t("forms.choose")}
             onChange={(agent) => onChange({ ...config, agent })}
           />
           <TextField

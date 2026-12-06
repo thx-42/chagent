@@ -37,14 +37,18 @@ function RowButton({
         <MemberAvatar member={member} size={32} />
       </WithStatus>
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-sm">{member.displayName}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm">{member.displayName}</span>
+          {member.kind === "agent" ? (
+            <Badge variant="agent" size="tag">
+              {t("badge.agent")}
+            </Badge>
+          ) : null}
+        </span>
         {status === undefined ? null : (
           <span className="truncate text-xs text-muted">{label(status)}</span>
         )}
       </span>
-      {member.kind === "agent" ? (
-        <Badge variant="agent">{t("badge.agent")}</Badge>
-      ) : null}
     </button>
   );
 }

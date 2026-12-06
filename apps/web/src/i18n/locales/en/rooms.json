@@ -4,7 +4,8 @@
     "kind": {
       "agent": "agent",
       "human": "human"
-    }
+    },
+    "who": "Who is in the room"
   },
   "badge": {
     "agent": "AGENT",

@@ -205,20 +205,6 @@ export function Hint({ children }: { children: string }): JSX.Element {
   return <small className="text-xs text-muted">{children}</small>;
 }
 
-/** A handle select, keeping the current value even when it is no longer listed. */
-export function handleChoices(
-  values: readonly string[],
-  current: string,
-  placeholder: string,
-): Choice[] {
-  const all = new Set(values);
-  if (current !== "") all.add(current);
-  return [
-    { value: "", label: placeholder },
-    ...[...all].map((value) => ({ value, label: value })),
-  ];
-}
-
 /** A room select, keeping the current room even when it is no longer listed. */
 export function roomChoices(
   rooms: readonly RoomOption[],

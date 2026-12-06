@@ -22,6 +22,7 @@
     "screen": "View its screen",
     "settings": "Agent settings",
     "personal": "Personal",
-    "everywhere": "All of yours"
+    "everywhere": "All of yours",
+    "agent": "Agent"
   }
 }

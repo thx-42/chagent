@@ -1,6 +1,7 @@
-import type { WorkspaceComputer } from "@chagent/shared";
+import { agentAppearanceSchema, type WorkspaceComputer } from "@chagent/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
+import { pickableAgent } from "../picker/pickable.ts";
 import { ComputersList } from "./computers-page.tsx";
 
 const computer = (
@@ -57,10 +58,19 @@ test("says which agents may use each computer", () => {
     <ComputersList
       computers={[computer({ agentIds: ["a2"] })]}
       waiting={[]}
-      agents={[
-        { id: "a1", name: "Boby" },
-        { id: "a2", name: "Eva" },
-      ]}
+      agents={[...names].map(([id, name]) =>
+        pickableAgent(
+          {
+            name,
+            handle: id,
+            appearance: agentAppearanceSchema.parse({
+              hue: 1,
+              pattern: "solid",
+            }),
+          },
+          id,
+        ),
+      )}
       agentName={(id) => names.get(id)}
       actions={actions}
     />,

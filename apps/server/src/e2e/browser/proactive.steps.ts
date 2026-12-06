@@ -194,7 +194,8 @@ async function writesAnEvent(world: World): Promise<void> {
   await dialog.getByLabel("Titre").fill("Revue des voyages");
   await dialog.getByLabel("Description").fill("Fais le point sur la Corée.");
   await dialog.getByLabel("Récurrence").selectOption("weekly");
-  await dialog.getByLabel("Agent concerné").selectOption({ label: "Pixel" });
+  await dialog.getByRole("button", { name: /^Agent concerné/ }).click();
+  await page.getByRole("menuitemradio", { name: /^Pixel/ }).click();
   await shot(page, "56-event-form");
   await dialog.getByRole("button", { name: "Créer" }).click();
   await page.getByRole("button", { name: /Revue des voyages/ }).waitFor();
