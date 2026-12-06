@@ -28,6 +28,8 @@
     "avatarAlt": "{{name}}’s avatar",
     "choosePhoto": "Choose a photo",
     "removePhoto": "Remove photo",
+    "chooseBanner": "Change banner",
+    "removeBanner": "Remove banner",
     "hints": {
       "unchanged": "Your handle for @mentions.",
       "invalid": "Lowercase letters, digits or underscores, starting with a letter (2 to 32).",
@@ -56,7 +58,8 @@
     "providers": "Providers",
     "computers": "Computers",
     "mcp": "MCP",
-    "sensors": "Sensors"
+    "sensors": "Sensors",
+    "messages": "Messages"
   },
   "groups": {
     "account": "My account",
@@ -282,5 +285,12 @@
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
     "hookOnce": "Copy it now: the secret will not be shown again."
+  },
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "While an agent works, it reads your new messages",
+    "now": "At its next step",
+    "later": "When its task is done",
+    "deliveryHint": "A waiting message has a button on its right to have it read right away."
   }
 }

@@ -1489,3 +1489,35 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   ressources non chargées et refus de CSP (10 au plus par page). Le panneau les affiche ; le
   bouton « Demander à l'agent de corriger » appelle `POST /api/artifacts/:id/problems`, qui poste
   dans le fil d'origine un message qui mentionne l'agent auteur et le réveille.
+
+## D-126 · Écrire à un agent qui travaille : il le lit après sa tâche, ou tout de suite (2026-12-06, tranche 9)
+
+- Demandé par Teo : un message envoyé pendant qu'un agent travaille est lu **à la fin de sa
+  tâche** par défaut ; le défaut se change dans Paramètres › Messages (« à sa prochaine
+  étape »). Rien à choisir avant l'envoi : un message en attente porte à sa droite un bouton
+  « Envoyer maintenant » pour son auteur (`POST /api/messages/:id/now`). Pas de délai pour
+  reprendre un message (essayé puis retiré à la demande de Teo).
+- Le message est enregistré tout de suite (`message.during_run_id`, `delivery`) ; le run en
+  cours ne le voit pas dans l'historique. « Maintenant » : notre boucle l'ajoute en message
+  utilisateur après les derniers résultats d'outils ; pour les abonnements (Claude, Codex),
+  dont nous ne tenons pas la boucle, il est joint au résultat du prochain de nos outils qu'ils
+  appellent. À la fin du run (ou quand il attend un humain), ce qu'il n'a pas lu est libéré
+  (`delivered_at`) et **l'agent au travail** y répond ensuite ; seuls les autres agents
+  nommés se mettent dans la file dès l'envoi (D-048). Ainsi un message passé à « maintenant »
+  et lu pendant le run n'appelle pas une seconde réponse. Limite : un abonnement qui finit sans
+  appeler d'outil ne le lit qu'au tour suivant, et peut le relire une fois dans sa session.
+- Préférence gardée dans le `localStorage`, comme le thème.
+
+## D-127 · Répondre à un message, comme sur Discord (2026-12-06, tranche 9)
+
+- Clic droit › « Répondre » : barre « Réponse à X » au-dessus du champ (× ou Échap), citation
+  cliquable au-dessus du message envoyé. `message.reply_to_id`, vérifié dans le même fil.
+- Répondre à un message d'agent le réveille, comme une mention ; l'agent lit
+  « (en réponse à @x : « début du message ») » devant le message.
+
+## D-128 · Bannières de profil (2026-12-06, tranche 9)
+
+- Une image large au-dessus de la carte de profil, pour les humains et les agents ; sans image,
+  une bande de la couleur du chat. Rangée avec les avatars (`<data>/avatars`, mêmes contrôles
+  de type), 1 Mo au plus, sans recadrage. Celle d'un agent se change par qui peut modifier
+  l'agent (`loadAgentForUser`).

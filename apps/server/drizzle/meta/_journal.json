@@ -288,6 +288,13 @@
       "when": 1796555835751,
       "tag": "0040_artifacts",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1796563603753,
+      "tag": "0041_messages_banners",
+      "breakpoints": true
     }
   ]
 }

@@ -163,6 +163,7 @@ test("lists every agent of the user and reads one back", async () => {
       title: "",
       description: "Assistant généraliste",
       appearance,
+      bannerUrl: null,
       provider: "openrouter",
       model: "deepseek-v4.1-flash",
       busy: false,

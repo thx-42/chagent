@@ -73,17 +73,25 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
   const bodyMd =
     written || files.attached.map((file) => `#${file.name}`).join(" ");
 
+  function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
+    setText(draft.text);
+    setTicked(draft.ticked);
+    setPicks(draft.picks);
+  }
+
+  /** The field empties at once; a refused message comes back. */
   async function submit(): Promise<void> {
     if (bodyMd.length === 0 || sending || files.uploading > 0) return;
+    const kept = { text, ticked, picks, attached: files.attached };
     setSending(true);
     setError(undefined);
+    fill({ text: "", ticked: [], picks: [] });
+    files.setAttached([]);
     try {
       await onSend(bodyMd, mentionsOf(text, picks, files.attached));
-      setText("");
-      setTicked([]);
-      setPicks([]);
-      files.setAttached([]);
     } catch (failure) {
+      fill(kept);
+      files.setAttached(kept.attached);
       setError(errorMessage(failure));
     } finally {
       setSending(false);

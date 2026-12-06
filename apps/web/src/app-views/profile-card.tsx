@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
@@ -202,11 +203,6 @@ export function ProfileCard({
   const workspaceName = me.data?.workspaces.find(
     (workspace) => workspace.id === agent?.workspaceId,
   )?.name;
-  const hue = member.appearance?.hue;
-  const bannerStyle =
-    member.kind === "agent" && hue !== undefined
-      ? { backgroundColor: `hsl(${hue} 70% 86%)` }
-      : undefined;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -227,36 +223,34 @@ export function ProfileCard({
           onClose={() => setScreen(false)}
         />
       ) : null}
-      <>
-        <div
-          aria-hidden="true"
-          className="h-20 rounded-t-md border-b border-line bg-accent-soft max-md:rounded-none"
-          style={bannerStyle}
-        />
-        <ProfileContent
-          member={member}
-          status={status}
-          agent={agent}
-          workspaceName={workspaceName}
-          canSendDm={
-            member.kind === "agent" &&
-            agentId !== undefined &&
-            workspaceId !== undefined &&
-            !member.theirs
-          }
-          pending={pending}
-          error={error}
-          onSendDm={() => {
-            if (agentId !== undefined) void sendDm(agentId);
-          }}
-          onScreen={
-            computer?.enabled === true && !member.away
-              ? () => setScreen(true)
-              : undefined
-          }
-          onClose={onClose}
-        />
-      </>
+      <ProfileBanner
+        url={member.bannerUrl ?? null}
+        hue={member.appearance?.hue}
+        className="max-md:rounded-none"
+      />
+      <ProfileContent
+        member={member}
+        status={status}
+        agent={agent}
+        workspaceName={workspaceName}
+        canSendDm={
+          member.kind === "agent" &&
+          agentId !== undefined &&
+          workspaceId !== undefined &&
+          !member.theirs
+        }
+        pending={pending}
+        error={error}
+        onSendDm={() => {
+          if (agentId !== undefined) void sendDm(agentId);
+        }}
+        onScreen={
+          computer?.enabled === true && !member.away
+            ? () => setScreen(true)
+            : undefined
+        }
+        onClose={onClose}
+      />
     </dialog>
   );
 }

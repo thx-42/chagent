@@ -63,7 +63,8 @@
     "menuLabel": "Message actions",
     "deleteTitle": "Delete this message?",
     "deleteConfirm": "Delete",
-    "deleteBody": "It is permanently erased. Threads opened from this message remain."
+    "deleteBody": "It is permanently erased. Threads opened from this message remain.",
+    "reply": "Reply"
   },
   "activity": {
     "unknownAgent": "An agent",
@@ -251,5 +252,18 @@
     "someone": "someone",
     "close": "Close",
     "previewTitle": "Preview of “{{name}}”"
+  },
+  "reply": {
+    "to": "Replying to {{name}}",
+    "cancel": "Stop replying",
+    "cancelTitle": "Stop replying (Esc)",
+    "jump": "Go to {{name}}’s message",
+    "gone": "Original message deleted"
+  },
+  "pending": {
+    "now": "Not read yet: it will read it at its next step.",
+    "later": "Waiting: it will read it when its task is done.",
+    "sendNow": "Send now",
+    "sendNowTitle": "It will read it at its next step"
   }
 }

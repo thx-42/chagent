@@ -28,6 +28,8 @@
     "avatarAlt": "Avatar de {{name}}",
     "choosePhoto": "Choisir une photo",
     "removePhoto": "Retirer la photo",
+    "chooseBanner": "Changer la bannière",
+    "removeBanner": "Retirer la bannière",
     "hints": {
       "unchanged": "Ton identifiant pour les @mentions.",
       "invalid": "Minuscules, chiffres ou tirets bas, commence par une lettre (2 à 32).",
@@ -56,7 +58,8 @@
     "providers": "Fournisseurs",
     "computers": "Ordinateurs",
     "mcp": "MCP",
-    "sensors": "Capteurs"
+    "sensors": "Capteurs",
+    "messages": "Messages"
   },
   "groups": {
     "account": "Mon compte",
@@ -283,5 +286,12 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
+  },
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
+    "now": "À sa prochaine étape",
+    "later": "À la fin de sa tâche",
+    "deliveryHint": "Un message en attente a un bouton à sa droite pour qu’il le lise tout de suite."
   }
 }

@@ -14,6 +14,8 @@ export const user = sqliteTable("user", {
     .notNull()
     .default(false),
   image: text("avatar_path"),
+  /** Wide image above the profile card, as on Discord. */
+  banner: text("banner_path"),
   handle: text("handle").notNull().unique(),
   appearance: text("appearance_json", { mode: "json" }).$type<unknown>(),
   description: text("description"),

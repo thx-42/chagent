@@ -1,12 +1,11 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
-import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
-import { FilesContext } from "./attachments.tsx";
 import { Composer } from "./composer.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import {
@@ -16,7 +15,6 @@ import {
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
 import { MentionsProvider } from "./mentions.tsx";
-import { MessageActionsContext } from "./message-actions.tsx";
 import {
   type CardActions,
   MessageList,
@@ -24,6 +22,8 @@ import {
 } from "./message-list.tsx";
 import { asking, openChoices, openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
+import { useReplying } from "./reply.tsx";
+import { ThreadContexts } from "./thread-contexts.tsx";
 import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
 import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
 import { useThread } from "./use-thread.ts";
@@ -60,7 +60,9 @@ function ComposerArea({
   threadId,
   onNewThread,
   onTemporary,
+  replying,
 }: {
+  replying: ReturnType<typeof useReplying>;
   onTemporary: (() => Promise<void>) | undefined;
   onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
   state: ThreadState;
@@ -126,6 +128,7 @@ function ComposerArea({
           )
         }
         onSend={thread.post}
+        {...replying}
         onAttach={onAttach}
         suggest={suggest}
         onCommand={setInsight}
@@ -232,14 +235,11 @@ function ConversationBody({
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
   const files = useWorkspaceFiles(workspaceId).data;
-  const filesById = useMemo(
-    () => new Map((files ?? []).map((file) => [file.id, file])),
-    [files],
-  );
   const state = thread.state;
   const opening = useOpening(workspaceId, threadId);
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
+  const replying = useReplying(members);
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header className="flex flex-none items-center gap-2 border-b border-line px-4 py-3">
@@ -259,24 +259,24 @@ function ConversationBody({
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <div ref={contentRef}>
-          <FilesContext.Provider value={filesById}>
-            <MessageActionsContext.Provider
-              value={
-                skippable && !temporary && state !== undefined
-                  ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
-                  : undefined
-              }
-            >
-              <ThreadBody
-                state={state}
-                error={thread.error}
-                members={members}
-                onRetry={(runId) => runAction(() => thread.retry(runId))}
-                onRefetch={() => void thread.refetch()}
-                cards={{ onApplied, workspaceId }}
-              />
-            </MessageActionsContext.Provider>
-          </FilesContext.Provider>
+          <ThreadContexts
+            files={files}
+            state={state}
+            workspaceId={workspaceId}
+            threadId={threadId}
+            members={members}
+            menus={{ actions: skippable && !temporary, reply: skippable }}
+            onReply={replying.onReply}
+          >
+            <ThreadBody
+              state={state}
+              error={thread.error}
+              members={members}
+              onRetry={(runId) => runAction(() => thread.retry(runId))}
+              onRefetch={() => void thread.refetch()}
+              cards={{ onApplied, workspaceId }}
+            />
+          </ThreadContexts>
         </div>
       </section>
       {actionError === undefined ? null : (
@@ -295,6 +295,7 @@ function ConversationBody({
           onAttach={skippable && !temporary ? upload : undefined}
           suggest={{ workspaceId, members: present, files: files ?? [] }}
           threadId={threadId}
+          replying={replying}
           {...(skippable ? opening : noOpening)}
         />
       )}

@@ -13,6 +13,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";
+import type { SendOptions } from "./send-flow.tsx";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
@@ -127,9 +128,13 @@ export function useThread(workspaceId: string, threadId: string) {
   );
   useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 
-  async function post(bodyMd: string, mentions?: Mentions): Promise<void> {
+  async function post(
+    bodyMd: string,
+    mentions?: Mentions,
+    options: SendOptions = {},
+  ): Promise<void> {
     await api(`/api/threads/${encoded(threadId)}/messages`, messageSchema, {
-      body: { bodyMd, ...(mentions && { mentions }) },
+      body: { bodyMd, ...(mentions && { mentions }), ...options },
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }

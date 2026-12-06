@@ -124,7 +124,7 @@ export async function acceptsAWorkflow(world: World): Promise<void> {
   await preview.getByText("Collecte").waitFor();
   await shot(page, "50-workflow-preview");
   await preview.getByRole("button", { name: "Accepter", exact: true }).click();
-  await sees(page, "Accepté : le workflow est actif.");
+  await sees(page, /le workflow est actif\./);
 }
 
 /** Tranche 5, 1: launched by hand from the Workflows page; the run shows each step. */

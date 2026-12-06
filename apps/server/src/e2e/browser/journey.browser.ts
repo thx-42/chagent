@@ -125,6 +125,8 @@ describe("slice 1 in a real browser", () => {
   test("8. Markdown answer", () => chat.streamsMarkdown(world));
   test("8. stopping an answer", () => chat.stopsAnAnswer(world));
   test("9. reload during an answer", () => chat.survivesAReload(world));
+  test("9 bis. writing while it works, then replying", () =>
+    chat.writesWhileWorkingAndReplies(world));
   test("10. second thread, separate context", () =>
     chat.keepsThreadsApart(world));
   test("10 bis. Agents space and private threads", () =>

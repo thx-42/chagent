@@ -78,8 +78,14 @@ export function MessageFrame({
   writing = false,
   tight = false,
   title,
+  above,
+  anchor,
   children,
 }: {
+  /** Over the whole message: the one it answers, as on Discord. */
+  above?: ReactNode;
+  /** Its id in the page, so a reply can lead to it. */
+  anchor?: string | undefined;
   member: SidebarMember | undefined;
   run?: Run | undefined;
   at?: string | undefined;
@@ -90,9 +96,10 @@ export function MessageFrame({
   title?: string | undefined;
   children: ReactNode;
 }) {
-  if (continued) {
+  if (continued && above === undefined) {
     return (
       <article
+        id={anchor}
         className={cn(
           "group relative ml-11 min-w-0 pr-12 md:pr-8",
           tight ? "-mt-4" : "-mt-2",
@@ -105,9 +112,11 @@ export function MessageFrame({
   }
   return (
     <article
-      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-3 pr-12 md:pr-8"
+      id={anchor}
+      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pr-12 md:pr-8"
       title={title}
     >
+      {above === undefined ? null : <div className="col-span-2">{above}</div>}
       <MemberAvatar member={member} size={32} writing={writing} />
       <div className="min-w-0">
         <Byline member={member} run={run} at={at} />

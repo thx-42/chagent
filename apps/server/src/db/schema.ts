@@ -74,6 +74,8 @@ export const agent = sqliteTable(
     }),
     /** Set while the agent is retired: it keeps its messages, nothing else (D-085). */
     retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
+    /** Wide image above the profile card, as on Discord. */
+    banner: text("banner_path"),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -215,26 +217,6 @@ export const toolCall = sqliteTable(
   ],
 );
 
-export const message = sqliteTable(
-  "message",
-  {
-    id: text("id").primaryKey(),
-    threadId: text("thread_id")
-      .notNull()
-      .references(() => thread.id, { onDelete: "cascade" }),
-    authorMemberId: text("author_member_id").notNull(),
-    bodyMd: text("body_md").notNull(),
-    runId: text("run_id"),
-    /** Read by the agent, not shown: what an interface sent (D-060). */
-    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
-    card: text("card_json", { mode: "json" }).$type<unknown>(),
-    /** Members, files and skills the message names (D-048). */
-    mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
-    createdAt: createdAt(),
-  },
-  (t) => [index("message_thread_id_index").on(t.threadId, t.id)],
-);
-
 export const readMarker = sqliteTable(
   "read_marker",
   {
@@ -291,6 +273,7 @@ export * from "./artifact-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./memory-schema.ts";
+export { message } from "./message-schema.ts";
 export * from "./proactive-schema.ts";
 export { provider } from "./provider-schema.ts";
 export * from "./push-schema.ts";

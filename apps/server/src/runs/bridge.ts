@@ -5,6 +5,7 @@ import { proposalRefusal } from "../mcp/proposal.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
+import { takeSteers } from "./held.ts";
 import { reportActivity } from "./journal.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -114,11 +115,20 @@ export async function runCliTool(
   turn.signal.throwIfAborted();
   reportActivity(deps, turn.job, call.toolName);
   try {
-    if (runsAction(call.toolName)) return await act(deps, turn, call);
-    return { text: await dispatch(deps, turn, call) };
+    const result = runsAction(call.toolName)
+      ? await act(deps, turn, call)
+      : { text: await dispatch(deps, turn, call) };
+    return withSteers(deps, turn.job, result);
   } finally {
     reportActivity(deps, turn.job, null);
   }
+}
+
+/** A CLI reads what a human sent meanwhile with the result of its call. */
+function withSteers(deps: ExecuteDeps, job: Job, result: CliResult): CliResult {
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const steer = takeSteers(deps.db, { ...job, locale });
+  return steer ? { ...result, text: `${result.text}\n\n${steer}` } : result;
 }
 
 async function dispatch(

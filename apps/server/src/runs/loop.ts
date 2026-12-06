@@ -1,4 +1,4 @@
-import type { Card, RunUsage } from "@chagent/shared";
+import type { Card, Locale, RunUsage } from "@chagent/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { rosterNote } from "../agents/roster.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
@@ -15,6 +15,7 @@ import {
   type ToolRequest,
 } from "./execute.ts";
 import { asksHuman, handoverAsk, handoverToolName } from "./handover.ts";
+import { takeSteers } from "./held.ts";
 import { stepWithImages } from "./image-step.ts";
 import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
@@ -107,6 +108,19 @@ async function settle(
   return { role: "tool", content };
 }
 
+/** What a human sent meanwhile to be read now, after the last results. */
+function steered(
+  deps: ExecuteDeps,
+  input: Job & { locale: Locale },
+  steps: ModelMessage[],
+): ModelMessage[] {
+  const steer = takeSteers(deps.db, input);
+  if (!steer) return steps;
+  const next: ModelMessage[] = [...steps, { role: "user", content: steer }];
+  saveSteps(deps.db, input.runId, next);
+  return next;
+}
+
 /** Pauses on the first question asked, or on a call that needs a decision. */
 function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
   const handover = step.calls.find(
@@ -138,6 +152,29 @@ function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
   return { status: "waiting" };
 }
 
+/** What every step of the run reads: tools, skills, notes, joined files. */
+async function runContext(deps: ExecuteDeps, job: Job) {
+  const prepared = await prepare(deps, job);
+  const skills = await workspaceSkills({ ...deps, ...job });
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const roster = await rosterNote(deps.db, job, locale);
+  const memories = memoryBlock(
+    deps.db,
+    { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },
+    locale,
+  );
+  const note = [
+    unreachableNote(prepared.mcp.unreachable, locale),
+    roster,
+    memories,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
+  const images = { current: await joinedImages(deps, job.threadId) };
+  return { prepared, skills, locale, note, extras, images };
+}
+
 /**
  * Runs or resumes a run: model steps, tool calls and their results, until the
  * agent answers, asks, or a call waits for a human. `answer` replies to the
@@ -149,17 +186,10 @@ export async function runLoop(
   signal: AbortSignal,
   answer?: string,
 ): Promise<LoopEnd> {
-  const prepared = await prepare(deps, job);
-  const skills = await workspaceSkills({ ...deps, ...job });
-  const locale = workspaceLocale(deps.db, job.workspaceId);
-  const roster = await rosterNote(deps.db, job, locale);
-  const memories = memoryBlock(
-    deps.db,
-    { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },
-    locale,
+  const { prepared, skills, locale, note, extras, images } = await runContext(
+    deps,
+    job,
   );
-  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
-  const images = { current: await joinedImages(deps, job.threadId) };
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   // An interface shown beside other calls still ends up under the message.
@@ -179,6 +209,7 @@ export async function runLoop(
       steps = [...steps, results];
       saveSteps(deps.db, job.runId, steps);
     }
+    steps = steered(deps, { ...job, locale }, steps);
     const build = (shown: typeof images.current) =>
       buildPrompt(deps.db, {
         ...job,
@@ -187,13 +218,7 @@ export async function runLoop(
         skills,
         extras,
         images: shown,
-        note: [
-          unreachableNote(prepared.mcp.unreachable, locale),
-          roster,
-          memories,
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        note,
       });
     const step = await stepWithImages(deps, job, {
       prepared,

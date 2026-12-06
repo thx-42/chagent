@@ -1,5 +1,7 @@
 {
   "errors": {
+    "messageNotWaiting": "Ce message a déjà été lu par l’agent : il n’attend plus.",
+    "replyNotFound": "Le message auquel vous répondez n’existe plus dans ce fil. Retirez la réponse et renvoyez.",
     "registrationChanged": "Les informations d’inscription ont changé. Recommencez l’inscription.",
     "registrationClosed": "L’inscription est fermée. Contactez l’administrateur de l’instance.",
     "handleTaken": "Ce handle est déjà pris. Choisissez-en un autre.",
@@ -23,6 +25,7 @@
     "invalidSkillName": "Le nom de skill « {{name}} » est invalide. Utilisez 2 à 64 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets.",
     "invalidForm": "Vérifiez les champs du formulaire.",
     "imageTooLarge": "L’image dépasse 512 Ko. Choisissez une image plus petite.",
+    "bannerTooLarge": "La bannière dépasse 1 Mo. Choisissez une image plus petite.",
     "fileTooLarge": "Le fichier dépasse 20 Mo. Envoyez-en un plus petit.",
     "hierarchyUnknown": "Aucun membre @{{handle}} dans ce workspace : choisissez un humain ou un agent qui en fait partie.",
     "hierarchyLoop": "@{{handle}} rend déjà compte, directement ou non, à cet agent : choisissez un autre responsable pour éviter une boucle.",

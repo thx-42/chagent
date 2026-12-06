@@ -21,6 +21,7 @@ import {
   RightClickMenu,
 } from "../app-views/menu.tsx";
 import { Button } from "../ui/button.tsx";
+import { ReplyContext } from "./reply.tsx";
 
 /** Where the messages are read; without it they have no menu. */
 export const MessageActionsContext = createContext<
@@ -131,7 +132,16 @@ function Menu({
       onSelect: () => branch.mutate(() => forkMessage(message.id)),
     },
   ];
+  const replying = useContext(ReplyContext);
   const entries: MenuEntry[] = [
+    ...(replying
+      ? [
+          {
+            label: t("messageActions.reply"),
+            onSelect: () => replying.onReply(message),
+          },
+        ]
+      : []),
     ...(own ? mine : []),
     thread,
     {

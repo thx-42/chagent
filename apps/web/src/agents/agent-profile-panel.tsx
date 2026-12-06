@@ -2,6 +2,7 @@ import type { AgentSummary } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { formatMemberSince } from "../lib/member-since.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
@@ -107,6 +108,7 @@ export function AgentProfilePanel({
       aria-label={t("profilePanel.label")}
       className="flex flex-col gap-4"
     >
+      <ProfileBanner url={agent.bannerUrl ?? null} hue={agent.appearance.hue} />
       <Button variant="ghost" className="self-end" onClick={onClose}>
         {t("profilePanel.close")}
       </Button>

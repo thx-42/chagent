@@ -1,15 +1,19 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  agentBannerSchema,
+  agentsSchema,
   handleAvailabilitySchema,
   meSchema,
   profileSchema,
   sidebarSchema,
   workspaceSchema,
 } from "@chagent/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { handle, user } from "../db/schema.ts";
+import { agent, handle, member, user } from "../db/schema.ts";
+import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
 // A real 1x1 PNG: the magic bytes are what matters here.
@@ -35,6 +39,17 @@ function putAvatar(
   contentType = "image/png",
 ): Promise<Response> {
   return server.browser.get("/api/me/avatar", {
+    method: "PUT",
+    headers: { "content-type": contentType },
+    body: bytes,
+  });
+}
+
+function putBanner(
+  bytes: Uint8Array,
+  contentType = "image/png",
+): Promise<Response> {
+  return server.browser.get("/api/me/banner", {
     method: "PUT",
     headers: { "content-type": contentType },
     body: bytes,
@@ -119,6 +134,36 @@ test("stores an avatar, serves it back byte for byte, and deletes it", async () 
   expect(await avatarFiles()).toEqual([]);
 });
 
+test("stores a banner, serves it back byte for byte, and deletes it", async () => {
+  const saved = await putBanner(png);
+  expect(saved.status).toBe(200);
+  const { bannerUrl } = profileSchema.parse(await saved.json());
+  expect(bannerUrl).toMatch(/^\/api\/avatars\/[A-Za-z0-9_-]+\.png$/);
+
+  const served = await server.browser.get(bannerUrl ?? "");
+  expect(served.status).toBe(200);
+  expect(served.headers.get("content-type")).toBe("image/png");
+  expect(new Uint8Array(await served.arrayBuffer())).toEqual(png);
+
+  const account = server.db.select().from(user).get();
+  expect(account?.banner).toBe(bannerUrl?.split("/").at(-1));
+
+  const deleted = await server.browser.get("/api/me/banner", {
+    method: "DELETE",
+  });
+  expect(deleted.status).toBe(200);
+  expect(profileSchema.parse(await deleted.json()).bannerUrl).toBeNull();
+  expect((await server.browser.get(bannerUrl ?? "")).status).toBe(404);
+  expect(server.db.select().from(user).get()?.banner).toBeNull();
+});
+
+test("refuses banner bytes that only claim to be a PNG", async () => {
+  const response = await putBanner(new TextEncoder().encode("not a png"));
+  expect(response.status).toBe(400);
+  expect(await response.json()).toMatchObject({ code: "INVALID_BANNER" });
+  expect(server.db.select().from(user).get()?.banner).toBeNull();
+});
+
 test("replacing an avatar removes the previous file", async () => {
   const first = profileSchema.parse(await (await putAvatar(png)).json());
   const second = await putAvatar(png);
@@ -179,6 +224,57 @@ test("exposes the avatar to other members in the sidebar", async () => {
   expect(sidebar.members.find((m) => m.kind === "human")?.avatarUrl).toBe(
     avatarUrl,
   );
+});
+
+test("lets a member change an agent's banner and refuses a foreign owner", async () => {
+  const { ws, agentId } = await workspaceWithMoka(server);
+  const put = await server.browser.get(`/api/agents/${agentId}/banner`, {
+    method: "PUT",
+    headers: { "content-type": "image/png" },
+    body: png,
+  });
+  expect(put.status).toBe(200);
+  const { bannerUrl } = agentBannerSchema.parse(await put.json());
+  expect(bannerUrl).toMatch(/^\/api\/avatars\/[A-Za-z0-9_-]+\.png$/);
+  const agents = agentsSchema.parse(
+    await (await server.browser.get("/api/agents")).json(),
+  );
+  expect(agents.agents.find((item) => item.id === agentId)?.bannerUrl).toBe(
+    bannerUrl,
+  );
+  const sidebar = sidebarSchema.parse(
+    await (await server.browser.get(`/api/workspaces/${ws}/sidebar`)).json(),
+  );
+  expect(
+    sidebar.members.find((item) => item.agentId === agentId)?.bannerUrl,
+  ).toBe(bannerUrl);
+
+  server.db
+    .insert(user)
+    .values({
+      id: "lea",
+      name: "Léa",
+      email: "lea@example.test",
+      handle: "lea",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .run();
+  server.db
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId: ws, userId: "lea", role: "member" })
+    .run();
+  server.db
+    .update(agent)
+    .set({ ownerUserId: "lea" })
+    .where(eq(agent.id, agentId))
+    .run();
+  const refused = await server.browser.get(`/api/agents/${agentId}/banner`, {
+    method: "PUT",
+    headers: { "content-type": "image/png" },
+    body: png,
+  });
+  expect(refused.status).toBe(404);
 });
 
 test("refuses anonymous profile and avatar requests", async () => {

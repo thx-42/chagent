@@ -370,6 +370,8 @@
     "answer": "The human’s answer to your question: {{answer}}",
     "unknownAuthor": "unknown",
     "message": "@{{author}}: {{body}}",
+    "replyTo": "(replying to @{{author}}: “{{excerpt}}”)",
+    "steer": "(Messages received while you were working: take them into account from here on.)",
     "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them.",
     "roster": {
       "intro": "The other agents of this workspace (write to them with `message_agent` when their help serves the task):",

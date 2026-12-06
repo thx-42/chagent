@@ -6,6 +6,7 @@ export const settingsSections = [
   { id: "security", group: "account" },
   { id: "appearance", group: "account" },
   { id: "notifications", group: "account" },
+  { id: "messages", group: "account" },
   { id: "chat", group: "account" },
   { id: "providers", group: "workspace" },
   { id: "computers", group: "workspace" },

@@ -3,6 +3,10 @@
     "sendDm": "Send a message",
     "opening": "Opening…"
   },
+  "banner": {
+    "choose": "Change banner",
+    "remove": "Remove banner"
+  },
   "profile": {
     "name": "Name",
     "title": "Title (its role)",

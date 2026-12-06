@@ -123,6 +123,7 @@ const labels: SearchLabels = {
     security: "Sécurité",
     appearance: "Apparence",
     notifications: "Notifications",
+    messages: "Messages",
     chat: "Discussion",
     providers: "Fournisseurs",
     computers: "Ordinateurs",
