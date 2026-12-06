@@ -119,3 +119,20 @@ test("gives an if link yes, then no", () => {
     .map((edge) => edge.branch);
   expect(branches).toEqual(["yes", "no"]);
 });
+
+test("follows the if handle the link was drawn from", () => {
+  const check = newNode("if", {
+    id: "check",
+    position: { x: 120, y: 120 },
+    agent: "minou",
+    human: "teo",
+  });
+  const next = applyConnection(addNode(makeGraph(), check), {
+    ...connection,
+    sourceHandle: "no",
+  });
+
+  expect(next.edges.filter((edge) => edge.from === "check")).toEqual([
+    { from: "check", to: "message", branch: "no" },
+  ]);
+});

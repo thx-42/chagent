@@ -12,6 +12,7 @@ import { useAnnotationActions } from "./annotation-actions.tsx";
 import { CommentNote } from "./comment-note.tsx";
 import { graphId } from "./flow-changes.ts";
 import { type FlowData, familyOf } from "./flow-model.ts";
+import { NodeIcon } from "./node-icon.tsx";
 import { nodeSummary } from "./node-summary.ts";
 import { useWorkspaceSensors } from "./sensor-options.ts";
 
@@ -37,10 +38,12 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
       className={cn(
         "workflow-card",
         `workflow-card-${family}`,
+        `flow-family-${family}`,
         quarantine && "workflow-card-quarantine",
       )}
     >
       <header className="workflow-card-header">
+        <NodeIcon type={node.type} family={family} />
         <span className="workflow-card-family">{t(`families.${family}`)}</span>
         <span className="workflow-card-marks">
           {quarantine ? (
@@ -62,12 +65,38 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
         position={Position.Left}
         className="workflow-handle"
       />
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="workflow-handle"
-      />
+      {node.type === "if" ? (
+        <BranchHandles />
+      ) : (
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="workflow-handle"
+        />
+      )}
     </div>
+  );
+}
+
+/** An if node leads two ways: one handle for "yes", one for "no". */
+function BranchHandles() {
+  const { t } = useTranslation("workflows");
+  return (
+    <>
+      {(["yes", "no"] as const).map((branch) => (
+        <Handle
+          key={branch}
+          id={branch}
+          type="source"
+          position={Position.Right}
+          className={cn("workflow-handle", `workflow-handle-${branch}`)}
+        >
+          <span className="workflow-branch-label">
+            {t(`branches.${branch}`)}
+          </span>
+        </Handle>
+      ))}
+    </>
   );
 }
 

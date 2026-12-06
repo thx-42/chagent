@@ -216,7 +216,12 @@ function flowEdges(graph: WorkflowGraph): Edge[] {
     source: edge.from,
     target: edge.to,
     ...(edge.branch
-      ? { label: edge.branch, data: { branch: edge.branch } }
+      ? {
+          label: edge.branch,
+          sourceHandle: edge.branch,
+          className: `workflow-edge-${edge.branch}`,
+          data: { branch: edge.branch },
+        }
       : {}),
   }));
 }

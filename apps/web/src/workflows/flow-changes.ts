@@ -75,8 +75,12 @@ export function applyConnection(
   graph: WorkflowGraph,
   connection: Connection,
 ): WorkflowGraph {
+  const { sourceHandle } = connection;
+  const branch =
+    sourceHandle === "yes" || sourceHandle === "no" ? sourceHandle : undefined;
   return connect(graph, {
     from: connection.source,
     to: connection.target,
+    ...(branch ? { branch } : {}),
   });
 }

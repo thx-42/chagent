@@ -62,8 +62,8 @@
     "noTools": "no tools"
   },
   "branches": {
-    "yes": "yes",
-    "no": "no"
+    "yes": "Yes",
+    "no": "No"
   },
   "comment": {
     "anonymous": "Comment",
@@ -86,10 +86,20 @@
     "comment": "Comment",
     "draw": "Draw",
     "group": "Group the selection",
-    "add": "Add a node"
+    "add": "Add a block"
   },
   "library": {
-    "title": "Add a node",
+    "title": "Add a block",
+    "search": "Find a block…",
+    "none": "No block matches.",
+    "tip": "Tip: right-click the canvas to add a block right there, or drag it from this list.",
+    "families": {
+      "trigger": "Start when…",
+      "ai": "Hand to AI",
+      "action": "Do",
+      "logic": "Decide or wait",
+      "output": "Tell and send"
+    },
     "hints": {
       "schedule": "Every hour, every Monday at 8:00…",
       "mail": "An IMAP box from ⚙ › Sensors",
