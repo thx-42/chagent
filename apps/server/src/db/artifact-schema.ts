@@ -124,9 +124,15 @@ export const artifactComment = sqliteTable(
     /** The version it was made on: a later one settles it. */
     version: integer("version").notNull(),
     board: text("board").notNull(),
-    /** Where on the board, in its own pixels. */
-    x: integer("x").notNull(),
-    y: integer("y").notNull(),
+    /** Where on the board, in its own pixels; none for the whole board. */
+    x: integer("x"),
+    y: integer("y"),
+    /** The element it is about, by the number the editor gives (D-126). */
+    element: integer("element"),
+    /** The element's style group (`data-style`), when it has one. */
+    groupName: text("group_name"),
+    /** Whether it is about every element of the group or this one alone. */
+    scope: text("scope", { enum: ["all", "one"] }),
     text: text("text").notNull(),
     authorUserId: text("author_user_id").references(() => user.id, {
       onDelete: "set null",

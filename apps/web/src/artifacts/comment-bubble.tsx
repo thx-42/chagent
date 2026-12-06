@@ -31,7 +31,11 @@ export function CommentBubble({
       }}
       className="absolute top-3 left-3 z-10 grid w-[min(86vw,280px)] gap-2 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft"
     >
-      <b>{t("design.on", { board: boardTitle })}</b>
+      <b>
+        {pin.x === undefined
+          ? t("editor.onBoard", { board: boardTitle })
+          : t("design.on", { board: boardTitle })}
+      </b>
       <textarea
         // biome-ignore lint/a11y/noAutofocus: the bubble opens on the human's click, to be written in.
         autoFocus

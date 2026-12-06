@@ -1,5 +1,5 @@
 import { artifactFileSchema, z } from "@chagent/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
@@ -12,6 +12,7 @@ import {
   RenameDialog,
 } from "./artifact-dialogs.tsx";
 import { ArtifactPreview } from "./artifact-preview.tsx";
+import { ArtifactWindow } from "./artifact-window.tsx";
 import { CodeView } from "./code-view.tsx";
 import { ProblemsBar, usePageProblems } from "./problems-bar.tsx";
 import {
@@ -115,6 +116,8 @@ function Header(props: {
   onVersion: (version: number | undefined) => void;
   onShare: () => void;
   onDialog: (dialog: Dialog) => void;
+  full: boolean;
+  onFull: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("artifacts");
@@ -146,16 +149,9 @@ function Header(props: {
         <VersionSelect view={view} onChoose={props.onVersion} />
         <Tabs tab={props.tab} onTab={props.onTab} />
         <Button onClick={props.onShare}>{t("panel.share")}</Button>
-        <a
-          href={`/a/${view.artifact.slug}`}
-          target="_blank"
-          rel="noreferrer"
-          title={t("panel.fullscreen")}
-          aria-label={t("panel.fullscreen")}
-          className={iconButton}
-        >
-          ⤢
-        </a>
+        <Button variant="secondary" onClick={props.onFull}>
+          {props.full ? t("window.leaveFull") : t("window.full")}
+        </Button>
         <ButtonMenu
           label={t("panel.more")}
           className={iconButton}
@@ -165,6 +161,10 @@ function Header(props: {
               onSelect: () => props.onDialog("rename"),
             },
             { label: t("panel.download"), onSelect: () => void download() },
+            {
+              label: t("panel.fullscreen"),
+              onSelect: () => window.open(`/a/${view.artifact.slug}`, "_blank"),
+            },
             {
               label: t("panel.delete"),
               danger: true,
@@ -180,14 +180,20 @@ function Header(props: {
 }
 
 /**
- * An artifact beside the conversation (D-121): its preview or its code, at
- * any version, shared from here. On a phone it takes the whole screen.
+ * An artifact in a window over the app, its conversation beside it (D-121,
+ * D-126): its preview or its code, at any version, shared from here.
  */
 export function ArtifactPanel({
   artifactId,
+  conversation,
+  full,
+  onFull,
   onClose,
 }: {
   artifactId: string;
+  conversation: ReactNode;
+  full: boolean;
+  onFull: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("artifacts");
@@ -199,57 +205,70 @@ export function ArtifactPanel({
   const view = query.data;
   const [problems, onProblem] = usePageProblems(view?.contentUrl);
   return (
-    <section
-      aria-label={t("panel.label", { title: view?.artifact.title ?? "" })}
-      className="relative flex min-h-0 flex-col border-line bg-surface max-md:fixed max-md:inset-0 max-md:z-40 md:w-[55%] md:flex-none md:border-l"
+    <ArtifactWindow
+      title={view?.artifact.title ?? ""}
+      full={full}
+      conversation={conversation}
+      onClose={onClose}
     >
-      {view === undefined ? (
-        <p className="p-4 text-sm text-muted">
-          {query.error ? t("panel.notFound") : t("panel.loading")}
-        </p>
-      ) : (
-        <>
-          <Header
-            view={view}
-            tab={tab}
-            onTab={setTab}
-            onVersion={setVersion}
-            onShare={() => setSharing((open) => !open)}
-            onDialog={setDialog}
-            onClose={onClose}
-          />
-          {sharing ? (
-            <SharePopover
-              artifact={view.artifact}
-              onClose={() => setSharing(false)}
+      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+        {view === undefined ? (
+          <p className="p-4 text-sm text-muted">
+            {query.error ? t("panel.notFound") : t("panel.loading")}
+          </p>
+        ) : (
+          <>
+            <Header
+              view={view}
+              tab={tab}
+              onTab={setTab}
+              onVersion={setVersion}
+              onShare={() => setSharing((open) => !open)}
+              onDialog={setDialog}
+              full={full}
+              onFull={onFull}
+              onClose={onClose}
             />
-          ) : null}
-          <OlderNote view={view} />
-          <ProblemsBar
-            artifactId={view.artifact.id}
-            version={view.version}
-            problems={problems}
-          />
-          {tab === "code" ? (
-            <CodeView id={view.artifact.id} version={view.version} />
-          ) : (
-            <ArtifactPreview view={view} signedIn onProblem={onProblem} />
-          )}
-          {dialog === "rename" ? (
-            <RenameDialog
-              artifact={view.artifact}
-              onClose={() => setDialog(null)}
+            {sharing ? (
+              <SharePopover
+                artifact={view.artifact}
+                onClose={() => setSharing(false)}
+              />
+            ) : null}
+            <OlderNote view={view} />
+            <ProblemsBar
+              artifactId={view.artifact.id}
+              version={view.version}
+              problems={problems}
             />
-          ) : null}
-          {dialog === "delete" ? (
-            <DeleteDialog
-              artifact={view.artifact}
-              onClose={() => setDialog(null)}
-              onDeleted={onClose}
-            />
-          ) : null}
-        </>
-      )}
-    </section>
+            {tab === "code" ? (
+              <CodeView id={view.artifact.id} version={view.version} />
+            ) : (
+              <ArtifactPreview
+                view={view}
+                signedIn
+                onProblem={onProblem}
+                {...(view.version === view.artifact.version && {
+                  editVersion: view.version,
+                })}
+              />
+            )}
+            {dialog === "rename" ? (
+              <RenameDialog
+                artifact={view.artifact}
+                onClose={() => setDialog(null)}
+              />
+            ) : null}
+            {dialog === "delete" ? (
+              <DeleteDialog
+                artifact={view.artifact}
+                onClose={() => setDialog(null)}
+                onDeleted={onClose}
+              />
+            ) : null}
+          </>
+        )}
+      </section>
+    </ArtifactWindow>
   );
 }

@@ -1,10 +1,13 @@
-import type { Node, NodeProps } from "@xyflow/react";
-import type { MouseEvent } from "react";
+import { type Node, type NodeProps, useViewport } from "@xyflow/react";
+import { type MouseEvent, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
 
-export type Tool = "select" | "hand" | "comment";
-export type Pin = { board: string; x: number; y: number };
+export type Tool = "select" | "comment" | "note";
+/** A point of a board, or the whole board when it has none. */
+export type Pin = { board: string; x?: number; y?: number };
 
 export type BoardData = {
   file: string;
@@ -13,72 +16,128 @@ export type BoardData = {
   w: number;
   h: number;
   tool: Tool;
+  /** Whether a human may pick and change its elements (D-126). */
+  editable: boolean;
+  /** A text of this board is being rewritten: the pointer goes to it. */
+  writing: boolean;
   comments: DesignComment[];
   onPin: (pin: Pin) => void;
-  onFocus: (file: string) => void;
+  onFrame: (file: string, frame: Window | null) => void;
+  frameOf: (file: string) => Window | undefined;
+  onWrite: (file: string) => void;
 };
 export type BoardNode = Node<BoardData, "board">;
 
-/** Where a click fell, in the board's own pixels whatever the zoom. */
-function pointOn(event: MouseEvent<HTMLElement>, data: BoardData): Pin {
+/** Where the pointer is, in the board's own pixels whatever the zoom. */
+function pointOn(event: MouseEvent<HTMLElement>, data: BoardData) {
   const box = event.currentTarget.getBoundingClientRect();
   const scale = box.width / data.w;
   return {
-    board: data.file,
     x: Math.round((event.clientX - box.left) / scale),
     y: Math.round((event.clientY - box.top) / scale),
   };
 }
 
+function Pins({ comments }: { comments: DesignComment[] }) {
+  return comments.map((comment, index) =>
+    comment.x === null || comment.y === null ? null : (
+      <span
+        key={comment.id}
+        title={comment.text}
+        className={cn(
+          "pointer-events-none absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 border-surface text-xs font-bold text-white",
+          comment.settled ? "bg-muted" : "bg-human",
+        )}
+        style={{ left: comment.x, top: comment.y }}
+      >
+        {comment.settled ? "✓" : index + 1}
+      </span>
+    ),
+  );
+}
+
 /**
- * One board: its page drawn at its size, under a sheet that takes the
- * pointer, so the canvas pans and pins land where they are clicked.
+ * One board: its page at its size, under a sheet that keeps the pointer, so
+ * the canvas pans and zooms over it; the sheet tells the page where it
+ * points, to show, pick or rewrite an element (D-126).
  */
-export function BoardView({ data, selected }: NodeProps<BoardNode>) {
+export function BoardView({ data }: NodeProps<BoardNode>) {
+  const { t } = useTranslation("artifacts");
+  const frame = () => data.frameOf(data.file);
+  const select = data.tool === "select" && data.editable;
+  // The strip above a board reads the same at any zoom.
+  const { zoom } = useViewport();
+  const element = useRef<HTMLIFrameElement | null>(null);
   return (
     <div style={{ width: data.w }}>
-      <small className="mb-1 block truncate text-xs text-muted">
-        {data.title}
-      </small>
       <div
-        className={cn(
-          "relative overflow-hidden border border-line bg-white",
-          selected && "outline-2 outline-offset-2 outline-accent",
-        )}
+        className="flex items-center gap-2 pb-1"
+        style={{ fontSize: 12 / zoom }}
+      >
+        <small className="min-w-0 flex-1 truncate text-[1em] text-muted">
+          {data.title}
+        </small>
+        {data.editable ? (
+          <button
+            type="button"
+            onClick={() => data.onPin({ board: data.file })}
+            className="nodrag rounded-sm border border-line bg-surface px-[0.6em] py-[0.2em] text-[1em]"
+          >
+            {t("editor.commentBoard")}
+          </button>
+        ) : null}
+      </div>
+      <div
+        className="relative overflow-hidden border border-line bg-white"
         style={{ width: data.w, height: data.h }}
       >
         <iframe
+          ref={(node) => {
+            element.current = node;
+            data.onFrame(data.file, node?.contentWindow ?? null);
+          }}
           src={data.src}
           title={data.title}
           sandbox="allow-scripts"
           tabIndex={-1}
-          className="pointer-events-none h-full w-full border-0"
+          className={cn(
+            "h-full w-full border-0",
+            !data.writing && "pointer-events-none",
+          )}
         />
         <button
           type="button"
           aria-label={data.title}
-          onDoubleClick={() => data.onFocus(data.file)}
+          onMouseMove={(event) => {
+            if (select)
+              tellBoard(frame(), { kind: "hoverAt", ...pointOn(event, data) });
+          }}
+          onMouseLeave={() =>
+            tellBoard(frame(), { kind: "hoverAt", x: null, y: null })
+          }
           onClick={(event) => {
-            if (data.tool === "comment") data.onPin(pointOn(event, data));
+            // Space or Enter on the sheet is no click on the page.
+            if (event.detail === 0) return;
+            const point = pointOn(event, data);
+            if (data.tool === "comment")
+              data.onPin({ board: data.file, ...point });
+            if (select) tellBoard(frame(), { kind: "pickAt", ...point });
+          }}
+          onDoubleClick={(event) => {
+            if (!select) return;
+            data.onWrite(data.file);
+            // A frame of another origin may not take the focus by itself.
+            element.current?.focus();
+            tellBoard(frame(), { kind: "editAt", ...pointOn(event, data) });
           }}
           className={cn(
             "absolute inset-0 bg-transparent",
-            data.tool === "comment" ? "cursor-crosshair nodrag" : "",
+            data.writing && "pointer-events-none",
+            data.tool === "comment" && "nodrag cursor-crosshair",
+            select && "cursor-default",
           )}
         />
-        {data.comments.map((comment, index) => (
-          <span
-            key={comment.id}
-            title={comment.text}
-            className={cn(
-              "absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 border-surface text-xs font-bold text-white",
-              comment.settled ? "bg-muted" : "bg-human",
-            )}
-            style={{ left: comment.x, top: comment.y }}
-          >
-            {comment.settled ? "✓" : index + 1}
-          </span>
-        ))}
+        <Pins comments={data.comments} />
       </div>
     </div>
   );

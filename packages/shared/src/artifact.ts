@@ -51,6 +51,14 @@ export const artifactFileSchema = z.object({
 });
 export type ArtifactFile = z.infer<typeof artifactFileSchema>;
 
+export const canvasNoteSchema = z.object({
+  id: z.string().min(1).max(40),
+  x: z.number(),
+  y: z.number(),
+  text: z.string().max(1000),
+});
+export type CanvasNote = z.infer<typeof canvasNoteSchema>;
+
 /** A design's index: where each board sits on the canvas (D-123). */
 export const canvasSchema = z.object({
   boards: z
@@ -66,6 +74,8 @@ export const canvasSchema = z.object({
     )
     .min(1)
     .max(60),
+  /** Notes humans pin on the canvas, beside the boards (D-126). */
+  notes: z.array(canvasNoteSchema).max(100).optional(),
 });
 export type Canvas = z.infer<typeof canvasSchema>;
 

@@ -3,22 +3,21 @@ import type { Canvas } from "@chagent/shared";
 import {
   Background,
   BackgroundVariant,
+  type NodeChangeset,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  useViewport,
 } from "@xyflow/react";
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
-import { ArtifactFrame } from "./artifact-frame.tsx";
 import {
   type BoardNode,
   boardTypes,
   type Pin,
   type Tool,
 } from "./board-node.tsx";
+import { Controls } from "./canvas-controls.tsx";
+import { boardNodes, type Point, useNotes } from "./canvas-nodes.ts";
 import { CommentBubble } from "./comment-bubble.tsx";
 import {
   type DesignComment,
@@ -26,128 +25,127 @@ import {
   useComments,
 } from "./design-queries.ts";
 import { DesignSide } from "./design-side.tsx";
+import { Focused } from "./focused-board.tsx";
+import { type NoteNode, NoteView } from "./note-node.tsx";
+import { PropertiesPanel } from "./properties-panel.tsx";
 import type { Previewable } from "./queries.ts";
+import {
+  type DesignChange,
+  type DesignEditor,
+  useDesignEditor,
+  useSaveDesign,
+} from "./use-design-editor.ts";
 
-const tools: Tool[] = ["select", "hand", "comment"];
-
-function Toolbar({
-  tool,
-  onTool,
-}: {
-  tool: Tool;
-  onTool: (tool: Tool) => void;
-}) {
-  const { t } = useTranslation("artifacts");
-  return (
-    <div className="pointer-events-auto flex gap-0.5 rounded-sm border border-ink bg-surface p-0.5">
-      {tools.map((name) => (
-        <button
-          key={name}
-          type="button"
-          aria-pressed={tool === name}
-          onClick={() => onTool(name)}
-          className={cn(
-            "min-h-8 rounded-sm px-3 text-sm font-semibold",
-            tool === name ? "bg-ink text-bg" : "",
-          )}
-        >
-          {t(`design.${name}`)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Zoom() {
-  const { t } = useTranslation("artifacts");
-  const flow = useReactFlow();
-  const { zoom } = useViewport();
-  const button = "min-h-7 px-2 text-sm";
-  return (
-    <div className="pointer-events-auto ml-auto flex items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5 font-mono text-xs">
-      <button
-        type="button"
-        className={button}
-        aria-label={t("design.zoomOut")}
-        onClick={() => void flow.zoomOut()}
-      >
-        −
-      </button>
-      <span className="min-w-12 text-center">{Math.round(zoom * 100)} %</span>
-      <button
-        type="button"
-        className={button}
-        aria-label={t("design.zoomIn")}
-        onClick={() => void flow.zoomIn()}
-      >
-        +
-      </button>
-      <button
-        type="button"
-        className={button}
-        onClick={() => void flow.fitView({ padding: 0.1 })}
-      >
-        {t("design.fit")}
-      </button>
-    </div>
-  );
-}
-
-function boardNodes(
-  canvas: Canvas,
-  contentUrl: string,
-  comments: DesignComment[],
-  handlers: {
-    tool: Tool;
-    onPin: (pin: Pin) => void;
-    onFocus: (file: string) => void;
-  },
-): BoardNode[] {
-  return canvas.boards.map((board) => ({
-    id: board.file,
-    type: "board",
-    position: { x: board.x, y: board.y },
-    draggable: false,
-    data: {
-      ...board,
-      ...handlers,
-      src: `${contentUrl}${board.file}`,
-      comments: comments.filter((comment) => comment.board === board.file),
-    },
-  }));
-}
-
-/** One board alone, at full size and working: links lead to the others. */
-function Focused({
+/** What is picked, to change by hand; or the boards and comments. */
+function Side({
   view,
-  file,
-  title,
-  signedIn,
-  onBack,
+  canvas,
+  comments,
+  editor,
+  titleOf,
+  save,
+  onPlay,
 }: {
   view: Previewable;
-  file: string;
-  title: string;
-  signedIn: boolean;
-  onBack: () => void;
+  canvas: Canvas;
+  comments: DesignComment[];
+  editor: DesignEditor;
+  titleOf: (file: string) => string;
+  save: (change: DesignChange) => void;
+  onPlay: (file: string) => void;
 }) {
-  const { t } = useTranslation("artifacts");
+  return editor.picked ? (
+    <PropertiesPanel
+      artifactId={view.artifact.id}
+      editor={editor}
+      titleOf={titleOf}
+      save={save}
+    />
+  ) : (
+    <DesignSide
+      canvas={canvas}
+      comments={comments}
+      titleOf={titleOf}
+      onPlay={onPlay}
+    />
+  );
+}
+
+const nodeTypes = { ...boardTypes, note: NoteView };
+
+type Shown = BoardNode | NoteNode;
+
+/**
+ * The nodes are rebuilt on each change of the design; what the canvas
+ * measured of them, and where a note is being dragged, carries over, or a
+ * board would hide until measured again.
+ */
+function useKept(nodes: Shown[]) {
+  const measured = useRef(new Map<string, Shown["measured"]>());
+  const moved = useRef(new Map<string, Point>());
+  const [, bump] = useState(0);
+  const onChange = (changes: NodeChangeset<Shown>) => {
+    for (const change of changes) {
+      if (change.type === "dimensions" && change.dimensions) {
+        measured.current.set(change.id, change.dimensions);
+      } else if (change.type === "position" && change.position) {
+        moved.current.set(change.id, change.position);
+      }
+    }
+    bump((n) => n + 1);
+  };
+  const shown = nodes.map((node) => ({
+    ...node,
+    measured: measured.current.get(node.id),
+    position: moved.current.get(node.id) ?? node.position,
+  })) as Shown[];
+  return { nodes: shown, onChange };
+}
+
+/** The canvas itself: a click on its background drops a note there. */
+function Flow({
+  nodes,
+  tool,
+  onNote,
+  onNoteMoved,
+}: {
+  nodes: Shown[];
+  tool: Tool;
+  onNote: (at: Point) => void;
+  onNoteMoved: (id: string, at: Point) => void;
+}) {
+  const flow = useReactFlow();
+  const kept = useKept(nodes);
   return (
-    <div className="absolute inset-0 z-20 flex flex-col bg-sunken">
-      <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
-        <Button variant="secondary" onClick={onBack}>
-          {t("design.back")}
-        </Button>
-        <span className="truncate text-sm font-semibold">{title}</span>
-      </div>
-      <ArtifactFrame
-        src={`${view.contentUrl}${file}`}
-        slug={view.artifact.slug}
-        title={title}
-        signedIn={signedIn}
-        className="flex-1"
+    <ReactFlow
+      nodes={kept.nodes}
+      onNodesChange={kept.onChange}
+      nodeTypes={nodeTypes}
+      fitView
+      fitViewOptions={{ padding: 0.1 }}
+      minZoom={0.05}
+      maxZoom={2}
+      panOnDrag={tool === "select"}
+      // A double click rewrites a text on a board (D-126).
+      zoomOnDoubleClick={false}
+      nodesConnectable={false}
+      proOptions={{ hideAttribution: true }}
+      onPaneClick={(event) =>
+        onNote(
+          flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }),
+        )
+      }
+      onNodeDragStop={(_event, node) => {
+        if (node.type === "note") onNoteMoved(node.id, node.position);
+      }}
+    >
+      <Background
+        variant={BackgroundVariant.Dots}
+        gap={16}
+        size={1}
+        color="var(--line)"
       />
-    </div>
+    </ReactFlow>
   );
 }
 
@@ -156,53 +154,55 @@ function CanvasBody({
   canvas,
   signedIn,
   member,
+  editVersion,
 }: {
   view: Previewable;
   canvas: Canvas;
   signedIn: boolean;
   member: boolean;
+  editVersion: number | undefined;
 }) {
+  const editable = member && editVersion !== undefined;
   const [tool, setTool] = useState<Tool>("select");
   const [pin, setPin] = useState<Pin | undefined>(undefined);
   const [focused, setFocused] = useState<string | undefined>(undefined);
   const comments = useComments(view.artifact.id, member).data?.comments ?? [];
-  const nodes = useMemo(
-    () =>
-      boardNodes(canvas, view.contentUrl, comments, {
-        tool,
-        onPin: setPin,
-        onFocus: setFocused,
-      }),
-    [canvas, view.contentUrl, comments, tool],
-  );
+  const saving = useSaveDesign(view.artifact.id, editVersion);
+  const save = saving.mutate;
+  const editor = useDesignEditor(save);
+  const notes = useNotes(canvas.notes ?? [], editable, save);
+  const nodes = [
+    ...boardNodes(canvas, view.contentUrl, comments, {
+      tool,
+      editable,
+      onPin: setPin,
+      onFrame: editor.onFrame,
+      frameOf: editor.frameOf,
+      onWrite: editor.setWriting,
+      writing: editor.writing,
+    }),
+    ...notes.nodes,
+  ];
   const titleOf = (file: string) =>
     canvas.boards.find((board) => board.file === file)?.title ?? file;
   return (
     <div className="flex min-h-0 flex-1">
       <div className="relative min-w-0 flex-1 bg-sunken">
-        <ReactFlow
+        <Flow
           nodes={nodes}
-          nodeTypes={boardTypes}
-          fitView
-          fitViewOptions={{ padding: 0.1 }}
-          minZoom={0.05}
-          maxZoom={2}
-          panOnDrag={tool !== "comment"}
-          nodesConnectable={false}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background
-            variant={BackgroundVariant.Dots}
-            gap={16}
-            size={1}
-            color="var(--line)"
-          />
-        </ReactFlow>
-        {/* One bar: the tools and the zoom never cover each other. */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-end gap-2">
-          {member ? <Toolbar tool={tool} onTool={setTool} /> : null}
-          <Zoom />
-        </div>
+          tool={tool}
+          onNote={(at) => {
+            if (tool !== "note") return;
+            notes.add(at);
+            setTool("select");
+          }}
+          onNoteMoved={notes.move}
+        />
+        <Controls
+          tool={editable ? tool : undefined}
+          onTool={setTool}
+          saving={saving}
+        />
         {pin ? (
           <CommentBubble
             artifactId={view.artifact.id}
@@ -221,25 +221,34 @@ function CanvasBody({
           />
         ) : null}
       </div>
-      <DesignSide
+      <Side
+        view={view}
         canvas={canvas}
         comments={comments}
+        editor={editor}
         titleOf={titleOf}
+        save={save}
         onPlay={setFocused}
       />
     </div>
   );
 }
 
-/** A design: its boards on a canvas that pans and zooms (D-123). */
+/**
+ * A design: its boards on a canvas that pans and zooms (D-123), changed by
+ * hand at its latest version (D-126).
+ */
 export function DesignCanvas({
   view,
   signedIn,
   member,
+  editVersion,
 }: {
   view: Previewable;
   signedIn: boolean;
   member: boolean;
+  /** The latest version, when it is the one shown and may be changed. */
+  editVersion?: number | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const canvas = useCanvas(view.contentUrl);
@@ -257,6 +266,7 @@ export function DesignCanvas({
         canvas={canvas.data}
         signedIn={signedIn}
         member={member}
+        editVersion={editVersion}
       />
     </ReactFlowProvider>
   );

@@ -1,0 +1,106 @@
+import { editableProperties, markAttribute } from "./design-dom.ts";
+
+/**
+ * What a design's board does in the editor (D-126). The canvas keeps the
+ * pointer, so it pans and zooms over the boards too, and says where it
+ * points: there an element is shown, picked (its number, style group and
+ * look are told back) or its text opened to be rewritten in place. The
+ * frame also shows a change before it is saved, and marks the elements of
+ * the same style.
+ */
+const editor = `(() => {
+  const mark = ${JSON.stringify(markAttribute)};
+  const shown = ${JSON.stringify(editableProperties)};
+  const tell = (message) => parent.postMessage({ chagent: "design", ...message }, "*");
+  const style = document.createElement("style");
+  style.textContent = "[data-cg-hover]{outline:1px solid #c4501a99!important}[data-cg-same]{outline:1.5px dashed #c4501a!important;outline-offset:2px}[data-cg-picked]{outline:2px solid #c4501a!important;outline-offset:2px}[contenteditable]{cursor:text;outline:2px solid #2f6e73!important}";
+  const marked = (node) => node instanceof Element ? node.closest("[" + mark + "]") : null;
+  const hex = (value) => {
+    const parts = /^rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)$/.exec(value);
+    if (!parts || parts[4] === "0") return parts ? "transparent" : value;
+    return "#" + parts.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase();
+  };
+  const textOnly = (node) => node.childNodes.length === 1 && node.firstChild.nodeType === 3;
+  const clear = (attribute) => document.querySelectorAll("[" + attribute + "]").forEach((node) => node.removeAttribute(attribute));
+  const counts = () => {
+    const found = {};
+    document.querySelectorAll("[data-style]").forEach((node) => {
+      const name = node.getAttribute("data-style");
+      found[name] = (found[name] || 0) + 1;
+    });
+    return found;
+  };
+  const pick = (node) => {
+    clear("data-cg-picked");
+    node.setAttribute("data-cg-picked", "");
+    const computed = getComputedStyle(node);
+    const look = {};
+    for (const property of shown) look[property] = hex(computed.getPropertyValue(property));
+    tell({
+      kind: "picked",
+      id: Number(node.getAttribute(mark)),
+      tag: node.tagName.toLowerCase(),
+      group: node.getAttribute("data-style"),
+      text: textOnly(node) ? node.textContent : null,
+      look,
+    });
+  };
+  const write = (node) => {
+    node.removeAttribute("contenteditable");
+    tell({ kind: "text", id: Number(node.getAttribute(mark)), text: node.textContent });
+  };
+  const at = (data) => marked(document.elementFromPoint(Number(data.x), Number(data.y)));
+  addEventListener("message", (event) => {
+    const data = event.data;
+    if (event.source !== parent || !data || data.chagent !== "design") return;
+    if (data.kind === "hoverAt") {
+      clear("data-cg-hover");
+      const node = data.x === null ? null : at(data);
+      if (node) node.setAttribute("data-cg-hover", "");
+    }
+    if (data.kind === "pickAt") {
+      const node = at(data);
+      if (node) pick(node);
+      else { clear("data-cg-picked"); tell({ kind: "picked", id: null }); }
+    }
+    if (data.kind === "editAt") {
+      const node = at(data);
+      if (!node || !textOnly(node)) { tell({ kind: "text", id: null }); return; }
+      pick(node);
+      node.setAttribute("contenteditable", "plaintext-only");
+      node.addEventListener("blur", () => write(node), { once: true });
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === "Escape") { event.preventDefault(); node.blur(); }
+      });
+      node.focus();
+    }
+    if (data.kind === "select") {
+      clear("data-cg-picked");
+      clear("data-cg-same");
+      const node = data.id === null ? null : document.querySelector("[" + mark + "='" + Number(data.id) + "']");
+      if (node) node.setAttribute("data-cg-picked", "");
+      if (typeof data.group === "string") {
+        document.querySelectorAll("[data-style]").forEach((other) => {
+          if (other.getAttribute("data-style") === data.group && other !== node) other.setAttribute("data-cg-same", "");
+        });
+      }
+    }
+    if (data.kind === "style") {
+      const node = document.querySelector("[" + mark + "='" + Number(data.id) + "']");
+      if (node && shown.includes(data.property)) node.style.setProperty(data.property, String(data.value));
+    }
+  });
+  addEventListener("DOMContentLoaded", () => {
+    document.head.append(style);
+    tell({ kind: "styles", counts: counts() });
+  });
+})();`;
+
+/** A design's board with the editor's script last, after its own. */
+export function withEditor(html: string): string {
+  const tag = `<script>${editor}</script>`;
+  const end = html.toLowerCase().lastIndexOf("</body>");
+  return end < 0
+    ? `${html}${tag}`
+    : `${html.slice(0, end)}${tag}${html.slice(end)}`;
+}

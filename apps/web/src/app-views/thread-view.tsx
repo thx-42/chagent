@@ -25,6 +25,8 @@ type ScreenAgent = { id: string; name: string };
 export const threadSearchSchema = z.object({
   screen: z.string().optional().catch(undefined),
   artifact: z.string().optional().catch(undefined),
+  /** The artifact over the whole screen, at an address of its own. */
+  full: z.boolean().optional().catch(undefined),
 });
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
@@ -45,11 +47,13 @@ function AgentConversation({
   agents,
   screen,
   artifact,
+  full,
   ...props
 }: {
   agents: ScreenAgent[];
   screen: string | undefined;
   artifact: string | undefined;
+  full: boolean;
   workspaceId: string;
   threadId: string;
   title: string;
@@ -68,12 +72,31 @@ function AgentConversation({
     });
   if (artifact !== undefined) {
     return (
-      <Conversation
-        {...props}
-        aside={() => (
-          <ArtifactPanel key={artifact} artifactId={artifact} onClose={close} />
-        )}
-      />
+      <>
+        <div className="flex-1 bg-bg" />
+        <Conversation
+          {...props}
+          around={(column) => (
+            <ArtifactPanel
+              key={artifact}
+              artifactId={artifact}
+              conversation={column}
+              full={full}
+              onFull={() =>
+                void navigate({
+                  to: "/w/$workspaceId/t/$threadId",
+                  params: {
+                    workspaceId: props.workspaceId,
+                    threadId: props.threadId,
+                  },
+                  search: { artifact, ...(full ? {} : { full: true }) },
+                })
+              }
+              onClose={close}
+            />
+          )}
+        />
+      </>
     );
   }
   return (
@@ -159,7 +182,7 @@ export function ThreadView({
   );
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
   const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
-  const { screen, artifact } = useSearch({ strict: false });
+  const { screen, artifact, full } = useSearch({ strict: false });
   const temporary =
     (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
   useTemporaryThread(workspaceId, threadId, temporary);
@@ -195,6 +218,7 @@ export function ThreadView({
           key={threadId}
           screen={screen}
           artifact={artifact}
+          full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
           present={present}

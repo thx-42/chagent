@@ -32,7 +32,7 @@ export function ArtifactBeginCard({
   return (
     <section
       aria-label={t("begin.label")}
-      className="mt-1 grid max-w-md gap-2 rounded-sm border border-accent bg-accent-soft px-3 py-2"
+      className="mt-1 grid max-w-md grid-cols-[minmax(0,1fr)] gap-2 rounded-sm border border-accent bg-accent-soft px-3 py-2"
     >
       <div className="flex items-center gap-3">
         <ArtifactMark />

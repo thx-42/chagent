@@ -3,6 +3,7 @@ import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
+import * as design from "./design.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
@@ -53,8 +54,8 @@ function memorySteps(world: () => World): void {
     safe.keepsALogin(world()));
   test("artifacts, 1-5. an app made, used, shared by link", () =>
     artifacts.makesAndSharesAnApp(world()));
-  test("artifacts, 6. a design commented, its agent woken", () =>
-    artifacts.commentsADesign(world()));
+  test("artifacts, 6. a design edited by hand, commented by style", () =>
+    design.editsADesign(world()));
   test("artifacts: a page broken at run time handed back to fix", () =>
     artifacts.handsBackABrokenPage(world()));
 }

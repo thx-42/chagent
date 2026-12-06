@@ -22,6 +22,7 @@ import {
   artifactCommentRoutes,
   artifactProblemRoutes,
 } from "./artifact-comments.ts";
+import { artifactEditRoutes } from "./artifact-edits.ts";
 import { artifactRoutes } from "./artifacts.ts";
 import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
@@ -112,6 +113,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", artifactRoutes(db, deps.artifactKey))
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))
+    .route("/", artifactEditRoutes(db))
     .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))

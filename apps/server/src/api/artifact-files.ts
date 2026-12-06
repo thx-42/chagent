@@ -1,6 +1,8 @@
 import { artifactPathSchema, artifactTypes } from "@chagent/shared";
 import { Hono } from "hono";
-import { readFile } from "../artifacts/artifact-store.ts";
+import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
+import { markElements } from "../artifacts/design-dom.ts";
+import { withEditor } from "../artifacts/editor-script.ts";
 import { filesPolicy, withBridge } from "../artifacts/page.ts";
 import { verifyFiles } from "../artifacts/token.ts";
 import type { Database } from "../db/database.ts";
@@ -42,7 +44,12 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
     }
     const extension = path.data.split(".").pop() ?? "";
     const html = extension === "html";
-    return context.body(html ? withBridge(content) : content, 200, {
+    // A design's boards can be picked apart in the editor (D-126).
+    const page =
+      html && getArtifact(db, grant.artifactId)?.kind === "design"
+        ? withEditor(markElements(content))
+        : content;
+    return context.body(html ? withBridge(page) : page, 200, {
       "content-type": artifactTypes[extension] ?? "text/plain; charset=utf-8",
       "content-security-policy": filesPolicy(filesPrefix(origin, token)),
       "x-frame-options": "SAMEORIGIN",

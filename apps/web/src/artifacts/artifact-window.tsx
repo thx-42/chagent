@@ -1,0 +1,61 @@
+import { type ReactNode, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
+
+/**
+ * An artifact open over the app (D-126): a window that takes most of the
+ * screen, its conversation on the left, or the whole screen when `full`.
+ * Not a top-layer `<dialog>`: the menus and popovers inside it are portals
+ * that must still show above it.
+ */
+export function ArtifactWindow({
+  title,
+  full,
+  conversation,
+  children,
+  onClose,
+}: {
+  title: string;
+  full: boolean;
+  conversation: ReactNode;
+  children: ReactNode;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // A dialog of its own (rename, delete) closes first.
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className={cn("fixed inset-0 z-30 flex", !full && "md:p-6")}>
+      {full ? null : (
+        <button
+          type="button"
+          aria-label={t("window.close")}
+          onClick={onClose}
+          className="absolute inset-0 cursor-default bg-ink/45"
+        />
+      )}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("panel.label", { title })}
+        className={cn(
+          "relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-surface",
+          !full && "md:rounded-md md:shadow-soft",
+        )}
+      >
+        <div className="hidden w-[340px] flex-none flex-col border-r border-line lg:flex">
+          {conversation}
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}

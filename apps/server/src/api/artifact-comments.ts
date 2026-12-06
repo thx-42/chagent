@@ -3,7 +3,8 @@ import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";
-import { getArtifact } from "../artifacts/artifact-store.ts";
+import { getArtifact, listVersions } from "../artifacts/artifact-store.ts";
+import { commentText } from "../artifacts/comment-text.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { artifactComment } from "../db/schema.ts";
@@ -15,13 +16,21 @@ import { postHumanMessage } from "./chat.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-const commentSchema = z.strictObject({
-  board: artifactPathSchema,
-  boardTitle: z.string().min(1).max(120),
-  x: z.number().int().min(0).max(8000),
-  y: z.number().int().min(0).max(8000),
-  text: z.string().trim().min(1).max(2000),
-});
+const commentSchema = z
+  .strictObject({
+    board: artifactPathSchema,
+    boardTitle: z.string().min(1).max(120),
+    x: z.number().int().min(0).max(8000).optional(),
+    y: z.number().int().min(0).max(8000).optional(),
+    element: z
+      .strictObject({
+        id: z.number().int().min(0),
+        scope: z.enum(["all", "one"]),
+      })
+      .optional(),
+    text: z.string().trim().min(1).max(2000),
+  })
+  .refine((input) => (input.x === undefined) === (input.y === undefined));
 
 const problemsSchema = z.strictObject({
   version: z.number().int().positive(),
@@ -63,6 +72,14 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
     .get("/artifacts/:id/comments", (context) => {
       const found = managed(db, context.req.param("id"), context.var.userId);
+      // Settled by the agent's next version; a human's own retouch is not
+      // an answer (D-126).
+      const answered = Math.max(
+        0,
+        ...listVersions(db, found.id)
+          .filter((entry) => entry.authorMemberId === found.authorMemberId)
+          .map((entry) => entry.number),
+      );
       const comments = db
         .select()
         .from(artifactComment)
@@ -72,7 +89,7 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
         .map((row) => ({
           ...row,
           createdAt: row.createdAt.getTime(),
-          settled: found.version > row.version,
+          settled: answered > row.version,
         }));
       return context.json({ comments });
     })
@@ -84,30 +101,24 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
         throw new AppError("NOT_FOUND", "artifacts:errors.noConversation");
       }
       const id = newId();
+      const locale = workspaceLocale(db, found.workspaceId);
+      const { bodyMd, group } = commentText(db, found, locale, input);
       db.insert(artifactComment)
         .values({
           id,
           artifactId: found.id,
           version: found.version,
           board: input.board,
-          x: input.x,
-          y: input.y,
+          x: input.x ?? null,
+          y: input.y ?? null,
+          element: input.element?.id ?? null,
+          groupName: group ?? null,
+          scope: input.element?.scope ?? null,
           text: input.text,
           authorUserId: userId,
           createdAt: new Date(),
         })
         .run();
-      const bodyMd = translate(
-        workspaceLocale(db, found.workspaceId),
-        "artifacts:chat.comment",
-        {
-          ...input,
-          board: input.boardTitle,
-          title: found.title,
-          slug: found.slug,
-          version: found.version,
-        },
-      );
       tellAuthor(db, runs, found, { userId, bodyMd });
       return context.json({ id }, 201);
     });

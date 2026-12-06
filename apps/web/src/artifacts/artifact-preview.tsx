@@ -8,15 +8,25 @@ export function ArtifactPreview({
   view,
   signedIn,
   member = signedIn,
+  editVersion,
   onProblem,
 }: {
   view: Previewable;
   signedIn: boolean;
   member?: boolean;
+  /** A design's latest version, shown and open to hand changes (D-126). */
+  editVersion?: number | undefined;
   onProblem?: (problem: PageProblem) => void;
 }) {
   if (view.artifact.kind === "design") {
-    return <DesignCanvas view={view} signedIn={signedIn} member={member} />;
+    return (
+      <DesignCanvas
+        view={view}
+        signedIn={signedIn}
+        member={member}
+        editVersion={editVersion}
+      />
+    );
   }
   return (
     <div className="min-h-0 flex-1 bg-sunken">

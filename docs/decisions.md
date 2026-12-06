@@ -1521,3 +1521,41 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   une bande de la couleur du chat. Rangée avec les avatars (`<data>/avatars`, mêmes contrôles
   de type), 1 Mo au plus, sans recadrage. Celle d'un agent se change par qui peut modifier
   l'agent (`loadAgentForUser`).
+
+## D-126 · L'artefact en grande fenêtre et l'éditeur de design à la main (2026-12-06, tranche 10)
+
+- Validé par Teo sur maquette (https://claude.ai/artifact/7BVuAmKarvN8tSmyHqYEWY), sur le
+  modèle de fonctionnement de Claude Design, avec l'apparence de chagent.
+- **Grande fenêtre** : un artefact (application ou design) s'ouvre par-dessus l'app, presque
+  plein écran, sa conversation à gauche (la même, `Conversation` reçoit `around` pour se
+  laisser envelopper). « Ouvrir en pleine page » ajoute `full=true` à l'adresse
+  (`/w/:ws/t/:thread?artifact=…&full=true`), qui se garde et se partage entre membres ; Échap
+  ou ✕ ferment. Pas de `<dialog>` modal du navigateur : ses menus et popovers sont des
+  portails qui doivent rester au-dessus.
+- **Éléments numérotés à la volée** : un plan HTML d'un design est servi avec `data-cg="n"` sur
+  chaque élément du `<body>` (ordre du document, sans `script`, `style`…), par htmlparser2
+  (déjà là, D-125). Les modifications reviennent avec ces numéros et s'appliquent à la
+  **source** relue de la même façon : aucun identifiant n'est stocké, et un agent ne voit
+  jamais ces attributs.
+- **La toile garde la souris** : une feuille transparente couvre chaque plan, si bien que le
+  glisser et la molette déplacent la toile partout ; elle transmet au plan (par
+  `postMessage`) où elle pointe : survol, sélection, double-clic. Le script d'édition, injecté
+  dans les plans d'un design, répond par l'élément choisi (numéro, balise, `data-style`,
+  styles calculés). Le double-clic d'un texte seul le rend modifiable sur place ; le cadre
+  reçoit d'abord le focus du parent (Chromium refuse qu'un cadre d'une autre origine le prenne
+  seul), le zoom au double-clic de la toile est coupé.
+- **Modifications à la main** : `POST /api/artifacts/:id/edits` (membres qui gèrent l'artefact,
+  design seulement) applique des propriétés CSS d'une liste fermée (couleurs, fond, arrondi,
+  marges, tailles, police…, valeurs sans `;{}<>"\`) dans l'attribut `style`, ou un texte, ou
+  remplace les notes de `canvas.json` (`notes`, nouveau champ facultatif). Chaque
+  enregistrement est une version signée du membre, refusée si elle ne part pas de la
+  dernière.
+- **Commentaires** : sur un point, sur tout un plan, ou sur un élément. Un élément qui a un
+  `data-style` partagé est commenté par défaut pour **tous les éléments de ce style** (choix
+  « Seulement celui-ci ») ; le message à l'agent cite la balise de l'élément, le nombre
+  d'éléments du style, et lui demande de changer la règle commune. Le guide de l'agent impose
+  un HTML statique et une même classe plus `data-style="Nom lisible"` pour chaque sorte
+  d'élément qui revient. Migration `0042` : `x`, `y` facultatifs, `element`, `group_name`,
+  `scope` (copie de table corrigée à la main : Drizzle y copiait des colonnes absentes).
+- Un commentaire n'est réglé que par une version **de l'agent auteur** postérieure ; une
+  retouche à la main n'y répond pas.

@@ -1,8 +1,19 @@
 import type { Canvas } from "@chagent/shared";
 import { useReactFlow } from "@xyflow/react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import type { DesignComment } from "./design-queries.ts";
+
+/** What a comment is about: a point, the board, an element or its style. */
+function aboutOf(comment: DesignComment, t: TFunction<"artifacts">): string {
+  if (comment.element === null) {
+    return comment.x === null ? t("editor.wholeBoard") : t("editor.point");
+  }
+  return comment.scope === "all" && comment.groupName !== null
+    ? t("editor.onStyle", { group: comment.groupName })
+    : t("editor.onElement");
+}
 
 /** The boards, to go to one, and the pins, open then settled. */
 export function DesignSide({
@@ -56,6 +67,8 @@ export function DesignSide({
           >
             <b className="text-xs">
               {comment.settled ? "✓" : index + 1} · {titleOf(comment.board)}
+              {" · "}
+              {aboutOf(comment, t)}
             </b>
             <span>{comment.text}</span>
             <small className="text-xs text-muted">

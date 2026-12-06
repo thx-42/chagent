@@ -13,7 +13,7 @@
     "preview": "Aperçu",
     "code": "Code",
     "share": "Partager",
-    "fullscreen": "Ouvrir seul",
+    "fullscreen": "Ouvrir seul dans un onglet",
     "more": "Plus",
     "close": "Fermer",
     "version": "v{{version}}",
@@ -70,7 +70,6 @@
   },
   "design": {
     "select": "Sélection",
-    "hand": "Main",
     "comment": "Commenter",
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
@@ -84,9 +83,10 @@
     "prototype": "Prototype ▶",
     "boards": "Plans",
     "comments": "Commentaires",
-    "noComments": "Aucun commentaire. Choisissez « Commenter » puis cliquez sur un plan.",
+    "noComments": "Aucun commentaire. Cliquez sur un élément, sur « Commenter le plan », ou choisissez « Commenter » pour un point.",
     "settled": "réglé par une version suivante",
-    "open": "en cours · fait sur la v{{version}}"
+    "open": "en cours · fait sur la v{{version}}",
+    "note": "Note"
   },
   "begin": {
     "label": "Mode création d'artefact",
@@ -102,5 +102,44 @@
     "error": "Erreur : {{detail}}",
     "load": "Ressource non chargée : {{detail}}",
     "policy": "Bloqué par la sécurité de la page : {{detail}}"
+  },
+  "window": {
+    "close": "Fermer l'artefact",
+    "full": "Ouvrir en pleine page",
+    "leaveFull": "Réduire"
+  },
+  "editor": {
+    "commentBoard": "Commenter le plan",
+    "onBoard": "Sur tout le plan « {{board}} »",
+    "properties": "Propriétés de l'élément",
+    "unpick": "Désélectionner",
+    "group": "Style « {{group}} » · {{count}} éléments, marqués en pointillé",
+    "rewrite": "Double-clique sur le texte pour le réécrire.",
+    "commentFor": "Commenter pour l'agent",
+    "scope": "Portée du commentaire",
+    "all": "Les {{count}} éléments de ce style",
+    "one": "Seulement celui-ci",
+    "saving": "Enregistrement…",
+    "note": "Note",
+    "notePlaceholder": "Écris une note…",
+    "removeNote": "Retirer la note",
+    "property": {
+      "font-size": "Taille du texte",
+      "font-weight": "Graisse",
+      "color": "Couleur du texte",
+      "text-align": "Alignement",
+      "background-color": "Fond",
+      "border-radius": "Arrondi",
+      "padding": "Marges intérieures",
+      "margin": "Marges extérieures",
+      "width": "Largeur",
+      "height": "Hauteur",
+      "gap": "Espace",
+      "opacity": "Opacité"
+    },
+    "wholeBoard": "tout le plan",
+    "point": "un point",
+    "onStyle": "style « {{group}} »",
+    "onElement": "un élément"
   }
 }

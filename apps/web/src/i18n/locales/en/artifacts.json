@@ -13,7 +13,7 @@
     "preview": "Preview",
     "code": "Code",
     "share": "Share",
-    "fullscreen": "Open alone",
+    "fullscreen": "Open alone in a tab",
     "more": "More",
     "close": "Close",
     "version": "v{{version}}",
@@ -70,7 +70,6 @@
   },
   "design": {
     "select": "Select",
-    "hand": "Hand",
     "comment": "Comment",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -84,9 +83,10 @@
     "prototype": "Prototype ▶",
     "boards": "Boards",
     "comments": "Comments",
-    "noComments": "No comment. Choose “Comment”, then click on a board.",
+    "noComments": "No comments yet. Click an element, “Comment on the board”, or pick “Comment” for a point.",
     "settled": "settled by a later version",
-    "open": "open · made on v{{version}}"
+    "open": "open · made on v{{version}}",
+    "note": "Note"
   },
   "begin": {
     "label": "Artifact creation mode",
@@ -102,5 +102,44 @@
     "error": "Error: {{detail}}",
     "load": "Not loaded: {{detail}}",
     "policy": "Blocked by the page's security: {{detail}}"
+  },
+  "window": {
+    "close": "Close the artifact",
+    "full": "Open full page",
+    "leaveFull": "Shrink"
+  },
+  "editor": {
+    "commentBoard": "Comment on the board",
+    "onBoard": "On the whole board “{{board}}”",
+    "properties": "Element properties",
+    "unpick": "Deselect",
+    "group": "Style “{{group}}” · {{count}} elements, dashed",
+    "rewrite": "Double-click the text to rewrite it.",
+    "commentFor": "Comment for the agent",
+    "scope": "Comment scope",
+    "all": "The {{count}} elements of this style",
+    "one": "This one only",
+    "saving": "Saving…",
+    "note": "Note",
+    "notePlaceholder": "Write a note…",
+    "removeNote": "Remove the note",
+    "property": {
+      "font-size": "Text size",
+      "font-weight": "Weight",
+      "color": "Text color",
+      "text-align": "Alignment",
+      "background-color": "Fill",
+      "border-radius": "Radius",
+      "padding": "Padding",
+      "margin": "Margin",
+      "width": "Width",
+      "height": "Height",
+      "gap": "Gap",
+      "opacity": "Opacity"
+    },
+    "wholeBoard": "whole board",
+    "point": "a point",
+    "onStyle": "style “{{group}}”",
+    "onElement": "one element"
   }
 }

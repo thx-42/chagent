@@ -208,6 +208,7 @@ function ConversationBody({
   present = members,
   temporary = false,
   aside,
+  around,
   actions,
   onApplied = () => undefined,
   skippable = true,
@@ -224,6 +225,8 @@ function ConversationBody({
   temporary?: boolean;
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
+  /** What holds the messages instead of the page: a window over the app. */
+  around?: (column: ReactNode) => ReactNode;
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
@@ -301,6 +304,7 @@ function ConversationBody({
       )}
     </section>
   );
+  if (around !== undefined) return around(column);
   if (aside === undefined) return column;
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">

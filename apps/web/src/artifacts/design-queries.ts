@@ -1,12 +1,20 @@
 import { type Canvas, canvasSchema, z } from "@chagent/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const commentSchema = z.object({
   id: z.string(),
   board: z.string(),
-  x: z.number(),
-  y: z.number(),
+  x: z.number().nullable(),
+  y: z.number().nullable(),
+  element: z.number().nullable(),
+  groupName: z.string().nullable(),
+  scope: z.enum(["all", "one"]).nullable(),
   text: z.string(),
   version: z.number(),
   settled: z.boolean(),
@@ -18,6 +26,8 @@ export type DesignComment = z.infer<typeof commentSchema>;
 export function useCanvas(contentUrl: string) {
   return useQuery({
     queryKey: ["canvas", contentUrl],
+    // A new version keeps the canvas, and what is picked on it, on screen.
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<Canvas> => {
       const response = await fetch(`${contentUrl}canvas.json`);
       if (!response.ok) throw new Error(`canvas.json: ${response.status}`);
@@ -38,11 +48,13 @@ export function useComments(id: string, enabled: boolean) {
   });
 }
 
+/** A point of a board, the whole board, or an element (D-126). */
 export type NewComment = {
   board: string;
   boardTitle: string;
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
+  element?: { id: number; scope: "all" | "one" };
   text: string;
 };
 
