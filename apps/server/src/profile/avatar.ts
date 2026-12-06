@@ -22,22 +22,26 @@ const fileNameSchema = z.string().regex(/^[A-Za-z0-9_-]+\.(?:png|jpg|webp)$/);
 
 const extensionSchema = z.enum(["png", "jpg", "webp"]);
 
-function avatarDirectory(dataDir: string): string {
+export function avatarDirectory(dataDir: string): string {
   return join(dataDir, "avatars");
 }
 
 /** The bytes decide: a declared content-type alone is not trusted. */
-async function imageExtension(contentType: string, bytes: Uint8Array) {
+export async function imageExtension(
+  contentType: string,
+  bytes: Uint8Array,
+  code = "INVALID_IMAGE",
+) {
   const detected = await fileTypeFromBuffer(bytes);
   const extension = extensionSchema.safeParse(detected?.ext);
   const declared = contentType.split(";")[0]?.trim().toLowerCase();
   if (!extension.success || mediaTypes[extension.data] !== declared) {
-    throw new AppError("INVALID_IMAGE", "common:errors.avatar.invalidImage");
+    throw new AppError(code, "common:errors.avatar.invalidImage");
   }
   return extension.data;
 }
 
-function requireAccount(db: Database, userId: string) {
+export function requireAccount(db: Database, userId: string) {
   const account = db.select().from(user).where(eq(user.id, userId)).get();
   if (!account) {
     throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
@@ -128,9 +132,32 @@ function isMissingFile(error: unknown): boolean {
   );
 }
 
-async function removeStoredFile(dataDir: string, file: string | null) {
+export async function removeStoredFile(dataDir: string, file: string | null) {
   if (!file || !fileNameSchema.safeParse(file).success) return;
   await rm(join(avatarDirectory(dataDir), file), { force: true });
+}
+
+/** Writes an image under `avatars/` atomically and returns its bare name. */
+export async function storeImageFile(
+  dataDir: string,
+  namePrefix: string,
+  extension: string,
+  bytes: Uint8Array,
+): Promise<string> {
+  const directory = avatarDirectory(dataDir);
+  await mkdir(directory, { recursive: true });
+  const safePrefix = namePrefix.replace(/[^A-Za-z0-9_-]/g, "");
+  const file = `${safePrefix}-${randomUUID()}.${extension}`;
+  const temporary = join(directory, `.tmp-${randomUUID()}`);
+  try {
+    await writeFile(temporary, bytes);
+    await rename(temporary, join(directory, file));
+  } catch (error) {
+    await rm(temporary, { force: true });
+    await rm(join(directory, file), { force: true });
+    throw error;
+  }
+  return file;
 }
 
 export async function saveAvatar(
@@ -142,21 +169,14 @@ export async function saveAvatar(
 ): Promise<Profile> {
   const extension = await imageExtension(contentType, bytes);
   const account = requireAccount(db, userId);
-  const directory = avatarDirectory(dataDir);
-  await mkdir(directory, { recursive: true });
-  const safeUserId = userId.replace(/[^A-Za-z0-9_-]/g, "");
-  const file = `${safeUserId}-${randomUUID()}.${extension}`;
-  const temporary = join(directory, `.tmp-${randomUUID()}`);
+  const file = await storeImageFile(dataDir, userId, extension, bytes);
   try {
-    await writeFile(temporary, bytes);
-    await rename(temporary, join(directory, file));
     db.update(user)
       .set({ image: file, updatedAt: new Date() })
       .where(eq(user.id, userId))
       .run();
   } catch (error) {
-    await rm(temporary, { force: true });
-    await rm(join(directory, file), { force: true });
+    await removeStoredFile(dataDir, file);
     throw error;
   }
   await removeStoredFile(dataDir, account.image);

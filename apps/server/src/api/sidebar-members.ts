@@ -24,8 +24,10 @@ export async function memberRows(
       userHandle: user.handle,
       userDisplayName: user.name,
       userImage: user.image,
+      userBanner: user.banner,
       userAppearance: user.appearance,
       agentFilePath: agent.filePath,
+      agentBanner: agent.banner,
       homeWorkspaceId: agent.workspaceId,
       ownerUserId: agent.ownerUserId,
       joinedAt: member.joinedAt,
@@ -61,8 +63,10 @@ async function toSidebarMember(row: {
   userHandle: string | null;
   userDisplayName: string | null;
   userImage: string | null;
+  userBanner: string | null;
   userAppearance: unknown;
   agentFilePath: string | null;
+  agentBanner: string | null;
   joinedAt: Date | null;
 }): Promise<SidebarMember> {
   if (row.userId && row.userHandle && row.userDisplayName) {
@@ -72,6 +76,7 @@ async function toSidebarMember(row: {
       handle: row.userHandle,
       displayName: row.userDisplayName,
       avatarUrl: toAvatarUrl(row.userImage),
+      bannerUrl: toAvatarUrl(row.userBanner),
       ...appearanceOf(row.userAppearance),
       ...sinceOf(row.joinedAt),
     };
@@ -85,6 +90,7 @@ async function toSidebarMember(row: {
       displayName: header.name,
       agentId: row.agentId,
       appearance: header.appearance,
+      bannerUrl: toAvatarUrl(row.agentBanner),
       ...(header.title ? { title: header.title } : {}),
       description: header.description,
       ...(header.nascent && { nascent: true }),

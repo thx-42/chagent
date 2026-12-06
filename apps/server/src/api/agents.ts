@@ -20,6 +20,7 @@ import { roomMemberIds } from "../chat/room-members.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
@@ -70,6 +71,7 @@ async function listAgents(
       workspaceId: agent.workspaceId,
       filePath: agent.filePath,
       ownerUserId: agent.ownerUserId,
+      banner: agent.banner,
     })
     .from(agent)
     .innerJoin(
@@ -95,6 +97,7 @@ async function listAgents(
         title: file.header.title ?? "",
         description: file.header.description,
         appearance: file.header.appearance,
+        bannerUrl: toAvatarUrl(row.banner),
         ...(file.header.nascent && { nascent: true }),
         provider: file.header.provider,
         model: file.header.model,

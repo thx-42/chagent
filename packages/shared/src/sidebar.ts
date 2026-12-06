@@ -67,6 +67,11 @@ export const agentDetailSchema = z.object({
   file: agentFileSchema,
 });
 
+/** The wide image above an agent's profile card. */
+export const agentBannerSchema = z.object({
+  bannerUrl: z.string().nullable(),
+});
+
 export const createAgentResponseSchema = z.object({
   id: z.string(),
   channelId: z.string().optional(),

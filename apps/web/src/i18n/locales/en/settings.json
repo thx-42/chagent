@@ -28,6 +28,8 @@
     "avatarAlt": "{{name}}’s avatar",
     "choosePhoto": "Choose a photo",
     "removePhoto": "Remove photo",
+    "chooseBanner": "Change banner",
+    "removeBanner": "Remove banner",
     "hints": {
       "unchanged": "Your handle for @mentions.",
       "invalid": "Lowercase letters, digits or underscores, starting with a letter (2 to 32).",

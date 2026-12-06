@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { DiscardButton } from "../birth/discard-button.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
@@ -97,6 +98,7 @@ export function DmProfile({ agentId }: { agentId: string }) {
   if (agent === undefined) return null;
   return (
     <div className="flex flex-col gap-4 p-4">
+      <ProfileBanner url={agent.bannerUrl ?? null} hue={agent.appearance.hue} />
       <Identity agent={agent} />
       {agent.nascent ? <Unfinished agentId={agentId} /> : null}
       {computer?.enabled === true ? (

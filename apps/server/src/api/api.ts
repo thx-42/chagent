@@ -14,6 +14,7 @@ import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agendaRoutes } from "./agenda.ts";
+import { agentBannerRoutes } from "./agent-banner.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
 import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
@@ -86,6 +87,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", presenceRoutes(db, createPresence(db), deps.computers))
     .route("/", agentRoutes(db, dataDir, runs))
+    .route("/", agentBannerRoutes(db, dataDir))
     .route("/", skillRoutes(db, dataDir))
     .route("/", sensorRoutes(db, vault))
     .route(

@@ -28,6 +28,8 @@
     "avatarAlt": "Avatar de {{name}}",
     "choosePhoto": "Choisir une photo",
     "removePhoto": "Retirer la photo",
+    "chooseBanner": "Changer la bannière",
+    "removeBanner": "Retirer la bannière",
     "hints": {
       "unchanged": "Ton identifiant pour les @mentions.",
       "invalid": "Minuscules, chiffres ou tirets bas, commence par une lettre (2 à 32).",

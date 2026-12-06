@@ -24,6 +24,7 @@
     "invalidSkillName": "The skill name \"{{name}}\" is invalid. Use 2 to 64 characters: a lowercase letter, then lowercase letters, digits or hyphens.",
     "invalidForm": "Check the form fields.",
     "imageTooLarge": "The image is larger than 512 KB. Choose a smaller one.",
+    "bannerTooLarge": "The banner is larger than 1 MB. Choose a smaller image.",
     "fileTooLarge": "The file is larger than 20 MB. Send a smaller one.",
     "hierarchyUnknown": "No member @{{handle}} in this workspace: pick a human or an agent who belongs to it.",
     "hierarchyLoop": "@{{handle}} already reports, directly or not, to this agent: pick another chief to avoid a loop.",
