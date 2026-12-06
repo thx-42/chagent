@@ -1,5 +1,6 @@
 {
   "errors": {
+    "messageNotWaiting": "The agent has already read this message: it is no longer waiting.",
     "replyNotFound": "The message you are replying to is no longer in this thread. Remove the reply and send again.",
     "registrationChanged": "The sign-up details changed. Start the sign-up again.",
     "registrationClosed": "Sign-up is closed. Contact the instance administrator.",

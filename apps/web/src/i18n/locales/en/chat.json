@@ -262,13 +262,8 @@
   },
   "pending": {
     "now": "Not read yet: it will read it at its next step.",
-    "later": "Waiting: it will read it when its task is done."
-  },
-  "delivery": {
-    "working": "{{name}} is working. Your message will be read",
-    "now": "at its next step",
-    "later": "when its task is done",
-    "switchTitle": "Change for this message",
-    "undoHint": "Sending in 2 s · Esc twice to cancel"
+    "later": "Waiting: it will read it when its task is done.",
+    "sendNow": "Send now",
+    "sendNowTitle": "It will read it at its next step"
   }
 }

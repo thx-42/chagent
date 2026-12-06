@@ -1,9 +1,7 @@
 import type { Delivery, Mentions, Message } from "@chagent/shared";
-import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ReplyBar } from "./reply.tsx";
-import { readDelivery, readUndoSend } from "./send-prefs.ts";
-import { useUndoSend } from "./use-undo-send.ts";
+import { Button } from "../ui/button.tsx";
+import { readDelivery } from "./send-prefs.ts";
 
 export type SendOptions = { replyToId?: string; delivery?: Delivery };
 
@@ -19,95 +17,56 @@ export type Reply = {
   name: string;
 };
 
-/** While an agent works: when it will read the message, switched by a click. */
-function DeliveryChoice({
-  agentName,
-  delivery,
-  onSwitch,
-}: {
-  agentName: string;
-  delivery: Delivery;
-  onSwitch: () => void;
-}) {
+/** Above the field: the message being answered, and how to give it up. */
+function ReplyBar({ name, onCancel }: { name: string; onCancel: () => void }) {
   const { t } = useTranslation("chat");
   return (
-    <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
-      <span>{t("delivery.working", { name: agentName })}</span>
-      <button
+    <div className="flex items-center justify-between gap-2 rounded-t-md bg-sunken px-3 py-1 text-xs text-muted">
+      <span>{t("reply.to", { name })}</span>
+      <Button
         type="button"
-        onClick={onSwitch}
-        title={t("delivery.switchTitle")}
-        className="rounded-sm px-1 font-semibold text-accent underline decoration-dotted hover:bg-sunken"
+        variant="ghost"
+        size="icon"
+        aria-label={t("reply.cancel")}
+        title={t("reply.cancelTitle")}
+        onClick={onCancel}
       >
-        {t(`delivery.${delivery}`)}
-      </button>
-    </p>
-  );
-}
-
-/** The message about to leave, and how to take it back. */
-function Outgoing({ body }: { body: string }) {
-  const { t } = useTranslation("chat");
-  return (
-    <output className="flex min-w-0 items-center gap-2 text-xs text-muted">
-      <span className="truncate italic">{body}</span>
-      <span className="flex-none">{t("delivery.undoHint")}</span>
-    </output>
+        ×
+      </Button>
+    </div>
   );
 }
 
 /**
- * What goes with a message as it leaves: the message it answers, when the
- * working agent reads it, and the two seconds to take it back.
+ * What goes with a message as it leaves: the message it answers, and when an
+ * agent at work reads it (the setting's choice).
  */
 export function useSendFlow({
   onSend,
   reply,
   onReply,
-  workingAgent,
 }: {
   onSend: SendWith;
   reply: Reply | undefined;
   onReply: (message: Message | undefined) => void;
-  /** The agent at work in the thread, if any. */
-  workingAgent: string | undefined;
 }) {
-  const [delivery, setDelivery] = useState<Delivery>(readDelivery);
-  const undo = useUndoSend(readUndoSend());
   async function send(bodyMd: string, mentions: Mentions): Promise<void> {
     const answering = reply?.message;
-    const mode = delivery;
     onReply(undefined);
-    setDelivery(readDelivery());
     try {
-      await undo.hold(bodyMd);
       await onSend(bodyMd, mentions, {
         ...(answering && { replyToId: answering.id }),
-        delivery: mode,
+        delivery: readDelivery(),
       });
     } catch (failure) {
-      // Taken back or refused: the draft comes back as it was.
+      // Refused: the draft comes back as it was, reply included.
       if (answering) onReply(answering);
-      setDelivery(mode);
       throw failure;
     }
   }
-  const panel: ReactNode = (
-    <>
-      {undo.outgoing === undefined ? null : <Outgoing body={undo.outgoing} />}
-      {workingAgent === undefined ? null : (
-        <DeliveryChoice
-          agentName={workingAgent}
-          delivery={delivery}
-          onSwitch={() =>
-            setDelivery((current) => (current === "now" ? "later" : "now"))
-          }
-        />
-      )}
-      {reply === undefined ? null : (
-        <ReplyBar name={reply.name} onCancel={() => onReply(undefined)} />
-      )}
-    </>
-  );
+  const panel =
+    reply === undefined ? null : (
+      <ReplyBar name={reply.name} onCancel={() => onReply(undefined)} />
+    );
   return { send, panel };
 }

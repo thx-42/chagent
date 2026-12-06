@@ -7,7 +7,8 @@ import { type CardContext, CardView } from "./card-view.tsx";
 import { linkMentions, MarkdownLink, useMembers } from "./mentions.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
-import { messageAnchor, PendingNote, ReplyQuote } from "./reply.tsx";
+import { PendingNote } from "./pending-note.tsx";
+import { messageAnchor, ReplyQuote } from "./reply.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
@@ -139,7 +140,11 @@ function MessageRow({
           {editor ??
             (message.bodyMd ? <Markdown text={message.bodyMd} /> : null)}
           {message.pending === undefined ? null : (
-            <PendingNote pending={message.pending} />
+            <PendingNote
+              messageId={message.id}
+              authorMemberId={message.authorMemberId}
+              pending={message.pending}
+            />
           )}
           <MessageFiles ids={message.mentions.files} />
           {message.card ? (

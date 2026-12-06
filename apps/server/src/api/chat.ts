@@ -18,7 +18,7 @@ import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { workingRun } from "../runs/held.ts";
+import { sendNow, workingRun } from "../runs/held.ts";
 import { jobOf } from "../runs/job.ts";
 import type { RunService } from "../runs/service.ts";
 import { threadState } from "../runs/state.ts";
@@ -62,7 +62,8 @@ export function postHumanMessage(
   const agents = [
     ...new Set([...repliedAgent(db, threadId, replyToId), ...named]),
   ];
-  // While an agent works, the message waits for its run's end, or steers it.
+  // While an agent works, the message waits for it: at its next step, or once
+  // its task is done. Only the other agents it names queue up.
   const runId = workingRun(db, runs.runningIn(threadId));
   const delivery = input.delivery ?? "later";
   const posted = postMessage(db, {
@@ -74,7 +75,7 @@ export function postHumanMessage(
     ...(runId && { during: { runId, delivery } }),
   });
   runs.signals.notify(author.workspaceId);
-  if (runId && delivery === "now") {
+  if (runId) {
     const working = jobOf(db, runId).agentMemberId;
     runs.steer(
       threadId,
@@ -100,6 +101,23 @@ export function chatRoutes(db: Database, runs: RunService) {
         ...context.req.valid("json"),
       });
       return context.json(posted, 201);
+    })
+    .post("/messages/:id/now", (context) => {
+      const messageId = context.req.param("id");
+      const threadId = db
+        .select({ threadId: message.threadId })
+        .from(message)
+        .where(eq(message.id, messageId))
+        .get()?.threadId;
+      if (threadId === undefined) {
+        throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
+      }
+      const author = threadMember(db, context.var.userId, threadId);
+      if (!sendNow(db, { messageId, authorMemberId: author.id })) {
+        throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
+      }
+      runs.signals.notify(author.workspaceId);
+      return context.json({ ok: true });
     })
     .post(
       "/tool-calls/:id/decision",

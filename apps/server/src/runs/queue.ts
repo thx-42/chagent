@@ -43,11 +43,11 @@ async function drive(
   try {
     const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
-      // What waited for the run's end goes to the next one.
-      releaseHeld(deps.db, job.runId, "later");
+      // What waited for the run's end gets its own answer.
+      const held = releaseHeld(deps.db, job.runId);
       execution.notify(job.workspaceId);
       deps.onTurn?.(job, "waiting");
-      return [];
+      return held ? [job.agentMemberId] : [];
     }
     await tryOn(execution.db, job.agentMemberId, end.card);
     outcome = end;
@@ -71,8 +71,8 @@ async function drive(
   execution.notify(job.workspaceId);
   if (outcome.status !== "done") return [];
   deps.onTurn?.(job, "done");
-  // The agents its message names by @handle answer after it; a message meant
-  // for it that came too late gets its own answer.
+  // The agents its message names by @handle answer after it; a message sent
+  // meanwhile and left unread gets its own answer.
   const named = agentsNamedBy(deps.db, job);
   return missed ? [job.agentMemberId, ...named] : named;
 }

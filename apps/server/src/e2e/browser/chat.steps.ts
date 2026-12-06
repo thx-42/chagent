@@ -208,7 +208,7 @@ export async function recoversFromARestart(world: World): Promise<void> {
   await answered(page, "Cette fois c’est fini.");
 }
 
-/** Writing while Minou works waits for its task; a right click answers a message. */
+/** Written while Minou works, a message waits; its button hurries it. A right click answers. */
 export async function writesWhileWorkingAndReplies(
   world: World,
 ): Promise<void> {
@@ -219,13 +219,16 @@ export async function writesWhileWorkingAndReplies(
   );
   await write(page, "Raconte une histoire.");
   await answered(page, "Première partie");
-  await sees(page, "Minou travaille. Votre message sera lu");
   await write(page, "Et ajoute un titre.");
   await sees(page, "En attente : il le lira à la fin de sa tâche.");
   await shot(page, "07-pending-message");
+  await button(page, "Envoyer maintenant").click();
+  await sees(page, "Pas encore lu : il le lira à sa prochaine étape.");
   fake.release();
   await answered(page, "Bien reçu, j’ajoute un titre.");
-  await gone(page.getByText("En attente : il le lira à la fin de sa tâche."));
+  await gone(
+    page.getByText("Pas encore lu : il le lira à sa prochaine étape."),
+  );
   fake.queue({ chunks: ["Plus court, promis."] });
   await conversation(page)
     .getByText("Bien reçu, j’ajoute un titre.")

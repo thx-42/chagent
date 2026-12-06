@@ -3,7 +3,6 @@ import { useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
-import { SendTakenBack } from "./use-undo-send.ts";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
@@ -80,7 +79,7 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     setPicks(draft.picks);
   }
 
-  /** The field empties at once; a message taken back or refused returns. */
+  /** The field empties at once; a refused message comes back. */
   async function submit(): Promise<void> {
     if (bodyMd.length === 0 || sending || files.uploading > 0) return;
     const kept = { text, ticked, picks, attached: files.attached };
@@ -93,7 +92,7 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     } catch (failure) {
       fill(kept);
       files.setAttached(kept.attached);
-      if (!(failure instanceof SendTakenBack)) setError(errorMessage(failure));
+      setError(errorMessage(failure));
     } finally {
       setSending(false);
     }

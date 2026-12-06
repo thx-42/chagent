@@ -82,7 +82,6 @@ function ComposerArea({
   const agent = members.find((member) => member.id === run?.agentMemberId);
   const handover = openHandover(state);
   const author = members.find(({ id }) => id === handover?.authorMemberId);
-  const working = state.runs.find((entry) => entry.status === "running");
   return (
     <>
       <ActivityLine
@@ -130,12 +129,6 @@ function ComposerArea({
         }
         onSend={thread.post}
         {...replying}
-        workingAgent={
-          working &&
-          (members.find(({ id }) => id === working.agentMemberId)
-            ?.displayName ??
-            t("conversation.agentFallback"))
-        }
         onAttach={onAttach}
         suggest={suggest}
         onCommand={setInsight}

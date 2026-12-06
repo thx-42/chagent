@@ -292,7 +292,6 @@
     "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
     "now": "À sa prochaine étape",
     "later": "À la fin de sa tâche",
-    "deliveryHint": "Vous pouvez changer pour un message en cliquant sur le choix, au-dessus du champ.",
-    "undo": "Attendre 2 secondes avant d’envoyer (Échap deux fois pour annuler)"
+    "deliveryHint": "Un message en attente a un bouton à sa droite pour qu’il le lise tout de suite."
   }
 }

@@ -1,5 +1,6 @@
 {
   "errors": {
+    "messageNotWaiting": "Ce message a déjà été lu par l’agent : il n’attend plus.",
     "replyNotFound": "Le message auquel vous répondez n’existe plus dans ce fil. Retirez la réponse et renvoyez.",
     "registrationChanged": "Les informations d’inscription ont changé. Recommencez l’inscription.",
     "registrationClosed": "L’inscription est fermée. Contactez l’administrateur de l’instance.",

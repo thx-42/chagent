@@ -1,5 +1,5 @@
 import type { Delivery, Locale } from "@chagent/shared";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -71,14 +71,30 @@ export function takeSteers(
 
 /**
  * Lets go of what waited for the run's end: the next run reads it in the
- * thread. True when a message meant for this run was never read by it.
+ * thread. True when the run left a message unread, which then needs an answer.
  */
-export function releaseHeld(
-  db: Database,
-  runId: string,
-  only?: Delivery,
-): boolean {
-  const rows = unread(db, runId, only);
+export function releaseHeld(db: Database, runId: string): boolean {
+  const rows = unread(db, runId);
   markRead(db, rows);
-  return rows.some((row) => row.delivery === "now");
+  return rows.length > 0;
+}
+
+/** A waiting message its author sends now: the run reads it at its next step. */
+export function sendNow(
+  db: Database,
+  input: { messageId: string; authorMemberId: string },
+): boolean {
+  const changed = db
+    .update(message)
+    .set({ delivery: "now" })
+    .where(
+      and(
+        eq(message.id, input.messageId),
+        eq(message.authorMemberId, input.authorMemberId),
+        isNotNull(message.duringRunId),
+        isNull(message.deliveredAt),
+      ),
+    )
+    .run();
+  return changed.changes > 0;
 }

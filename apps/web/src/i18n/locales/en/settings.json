@@ -291,7 +291,6 @@
     "deliveryLabel": "While an agent works, it reads your new messages",
     "now": "At its next step",
     "later": "When its task is done",
-    "deliveryHint": "You can change it for one message by clicking the choice above the field.",
-    "undo": "Wait 2 seconds before sending (Esc twice to cancel)"
+    "deliveryHint": "A waiting message has a button on its right to have it read right away."
   }
 }

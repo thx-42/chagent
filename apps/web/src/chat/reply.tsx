@@ -1,8 +1,7 @@
-import type { Delivery, Message, SidebarMember } from "@chagent/shared";
+import type { Message, SidebarMember } from "@chagent/shared";
 import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { Button } from "../ui/button.tsx";
 
 /** Where a right click may pick the message to answer, as on Discord. */
 export const ReplyContext = createContext<
@@ -61,38 +60,6 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
       <span className="truncate">{excerpt(answered.bodyMd)}</span>
     </button>
   );
-}
-
-/** Above the field: the message being answered, and how to give it up. */
-export function ReplyBar({
-  name,
-  onCancel,
-}: {
-  name: string;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation("chat");
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-t-md bg-sunken px-3 py-1 text-xs text-muted">
-      <span>{t("reply.to", { name })}</span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("reply.cancel")}
-        title={t("reply.cancelTitle")}
-        onClick={onCancel}
-      >
-        ×
-      </Button>
-    </div>
-  );
-}
-
-/** Under a message the working agent has not read yet. */
-export function PendingNote({ pending }: { pending: Delivery }) {
-  const { t } = useTranslation("chat");
-  return <p className="text-xs italic text-muted">{t(`pending.${pending}`)}</p>;
 }
 
 /** The message being answered in a thread, and who wrote it. */

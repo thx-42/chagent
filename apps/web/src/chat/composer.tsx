@@ -35,7 +35,6 @@ export function Composer({
   onSend,
   reply,
   onReply = () => undefined,
-  workingAgent,
   onAttach,
   onSkip,
   suggest,
@@ -52,8 +51,6 @@ export function Composer({
   /** The message being answered, picked by a right click. */
   reply?: Reply | undefined;
   onReply?: (message: Message | undefined) => void;
-  /** The agent at work in the thread: it reads now, or after its task. */
-  workingAgent?: string | undefined;
   /** Sends a file in the thread; absent where files are not offered. */
   onAttach?: ((file: File) => Promise<Upload>) | undefined;
   /** Passes the open question (× or Escape); absent when it must be answered. */
@@ -68,7 +65,7 @@ export function Composer({
   onTemporary?: (() => Promise<void>) | undefined;
 }) {
   const { t } = useTranslation("chat");
-  const flow = useSendFlow({ onSend, reply, onReply, workingAgent });
+  const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,

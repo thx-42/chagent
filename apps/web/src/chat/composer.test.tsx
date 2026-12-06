@@ -3,7 +3,7 @@ import type { Message } from "@chagent/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import { Composer } from "./composer.tsx";
 import type { SendOptions } from "./send-flow.tsx";
 
@@ -19,13 +19,9 @@ const answered: Message = {
   createdAt: "2026-12-06T10:00:00.000Z",
 };
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  localStorage.clear();
-});
-afterEach(() => vi.useRealTimers());
+beforeEach(() => localStorage.clear());
 
-function render() {
+function render(refuse = false) {
   const sent: { body: string; options: SendOptions }[] = [];
   const replies: (Message | undefined)[] = [];
   const root = document.createElement("div");
@@ -37,8 +33,8 @@ function render() {
           label="Fil"
           reply={{ message: answered, name: "Minou" }}
           onReply={(message) => replies.push(message)}
-          workingAgent="Minou"
           onSend={async (body, _mentions, options) => {
+            if (refuse) throw new Error("refused");
             sent.push({ body, options });
           }}
         />
@@ -66,13 +62,11 @@ function press(target: EventTarget, key: string) {
   });
 }
 
-test("a message leaves after two seconds, with its reply and delivery", async () => {
+test("a message leaves at once with the message it answers", async () => {
   const { field, sent, replies } = render();
   type(field, "Et le budget ?");
-  press(field, "Enter");
+  await act(async () => press(field, "Enter"));
   expect(field.value).toBe("");
-  expect(sent).toHaveLength(0);
-  await act(async () => vi.advanceTimersByTime(2000));
   expect(sent).toEqual([
     {
       body: "Et le budget ?",
@@ -82,16 +76,11 @@ test("a message leaves after two seconds, with its reply and delivery", async ()
   expect(replies).toEqual([undefined]);
 });
 
-test("Escape twice takes the message back into the field", async () => {
-  const { root, field, sent, replies } = render();
+test("a refused message comes back into the field with its reply", async () => {
+  const { field, sent, replies } = render(true);
   type(field, "Oups");
-  press(field, "Enter");
-  expect(root.textContent).toContain("Échap deux fois pour annuler");
-  press(window, "Escape");
-  press(window, "Escape");
-  await act(async () => vi.advanceTimersByTime(3000));
+  await act(async () => press(field, "Enter"));
   expect(sent).toHaveLength(0);
   expect(field.value).toBe("Oups");
-  // The reply comes back with it.
   expect(replies).toEqual([undefined, answered]);
 });
