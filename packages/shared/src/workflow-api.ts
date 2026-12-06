@@ -66,6 +66,8 @@ export const workflowProposalSchema = z.object({
   graph: workflowGraphSchema,
   status: z.enum(["pending", "accepted", "declined"]),
   createdAt: isoDate,
+  decidedByMemberId: z.string().nullable(),
+  decidedAt: isoDate.nullable(),
 });
 
 export const workflowsSchema = z.object({

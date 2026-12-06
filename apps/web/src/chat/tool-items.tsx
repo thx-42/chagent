@@ -48,7 +48,7 @@ function toolItem(
         {artifactPublishTools.includes(call.toolName) ? (
           <ArtifactCallCard call={call} />
         ) : (
-          <ToolLine call={call} steps={steps} />
+          <ToolLine call={call} steps={steps} from={run?.agentMemberId} />
         )}
       </MessageFrame>
     ),

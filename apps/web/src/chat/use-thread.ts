@@ -46,6 +46,9 @@ function useWorkspaceEvents(
       if (event.data.type === "computer.updated") {
         void queryClient.invalidateQueries({ queryKey: ["computer"] });
       }
+      if (event.data.type === "message.created") {
+        void queryClient.invalidateQueries({ queryKey: ["agent-talks"] });
+      }
       const current = queryClient.getQueryData<ThreadState>(key);
       if (current === undefined) return;
       const result = applyEvent(current, threadId, event.data);

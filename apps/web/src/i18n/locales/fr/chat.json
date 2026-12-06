@@ -193,7 +193,9 @@
     },
     "listSecrets": "Consulte le coffre des agents",
     "skillWritten": "Skill écrite : {{text}}",
-    "selfEdited": "Modifie son propre profil"
+    "selfEdited": "Modifie son propre profil",
+    "talkingWith": "En discussion avec",
+    "openTalk": "Ouvrir la discussion"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."
@@ -246,8 +248,9 @@
     "preview": "Prévisualiser",
     "accept": "Accepter",
     "accepting": "Activation…",
-    "accepted": "Accepté : le workflow est actif.",
-    "declined": "Refusé.",
+    "acceptedBy": "Validé par {{name}} le {{when}} : le workflow est actif.",
+    "declinedBy": "Refusé par {{name}} le {{when}}.",
+    "someone": "quelqu’un",
     "close": "Fermer",
     "previewTitle": "Aperçu de « {{name}} »"
   }

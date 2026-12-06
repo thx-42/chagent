@@ -191,7 +191,9 @@
     },
     "listSecrets": "Checks the agents' vault",
     "skillWritten": "Skill written: {{text}}",
-    "selfEdited": "Edits its own profile"
+    "selfEdited": "Edits its own profile",
+    "talkingWith": "Talking with",
+    "openTalk": "Open the conversation"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
@@ -244,8 +246,9 @@
     "preview": "Preview",
     "accept": "Accept",
     "accepting": "Turning on…",
-    "accepted": "Accepted: the workflow is on.",
-    "declined": "Declined.",
+    "acceptedBy": "Accepted by {{name}} on {{when}}: the workflow is on.",
+    "declinedBy": "Declined by {{name}} on {{when}}.",
+    "someone": "someone",
     "close": "Close",
     "previewTitle": "Preview of “{{name}}”"
   }

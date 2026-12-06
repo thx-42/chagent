@@ -91,5 +91,7 @@ export function proposalView(row: typeof workflowProposal.$inferSelect) {
     graph: row.graph,
     status: row.status,
     createdAt: iso(row.createdAt),
+    decidedByMemberId: row.decidedByMemberId,
+    decidedAt: row.decidedAt ? iso(row.decidedAt) : null,
   };
 }

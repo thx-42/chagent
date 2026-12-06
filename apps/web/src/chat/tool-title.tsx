@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ServiceLogo } from "../ui/service-logo.tsx";
+import { MentionButton } from "./mentions.tsx";
 import type { ToolView } from "./tool-view.ts";
 
 /** "Using <tool> from <logo> <provider>". */
@@ -11,6 +12,7 @@ export function ToolTitle({ view }: { view: ToolView }) {
         <span className="text-muted">{t("tool.using")}</span>
       )}
       <strong className="min-w-0 truncate text-ink">{view.name}</strong>
+      {view.talksWith ? <MentionButton handle={view.talksWith} /> : null}
       {view.provider ? (
         <>
           <span className="text-muted">{t("tool.from")}</span>

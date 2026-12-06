@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
+import { linkMentions, MarkdownLink, useMembers } from "./mentions.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
@@ -33,7 +34,7 @@ function MarkdownImage({ src, alt }: ComponentProps<"img">) {
   );
 }
 
-const markdownComponents = { img: MarkdownImage };
+const markdownComponents = { img: MarkdownImage, a: MarkdownLink };
 
 export function Markdown({
   text,
@@ -42,6 +43,7 @@ export function Markdown({
   text: string;
   streaming?: boolean;
 }) {
+  const members = useMembers();
   return (
     <div className="streamdown min-w-0 text-md leading-relaxed">
       <Streamdown
@@ -50,7 +52,7 @@ export function Markdown({
         components={markdownComponents}
         {...(streaming ? { caret: "block" as const } : {})}
       >
-        {text}
+        {linkMentions(text, members)}
       </Streamdown>
     </div>
   );

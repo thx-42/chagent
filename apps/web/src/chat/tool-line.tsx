@@ -1,5 +1,8 @@
 import type { ToolCall } from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useAgentTalks } from "../agent-talks/queries.ts";
+import { useWorkspaceId } from "./mentions.tsx";
 import { ToolArguments } from "./tool-arguments.tsx";
 import { ToolStatus } from "./tool-status.tsx";
 import { ToolTitle } from "./tool-title.tsx";
@@ -16,6 +19,30 @@ function readable(output: string): string {
   }
 }
 
+/** Opens the exchange between the caller and the agent it writes to. */
+function TalkOpener({ handle, from }: { handle: string; from?: string }) {
+  const { t } = useTranslation("chat");
+  const workspaceId = useWorkspaceId();
+  const talks = useAgentTalks(workspaceId ?? "", workspaceId !== undefined);
+  const list = talks.data?.talks.filter((talk) =>
+    talk.agents.some((agent) => agent.handle === handle),
+  );
+  const found =
+    list?.find((talk) => talk.agents.some((a) => a.memberId === from)) ??
+    (list?.length === 1 ? list[0] : undefined);
+  if (!found || !workspaceId) return null;
+  return (
+    <Link
+      to="/w/$workspaceId/agent-talks"
+      params={{ workspaceId }}
+      search={{ thread: found.threadId }}
+      className="text-sm font-semibold text-accent"
+    >
+      {t("tool.openTalk")}
+    </Link>
+  );
+}
+
 /**
  * One action of the agent, in a line; unfolded to see what it did. A
  * delegation unfolds on its sub-agent's own actions, then its report.
@@ -23,11 +50,15 @@ function readable(output: string): string {
 export function ToolLine({
   call,
   steps = [],
+  from,
 }: {
   call: ToolCall;
   steps?: readonly ToolCall[];
+  /** The member whose call it is. */
+  from?: string | undefined;
 }) {
   const { t } = useTranslation("chat");
+  const view = toolView(call);
   return (
     <details className="max-w-2xl">
       <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 rounded-sm hover:bg-sunken">
@@ -35,9 +66,15 @@ export function ToolLine({
         <span aria-hidden="true" className="text-muted">
           ·
         </span>
-        <ToolTitle view={toolView(call)} />
+        <ToolTitle view={view} />
       </summary>
       <div className="mt-1 flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
+        {view.talksWith ? (
+          <TalkOpener
+            handle={view.talksWith}
+            {...(from === undefined ? {} : { from })}
+          />
+        ) : null}
         <ToolArguments call={call} />
         {steps.length === 0 ? null : (
           <div className="flex flex-col gap-1 border-l border-line pl-3">

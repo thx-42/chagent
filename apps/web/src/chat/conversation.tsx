@@ -1,5 +1,5 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
@@ -15,6 +15,7 @@ import {
   threadAgents,
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
+import { MentionsProvider } from "./mentions.tsx";
 import { MessageActionsContext } from "./message-actions.tsx";
 import {
   type CardActions,
@@ -185,7 +186,17 @@ function ThreadBody({
   );
 }
 
-export function Conversation({
+export function Conversation(props: ComponentProps<typeof ConversationBody>) {
+  return (
+    <MentionsProvider
+      value={{ members: props.members, workspaceId: props.workspaceId }}
+    >
+      <ConversationBody {...props} />
+    </MentionsProvider>
+  );
+}
+
+function ConversationBody({
   workspaceId,
   threadId,
   title,

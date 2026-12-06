@@ -12,6 +12,8 @@ export type ToolView = {
   name: string;
   /** The name is the whole sentence: no "using" before it. */
   sentence?: true;
+  /** The agent this call talks with: shown as a mention. */
+  talksWith?: string;
   /** Only for the tool of an MCP server. */
   provider?: { server: string; title: string };
 };
@@ -95,6 +97,14 @@ export function toolView(call: Call): ToolView {
   if (isMemory(call.toolName)) {
     const name = i18n.t(memoryLines[call.toolName], { text: call.summary });
     return { name, sentence: true };
+  }
+  if (call.toolName === "message_agent") {
+    const to = call.input?.to;
+    return {
+      name: i18n.t("chat:tool.talkingWith"),
+      sentence: true,
+      ...(typeof to === "string" && { talksWith: to }),
+    };
   }
   if (call.toolName === delegateToolName) {
     const name = i18n.t("chat:tool.delegate", { target: target(call) });

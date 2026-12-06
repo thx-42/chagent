@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 /** The conversations between two agents of the workspace, kept fresh. */
-export function useAgentTalks(workspaceId: string) {
+export function useAgentTalks(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: ["agent-talks", workspaceId],
     queryFn: () =>
@@ -11,6 +11,8 @@ export function useAgentTalks(workspaceId: string) {
         `/api/workspaces/${encodeURIComponent(workspaceId)}/agent-talks`,
         agentTalksSchema,
       ),
-    refetchInterval: 5_000,
+    enabled,
+    refetchInterval: 3_000,
+    refetchIntervalInBackground: true,
   });
 }

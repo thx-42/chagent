@@ -1,6 +1,7 @@
 import type { WorkflowCard } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSidebar } from "../app-views/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
@@ -15,10 +16,11 @@ export function WorkflowCardView({
   card: WorkflowCard;
   workspaceId: string;
 }) {
-  const { t } = useTranslation("chat");
+  const { t, i18n } = useTranslation("chat");
   const proposal = useProposal(workspaceId, card.proposalId);
   const decide = useDecideProposal(workspaceId, card.proposalId);
   const [previewing, setPreviewing] = useState(false);
+  const members = useSidebar(workspaceId).data?.members;
   const data = proposal.data;
   if (!data) {
     return proposal.error ? (
@@ -57,9 +59,22 @@ export function WorkflowCardView({
         </div>
       ) : (
         <p role="status" className="text-sm text-muted">
-          {data.status === "accepted"
-            ? t("workflowCard.accepted")
-            : t("workflowCard.declined")}
+          {t(
+            data.status === "accepted"
+              ? "workflowCard.acceptedBy"
+              : "workflowCard.declinedBy",
+            {
+              name:
+                members?.find((m) => m.id === data.decidedByMemberId)
+                  ?.displayName ?? t("workflowCard.someone"),
+              when: data.decidedAt
+                ? new Date(data.decidedAt).toLocaleString(i18n.language, {
+                    dateStyle: "long",
+                    timeStyle: "short",
+                  })
+                : "",
+            },
+          )}
         </p>
       )}
       {previewing ? (
