@@ -175,7 +175,6 @@
     "proposedBy": "(proposé par {{name}})",
     "accept": "Accepter",
     "decline": "Refuser",
-    "reportsTo": "Rend compte à",
     "directLine": "Ligne directe (urgences)",
     "heartbeat": "Heartbeat : passe régulièrement voir s’il y a quelque chose",
     "every": "Toutes les (minutes)",
@@ -204,10 +203,41 @@
       "undone": "annulé"
     },
     "undo": "Annuler",
-    "how": "Glisse un agent sur un autre, ou sur toi, pour fixer son responsable ; dépose-le dans « Sans responsable » pour le détacher. Un clic ouvre ses réglages.",
-    "effect": "Un agent rend compte à son responsable : il lui signale ce qui dépasse sa mission. Un responsable agent peut en plus créer, modifier ou retirer ceux qui sont sous lui, si tu coches « Peut gérer ses subordonnés » dans ses réglages.",
-    "alone": "Sans responsable",
-    "aloneEmpty": "Tous les agents ont un responsable. Dépose-en un ici pour le détacher."
+    "how": "Glisse un agent sur un autre pour qu’il lui rende compte, ou dans un cadre pour qu’il rejoigne le groupe ; glisse un cadre pour déplacer tout le groupe. Un clic sur un agent ouvre ses réglages, un clic sur un cadre ceux du groupe.",
+    "close": "Fermer",
+    "addGroup": "+ Groupe",
+    "newGroup": "Nouveau groupe",
+    "rule": "Les échanges suivent la hiérarchie",
+    "ruleHelp": "Un agent ne contacte que son chef, ses subordonnés et son groupe. Seuls les agents placés juste sous un humain lui écrivent d’eux-mêmes. Tu peux toujours écrire à n’importe qui.",
+    "zoomOut": "Dézoomer",
+    "zoomIn": "Zoomer",
+    "fit": "Ajuster",
+    "loose": "Sans place",
+    "looseNote": "(hors hiérarchie : ils parlent à qui ils veulent)",
+    "looseEmpty": "Tous les agents ont une place. Dépose-en un ici pour le sortir de la hiérarchie.",
+    "sole": "seul à t’écrire",
+    "group": {
+      "title": "Groupe",
+      "name": "Nom",
+      "color": "Couleur",
+      "chief": "Chef",
+      "note": "Le chef rend compte à {{boss}} ; les membres rendent compte au chef. @{{name}} dans un message s’adresse au chef, qui répartit.",
+      "noteTop": "Le chef ne rend compte à personne ; les membres rendent compte au chef. @{{name}} dans un message s’adresse au chef, qui répartit.",
+      "empty": "Glisse des agents ici. Le premier devient le chef.",
+      "delete": "Supprimer le groupe",
+      "deleteNote": "ses agents restent, sans groupe",
+      "makeChief": "♛ Chef"
+    },
+    "colors": {
+      "blue": "Bleu",
+      "pink": "Rose",
+      "green": "Vert",
+      "gold": "Or",
+      "violet": "Violet",
+      "red": "Rouge",
+      "teal": "Sarcelle",
+      "grey": "Gris"
+    }
   },
   "agenda": {
     "week": "Du {{from}} au {{to}}",

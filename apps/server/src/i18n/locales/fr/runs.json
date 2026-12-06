@@ -114,7 +114,8 @@
       "waiting": "@{{handle}} attend l’accord d’un humain avant de répondre ; sa réponse viendra plus tard dans votre conversation.",
       "failed": "@{{handle}} n’a pas pu répondre ({{error}}). Continue sans lui ou signale-le.",
       "reply": "Réponse de @{{handle}} :\n{{reply}}",
-      "empty": "(aucun texte)"
+      "empty": "(aucun texte)",
+      "outOfReach": "@{{handle}} est hors de ta portée : les échanges suivent la hiérarchie. Écris à ton chef, à tes subordonnés ou à ton groupe, et demande-leur de transmettre."
     },
     "chief": {
       "refused": "Tu ne peux pas gérer @{{handle}} : seuls les agents placés sous toi le sont, jamais toi ni ton responsable.",
@@ -379,7 +380,12 @@
       "agent": "- @{{handle}} · {{name}} : {{description}}{{boss}}",
       "reportsTo": " (rend compte à @{{handle}})",
       "yourBoss": "Tu rends compte à @{{handle}} : signale-lui ce qui dépasse ta mission.",
-      "directLine": "En cas d’urgence, tu peux écrire directement à @{{handle}}."
+      "directLine": "En cas d’urgence, tu peux écrire directement à @{{handle}}.",
+      "inGroup": " · groupe {{group}}",
+      "chiefOf": " · chef du groupe {{group}}",
+      "yourGroup": "Tu fais partie du groupe {{group}}, dont @{{handle}} est le chef.",
+      "youLead": "Tu es le chef du groupe {{group}} : un message adressé à @{{group}} est pour toi ; répartis le travail entre ses membres et rends compte du résultat.",
+      "reach": "Les échanges suivent la hiérarchie : de toi-même, tu ne peux joindre que {{handles}}. Pour tout autre, passe par ton chef."
     }
   },
   "push": {

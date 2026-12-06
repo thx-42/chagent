@@ -175,7 +175,6 @@
     "proposedBy": "(proposed by {{name}})",
     "accept": "Accept",
     "decline": "Decline",
-    "reportsTo": "Reports to",
     "directLine": "Direct line (emergencies)",
     "heartbeat": "Heartbeat: checks in regularly for anything to do",
     "every": "Every (minutes)",
@@ -204,10 +203,41 @@
       "undone": "undone"
     },
     "undo": "Undo",
-    "how": "Drag an agent onto another, or onto yourself, to set who is above it; drop it in “Nobody above” to detach it. A click opens its settings.",
-    "effect": "An agent reports to whoever is above it: it tells them what goes beyond its mission. An agent above others may also create, change or retire those under it, if you tick “May manage its reports” in its settings.",
-    "alone": "Nobody above",
-    "aloneEmpty": "Every agent has someone above. Drop one here to detach it."
+    "how": "Drag an agent onto another so it reports to it, or into a frame so it joins the group; drag a frame to move the whole group. Click an agent to open its settings, a frame for the group's.",
+    "close": "Close",
+    "addGroup": "+ Group",
+    "newGroup": "New group",
+    "rule": "Exchanges follow the hierarchy",
+    "ruleHelp": "An agent only contacts its chief, its reports and its group. Only the agents placed right under a human write to them on their own. You can always write to anyone.",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fit": "Fit",
+    "loose": "No place",
+    "looseNote": "(outside the hierarchy: they talk to whoever they want)",
+    "looseEmpty": "Every agent has a place. Drop one here to take it out of the hierarchy.",
+    "sole": "only one writing to you",
+    "group": {
+      "title": "Group",
+      "name": "Name",
+      "color": "Colour",
+      "chief": "Chief",
+      "note": "The chief reports to {{boss}}; the members report to the chief. @{{name}} in a message is for the chief, who shares the work.",
+      "noteTop": "The chief reports to nobody; the members report to the chief. @{{name}} in a message is for the chief, who shares the work.",
+      "empty": "Drag agents here. The first one becomes the chief.",
+      "delete": "Delete the group",
+      "deleteNote": "its agents stay, without a group",
+      "makeChief": "♛ Chief"
+    },
+    "colors": {
+      "blue": "Blue",
+      "pink": "Pink",
+      "green": "Green",
+      "gold": "Gold",
+      "violet": "Violet",
+      "red": "Red",
+      "teal": "Teal",
+      "grey": "Grey"
+    }
   },
   "agenda": {
     "week": "From {{from}} to {{to}}",

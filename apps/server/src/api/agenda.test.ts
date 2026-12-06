@@ -74,7 +74,6 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      reportsTo: null,
       directLine: null,
       heartbeat: { everyMinutes: 60 },
       manageReports: null,

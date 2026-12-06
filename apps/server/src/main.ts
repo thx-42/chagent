@@ -16,6 +16,7 @@ import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
+import { moveReportsToSeats } from "./org/seat-places.ts";
 import {
   createWakes,
   heartbeatReader,
@@ -127,6 +128,7 @@ try {
     notify: runs.signals.notify,
     onPosted: notices.spoke,
   });
+  await moveReportsToSeats(db, logger);
   syncHeartbeats(db, logger, new Date());
   createScheduler({
     db,

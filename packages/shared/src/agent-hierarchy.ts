@@ -5,9 +5,11 @@ import {
   manageReportsSchema,
 } from "./agent.ts";
 
-/** An agent's place in the org chart, as a human sets it (D-082, D-087). */
+/**
+ * What a human grants an agent around the org chart (D-082, D-087); its place
+ * in the chart belongs to its seat (D-129).
+ */
 export const agentHierarchySchema = z.strictObject({
-  reportsTo: handleSchema.nullable(),
   directLine: handleSchema.nullable(),
   heartbeat: agentHeartbeatSchema.nullable(),
   manageReports: manageReportsSchema.nullable(),

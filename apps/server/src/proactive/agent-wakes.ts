@@ -11,6 +11,7 @@ import { newId } from "../db/id.ts";
 import { agent, handle, member, thread, workspace } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { bossOf, reachOf } from "../org/org-store.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import { eventStarts } from "./event-wake.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
@@ -116,12 +117,13 @@ export function syncHeartbeats(
   }
 }
 
-type Human = { id: string; userId: string };
+type Human = { id: string; userId: string; mayHear: boolean };
 
 /** The human an agent talks to on its own: its chief, its direct line, or the first human. */
 function humanOf(
   db: Database,
   workspaceId: string,
+  agentMemberId: string,
   file: AgentFile,
   /** A personal agent speaks to its own human only. */
   owner: string | null,
@@ -134,11 +136,14 @@ function humanOf(
     .orderBy(asc(member.id))
     .all()
     .filter((row) => owner === null || row.userId === owner);
-  const wanted = [file.header.reportsTo, file.header.directLine];
-  const found =
-    wanted.flatMap((name) => humans.filter((row) => row.handle === name))[0] ??
-    humans[0];
-  return found?.userId ? { id: found.id, userId: found.userId } : undefined;
+  const boss = bossOf(db, agentMemberId);
+  const line = humans.find((row) => row.handle === file.header.directLine);
+  const found = humans.find((row) => row.id === boss) ?? line ?? humans[0];
+  if (!found?.userId) return undefined;
+  // Placed under another agent, it speaks to a human only by its direct line (D-129).
+  const reach = reachOf(db, agentMemberId);
+  const mayHear = !reach || reach.includes(found.id) || found === line;
+  return { id: found.id, userId: found.userId, mayHear };
 }
 
 /** The agent's own hidden thread in its private conversation, opened once. */
@@ -175,7 +180,13 @@ async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   const row = agentOf(db, due.refId);
   if (!row) return;
   const file = parseAgentFile(readFileSync(row.filePath, "utf8"));
-  const human = humanOf(db, due.workspaceId, file, row.ownerUserId);
+  const human = humanOf(
+    db,
+    due.workspaceId,
+    row.memberId,
+    file,
+    row.ownerUserId,
+  );
   if (!human) return;
   const locale = workspaceLocale(db, due.workspaceId);
   const work = heartbeatThread(db, row, human, locale);
@@ -189,6 +200,7 @@ async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   const done = runOutcome(db, runId);
   if (done.status === "waiting") await deps.runs.cancel(runId);
   if (done.status !== "done" || !done.reply || done.reply === nothing) return;
+  if (!human.mayHear) return;
   postMessage(db, {
     threadId: work.mainId,
     authorMemberId: row.memberId,

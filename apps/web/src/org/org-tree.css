@@ -63,3 +63,59 @@
   height: 1.25rem;
   border-left: 2px solid var(--org-line);
 }
+
+/* A group's hue, as Discord's roles (D-129). */
+.org-blue {
+  --g: light-dark(#2f6fb5, #6ea8f0);
+}
+.org-pink {
+  --g: light-dark(#b8357d, #f07ab9);
+}
+.org-green {
+  --g: light-dark(#2e7d4a, #6acb8c);
+}
+.org-gold {
+  --g: light-dark(#a86200, #f0b04a);
+}
+.org-violet {
+  --g: light-dark(#6a4bc4, #a891f5);
+}
+.org-red {
+  --g: light-dark(#b3261e, #ff7b6e);
+}
+.org-teal {
+  --g: light-dark(#1f7f86, #5fc8cf);
+}
+.org-grey {
+  --g: light-dark(#6b6b6b, #a8a8a8);
+}
+
+.org-swatch,
+.org-dot {
+  background: var(--g);
+}
+
+.org-group {
+  border-color: var(--g);
+  background: color-mix(in oklab, var(--g) 9%, var(--surface));
+}
+
+.org-group-open {
+  outline: 3px solid color-mix(in oklab, var(--g) 35%, transparent);
+}
+
+.org-group-name {
+  background: var(--g);
+  color: #fff;
+}
+
+.org-group-crew {
+  border-color: color-mix(in oklab, var(--g) 50%, transparent);
+}
+
+/* The canvas: a dotted ground under the trees. */
+.org-canvas {
+  background:
+    radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--bg);
+}

@@ -1,5 +1,6 @@
 // The org chart's rules: groups and their chief, moves, loops, reach (D-129).
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { mentionedAgents } from "../chat/mentions.ts";
 import type { Database } from "../db/database.ts";
 import { member, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
@@ -115,4 +116,19 @@ test("an agent with no place is free; a placed one reaches its chief, reports an
   expect(reachOf(db, "a1")).toEqual(["a2"]);
   place("a5", null, null);
   expect(reachOf(db, "a5")).toBeNull();
+});
+
+test("a group named in a message wakes its chief, once", () => {
+  const g = group("Recherche");
+  place("a2", "a1", g.id);
+  place("a3", null, g.id);
+  const named = { members: ["a2"], files: [], skills: [], groups: [g.id] };
+  expect(mentionedAgents(db, ws, named)).toEqual(["a2"]);
+  const empty = group("Design");
+  const nobody = { members: [], files: [], skills: [], groups: [empty.id] };
+  expect(mentionedAgents(db, ws, nobody)).toEqual([]);
+  const gone = { members: [], files: [], skills: [], groups: ["nope"] };
+  expect(() => mentionedAgents(db, ws, gone)).toThrow(
+    expect.objectContaining({ code: "MENTION_INVALID" }),
+  );
 });

@@ -6,8 +6,9 @@ import {
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { agent, agentChange } from "../db/schema.ts";
+import { agent, agentChange, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { setPlace } from "../org/org-store.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { createAgent } from "./create-agent.ts";
@@ -33,7 +34,11 @@ function agentRow(db: Database, agentId: string | null) {
   return row;
 }
 
-async function createFrom(where: Where, md: string): Promise<string> {
+async function createFrom(
+  where: Where,
+  md: string,
+  chiefMemberId: string,
+): Promise<string> {
   const { header, body } = parseAgentFile(md);
   const created = await createAgent(
     where.db,
@@ -49,9 +54,26 @@ async function createFrom(where: Where, md: string): Promise<string> {
       body,
     },
   );
-  // The chain the chief set, which a human's form would not write.
+  // What the chief wrote, which a human's form would not.
   const row = agentRow(where.db, created.id);
   await writeAgentFile(row.filePath, parseAgentFile(md));
+  // The report answers to its chief, in the chief's workspace (D-129).
+  const seat = where.db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(
+        eq(member.agentId, created.id),
+        eq(member.workspaceId, where.workspaceId),
+      ),
+    )
+    .get();
+  if (seat) {
+    setPlace(where.db, where.workspaceId, seat.id, {
+      reportsTo: chiefMemberId,
+      groupId: null,
+    });
+  }
   return created.id;
 }
 
@@ -64,7 +86,9 @@ function setRetired(db: Database, agentId: string, retired: boolean) {
 
 /** Makes the change real; returns the agent it is about. */
 async function apply(where: Where, change: Change): Promise<string> {
-  if (change.kind === "create") return createFrom(where, change.after ?? "");
+  if (change.kind === "create") {
+    return createFrom(where, change.after ?? "", change.chiefMemberId);
+  }
   const row = agentRow(where.db, change.agentId);
   if (change.kind === "retire") setRetired(where.db, row.id, true);
   else await writeAgentFile(row.filePath, parseAgentFile(change.after ?? ""));
