@@ -21,7 +21,7 @@ const viewSchema = z.object({
 });
 const listSchema = z.object({ artifacts: z.array(artifactSummarySchema) });
 
-async function withArtifact() {
+async function withArtifact(input: object = { title: "Quittances", files }) {
   const script = { current: sequenceModel([{ text: "Salut." }]) };
   server = await createSignedInApp({
     modelFactory: () => script.current.model,
@@ -40,7 +40,7 @@ async function withArtifact() {
   };
   await say([
     {
-      tool: { name: "create_artifact", input: { title: "Quittances", files } },
+      tool: { name: "create_artifact", input },
     },
     { text: "Voilà." },
   ]);
@@ -49,7 +49,7 @@ async function withArtifact() {
   ).artifacts;
   const [made] = listed;
   if (!made) throw new Error("Moka made no artifact");
-  return { ws, say, made };
+  return { ws, say, made, script };
 }
 
 const view = async (id: string) =>
@@ -124,7 +124,8 @@ test("a public link opens without an account; a private one does not", async () 
   const opened = await anonymous(publicPath);
   expect(opened.status).toBe(200);
   expect(await opened.json()).toMatchObject({
-    member: false,
+    signedIn: false,
+    place: null,
     artifact: { title: "Quittances" },
   });
   const write = await anonymous(`${publicPath}/storage`, {
@@ -172,4 +173,66 @@ test("a member keeps their own data and shares some with everyone", async () => 
     (await call({ scope: "shared", method: "storage.list", prefix: "lo" }))
       .value,
   ).toEqual(["loyer"]);
+});
+
+test("a pin on a design's board wakes its agent, and a later version settles it", async () => {
+  const canvas = {
+    boards: [
+      { file: "home.html", title: "Accueil", x: 0, y: 0, w: 1280, h: 800 },
+    ],
+  };
+  const { made, say, script } = await withArtifact({
+    title: "Site du cabinet",
+    kind: "design",
+    files: [
+      { path: "canvas.json", content: JSON.stringify(canvas) },
+      { path: "home.html", content: "<h1>Cabinet Lemoine</h1>" },
+    ],
+  });
+  script.current = sequenceModel([{ text: "Je corrige." }]);
+  const posted = await server.browser.post(
+    `/api/artifacts/${made.id}/comments`,
+    {
+      board: "home.html",
+      boardTitle: "Accueil",
+      x: 40,
+      y: 60,
+      text: "Le titre est trop petit",
+    },
+  );
+  expect(posted.status).toBe(201);
+  await server.runs.idle();
+  expect(JSON.stringify(script.current.prompts)).toContain(
+    "Le titre est trop petit",
+  );
+  const settled = async () =>
+    z
+      .object({ comments: z.array(z.object({ settled: z.boolean() })) })
+      .parse(
+        await (
+          await server.browser.get(`/api/artifacts/${made.id}/comments`)
+        ).json(),
+      )
+      .comments.map((comment) => comment.settled);
+  expect(await settled()).toEqual([false]);
+  await say([
+    {
+      tool: {
+        name: "edit_artifact",
+        input: {
+          artifact: made.slug,
+          base_version: 1,
+          edits: [
+            {
+              path: "home.html",
+              old_text: "<h1>",
+              new_text: '<h1 style="font-size:3em">',
+            },
+          ],
+        },
+      },
+    },
+    { text: "ok" },
+  ]);
+  expect(await settled()).toEqual([true]);
 });

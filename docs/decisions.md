@@ -1416,5 +1416,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   workflows : déplacement, zoom, minicarte ; chaque plan est un nœud qui contient une `<iframe>`
   du même service sous jeton, à la taille du plan.
 - Un commentaire épinglé (plan, position, texte) est gardé dans `artifact_comment` et posté
-  comme message dans le fil d'origine, qui réveille l'agent auteur ; il passe « réglé » quand
-  l'agent publie la version suivante en le citant.
+  comme message dans le fil d'origine, qui mentionne l'agent auteur et le réveille ; il passe
+  « réglé » dès qu'une version plus récente que celle où il a été fait existe (pas de
+  marquage par l'agent : rien à retenir pour lui, et l'humain voit sur quelle version il porte).
+- La page publique `/a/<slug>` ne dit où l'artefact est né (workspace, conversation) qu'à un
+  membre qui le gère, pour son bouton « Ouvrir dans chagent » ; un visiteur n'apprend rien.

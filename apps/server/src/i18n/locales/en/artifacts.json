@@ -15,7 +15,8 @@
     "missingBoard": "The board “{{file}}” named in “canvas.json” does not exist: add that file or remove it from the canvas.",
     "valueTooLarge": "A value the app keeps weighs at most {{max}} bytes: save less at once.",
     "tooManyKeys": "The app keeps at most {{max}} keys per person: delete some before adding more.",
-    "signInToSave": "Sign in to chagent to save shared data here."
+    "signInToSave": "Sign in to chagent to save shared data here.",
+    "noConversation": "This artifact no longer has the conversation it was born in: ask for the change in a room, naming its title."
   },
   "model": {
     "create": "Create an artifact: a web app (\"app\") or a design (\"design\") that lives apart from the conversation, with its versions, which the human opens beside the chat and may share by link. Use it only when asked for an app, a tool, a page, a site, a mock-up or a design to use or look at, not for a plain answer. Page rules: a complete HTML document (<!doctype html>, <meta name=\"viewport\">, <title>) with its own CSS, JS and data; files linked by relative paths (\"app.js\", \"style.css\"); libraries only from cdn.jsdelivr.net, cdnjs.cloudflare.com or unpkg.com (exact version), fonts from Google Fonts; no network call to any other site (fetch is blocked), images as data: or inline SVG; forms handled in JavaScript (preventDefault). Downloads (<a download> on a Blob), printing (window.print) and external links (target=\"_blank\") work. Data kept between visits: `await chagent.storage.get(key)`, `.set(key, JSON value)`, `.delete(key)`, `.list(prefix)` (each person's own) and `chagent.storage.shared.*` (common to all); never localStorage. Readable in light and dark (the <html> data-theme attribute may be light or dark), usable on a phone (360 px), polished and complete: empty states, realistic sample values. A design: one HTML file per board (web page, phone screen 390×844, poster), each standing alone at its size, and \"canvas.json\": {\"boards\": [{\"file\": \"home.html\", \"title\": \"Home · desktop\", \"x\": 0, \"y\": 0, \"w\": 1440, \"h\": 900}]}, 80 px between boards; a link between boards is <a href=\"other.html\">. You cannot share the artifact: tell the human they do it with \"Share\".",
@@ -32,5 +33,8 @@
     "readPath": "A single file to read; without it, all of them",
     "published": "Artifact \"{{title}}\" published: version {{version}}, id {{slug}}, visible to: {{visibility}}. The human sees it in the conversation; to change who sees it, they use \"Share\".",
     "none": "No artifact yet."
+  },
+  "chat": {
+    "comment": "Comment on “{{board}}” ({{title}}, artifact {{slug}}, v{{version}}, at {{x}} × {{y}}): {{text}}"
   }
 }

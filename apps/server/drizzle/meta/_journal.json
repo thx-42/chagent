@@ -281,6 +281,13 @@
       "when": 1796518931369,
       "tag": "0039_artifacts",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1796552813893,
+      "tag": "0040_artifact_comments",
+      "breakpoints": true
     }
   ]
 }

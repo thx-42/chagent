@@ -15,7 +15,8 @@
     "missingBoard": "Le plan « {{file}} » cité par « canvas.json » n'existe pas : ajoutez ce fichier ou retirez-le du canevas.",
     "valueTooLarge": "Une valeur gardée par l'application pèse au plus {{max}} octets : enregistrez-en moins à la fois.",
     "tooManyKeys": "L'application garde au plus {{max}} clés par personne : supprimez-en avant d'en ajouter.",
-    "signInToSave": "Connectez-vous à chagent pour enregistrer ici des données communes."
+    "signInToSave": "Connectez-vous à chagent pour enregistrer ici des données communes.",
+    "noConversation": "Cet artefact n'a plus de conversation d'origine : demandez la modification dans un salon, en citant son titre."
   },
   "model": {
     "create": "Crée un artefact : une application web (« app ») ou un design (« design ») qui vit à part de la conversation, avec ses versions, et que l'humain ouvre à côté du chat puis peut partager par un lien. À utiliser seulement quand on te demande une application, un outil, une page, un site, une maquette ou un design à utiliser ou regarder, pas pour une simple réponse. Règles d'une page : un document HTML complet (<!doctype html>, <meta name=\"viewport\">, <title>), ses propres CSS, JS et données ; fichiers liés par chemins relatifs (« app.js », « style.css ») ; bibliothèques seulement depuis cdn.jsdelivr.net, cdnjs.cloudflare.com ou unpkg.com (version exacte), polices depuis Google Fonts ; aucun appel réseau vers un autre site (fetch bloqué), images en data: ou SVG intégré ; formulaires gérés en JavaScript (preventDefault). Téléchargements (<a download> sur un Blob), impression (window.print) et liens externes (target=\"_blank\") marchent. Données à garder entre deux visites : `await chagent.storage.get(clé)`, `.set(clé, valeur JSON)`, `.delete(clé)`, `.list(préfixe)` (propres à chaque personne) et `chagent.storage.shared.*` (communes à tous) ; jamais localStorage. Lisible en clair et en sombre (l'attribut data-theme du <html> peut valoir light ou dark), utilisable au téléphone (360 px), soignée et complète : états vides, valeurs d'exemple réalistes. Un design : un fichier HTML par plan (page web, écran de téléphone 390×844, affiche), chacun autonome à sa taille, et « canvas.json » : {\"boards\": [{\"file\": \"accueil.html\", \"title\": \"Accueil · bureau\", \"x\": 0, \"y\": 0, \"w\": 1440, \"h\": 900}]}, 80 px entre les plans ; un lien entre plans s'écrit <a href=\"autre.html\">. Tu ne peux pas partager l'artefact : dis à l'humain qu'il le fait par « Partager ».",
@@ -32,5 +33,8 @@
     "readPath": "Un seul fichier à lire ; sans lui, tous",
     "published": "Artefact « {{title}} » publié : version {{version}}, identifiant {{slug}}, visible : {{visibility}}. L'humain le voit dans la conversation ; pour en changer la visibilité, il utilise « Partager ».",
     "none": "Aucun artefact pour l'instant."
+  },
+  "chat": {
+    "comment": "Commentaire sur « {{board}} » ({{title}}, artefact {{slug}}, v{{version}}, au point {{x}} × {{y}}) : {{text}}"
   }
 }

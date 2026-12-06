@@ -87,7 +87,12 @@ export function publicArtifactRoutes(deps: {
           version: found.version,
           visibility: found.visibility,
         },
-        member: reach === "manage",
+        signedIn: userId !== undefined,
+        // Only a member learns where it was made, to open it in chagent.
+        place:
+          reach === "manage"
+            ? { workspaceId: found.workspaceId, threadId: found.threadId }
+            : null,
         contentUrl: contentUrl(key, found),
       });
     });

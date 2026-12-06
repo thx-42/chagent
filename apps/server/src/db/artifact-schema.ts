@@ -112,3 +112,26 @@ export const artifactDatum = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.artifactId, t.owner, t.key] })],
 );
+
+/** A pin a human put on a design's board, sent to its agent (D-120). */
+export const artifactComment = sqliteTable(
+  "artifact_comment",
+  {
+    id: text("id").primaryKey(),
+    artifactId: text("artifact_id")
+      .notNull()
+      .references(() => artifact.id, { onDelete: "cascade" }),
+    /** The version it was made on: a later one settles it. */
+    version: integer("version").notNull(),
+    board: text("board").notNull(),
+    /** Where on the board, in its own pixels. */
+    x: integer("x").notNull(),
+    y: integer("y").notNull(),
+    text: text("text").notNull(),
+    authorUserId: text("author_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [index("artifact_comment_index").on(t.artifactId, t.createdAt)],
+);

@@ -16,6 +16,7 @@ import { agendaRoutes } from "./agenda.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
 import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
+import { artifactCommentRoutes } from "./artifact-comments.ts";
 import { artifactRoutes } from "./artifacts.ts";
 import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
@@ -101,6 +102,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
     .route("/", artifactRoutes(db, deps.artifactKey))
+    .route("/", artifactCommentRoutes(db, runs))
     .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))

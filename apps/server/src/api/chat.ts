@@ -22,7 +22,7 @@ import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 /** A human writes: the agents it names answer, or the principal (D-048). */
-function postHumanMessage(
+export function postHumanMessage(
   db: Database,
   runs: RunService,
   input: PostMessage & { userId: string; threadId: string },
