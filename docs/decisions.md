@@ -1370,3 +1370,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   onglets de disponibilité, colonne « En ce moment » (agents au travail, réponses non lues) ou fiche
   de l'agent choisi. Sur téléphone, `/messages` reste la liste des conversations.
 - L'ouverture automatique du salon par défaut s'efface devant un clic déjà parti ailleurs.
+
+## D-118 · « Mon espace » est un workspace qui n'appartient qu'à son humain (2026-12-06, tranche 9)
+
+- `workspace.owner_user_id` (unique) : ouvert à la première demande (`POST /api/me/space`), absent de
+  la liste des workspaces et de la barre de gauche, atteint depuis les messages privés. Aucun autre
+  humain ne peut y entrer : bibliothèque, coffre-fort, agenda, workflows et capteurs y réutilisent
+  tout l'existant, sans second modèle de droits.
+- Seuls les agents personnels y siègent, comme visiteurs (D-112) : ils pensent avec le fournisseur de
+  leur domicile et n'y ont ni ordinateur ni serveurs MCP.
+- Exception à D-112 : depuis « Mon espace » seulement, un workflow peut écrire à son humain ; le
+  message arrive dans la conversation privée, au domicile de l'agent. Rien n'y vient d'un autre humain.

@@ -1,6 +1,6 @@
 import type { WorkflowNode } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
-import { seatOf } from "../../agents/seat.ts";
+import { homeMemberOf, seatOf } from "../../agents/seat.ts";
 import { allowedIn } from "../../chat/access.ts";
 import { openDm } from "../../chat/dms.ts";
 import { postMessage } from "../../chat/post-message.ts";
@@ -8,6 +8,7 @@ import type { Database } from "../../db/database.ts";
 import { channel, thread } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import { authorize } from "../../permissions/authorize.ts";
+import { isSpaceOf } from "../../spaces.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
 import { memberByHandle } from "./member-lookup.ts";
 
@@ -20,24 +21,44 @@ export type MessageNodeDeps = {
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
 };
 
-/** The main thread of the destination, opening the private one if needed. */
-function destinationThread(
+type Sender = { memberId: string; agentId: string };
+
+/**
+ * The private conversation of a message node. A visitor's is at home, and only
+ * its human's own space may carry something there.
+ */
+function privateThread(
+  db: Database,
+  workspaceId: string,
+  humanHandle: string,
+  sender: Sender,
+): { threadId: string; authorId: string } {
+  const human = memberByHandle(db, workspaceId, humanHandle, "human");
+  if (!human.userId)
+    throw new AppError("NOT_FOUND", "runs:errors.nodeNoConversation");
+  const visiting = seatOf(db, sender.memberId)?.away ?? false;
+  if (visiting && !isSpaceOf(db, workspaceId, human.userId)) {
+    throw new AppError("FORBIDDEN", "runs:errors.nodeVisitorDm");
+  }
+  const authorId = visiting
+    ? (homeMemberOf(db, sender.memberId) ?? sender.memberId)
+    : sender.memberId;
+  return {
+    threadId: openDm(db, human.userId, sender.agentId).threadId,
+    authorId,
+  };
+}
+
+/** The main thread of the destination, and who the agent is there. */
+function destinationOf(
   db: Database,
   workspaceId: string,
   node: MessageNode,
-  agentId: string,
-  visiting: boolean,
-): string {
+  sender: Sender,
+): { threadId: string; authorId: string } {
   const { destination } = node.config;
   if (destination.kind === "dm") {
-    const human = memberByHandle(db, workspaceId, destination.human, "human");
-    if (!human.userId)
-      throw new AppError("NOT_FOUND", "runs:errors.nodeNoConversation");
-    // A visitor's private conversation is at home: nothing is carried there.
-    if (visiting) {
-      throw new AppError("FORBIDDEN", "runs:errors.nodeVisitorDm");
-    }
-    return openDm(db, human.userId, agentId).threadId;
+    return privateThread(db, workspaceId, destination.human, sender);
   }
   const row = db
     .select({ id: thread.id })
@@ -57,7 +78,7 @@ function destinationThread(
       params: { room: destination.roomId },
     });
   }
-  return row.id;
+  return { threadId: row.id, authorId: sender.memberId };
 }
 
 /** Posts the text as the agent, in a private conversation or a room. */
@@ -78,14 +99,11 @@ export async function runMessageNode(
     targetMemberId: agent.id,
     action: "message.post",
   });
-  const threadId = destinationThread(
-    db,
-    run.workspaceId,
-    run.node,
-    agent.agentId,
-    seatOf(db, agent.id)?.away ?? false,
-  );
-  if (verdict !== "allow" || allowedIn(db, threadId, [agent.id]).length === 0) {
+  const { threadId, authorId } = destinationOf(db, run.workspaceId, run.node, {
+    memberId: agent.id,
+    agentId: agent.agentId,
+  });
+  if (verdict !== "allow" || allowedIn(db, threadId, [authorId]).length === 0) {
     throw new AppError("FORBIDDEN", "runs:errors.nodeNotInRoom", {
       params: { agent: config.agent },
     });
@@ -94,11 +112,11 @@ export async function runMessageNode(
   if (!text) return { status: "stop", output: {} };
   const posted = postMessage(db, {
     threadId,
-    authorMemberId: agent.id,
+    authorMemberId: authorId,
     bodyMd: text,
   });
   deps.notify(run.workspaceId);
-  deps.onPosted?.(threadId, agent.id);
+  deps.onPosted?.(threadId, authorId);
   return {
     status: "done",
     output: { message_id: posted.id, thread_id: threadId },

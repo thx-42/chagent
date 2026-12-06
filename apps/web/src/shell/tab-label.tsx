@@ -6,7 +6,7 @@ import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
-import { useMe } from "../onboarding/queries.ts";
+import { usePlaces } from "../space/places.ts";
 import { Glyph } from "./glyphs.tsx";
 import { type TabPlace, tabPlace } from "./tab-place.ts";
 
@@ -37,7 +37,7 @@ function useThreadFace(
 ): TabFace | undefined {
   const { t } = useTranslation(["rooms", "shell"]);
   const sidebar = useSidebar(place?.workspaceId);
-  const me = useMe();
+  const places = usePlaces();
   if (place === undefined) return undefined;
   const dm = dms.find((entry) =>
     entry.threads.some((thread) => thread.id === place.threadId),
@@ -56,9 +56,7 @@ function useThreadFace(
     };
   }
   const room = roomOf(sidebar.data, place.threadId);
-  const workspace = me.data?.workspaces.find(
-    (entry) => entry.id === place.workspaceId,
-  );
+  const workspace = places.find((entry) => entry.id === place.workspaceId);
   const roomName = `# ${room?.name ?? t("unnamed")}`;
   const thread = room?.threads.find((entry) => entry.id === place.threadId);
   return {
@@ -76,7 +74,7 @@ function useThreadFace(
 export function useTabFace(href: string): TabFace {
   const { t } = useTranslation(["shell", "settings", "agents", "rooms"]);
   const place = tabPlace(href);
-  const me = useMe();
+  const places = usePlaces();
   const dms = useDms().data?.dms ?? [];
   const agents = useAgents().data?.agents ?? [];
   const threadFace = useThreadFace(
@@ -94,11 +92,11 @@ export function useTabFace(href: string): TabFace {
     case "thread":
       return threadFace ?? plain(null, "");
     case "workspace": {
-      const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
+      const ws = places.find((w) => w.id === place.workspaceId);
       return plain(<Glyph name="workspace" />, ws?.name ?? "");
     }
     case "space": {
-      const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
+      const ws = places.find((w) => w.id === place.workspaceId);
       const space = t(`rooms:spaces.${place.space}`);
       const glyph = <Glyph name="workspace" />;
       return place.view === undefined

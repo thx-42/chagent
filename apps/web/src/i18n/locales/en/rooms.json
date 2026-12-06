@@ -105,7 +105,9 @@
     "agenda": "Agenda",
     "library": "Library",
     "safe": "Vault",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "mine": "My space",
+    "mineNote": "Yours alone. Only your personal agents work there."
   },
   "unnamed": "untitled",
   "entries": {

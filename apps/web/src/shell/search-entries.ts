@@ -5,6 +5,7 @@ import {
   type SettingsSection,
   settingsSections,
 } from "../settings/settings-sections.ts";
+import { ownSpaces } from "../space/own-spaces.ts";
 
 export type SearchKind = "rooms" | "agents" | "features";
 export type SearchIcon =
@@ -25,6 +26,8 @@ export type SearchEntry = {
   agentId?: string;
 };
 export type SearchSources = {
+  /** One's own space: only its private pages are offered. */
+  own?: SearchSources["workspaces"][number] | undefined;
   workspaces: readonly { id: string; name: string }[];
   sidebars: Readonly<Record<string, Sidebar | undefined>>;
   dms: readonly Dm[];
@@ -193,11 +196,19 @@ export const spacePath: Record<SearchSpace, string> = {
   org: "org",
 };
 
+const ownSearchSpaces = searchSpaces.filter((space) =>
+  (ownSpaces as readonly string[]).includes(space),
+);
+
 function spaceEntries(
   sources: SearchSources,
   labels: SearchLabels,
 ): SearchEntry[] {
-  return sources.workspaces.flatMap((workspace) => {
+  const places = [
+    ...sources.workspaces.map((place) => ({ place, keys: searchSpaces })),
+    ...(sources.own ? [{ place: sources.own, keys: ownSearchSpaces }] : []),
+  ];
+  return places.flatMap(({ place: workspace, keys }) => {
     const base = `/w/${encodeURIComponent(workspace.id)}`;
     const entry = (
       id: string,
@@ -214,7 +225,7 @@ function spaceEntries(
     });
     const library = labels.spaces.library.name;
     return [
-      ...searchSpaces.map((space) => {
+      ...keys.map((space) => {
         const { name, keywords } = labels.spaces[space];
         return entry(space, [name], spacePath[space], [keywords]);
       }),

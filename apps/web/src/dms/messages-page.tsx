@@ -3,6 +3,7 @@ import { Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { MySpace } from "../space/my-space.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
@@ -32,6 +33,7 @@ export function MessagesPage() {
 
   return (
     <section className="flex flex-1 flex-col gap-4 p-4">
+      <MySpace />
       <h1 className="text-xl font-bold">{t("page.title")}</h1>
       {dms.isPending ? (
         <p className="text-sm text-muted">{t("common:loading")}</p>

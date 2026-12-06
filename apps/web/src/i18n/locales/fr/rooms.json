@@ -105,7 +105,9 @@
     "agenda": "Agenda",
     "library": "Bibliothèque",
     "safe": "Coffre-fort",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "mine": "Mon espace",
+    "mineNote": "Visible de toi seul. Seuls tes agents personnels y travaillent."
   },
   "unnamed": "sans nom",
   "entries": {

@@ -3,6 +3,7 @@ import {
   answered,
   button,
   gone,
+  openAgentsSpace,
   openWorkspace,
   sees,
   shot,
@@ -79,7 +80,26 @@ async function givesUpACreation(world: World): Promise<void> {
   await gone(page.getByText("Miaou, qui suis-je ?"));
 }
 
+/** One's own space, reached from the private messages, in no workspace. */
+async function keepsASpaceOfOnesOwn(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await openAgentsSpace(page);
+  const mine = page.getByRole("navigation", { name: "Mon espace" });
+  await mine.getByRole("link", { name: "Bibliothèque" }).click();
+  await page.waitForURL(/\/library$/);
+  await button(page, "Nouvelle note").waitFor();
+  await shot(page, "t9-space-library");
+  await mine.getByRole("link", { name: "Agenda" }).click();
+  await button(page, "+ Événement").waitFor();
+  await shot(page, "t9-space-agenda");
+  await openWorkspace(page);
+  await gone(mine);
+}
+
 export function personalSteps(world: () => World): void {
+  test("slice 9: a space of one's own, outside the workspaces", () =>
+    keepsASpaceOfOnesOwn(world()));
   test("slice 9: a new agent can be given up halfway", () =>
     givesUpACreation(world()));
   test("slice 9: a personal agent follows its human", () =>

@@ -21,6 +21,7 @@ import { DesktopFrame } from "../shell/desktop-frame.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
+import { useSpace } from "../space/queries.ts";
 import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { presentIn, roomOf } from "./present.ts";
@@ -113,9 +114,14 @@ function useWhere(pathname: string) {
   const dm = dms.find((entry) =>
     entry.threads.some((thread) => thread.id === threadId),
   );
-  const messages =
-    dm !== undefined || pathname === "/messages" || pathname === "/agents";
   const urlWorkspace = param(params.workspaceId);
+  // One's own space lives beside the private messages, outside the workspaces.
+  const own = useSpace()?.id;
+  const messages =
+    dm !== undefined ||
+    pathname === "/messages" ||
+    pathname === "/agents" ||
+    (urlWorkspace !== undefined && urlWorkspace === own);
   return {
     dms,
     dm,

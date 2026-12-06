@@ -21,39 +21,55 @@ export const spaces = [
   { key: "org", to: "/w/$workspaceId/org" },
 ] as const;
 
+export type SpaceKey = (typeof spaces)[number]["key"];
+
 /** The workspace's spaces above its rooms. */
-export function SpaceLinks({ workspaceId }: { workspaceId: string }) {
+export function SpaceLinks({
+  workspaceId,
+  title,
+  only,
+}: {
+  workspaceId: string;
+  title?: string;
+  /** The spaces offered; all of them by default. */
+  only?: readonly SpaceKey[];
+}) {
   const { t } = useTranslation("rooms");
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
   return (
     <section className="flex flex-col gap-1">
-      <h3 className={sideHeadingClass}>{t("spaces.label")}</h3>
-      <nav aria-label={t("spaces.label")} className="flex flex-col gap-0.5">
-        {spaces.map((space) => (
-          <Link
-            key={space.key}
-            to={space.to}
-            params={{ workspaceId }}
-            aria-current={
-              pathname === space.to.replace("$workspaceId", workspaceId)
-                ? "page"
-                : undefined
-            }
-            className={sideLinkClass}
-          >
-            <svg
-              viewBox="0 0 12 12"
-              aria-hidden="true"
-              shapeRendering="crispEdges"
-              className="size-4 flex-none fill-current"
+      <h3 className={sideHeadingClass}>{title ?? t("spaces.label")}</h3>
+      <nav
+        aria-label={title ?? t("spaces.label")}
+        className="flex flex-col gap-0.5"
+      >
+        {spaces
+          .filter((space) => only?.includes(space.key) ?? true)
+          .map((space) => (
+            <Link
+              key={space.key}
+              to={space.to}
+              params={{ workspaceId }}
+              aria-current={
+                pathname === space.to.replace("$workspaceId", workspaceId)
+                  ? "page"
+                  : undefined
+              }
+              className={sideLinkClass}
             >
-              <path fillRule="evenodd" d={icons[space.key]} />
-            </svg>
-            {t(`spaces.${space.key}`)}
-          </Link>
-        ))}
+              <svg
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+                shapeRendering="crispEdges"
+                className="size-4 flex-none fill-current"
+              >
+                <path fillRule="evenodd" d={icons[space.key]} />
+              </svg>
+              {t(`spaces.${space.key}`)}
+            </Link>
+          ))}
       </nav>
     </section>
   );

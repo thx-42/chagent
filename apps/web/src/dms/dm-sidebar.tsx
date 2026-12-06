@@ -6,6 +6,7 @@ import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { MySpace } from "../space/my-space.tsx";
 import { sideHeadingClass, sideLinkClass, wovenClass } from "../ui/woven.ts";
 import { type DmEntry, dmEntries } from "./dm-list.ts";
 import { DmThreadLinks } from "./dm-threads.tsx";
@@ -110,6 +111,7 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
         >
           {t("space.allAgents")}
         </Link>
+        <MySpace />
         <h3 className={`${sideHeadingClass} pt-2`}>{t("page.title")}</h3>
         <ul className="flex flex-col gap-0.5">
           {dmEntries(agents, dms).map((entry) => (

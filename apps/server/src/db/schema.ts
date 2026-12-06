@@ -47,6 +47,10 @@ export const workspace = sqliteTable("workspace", {
   icon: text("icon").notNull(),
   locale: text("locale").notNull(),
   timezone: text("timezone").notNull(),
+  /** Set on a human's own space: theirs alone, listed with no workspace (D-118). */
+  ownerUserId: text("owner_user_id")
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
 
