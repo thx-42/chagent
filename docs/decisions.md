@@ -1330,3 +1330,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   conversation privée, donc ce qu'ils contiennent peut y être lu ; un autre membre qui le
   mentionne dans un salon consomme le fournisseur de son humain. Les agents existants restent des
   agents de workspace (pas de conversion).
+
+## D-113 · Le navigateur de l'ordinateur est toujours listé, et une session Codex suit ses outils (2026-12-06, tranche 9)
+
+- Constaté sur l'instance : un agent sur ChatGPT disait n'avoir pas d'ordinateur. Codex fige les
+  outils à l'ouverture d'un fil ; notre clé de session ne comparait que des **noms**, que
+  « find_tools » ne change pas quand un serveur arrive derrière lui.
+- La clé est désormais l'empreinte des outils entiers : tout changement rouvre un fil, avec le
+  résumé de la conversation.
+- Le navigateur de l'ordinateur n'est jamais caché derrière la recherche d'outils : seuls les
+  autres serveurs le sont quand ils dépassent quarante outils.

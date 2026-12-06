@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { AgentFile, Locale } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
@@ -31,6 +32,16 @@ type Opened = {
 };
 
 /**
+ * A Codex thread keeps what it was opened with: any change of a tool, a new
+ * server behind the search included, needs another thread. "direct" replaces
+ * those opened while Codex's own tools were still offered (D-055).
+ */
+export function codexToolsKey(tools: readonly unknown[]): string {
+  const digest = createHash("sha256").update(JSON.stringify(tools));
+  return `direct:${digest.digest("hex")}`;
+}
+
+/**
  * Resumes the agent's Codex thread for this conversation, or starts one with
  * a recap of the thread when it is new or lost (D-037).
  */
@@ -53,9 +64,7 @@ async function openThread(
     mcp: mcp.offered,
     toolsOff: toolsOffIn(deps.db, job.threadId),
   });
-  // A thread keeps what it was opened with: "direct" replaces the sessions
-  // opened while Codex's own tools were still offered (D-055).
-  const toolsKey = ["direct", ...tools.map((tool) => tool.name)].join(",");
+  const toolsKey = codexToolsKey(tools);
   const base = await cliBase(deps, job, { file, answer, mcp });
   const settings = {
     model: file.header.model,
