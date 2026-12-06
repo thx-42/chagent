@@ -75,10 +75,14 @@
     "title": "Membres",
     "humans": "Humains",
     "agents": "Agents",
+    "ungrouped": "Sans groupe",
+    "chief": "Chef du groupe",
     "empty": "Aucun membre pour l’instant."
   },
   "profileCard": {
     "label": "Profil de {{name}}",
+    "reportsTo": "Rend compte à {{name}}",
+    "manages": "gère {{names}}",
     "via": "via",
     "opening": "Ouverture…",
     "sendMessage": "Envoyer un message",

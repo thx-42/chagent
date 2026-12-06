@@ -13,6 +13,8 @@ type Props = {
   status: MemberStatus | undefined;
   workspaceId: string | undefined;
   onSelect: (member: SidebarMember) => void;
+  /** The chief of its group: a crown after its name (D-129). */
+  chief?: boolean | undefined;
 };
 
 const rowClass =
@@ -22,6 +24,7 @@ function RowButton({
   member,
   status,
   onSelect,
+  chief,
   ...props
 }: Omit<Props, "workspaceId">) {
   const { t } = useTranslation("rooms");
@@ -39,6 +42,11 @@ function RowButton({
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm">{member.displayName}</span>
+          {chief ? (
+            <span className="text-xs text-muted" title={t("membersList.chief")}>
+              ♛
+            </span>
+          ) : null}
           {member.kind === "agent" ? (
             <Badge variant="agent" size="tag">
               {t("badge.agent")}
@@ -56,7 +64,7 @@ function RowButton({
 /** An agent's row: a right click reaches it without opening its profile. */
 function AgentRow(props: Props & { agentId: string }) {
   const { t } = useTranslation("rooms");
-  const { member, status, agentId, workspaceId, onSelect } = props;
+  const { member, status, agentId, workspaceId, onSelect, chief } = props;
   // Someone else's agent opens its card, and nothing more.
   const computer = useComputer(member.theirs ? undefined : agentId).data;
   const navigate = useNavigate();
@@ -84,7 +92,12 @@ function AgentRow(props: Props & { agentId: string }) {
     <li>
       <RightClickMenu entries={entries}>
         <div>
-          <RowButton member={member} status={status} onSelect={onSelect} />
+          <RowButton
+            member={member}
+            status={status}
+            onSelect={onSelect}
+            chief={chief}
+          />
         </div>
       </RightClickMenu>
       {error === undefined ? null : (

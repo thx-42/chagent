@@ -6,9 +6,9 @@ import { replyBody } from "./choice-picker.tsx";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
-  kind: "member" | "file" | "skill";
+  kind: "member" | "group" | "file" | "skill";
   id: string;
-  /** What stands for it in the text: @handle, #name, $name. */
+  /** What stands for it in the text: @handle, @Group, #name, $name. */
   token: string;
 };
 
@@ -28,10 +28,12 @@ export function mentionsOf(
   const kept = picks.filter((pick) => text.includes(pick.token));
   const ids = (kind: Pick["kind"]) =>
     kept.filter((pick) => pick.kind === kind).map((pick) => pick.id);
+  const groups = [...new Set(ids("group"))];
   return {
     members: [...new Set(ids("member"))],
     files: [...new Set([...attached.map((file) => file.id), ...ids("file")])],
     skills: [...new Set(ids("skill"))],
+    ...(groups.length > 0 && { groups }),
   };
 }
 

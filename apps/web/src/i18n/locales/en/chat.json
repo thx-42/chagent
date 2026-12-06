@@ -14,7 +14,8 @@
   },
   "mention": {
     "suggestions": "Suggestions",
-    "agentHint": "{{name}} · agent"
+    "agentHint": "{{name}} · agent",
+    "groupHint": "group · reaches its chief, {{chief}}"
   },
   "attachments": {
     "label": "Attached files",

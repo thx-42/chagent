@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { OrgGroup, SidebarMember } from "@chagent/shared";
 import {
   type ComponentProps,
   createContext,
@@ -6,27 +6,57 @@ import {
   useState,
 } from "react";
 import { ProfileCard } from "../app-views/profile-card.tsx";
+import "../org/org-tree.css";
 
-type Known = { members: readonly SidebarMember[]; workspaceId: string };
+type Known = {
+  members: readonly SidebarMember[];
+  workspaceId: string;
+  /** The workspace's groups of agents, named as @Name (D-129). */
+  groups?: readonly OrgGroup[] | undefined;
+};
 
 const MentionsContext = createContext<Known | undefined>(undefined);
 
 export const MentionsProvider = MentionsContext.Provider;
 
 const scheme = "#mention-";
+const groupScheme = "#group-";
+
+const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** `@Recherche` becomes a link to its group, longest names first. */
+function linkGroups(part: string, groups: readonly OrgGroup[]) {
+  const named = [...groups].sort((a, b) => b.name.length - a.name.length);
+  if (named.length === 0) return part;
+  const pattern = new RegExp(
+    `(^|[^\\w@/[])@(${named.map((g) => escaped(g.name)).join("|")})(?![\\p{L}\\p{N}_])`,
+    "gu",
+  );
+  return part.replace(pattern, (all, lead: string, name: string) => {
+    const group = named.find((g) => g.name === name);
+    return group ? `${lead}[@${name}](${groupScheme}${group.id})` : all;
+  });
+}
 
 /** `@moka` written in a text becomes a link to its profile (code is left). */
-export function linkMentions(text: string, members: readonly SidebarMember[]) {
+export function linkMentions(
+  text: string,
+  members: readonly SidebarMember[],
+  groups: readonly OrgGroup[] = [],
+) {
   const handles = new Set(members.map((member) => member.handle));
   return text
     .split(/(```[\s\S]*?```|`[^`\n]*`)/)
     .map((part, index) =>
       index % 2 === 1
         ? part
-        : part.replace(
-            /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
-            (all, lead, h) =>
-              handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
+        : linkGroups(
+            part.replace(
+              /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
+              (all, lead, h) =>
+                handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
+            ),
+            groups,
           ),
     )
     .join("");
@@ -61,8 +91,24 @@ export function MentionButton({ handle }: { handle: string }) {
   );
 }
 
+/** A group named in a message, in its colour. */
+function GroupMention({ id }: { id: string }) {
+  const group = useContext(MentionsContext)?.groups?.find((g) => g.id === id);
+  if (!group) return null;
+  return (
+    <span
+      className={`org-${group.color} rounded-sm bg-[color-mix(in_oklab,var(--g)_15%,transparent)] px-1 font-semibold text-[var(--g)]`}
+    >
+      @{group.name}
+    </span>
+  );
+}
+
 /** Markdown links: a mention opens a profile, any other link stays a link. */
 export function MarkdownLink({ href, children, ...rest }: ComponentProps<"a">) {
+  if (typeof href === "string" && href.startsWith(groupScheme)) {
+    return <GroupMention id={href.slice(groupScheme.length)} />;
+  }
   if (typeof href === "string" && href.startsWith(scheme)) {
     return <MentionButton handle={href.slice(scheme.length)} />;
   }
@@ -71,6 +117,10 @@ export function MarkdownLink({ href, children, ...rest }: ComponentProps<"a">) {
       {children}
     </a>
   );
+}
+
+export function useGroups(): readonly OrgGroup[] {
+  return useContext(MentionsContext)?.groups ?? [];
 }
 
 export function useMembers(): readonly SidebarMember[] {

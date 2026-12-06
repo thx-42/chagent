@@ -3,6 +3,7 @@ import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { useOrg } from "../org/org-queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
@@ -190,9 +191,10 @@ function ThreadBody({
 }
 
 export function Conversation(props: ComponentProps<typeof ConversationBody>) {
+  const groups = useOrg(props.workspaceId).data?.groups;
   return (
     <MentionsProvider
-      value={{ members: props.members, workspaceId: props.workspaceId }}
+      value={{ members: props.members, workspaceId: props.workspaceId, groups }}
     >
       <ConversationBody {...props} />
     </MentionsProvider>
@@ -235,6 +237,7 @@ function ConversationBody({
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
   const files = useWorkspaceFiles(workspaceId).data;
+  const org = useOrg(workspaceId);
   const state = thread.state;
   const opening = useOpening(workspaceId, threadId);
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
@@ -293,7 +296,12 @@ function ConversationBody({
           runAction={runAction}
           skippable={skippable}
           onAttach={skippable && !temporary ? upload : undefined}
-          suggest={{ workspaceId, members: present, files: files ?? [] }}
+          suggest={{
+            workspaceId,
+            members: present,
+            files: files ?? [],
+            groups: org.data?.groups,
+          }}
           threadId={threadId}
           replying={replying}
           {...(skippable ? opening : noOpening)}
