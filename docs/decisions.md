@@ -1354,3 +1354,67 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   de chat ou photo à gauche, nom, puis la coche.
 - Aucune dépendance de plus. Le menu n'est pas porté hors de son parent : il doit rester dans les
   boîtes de dialogue modales qui l'emploient.
+
+## D-116 · Un artefact est un jeu de fichiers texte versionné, gardé dans la base (2026-12-06, tranche 10)
+
+- Tables `artifact` (workspace, `slug` public aléatoire de 16 caractères base62, genre `app` ou
+  `design`, titre, visibilité, agent auteur, fil d'origine, humain qui l'a demandé, version
+  courante), `artifact_version` (numéro, auteur, date) et `artifact_file` (version, chemin,
+  empreinte) ; le contenu est dans `artifact_blob`, adressé par son SHA-256 : une version qui
+  ne change qu'un fichier ne recopie pas les autres.
+- Une version est **immuable** ; publier en crée une, dans une transaction qui vérifie
+  `base_version` (comme claude.ai) : deux agents ne s'écrasent pas.
+- Fichiers texte seulement (HTML, CSS, JS, JSON, SVG, Markdown, CSV, TXT), 100 fichiers et
+  2 Mo par version ; les images sont en `data:` ou en SVG. Dans la base plutôt que sur disque :
+  versions et contrôle de concurrence transactionnels, sauvegardés avec `chagent.db`.
+
+## D-117 · Les artefacts sont servis sous jeton signé, dans une origine opaque (2026-12-06, tranche 10)
+
+- `/a/:slug` est une page du front, publique : un cadre et, pour un membre, ses commandes. Le
+  contenu vient de `/artifact-files/:token/<chemin>` ; le jeton (HMAC-SHA256, clé
+  `data/artifact.key`) porte l'artefact, la version et une échéance de 12 h. Il est dans le
+  **chemin** : les chemins relatifs entre fichiers le gardent, et aucun cookie n'est nécessaire
+  (une origine opaque n'en enverrait pas de façon fiable).
+- En-tête `content-security-policy` : `sandbox allow-scripts allow-forms allow-modals
+  allow-downloads allow-popups allow-popups-to-escape-sandbox` (origine opaque : ni cookies, ni
+  API de chagent, ni `localStorage`), scripts et styles en ligne, de jsDelivr, cdnjs, unpkg,
+  Google Fonts et du **préfixe du jeton seulement** (`connect-src` aussi : `fetch` d'un JSON de
+  l'artefact, rien d'autre), images en `data:`, `blob:` et préfixe, `frame-ancestors 'self'`.
+  Pas d'images distantes : elles laisseraient sortir les données d'un visiteur.
+- Un petit script (le pont) est inséré en tête de chaque HTML servi : `chagent.storage`, et
+  le thème du lecteur dans `data-theme` ; le cadre parent ne répond qu'à `event.source` de son
+  propre `<iframe>`.
+- Pas de domaine séparé pour l'instant : l'origine opaque suffit. Une variable
+  `CHAGENT_ARTIFACT_ORIGIN` pourra venir si un besoin le montre.
+
+## D-118 · L'agent crée, modifie, lit et liste ; seul un humain partage (2026-12-06, tranche 10)
+
+- Outils `create_artifact`, `edit_artifact` (remplacements uniques ou fichiers entiers, chemins à
+  retirer, `base_version`), `read_artifact`, `list_artifacts`. Actions `artifact.read` (sans
+  effet) et `artifact.write` (refusée pendant un plan) dans `authorize()`.
+- Visibilité à la création : `private` (l'humain qui a demandé) dans une conversation privée,
+  `workspace` ailleurs. Aucun outil ne la change : publier est un geste vers l'extérieur.
+- Un agent atteint les artefacts de son workspace qui ne sont pas privés, et un artefact privé
+  seulement depuis le fil où il est né.
+- Les appels apparaissent dans le fil comme une carte d'artefact (titre, genre, version), sans
+  carte de message à part : la ligne d'outil suffit.
+
+## D-119 · Le stockage d'une application : des clés, à soi ou partagées (2026-12-06, tranche 10)
+
+- `chagent.storage.get/set/delete/list(prefix)`, portée `me` (défaut) ou `shared`. Table
+  `artifact_datum` (artefact, propriétaire `shared` ou id d'humain, clé, valeur JSON). 64 Ko par
+  valeur, 1 000 clés par portée.
+- Un membre connecté écrit les deux ; un visiteur anonyme du lien public lit `shared` et garde
+  `me` dans le `localStorage` de la page `/a/:slug` (même origine que chagent, clés préfixées
+  par l'artefact), jamais sur le serveur.
+- Les agents ne lisent pas ces données (rien ne le demande encore).
+
+## D-120 · Un design : des plans HTML posés sur un canevas React Flow (2026-12-06, tranche 10)
+
+- Un artefact `design` porte un `canvas.json` (zod : `boards` avec fichier, titre, `x`, `y`,
+  `w`, `h`) et un fichier HTML par plan. Le canevas réutilise `@xyflow/react`, déjà là pour les
+  workflows : déplacement, zoom, minicarte ; chaque plan est un nœud qui contient une `<iframe>`
+  du même service sous jeton, à la taille du plan.
+- Un commentaire épinglé (plan, position, texte) est gardé dans `artifact_comment` et posté
+  comme message dans le fil d'origine, qui réveille l'agent auteur ; il passe « réglé » quand
+  l'agent publie la version suivante en le citant.

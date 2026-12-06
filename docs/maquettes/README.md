@@ -8,6 +8,7 @@ pour la consulter ou la commenter.
 |---|---|---|---|
 | **Tranche 1** : bureau et téléphone, chat, profil, sécurité | `tranche-1.html` (+ `tokens.css`) | https://claude.ai/artifact/Pfd9WzHJ44GLSmiY21XKQX | Référence visuelle de la tranche 1 : mise en page à la Discord, conversation, membres et cartes de profil, paramètres |
 | **Tranche 7** : coffre-fort | `coffre-fort.html` | — | Déverrouillage (reconnexion et A2F), activation de l’A2F, coffres, éléments, garde dans le chat |
+| **Tranche 10** : artefacts et designs | `artefacts.html` | — | Carte dans le fil, panneau d'un artefact, partage, page publique, liste, canevas de design, téléphone |
 | **Vision** : écrans des tranches suivantes | `vision.html` | https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm | Tâches, agenda, bibliothèque, workflows, organigramme, computer, paramètres complets ; fixe la navigation. Chaque écran sera retravaillé quand sa tranche arrivera |
 
 Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranche-2.html`,
