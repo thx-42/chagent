@@ -4,7 +4,12 @@ import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
-export const noMentions: Mentions = { members: [], files: [], skills: [] };
+export const noMentions: Mentions = {
+  members: [],
+  files: [],
+  artifacts: [],
+  skills: [],
+};
 
 /** Reads the mentions column, which only this server writes. */
 export function readMentions(stored: unknown): Mentions {

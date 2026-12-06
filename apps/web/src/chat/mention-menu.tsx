@@ -1,4 +1,4 @@
-import type { SidebarMember, Upload } from "@chagent/shared";
+import type { ArtifactSummary, SidebarMember, Upload } from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -17,6 +17,7 @@ export type SuggestSource = {
   workspaceId: string;
   members: readonly SidebarMember[];
   files: readonly Upload[];
+  artifacts: readonly ArtifactSummary[];
 };
 
 type Item = {
@@ -68,19 +69,7 @@ function itemsFor(
         };
       });
   }
-  if (trigger.char === "#") {
-    return source.files
-      .filter((file) => matches(query, file.name))
-      .map((file) => {
-        const token = `#${file.name}`;
-        return {
-          key: file.id,
-          token,
-          hint: file.mediaType,
-          pick: { kind: "file", id: file.id, token },
-        };
-      });
-  }
+  if (trigger.char === "#") return namedThings(query, source);
   return skills
     .filter((skill) => matches(query, skill.name, skill.description))
     .map((skill) => {
@@ -92,6 +81,34 @@ function itemsFor(
         pick: { kind: "skill", id: skill.name, token },
       };
     });
+}
+
+/** After #: the workspace's artifacts (apps and designs), then its files. */
+function namedThings(query: string, source: SuggestSource): Item[] {
+  const artifacts = source.artifacts
+    .filter((artifact) => matches(query, artifact.title))
+    .map((artifact): Item => {
+      const token = `#${artifact.title}`;
+      const kind = artifact.kind === "app" ? "artifactApp" : "artifactDesign";
+      return {
+        key: artifact.id,
+        token,
+        hint: i18n.t(`chat:mention.${kind}`),
+        pick: { kind: "artifact", id: artifact.id, token },
+      };
+    });
+  const files = source.files
+    .filter((file) => matches(query, file.name))
+    .map((file): Item => {
+      const token = `#${file.name}`;
+      return {
+        key: file.id,
+        token,
+        hint: file.mediaType,
+        pick: { kind: "file", id: file.id, token },
+      };
+    });
+  return [...artifacts, ...files];
 }
 
 /**

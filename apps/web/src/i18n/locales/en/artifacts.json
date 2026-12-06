@@ -58,8 +58,6 @@
     "private": "private message"
   },
   "public": {
-    "made": "Made with chagent",
-    "openInApp": "Open in chagent",
     "signIn": "This artifact is for the members of its workspace.",
     "signInAction": "Sign in",
     "notFound": "This artifact cannot be found, or it is not shared with you."

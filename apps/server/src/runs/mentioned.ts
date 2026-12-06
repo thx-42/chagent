@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Mentions } from "@chagent/shared";
+import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { contextMessages } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
@@ -101,7 +102,7 @@ async function skillsText(
   return parts;
 }
 
-/** What a message's # files and $ skills give the agent to read. */
+/** What a message's # files and artifacts and $ skills give the agent to read. */
 async function extraFor(
   where: Where & { dataDir: string },
   mentions: Mentions,
@@ -109,6 +110,7 @@ async function extraFor(
 ) {
   const parts = [
     ...(await filesText(where, mentions.files)),
+    ...artifactsText(where, mentions.artifacts),
     ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
@@ -116,7 +118,7 @@ async function extraFor(
 
 /**
  * The text each message of the thread brings besides its body: contents of
- * the files and skills it names (T11, D-049), by message id.
+ * the files, artifacts and skills it names (T11, D-049), by message id.
  */
 export async function mentionedExtras(
   where: Where,
@@ -128,7 +130,11 @@ export async function mentionedExtras(
   const rows = contextMessages(where.db, threadId);
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
-    if (mentions.files.length + mentions.skills.length === 0) continue;
+    const named =
+      mentions.files.length +
+      mentions.artifacts.length +
+      mentions.skills.length;
+    if (named === 0) continue;
     extras.set(
       row.id,
       await extraFor(

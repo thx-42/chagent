@@ -3,6 +3,7 @@
     "fileNoName": "Le fichier n’a pas de nom. Renomme-le puis envoie-le de nouveau.",
     "temporaryThreadFile": "Un fil temporaire ne prend pas de fichier.",
     "fileNotFound": "Fichier introuvable.",
+    "artifactMentionInvalid": "Un artefact mentionné n’existe pas ou ne t’est pas accessible. Choisis-le dans la liste proposée par #.",
     "fileMentionInvalid": "Un fichier mentionné n’existe pas dans ce workspace. Choisis-le dans la liste proposée par #.",
     "memberMentionInvalid": "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
     "memberNotFound": "Membre introuvable.",

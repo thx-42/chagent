@@ -70,6 +70,8 @@
     "fileImage": "{{head}} : l’image est jointe à ce message (si ton modèle ne lit pas les images, dis-le à l’humain).",
     "fileNotReadable": "{{head}} : son contenu ne t’est pas lisible ici.",
     "fileStartOnly": " (début seulement)",
+    "artifactHeader": "L’humain te montre l’artefact « {{title}} » ({{kind}}, slug {{slug}}, v{{version}}). Pour le modifier, utilise edit_artifact avec ce slug. Ses fichiers :",
+    "artifactMissing": "L’humain t’avait montré un artefact qui a été supprimé depuis.",
     "skillImposed": "Skill « {{name}} » imposée par l’humain : suis-la pour ce tour.\n\n{{body}}",
     "skillMissing": "Skill « {{name}} » demandée, mais introuvable : {{error}}",
     "cardShownFinishTurn": "La carte est affichée sous ton message. Termine ton tour maintenant : l’humain répondra en cliquant.",

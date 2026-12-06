@@ -28,6 +28,8 @@ export const mentionsSchema = z.strictObject({
   members: z.array(z.string().min(1)).max(10).default([]),
   /** Files sent earlier in the workspace, given to the agent. */
   files: z.array(z.string().min(1)).max(10).default([]),
+  /** Artifacts (apps, designs) the agent reads and may change. */
+  artifacts: z.array(z.string().min(1)).max(10).default([]),
   /** Skills the agent must apply for this turn. */
   skills: z.array(z.string().min(1).max(64)).max(5).default([]),
 });

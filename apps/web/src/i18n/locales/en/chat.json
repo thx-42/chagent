@@ -14,7 +14,9 @@
   },
   "mention": {
     "suggestions": "Suggestions",
-    "agentHint": "{{name}} · agent"
+    "agentHint": "{{name}} · agent",
+    "artifactApp": "App",
+    "artifactDesign": "Design"
   },
   "attachments": {
     "label": "Attached files",

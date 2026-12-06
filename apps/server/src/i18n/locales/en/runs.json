@@ -69,6 +69,8 @@
     "fileHeader": "File \"{{name}}\" ({{mediaType}}, {{size}})",
     "fileImage": "{{head}}: the image is attached to this message (if your model cannot read images, tell the human).",
     "fileNotReadable": "{{head}}: its content cannot be read here.",
+    "artifactHeader": "The human shows you the artifact “{{title}}” ({{kind}}, slug {{slug}}, v{{version}}). To change it, use edit_artifact with this slug. Its files:",
+    "artifactMissing": "The human had shown you an artifact that has since been deleted.",
     "fileStartOnly": " (start only)",
     "skillImposed": "Skill \"{{name}}\" required by the human: follow it for this turn.\n\n{{body}}",
     "skillMissing": "Skill \"{{name}}\" requested but not found: {{error}}",

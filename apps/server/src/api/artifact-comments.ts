@@ -51,7 +51,12 @@ function tellAuthor(
     ...post,
     threadId: found.threadId,
     ...(found.authorMemberId && {
-      mentions: { members: [found.authorMemberId], files: [], skills: [] },
+      mentions: {
+        members: [found.authorMemberId],
+        files: [],
+        artifacts: [],
+        skills: [],
+      },
     }),
   });
 }

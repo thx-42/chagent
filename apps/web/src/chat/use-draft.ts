@@ -6,9 +6,9 @@ import { replyBody } from "./choice-picker.tsx";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
-  kind: "member" | "file" | "skill";
+  kind: "member" | "file" | "artifact" | "skill";
   id: string;
-  /** What stands for it in the text: @handle, #name, $name. */
+  /** What stands for it in the text: @handle, #name, #title, $name. */
   token: string;
 };
 
@@ -31,6 +31,7 @@ export function mentionsOf(
   return {
     members: [...new Set(ids("member"))],
     files: [...new Set([...attached.map((file) => file.id), ...ids("file")])],
+    artifacts: [...new Set(ids("artifact"))],
     skills: [...new Set(ids("skill"))],
   };
 }

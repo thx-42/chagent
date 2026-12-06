@@ -39,7 +39,6 @@ async function visitsAlone(world: World, link: string): Promise<void> {
   const stranger = await world.browser.newContext({ locale: "fr-FR" });
   const visitor = await watch(stranger, world.problems);
   await visitor.goto(`${world.server.origin}${link}`);
-  await sees(visitor, "Fait avec chagent");
   await frameOf(visitor).getByText("Quittances : 0").waitFor();
   await frameOf(visitor).getByRole("button", { name: "Ajouter" }).click();
   await frameOf(visitor).getByText("Quittances : 1").waitFor();

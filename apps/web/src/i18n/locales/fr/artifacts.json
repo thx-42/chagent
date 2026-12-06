@@ -58,8 +58,6 @@
     "private": "message privé"
   },
   "public": {
-    "made": "Fait avec chagent",
-    "openInApp": "Ouvrir dans chagent",
     "signIn": "Cet artefact est réservé aux membres de son workspace.",
     "signInAction": "Se connecter",
     "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec vous."

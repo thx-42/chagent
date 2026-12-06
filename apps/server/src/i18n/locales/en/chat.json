@@ -3,6 +3,7 @@
     "fileNoName": "The file has no name. Rename it and send it again.",
     "temporaryThreadFile": "A temporary thread does not take files.",
     "fileNotFound": "File not found.",
+    "artifactMentionInvalid": "A mentioned artifact does not exist or is not available to you. Choose it from the list offered by #.",
     "fileMentionInvalid": "A mentioned file does not exist in this workspace. Choose it from the list offered by #.",
     "memberMentionInvalid": "A mentioned member is not in this workspace. Choose them from the list offered by @.",
     "memberNotFound": "Member not found.",

@@ -1,6 +1,7 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useArtifacts } from "../artifacts/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
@@ -238,6 +239,7 @@ function ConversationBody({
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
   const files = useWorkspaceFiles(workspaceId).data;
+  const artifacts = useArtifacts(workspaceId).data?.artifacts;
   const state = thread.state;
   const opening = useOpening(workspaceId, threadId);
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
@@ -296,7 +298,12 @@ function ConversationBody({
           runAction={runAction}
           skippable={skippable}
           onAttach={skippable && !temporary ? upload : undefined}
-          suggest={{ workspaceId, members: present, files: files ?? [] }}
+          suggest={{
+            workspaceId,
+            members: present,
+            files: files ?? [],
+            artifacts: artifacts ?? [],
+          }}
           threadId={threadId}
           replying={replying}
           {...(skippable ? opening : noOpening)}

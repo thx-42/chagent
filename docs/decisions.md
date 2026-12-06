@@ -1559,3 +1559,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `scope` (copie de table corrigée à la main : Drizzle y copiait des colonnes absentes).
 - Un commentaire n'est réglé que par une version **de l'agent auteur** postérieure ; une
   retouche à la main n'y répond pas.
+
+## D-129 · Mentionner un artefact dans le chat ; la page publique sans pastilles (2026-12-06, tranche 9)
+
+- `#` propose les artefacts du workspace (applications et maquettes, en premier) puis les
+  fichiers. Le message garde leurs ids dans `mentions.artifacts` (zod, défaut `[]` : les
+  anciens messages se lisent sans migration).
+- Le serveur refuse (422 `MENTION_INVALID`) un artefact d'un autre workspace ou qu'un humain
+  ne peut pas gérer (`reachOf` = `manage`) : le nommer donne son contenu aux agents du fil.
+- L'agent reçoit, comme pour un fichier, l'en-tête (titre, type, slug, version) et les
+  fichiers de la **version courante** au moment du tour, coupés à 100 000 caractères, avec
+  l'indication de passer par `edit_artifact` et ce slug pour le modifier.
+- `/a/<slug>` n'affiche plus « Ouvrir dans chagent » ni « Fait avec chagent » : l'artefact
+  seul, plein écran (demande de Teo).

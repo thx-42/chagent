@@ -8,6 +8,7 @@ import {
 } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { allowedIn } from "../chat/access.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
@@ -55,7 +56,10 @@ export function postHumanMessage(
   const named = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
-  if (mentions) checkUploads(db, author, mentions.files);
+  if (mentions) {
+    checkUploads(db, author, mentions.files);
+    checkArtifacts(db, { ...author, userId }, mentions.artifacts);
+  }
   if (allowedIn(db, threadId, named).length !== named.length) {
     throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");
   }
