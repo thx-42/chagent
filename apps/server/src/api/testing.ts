@@ -134,6 +134,7 @@ export async function createSignedInApp({
       claude,
       codex,
       vapid,
+      artifactKey: randomBytes(32),
       googleFetch,
     },
   });

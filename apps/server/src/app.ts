@@ -3,8 +3,10 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
 import { type ApiDeps, apiRoutes } from "./api/api.ts";
+import { artifactFileRoutes } from "./api/artifact-files.ts";
 import { errorHandler } from "./api/errors.ts";
 import { hookRoutes } from "./api/hooks.ts";
+import { publicArtifactRoutes } from "./api/public-artifacts.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
 import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
@@ -63,6 +65,17 @@ export function createApp({
     app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
     // Public: a webhook's bearer secret is its only credential.
     app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
+    // Public: a token, or the artifact's own visibility, decides (D-117).
+    app.route("/", artifactFileRoutes(api.db, api.artifactKey, api.origin));
+    app.route(
+      "/",
+      publicArtifactRoutes({
+        db: api.db,
+        auth,
+        key: api.artifactKey,
+        origin: api.origin,
+      }),
+    );
     // Mounted last: its session check applies to every remaining /api route.
     app.route("/api", apiRoutes({ ...api, unlocks }));
   }

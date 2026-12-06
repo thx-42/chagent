@@ -62,6 +62,10 @@ const statusByCode: Record<
   CLAUDE_UNAVAILABLE: 502,
   SENSOR_NOT_TESTABLE: 422,
   SENSOR_TEST_FAILED: 422,
+  ARTIFACT_CONFLICT: 409,
+  ARTIFACT_UNCHANGED: 409,
+  ARTIFACT_VALUE_TOO_LARGE: 413,
+  ARTIFACT_TOO_MANY_KEYS: 422,
 };
 
 /** Known errors become `{ code, message }`; anything else is logged. */

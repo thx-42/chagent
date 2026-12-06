@@ -12,6 +12,25 @@
     "empty": "An artifact holds at least one file.",
     "missingIndex": "An app starts at “index.html”: add that file.",
     "invalidCanvas": "“canvas.json” is invalid: {{detail}}. It must be { \"boards\": [{ \"file\", \"title\", \"x\", \"y\", \"w\", \"h\" }] }.",
-    "missingBoard": "The board “{{file}}” named in “canvas.json” does not exist: add that file or remove it from the canvas."
+    "missingBoard": "The board “{{file}}” named in “canvas.json” does not exist: add that file or remove it from the canvas.",
+    "valueTooLarge": "A value the app keeps weighs at most {{max}} bytes: save less at once.",
+    "tooManyKeys": "The app keeps at most {{max}} keys per person: delete some before adding more.",
+    "signInToSave": "Sign in to chagent to save shared data here."
+  },
+  "model": {
+    "create": "Create an artifact: a web app (\"app\") or a design (\"design\") that lives apart from the conversation, with its versions, which the human opens beside the chat and may share by link. Use it only when asked for an app, a tool, a page, a site, a mock-up or a design to use or look at, not for a plain answer. Page rules: a complete HTML document (<!doctype html>, <meta name=\"viewport\">, <title>) with its own CSS, JS and data; files linked by relative paths (\"app.js\", \"style.css\"); libraries only from cdn.jsdelivr.net, cdnjs.cloudflare.com or unpkg.com (exact version), fonts from Google Fonts; no network call to any other site (fetch is blocked), images as data: or inline SVG; forms handled in JavaScript (preventDefault). Downloads (<a download> on a Blob), printing (window.print) and external links (target=\"_blank\") work. Data kept between visits: `await chagent.storage.get(key)`, `.set(key, JSON value)`, `.delete(key)`, `.list(prefix)` (each person's own) and `chagent.storage.shared.*` (common to all); never localStorage. Readable in light and dark (the <html> data-theme attribute may be light or dark), usable on a phone (360 px), polished and complete: empty states, realistic sample values. A design: one HTML file per board (web page, phone screen 390×844, poster), each standing alone at its size, and \"canvas.json\": {\"boards\": [{\"file\": \"home.html\", \"title\": \"Home · desktop\", \"x\": 0, \"y\": 0, \"w\": 1440, \"h\": 900}]}, 80 px between boards; a link between boards is <a href=\"other.html\">. You cannot share the artifact: tell the human they do it with \"Share\".",
+    "edit": "Change an artifact: publish a new version. Prefer targeted replacements (`edits`, each `old_text` copied exactly and present only once); `files` replaces or adds whole files, `remove` takes some away. Give as `base_version` the version you read: if it changed meanwhile, read the artifact again and start over.",
+    "read": "Read an artifact: its version, its visibility and the content of its files (or of one). Do it before changing it if you do not have its exact content.",
+    "list": "List the workspace's artifacts you can reach: id, title, kind, version, visibility.",
+    "title": "The title, short, as the human would name it (\"Rent receipts\")",
+    "kind": "\"app\" for an app or a page, \"design\" for boards laid on a canvas",
+    "files": "The files: path (e.g. \"index.html\", \"js/app.js\") and text content. An app starts at \"index.html\"; a design has \"canvas.json\" and one HTML per board.",
+    "which": "The artifact's id (the slug given when it was created or by list_artifacts)",
+    "baseVersion": "The version you are changing, as read",
+    "edits": "Replacements, applied in order: file path, exact text to replace, new text",
+    "remove": "Paths of the files to remove",
+    "readPath": "A single file to read; without it, all of them",
+    "published": "Artifact \"{{title}}\" published: version {{version}}, id {{slug}}, visible to: {{visibility}}. The human sees it in the conversation; to change who sees it, they use \"Share\".",
+    "none": "No artifact yet."
   }
 }

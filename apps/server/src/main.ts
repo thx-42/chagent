@@ -63,6 +63,7 @@ try {
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   const vapid = await loadVapid(dataDir, origin);
+  const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
   const spawner =
     env.spawnerTokenFile === undefined
       ? undefined
@@ -178,6 +179,7 @@ try {
           computers: spawner?.computers,
           codex,
           vapid,
+          artifactKey,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

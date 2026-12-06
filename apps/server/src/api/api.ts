@@ -16,6 +16,7 @@ import { agendaRoutes } from "./agenda.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
 import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
+import { artifactRoutes } from "./artifacts.ts";
 import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
@@ -60,6 +61,8 @@ export type ApiDeps = {
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
   vapid: VapidKeys;
+  /** Signs the addresses of artifacts' files (D-117). */
+  artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */
   googleFetch?: typeof fetch | undefined;
 };
@@ -97,6 +100,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
+    .route("/", artifactRoutes(db, deps.artifactKey))
     .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
