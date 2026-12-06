@@ -8,6 +8,7 @@ export function AppShell({
   main,
   account,
   members,
+  membersLabel,
   tabBar,
 }: {
   rail: ReactNode;
@@ -16,6 +17,8 @@ export function AppShell({
   account?: ReactNode;
   main: ReactNode;
   members?: ReactNode;
+  /** What the right column holds, when it is not the member list. */
+  membersLabel?: string;
   tabBar?: ReactNode;
 }) {
   const { t } = useTranslation("shell");
@@ -46,7 +49,7 @@ export function AppShell({
         </div>
         {members === undefined ? null : (
           <aside
-            aria-label={t("members")}
+            aria-label={membersLabel ?? t("members")}
             className="hidden min-h-0 overflow-y-auto border-l border-line lg:block"
           >
             {members}

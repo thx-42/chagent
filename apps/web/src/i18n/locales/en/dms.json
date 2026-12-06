@@ -11,5 +11,15 @@
     "empty": "No private messages yet. Open an agent’s page to write to it."
   },
   "openError": "The private message could not be opened.",
-  "agentFallback": "Agent"
+  "agentFallback": "Agent",
+  "space": {
+    "allAgents": "All agents",
+    "pick": "Pick a conversation on the left.",
+    "profile": "Profile",
+    "about": "About",
+    "model": "Model",
+    "workspace": "Workspace",
+    "screen": "View its screen",
+    "settings": "Agent settings"
+  }
 }

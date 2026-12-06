@@ -12,5 +12,15 @@
     "empty": "Aucun message privé pour l’instant. Ouvrez la fiche d’un agent pour lui écrire."
   },
   "openError": "Le message privé n’a pas pu être ouvert.",
-  "agentFallback": "Agent"
+  "agentFallback": "Agent",
+  "space": {
+    "allAgents": "Tous les agents",
+    "pick": "Choisis une conversation à gauche.",
+    "profile": "Profil",
+    "about": "À propos",
+    "model": "Modèle",
+    "workspace": "Workspace",
+    "screen": "Voir son écran",
+    "settings": "Réglages de l’agent"
+  }
 }

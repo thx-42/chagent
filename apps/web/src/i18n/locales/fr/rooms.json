@@ -135,7 +135,8 @@
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
     "backToRooms": "‹ Retour aux salons",
     "rooms": "Salons",
-    "loading": "Chargement du fil…"
+    "loading": "Chargement du fil…",
+    "messages": "‹ Messages"
   },
   "home": {
     "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",

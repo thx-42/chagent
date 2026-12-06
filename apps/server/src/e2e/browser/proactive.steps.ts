@@ -1,5 +1,12 @@
 import type { Page } from "playwright";
-import { answered, button, sees, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  openAgentsSpace,
+  sees,
+  shot,
+  write,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 /** The graph Minou drafts: hourly, a review that may stay silent, a message. */
@@ -84,7 +91,7 @@ async function createPixel(world: World): Promise<void> {
 }
 
 async function openPixel(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await openAgentsSpace(page);
   await page.getByLabel("Rechercher un agent").fill("pix");
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);

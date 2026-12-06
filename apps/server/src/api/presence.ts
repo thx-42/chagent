@@ -7,7 +7,7 @@ import { Hono } from "hono";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import { choiceOf, type Presence } from "../presence/presence.ts";
-import { workspaceStatuses } from "../presence/statuses.ts";
+import { agentStatuses, workspaceStatuses } from "../presence/statuses.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -31,6 +31,14 @@ export function presenceRoutes(
       presence.beat(userId, true);
       return context.json(mine(userId));
     })
+    .get("/me/agent-statuses", async (context) =>
+      context.json({
+        statuses: await agentStatuses(
+          { db, presence, computers },
+          context.var.userId,
+        ),
+      }),
+    )
     .get("/workspaces/:ws/statuses", async (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);

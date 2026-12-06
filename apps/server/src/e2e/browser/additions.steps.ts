@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import { answered, button, openAgentPage, sees, shot } from "./actions.ts";
+import {
+  answered,
+  button,
+  openAgentPage,
+  openWorkspace,
+  sees,
+  shot,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 function composer(page: Page) {
@@ -38,6 +45,7 @@ export async function offersCommands(world: World): Promise<void> {
 export async function sendsAFileAndASkill(world: World): Promise<void> {
   const { page, fake } = world;
   const thread = page.url();
+  await openWorkspace(page);
   await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
   await page.getByRole("link", { name: "Skills", exact: true }).click();
   await button(page, "+ Nouvelle skill").click();

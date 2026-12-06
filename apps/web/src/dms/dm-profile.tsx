@@ -1,0 +1,97 @@
+import type { AgentSummary } from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useAgents } from "../agents/queries.ts";
+import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useComputer } from "../computer/queries.ts";
+import { ScreenPanel } from "../computer/screen-panel.tsx";
+import { ModelLine } from "../models/model-line.tsx";
+import { useMe } from "../onboarding/queries.ts";
+import { useAgentStatuses } from "../presence/queries.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { Button } from "../ui/button.tsx";
+
+function Identity({ agent }: { agent: AgentSummary }) {
+  const status = useAgentStatuses()?.[agent.id];
+  const label = useStatusLabel();
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <WithStatus status={status}>
+        <CatAvatar
+          seed={agent.handle}
+          kind="agent"
+          appearance={agent.appearance}
+          size={80}
+        />
+      </WithStatus>
+      <h2 className="text-lg font-bold">{agent.name}</h2>
+      <p className="font-mono text-xs text-muted">@{agent.handle}</p>
+      {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
+      {agent.title ? (
+        <p className="text-sm font-medium text-accent">{agent.title}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Details({ agent }: { agent: AgentSummary }) {
+  const { t } = useTranslation("dms");
+  const workspace = useMe().data?.workspaces.find(
+    (entry) => entry.id === agent.workspaceId,
+  );
+  return (
+    <dl className="flex flex-col gap-3 border-t border-line pt-3 text-sm [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:uppercase [&_dt]:text-muted">
+      {agent.description === "" ? null : (
+        <div>
+          <dt>{t("space.about")}</dt>
+          <dd>{agent.description}</dd>
+        </div>
+      )}
+      <div>
+        <dt>{t("space.model")}</dt>
+        <dd>
+          <ModelLine agent={agent} />
+        </dd>
+      </div>
+      <div>
+        <dt>{t("space.workspace")}</dt>
+        <dd>{workspace?.name ?? ""}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/** Who one is talking to, at the right of a private conversation. */
+export function DmProfile({ agentId }: { agentId: string }) {
+  const { t } = useTranslation("dms");
+  const agent = useAgents().data?.agents.find((entry) => entry.id === agentId);
+  const computer = useComputer(agentId).data;
+  const [screen, setScreen] = useState(false);
+  if (agent === undefined) return null;
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <Identity agent={agent} />
+      {computer?.enabled === true ? (
+        <Button variant="secondary" onClick={() => setScreen(true)}>
+          {t("space.screen")}
+        </Button>
+      ) : null}
+      <Link
+        to="/agents/$agentId"
+        params={{ agentId }}
+        className="inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
+      >
+        {t("space.settings")}
+      </Link>
+      <Details agent={agent} />
+      {screen ? (
+        <ScreenPanel
+          agentId={agentId}
+          agentName={agent.name}
+          onClose={() => setScreen(false)}
+        />
+      ) : null}
+    </div>
+  );
+}

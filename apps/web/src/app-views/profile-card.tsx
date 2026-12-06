@@ -12,10 +12,8 @@ import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
 import { formatMemberSince } from "../lib/member-since.ts";
-import { BrandLogo } from "../models/brand-logo.tsx";
-import { ModelLabel } from "../models/model-label.tsx";
-import { providerBrand } from "../models/provider-brand.ts";
-import { useMe, useProviders } from "../onboarding/queries.ts";
+import { ModelLine } from "../models/model-line.tsx";
+import { useMe } from "../onboarding/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
@@ -72,25 +70,6 @@ function Identity({ member, status, workspaceName }: ContentProps) {
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
       {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
-    </div>
-  );
-}
-
-/** The model with its logo, and the provider it goes through. */
-function ModelLine({ agent }: { agent: AgentSummary }) {
-  const { t } = useTranslation("rooms");
-  const provider = useProviders(agent.workspaceId).data?.find(
-    (entry) => entry.name === agent.provider,
-  );
-  const brand = provider ? providerBrand(provider.preset) : undefined;
-  return (
-    <div className="flex flex-col gap-0.5">
-      <ModelLabel model={agent.model} />
-      <span className="inline-flex items-center gap-1 text-xs text-muted">
-        {t("profileCard.via")}{" "}
-        {brand?.brand ? <BrandLogo brand={brand.brand} /> : null}
-        {brand?.label ?? agent.provider}
-      </span>
     </div>
   );
 }

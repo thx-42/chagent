@@ -67,6 +67,10 @@ test("ten minutes without a touch is idle; a closed page is offline", async () =
 test("an agent is online while its model is there, offline without it", async () => {
   const { moka } = await setUp();
   expect(await moka()).toBe("online");
+  const byAgent = statusesSchema.parse(
+    await (await server.browser.get("/api/me/agent-statuses")).json(),
+  );
+  expect(Object.values(byAgent.statuses)).toEqual(["online"]);
   server.db.delete(provider).run();
   expect(await moka()).toBe("offline");
 });

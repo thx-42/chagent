@@ -27,14 +27,27 @@ function AgentsIcon() {
   );
 }
 
+/** The bar left of where one is. */
+function ActiveMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -left-3 h-8 w-1 rounded-full bg-accent"
+    />
+  );
+}
+
 export function Rail({
   workspaces,
   activeWorkspaceId,
+  inMessages = false,
   unreadByWorkspace = {},
   unreadAgents = [],
 }: {
   workspaces: readonly RailWorkspace[];
   activeWorkspaceId?: string;
+  /** In the private messages, which are in no workspace. */
+  inMessages?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
 }) {
@@ -45,12 +58,17 @@ export function Rail({
       className="flex h-full flex-col items-center gap-3 border-r border-line bg-sunken py-4"
     >
       <Link
-        to="/agents"
-        aria-label={t("rail.agents")}
-        title={t("rail.agents")}
-        className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        to="/messages"
+        aria-label={t("rail.messages")}
+        title={t("rail.messages")}
+        aria-current={inMessages ? "page" : undefined}
+        className={cn(
+          "relative grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          inMessages && "bg-accent-soft text-accent",
+        )}
       >
         <AgentsIcon />
+        {inMessages ? <ActiveMark /> : null}
       </Link>
       <span aria-hidden="true" className="w-8 border-t border-line" />
       <UnreadStack entries={unreadAgents} />
@@ -79,12 +97,7 @@ export function Rail({
             <span className="absolute -right-1 -top-1">
               <UnreadBadge count={unread} />
             </span>
-            {active ? (
-              <span
-                aria-hidden="true"
-                className="absolute -left-3 h-8 w-1 rounded-full bg-accent"
-              />
-            ) : null}
+            {active ? <ActiveMark /> : null}
           </Link>
         );
       })}

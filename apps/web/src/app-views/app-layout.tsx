@@ -1,10 +1,14 @@
+import type { Sidebar } from "@chagent/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AgentSettingsSidebar,
   agentSearchSchema,
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
+import { DmProfile } from "../dms/dm-profile.tsx";
+import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
@@ -24,16 +28,6 @@ import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
 function param(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
-}
-
-function SimpleSidebar() {
-  return (
-    <div className="flex flex-col bg-bg">
-      <header className="border-b border-line p-4">
-        <h2 className="text-xl font-bold">chagent</h2>
-      </header>
-    </div>
-  );
 }
 
 function railWorkspace(entry: { id: string; name: string; icon: string }) {
@@ -60,6 +54,9 @@ function LayoutSidebar(props: {
   workspaceId: string | undefined;
   workspaceName: string;
   sidebar: Parameters<typeof WorkspaceSidebar>[0]["sidebar"];
+  /** In the private messages: their column replaces the workspace's. */
+  messages: boolean;
+  threadId: string | undefined;
 }) {
   const { pathname, search, workspaceId } = props;
   const settingsOf = /^\/agents\/([^/]+)/.exec(pathname)?.[1];
@@ -67,7 +64,9 @@ function LayoutSidebar(props: {
   if (settingsOf !== undefined) {
     return <AgentSettingsSidebar agentId={settingsOf} tab={tab} />;
   }
-  if (workspaceId === undefined) return <SimpleSidebar />;
+  if (props.messages || workspaceId === undefined) {
+    return <DmSidebar threadId={props.threadId} />;
+  }
   return (
     <WorkspaceSidebar
       workspaceId={workspaceId}
@@ -103,13 +102,51 @@ export function AppLayout() {
 const isSpacePage = (pathname: string) =>
   /^\/w\/[^/]+\/(workflows|org|agenda|agent-talks|library)$/.test(pathname);
 
+/** Where one is: in a workspace, or in the private messages, outside any. */
+function useWhere(pathname: string) {
+  const params = useParams({ strict: false });
+  const dms = useDms().data?.dms ?? [];
+  const threadId = param(params.threadId);
+  const dm = dms.find((entry) =>
+    entry.threads.some((thread) => thread.id === threadId),
+  );
+  const messages =
+    dm !== undefined || pathname === "/messages" || pathname === "/agents";
+  const urlWorkspace = param(params.workspaceId);
+  return {
+    dms,
+    dm,
+    threadId,
+    messages,
+    urlWorkspace,
+    workspaceId: messages ? undefined : urlWorkspace,
+  };
+}
+
+/** The column at the right: the agent one writes to, or the members. */
+function rightColumn(
+  where: ReturnType<typeof useWhere>,
+  pathname: string,
+  sidebar: Sidebar | undefined,
+) {
+  const { dm, workspaceId, threadId } = where;
+  if (dm !== undefined) return <DmProfile agentId={dm.agentId} />;
+  if (workspaceId === undefined || isSpacePage(pathname)) return undefined;
+  return (
+    <MembersList
+      members={presentIn(roomOf(sidebar, threadId), sidebar?.members ?? [])}
+      workspaceId={workspaceId}
+    />
+  );
+}
+
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
-  const params = useParams({ strict: false });
-  const workspaceId = param(params.workspaceId);
+  const { t } = useTranslation("dms");
+  const where = useWhere(pathname);
+  const { dms, workspaceId, messages } = where;
   const me = useMe();
-  const sidebar = useSidebar(workspaceId);
-  const dmList = useDms().data?.dms ?? [];
+  const sidebar = useSidebar(where.urlWorkspace);
   const agents = useAgents();
   const search = useRouterState({ select: (state) => state.location.search });
   const workspace = me.data?.workspaces.find(
@@ -117,13 +154,15 @@ function LayoutShell({ pathname }: { pathname: string }) {
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
+  const right = rightColumn(where, pathname, sidebar.data);
   return (
     <AppShell
       rail={
         <Rail
           workspaces={workspaces}
-          unreadByWorkspace={unreadByWorkspace(dmList)}
-          unreadAgents={unreadAgentStack(dmList, agents.data?.agents ?? [])}
+          inMessages={messages}
+          unreadByWorkspace={unreadByWorkspace(dms)}
+          unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
             ? {}
             : { activeWorkspaceId: workspaceId })}
@@ -134,6 +173,8 @@ function LayoutShell({ pathname }: { pathname: string }) {
         <LayoutSidebar
           pathname={pathname}
           search={search}
+          messages={messages}
+          threadId={where.threadId}
           workspaceId={workspaceId}
           workspaceName={workspace?.name ?? ""}
           sidebar={sidebar.data}
@@ -144,21 +185,14 @@ function LayoutShell({ pathname }: { pathname: string }) {
           <Outlet />
         </div>
       }
-      {...(workspaceId === undefined || isSpacePage(pathname)
+      {...(right === undefined
         ? {}
         : {
-            members: (
-              <MembersList
-                members={presentIn(
-                  roomOf(sidebar.data, param(params.threadId)),
-                  sidebar.data?.members ?? [],
-                )}
-                workspaceId={workspaceId}
-              />
-            ),
+            members: right,
+            ...(where.dm && { membersLabel: t("space.profile") }),
           })}
       tabBar={
-        isThread ? undefined : <TabBar messagesUnread={totalUnread(dmList)} />
+        isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />
       }
     />
   );

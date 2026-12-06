@@ -6,6 +6,7 @@ import {
   conversation,
   gone,
   openAgentPage,
+  openAgentsSpace,
   saveChanges,
   sees,
   shot,
@@ -133,11 +134,14 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
 export async function opensPrivateThreads(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await openAgentsSpace(page);
   await page.getByLabel("Rechercher un agent").fill("min");
   await shot(page, "06-agents");
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);
+  // Private messages: no room, no member list, the agent's profile beside.
+  await page.getByRole("complementary", { name: "Profil" }).waitFor();
+  await gone(page.getByRole("link", { name: "Organigramme", exact: true }));
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");

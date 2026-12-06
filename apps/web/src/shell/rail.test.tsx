@@ -29,7 +29,7 @@ test("shows the workspaces and marks only the active one", async () => {
 
   expect(html).toContain("🏠");
   expect(html).toContain('href="/w/maison"');
-  expect(html).toContain('aria-label="Agents"');
+  expect(html).toContain('aria-label="Messages privés"');
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toMatch(/aria-label="Boulot"[^>]*aria-current="page"/);
 });

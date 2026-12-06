@@ -1,5 +1,5 @@
 import type { MemberStatus } from "@chagent/shared";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
@@ -78,4 +78,28 @@ export async function workspaceStatuses(
     }),
   );
   return Object.fromEntries(entries);
+}
+
+/** The status of every agent the user can reach, by agent id. */
+export async function agentStatuses(
+  deps: Deps,
+  userId: string,
+): Promise<Record<string, MemberStatus>> {
+  const workspaces = deps.db
+    .select({ id: member.workspaceId })
+    .from(member)
+    .where(eq(member.userId, userId))
+    .all();
+  const entries = await Promise.all(
+    workspaces.map(async ({ id }) => {
+      const statuses = await workspaceStatuses(deps, id);
+      return deps.db
+        .select({ id: member.id, agentId: member.agentId })
+        .from(member)
+        .where(and(eq(member.workspaceId, id), isNotNull(member.agentId)))
+        .all()
+        .map((row) => [row.agentId, statuses[row.id] ?? "offline"]);
+    }),
+  );
+  return Object.fromEntries(entries.flat());
 }

@@ -94,3 +94,12 @@ export function useMyPresence() {
   });
   return { mine: mine.data, choose };
 }
+
+/** The status of every agent one can reach, by agent id. */
+export function useAgentStatuses() {
+  return useQuery({
+    queryKey: ["presence", "statuses", "agents"],
+    queryFn: () => api("/api/me/agent-statuses", statusesSchema),
+    refetchInterval: 5_000,
+  }).data?.statuses;
+}

@@ -1302,3 +1302,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - La phrase d'explication dit ce que le lien fait réellement : l'agent signale à son responsable
   ce qui dépasse sa mission, et un responsable agent peut gérer ses subordonnés si l'humain le
   coche. Il n'ouvre pas de délégation propre : tout agent peut déjà en solliciter un autre.
+
+## D-111 · Les messages privés sont un espace hors workspace (2026-12-06, tranche 9)
+
+- Le logo ouvre `/messages`. Une conversation privée garde son adresse (`/w/…/t/…`), mais la mise
+  en page la reconnaît : colonne des conversations, profil de l'agent à droite, aucun salon ni
+  bouton de workspace, aucun « + » de workspace. Liens, notifications et onglets existants restent
+  valables.
+- La liste de tous les agents (`/agents`) devient une entrée de cette colonne.

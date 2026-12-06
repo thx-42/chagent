@@ -1,11 +1,19 @@
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import { answered, button, sees, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  openAgentsSpace,
+  openWorkspace,
+  sees,
+  shot,
+  write,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 async function openPixel(page: Page, world: World): Promise<void> {
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await openAgentsSpace(page);
   await page.getByLabel("Rechercher un agent").fill("pix");
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);
@@ -33,6 +41,7 @@ export async function remembers(world: World): Promise<void> {
   await answered(page, "C'est noté.");
   await sees(page, "Mémoire ajoutée : Théo préfère les réponses courtes.");
   await shot(page, "70-memory-line");
+  await openWorkspace(page);
   await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
   await page.getByRole("link", { name: "Mémoire", exact: true }).click();
   await page.getByText("Théo préfère les réponses courtes.").first().waitFor();
@@ -66,6 +75,7 @@ export async function keepsNotes(world: World): Promise<void> {
   await write(page, "Fais une fiche sur la Thaïlande.");
   await answered(page, "La fiche est prête.");
   await sees(page, "Note écrite : Voyages/Thaïlande");
+  await openWorkspace(page);
   await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
   await page.getByText("Thaïlande", { exact: true }).first().click();
   await page.getByRole("link", { name: "Bangkok" }).first().waitFor();

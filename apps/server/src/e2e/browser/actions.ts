@@ -63,9 +63,26 @@ export async function closeSettings(page: Page): Promise<void> {
     throw new Error("Les paramètres ne se ferment pas.");
 }
 
+/** The logo opens the private messages; the list of agents is one click in. */
+export async function openAgentsSpace(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("link", { name: "Messages privés", exact: true })
+    .click();
+  await page.getByRole("link", { name: "Tous les agents" }).click();
+}
+
+/** Back from the private messages into the workspace, by the rail. */
+export async function openWorkspace(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("link", { name: "Maison", exact: true })
+    .click();
+}
+
 /** From the Agents space to an agent's page: the card shows its profile first. */
 export async function openAgentPage(page: Page, handle: string): Promise<void> {
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await openAgentsSpace(page);
   await page.getByRole("link", { name: new RegExp(`@${handle}`) }).click();
   await page.getByRole("link", { name: "Voir la fiche", exact: true }).click();
 }

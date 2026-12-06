@@ -135,7 +135,8 @@
     "notFound": "This thread cannot be found. It may have been deleted.",
     "backToRooms": "‹ Back to rooms",
     "rooms": "Rooms",
-    "loading": "Loading thread…"
+    "loading": "Loading thread…",
+    "messages": "‹ Messages"
   },
   "home": {
     "empty": "No thread yet. Create one in the left column.",
