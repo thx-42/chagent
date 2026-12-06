@@ -1,0 +1,114 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+import { user } from "./auth-schema.ts";
+// Only read inside references(): the cycle with schema.ts is harmless.
+import { member, thread, workspace } from "./schema.ts";
+
+const at = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+/** A web page or a design an agent made, with its versions (D-116). */
+export const artifact = sqliteTable(
+  "artifact",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    /** The unguessable part of its public address, `/a/<slug>`. */
+    slug: text("slug").notNull(),
+    kind: text("kind", { enum: ["app", "design"] }).notNull(),
+    title: text("title").notNull(),
+    visibility: text("visibility", {
+      enum: ["private", "workspace", "public"],
+    }).notNull(),
+    /** The agent that made it; null once that member is gone. */
+    authorMemberId: text("author_member_id").references(() => member.id, {
+      onDelete: "set null",
+    }),
+    /** The conversation it was born in. */
+    threadId: text("thread_id").references(() => thread.id, {
+      onDelete: "set null",
+    }),
+    /** The human it was made for: alone to see it while private. */
+    ownerUserId: text("owner_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    version: integer("version").notNull(),
+    createdAt: at("created_at").notNull(),
+    updatedAt: at("updated_at").notNull(),
+  },
+  (t) => [
+    check("artifact_kind_valid", sql`${t.kind} IN ('app', 'design')`),
+    check(
+      "artifact_visibility_valid",
+      sql`${t.visibility} IN ('private', 'workspace', 'public')`,
+    ),
+    uniqueIndex("artifact_slug_unique").on(t.slug),
+    index("artifact_workspace_index").on(t.workspaceId, t.updatedAt),
+  ],
+);
+
+/** One published state of an artifact: never changed afterwards. */
+export const artifactVersion = sqliteTable(
+  "artifact_version",
+  {
+    artifactId: text("artifact_id")
+      .notNull()
+      .references(() => artifact.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    authorMemberId: text("author_member_id").references(() => member.id, {
+      onDelete: "set null",
+    }),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.artifactId, t.number] })],
+);
+
+/** A file of a version, pointing at its content by hash. */
+export const artifactFile = sqliteTable(
+  "artifact_file",
+  {
+    artifactId: text("artifact_id")
+      .notNull()
+      .references(() => artifact.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    path: text("path").notNull(),
+    hash: text("hash")
+      .notNull()
+      .references(() => artifactBlob.hash),
+  },
+  (t) => [primaryKey({ columns: [t.artifactId, t.version, t.path] })],
+);
+
+/** File contents, shared by every version that did not change them. */
+export const artifactBlob = sqliteTable("artifact_blob", {
+  /** SHA-256 of the content, hex. */
+  hash: text("hash").primaryKey(),
+  content: text("content").notNull(),
+  size: integer("size").notNull(),
+});
+
+/** What an app keeps with `chagent.storage` (D-119). */
+export const artifactDatum = sqliteTable(
+  "artifact_datum",
+  {
+    artifactId: text("artifact_id")
+      .notNull()
+      .references(() => artifact.id, { onDelete: "cascade" }),
+    /** `shared`, or the id of the human the value belongs to. */
+    owner: text("owner").notNull(),
+    key: text("key").notNull(),
+    /** JSON text. */
+    value: text("value").notNull(),
+    updatedAt: at("updated_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.artifactId, t.owner, t.key] })],
+);

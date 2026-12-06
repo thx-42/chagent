@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "notFound": "Cet artefact est introuvable. Il a peut-être été supprimé, ou il n'est pas partagé avec vous.",
+    "versionNotFound": "La version {{version}} de cet artefact n'existe pas. Choisissez une version de 1 à {{current}}.",
+    "conflict": "L'artefact a changé entre-temps : sa version est maintenant la {{current}}, pas la {{base}}. Relisez-le, refaites la modification sur la version {{current}}, puis renvoyez-la.",
+    "editNotFound": "Modification n° {{index}} : le texte à remplacer est introuvable dans « {{path}} ». Relisez le fichier et recopiez le texte exactement.",
+    "editAmbiguous": "Modification n° {{index}} : le texte à remplacer apparaît {{count}} fois dans « {{path}} ». Ajoutez du texte autour pour qu'il n'apparaisse qu'une fois.",
+    "fileNotFound": "Le fichier « {{path}} » n'existe pas dans cet artefact. Fichiers : {{paths}}.",
+    "unchanged": "Rien n'a changé : la nouvelle version serait identique à la version {{version}}.",
+    "tooManyFiles": "Un artefact a au plus {{max}} fichiers ; celui-ci en aurait {{count}}.",
+    "tooLarge": "Un artefact pèse au plus {{max}} octets ; celui-ci en ferait {{size}}. Allégez les fichiers ou retirez-en.",
+    "empty": "Un artefact a au moins un fichier.",
+    "missingIndex": "Une application commence par « index.html » : ajoutez ce fichier.",
+    "invalidCanvas": "« canvas.json » est invalide : {{detail}}. Il faut { \"boards\": [{ \"file\", \"title\", \"x\", \"y\", \"w\", \"h\" }] }.",
+    "missingBoard": "Le plan « {{file}} » cité par « canvas.json » n'existe pas : ajoutez ce fichier ou retirez-le du canevas."
+  }
+}

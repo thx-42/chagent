@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "notFound": "This artifact cannot be found. It may have been deleted, or it is not shared with you.",
+    "versionNotFound": "Version {{version}} of this artifact does not exist. Pick a version from 1 to {{current}}.",
+    "conflict": "The artifact changed meanwhile: it is now at version {{current}}, not {{base}}. Read it again, redo the change on version {{current}}, then send it.",
+    "editNotFound": "Edit #{{index}}: the text to replace is not in “{{path}}”. Read the file again and copy the text exactly.",
+    "editAmbiguous": "Edit #{{index}}: the text to replace appears {{count}} times in “{{path}}”. Add surrounding text so it appears only once.",
+    "fileNotFound": "The file “{{path}}” is not in this artifact. Files: {{paths}}.",
+    "unchanged": "Nothing changed: the new version would be the same as version {{version}}.",
+    "tooManyFiles": "An artifact holds at most {{max}} files; this one would hold {{count}}.",
+    "tooLarge": "An artifact weighs at most {{max}} bytes; this one would weigh {{size}}. Make the files lighter or remove some.",
+    "empty": "An artifact holds at least one file.",
+    "missingIndex": "An app starts at “index.html”: add that file.",
+    "invalidCanvas": "“canvas.json” is invalid: {{detail}}. It must be { \"boards\": [{ \"file\", \"title\", \"x\", \"y\", \"w\", \"h\" }] }.",
+    "missingBoard": "The board “{{file}}” named in “canvas.json” does not exist: add that file or remove it from the canvas."
+  }
+}

@@ -9,6 +9,7 @@ export * from "./agent-change.ts";
 export * from "./agent-hierarchy.ts";
 export * from "./agent-talk.ts";
 export * from "./appearance.ts";
+export * from "./artifact.ts";
 export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./computer.ts";
