@@ -48,6 +48,7 @@ function CanvasFlow({
   selectLabel,
   onSelectDrawing,
   onNodeClick,
+  onNodeContextMenu,
   onPaneClick,
   adding,
 }: {
@@ -61,6 +62,7 @@ function CanvasFlow({
   selectLabel: string;
   onSelectDrawing: (id: string) => void;
   onNodeClick: NodeMouseHandler<FlowNode>;
+  onNodeContextMenu: NodeMouseHandler<FlowNode>;
   onPaneClick: (event: MouseEvent) => void;
   adding: AddingHandlers;
 }): JSX.Element {
@@ -71,6 +73,7 @@ function CanvasFlow({
       nodeTypes={nodeTypes}
       fitView
       onNodeClick={onNodeClick}
+      onNodeContextMenu={onNodeContextMenu}
       onPaneClick={onPaneClick}
       {...adding}
       {...editing}
@@ -136,6 +139,7 @@ function CanvasStage({
       selectLabel={view.selectLabel}
       onSelectDrawing={view.annotations.selectDrawing}
       onNodeClick={view.selectNode}
+      onNodeContextMenu={view.contextNode}
       onPaneClick={view.clickPane}
       adding={
         adding

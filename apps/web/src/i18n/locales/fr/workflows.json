@@ -126,6 +126,7 @@
   },
   "forms": {
     "close": "Fermer",
+    "delete": "Supprimer le bloc",
     "label": "Nom affiché",
     "incoming": "Ce qui arrive · cliquer pour insérer",
     "choose": "Choisir…",

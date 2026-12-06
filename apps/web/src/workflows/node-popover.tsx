@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { type FlowData, familyOf, type NodeFamily } from "./flow-model.ts";
-import { updateNode } from "./graph-edit.ts";
+import { removeItems, updateNode } from "./graph-edit.ts";
 import { NodeForm } from "./node-forms.tsx";
 import type { RoomOption } from "./node-forms-fields.tsx";
 import { upstreamFields } from "./upstream.ts";
@@ -66,10 +66,12 @@ function PopoverHeader({
   family,
   title,
   onClose,
+  onDelete,
 }: {
   family: NodeFamily;
   title: string;
   onClose: () => void;
+  onDelete: () => void;
 }) {
   const { t } = useTranslation("workflows");
   return (
@@ -78,13 +80,22 @@ function PopoverHeader({
         <Badge>{t(`families.${family}`)}</Badge>
         <strong className="truncate text-sm">{title}</strong>
       </span>
-      <Button
-        variant="ghost"
-        className="min-h-0 px-1.5 py-0.5 text-xs"
-        onClick={onClose}
-      >
-        {t("forms.close")}
-      </Button>
+      <span className="flex shrink-0 items-center gap-1">
+        <Button
+          variant="ghost"
+          className="min-h-0 px-1.5 py-0.5 text-xs"
+          onClick={onDelete}
+        >
+          {t("forms.delete")}
+        </Button>
+        <Button
+          variant="ghost"
+          className="min-h-0 px-1.5 py-0.5 text-xs"
+          onClick={onClose}
+        >
+          {t("forms.close")}
+        </Button>
+      </span>
     </header>
   );
 }
@@ -152,6 +163,11 @@ export function SelectedNodePopover(
     );
   }
 
+  function deleteNode(): void {
+    props.onChange(removeItems(props.graph, [nodeId]));
+    props.onClose();
+  }
+
   function changeConfig(config: WorkflowNode["config"]): void {
     props.onChange(updateNode(props.graph, nodeId, { config }));
   }
@@ -172,6 +188,7 @@ export function SelectedNodePopover(
         family={familyOf(node.type)}
         title={title}
         onClose={props.onClose}
+        onDelete={deleteNode}
       />
       <LabelField label={node.label ?? ""} onChange={changeLabel} />
       <NodeForm

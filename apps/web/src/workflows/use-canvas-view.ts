@@ -36,6 +36,11 @@ function useCanvasHandlers({
     setSelectedId(node.id);
   };
 
+  const contextNode: NodeMouseHandler<FlowNode> = (event, node) => {
+    event.preventDefault();
+    selectNode(event, node);
+  };
+
   const clickPane = (event: MouseEvent): void => {
     if (!editable) return;
     if (annotations.tool === "comment") {
@@ -46,7 +51,7 @@ function useCanvasHandlers({
     setSelectedId(undefined);
   };
 
-  return { selectNode, clickPane };
+  return { selectNode, contextNode, clickPane };
 }
 
 /** Everything the canvas surface and its editing overlays need to render. */

@@ -125,6 +125,7 @@
   },
   "forms": {
     "close": "Close",
+    "delete": "Delete block",
     "label": "Display name",
     "incoming": "Incoming · click to insert",
     "choose": "Choose…",
