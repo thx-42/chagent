@@ -55,6 +55,8 @@ function memorySteps(world: () => World): void {
     artifacts.makesAndSharesAnApp(world()));
   test("artifacts, 6. a design commented, its agent woken", () =>
     artifacts.commentsADesign(world()));
+  test("artifacts: a page broken at run time handed back to fix", () =>
+    artifacts.handsBackABrokenPage(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look. */
@@ -77,6 +79,25 @@ function proactiveSteps(world: () => World): void {
     proactive.organizesTheAgents(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>
     proactive.addsASensor(world()));
+}
+
+/** Nothing went wrong unseen, and no secret reached a log. */
+function checksTheLogs(world: World): void {
+  // Only the free page's refused request and the broken artifact are expected.
+  expect(
+    world.problems.filter(
+      (text) =>
+        !text.includes(interfaces.pageProbe) &&
+        !text.includes(artifacts.brokenProbe),
+    ),
+  ).toEqual([]);
+  const logs = [...world.logs, world.server.logs()].join("");
+  for (const secret of [API_KEY, "secret-1", "secret-agenda"]) {
+    expect(logs).not.toContain(secret);
+  }
+  for (const call of world.fake.calls) {
+    expect(call.userAgent).toMatch(/^chagent/);
+  }
 }
 
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
@@ -134,17 +155,5 @@ describe("slice 1 in a real browser", () => {
   proactiveSteps(() => world);
   memorySteps(() => world);
   personalSteps(() => world);
-  test("no console error, no key in the logs", () => {
-    // Only the free page's refused request is expected (interfaces.steps.ts).
-    expect(
-      world.problems.filter((text) => !text.includes(interfaces.pageProbe)),
-    ).toEqual([]);
-    const logs = [...world.logs, world.server.logs()].join("");
-    for (const secret of [API_KEY, "secret-1", "secret-agenda"]) {
-      expect(logs).not.toContain(secret);
-    }
-    for (const call of world.fake.calls) {
-      expect(call.userAgent).toMatch(/^chagent/);
-    }
-  });
+  test("no console error, no key in the logs", () => checksTheLogs(world));
 });

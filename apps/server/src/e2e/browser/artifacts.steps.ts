@@ -3,6 +3,7 @@ import { expect } from "vitest";
 import {
   answered,
   button,
+  conversation,
   openWorkspace,
   sees,
   shot,
@@ -35,6 +36,13 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await openPixel(page, world);
   fake.queue(
     {
+      chunks: ["Je m'y mets."],
+      tool: {
+        name: "begin_artifact",
+        input: { title: title, kind: "app", plan: "Une page." },
+      },
+    },
+    {
       chunks: [],
       tool: {
         name: "create_artifact",
@@ -51,6 +59,7 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   );
   await write(page, "Fais-moi une application de quittances.");
   await answered(page, "Voilà l'application.");
+  await sees(page, "Mode création d'artefact");
   await sees(page, "Application · v1");
   const panel = page.getByRole("region", { name: `Artefact « ${title} »` });
   await panel.waitFor();
@@ -119,6 +128,13 @@ export async function commentsADesign(world: World): Promise<void> {
   await openPixel(page, world);
   fake.queue(
     {
+      chunks: ["Je m'y mets."],
+      tool: {
+        name: "begin_artifact",
+        input: { title: "Site du cabinet", kind: "design", plan: "Une page." },
+      },
+    },
+    {
       chunks: [],
       tool: {
         name: "create_artifact",
@@ -150,4 +166,48 @@ export async function commentsADesign(world: World): Promise<void> {
   await answered(page, "Je grossis le titre.");
   await sees(page, /Le titre est trop petit/);
   await shot(page, "t10-design-comment");
+}
+
+/** The error the broken page below throws on purpose. */
+export const brokenProbe = "drawGlobe is not defined";
+
+/** Tranche 10: a page that fails while running goes back to Pixel to fix. */
+export async function handsBackABrokenPage(world: World): Promise<void> {
+  const { page, fake } = world;
+  await openPixel(page, world);
+  const broken = `<!doctype html><title>Visas</title><body><h1>Visas</h1>
+<script>drawGlobe();</script></body>`;
+  fake.queue(
+    {
+      chunks: ["Je fais la carte des visas."],
+      tool: {
+        name: "begin_artifact",
+        input: { title: "Visas", plan: "Un globe des visas." },
+      },
+    },
+    {
+      chunks: [],
+      tool: {
+        name: "create_artifact",
+        input: {
+          title: "Visas",
+          files: [{ path: "index.html", content: broken }],
+        },
+      },
+    },
+    { chunks: ["La carte est prête."] },
+  );
+  await write(page, "Fais une carte des visas.");
+  await answered(page, "La carte est prête.");
+  // The announcement is its own message, above creation mode.
+  await conversation(page)
+    .getByText("Je fais la carte des visas.", { exact: true })
+    .waitFor();
+  const panel = page.getByRole("region", { name: "Artefact « Visas »" });
+  await panel.getByText("La page a rencontré 1 erreur.").waitFor();
+  fake.queue({ chunks: ["Je corrige drawGlobe."] });
+  await button(panel, "Demander à l'agent de corriger").click();
+  await answered(page, "Je corrige drawGlobe.");
+  await sees(page, brokenProbe);
+  await shot(page, "t10-fix-request");
 }

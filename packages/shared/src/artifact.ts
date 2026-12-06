@@ -82,6 +82,14 @@ export const artifactShownSchema = z.object({
 });
 export type ArtifactShown = z.infer<typeof artifactShownSchema>;
 
+/** Creation mode, as the conversation shows it: what is about to be made (D-125). */
+export const artifactBegunSchema = z.object({
+  title: z.string(),
+  kind: artifactKindSchema,
+  plan: z.string(),
+});
+export type ArtifactBegun = z.infer<typeof artifactBegunSchema>;
+
 /** The tools that publish an artifact version. */
 export const artifactPublishTools = ["create_artifact", "edit_artifact"];
 

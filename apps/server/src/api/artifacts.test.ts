@@ -10,7 +10,7 @@ let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
 const page =
-  '<!doctype html><html><head><title>Quittances</title></head><body><script src="app.js"></script></body></html>';
+  '<!doctype html><html><head><title>Quittances</title></head><body><main id="app"></main><script src="app.js"></script></body></html>';
 const files = [
   { path: "index.html", content: page },
   { path: "app.js", content: "document.title = 'Loyer';" },
@@ -21,7 +21,12 @@ const viewSchema = z.object({
 });
 const listSchema = z.object({ artifacts: z.array(artifactSummarySchema) });
 
-async function withArtifact(input: object = { title: "Quittances", files }) {
+async function withArtifact(
+  input: { title: string; kind?: string; files: object[] } = {
+    title: "Quittances",
+    files,
+  },
+) {
   const script = { current: sequenceModel([{ text: "Salut." }]) };
   server = await createSignedInApp({
     modelFactory: () => script.current.model,
@@ -40,8 +45,13 @@ async function withArtifact(input: object = { title: "Quittances", files }) {
   };
   await say([
     {
-      tool: { name: "create_artifact", input },
+      text: "Je te prépare ça.",
+      tool: {
+        name: "begin_artifact",
+        input: { title: input.title, kind: input.kind, plan: "Une page." },
+      },
     },
+    { tool: { name: "create_artifact", input } },
     { text: "Voilà." },
   ]);
   const listed = listSchema.parse(

@@ -22,6 +22,14 @@ export const bridgeCallSchema = z.object({
 });
 export type BridgeCall = z.infer<typeof bridgeCallSchema>;
 
+/** What went wrong in a page, as its bridge tells it (D-125). */
+export const pageProblemSchema = z.object({
+  chagent: z.literal("problem"),
+  kind: z.enum(["error", "load", "policy"]),
+  detail: z.string().max(500),
+});
+export type PageProblem = z.infer<typeof pageProblemSchema>;
+
 const prefixOf = (slug: string) => `chagent.artifact.${slug}.`;
 
 /**

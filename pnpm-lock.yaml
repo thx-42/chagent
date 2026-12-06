@@ -251,6 +251,9 @@ importers:
       '@openai/codex':
         specifier: 0.173.0
         version: 0.173.0
+      acorn:
+        specifier: ^8.19.0
+        version: 8.19.0
       ai:
         specifier: ^7.0.188
         version: 7.0.188(zod@4.6.7)
@@ -272,6 +275,9 @@ importers:
       hono:
         specifier: ^4.13.23
         version: 4.13.23
+      htmlparser2:
+        specifier: ^10.1.0
+        version: 10.1.0
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
@@ -2451,6 +2457,11 @@ packages:
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
     engines: {node: '>= 0.6'}
+
+  acorn@8.19.0:
+    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
 
   ai@7.0.188:
     resolution: {integrity: sha512-0JnV6UFtC6TuNn+yQVezEIMOBmf8ZwPeazpDaNOMFiSiMlT3ynQFM+8WID4e+yvqBmHC5wXoRcwNNO2P5qPePw==}
@@ -6211,6 +6222,8 @@ snapshots:
     dependencies:
       mime-types: 3.0.2
       negotiator: 1.1.0
+
+  acorn@8.19.0: {}
 
   ai@7.0.188(zod@4.6.7):
     dependencies:

@@ -22,6 +22,8 @@ export type ArtifactChange = {
   remove?: string[] | undefined;
   edits?: ArtifactEdit[] | undefined;
   title?: string | undefined;
+  /** What the agent's pages must also pass, beyond the files' rules (D-125). */
+  check?: ((files: ArtifactFile[]) => void) | undefined;
 };
 
 function fileNotFound(path: string, paths: Iterable<string>): AppError {
@@ -187,6 +189,7 @@ export function publishVersion(
     const files = buildFiles(current, change);
     const nextFiles = mapToFiles(files);
     checkFiles(row.kind, nextFiles);
+    change.check?.(nextFiles);
     const title = change.title ?? row.title;
     if (title === row.title && sameFiles(files, current)) {
       throw new AppError("ARTIFACT_UNCHANGED", "artifacts:errors.unchanged", {

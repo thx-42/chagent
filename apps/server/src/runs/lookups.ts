@@ -29,11 +29,11 @@ import {
 import { listSecretsTool, secretToolName } from "../secrets/secret-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { writeSkillTool } from "../skills/write-skill.ts";
-
 import { cut } from "./computer-tools.ts";
 import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findTools, findToolsName } from "./mcp-specs.ts";
+import { postText } from "./pause.ts";
 import {
   callsByModelId,
   completeCall,
@@ -153,6 +153,8 @@ export async function runLookup(
   const [known] = callsByModelId(deps.db, job.runId, [call.toolCallId]);
   if (known && known.resultText !== null) return known.resultText;
   const locale = workspaceLocale(deps.db, job.workspaceId);
+  // Entering creation mode: the words that announce it show above it (D-125).
+  if (call.toolName === "begin_artifact") postText(deps.db, job);
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,

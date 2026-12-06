@@ -1,13 +1,13 @@
-/** Where an artifact's scripts, styles and fonts may come from (D-120). */
-const cdns = [
-  "https://cdn.jsdelivr.net",
-  "https://cdnjs.cloudflare.com",
-  "https://unpkg.com",
-];
+import { cdnHosts } from "./script-check.ts";
+
+/** Where an artifact's scripts, styles, data and pictures may come from (D-120). */
+const cdns = cdnHosts.map((host) => `https://${host}`);
 
 /**
  * An artifact runs scripts in an opaque origin: no cookies, no chagent API,
- * no network but the CDNs and its own files, framed by chagent only.
+ * no network but the CDNs and its own files, framed by chagent only. The
+ * CDNs serve data and textures too: a script from them could already reach
+ * them, so this opens no new way out (D-125).
  */
 export function filesPolicy(prefix: string): string {
   const own = [prefix, ...cdns].join(" ");
@@ -17,10 +17,10 @@ export function filesPolicy(prefix: string): string {
     `script-src 'unsafe-inline' 'unsafe-eval' ${own}`,
     `style-src 'unsafe-inline' ${own} https://fonts.googleapis.com`,
     `font-src data: ${own} https://fonts.gstatic.com`,
-    `img-src data: blob: ${prefix}`,
-    `media-src data: blob: ${prefix}`,
-    `connect-src ${prefix}`,
-    `worker-src blob: ${prefix}`,
+    `img-src data: blob: ${own}`,
+    `media-src data: blob: ${own}`,
+    `connect-src ${own}`,
+    `worker-src blob: ${own}`,
     "form-action 'none'",
     "base-uri 'none'",
     "frame-ancestors 'self'",
@@ -29,8 +29,9 @@ export function filesPolicy(prefix: string): string {
 
 /**
  * The bridge to the frame around the page: `chagent.storage`, `.shared`
- * beside it, `chagent.ask` (D-124), and the viewer's theme as `data-theme`. Opened alone, outside
- * chagent, its calls fail at once instead of waiting forever.
+ * beside it, `chagent.ask` (D-124), the viewer's theme as `data-theme`, and
+ * what goes wrong in the page (D-125). Opened alone, outside chagent, its
+ * calls fail at once instead of waiting forever.
  */
 const bridge = `(() => {
   const framed = window.parent !== window;
@@ -60,6 +61,29 @@ const bridge = `(() => {
     set: (key, value) => call("storage.set", { scope: name, key: String(key), value }),
     delete: (key) => call("storage.delete", { scope: name, key: String(key) }),
     list: (prefix = "") => call("storage.list", { scope: name, prefix: String(prefix) }),
+  });
+  // What goes wrong in the page is told to the frame, for a human to see
+  // and hand to the agent (D-125).
+  let told = 0;
+  const tell = (kind, detail) => {
+    if (!framed || told >= 10) return;
+    told += 1;
+    parent.postMessage({ chagent: "problem", kind, detail: String(detail).slice(0, 500) }, "*");
+  };
+  addEventListener("error", (event) => {
+    if (event.message) {
+      const file = event.filename ? event.filename.split("/").pop() : "";
+      tell("error", event.message + (file ? " (" + file + ":" + event.lineno + ")" : ""));
+    } else if (event.target && event.target !== window) {
+      tell("load", event.target.src || event.target.href || event.target.tagName);
+    }
+  }, true);
+  addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    tell("error", reason instanceof Error ? reason.message : reason);
+  });
+  addEventListener("securitypolicyviolation", (event) => {
+    tell("policy", event.blockedURI + " (" + event.effectiveDirective + ")");
   });
   window.chagent = Object.freeze({
     storage: Object.freeze({ ...scope("me"), shared: scope("shared") }),

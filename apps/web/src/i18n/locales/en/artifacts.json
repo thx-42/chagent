@@ -87,5 +87,20 @@
     "noComments": "No comment. Choose “Comment”, then click on a board.",
     "settled": "settled by a later version",
     "open": "open · made on v{{version}}"
+  },
+  "begin": {
+    "label": "Artifact creation mode",
+    "working": "Writing the page…",
+    "done": "Done: the card below opens the result."
+  },
+  "problems": {
+    "title_one": "The page hit {{count}} error.",
+    "title_other": "The page hit {{count}} errors.",
+    "show": "See the details",
+    "fix": "Ask the agent to fix it",
+    "sent": "Sent to the agent in the conversation.",
+    "error": "Error: {{detail}}",
+    "load": "Not loaded: {{detail}}",
+    "policy": "Blocked by the page's security: {{detail}}"
   }
 }

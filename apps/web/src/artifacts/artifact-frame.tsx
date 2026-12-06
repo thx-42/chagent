@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { answerCall, bridgeCallSchema, failureOf } from "./bridge-host.ts";
+import {
+  answerCall,
+  bridgeCallSchema,
+  failureOf,
+  type PageProblem,
+  pageProblemSchema,
+} from "./bridge-host.ts";
 
 /** What an artifact's page may do in its frame, as its policy says (D-120). */
 const sandbox =
@@ -24,12 +30,15 @@ export function ArtifactFrame({
   title,
   signedIn,
   className = "",
+  onProblem,
 }: {
   src: string;
   slug: string;
   title: string;
   signedIn: boolean;
   className?: string;
+  /** Told each error the page meets, for a human to hand to the agent. */
+  onProblem?: (problem: PageProblem) => void;
 }) {
   const { t } = useTranslation("artifacts");
   const frame = useRef<HTMLIFrameElement>(null);
@@ -37,6 +46,11 @@ export function ArtifactFrame({
     const listen = (event: MessageEvent) => {
       const page = frame.current?.contentWindow;
       if (!page || event.source !== page) return;
+      const problem = pageProblemSchema.safeParse(event.data);
+      if (problem.success) {
+        onProblem?.(problem.data);
+        return;
+      }
       const call = bridgeCallSchema.safeParse(event.data);
       if (!call.success) return;
       const reply = (answer: { value?: unknown; error?: string }) =>
@@ -52,7 +66,7 @@ export function ArtifactFrame({
     };
     window.addEventListener("message", listen);
     return () => window.removeEventListener("message", listen);
-  }, [slug, signedIn, t]);
+  }, [slug, signedIn, t, onProblem]);
   return (
     <iframe
       ref={frame}

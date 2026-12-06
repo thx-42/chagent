@@ -87,5 +87,20 @@
     "noComments": "Aucun commentaire. Choisissez « Commenter » puis cliquez sur un plan.",
     "settled": "réglé par une version suivante",
     "open": "en cours · fait sur la v{{version}}"
+  },
+  "begin": {
+    "label": "Mode création d'artefact",
+    "working": "Écriture de la page…",
+    "done": "Terminé : la carte ci-dessous ouvre le résultat."
+  },
+  "problems": {
+    "title_one": "La page a rencontré {{count}} erreur.",
+    "title_other": "La page a rencontré {{count}} erreurs.",
+    "show": "Voir le détail",
+    "fix": "Demander à l'agent de corriger",
+    "sent": "Envoyé à l'agent dans la conversation.",
+    "error": "Erreur : {{detail}}",
+    "load": "Ressource non chargée : {{detail}}",
+    "policy": "Bloqué par la sécurité de la page : {{detail}}"
   }
 }

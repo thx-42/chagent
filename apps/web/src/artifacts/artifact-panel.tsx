@@ -13,6 +13,7 @@ import {
 } from "./artifact-dialogs.tsx";
 import { ArtifactPreview } from "./artifact-preview.tsx";
 import { CodeView } from "./code-view.tsx";
+import { ProblemsBar, usePageProblems } from "./problems-bar.tsx";
 import {
   type ArtifactView,
   useArtifact,
@@ -196,6 +197,7 @@ export function ArtifactPanel({
   const [dialog, setDialog] = useState<Dialog>(null);
   const query = useArtifact(artifactId, version);
   const view = query.data;
+  const [problems, onProblem] = usePageProblems(view?.contentUrl);
   return (
     <section
       aria-label={t("panel.label", { title: view?.artifact.title ?? "" })}
@@ -223,10 +225,15 @@ export function ArtifactPanel({
             />
           ) : null}
           <OlderNote view={view} />
+          <ProblemsBar
+            artifactId={view.artifact.id}
+            version={view.version}
+            problems={problems}
+          />
           {tab === "code" ? (
             <CodeView id={view.artifact.id} version={view.version} />
           ) : (
-            <ArtifactPreview view={view} signedIn />
+            <ArtifactPreview view={view} signedIn onProblem={onProblem} />
           )}
           {dialog === "rename" ? (
             <RenameDialog

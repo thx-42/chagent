@@ -6,6 +6,7 @@ import {
 } from "@chagent/shared";
 import type { ReactNode } from "react";
 import { ArtifactCallCard } from "../artifacts/artifact-card.tsx";
+import { ArtifactBeginCard } from "../artifacts/begin-card.tsx";
 import { MessageFrame } from "./message-frame.tsx";
 import { ToolLine } from "./tool-line.tsx";
 
@@ -47,6 +48,8 @@ function toolItem(
       >
         {artifactPublishTools.includes(call.toolName) ? (
           <ArtifactCallCard call={call} />
+        ) : call.toolName === "begin_artifact" ? (
+          <ArtifactBeginCard call={call} working={run?.status === "running"} />
         ) : (
           <ToolLine call={call} steps={steps} from={run?.agentMemberId} />
         )}

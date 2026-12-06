@@ -1,4 +1,4 @@
-import { artifactPathSchema } from "@chagent/shared";
+import { type ArtifactSummary, artifactPathSchema } from "@chagent/shared";
 import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -22,6 +22,30 @@ const commentSchema = z.strictObject({
   y: z.number().int().min(0).max(8000),
   text: z.string().trim().min(1).max(2000),
 });
+
+const problemsSchema = z.strictObject({
+  version: z.number().int().positive(),
+  problems: z.array(z.string().trim().min(1).max(600)).min(1).max(10),
+});
+
+/** Who made the artifact, told in its conversation: that wakes it. */
+function tellAuthor(
+  db: Database,
+  runs: RunService,
+  found: ArtifactSummary,
+  post: { userId: string; bodyMd: string },
+) {
+  if (found.threadId === null) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.noConversation");
+  }
+  postHumanMessage(db, runs, {
+    ...post,
+    threadId: found.threadId,
+    ...(found.authorMemberId && {
+      mentions: { members: [found.authorMemberId], files: [], skills: [] },
+    }),
+  });
+}
 
 function managed(db: Database, id: string, userId: string) {
   const found = getArtifact(db, id);
@@ -84,14 +108,32 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
           version: found.version,
         },
       );
-      postHumanMessage(db, runs, {
-        userId,
-        threadId: found.threadId,
-        bodyMd,
-        ...(found.authorMemberId && {
-          mentions: { members: [found.authorMemberId], files: [], skills: [] },
-        }),
-      });
+      tellAuthor(db, runs, found, { userId, bodyMd });
       return context.json({ id }, 201);
     });
+}
+
+/** "Fix it" (D-125): what broke in a human's browser goes to its agent. */
+export function artifactProblemRoutes(db: Database, runs: RunService) {
+  return new Hono<SessionEnv>().post(
+    "/artifacts/:id/problems",
+    jsonBody(problemsSchema),
+    (context) => {
+      const userId = context.var.userId;
+      const found = managed(db, context.req.param("id"), userId);
+      const { version, problems } = context.req.valid("json");
+      const bodyMd = translate(
+        workspaceLocale(db, found.workspaceId),
+        "artifacts:chat.fix",
+        {
+          title: found.title,
+          slug: found.slug,
+          version,
+          problems: problems.map((line) => `- ${line}`).join("\n"),
+        },
+      );
+      tellAuthor(db, runs, found, { userId, bodyMd });
+      return context.body(null, 204);
+    },
+  );
 }

@@ -1461,3 +1461,31 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   ne peut donc rien faire d'autre que produire du texte : pas besoin de `authorize()`, ce n'est
   pas une action d'agent. Question limitée à 20 000 caractères.
 - Agent auteur supprimé : refus explicite (« demandez à un autre agent de la reprendre »).
+
+## D-125 · Le mode création d'artefact et une qualité minimale vérifiée (2026-12-06, tranche 10)
+
+- Demandé par Teo après une application « globe et passeports » publiée cassée (script coupé au
+  milieu, rien d'affiché). Modèle de Claude : des règles lues avant d'écrire, une page vérifiée
+  avant d'être montrée, et un bouton « corriger » qui renvoie les erreurs à l'agent.
+- **Répondre d'abord, puis entrer en mode création** : nouvel outil `begin_artifact`
+  (`title`, `kind`, `plan`). Il est refusé si l'agent n'a encore rien écrit à l'humain dans ce
+  run ; `create_artifact` est refusé tant que `begin_artifact` n'a pas abouti dans le même run.
+  La phrase d'annonce est postée comme son propre message (`postText`) avant la carte
+  « Mode création d'artefact », qui affiche le plan.
+- **Le guide** (`artifacts:model.guide`) revient comme résultat de `begin_artifact` : code
+  complet (plusieurs fichiers plutôt que tronquer), CDN seulement, versions exactes, import map,
+  bibliothèques et données vérifiées pour un globe, `chagent.storage`/`ask`, clair et sombre,
+  utilisable à 360 px, format du canevas, honnêteté sur le résultat.
+- **Vérification statique avant toute publication par un agent** (`artifacts/page-check.ts`,
+  `script-check.ts`) : HTML lu avec **htmlparser2** (MIT), scripts analysés avec **acorn** (MIT),
+  deux dépendances petites et très utilisées. Refusés, chacun avec sa raison : erreur de
+  syntaxe, import nu absent de l'import map, requête vers un hôte hors CDN, `localStorage` et
+  consorts (ils lèvent dans l'origine opaque), hôte non autorisé, chemin commençant par `/`,
+  fichier manquant, `<body>` vide, JSON invalide. Une restauration par un humain n'est pas
+  vérifiée (il peut revenir à n'importe quelle version).
+- La CSP des pages ouvre `img-src`, `media-src`, `connect-src` et `worker-src` aux trois CDN
+  (données et textures servies par jsDelivr, unpkg, cdnjs), toujours rien d'autre.
+- **Erreurs à l'exécution** : le pont signale au cadre parent les erreurs, promesses rejetées,
+  ressources non chargées et refus de CSP (10 au plus par page). Le panneau les affiche ; le
+  bouton « Demander à l'agent de corriger » appelle `POST /api/artifacts/:id/problems`, qui poste
+  dans le fil d'origine un message qui mentionne l'agent auteur et le réveille.

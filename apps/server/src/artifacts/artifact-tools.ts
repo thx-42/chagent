@@ -1,4 +1,5 @@
 import type {
+  ArtifactBegun,
   ArtifactShown,
   ArtifactSummary,
   ArtifactVisibility,
@@ -7,11 +8,12 @@ import type {
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
-import { channel, member, message, thread } from "../db/schema.ts";
+import { channel, member, message, thread, toolCall } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { runText } from "../runs/journal.ts";
 import { agentReaches } from "./access.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
 import {
@@ -21,9 +23,11 @@ import {
   listArtifacts,
   readFiles,
 } from "./artifact-store.ts";
+import { checkPages } from "./page-check.ts";
 import { publishVersion } from "./publish.ts";
 
 export const artifactToolNames = [
+  "begin_artifact",
   "create_artifact",
   "edit_artifact",
   "read_artifact",
@@ -35,6 +39,7 @@ type Where = {
   workspaceId: string;
   agentMemberId: string;
   threadId: string;
+  runId: string;
 };
 type Ready = Where & { locale: Locale };
 /** `display`: what the conversation shows instead of the text. */
@@ -100,9 +105,51 @@ function published(where: Ready, found: ArtifactSummary): Answer {
   };
 }
 
+/**
+ * Creation mode (D-125): the agent has told the human what it will make,
+ * says it here for everyone to see, and gets the rules of a good page.
+ */
+function begin(where: Ready, raw: unknown): Answer {
+  const input =
+    artifactSpecs[where.locale].begin_artifact.inputSchema.parse(raw);
+  if (runText(where.db, where.runId).trim() === "") {
+    throw new AppError("ARTIFACT_SAY_FIRST", "artifacts:errors.sayFirst");
+  }
+  const shown: ArtifactBegun = {
+    title: input.title,
+    kind: input.kind,
+    plan: input.plan,
+  };
+  return {
+    text: translate(where.locale, "artifacts:model.guide"),
+    failed: false,
+    display: JSON.stringify(shown),
+  };
+}
+
+/** Whether this turn already entered creation mode. */
+function begun(where: Ready): boolean {
+  const call = where.db
+    .select({ id: toolCall.id })
+    .from(toolCall)
+    .where(
+      and(
+        eq(toolCall.runId, where.runId),
+        eq(toolCall.toolName, "begin_artifact"),
+        eq(toolCall.status, "done"),
+      ),
+    )
+    .get();
+  return call !== undefined;
+}
+
 function create(where: Ready, raw: unknown): Answer {
+  if (!begun(where)) {
+    throw new AppError("ARTIFACT_BEGIN_FIRST", "artifacts:errors.beginFirst");
+  }
   const input =
     artifactSpecs[where.locale].create_artifact.inputSchema.parse(raw);
+  checkPages(input.files);
   const found = createArtifact(where.db, {
     workspaceId: where.workspaceId,
     kind: input.kind,
@@ -130,6 +177,7 @@ function edit(where: Ready, raw: unknown): Answer {
       newText: change.new_text,
     })),
     title: input.title,
+    check: checkPages,
   });
   return published(where, next);
 }
@@ -160,6 +208,7 @@ function list(where: Ready): Answer {
 }
 
 const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
+  begin_artifact: begin,
   create_artifact: create,
   edit_artifact: edit,
   read_artifact: read,
@@ -168,7 +217,7 @@ const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
 
 const writing = ["create_artifact", "edit_artifact"];
 
-/** The four artifact tools; each call shows in the conversation (D-121). */
+/** The artifact tools; each call shows in the conversation (D-121, D-125). */
 export function artifactTool(
   where: Where,
   name: string,
