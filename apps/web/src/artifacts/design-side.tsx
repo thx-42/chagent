@@ -2,7 +2,6 @@ import type { Canvas } from "@chagent/shared";
 import { useReactFlow } from "@xyflow/react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
 import type { DesignComment } from "./design-queries.ts";
 
 /** What a comment is about: a point, the board, an element or its style. */
@@ -20,24 +19,16 @@ export function DesignSide({
   canvas,
   comments,
   titleOf,
-  onPlay,
 }: {
   canvas: Canvas;
   comments: DesignComment[];
   titleOf: (file: string) => string;
-  onPlay: (file: string) => void;
 }) {
   const { t } = useTranslation("artifacts");
   const flow = useReactFlow();
-  const first = canvas.boards[0];
   return (
-    <aside className="hidden w-52 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-3 text-sm lg:flex">
-      {first ? (
-        <Button variant="secondary" onClick={() => onPlay(first.file)}>
-          {t("design.prototype")}
-        </Button>
-      ) : null}
-      <b>{t("design.boards")}</b>
+    <div className="flex flex-col gap-3 p-3 text-sm">
+      <b className="eyebrow">{t("design.boards")}</b>
       <ul className="grid gap-0.5">
         {canvas.boards.map((board) => (
           <li key={board.file}>
@@ -46,24 +37,24 @@ export function DesignSide({
               onClick={() =>
                 void flow.fitView({ nodes: [{ id: board.file }], padding: 0.2 })
               }
-              className="flex w-full justify-between gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-sunken"
+              className="flex w-full justify-between gap-2 row min-h-9 rounded-sm px-2 text-left"
             >
               <span className="truncate">{board.title}</span>
-              <small className="text-xs text-muted">
+              <small className="t3 mono text-xs">
                 {board.w} × {board.h}
               </small>
             </button>
           </li>
         ))}
       </ul>
-      <b>{t("design.comments")}</b>
+      <b className="eyebrow">{t("design.comments")}</b>
       {comments.length === 0 ? (
-        <small className="text-xs text-muted">{t("design.noComments")}</small>
+        <small className="t3 text-xs">{t("design.noComments")}</small>
       ) : (
         comments.map((comment, index) => (
           <div
             key={comment.id}
-            className={`grid gap-1 rounded-sm border border-line p-2 ${comment.settled ? "opacity-60" : ""}`}
+            className={`grid gap-1 rounded-sm border border-line bg-surface p-2 ${comment.settled ? "opacity-60" : ""}`}
           >
             <b className="text-xs">
               {comment.settled ? "✓" : index + 1} · {titleOf(comment.board)}
@@ -71,7 +62,7 @@ export function DesignSide({
               {aboutOf(comment, t)}
             </b>
             <span>{comment.text}</span>
-            <small className="text-xs text-muted">
+            <small className="t3 text-xs">
               {comment.settled
                 ? t("design.settled")
                 : t("design.open", { version: comment.version })}
@@ -79,6 +70,6 @@ export function DesignSide({
           </div>
         ))
       )}
-    </aside>
+    </div>
   );
 }

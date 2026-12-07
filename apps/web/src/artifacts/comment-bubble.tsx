@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
 import type { Pin } from "./board-node.tsx";
 import { useAddComment } from "./design-queries.ts";
 
@@ -29,7 +28,7 @@ export function CommentBubble({
           { onSuccess: onDone },
         );
       }}
-      className="absolute top-3 left-3 z-10 grid w-[min(86vw,280px)] gap-2 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft"
+      className="absolute top-3 left-3 z-10 grid w-[min(86vw,280px)] gap-2 pop rounded-md p-3 text-sm"
     >
       <b>
         {pin.x === undefined
@@ -44,19 +43,23 @@ export function CommentBubble({
         maxLength={2000}
         aria-label={t("design.comment")}
         onChange={(event) => setText(event.target.value)}
-        className="rounded-sm border border-line bg-sunken p-2 text-sm"
+        className="textarea"
       />
-      <small className="text-xs text-muted">{t("design.sentTo")}</small>
+      <small className="t3 text-xs">{t("design.sentTo")}</small>
       {add.error ? (
         <small className="text-xs text-danger">{add.error.message}</small>
       ) : null}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onDone}>
+        <button type="button" className="btn btn-sm" onClick={onDone}>
           {t("design.cancel")}
-        </Button>
-        <Button type="submit" disabled={add.isPending || text.trim() === ""}>
+        </button>
+        <button
+          type="submit"
+          className="btn btn-accent btn-sm"
+          disabled={add.isPending || text.trim() === ""}
+        >
           {t("design.send")}
-        </Button>
+        </button>
       </div>
     </form>
   );

@@ -81,7 +81,32 @@
     "noComments": "No comments yet. Click an element, “Comment on the board”, or pick “Comment” for a point.",
     "settled": "settled by a later version",
     "open": "open · made on v{{version}}",
-    "note": "Note"
+    "note": "Note",
+    "soon": "Soon",
+    "hand": "Hand",
+    "text": "Text",
+    "rectangle": "Rectangle",
+    "frame": "Frame",
+    "pencil": "Pencil",
+    "ask": "Ask the agent",
+    "undo": "Undo",
+    "redo": "Redo",
+    "grid": "Grid",
+    "single": "Single board",
+    "pages": "Pages",
+    "nothingSelected": "Nothing selected.",
+    "empty": "Nothing yet.",
+    "tab": {
+      "properties": "Properties",
+      "settings": "Settings",
+      "code": "Code"
+    },
+    "section": {
+      "text": "Text",
+      "size": "Size",
+      "layout": "Layout",
+      "appearance": "Appearance"
+    }
   },
   "begin": {
     "label": "Artifact creation mode",

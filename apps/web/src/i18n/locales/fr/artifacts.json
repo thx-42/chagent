@@ -81,7 +81,32 @@
     "noComments": "Aucun commentaire. Cliquez sur un élément, sur « Commenter le plan », ou choisissez « Commenter » pour un point.",
     "settled": "réglé par une version suivante",
     "open": "en cours · fait sur la v{{version}}",
-    "note": "Note"
+    "note": "Note",
+    "soon": "Bientôt",
+    "hand": "Main",
+    "text": "Texte",
+    "rectangle": "Rectangle",
+    "frame": "Cadre",
+    "pencil": "Crayon",
+    "ask": "Demander à l'agent",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "grid": "Grille",
+    "single": "Plan seul",
+    "pages": "Pages",
+    "nothingSelected": "Rien n'est sélectionné.",
+    "empty": "Rien pour l'instant.",
+    "tab": {
+      "properties": "Propriétés",
+      "settings": "Réglages",
+      "code": "Code"
+    },
+    "section": {
+      "text": "Texte",
+      "size": "Taille",
+      "layout": "Disposition",
+      "appearance": "Apparence"
+    }
   },
   "begin": {
     "label": "Mode création d'artefact",

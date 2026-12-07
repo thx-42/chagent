@@ -19,57 +19,13 @@ import {
 import { Controls } from "./canvas-controls.tsx";
 import { boardNodes, type Point, useNotes } from "./canvas-nodes.ts";
 import { CommentBubble } from "./comment-bubble.tsx";
-import {
-  type DesignComment,
-  useCanvas,
-  useComments,
-} from "./design-queries.ts";
-import { DesignSide } from "./design-side.tsx";
+import { DesignHeader } from "./design-header.tsx";
+import { DesignPanel } from "./design-panel.tsx";
+import { useCanvas, useComments } from "./design-queries.ts";
 import { Focused } from "./focused-board.tsx";
 import { type NoteNode, NoteView } from "./note-node.tsx";
-import { PropertiesPanel } from "./properties-panel.tsx";
 import type { Previewable } from "./queries.ts";
-import {
-  type DesignChange,
-  type DesignEditor,
-  useDesignEditor,
-  useSaveDesign,
-} from "./use-design-editor.ts";
-
-/** What is picked, to change by hand; or the boards and comments. */
-function Side({
-  view,
-  canvas,
-  comments,
-  editor,
-  titleOf,
-  save,
-  onPlay,
-}: {
-  view: Previewable;
-  canvas: Canvas;
-  comments: DesignComment[];
-  editor: DesignEditor;
-  titleOf: (file: string) => string;
-  save: (change: DesignChange) => void;
-  onPlay: (file: string) => void;
-}) {
-  return editor.picked ? (
-    <PropertiesPanel
-      artifactId={view.artifact.id}
-      editor={editor}
-      titleOf={titleOf}
-      save={save}
-    />
-  ) : (
-    <DesignSide
-      canvas={canvas}
-      comments={comments}
-      titleOf={titleOf}
-      onPlay={onPlay}
-    />
-  );
-}
+import { useDesignEditor, useSaveDesign } from "./use-design-editor.ts";
 
 const nodeTypes = { ...boardTypes, note: NoteView };
 
@@ -125,7 +81,7 @@ function Flow({
       fitViewOptions={{ padding: 0.1 }}
       minZoom={0.05}
       maxZoom={2}
-      panOnDrag={tool === "select"}
+      panOnDrag={tool === "select" || tool === "hand"}
       // A double click rewrites a text on a board (D-126).
       zoomOnDoubleClick={false}
       nodesConnectable={false}
@@ -146,6 +102,47 @@ function Flow({
         color="var(--line)"
       />
     </ReactFlow>
+  );
+}
+
+/** What opens over the canvas: a comment being written, a board alone. */
+function Overlays({
+  view,
+  signedIn,
+  pin,
+  focused,
+  titleOf,
+  onPin,
+  onFocus,
+}: {
+  view: Previewable;
+  signedIn: boolean;
+  pin: Pin | undefined;
+  focused: string | undefined;
+  titleOf: (file: string) => string;
+  onPin: (pin: Pin | undefined) => void;
+  onFocus: (file: string | undefined) => void;
+}) {
+  return (
+    <>
+      {pin ? (
+        <CommentBubble
+          artifactId={view.artifact.id}
+          pin={pin}
+          boardTitle={titleOf(pin.board)}
+          onDone={() => onPin(undefined)}
+        />
+      ) : null}
+      {focused ? (
+        <Focused
+          view={view}
+          file={focused}
+          title={titleOf(focused)}
+          signedIn={signedIn}
+          onBack={() => onFocus(undefined)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -186,50 +183,52 @@ function CanvasBody({
   const titleOf = (file: string) =>
     canvas.boards.find((board) => board.file === file)?.title ?? file;
   return (
-    <div className="flex min-h-0 flex-1">
-      <div className="relative min-w-0 flex-1 bg-sunken">
-        <Flow
-          nodes={nodes}
-          tool={tool}
-          onNote={(at) => {
-            if (tool !== "note") return;
-            notes.add(at);
-            setTool("select");
-          }}
-          onNoteMoved={notes.move}
-        />
-        <Controls
-          tool={editable ? tool : undefined}
-          onTool={setTool}
-          saving={saving}
-        />
-        {pin ? (
-          <CommentBubble
-            artifactId={view.artifact.id}
-            pin={pin}
-            boardTitle={titleOf(pin.board)}
-            onDone={() => setPin(undefined)}
-          />
-        ) : null}
-        {focused ? (
-          <Focused
-            view={view}
-            file={focused}
-            title={titleOf(focused)}
-            signedIn={signedIn}
-            onBack={() => setFocused(undefined)}
-          />
-        ) : null}
-      </div>
-      <Side
-        view={view}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <DesignHeader
+        title={view.artifact.title}
         canvas={canvas}
-        comments={comments}
-        editor={editor}
-        titleOf={titleOf}
-        save={save}
-        onPlay={setFocused}
+        focused={focused !== undefined}
+        tool={tool}
+        editable={editable}
+        onFocus={setFocused}
+        onTool={setTool}
       />
+      <div className="flex min-h-0 flex-1">
+        <div className="relative min-w-0 flex-1 bg-bg">
+          <Flow
+            nodes={nodes}
+            tool={tool}
+            onNote={(at) => {
+              if (tool !== "note") return;
+              notes.add(at);
+              setTool("select");
+            }}
+            onNoteMoved={notes.move}
+          />
+          <Controls
+            tool={editable ? tool : undefined}
+            onTool={setTool}
+            saving={saving}
+          />
+          <Overlays
+            view={view}
+            signedIn={signedIn}
+            pin={pin}
+            focused={focused}
+            titleOf={titleOf}
+            onPin={setPin}
+            onFocus={setFocused}
+          />
+        </div>
+        <DesignPanel
+          view={view}
+          canvas={canvas}
+          comments={comments}
+          editor={editor}
+          titleOf={titleOf}
+          save={save}
+        />
+      </div>
     </div>
   );
 }
@@ -254,7 +253,7 @@ export function DesignCanvas({
   const canvas = useCanvas(view.contentUrl);
   if (!canvas.data) {
     return (
-      <p className="p-4 text-sm text-muted">
+      <p className="t3 p-4 text-sm">
         {canvas.error ? t("design.broken") : t("panel.loading")}
       </p>
     );

@@ -5,7 +5,7 @@ import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
 
-export type Tool = "select" | "comment" | "note";
+export type Tool = "select" | "hand" | "comment" | "note";
 /** A point of a board, or the whole board when it has none. */
 export type Pin = { board: string; x?: number; y?: number };
 
@@ -45,8 +45,8 @@ function Pins({ comments }: { comments: DesignComment[] }) {
         key={comment.id}
         title={comment.text}
         className={cn(
-          "pointer-events-none absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 border-surface text-xs font-bold text-white",
-          comment.settled ? "bg-muted" : "bg-human",
+          "pointer-events-none absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 border-panel text-xs font-semibold text-bg",
+          comment.settled ? "bg-ink-3" : "bg-accent",
         )}
         style={{ left: comment.x, top: comment.y }}
       >
@@ -74,14 +74,14 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
         className="flex items-center gap-2 pb-1"
         style={{ fontSize: 12 / zoom }}
       >
-        <small className="min-w-0 flex-1 truncate text-[1em] text-muted">
+        <small className="min-w-0 flex-1 truncate t3 text-[1em]">
           {data.title}
         </small>
         {data.editable ? (
           <button
             type="button"
             onClick={() => data.onPin({ board: data.file })}
-            className="nodrag rounded-sm border border-line bg-surface px-[0.6em] py-[0.2em] text-[1em]"
+            className="nodrag rounded-xs border border-line bg-raised px-[0.6em] py-[0.2em] text-[1em] text-ink"
           >
             {t("editor.commentBoard")}
           </button>

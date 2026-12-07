@@ -16,15 +16,6 @@ function sources(folder = root): string[] {
 
 /** The design canvas is rebuilt in tranche 13; it leaves this list then. */
 const notYetRedone = new Set([
-  "artifacts/design-canvas.tsx",
-  "artifacts/focused-board.tsx",
-  "artifacts/design-side.tsx",
-  "artifacts/board-node.tsx",
-  "artifacts/canvas-controls.tsx",
-  "artifacts/comment-bubble.tsx",
-  "artifacts/begin-card.tsx",
-  "artifacts/properties-panel.tsx",
-  "artifacts/note-node.tsx",
   // They still define the former names for the canvas above.
   "theme/tokens.css",
   "theme/app.css",

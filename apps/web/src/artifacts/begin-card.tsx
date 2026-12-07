@@ -32,21 +32,19 @@ export function ArtifactBeginCard({
   return (
     <section
       aria-label={t("begin.label")}
-      className="mt-1 grid max-w-md grid-cols-[minmax(0,1fr)] gap-2 rounded-sm border border-accent bg-accent-soft px-3 py-2"
+      className="mt-1 grid max-w-md grid-cols-[minmax(0,1fr)] gap-2 card card-pad"
     >
       <div className="flex items-center gap-3">
         <ArtifactMark />
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-accent uppercase">
-            {t("begin.label")}
-          </p>
+          <p className="eyebrow">{t("begin.label")}</p>
           <p className="truncate text-sm font-semibold">
             {begun.title} · {t(`kind.${begun.kind}`)}
           </p>
         </div>
       </div>
       <p className="text-sm whitespace-pre-line">{begun.plan}</p>
-      <p className={cn("text-xs text-muted", working && "animate-pulse")}>
+      <p className={cn("t3 text-xs", working && "animate-pulse")}>
         {working ? t("begin.working") : t("begin.done")}
       </p>
     </section>

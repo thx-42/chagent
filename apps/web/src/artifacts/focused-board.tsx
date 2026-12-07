@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
 import { ArtifactFrame } from "./artifact-frame.tsx";
 import type { Previewable } from "./queries.ts";
 
@@ -19,11 +18,11 @@ export function Focused({
 }) {
   const { t } = useTranslation("artifacts");
   return (
-    <div className="absolute inset-0 z-20 flex flex-col bg-sunken">
-      <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
-        <Button variant="secondary" onClick={onBack}>
+    <div className="absolute inset-0 z-20 flex flex-col bg-bg">
+      <div className="flex items-center gap-2 border-b border-line bg-panel px-3 py-2">
+        <button type="button" className="btn btn-sm" onClick={onBack}>
           {t("design.back")}
-        </Button>
+        </button>
         <span className="truncate text-sm font-semibold">{title}</span>
       </div>
       <ArtifactFrame

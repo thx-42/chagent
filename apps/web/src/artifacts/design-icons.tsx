@@ -1,0 +1,44 @@
+/** Stroke icons of the design editor, 24 × 24, drawn as the mockup's. */
+export const iconPaths = {
+  select: "M5 4l14 6.5-6 2-2 6z",
+  hand: "M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.4-1.8L8 14",
+  text: "M5 7V5h14v2M12 5v14M9 19h6",
+  rectangle: "M4 6h16v12H4z",
+  frame: "M9 4L7 20M17 4l-2 16M4.5 9h15M4 15h15",
+  note: "M5 5h14v10l-5 5H5zM14 20v-5h5",
+  pencil: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+  ask: "M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3zM18 16l.7 1.8 1.8.7-1.8.7L18 21l-.7-1.8-1.8-.7 1.8-.7z",
+  undo: "M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 8h-3",
+  redo: "M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 8h3",
+  comment:
+    "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z",
+  play: "M8 5l11 7-11 7z",
+  chevron: "M6 9l6 6 6-6",
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+} as const;
+
+export function Icon({
+  name,
+  size = 18,
+}: {
+  name: keyof typeof iconPaths;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}
