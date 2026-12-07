@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
 import { Button } from "../ui/button.tsx";
@@ -28,12 +29,11 @@ export function planLabel(preset: string, plan: string | null): string {
   });
 }
 
-/** A status pill: green when connected, as in the mockup. */
+/** A status chip: a green dot when connected, a ring when not. */
 function Pill({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
-    <span
-      className={`whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs ${ok ? "border-ok/40 text-ok" : "border-line text-muted"}`}
-    >
+    <span className="chip">
+      <i className={cn("dot", !ok && "off")} />
       {children}
     </span>
   );
@@ -51,17 +51,17 @@ function Frame({
   const { brand, label } = providerBrand(provider.preset);
   const named = [provider.preset, label].includes(provider.name);
   return (
-    <article className="flex flex-col gap-3 rounded-sm border border-line bg-surface p-4">
-      <header className="flex items-center gap-2">
+    <article className="card flex flex-col gap-3 p-3.5">
+      <header className="flex items-center gap-3">
         {brand === null ? null : (
-          <span className="grid size-7 place-items-center rounded-sm border border-line">
+          <span className="grid size-7 place-items-center rounded-sm bg-raised">
             <BrandLogo brand={brand} />
           </span>
         )}
-        <h3 className="flex-1 font-semibold">
+        <h3 className="flex-1 font-medium">
           {label}
           {named ? null : (
-            <span className="ml-2 font-normal text-muted">{provider.name}</span>
+            <span className="t3 ml-2 text-xs font-normal">{provider.name}</span>
           )}
         </h3>
         {pill}
@@ -115,16 +115,13 @@ function ApiKeyCard({
     >
       <p className="text-sm">
         {t("providerCard.apiKey")} ·{" "}
-        <code className="break-all font-mono text-xs">
-          {provider.apiKeyRef}
-        </code>
+        <code className="mono break-all text-xs">{provider.apiKeyRef}</code>
       </p>
-      {message === undefined ? null : (
-        <p className="text-xs text-muted">{message}</p>
-      )}
+      {message === undefined ? null : <p className="t3 text-xs">{message}</p>}
       <div className="mt-auto flex gap-2">
         <Button
           variant="ghost"
+          size="sm"
           disabled={test.isPending}
           onClick={() => test.mutate()}
         >
@@ -132,6 +129,7 @@ function ApiKeyCard({
         </Button>
         <Button
           variant="ghost"
+          size="sm"
           onClick={() =>
             void remove(t("providerCard.removeWhatKey")).catch((e: unknown) =>
               setMessage(errorText(e)),
@@ -173,7 +171,7 @@ function SubscriptionCard({
   const cli = chatgpt ? cliName.chatgpt : cliName.claude;
   return (
     <Frame provider={provider} pill={pill}>
-      <p className="text-sm text-muted">
+      <p className="t3 text-sm">
         {data?.state === "connected" && data.email
           ? t("providerCard.viaCliEmail", { cli, email: data.email })
           : t("providerCard.viaCli", { cli })}
@@ -191,7 +189,7 @@ function SubscriptionCard({
           )}
         </div>
       ) : data?.state === "connected" ? (
-        <p className="text-xs text-muted">{t("providerCard.quotasLater")}</p>
+        <p className="t3 text-xs">{t("providerCard.quotasLater")}</p>
       ) : null}
       {failure ? (
         <p role="alert" className="text-sm text-danger">
@@ -201,16 +199,21 @@ function SubscriptionCard({
       <div className="mt-auto flex flex-wrap gap-2">
         {chatgpt &&
         (data?.state === "disconnected" || data?.state === "error") ? (
-          <Button onClick={() => restart.mutate()} disabled={restart.isPending}>
+          <Button
+            size="sm"
+            onClick={() => restart.mutate()}
+            disabled={restart.isPending}
+          >
             {t("providerCard.connect")}
           </Button>
         ) : null}
-        <Button variant="ghost" onClick={() => void status.refetch()}>
+        <Button variant="ghost" size="sm" onClick={() => void status.refetch()}>
           {t("providerCard.refresh")}
         </Button>
         {chatgpt && data?.state === "connected" ? (
           <Button
             variant="ghost"
+            size="sm"
             onClick={() =>
               window.confirm(t("providerCard.logoutConfirm")) && logout.mutate()
             }
@@ -220,6 +223,7 @@ function SubscriptionCard({
         ) : null}
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => void remove(t("providerCard.removeWhatConnection"))}
         >
           {t("providerCard.delete")}

@@ -20,6 +20,7 @@ import {
   ComputerRow,
 } from "./computer-row.tsx";
 import { errorText } from "./errors.ts";
+import { Section } from "./section.tsx";
 
 /** The workspace's computers and the line of agents waiting for one. */
 export function ComputersList({
@@ -40,9 +41,9 @@ export function ComputersList({
   return (
     <div className="flex flex-col gap-2">
       {computers.length === 0 ? (
-        <p className="text-sm text-muted">{t("computers.empty")}</p>
+        <p className="t3 text-sm">{t("computers.empty")}</p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className="flex flex-col gap-3.5">
           {computers.map((computer) => (
             <ComputerRow
               key={computer.id}
@@ -120,34 +121,34 @@ function WorkspaceComputers({
       : (screen.name ??
         t("computer:computers.number", { number: screen.number }));
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">
-          {titled
-            ? t("computer:computers.titleNamed", { name })
-            : t("computer:computers.title")}
-        </h2>
-        {data?.available ? (
+    <Section
+      title={
+        titled
+          ? t("computer:computers.titleNamed", { name })
+          : t("computer:computers.title")
+      }
+      action={
+        data?.available ? (
           <Button
-            variant="secondary"
+            size="sm"
             disabled={add.isPending}
             onClick={() => add.mutate()}
           >
             {t("computer:computers.add")}
           </Button>
-        ) : null}
-      </div>
-      <p className="text-sm text-muted">{t("computer:computers.intro")}</p>
+        ) : null
+      }
+    >
       {failure ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(failure)}
         </p>
       ) : null}
       {list.isPending ? (
-        <p className="text-sm text-muted">{t("common:loading")}</p>
+        <p className="t3 text-sm">{t("common:loading")}</p>
       ) : null}
       {data?.available === false ? (
-        <p className="text-sm text-muted">{t("computer:unavailable")}</p>
+        <p className="t3 text-sm">{t("computer:unavailable")}</p>
       ) : null}
       {data?.available ? (
         <ComputersList
@@ -168,7 +169,7 @@ function WorkspaceComputers({
           onClose={() => setScreen(undefined)}
         />
       ) : null}
-    </section>
+    </Section>
   );
 }
 
@@ -177,7 +178,7 @@ export function ComputersPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       {me.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(me.error)}

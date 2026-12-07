@@ -1,6 +1,7 @@
 import type { WorkspaceComputer } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { AgentChecks } from "../picker/agent-checks.tsx";
 import type { Pickable } from "../picker/pickable.ts";
 import { Button } from "../ui/button.tsx";
@@ -34,7 +35,7 @@ function AllowedAgents({
   const { t } = useTranslation("computer");
   return (
     <div className="flex flex-col gap-1">
-      <span aria-hidden="true" className="text-xs font-semibold text-muted">
+      <span aria-hidden="true" className="eyebrow">
         {t("computers.allowed")}
       </span>
       <AgentChecks
@@ -55,15 +56,15 @@ function StateDot({ state }: { state: WorkspaceComputer["state"] }) {
   const { t } = useTranslation("computer");
   const tone =
     state === "running"
-      ? "bg-ok"
+      ? ""
       : state === "error"
-        ? "bg-danger"
+        ? "err"
         : state === "stopped"
-          ? "bg-muted"
-          : "bg-line";
+          ? "off"
+          : "busy";
   return (
-    <span className="flex items-center gap-1 text-xs text-muted">
-      <span aria-hidden="true" className={`size-2 rounded-full ${tone}`} />
+    <span className={cn("flex items-center gap-2", tone ? "t3" : "t2")}>
+      <i aria-hidden="true" className={cn("dot", tone)} />
       {t(`computers.states.${state}`)}
     </span>
   );
@@ -94,12 +95,12 @@ function RenameForm({
         maxLength={60}
         placeholder={t("computers.namePlaceholder")}
         onChange={(event) => setName(event.target.value)}
-        className="min-h-8 rounded-sm border border-line bg-sunken px-2 text-sm"
+        className="input w-auto"
       />
-      <Button type="submit" className="min-h-0 px-2 py-1">
+      <Button type="submit" size="sm">
         {t("computers.save")}
       </Button>
-      <Button variant="ghost" className="min-h-0 px-2 py-1" onClick={onCancel}>
+      <Button variant="ghost" size="sm" onClick={onCancel}>
         {t("computers.cancel")}
       </Button>
     </form>
@@ -124,30 +125,19 @@ function RowButtons({
   const { t } = useTranslation("computer");
   return (
     <>
-      <Button
-        variant="secondary"
-        className="min-h-0 px-2 py-1"
-        onClick={onScreen}
-      >
+      <Button variant="secondary" size="sm" onClick={onScreen}>
         {t("computers.screen")}
       </Button>
-      <Button
-        variant="secondary"
-        className="min-h-0 px-2 py-1"
-        onClick={onPower}
-      >
+      <Button variant="secondary" size="sm" onClick={onPower}>
         {t(computer.state === "running" ? "computers.stop" : "computers.start")}
       </Button>
-      <Button
-        variant="secondary"
-        className="min-h-0 px-2 py-1"
-        onClick={onRename}
-      >
+      <Button variant="secondary" size="sm" onClick={onRename}>
         {t("computers.rename")}
       </Button>
       <Button
         variant="ghost"
-        className="min-h-0 px-2 py-1 text-danger"
+        size="sm"
+        className="btn-danger"
         disabled={computer.holderAgentId !== null}
         onClick={() => {
           if (window.confirm(t("computers.removeConfirm", { name: label }))) {
@@ -179,7 +169,7 @@ export function ComputerRow({
     computer.name ?? t("computers.number", { number: computer.number });
   const holder = holderName ?? computer.holderAgentId;
   return (
-    <li className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0">
+    <li className="card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center gap-2">
         <StateDot state={computer.state} />
         {editing ? (
@@ -192,7 +182,7 @@ export function ComputerRow({
             onCancel={() => setEditing(false)}
           />
         ) : (
-          <strong className="mr-auto">{label}</strong>
+          <strong className="mr-auto font-semibold">{label}</strong>
         )}
         {editing ? null : (
           <RowButtons
@@ -205,7 +195,7 @@ export function ComputerRow({
           />
         )}
       </div>
-      <small className="text-xs text-muted">
+      <small className="t3 text-xs">
         {holder === null
           ? t("computers.free")
           : t("computers.usedBy", { name: holder })}

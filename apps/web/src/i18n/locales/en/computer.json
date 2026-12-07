@@ -59,7 +59,6 @@
   "computers": {
     "title": "Computers",
     "titleNamed": "Computers · {{name}}",
-    "intro": "Tick the agents that may use each computer. A computer serves one agent at a time; the others wait their turn.",
     "add": "Add a computer",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",

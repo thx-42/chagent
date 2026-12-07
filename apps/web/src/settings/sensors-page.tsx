@@ -7,6 +7,7 @@ import { usePlaces } from "../space/places.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
+import { Section } from "./section.tsx";
 import { SensorForm } from "./sensor-form.tsx";
 import {
   useDeleteSensor,
@@ -24,7 +25,7 @@ function GoogleOutcome() {
     <p
       role="status"
       className={cn(
-        "rounded-sm border border-line p-3 text-sm",
+        "card p-3 text-sm",
         google === "connected" ? "text-ok" : "text-danger",
       )}
     >
@@ -45,68 +46,75 @@ function SensorRow({
   const remove = useDeleteSensor(workspaceId);
   const result = test.data;
   return (
-    <li className="flex flex-col gap-1 border-b border-line py-3 last:border-b-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <strong className="mr-auto">
+    <li className="row flex-wrap items-start py-2.5">
+      <div className="min-w-0 flex-1">
+        <div className="font-medium">
           {sensor.name}{" "}
-          <small className="text-muted">
+          <small className="t3 font-normal">
             · {t(`sensors.kinds.${sensor.kind}`)}
           </small>
-        </strong>
-        {sensor.kind === "webhook" ? null : (
-          <Button
-            variant="secondary"
-            className="min-h-0 px-2 py-1"
-            disabled={test.isPending}
-            onClick={() => test.mutate(sensor.id)}
-          >
-            {t("sensors.test")}
-          </Button>
-        )}
-        <Button
-          variant="ghost"
-          className="min-h-0 px-2 py-1"
-          disabled={remove.isPending}
-          onClick={() => remove.mutate(sensor.id)}
-        >
-          {t("sensors.remove")}
-        </Button>
-      </div>
-      {sensor.config.kind === "caldav" ? (
-        <small className="break-all text-xs text-muted">
-          {sensor.config.google
-            ? t("sensors.sources.google")
-            : sensor.config.url}
-        </small>
-      ) : null}
-      <small className="text-xs text-muted">
-        {sensor.kind === "webhook"
-          ? t("sensors.hookUrl", {
-              url: `${window.location.origin}/hooks/${sensor.id}`,
-            })
-          : sensor.checkedAt
-            ? t("sensors.checked", {
-                at: new Date(sensor.checkedAt).toLocaleString(i18n.language),
+        </div>
+        {sensor.config.kind === "caldav" ? (
+          <small className="t3 mono break-all text-xs">
+            {sensor.config.google
+              ? t("sensors.sources.google")
+              : sensor.config.url}
+          </small>
+        ) : null}
+        <div className="t2 mt-0.5 flex items-center gap-2 text-xs">
+          <i
+            aria-hidden="true"
+            className={cn(
+              "dot",
+              sensor.error ? "err" : sensor.checkedAt ? "" : "off",
+            )}
+          />
+          {sensor.kind === "webhook"
+            ? t("sensors.hookUrl", {
+                url: `${window.location.origin}/hooks/${sensor.id}`,
               })
-            : t("sensors.never")}
-      </small>
-      {sensor.error ? (
-        <p role="alert" className="text-xs text-danger">
-          {t("sensors.failed", { code: sensor.error })}
-        </p>
-      ) : null}
-      {result ? (
-        <p role="status" className="text-xs text-ok">
-          {result.calendars
-            ? t("sensors.calendars", { names: result.calendars.join(", ") })
-            : t("sensors.messages", { count: result.messages ?? 0 })}
-        </p>
-      ) : null}
-      {test.error || remove.error ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(test.error ?? remove.error)}
-        </p>
-      ) : null}
+            : sensor.checkedAt
+              ? t("sensors.checked", {
+                  at: new Date(sensor.checkedAt).toLocaleString(i18n.language),
+                })
+              : t("sensors.never")}
+        </div>
+        {sensor.error ? (
+          <p role="alert" className="text-xs text-danger">
+            {t("sensors.failed", { code: sensor.error })}
+          </p>
+        ) : null}
+        {result ? (
+          <p role="status" className="text-xs text-ok">
+            {result.calendars
+              ? t("sensors.calendars", { names: result.calendars.join(", ") })
+              : t("sensors.messages", { count: result.messages ?? 0 })}
+          </p>
+        ) : null}
+        {test.error || remove.error ? (
+          <p role="alert" className="text-xs text-danger">
+            {errorText(test.error ?? remove.error)}
+          </p>
+        ) : null}
+      </div>
+      {sensor.kind === "webhook" ? null : (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={test.isPending}
+          onClick={() => test.mutate(sensor.id)}
+        >
+          {t("sensors.test")}
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={remove.isPending}
+        onClick={() => remove.mutate(sensor.id)}
+      >
+        {t("sensors.remove")}
+      </Button>
     </li>
   );
 }
@@ -117,11 +125,11 @@ function NewHook({ hook }: { hook: SensorHook }) {
   return (
     <div
       role="status"
-      className="rounded-md border border-accent bg-accent-soft p-3 text-sm"
+      className="rounded-md border border-line-2 bg-accent-soft p-3 text-sm"
     >
-      <p className="font-semibold">{t("sensors.hookOnce")}</p>
-      <code className="block break-all">{`${window.location.origin}${hook.url}`}</code>
-      <code className="block break-all">
+      <p className="font-medium">{t("sensors.hookOnce")}</p>
+      <code className="mono block break-all">{`${window.location.origin}${hook.url}`}</code>
+      <code className="mono block break-all">
         Authorization: Bearer {hook.secret}
       </code>
     </div>
@@ -142,30 +150,30 @@ function WorkspaceSensors({
   const save = useSaveSensor(workspaceId);
   const [hook, setHook] = useState<SensorHook>();
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="flex flex-col gap-2">
-        <CardTitle>
-          {titled ? t("sensors.titleIn", { name }) : t("sensors.title")}
-        </CardTitle>
-        <p className="text-sm text-muted">{t("sensors.intro")}</p>
+    <div className="flex flex-col gap-7">
+      <Section
+        title={titled ? t("sensors.titleIn", { name }) : t("sensors.title")}
+      >
         {sensors.error ? (
           <p role="alert" className="text-sm text-danger">
             {errorText(sensors.error)}
           </p>
         ) : null}
-        <ul>
-          {(sensors.data?.sensors ?? []).map((sensor) => (
-            <SensorRow
-              key={sensor.id}
-              workspaceId={workspaceId}
-              sensor={sensor}
-            />
-          ))}
-        </ul>
+        {(sensors.data?.sensors ?? []).length === 0 ? null : (
+          <ul className="card flex flex-col p-1.5">
+            {(sensors.data?.sensors ?? []).map((sensor) => (
+              <SensorRow
+                key={sensor.id}
+                workspaceId={workspaceId}
+                sensor={sensor}
+              />
+            ))}
+          </ul>
+        )}
         {sensors.data?.sensors.length === 0 ? (
-          <p className="text-sm text-muted">{t("sensors.empty")}</p>
+          <p className="t3 text-sm">{t("sensors.empty")}</p>
         ) : null}
-      </Card>
+      </Section>
       <Card className="flex flex-col gap-3">
         <CardTitle>{t("sensors.new")}</CardTitle>
         {hook ? <NewHook hook={hook} /> : null}
@@ -194,7 +202,7 @@ export function SensorsPage() {
   // One's own calendar is plugged into one's own space.
   const workspaces = usePlaces();
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <GoogleOutcome />
       {workspaces.map((workspace) => (
         <WorkspaceSensors

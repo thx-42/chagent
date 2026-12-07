@@ -1,7 +1,7 @@
 import type { SaveSensor } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { Field, GoogleCalendarFields } from "./google-calendar-fields.tsx";
@@ -33,10 +33,10 @@ const sources = [
 function KindSelect(props: { value: Kind; onChange: (kind: Kind) => void }) {
   const { t } = useTranslation("settings");
   return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {t("sensors.kind")}
+    <label className="field">
+      <span className="label">{t("sensors.kind")}</span>
       <select
-        className={fieldClass}
+        className="input"
         value={props.value}
         onChange={(event) => props.onChange(kindOf(event.target.value))}
       >
@@ -60,18 +60,18 @@ function SourceChoice(props: {
     <div
       role="group"
       aria-label={t("sensors.calendarSource")}
-      className="flex gap-2"
+      className="seg self-start"
     >
       {sources.map((entry) => (
-        <Button
+        <button
           key={entry}
-          variant={entry === props.value ? "primary" : "secondary"}
+          type="button"
           aria-pressed={entry === props.value}
-          className="min-h-0 flex-1 px-3 py-2 text-sm"
+          className={cn(entry === props.value && "on")}
           onClick={() => props.onChange(entry)}
         >
           {t(`sensors.sources.${entry}`)}
-        </Button>
+        </button>
       ))}
     </div>
   );
@@ -125,7 +125,7 @@ function ManualFields(props: {
       {props.kind === "webhook" ? null : (
         <>
           <Credentials values={props.values} set={props.set} />
-          <small className="text-xs text-muted">
+          <small className="t3 text-xs">
             {t(`sensors.passwordHint.${props.kind}`)}
           </small>
         </>
@@ -183,12 +183,15 @@ function SensorBody(props: {
             values={props.values}
             set={props.set}
           />
-          <Button
-            type="submit"
-            disabled={props.saving || !props.values.name.trim()}
-          >
-            {t("sensors.add")}
-          </Button>
+          <div>
+            <Button
+              type="submit"
+              variant="accent"
+              disabled={props.saving || !props.values.name.trim()}
+            >
+              {t("sensors.add")}
+            </Button>
+          </div>
         </>
       )}
       {props.error ? (

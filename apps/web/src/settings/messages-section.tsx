@@ -2,8 +2,8 @@ import type { Delivery } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readDelivery, writeDelivery } from "../chat/send-prefs.ts";
-import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
+import { cn } from "../lib/cn.ts";
+import { Section } from "./section.tsx";
 
 const deliveries: readonly Delivery[] = ["later", "now"];
 
@@ -12,25 +12,28 @@ export function MessagesSection() {
   const { t } = useTranslation("settings");
   const [delivery, setDelivery] = useState<Delivery>(() => readDelivery());
   return (
-    <Card className="flex flex-col gap-3">
-      <CardTitle>{t("messages.title")}</CardTitle>
-      <h3 className="text-sm font-semibold">{t("messages.deliveryLabel")}</h3>
-      <div className="flex flex-wrap gap-2">
-        {deliveries.map((option) => (
-          <Button
-            key={option}
-            variant={delivery === option ? "primary" : "secondary"}
-            aria-pressed={delivery === option}
-            onClick={() => {
-              setDelivery(option);
-              writeDelivery(option);
-            }}
-          >
-            {t(`messages.${option}`)}
-          </Button>
-        ))}
+    <Section title={t("messages.title")}>
+      <div className="card flex min-h-14 flex-wrap items-center gap-3 p-1.5 pl-4">
+        <h3 className="min-w-0 flex-1 font-medium">
+          {t("messages.deliveryLabel")}
+        </h3>
+        <div className="seg">
+          {deliveries.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={cn(delivery === option && "on")}
+              aria-pressed={delivery === option}
+              onClick={() => {
+                setDelivery(option);
+                writeDelivery(option);
+              }}
+            >
+              {t(`messages.${option}`)}
+            </button>
+          ))}
+        </div>
       </div>
-      <p className="text-xs text-muted">{t("messages.deliveryHint")}</p>
-    </Card>
+    </Section>
   );
 }

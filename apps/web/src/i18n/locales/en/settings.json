@@ -6,7 +6,6 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "themeHint": "“System” follows the device’s light or dark setting.",
     "language": "Language"
   },
   "notifications": {
@@ -106,10 +105,6 @@
   },
   "password": {
     "title": "Password",
-    "hint": {
-      "existing": "You can sign in with your @handle and this password.",
-      "optional": "Optional: your passkey is enough. A password helps on a device without a passkey."
-    },
     "current": "Current password",
     "changed": "Password changed. Other sessions are closed.",
     "added": "Password added.",
@@ -123,7 +118,6 @@
     "title": "Two-factor authentication (TOTP)",
     "enabled": "enabled",
     "hint": {
-      "existing": "After your password, a six-digit code from your phone. Passkeys do not need one.",
       "needsPassword": "It protects password sign-in: add a password first."
     },
     "disable": "Disable two-factor authentication",
@@ -238,7 +232,6 @@
   "sensors": {
     "title": "Sensors",
     "titleIn": "Sensors of {{name}}",
-    "intro": "What starts workflows: a mailbox checked every 5 minutes, your calendar, a webhook address. Passwords go to the vault; no agent sees them.",
     "empty": "No sensor yet.",
     "new": "Add a sensor",
     "kind": "Type",
@@ -296,7 +289,6 @@
     "title": "Messages",
     "deliveryLabel": "While an agent works, it reads your new messages",
     "now": "At its next step",
-    "later": "When its task is done",
-    "deliveryHint": "A waiting message has a button on its right to have it read right away."
+    "later": "When its task is done"
   }
 }

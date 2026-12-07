@@ -6,7 +6,6 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "themeHint": "« Système » suit le réglage clair ou sombre de l’appareil.",
     "language": "Langue"
   },
   "notifications": {
@@ -106,10 +105,6 @@
   },
   "password": {
     "title": "Mot de passe",
-    "hint": {
-      "existing": "Vous pouvez vous connecter avec votre @handle et ce mot de passe.",
-      "optional": "Facultatif : la passkey suffit. Un mot de passe sert sur un appareil sans passkey."
-    },
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "added": "Mot de passe ajouté.",
@@ -123,7 +118,6 @@
     "title": "Double authentification (TOTP)",
     "enabled": "activée",
     "hint": {
-      "existing": "Après le mot de passe, un code à six chiffres de votre téléphone. Les passkeys n’en ont pas besoin.",
       "needsPassword": "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."
     },
     "disable": "Désactiver la double authentification",
@@ -239,7 +233,6 @@
   "sensors": {
     "title": "Capteurs",
     "titleIn": "Capteurs de {{name}}",
-    "intro": "Ce qui déclenche les workflows : une boîte mail relevée toutes les 5 minutes, ton calendrier, une adresse webhook. Les mots de passe vont au coffre ; aucun agent ne les voit.",
     "empty": "Aucun capteur pour l’instant.",
     "new": "Ajouter un capteur",
     "kind": "Type",
@@ -297,7 +290,6 @@
     "title": "Messages",
     "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
     "now": "À sa prochaine étape",
-    "later": "À la fin de sa tâche",
-    "deliveryHint": "Un message en attente a un bouton à sa droite pour qu’il le lise tout de suite."
+    "later": "À la fin de sa tâche"
   }
 }

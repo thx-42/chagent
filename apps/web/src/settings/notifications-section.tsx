@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import {
   currentSubscription,
   disablePush,
   enablePush,
   pushSupported,
 } from "../push/push-device.ts";
-import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
+import { Section } from "./section.tsx";
 
 function currentPermission(): NotificationPermission {
   return typeof Notification === "undefined"
@@ -15,9 +16,7 @@ function currentPermission(): NotificationPermission {
     : Notification.permission;
 }
 
-export function NotificationsSection() {
-  const { t } = useTranslation("settings");
-  const supported = pushSupported();
+function usePushToggle() {
   const [subscribed, setSubscribed] = useState<boolean>();
   const [pending, setPending] = useState(false);
   const [permission, setPermission] =
@@ -61,33 +60,50 @@ export function NotificationsSection() {
     }
   }
 
+  return { subscribed, pending, permission, error, toggle };
+}
+
+export function NotificationsSection() {
+  const { t } = useTranslation("settings");
+  const supported = pushSupported();
+  const { subscribed, pending, permission, error, toggle } = usePushToggle();
   return (
-    <Card className="flex flex-col gap-3">
-      <CardTitle>{t("notifications.title")}</CardTitle>
-      {supported ? (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            role="switch"
-            className="accent-accent"
-            aria-checked={subscribed ?? false}
-            checked={subscribed ?? false}
-            disabled={subscribed === undefined || pending}
-            onChange={() => void toggle()}
-          />
-          {t("notifications.messages")}
-        </label>
-      ) : (
-        <p className="text-sm text-muted">{t("notifications.unsupported")}</p>
-      )}
-      {supported && permission === "denied" ? (
-        <p className="text-sm text-muted">{t("notifications.blocked")}</p>
-      ) : null}
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-    </Card>
+    <Section title={t("notifications.title")}>
+      <div className="card flex flex-col gap-2 p-1.5">
+        {supported ? (
+          <label className="row min-h-14 cursor-pointer">
+            <span className="flex-1 font-medium">
+              {t("notifications.messages")}
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="peer sr-only"
+              aria-checked={subscribed ?? false}
+              checked={subscribed ?? false}
+              disabled={subscribed === undefined || pending}
+              onChange={() => void toggle()}
+            />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "switch peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-disabled:opacity-50",
+                subscribed === true && "on",
+              )}
+            />
+          </label>
+        ) : (
+          <p className="t3 p-2.5 text-sm">{t("notifications.unsupported")}</p>
+        )}
+        {supported && permission === "denied" ? (
+          <p className="t3 px-2.5 pb-2 text-sm">{t("notifications.blocked")}</p>
+        ) : null}
+        {error === undefined ? null : (
+          <p role="alert" className="px-2.5 pb-2 text-sm text-danger">
+            {error}
+          </p>
+        )}
+      </div>
+    </Section>
   );
 }

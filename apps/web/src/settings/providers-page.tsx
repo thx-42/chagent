@@ -5,6 +5,7 @@ import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
 import { ProviderCard } from "./provider-card.tsx";
+import { Section } from "./section.tsx";
 
 function WorkspaceProviders({
   workspaceId,
@@ -20,17 +21,18 @@ function WorkspaceProviders({
   const [adding, setAdding] = useState(false);
   const list = providers.data ?? [];
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex min-h-[var(--touch)] items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">
-          {titled
-            ? t("providersPage.titleNamed", { name })
-            : t("providersPage.title")}
-        </h2>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
+    <Section
+      title={
+        titled
+          ? t("providersPage.titleNamed", { name })
+          : t("providersPage.title")
+      }
+      action={
+        <Button size="sm" onClick={() => setAdding(true)}>
           {t("providersPage.add")}
         </Button>
-      </div>
+      }
+    >
       {adding ? (
         <AddProvider
           workspaceId={workspaceId}
@@ -44,9 +46,9 @@ function WorkspaceProviders({
         </p>
       ) : null}
       {providers.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-muted">{t("providersPage.empty")}</p>
+        <p className="t3 text-sm">{t("providersPage.empty")}</p>
       ) : null}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="flex flex-col gap-3">
         {list.map((provider) => (
           <ProviderCard
             key={provider.id}
@@ -55,7 +57,7 @@ function WorkspaceProviders({
           />
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -64,7 +66,7 @@ export function ProvidersPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       {me.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(me.error)}

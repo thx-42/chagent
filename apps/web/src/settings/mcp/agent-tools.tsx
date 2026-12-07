@@ -30,15 +30,12 @@ function ServerAccess({
         </p>
       ) : null}
       {servers.data?.length === 0 ? (
-        <p className="text-sm text-muted">{t("servers.empty")}</p>
+        <p className="text-sm text-ink-3">{t("servers.empty")}</p>
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
         {servers.data?.map((server) => (
-          <li
-            key={server.id}
-            className="flex items-center justify-between gap-2 rounded-sm border border-line p-3 text-sm"
-          >
-            <label className="flex items-center gap-2 font-semibold">
+          <li key={server.id} className="row justify-between gap-2 text-sm">
+            <label className="flex items-center gap-2 font-medium">
               <input
                 type="checkbox"
                 checked={given(server.name)}
@@ -78,7 +75,7 @@ function ServerAccess({
       </ul>
       {servers.data?.some((s) => s.config.kind === "local") &&
       !agent.computer ? (
-        <p className="text-sm text-muted">{t("access.needsComputer")}</p>
+        <p className="text-sm text-ink-3">{t("access.needsComputer")}</p>
       ) : null}
       {shown && given(shown.name) ? (
         <ToolList agent={agent} server={shown} save={save} />
@@ -100,7 +97,7 @@ export function AgentTools({
   const agent = agents.data?.find((entry) => entry.agentId === agentId);
   return (
     <Card className="flex flex-col gap-3">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-ink-3">
         {t("agent.help")}{" "}
         <Link
           to="/settings"
@@ -116,7 +113,7 @@ export function AgentTools({
         </p>
       ) : null}
       {agents.isPending ? (
-        <p className="text-sm text-muted">{t("common:loading")}</p>
+        <p className="text-sm text-ink-3">{t("common:loading")}</p>
       ) : null}
       {agent ? <ServerAccess workspaceId={workspaceId} agent={agent} /> : null}
     </Card>

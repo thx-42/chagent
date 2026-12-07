@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { Button } from "../ui/button.tsx";
 
 /** A labelled text input, shared by the sensor forms. */
@@ -11,10 +10,10 @@ export function Field(props: {
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {props.label}
+    <label className="field">
+      <span className="label">{props.label}</span>
       <input
-        className={fieldClass}
+        className="input"
         type={props.type ?? "text"}
         value={props.value}
         placeholder={props.placeholder}
@@ -70,17 +69,19 @@ export function GoogleCalendarFields({
         value={values.clientSecret}
         onChange={(value) => onChange("clientSecret", value)}
       />
-      <small className="text-xs text-muted">
+      <small className="t3 text-xs">
         {t(`sensors.googleHelp.create.${service}`)}
         <br />
         {t("sensors.googleHelp.redirect")}{" "}
-        <code className="select-all break-all font-mono">{redirectUri}</code>
+        <code className="mono select-all break-all">{redirectUri}</code>
         <br />
         {t("sensors.googleHelp.finish")}
       </small>
-      <Button type="submit" disabled={saving || incomplete}>
-        {t("sensors.connectGoogle")}
-      </Button>
+      <div>
+        <Button type="submit" variant="accent" disabled={saving || incomplete}>
+          {t("sensors.connectGoogle")}
+        </Button>
+      </div>
     </>
   );
 }

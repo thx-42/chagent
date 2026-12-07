@@ -37,7 +37,7 @@ export function AgentChips(props: Props) {
         }}
       />
       {blocked ? (
-        <p className="text-xs text-muted">{t("access.needsComputer")}</p>
+        <p className="text-xs text-ink-3">{t("access.needsComputer")}</p>
       ) : null}
     </div>
   );

@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 
-export const fieldClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+export const fieldClass = "input max-md:min-h-[var(--touch)]";
 
 /** A modal form, open as long as it is mounted. */
 export function FormDialog({

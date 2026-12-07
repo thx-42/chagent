@@ -65,7 +65,7 @@ function OfficialGrid({
   return (
     <>
       {pending ? (
-        <p className="text-sm text-muted">{t("catalog.loading")}</p>
+        <p className="text-sm text-ink-3">{t("catalog.loading")}</p>
       ) : null}
       {error ? (
         <p role="alert" className="text-sm text-danger">
@@ -77,7 +77,7 @@ function OfficialGrid({
         if (entries.length === 0) return null;
         return (
           <section key={category} className="flex flex-col gap-2">
-            <h4 className="font-sans text-lg font-semibold">
+            <h4 className="font-sans text-lg font-medium">
               {t(`catalog.categories.${category}`)}
             </h4>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -93,7 +93,7 @@ function OfficialGrid({
         );
       })}
       {!pending && !error && shown.length === 0 ? (
-        <p className="text-sm text-muted">{t("catalog.empty")}</p>
+        <p className="text-sm text-ink-3">{t("catalog.empty")}</p>
       ) : null}
     </>
   );

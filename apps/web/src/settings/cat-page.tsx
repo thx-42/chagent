@@ -39,7 +39,7 @@ function Studio({ profile }: { profile: Profile }) {
     <div className="flex flex-1 flex-col gap-6">
       <div>
         <h2 className="text-xl font-semibold">{t("cat.title")}</h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ink-3">
           {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
         </p>
       </div>
@@ -68,6 +68,6 @@ export function CatPage() {
   const { t } = useTranslation(["settings", "common"]);
   const profile = useMe().data?.user;
   if (profile === undefined)
-    return <p className="text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
   return <Studio key={profile.id} profile={profile} />;
 }

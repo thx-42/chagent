@@ -33,20 +33,20 @@ export function ToolList({
       ),
     });
   if (server.tools.length === 0) {
-    return <p className="text-sm text-muted">{t("access.noTools")}</p>;
+    return <p className="text-sm text-ink-3">{t("access.noTools")}</p>;
   }
   return (
     <section className="flex flex-col gap-2" aria-label={title}>
-      <h4 className="text-sm font-semibold">{title}</h4>
+      <h4 className="label">{title}</h4>
       <ul className="max-h-96 overflow-auto text-sm">
         {server.tools.map((tool) => (
           <li
             key={tool.name}
-            className="flex items-center justify-between gap-3 border-t border-line py-2"
+            className="row justify-between gap-3 rounded-none border-t border-line py-2"
           >
             <span className="min-w-0">
-              <code className="font-mono text-xs break-all">{tool.name}</code>
-              <span className="line-clamp-1 text-xs text-muted">
+              <code className="mono text-xs break-all">{tool.name}</code>
+              <span className="line-clamp-1 text-xs text-ink-3">
                 {tool.description}
               </span>
             </span>
@@ -55,7 +55,7 @@ export function ToolList({
               disabled={save.isPending}
               aria-label={t("access.permissionOf", { tool: tool.name })}
               onChange={(event) => set(tool.name, event.target.value)}
-              className="min-h-[var(--touch)] flex-none rounded-sm border border-line bg-sunken px-2"
+              className="input h-9 w-auto flex-none"
             >
               {toolPermissionSchema.options.map((option) => (
                 <option key={option} value={option}>

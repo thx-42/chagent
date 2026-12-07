@@ -59,7 +59,6 @@
   "computers": {
     "title": "Ordinateurs",
     "titleNamed": "Ordinateurs · {{name}}",
-    "intro": "Coche les agents qui peuvent utiliser chaque ordinateur. Un ordinateur sert à un agent à la fois ; les autres attendent leur tour.",
     "add": "Ajouter un ordinateur",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
