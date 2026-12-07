@@ -1,4 +1,4 @@
-import type { Sidebar, Workspace } from "@chagent/shared";
+import type { Workspace } from "@chagent/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,8 +22,6 @@ import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
-import { MembersList } from "./members-list.tsx";
-import { presentIn, roomOf } from "./present.ts";
 import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -91,12 +89,6 @@ export function AppLayout() {
   );
 }
 
-/** The workspace's spaces take the whole width: no member list beside them. */
-const isSpacePage = (pathname: string) =>
-  /^\/w\/[^/]+\/(workflows|org|agenda|agent-talks|library|artifacts)$/.test(
-    pathname,
-  );
-
 /** Private and room unread added up, per workspace. */
 function withRooms(
   dms: Readonly<Record<string, number>>,
@@ -135,20 +127,11 @@ function useWhere(pathname: string) {
   };
 }
 
-/** The column at the right: the agent one writes to, or the members. */
-function rightColumn(
-  where: ReturnType<typeof useWhere>,
-  pathname: string,
-  sidebar: Sidebar | undefined,
-) {
-  const { dm, workspaceId, threadId } = where;
-  if (dm !== undefined) return <DmProfile agentId={dm.agentId} />;
-  if (workspaceId === undefined || isSpacePage(pathname)) return undefined;
-  return (
-    <MembersList
-      members={presentIn(roomOf(sidebar, threadId), sidebar?.members ?? [])}
-      workspaceId={workspaceId}
-    />
+/** The column at the right: the agent one writes to, in the private messages. */
+function rightColumn(where: ReturnType<typeof useWhere>) {
+  // A room's members open from the pile of photos in its header (MemberStack).
+  return where.dm === undefined ? undefined : (
+    <DmProfile agentId={where.dm.agentId} />
   );
 }
 
@@ -169,9 +152,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const isThread = /\/t\//.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
-    "artifact" in search && search.artifact
-      ? undefined
-      : rightColumn(where, pathname, sidebar.data);
+    "artifact" in search && search.artifact ? undefined : rightColumn(where);
   return (
     <AppShell
       rail={

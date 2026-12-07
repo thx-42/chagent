@@ -249,11 +249,11 @@ function ConversationBody({
   const replying = useReplying(members);
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-      <header className="flex flex-none items-center gap-2 border-b border-line px-4 py-3">
-        <div className="mr-auto min-w-0">
-          <h1 className="truncate text-lg font-semibold">{title}</h1>
+      <header className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5">
+        <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
+          <h1 className="truncate text-sm font-semibold">{title}</h1>
           {subtitle === "" ? null : (
-            <p className="truncate text-sm text-muted">{subtitle}</p>
+            <p className="truncate text-[13px] text-ink-3">{subtitle}</p>
           )}
         </div>
         {actions}

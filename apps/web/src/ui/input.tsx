@@ -10,7 +10,7 @@ export function Input({
     <input
       type={type}
       className={cn(
-        "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50",
+        "input max-md:min-h-[var(--touch)] disabled:opacity-50",
         className,
       )}
       {...props}

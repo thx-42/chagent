@@ -18,7 +18,7 @@ type Props = {
 };
 
 const rowClass =
-  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function RowButton({
   member,
@@ -43,7 +43,7 @@ function RowButton({
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm">{member.displayName}</span>
           {chief ? (
-            <span className="text-xs text-muted" title={t("membersList.chief")}>
+            <span className="text-xs text-ink-3" title={t("membersList.chief")}>
               ♛
             </span>
           ) : null}
@@ -54,7 +54,7 @@ function RowButton({
           ) : null}
         </span>
         {status === undefined ? null : (
-          <span className="truncate text-xs text-muted">{label(status)}</span>
+          <span className="truncate text-xs text-ink-3">{label(status)}</span>
         )}
       </span>
     </button>

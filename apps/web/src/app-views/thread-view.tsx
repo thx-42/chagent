@@ -5,6 +5,7 @@ import {
   z,
 } from "@chagent/shared";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
@@ -12,6 +13,7 @@ import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
+import { MemberStack } from "./member-stack.tsx";
 import { presentIn } from "./present.ts";
 import { useSidebar } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
@@ -61,6 +63,7 @@ function AgentConversation({
   members: SidebarMember[];
   present: SidebarMember[];
   temporary: boolean;
+  actions?: ReactNode;
 }) {
   const navigate = useNavigate();
   const open = agents.find((agent) => agent.id === screen);
@@ -227,6 +230,13 @@ export function ThreadView({
           threadId={threadId}
           title={title}
           members={data?.members ?? []}
+          {...(room === undefined
+            ? {}
+            : {
+                actions: (
+                  <MemberStack members={present} workspaceId={workspaceId} />
+                ),
+              })}
         />
       )}
     </div>

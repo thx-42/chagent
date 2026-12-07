@@ -74,8 +74,8 @@ function MemberSection({
 }) {
   if (section.members.length === 0) return null;
   return (
-    <section className="mt-4">
-      <h3 className="flex items-center gap-1.5 px-2 text-xs font-semibold uppercase tracking-wide text-muted">
+    <section className="mt-3 first:mt-0">
+      <h3 className="overline flex items-center gap-1.5 px-2.5">
         {section.color ? (
           <span
             aria-hidden
@@ -119,12 +119,12 @@ export function MembersList({
       : t("membersList.agents"),
   });
   return (
-    <div className="p-4">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        {t("membersList.title")}
-      </h2>
+    <div className="p-2">
+      <h2 className="sr-only">{t("membersList.title")}</h2>
       {members.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{t("membersList.empty")}</p>
+        <p className="px-2.5 py-2 text-sm text-ink-3">
+          {t("membersList.empty")}
+        </p>
       ) : (
         sections.map((section) => (
           <MemberSection

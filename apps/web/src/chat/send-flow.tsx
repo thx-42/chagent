@@ -21,7 +21,7 @@ export type Reply = {
 function ReplyBar({ name, onCancel }: { name: string; onCancel: () => void }) {
   const { t } = useTranslation("chat");
   return (
-    <div className="flex items-center justify-between gap-2 rounded-t-md bg-sunken px-3 py-1 text-xs text-muted">
+    <div className="flex items-center justify-between gap-2 rounded-sm bg-raised px-3 py-1.5 text-xs text-ink-2">
       <span>{t("reply.to", { name })}</span>
       <Button
         type="button"

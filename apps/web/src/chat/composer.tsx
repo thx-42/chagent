@@ -85,7 +85,7 @@ export function Composer({
 
   return (
     <form
-      className="flex flex-none flex-col gap-1 border-t border-line bg-surface px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3"
+      className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-1"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -114,9 +114,8 @@ export function Composer({
       )}
       <Attachments files={draft.files.attached} onRemove={draft.files.remove} />
       {flow.panel}
-      <div className="relative flex items-end gap-2">
+      <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
-        {onAttach ? <AttachButton onPick={attach} /> : null}
         <textarea
           rows={1}
           value={draft.text}
@@ -130,23 +129,47 @@ export function Composer({
           onPaste={(event) => attach([...event.clipboardData.files])}
           aria-label={label}
           placeholder={placeholder(label, choices, approval !== undefined)}
-          className="min-h-[var(--touch)] w-full resize-none rounded-md border border-line bg-sunken px-3 py-2 text-md text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="block max-h-60 min-h-[26px] w-full resize-none bg-transparent px-1.5 pb-2 text-[14.5px] leading-normal text-ink outline-none placeholder:text-ink-3"
         />
-        <Button
-          type="submit"
-          size="icon"
-          aria-label={t("composer.send")}
-          disabled={!draft.ready}
-        >
-          ↑
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {onAttach ? <AttachButton onPick={attach} /> : null}
+          <span className="flex-1" />
+          <SendButton ready={draft.ready} />
+        </div>
       </div>
       {draft.files.uploading > 0 ? (
-        <output className="text-xs text-muted">
+        <output className="text-xs text-ink-3">
           {t("composer.uploading")}
         </output>
       ) : null}
     </form>
+  );
+}
+
+/** The arrow that sends, a light key. */
+function SendButton({ ready }: { ready: boolean }) {
+  const { t } = useTranslation("chat");
+  return (
+    <Button
+      type="submit"
+      size="icon"
+      aria-label={t("composer.send")}
+      disabled={!ready}
+      className="rounded-[10px] md:size-9"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </Button>
   );
 }
 
@@ -196,8 +219,19 @@ function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
         aria-label={t("composer.attach")}
         title={t("composer.attachTitle")}
         onClick={() => input.current?.click()}
+        className="text-ink-2"
       >
-        +
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          strokeLinecap="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </Button>
     </>
   );
@@ -214,7 +248,7 @@ function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onSkip]);
   return (
-    <div className="flex items-center justify-between gap-2 text-xs text-muted">
+    <div className="flex items-center justify-between gap-2 text-xs text-ink-3">
       <span>{t("composer.skipHint")}</span>
       <Button
         type="button"
