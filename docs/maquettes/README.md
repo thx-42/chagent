@@ -10,6 +10,7 @@ pour la consulter ou la commenter.
 | **Tranche 7** : coffre-fort | `coffre-fort.html` | — | Déverrouillage (reconnexion et A2F), activation de l’A2F, coffres, éléments, garde dans le chat |
 | **Tranche 10** : artefacts et designs | `artefacts.html` | https://claude.ai/artifact/Sk1y3YMr97eHWNvKSrG3bG | Carte dans le fil, panneau d'un artefact, partage, page publique, liste, canevas de design, téléphone |
 | **Tranche 11** : organigramme à groupes | `organigramme.html` | https://claude.ai/artifact/J3FuEAz17VhEZ6zSkWxKNP | Groupes à la Discord en cadres colorés, chef, réglages par-dessus le cadre, sans groupes, Mon espace, liste des membres par groupe, `@groupe` |
+| **v1.1** : redesign complet, éditeur de design, mode code (tranches 13 à 15) | `v1.1/` (un `.dc.html` par écran, `canvas.json`, `ds/`) | https://claude.ai/artifact/9C1tDzX5FfZksPACbWnFzm | **Référence de toute l'interface à partir de la 1.1** : 73 planches, sombre, accent pervenche, dithering en dégradés. Remplace `vision.html` et les maquettes plus anciennes pour l'apparence |
 | **Vision** : écrans des tranches suivantes | `vision.html` | https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm | Tâches, agenda, bibliothèque, workflows, organigramme, computer, paramètres complets ; fixe la navigation. Chaque écran sera retravaillé quand sa tranche arrivera |
 
 Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranche-2.html`,

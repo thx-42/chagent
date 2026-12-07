@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche d'Ada</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/chagent-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; display: flex; background: var(--bg); color: var(--ink); font-family: var(--font)">
+  <dc-import name="Rail" hint-size="68px,900px"></dc-import>
+  <main style="flex: 1; min-width: 0; position: relative; overflow: hidden">
+    <div class="banner" style="height: 210px"><span class="fade fade-radial o-25" style="--fade: oklch(0.72 0.14 195); top: -230px; left: 40px"></span><span class="fade fade-up"></span></div>
+    <div style="position: absolute; top: 20px; right: 28px"><button class="icon-btn" aria-label="Plus d'options" style="background: rgb(0 0 0 / 0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></div>
+    <div style="position: relative; margin: -56px auto 0; width: 960px">
+      <div style="display: flex; align-items: flex-end; gap: 22px">
+        <button aria-label="Modifier l'apparence du chat" style="position: relative; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 28px"><span class="av av-cat av-xl" style="width: 112px; height: 112px; border-radius: 30px; box-shadow: 0 0 0 5px var(--bg)"><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 195)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 195)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(0.54 0.14 195)" d="M5 4h1v1h-1zM7.5 4h1v2h-1zM10 4h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 195)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 195)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 195)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 195)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span><span style="position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line-2); box-shadow: 0 0 0 3px var(--bg); display: flex; align-items: center; justify-content: center; color: var(--ink-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"></path></svg></span></button>
+        <div style="flex: 1; padding-bottom: 6px">
+          <div style="display: flex; align-items: center; gap: 10px"><h1 class="h1" style="font-size: 28px">Ada</h1><span class="mono t3" style="font-size: 13px">@ada</span><span class="chip" style="margin-left:4px"><span class="dot busy" style="width:6px;height:6px"></span>Au travail</span></div>
+          <div class="t2" style="margin-top: 2px">Assistante générale · chef de l'équipe</div>
+        </div>
+        <button class="btn btn-primary" style="margin-bottom: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"></path></svg>Envoyer un message</button>
+      </div>
+      <nav role="tablist" aria-label="Sections" style="margin-top: 22px; border-bottom: 1px solid var(--line); display: flex"><button style="height:44px;padding:0 4px;margin-right:22px;border:0;background:none;font-weight:500;font-size:14px;cursor:pointer;color: var(--ink-2)">Profil</button><button style="height:44px;padding:0 4px;margin-right:22px;border:0;background:none;font-weight:500;font-size:14px;cursor:pointer;color: var(--ink-2)">Instructions</button><button style="height:44px;padding:0 4px;margin-right:22px;border:0;background:none;font-weight:500;font-size:14px;cursor:pointer;color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent)" aria-current="page">Modèle</button><button style="height:44px;padding:0 4px;margin-right:22px;border:0;background:none;font-weight:500;font-size:14px;cursor:pointer;color: var(--ink-2)">Outils</button><button style="height:44px;padding:0 4px;margin-right:22px;border:0;background:none;font-weight:500;font-size:14px;cursor:pointer;color: var(--ink-2)">Ordinateur</button></nav>
+      <section style="padding-top: 28px; display: flex; flex-direction: column; gap: 26px">
+        <div style="display: flex; gap: 20px">
+          <div class="field" style="flex:1"><span class="label" id="l-Fournisseur">Fournisseur</span>
+          <button class="input" aria-labelledby="l-Fournisseur" style="display:flex;align-items:center;gap:10px;height:44px;text-align:left;cursor:pointer"><span style="width:22px;height:22px;border-radius:6px;background:#d97757;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--font);flex:none">A</span><span style="flex:1;font-weight:500">Claude</span><span class="t3"></span><span class="t3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></span></button></div><div class="field" style="flex:1"><span class="label" id="l-Modèle">Modèle</span>
+          <button class="input" aria-labelledby="l-Modèle" style="display:flex;align-items:center;gap:10px;height:44px;text-align:left;cursor:pointer"><span style="width:22px;height:22px;border-radius:6px;background:#d97757;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--font);flex:none">A</span><span style="flex:1;font-weight:500">Claude Sonnet 5.5</span><span class="t3">Équilibré</span><span class="t3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></span></button></div>
+        </div>
+        <div class="field"><span class="label">Effort de réflexion</span>
+          <div class="seg" role="group" aria-label="Effort de réflexion" style="align-self: flex-start"><button>Auto</button><button>Faible</button><button class="on">Moyen</button><button>Élevé</button></div></div>
+        <button class="card" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; cursor: pointer; text-align: left; color: var(--ink)">
+          <span class="t3" style="transform: rotate(-90deg); display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></span><span style="font-weight: 500; flex: 1">Sous-agents</span>
+          <span class="av-wrap" style="margin-right:4px"><span class="av av-cat " style="width:26px;height:26px;border-radius:8px"><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 240)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 240)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 240)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 240)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 240)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 240)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span></span><span class="chip">Milo, Sora</span></button>
+      </section>
+    </div>
+    <div class="pop" role="status" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: 620px; height: 60px; padding: 0 12px 0 20px; display: flex; align-items: center; gap: 12px; border-radius: 16px">
+      <span class="dot warn"></span><span style="flex: 1; font-weight: 500">Modifications non enregistrées</span>
+      <button class="btn btn-ghost">Réinitialiser</button><button class="btn btn-accent">Enregistrer</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

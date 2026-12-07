@@ -1842,3 +1842,47 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   Membres, Fournisseurs, Projets et ressources, Outils, Capteurs), **Instance** pour
   l'administrateur (Serveur et machines, Workspaces, Mises à jour). Les ordinateurs rejoignent
   Projets et ressources.
+
+## D-144 · Jetons du redesign 1.1 (2026-12-07, tranche 15)
+
+- `apps/web/src/theme/tokens.css` est réécrit d'après `docs/maquettes/v1.1/ds/chagent-ds.css` :
+  fonds `bg`, `panel`, `surface`, `raised`, `hover` ; traits `line`, `line-2` ; encres `ink`,
+  `ink-2`, `ink-3` ; `accent` (`#7b93ff`), `accent-strong`, `navy` ; `ok`, `warn`, `danger` ;
+  rayons 8, 12, 16, 20 (rien au-delà sauf pastilles et points) ; ombres.
+- Migration en deux temps : les anciens noms (`surface`, `sunken`, `accent-soft`…) sont d'abord
+  **remappés** sur les nouveaux (toute l'app change d'un coup sans toucher aux composants), puis
+  remplacés écran par écran et supprimés à la fin de la tranche.
+- **Sombre par défaut.** `light-dark()` reste pour un thème clair tiré des mêmes jetons, s'il est
+  validé par Teo ; sinon il est retiré.
+
+## D-145 · Geist remplace la police pixel (2026-12-07, tranche 15)
+
+- Geist et Geist Mono (OFL-1.1), en `woff2` dans `theme/fonts/`, servies par chagent (aucun CDN).
+  Departure Mono et IBM Plex Sans sont supprimées à la fin de la tranche.
+
+## D-146 · Le dithering en dégradés (2026-12-07, tranche 15)
+
+- Six masques PNG (Bayer 8×8 en blocs de 2 px : vers la droite, le bas, radial, coin, en deux
+  longueurs) dans `theme/dither/`, générés par `docs/maquettes/v1.1/ds/dither.py`.
+- Appliqués en `mask-image` sur un fond de couleur, par des utilitaires Tailwind (`@utility
+  fade-*`) et trois composants : `Fade`, `Banner` (bannière de profil), `WsTint` (couleur du
+  workspace en fondu). Un ou deux fondus par écran, jamais un aplat de points.
+
+## D-147 · Composants de base du redesign (2026-12-07, tranche 15)
+
+- Dans `apps/web/src/ui/`, un fichier par composant : `Button` (touches 3D `primary` et `accent`,
+  `ghost`, `danger`), `IconButton`, `Input`, `Textarea`, `Field`, `Seg`, `Switch`, `Card`,
+  `Glow`, `Pop`, `Menu`, `Row`, `NavItem`, `Chip`, `TagAgent`, `Dot`, `Kbd`, `Bar`, `PixLoader`,
+  `Shimmer`, `Avatar`.
+- Pas de nouvelle bibliothèque : Radix (déjà là) pour menus et fenêtres, `Seg` et `Switch` sur des
+  `button` avec leurs rôles ARIA, icônes SVG maison (trait 1,7).
+
+## D-148 · Garde-fous du redesign dans pnpm check (2026-12-07, tranche 15)
+
+- Un script refuse dans `apps/web/src` toute couleur en dur dans un `.tsx` (exceptions listées et
+  commentées : couleurs des workspaces, coloration de Monaco) et, une fois la tranche finie, toute
+  trace de l'ancienne police et de l'orange.
+- Le test des jetons vérifie un contraste de 4,5:1 pour `ink`, `ink-2` et `ink-3` sur `bg`,
+  `panel` et `surface`.
+- Chaque écran refait est capturé par Playwright et comparé à sa planche par l'orchestrateur ;
+  les captures ne sont pas commitées.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ordinateur de Milo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/chagent-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; display: flex; background: var(--bg); color: var(--ink); font-family: var(--font); ">
+  <dc-import name="Rail" hint-size="68px,900px"></dc-import>
+  <dc-import name="Sidebar" active="salon" hint-size="256px,900px"></dc-import>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+<header style="height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)">
+<span class="av av-cat" style="width:28px;height:28px;border-radius:8px"><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 240)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 240)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 240)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 240)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 240)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 240)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span><span style="font-weight:600">Ordinateur de Milo</span>
+<span class="chip" style="gap:7px"><span class="dot busy" style="width:6px;height:6px"></span>en direct</span><span style="flex:1"></span>
+<button class="btn btn-primary" style="height:32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2L4 14a1.6 1.6 0 0 1 2.5-2L8 13.5"></path></svg>Prendre la main</button>
+<button class="icon-btn" aria-label="Plein écran"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button><button class="icon-btn" aria-label="Fermer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(80% 70% at 50% 40%,#12131c,var(--bg))"><div style="position:relative;width:1060px;height:662px;border-radius:14px;overflow:hidden;border:1px solid var(--line-2);background:linear-gradient(135deg,#17182a 0%,#0d0e16 60%,#0a0a0f 100%);box-shadow:0 24px 60px -20px rgb(0 0 0 / .8)">
+<div style="height:26px;background:#0a0a0d;display:flex;align-items:center;padding:0 12px;gap:14px;font:500 11px var(--mono);color:#8c8c96"><span>Activités</span><span style="flex:1"></span><span>lun. 7 déc. 15:52</span><span style="flex:1"></span><span>fr</span></div>
+<div style="position:absolute;top:50px;left:70px;width:760px;height:520px;border-radius:10px;background:#1a1a1f;border:1px solid #2c2c33;overflow:hidden;box-shadow:0 20px 40px -12px rgb(0 0 0 / .7)">
+<div style="height:34px;background:#101013;display:flex;align-items:center;gap:6px;padding:0 10px"><span style="width:10px;height:10px;border-radius:99px;background:#3a3a42"></span><span style="width:10px;height:10px;border-radius:99px;background:#3a3a42"></span><span style="width:10px;height:10px;border-radius:99px;background:#3a3a42"></span><div style="width:150px;height:22px;border-radius:5px;background:#1c1c22;margin-left:14px;border-radius:7px 7px 0 0"></div><div style="width:110px;height:22px;border-radius:5px;background:#15151a;border-radius:7px 7px 0 0"></div></div>
+<div style="height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #2a2a30"><div style="width:18px;height:18px;border-radius:5px;background:#2b2b31;"></div><div style="width:18px;height:18px;border-radius:5px;background:#2b2b31;"></div><div style="width:480px;height:24px;border-radius:5px;background:#101013;border-radius:12px;margin-left:8px"></div></div>
+<div style="padding:22px 28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;gap:16px"><div style="width:210px;height:110px;border-radius:5px;background:#26262c;"></div><div style="width:210px;height:110px;border-radius:5px;background:#26262c;"></div><div style="width:210px;height:110px;border-radius:5px;background:#26262c;"></div></div><div style="width:340px;height:14px;border-radius:5px;background:#34343b;"></div><div style="width:560px;height:10px;border-radius:5px;background:#2b2b31;"></div><div style="width:500px;height:10px;border-radius:5px;background:#2b2b31;"></div><div style="width:420px;height:10px;border-radius:5px;background:#2b2b31;"></div><div style="display:flex;gap:16px;margin-top:8px"><div style="width:150px;height:34px;border-radius:5px;background:#3c4ea8;border-radius:8px"></div><div style="width:110px;height:34px;border-radius:5px;background:#2b2b31;border-radius:8px"></div></div></div></div>
+<div style="position:absolute;top:220px;left:640px;width:330px;height:300px;border-radius:10px;background:#0c0c0f;border:1px solid #2c2c33;padding:14px;font:12px/1.7 var(--mono);color:#9a9aa4"><span style="color:#7b93ff">milo@bureau</span>:~/site$ pnpm build<br>vite v6 building…<br>✓ 142 modules transformed<br>dist/index.html 1.2 kB<br><span style="color:#4ade80">✓ built in 3.4s</span><br><span style="color:#7b93ff">milo@bureau</span>:~/site$ <span style="display:inline-block;width:7px;height:13px;background:#9a9aa4;vertical-align:-2px"></span></div>
+<div style="position:absolute;left:0;top:26px;bottom:0;width:54px;background:#0a0a0d;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:14px"><div style="width:30px;height:30px;border-radius:5px;background:#3c4ea8;border-radius:9px"></div><div style="width:30px;height:30px;border-radius:5px;background:#2b2b31;border-radius:9px"></div><div style="width:30px;height:30px;border-radius:5px;background:#2b2b31;border-radius:9px"></div><div style="width:30px;height:30px;border-radius:5px;background:#2b2b31;border-radius:9px"></div></div></div></div>
+<footer style="height:48px;display:flex;align-items:center;gap:12px;padding:0 20px;border-top:1px solid var(--line);background:var(--panel)">
+<span class="dot busy"></span><span class="t2">Tu as la main <span class="t3">·</span> Milo est en pause</span><span style="flex:1"></span>
+<span class="overline">état alterné</span><button class="btn btn-sm btn-accent">Rendre la main</button></footer></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
