@@ -15,6 +15,7 @@
     "searchFailed": "La recherche n’a pas abouti : vérifie le motif.",
     "gitNoRepository": "Ce projet n’est pas un dépôt Git : initialise-le depuis le terminal avec git init.",
     "gitNothingToCommit": "Rien n’est indexé : indexe d’abord les fichiers à valider.",
-    "gitFailed": "Git a refusé l’opération : {{detail}}"
+    "gitFailed": "Git a refusé l’opération : {{detail}}",
+    "diffStart": "Position invalide dans le diff : recharge le fichier."
   }
 }

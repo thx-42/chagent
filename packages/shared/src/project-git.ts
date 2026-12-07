@@ -41,6 +41,29 @@ export const gitDiffSchema = z.object({
   truncated: z.boolean(),
 });
 
+/** At most this many diff lines come back at once; the IDE keeps at most three pages. */
+export const GIT_DIFF_PAGE_LINES = 1000;
+
+/** One line of a unified diff, numbered on each side it belongs to. */
+export const gitDiffLineSchema = z.object({
+  kind: z.enum(["hunk", "context", "add", "del"]),
+  oldLine: z.number().int().min(0).nullable(),
+  newLine: z.number().int().min(0).nullable(),
+  text: z.string(),
+});
+
+/**
+ * A window of a file's diff, so a huge diff never reaches the browser whole:
+ * `lines` start at line `start` of the `total` lines of the diff.
+ */
+export const gitDiffLinesSchema = z.object({
+  path: projectPathSchema,
+  start: z.number().int().min(0),
+  total: z.number().int().min(0),
+  binary: z.boolean(),
+  lines: z.array(gitDiffLineSchema),
+});
+
 /** One entry of the history. */
 export const gitCommitSchema = z.object({
   hash: z.string(),
@@ -111,3 +134,5 @@ export type GitBranches = z.infer<typeof gitBranchesSchema>;
 export type GitPaths = z.infer<typeof gitPathsSchema>;
 export type GitCommitBody = z.infer<typeof gitCommitBodySchema>;
 export type GitCheckout = z.infer<typeof gitCheckoutSchema>;
+export type GitDiffLine = z.infer<typeof gitDiffLineSchema>;
+export type GitDiffLines = z.infer<typeof gitDiffLinesSchema>;

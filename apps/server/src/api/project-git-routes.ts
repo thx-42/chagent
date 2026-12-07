@@ -2,6 +2,7 @@ import {
   gitBranchesSchema,
   gitCheckoutSchema,
   gitCommitBodySchema,
+  gitDiffLinesSchema,
   gitDiffSchema,
   gitLogSchema,
   gitPathsSchema,
@@ -12,6 +13,7 @@ import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
+import { gitDiffLines } from "../projects/project-git-diff.ts";
 import { gitBranches, gitLog } from "../projects/project-git-log.ts";
 import { gitDiff, gitStatus } from "../projects/project-git-status.ts";
 import {
@@ -63,6 +65,21 @@ export function projectGitRoutes(
       const staged = context.req.query("staged") === "1";
       const diff = await gitDiff(link, projectId, path, staged);
       return context.json(gitDiffSchema.parse(diff));
+    })
+    .get(`${git}/diff/lines`, async (context) => {
+      const path = pathOf(context);
+      const { link, projectId } = target(context);
+      const start = Number(context.req.query("start") ?? "0");
+      if (!Number.isSafeInteger(start) || start < 0) {
+        throw new AppError("INVALID_REQUEST", "projects:errors.diffStart");
+      }
+      const staged = context.req.query("staged") === "1";
+      const lines = await gitDiffLines(link, projectId, {
+        path,
+        staged,
+        start,
+      });
+      return context.json(gitDiffLinesSchema.parse(lines));
     })
     .post(`${git}/stage`, jsonBody(gitPathsSchema), async (context) => {
       const { link, projectId } = target(context);

@@ -15,6 +15,7 @@
     "searchFailed": "The search did not complete: check the pattern.",
     "gitNoRepository": "This project is not a Git repository: initialize it from the terminal with git init.",
     "gitNothingToCommit": "Nothing is staged: stage the files to commit first.",
-    "gitFailed": "Git refused the operation: {{detail}}"
+    "gitFailed": "Git refused the operation: {{detail}}",
+    "diffStart": "Invalid position in the diff: reload the file."
   }
 }
