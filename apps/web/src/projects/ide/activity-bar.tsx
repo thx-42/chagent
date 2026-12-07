@@ -17,6 +17,7 @@ function ActivityButton(props: {
   active: boolean;
   current?: boolean | undefined;
   soon: string;
+  badge?: number | undefined;
   onClick?: (() => void) | undefined;
 }) {
   return (
@@ -38,13 +39,19 @@ function ActivityButton(props: {
         <span className="absolute top-2 bottom-2 left-0 w-0.5 rounded-xs bg-accent" />
       ) : null}
       <Icon d={props.path} size={20} />
+      {props.badge ? (
+        <span className="num absolute top-[5px] right-[5px] flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-accent-strong px-[3px] text-[10px] text-white">
+          {props.badge}
+        </span>
+      ) : null}
     </button>
   );
 }
 
-/** The 44 px strip of views. Files, search and Git exist so far. */
+/** The 44 px strip of views. Files, search and Git exist so far; Git counts the changed files. */
 export function ActivityBar(props: {
   view: IdeView;
+  gitChanges: number;
   onView: (view: IdeView) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -61,6 +68,7 @@ export function ActivityBar(props: {
           path={item.path}
           active={item.active}
           current={item.active ? item.id === props.view : undefined}
+          badge={item.id === "git" ? props.gitChanges : undefined}
           onClick={item.active ? () => props.onView(item.id) : undefined}
           soon={soon}
         />

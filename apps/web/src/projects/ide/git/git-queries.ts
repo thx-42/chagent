@@ -9,7 +9,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../lib/api.ts";
 
-const statusEveryMs = 5000;
+/** Polling of the status: fast while the Git panel is open, slow for the badge. */
+const statusEveryMs = { fast: 5000, slow: 15_000 };
 const historyLimit = 200;
 const okSchema = z.object({ ok: z.literal(true) });
 const commitSchema = z.object({ hash: z.string() });
@@ -24,13 +25,21 @@ const key = (workspaceId: string, projectId: string, part: string) => [
   part,
 ];
 
-/** The repository's state, polled while the panel is open and the window visible. */
-export function useGitStatus(workspaceId: string, projectId: string) {
+/**
+ * The repository's state, polled only while the window is visible: every 5 s
+ * with `fast` (the Git panel is open), every 15 s otherwise.
+ */
+export function useGitStatus(
+  workspaceId: string,
+  projectId: string,
+  options: { fast: boolean; enabled?: boolean } = { fast: false },
+) {
   return useQuery({
     queryKey: key(workspaceId, projectId, "status"),
     queryFn: () =>
       api(`${base(workspaceId, projectId)}/status`, gitStatusSchema),
-    refetchInterval: statusEveryMs,
+    enabled: options.enabled ?? true,
+    refetchInterval: options.fast ? statusEveryMs.fast : statusEveryMs.slow,
     refetchIntervalInBackground: false,
     retry: false,
   });

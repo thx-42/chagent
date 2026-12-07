@@ -39,6 +39,7 @@ export const paths = {
     "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
   right: "M10 7l5 5-5 5",
   down: "M7 10l5 5 5-5",
+  up: "M7 14l5-5 5 5",
   close: "M6 6l12 12M18 6L6 18",
   refresh: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5",
   play: "M8 5l11 7-11 7z",

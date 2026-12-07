@@ -12,8 +12,9 @@ import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
 import { GitDiffView } from "./git/git-diff-view.tsx";
-import { diffTabKey, parseDiffTab } from "./git/git-model.ts";
+import { changeList, diffTabKey, parseDiffTab } from "./git/git-model.ts";
 import { GitPanel } from "./git/git-panel.tsx";
+import { useGitStatus } from "./git/git-queries.ts";
 import { languageOf } from "./language.ts";
 import { ProjectBar } from "./project-bar.tsx";
 import { SearchPanel } from "./search-panel.tsx";
@@ -61,19 +62,29 @@ function useDirtyPaths() {
   return { dirty, markDirty };
 }
 
+/** The number of changed files, for the Git badge; polled slowly while the project runs. */
+function useGitChanges(ids: Ids, running: boolean): number {
+  const status = useGitStatus(ids.workspaceId, ids.projectId, {
+    fast: false,
+    enabled: running,
+  });
+  return running ? changeList(status.data?.files ?? []).length : 0;
+}
+
 /** What an editor tab shows: a diff of the Git panel, or a file. */
 function OpenTab(
   props: Ids & {
     tab: string;
     reveal: Reveal | null;
     onDirty: (dirty: boolean) => void;
+    onOpenDiff: (path: string) => void;
   },
 ) {
   const diff = parseDiffTab(props.tab);
   return diff === null ? (
     <FileEditor {...props} path={props.tab} />
   ) : (
-    <GitDiffView {...props} path={diff.path} staged={diff.staged} />
+    <GitDiffView {...props} path={diff} />
   );
 }
 
@@ -103,6 +114,7 @@ function Workbench({
     openFile(path);
     setReveal((old) => ({ path, line, column, nonce: (old?.nonce ?? 0) + 1 }));
   };
+  const openDiff = (path: string) => openFile(diffTabKey(path));
   const closeFile = (path: string) => {
     const rest = open.filter((entry) => entry !== path);
     setOpen(rest);
@@ -115,7 +127,7 @@ function Workbench({
           workspaceId={workspaceId}
           projectId={projectId}
           activeTab={active}
-          onOpenDiff={(path, staged) => openFile(diffTabKey(path, staged))}
+          onOpenDiff={openDiff}
         />
       ) : view === "search" ? (
         <SearchPanel
@@ -157,6 +169,7 @@ function Workbench({
               tab={path}
               reveal={reveal?.path === path ? reveal : null}
               onDirty={(value) => markDirty(path, value)}
+              onOpenDiff={openDiff}
             />
           </div>
         ))}
@@ -177,6 +190,10 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const project = projects.data?.projects.find(
     (entry) => entry.id === projectId,
   );
+  const gitChanges = useGitChanges(
+    { workspaceId, projectId },
+    project?.state === "running",
+  );
   if (project === undefined) {
     return projects.isError ? (
       <p role="alert" className="p-6 text-sm text-danger">
@@ -195,7 +212,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         color={color}
       />
       <div className="flex min-h-0 flex-1">
-        <ActivityBar view={view} onView={setView} />
+        <ActivityBar view={view} gitChanges={gitChanges} onView={setView} />
         {project.state === "running" ? (
           <Workbench
             workspaceId={workspaceId}

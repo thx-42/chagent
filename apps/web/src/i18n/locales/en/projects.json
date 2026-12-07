@@ -131,12 +131,9 @@
       "commit": "Commit",
       "commitFiles_one": "Commit {{count}} file",
       "commitFiles_other": "Commit {{count}} files",
-      "staged": "Staged",
       "changes": "Changes",
       "stage": "Stage {{name}}",
-      "unstage": "Unstage {{name}}",
       "stageAll": "Stage all",
-      "unstageAll": "Unstage all",
       "clean": "No changes.",
       "history": "History",
       "noCommits": "No commits.",
@@ -150,8 +147,6 @@
         "U": "Conflicted",
         "?": "Untracked"
       },
-      "diffStaged": "{{name}} (staged)",
-      "diffChanges": "{{name}} (changes)",
       "before": "Before · {{side}}",
       "after": "After · {{side}}",
       "head": "HEAD",
@@ -164,8 +159,19 @@
         "remote": "Remote",
         "current": "Current branch",
         "create": "Create branch {{name}}",
-        "none": "No branches."
-      }
+        "none": "No branches.",
+        "ahead": "↑{{ahead}}",
+        "aheadTitle_one": "{{count}} commit to push",
+        "aheadTitle_other": "{{count}} commits to push",
+        "newFrom": "New branch from <mono>{{name}}</mono>",
+        "newName": "Name of the new branch"
+      },
+      "diffTab": "{{name}} · diff",
+      "stageFile": "Stage this file",
+      "unstageFile": "Unstage",
+      "position": "{{index}} of {{count}}",
+      "previous": "Previous change",
+      "next": "Next change"
     }
   },
   "archive": {

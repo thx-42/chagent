@@ -5,13 +5,16 @@ import {
   gitBranchNameSchema,
 } from "@chagent/shared";
 
-/** One line of the Git panel: a file on one side, index or working copy. */
+/**
+ * One line of the Git panel: a changed file, checked when all its changes are
+ * staged, "mixed" when it has both staged and unstaged changes.
+ */
 export type GitEntry = {
   path: string;
   name: string;
   dir: string;
   letter: StatusLetter;
-  staged: boolean;
+  checked: boolean | "mixed";
 };
 
 export type StatusLetter = "M" | "A" | "D" | "R" | "C" | "U" | "?";
@@ -39,42 +42,58 @@ export function splitPath(path: string): { name: string; dir: string } {
     : { name: path.slice(cut + 1), dir: path.slice(0, cut) };
 }
 
-function entry(
-  file: GitFileStatus,
-  letter: StatusLetter,
-  staged: boolean,
-): GitEntry {
-  return { path: file.path, ...splitPath(file.path), letter, staged };
+function entry(file: GitFileStatus): GitEntry {
+  const place = { path: file.path, ...splitPath(file.path) };
+  if (file.index === "conflicted" || file.worktree === "conflicted") {
+    return { ...place, letter: "U", checked: false };
+  }
+  if (file.index === "untracked" || file.worktree === "untracked") {
+    return { ...place, letter: "?", checked: false };
+  }
+  const index = statusLetter(file.index);
+  const worktree = statusLetter(file.worktree);
+  const checked =
+    worktree === null ? true : index === null ? false : ("mixed" as const);
+  return { ...place, letter: worktree ?? index ?? "M", checked };
+}
+
+/** Every changed file once, in the status' order; ignored files are left out. */
+export function changeList(files: readonly GitFileStatus[]): GitEntry[] {
+  return files
+    .filter((file) => file.index !== "ignored" && file.worktree !== "ignored")
+    .map(entry);
+}
+
+/** The files a commit would take: those with something staged. */
+export function stagedCount(entries: readonly GitEntry[]): number {
+  return entries.filter((entry) => entry.checked !== false).length;
+}
+
+/** The "all" box: checked when every file is fully staged, mixed when some are. */
+export function allChecked(entries: readonly GitEntry[]): boolean | "mixed" {
+  if (entries.length > 0 && entries.every((e) => e.checked === true)) {
+    return true;
+  }
+  return entries.some((e) => e.checked !== false) ? "mixed" : false;
 }
 
 /**
- * The status split in two groups: what is staged, and what is not yet
- * (unstaged, untracked and conflicted files). A file changed on both sides is
- * in both groups.
+ * The side a diff tab shows: the working copy against the index while the
+ * file has unstaged changes, the index against HEAD once all is staged.
  */
-export function groupStatus(files: readonly GitFileStatus[]): {
-  staged: GitEntry[];
-  changes: GitEntry[];
-} {
-  const staged: GitEntry[] = [];
-  const changes: GitEntry[] = [];
-  for (const file of files) {
-    if (file.index === "conflicted" || file.worktree === "conflicted") {
-      changes.push(entry(file, "U", false));
-      continue;
-    }
-    if (file.index === "untracked" || file.worktree === "untracked") {
-      changes.push(entry(file, "?", false));
-      continue;
-    }
-    const indexLetter = statusLetter(file.index);
-    if (indexLetter !== null) staged.push(entry(file, indexLetter, true));
-    const worktreeLetter = statusLetter(file.worktree);
-    if (worktreeLetter !== null) {
-      changes.push(entry(file, worktreeLetter, false));
-    }
-  }
-  return { staged, changes };
+export function diffStaged(entry: GitEntry | undefined): boolean {
+  return entry?.checked === true;
+}
+
+/** The file `step` places away from `path` in the list, or null past an end. */
+export function neighbour(
+  entries: readonly GitEntry[],
+  path: string,
+  step: 1 | -1,
+): string | null {
+  const at = entries.findIndex((entry) => entry.path === path);
+  if (at < 0) return null;
+  return entries[at + step]?.path ?? null;
 }
 
 /** What the branch menu lists for a search, and the branch it offers to create. */
@@ -103,19 +122,13 @@ export function filterBranches(
 const diffPrefix = "/diff/";
 
 /** An editor tab that shows a diff; project paths never start with "/", so keys cannot clash. */
-export function diffTabKey(path: string, staged: boolean): string {
-  return `${diffPrefix}${staged ? "staged" : "changes"}/${path}`;
+export function diffTabKey(path: string): string {
+  return `${diffPrefix}${path}`;
 }
 
-/** The diff an editor tab shows, or null for a file tab. */
-export function parseDiffTab(
-  key: string,
-): { path: string; staged: boolean } | null {
-  if (!key.startsWith(diffPrefix)) return null;
-  const rest = key.slice(diffPrefix.length);
-  const cut = rest.indexOf("/");
-  if (cut < 0) return null;
-  return { path: rest.slice(cut + 1), staged: rest.slice(0, cut) === "staged" };
+/** The file whose diff an editor tab shows, or null for a file tab. */
+export function parseDiffTab(key: string): string | null {
+  return key.startsWith(diffPrefix) ? key.slice(diffPrefix.length) : null;
 }
 
 const units: [Intl.RelativeTimeFormatUnit, number][] = [

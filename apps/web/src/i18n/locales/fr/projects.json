@@ -132,12 +132,9 @@
       "commitFiles_one": "Valider {{count}} fichier",
       "commitFiles_many": "Valider {{count}} fichiers",
       "commitFiles_other": "Valider {{count}} fichiers",
-      "staged": "Indexées",
       "changes": "Modifications",
       "stage": "Indexer {{name}}",
-      "unstage": "Retirer {{name}}",
       "stageAll": "Tout indexer",
-      "unstageAll": "Tout retirer",
       "clean": "Aucune modification.",
       "history": "Historique",
       "noCommits": "Aucun commit.",
@@ -151,8 +148,6 @@
         "U": "En conflit",
         "?": "Non suivi"
       },
-      "diffStaged": "{{name}} (indexé)",
-      "diffChanges": "{{name}} (modifications)",
       "before": "Avant · {{side}}",
       "after": "Après · {{side}}",
       "head": "HEAD",
@@ -165,8 +160,20 @@
         "remote": "Distantes",
         "current": "Branche courante",
         "create": "Créer la branche {{name}}",
-        "none": "Aucune branche."
-      }
+        "none": "Aucune branche.",
+        "ahead": "↑{{ahead}}",
+        "aheadTitle_one": "{{count}} commit à pousser",
+        "aheadTitle_many": "{{count}} commits à pousser",
+        "aheadTitle_other": "{{count}} commits à pousser",
+        "newFrom": "Nouvelle branche depuis <mono>{{name}}</mono>",
+        "newName": "Nom de la nouvelle branche"
+      },
+      "diffTab": "{{name}} · diff",
+      "stageFile": "Indexer ce fichier",
+      "unstageFile": "Retirer de l’index",
+      "position": "{{index}} sur {{count}}",
+      "previous": "Modification précédente",
+      "next": "Modification suivante"
     }
   },
   "archive": {

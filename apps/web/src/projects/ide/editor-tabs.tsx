@@ -27,9 +27,7 @@ export function EditorTabs({
         const title =
           diff === null
             ? splitPath(path).name
-            : t(diff.staged ? "ide.git.diffStaged" : "ide.git.diffChanges", {
-                name: splitPath(diff.path).name,
-              });
+            : t("ide.git.diffTab", { name: splitPath(diff).name });
         return (
           <div
             key={path}

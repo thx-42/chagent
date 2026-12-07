@@ -1,11 +1,12 @@
 import type { GitBranches } from "@chagent/shared";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useMemo, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { cn } from "../../../lib/cn.ts";
 import { errorText } from "../../../settings/errors.ts";
 import { Icon, paths } from "../icons.tsx";
 import { filterBranches } from "./git-model.ts";
 import { useGitActions, useGitBranches } from "./git-queries.ts";
+import { useInScreen } from "./menu-hooks.ts";
 import { RelativeTime } from "./relative-time.tsx";
 
 type Branch = GitBranches["branches"][number];
@@ -13,6 +14,7 @@ type Branch = GitBranches["branches"][number];
 function BranchRow(props: {
   branch: Branch;
   current: boolean;
+  ahead: number | null;
   onPick: () => void;
 }) {
   const { t } = useTranslation("projects");
@@ -35,13 +37,23 @@ function BranchRow(props: {
         {props.branch.name}
       </span>
       {props.current ? (
-        <span
-          role="img"
-          aria-label={t("ide.git.branches.current")}
-          className="flex text-accent"
-        >
-          <Icon d={paths.check} size={14} />
-        </span>
+        <>
+          <span
+            role="img"
+            aria-label={t("ide.git.branches.current")}
+            className="flex text-accent"
+          >
+            <Icon d={paths.check} size={14} />
+          </span>
+          {props.ahead === null ? null : (
+            <span
+              className="t3 text-xs"
+              title={t("ide.git.branches.aheadTitle", { count: props.ahead })}
+            >
+              {t("ide.git.branches.ahead", { ahead: props.ahead })}
+            </span>
+          )}
+        </>
       ) : props.branch.lastCommitDate === "" ? null : (
         <span className="t3 text-xs">
           <RelativeTime date={props.branch.lastCommitDate} />
@@ -55,6 +67,7 @@ function Group(props: {
   title: string;
   branches: Branch[];
   current: string | null;
+  ahead: number | null;
   onPick: (name: string) => void;
 }) {
   if (props.branches.length === 0) return null;
@@ -66,6 +79,7 @@ function Group(props: {
           key={`${branch.remote}:${branch.name}`}
           branch={branch}
           current={!branch.remote && branch.name === props.current}
+          ahead={props.ahead}
           onPick={() => props.onPick(branch.name)}
         />
       ))}
@@ -73,50 +87,118 @@ function Group(props: {
   );
 }
 
-/** Closes on Escape and on a click outside the menu. */
-function useDismiss(onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    const onDown = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [onClose]);
-  return ref;
+/** The menu's last line: create the typed name, or start naming a new branch. */
+function Footer(props: {
+  create: string | null;
+  naming: boolean;
+  current: string | null;
+  busy: boolean;
+  onCreate: (name: string) => void;
+  onName: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  const { create } = props;
+  if (create === null && props.naming) return null;
+  const from = props.current ?? t("ide.git.detached");
+  return (
+    <>
+      <div className="divider mx-0.5 my-2" />
+      <button
+        type="button"
+        disabled={props.busy}
+        onClick={() =>
+          create === null ? props.onName() : props.onCreate(create)
+        }
+        className="row min-h-9 w-full gap-2.5 rounded-sm px-2.5 py-1 text-left text-[13px] text-accent"
+      >
+        <Icon d={paths.plus} size={15} />
+        <span className="truncate">
+          {create === null ? (
+            <Trans
+              t={t}
+              i18nKey="ide.git.branches.newFrom"
+              values={{ name: from }}
+              components={{ mono: <span className="mono text-[12.5px]" /> }}
+            />
+          ) : (
+            t("ide.git.branches.create", { name: create })
+          )}
+        </span>
+      </button>
+    </>
+  );
 }
 
-/** The branch menu: search, local then remote branches, and creation of a new one. */
-function BranchMenu(props: {
+function Lists(props: {
+  shown: ReturnType<typeof filterBranches>;
+  loaded: boolean;
+  current: string | null;
+  ahead: number | null;
+  onPick: (name: string) => void;
+}) {
+  const { t } = useTranslation("projects");
+  const { shown } = props;
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <Group
+        title={t("ide.git.branches.local")}
+        branches={shown.local}
+        current={props.current}
+        ahead={props.ahead}
+        onPick={props.onPick}
+      />
+      <Group
+        title={t("ide.git.branches.remote")}
+        branches={shown.remote}
+        current={props.current}
+        ahead={props.ahead}
+        onPick={props.onPick}
+      />
+      {props.loaded && shown.local.length + shown.remote.length === 0 ? (
+        <p className="t3 px-2.5 py-2 text-xs">{t("ide.git.branches.none")}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The branch menu: search, local then remote branches, and creation of a new
+ * one. `ahead` is the current branch's lead on its upstream, null without one.
+ */
+export function BranchMenu(props: {
   workspaceId: string;
   projectId: string;
+  ahead: number | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation("projects");
   const [query, setQuery] = useState("");
+  const [naming, setNaming] = useState(false);
   const branches = useGitBranches(props.workspaceId, props.projectId, true);
   const { checkout } = useGitActions(props.workspaceId, props.projectId);
+  const place = useInScreen();
   const list = branches.data?.branches;
   const shown = useMemo(() => filterBranches(list ?? [], query), [list, query]);
   const current = branches.data?.current ?? null;
   const pick = (branch: string, create: boolean) =>
     checkout.mutate({ branch, create }, { onSuccess: props.onClose });
   const error = branches.error ?? checkout.error;
+  const label = t(
+    naming ? "ide.git.branches.newName" : "ide.git.branches.search",
+  );
   return (
-    <div className="pop absolute top-full left-0 z-30 mt-1.5 flex max-h-[420px] w-[380px] flex-col p-2">
+    <div
+      ref={place.ref}
+      style={place.style}
+      className="pop absolute top-full left-0 z-30 mt-1.5 flex max-h-[420px] w-[380px] max-w-[calc(100vw-16px)] flex-col p-2"
+    >
       <div className="relative mb-1.5">
         <span className="t3 absolute top-2.5 left-2.5 flex">
-          <Icon d={paths.search} size={15} />
+          <Icon d={naming ? paths.branch : paths.search} size={15} />
         </span>
         <input
-          // biome-ignore lint/a11y/noAutofocus: opening the menu is a request to type.
+          key={naming ? "name" : "search"}
+          // biome-ignore lint/a11y/noAutofocus: opening the menu or naming a branch is a request to type.
           autoFocus
           value={query}
           maxLength={200}
@@ -126,86 +208,36 @@ function BranchMenu(props: {
               pick(shown.create, true);
             }
           }}
-          placeholder={t("ide.git.branches.search")}
-          aria-label={t("ide.git.branches.search")}
+          placeholder={label}
+          aria-label={label}
           className="input pl-[34px]"
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <Group
-          title={t("ide.git.branches.local")}
-          branches={shown.local}
+      {naming ? null : (
+        <Lists
+          shown={shown}
+          loaded={list !== undefined}
           current={current}
+          ahead={props.ahead}
           onPick={(name) => pick(name, false)}
         />
-        <Group
-          title={t("ide.git.branches.remote")}
-          branches={shown.remote}
-          current={current}
-          onPick={(name) => pick(name, false)}
-        />
-        {list !== undefined &&
-        shown.local.length + shown.remote.length === 0 ? (
-          <p className="t3 px-2.5 py-2 text-xs">{t("ide.git.branches.none")}</p>
-        ) : null}
-      </div>
+      )}
       {error === null ? null : (
         <p role="alert" className="px-2.5 py-1.5 text-xs text-danger">
           {errorText(error)}
         </p>
       )}
-      {shown.create === null ? null : (
-        <>
-          <div className="divider mx-0.5 my-2" />
-          <button
-            type="button"
-            disabled={checkout.isPending}
-            onClick={() => shown.create !== null && pick(shown.create, true)}
-            className="row min-h-9 w-full gap-2.5 rounded-sm px-2.5 py-1 text-left text-[13px] text-accent"
-          >
-            <Icon d={paths.plus} size={15} />
-            <span className="truncate">
-              {t("ide.git.branches.create", { name: shown.create })}
-            </span>
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** The current branch as a button that opens the branch menu under it. */
-export function BranchSwitcher(props: {
-  workspaceId: string;
-  projectId: string;
-  branch: string | null;
-}) {
-  const { t } = useTranslation("projects");
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const ref = useDismiss(close);
-  return (
-    <div ref={ref} className="relative min-w-0 flex-1">
-      <button
-        type="button"
-        aria-label={t("ide.git.branch")}
-        aria-expanded={open}
-        onClick={() => setOpen((old) => !old)}
-        className="btn btn-sm w-full min-w-0 justify-start gap-1.5 px-2"
-      >
-        <Icon d={paths.branch} size={13} />
-        <span className="mono min-w-0 flex-1 truncate text-left text-xs">
-          {props.branch ?? t("ide.git.detached")}
-        </span>
-        <Icon d={paths.down} size={12} />
-      </button>
-      {open ? (
-        <BranchMenu
-          workspaceId={props.workspaceId}
-          projectId={props.projectId}
-          onClose={close}
-        />
-      ) : null}
+      <Footer
+        create={shown.create}
+        naming={naming}
+        current={current}
+        busy={checkout.isPending}
+        onCreate={(name) => pick(name, true)}
+        onName={() => {
+          setQuery("");
+          setNaming(true);
+        }}
+      />
     </div>
   );
 }

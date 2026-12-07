@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn.ts";
 import { Button } from "../../ui/button.tsx";
 import { dotClass } from "../project-card.tsx";
 import { useStartProject, useStopProject } from "../queries.ts";
+import { ProjectBranch } from "./git/branch-button.tsx";
 import { Icon, paths } from "./icons.tsx";
 
 function PowerButton({
@@ -36,7 +37,7 @@ function PowerButton({
   );
 }
 
-/** The 44 px bar of the project: back, name, machine, state, power. */
+/** The 44 px bar of the project: back, name, branch, machine, state, power. */
 export function ProjectBar({
   project,
   machine,
@@ -66,6 +67,11 @@ export function ProjectBar({
         <span className="fade fade-right o-25" />
         <span className="relative font-semibold">{project.name}</span>
       </span>
+      <ProjectBranch
+        workspaceId={workspaceId}
+        projectId={project.id}
+        running={project.state === "running"}
+      />
       <span className="chip h-[26px]">
         <Icon d={paths.machine} size={13} />
         {machine}

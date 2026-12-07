@@ -1,20 +1,43 @@
 import { DiffEditor } from "@monaco-editor/react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../../../settings/errors.ts";
 import { languageOf } from "../language.ts";
 import { setupMonaco } from "../monaco-setup.ts";
 import { editorFont, themeName } from "../monaco-theme.ts";
-import { useGitDiff } from "./git-queries.ts";
+import { GitDiffBar } from "./git-diff-bar.tsx";
+import { changeList, diffStaged } from "./git-model.ts";
+import { useGitDiff, useGitStatus } from "./git-queries.ts";
 
 setupMonaco();
 
-/** One file's change, side by side and read only: HEAD or index on the left. */
-export function GitDiffView(props: {
+type Props = {
   workspaceId: string;
   projectId: string;
   path: string;
-  staged: boolean;
-}) {
+  onOpenDiff: (path: string) => void;
+};
+
+/**
+ * One file's change under its bar, side by side and read only: the unstaged
+ * change while there is one, the staged change once all is staged.
+ */
+export function GitDiffView(props: Props) {
+  const status = useGitStatus(props.workspaceId, props.projectId);
+  const entries = useMemo(
+    () => changeList(status.data?.files ?? []),
+    [status.data?.files],
+  );
+  const entry = entries.find((one) => one.path === props.path);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <GitDiffBar {...props} entries={entries} />
+      <DiffSides {...props} staged={diffStaged(entry)} />
+    </div>
+  );
+}
+
+function DiffSides(props: Props & { staged: boolean }) {
   const { t } = useTranslation("projects");
   const diff = useGitDiff(
     props.workspaceId,

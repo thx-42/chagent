@@ -1,13 +1,18 @@
 import type { GitStatus } from "@chagent/shared";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../../lib/api.ts";
 import { cn } from "../../../lib/cn.ts";
 import { errorText } from "../../../settings/errors.ts";
-import { Icon, paths } from "../icons.tsx";
-import { BranchSwitcher } from "./branch-menu.tsx";
+import { BranchSwitcher } from "./branch-button.tsx";
 import { GitHistory } from "./git-history.tsx";
-import { diffTabKey, type GitEntry, groupStatus } from "./git-model.ts";
+import {
+  allChecked,
+  changeList,
+  diffTabKey,
+  type GitEntry,
+  stagedCount,
+} from "./git-model.ts";
 import { useGitActions, useGitStatus } from "./git-queries.ts";
 
 type Ids = { workspaceId: string; projectId: string };
@@ -23,95 +28,78 @@ const letterColour: Record<GitEntry["letter"], string> = {
   R: "text-accent",
 };
 
+/** A checkbox that also shows the "mixed" state, which HTML only sets from script. */
+function CheckBox(props: {
+  checked: boolean | "mixed";
+  label: string;
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = props.checked === "mixed";
+  }, [props.checked]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      aria-label={props.label}
+      title={props.label}
+      checked={props.checked === true}
+      disabled={props.disabled}
+      onChange={props.onChange}
+      className="m-0 size-3.5 flex-none accent-accent"
+    />
+  );
+}
+
 function FileRow(props: {
   entry: GitEntry;
   on: boolean;
+  busy: boolean;
   onOpen: () => void;
   onToggle: () => void;
 }) {
   const { t } = useTranslation("projects");
   const { entry } = props;
-  const action = entry.staged ? "unstage" : "stage";
   return (
     <div
       className={cn(
-        "row group min-h-9 gap-1 rounded-sm py-0.5 pr-1 pl-2",
+        "row min-h-11 items-center gap-2 rounded-sm px-2 py-[5px]",
         props.on && "on",
       )}
     >
+      <CheckBox
+        checked={entry.checked}
+        label={t("ide.git.stage", { name: entry.path })}
+        disabled={props.busy}
+        onChange={props.onToggle}
+      />
       <button
         type="button"
         onClick={props.onOpen}
         title={entry.path}
-        className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left text-[13px]"
+        className="min-w-0 flex-1 text-left"
       >
-        <span className="truncate font-medium">{entry.name}</span>
-        <span className="t3 min-w-0 flex-1 truncate text-[11px]">
-          {entry.dir}
+        <span className="flex items-center gap-1.5 text-[13px]">
+          <span className="truncate font-medium">{entry.name}</span>
+          <span
+            role="img"
+            aria-label={t(`ide.git.letters.${entry.letter}`)}
+            title={t(`ide.git.letters.${entry.letter}`)}
+            className={cn(
+              "mono flex-none text-[11px] font-semibold",
+              letterColour[entry.letter],
+            )}
+          >
+            {entry.letter}
+          </span>
         </span>
-      </button>
-      <button
-        type="button"
-        aria-label={t(`ide.git.${action}`, { name: entry.path })}
-        title={t(`ide.git.${action}`, { name: entry.path })}
-        onClick={props.onToggle}
-        className="icon-btn size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-      >
-        <Icon d={entry.staged ? paths.minus : paths.plus} size={14} />
-      </button>
-      <span
-        role="img"
-        aria-label={t(`ide.git.letters.${entry.letter}`)}
-        title={t(`ide.git.letters.${entry.letter}`)}
-        className={cn(
-          "mono w-3.5 flex-none text-center text-[11px] font-semibold",
-          letterColour[entry.letter],
+        {entry.dir === "" ? null : (
+          <span className="t3 block truncate text-[11px]">{entry.dir}</span>
         )}
-      >
-        {entry.letter}
-      </span>
+      </button>
     </div>
-  );
-}
-
-function FileGroup(props: {
-  title: string;
-  allLabel: string;
-  allIcon: string;
-  entries: GitEntry[];
-  activeTab: string | null;
-  onAll: () => void;
-  onToggle: (entry: GitEntry) => void;
-  onOpen: (path: string, staged: boolean) => void;
-}) {
-  if (props.entries.length === 0) return null;
-  return (
-    <section className="flex flex-col">
-      <div className="group flex h-8 items-center gap-1 pt-2 pr-1.5 pl-3">
-        <span className="eyebrow flex-1">{props.title}</span>
-        <button
-          type="button"
-          aria-label={props.allLabel}
-          title={props.allLabel}
-          onClick={props.onAll}
-          className="icon-btn size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-        >
-          <Icon d={props.allIcon} size={14} />
-        </button>
-        <span className="num t3 text-xs">{props.entries.length}</span>
-      </div>
-      <div className="flex flex-col gap-px px-1.5">
-        {props.entries.map((entry) => (
-          <FileRow
-            key={entry.path}
-            entry={entry}
-            on={props.activeTab === diffTabKey(entry.path, entry.staged)}
-            onOpen={() => props.onOpen(entry.path, entry.staged)}
-            onToggle={() => props.onToggle(entry)}
-          />
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -155,49 +143,49 @@ function CommitBox(props: { staged: number; actions: Actions }) {
   );
 }
 
+/** The changed files, each with its box: checked is staged, unchecked is not. */
 function Changes(props: {
-  status: GitStatus;
+  entries: GitEntry[];
   actions: Actions;
   activeTab: string | null;
-  onOpen: (path: string, staged: boolean) => void;
+  onOpen: (path: string) => void;
 }) {
   const { t } = useTranslation("projects");
-  const { staged, changes } = useMemo(
-    () => groupStatus(props.status.files),
-    [props.status.files],
-  );
+  const { entries } = props;
   const { stage, unstage } = props.actions;
-  const toggle = (entry: GitEntry) =>
-    (entry.staged ? unstage : stage).mutate([entry.path]);
-  const pathsOf = (entries: GitEntry[]) => [
-    ...new Set(entries.map((entry) => entry.path)),
-  ];
+  const busy = stage.isPending || unstage.isPending;
+  if (entries.length === 0) {
+    return <p className="t3 px-3 pt-4 text-xs">{t("ide.git.clean")}</p>;
+  }
+  const all = allChecked(entries);
+  const every = entries.map((entry) => entry.path);
   return (
-    <>
-      <FileGroup
-        title={t("ide.git.staged")}
-        allLabel={t("ide.git.unstageAll")}
-        allIcon={paths.minus}
-        entries={staged}
-        activeTab={props.activeTab}
-        onAll={() => unstage.mutate(pathsOf(staged))}
-        onToggle={toggle}
-        onOpen={props.onOpen}
-      />
-      <FileGroup
-        title={t("ide.git.changes")}
-        allLabel={t("ide.git.stageAll")}
-        allIcon={paths.plus}
-        entries={changes}
-        activeTab={props.activeTab}
-        onAll={() => stage.mutate(pathsOf(changes))}
-        onToggle={toggle}
-        onOpen={props.onOpen}
-      />
-      {staged.length + changes.length === 0 ? (
-        <p className="t3 px-3 pt-4 text-xs">{t("ide.git.clean")}</p>
-      ) : null}
-    </>
+    <section className="flex flex-col">
+      <div className="flex items-center gap-2 pt-2 pr-3 pb-1.5 pl-3.5">
+        <CheckBox
+          checked={all}
+          label={t("ide.git.stageAll")}
+          disabled={busy}
+          onChange={() => (all === true ? unstage : stage).mutate(every)}
+        />
+        <span className="eyebrow flex-1">{t("ide.git.changes")}</span>
+        <span className="num t3 text-xs">{entries.length}</span>
+      </div>
+      <div className="flex flex-col gap-px px-1.5">
+        {entries.map((entry) => (
+          <FileRow
+            key={entry.path}
+            entry={entry}
+            busy={busy}
+            on={props.activeTab === diffTabKey(entry.path)}
+            onOpen={() => props.onOpen(entry.path)}
+            onToggle={() =>
+              (entry.checked === true ? unstage : stage).mutate([entry.path])
+            }
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -215,14 +203,16 @@ function Sync({ status }: { status: GitStatus }) {
   );
 }
 
-/** The Git view: branch, commit box, staged and unstaged files, then the history. */
+/** The Git view: branch, commit box, changed files, then the history. */
 export function GitPanel(
   props: Ids & {
     activeTab: string | null;
-    onOpenDiff: (path: string, staged: boolean) => void;
+    onOpenDiff: (path: string) => void;
   },
 ) {
-  const status = useGitStatus(props.workspaceId, props.projectId);
+  const status = useGitStatus(props.workspaceId, props.projectId, {
+    fast: true,
+  });
   const actions = useGitActions(props.workspaceId, props.projectId);
   const failed = [actions.commit, actions.stage, actions.unstage].find(
     (mutation) => mutation.isError,
@@ -231,7 +221,7 @@ export function GitPanel(
     status.error instanceof ApiError &&
     status.error.code === "GIT_NO_REPOSITORY";
   const data = status.data;
-  const staged = data === undefined ? 0 : groupStatus(data.files).staged.length;
+  const entries = useMemo(() => changeList(data?.files ?? []), [data?.files]);
   return (
     <aside className="flex min-h-0 w-[248px] flex-none flex-col border-r border-line bg-panel text-[13px]">
       {noRepository ? (
@@ -246,10 +236,10 @@ export function GitPanel(
         <>
           <div className="flex flex-none flex-col gap-2 px-3 pt-3">
             <div className="flex items-center gap-2">
-              <BranchSwitcher {...props} branch={data.branch} />
+              <BranchSwitcher {...props} status={data} />
               <Sync status={data} />
             </div>
-            <CommitBox staged={staged} actions={actions} />
+            <CommitBox staged={stagedCount(entries)} actions={actions} />
             {failed?.error ? (
               <p role="alert" className="text-xs text-danger">
                 {errorText(failed.error)}
@@ -258,7 +248,7 @@ export function GitPanel(
           </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2">
             <Changes
-              status={data}
+              entries={entries}
               actions={actions}
               activeTab={props.activeTab}
               onOpen={props.onOpenDiff}
