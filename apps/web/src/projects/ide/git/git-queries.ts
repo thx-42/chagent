@@ -1,5 +1,6 @@
 import {
   type GitCheckout,
+  gitAccessListSchema,
   gitBranchesSchema,
   gitDiffLinesSchema,
   gitLogSchema,
@@ -7,10 +8,12 @@ import {
   z,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../../../lib/api.ts";
+import { api, apiVoid } from "../../../lib/api.ts";
 
 /** Polling of the status: fast while the Git panel is open, slow for the badge. */
 const statusEveryMs = { fast: 5000, slow: 15_000 };
+/** A Git command waits for the click: asks are polled often. */
+const accessEveryMs = 2000;
 const historyLimit = 200;
 const okSchema = z.object({ ok: z.literal(true) });
 const commitSchema = z.object({ hash: z.string() });
@@ -117,4 +120,45 @@ export function useGitActions(workspaceId: string, projectId: string) {
     onSettled,
   });
   return { stage, unstage, commit, checkout };
+}
+
+/** Fetch, pull or push from the panel (D-154); then everything is read again. */
+export function useGitRemote(workspaceId: string, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: "fetch" | "pull" | "push") =>
+      api(`${base(workspaceId, projectId)}/${action}`, okSchema, { body: {} }),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["project-git", workspaceId, projectId],
+      }),
+  });
+}
+
+/** The Git credentials the project's container asks for, while the window is visible. */
+export function useGitAccess(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: key(workspaceId, projectId, "access"),
+    queryFn: () =>
+      api(`${base(workspaceId, projectId)}/access`, gitAccessListSchema),
+    refetchInterval: accessEveryMs,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+}
+
+/** Allows once or refuses an ask. */
+export function useDecideGitAccess(workspaceId: string, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { askId: string; allow: boolean }) =>
+      apiVoid(
+        `${base(workspaceId, projectId)}/access/${encodeURIComponent(input.askId)}`,
+        { method: "POST", body: { allow: input.allow } },
+      ),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: key(workspaceId, projectId, "access"),
+      }),
+  });
 }

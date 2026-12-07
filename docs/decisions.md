@@ -1947,3 +1947,12 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Aucun port n'est ouvert sur Internet, ni chez chagent ni sur le serveur.
 - Reconnexion à 5 s, 10 s, 20 s… plafonnée à 60 s ; l'empreinte enregistrée reste exigée, et son changement arrête la reconnexion et se journalise.
 - Tout processus du serveur distant peut joindre chagent par ce port, comme depuis Internet : l'authentification reste la seule barrière, aucune confiance n'est donnée à une connexion venue du tunnel.
+
+## D-154 · L'accès Git d'un projet, par clic (2026-12-08, tranche 14c)
+
+- L'image `chagent-dev` déclare un assistant d'identifiants Git (`credential.helper`, script Node) : sur `get`, il envoie la demande (protocole, hôte, chemin, commande Git qui demande) à un relais du conteneur par un socket Unix interne (`/run/chagent/git.sock`).
+- Ce relais est un processus que le spawner lance dans le conteneur par `docker exec` au démarrage du projet (comme le terminal), stdin et stdout attachés : il écrit chaque demande sur stdout et lit les réponses sur stdin. Rien n'est monté depuis l'hôte : le même chemin marche pour « Ce serveur » (spawner dans un conteneur) et pour `chagent-node`.
+- Le spawner transmet la demande au serveur (`git.credential.ask`), attend la réponse (`project.git.answer`) au plus 2 minutes, puis la passe au relais. Aucune valeur n'est journalisée ni gardée.
+- Le serveur garde les demandes en mémoire ; l'IDE les affiche (« Accès à github.com · git push ») avec « Refuser » et « Autoriser une fois ». Ce n'est qu'au clic que la clé du coffre est résolue (`project.source.credential`), et pour cette seule demande.
+- Récupérer, tirer ou pousser lancés depuis le panneau Git sont déjà un clic humain : la demande qui suit, dans les 60 s, est accordée sans seconde question.
+- Valeur du coffre : `utilisateur:jeton`, ou un jeton seul (utilisateur `x-access-token`, accepté par GitHub). Sans clé, la demande est refusée et l'IDE dit d'en ajouter une dans les réglages du projet.

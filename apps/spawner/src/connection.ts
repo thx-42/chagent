@@ -2,6 +2,7 @@ import { type SpawnerMessage, spawnerRequestSchema } from "@chagent/shared";
 import WebSocket from "ws";
 import { dispatch, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";
+import type { GitBridges } from "./git-bridge.ts";
 import { openScreen } from "./screen.ts";
 
 export type Log = (message: string, detail?: unknown) => void;
@@ -40,9 +41,10 @@ function createWaiting(log: Log, patienceMs: number) {
   };
 }
 
-function send(socket: WebSocket, message: SpawnerMessage): void {
-  if (socket.readyState === WebSocket.OPEN)
-    socket.send(JSON.stringify(message));
+function send(socket: WebSocket, message: SpawnerMessage): boolean {
+  if (socket.readyState !== WebSocket.OPEN) return false;
+  socket.send(JSON.stringify(message));
+  return true;
 }
 
 async function hello(socket: WebSocket, driver: DockerDriver, log: Log) {
@@ -55,7 +57,13 @@ async function hello(socket: WebSocket, driver: DockerDriver, log: Log) {
   }
 }
 
-type Link = { url: string; token: string; driver: DockerDriver; log: Log };
+type Link = {
+  url: string;
+  token: string;
+  driver: DockerDriver;
+  git: GitBridges;
+  log: Log;
+};
 
 function onMessage(socket: WebSocket, link: Link) {
   const { driver, log } = link;
@@ -99,8 +107,8 @@ function onMessage(socket: WebSocket, link: Link) {
       log("Invalid request from the server, ignored.", request.error.issues);
       return;
     }
-    void dispatch(driver, openers, request.data).then((reply) =>
-      send(socket, reply),
+    void dispatch({ driver, openers, git: link.git }, request.data).then(
+      (reply) => send(socket, reply),
     );
   };
 }
@@ -113,6 +121,7 @@ export function connect(input: {
   url: string;
   token: string;
   driver: DockerDriver;
+  git: GitBridges;
   log: Log;
   signal: AbortSignal;
   patienceMs?: number;
@@ -132,12 +141,14 @@ export function connect(input: {
     socket.on("open", () => {
       delay = 1000;
       waiting.connected();
+      input.git.attach((ask) => send(socket, ask));
       void hello(socket, input.driver, input.log);
     });
     socket.on("message", onMessage(socket, input));
     socket.on("error", waiting.failed);
     socket.on("close", () => {
       input.signal.removeEventListener("abort", stop);
+      input.git.attach(undefined);
       if (input.signal.aborted) return;
       waiting.closed();
       setTimeout(open, delay);

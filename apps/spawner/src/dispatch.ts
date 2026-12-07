@@ -4,6 +4,7 @@ import type {
   SpawnerRequest,
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
+import type { GitBridges } from "./git-bridge.ts";
 import { resizeTerminal } from "./terminal.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
@@ -19,12 +20,51 @@ export type Openers = {
   terminal(request: TerminalOpenRequest): Promise<void>;
 };
 
+/** What answers a request: Docker, the live sessions, the Git relays. */
+export type Handlers = {
+  driver: DockerDriver;
+  openers: Openers;
+  git: GitBridges;
+};
+
+type SessionRequest = Extract<
+  SpawnerRequest,
+  {
+    type:
+      | "screen.open"
+      | "process.open"
+      | "project.terminal.open"
+      | "project.terminal.resize"
+      | "project.git.answer";
+  }
+>;
+
+/** The requests that reach a live session rather than Docker itself. */
+async function performSession(handlers: Handlers, request: SessionRequest) {
+  const { openers, git } = handlers;
+  switch (request.type) {
+    case "screen.open":
+      await openers.screen(request.computerId, request.sessionId);
+      break;
+    case "process.open":
+      await openers.process(request);
+      break;
+    case "project.terminal.open":
+      await openers.terminal(request);
+      break;
+    case "project.terminal.resize":
+      await resizeTerminal(request.sessionId, request.cols, request.rows);
+      break;
+    case "project.git.answer":
+      git.answer(request.projectId, request.askId, request.credential);
+      break;
+  }
+  return {};
+}
+
 /** What one request answers with, from the driver. */
-async function perform(
-  driver: DockerDriver,
-  openers: Openers,
-  request: SpawnerRequest,
-) {
+async function perform(handlers: Handlers, request: SpawnerRequest) {
+  const { driver, git } = handlers;
   switch (request.type) {
     case "machine.describe":
       return driver.describe();
@@ -38,13 +78,18 @@ async function perform(
       return driver.remove(request.computerId, request.keepFiles);
     case "computer.inspect":
       return driver.inspect(request.computerId);
-    case "project.start":
-      return driver.projects.start(request);
+    case "project.start": {
+      const result = await driver.projects.start(request);
+      git.start(request.projectId);
+      return result;
+    }
     case "project.stop":
+      git.stop(request.projectId);
       return driver.projects.stop(request.projectId);
     case "project.inspect":
       return driver.projects.inspect(request.projectId);
     case "project.remove":
+      git.stop(request.projectId);
       return driver.projects.remove(request.projectId, request.keepFiles);
     case "project.exec":
       return driver.projects.exec(request);
@@ -58,18 +103,8 @@ async function perform(
       return driver.readFile(request);
     case "file.write":
       return driver.writeFile(request);
-    case "screen.open":
-      await openers.screen(request.computerId, request.sessionId);
-      return {};
-    case "process.open":
-      await openers.process(request);
-      return {};
-    case "project.terminal.open":
-      await openers.terminal(request);
-      return {};
-    case "project.terminal.resize":
-      await resizeTerminal(request.sessionId, request.cols, request.rows);
-      return {};
+    default:
+      return performSession(handlers, request);
   }
 }
 
@@ -86,12 +121,11 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
 
 /** Answers a request; a failure becomes an error reply, never a throw. */
 export async function dispatch(
-  driver: DockerDriver,
-  openers: Openers,
+  handlers: Handlers,
   request: SpawnerRequest,
 ): Promise<SpawnerMessage> {
   try {
-    const result = await perform(driver, openers, request);
+    const result = await perform(handlers, request);
     return { id: request.id, ok: true, result };
   } catch (error) {
     return { id: request.id, ok: false, error: errorOf(error) };

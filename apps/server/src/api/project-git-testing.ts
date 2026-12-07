@@ -10,12 +10,14 @@ import {
   type SpawnerResult,
   workspaceSchema,
 } from "@chagent/shared";
+import pino from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { translate } from "../i18n/i18n.ts";
 import {
   ensureLocalMachine,
   refreshLocalMachine,
 } from "../machines/local-machine.ts";
+import { createGitAccess, type GitAccess } from "../projects/git-access.ts";
 import { createSignedInApp } from "./testing.ts";
 
 type LinkRequest = SpawnerRequest extends infer R
@@ -24,6 +26,7 @@ type LinkRequest = SpawnerRequest extends infer R
     : never
   : never;
 
+const silent = pino({ level: "silent" });
 const gibibyte = 1024 ** 3;
 const description: MachineDescription = {
   os: "linux",
@@ -62,14 +65,17 @@ export function sh(cwd: string, command: string) {
 }
 
 /** A signed-in server whose running project's /workspace is a temporary folder. */
-export async function gitServer() {
+export async function gitServer(options: { access?: boolean } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "chagent-git-"));
+  /** The answers to Git credential asks, as the spawner receives them. */
+  const answers: LinkRequest[] = [];
   const link: Pick<SpawnerLink, "request" | "connected"> = {
     connected: () => true,
     async request<R extends LinkRequest>(
       request: R,
     ): Promise<SpawnerResult<R["type"]>> {
       let answer: unknown = { state: "running" };
+      if (request.type === "project.git.answer") answers.push(request);
       if (request.type === "machine.describe") answer = description;
       if (request.type === "machine.usage") {
         answer = { cpuPercent: 5, memoryUsedBytes: 1, diskUsedBytes: 1 };
@@ -80,8 +86,16 @@ export async function gitServer() {
       return answer as SpawnerResult<R["type"]>;
     },
   };
+  const links = { of: () => link as SpawnerLink };
+  let access: GitAccess | undefined;
   const server = await createSignedInApp({
-    links: { of: () => link as SpawnerLink },
+    links,
+    ...(options.access && {
+      gitAccess: (deps) => {
+        access = createGitAccess({ ...deps, links, logger: silent });
+        return access;
+      },
+    }),
   });
   ensureLocalMachine(
     server.db,
@@ -113,6 +127,9 @@ export async function gitServer() {
   return {
     server,
     dir,
+    project: created,
+    answers,
+    access,
     git: `${projects}/${created.id}/git`,
     sh: (command: string) => sh(dir, command),
     async cleanup() {

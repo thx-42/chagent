@@ -10,6 +10,7 @@ import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
+import type { GitAccess } from "../projects/git-access.ts";
 import {
   archiveProject,
   deleteProject,
@@ -23,6 +24,7 @@ import {
   updateProject,
 } from "../projects/project-store.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
+import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -111,7 +113,11 @@ function lifeRoutes(
 }
 
 /** A workspace's projects: repositories and their future environments (14a). */
-export function projectRoutes(db: Database, links?: Links) {
+export function projectRoutes(
+  db: Database,
+  links?: Links,
+  gitAccess?: GitAccess,
+) {
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
   return new Hono<SessionEnv>()
@@ -164,5 +170,6 @@ export function projectRoutes(db: Database, links?: Links) {
     })
     .route("/", lifeRoutes(db, links, projectIdOf))
     .route("/", projectFileRoutes(db, links, projectIdOf))
-    .route("/", projectGitRoutes(db, links, projectIdOf));
+    .route("/", projectGitRoutes(db, links, projectIdOf))
+    .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf));
 }

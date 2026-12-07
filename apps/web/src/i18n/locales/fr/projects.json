@@ -176,7 +176,23 @@
       "unstageFile": "Retirer de l’index",
       "position": "{{index}} sur {{count}}",
       "previous": "Modification précédente",
-      "next": "Modification suivante"
+      "next": "Modification suivante",
+      "fetch": "Récupérer",
+      "fetchBusy": "Récupération…",
+      "push": "Pousser",
+      "pushBusy": "Envoi…",
+      "pull": "Tirer",
+      "pullBusy": "Tirage en cours…",
+      "moreActions": "Autres actions Git",
+      "access": {
+        "title": "Accès à {{host}}",
+        "refuse": "Refuser",
+        "allow": "Autoriser une fois",
+        "key": "Clé : <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
+        "settings": "Réglages du projet"
+      }
     }
   },
   "archive": {

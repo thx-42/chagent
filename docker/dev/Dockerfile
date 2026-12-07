@@ -47,6 +47,16 @@ RUN groupadd --gid 1000 dev \
  && mkdir -p /workspace \
  && chown dev:dev /workspace /home/dev
 
+# Git asks chagent for a credential, and a human allows each use (D-154): the
+# helper talks to a relay that the spawner runs in the container, through a
+# socket in /run/chagent.
+COPY chagent/git-credential.mjs chagent/git-bridge.mjs /usr/local/lib/chagent/
+RUN mkdir -p /run/chagent \
+ && chown dev:dev /run/chagent \
+ && git config --system credential.helper \
+      '/usr/local/bin/node /usr/local/lib/chagent/git-credential.mjs' \
+ && git config --system credential.useHttpPath true
+
 USER dev
 WORKDIR /workspace
 

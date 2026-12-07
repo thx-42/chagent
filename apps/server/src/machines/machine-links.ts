@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import type { ComputerState } from "@chagent/shared";
+import type { ComputerState, GitCredentialAsk } from "@chagent/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { createSpawnerLink, type SpawnerLink } from "../computers/link.ts";
@@ -25,6 +25,8 @@ export function createMachineLinks(input: {
   localToken: string;
   logger: Logger;
   onStates?(machineId: string, states: MachineStates): void;
+  /** Git in a project's container asks for a credential (D-154). */
+  onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
 }): MachineLinks {
   const links = new Map<string, SpawnerLink>();
   const localHash = hashOf(input.localToken);
@@ -35,6 +37,7 @@ export function createMachineLinks(input: {
     const link = createSpawnerLink({
       logger: input.logger,
       onStates: (states) => input.onStates?.(machineId, states),
+      onGitAsk: (ask) => input.onGitAsk?.(machineId, ask),
     });
     links.set(machineId, link);
     return link;

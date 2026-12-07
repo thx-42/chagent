@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type ComputerState,
+  type GitCredentialAsk,
   type SpawnerRequest,
   type SpawnerResult,
   spawnerMessageSchema,
@@ -33,6 +34,8 @@ type LinkOptions = {
   /** Extra time on top of a command's own limit. */
   marginMs?: number;
   onStates?(states: { computerId: string; state: ComputerState }[]): void;
+  /** Git in a project's container asks for a credential (D-154). */
+  onGitAsk?(ask: GitCredentialAsk): void;
 };
 
 function receive(
@@ -54,7 +57,8 @@ function receive(
   }
   const data = message.data;
   if ("type" in data) {
-    options.onStates?.(data.type === "hello" ? data.computers : [data]);
+    if (data.type === "git.credential.ask") options.onGitAsk?.(data);
+    else options.onStates?.(data.type === "hello" ? data.computers : [data]);
     return;
   }
   const waiter = waiting.get(data.id);

@@ -16,6 +16,9 @@
     "gitNoRepository": "Ce projet n’est pas un dépôt Git : initialise-le depuis le terminal avec git init.",
     "gitNothingToCommit": "Rien n’est indexé : indexe d’abord les fichiers à valider.",
     "gitFailed": "Git a refusé l’opération : {{detail}}",
-    "diffStart": "Position invalide dans le diff : recharge le fichier."
+    "diffStart": "Position invalide dans le diff : recharge le fichier.",
+    "gitNoRemote": "Ce dépôt n’a pas de dépôt distant : ajoute-en un depuis le terminal avec git remote add origin <adresse>.",
+    "gitNoCredential": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
+    "gitAskGone": "Cette demande d’accès a expiré : relance la commande Git."
   }
 }

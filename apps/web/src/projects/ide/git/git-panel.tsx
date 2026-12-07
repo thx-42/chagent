@@ -14,6 +14,7 @@ import {
   stagedCount,
 } from "./git-model.ts";
 import { useGitActions, useGitStatus } from "./git-queries.ts";
+import { GitSyncButtons } from "./git-sync-buttons.tsx";
 
 type Ids = { workspaceId: string; projectId: string };
 type Actions = ReturnType<typeof useGitActions>;
@@ -239,6 +240,10 @@ export function GitPanel(
               <BranchSwitcher {...props} status={data} />
               <Sync status={data} />
             </div>
+            <GitSyncButtons
+              workspaceId={props.workspaceId}
+              projectId={props.projectId}
+            />
             <CommitBox staged={stagedCount(entries)} actions={actions} />
             {failed?.error ? (
               <p role="alert" className="text-xs text-danger">

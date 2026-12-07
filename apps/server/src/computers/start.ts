@@ -1,3 +1,4 @@
+import type { GitCredentialAsk } from "@chagent/shared";
 import type { Hono } from "hono";
 import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
@@ -24,6 +25,7 @@ export async function startComputers(input: {
   tokenFile: string;
   notify(workspaceId: string): void;
   logger: Logger;
+  onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
 }) {
   // The spawner sends the file's text as is: base64, like the file.
   const token = (await loadOrCreateKeyFile(input.tokenFile)).toString("base64");
@@ -31,6 +33,7 @@ export async function startComputers(input: {
     db: input.db,
     localToken: token,
     logger: input.logger,
+    onGitAsk: (machineId, ask) => input.onGitAsk?.(machineId, ask),
     onStates: (machineId, states) => {
       if (machineId === localMachineId) computers.onStates(states);
     },

@@ -11,6 +11,7 @@ import { BottomPanel } from "./bottom-panel.tsx";
 import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
+import { GitAccessCard } from "./git/git-access-card.tsx";
 import { GitDiffView } from "./git/git-diff-view.tsx";
 import { changeList, diffTabKey, parseDiffTab } from "./git/git-model.ts";
 import { GitPanel } from "./git/git-panel.tsx";
@@ -145,7 +146,8 @@ function Workbench({
           onRefresh={() => void tree.refetch()}
         />
       )}
-      <main className="flex min-w-0 flex-1 flex-col bg-bg">
+      <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
+        <GitAccessCard workspaceId={workspaceId} projectId={projectId} />
         <EditorTabs
           paths={open}
           active={active}

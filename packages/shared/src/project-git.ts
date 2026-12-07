@@ -125,3 +125,25 @@ export type GitCommitBody = z.infer<typeof gitCommitBodySchema>;
 export type GitCheckout = z.infer<typeof gitCheckoutSchema>;
 export type GitDiffLine = z.infer<typeof gitDiffLineSchema>;
 export type GitDiffLines = z.infer<typeof gitDiffLinesSchema>;
+
+/** A Git credential a project's container asks for, waiting for a human (D-154). */
+export const gitAccessAskSchema = z.strictObject({
+  askId: z.string(),
+  host: z.string(),
+  path: z.string().nullable(),
+  command: z.string(),
+  askedAt: z.iso.datetime(),
+  /** The name of the project's vault key, never its value; null without one. */
+  keyName: z.string().nullable(),
+});
+
+export const gitAccessListSchema = z.strictObject({
+  asks: z.array(gitAccessAskSchema),
+});
+
+/** Allow once or refuse. */
+export const gitAccessDecisionSchema = z.strictObject({ allow: z.boolean() });
+
+export type GitAccessAskView = z.infer<typeof gitAccessAskSchema>;
+export type GitAccessList = z.infer<typeof gitAccessListSchema>;
+export type GitAccessDecision = z.infer<typeof gitAccessDecisionSchema>;

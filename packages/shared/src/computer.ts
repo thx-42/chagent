@@ -78,6 +78,20 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     rows: z.number().int().min(5).max(200),
   }),
   /** Changes the size of an open terminal. */
+  /**
+   * The answer to a Git credential the container asked for (D-154): the
+   * credential once a human allowed it, or null when refused or impossible.
+   */
+  requestOf("project.git.answer", {
+    projectId,
+    askId: requestId,
+    credential: z
+      .strictObject({
+        username: z.string().min(1).max(256),
+        password: z.string().min(1).max(4096),
+      })
+      .nullable(),
+  }),
   requestOf("project.terminal.resize", {
     projectId,
     sessionId: z.string().min(1),
@@ -171,6 +185,7 @@ export const spawnerResultSchemas = {
   "project.file.write": fileWriteResult,
   "project.terminal.open": z.object({}),
   "project.terminal.resize": z.object({}),
+  "project.git.answer": z.object({}),
   exec: execResult,
   "file.read": fileReadResult,
   "file.write": fileWriteResult,
@@ -201,6 +216,17 @@ export const spawnerMessageSchema = z.union([
     version: z.literal(1),
     computers: z.array(z.object({ computerId, state: computerStateSchema })),
   }),
+  /** Git in a project's container needs a credential: a human must allow it (D-154). */
+  z.strictObject({
+    type: z.literal("git.credential.ask"),
+    askId: requestId,
+    projectId,
+    protocol: z.string().min(1).max(16),
+    host: z.string().min(1).max(253),
+    path: z.string().max(1024).optional(),
+    /** The Git command that asked, as `ps` shows it, such as `git push`. */
+    command: z.string().max(300),
+  }),
   z.strictObject({
     type: z.literal("computer.state"),
     computerId,
@@ -211,78 +237,11 @@ export const spawnerMessageSchema = z.union([
 export type ComputerState = z.infer<typeof computerStateSchema>;
 export type SpawnerRequest = z.infer<typeof spawnerRequestSchema>;
 export type SpawnerMessage = z.infer<typeof spawnerMessageSchema>;
+export type GitCredentialAsk = Extract<
+  SpawnerMessage,
+  { type: "git.credential.ask" }
+>;
 export type SpawnerErrorCode = z.infer<typeof spawnerErrorCodeSchema>;
 export type SpawnerResult<T extends SpawnerRequest["type"]> = z.infer<
   (typeof spawnerResultSchemas)[T]
 >;
-
-/** An agent's right to the computers, as its page shows it. */
-export const computerStatusSchema = z.object({
-  /** False when no spawner is configured on this instance. */
-  available: z.boolean(),
-  enabled: z.boolean(),
-  access: z.enum(["full", "ask"]),
-  /** The computer whose screen is the agent's: only one it may use. */
-  computerId: z.string().nullable(),
-  /** Every computer of its workspace, and whether it may use it. */
-  computers: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string().nullable(),
-      number: z.number().int().positive(),
-      allowed: z.boolean(),
-    }),
-  ),
-  state: computerStateSchema,
-  /** A human holds that computer: the agent's actions wait. */
-  takenOver: z.boolean(),
-  /** The agent uses it right now. */
-  using: z.boolean(),
-  /** The agent waits in line for a computer. */
-  waiting: z.boolean(),
-});
-
-/** Power zone: only a human changes it, from the agent's page. */
-export const computerSettingsSchema = z.strictObject({
-  enabled: z.boolean(),
-  access: z.enum(["full", "ask"]),
-});
-
-/** Power zone: whether one agent may use one computer. */
-export const computerRightSchema = z.strictObject({ allowed: z.boolean() });
-
-export const computerControlSchema = z.strictObject({
-  action: z.enum(["start", "stop", "reset", "take", "give"]),
-});
-
-/** One computer of the workspace, shared by its agents. */
-export const workspaceComputerSchema = z.object({
-  id: z.string(),
-  /** Null: the screen names it « Computer <number> ». */
-  name: z.string().nullable(),
-  number: z.number().int().positive(),
-  state: computerStateSchema,
-  /** The agent (its agent id) using it now. */
-  holderAgentId: z.string().nullable(),
-  takenOver: z.boolean(),
-  lastUsedAt: z.number(),
-  /** The agents (agent ids) a human allowed to use it. */
-  agentIds: z.array(z.string()),
-});
-
-export const computerListSchema = z.object({
-  available: z.boolean(),
-  computers: z.array(workspaceComputerSchema),
-  /** Agents (agent ids) waiting for a computer, first in line first. */
-  waiting: z.array(z.string()),
-});
-
-export const computerNameSchema = z.strictObject({
-  name: z.string().trim().min(1).max(60).nullable(),
-});
-
-export type WorkspaceComputer = z.infer<typeof workspaceComputerSchema>;
-export type ComputerList = z.infer<typeof computerListSchema>;
-export type ComputerStatus = z.infer<typeof computerStatusSchema>;
-export type ComputerSettings = z.infer<typeof computerSettingsSchema>;
-export type ComputerControlInput = z.infer<typeof computerControlSchema>;

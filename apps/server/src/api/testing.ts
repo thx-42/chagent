@@ -19,6 +19,7 @@ import { createTestDatabase } from "../db/testing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
+import type { GitAccess } from "../projects/git-access.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import { loadVapid } from "../push/vapid.ts";
@@ -106,6 +107,11 @@ type AppOptions = {
   mcpComputers?: McpAccessDeps["computers"];
   /** Answers Google's token endpoint. */
   googleFetch?: typeof fetch;
+  /** Git credentials asked by containers, built on the server's database and vault. */
+  gitAccess?: (deps: {
+    db: Database;
+    vault: ReturnType<typeof createVault>;
+  }) => GitAccess;
   /** Routes outside the session check, such as a WebSocket. */
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };
@@ -121,6 +127,7 @@ export async function createSignedInApp({
   codexCommand,
   mcpComputers,
   googleFetch,
+  gitAccess,
   mount,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
@@ -163,6 +170,7 @@ export async function createSignedInApp({
       workflows,
       mcp,
       links,
+      gitAccess: gitAccess?.({ db, vault }),
       machineInstall,
       claude,
       codex,

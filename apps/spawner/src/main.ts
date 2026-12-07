@@ -4,6 +4,11 @@ import { pino } from "pino";
 import { z } from "zod";
 import { connect, type Log } from "./connection.ts";
 import { createDockerDriver } from "./docker-driver.ts";
+import {
+  createGitBridges,
+  dockerRelay,
+  runningProjects,
+} from "./git-bridge.ts";
 
 const envSchema = z.object({
   CHAGENT_SPAWNER_URL: z.url({ protocol: /^wss?$/ }),
@@ -41,12 +46,20 @@ if (!env.success) {
   process.exit(1);
 }
 const config = env.data;
-const driver = createDockerDriver(new Docker(), {
+const docker = new Docker();
+const driver = createDockerDriver(docker, {
   image: config.CHAGENT_COMPUTER_IMAGE,
   network: config.CHAGENT_COMPUTER_NETWORK,
   memoryBytes: config.CHAGENT_COMPUTER_MEMORY_MB * 1024 * 1024,
   nanoCpus: Math.round(config.CHAGENT_COMPUTER_CPUS * 1e9),
 });
+const git = createGitBridges({ open: dockerRelay(docker), log });
+// Projects left running by a previous spawner get their Git relay back.
+try {
+  for (const projectId of await runningProjects(docker)) git.start(projectId);
+} catch (error) {
+  log("Docker does not list the running projects: no Git relay yet.", error);
+}
 const stopping = new AbortController();
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.on(signal, () => stopping.abort());
@@ -55,6 +68,7 @@ connect({
   url: config.CHAGENT_SPAWNER_URL,
   token: await waitForToken(config.CHAGENT_SPAWNER_TOKEN_FILE),
   driver,
+  git,
   log,
   signal: stopping.signal,
 });

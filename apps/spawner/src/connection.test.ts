@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { connect } from "./connection.ts";
 import type { DockerDriver } from "./docker-driver.ts";
+import { createGitBridges } from "./git-bridge.ts";
 
 const stops: (() => void)[] = [];
 
@@ -33,6 +34,10 @@ function startSpawner(port: number, patienceMs?: number) {
     url: `ws://127.0.0.1:${port}`,
     token: "token",
     driver: { list: async () => [] } as unknown as DockerDriver,
+    git: createGitBridges({
+      open: () => Promise.reject(new Error("no Docker in this test")),
+      log: () => undefined,
+    }),
     log: (message, detail) => lines.push({ message, detail }),
     signal: stopping.signal,
     ...(patienceMs === undefined ? {} : { patienceMs }),

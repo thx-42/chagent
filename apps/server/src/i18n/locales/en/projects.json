@@ -16,6 +16,9 @@
     "gitNoRepository": "This project is not a Git repository: initialize it from the terminal with git init.",
     "gitNothingToCommit": "Nothing is staged: stage the files to commit first.",
     "gitFailed": "Git refused the operation: {{detail}}",
-    "diffStart": "Invalid position in the diff: reload the file."
+    "diffStart": "Invalid position in the diff: reload the file.",
+    "gitNoRemote": "This repository has no remote: add one from the terminal with git remote add origin <url>.",
+    "gitNoCredential": "This project has no Git key: add one in the project's settings, then run the command again.",
+    "gitAskGone": "This access request has expired: run the Git command again."
   }
 }

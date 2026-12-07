@@ -16,12 +16,13 @@ export async function runGit(
   link: Link,
   projectId: string,
   command: string,
+  timeoutMs = GIT_TIMEOUT_MS,
 ): Promise<GitResult> {
   const result = await link.request({
     type: "project.exec",
     projectId,
     command,
-    timeoutMs: GIT_TIMEOUT_MS,
+    timeoutMs,
   });
   if (/not a git repository/i.test(result.stderr)) {
     throw new AppError("GIT_NO_REPOSITORY", "projects:errors.gitNoRepository");
@@ -46,8 +47,9 @@ export async function runGitOrFail(
   link: Link,
   projectId: string,
   command: string,
+  timeoutMs = GIT_TIMEOUT_MS,
 ): Promise<GitResult> {
-  const result = await runGit(link, projectId, command);
+  const result = await runGit(link, projectId, command, timeoutMs);
   if (result.exitCode !== 0) throw gitFailed(result);
   return result;
 }

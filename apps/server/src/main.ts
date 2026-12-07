@@ -36,6 +36,7 @@ import {
 import { createScheduler } from "./proactive/scheduler.ts";
 import { createSensorWatch } from "./proactive/sensor-watch.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
+import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { watchIdleProjects } from "./projects/project-life.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
@@ -78,6 +79,8 @@ try {
   const auth = createAuth({ db, origin, secret, registration: setup.gate });
   const vapid = await loadVapid(dataDir, origin);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
+  // Set right after the spawner starts, before any spawner can connect.
+  let gitAccess: GitAccess | undefined;
   const spawner =
     env.spawnerTokenFile === undefined
       ? undefined
@@ -87,7 +90,10 @@ try {
           tokenFile: env.spawnerTokenFile,
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
+          onGitAsk: (machineId, ask) => gitAccess?.ask(machineId, ask),
         });
+  gitAccess =
+    spawner && createGitAccess({ db, vault, links: spawner.links, logger });
   // Each installed SSH machine keeps a reverse tunnel to this server's HTTP port.
   const tunnels =
     spawner === undefined
@@ -220,6 +226,7 @@ try {
           mcp,
           computers: spawner?.computers,
           links: spawner?.links,
+          gitAccess,
           machineInstall,
           codex,
           vapid,

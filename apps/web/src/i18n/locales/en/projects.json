@@ -174,7 +174,23 @@
       "unstageFile": "Unstage",
       "position": "{{index}} of {{count}}",
       "previous": "Previous change",
-      "next": "Next change"
+      "next": "Next change",
+      "fetch": "Fetch",
+      "fetchBusy": "Fetching…",
+      "push": "Push",
+      "pushBusy": "Pushing…",
+      "pull": "Pull",
+      "pullBusy": "Pulling…",
+      "moreActions": "More Git actions",
+      "access": {
+        "title": "Access to {{host}}",
+        "refuse": "Refuse",
+        "allow": "Allow once",
+        "key": "Key: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "This project has no Git key: add one in the project’s settings, then run the command again.",
+        "settings": "Project settings"
+      }
     }
   },
   "archive": {
