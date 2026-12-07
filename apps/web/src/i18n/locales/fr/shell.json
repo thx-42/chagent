@@ -2,8 +2,11 @@
   "members": "Membres",
   "rail": {
     "workspaces": "Workspaces",
-    "messages": "Messages privés",
-    "newWorkspace": "Nouveau workspace"
+    "messages": "Messages privés"
+  },
+  "newWorkspace": {
+    "title": "Nouveau workspace",
+    "submit": "Créer"
   },
   "tabs": {
     "label": "Navigation principale",

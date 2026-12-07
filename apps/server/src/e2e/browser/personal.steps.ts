@@ -29,19 +29,14 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await button(page, "Faire sa connaissance").click();
   await sees(page, hello);
 
-  const other = await page.evaluate(async () => {
-    const response = await fetch("/api/workspaces", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: "Bureau",
-        icon: "B",
-        locale: "fr",
-        timezone: "Europe/Paris",
-      }),
-    });
-    return ((await response.json()) as { id: string }).id;
-  });
+  await page.goto(`${origin}/w/${home}`);
+  await button(page, "Nouveau workspace").click();
+  const dialog = page.getByRole("dialog", { name: "Nouveau workspace" });
+  await dialog.getByLabel("Nom du workspace").fill("Bureau");
+  await shot(page, "t9-new-workspace");
+  await dialog.getByRole("button", { name: "Créer" }).click();
+  await page.waitForURL(/\/welcome\/[^/]+\/providers/);
+  const other = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${origin}/w/${other}`);
   // Its row in the member list: avatar, name, status and tag.
   await page

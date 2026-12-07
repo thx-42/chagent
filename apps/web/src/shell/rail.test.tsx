@@ -31,5 +31,9 @@ test("shows the workspaces and marks only the active one", async () => {
   expect(html).toContain('href="/w/maison"');
   expect(html).toContain('aria-label="Messages privés"');
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  // The "+" comes after the last workspace.
+  expect(html.indexOf('aria-label="Nouveau workspace"')).toBeGreaterThan(
+    html.indexOf('aria-label="Boulot"'),
+  );
   expect(html).toMatch(/aria-label="Boulot"[^>]*aria-current="page"/);
 });

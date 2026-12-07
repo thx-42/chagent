@@ -1,6 +1,7 @@
 import type { Sidebar, Workspace } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { AddWorkspace } from "./add-workspace.tsx";
 import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
@@ -20,29 +21,32 @@ export function RoomsView({
   const { t } = useTranslation("rooms");
   return (
     <div className="flex flex-1 flex-col gap-4 p-4">
-      <label
-        htmlFor="workspace-picker"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
-        {t("workspacePicker.label")}
-        <select
-          id="workspace-picker"
-          value={workspaceId}
-          onChange={(event) =>
-            navigate({
-              to: "/w/$workspaceId",
-              params: { workspaceId: event.target.value },
-            })
-          }
-          className={selectClass}
+      <div className="flex items-end gap-2">
+        <label
+          htmlFor="workspace-picker"
+          className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-semibold"
         >
-          {workspaces.map((workspace) => (
-            <option key={workspace.id} value={workspace.id}>
-              {workspace.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          {t("workspacePicker.label")}
+          <select
+            id="workspace-picker"
+            value={workspaceId}
+            onChange={(event) =>
+              navigate({
+                to: "/w/$workspaceId",
+                params: { workspaceId: event.target.value },
+              })
+            }
+            className={selectClass}
+          >
+            {workspaces.map((workspace) => (
+              <option key={workspace.id} value={workspace.id}>
+                {workspace.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <AddWorkspace className="grid size-[var(--touch)] flex-none place-items-center rounded-md border border-dashed border-muted text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" />
+      </div>
       <nav aria-label={t("navLabel")}>
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
