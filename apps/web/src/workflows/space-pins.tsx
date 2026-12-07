@@ -4,8 +4,7 @@ import { toggleSpace, useHiddenSpaces } from "./hidden-spaces.ts";
 import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
 
 /** A pixel pin, 12×12: filled when the space shows. */
-const pin = "M4 0h4v1h1v4h1v2H7v4H5V7H2V5h1V1h1z";
-const pinOutline = "M4 0h4v1h1v4h1v2H7v4H5V7H2V5h1V1h1z M5 1v4H4v1h4V5H7V1z";
+const pin = "M9 4h6l-1 5 3 3H7l3-3zM12 12v8";
 
 /** « ⋯ » beside « Spaces »: pin each space to the sidebar, or hide it. */
 export function SpacePins({ keys }: { keys: readonly SpaceKey[] }) {
@@ -45,12 +44,15 @@ export function SpacePins({ keys }: { keys: readonly SpaceKey[] }) {
                 <SpaceIcon space={key} />
                 <span className="flex-1">{t(`spaces.${key}`)}</span>
                 <svg
-                  viewBox="0 0 12 12"
+                  viewBox="0 0 24 24"
                   aria-hidden="true"
-                  shapeRendering="crispEdges"
-                  className={`size-3.5 flex-none fill-current ${shown ? "text-accent" : "text-muted"}`}
+                  fill={shown ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth={1.7}
+                  strokeLinejoin="round"
+                  className={`size-3.5 flex-none ${shown ? "text-accent" : "text-ink-3"}`}
                 >
-                  <path fillRule="evenodd" d={shown ? pin : pinOutline} />
+                  <path d={pin} />
                 </svg>
                 <span className="sr-only">
                   {shown ? t("spaces.pinned") : t("spaces.hidden")}

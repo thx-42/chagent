@@ -25,10 +25,10 @@ function TabItem({
   return (
     <div
       className={cn(
-        "group relative flex min-h-9 w-64 flex-none items-center rounded-t-sm border border-b-0 text-sm",
+        "group relative flex h-8 w-56 flex-none items-center rounded-sm text-[13px]",
         active
-          ? "-mb-px border-line bg-surface pb-px text-ink shadow-[inset_0_2px_0_var(--accent)]"
-          : "border-transparent text-muted hover:bg-bg hover:text-ink",
+          ? "bg-hover text-ink"
+          : "text-ink-3 hover:bg-raised hover:text-ink-2",
       )}
     >
       {renaming ? (
@@ -55,9 +55,9 @@ function TabItem({
           className="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {face.graphic}
-          <span className="min-w-0 flex-1 truncate font-semibold">
+          <span className="min-w-0 flex-1 truncate font-medium">
             {tab.name !== undefined || face.context === undefined ? null : (
-              <small className="mr-1 text-xs font-normal">
+              <small className="mr-1 text-xs font-normal text-ink-3">
                 {face.context} ›
               </small>
             )}
@@ -79,7 +79,7 @@ function TabItem({
           title={t("tabStrip.close")}
           onClick={() => close(tab.id)}
           className={cn(
-            "mr-1 grid size-6 flex-none place-items-center rounded-sm hover:bg-sunken focus-visible:opacity-100",
+            "mr-1 grid size-6 flex-none place-items-center rounded-xs text-ink-3 hover:bg-line-2 hover:text-ink focus-visible:opacity-100",
             active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
           )}
         >
@@ -113,7 +113,7 @@ function TabNameInput({
         if (event.key === "Enter") onDone(event.currentTarget.value);
         if (event.key === "Escape") onDone();
       }}
-      className="mx-2 min-w-0 flex-1 rounded-sm border border-accent bg-sunken px-2 py-1"
+      className="input mx-1 h-7 min-w-0 flex-1 px-2"
     />
   );
 }
@@ -134,12 +134,12 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
     );
   };
   return (
-    <div className="hidden min-h-11 flex-none items-end gap-2 border-b border-line bg-sunken px-2 pt-1 md:flex">
+    <div className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 md:flex">
       <div
         role="tablist"
         aria-label={t("tabStrip.label")}
         onKeyDown={onKeyDown}
-        className="flex min-w-0 items-end gap-1 overflow-x-auto"
+        className="flex min-w-0 items-center gap-1 overflow-x-auto"
       >
         {state.tabs.map((tab) => (
           <TabItem
@@ -155,14 +155,14 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
         aria-label={t("tabStrip.new")}
         title={t("tabStrip.new")}
         onClick={duplicate}
-        className="mb-1 grid size-8 flex-none place-items-center rounded-sm border border-line bg-surface font-semibold hover:border-accent"
+        className="icon-btn flex-none"
       >
         +
       </button>
       <button
         type="button"
         onClick={onSearch}
-        className="mb-1 ml-auto flex min-w-72 flex-none items-center gap-2 rounded-sm border border-line bg-surface px-3 py-1.5 text-sm text-muted hover:border-accent"
+        className="ml-auto flex h-8 min-w-72 flex-none items-center gap-2 rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-3 hover:bg-hover"
       >
         <Glyph name="search" />
         {t("search.open")}

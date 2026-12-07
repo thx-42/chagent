@@ -1,13 +1,15 @@
 export function PlusIcon() {
   return (
     <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      fill="currentColor"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
       className="size-5"
       aria-hidden="true"
     >
-      <path d="M7 2h2v5h5v2H9v5H7V9H2V7h5V2Z" />
+      <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }
