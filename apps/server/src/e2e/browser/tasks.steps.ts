@@ -45,12 +45,12 @@ export async function managesACard(world: World): Promise<void> {
 /** The spaces of the sidebar: one hidden from « ⋯ », then pinned back. */
 export async function hidesASpace(world: World): Promise<void> {
   const { page } = world;
-  const talks = page.getByRole("link", { name: "Entre agents", exact: true });
+  const talks = page.getByRole("link", { name: "Équipe", exact: true });
   const pins = button(page, "Afficher ou masquer des espaces").first();
   await pins.click();
-  await page.getByRole("menuitemcheckbox", { name: /Entre agents/ }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Équipe/ }).click();
   await talks.waitFor({ state: "detached" });
-  await page.getByRole("menuitemcheckbox", { name: /Entre agents/ }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Équipe/ }).click();
   await page.keyboard.press("Escape");
   await talks.waitFor();
 }

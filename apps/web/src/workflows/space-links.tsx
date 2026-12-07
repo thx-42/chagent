@@ -14,7 +14,6 @@ export const spaces = [
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },
   { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
-  { key: "agentTalks", to: "/w/$workspaceId/agent-talks" },
   { key: "org", to: "/w/$workspaceId/org" },
 ] as const satisfies readonly { key: SpaceKey; to: string }[];
 
@@ -51,7 +50,9 @@ export function SpaceLinks({
               to={space.to}
               params={{ workspaceId }}
               aria-current={
-                pathname === space.to.replace("$workspaceId", workspaceId)
+                pathname === space.to.replace("$workspaceId", workspaceId) ||
+                (space.key === "org" &&
+                  pathname === `/w/${workspaceId}/agent-talks`)
                   ? "page"
                   : undefined
               }

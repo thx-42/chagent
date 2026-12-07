@@ -3,7 +3,7 @@
 export const wovenClass = "ws-tint";
 
 /** A group's title in a sidebar. */
-export const sideHeadingClass = "overline px-2.5";
+export const sideHeadingClass = "eyebrow px-2.5";
 
 /** A destination in a sidebar: a soft grey pill where one is. */
 export const sideLinkClass =

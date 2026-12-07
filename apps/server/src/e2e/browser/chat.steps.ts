@@ -147,7 +147,7 @@ export async function opensPrivateThreads(world: World): Promise<void> {
   await page.waitForURL(/\/t\//);
   // Private messages: no room, no member list, the agent's profile beside.
   await page.getByRole("complementary", { name: "Profil" }).waitFor();
-  await gone(page.getByRole("link", { name: "Organigramme", exact: true }));
+  await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");

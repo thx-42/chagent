@@ -59,6 +59,8 @@ export async function editsTheProfile(world: World): Promise<void> {
 
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
+  // From the profile, where one's cat is edited (D-143).
+  await page.getByRole("link", { name: "Profil", exact: true }).click();
   await page.getByRole("link", { name: "Mon chat", exact: true }).click();
   await button(page, "Couronne").click();
   await shot(page, "09-my-cat");
@@ -83,7 +85,7 @@ export async function revokesASession(
     const other = await watch(context, world.problems);
     await syncPasskeys(device, await addDevice(other));
     await signIn(world, other);
-    await world.page.reload();
+    await world.page.goto(`${world.server.origin}/settings?section=security`);
     const security = world.page.locator("#security");
     const close = security.getByRole("button", { name: "Fermer" });
     await close.first().waitFor();

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
 import { firstThread } from "./default-thread.ts";
+import { MemberStack } from "./member-stack.tsx";
 import { useSidebar } from "./queries.ts";
 import { RoomsView } from "./rooms-view.tsx";
 
@@ -27,7 +28,16 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   }, [threadId, navigate, router, workspaceId]);
 
   return (
-    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted">
+    <div className="relative flex flex-1 items-center justify-center p-6 text-center text-sm text-ink-3">
+      {/* Without a room, the members still open from here. */}
+      {sidebar.data === undefined ? null : (
+        <div className="absolute right-5 top-2.5">
+          <MemberStack
+            members={sidebar.data.members}
+            workspaceId={workspaceId}
+          />
+        </div>
+      )}
       {sidebar.data === undefined
         ? t("common:loading")
         : first === undefined

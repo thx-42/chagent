@@ -111,7 +111,7 @@
     font-weight: 500;
     color: var(--ink-2);
   }
-  .overline {
+  .eyebrow {
     font-size: 12px;
     font-weight: 500;
     color: var(--ink-3);
@@ -642,10 +642,10 @@
   }
   .ws-tint::after {
     right: auto;
-    width: 400px;
+    width: 160px;
     background: var(--ws);
-    opacity: 0.25;
-    -webkit-mask: var(--m-right-400) repeat-y 0 0;
-    mask: var(--m-right-400) repeat-y 0 0;
+    opacity: 0.22;
+    -webkit-mask: var(--m-right-160) repeat-y 0 0;
+    mask: var(--m-right-160) repeat-y 0 0;
   }
 }

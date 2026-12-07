@@ -75,7 +75,7 @@ function MemberSection({
   if (section.members.length === 0) return null;
   return (
     <section className="mt-3 first:mt-0">
-      <h3 className="overline flex items-center gap-1.5 px-2.5">
+      <h3 className="eyebrow flex items-center gap-1.5 px-2.5">
         {section.color ? (
           <span
             aria-hidden

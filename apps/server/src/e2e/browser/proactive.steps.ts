@@ -149,7 +149,8 @@ export async function launchesTheWorkflow(world: World): Promise<void> {
 export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Organigramme", exact: true }).click();
+  // The Team space opens on its org chart; « Entre agents » is its other tab.
+  await page.getByRole("link", { name: "Équipe", exact: true }).click();
   const chart = page.locator(".org-canvas");
   const pixel = chart.getByRole("button", { name: /^Pixel/ }).first();
   const loose = page.getByRole("region", { name: "Sans place" });
@@ -214,14 +215,14 @@ export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
   await page.goto(`${world.server.origin}/settings?section=sensors`);
   // The workspace's sensors come first, one's own space after them.
-  await page
-    .getByRole("combobox", { name: /^Type/ })
-    .first()
-    .selectOption("webhook");
+  const kind = page.getByRole("combobox", { name: /^Type/ }).first();
+  // The list of kinds arrives after the form: choose once it holds the webhook.
+  await kind.locator('option[value="webhook"]').waitFor({ state: "attached" });
   await page
     .getByLabel("Nom", { exact: true })
     .first()
     .fill("Formulaire du site");
+  await kind.selectOption("webhook");
   await button(page, "Ajouter").first().click();
   await sees(page, "À copier maintenant : le secret ne sera plus affiché.");
   await sees(page, "Formulaire du site");

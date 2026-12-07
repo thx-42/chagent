@@ -34,7 +34,7 @@ import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
-import { OrgPage } from "./org/org-page.tsx";
+import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
 import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
@@ -65,7 +65,11 @@ function AgentTalksRoute() {
   const { workspaceId } = useParams({ strict: false });
   const { thread } = agentTalksRoute.useSearch();
   if (workspaceId === undefined) return null;
-  return <AgentTalksPage workspaceId={workspaceId} thread={thread} />;
+  return (
+    <TeamFrame workspaceId={workspaceId}>
+      <AgentTalksPage workspaceId={workspaceId} thread={thread} />
+    </TeamFrame>
+  );
 }
 
 function LibraryRoute() {
@@ -180,7 +184,7 @@ const boardRoute = workspacePage(
 );
 const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
 const agendaRoute = workspacePage("/w/$workspaceId/agenda", AgendaPage);
-const orgRoute = workspacePage("/w/$workspaceId/org", OrgPage);
+const orgRoute = workspacePage("/w/$workspaceId/org", TeamOrgPage);
 
 const messagesRoute = createRoute({
   getParentRoute: () => appRoute,
