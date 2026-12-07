@@ -28,7 +28,7 @@ function Line({
       <button
         type="button"
         onClick={() => onSendDm(agent)}
-        className="flex w-full items-center gap-3 rounded-md border border-line bg-surface p-3 text-left hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="row w-full p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <WithStatus status={status}>
           <CatAvatar
@@ -41,7 +41,7 @@ function Line({
         </WithStatus>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate text-sm font-semibold">{agent.name}</span>
-          <span className="truncate text-xs text-muted">
+          <span className="t3 truncate text-xs">
             {status === undefined ? `@${agent.handle}` : label(status)}
           </span>
         </span>
@@ -77,7 +77,6 @@ export function ActivityPanel({
         <div className="flex flex-col items-center gap-2 p-4 text-center">
           <CatAvatar seed="asleep" kind="agent" size={72} />
           <p className="text-sm font-semibold">{t("activity.quiet")}</p>
-          <p className="text-xs text-muted">{t("activity.quietHint")}</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">

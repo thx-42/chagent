@@ -25,9 +25,7 @@
       "medium": "Medium",
       "high": "High",
       "xhigh": "Very high"
-    },
-    "autoHint": "Auto: light reasoning for a simple question or after an action, deeper for an analysis or a long request, never above the cap.",
-    "hint": "More effort: more thoughtful answers, but slower and more expensive. Some models ignore this setting."
+    }
   },
   "edit": {
     "saveFailed": "Saving failed. Try again in a moment.",
@@ -72,28 +70,22 @@
     "settings": "Settings",
     "agentFallback": "Agent",
     "profile": {
-      "label": "Profile",
-      "hint": "Name, role, description"
+      "label": "Profile"
     },
     "model": {
-      "label": "Model",
-      "hint": "Provider, model, effort"
+      "label": "Model"
     },
     "instructions": {
-      "label": "Instructions",
-      "hint": "Its .md file"
+      "label": "Instructions"
     },
     "appearance": {
-      "label": "Appearance",
-      "hint": "Its cat, full size"
+      "label": "Appearance"
     },
     "computer": {
-      "label": "Computer",
-      "hint": "Screen and permissions"
+      "label": "Computer"
     },
     "tools": {
-      "label": "Tools",
-      "hint": "MCP servers and permissions"
+      "label": "Tools"
     }
   },
   "model": {
@@ -116,7 +108,6 @@
   },
   "activity": {
     "title": "Right now",
-    "quiet": "All quiet",
-    "quietHint": "Agents at work and replies to read will show up here."
+    "quiet": "All quiet"
   }
 }

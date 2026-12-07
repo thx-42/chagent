@@ -26,7 +26,7 @@ function Choice({
   const named = [provider.preset, label].includes(provider.name);
   const title = named ? label : `${label} · ${provider.name}`;
   return (
-    <li className="flex flex-col gap-2 rounded-sm border border-line p-3 text-sm">
+    <li className="card flex flex-col gap-2 p-3 text-sm">
       <label className="flex items-center gap-2 font-semibold">
         <input
           type="checkbox"
@@ -43,7 +43,7 @@ function Choice({
           value={chosen.model}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          className="min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-ink"
+          className="input max-md:min-h-[var(--touch)]"
         >
           {[...new Set([chosen.model, ...list])].map((model) => (
             <option key={model} value={model}>
@@ -75,12 +75,10 @@ export function DelegatesSettings({ detail }: { detail: AgentDetail }) {
   const error = providers.error ?? save.error;
   return (
     <Card className="flex flex-col gap-3">
-      <h3 className="text-sm font-bold">{t("delegates.title")}</h3>
-      <p className="text-sm text-muted">
-        {t("delegates.help", { name: header.name })}
-      </p>
+      <h3 className="h2">{t("delegates.title")}</h3>
+      <p className="t3 text-sm">{t("delegates.help", { name: header.name })}</p>
       {header.computer === true ? null : (
-        <p className="text-sm text-muted">{t("delegates.needsComputer")}</p>
+        <p className="t3 text-sm">{t("delegates.needsComputer")}</p>
       )}
       {error ? (
         <p role="alert" className="text-sm text-danger">
@@ -88,7 +86,7 @@ export function DelegatesSettings({ detail }: { detail: AgentDetail }) {
         </p>
       ) : null}
       {providers.data?.length === 0 ? (
-        <p className="text-sm text-muted">{t("delegates.none")}</p>
+        <p className="t3 text-sm">{t("delegates.none")}</p>
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
         {providers.data?.map((provider) => (

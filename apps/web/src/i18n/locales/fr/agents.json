@@ -25,9 +25,7 @@
       "medium": "Moyen",
       "high": "Élevé",
       "xhigh": "Très élevé"
-    },
-    "autoHint": "Auto : réflexion légère pour une question simple ou après une action, plus poussée pour une analyse ou une longue demande, sans dépasser le plafond.",
-    "hint": "Plus d’effort : des réponses plus réfléchies, mais plus lentes et plus chères. Certains modèles ignorent ce réglage."
+    }
   },
   "edit": {
     "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
@@ -72,28 +70,22 @@
     "settings": "Paramètres",
     "agentFallback": "Agent",
     "profile": {
-      "label": "Profil",
-      "hint": "Nom, rôle, description"
+      "label": "Profil"
     },
     "model": {
-      "label": "Modèle",
-      "hint": "Fournisseur, modèle, effort"
+      "label": "Modèle"
     },
     "instructions": {
-      "label": "Instructions",
-      "hint": "Son fichier .md"
+      "label": "Instructions"
     },
     "appearance": {
-      "label": "Apparence",
-      "hint": "Son chat, en grand"
+      "label": "Apparence"
     },
     "computer": {
-      "label": "Ordinateur",
-      "hint": "Écran et permissions"
+      "label": "Ordinateur"
     },
     "tools": {
-      "label": "Outils",
-      "hint": "Serveurs MCP et permissions"
+      "label": "Outils"
     }
   },
   "model": {
@@ -116,7 +108,6 @@
   },
   "activity": {
     "title": "En ce moment",
-    "quiet": "Tout est calme",
-    "quietHint": "Les agents au travail et les réponses à lire apparaîtront ici."
+    "quiet": "Tout est calme"
   }
 }

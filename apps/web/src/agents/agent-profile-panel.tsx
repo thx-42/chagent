@@ -7,10 +7,9 @@ import { formatMemberSince } from "../lib/member-since.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
 
-const linkClass =
-  "inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-sunken";
+const linkClass = "btn no-underline";
 const fieldClass = "flex flex-col gap-0.5";
-const termClass = "text-xs font-semibold uppercase tracking-wide text-muted";
+const termClass = "eyebrow";
 
 function ProfileDetails({
   agent,
@@ -23,19 +22,21 @@ function ProfileDetails({
   return (
     <>
       <div className="flex flex-col items-center gap-2 text-center">
-        <CatAvatar
-          seed={agent.handle}
-          kind="agent"
-          appearance={agent.appearance}
-          size={96}
-        />
-        <h2 className="text-lg font-semibold">{agent.name}</h2>
+        <span className="av av-cat av-xl">
+          <CatAvatar
+            seed={agent.handle}
+            kind="agent"
+            appearance={agent.appearance}
+            size={64}
+          />
+        </span>
+        <h2 className="h2">{agent.name}</h2>
         {agent.title === "" ? null : (
-          <p className="text-sm font-medium text-accent">{agent.title}</p>
+          <p className="t2 text-[13px]">{agent.title}</p>
         )}
-        <p className="font-mono text-xs text-muted">@{agent.handle}</p>
+        <p className="t3 mono text-xs">@{agent.handle}</p>
       </div>
-      <p className="text-sm">
+      <p className="t2 text-sm">
         {agent.description === ""
           ? t("profilePanel.noDescription")
           : agent.description}
@@ -74,7 +75,11 @@ function PanelActions({
   const { t } = useTranslation("agents");
   return (
     <div className="flex flex-col gap-2">
-      <Button disabled={pending} onClick={() => onSendDm(agent)}>
+      <Button
+        variant="secondary"
+        disabled={pending}
+        onClick={() => onSendDm(agent)}
+      >
         {t("list.dm")}
       </Button>
       <Link
@@ -109,7 +114,7 @@ export function AgentProfilePanel({
       className="flex flex-col gap-4"
     >
       <ProfileBanner url={agent.bannerUrl ?? null} hue={agent.appearance.hue} />
-      <Button variant="ghost" className="self-end" onClick={onClose}>
+      <Button variant="ghost" size="sm" className="self-end" onClick={onClose}>
         {t("profilePanel.close")}
       </Button>
       <ProfileDetails agent={agent} workspaceName={workspaceName} />

@@ -3,23 +3,32 @@ import { Link } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
-import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { useStatusLabel } from "../presence/status-dot.tsx";
 import { Button } from "../ui/button.tsx";
 
 /** A band in the colour of the agent's own coat, dithered like the headers. */
 export function CoatBand({ hue }: { hue: number }) {
   return (
-    <div
-      aria-hidden="true"
-      className="h-16 flex-none"
-      style={{
-        background: `linear-gradient(135deg, oklch(0.62 0.14 ${hue}), oklch(0.42 0.1 ${hue + 50}))`,
-      }}
+    <ProfileBanner
+      url={null}
+      hue={hue}
+      className="h-24 flex-none rounded-none border-0"
     />
   );
 }
+
+const dotClasses: Record<MemberStatus, string> = {
+  online: "dot",
+  idle: "dot warn",
+  dnd: "dot err",
+  offline: "dot off",
+  working: "dot busy",
+  computing: "dot busy",
+  waiting: "dot warn",
+};
 
 export type CardProps = {
   agent: AgentSummary;
@@ -36,34 +45,35 @@ function Who({ agent, status, workspaceName }: CardProps) {
   const label = useStatusLabel();
   const fallback = agent.busy ? t("list.busy") : t("list.available");
   return (
-    <span className="flex min-w-0 flex-1 flex-col gap-1 px-4 pb-3">
-      <span className="-mt-8 self-start rounded-md border-4 border-surface bg-sunken p-1">
-        <WithStatus status={status}>
-          <CatAvatar
-            seed={agent.handle}
-            kind="agent"
-            appearance={agent.appearance}
-            size={56}
-          />
-        </WithStatus>
+    <span className="relative -mt-10 flex min-w-0 flex-1 flex-col gap-1 px-5 pb-4">
+      <span className="av av-cat av-xl shadow-[0_0_0_4px_var(--surface)]">
+        <CatAvatar
+          seed={agent.handle}
+          kind="agent"
+          appearance={agent.appearance}
+          size={56}
+        />
       </span>
-      <span className="truncate text-lg font-bold">{agent.name}</span>
-      <span className="truncate font-mono text-xs text-muted">
+      <span className="mt-2 truncate text-lg font-semibold">{agent.name}</span>
+      {agent.title === "" ? null : (
+        <span className="t3 truncate text-[13px]">{agent.title}</span>
+      )}
+      <span className="t3 flex items-center gap-1.5 truncate font-mono text-xs">
+        <span
+          aria-hidden="true"
+          data-status={status}
+          className={dotClasses[status ?? "offline"]}
+        />
         @{agent.handle} · {status === undefined ? fallback : label(status)}
       </span>
-      {agent.title === "" ? null : (
-        <span className="truncate text-sm font-medium text-accent">
-          {agent.title}
-        </span>
-      )}
-      <span className="line-clamp-2 min-h-10 text-sm text-muted">
+      <span className="t2 line-clamp-2 min-h-10 text-[13px]">
         {agent.description}
       </span>
-      <span className="flex items-center justify-between gap-2 text-xs text-muted">
-        <span className="truncate">
+      <span className="mt-2 flex flex-wrap items-center gap-1.5">
+        <span className={cn("chip", agent.personal && "accent")}>
           {agent.personal ? t("list.personal") : workspaceName}
         </span>
-        <ModelLabel model={agent.model} className="flex-none" />
+        <ModelLabel model={agent.model} className="chip" />
       </span>
     </span>
   );
@@ -81,8 +91,8 @@ export function AgentCard(props: CardProps) {
   return (
     <li
       className={cn(
-        "flex flex-col overflow-hidden rounded-md border bg-surface transition-transform duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:border-accent motion-reduce:transform-none",
-        selected ? "border-accent" : "border-line",
+        "card flex flex-col overflow-hidden transition-colors hover:border-line-2",
+        selected && "border-line-2 bg-hover",
       )}
     >
       <Link
@@ -90,14 +100,14 @@ export function AgentCard(props: CardProps) {
         params={{ agentId: agent.id }}
         onClick={selectOrFollow}
         aria-current={selected ? "true" : undefined}
-        className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        className="flex flex-1 flex-col no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         <CoatBand hue={agent.appearance.hue} />
         <Who {...props} />
       </Link>
       <div className="flex border-t border-line p-2">
         <Button
-          variant="secondary"
+          variant="ghost"
           className="flex-1"
           disabled={pending}
           onClick={() => onSendDm(agent)}

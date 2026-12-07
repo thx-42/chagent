@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useNewAgent } from "../birth/new-agent.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
@@ -11,7 +10,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { sideHeadingClass, wovenClass } from "../ui/woven.ts";
+import { sideHeadingClass } from "../ui/woven.ts";
 import { ActivityPanel } from "./activity-panel.tsx";
 import { AgentCard, type CardProps } from "./agent-card.tsx";
 import { AgentProfilePanel } from "./agent-profile-panel.tsx";
@@ -50,23 +49,17 @@ function AvailabilityFilters({
   const { t } = useTranslation("agents");
   return (
     // biome-ignore lint/a11y/useSemanticElements: these filter buttons are not a form fieldset.
-    <div
-      role="group"
-      aria-label={t("list.filterLabel")}
-      className="flex flex-wrap gap-1"
-    >
+    <div role="group" aria-label={t("list.filterLabel")} className="seg">
       {availabilityOptions.map((option) => (
-        <Button
+        <button
+          type="button"
           key={option.value}
-          variant={value === option.value ? "secondary" : "ghost"}
           aria-pressed={value === option.value}
+          className={value === option.value ? "on" : undefined}
           onClick={() => onChange(option.value)}
-          className={
-            value === option.value ? "border-accent bg-accent-soft" : ""
-          }
         >
           {t(option.label)}
-        </Button>
+        </button>
       ))}
     </div>
   );
@@ -109,7 +102,7 @@ type Results = {
 function AgentResults({ pending, failed, total, visible, card }: Results) {
   const { t } = useTranslation(["agents", "common"]);
   if (pending) {
-    return <p className="text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="t3 text-sm">{t("common:loading")}</p>;
   }
   if (failed) {
     return (
@@ -119,17 +112,17 @@ function AgentResults({ pending, failed, total, visible, card }: Results) {
     );
   }
   if (total === 0) {
-    return <p className="text-sm text-muted">{t("list.empty")}</p>;
+    return <p className="t3 text-sm">{t("list.empty")}</p>;
   }
   if (visible.length === 0) {
-    return <p className="text-sm text-muted">{t("list.noMatch")}</p>;
+    return <p className="t3 text-sm">{t("list.noMatch")}</p>;
   }
   return (
     <section className="flex flex-col gap-3">
       <h2 className={sideHeadingClass}>
         {t("list.count", { count: visible.length })}
       </h2>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-5">
         {visible.map((agent) => (
           <AgentCard key={agent.id} agent={agent} {...card(agent)} />
         ))}
@@ -138,19 +131,16 @@ function AgentResults({ pending, failed, total, visible, card }: Results) {
   );
 }
 
-/** The woven top of the home: how many are here, and how to add one. */
+/** The top of the home: how many are here, and how to add one. */
 function Banner({ online }: { online: number }) {
   const { t } = useTranslation("agents");
   const workspaces = useMe().data?.workspaces ?? [];
   return (
-    <header
-      className={`${wovenClass} flex flex-none flex-wrap items-center gap-4 border-b border-line px-6 py-5`}
-    >
-      <CatAvatar seed="chagent" kind="human" size={56} />
-      <div className="mr-auto">
-        <h1 className="text-2xl font-bold">{t("list.title")}</h1>
-        <p className="text-sm">{t("list.online", { count: online })}</p>
-      </div>
+    <header className="flex flex-none flex-wrap items-center gap-3 px-6 pt-7">
+      <h1 className="h1">{t("list.title")}</h1>
+      <p className="t3 mr-auto text-[13px]">
+        {t("list.online", { count: online })}
+      </p>
       <div className="flex flex-wrap gap-2">
         <NewAgentLinks workspaces={workspaces} />
       </div>
@@ -182,17 +172,17 @@ export function AgentsPage() {
       <div className="min-h-0 flex-1 overflow-auto md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:overflow-hidden">
         <div className="flex min-w-0 flex-col gap-4 p-4 md:overflow-auto md:p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <AvailabilityFilters
-              value={availability}
-              onChange={setAvailability}
-            />
             <Input
               type="search"
               value={query}
               placeholder={t("list.search")}
               aria-label={t("list.search")}
               onChange={(event) => setQuery(event.target.value)}
-              className="min-w-48 flex-1"
+              className="min-w-48 flex-1 md:max-w-60"
+            />
+            <AvailabilityFilters
+              value={availability}
+              onChange={setAvailability}
             />
           </div>
           {error === undefined ? null : (
@@ -215,7 +205,7 @@ export function AgentsPage() {
             })}
           />
         </div>
-        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-bg p-4 md:flex">
+        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 md:flex">
           {selected === undefined ? (
             <ActivityPanel
               agents={all}

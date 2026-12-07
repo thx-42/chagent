@@ -6,9 +6,7 @@ import { prettyModel } from "../models/model-name.ts";
 import { providerBrand } from "../models/provider-brand.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 
-const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
-const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const selectClass = "input max-md:min-h-[var(--touch)]";
 
 /** Readable names; the exact id when two would read the same. */
 function optionLabels(models: readonly string[]): [string, string][] {
@@ -57,11 +55,14 @@ export function ModelPicker({
   );
   return (
     <>
-      <label htmlFor="agent-provider" className={fieldClass}>
-        <span className="flex items-center gap-1">
+      <div className="field">
+        <label
+          htmlFor="agent-provider"
+          className="label flex items-center gap-1.5"
+        >
           {t("model.provider")}
           {brand === null ? null : <BrandLogo brand={brand} />}
-        </span>
+        </label>
         <select
           id="agent-provider"
           value={provider}
@@ -82,20 +83,23 @@ export function ModelPicker({
             </optgroup>
           )}
         </select>
-      </label>
+      </div>
       {providers.isError ? (
         <p role="alert" className="text-sm text-danger">
           {t("model.providersError")}
         </p>
       ) : null}
       {providers.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-muted">{t("model.noProvider")}</p>
+        <p className="t3 text-sm">{t("model.noProvider")}</p>
       ) : null}
-      <label htmlFor="agent-model" className={fieldClass}>
-        <span className="flex items-center gap-1">
+      <div className="field">
+        <label
+          htmlFor="agent-model"
+          className="label flex items-center gap-1.5"
+        >
           {t("model.model")}
           {model === "" ? null : <ModelIcon model={model} />}
-        </span>
+        </label>
         <select
           id="agent-model"
           value={model}
@@ -110,7 +114,7 @@ export function ModelPicker({
             </option>
           ))}
         </select>
-      </label>
+      </div>
       {models.isError ? (
         <p role="alert" className="text-sm text-danger">
           {t("model.modelsError")}

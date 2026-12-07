@@ -81,10 +81,14 @@ function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
       ? failureText(remove.error)
       : undefined;
   return (
-    <div className="flex flex-col gap-2">
-      <ProfileBanner url={agent?.bannerUrl ?? null} hue={hue} />
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="cursor-pointer text-sm font-semibold text-accent">
+    <div className="relative">
+      <ProfileBanner
+        url={agent?.bannerUrl ?? null}
+        hue={hue}
+        className="h-52 rounded-md border-0"
+      />
+      <div className="absolute right-4 top-4 flex flex-wrap items-center gap-2">
+        <label className="btn btn-sm cursor-pointer">
           {t("banner.choose")}
           <input
             type="file"
@@ -101,7 +105,7 @@ function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
         {agent?.bannerUrl == null ? null : (
           <Button
             variant="ghost"
-            size="md"
+            size="sm"
             disabled={busy}
             onClick={() => remove.mutate()}
           >
@@ -110,7 +114,7 @@ function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
         )}
       </div>
       {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -153,13 +157,17 @@ function AgentEditForm({
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 lg:p-10">
-      <AgentIdentity
-        detail={detail}
-        onSendDm={() => void sendDm()}
-        sending={sending}
-      />
-      <AgentBanner agentId={detail.id} hue={form.appearance.hue} />
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-7 p-4 lg:p-8">
+      <div className="flex flex-col">
+        <AgentBanner agentId={detail.id} hue={form.appearance.hue} />
+        <div className="-mt-14">
+          <AgentIdentity
+            detail={detail}
+            onSendDm={() => void sendDm()}
+            sending={sending}
+          />
+        </div>
+      </div>
       <AgentTabStrip agentId={detail.id} tab={tab} />
       {tab === "appearance" ? (
         <CatStudio
@@ -198,7 +206,7 @@ export function AgentEditPage({
 }) {
   const query = useAgent(agentId);
   if (query.isPending) {
-    return <p className="p-6 text-center text-sm text-muted">Chargement…</p>;
+    return <p className="t3 p-6 text-center text-sm">Chargement…</p>;
   }
   if (query.isError) {
     return (

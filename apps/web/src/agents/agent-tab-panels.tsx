@@ -9,8 +9,6 @@ import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
 
-const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
-
 type FieldsProps = {
   detail: AgentDetail;
   form: AgentForm;
@@ -21,7 +19,7 @@ function ProfilePanel({ form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id="agent-edit-name"
           label={t("profile.name")}
@@ -51,7 +49,7 @@ function ProfilePanel({ form, update }: FieldsProps) {
 function ModelPanel({ detail, form, update }: FieldsProps) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <ModelPicker
           workspaceId={detail.workspaceId}
           provider={form.provider}
@@ -71,17 +69,19 @@ function ModelPanel({ detail, form, update }: FieldsProps) {
 function InstructionsPanel({ form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
   return (
-    <label htmlFor="agent-edit-body" className={fieldClass}>
-      {t("instructions.label")}
+    <div className="field">
+      <label htmlFor="agent-edit-body" className="label">
+        {t("instructions.label")}
+      </label>
       <textarea
         id="agent-edit-body"
         value={form.body}
         onChange={(event) => update({ body: event.target.value })}
         maxLength={20000}
         rows={22}
-        className="w-full rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="textarea mono text-sm"
       />
-    </label>
+    </div>
   );
 }
 
@@ -90,7 +90,7 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
   const { tab, detail } = props;
   if (tab === "tools") {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <AgentTools workspaceId={detail.workspaceId} agentId={detail.id} />
         <DelegatesSettings detail={detail} />
       </div>
@@ -105,7 +105,7 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
     );
   }
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {tab === "profile" ? <ProfilePanel {...props} /> : null}
       {tab === "model" ? <ModelPanel {...props} /> : null}
       {tab === "instructions" ? <InstructionsPanel {...props} /> : null}

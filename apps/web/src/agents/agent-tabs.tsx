@@ -41,17 +41,12 @@ function TabLink({
       search={{ tab }}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "rounded-sm px-3 text-sm",
-        compact ? "py-2 font-semibold" : "flex flex-col py-2",
-        active
-          ? "bg-accent-soft text-ink"
-          : "text-muted hover:bg-sunken hover:text-ink",
+        "nav-item no-underline",
+        compact && "shrink-0",
+        active && "on",
       )}
     >
-      <span className="font-semibold">{t(`tabs.${tab}.label`)}</span>
-      {compact ? null : (
-        <span className="text-xs text-muted">{t(`tabs.${tab}.hint`)}</span>
-      )}
+      {t(`tabs.${tab}.label`)}
     </Link>
   );
 }
@@ -67,7 +62,10 @@ export function AgentSettingsSidebar({
   const { t } = useTranslation("agents");
   const header = useAgent(agentId).data?.file.header;
   return (
-    <nav aria-label={t("tabs.settingsLabel")} className="flex flex-col bg-bg">
+    <nav
+      aria-label={t("tabs.settingsLabel")}
+      className="flex flex-col bg-panel"
+    >
       <header className="flex items-center gap-2 border-b border-line p-4">
         {header === undefined ? null : (
           <CatAvatar
@@ -78,10 +76,10 @@ export function AgentSettingsSidebar({
           />
         )}
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-bold">
+          <h2 className="h2 truncate">
             {header?.name ?? t("tabs.agentFallback")}
           </h2>
-          <p className="text-xs text-muted">{t("tabs.settings")}</p>
+          <p className="eyebrow">{t("tabs.settings")}</p>
         </div>
       </header>
       <div className="flex flex-col gap-1 p-2">
