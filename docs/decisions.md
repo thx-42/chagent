@@ -1919,3 +1919,10 @@ d'AGENTS.md (« seul le spawner parle à Docker »), l'image, le service et les 
 le renommer n'apporte rien à l'usage. Sur une machine SSH, le programme installé s'appelle
 toujours `chagent-node` (dossier `~/.chagent-node`, service systemd) : c'est le même spawner,
 démarré là-bas. Le protocole gagne `machine.describe` et `machine.usage`.
+
+## D-151 · L'administrateur de l'instance est le premier compte (2026-12-07, tranche 14a)
+
+Les paramètres « Instance » (D-143) et la liste des machines demandent un administrateur, qui
+n'existait pas. C'est le **premier compte créé** à l'installation (le plus ancien `user`, puis
+l'id pour départager). Pas de rôle stocké ni de transfert pour l'instant : un seul humain
+installe chagent, et il en est l'administrateur. Un transfert viendra avec plusieurs humains.
