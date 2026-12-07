@@ -128,8 +128,12 @@ function begin(where: Ready, raw: unknown): Answer {
     kind: input.kind,
     plan: input.plan,
   };
+  const guide = translate(where.locale, "artifacts:model.guide");
   return {
-    text: translate(where.locale, "artifacts:model.guide"),
+    text:
+      input.kind === "design"
+        ? `${guide}\n\n${translate(where.locale, "artifacts:model.designGuide")}`
+        : guide,
     failed: false,
     display: JSON.stringify(shown),
   };

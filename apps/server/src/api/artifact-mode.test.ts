@@ -78,10 +78,27 @@ test("Moka announces creation mode, then creates, even in a later turn", async (
   ]);
   // The rules of a good page come back with creation mode.
   expect(prompts).toContain("Tu es en mode création d'artefact");
+  expect(prompts).not.toContain("Tu fais un design");
   expect(await messages()).toContain("Je te fais un tableau.");
   // A later turn of the same conversation creates without announcing again.
   await say([create, { text: "Voilà." }]);
   expect((await made()).map((artifact) => artifact.title)).toEqual(["Visas"]);
+});
+
+test("a design also gets the design guide: tokens, tweaks, variants", async () => {
+  const { say } = await inDm();
+  const prompts = await say([
+    {
+      text: "Je te dessine ça.",
+      tool: {
+        name: "begin_artifact",
+        input: { title: "Kumo", kind: "design", plan: "Deux plans." },
+      },
+    },
+    { text: "Je m'y mets." },
+  ]);
+  expect(prompts).toContain("Tu fais un design");
+  expect(prompts).toContain("tokens.css");
 });
 
 test("what broke in a human's browser goes to Moka to fix", async () => {
