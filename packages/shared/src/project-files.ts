@@ -42,6 +42,23 @@ export const savedProjectFileSchema = z.object({
   outcome: z.enum(["saved", "merged", "conflict"]),
 });
 
+/** One line of a search result; columns and lines count from 1. */
+export const projectSearchMatchSchema = z.object({
+  path: projectPathSchema,
+  line: z.number().int().min(1),
+  column: z.number().int().min(1),
+  text: z.string().max(300),
+});
+
+/** What a search in the project's files gives back. */
+export const projectSearchSchema = z.object({
+  matches: z.array(projectSearchMatchSchema),
+  /** More matches than the list holds: narrow the pattern. */
+  truncated: z.boolean(),
+});
+
+export type ProjectSearchMatch = z.infer<typeof projectSearchMatchSchema>;
+export type ProjectSearch = z.infer<typeof projectSearchSchema>;
 export type ProjectTree = z.infer<typeof projectTreeSchema>;
 export type ProjectFile = z.infer<typeof projectFileSchema>;
 export type SaveProjectFile = z.infer<typeof saveProjectFileSchema>;

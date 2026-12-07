@@ -29,7 +29,7 @@ function httpsUrlOf(raw: string): string {
 }
 
 /** Single-quotes a value for the shell; a quote inside closes, escapes and reopens. */
-function shellQuote(value: string): string {
+export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
 

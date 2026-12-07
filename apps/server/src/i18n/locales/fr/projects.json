@@ -11,6 +11,7 @@
     "confirm": "Tape le nom du projet pour confirmer la suppression.",
     "notRunning": "Allume le projet pour voir et modifier ses fichiers.",
     "invalidPath": "Chemin de fichier invalide : il doit rester dans le projet.",
-    "treeFailed": "La liste des fichiers du projet n’a pas pu être lue : {{detail}}"
+    "treeFailed": "La liste des fichiers du projet n’a pas pu être lue : {{detail}}",
+    "searchFailed": "La recherche n’a pas abouti : vérifie le motif."
   }
 }

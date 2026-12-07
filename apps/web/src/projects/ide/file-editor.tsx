@@ -1,7 +1,10 @@
 import { Editor } from "@monaco-editor/react";
+import type { editor } from "monaco-editor";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../../settings/errors.ts";
 import { useProjectFile } from "../ide-queries.ts";
+import type { Reveal } from "./ide-page.tsx";
 import { languageOf } from "./language.ts";
 import { setupMonaco } from "./monaco-setup.ts";
 import { editorFont, themeName } from "./monaco-theme.ts";
@@ -16,8 +19,19 @@ function Loaded(props: {
   content: string;
   version: string;
   truncated: boolean;
+  reveal: Reveal | null;
   onDirty: (dirty: boolean) => void;
 }) {
+  const [instance, setInstance] = useState<editor.IStandaloneCodeEditor | null>(
+    null,
+  );
+  const { reveal } = props;
+  useEffect(() => {
+    if (instance === null || reveal === null) return;
+    instance.revealLineInCenter(reveal.line);
+    instance.setPosition({ lineNumber: reveal.line, column: reveal.column });
+    instance.focus();
+  }, [instance, reveal]);
   const { t } = useTranslation("projects");
   const { editorRef, state, onChange } = useAutosave({
     workspaceId: props.workspaceId,
@@ -47,6 +61,7 @@ function Loaded(props: {
           onChange={onChange}
           onMount={(instance) => {
             editorRef.current = instance;
+            setInstance(instance);
           }}
           options={{
             ...editorFont,
@@ -69,6 +84,7 @@ export function FileEditor(props: {
   workspaceId: string;
   projectId: string;
   path: string;
+  reveal: Reveal | null;
   onDirty: (dirty: boolean) => void;
 }) {
   const file = useProjectFile(props.workspaceId, props.projectId, props.path);

@@ -100,7 +100,17 @@
     "close": "Close {{name}}",
     "stopped": "The project is off.",
     "conflict": "Conflict with another change",
-    "saveFailed": "Could not save: {{reason}}"
+    "saveFailed": "Could not save: {{reason}}",
+    "search": {
+      "placeholder": "Search",
+      "case": "Match case",
+      "regex": "Regular expression",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "files": "{{count}} files",
+      "none": "No results.",
+      "truncated": "Incomplete results: narrow the pattern."
+    }
   },
   "archive": {
     "title": "Archive {{name}}",

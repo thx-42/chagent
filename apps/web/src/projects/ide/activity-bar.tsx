@@ -2,9 +2,11 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Icon, paths } from "./icons.tsx";
 
+export type IdeView = "files" | "search";
+
 const items = [
   { id: "files", path: paths.files, active: true },
-  { id: "search", path: paths.search, active: false },
+  { id: "search", path: paths.search, active: true },
   { id: "git", path: paths.branch, active: false },
   { id: "agents", path: paths.agents, active: false },
 ] as const;
@@ -13,7 +15,9 @@ function ActivityButton(props: {
   label: string;
   path: string;
   active: boolean;
+  current?: boolean | undefined;
   soon: string;
+  onClick?: (() => void) | undefined;
 }) {
   return (
     <button
@@ -21,12 +25,16 @@ function ActivityButton(props: {
       aria-label={props.label}
       title={props.active ? props.label : props.soon}
       disabled={!props.active}
+      aria-pressed={props.active ? props.current === true : undefined}
+      onClick={props.onClick}
       className={cn(
         "relative flex size-11 items-center justify-center",
-        props.active ? "text-ink" : "text-ink-3 opacity-60",
+        props.current === true && "text-ink",
+        props.current === false && "text-ink-2",
+        !props.active && "text-ink-3 opacity-60",
       )}
     >
-      {props.active ? (
+      {props.current === true ? (
         <span className="absolute top-2 bottom-2 left-0 w-0.5 rounded-xs bg-accent" />
       ) : null}
       <Icon d={props.path} size={20} />
@@ -34,8 +42,11 @@ function ActivityButton(props: {
   );
 }
 
-/** The 44 px strip of views. Only the files exist so far. */
-export function ActivityBar() {
+/** The 44 px strip of views. Files and search exist so far. */
+export function ActivityBar(props: {
+  view: IdeView;
+  onView: (view: IdeView) => void;
+}) {
   const { t } = useTranslation("projects");
   const soon = t("ide.soon");
   return (
@@ -49,6 +60,16 @@ export function ActivityBar() {
           label={t(`ide.views.${item.id}`)}
           path={item.path}
           active={item.active}
+          current={
+            item.id === "files" || item.id === "search"
+              ? item.id === props.view
+              : undefined
+          }
+          onClick={
+            item.id === "files" || item.id === "search"
+              ? () => props.onView(item.id)
+              : undefined
+          }
           soon={soon}
         />
       ))}

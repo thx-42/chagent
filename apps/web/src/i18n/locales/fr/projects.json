@@ -100,7 +100,17 @@
     "close": "Fermer {{name}}",
     "stopped": "Le projet est éteint.",
     "conflict": "Conflit avec une autre modification",
-    "saveFailed": "Enregistrement impossible : {{reason}}"
+    "saveFailed": "Enregistrement impossible : {{reason}}",
+    "search": {
+      "placeholder": "Rechercher",
+      "case": "Respecter la casse",
+      "regex": "Expression régulière",
+      "results_one": "{{count}} résultat",
+      "results_other": "{{count}} résultats",
+      "files": "{{count}} fichiers",
+      "none": "Aucun résultat.",
+      "truncated": "Résultats incomplets : précise le motif."
+    }
   },
   "archive": {
     "title": "Archiver {{name}}",

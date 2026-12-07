@@ -7,12 +7,13 @@ import { Button } from "../../ui/button.tsx";
 import { useProjectTree } from "../ide-queries.ts";
 import { machineName } from "../machine-name.ts";
 import { useMachines, useProjects, useStartProject } from "../queries.ts";
-import { ActivityBar } from "./activity-bar.tsx";
+import { ActivityBar, type IdeView } from "./activity-bar.tsx";
 import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
 import { languageOf } from "./language.ts";
 import { ProjectBar } from "./project-bar.tsx";
+import { SearchPanel } from "./search-panel.tsx";
 import { StatusBar } from "./status-bar.tsx";
 
 function Stopped({ workspaceId, projectId }: Ids) {
@@ -34,21 +35,16 @@ function Stopped({ workspaceId, projectId }: Ids) {
 
 type Ids = { workspaceId: string; projectId: string };
 
-/** The files, the tabs and the editor of a running project. */
-function Workbench({
-  workspaceId,
-  projectId,
-  title,
-  active,
-  onActive,
-}: Ids & {
-  title: string;
-  active: string | null;
-  onActive: (path: string | null) => void;
-}) {
-  const queryClient = useQueryClient();
-  const tree = useProjectTree(workspaceId, projectId, true);
-  const [open, setOpen] = useState<string[]>([]);
+/** Where a search result sends the editor; `nonce` makes a repeated click count. */
+export type Reveal = {
+  path: string;
+  line: number;
+  column: number;
+  nonce: number;
+};
+
+/** The paths whose buffer holds changes not yet saved. */
+function useDirtyPaths() {
   const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set());
   const markDirty = useCallback((path: string, value: boolean) => {
     setDirty((old) => {
@@ -59,9 +55,35 @@ function Workbench({
       return next;
     });
   }, []);
+  return { dirty, markDirty };
+}
+
+/** The files, the tabs and the editor of a running project. */
+function Workbench({
+  workspaceId,
+  projectId,
+  title,
+  view,
+  active,
+  onActive,
+}: Ids & {
+  title: string;
+  view: IdeView;
+  active: string | null;
+  onActive: (path: string | null) => void;
+}) {
+  const queryClient = useQueryClient();
+  const tree = useProjectTree(workspaceId, projectId, true);
+  const [open, setOpen] = useState<string[]>([]);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const { dirty, markDirty } = useDirtyPaths();
   const openFile = (path: string) => {
     setOpen((old) => (old.includes(path) ? old : [...old, path]));
     onActive(path);
+  };
+  const openAt = (path: string, line: number, column: number) => {
+    openFile(path);
+    setReveal((old) => ({ path, line, column, nonce: (old?.nonce ?? 0) + 1 }));
   };
   const closeFile = (path: string) => {
     const rest = open.filter((entry) => entry !== path);
@@ -70,18 +92,26 @@ function Workbench({
   };
   return (
     <>
-      <FileTree
-        title={title}
-        files={tree.data?.files ?? []}
-        truncated={tree.data?.truncated ?? false}
-        active={active}
-        onOpen={openFile}
-        onRefresh={() =>
-          void queryClient.invalidateQueries({
-            queryKey: ["project-tree", workspaceId, projectId],
-          })
-        }
-      />
+      {view === "search" ? (
+        <SearchPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          onOpen={openAt}
+        />
+      ) : (
+        <FileTree
+          title={title}
+          files={tree.data?.files ?? []}
+          truncated={tree.data?.truncated ?? false}
+          active={active}
+          onOpen={openFile}
+          onRefresh={() =>
+            void queryClient.invalidateQueries({
+              queryKey: ["project-tree", workspaceId, projectId],
+            })
+          }
+        />
+      )}
       <main className="flex min-w-0 flex-1 flex-col bg-bg">
         <EditorTabs
           paths={open}
@@ -104,6 +134,7 @@ function Workbench({
               workspaceId={workspaceId}
               projectId={projectId}
               path={path}
+              reveal={reveal?.path === path ? reveal : null}
               onDirty={(value) => markDirty(path, value)}
             />
           </div>
@@ -119,6 +150,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const machines = useMachines().data ?? [];
   const me = useMe();
   const [active, setActive] = useState<string | null>(null);
+  const [view, setView] = useState<IdeView>("files");
   const { t } = useTranslation("projects");
   const project = projects.data?.projects.find(
     (entry) => entry.id === projectId,
@@ -141,12 +173,13 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         color={color}
       />
       <div className="flex min-h-0 flex-1">
-        <ActivityBar />
+        <ActivityBar view={view} onView={setView} />
         {project.state === "running" ? (
           <Workbench
             workspaceId={workspaceId}
             projectId={projectId}
             title={project.name}
+            view={view}
             active={active}
             onActive={setActive}
           />

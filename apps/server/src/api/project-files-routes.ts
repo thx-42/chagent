@@ -1,6 +1,7 @@
 import {
   projectFileSchema,
   projectPathSchema,
+  projectSearchSchema,
   projectTreeSchema,
   savedProjectFileSchema,
   saveProjectFileSchema,
@@ -17,6 +18,7 @@ import {
   saveProjectFile,
 } from "../projects/project-files.ts";
 import { touchProject } from "../projects/project-life.ts";
+import { searchProject } from "../projects/project-search.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -71,6 +73,21 @@ export function projectFileRoutes(
       requireRunning(db, projectId);
       const file = await readProjectFile(requireLink(spawner), projectId, path);
       return context.json(projectFileSchema.parse(file));
+    })
+    .get(`${base}/projects/:projectId/search`, async (context) => {
+      const projectId = projectIdOf(context);
+      const query = context.req.query("q") ?? "";
+      requireRunning(db, projectId);
+      const found = await searchProject(
+        requireLink(spawner),
+        projectId,
+        query,
+        {
+          caseSensitive: context.req.query("case") === "1",
+          regex: context.req.query("regex") === "1",
+        },
+      );
+      return context.json(projectSearchSchema.parse(found));
     })
     .put(
       `${base}/projects/:projectId/files/content`,

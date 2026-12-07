@@ -1,6 +1,7 @@
 import {
   type ProjectFile,
   projectFileSchema,
+  projectSearchSchema,
   projectTreeSchema,
   type SavedProjectFile,
   savedProjectFileSchema,
@@ -40,6 +41,28 @@ export function useProjectFile(
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
     refetchOnWindowFocus: false,
+  });
+}
+
+/** A search in the running project's files; nothing is asked for an empty query. */
+export function useProjectSearch(
+  workspaceId: string,
+  projectId: string,
+  query: string,
+  options: { caseSensitive: boolean; regex: boolean },
+) {
+  const flags = `case=${options.caseSensitive ? 1 : 0}&regex=${options.regex ? 1 : 0}`;
+  return useQuery({
+    queryKey: ["project-search", workspaceId, projectId, query, flags],
+    queryFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/search?q=${encodeURIComponent(query)}&${flags}`,
+        projectSearchSchema,
+      ),
+    enabled: query.length > 0,
+    staleTime: 0,
+    gcTime: 60_000,
+    retry: false,
   });
 }
 
