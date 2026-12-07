@@ -28,7 +28,7 @@
   },
   "enroll": {
     "title": "Activez l’A2F pour ouvrir le coffre",
-    "why": "Le coffre demande un code à chaque ouverture. Une seule fois : scannez un QR code avec une application d’authentification (Bitwarden Authenticator, Google Authenticator, 1Password…), gardez vos codes de secours ailleurs que dans chagent, puis saisissez le code affiché.",
+    "why": "Une seule fois : scannez le QR code avec une application d’authentification, puis saisissez le code. Gardez vos codes de secours hors de chagent.",
     "start": "Activer l’A2F",
     "failed": "L’A2F n’a pas pu être activée : reconnectez-vous, puis réessayez."
   },

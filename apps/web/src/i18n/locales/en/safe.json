@@ -28,7 +28,7 @@
   },
   "enroll": {
     "title": "Turn on 2FA to open the vault",
-    "why": "The vault asks for a code each time it opens. Once only: scan a QR code with an authenticator app (Bitwarden Authenticator, Google Authenticator, 1Password…), keep your backup codes outside chagent, then type the code shown.",
+    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside chagent.",
     "start": "Turn on 2FA",
     "failed": "2FA could not be turned on: sign in again, then retry."
   },

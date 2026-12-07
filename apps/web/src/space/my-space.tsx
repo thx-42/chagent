@@ -15,7 +15,6 @@ export function MySpace() {
         title={t("spaces.mine")}
         only={ownSpaces}
       />
-      <p className="px-2 text-xs text-muted">{t("spaces.mineNote")}</p>
     </div>
   );
 }
