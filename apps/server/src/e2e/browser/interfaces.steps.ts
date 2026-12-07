@@ -53,9 +53,12 @@ export async function showsAnInterface(world: World): Promise<void> {
   const drawn = thread.getByRole("img", { name: "un chat" });
   await drawn.waitFor();
   expect(
-    await drawn.evaluate(
-      (node) => (node as { naturalWidth?: number }).naturalWidth,
-    ),
+    // Read once decoded: before, the width is still 0.
+    await drawn.evaluate(async (node) => {
+      const image = node as { decode(): Promise<void>; naturalWidth: number };
+      await image.decode();
+      return image.naturalWidth;
+    }),
   ).toBe(40);
   await shot(page, "t3-08-a2ui");
   fake.queue({ chunks: ["C’est réservé pour Teo."] });
