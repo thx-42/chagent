@@ -80,6 +80,7 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       id: newId(),
       name: translate(locale, "agents:space.name"),
       icon: "★",
+      color: "#7b93ff",
       locale,
       timezone: first?.timezone ?? "UTC",
     };

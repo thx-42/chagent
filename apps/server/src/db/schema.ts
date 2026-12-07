@@ -45,6 +45,7 @@ export const workspace = sqliteTable("workspace", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   icon: text("icon").notNull(),
+  color: text("color").notNull().default("#7b93ff"),
   locale: text("locale").notNull(),
   timezone: text("timezone").notNull(),
   /** Set on a human's own space: theirs alone, listed with no workspace (D-118). */

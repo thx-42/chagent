@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar, Workspace } from "@chagent/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,18 +31,9 @@ function param(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-function railWorkspace(entry: {
-  id: string;
-  name: string;
-  icon: string;
-  color?: string;
-}) {
-  return {
-    id: entry.id,
-    name: entry.name,
-    icon: entry.icon,
-    ...(entry.color && { color: entry.color }),
-  };
+function railWorkspace(entry: Workspace) {
+  const { id, name, icon, color } = entry;
+  return { id, name, icon, color };
 }
 
 /** Rooms, an agent's settings, or the settings, by the page. */
@@ -204,11 +195,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
           threadId={where.threadId}
           workspaceId={workspaceId}
           workspaceName={workspace?.name ?? ""}
-          workspaceColor={
-            workspace && "color" in workspace
-              ? String(workspace.color)
-              : undefined
-          }
+          workspaceColor={workspace?.color}
           sidebar={sidebar.data}
         />
       }

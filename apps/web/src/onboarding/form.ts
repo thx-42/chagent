@@ -36,8 +36,15 @@ export function buildWorkspaceBody(input: {
   icon: string;
   locale: string;
   timezone: string;
+  color?: string;
 }): CreateWorkspace {
-  const parsed = createWorkspaceSchema.safeParse(input);
+  const parsed = createWorkspaceSchema.safeParse({
+    name: input.name,
+    icon: input.icon,
+    locale: input.locale,
+    timezone: input.timezone,
+    ...(input.color === undefined ? {} : { color: input.color }),
+  });
   if (!parsed.success) {
     throw new Error(i18n.t("onboarding:form.invalidWorkspace"));
   }
