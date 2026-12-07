@@ -10,6 +10,7 @@ import en_dms from "./locales/en/dms.json" with { type: "json" };
 import en_mcp from "./locales/en/mcp.json" with { type: "json" };
 import en_models from "./locales/en/models.json" with { type: "json" };
 import en_onboarding from "./locales/en/onboarding.json" with { type: "json" };
+import en_projects from "./locales/en/projects.json" with { type: "json" };
 import en_rooms from "./locales/en/rooms.json" with { type: "json" };
 import en_safe from "./locales/en/safe.json" with { type: "json" };
 import en_settings from "./locales/en/settings.json" with { type: "json" };
@@ -27,6 +28,7 @@ import fr_dms from "./locales/fr/dms.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_models from "./locales/fr/models.json" with { type: "json" };
 import fr_onboarding from "./locales/fr/onboarding.json" with { type: "json" };
+import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_rooms from "./locales/fr/rooms.json" with { type: "json" };
 import fr_safe from "./locales/fr/safe.json" with { type: "json" };
 import fr_settings from "./locales/fr/settings.json" with { type: "json" };
@@ -47,6 +49,7 @@ const fr = {
   mcp: fr_mcp,
   models: fr_models,
   onboarding: fr_onboarding,
+  projects: fr_projects,
   safe: fr_safe,
   settings: fr_settings,
   shell: fr_shell,
@@ -67,6 +70,7 @@ const en = {
   mcp: en_mcp,
   models: en_models,
   onboarding: en_onboarding,
+  projects: en_projects,
   safe: en_safe,
   settings: en_settings,
   shell: en_shell,

@@ -36,6 +36,7 @@ export type SearchSources = {
 /** Already translated texts; the module has no i18n. */
 export const searchSpaces = [
   "tasks",
+  "projects",
   "agenda",
   "library",
   "safe",
@@ -190,6 +191,7 @@ function agentEntries(
 
 export const spacePath: Record<SearchSpace, string> = {
   tasks: "tasks",
+  projects: "projects",
   agenda: "agenda",
   library: "library",
   safe: "safe",

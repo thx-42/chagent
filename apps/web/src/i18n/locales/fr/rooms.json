@@ -102,6 +102,7 @@
   },
   "navLabel": "Salons et fils",
   "spaces": {
+    "projects": "Projets",
     "tasks": "Tâches",
     "label": "Espaces",
     "workflows": "Workflows",

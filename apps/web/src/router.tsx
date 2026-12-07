@@ -15,7 +15,6 @@ import {
 } from "./agent-talks/agent-talks-page.tsx";
 import { AgentEditPage } from "./agents/agent-edit-page.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
-import { AgentsPage } from "./agents/agents-page.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
@@ -27,7 +26,6 @@ import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BirthPage } from "./birth/birth-page.tsx";
 import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
-import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { AgentPage } from "./onboarding/agent-page.tsx";
@@ -35,9 +33,11 @@ import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { ProvidersPage } from "./onboarding/providers-page.tsx";
 import { WorkspacePage } from "./onboarding/workspace-page.tsx";
 import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
+import { projectsRoute } from "./projects/routes.tsx";
 import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
+import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
 import {
   WorkflowsPage,
   workflowsSearchSchema,
@@ -186,18 +186,6 @@ const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
 const agendaRoute = workspacePage("/w/$workspaceId/agenda", AgendaPage);
 const orgRoute = workspacePage("/w/$workspaceId/org", TeamOrgPage);
 
-const messagesRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/messages",
-  component: MessagesPage,
-});
-
-const agentsRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/agents",
-  component: AgentsPage,
-});
-
 const agentDetailRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/agents/$agentId",
@@ -277,9 +265,10 @@ const routeTree = rootRoute.addChildren([
     boardRoute,
     libraryRoute,
     artifactsRoute(appRoute),
+    projectsRoute(appRoute),
     safeRoute,
-    messagesRoute,
-    agentsRoute,
+    messagesRoute(appRoute),
+    agentsListRoute(appRoute),
     agentDetailRoute,
     settingsRoute,
   ]),

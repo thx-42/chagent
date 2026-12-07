@@ -9,6 +9,7 @@ export type { SpaceKey } from "./space-icon.tsx";
 
 export const spaces = [
   { key: "tasks", to: "/w/$workspaceId/tasks" },
+  { key: "projects", to: "/w/$workspaceId/projects" },
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },

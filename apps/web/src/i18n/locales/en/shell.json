@@ -51,6 +51,7 @@
       "settings": "Settings"
     },
     "keywords": {
+      "projects": "repositories code environments",
       "tasks": "board kanban cards todo",
       "agenda": "calendar events",
       "library": "notes pages documents",

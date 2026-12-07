@@ -1,0 +1,85 @@
+import type { Machine } from "@chagent/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
+import { NewProjectDialog } from "./new-project-dialog.tsx";
+import { ProjectCard } from "./project-card.tsx";
+import {
+  filterProjects,
+  type ProjectFilter,
+  projectFilters,
+} from "./project-form.ts";
+import { useMachines, useProjects } from "./queries.ts";
+
+function machineName(
+  machines: readonly Machine[],
+  id: string,
+  local: string,
+): string {
+  const machine = machines.find((entry) => entry.id === id);
+  return machine === undefined || machine.kind === "local"
+    ? local
+    : machine.name;
+}
+
+export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("projects");
+  const projects = useProjects(workspaceId);
+  const machines = useMachines().data ?? [];
+  const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [creating, setCreating] = useState(false);
+  const shown = filterProjects(projects.data?.projects ?? [], filter);
+  return (
+    <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
+      <header className="flex items-center gap-4">
+        <h1 className="h1 mr-2">{t("title")}</h1>
+        <div className="seg">
+          {projectFilters.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={filter === name}
+              className={cn(filter === name && "on")}
+              onClick={() => setFilter(name)}
+            >
+              {t(`filters.${name}`)}
+            </button>
+          ))}
+        </div>
+        <span className="flex-1" />
+        <Button variant="accent" onClick={() => setCreating(true)}>
+          {t("new")}
+        </Button>
+      </header>
+      {projects.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(projects.error)}
+        </p>
+      ) : shown.length === 0 && !projects.isPending ? (
+        <p className="t3 text-sm">{t("empty")}</p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4">
+          {shown.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              machineName={machineName(
+                machines,
+                project.machineId,
+                t("machine.local"),
+              )}
+            />
+          ))}
+        </div>
+      )}
+      {creating ? (
+        <NewProjectDialog
+          workspaceId={workspaceId}
+          onClose={() => setCreating(false)}
+        />
+      ) : null}
+    </main>
+  );
+}

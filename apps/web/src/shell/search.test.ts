@@ -9,7 +9,6 @@ import {
 import { fold, highlightRanges, matchScore } from "./search-match.ts";
 
 const quiet = { muted: false, unread: 0, working: [] as string[] };
-
 const appearance = agentAppearanceSchema.parse({ hue: 40, pattern: "solid" });
 
 const agents: AgentSummary[] = [
@@ -115,6 +114,7 @@ const labels: SearchLabels = {
   messages: "Messages",
   settings: "Paramètres",
   spaces: {
+    projects: { name: "Projets", keywords: "" },
     tasks: { name: "Tâches", keywords: "tableau" },
     agenda: { name: "Agenda", keywords: "calendrier" },
     library: { name: "Bibliothèque", keywords: "notes" },

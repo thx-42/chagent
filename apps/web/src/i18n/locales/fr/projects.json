@@ -1,0 +1,37 @@
+{
+  "title": "Projets",
+  "new": "Nouveau projet",
+  "empty": "Aucun projet ici pour l’instant.",
+  "filters": { "all": "Tous", "running": "Allumés", "archived": "Archivés" },
+  "state": {
+    "stopped": "Éteint",
+    "starting": "Démarrage",
+    "running": "Allumé",
+    "stopping": "Arrêt",
+    "archived": "Archivé",
+    "error": "Erreur"
+  },
+  "source": { "empty": "Vide", "clone": "Cloné" },
+  "sizeLine": "{{cpus}} CPU · {{memory}} Go · {{disk}} Go",
+  "machine": {
+    "local": "Ce serveur",
+    "kind": { "local": "Local", "ssh": "SSH" }
+  },
+  "form": {
+    "title": "Nouveau projet",
+    "create": "Créer",
+    "name": "Nom",
+    "namePlaceholder": "kumo-web",
+    "nameHint": "Minuscules, chiffres et tirets.",
+    "source": "Source",
+    "sources": { "empty": "Vide", "clone": "Cloner" },
+    "url": "URL du dépôt",
+    "credential": "Clé du coffre",
+    "credentialPlaceholder": "{{vault:github-teo}} (facultatif)",
+    "machine": "Machine",
+    "resources": "Ressources",
+    "sizes": { "small": "Petit", "medium": "Moyen", "large": "Grand" },
+    "idle": "Extinction après inactivité",
+    "idles": { "15": "15 min", "60": "1 h", "240": "4 h", "never": "Jamais" }
+  }
+}

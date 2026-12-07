@@ -102,6 +102,7 @@
   },
   "navLabel": "Rooms and threads",
   "spaces": {
+    "projects": "Projects",
     "tasks": "Tasks",
     "label": "Spaces",
     "workflows": "Workflows",

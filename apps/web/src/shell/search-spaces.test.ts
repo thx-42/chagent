@@ -5,6 +5,7 @@ import { matchScore } from "./search-match.ts";
 const space = (name: string, keywords: string) => ({ name, keywords });
 const labels = {
   spaces: {
+    projects: space("Projets", ""),
     tasks: space("Tâches", "tableau"),
     agenda: space("Agenda", "calendrier"),
     library: space("Bibliothèque", "notes"),

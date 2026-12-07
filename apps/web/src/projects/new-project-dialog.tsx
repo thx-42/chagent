@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
+import {
+  idleChoices,
+  localMachineId,
+  machineChoices,
+  type ProjectDraft,
+  projectBody,
+  sizeChoices,
+  sizeFigures,
+} from "./project-form.ts";
+import { useCreateProject, useMachines } from "./queries.ts";
+
+function Choice<T>({
+  values,
+  value,
+  label,
+  onChange,
+}: {
+  values: readonly T[];
+  value: T;
+  label: (value: T) => string;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="seg self-start">
+      {values.map((entry) => (
+        <button
+          key={label(entry)}
+          type="button"
+          aria-pressed={entry === value}
+          className={cn(entry === value && "on")}
+          onClick={() => onChange(entry)}
+        >
+          {label(entry)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="eyebrow">{title}</div>
+      {children}
+    </section>
+  );
+}
+
+function SourceFields({
+  draft,
+  set,
+}: {
+  draft: ProjectDraft;
+  set: (patch: Partial<ProjectDraft>) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <Section title={t("form.source")}>
+      <Choice
+        values={["empty", "clone"] as const}
+        value={draft.source}
+        label={(kind) => t(`form.sources.${kind}`)}
+        onChange={(source) => set({ source })}
+      />
+      {draft.source === "clone" ? (
+        <>
+          <input
+            aria-label={t("form.url")}
+            placeholder={t("form.url")}
+            value={draft.url}
+            onChange={(event) => set({ url: event.target.value })}
+            className={cn(fieldClass, "mono")}
+          />
+          <input
+            aria-label={t("form.credential")}
+            placeholder={t("form.credentialPlaceholder")}
+            value={draft.credential}
+            onChange={(event) => set({ credential: event.target.value })}
+            className={cn(fieldClass, "mono")}
+          />
+        </>
+      ) : null}
+    </Section>
+  );
+}
+
+function MachineTiles({
+  choices,
+  value,
+  onChange,
+}: {
+  choices: ReturnType<typeof machineChoices>;
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <Section title={t("form.machine")}>
+      <div className="grid grid-cols-3 gap-2.5">
+        {choices.map((machine) => (
+          <button
+            key={machine.id}
+            type="button"
+            aria-pressed={machine.id === value}
+            disabled={!machine.online}
+            onClick={() => onChange(machine.id)}
+            className={cn(
+              "card flex flex-col gap-1.5 p-3 text-left text-[13px]",
+              machine.id === value && "bg-hover",
+            )}
+          >
+            <span className="flex items-center gap-2 font-semibold">
+              <span className="flex-1 truncate">
+                {machine.kind === "local" ? t("machine.local") : machine.name}
+              </span>
+              <span className={cn("dot", !machine.online && "off")} />
+            </span>
+            <span className="t2 text-xs">
+              {t(`machine.kind.${machine.kind}`)}
+            </span>
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function NewProjectDialog({
+  workspaceId,
+  onClose,
+}: {
+  workspaceId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  const create = useCreateProject(workspaceId);
+  const [draft, setDraft] = useState<ProjectDraft>({
+    name: "",
+    source: "empty",
+    url: "",
+    credential: "",
+    machineId: localMachineId,
+    size: "medium",
+    idleMinutes: 60,
+  });
+  const set = (patch: Partial<ProjectDraft>) =>
+    setDraft((current) => ({ ...current, ...patch }));
+  const choices = machineChoices(useMachines().data ?? []);
+  const machineId = choices.some((choice) => choice.id === draft.machineId)
+    ? draft.machineId
+    : (choices[0]?.id ?? localMachineId);
+  const body = projectBody({ ...draft, machineId });
+  return (
+    <FormDialog
+      wide
+      title={t("form.title")}
+      submitLabel={t("form.create")}
+      canSubmit={body !== undefined}
+      state={create}
+      onClose={onClose}
+      onSubmit={() => {
+        if (body) create.mutate(body, { onSuccess: onClose });
+      }}
+    >
+      <Section title={t("form.name")}>
+        <input
+          aria-label={t("form.name")}
+          placeholder={t("form.namePlaceholder")}
+          value={draft.name}
+          maxLength={60}
+          autoComplete="off"
+          onChange={(event) => set({ name: event.target.value })}
+          className={fieldClass}
+        />
+        <p className="t3 text-xs">{t("form.nameHint")}</p>
+      </Section>
+      <SourceFields draft={draft} set={set} />
+      <MachineTiles
+        choices={choices}
+        value={machineId}
+        onChange={(machineId) => set({ machineId })}
+      />
+      <Section title={t("form.resources")}>
+        <div className="flex items-center gap-3.5">
+          <Choice
+            values={sizeChoices}
+            value={draft.size}
+            label={(size) => t(`form.sizes.${size}`)}
+            onChange={(size) => set({ size })}
+          />
+          <span className="mono t3 text-xs">
+            {t("sizeLine", sizeFigures(draft.size))}
+          </span>
+        </div>
+      </Section>
+      <Section title={t("form.idle")}>
+        <Choice
+          values={idleChoices}
+          value={draft.idleMinutes}
+          label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
+          onChange={(idleMinutes) => set({ idleMinutes })}
+        />
+      </Section>
+    </FormDialog>
+  );
+}

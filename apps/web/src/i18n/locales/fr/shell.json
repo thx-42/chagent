@@ -51,6 +51,7 @@
       "settings": "Paramètres"
     },
     "keywords": {
+      "projects": "dépôts code environnements",
       "tasks": "tableau kanban cartes todo",
       "agenda": "calendrier événements",
       "library": "notes fiches documents",
