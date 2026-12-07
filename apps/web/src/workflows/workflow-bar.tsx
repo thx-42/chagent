@@ -33,16 +33,13 @@ function WorkflowTab({
       search={{ id: workflow.id }}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "-mb-px inline-flex items-center gap-2 whitespace-nowrap rounded-t-sm border border-transparent px-3 py-2 text-sm no-underline",
-        current && "border-line border-b-0 bg-surface font-semibold",
+        "row min-h-0 whitespace-nowrap px-3 py-1.5 text-sm no-underline",
+        current && "on font-semibold",
       )}
     >
       <span
         aria-hidden="true"
-        className={cn(
-          "h-2 w-2 rounded-full",
-          workflow.active ? "bg-ok" : "bg-muted",
-        )}
+        className={cn("dot", !workflow.active && "off")}
       />
       {workflow.name}
     </Link>
@@ -83,10 +80,10 @@ export function WorkflowBar({
   }
 
   return (
-    <header className="flex flex-none flex-wrap items-end justify-between gap-3 border-b border-line bg-bg px-3 pt-2">
+    <header className="flex flex-none flex-wrap items-center justify-between gap-3 border-b border-line bg-bg px-5 py-3">
       <nav
         aria-label={t("bar.label")}
-        className="flex min-w-0 items-end gap-1 overflow-x-auto"
+        className="flex min-w-0 items-center gap-1 overflow-x-auto"
       >
         {workflows.map((entry) => (
           <WorkflowTab
@@ -97,16 +94,16 @@ export function WorkflowBar({
           />
         ))}
       </nav>
-      <div className="mr-auto pb-1">
+      <div className="mr-auto">
         <NewWorkflowButton workspaceId={workspaceId} />
       </div>
-      <div className="flex flex-wrap items-center gap-2 pb-1">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"
+          size="sm"
           aria-expanded={runsOpen}
           aria-controls={RUNS_PANEL_ID}
           onClick={onToggleRuns}
-          className="min-h-0 px-2 py-1 text-sm"
         >
           {t("bar.runs")}
           {lastRun === null || lastRun === undefined ? null : (
@@ -119,11 +116,11 @@ export function WorkflowBar({
         <Button
           onClick={() => launch.mutate()}
           disabled={workflow === undefined || launch.isPending}
-          className="min-h-0 px-2 py-1 text-sm"
+          size="sm"
         >
           {launch.isPending ? t("bar.launching") : t("bar.launch")}
         </Button>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="label flex items-center gap-2">
           <input
             type="checkbox"
             role="switch"

@@ -2,7 +2,6 @@ import type { WorkflowGraph, WorkflowNode } from "@chagent/shared";
 import type { Node } from "@xyflow/react";
 import { type JSX, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { type FlowData, familyOf, type NodeFamily } from "./flow-model.ts";
 import { removeItems, updateNode } from "./graph-edit.ts";
@@ -77,22 +76,14 @@ function PopoverHeader({
   return (
     <header className="flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2">
-        <Badge>{t(`families.${family}`)}</Badge>
+        <span className="eyebrow">{t(`families.${family}`)}</span>
         <strong className="truncate text-sm">{title}</strong>
       </span>
       <span className="flex shrink-0 items-center gap-1">
-        <Button
-          variant="ghost"
-          className="min-h-0 px-1.5 py-0.5 text-xs"
-          onClick={onDelete}
-        >
+        <Button variant="ghost" size="sm" onClick={onDelete}>
           {t("forms.delete")}
         </Button>
-        <Button
-          variant="ghost"
-          className="min-h-0 px-1.5 py-0.5 text-xs"
-          onClick={onClose}
-        >
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t("forms.close")}
         </Button>
       </span>
@@ -109,14 +100,14 @@ function LabelField({
 }) {
   const { t } = useTranslation("workflows");
   return (
-    <label className="grid gap-0.5 text-sm font-semibold">
+    <label className="label grid gap-0.5">
       {t("forms.label")}
       <input
         type="text"
         value={label}
         maxLength={80}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-sm border border-line bg-bg px-2 py-1 text-sm font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="input w-full"
       />
     </label>
   );
@@ -177,12 +168,12 @@ export function SelectedNodePopover(
       role="dialog"
       aria-label={title}
       style={{ left, top }}
-      className="absolute z-20 grid max-h-[70vh] w-[312px] gap-2 overflow-y-auto rounded-sm border border-accent bg-surface p-3 text-ink shadow-soft"
+      className="pop absolute z-20 grid max-h-[70vh] w-[312px] gap-2 overflow-y-auto p-3 text-ink"
     >
       <span
         aria-hidden="true"
         style={{ left: arrow }}
-        className="absolute -top-[7px] size-3 rotate-45 border-t border-l border-accent bg-surface"
+        className="absolute -top-[7px] size-3 rotate-45 border-t border-l border-line-2 bg-surface"
       />
       <PopoverHeader
         family={familyOf(node.type)}

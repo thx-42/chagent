@@ -88,10 +88,7 @@ export function NewWorkflowButton({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        className="min-h-0 whitespace-nowrap px-2 py-1 text-sm"
-        onClick={() => setOpen(true)}
-      >
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         {t("create.open")}
       </Button>
       {open ? (
@@ -108,7 +105,7 @@ export function NoWorkflow({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("workflows");
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-sm">
-      <p className="text-muted">{t("page.empty")}</p>
+      <p className="text-ink-3">{t("page.empty")}</p>
       <NewWorkflowButton workspaceId={workspaceId} />
     </div>
   );

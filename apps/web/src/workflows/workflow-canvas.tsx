@@ -80,9 +80,9 @@ function CanvasFlow({
     >
       <Background
         variant={BackgroundVariant.Dots}
-        gap={16}
+        gap={22}
         size={1}
-        color="var(--line)"
+        color="var(--line-2)"
       />
       <Controls showInteractive={false} />
       <ViewportPortal>

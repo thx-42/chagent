@@ -92,7 +92,6 @@
     "title": "Ajouter un bloc",
     "search": "Chercher un bloc…",
     "none": "Aucun bloc ne correspond.",
-    "tip": "Astuce : clic droit sur le canevas pour ajouter un bloc à cet endroit, ou glissez-le depuis cette liste.",
     "families": {
       "trigger": "Démarrer quand…",
       "ai": "Confier à l’IA",

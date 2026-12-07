@@ -24,10 +24,26 @@ function runStatusClass(status: RunStatus): string {
     case "failed":
       return "text-danger";
     case "silent":
-      return "text-muted";
+      return "text-ink-3";
     case "interrupted":
     case "waiting":
       return "text-warn";
+  }
+}
+
+function runDotClass(status: RunStatus): string {
+  switch (status) {
+    case "running":
+      return "dot busy";
+    case "done":
+      return "dot";
+    case "failed":
+      return "dot err";
+    case "silent":
+      return "dot off";
+    case "interrupted":
+    case "waiting":
+      return "dot warn";
   }
 }
 
@@ -40,9 +56,9 @@ function stepStatusClass(status: StepStatus | null): string {
     case "failed":
       return "text-danger";
     case "skipped":
-      return "text-muted";
+      return "text-ink-3";
     case null:
-      return "text-muted";
+      return "text-ink-3";
   }
 }
 
@@ -77,7 +93,7 @@ function RunCellView({
         </span>
       )}
       {cell.excerpt === "" ? null : (
-        <span className="block text-xs text-muted">{cell.excerpt}</span>
+        <span className="block text-xs text-ink-3">{cell.excerpt}</span>
       )}
     </td>
   );
@@ -102,18 +118,24 @@ function RunRow({
       onClick={select}
       onKeyDown={(event) => activated(event, select)}
       className={cn(
-        "cursor-pointer border-b border-line last:border-0 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent",
-        selected && "bg-accent-soft",
+        "cursor-pointer border-b border-line last:border-0 hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent",
+        selected && "bg-hover",
       )}
     >
       <th
         scope="row"
         className="px-2 py-1 text-left align-top font-normal whitespace-nowrap"
       >
-        <span className="block font-mono text-xs">
+        <span className="num block font-mono text-xs">
           {timeLabel(run.startedAt, currentLocale())}
         </span>
-        <span className={cn("text-xs", runStatusClass(run.status))}>
+        <span
+          className={cn(
+            "flex items-center gap-1.5 text-xs",
+            runStatusClass(run.status),
+          )}
+        >
+          <span aria-hidden="true" className={runDotClass(run.status)} />
           {t(`runStatus.${run.status}`)}
         </span>
       </th>
@@ -143,7 +165,7 @@ function RunsTable({
           <tr>
             <th
               scope="col"
-              className="px-2 py-1 text-xs font-semibold text-muted"
+              className="px-2 py-1 text-xs font-semibold text-ink-3"
             >
               {t("runs.time")}
             </th>
@@ -151,7 +173,7 @@ function RunsTable({
               <th
                 key={node.id}
                 scope="col"
-                className="px-2 py-1 text-xs font-semibold text-muted"
+                className="px-2 py-1 text-xs font-semibold text-ink-3"
               >
                 {node.label ?? t(`titles.${node.type}`)}
               </th>
@@ -193,20 +215,16 @@ export function RunsPanel({
     <section
       id={RUNS_PANEL_ID}
       aria-label={t("runs.title")}
-      className="absolute inset-x-3 bottom-3 z-[7] rounded-sm border border-line bg-surface px-3 py-2 shadow-soft"
+      className="pop absolute inset-x-3 bottom-3 z-[7] px-3 py-2"
     >
       <header className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">{t("runs.title")}</h2>
-        <Button
-          variant="ghost"
-          className="min-h-0 px-2 py-0.5 text-xs"
-          onClick={onClose}
-        >
+        <h2 className="h2 text-sm">{t("runs.title")}</h2>
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t("runs.close")}
         </Button>
       </header>
       {runs.length === 0 ? (
-        <p className="py-2 text-xs text-muted">{t("runs.empty")}</p>
+        <p className="py-2 text-xs text-ink-3">{t("runs.empty")}</p>
       ) : (
         <RunsTable
           graph={graph}

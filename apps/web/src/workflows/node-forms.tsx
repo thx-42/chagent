@@ -256,7 +256,7 @@ export function NodeForm({
     <div className="grid gap-2">
       {showsChips ? (
         <div className="grid gap-1">
-          <small className="text-xs text-muted">{t("forms.incoming")}</small>
+          <small className="text-xs text-ink-3">{t("forms.incoming")}</small>
           <ReferenceChips fields={upstream} onInsert={insert} />
         </div>
       ) : null}

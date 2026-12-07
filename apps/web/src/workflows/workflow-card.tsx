@@ -33,12 +33,10 @@ export function WorkflowCardView({
   const accept = () => decide.mutate("accept");
   return (
     <Card className="mt-2 flex max-w-2xl flex-col gap-2">
-      <small className="text-xs font-semibold uppercase text-muted">
-        {t("workflowCard.label")}
-      </small>
+      <small className="eyebrow">{t("workflowCard.label")}</small>
       <CardTitle>{data.name}</CardTitle>
       {data.description ? <p className="text-sm">{data.description}</p> : null}
-      <p className="text-sm text-muted">
+      <p className="text-sm text-ink-3">
         {t("workflowCard.steps", { count: data.graph.nodes.length })}
       </p>
       {decide.error ? (
@@ -58,7 +56,7 @@ export function WorkflowCardView({
           </Button>
         </div>
       ) : (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-sm text-ink-3">
           {t(
             data.status === "accepted"
               ? "workflowCard.acceptedBy"

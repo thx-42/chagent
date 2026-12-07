@@ -202,7 +202,7 @@ export function SwitchField({
 }
 
 export function Hint({ children }: { children: string }): JSX.Element {
-  return <small className="text-xs text-muted">{children}</small>;
+  return <small className="text-xs text-ink-3">{children}</small>;
 }
 
 /** A room select, keeping the current room even when it is no longer listed. */

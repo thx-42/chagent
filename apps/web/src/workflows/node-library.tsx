@@ -145,7 +145,6 @@ export function NodeLibrary({
           </ul>
         </div>
       ))}
-      {floating ? null : <p className="flow-library-tip">{t("library.tip")}</p>}
     </section>
   );
 }

@@ -38,7 +38,7 @@ export function WorkflowPreview({
             {t("workflowCard.previewTitle", { name: proposal.name })}
           </h2>
           {proposal.description ? (
-            <p className="truncate text-sm text-muted">
+            <p className="truncate text-sm text-ink-3">
               {proposal.description}
             </p>
           ) : null}

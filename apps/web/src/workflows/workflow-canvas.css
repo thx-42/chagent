@@ -7,13 +7,13 @@
 
 .workflow-canvas .react-flow {
   --xy-background-color: var(--bg);
-  --xy-edge-stroke: var(--muted);
-  --xy-edge-stroke-width: 2;
-  --xy-edge-label-color: var(--muted);
+  --xy-edge-stroke: var(--line-2);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-label-color: var(--ink-3);
   --xy-edge-label-background-color: var(--bg);
   --xy-controls-box-shadow: none;
   --xy-controls-button-background-color: var(--surface);
-  --xy-controls-button-background-color-hover: var(--sunken);
+  --xy-controls-button-background-color-hover: var(--hover);
   --xy-controls-button-color: var(--ink);
   --xy-controls-button-color-hover: var(--accent);
   --xy-controls-button-border-color: var(--line);
@@ -76,36 +76,17 @@
   color: var(--ink);
   text-align: left;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--muted);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--family, var(--ink-3));
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
   font-size: var(--text-sm);
   user-select: none;
 }
 
-.workflow-card-trigger {
-  border-top-color: var(--human);
-}
-
-.workflow-card-action {
-  border-top-color: var(--muted);
-}
-
-.workflow-card-logic {
-  border-top-color: var(--ink);
-}
-
-.workflow-card-ai {
-  border-top-color: var(--accent);
-}
-
-.workflow-card-output {
-  border-top-color: var(--ok);
-}
-
 .workflow-card-quarantine {
   border-style: dashed;
-  border-top-style: solid;
+  border-left-style: solid;
 }
 
 .workflow-card-header {
@@ -113,13 +94,12 @@
   gap: 4px;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--ink-3);
+  font-size: 11px;
 }
 
 .workflow-card-family {
-  font-family: var(--font-pixel);
-  letter-spacing: 0.02em;
+  font-family: var(--font-text);
 }
 
 .workflow-card-marks {
@@ -132,8 +112,8 @@
   padding: 0 4px;
   color: var(--warn);
   border: 1px solid var(--warn);
-  border-radius: var(--r-sm);
-  font: var(--text-xs) / 1.4 var(--font-pixel);
+  border-radius: var(--r-xs);
+  font: 11px / 1.4 var(--font-code);
 }
 
 .workflow-card-state {
@@ -149,7 +129,7 @@
 }
 
 .workflow-card-state.state-skipped {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 .workflow-card-state.state-failed {
@@ -167,7 +147,7 @@
 
 .workflow-card-summary {
   overflow: hidden;
-  color: var(--muted);
+  color: var(--ink-3);
   font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -190,7 +170,7 @@
   opacity: 1;
   pointer-events: all;
   background: var(--surface);
-  border: 1.5px solid var(--muted);
+  border: 1.5px solid var(--line-2);
 }
 
 .workflow-canvas-editing .workflow-handle:hover {
@@ -204,10 +184,11 @@
   left: var(--s-3);
   display: grid;
   gap: 2px;
-  padding: 2px;
+  padding: 5px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-pop);
 }
 
 .flow-tools button {
@@ -222,8 +203,9 @@
 
 .flow-tools button[aria-pressed="true"],
 .flow-tools button[aria-expanded="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--hover);
+  border-color: transparent;
 }
 
 .flow-group-form {
@@ -249,14 +231,14 @@
   padding: 8px;
   color: var(--ink);
   text-align: left;
-  background: var(--accent-soft);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border-radius: var(--r);
   font-size: var(--text-sm);
 }
 
 .workflow-comment small {
-  color: var(--muted);
+  color: var(--ink-3);
   font-size: var(--text-xs);
 }
 
@@ -287,8 +269,8 @@
   width: 100%;
   height: 100%;
   background: color-mix(in srgb, var(--surface) 45%, transparent);
-  border: 1.5px dashed var(--muted);
-  border-radius: var(--r-sm);
+  border: 1.5px dashed var(--line-2);
+  border-radius: var(--r);
 }
 
 .workflow-canvas-editing .workflow-group {
@@ -300,7 +282,7 @@
   top: 8px;
   left: 8px;
   padding: 0;
-  color: var(--muted);
+  color: var(--ink-3);
   background: transparent;
   border: 0;
   font-size: var(--text-xs);

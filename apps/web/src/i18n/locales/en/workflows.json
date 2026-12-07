@@ -92,7 +92,6 @@
     "title": "Add a block",
     "search": "Find a block…",
     "none": "No block matches.",
-    "tip": "Tip: right-click the canvas to add a block right there, or drag it from this list.",
     "families": {
       "trigger": "Start when…",
       "ai": "Hand to AI",

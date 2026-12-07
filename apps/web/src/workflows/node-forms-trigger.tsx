@@ -108,5 +108,5 @@ export function CalendarForm({
 
 export function ManualForm(): JSX.Element {
   const { t } = useTranslation("workflows");
-  return <p className="text-sm text-muted">{t("forms.manual.note")}</p>;
+  return <p className="text-sm text-ink-3">{t("forms.manual.note")}</p>;
 }

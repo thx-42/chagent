@@ -41,7 +41,7 @@ function Centered({
 }) {
   return (
     <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
-      <p role={role} className={danger ? "text-danger" : "text-muted"}>
+      <p role={role} className={danger ? "text-danger" : "text-ink-3"}>
         {children}
       </p>
     </div>
