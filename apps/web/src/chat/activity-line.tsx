@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
+import { PixLoader } from "../ui/pix-loader.tsx";
 import { humanize, toolView } from "./tool-view.ts";
 import { useWaitingForComputer } from "./waiting-computer.ts";
 
@@ -103,7 +104,7 @@ function WaitingLine({
     ),
   );
   return (
-    <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-warn">
+    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2 px-6 pb-1 text-xs text-warn">
       <span className="min-w-0 truncate">
         {t("activity.waiting", {
           count: runs.length,
@@ -164,7 +165,7 @@ export function ActivityLine({
   });
 
   return (
-    <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-muted">
+    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2.5 px-6 pb-1 text-[13px]">
       <span className="flex flex-none -space-x-1" aria-hidden="true">
         {active.map((run) => {
           const member = byId.get(run.agentMemberId);
@@ -182,15 +183,16 @@ export function ActivityLine({
           );
         })}
       </span>
-      <span className="min-w-0 truncate">{activityText(agents)}</span>
-      <span className="flex flex-none items-center gap-0.5" aria-hidden="true">
-        <i className="size-[3px] animate-pulse rounded-full bg-muted" />
-        <i className="size-[3px] animate-pulse rounded-full bg-muted [animation-delay:150ms]" />
-        <i className="size-[3px] animate-pulse rounded-full bg-muted [animation-delay:300ms]" />
+      <span className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
+        <PixLoader />
+        <span className="shimmer min-w-0 truncate font-medium">
+          {activityText(agents)}
+        </span>
       </span>
       <Button
         variant="ghost"
-        className="ml-auto min-h-0 px-2 py-0 text-xs text-danger"
+        size="sm"
+        className="ml-auto text-danger"
         onClick={() => {
           for (const run of active) void onCancel(run.id);
         }}

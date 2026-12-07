@@ -36,7 +36,7 @@ function TalkOpener({ handle, from }: { handle: string; from?: string }) {
       to="/w/$workspaceId/agent-talks"
       params={{ workspaceId }}
       search={{ thread: found.threadId }}
-      className="text-sm font-semibold text-accent"
+      className="text-[13px] font-medium text-accent"
     >
       {t("tool.openTalk")}
     </Link>
@@ -61,14 +61,14 @@ export function ToolLine({
   const view = toolView(call);
   return (
     <details className="max-w-2xl">
-      <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 rounded-sm hover:bg-sunken">
+      <summary className="-ml-2 flex h-7 cursor-pointer list-none items-center gap-2 rounded-sm px-2 text-[13px] text-ink-3 hover:bg-hover hover:text-ink-2">
         <ToolStatus status={call.status} />
-        <span aria-hidden="true" className="text-muted">
+        <span aria-hidden="true" className="text-ink-3">
           ·
         </span>
         <ToolTitle view={view} />
       </summary>
-      <div className="mt-1 flex flex-col gap-2 rounded-md border border-line bg-surface p-3">
+      <div className="mt-1 flex flex-col gap-2 rounded-md border border-line bg-surface p-3 text-[13px]">
         {view.talksWith ? (
           <TalkOpener
             handle={view.talksWith}
@@ -83,13 +83,13 @@ export function ToolLine({
             ))}
           </div>
         )}
-        <p className="text-xs font-semibold text-muted">
+        <p className="text-xs font-medium text-ink-3">
           {t("tool.result")}
           {call.exitCode !== null && call.exitCode !== 0
             ? ` · ${t("tool.exitCode", { code: call.exitCode })}`
             : ""}
         </p>
-        <pre className="max-h-80 overflow-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs whitespace-pre-wrap break-words">
+        <pre className="mono max-h-80 overflow-auto rounded-[10px] border border-line bg-raised px-3.5 py-3 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2">
           {call.output === null
             ? t(`tool.status.${call.status}.label`)
             : readable(call.output)}

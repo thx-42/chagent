@@ -77,9 +77,9 @@ function Editor({
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        className="w-full rounded-md border border-line bg-sunken p-2 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="textarea min-h-0"
       />
-      <p className="text-xs text-muted">{t("messageActions.editHint")}</p>
+      <p className="text-xs text-ink-3">{t("messageActions.editHint")}</p>
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
           {t("messageActions.cancel")}
@@ -190,7 +190,7 @@ function Menu({
           onClose={() => setDeleting(false)}
           onSubmit={() => removal.mutate(message.id)}
         >
-          <p className="text-sm text-muted">{t("messageActions.deleteBody")}</p>
+          <p className="text-sm text-ink-2">{t("messageActions.deleteBody")}</p>
         </FormDialog>
       ) : null}
     </>

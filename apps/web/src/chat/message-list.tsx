@@ -37,7 +37,7 @@ function MarkdownImage({ src, alt }: ComponentProps<"img">) {
       src={src}
       alt={alt ?? ""}
       onError={() => setBroken(true)}
-      className="max-h-96 max-w-full rounded-sm"
+      className="max-h-96 max-w-full rounded-md border border-line"
     />
   );
 }
@@ -55,7 +55,7 @@ export function Markdown({
   const groups = useGroups();
   const cards = useCards();
   return (
-    <div className="streamdown min-w-0 text-md leading-relaxed">
+    <div className="streamdown min-w-0 text-[14.5px] leading-[1.6]">
       <Streamdown
         mode={streaming ? "streaming" : "static"}
         skipHtml
@@ -193,7 +193,7 @@ export function ThreadOrigin({
   return (
     <aside
       aria-label={t("threadOrigin.label")}
-      className="mx-4 mt-4 border-l-2 border-line pl-3"
+      className="mx-auto mt-4 w-full max-w-[760px] border-l-2 border-line-2 pl-3"
     >
       <Byline
         member={members.find((entry) => entry.id === message.authorMemberId)}
@@ -300,14 +300,14 @@ export function MessageList({
   );
   if (items.length === 0) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-muted">
+      <p className="px-4 py-8 text-center text-sm text-ink-3">
         {t("messageList.empty")}
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4">
+    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-6 py-4">
       {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );
