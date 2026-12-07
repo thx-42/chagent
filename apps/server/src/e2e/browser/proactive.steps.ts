@@ -176,8 +176,7 @@ export async function organizesTheAgents(world: World): Promise<void> {
   await sees(page, /Aucun échange entre agents/);
   await page.getByRole("link", { name: "Agenda", exact: true }).click();
   await page
-    .getByRole("listitem")
-    .filter({ hasText: "Surveillance du disque" })
+    .getByTitle(/Surveillance du disque/)
     .first()
     .waitFor();
   await shot(page, "54-agenda");
@@ -187,7 +186,7 @@ export async function organizesTheAgents(world: World): Promise<void> {
 /** Tranche 9, 4: an event written by hand, next week, for Pixel. */
 async function writesAnEvent(world: World): Promise<void> {
   const { page } = world;
-  await button(page, "Semaine suivante ›").click();
+  await button(page, "Semaine suivante").click();
   await page
     .getByRole("button", { name: /^Ajouter un événement le / })
     .first()
@@ -202,6 +201,12 @@ async function writesAnEvent(world: World): Promise<void> {
   await dialog.getByRole("button", { name: "Créer" }).click();
   await page.getByRole("button", { name: /Revue des voyages/ }).waitFor();
   await shot(page, "57-agenda-event");
+  await button(page, "Mois").click();
+  await page
+    .getByRole("button", { name: /Revue des voyages/ })
+    .first()
+    .waitFor();
+  await shot(page, "57-agenda-month");
 }
 
 /** Tranche 5, 3: a webhook sensor, its secret shown once; notifications offered. */

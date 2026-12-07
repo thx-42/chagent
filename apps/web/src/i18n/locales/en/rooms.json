@@ -358,10 +358,21 @@
   },
   "agenda": {
     "week": "From {{from}} to {{to}}",
-    "previous": "‹ Previous week",
+    "previous": {
+      "month": "Previous month",
+      "week": "Previous week",
+      "day": "Previous day"
+    },
     "today": "Today",
-    "next": "Next week ›",
-    "legend": "Events · calendar (CalDAV) · routines and heartbeats · reminders · past runs. Click inside a day to add an event; connect your own calendar in ⚙ › Sensors.",
+    "next": { "month": "Next month", "week": "Next week", "day": "Next day" },
+    "views": {
+      "label": "View",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "more": "+{{count}} more",
+    "legend": "Events · calendar (CalDAV) · routines and heartbeats · reminders · past runs. Click a time slot to add an event; connect your own calendar in ⚙ › Sensors.",
     "kinds": {
       "event": "Calendar",
       "routine": "Routine",
@@ -380,6 +391,7 @@
     },
     "event": {
       "add": "+ Event",
+      "addAt": "Add an event on {{day}} at {{hour}}",
       "addOn": "Add an event on {{day}}",
       "new": "New event",
       "edit": "Event",

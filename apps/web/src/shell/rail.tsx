@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NewWorkspaceDialog } from "../app-views/new-workspace-dialog.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
@@ -52,6 +54,7 @@ export function Rail({
   unreadAgents?: readonly UnreadAgentEntry[];
 }) {
   const { t } = useTranslation("shell");
+  const [creating, setCreating] = useState(false);
   return (
     <nav
       aria-label={t("rail.workspaces")}
@@ -101,14 +104,18 @@ export function Rail({
           </Link>
         );
       })}
-      <Link
-        to="/welcome"
+      <button
+        type="button"
+        onClick={() => setCreating(true)}
         aria-label={t("rail.newWorkspace")}
         title={t("rail.newWorkspace")}
         className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md border border-dashed border-line text-lg font-semibold text-muted hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         +
-      </Link>
+      </button>
+      {creating ? (
+        <NewWorkspaceDialog onClose={() => setCreating(false)} />
+      ) : null}
     </nav>
   );
 }

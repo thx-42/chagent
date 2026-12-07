@@ -358,10 +358,25 @@
   },
   "agenda": {
     "week": "Du {{from}} au {{to}}",
-    "previous": "‹ Semaine précédente",
+    "previous": {
+      "month": "Mois précédent",
+      "week": "Semaine précédente",
+      "day": "Jour précédent"
+    },
     "today": "Aujourd’hui",
-    "next": "Semaine suivante ›",
-    "legend": "Événements · calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Clique dans un jour pour y ajouter un événement ; ton calendrier externe se branche dans ⚙ › Capteurs.",
+    "next": {
+      "month": "Mois suivant",
+      "week": "Semaine suivante",
+      "day": "Jour suivant"
+    },
+    "views": {
+      "label": "Affichage",
+      "month": "Mois",
+      "week": "Semaine",
+      "day": "Jour"
+    },
+    "more": "+{{count}} de plus",
+    "legend": "Événements · calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Clique sur un créneau pour y ajouter un événement ; ton calendrier externe se branche dans ⚙ › Capteurs.",
     "kinds": {
       "event": "Calendrier",
       "routine": "Routine",
@@ -380,6 +395,7 @@
     },
     "event": {
       "add": "+ Événement",
+      "addAt": "Ajouter un événement le {{day}} à {{hour}}",
       "addOn": "Ajouter un événement le {{day}}",
       "new": "Nouvel événement",
       "edit": "Événement",

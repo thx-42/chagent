@@ -3,6 +3,8 @@
     "step": "Étape {{step}} sur 3"
   },
   "workspace": {
+    "newTitle": "Nouveau workspace",
+    "create": "Créer",
     "title": "Ton workspace",
     "intro": "Un workspace regroupe tes salons, tes agents et leurs réglages.",
     "localeLabel": "Langue",

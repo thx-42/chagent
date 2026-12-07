@@ -17,9 +17,9 @@ export function toLocalInput(date: Date): string {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
 }
 
-/** A new event on that day: at nine, or at the next full hour once past it. */
-export function newDraft(day: Date, now = new Date()): EventDraft {
-  const nine = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9);
+/** A new event on that day: at the hour clicked, else at nine, or at the next full hour once past it. */
+export function newDraft(day: Date, now = new Date(), hour = 9): EventDraft {
+  const nine = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour);
   const next = new Date(Math.floor(now.getTime() / hourMs + 1) * hourMs);
   const start = nine > now ? nine : next;
   return {

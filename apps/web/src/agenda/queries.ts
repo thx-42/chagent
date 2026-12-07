@@ -12,7 +12,7 @@ const base = (workspaceId: string) =>
 
 export function useAgenda(workspaceId: string, from: Date, to: Date) {
   return useQuery<{ items: AgendaItem[] }>({
-    queryKey: ["agenda", workspaceId, from.toISOString()],
+    queryKey: ["agenda", workspaceId, from.toISOString(), to.toISOString()],
     queryFn: () =>
       api(
         `${base(workspaceId)}/agenda?from=${from.toISOString()}&to=${to.toISOString()}`,

@@ -3,6 +3,8 @@
     "step": "Step {{step}} of 3"
   },
   "workspace": {
+    "newTitle": "New workspace",
+    "create": "Create",
     "title": "Your workspace",
     "intro": "A workspace brings together your rooms, your agents and their settings.",
     "localeLabel": "Language",

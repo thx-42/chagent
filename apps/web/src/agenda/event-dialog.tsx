@@ -10,7 +10,9 @@ import { EventFields } from "./event-fields.tsx";
 import { useEventChange } from "./queries.ts";
 
 /** What the dialog opens on: a day to fill, or an event to read or change. */
-export type EventTarget = { day: Date } | { event: PlannedEvent };
+export type EventTarget =
+  | { day: Date; hour?: number }
+  | { event: PlannedEvent };
 
 export function EventDialog({
   workspaceId,
@@ -24,7 +26,9 @@ export function EventDialog({
   const { t } = useTranslation("rooms");
   const event = "event" in target ? target.event : undefined;
   const [draft, setDraft] = useState<EventDraft>(() =>
-    "event" in target ? draftOf(target.event) : newDraft(target.day),
+    "event" in target
+      ? draftOf(target.event)
+      : newDraft(target.day, new Date(), target.hour),
   );
   const members = useSidebar(workspaceId).data?.members ?? [];
   const change = useEventChange(workspaceId);
