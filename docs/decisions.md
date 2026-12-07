@@ -1816,6 +1816,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   journal ; « Lancer » attend la fin.
 - Dépendance `monaco-editor` (MIT) : l'éditeur, servi par notre bundle (workers Vite), jamais par un CDN.
 - Dépendance `@monaco-editor/react` (MIT) : l'enveloppe React de Monaco, configurée sur notre `monaco-editor`.
+- Dépendance `node-diff3` (MIT) : la fusion à trois voies entre le tampon de l'éditeur et ce qui a changé dans le fichier depuis sa lecture.
 
 ## D-141 · Les agents dans un projet (2026-12-07, tranche 14)
 

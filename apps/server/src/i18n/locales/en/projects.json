@@ -8,6 +8,9 @@
     "badUrl": "Only https:// repositories can be cloned. Check the repository address.",
     "privateClone": "Cloning a private repository comes with Git access: clone this public repository, or wait for that step.",
     "cloneFailed": "Cloning the repository failed: {{detail}}",
-    "confirm": "Type the project's name to confirm the deletion."
+    "confirm": "Type the project's name to confirm the deletion.",
+    "notRunning": "Start the project to see and change its files.",
+    "invalidPath": "Invalid file path: it must stay inside the project.",
+    "treeFailed": "The project's file list could not be read: {{detail}}"
   }
 }

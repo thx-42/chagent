@@ -19,6 +19,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import { projectFileRoutes } from "./project-files-routes.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -127,5 +128,6 @@ export function projectRoutes(db: Database, spawner?: Link) {
         project: await stopProject(db, requireLink(spawner), projectId),
       });
     })
-    .route("/", lifeRoutes(db, spawner, projectIdOf));
+    .route("/", lifeRoutes(db, spawner, projectIdOf))
+    .route("/", projectFileRoutes(db, spawner, projectIdOf));
 }

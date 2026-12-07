@@ -8,6 +8,9 @@
     "badUrl": "Seuls les dépôts https:// peuvent être clonés. Vérifie l’adresse du dépôt.",
     "privateClone": "Le clonage d’un dépôt privé arrive avec l’accès Git : clone ce dépôt public, ou attends cette étape.",
     "cloneFailed": "Le clonage du dépôt a échoué : {{detail}}",
-    "confirm": "Tape le nom du projet pour confirmer la suppression."
+    "confirm": "Tape le nom du projet pour confirmer la suppression.",
+    "notRunning": "Allume le projet pour voir et modifier ses fichiers.",
+    "invalidPath": "Chemin de fichier invalide : il doit rester dans le projet.",
+    "treeFailed": "La liste des fichiers du projet n’a pas pu être lue : {{detail}}"
   }
 }
