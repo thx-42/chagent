@@ -9,9 +9,9 @@ import { type Actions, editing, roomEntries } from "./room-entries.ts";
 import { WorkingIcon } from "./working-icon.tsx";
 
 export const linkClass =
-  "flex min-h-[var(--touch)] min-w-0 items-center rounded-sm border border-transparent px-2 py-1.5 text-sm no-underline hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0";
+  "flex min-h-[var(--touch)] min-w-0 items-center gap-2 rounded-sm px-2.5 text-sm font-medium text-ink-2 no-underline hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-8";
 export const dotsClass =
-  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
 
 function RoomName({
   workspaceId,
@@ -28,10 +28,16 @@ function RoomName({
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId, threadId: room.mainThreadId }}
       draggable={false}
-      className={`${linkClass} flex-1 gap-1 font-semibold ${room.muted ? "text-muted" : ""}`}
-      activeProps={{ className: "!border-accent bg-accent-soft" }}
+      className={`${linkClass} flex-1 ${room.unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
+      activeProps={{ className: "bg-hover !text-ink" }}
     >
-      <span className="truncate"># {room.name ?? t("unnamed")}</span>
+      <span
+        aria-hidden="true"
+        className="w-[17px] text-center text-[15px] text-ink-3"
+      >
+        #
+      </span>
+      <span className="truncate">{room.name ?? t("unnamed")}</span>
       {room.muted ? (
         <span
           role="img"
@@ -73,10 +79,10 @@ function ThreadRow({
           to="/w/$workspaceId/t/$threadId"
           params={{ workspaceId, threadId: id }}
           draggable={false}
-          className={`${linkClass} text-muted`}
-          activeProps={{ className: "!border-accent bg-accent-soft !text-ink" }}
+          className={`${linkClass} pl-[37px] text-[13px] font-normal md:min-h-7`}
+          activeProps={{ className: "bg-hover !text-ink" }}
         >
-          <span className="flex-1 truncate">↳ {title}</span>
+          <span className="flex-1 truncate">{title}</span>
           <WorkingIcon ids={thread.working} members={members} />
           {muted ? null : <UnreadBadge count={thread.unread} />}
         </Link>

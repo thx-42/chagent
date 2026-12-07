@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
@@ -9,32 +10,107 @@ export type RailWorkspace = {
   id: string;
   name: string;
   icon?: string;
+  /** The workspace's hue, faded behind its letter (D-146). */
+  color?: string;
 };
 
-function AgentsIcon() {
+/** A line icon of the rail, 24×24 at 1.7 (D-147). */
+function LineIcon({ d }: { d: string }) {
   return (
     <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      className="size-6"
+      viewBox="0 0 24 24"
       aria-hidden="true"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path fill="currentColor" d="M3 4h1v1h1v1h6V5h1V4h1v9H3Z" />
-      <path
-        fill="currentColor"
-        d="M5 8h1v2H5Zm5 0h1v2h-1ZM5 1h6v1h2v1h1v3h1v5h-2v2h-2v1H8v-2h3v-1h2V4h-1V3h-1V2H5v1H4v1H3v7H1V6h1V3h1V2h2Z"
-      />
+      <path d={d} />
     </svg>
   );
 }
 
-/** The bar left of where one is. */
-function ActiveMark() {
+const messagesIcon =
+  "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z";
+const agentsIcon =
+  "M5 10V4.5l3.5 3h7L19 4.5V10M5 10a7 7 0 0 0 14 0M9.5 12.5h.01M14.5 12.5h.01";
+const settingsIcon =
+  "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z";
+
+const tileClass =
+  "relative grid size-[42px] place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+function IconLink({
+  to,
+  label,
+  current,
+  children,
+}: {
+  to: "/messages" | "/agents";
+  label: string;
+  current?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <span
-      aria-hidden="true"
-      className="absolute -left-3 h-8 w-1 rounded-full bg-accent"
-    />
+    <Link
+      to={to}
+      aria-label={label}
+      title={label}
+      aria-current={current ? "page" : undefined}
+      className={cn(
+        tileClass,
+        "text-ink-2 hover:bg-hover hover:text-ink",
+        current && "bg-hover text-ink",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** A workspace's tile: its colour dissolving from the top, ringed when one is there. */
+function WorkspaceTile({
+  workspace,
+  active,
+  unread,
+}: {
+  workspace: RailWorkspace;
+  active: boolean;
+  unread: number;
+}) {
+  const color = workspace.color ?? "var(--accent)";
+  return (
+    <Link
+      to="/w/$workspaceId"
+      params={{ workspaceId: workspace.id }}
+      aria-label={workspace.name}
+      title={workspace.name}
+      aria-current={active ? "page" : undefined}
+      style={{ "--ws": color } as CSSProperties}
+      className={cn(
+        tileClass,
+        "overflow-hidden bg-raised hover:bg-hover",
+        active && "shadow-[inset_0_0_0_1.5px_var(--ws)]",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="fade fade-down o-40 h-[42px] [--fade:var(--ws)]"
+      />
+      <span
+        className={cn(
+          "relative text-[15px] font-semibold",
+          active ? "text-ink" : "text-ink-2",
+        )}
+      >
+        {workspace.icon ?? workspace.name.slice(0, 1).toUpperCase()}
+      </span>
+      <span className="absolute -right-0.5 -top-0.5">
+        <UnreadBadge count={unread} />
+      </span>
+    </Link>
   );
 }
 
@@ -42,67 +118,64 @@ export function Rail({
   workspaces,
   activeWorkspaceId,
   inMessages = false,
+  inAgents = false,
   unreadByWorkspace = {},
   unreadAgents = [],
+  account,
 }: {
   workspaces: readonly RailWorkspace[];
   activeWorkspaceId?: string;
   /** In the private messages, which are in no workspace. */
   inMessages?: boolean;
+  /** On the list of one's agents. */
+  inAgents?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
+  /** Oneself, at the bottom: photo and status. */
+  account?: ReactNode;
 }) {
   const { t } = useTranslation("shell");
   return (
     <nav
       aria-label={t("rail.workspaces")}
-      className="flex h-full flex-col items-center gap-3 border-r border-line bg-sunken py-4"
+      className="flex h-full flex-col items-center gap-2.5 border-r border-line bg-panel py-3.5"
     >
-      <Link
-        to="/messages"
-        aria-label={t("rail.messages")}
-        title={t("rail.messages")}
-        aria-current={inMessages ? "page" : undefined}
-        className={cn(
-          "relative grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md text-ink hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-          inMessages && "bg-accent-soft text-accent",
-        )}
-      >
-        <AgentsIcon />
-        {inMessages ? <ActiveMark /> : null}
-      </Link>
-      <span aria-hidden="true" className="w-8 border-t border-line" />
+      <IconLink to="/messages" label={t("rail.messages")} current={inMessages}>
+        <LineIcon d={messagesIcon} />
+      </IconLink>
+      <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
       <UnreadStack entries={unreadAgents} />
       {unreadAgents.length === 0 ? null : (
-        <span aria-hidden="true" className="w-8 border-t border-line" />
+        <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
       )}
-      {workspaces.map((workspace) => {
-        const active = workspace.id === activeWorkspaceId;
-        const unread = unreadByWorkspace[workspace.id] ?? 0;
-        return (
-          <Link
-            key={workspace.id}
-            to="/w/$workspaceId"
-            params={{ workspaceId: workspace.id }}
-            aria-label={workspace.name}
-            title={workspace.name}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "relative grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-              active
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-line bg-human-soft text-human hover:border-accent",
-            )}
-          >
-            {workspace.icon ?? workspace.name.slice(0, 1).toUpperCase()}
-            <span className="absolute -right-1 -top-1">
-              <UnreadBadge count={unread} />
-            </span>
-            {active ? <ActiveMark /> : null}
-          </Link>
-        );
-      })}
-      <AddWorkspace className="grid h-[var(--touch)] w-[var(--touch)] place-items-center rounded-md border border-dashed border-muted text-accent hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" />
+      {workspaces.map((workspace) => (
+        <WorkspaceTile
+          key={workspace.id}
+          workspace={workspace}
+          active={workspace.id === activeWorkspaceId}
+          unread={unreadByWorkspace[workspace.id] ?? 0}
+        />
+      ))}
+      <AddWorkspace
+        className={cn(
+          tileClass,
+          "border border-dashed border-line-2 text-ink-3 hover:bg-hover hover:text-ink",
+        )}
+      />
+      <span className="flex-1" />
+      <IconLink to="/agents" label={t("rail.agents")} current={inAgents}>
+        <LineIcon d={agentsIcon} />
+      </IconLink>
+      <Link
+        to="/settings"
+        search={{}}
+        aria-label={t("user.settings")}
+        title={t("user.settings")}
+        className={cn(tileClass, "text-ink-2 hover:bg-hover hover:text-ink")}
+      >
+        <LineIcon d={settingsIcon} />
+      </Link>
+      {account}
     </nav>
   );
 }

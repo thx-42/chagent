@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
+/** Filled when present, a ring when away (D-147). */
 const colors: Record<MemberStatus, string> = {
-  online: "bg-[#23a55a]",
-  idle: "bg-[#f0b232]",
-  dnd: "bg-[#f23f43]",
-  offline: "bg-[#80848e]",
-  working: "bg-[#5865f2]",
-  computing: "bg-[#9b59f6]",
-  waiting: "bg-[#f47b20]",
+  online: "bg-ok",
+  idle: "bg-warn",
+  dnd: "bg-danger",
+  offline: "bg-transparent shadow-[inset_0_0_0_1.5px_var(--ink-3)]",
+  working: "bg-accent",
+  computing: "bg-accent-strong",
+  waiting: "bg-warn",
 };
 
 export function StatusDot({
@@ -25,7 +26,7 @@ export function StatusDot({
       aria-hidden="true"
       data-status={status}
       className={cn(
-        "block size-3 rounded-full border-2 border-surface",
+        "block size-2.5 rounded-full ring-2 ring-panel",
         colors[status],
         className,
       )}

@@ -1,13 +1,17 @@
-/** Pixel icons, 12×12, as in the mockup. */
+/** Line icons, 24×24 with a 1.7 stroke, as in the v1.1 mockup (D-147). */
 const icons = {
-  tasks: "M1 2h10v8H1z M2 3v6h2V3z M5 3v6h2V3z M8 3v6h2V3z",
-  library: "M1 2h4v1h2V2h4v8H7v1H5v-1H1z M2 3v6h3v1h1V4H5V3z M7 4v5h3V3H7z",
-  agenda: "M1 2h10v9H1z M2 4v6h8V4z M3 0h1v3H3z M8 0h1v3H8z M3 5h2v2H3z",
-  workflows: "M3 1h6v3H3z M5 4h2v1H5z M3 5h6v2H3z M5 7h2v1H5z M3 8h6v3H3z",
-  agentTalks: "M1 2h6v4H3l-2 2z M5 7h6v4l-2-2H5z",
-  safe: "M1 1h10v10H1z M2 2v8h8V2z M5 4h2v1h1v2H7v1H5V7H4V5h1z",
-  artifacts: "M1 1h10v10H1z M2 3v7h8V3z M3 4h4v1H3z M3 6h6v1H3z M3 8h5v1H3z",
-  org: "M5 1h2v3H5z M5 4h2v2H5z M1 6h10v1H1z M1 7h2v2H1z M9 7h2v2H9z M5 7h2v2H5z M0 9h4v2H0z M4 9h4v2H4z M8 9h4v2H8z",
+  tasks:
+    "M9 6h11M9 12h11M9 18h11M4.5 6l.8.8L7 5M4.5 12l.8.8L7 11M4.5 18l.8.8L7 17",
+  library: "M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.5l3.5-.8 2.5 14.6-3.5.8z",
+  agenda:
+    "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3.5v4M16 3.5v4",
+  workflows:
+    "M6 4.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 6.5h5a3 3 0 0 1 3 3v6",
+  agentTalks:
+    "M4 5.5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9l-3.5 3v-3H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM18.5 9.5H20a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1v2.5L16 17.5h-4",
+  safe: "M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5V8M7.5 19.5v1.5M16.5 19.5v1.5",
+  artifacts: "M12 3.5l8 4.5-8 4.5L4 8zM4 12l8 4.5 8-4.5M4 16l8 4.5 8-4.5",
+  org: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5a5.5 5.5 0 0 1 3 4.5",
 } as const;
 
 export type SpaceKey = keyof typeof icons;
@@ -15,12 +19,16 @@ export type SpaceKey = keyof typeof icons;
 export function SpaceIcon({ space }: { space: SpaceKey }) {
   return (
     <svg
-      viewBox="0 0 12 12"
+      viewBox="0 0 24 24"
       aria-hidden="true"
-      shapeRendering="crispEdges"
-      className="size-4 flex-none fill-current"
+      className="size-[17px] flex-none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path fillRule="evenodd" d={icons[space]} />
+      <path d={icons[space]} />
     </svg>
   );
 }

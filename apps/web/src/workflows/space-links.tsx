@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { sideHeadingClass } from "../ui/woven.ts";
+import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 import { useHiddenSpaces } from "./hidden-spaces.ts";
 import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
 import { SpacePins } from "./space-pins.tsx";
@@ -17,10 +17,6 @@ export const spaces = [
   { key: "agentTalks", to: "/w/$workspaceId/agent-talks" },
   { key: "org", to: "/w/$workspaceId/org" },
 ] as const satisfies readonly { key: SpaceKey; to: string }[];
-
-/** Tighter than a room's link: the spaces sit close together (D-132). */
-const spaceLinkClass =
-  "flex min-w-0 items-center gap-2 rounded-sm border border-transparent px-2 py-1 text-sm font-semibold no-underline hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink";
 
 /** The workspace's spaces above its rooms; « ⋯ » hides or pins each. */
 export function SpaceLinks({
@@ -46,7 +42,7 @@ export function SpaceLinks({
         <h3 className={sideHeadingClass}>{heading}</h3>
         <SpacePins keys={offered.map((space) => space.key)} />
       </div>
-      <nav aria-label={heading} className="flex flex-col">
+      <nav aria-label={heading} className="flex flex-col gap-px">
         {offered
           .filter((space) => !hidden.includes(space.key))
           .map((space) => (
@@ -59,7 +55,7 @@ export function SpaceLinks({
                   ? "page"
                   : undefined
               }
-              className={spaceLinkClass}
+              className={sideLinkClass}
             >
               <SpaceIcon space={space.key} />
               {t(`spaces.${space.key}`)}

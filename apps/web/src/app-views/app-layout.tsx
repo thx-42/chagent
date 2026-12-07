@@ -22,7 +22,6 @@ import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
-import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { presentIn, roomOf } from "./present.ts";
 import { useRoomUnread, useSidebar } from "./queries.ts";
@@ -32,21 +31,18 @@ function param(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-function railWorkspace(entry: { id: string; name: string; icon: string }) {
-  return { id: entry.id, name: entry.name, icon: entry.icon };
-}
-
-/** Oneself, with the "+" when a workspace is open. */
-function AccountPanel({ workspaceId }: { workspaceId: string | undefined }) {
-  return (
-    <UserPanel
-      createMenu={
-        workspaceId === undefined ? undefined : (
-          <CreateMenu workspaceId={workspaceId} />
-        )
-      }
-    />
-  );
+function railWorkspace(entry: {
+  id: string;
+  name: string;
+  icon: string;
+  color?: string;
+}) {
+  return {
+    id: entry.id,
+    name: entry.name,
+    icon: entry.icon,
+    ...(entry.color && { color: entry.color }),
+  };
 }
 
 /** Rooms, an agent's settings, or the settings, by the page. */
@@ -55,6 +51,7 @@ function LayoutSidebar(props: {
   search: unknown;
   workspaceId: string | undefined;
   workspaceName: string;
+  workspaceColor: string | undefined;
   sidebar: Parameters<typeof WorkspaceSidebar>[0]["sidebar"];
   /** In the private messages: their column replaces the workspace's. */
   messages: boolean;
@@ -73,6 +70,7 @@ function LayoutSidebar(props: {
     <WorkspaceSidebar
       workspaceId={workspaceId}
       workspaceName={props.workspaceName}
+      workspaceColor={props.workspaceColor}
       sidebar={props.sidebar}
     />
   );
@@ -188,7 +186,9 @@ function LayoutShell({ pathname }: { pathname: string }) {
       rail={
         <Rail
           workspaces={workspaces}
-          inMessages={messages}
+          inMessages={messages && pathname !== "/agents"}
+          inAgents={pathname === "/agents"}
+          account={<UserPanel />}
           unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
@@ -196,7 +196,6 @@ function LayoutShell({ pathname }: { pathname: string }) {
             : { activeWorkspaceId: workspaceId })}
         />
       }
-      account={<AccountPanel workspaceId={workspaceId} />}
       sidebar={
         <LayoutSidebar
           pathname={pathname}
@@ -205,6 +204,11 @@ function LayoutShell({ pathname }: { pathname: string }) {
           threadId={where.threadId}
           workspaceId={workspaceId}
           workspaceName={workspace?.name ?? ""}
+          workspaceColor={
+            workspace && "color" in workspace
+              ? String(workspace.color)
+              : undefined
+          }
           sidebar={sidebar.data}
         />
       }

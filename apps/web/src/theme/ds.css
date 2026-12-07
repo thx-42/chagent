@@ -616,3 +616,36 @@
     background-clip: padding-box;
   }
 }
+
+/* A block tinted by its workspace: a soft wash of --ws, then the same colour dissolving in
+   dither towards the right (D-146). */
+@layer components {
+  .ws-tint {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .ws-tint::before,
+  .ws-tint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ws-tint::before {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ws) 16%, transparent),
+      transparent 70%
+    );
+  }
+  .ws-tint::after {
+    right: auto;
+    width: 400px;
+    background: var(--ws);
+    opacity: 0.25;
+    -webkit-mask: var(--m-right-400) repeat-y 0 0;
+    mask: var(--m-right-400) repeat-y 0 0;
+  }
+}

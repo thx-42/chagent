@@ -28,10 +28,9 @@ type Kit = {
   Portal: ComponentType<{ children?: ReactNode }>;
 };
 
-const contentClass =
-  "z-30 min-w-52 rounded-md border border-line bg-surface p-1 text-ink shadow-md";
+const contentClass = "pop z-30 min-w-52 p-1 text-ink";
 const itemClass =
-  "flex cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-sunken data-[disabled]:cursor-default data-[disabled]:text-muted";
+  "flex h-8 cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
 
 function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
   return entries.map((entry) =>

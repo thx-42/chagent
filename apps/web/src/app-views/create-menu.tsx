@@ -29,7 +29,7 @@ export function CreateMenu({ workspaceId }: { workspaceId: string }) {
       <ButtonMenu
         label={t("createMenu.label")}
         entries={entries}
-        className="grid size-[var(--touch)] place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="icon-btn relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <PlusIcon />
       </ButtonMenu>

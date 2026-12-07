@@ -38,9 +38,9 @@ export function useOpenArtifact() {
 /** A small dithered page, the mark of an artifact. */
 export function ArtifactMark() {
   return (
-    <span className="relative size-11 flex-none overflow-hidden rounded-sm bg-sunken">
-      <span className="absolute inset-0 bg-accent [mask:var(--dither-25)_0_0/8px_8px]" />
-      <span className="absolute inset-2.5 rounded-[2px] border-2 border-ink bg-surface" />
+    <span className="relative size-11 flex-none overflow-hidden rounded-md bg-raised">
+      <span className="fade fade-down o-40 [--fade:var(--accent)]" />
+      <span className="absolute inset-2.5 rounded-xs border border-line-2 bg-surface" />
     </span>
   );
 }

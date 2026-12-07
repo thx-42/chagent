@@ -1,30 +1,45 @@
 import type { Sidebar } from "@chagent/shared";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { wovenClass } from "../ui/woven.ts";
 import { SpaceLinks } from "../workflows/space-links.tsx";
+import { CreateMenu } from "./create-menu.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
 export function WorkspaceSidebar({
   workspaceId,
   workspaceName,
+  workspaceColor,
   sidebar,
 }: {
   workspaceId: string;
   workspaceName: string;
+  /** Faded behind the name (D-146). */
+  workspaceColor?: string | undefined;
   sidebar: Sidebar | undefined;
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex min-h-full flex-col bg-bg">
-      <header className={`${wovenClass} flex-none border-b border-line p-4`}>
-        <h2 className="truncate text-lg font-bold leading-tight">
-          {workspaceName}
-        </h2>
-        <p className="text-xs text-muted">{t("spaces.workspace")}</p>
+    <div
+      className="flex min-h-full flex-col bg-panel"
+      style={
+        workspaceColor ? ({ "--ws": workspaceColor } as CSSProperties) : {}
+      }
+    >
+      <header
+        className={`${wovenClass} flex h-[76px] flex-none items-center gap-2.5 border-b border-line pl-[18px] pr-3.5`}
+      >
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-semibold tracking-[-0.01em]">
+            {workspaceName}
+          </h2>
+          <p className="text-xs text-ink-3">{t("spaces.workspace")}</p>
+        </div>
+        <CreateMenu workspaceId={workspaceId} />
       </header>
       <nav
         aria-label={t("navLabel")}
-        className="flex flex-1 flex-col gap-4 p-3"
+        className="flex flex-1 flex-col gap-4 px-2.5 py-3"
       >
         <SpaceLinks workspaceId={workspaceId} />
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
