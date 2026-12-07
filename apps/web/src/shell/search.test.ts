@@ -115,6 +115,7 @@ const labels: SearchLabels = {
   messages: "Messages",
   settings: "Paramètres",
   spaces: {
+    tasks: { name: "Tâches", keywords: "tableau" },
     agenda: { name: "Agenda", keywords: "calendrier" },
     library: { name: "Bibliothèque", keywords: "notes" },
     safe: { name: "Coffre-fort", keywords: "secrets" },

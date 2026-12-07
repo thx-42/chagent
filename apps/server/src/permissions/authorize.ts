@@ -27,6 +27,9 @@ export type AgentAction =
   | "memory.write"
   | "library.read"
   | "library.write"
+  | "board.read"
+  | "board.write"
+  | "board.assign"
   | "artifact.read"
   | "artifact.write"
   | "agent.create"
@@ -90,6 +93,7 @@ const harmless: readonly string[] = [
   "event.delete",
   "memory.read",
   "library.read",
+  "board.read",
   "artifact.read",
   "message.post",
   // Names, uses and sites of the logins, never a value (D-096).
@@ -181,6 +185,12 @@ export function authorize(request: PermissionRequest): Verdict {
     if (targetMemberId === actorMemberId) return "deny";
     return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
   }
+  // Assigning a card to an agent follows the same reach; oneself is always open.
+  if (request.action === "board.assign") {
+    const { reach, targetMemberId, actorMemberId } = request;
+    if (targetMemberId === actorMemberId) return "allow";
+    return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
+  }
   if (request.actorMemberId !== request.targetMemberId) return "deny";
   // Only the agent's own message, on a human's word (D-086).
   if (request.action === "workflow.move") {
@@ -190,10 +200,11 @@ export function authorize(request: PermissionRequest): Verdict {
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);
-  // Remembering, writing notes or skills changes what agents read: not while planning.
+  // Remembering, writing notes, the board or skills changes what agents read: not while planning.
   if (
     action === "memory.write" ||
     action === "library.write" ||
+    action === "board.write" ||
     action === "artifact.write" ||
     action === "skill.write" ||
     action === "self.edit"

@@ -60,6 +60,32 @@
     "orgLoop": "This agent is already above that chief: pick another one to avoid a loop.",
     "orgGroupUnknown": "This group no longer exists. Reload the org chart.",
     "orgGroupNameTaken": "A group is already called {{name}}: pick another name.",
-    "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first."
+    "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first.",
+    "boardAssigneeUnknown": "This assignee does not belong to this workspace: pick a member or a group that does.",
+    "boardColumnNotEmpty": "This column still has cards: pick another column to move them to, or move them first.",
+    "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
+    "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
+    "boardOtherBoard": "A card does not move between boards: pick a column of the same board."
+  },
+  "board": {
+    "defaultName": "General",
+    "columns": {
+      "todo": {
+        "name": "To do",
+        "description": "Ready to be picked up: nobody has started."
+      },
+      "doing": {
+        "name": "In progress",
+        "description": "Someone is working on it. Move your card here when you start."
+      },
+      "testing": {
+        "name": "To test",
+        "description": "The work is done and waiting to be checked by a human or another agent."
+      },
+      "done": {
+        "name": "Done",
+        "description": "Checked and finished."
+      }
+    }
   }
 }

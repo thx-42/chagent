@@ -51,6 +51,7 @@ test("only mentions still written are sent, with the attachments", () => {
     members: ["m1"],
     files: ["f1", "f2"],
     artifacts: ["a1"],
+    cards: [],
     skills: [],
   });
 });

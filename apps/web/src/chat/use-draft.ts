@@ -6,7 +6,7 @@ import { replyBody } from "./choice-picker.tsx";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
-  kind: "member" | "group" | "file" | "artifact" | "skill";
+  kind: "member" | "group" | "file" | "artifact" | "card" | "skill";
   id: string;
   /** What stands for it in the text: @handle, @Group, #name, #title, $name. */
   token: string;
@@ -33,6 +33,7 @@ export function mentionsOf(
     members: [...new Set(ids("member"))],
     files: [...new Set([...attached.map((file) => file.id), ...ids("file")])],
     artifacts: [...new Set(ids("artifact"))],
+    cards: [...new Set(ids("card"))],
     skills: [...new Set(ids("skill"))],
     ...(groups.length > 0 && { groups }),
   };

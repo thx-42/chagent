@@ -102,6 +102,7 @@
   },
   "navLabel": "Rooms and threads",
   "spaces": {
+    "tasks": "Tasks",
     "label": "Spaces",
     "workflows": "Workflows",
     "agentTalks": "Between agents",
@@ -112,7 +113,115 @@
     "artifacts": "Artifacts",
     "workspace": "Workspace",
     "mine": "My space",
-    "mineNote": "Yours alone. Only your personal agents work there."
+    "mineNote": "Yours alone. Only your personal agents work there.",
+    "pins": "Show or hide spaces",
+    "pinsHint": "Pinned in the sidebar:",
+    "pinned": "pinned",
+    "hidden": "hidden"
+  },
+  "board": {
+    "title": "Tasks",
+    "cardCount_one": "{{count}} card",
+    "cardCount_many": "{{count}} cards",
+    "cardCount_other": "{{count}} cards",
+    "showArchived": "Archived",
+    "showBoard": "Board",
+    "archivedEmpty": "No archived cards.",
+    "restore": "Restore",
+    "addColumn": "+ Column",
+    "newColumn": "Column name",
+    "addCard": "+ Add a card",
+    "addCardPlaceholder": "Card title",
+    "column": {
+      "actions": "Actions for the column \"{{name}}\"",
+      "drag": "Move the column \"{{name}}\"",
+      "rename": "Rename and describe",
+      "delete": "Delete the column"
+    },
+    "card": {
+      "open": "Open the card \"{{title}}\"",
+      "checklist": "Checklist: {{done}} of {{total}}",
+      "commentCount_one": "{{count}} comment",
+      "commentCount_many": "{{count}} comments",
+      "commentCount_other": "{{count}} comments",
+      "panel": "Card details",
+      "close": "Close the details",
+      "loading": "Opening the card…",
+      "title": "Title",
+      "column": "Column",
+      "assignees": {
+        "title": "Assignees",
+        "empty": "Nobody yet.",
+        "remove": "Remove {{name}}",
+        "assign": "+ Assign",
+        "teams": "Teams",
+        "teamHint": "the chief shares out the work",
+        "members": "Members",
+        "team": "team"
+      },
+      "description": {
+        "title": "Description",
+        "empty": "No description yet. Write what to do, with a checklist if needed:",
+        "example": "- [ ] a step to do\n- [x] a step done",
+        "progress": "{{done}}/{{total}}",
+        "edit": "Edit",
+        "label": "Markdown description",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "activity": {
+        "title": "Activity and comments",
+        "empty": "Nothing yet.",
+        "someone": "someone",
+        "created": "{{name}} created the card",
+        "moved": "{{name}} moved the card from “{{from}}” to “{{to}}”",
+        "assigned": "{{name}} assigned “{{target}}”",
+        "unassigned": "{{name}} removed “{{target}}”",
+        "archived": "{{name}} archived the card",
+        "restored": "{{name}} restored the card"
+      },
+      "comment": {
+        "label": "Comment",
+        "placeholder": "Write a comment (Markdown)",
+        "send": "Send",
+        "hint": "⌘/Ctrl + Enter to send"
+      },
+      "archive": "Archive",
+      "delete": "Delete",
+      "confirmDelete": "Confirm deletion"
+    },
+    "editColumn": {
+      "title": "Rename and describe",
+      "name": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "When to put a card here",
+      "descriptionHelp": "Agents read this description to know when to put a card here.",
+      "submit": "Save"
+    },
+    "deleteColumn": {
+      "title": "Delete the column \"{{name}}\"?",
+      "warning": "Its cards are not deleted: choose the column that receives them.",
+      "emptyWarning": "This column is empty. Deleting it cannot be undone.",
+      "moveTo": "Move the cards to",
+      "submit": "Delete"
+    },
+    "boards": {
+      "switch": "Board shown: {{name}}. Switch board",
+      "new": "+ New board",
+      "newTitle": "New board",
+      "create": "Create the board",
+      "name": "Board name",
+      "renameItem": "Rename “{{name}}”",
+      "renameTitle": "Rename the board",
+      "rename": "Rename",
+      "deleteItem": "Delete “{{name}}”",
+      "lastBoard": "The last board can't be deleted",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteHelp_one": "Its columns and its card will be deleted. This can't be undone.",
+      "deleteHelp_many": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
+      "deleteHelp_other": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
+      "delete": "Delete"
+    }
   },
   "unnamed": "untitled",
   "entries": {

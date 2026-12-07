@@ -1,6 +1,7 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { useOrg } from "../org/org-queries.ts";
@@ -192,11 +193,11 @@ function ThreadBody({
 }
 
 export function Conversation(props: ComponentProps<typeof ConversationBody>) {
-  const groups = useOrg(props.workspaceId).data?.groups;
+  const { workspaceId, members } = props;
+  const groups = useOrg(workspaceId).data?.groups;
+  const cards = useCardIndex(workspaceId).data?.cards;
   return (
-    <MentionsProvider
-      value={{ members: props.members, workspaceId: props.workspaceId, groups }}
-    >
+    <MentionsProvider value={{ members, workspaceId, groups, cards }}>
       <ConversationBody {...props} />
     </MentionsProvider>
   );

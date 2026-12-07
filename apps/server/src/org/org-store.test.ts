@@ -126,6 +126,7 @@ test("a group named in a message wakes its chief, once", () => {
     members: ["a2"],
     files: [],
     artifacts: [],
+    cards: [],
     skills: [],
     groups: [g.id],
   };
@@ -135,6 +136,7 @@ test("a group named in a message wakes its chief, once", () => {
     members: [],
     files: [],
     artifacts: [],
+    cards: [],
     skills: [],
     groups: [empty.id],
   };
@@ -143,6 +145,7 @@ test("a group named in a message wakes its chief, once", () => {
     members: [],
     files: [],
     artifacts: [],
+    cards: [],
     skills: [],
     groups: ["nope"],
   };

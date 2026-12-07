@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { useSkillList } from "../library/skill-queries.ts";
+import type { IndexedCard } from "./card-mention.tsx";
 import "../org/org-tree.css";
 import {
   applyToken,
@@ -26,6 +27,8 @@ export type SuggestSource = {
   /** Groups of agents, offered before the members. */
   groups?: readonly OrgGroup[] | undefined;
   artifacts: readonly ArtifactSummary[];
+  /** The cards of the task boards, offered first after # (D-133). */
+  cards?: readonly IndexedCard[] | undefined;
 };
 
 type Item = {
@@ -116,8 +119,22 @@ function itemsFor(
     });
 }
 
-/** After #: the workspace's artifacts (apps and designs), then its files. */
+/** After #: the cards of the boards, the artifacts, then the files. */
 function namedThings(query: string, source: SuggestSource): Item[] {
+  const cards = (source.cards ?? [])
+    .filter((card) => matches(query, card.title))
+    .map((card): Item => {
+      const token = `#${card.title}`;
+      return {
+        key: `card-${card.id}`,
+        token,
+        hint: i18n.t("chat:mention.cardHint", {
+          board: card.boardName,
+          column: card.columnName,
+        }),
+        pick: { kind: "card", id: card.id, token },
+      };
+    });
   const artifacts = source.artifacts
     .filter((artifact) => matches(query, artifact.title))
     .map((artifact): Item => {
@@ -141,7 +158,7 @@ function namedThings(query: string, source: SuggestSource): Item[] {
         pick: { kind: "file", id: file.id, token },
       };
     });
-  return [...artifacts, ...files];
+  return [...cards, ...artifacts, ...files];
 }
 
 /**

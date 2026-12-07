@@ -24,6 +24,7 @@
     "croner": "11.0.1",
     "drizzle-orm": "^0.45.4",
     "file-type": "^22.3.0",
+    "fractional-indexing": "^4.0.0",
     "hono": "^4.13.23",
     "htmlparser2": "^10.1.0",
     "i18next": "^27.2.10",

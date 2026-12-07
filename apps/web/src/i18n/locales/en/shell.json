@@ -47,6 +47,7 @@
       "settings": "Settings"
     },
     "keywords": {
+      "tasks": "board kanban cards todo",
       "agenda": "calendar events",
       "library": "notes pages documents",
       "safe": "passwords credentials secrets",

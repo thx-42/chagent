@@ -17,7 +17,8 @@
     "agentHint": "{{name}} · agent",
     "groupHint": "group · reaches its chief, {{chief}}",
     "artifactApp": "App",
-    "artifactDesign": "Design"
+    "artifactDesign": "Design",
+    "cardHint": "Card · {{board}} › {{column}}"
   },
   "attachments": {
     "label": "Attached files",

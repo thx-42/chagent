@@ -2,17 +2,26 @@ import type { OrgGroup, SidebarMember } from "@chagent/shared";
 import {
   type ComponentProps,
   createContext,
+  type ReactNode,
   useContext,
   useState,
 } from "react";
 import { ProfileCard } from "../app-views/profile-card.tsx";
 import "../org/org-tree.css";
+import {
+  CardMention,
+  cardScheme,
+  type IndexedCard,
+  linkCards,
+} from "./card-mention.tsx";
 
 type Known = {
   members: readonly SidebarMember[];
   workspaceId: string;
   /** The workspace's groups of agents, named as @Name (D-131). */
   groups?: readonly OrgGroup[] | undefined;
+  /** The cards of the task boards, named as #Title (D-133). */
+  cards?: readonly IndexedCard[] | undefined;
 };
 
 const MentionsContext = createContext<Known | undefined>(undefined);
@@ -43,6 +52,7 @@ export function linkMentions(
   text: string,
   members: readonly SidebarMember[],
   groups: readonly OrgGroup[] = [],
+  cards: readonly IndexedCard[] = [],
 ) {
   const handles = new Set(members.map((member) => member.handle));
   return text
@@ -50,13 +60,16 @@ export function linkMentions(
     .map((part, index) =>
       index % 2 === 1
         ? part
-        : linkGroups(
-            part.replace(
-              /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
-              (all, lead, h) =>
-                handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
+        : linkCards(
+            linkGroups(
+              part.replace(
+                /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
+                (all, lead, h) =>
+                  handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
+              ),
+              groups,
             ),
-            groups,
+            cards,
           ),
     )
     .join("");
@@ -105,7 +118,18 @@ function GroupMention({ id }: { id: string }) {
 }
 
 /** Markdown links: a mention opens a profile, any other link stays a link. */
+/** A card named in a message, while it is on a board. */
+function CardLink({ id, children }: { id: string; children: ReactNode }) {
+  const known = useContext(MentionsContext);
+  const card = known?.cards?.find((one) => one.id === id);
+  if (!known || !card) return <span>{children}</span>;
+  return <CardMention card={card} workspaceId={known.workspaceId} />;
+}
+
 export function MarkdownLink({ href, children, ...rest }: ComponentProps<"a">) {
+  if (typeof href === "string" && href.startsWith(cardScheme)) {
+    return <CardLink id={href.slice(cardScheme.length)}>{children}</CardLink>;
+  }
   if (typeof href === "string" && href.startsWith(groupScheme)) {
     return <GroupMention id={href.slice(groupScheme.length)} />;
   }
@@ -121,6 +145,10 @@ export function MarkdownLink({ href, children, ...rest }: ComponentProps<"a">) {
 
 export function useGroups(): readonly OrgGroup[] {
   return useContext(MentionsContext)?.groups ?? [];
+}
+
+export function useCards(): readonly IndexedCard[] {
+  return useContext(MentionsContext)?.cards ?? [];
 }
 
 export function useMembers(): readonly SidebarMember[] {

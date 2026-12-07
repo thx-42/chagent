@@ -17,7 +17,8 @@
     "agentHint": "{{name}} · agent",
     "groupHint": "groupe · s’adresse à son chef, {{chief}}",
     "artifactApp": "Application",
-    "artifactDesign": "Maquette"
+    "artifactDesign": "Maquette",
+    "cardHint": "Carte · {{board}} › {{column}}"
   },
   "attachments": {
     "label": "Fichiers joints",

@@ -8,6 +8,7 @@ export const noMentions: Mentions = {
   members: [],
   files: [],
   artifacts: [],
+  cards: [],
   skills: [],
 };
 

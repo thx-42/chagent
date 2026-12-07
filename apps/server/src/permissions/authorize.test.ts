@@ -159,3 +159,28 @@ test("lets an agent write to those the org chart puts in its reach (D-131)", () 
   expect(to("stranger", null)).toBe("allow");
   expect(to("a", null)).toBe("deny");
 });
+
+test("an assignment follows the reach, and assigning oneself is open", () => {
+  const assign = (target: string, reach: string[] | null) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: target,
+      action: "board.assign",
+      reach,
+    });
+  expect(assign("other", null)).toBe("allow");
+  expect(assign("report", ["chief", "report"])).toBe("allow");
+  expect(assign("stranger", ["chief", "report"])).toBe("deny");
+  expect(assign("a", [])).toBe("allow");
+});
+
+test("the board is read at any time, but written only outside a plan", () => {
+  expect(authorize({ ...self, action: "board.read" })).toBe("allow");
+  expect(authorize({ ...self, action: "board.read", planning: true })).toBe(
+    "allow",
+  );
+  expect(authorize({ ...self, action: "board.write" })).toBe("allow");
+  expect(authorize({ ...self, action: "board.write", planning: true })).toBe(
+    "deny",
+  );
+});

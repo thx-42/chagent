@@ -11,6 +11,8 @@ import {
   artifactTool,
   artifactToolNames,
 } from "../artifacts/artifact-tools.ts";
+import { boardTool, boardToolNames } from "../board/board-tools.ts";
+import { scheduleCardWakes } from "../board/card-wakes.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -59,6 +61,7 @@ export function isLookup(name: string): boolean {
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,
+    ...boardToolNames,
     ...artifactToolNames,
     findToolsName,
   ].includes(name);
@@ -122,6 +125,19 @@ async function answer(
   if (call.toolName === secretToolName) return listSecretsTool(where);
   if (libraryToolNames.includes(call.toolName)) {
     return libraryTool(where, call.toolName, call.input);
+  }
+  if (boardToolNames.includes(call.toolName)) {
+    const done = boardTool(where, call.toolName, call.input);
+    if (done.added && done.cardId) {
+      scheduleCardWakes(deps.db, {
+        workspaceId: job.workspaceId,
+        cardId: done.cardId,
+        by: job.agentMemberId,
+        assignees: done.added,
+        reason: "assigned",
+      });
+    }
+    return { text: done.text, failed: done.failed };
   }
   if (artifactToolNames.includes(call.toolName)) {
     return artifactTool(where, call.toolName, call.input);

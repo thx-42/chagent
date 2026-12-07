@@ -15,7 +15,7 @@ const answered: Message = {
   bodyMd: "Voici le plan.",
   runId: "r1",
   card: null,
-  mentions: { members: [], files: [], artifacts: [], skills: [] },
+  mentions: { members: [], files: [], artifacts: [], cards: [], skills: [] },
   createdAt: "2026-12-06T10:00:00.000Z",
 };
 

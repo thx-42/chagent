@@ -60,6 +60,32 @@
     "orgLoop": "Cet agent est déjà au-dessus de ce responsable : choisissez-en un autre pour éviter une boucle.",
     "orgGroupUnknown": "Ce groupe n'existe plus. Rechargez l'organigramme.",
     "orgGroupNameTaken": "Un groupe s'appelle déjà {{name}} : choisissez un autre nom.",
-    "orgChiefNotInGroup": "Le chef doit faire partie du groupe : glissez-y d'abord cet agent."
+    "orgChiefNotInGroup": "Le chef doit faire partie du groupe : glissez-y d'abord cet agent.",
+    "boardAssigneeUnknown": "Cet assigné n'appartient pas à ce workspace : choisissez un membre ou un groupe qui en fait partie.",
+    "boardColumnNotEmpty": "Cette colonne contient encore des cartes : choisissez une autre colonne où les déplacer, ou déplacez-les d'abord.",
+    "boardLastColumn": "Un tableau garde au moins une colonne : ajoutez-en une autre avant de supprimer celle-ci.",
+    "boardLastBoard": "Un workspace garde au moins un tableau : ajoutez-en un autre avant de supprimer celui-ci.",
+    "boardOtherBoard": "Une carte ne change pas de tableau : choisissez une colonne du même tableau."
+  },
+  "board": {
+    "defaultName": "Général",
+    "columns": {
+      "todo": {
+        "name": "À faire",
+        "description": "Prête à être prise : personne n'a commencé."
+      },
+      "doing": {
+        "name": "En cours",
+        "description": "Quelqu'un y travaille. Mets-y ta carte quand tu commences."
+      },
+      "testing": {
+        "name": "À tester",
+        "description": "Le travail est fini et attend d'être vérifié par un humain ou un autre agent."
+      },
+      "done": {
+        "name": "Fait",
+        "description": "Vérifié et terminé."
+      }
+    }
   }
 }

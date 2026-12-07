@@ -270,6 +270,7 @@ export const event = sqliteTable(
 
 export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
+export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./memory-schema.ts";

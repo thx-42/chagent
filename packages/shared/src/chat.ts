@@ -30,6 +30,8 @@ export const mentionsSchema = z.strictObject({
   files: z.array(z.string().min(1)).max(10).default([]),
   /** Artifacts (apps, designs) the agent reads and may change. */
   artifacts: z.array(z.string().min(1)).max(10).default([]),
+  /** Cards of the task board the agent reads, by id (D-133). */
+  cards: z.array(z.string().min(1)).max(10).default([]),
   /** Skills the agent must apply for this turn. */
   skills: z.array(z.string().min(1).max(64)).max(5).default([]),
   /** Groups of agents: each group's chief is woken (D-131). */

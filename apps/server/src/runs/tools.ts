@@ -17,6 +17,7 @@ import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { changedLook } from "../agents/try-on.ts";
 import { artifactToolSpecs } from "../artifacts/artifact-specs.ts";
 import { artifactToolNames } from "../artifacts/artifact-tools.ts";
+import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -196,6 +197,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
+    ...boardToolSpecs(locale),
     ...artifactToolSpecs(locale),
     ...selfToolSpecs(locale),
   };
@@ -225,6 +227,7 @@ export function runsInLoop(name: string): boolean {
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,
+    ...boardToolNames,
     ...artifactToolNames,
     findToolsName,
     delegateToolName,

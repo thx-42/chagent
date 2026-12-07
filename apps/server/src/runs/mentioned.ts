@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Mentions } from "@chagent/shared";
 import { artifactsText } from "../artifacts/artifact-mention.ts";
+import { cardsText } from "../board/card-mention.ts";
 import { contextMessages } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
@@ -102,7 +103,7 @@ async function skillsText(
   return parts;
 }
 
-/** What a message's # files and artifacts and $ skills give the agent to read. */
+/** What a message's # files, artifacts and cards and $ skills give the agent to read. */
 async function extraFor(
   where: Where & { dataDir: string },
   mentions: Mentions,
@@ -111,6 +112,7 @@ async function extraFor(
   const parts = [
     ...(await filesText(where, mentions.files)),
     ...artifactsText(where, mentions.artifacts),
+    ...cardsText(where, mentions.cards),
     ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
@@ -133,6 +135,7 @@ export async function mentionedExtras(
     const named =
       mentions.files.length +
       mentions.artifacts.length +
+      mentions.cards.length +
       mentions.skills.length;
     if (named === 0) continue;
     extras.set(

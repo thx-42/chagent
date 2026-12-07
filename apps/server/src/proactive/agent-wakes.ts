@@ -4,6 +4,7 @@ import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { parseAgentFile } from "../agents/agent-file.ts";
+import { cardWake } from "../board/card-wake.ts";
 import { openDm } from "../chat/dms.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
@@ -15,6 +16,7 @@ import { bossOf, reachOf } from "../org/org-store.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import { eventStarts } from "./event-wake.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
+import { hiddenThread } from "./hidden-thread.ts";
 import { nothing } from "./nodes/agent-node.ts";
 import type { DueSchedule } from "./scheduler.ts";
 import { setHeartbeatSchedule } from "./scheduler.ts";
@@ -146,34 +148,6 @@ function humanOf(
   return { id: found.id, userId: found.userId, mayHear };
 }
 
-/** The agent's own hidden thread in its private conversation, opened once. */
-function heartbeatThread(
-  db: Database,
-  row: AgentRow,
-  human: Human,
-  locale: Locale,
-) {
-  const { channelId, threadId: mainId } = openDm(db, human.userId, row.agentId);
-  const found = db
-    .select({ id: thread.id })
-    .from(thread)
-    .where(and(eq(thread.channelId, channelId), eq(thread.hidden, true)))
-    .get();
-  if (found) return { id: found.id, mainId };
-  const id = newId();
-  db.insert(thread)
-    .values({
-      id,
-      channelId,
-      title: translate(locale, "runs:model.heartbeat.title"),
-      hidden: true,
-      createdByMemberId: human.id,
-      createdAt: new Date(),
-    })
-    .run();
-  return { id, mainId };
-}
-
 /** A visit: the agent looks around in its hidden thread and speaks only if it matters. */
 async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   const { db } = deps;
@@ -189,7 +163,12 @@ async function heartbeat(deps: WakeDeps, due: DueSchedule): Promise<void> {
   );
   if (!human) return;
   const locale = workspaceLocale(db, due.workspaceId);
-  const work = heartbeatThread(db, row, human, locale);
+  const work = hiddenThread(db, {
+    userId: human.userId,
+    humanMemberId: human.id,
+    agentId: row.agentId,
+    locale,
+  });
   hiddenAsk(
     db,
     work.id,
@@ -239,7 +218,7 @@ async function wakeup(deps: WakeDeps, due: DueSchedule): Promise<void> {
   deps.notify(due.workspaceId);
 }
 
-const wakers = { heartbeat, wakeup, event: eventStarts };
+const wakers = { heartbeat, wakeup, event: eventStarts, card: cardWake };
 
 /** Heartbeats, reminders and events, run without holding the scheduler back. */
 export function createWakes(deps: WakeDeps) {

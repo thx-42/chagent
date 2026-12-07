@@ -26,6 +26,7 @@ import { InstallPage } from "./auth/install-page.tsx";
 import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BirthPage } from "./birth/birth-page.tsx";
+import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
 import { MessagesPage } from "./dms/messages-page.tsx";
 import { api } from "./lib/api.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
@@ -47,12 +48,6 @@ function AgentDetailRoute() {
   const { tab } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
   return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} />;
-}
-
-function WorkspaceHomeRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  if (workspaceId === undefined) return null;
-  return <WorkspaceHome workspaceId={workspaceId} />;
 }
 
 function ThreadRoute() {
@@ -96,6 +91,20 @@ function inWorkspace(Page: (props: { workspaceId: string }) => ReactNode) {
   };
 }
 
+/** A workspace page; its own search parameters, if any, it reads itself. */
+function workspacePage<T extends string>(
+  path: T,
+  Page: (props: { workspaceId: string }) => ReactNode,
+  search?: { parse: (value: unknown) => object },
+) {
+  return createRoute({
+    getParentRoute: () => appRoute,
+    path,
+    ...(search && { validateSearch: (value) => search.parse(value) }),
+    component: inWorkspace(Page),
+  });
+}
+
 function WorkflowsRoute() {
   const { workspaceId } = useParams({ strict: false });
   const { id } = workflowsRoute.useSearch();
@@ -133,7 +142,7 @@ const indexRoute = createRoute({
 const workspaceRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId",
-  component: WorkspaceHomeRoute,
+  component: inWorkspace(WorkspaceHome),
 });
 
 const threadRoute = createRoute({
@@ -164,23 +173,14 @@ const libraryRoute = createRoute({
   component: LibraryRoute,
 });
 
-const safeRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/w/$workspaceId/safe",
-  component: inWorkspace(SafePage),
-});
-
-const agendaRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/w/$workspaceId/agenda",
-  component: inWorkspace(AgendaPage),
-});
-
-const orgRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/w/$workspaceId/org",
-  component: inWorkspace(OrgPage),
-});
+const boardRoute = workspacePage(
+  "/w/$workspaceId/tasks",
+  BoardPage,
+  boardSearchSchema,
+);
+const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
+const agendaRoute = workspacePage("/w/$workspaceId/agenda", AgendaPage);
+const orgRoute = workspacePage("/w/$workspaceId/org", OrgPage);
 
 const messagesRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -270,6 +270,7 @@ const routeTree = rootRoute.addChildren([
     agentTalksRoute,
     orgRoute,
     agendaRoute,
+    boardRoute,
     libraryRoute,
     artifactsRoute(appRoute),
     safeRoute,

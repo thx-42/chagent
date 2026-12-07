@@ -102,6 +102,7 @@
   },
   "navLabel": "Salons et fils",
   "spaces": {
+    "tasks": "Tâches",
     "label": "Espaces",
     "workflows": "Workflows",
     "agentTalks": "Entre agents",
@@ -112,7 +113,115 @@
     "artifacts": "Artefacts",
     "workspace": "Workspace",
     "mine": "Mon espace",
-    "mineNote": "Visible de toi seul. Seuls tes agents personnels y travaillent."
+    "mineNote": "Visible de toi seul. Seuls tes agents personnels y travaillent.",
+    "pins": "Afficher ou masquer des espaces",
+    "pinsHint": "Épinglés dans la barre :",
+    "pinned": "épinglé",
+    "hidden": "masqué"
+  },
+  "board": {
+    "title": "Tâches",
+    "cardCount_one": "{{count}} carte",
+    "cardCount_many": "{{count}} cartes",
+    "cardCount_other": "{{count}} cartes",
+    "showArchived": "Archivées",
+    "showBoard": "Tableau",
+    "archivedEmpty": "Aucune carte archivée.",
+    "restore": "Restaurer",
+    "addColumn": "+ Colonne",
+    "newColumn": "Nom de la colonne",
+    "addCard": "+ Ajouter une carte",
+    "addCardPlaceholder": "Titre de la carte",
+    "column": {
+      "actions": "Actions de la colonne « {{name}} »",
+      "drag": "Déplacer la colonne « {{name}} »",
+      "rename": "Renommer et décrire",
+      "delete": "Supprimer la colonne"
+    },
+    "card": {
+      "open": "Ouvrir la carte « {{title}} »",
+      "checklist": "Checklist : {{done}} sur {{total}}",
+      "commentCount_one": "{{count}} commentaire",
+      "commentCount_many": "{{count}} commentaires",
+      "commentCount_other": "{{count}} commentaires",
+      "panel": "Détail de la carte",
+      "close": "Fermer le détail",
+      "loading": "Ouverture de la carte…",
+      "title": "Titre",
+      "column": "Colonne",
+      "assignees": {
+        "title": "Assignés",
+        "empty": "Personne pour l’instant.",
+        "remove": "Retirer {{name}}",
+        "assign": "+ Assigner",
+        "teams": "Équipes",
+        "teamHint": "le chef répartit le travail",
+        "members": "Membres",
+        "team": "équipe"
+      },
+      "description": {
+        "title": "Description",
+        "empty": "Aucune description pour l’instant. Écris ce qu’il faut faire, avec une checklist si besoin :",
+        "example": "- [ ] une étape à faire\n- [x] une étape faite",
+        "progress": "{{done}}/{{total}}",
+        "edit": "Modifier",
+        "label": "Description Markdown",
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "activity": {
+        "title": "Activité et commentaires",
+        "empty": "Rien pour l’instant.",
+        "someone": "quelqu’un",
+        "created": "{{name}} a créé la carte",
+        "moved": "{{name}} a déplacé la carte de « {{from}} » à « {{to}} »",
+        "assigned": "{{name}} a assigné « {{target}} »",
+        "unassigned": "{{name}} a retiré « {{target}} »",
+        "archived": "{{name}} a archivé la carte",
+        "restored": "{{name}} a restauré la carte"
+      },
+      "comment": {
+        "label": "Commentaire",
+        "placeholder": "Écrire un commentaire (Markdown)",
+        "send": "Envoyer",
+        "hint": "⌘/Ctrl + Entrée pour envoyer"
+      },
+      "archive": "Archiver",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression"
+    },
+    "editColumn": {
+      "title": "Renommer et décrire",
+      "name": "Nom",
+      "description": "Description",
+      "descriptionPlaceholder": "Quand mettre une carte ici",
+      "descriptionHelp": "Les agents lisent cette description pour savoir quand mettre une carte ici.",
+      "submit": "Enregistrer"
+    },
+    "deleteColumn": {
+      "title": "Supprimer la colonne « {{name}} » ?",
+      "warning": "Ses cartes ne sont pas supprimées : choisis la colonne qui les reçoit.",
+      "emptyWarning": "Cette colonne est vide. Sa suppression est définitive.",
+      "moveTo": "Déplacer les cartes vers",
+      "submit": "Supprimer"
+    },
+    "boards": {
+      "switch": "Tableau affiché : {{name}}. Changer de tableau",
+      "new": "+ Nouveau tableau",
+      "newTitle": "Nouveau tableau",
+      "create": "Créer le tableau",
+      "name": "Nom du tableau",
+      "renameItem": "Renommer « {{name}} »",
+      "renameTitle": "Renommer le tableau",
+      "rename": "Renommer",
+      "deleteItem": "Supprimer « {{name}} »",
+      "lastBoard": "Le dernier tableau ne se supprime pas",
+      "deleteTitle": "Supprimer « {{name}} » ?",
+      "deleteHelp_one": "Ses colonnes et sa carte seront supprimées. Cela ne s’annule pas.",
+      "deleteHelp_many": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
+      "deleteHelp_other": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
+      "delete": "Supprimer"
+    }
   },
   "unnamed": "sans nom",
   "entries": {

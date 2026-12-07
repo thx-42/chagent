@@ -17,7 +17,7 @@ export const schedule = sqliteTable(
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
     kind: text("kind", {
-      enum: ["workflow", "heartbeat", "wakeup", "event"],
+      enum: ["workflow", "heartbeat", "wakeup", "event", "card"],
     }).notNull(),
     /** The workflow id, the agent's member id, or the planned event's id. */
     refId: text("ref_id").notNull(),

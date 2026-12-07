@@ -7,6 +7,7 @@ import { type CardContext, CardView } from "./card-view.tsx";
 import {
   linkMentions,
   MarkdownLink,
+  useCards,
   useGroups,
   useMembers,
 } from "./mentions.tsx";
@@ -52,6 +53,7 @@ export function Markdown({
 }) {
   const members = useMembers();
   const groups = useGroups();
+  const cards = useCards();
   return (
     <div className="streamdown min-w-0 text-md leading-relaxed">
       <Streamdown
@@ -60,7 +62,7 @@ export function Markdown({
         components={markdownComponents}
         {...(streaming ? { caret: "block" as const } : {})}
       >
-        {linkMentions(text, members, groups)}
+        {linkMentions(text, members, groups, cards)}
       </Streamdown>
     </div>
   );

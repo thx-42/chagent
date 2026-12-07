@@ -24,6 +24,7 @@ import {
 } from "./artifact-comments.ts";
 import { artifactEditRoutes } from "./artifact-edits.ts";
 import { artifactRoutes } from "./artifacts.ts";
+import { boardRoutes } from "./board.ts";
 import { branchRoutes } from "./branches.ts";
 import { chatRoutes, questionRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
@@ -113,6 +114,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", agentTalkRoutes(db))
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
+    .route("/", boardRoutes(db))
     .route("/", agendaRoutes(db))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))

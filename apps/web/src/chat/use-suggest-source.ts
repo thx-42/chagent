@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@chagent/shared";
 import { useArtifacts } from "../artifacts/queries.ts";
+import { useCardIndex } from "../board/board-queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import type { SuggestSource } from "./mention-menu.tsx";
 import { useWorkspaceFiles } from "./uploads.ts";
@@ -12,12 +13,14 @@ export function useSuggestSource(
   const files = useWorkspaceFiles(workspaceId).data;
   const groups = useOrg(workspaceId).data?.groups;
   const artifacts = useArtifacts(workspaceId).data?.artifacts;
+  const cards = useCardIndex(workspaceId).data?.cards;
   const source: SuggestSource = {
     workspaceId,
     members: present,
     files: files ?? [],
     groups,
     artifacts: artifacts ?? [],
+    cards: cards ?? [],
   };
   return { files, source };
 }

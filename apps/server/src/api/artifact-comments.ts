@@ -55,6 +55,7 @@ function tellAuthor(
         members: [found.authorMemberId],
         files: [],
         artifacts: [],
+        cards: [],
         skills: [],
       },
     }),

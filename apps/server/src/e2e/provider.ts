@@ -12,6 +12,8 @@ type Script = {
   tool?: { name: string; input: unknown };
   /** The same, built from the request: to reuse what a tool just answered. */
   toolFrom?: (body: string) => { name: string; input: unknown };
+  /** Only for a request whose body says this: a background run passes it by. */
+  for?: string;
 };
 
 export type ProviderCall = {
@@ -154,7 +156,11 @@ async function handleRequest(
   }
   if (request.method === "POST" && path.endsWith("/chat/completions")) {
     call.body = await readBody(request);
-    const script = control.scripts.shift();
+    const body = call.body;
+    const at = control.scripts.findIndex(
+      (entry) => entry.for === undefined || body.includes(entry.for),
+    );
+    const [script] = at < 0 ? [] : control.scripts.splice(at, 1);
     if (!script) throw new Error(`Aucun scénario prévu pour ${path}.`);
     await streamScript(response, script, control, call.body);
     return;

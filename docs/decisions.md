@@ -1620,3 +1620,46 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Échanges** : `authorize()` refuse à un agent placé de joindre un agent hors de son chef, de
   ses subordonnés et de son groupe, et d'écrire de lui-même à un humain s'il n'est pas juste sous
   lui (la ligne directe reste ouverte). Un agent sans place reste libre.
+
+## D-132 · Le tableau des tâches : colonnes décrites, cartes assignées à un membre ou un groupe (2026-12-07, tranche 12)
+
+- **Un tableau par workspace** (et un dans « Mon espace »), comme l'écran « Tâches » de la
+  maquette Vision. Quatre colonnes créées à la première lecture (À faire, En cours, À tester,
+  Fait), chacune avec une **description lue par les agents** ; les humains ajoutent, renomment,
+  décrivent, réordonnent et suppriment les colonnes. Supprimer une colonne non vide demande où
+  envoyer ses cartes.
+- **Ordre** : clés fractionnaires (`fractional-indexing`, MIT, rocicorp) pour colonnes et cartes :
+  un déplacement n'écrit qu'une ligne. Le glisser-déposer du front utilise `@dnd-kit/core` et
+  `@dnd-kit/sortable` (MIT, très adoptés) : le natif de D-110 ne trie pas entre listes ni au doigt.
+- **Assignés** : un membre (humain ou agent) ou un **groupe** de l'organigramme (D-131) ; un
+  groupe vaut pour son chef, qui répartit entre ses membres.
+- **Réveil** : un agent assigné (ou le chef d'un groupe assigné), puis à chaque commentaire d'un
+  humain sur sa carte, reçoit une entrée `card` du planificateur (durable, ≤ 15 s) ; il travaille
+  dans son fil caché (D-087) avec les outils du tableau, et sa réponse finale, si elle n'est pas
+  `NOTHING`, devient un commentaire de la carte. Un agent qui s'assigne lui-même n'est pas réveillé.
+- **Outils** : `list_board`, `read_card`, `create_card`, `update_card` (titre, description,
+  assignés, déplacement, archivage), `comment_card`, `delete_card`. Lire est sans effet ; écrire est
+  refusé pendant un plan ; assigner un autre agent suit la règle des échanges (`reach`, D-131).
+- **Checklist** : la liste de tâches Markdown de la description (`- [ ]`) ; la carte montre
+  « 2/5 » et les cases se cochent depuis la description affichée.
+- **Espaces masqués** : les liens Tâches, Agenda, Bibliothèque… se masquent ou s'épinglent depuis
+  « ⋯ » à côté du titre « Espaces » ; le choix est gardé sur l'appareil (comme Paramètres ›
+  Messages).
+
+## D-133 · Plusieurs tableaux par workspace ; une carte se mentionne avec # (2026-12-07, tranche 12)
+
+- Demandé par Teo : un tableau « Général » par défaut, d'autres pour plusieurs projets dans un
+  même workspace. Table `board` (nom, ordre fractionnaire) ; chaque colonne appartient à un
+  tableau, une carte à sa colonne (donc à son tableau) et ne change pas de tableau. Un nouveau
+  tableau reçoit les quatre colonnes par défaut. Supprimer un tableau supprime ses colonnes et
+  ses cartes (confirmé dans l'interface) ; le dernier ne se supprime pas.
+- La migration `0045_board` est régénérée plutôt que complétée : elle n'a tourné nulle part
+  hors des tests (branche `taches` pas encore essayée).
+- Les outils des agents prennent un `board` facultatif (nom ou id) ; sans lui, une colonne se
+  cherche dans le seul tableau, ou dans tous si son nom n'y est qu'une fois.
+- **Mention** : `#` propose les cartes non archivées (avant artefacts et fichiers), gardées
+  dans `mentions.cards` (défaut `[]`, sans migration des messages). Le serveur refuse une
+  carte d'un autre workspace. L'agent reçoit, au moment du tour, la carte comme `read_card` la
+  rend (tableau, colonne, description, assignés, commentaires) et son id, pour l'assigner ou la
+  modifier avec ses outils. Dans le message, `#Titre` devient une pastille qui ouvre la carte
+  (`/w/…/tasks?board=…&card=…`).
