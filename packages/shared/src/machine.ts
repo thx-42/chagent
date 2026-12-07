@@ -16,6 +16,14 @@ export const machineSchema = z.object({
   state: z.enum(["online", "offline"]),
   description: machineDescriptionSchema.nullable(),
   usage: machineUsageSchema.nullable(),
+  /** An SSH server's address, port and user; null for "this server". */
+  host: z.string().nullable(),
+  port: z.number().int().min(1).max(65_535).nullable(),
+  username: z.string().nullable(),
+  /** OpenSSH's form, such as "SHA256:…"; the server's identity once confirmed. */
+  hostKeyFingerprint: z.string().nullable(),
+  /** The workspace whose vault holds the machine's key. */
+  workspaceId: z.string().nullable(),
   reservedMemoryBytes: z.number().int().nonnegative(),
   updatedAt: z.string(),
 });

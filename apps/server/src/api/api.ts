@@ -1,6 +1,7 @@
 import type { VapidKeys } from "@block65/webcrypto-web-push";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
+import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Computers } from "../computers/service.ts";
@@ -85,7 +86,9 @@ export type ApiDeps = {
 };
 
 /** Everything under /api that needs a signed-in user. */
-export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
+export function apiRoutes(
+  deps: ApiDeps & { unlocks: Unlocks; logger?: Logger },
+) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
   const claude = deps.claude ?? claudeAccess;
   return new Hono<SessionEnv>()
@@ -107,7 +110,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
-    .route("/", machineRoutes(db))
+    .route("/", machineRoutes(db, vault, deps.logger))
     .route("/", projectRoutes(db, deps.spawner))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))

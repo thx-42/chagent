@@ -1726,6 +1726,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-136 · Machines : le spawner devient chagent-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
 
+- Dépendance `ssh2` (MIT) et `@types/ssh2` (MIT) : le client SSH, pour l'empreinte de l'hôte, la détection du système et de Docker et, plus tard, l'installation de `chagent-node`.
 - Table `machine` : `kind` = `local | ssh | boat`, état, capacités (OS, architecture, cœurs,
   mémoire, disque, Docker, runtime gVisor), usage toutes les 15 s, accès par référence au coffre.
   Le spawner local est « Ce serveur », créée au démarrage.

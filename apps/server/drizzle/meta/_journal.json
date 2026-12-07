@@ -351,6 +351,13 @@
       "when": 1796678258442,
       "tag": "0049_adorable_ultimates",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1796680276985,
+      "tag": "0050_lazy_thor",
+      "breakpoints": true
     }
   ]
 }

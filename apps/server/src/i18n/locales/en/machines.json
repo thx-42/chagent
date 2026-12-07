@@ -3,6 +3,8 @@
     "name": "This server"
   },
   "errors": {
-    "adminOnly": "Only the instance administrator can see the machines."
+    "adminOnly": "Only the instance administrator can see the machines.",
+    "hostChanged": "This server’s fingerprint has changed: check that it is really it before connecting again.",
+    "unreachable": "SSH connection failed: check the address, port, user and key."
   }
 }

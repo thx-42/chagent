@@ -3,6 +3,8 @@
     "name": "Ce serveur"
   },
   "errors": {
-    "adminOnly": "Seul l’administrateur de l’instance voit les machines."
+    "adminOnly": "Seul l’administrateur de l’instance voit les machines.",
+    "hostChanged": "L’empreinte de ce serveur a changé : vérifie qu’il s’agit bien de lui avant de le rebrancher.",
+    "unreachable": "Connexion SSH impossible : vérifie l’adresse, le port, l’utilisateur et la clé."
   }
 }

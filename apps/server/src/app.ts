@@ -78,7 +78,10 @@ export function createApp({
       }),
     );
     // Mounted last: its session check applies to every remaining /api route.
-    app.route("/api", apiRoutes({ ...api, unlocks }));
+    app.route(
+      "/api",
+      apiRoutes({ ...api, unlocks, ...(logger && { logger }) }),
+    );
   }
   if (webDir) app.route("/", webRoutes(webDir));
   app.notFound((context) =>

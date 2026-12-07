@@ -1,4 +1,8 @@
-import { defaultLocale, machinesSchema } from "@chagent/shared";
+import {
+  defaultLocale,
+  machinesSchema,
+  workspaceSchema,
+} from "@chagent/shared";
 import { hashPassword } from "better-auth/crypto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { accountEmail } from "../auth/registration.ts";
@@ -6,6 +10,10 @@ import { createBrowser } from "../auth/testing/passkey-client.ts";
 import { account, user } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
+import {
+  startTestSshServer,
+  type TestSshServer,
+} from "../machines/ssh-testing.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
 const secondPassword = "a second account password";
@@ -86,4 +94,101 @@ test("another account is refused", async () => {
   expect(await response.json()).toMatchObject({
     code: "INSTANCE_ADMIN_ONLY",
   });
+
+  const probed = await other.post("/api/instance/machines/ssh/probe", {
+    workspaceId: "some-workspace",
+    host: "example.test",
+    username: "deploy",
+    keyRef: "{{vault:deploy}}",
+  });
+  expect(probed.status).toBe(403);
+  expect(await probed.json()).toMatchObject({ code: "INSTANCE_ADMIN_ONLY" });
+});
+
+/** A workspace whose vault can hold a key. */
+async function newWorkspace() {
+  const answer = await server.browser.post("/api/workspaces", {
+    name: "Maison",
+    icon: "M",
+    locale: "fr",
+    timezone: "Europe/Paris",
+  });
+  return workspaceSchema.parse(await answer.json());
+}
+
+type SshBody = {
+  workspaceId: string;
+  host: string;
+  port: number;
+  username: string;
+  keyRef: string;
+};
+
+/** Records the machine as the admin, then checks the list: the key is never returned. */
+async function recordSsh(target: SshBody, ssh: TestSshServer) {
+  const created = await server.browser.post("/api/instance/machines/ssh", {
+    ...target,
+    name: "Build",
+    fingerprint: ssh.fingerprint,
+  });
+  expect(created.status).toBe(201);
+  const { machine } = (await created.json()) as { machine: unknown };
+  expect(machine).toMatchObject({
+    name: "Build",
+    kind: "ssh",
+    state: "online",
+    host: "127.0.0.1",
+    port: ssh.port,
+    username: "dev",
+    hostKeyFingerprint: ssh.fingerprint,
+    workspaceId: target.workspaceId,
+  });
+  expect(machine).not.toHaveProperty("keyRef");
+
+  const { machines } = machinesSchema.parse(
+    await (await server.browser.get("/api/instance/machines")).json(),
+  );
+  expect(machines.find((entry) => entry.kind === "ssh")).toMatchObject({
+    name: "Build",
+    hostKeyFingerprint: ssh.fingerprint,
+    workspaceId: target.workspaceId,
+  });
+}
+
+test("the admin probes then records an SSH server, without its key", async () => {
+  const ssh = await startTestSshServer();
+  try {
+    const workspace = await newWorkspace();
+    const target: SshBody = {
+      workspaceId: workspace.id,
+      host: "127.0.0.1",
+      port: ssh.port,
+      username: "dev",
+      keyRef: server.vault.set(workspace.id, "deploy", ssh.clientKey),
+    };
+
+    const probe = await server.browser.post(
+      "/api/instance/machines/ssh/probe",
+      target,
+    );
+    expect(probe.status).toBe(200);
+    expect(await probe.json()).toEqual({
+      fingerprint: ssh.fingerprint,
+      os: "Ubuntu 24.04.1 LTS",
+      arch: "x86_64",
+      docker: "27.3.1",
+    });
+
+    const refused = await server.browser.post("/api/instance/machines/ssh", {
+      ...target,
+      name: "Build",
+      fingerprint: `SHA256:${"A".repeat(43)}`,
+    });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ code: "SSH_HOST_CHANGED" });
+
+    await recordSsh(target, ssh);
+  } finally {
+    await ssh.close();
+  }
 });

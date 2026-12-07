@@ -13,6 +13,16 @@ export const machine = sqliteTable("machine", {
     mode: "json",
   }).$type<MachineDescription>(),
   usage: text("usage", { mode: "json" }).$type<MachineUsage>(),
+  /** An SSH server's address, port and user; null for "this server" (14d). */
+  host: text("host"),
+  port: integer("port"),
+  username: text("username"),
+  /** The private key, as a `{{vault:name}}` reference; never sent to the client. */
+  keyRef: text("key_ref"),
+  /** OpenSSH's form, such as "SHA256:…"; a changed key refuses the connection. */
+  hostKeyFingerprint: text("host_key_fingerprint"),
+  /** The workspace whose vault holds `keyRef`. */
+  workspaceId: text("workspace_id"),
   /** Kept for chagent itself, never given to a project (D-138). */
   reservedMemoryBytes: integer("reserved_memory_bytes")
     .notNull()
