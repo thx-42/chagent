@@ -143,15 +143,6 @@ async function readBundle(path: string): Promise<Buffer> {
   }
 }
 
-type InstallRow = {
-  host: string | null;
-  port: number | null;
-  username: string | null;
-  keyRef: string | null;
-  workspaceId: string | null;
-  fingerprint: string | null;
-};
-
 /** Uploads chagent-node, issues its token, then asks for the reverse tunnel. */
 async function installOnMachine(input: {
   db: Database;
@@ -171,7 +162,7 @@ async function installOnMachine(input: {
     })
     .from(machine)
     .where(and(eq(machine.id, input.machineId), eq(machine.kind, "ssh")))
-    .get() as InstallRow | undefined;
+    .get();
   if (!row) {
     throw new AppError("MACHINE_NOT_FOUND", "projects:errors.noMachine");
   }
