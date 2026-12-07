@@ -27,12 +27,45 @@ const files = [
   },
   { path: "country.html", content: board("Japon", button("Ajouter")) },
 ];
+const tokens = `:root {
+  /* @token color "Encre" */
+  --ink: #1f1a15;
+  --accent: #5a7d4a; /* @token color "Matcha" */
+  --radius: 12px; /* @token length "Arrondi" */
+}`;
+const tweakCanvas = {
+  ...canvas,
+  tweaks: [
+    {
+      name: "radius",
+      label: "Arrondi",
+      type: "range",
+      var: "--radius",
+      min: 0,
+      max: 24,
+      step: 1,
+      unit: "px",
+    },
+  ],
+};
+const tweakFiles = [
+  { path: "canvas.json", content: JSON.stringify(tweakCanvas) },
+  { path: "tokens.css", content: tokens },
+  { path: "home.html", content: board("Accueil", button("Comparer")) },
+  { path: "country.html", content: board("Japon", button("Ajouter")) },
+];
 const viewSchema = z.object({
   artifact: artifactSummarySchema,
   contentUrl: z.string(),
 });
+const tokenSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  type: z.string(),
+  value: z.string(),
+});
 
-async function design() {
+async function design(chosen = files) {
   const script = { current: sequenceModel([{ text: "Salut." }]) };
   server = await createSignedInApp({
     modelFactory: () => script.current.model,
@@ -52,7 +85,7 @@ async function design() {
     {
       tool: {
         name: "create_artifact",
-        input: { title: "Visas", kind: "design", files },
+        input: { title: "Visas", kind: "design", files: chosen },
       },
     },
     { text: "Voilà." },
@@ -166,6 +199,66 @@ test("a structural change is a new version, and the layers come back", async () 
     parent: 0,
   });
   expect(await read("home.html")).toContain('data-name="Note"');
+});
+
+test("a token or a tweak is a new version, and the design reads them back", async () => {
+  const { made, read } = await design(tweakFiles);
+  const edit = (body: object) =>
+    server.browser.post(`/api/artifacts/${made.id}/edits`, body);
+  const editAnswer = z.object({
+    artifact: artifactSummarySchema,
+    tokens: z.array(tokenSchema),
+  });
+
+  const saved = await edit({
+    version: 1,
+    token: { name: "--accent", value: "#c2410c" },
+  });
+  expect(saved.status).toBe(200);
+  const tokenEdit = editAnswer.parse(await saved.json());
+  expect(tokenEdit.artifact.version).toBe(2);
+  expect(tokenEdit.tokens).toContainEqual({
+    name: "--accent",
+    label: "Matcha",
+    type: "color",
+    value: "#c2410c",
+  });
+
+  // Out of the range, or a setting the canvas does not declare: refused.
+  const status = async (tweak: object) =>
+    (await edit({ version: 2, tweak })).status;
+  expect(await status({ name: "radius", value: "30" })).toBe(400);
+  expect(await status({ name: "shadow", value: "3" })).toBe(404);
+
+  const tweaked = await edit({
+    version: 2,
+    tweak: { name: "radius", value: "16" },
+  });
+  expect(tweaked.status).toBe(200);
+  expect(editAnswer.parse(await tweaked.json()).artifact.version).toBe(3);
+  expect(await read("tokens.css")).toContain("--radius: 16px");
+
+  const state = z
+    .object({
+      tokens: z.array(tokenSchema),
+      tweaks: z.array(
+        z.object({ name: z.string(), type: z.string(), var: z.string() }),
+      ),
+      values: z.record(z.string(), z.string()),
+    })
+    .parse(
+      await (
+        await server.browser.get(`/api/artifacts/${made.id}/design`)
+      ).json(),
+    );
+  expect(state.tokens).toContainEqual({
+    name: "--radius",
+    label: "Arrondi",
+    type: "length",
+    value: "16px",
+  });
+  expect(state.tweaks.map((tweak) => tweak.name)).toEqual(["radius"]);
+  expect(state.values).toEqual({ "--radius": "16px" });
 });
 
 test("a comment on one button reaches every button of its style", async () => {

@@ -13,6 +13,12 @@ import { applyStructure, layersOf } from "../artifacts/design-structure.ts";
 import { publishVersion } from "../artifacts/publish.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import {
+  applyDesignEdit,
+  designState,
+  tokenChangeSchema,
+  tweakChangeSchema,
+} from "./artifact-design-edits.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -76,11 +82,29 @@ const changeSchema = z.union([
     board: artifactPathSchema,
     structure: structureSchema,
   }),
+  tokenChangeSchema,
+  tweakChangeSchema,
 ]);
 
 function designOf(db: Database, id: string, userId: string): ArtifactSummary {
   const found = getArtifact(db, id);
   if (!found || reachOf(db, found, userId) !== "manage") {
+    throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
+  }
+  if (found.kind !== "design") {
+    throw new AppError("ARTIFACT_NOT_DESIGN", "artifacts:errors.notDesign");
+  }
+  return found;
+}
+
+/** The design a reader may at least look at; others learn nothing. */
+function readableDesign(
+  db: Database,
+  id: string,
+  userId: string,
+): ArtifactSummary {
+  const found = getArtifact(db, id);
+  if (!found || reachOf(db, found, userId) === "none") {
     throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
   }
   if (found.kind !== "design") {
@@ -102,14 +126,23 @@ function source(db: Database, found: ArtifactSummary, path: string): string {
  * the notes on the canvas. Each save is a version, as an agent's would be.
  */
 export function artifactEditRoutes(db: Database) {
-  return new Hono<SessionEnv>().post(
-    "/artifacts/:id/edits",
-    jsonBody(changeSchema),
-    (context) => {
+  return new Hono<SessionEnv>()
+    .get("/artifacts/:id/design", (context) => {
+      const found = readableDesign(
+        db,
+        context.req.param("id"),
+        context.var.userId,
+      );
+      return context.json(designState(db, found));
+    })
+    .post("/artifacts/:id/edits", jsonBody(changeSchema), (context) => {
       const userId = context.var.userId;
       const found = designOf(db, context.req.param("id"), userId);
       const input = context.req.valid("json");
       const author = requireMember(db, userId, found.workspaceId).id;
+      if ("token" in input || "tweak" in input) {
+        return context.json(applyDesignEdit(db, found, author, input));
+      }
       if ("structure" in input) {
         const content = applyStructure(
           source(db, found, input.board),
@@ -147,6 +180,5 @@ export function artifactEditRoutes(db: Database) {
         files: [file],
       });
       return context.json({ artifact });
-    },
-  );
+    });
 }

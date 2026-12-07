@@ -26,7 +26,10 @@
     "notText": "Cet élément contient plus qu'un texte : modifie un texte seul, ou demande-le à l'agent.",
     "noElement": "L'élément n°{{id}} n'existe plus dans ce plan : recharge le design et recommence.",
     "badName": "Le nom doit faire entre 1 et 60 caractères.",
-    "badMove": "On ne peut pas placer un élément dans lui-même."
+    "badMove": "On ne peut pas placer un élément dans lui-même.",
+    "noToken": "Ce jeton n’existe pas : {{name}}.",
+    "badValue": "Cette valeur n’est pas acceptée.",
+    "noTweak": "Ce réglage n’existe pas : {{name}}."
   },
   "model": {
     "create": "Crée un artefact : une application web (« app ») ou un design (« design ») qui vit à part de la conversation, avec ses versions, et que l'humain ouvre à côté du chat puis peut partager par un lien. Seulement si on te demande une application, un outil, une page, un site, une maquette ou un design. Toujours dans cet ordre : begin_artifact (une fois par conversation), puis create_artifact en suivant les règles qu'il t'a données. Si un appel est refusé, corrige et rappelle-le aussitôt, dans le même tour, sans attendre l'humain. Avant publication, chaque page est lue comme par un navigateur : une erreur de syntaxe, une ressource interdite ou absente la fait refuser, avec la liste à corriger. Tu ne peux pas partager l'artefact : dis à l'humain qu'il le fait par « Partager ».",

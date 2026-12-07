@@ -59,6 +59,63 @@ export const canvasNoteSchema = z.object({
 });
 export type CanvasNote = z.infer<typeof canvasNoteSchema>;
 
+/** A design token: one variable of `tokens.css`, named for the human (D-135). */
+export const designTokenSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  type: z.enum(["color", "length", "font", "number"]),
+  value: z.string(),
+});
+export type DesignToken = z.infer<typeof designTokenSchema>;
+
+const tweakName = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
+const tweakVar = z.string().regex(/^--[a-z][a-z0-9-]{0,39}$/);
+const tweakLabel = z.string().min(1).max(60);
+
+/** A setting a design exposes in the panel, tied to one variable (D-135). */
+export const tweakSchema = z.discriminatedUnion("type", [
+  z.object({
+    name: tweakName,
+    label: tweakLabel,
+    type: z.literal("color"),
+    var: tweakVar,
+  }),
+  z.object({
+    name: tweakName,
+    label: tweakLabel,
+    type: z.literal("range"),
+    var: tweakVar,
+    min: z.number(),
+    max: z.number(),
+    step: z.number(),
+    unit: z.string().max(4).optional(),
+  }),
+  z.object({
+    name: tweakName,
+    label: tweakLabel,
+    type: z.literal("enum"),
+    var: tweakVar,
+    options: z
+      .array(
+        z.object({
+          label: z.string().max(40),
+          value: z.string().max(80),
+        }),
+      )
+      .min(2)
+      .max(8),
+  }),
+  z.object({
+    name: tweakName,
+    label: tweakLabel,
+    type: z.literal("toggle"),
+    var: tweakVar,
+    on: z.string().max(80),
+    off: z.string().max(80),
+  }),
+]);
+export type Tweak = z.infer<typeof tweakSchema>;
+
 /** A design's index: where each board sits on the canvas (D-123). */
 export const canvasSchema = z.object({
   boards: z
@@ -76,6 +133,8 @@ export const canvasSchema = z.object({
     .max(60),
   /** Notes humans pin on the canvas, beside the boards (D-126). */
   notes: z.array(canvasNoteSchema).max(100).optional(),
+  /** Settings humans may try, each tied to a variable of `tokens.css` (D-135). */
+  tweaks: z.array(tweakSchema).max(20).optional(),
 });
 export type Canvas = z.infer<typeof canvasSchema>;
 
