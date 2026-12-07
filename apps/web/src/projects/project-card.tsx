@@ -1,4 +1,5 @@
 import type { Project } from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
@@ -9,7 +10,7 @@ import { PixLoader } from "../ui/pix-loader.tsx";
 import { sizeFigures } from "./project-form.ts";
 import { useStartProject, useStopProject } from "./queries.ts";
 
-const dotClass: Record<Project["state"], string> = {
+export const dotClass: Record<Project["state"], string> = {
   running: "",
   starting: "busy",
   stopping: "busy",
@@ -89,7 +90,12 @@ export function ProjectCard({
     <article className="card flex flex-col gap-3 p-4">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 truncate text-[15px] font-semibold">
-          {project.name}
+          <Link
+            to="/w/$workspaceId/projects/$projectId"
+            params={{ workspaceId, projectId: project.id }}
+          >
+            {project.name}
+          </Link>
         </h2>
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2 text-xs">{t(`state.${project.state}`)}</span>
@@ -120,6 +126,13 @@ export function ProjectCard({
       <div className="flex min-h-7 items-center gap-3">
         <SizeLine project={project} />
         <span className="flex-1" />
+        <Link
+          to="/w/$workspaceId/projects/$projectId"
+          params={{ workspaceId, projectId: project.id }}
+          className="btn btn-ghost btn-sm"
+        >
+          {t("open")}
+        </Link>
         <PowerControl
           project={project}
           workspaceId={workspaceId}

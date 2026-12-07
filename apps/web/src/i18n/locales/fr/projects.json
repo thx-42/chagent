@@ -79,5 +79,24 @@
     "variableReference": "Référence du coffre",
     "add": "Ajouter",
     "remove": "Retirer {{name}}"
+  },
+  "open": "Ouvrir",
+  "ide": {
+    "soon": "Bientôt",
+    "activity": "Activité",
+    "views": {
+      "files": "Fichiers",
+      "search": "Rechercher",
+      "git": "Git",
+      "agents": "Agents",
+      "settings": "Réglages du projet"
+    },
+    "refresh": "Actualiser",
+    "truncated": "Liste incomplète : le reste se trouve par la recherche.",
+    "unsaved": "Modifications non enregistrées",
+    "close": "Fermer {{name}}",
+    "stopped": "Le projet est éteint.",
+    "conflict": "Conflit avec une autre modification",
+    "saveFailed": "Enregistrement impossible : {{reason}}"
   }
 }

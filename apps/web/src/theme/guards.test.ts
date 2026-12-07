@@ -22,7 +22,12 @@ const notYetRedone = new Set([
 ]);
 
 /** Colours drawn on purpose: the cats' own palette. */
-const ownColours = new Set(["avatar/cat.ts", "avatar/cat-accessories.ts"]);
+const ownColours = new Set([
+  "avatar/cat.ts",
+  "avatar/cat-accessories.ts",
+  // Monaco draws outside our CSS: its theme is the one place that writes colours by hand.
+  "projects/ide/monaco-theme.ts",
+]);
 
 const read = (file: string) => readFileSync(join(root, file), "utf8");
 

@@ -1,0 +1,81 @@
+import type { Project } from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../../lib/cn.ts";
+import { Button } from "../../ui/button.tsx";
+import { dotClass } from "../project-card.tsx";
+import { useStartProject, useStopProject } from "../queries.ts";
+import { Icon, paths } from "./icons.tsx";
+
+function PowerButton({
+  project,
+  workspaceId,
+}: {
+  project: Project;
+  workspaceId: string;
+}) {
+  const { t } = useTranslation("projects");
+  const start = useStartProject(workspaceId);
+  const stop = useStopProject(workspaceId);
+  const running = project.state === "running";
+  const transient =
+    project.state === "starting" || project.state === "stopping";
+  if (project.state === "archived") return null;
+  const mutation = running ? stop : start;
+  return (
+    <Button
+      size="sm"
+      className="gap-1.5 pr-3 pl-2.5"
+      disabled={transient || mutation.isPending}
+      onClick={() => mutation.mutate(project.id)}
+    >
+      <Icon d={running ? paths.stop : paths.play} />
+      {running ? t("power.stop") : t("power.start")}
+    </Button>
+  );
+}
+
+/** The 44 px bar of the project: back, name, machine, state, power. */
+export function ProjectBar({
+  project,
+  machine,
+  workspaceId,
+  color,
+}: {
+  project: Project;
+  machine: string;
+  workspaceId: string;
+  color: string | undefined;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <header className="flex h-11 flex-none items-center gap-2.5 border-b border-line bg-panel pr-3 pl-2">
+      <Link
+        to="/w/$workspaceId/projects"
+        params={{ workspaceId }}
+        className="btn btn-ghost btn-sm gap-0.5 pr-2 pl-1"
+      >
+        <Icon d={paths.back} />
+        {t("title")}
+      </Link>
+      <span
+        className="relative flex h-[30px] items-center overflow-hidden rounded-sm pr-[22px] pl-3"
+        style={{ "--fade": color ?? "var(--accent)" } as CSSProperties}
+      >
+        <span className="fade fade-right o-25" />
+        <span className="relative font-semibold">{project.name}</span>
+      </span>
+      <span className="chip h-[26px]">
+        <Icon d={paths.machine} size={13} />
+        {machine}
+      </span>
+      <span className="flex-1" />
+      <span className="flex items-center gap-2 text-xs">
+        <span className={cn("dot", dotClass[project.state])} />
+        <span className="t2">{t(`state.${project.state}`)}</span>
+      </span>
+      <PowerButton project={project} workspaceId={workspaceId} />
+    </header>
+  );
+}

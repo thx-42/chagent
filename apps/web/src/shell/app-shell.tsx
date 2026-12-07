@@ -12,7 +12,8 @@ export function AppShell({
   tabBar,
 }: {
   rail: ReactNode;
-  sidebar: ReactNode;
+  /** Without it, the rail stays and the page takes the rest (the IDE). */
+  sidebar?: ReactNode;
   /** Oneself and the settings, pinned under the sidebar. */
   account?: ReactNode;
   main: ReactNode;
@@ -26,18 +27,23 @@ export function AppShell({
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[68px_256px_minmax(0,1fr)]",
+          "flex min-h-0 flex-1 flex-col md:grid",
+          sidebar === undefined
+            ? "md:grid-cols-[68px_minmax(0,1fr)]"
+            : "md:grid-cols-[68px_256px_minmax(0,1fr)]",
           members !== undefined &&
             "lg:grid-cols-[68px_256px_minmax(0,1fr)_240px]",
         )}
       >
         <div className="hidden min-h-0 md:block">{rail}</div>
-        <div className="hidden min-h-0 flex-col border-r border-line bg-panel md:flex">
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {sidebar}
+        {sidebar === undefined ? null : (
+          <div className="hidden min-h-0 flex-col border-r border-line bg-panel md:flex">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              {sidebar}
+            </div>
+            {account}
           </div>
-          {account}
-        </div>
+        )}
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col overflow-y-auto",

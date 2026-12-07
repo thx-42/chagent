@@ -1,9 +1,10 @@
-import type { Machine, Project } from "@chagent/shared";
+import type { Project } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { machineName } from "./machine-name.ts";
 import { NewProjectDialog } from "./new-project-dialog.tsx";
 import { ProjectCard } from "./project-card.tsx";
 import {
@@ -13,17 +14,6 @@ import {
 } from "./project-form.ts";
 import { ProjectSettingsDialog } from "./project-settings-dialog.tsx";
 import { useMachines, useProjects } from "./queries.ts";
-
-function machineName(
-  machines: readonly Machine[],
-  id: string,
-  local: string,
-): string {
-  const machine = machines.find((entry) => entry.id === id);
-  return machine === undefined || machine.kind === "local"
-    ? local
-    : machine.name;
-}
 
 export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("projects");

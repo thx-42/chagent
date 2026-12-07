@@ -79,5 +79,24 @@
     "variableReference": "Vault reference",
     "add": "Add",
     "remove": "Remove {{name}}"
+  },
+  "open": "Open",
+  "ide": {
+    "soon": "Soon",
+    "activity": "Activity",
+    "views": {
+      "files": "Files",
+      "search": "Search",
+      "git": "Git",
+      "agents": "Agents",
+      "settings": "Project settings"
+    },
+    "refresh": "Refresh",
+    "truncated": "Incomplete list: find the rest by searching.",
+    "unsaved": "Unsaved changes",
+    "close": "Close {{name}}",
+    "stopped": "The project is off.",
+    "conflict": "Conflict with another change",
+    "saveFailed": "Could not save: {{reason}}"
   }
 }

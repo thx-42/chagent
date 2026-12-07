@@ -265,7 +265,7 @@ const routeTree = rootRoute.addChildren([
     boardRoute,
     libraryRoute,
     artifactsRoute(appRoute),
-    projectsRoute(appRoute),
+    ...projectsRoute(appRoute),
     safeRoute,
     messagesRoute(appRoute),
     agentsListRoute(appRoute),

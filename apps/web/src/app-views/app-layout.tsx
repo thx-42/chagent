@@ -150,6 +150,8 @@ function LayoutShell({ pathname }: { pathname: string }) {
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
+  // A project's IDE takes the sidebar's place; the rail stays.
+  const isIde = /^\/w\/[^/]+\/projects\/[^/]+$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     "artifact" in search && search.artifact ? undefined : rightColumn(where);
@@ -169,16 +171,18 @@ function LayoutShell({ pathname }: { pathname: string }) {
         />
       }
       sidebar={
-        <LayoutSidebar
-          pathname={pathname}
-          search={search}
-          messages={messages}
-          threadId={where.threadId}
-          workspaceId={workspaceId}
-          workspaceName={workspace?.name ?? ""}
-          workspaceColor={workspace?.color}
-          sidebar={sidebar.data}
-        />
+        isIde ? undefined : (
+          <LayoutSidebar
+            pathname={pathname}
+            search={search}
+            messages={messages}
+            threadId={where.threadId}
+            workspaceId={workspaceId}
+            workspaceName={workspace?.name ?? ""}
+            workspaceColor={workspace?.color}
+            sidebar={sidebar.data}
+          />
+        )
       }
       main={
         <div className="flex min-h-0 flex-1 flex-col">
