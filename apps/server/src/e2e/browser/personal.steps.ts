@@ -38,6 +38,8 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await page.waitForURL(/\/welcome\/[^/]+\/providers/);
   const other = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${origin}/w/${other}`);
+  // The members open from the pile of photos in the room's header.
+  await page.getByRole("button", { name: "Membres", exact: true }).click();
   // Its row in the member list: avatar, name, status and tag.
   await page
     .getByRole("button", { name: /Nouvel agent.+agent/i })

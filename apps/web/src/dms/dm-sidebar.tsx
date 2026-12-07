@@ -10,7 +10,6 @@ import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { MySpace } from "../space/my-space.tsx";
-import { sideHeadingClass, sideLinkClass, wovenClass } from "../ui/woven.ts";
 import { type DmEntry, dmEntries } from "./dm-list.ts";
 import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
@@ -18,7 +17,7 @@ import { UnreadBadge } from "./unread-badge.tsx";
 import { useDmSender } from "./use-dm-sender.ts";
 
 const rowClass =
-  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "row min-h-14 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function Face({
   agent,
@@ -35,12 +34,12 @@ function Face({
           seed={agent.handle}
           kind="agent"
           appearance={agent.appearance}
-          size={32}
+          size={38}
         />
       </WithStatus>
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-sm font-semibold">{agent.name}</span>
-        <span className="truncate text-xs text-muted">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
+        <span className="truncate text-sm font-medium">{agent.name}</span>
+        <span className="truncate text-xs text-ink-3">
           {status === undefined ? `@${agent.handle}` : label(status)}
         </span>
       </span>
@@ -91,11 +90,7 @@ function Row({
             to="/w/$workspaceId/t/$threadId"
             params={{ workspaceId: dm.workspaceId, threadId: main.id }}
             aria-current={active ? "page" : undefined}
-            className={cn(
-              rowClass,
-              active && "bg-accent-soft",
-              dm.muted && "opacity-60",
-            )}
+            className={cn(rowClass, active && "on", dm.muted && "opacity-60")}
           >
             {face}
             {dm.muted ? (
@@ -123,21 +118,14 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
   const dms = useDms().data?.dms ?? [];
   const statuses = useAgentStatuses();
   return (
-    <div className="flex flex-col bg-bg">
-      <header className={`${wovenClass} border-b border-line p-4`}>
-        <h2 className="text-lg font-bold leading-tight">{t("page.title")}</h2>
-        <p className="text-xs text-muted">{t("space.subtitle")}</p>
+    <div className="flex flex-col bg-panel">
+      <header className="flex h-[76px] items-center border-b border-line pl-[18px] pr-3.5">
+        <h2 className="text-base font-semibold tracking-[-0.01em]">
+          {t("page.title")}
+        </h2>
       </header>
-      <nav aria-label={t("page.title")} className="flex flex-col gap-2 p-2">
-        <Link
-          to="/agents"
-          className={sideLinkClass}
-          activeProps={{ className: "!border-accent bg-accent-soft" }}
-        >
-          {t("space.allAgents")}
-        </Link>
+      <nav aria-label={t("page.title")} className="flex flex-col gap-3 p-2.5">
         <MySpace />
-        <h3 className={`${sideHeadingClass} pt-2`}>{t("page.title")}</h3>
         <ul className="flex flex-col gap-0.5">
           {dmEntries(agents, dms).map((entry) => (
             <Row

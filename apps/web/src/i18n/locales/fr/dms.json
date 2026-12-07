@@ -16,7 +16,6 @@
   "openError": "Le message privé n’a pas pu être ouvert.",
   "agentFallback": "Agent",
   "space": {
-    "allAgents": "Tous les agents",
     "profile": "Profil",
     "about": "À propos",
     "model": "Modèle",
@@ -25,7 +24,6 @@
     "settings": "Réglages de l’agent",
     "personal": "Personnel",
     "everywhere": "Tous les tiens",
-    "agent": "Agent",
-    "subtitle": "Tous tes agents"
+    "agent": "Agent"
   }
 }

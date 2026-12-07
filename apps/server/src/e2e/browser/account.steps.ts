@@ -49,6 +49,8 @@ export async function editsTheProfile(world: World): Promise<void> {
   await page
     .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
     .waitFor();
+  // The theme is with the preferences now (D-143).
+  await page.getByRole("link", { name: "Préférences", exact: true }).click();
   await button(page, "Sombre").click();
   await page.reload();
   await page.locator('html[data-theme="dark"]').waitFor();

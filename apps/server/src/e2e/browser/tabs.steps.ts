@@ -34,7 +34,7 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
 
   // ⌘↵: the MCP settings in a second tab.
   await search(page, "parametres mcp");
-  const mcp = page.getByRole("option", { name: "Paramètres › MCP" });
+  const mcp = page.getByRole("option", { name: "Paramètres › Outils (MCP)" });
   await mcp.waitFor();
   await shot(page, "30-search-settings");
   await page.keyboard.press("ControlOrMeta+Enter");

@@ -58,7 +58,7 @@ async function onMessage(page: Page, text: string, item: string) {
 }
 
 const room = (page: Page) =>
-  page.getByRole("link", { name: "# général", exact: true });
+  page.getByRole("link", { name: "général", exact: true });
 
 /** A temporary thread is never listed and is gone once left. */
 async function leavesNothingBehind(world: World): Promise<void> {
