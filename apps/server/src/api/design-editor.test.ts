@@ -128,6 +128,46 @@ test("a board's elements are numbered, and a hand edit is a new version", async 
   expect(JSON.parse(await read("canvas.json")).notes).toEqual(notes);
 });
 
+test("a structural change is a new version, and the layers come back", async () => {
+  const { made, read } = await design();
+  const saved = await server.browser.post(`/api/artifacts/${made.id}/edits`, {
+    version: 1,
+    board: "home.html",
+    structure: {
+      op: "insert",
+      kind: "text",
+      parent: 0,
+      index: 0,
+      name: "Note",
+      text: "Nouveau",
+    },
+  });
+  expect(saved.status).toBe(200);
+  const answer = z
+    .object({
+      artifact: artifactSummarySchema,
+      layers: z.array(
+        z.object({
+          id: z.number(),
+          tag: z.string(),
+          name: z.string(),
+          hidden: z.boolean(),
+          parent: z.number().nullable(),
+        }),
+      ),
+    })
+    .parse(await saved.json());
+  expect(answer.artifact.version).toBe(2);
+  expect(answer.layers).toContainEqual({
+    id: 1,
+    tag: "p",
+    name: "Note",
+    hidden: false,
+    parent: 0,
+  });
+  expect(await read("home.html")).toContain('data-name="Note"');
+});
+
 test("a comment on one button reaches every button of its style", async () => {
   const { made, script } = await design();
   script.current = sequenceModel([{ text: "Je corrige." }]);

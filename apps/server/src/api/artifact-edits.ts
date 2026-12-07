@@ -9,6 +9,7 @@ import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";
 import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { applyEdits, editableProperties } from "../artifacts/design-dom.ts";
+import { applyStructure, layersOf } from "../artifacts/design-structure.ts";
 import { publishVersion } from "../artifacts/publish.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -27,6 +28,39 @@ const editSchema = z.strictObject({
   text: z.string().max(2000).optional(),
 });
 
+const elementIdSchema = z.number().int().min(0);
+const parentIdSchema = z.number().int().min(-1);
+const elementNameSchema = z.string().trim().min(1).max(60);
+
+const structureSchema = z.discriminatedUnion("op", [
+  z.strictObject({ op: z.literal("remove"), id: elementIdSchema }),
+  z.strictObject({ op: z.literal("duplicate"), id: elementIdSchema }),
+  z.strictObject({
+    op: z.literal("hide"),
+    id: elementIdSchema,
+    hidden: z.boolean(),
+  }),
+  z.strictObject({
+    op: z.literal("rename"),
+    id: elementIdSchema,
+    name: elementNameSchema,
+  }),
+  z.strictObject({
+    op: z.literal("move"),
+    id: elementIdSchema,
+    parent: parentIdSchema,
+    index: z.number().int().min(0),
+  }),
+  z.strictObject({
+    op: z.literal("insert"),
+    kind: z.enum(["text", "rect", "frame"]),
+    parent: parentIdSchema,
+    index: z.number().int().min(0),
+    name: elementNameSchema,
+    text: z.string().max(2000).optional(),
+  }),
+]);
+
 const changeSchema = z.union([
   z.strictObject({
     version: z.number().int().positive(),
@@ -36,6 +70,11 @@ const changeSchema = z.union([
   z.strictObject({
     version: z.number().int().positive(),
     notes: z.array(canvasNoteSchema).max(100),
+  }),
+  z.strictObject({
+    version: z.number().int().positive(),
+    board: artifactPathSchema,
+    structure: structureSchema,
   }),
 ]);
 
@@ -71,6 +110,18 @@ export function artifactEditRoutes(db: Database) {
       const found = designOf(db, context.req.param("id"), userId);
       const input = context.req.valid("json");
       const author = requireMember(db, userId, found.workspaceId).id;
+      if ("structure" in input) {
+        const content = applyStructure(
+          source(db, found, input.board),
+          input.structure,
+        );
+        const artifact = publishVersion(db, found.id, {
+          baseVersion: input.version,
+          authorMemberId: author,
+          files: [{ path: input.board, content }],
+        });
+        return context.json({ artifact, layers: layersOf(content) });
+      }
       const file =
         "board" in input
           ? {

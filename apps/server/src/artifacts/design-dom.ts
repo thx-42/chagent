@@ -31,6 +31,29 @@ export const editableProperties = [
   "justify-content",
   "align-items",
   "opacity",
+  "font-family",
+  "font-style",
+  "text-decoration",
+  "text-transform",
+  "border-color",
+  "border-width",
+  "border-style",
+  "box-shadow",
+  "filter",
+  "backdrop-filter",
+  "position",
+  "top",
+  "left",
+  "right",
+  "bottom",
+  "display",
+  "flex-wrap",
+  "grid-template-columns",
+  "max-width",
+  "min-height",
+  "object-fit",
+  "overflow",
+  "z-index",
 ] as const;
 export type EditableProperty = (typeof editableProperties)[number];
 
@@ -42,17 +65,17 @@ export type ElementEdit = {
   text?: string | undefined;
 };
 
-const parse = (html: string): Document =>
+export const parse = (html: string): Document =>
   parseDocument(html, { decodeEntities: false });
 
-const render = (document: Document): string =>
+export const render = (document: Document): string =>
   DomUtils.getOuterHTML(document, { decodeEntities: false });
 
 /**
  * The body's elements in document order: the same numbers whether the board
  * is being served or edited, since both read the same source.
  */
-function elementsOf(document: Document): Element[] {
+export function elementsOf(document: Document): Element[] {
   const body = DomUtils.findOne((node) => node.name === "body", document);
   const root = body ? body.children : document.children;
   return DomUtils.findAll(

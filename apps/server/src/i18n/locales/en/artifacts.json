@@ -24,7 +24,9 @@
     "pageProblems": "Nothing was published: the page would not work in a browser ({{count}} problem(s)). Fix each one and send the complete files again at once, in this same turn, without waiting for the human:",
     "notDesign": "Only a design can be changed by hand in the editor.",
     "notText": "This element holds more than a text: change a text alone, or ask the agent.",
-    "noElement": "Element no. {{id}} is no longer on this board: reload the design and try again."
+    "noElement": "Element no. {{id}} is no longer on this board: reload the design and try again.",
+    "badName": "The name must be 1 to 60 characters.",
+    "badMove": "An element cannot be placed inside itself."
   },
   "model": {
     "create": "Creates an artifact: a web app (“app”) or a design (“design”) that lives apart from the conversation, with its versions, which the human opens beside the chat and can share by link. Only when asked for an app, a tool, a page, a site, a mockup or a design. Always in this order: begin_artifact (once per conversation), then create_artifact following the rules it gave you. If a call is refused, fix it and call again at once, in the same turn, without waiting for the human. Before publishing, each page is read as a browser would: a syntax error, a forbidden or missing resource gets it refused, with the list to fix. You cannot share the artifact: tell the human they do it with “Share”.",
