@@ -1,6 +1,8 @@
 import type { Project } from "@chagent/shared";
 import { expect, test } from "vitest";
 import {
+  cardActions,
+  deleteConfirmed,
   filterProjects,
   machineChoices,
   type ProjectDraft,
@@ -112,4 +114,17 @@ test("an invalid change gives no body", () => {
   expect(
     updateBody(existing, { ...same, variables: { TOKEN: "plain-secret" } }),
   ).toBeUndefined();
+});
+
+test("an archived card offers only restore and delete", () => {
+  expect(cardActions("archived")).toEqual(["restore", "delete"]);
+  expect(cardActions("running")).toEqual(["settings", "archive", "delete"]);
+});
+
+test("deleting needs the exact name", () => {
+  const kumo = project("kumo-web", "stopped");
+  expect(deleteConfirmed(kumo, "kumo-web")).toBe(true);
+  expect(deleteConfirmed(kumo, "kumo-we")).toBe(false);
+  expect(deleteConfirmed(kumo, "Kumo-web")).toBe(false);
+  expect(deleteConfirmed(kumo, "")).toBe(false);
 });

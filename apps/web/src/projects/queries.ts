@@ -8,7 +8,7 @@ import {
   z,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, api } from "../lib/api.ts";
+import { ApiError, api, apiVoid } from "../lib/api.ts";
 
 const base = (workspaceId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/projects`;
@@ -90,6 +90,38 @@ export function useUpdateProject(workspaceId: string, projectId: string) {
           body,
         },
       ),
+    onSuccess: invalidate,
+  });
+}
+
+function useLifecycle(workspaceId: string, action: "archive" | "restore") {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (projectId: string) =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}/${action}`,
+        powerReplySchema,
+        { method: "POST", body: {} },
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export const useArchiveProject = (workspaceId: string) =>
+  useLifecycle(workspaceId, "archive");
+
+export const useRestoreProject = (workspaceId: string) =>
+  useLifecycle(workspaceId, "restore");
+
+/** Deletes a project; the server wants its exact name as confirmation. */
+export function useDeleteProject(workspaceId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (project: { id: string; name: string }) =>
+      apiVoid(`${base(workspaceId)}/${encodeURIComponent(project.id)}`, {
+        method: "DELETE",
+        body: { confirm: project.name },
+      }),
     onSuccess: invalidate,
   });
 }

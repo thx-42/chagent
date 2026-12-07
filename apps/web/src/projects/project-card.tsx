@@ -7,8 +7,12 @@ import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
-import { sizeFigures } from "./project-form.ts";
-import { useStartProject, useStopProject } from "./queries.ts";
+import { type CardAction, cardActions, sizeFigures } from "./project-form.ts";
+import {
+  useRestoreProject,
+  useStartProject,
+  useStopProject,
+} from "./queries.ts";
 
 export const dotClass: Record<Project["state"], string> = {
   running: "",
@@ -73,16 +77,74 @@ function PowerControl({
   );
 }
 
+/** The « ⋯ » menu of a card; its entries depend on the project's state. */
+function CardMenu({
+  project,
+  workspaceId,
+  onError,
+  onSettings,
+  onArchive,
+  onDelete,
+}: {
+  project: Project;
+  workspaceId: string;
+  onError: (error: Error | null) => void;
+  onSettings: () => void;
+  onArchive: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  const restore = useRestoreProject(workspaceId);
+  const run: Record<CardAction, () => void> = {
+    settings: onSettings,
+    archive: onArchive,
+    delete: onDelete,
+    restore: () => {
+      onError(null);
+      restore.mutate(project.id, { onError });
+    },
+  };
+  return (
+    <ButtonMenu
+      label={t("menu.label")}
+      className="icon-btn"
+      entries={cardActions(project.state).map((action) => ({
+        label: t(`menu.${action}`),
+        onSelect: run[action],
+        ...(action === "delete" ? { danger: true } : {}),
+      }))}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h.01M12 12h.01M19 12h.01" />
+      </svg>
+    </ButtonMenu>
+  );
+}
+
 export function ProjectCard({
   project,
   machineName,
   workspaceId,
   onSettings,
+  onArchive,
+  onDelete,
 }: {
   project: Project;
   machineName: string;
   workspaceId: string;
   onSettings: () => void;
+  onArchive: () => void;
+  onDelete: () => void;
 }) {
   const { t } = useTranslation("projects");
   const [error, setError] = useState<Error | null>(null);
@@ -99,25 +161,14 @@ export function ProjectCard({
         </h2>
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2 text-xs">{t(`state.${project.state}`)}</span>
-        <ButtonMenu
-          label={t("menu.label")}
-          className="icon-btn"
-          entries={[{ label: t("menu.settings"), onSelect: onSettings }]}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h.01M12 12h.01M19 12h.01" />
-          </svg>
-        </ButtonMenu>
+        <CardMenu
+          project={project}
+          workspaceId={workspaceId}
+          onError={setError}
+          onSettings={onSettings}
+          onArchive={onArchive}
+          onDelete={onDelete}
+        />
       </div>
       <div className="flex items-center gap-3.5 text-[13px]">
         <span className="text-ink-2">{machineName}</span>

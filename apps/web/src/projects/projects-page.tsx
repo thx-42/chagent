@@ -1,4 +1,3 @@
-import type { Project } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
@@ -7,12 +6,12 @@ import { Button } from "../ui/button.tsx";
 import { machineName } from "./machine-name.ts";
 import { NewProjectDialog } from "./new-project-dialog.tsx";
 import { ProjectCard } from "./project-card.tsx";
+import { type CardDialog, CardDialogs } from "./project-dialogs.tsx";
 import {
   filterProjects,
   type ProjectFilter,
   projectFilters,
 } from "./project-form.ts";
-import { ProjectSettingsDialog } from "./project-settings-dialog.tsx";
 import { useMachines, useProjects } from "./queries.ts";
 
 export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
@@ -21,7 +20,7 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   const machines = useMachines().data ?? [];
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [creating, setCreating] = useState(false);
-  const [settings, setSettings] = useState<Project | null>(null);
+  const [dialog, setDialog] = useState<CardDialog | null>(null);
   const shown = filterProjects(projects.data?.projects ?? [], filter);
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
@@ -58,7 +57,9 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
               key={project.id}
               project={project}
               workspaceId={workspaceId}
-              onSettings={() => setSettings(project)}
+              onSettings={() => setDialog({ kind: "settings", project })}
+              onArchive={() => setDialog({ kind: "archive", project })}
+              onDelete={() => setDialog({ kind: "delete", project })}
               machineName={machineName(
                 machines,
                 project.machineId,
@@ -68,11 +69,11 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
           ))}
         </div>
       )}
-      {settings === null ? null : (
-        <ProjectSettingsDialog
+      {dialog === null ? null : (
+        <CardDialogs
           workspaceId={workspaceId}
-          project={settings}
-          onClose={() => setSettings(null)}
+          dialog={dialog}
+          onClose={() => setDialog(null)}
         />
       )}
       {creating ? (

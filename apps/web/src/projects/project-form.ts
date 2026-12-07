@@ -144,3 +144,16 @@ export function updateBody(
   const parsed = updateProjectSchema.safeParse(patch);
   return parsed.success ? parsed.data : undefined;
 }
+
+export type CardAction = "settings" | "archive" | "restore" | "delete";
+
+/** The entries of a card's menu: an archived project can only come back or go. */
+export function cardActions(state: Project["state"]): CardAction[] {
+  return state === "archived"
+    ? ["restore", "delete"]
+    : ["settings", "archive", "delete"];
+}
+
+/** Deleting asks for the exact name of the project. */
+export const deleteConfirmed = (project: Project, typed: string): boolean =>
+  typed === project.name;

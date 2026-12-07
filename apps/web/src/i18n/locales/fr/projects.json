@@ -63,7 +63,10 @@
   },
   "menu": {
     "label": "Actions du projet",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "delete": "Supprimer"
   },
   "settings": {
     "title": "Réglages du projet",
@@ -98,5 +101,15 @@
     "stopped": "Le projet est éteint.",
     "conflict": "Conflit avec une autre modification",
     "saveFailed": "Enregistrement impossible : {{reason}}"
+  },
+  "archive": {
+    "title": "Archiver {{name}}",
+    "body": "Le projet s’éteint ; ses fichiers sont gardés.",
+    "submit": "Archiver"
+  },
+  "delete": {
+    "title": "Supprimer {{name}}",
+    "confirm": "Tape le nom du projet pour confirmer",
+    "submit": "Supprimer"
   }
 }

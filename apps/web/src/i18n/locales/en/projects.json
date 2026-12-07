@@ -63,7 +63,10 @@
   },
   "menu": {
     "label": "Project actions",
-    "settings": "Settings"
+    "settings": "Settings",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete"
   },
   "settings": {
     "title": "Project settings",
@@ -98,5 +101,15 @@
     "stopped": "The project is off.",
     "conflict": "Conflict with another change",
     "saveFailed": "Could not save: {{reason}}"
+  },
+  "archive": {
+    "title": "Archive {{name}}",
+    "body": "The project shuts down; its files are kept.",
+    "submit": "Archive"
+  },
+  "delete": {
+    "title": "Delete {{name}}",
+    "confirm": "Type the project name to confirm",
+    "submit": "Delete"
   }
 }
