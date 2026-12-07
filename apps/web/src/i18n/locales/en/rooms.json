@@ -364,7 +364,11 @@
       "day": "Previous day"
     },
     "today": "Today",
-    "next": { "month": "Next month", "week": "Next week", "day": "Next day" },
+    "next": {
+      "month": "Next month",
+      "week": "Next week",
+      "day": "Next day"
+    },
     "views": {
       "label": "View",
       "month": "Month",
@@ -415,7 +419,12 @@
       },
       "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
       "notMine": "Only its author may change this event."
-    }
+    },
+    "series": {
+      "times": "{{count}}×",
+      "span": "{{kind}} · {{count}} times, from {{from}} to {{to}}"
+    },
+    "seriesLabel": "The day's repeats"
   },
   "memory": {
     "scopes": "Memories",

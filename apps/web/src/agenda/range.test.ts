@@ -12,6 +12,7 @@ const at = (date: Date, title: string, minutes?: number): AgendaItem => ({
       : new Date(date.getTime() + minutes * 60_000).toISOString(),
   ref: null,
   status: null,
+  count: 1,
 });
 
 test("a week runs Monday to Sunday and a month fills whole weeks", () => {

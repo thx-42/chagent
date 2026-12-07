@@ -419,7 +419,12 @@
       },
       "hint": "À l’heure de début, l’agent reçoit la description comme une demande et te répond dans votre conversation privée.",
       "notMine": "Seul son auteur peut modifier cet événement."
-    }
+    },
+    "series": {
+      "times": "{{count}}×",
+      "span": "{{kind}} · {{count}} fois, de {{from}} à {{to}}"
+    },
+    "seriesLabel": "Répétitions du jour"
   },
   "memory": {
     "scopes": "Mémoires",

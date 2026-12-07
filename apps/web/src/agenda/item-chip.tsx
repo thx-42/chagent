@@ -28,11 +28,24 @@ export function ItemChip({
   style?: CSSProperties;
 }) {
   const { t, i18n } = useTranslation("rooms");
-  const time = new Date(item.start).toLocaleTimeString(i18n.language, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const kind = t(`agenda.kinds.${item.kind}`);
+  const clock = (iso: string) =>
+    new Date(iso).toLocaleTimeString(i18n.language, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  // A series folds a day's repeats (D-134): its count, then from when to when.
+  const series = item.count > 1;
+  const time = series
+    ? t("agenda.series.times", { count: item.count })
+    : clock(item.start);
+  const kind = series
+    ? t("agenda.series.span", {
+        kind: t(`agenda.kinds.${item.kind}`),
+        count: item.count,
+        from: clock(item.start),
+        to: clock(item.end ?? item.start),
+      })
+    : t(`agenda.kinds.${item.kind}`);
   const status = item.status
     ? ` · ${t(`agenda.status.${item.status}`, { defaultValue: item.status })}`
     : "";
@@ -54,7 +67,9 @@ export function ItemChip({
       )}
     </>
   );
-  const title = `${time} · ${item.title || kind}${status}`;
+  const title = series
+    ? `${item.title || kind} · ${kind}${status}`
+    : `${time} · ${item.title || kind}${status}`;
   const { ref } = item;
   if (item.kind === "planned" && ref !== null) {
     return (

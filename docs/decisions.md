@@ -1663,3 +1663,19 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   rend (tableau, colonne, description, assignés, commentaires) et son id, pour l'assigner ou la
   modifier avec ses outils. Dans le message, `#Titre` devient une pastille qui ouvre la carte
   (`/w/…/tasks?board=…&card=…`).
+
+## D-134 · L'agenda regroupe par jour ce qui se répète souvent (2026-12-07, tranche 9)
+
+- **Problème** : une routine horaire ou un heartbeat toutes les 30 min remplissaient la grille de
+  cases illisibles, et le serveur s'arrêtait à 60 passages par entrée : la vue Mois paraissait
+  vide après deux jours et demi.
+- **Décision** : le serveur calcule tous les passages de la période (au plus 13 000 par entrée,
+  un heartbeat toutes les 5 min sur six semaines), puis `foldSeries` regroupe, par jour du fuseau
+  du workspace, plus de 4 répétitions d'une même routine, heartbeat ou exécution (même statut) en
+  un seul élément avec `count`, de la première à la dernière. Les événements écrits ou du
+  calendrier ne sont jamais regroupés.
+- **Affichage** : « 24× Surveillance du disque », en tête de chaque jour en vue Semaine et Jour
+  (comme les événements « toute la journée »), dans la case en vue Mois ; le détail dit « 24 fois,
+  de 00:00 à 23:00 ».
+- Une période lointaine part de son propre début au lieu de dérouler chaque passage depuis
+  aujourd'hui.

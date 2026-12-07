@@ -13,6 +13,8 @@ export const agendaItemSchema = z.object({
   ref: z.string().nullable(),
   /** A run's outcome. */
   status: z.string().nullable(),
+  /** Repeats folded into this one, from `start` to `end` (D-134); 1 for a single item. */
+  count: z.int().positive().default(1),
 });
 
 export const agendaSchema = z.object({ items: z.array(agendaItemSchema) });

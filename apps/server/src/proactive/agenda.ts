@@ -10,12 +10,17 @@ import {
   workflowRun,
 } from "../db/schema.ts";
 import { writtenEvents } from "./agenda-events.ts";
+import { foldSeries } from "./agenda-series.ts";
+import { timezoneOfEvents } from "./planned-events.ts";
 import { nextCronTime, nextHeartbeatTime } from "./schedule-times.ts";
 
 type Range = { from: Date; to: Date };
 
-/** At most this many occurrences of one repeating entry. */
-const perEntry = 60;
+/**
+ * At most this many occurrences of one repeating entry: a heartbeat every
+ * five minutes over the six weeks a month shows; they are folded per day after.
+ */
+const perEntry = 13_000;
 
 function occurrences(
   next: (after: Date) => Date,
@@ -23,7 +28,9 @@ function occurrences(
   range: Range,
 ): Date[] {
   const found: Date[] = [];
-  let at = first;
+  // A range further on starts from itself, not from every repeat until then.
+  let at =
+    first < range.from ? next(new Date(range.from.getTime() - 1)) : first;
   while (at <= range.to && found.length < perEntry) {
     if (at >= range.from) found.push(at);
     at = next(at);
@@ -44,6 +51,7 @@ const item = (
   end: rest.end ?? null,
   ref,
   status: rest.status ?? null,
+  count: 1,
 });
 
 function workflowNames(db: Database, ids: string[]) {
@@ -140,7 +148,7 @@ function ran(db: Database, workspaceId: string, range: Range): AgendaItem[] {
         lte(workflowRun.startedAt, range.to),
       ),
     )
-    .limit(500)
+    .limit(perEntry)
     .all()
     .map(({ run, name }) =>
       item("run", name, run.startedAt, run.workflowId, {
@@ -180,17 +188,18 @@ function written(db: Database, workspaceId: string, range: Range) {
   );
 }
 
-/** The workspace's agenda between two instants, in time order. */
+/** The workspace's agenda between two instants, in time order; dense repeats folded per day. */
 export function agendaItems(
   db: Database,
   workspaceId: string,
   range: Range,
   heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
 ): AgendaItem[] {
-  return [
+  const all = [
     ...events(db, workspaceId, range),
     ...planned(db, workspaceId, range, heartbeatOf),
     ...written(db, workspaceId, range),
     ...ran(db, workspaceId, range),
   ].sort((a, b) => a.start.localeCompare(b.start));
+  return foldSeries(all, timezoneOfEvents(db, workspaceId));
 }

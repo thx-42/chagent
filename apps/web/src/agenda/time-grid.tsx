@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { ItemChip } from "./item-chip.tsx";
-import { layoutDay } from "./range.ts";
+import { layoutDay, splitSeries } from "./range.ts";
 
 /** Pixels per hour. */
 const hourHeight = 52;
@@ -62,21 +62,23 @@ function DayBody({
           />
         );
       })}
-      {layoutDay(day, items).map(({ item, top, height, lane, lanes }) => (
-        <ItemChip
-          key={`${item.kind}-${item.ref}-${item.start}`}
-          item={item}
-          onOpen={onOpen}
-          compact={height * (hourHeight / 60) < 44}
-          className="absolute h-full shadow-sm"
-          style={{
-            top: (top / 60) * hourHeight,
-            height: (height / 60) * hourHeight - 2,
-            left: `calc(${(lane / lanes) * 100}% + 2px)`,
-            width: `calc(${100 / lanes}% - 4px)`,
-          }}
-        />
-      ))}
+      {layoutDay(day, splitSeries(items).timed).map(
+        ({ item, top, height, lane, lanes }) => (
+          <ItemChip
+            key={`${item.kind}-${item.ref}-${item.start}`}
+            item={item}
+            onOpen={onOpen}
+            compact={height * (hourHeight / 60) < 44}
+            className="absolute h-full shadow-sm"
+            style={{
+              top: (top / 60) * hourHeight,
+              height: (height / 60) * hourHeight - 2,
+              left: `calc(${(lane / lanes) * 100}% + 2px)`,
+              width: `calc(${100 / lanes}% - 4px)`,
+            }}
+          />
+        ),
+      )}
       {isToday ? (
         <div
           aria-hidden="true"
@@ -85,6 +87,61 @@ function DayBody({
         >
           <span className="absolute -left-1 -top-[3px] size-2 rounded-full bg-danger" />
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** A day's name, then its series (D-134): repeats too dense to place on the hours. */
+function DayHead({
+  day,
+  series,
+  today,
+  onOpen,
+  onPickDay,
+}: {
+  day: Date;
+  series: AgendaItem[];
+  today: boolean;
+  onOpen: (eventId: string) => void;
+  onPickDay: ((day: Date) => void) | undefined;
+}) {
+  const { t, i18n } = useTranslation("rooms");
+  const name = day.toLocaleDateString(i18n.language, {
+    weekday: "short",
+    day: "numeric",
+  });
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 border-l border-line px-1 pb-1">
+      <h2
+        className={cn(
+          "py-2 text-center text-sm font-semibold capitalize",
+          today && "text-accent",
+        )}
+      >
+        {onPickDay ? (
+          <button
+            type="button"
+            className="rounded-sm px-2 hover:bg-sunken"
+            onClick={() => onPickDay(day)}
+          >
+            {name}
+          </button>
+        ) : (
+          name
+        )}
+      </h2>
+      {series.length > 0 ? (
+        <ul
+          aria-label={t("agenda.seriesLabel")}
+          className="flex flex-col gap-0.5"
+        >
+          {series.map((item) => (
+            <li key={`${item.kind}-${item.ref}-${item.start}`}>
+              <ItemChip item={item} onOpen={onOpen} compact />
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );
@@ -128,34 +185,16 @@ export function TimeGrid({
         style={{ gridTemplateColumns: template }}
       >
         <div />
-        {columns.map(({ day }) => {
-          const today = day.toDateString() === now.toDateString();
-          const name = day.toLocaleDateString(i18n.language, {
-            weekday: "short",
-            day: "numeric",
-          });
-          return (
-            <h2
-              key={day.toISOString()}
-              className={cn(
-                "border-l border-line py-2 text-center text-sm font-semibold capitalize",
-                today && "text-accent",
-              )}
-            >
-              {onPickDay ? (
-                <button
-                  type="button"
-                  className="rounded-sm px-2 hover:bg-sunken"
-                  onClick={() => onPickDay(day)}
-                >
-                  {name}
-                </button>
-              ) : (
-                name
-              )}
-            </h2>
-          );
-        })}
+        {columns.map(({ day, items }) => (
+          <DayHead
+            key={day.toISOString()}
+            day={day}
+            series={splitSeries(items).series}
+            today={day.toDateString() === now.toDateString()}
+            onOpen={onOpen}
+            onPickDay={onPickDay}
+          />
+        ))}
       </div>
       <div className="grid" style={{ gridTemplateColumns: template }}>
         <div className="relative" style={{ height: hourHeight * 24 }}>
