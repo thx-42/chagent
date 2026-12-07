@@ -1698,3 +1698,147 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   pas garanties pour l'API REST ; un capteur a son propre accès, en lecture seule.
 - Le déclencheur « Mail » d'un workflow propose les capteurs IMAP et Gmail ; la sortie est la même
   (`from`, `subject`, `content`) et passe par la même quarantaine.
+
+## D-135 · L'éditeur de design comme Claude Design (2026-12-07, tranche 13)
+
+- **Panneau en trois onglets** : Propriétés (Calques, Alignement, puis seulement les sections
+  utiles à l'élément : Texte, Taille, Disposition, Apparence, Effets, Lien, Exporter), Réglages,
+  Code. Barre d'outils flottante (Sélection, Main, Texte, Rectangle, Cadre, Note, Crayon,
+  « Demander à <agent> »).
+- **Jetons** : `tokens.css` commune aux plans, une variable par jeton annotée
+  `/* @token color "Accent" */`, lue par **postcss** (MIT). Modifier un jeton réécrit sa valeur.
+  **Réglages** : `canvas.json › tweaks`, chacun relié à une variable de `tokens.css`.
+- **Style partagé d'abord** : retoucher un élément qui porte un `data-style` modifie **la règle de
+  sa classe** (tous les éléments du style suivent), « Seulement celui-ci » écrit un style inline.
+- **Opérations de structure** (`insert`, `remove`, `move`, `duplicate`, `hide`, `rename`) sur les
+  numéros `data-cg` relus dans la source. Chaque opération renvoie le nouvel arbre et la nouvelle
+  version ; le client les enchaîne une par une (les numéros se décalent après un ajout).
+- **Versions regroupées** : les retouches d'un même membre forment une seule version tant que 30 s
+  ne séparent pas deux retouches et que l'agent ne l'a pas lue. **⌘Z / ⇧⌘Z** reviennent d'une
+  retouche dans cette pile, puis d'une version. Sélection multiple par ⇧-clic.
+- **Export** : PNG par **modern-screenshot** (MIT) dans le script d'édition, ce qui exige
+  `connect-src` vers les CDN déjà permis et Google Fonts dans la CSP des plans de design ; HTML en
+  zip par **fflate** (MIT).
+- **Agent plus créatif** : `artifacts:model.designGuide`, ajouté au guide quand `begin_artifact`
+  reçoit `kind: "design"` (direction affirmée, variantes, plans finis, jetons, réglages,
+  `data-name`).
+
+## D-136 · Machines : le spawner devient chagent-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
+
+- Table `machine` : `kind` = `local | ssh | boat`, état, capacités (OS, architecture, cœurs,
+  mémoire, disque, Docker, runtime gVisor), usage toutes les 15 s, accès par référence au coffre.
+  Le spawner local est « Ce serveur », créée au démarrage.
+- **SSH** (`ssh2`, MIT) : clé du coffre ; **empreinte de l'hôte** enregistrée à la première
+  connexion (montrée à l'écran), refus si elle change. Node téléchargé par la machine (version
+  fixée, SHA-256 vérifié) : rien n'alourdit l'image `chagent` (D-024). `chagent-node` (un fichier
+  JS) déposé dans `~/.chagent-node`, lancé en service systemd utilisateur (`enable-linger`
+  vérifié). La liaison WebSocket passe par une **redirection inverse de la connexion SSH** : aucun
+  port à ouvrir. Docker est exigé ; l'utilisateur dans le groupe `docker` a des droits root, ce
+  que l'installation dit.
+- **boat.dev = une machine SSH créée par API** (docs.boat.dev, lu le 2026-12-07) : VM Ubuntu
+  24.04, x86_64, Docker et Compose fournis, utilisateur `user`. `POST /sandboxes` (taille,
+  `ttlSeconds: null` : c'est nous qui éteignons), `POST /sandboxes/{id}/sshkey` dépose notre clé et
+  renvoie `hostKey`, `machineIp`, `sshEndpoint` : l'empreinte vient de l'API authentifiée, pas de
+  la première connexion. Chaque reprise change de machine, d'IP et de clé d'hôte : on rappelle
+  `sshkey` après chaque `resume`. **Aucune adresse publique n'est demandée à l'instance.**
+- Une VM boat par projet, à la taille du projet : Petit = `small` (2 CPU, 4 Go), Moyen =
+  `default` (4, 8), Grand = `large` (8, 16, plan boat à 100 $ et plus). Éteindre = `stop` (boat
+  garde le disque et arrête la facture de calcul) ; reprise = `resume`. Le relevé `usage` de boat
+  recoupe nos heures. Le prix du stockage d'une VM arrêtée n'est pas documenté : on l'affiche comme
+  inconnu.
+
+## D-137 · L'environnement d'un projet (2026-12-07, tranche 14)
+
+- Un conteneur Docker sur la machine (sur boat : dans la VM). Image construite depuis
+  `.devcontainer` par `devcontainer build` (**@devcontainers/cli**, MIT), **jamais `up`** : nous
+  lançons le conteneur avec notre `HostConfig` et n'appliquons jamais `runArgs`, `mounts`,
+  `privileged`, `capAdd`, `securityOpt` ni `init` du dépôt (un dépôt piégé ne sort pas du
+  conteneur). Sans `.devcontainer` : image `chagent-dev` (Debian, git, Node, Python,
+  build-essential, ripgrep, inotify-tools).
+- Deux volumes nommés par projet : `/workspace` (le dépôt) et `/home/dev`. Ce qui est installé
+  ailleurs est perdu à l'archivage et à la reconstruction ; l'installation se déclare
+  (`postCreateCommand`).
+- Limites Docker : `Memory` (réservée), `NanoCpus` (plafond, non réservé), `PidsLimit` ; runtime
+  `runsc` (gVisor) si la machine l'a.
+- **Réseau** : un réseau Docker par projet, sans route vers celui de chagent. **Réseau local
+  bloqué par défaut** (plages privées refusées par une règle `DOCKER-USER`, posée par un conteneur
+  d'aide `NET_ADMIN` lancé par `chagent-node`) ; un interrupteur « Réseau local » par projet le
+  rouvre (ex. homelab). Une machine où la règle ne peut pas être posée (Docker sans root) affiche
+  « réseau local non isolé ».
+- Fichiers par l'API Docker (`getArchive`/`putArchive`) ou exec ; terminaux par exec TTY sur le
+  relais de processus existant ; changements par `inotifywait` (sinon `git status` toutes les 3 s),
+  poussés par le flux SSE. Rien de chagent n'est injecté dans le conteneur.
+- Archive : `tar.zst` des deux volumes sur la machine, conteneur et volumes supprimés ; sur boat,
+  la VM reste arrêtée. Suppression : tout, après avoir retapé le nom du projet.
+
+## D-138 · Ressources et limites (2026-12-07, tranche 14)
+
+- Seule la **mémoire** est réservée par un projet allumé (et un ordinateur, ~1 Go, et le
+  navigateur d'un projet) : démarrer est refusé si la machine (moins la part réservée à chagent)
+  ou le workspace n'a plus la place, avec ce qui bloque et ce qu'on peut éteindre. Les processeurs
+  sont un plafond par projet ; la limite de processeurs d'un workspace porte sur la somme des
+  plafonds des projets allumés.
+- Disque : mesuré toutes les 15 min (`du`, en basse priorité) et à l'extinction ; au-delà de la
+  limite, les écritures des agents sont refusées et le projet est signalé (pas de quota dur).
+- Heures de VM comptées par nous, par mois et par workspace ; au plafond, plus de démarrage boat.
+- **IA** : plafond mensuel **en jetons** par fournisseur et par workspace (les jetons sont déjà
+  relevés, `runs/stats.ts`) ; au plafond, plus de nouveau tour d'agent. Pour une clé d'API,
+  l'estimation en dollars vient d'un prix au million de jetons sur le fournisseur (prérempli pour
+  les fournisseurs connus, modifiable). Un abonnement n'a que ses jetons.
+
+## D-139 · Secrets et Git dans un projet (2026-12-07, tranche 14)
+
+- **Exception assumée à la règle 3** : une variable de projet tirée du coffre est injectée dans
+  l'environnement ; un agent qui écrit le code qui la lit peut l'afficher. Elle est donc
+  **considérée comme exposée aux agents du projet** ; l'interface le dit (« Visibles par les
+  agents du projet ») et conseille des clés de test. Le coffre reste fermé à tout le reste.
+- **Identifiants Git** jamais stockés dans l'environnement. Un assistant d'identifiants
+  (`git credential` helper, script shell déposé avec l'image) demande à `chagent-node` ; chaque
+  usage est **validé par un clic humain** dans l'IDE (« Accès à github.com · git push · terminal
+  dev »), sauf `git_push` d'un agent déjà autorisé par `authorize()`. Option par projet
+  « Demander à chaque envoi » (allumée par défaut). Risque résiduel : le jeton passe dans la
+  mémoire du processus git ; on conseille un jeton fin, limité au dépôt.
+
+## D-140 · L'IDE (2026-12-07, tranche 14)
+
+- **Monaco** (`monaco-editor`, `@monaco-editor/react`, MIT) servi par nos fichiers, thème tiré des
+  tokens. Diagnostics sémantiques **coupés** (Monaco ne voit pas `node_modules`) ; « Problèmes »
+  vient de la commande de vérification du projet, lue par des analyseurs de sortie (tsc, eslint).
+  Serveurs de langage : plus tard (`monaco-languageclient`).
+- **xterm.js** (`@xterm/xterm`, `@xterm/addon-fit`, MIT). Recherche par `rg --json`, sinon
+  `git grep`. Graphe Git calculé par nous.
+- **Humain et agent sur un fichier** : enregistrement automatique 300 ms après la frappe ; une
+  écriture d'agent est fusionnée à trois voies (`node-diff3`, MIT) dans le tampon ; un vrai
+  chevauchement montre un bandeau de conflit avec le diff. Deux humains : pas de curseurs
+  partagés pour l'instant, même fusion.
+- **Premier démarrage** : construction de l'environnement montrée étape par étape avec son
+  journal ; « Lancer » attend la fin.
+
+## D-141 · Les agents dans un projet (2026-12-07, tranche 14)
+
+- Un projet se donne à un agent comme un ordinateur (droit par agent et par projet : Aucun,
+  Lecture, Modification). **Un seul agent à la fois** par le bail et la file d'attente des
+  ordinateurs (D-098).
+- Outils : `bash`, `read_file`, `edit_file` (remplacement exact), `apply_patch` (format attendu
+  par les modèles GPT), `write_file`, `glob`, `grep`, `git_push`, `git_branch`, `git_reset`, tous
+  par `authorize()`. Chaque écriture émet (fichier, plage) : l'éditeur montre le curseur de
+  l'agent et ses lignes.
+- La conversation d'un projet est un fil rattaché au projet ; on le cite depuis un salon par
+  `#projet`. Le prompt y reçoit la branche, le README, les commandes de dev et de vérification.
+
+## D-142 · Le navigateur d'un projet (2026-12-07, tranche 14)
+
+- Un conteneur `chagent-computer` qui partage l'**espace réseau du projet**
+  (`network_mode: container:<projet>`) : `localhost:5173` marche comme en local. Allumé à
+  l'ouverture du panneau, compté dans les limites. L'humain le voit par le flux d'écran (noVNC),
+  l'agent le pilote par CDP (D-105) : un seul navigateur pour les deux.
+- **Aperçu direct** en option (partie 14c) si l'instance a un domaine joker
+  (`CHAGENT_PREVIEW_DOMAIN`) : `p-<jeton>.<domaine>` relayé vers le port, sur une autre origine,
+  sans jamais transmettre les cookies de chagent. Le flux VNC reste le défaut.
+
+## D-143 · Paramètres en trois groupes (2026-12-07, tranche 14, interface soumise à Teo)
+
+- Une fenêtre : **Mon compte** (Profil, Sécurité, Préférences), **Workspace** (Général,
+  Membres, Fournisseurs, Projets et ressources, Outils, Capteurs), **Instance** pour
+  l'administrateur (Serveur et machines, Workspaces, Mises à jour). Les ordinateurs rejoignent
+  Projets et ressources.
