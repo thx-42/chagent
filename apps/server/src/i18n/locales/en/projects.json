@@ -2,6 +2,8 @@
   "errors": {
     "noMachine": "This machine does not exist or has been deleted. Pick a machine from the list.",
     "nameTaken": "A project already has this name in this workspace. Choose another name.",
-    "archived": "This project is archived: it can no longer be changed. Restore it first to change it."
+    "archived": "This project is archived: it can no longer be changed. Restore it first to change it.",
+    "machineOffline": "The project's machine is offline: start it or wait for it to come back.",
+    "noRoom": "The machine has {{free}} GB left and this project needs {{needed}}: stop another project or choose a smaller size."
   }
 }

@@ -13,6 +13,7 @@ import {
 } from "../auth/testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import type { ComputerAccess } from "../computers/access.ts";
+import type { SpawnerLink } from "../computers/link.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
@@ -73,6 +74,8 @@ type AppOptions = {
   modelFactory?: ModelFactory;
   modelTimeout?: ModelTimeout;
   computers?: ComputerAccess;
+  /** Stands in for the spawner, for a project's power. */
+  spawner?: Pick<SpawnerLink, "request" | "connected">;
   claude?: ClaudeAccess;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
@@ -87,6 +90,7 @@ export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   modelTimeout,
   computers,
+  spawner,
   claude,
   codexCommand,
   mcpComputers,
@@ -131,6 +135,7 @@ export async function createSignedInApp({
       runs,
       workflows,
       mcp,
+      spawner,
       claude,
       codex,
       vapid,

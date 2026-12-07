@@ -2,6 +2,8 @@
   "errors": {
     "noMachine": "Cette machine n’existe pas ou a été supprimée. Choisis une machine dans la liste.",
     "nameTaken": "Un projet porte déjà ce nom dans ce workspace. Choisis un autre nom.",
-    "archived": "Ce projet est archivé : il ne peut plus être modifié. Restaure-le d’abord pour le modifier."
+    "archived": "Ce projet est archivé : il ne peut plus être modifié. Restaure-le d’abord pour le modifier.",
+    "machineOffline": "La machine du projet est hors ligne : rallume-la ou attends qu’elle revienne.",
+    "noRoom": "Il reste {{free}} Go sur la machine et ce projet en demande {{needed}} : éteins un autre projet ou choisis une taille plus petite."
   }
 }

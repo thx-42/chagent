@@ -1,7 +1,9 @@
 import { createProjectSchema, updateProjectSchema } from "@chagent/shared";
 import { type Context, Hono } from "hono";
+import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { startProject, stopProject } from "../projects/project-power.ts";
 import {
   createProject,
   projectOf,
@@ -13,12 +15,25 @@ import { jsonBody } from "./validate.ts";
 
 const base = "/workspaces/:workspaceId";
 
+type Link = Pick<SpawnerLink, "request" | "connected">;
+
+function requireLink(link: Link | undefined): Link {
+  if (link) return link;
+  throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+}
+
 /** A workspace's projects: repositories and their future environments (14a). */
-export function projectRoutes(db: Database) {
+export function projectRoutes(db: Database, spawner?: Link) {
   const workspaceOf = (context: Context<SessionEnv>) => {
     const workspaceId = context.req.param("workspaceId");
     if (!workspaceId) throw new AppError("NOT_FOUND", "api:errors.notFound");
     return requireMember(db, context.var.userId, workspaceId).workspaceId;
+  };
+  const projectIdOf = (context: Context<SessionEnv>) => {
+    const projectId = context.req.param("projectId");
+    if (!projectId) throw new AppError("NOT_FOUND", "api:errors.notFound");
+    projectOf(db, workspaceOf(context), projectId);
+    return projectId;
   };
   return new Hono<SessionEnv>()
     .get(`${base}/projects`, (context) =>
@@ -47,5 +62,17 @@ export function projectRoutes(db: Database) {
         );
         return context.json(updated);
       },
-    );
+    )
+    .post(`${base}/projects/:projectId/start`, async (context) => {
+      const projectId = projectIdOf(context);
+      return context.json({
+        project: await startProject(db, requireLink(spawner), projectId),
+      });
+    })
+    .post(`${base}/projects/:projectId/stop`, async (context) => {
+      const projectId = projectIdOf(context);
+      return context.json({
+        project: await stopProject(db, requireLink(spawner), projectId),
+      });
+    });
 }

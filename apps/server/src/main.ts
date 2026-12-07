@@ -188,6 +188,7 @@ try {
           workflows,
           mcp,
           computers: spawner?.computers,
+          spawner: spawner?.link,
           codex,
           vapid,
           modelFactory: apiKeyModel,

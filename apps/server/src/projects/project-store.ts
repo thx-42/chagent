@@ -15,7 +15,7 @@ import { AppError } from "../errors.ts";
 
 type ProjectRow = typeof project.$inferSelect;
 
-function toProject(row: ProjectRow): Project {
+export function toProject(row: ProjectRow): Project {
   return projectSchema.parse({
     id: row.id,
     workspaceId: row.workspaceId,
