@@ -34,6 +34,7 @@ import {
 import { removeIfOutdated } from "./outdated.ts";
 import { openProcess } from "./process.ts";
 import { createProjectDriver } from "./project-driver.ts";
+import { openTerminal } from "./terminal.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
@@ -224,6 +225,8 @@ export function createDockerDriver(docker: Docker, options: DriverOptions) {
       writeComputerFile(context.docker, input),
     openProcess: (input: Parameters<typeof openProcess>[1]) =>
       openProcess(context.docker, input),
+    openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
+      openTerminal(context.docker, input),
   };
 }
 

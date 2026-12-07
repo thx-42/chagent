@@ -4,13 +4,19 @@ import type {
   SpawnerRequest,
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
+import { resizeTerminal } from "./terminal.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
+type TerminalOpenRequest = Extract<
+  SpawnerRequest,
+  { type: "project.terminal.open" }
+>;
 
 /** How the spawner joins a live session to the server. */
 export type Openers = {
   screen(computerId: string, sessionId: string): Promise<void>;
   process(request: ProcessRequest): Promise<void>;
+  terminal(request: TerminalOpenRequest): Promise<void>;
 };
 
 /** What one request answers with, from the driver. */
@@ -57,6 +63,12 @@ async function perform(
       return {};
     case "process.open":
       await openers.process(request);
+      return {};
+    case "project.terminal.open":
+      await openers.terminal(request);
+      return {};
+    case "project.terminal.resize":
+      await resizeTerminal(request.sessionId, request.cols, request.rows);
       return {};
   }
 }

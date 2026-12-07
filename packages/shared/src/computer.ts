@@ -67,6 +67,23 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     path: workspacePath,
     content: z.string().max(1_000_000),
   }),
+  /**
+   * Opens an interactive terminal as `dev` in the project's environment; the
+   * spawner joins it to the server's process relay for this session.
+   */
+  requestOf("project.terminal.open", {
+    projectId,
+    sessionId: z.string().min(1),
+    cols: z.number().int().min(10).max(500),
+    rows: z.number().int().min(5).max(200),
+  }),
+  /** Changes the size of an open terminal. */
+  requestOf("project.terminal.resize", {
+    projectId,
+    sessionId: z.string().min(1),
+    cols: z.number().int().min(10).max(500),
+    rows: z.number().int().min(5).max(200),
+  }),
   requestOf("exec", {
     computerId,
     command: z.string().min(1).max(20_000),
@@ -152,6 +169,8 @@ export const spawnerResultSchemas = {
   "project.exec": execResult,
   "project.file.read": fileReadResult,
   "project.file.write": fileWriteResult,
+  "project.terminal.open": z.object({}),
+  "project.terminal.resize": z.object({}),
   exec: execResult,
   "file.read": fileReadResult,
   "file.write": fileWriteResult,

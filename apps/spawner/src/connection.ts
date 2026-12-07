@@ -76,6 +76,15 @@ function onMessage(socket: WebSocket, link: Link) {
         command: request.command,
         env: request.env,
       }),
+    terminal: (request) =>
+      driver.openTerminal({
+        spawnerUrl: link.url,
+        token: link.token,
+        projectId: request.projectId,
+        sessionId: request.sessionId,
+        cols: request.cols,
+        rows: request.rows,
+      }),
   };
   return (data: WebSocket.RawData) => {
     let raw: unknown;
