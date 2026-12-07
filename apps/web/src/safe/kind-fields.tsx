@@ -28,10 +28,7 @@ export function Text(props: {
   mono?: boolean;
 }) {
   return (
-    <label
-      htmlFor={props.id}
-      className="flex flex-col gap-1 text-sm font-semibold"
-    >
+    <label htmlFor={props.id} className="label flex flex-col gap-1.5">
       {props.label}
       <Input
         id={props.id}
@@ -39,7 +36,7 @@ export function Text(props: {
         value={props.value}
         placeholder={props.placeholder}
         onChange={(event) => props.onChange(event.target.value)}
-        className={props.mono ? "font-mono font-normal" : "font-normal"}
+        className={props.mono ? "mono" : undefined}
         autoComplete="off"
       />
     </label>
@@ -70,8 +67,9 @@ function LoginFields({
         onChange={(password) => set({ ...fields, password })}
       />
       <Button
-        variant="secondary"
-        className="min-h-8 self-start px-3 text-xs"
+        variant="ghost"
+        size="sm"
+        className="self-start"
         onClick={() => set({ ...fields, password: generatePassword() })}
       >
         {t("form.generate")}
@@ -98,10 +96,7 @@ function SecretFields({
   const { t } = useTranslation("safe");
   return (
     <>
-      <label
-        htmlFor="safe-genre"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
+      <label htmlFor="safe-genre" className="label flex flex-col gap-1.5">
         {t("fields.genre")}
         <select
           id="safe-genre"
@@ -112,7 +107,7 @@ function SecretFields({
               genre: event.target.value as typeof fields.genre,
             })
           }
-          className="min-h-[var(--touch)] rounded-md border border-line bg-sunken px-3 font-normal"
+          className="input max-md:min-h-[var(--touch)]"
         >
           {secretGenres.map((genre) => (
             <option key={genre} value={genre}>
@@ -121,17 +116,14 @@ function SecretFields({
           ))}
         </select>
       </label>
-      <label
-        htmlFor="safe-value"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
+      <label htmlFor="safe-value" className="label flex flex-col gap-1.5">
         {t("fields.value")}
         <textarea
           id="safe-value"
           value={fields.value}
           rows={fields.genre === "token" ? 2 : 6}
           onChange={(event) => set({ ...fields, value: event.target.value })}
-          className="rounded-md border border-line bg-sunken p-3 font-mono text-sm font-normal"
+          className="textarea mono text-sm"
         />
       </label>
     </>
@@ -178,7 +170,7 @@ function CardFields({
           mono
         />
       </div>
-      <p className="border-l-4 border-warn bg-surface px-3 py-2 text-sm">
+      <p className="t2 rounded-md bg-raised px-3 py-2 text-sm">
         {t("form.cardNote")}
       </p>
     </>

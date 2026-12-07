@@ -1,5 +1,4 @@
 {
-  "title": "Coffre-fort",
   "kinds": {
     "login": "Identifiant",
     "passkey": "Passkey",
@@ -13,7 +12,6 @@
   },
   "unlock": {
     "title": "Coffre-fort verrouillé",
-    "step1": "Confirmez que c’est bien vous. Étape 1 sur 2.",
     "passkey": "Utiliser ma passkey",
     "passkeyFailed": "La passkey n’a pas abouti : réessayez.",
     "usePassword": "Utiliser mon mot de passe",
@@ -80,7 +78,6 @@
     "copied": "Copié",
     "badTotp": "La clé A2F de cet élément est illisible : modifiez-la.",
     "agents": "Agents qui peuvent s’en servir",
-    "agentsHint": "L’agent ne voit jamais la valeur : le garde vérifie chaque usage, puis chagent la tape pour lui.",
     "allAgents": "Tous les agents",
     "noAgent": "Aucun",
     "uses": "Utilisations par les agents",
@@ -109,8 +106,6 @@
     "personal": "Personnel",
     "workspace": "Partagé du workspace",
     "title": "Coffres partagés",
-    "intro": "Personnel n’est vu que par vous. Un coffre partagé est vu par les propriétaires du workspace et par les membres que vous choisissez.",
-    "ownersSee": "Les propriétaires du workspace le voient toujours.",
     "roleOf": "Accès de {{name}}",
     "roles": {
       "none": "Aucun accès",

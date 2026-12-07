@@ -1,5 +1,4 @@
 {
-  "title": "Vault",
   "kinds": {
     "login": "Login",
     "passkey": "Passkey",
@@ -13,7 +12,6 @@
   },
   "unlock": {
     "title": "Vault locked",
-    "step1": "Confirm it is you. Step 1 of 2.",
     "passkey": "Use my passkey",
     "passkeyFailed": "The passkey did not go through: try again.",
     "usePassword": "Use my password",
@@ -80,7 +78,6 @@
     "copied": "Copied",
     "badTotp": "This item's 2FA key cannot be read: edit it.",
     "agents": "Agents that may use it",
-    "agentsHint": "The agent never sees the value: the guard checks each use, then chagent types it for the agent.",
     "allAgents": "All agents",
     "noAgent": "None",
     "uses": "Uses by agents",
@@ -109,8 +106,6 @@
     "personal": "Personal",
     "workspace": "Workspace shared",
     "title": "Shared vaults",
-    "intro": "Personal is seen by you only. A shared vault is seen by the workspace owners and the members you choose.",
-    "ownersSee": "The workspace owners always see it.",
     "roleOf": "Access of {{name}}",
     "roles": {
       "none": "No access",

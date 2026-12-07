@@ -29,16 +29,13 @@ function SafeSelect(props: {
   const { t } = useTranslation("safe");
   const safeName = useSafeName();
   return (
-    <label
-      htmlFor="safe-safe"
-      className="flex flex-col gap-1 text-sm font-semibold"
-    >
+    <label htmlFor="safe-safe" className="label flex flex-col gap-1.5">
       {t("form.safe")}
       <select
         id="safe-safe"
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
-        className="min-h-[var(--touch)] rounded-md border border-line bg-sunken px-3 font-normal"
+        className="input max-md:min-h-[var(--touch)]"
       >
         {props.safes.map((safe) => (
           <option key={safe.id} value={safe.id}>
@@ -64,10 +61,10 @@ function Actions(props: {
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={props.disabled}>
+        <Button type="submit" variant="accent" disabled={props.disabled}>
           {t("form.save")}
         </Button>
-        <Button variant="secondary" onClick={props.onCancel}>
+        <Button variant="ghost" onClick={props.onCancel}>
           {t("form.cancel")}
         </Button>
       </div>
@@ -118,8 +115,8 @@ function Form({
     );
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <h2 className="text-lg font-bold">
+    <form onSubmit={submit} className="card card-pad flex flex-col gap-3.5">
+      <h2 className="h2">
         {known
           ? t("form.editTitle", { name: known.name })
           : t("form.newTitle", { kind: t(`kinds.${kind}`) })}
@@ -133,7 +130,7 @@ function Form({
         onChange={setName}
         mono
       />
-      <small className="-mt-2 text-xs text-muted">
+      <small className="t3 -mt-2 text-xs">
         {t("form.nameHint", { ref: `{{vault:${name || "nom"}}}` })}
       </small>
       <Text

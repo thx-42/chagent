@@ -30,15 +30,12 @@ function Members(props: {
     save.mutate(role === "none" ? others : [...others, { memberId, role }]);
   }
   return (
-    <ul className="flex flex-col gap-1 text-sm">
+    <ul className="flex flex-col gap-0.5 text-sm">
       {props.humans.map((human) => {
         const role: Role =
           current.find((entry) => entry.memberId === human.id)?.role ?? "none";
         return (
-          <li
-            key={human.id}
-            className="flex items-center justify-between gap-2"
-          >
+          <li key={human.id} className="row justify-between gap-2">
             {human.displayName}
             <select
               aria-label={t("safes.roleOf", { name: human.displayName })}
@@ -47,7 +44,7 @@ function Members(props: {
               onChange={(event) =>
                 setRole(human.id, event.target.value as Role)
               }
-              className="rounded-sm border border-line bg-sunken px-2 py-1"
+              className="input h-8 w-auto"
             >
               {(["none", "read", "edit"] as const).map((entry) => (
                 <option key={entry} value={entry}>
@@ -72,13 +69,13 @@ function SharedSafe(props: {
   const remove = useDeleteSharedSafe(props.workspaceId);
   const { safe } = props;
   return (
-    <section className="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
+    <section className="card card-pad flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold">{safeName(safe)}</h3>
+        <h3 className="h2">{safeName(safe)}</h3>
         {safe.role === "owner" && safe.name !== null ? (
           <Button
-            variant="secondary"
-            className="min-h-7 px-2 text-xs text-danger"
+            variant="danger"
+            size="sm"
             onClick={() =>
               window.confirm(t("safes.confirmDelete", { name: safe.name })) &&
               remove.mutate(safe.id)
@@ -88,7 +85,6 @@ function SharedSafe(props: {
           </Button>
         ) : null}
       </div>
-      <small className="text-xs text-muted">{t("safes.ownersSee")}</small>
       <Members
         workspaceId={props.workspaceId}
         safe={safe}
@@ -114,8 +110,6 @@ export function SafesManager(props: {
   }
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-bold">{t("safes.title")}</h2>
-      <p className="text-sm text-muted">{t("safes.intro")}</p>
       {props.safes
         .filter((safe) => safe.kind === "shared")
         .map((safe) => (
@@ -128,11 +122,11 @@ export function SafesManager(props: {
         ))}
       <form
         onSubmit={submit}
-        className="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3"
+        className="flex flex-col gap-2 border-t border-line pt-4"
       >
         <label
           htmlFor="safe-new-shared"
-          className="flex flex-col gap-1 text-sm font-semibold"
+          className="label flex flex-col gap-1.5"
         >
           {t("safes.newName")}
           <Input
@@ -140,7 +134,6 @@ export function SafesManager(props: {
             value={name}
             placeholder={t("safes.newPlaceholder")}
             onChange={(event) => setName(event.target.value)}
-            className="font-normal"
           />
         </label>
         {create.error ? (
@@ -148,7 +141,7 @@ export function SafesManager(props: {
             {errorText(create.error)}
           </p>
         ) : null}
-        <Button type="submit" disabled={name.trim() === ""}>
+        <Button type="submit" variant="accent" disabled={name.trim() === ""}>
           {t("safes.create")}
         </Button>
       </form>

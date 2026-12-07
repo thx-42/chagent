@@ -8,11 +8,10 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { useDeleteItem, useSafeItem } from "./queries.ts";
 import { KindMark } from "./safe-labels.tsx";
-
-const small = "min-h-7 px-2 text-xs";
 
 function Field(props: {
   label: string;
@@ -31,32 +30,24 @@ function Field(props: {
   }
   if (props.value === "") return null;
   return (
-    <div className="grid gap-0.5 border-b border-line py-2">
-      <small className="text-xs text-muted">{props.label}</small>
+    <div className="border-b border-line py-3.5">
+      <div className="label mb-1.5">{props.label}</div>
       <div className="flex items-center gap-2">
         <span
           className={
             props.mono || hidden
-              ? "min-w-0 flex-1 truncate font-mono"
-              : "min-w-0 flex-1 truncate"
+              ? "mono min-w-0 flex-1 truncate"
+              : "min-w-0 flex-1 truncate text-[15px]"
           }
         >
           {hidden ? "••••••••••••" : props.value}
         </span>
         {props.secret ? (
-          <Button
-            variant="secondary"
-            className={small}
-            onClick={() => setShown(!shown)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setShown(!shown)}>
             {t(shown ? "item.hide" : "item.show")}
           </Button>
         ) : null}
-        <Button
-          variant="secondary"
-          className={small}
-          onClick={() => void copy()}
-        >
+        <Button variant="ghost" size="sm" onClick={() => void copy()}>
           {t(copied ? "item.copied" : "item.copy")}
         </Button>
       </div>
@@ -76,7 +67,7 @@ function Totp({ secretKey }: { secretKey: string }) {
   try {
     current = totpNow(secretKey, now);
   } catch {
-    return <p className="py-2 text-sm text-danger">{t("item.badTotp")}</p>;
+    return <p className="py-3.5 text-sm text-danger">{t("item.badTotp")}</p>;
   }
   const code = `${current.code.slice(0, 3)} ${current.code.slice(3)}`;
   return (
@@ -149,14 +140,20 @@ function Uses({
     timeStyle: "short",
   });
   return (
-    <section className="flex flex-col gap-1">
-      <h3 className="text-sm font-semibold">{t("item.uses")}</h3>
+    <section className="flex flex-col gap-1 pt-3.5">
+      <h3 className="label mb-1">{t("item.uses")}</h3>
       {item.uses.length === 0 ? (
-        <p className="text-xs text-muted">{t("item.noUse")}</p>
+        <p className="t3 text-xs">{t("item.noUse")}</p>
       ) : null}
-      <ul className="flex flex-col gap-1 text-xs">
+      <ul className="flex flex-col gap-0.5 text-[13px]">
         {item.uses.map((use) => (
-          <li key={use.id} className="grid grid-cols-[auto_1fr] gap-2">
+          <li
+            key={use.id}
+            className={cn(
+              "row grid min-h-[38px] grid-cols-[auto_1fr] gap-2 px-2 py-1",
+              use.verdict !== "allow" && "bg-danger/10",
+            )}
+          >
             <span
               className={use.verdict === "allow" ? "text-ok" : "text-danger"}
             >
@@ -169,6 +166,7 @@ function Uses({
                 reason: use.reason,
               })}{" "}
               <Link
+                className="text-accent"
                 to="/w/$workspaceId/t/$threadId"
                 params={{ workspaceId, threadId: use.threadId }}
               >
@@ -208,37 +206,39 @@ export function ItemView(props: {
   if (!item.data) return null;
   const data = item.data;
   return (
-    <article className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
+    <article className="card card-pad flex flex-col">
+      <div className="flex items-center gap-3.5">
         <KindMark kind={data.kind} />
-        <h2 className="flex-1 truncate text-lg font-bold">{data.name}</h2>
-        <Button variant="secondary" className={small} onClick={props.onEdit}>
+        <h2 className="h1 flex-1 truncate text-[22px]">{data.name}</h2>
+        <Button variant="ghost" size="sm" onClick={props.onEdit}>
           {t("item.edit")}
         </Button>
       </div>
       {data.description ? (
-        <p className="text-sm text-muted">{data.description}</p>
+        <p className="t3 mt-2 text-[13px]">{data.description}</p>
       ) : null}
-      <Fields fields={data.fields} />
-      <Field label={t("fields.sites")} value={data.sites.join(", ")} />
-      <div className="grid gap-0.5 border-b border-line py-2">
-        <small className="text-xs text-muted">{t("item.agents")}</small>
-        <span>
-          {agentsText(data, props.members, {
-            all: t("item.allAgents"),
-            none: t("item.noAgent"),
-          })}
-        </span>
-        <small className="text-xs text-muted">{t("item.agentsHint")}</small>
+      <div className="mt-3.5">
+        <Fields fields={data.fields} />
+        <Field label={t("fields.sites")} value={data.sites.join(", ")} />
+        <div className="border-b border-line py-3.5">
+          <div className="label mb-1.5">{t("item.agents")}</div>
+          <span>
+            {agentsText(data, props.members, {
+              all: t("item.allAgents"),
+              none: t("item.noAgent"),
+            })}
+          </span>
+        </div>
+        <Uses
+          item={data}
+          members={props.members}
+          workspaceId={props.workspaceId}
+        />
       </div>
-      <Uses
-        item={data}
-        members={props.members}
-        workspaceId={props.workspaceId}
-      />
       <Button
-        variant="secondary"
-        className={`${small} self-start text-danger`}
+        variant="danger"
+        size="sm"
+        className="mt-3.5 self-start"
         onClick={() =>
           window.confirm(t("item.confirmDelete", { name: data.name })) &&
           remove.mutate(data.id, { onSuccess: props.onGone })

@@ -14,7 +14,7 @@ export function KindMark({ kind }: { kind: SafeItemKind }) {
     <span
       role="img"
       aria-label={t(`kinds.${kind}`)}
-      className="grid size-8 place-items-center rounded-sm border border-line bg-sunken font-mono text-xs"
+      className="grid size-9 flex-none place-items-center rounded-md bg-raised font-mono text-xs text-ink-2"
     >
       {marks[kind]}
     </span>

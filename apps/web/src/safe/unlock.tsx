@@ -9,34 +9,18 @@ import { Enroll, type Enrollment } from "../settings/two-factor-settings.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { useUnlock } from "./queries.ts";
-
-function Steps({ step }: { step: 1 | 2 }) {
-  return (
-    <div className="flex gap-2" aria-hidden="true">
-      <span className="h-1.5 flex-1 bg-accent" />
-      <span
-        className={
-          step === 2 ? "h-1.5 flex-1 bg-accent" : "h-1.5 flex-1 bg-line"
-        }
-      />
-    </div>
-  );
-}
-
-function Panel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="grid flex-1 place-items-center overflow-auto p-8">
-      <div className="flex w-full max-w-[420px] flex-col gap-4 rounded-sm border border-line bg-surface p-6">
-        {children}
-      </div>
-    </div>
-  );
-}
+import {
+  CodeCells,
+  LockIcon,
+  Panel,
+  PasskeyIcon,
+  Steps,
+} from "./unlock-parts.tsx";
 
 function Failure({ error }: { error: string | undefined }) {
   if (error === undefined) return null;
   return (
-    <p role="alert" className="text-sm text-danger">
+    <p role="alert" className="text-center text-sm text-danger">
       {error}
     </p>
   );
@@ -71,17 +55,28 @@ function SignInAgain({
   }
   return (
     <Panel>
+      <LockIcon />
+      <h1 className="h1">{t("unlock.title")}</h1>
       <Steps step={1} />
-      <h1 className="text-lg font-bold">{t("unlock.title")}</h1>
-      <p className="text-sm text-muted">{t("unlock.step1")}</p>
-      <Button onClick={() => void passkey()}>{t("unlock.passkey")}</Button>
+      <Button
+        variant="accent"
+        size="lg"
+        className="gap-2"
+        onClick={() => void passkey()}
+      >
+        <PasskeyIcon />
+        {t("unlock.passkey")}
+      </Button>
       <Failure error={error} />
       {hasPassword ? (
-        <details>
-          <summary className="cursor-pointer text-sm text-muted">
+        <details className="w-full text-center">
+          <summary className="btn btn-ghost btn-sm t3 mx-auto w-fit cursor-pointer list-none">
             {t("unlock.usePassword")}
           </summary>
-          <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+          <form
+            onSubmit={submit}
+            className="mt-3 flex flex-col gap-2 text-left"
+          >
             <PasswordInput
               id="safe-password"
               label={t("unlock.password")}
@@ -89,11 +84,7 @@ function SignInAgain({
               onChange={setPassword}
               autoComplete="current-password"
             />
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={password === ""}
-            >
+            <Button type="submit" variant="primary" disabled={password === ""}>
               {t("unlock.next")}
             </Button>
           </form>
@@ -124,17 +115,17 @@ function Code({
     });
   }
   return (
-    <Panel>
-      <Steps step={2} />
-      <h1 className="text-lg font-bold">
+    <Panel onBack={onBack}>
+      <LockIcon />
+      <h1 className="h1">
         {t(backup ? "unlock.backupTitle" : "unlock.codeTitle")}
       </h1>
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <label
-          htmlFor="safe-code"
-          className="flex flex-col gap-1 text-sm font-semibold"
-        >
+      <form onSubmit={submit} className="flex flex-col items-center gap-5">
+        <label htmlFor="safe-code" className={backup ? "label" : "sr-only"}>
           {t(backup ? "unlock.backupHint" : "unlock.codeHint")}
+        </label>
+        <div className="group relative">
+          {backup ? null : <CodeCells code={code} />}
           <Input
             id="safe-code"
             value={code}
@@ -142,26 +133,26 @@ function Code({
             inputMode={backup ? "text" : "numeric"}
             autoComplete="one-time-code"
             autoFocus
-            className="text-center font-mono text-2xl tracking-[0.3em]"
+            className={
+              backup
+                ? "w-[320px] text-center font-mono text-lg"
+                : "absolute inset-0 h-full w-full opacity-0"
+            }
           />
-        </label>
+        </div>
         <Failure error={unlock.error ? errorText(unlock.error) : undefined} />
-        <Button type="submit" disabled={unlock.isPending || code.trim() === ""}>
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={unlock.isPending || code.trim() === ""}
+        >
           {t("unlock.open")}
         </Button>
       </form>
-      <div className="flex justify-between text-sm">
-        <button
-          type="button"
-          className="text-muted underline"
-          onClick={() => setBackup(!backup)}
-        >
-          {t(backup ? "unlock.useCode" : "unlock.useBackup")}
-        </button>
-        <button type="button" className="text-muted underline" onClick={onBack}>
-          {t("unlock.back")}
-        </button>
-      </div>
+      <Steps step={2} />
+      <Button variant="ghost" size="sm" onClick={() => setBackup(!backup)}>
+        {t(backup ? "unlock.useCode" : "unlock.useBackup")}
+      </Button>
     </Panel>
   );
 }
@@ -187,12 +178,15 @@ function TurnOnTwoFactor({ password }: { password: string | undefined }) {
     void queryClient.invalidateQueries({ queryKey: ["safe-state"] });
   return (
     <Panel>
-      <h1 className="text-lg font-bold">{t("enroll.title")}</h1>
-      <p className="text-sm text-muted">{t("enroll.why")}</p>
+      <LockIcon />
+      <h1 className="h1 text-center">{t("enroll.title")}</h1>
+      <p className="t3 text-center text-sm">{t("enroll.why")}</p>
       {enrollment ? (
         <Enroll enrollment={enrollment} onDone={done} />
       ) : (
-        <Button onClick={() => void start()}>{t("enroll.start")}</Button>
+        <Button variant="accent" onClick={() => void start()}>
+          {t("enroll.start")}
+        </Button>
       )}
       <Failure error={error} />
     </Panel>

@@ -1,26 +1,21 @@
-import {
-  type SafeItemKind,
-  type SafeItemSummary,
-  type SafeView,
-  type SidebarMember,
-  safeItemKinds,
+import type {
+  SafeItemKind,
+  SafeItemSummary,
+  SafeView,
+  SidebarMember,
 } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { cn } from "../lib/cn.ts";
+import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { ItemView } from "./item-view.tsx";
 import { useSafeContents } from "./queries.ts";
-import { KindMark, useSafeName } from "./safe-labels.tsx";
-import { SafesManager } from "./safes-manager.tsx";
-
-type Filter =
-  | { by: "all" }
-  | { by: "safe"; id: string }
-  | { by: "kind"; kind: SafeItemKind }
-  | { by: "blocked" };
+import { type Filter, Filters } from "./safe-filters.tsx";
+import { KindMark } from "./safe-labels.tsx";
+import { SafesDialog } from "./safes-dialog.tsx";
 
 /** What the right column shows. */
 export type Pane =
@@ -44,85 +39,6 @@ function matches(
   return true;
 }
 
-function FilterButton(props: {
-  on: boolean;
-  label: string;
-  count: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={props.on}
-      onClick={props.onClick}
-      className={cn(
-        "flex min-h-9 items-center justify-between gap-2 rounded-sm border border-transparent px-2 text-left text-sm",
-        props.on && "border-accent bg-accent-soft font-bold",
-      )}
-    >
-      {props.label}
-      <span className="text-xs text-muted">{props.count}</span>
-    </button>
-  );
-}
-
-function Filters(props: {
-  safes: SafeView[];
-  items: SafeItemSummary[];
-  filter: Filter;
-  setFilter: (filter: Filter) => void;
-  onManage: () => void;
-}) {
-  const { t } = useTranslation("safe");
-  const safeName = useSafeName();
-  const { items, filter, setFilter } = props;
-  const heading = "px-2 pt-3 text-xs uppercase tracking-wider text-muted";
-  return (
-    <nav aria-label={t("open.filters")} className="flex flex-col gap-1">
-      <FilterButton
-        on={filter.by === "all"}
-        label={t("open.all")}
-        count={items.length}
-        onClick={() => setFilter({ by: "all" })}
-      />
-      <h2 className={heading}>{t("open.safes")}</h2>
-      {props.safes.map((safe) => (
-        <FilterButton
-          key={safe.id}
-          on={filter.by === "safe" && filter.id === safe.id}
-          label={safeName(safe)}
-          count={safe.itemCount}
-          onClick={() => setFilter({ by: "safe", id: safe.id })}
-        />
-      ))}
-      <button
-        type="button"
-        onClick={props.onManage}
-        className="px-2 text-left text-xs text-muted underline"
-      >
-        {t("open.manage")}
-      </button>
-      <h2 className={heading}>{t("open.kinds")}</h2>
-      {safeItemKinds.map((kind) => (
-        <FilterButton
-          key={kind}
-          on={filter.by === "kind" && filter.kind === kind}
-          label={t(`kinds.${kind}`)}
-          count={items.filter((item) => item.kind === kind).length}
-          onClick={() => setFilter({ by: "kind", kind })}
-        />
-      ))}
-      <h2 className={heading}>{t("open.guard")}</h2>
-      <FilterButton
-        on={filter.by === "blocked"}
-        label={t("open.blocked")}
-        count={items.filter((item) => item.blocked > 0).length}
-        onClick={() => setFilter({ by: "blocked" })}
-      />
-    </nav>
-  );
-}
-
 function ItemRow({
   item,
   on,
@@ -141,23 +57,22 @@ function ItemRow({
       type="button"
       onClick={onOpen}
       aria-current={on ? "true" : undefined}
-      className={cn(
-        "grid grid-cols-[32px_1fr_auto] items-center gap-2 rounded-sm border border-line bg-surface p-2 text-left",
-        on && "border-accent bg-accent-soft",
-      )}
+      className={cn("row w-full gap-3 px-2.5 py-2 text-left", on && "on")}
     >
       <KindMark kind={item.kind} />
-      <span className="min-w-0">
-        <strong className="block truncate">{item.name}</strong>
-        <small className="block truncate text-xs text-muted">
+      <span className="min-w-0 flex-1">
+        <strong className="block truncate font-medium">{item.name}</strong>
+        <small className="t3 block truncate text-xs">
           {[item.subtitle, ...item.sites].filter(Boolean).join(" · ")}
         </small>
       </span>
-      <span className="rounded-sm border border-current px-1 font-mono text-[10px] text-muted">
-        {item.blocked > 0
-          ? t("open.blockedBadge", { count: item.blocked })
-          : agents}
-      </span>
+      {item.blocked > 0 ? (
+        <span className="chip text-danger">
+          {t("open.blockedBadge", { count: item.blocked })}
+        </span>
+      ) : (
+        <span className="t3 num text-xs">{agents}</span>
+      )}
     </button>
   );
 }
@@ -169,16 +84,16 @@ function NewMenu({
 }) {
   const { t } = useTranslation("safe");
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1.5">
       {(["login", "secret", "card"] as const).map((kind) => (
-        <button
+        <Button
           key={kind}
-          type="button"
+          variant="primary"
+          size="sm"
           onClick={() => onPick(kind)}
-          className="rounded-sm border border-accent bg-accent px-2 py-1 text-xs font-bold text-accent-ink"
         >
           {t("open.new", { kind: t(`kinds.${kind}`) })}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -214,10 +129,8 @@ function PaneView({
       members={members}
       onDone={(id) => setPane(id ? { show: "item", id } : { show: "nothing" })}
     />
-  ) : pane.show === "safes" ? (
-    <SafesManager workspaceId={workspaceId} safes={safes} members={members} />
   ) : (
-    <p className="text-sm text-muted">{t("open.pick")}</p>
+    <p className="t3 text-sm">{t("open.pick")}</p>
   );
 }
 
@@ -236,15 +149,8 @@ export function SafeOpen({ workspaceId }: { workspaceId: string }) {
   const selected =
     pane.show === "item" || pane.show === "edit" ? pane.id : undefined;
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-auto md:grid-cols-[220px_minmax(0,1fr)_400px] md:overflow-hidden">
-      <div className="flex flex-col gap-2 overflow-auto border-line p-3 md:border-r">
-        <Input
-          type="search"
-          placeholder={t("open.search")}
-          aria-label={t("open.search")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+    <div className="relative grid min-h-0 flex-1 grid-cols-1 overflow-auto md:grid-cols-[208px_340px_minmax(0,1fr)] md:overflow-hidden">
+      <div className="flex flex-col gap-2 overflow-auto border-line px-2.5 py-3.5 md:border-r">
         <Filters
           safes={safes}
           items={items}
@@ -253,21 +159,48 @@ export function SafeOpen({ workspaceId }: { workspaceId: string }) {
           onManage={() => setPane({ show: "safes" })}
         />
       </div>
-      <div className="flex flex-col gap-2 overflow-auto border-line p-3 md:border-r">
+      <div className="flex flex-col gap-2.5 overflow-auto border-line px-2.5 pt-3.5 md:border-r">
+        <div className="relative">
+          <span className="t3 pointer-events-none absolute left-[11px] top-[11px] flex">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
+            </svg>
+          </span>
+          <Input
+            type="search"
+            placeholder={t("open.search")}
+            aria-label={t("open.search")}
+            className="pl-[34px]"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
         <NewMenu onPick={(kind) => setPane({ show: "new", kind })} />
         {shown.length === 0 ? (
-          <p className="text-sm text-muted">{t("open.empty")}</p>
+          <p className="t3 text-sm">{t("open.empty")}</p>
         ) : null}
-        {shown.map((item) => (
-          <ItemRow
-            key={item.id}
-            item={item}
-            on={item.id === selected}
-            onOpen={() => setPane({ show: "item", id: item.id })}
-          />
-        ))}
+        <div className="flex flex-col gap-0.5">
+          {shown.map((item) => (
+            <ItemRow
+              key={item.id}
+              item={item}
+              on={item.id === selected}
+              onOpen={() => setPane({ show: "item", id: item.id })}
+            />
+          ))}
+        </div>
       </div>
-      <div className="overflow-auto p-3">
+      <div className="overflow-auto px-8 py-6">
         <PaneView
           workspaceId={workspaceId}
           pane={pane}
@@ -276,6 +209,14 @@ export function SafeOpen({ workspaceId }: { workspaceId: string }) {
           members={members}
         />
       </div>
+      {pane.show === "safes" ? (
+        <SafesDialog
+          workspaceId={workspaceId}
+          safes={safes}
+          members={members}
+          onClose={() => setPane({ show: "nothing" })}
+        />
+      ) : null}
     </div>
   );
 }

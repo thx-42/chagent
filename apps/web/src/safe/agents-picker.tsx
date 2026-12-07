@@ -19,7 +19,7 @@ export function AgentsPicker(props: {
   }
   return (
     <fieldset className="flex flex-col gap-1 text-sm">
-      <legend className="mb-1 font-semibold">{t("form.agents")}</legend>
+      <legend className="label mb-1.5">{t("form.agents")}</legend>
       <label className="flex items-center gap-2">
         <input
           type="checkbox"
@@ -39,7 +39,7 @@ export function AgentsPicker(props: {
           onToggle={toggle}
         />
       )}
-      <small className="text-xs text-muted">{t("form.agentsHint")}</small>
+      <small className="t3 text-xs">{t("form.agentsHint")}</small>
     </fieldset>
   );
 }
