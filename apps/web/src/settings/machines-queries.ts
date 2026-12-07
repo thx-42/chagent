@@ -1,4 +1,5 @@
 import {
+  installResultSchema,
   type Machine,
   machinesSchema,
   sshMachineCreatedSchema,
@@ -51,6 +52,20 @@ export function useAddSshMachine() {
       api("/api/instance/machines/ssh", sshMachineCreatedSchema, {
         body: input,
       }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["machines"] }),
+  });
+}
+
+/** Installs chagent-node on a machine already added; answers once every step is over. */
+export function useInstallMachine() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (machineId: string) =>
+      api(
+        `/api/instance/machines/${encodeURIComponent(machineId)}/install`,
+        installResultSchema,
+        { method: "POST" },
+      ),
     onSuccess: () => client.invalidateQueries({ queryKey: ["machines"] }),
   });
 }

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { installResultSchema } from "@chagent/shared";
 import { hashPassword } from "better-auth/crypto";
+import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { accountEmail } from "../auth/registration.ts";
@@ -132,6 +133,28 @@ test("the admin installs chagent-node and its token is recognised", async () => 
   expect(token).toBeDefined();
   expect(links.machineOfToken(token ?? "")).toBe("build");
   expect(ensured).toEqual(["build"]);
+});
+
+test("a failed step comes back in the report, with the command to run", async () => {
+  await ssh.close();
+  ssh = await startTestSshServer({ linger: false });
+  server.vault.set("ws", "deploy", ssh.clientKey);
+  server.db
+    .update(machine)
+    .set({ port: ssh.port, hostKeyFingerprint: ssh.fingerprint })
+    .where(eq(machine.id, "build"))
+    .run();
+
+  const response = await server.browser.post(
+    "/api/instance/machines/build/install",
+    {},
+  );
+
+  expect(response.status).toBe(200);
+  const { steps } = installResultSchema.parse(await response.json());
+  expect(steps.at(-1)).toMatchObject({ key: "linger", state: "failed" });
+  expect(steps.at(-1)?.detail).toMatch(/^sudo loginctl enable-linger /);
+  expect(ensured).toEqual([]);
 });
 
 test("a missing bundle is a 503 that says how to build it", async () => {

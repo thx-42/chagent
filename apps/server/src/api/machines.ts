@@ -143,7 +143,7 @@ async function readBundle(path: string): Promise<Buffer> {
   }
 }
 
-/** Uploads chagent-node, issues its token, then asks for the reverse tunnel. */
+/** Uploads chagent-node, issues its token, then asks for the reverse tunnel; a failed step ends the report. */
 async function installOnMachine(input: {
   db: Database;
   vault: ReturnType<typeof createVault>;
@@ -199,6 +199,16 @@ async function installOnMachine(input: {
       { bundle, token, serverPort: nodeTunnelPort },
       (step) => steps.push(step),
     );
+  } catch (error) {
+    // A failed step is part of the report, with its detail (a command to run, say).
+    if (!(error instanceof AppError && error.code === "SSH_INSTALL_FAILED")) {
+      throw error;
+    }
+    input.logger?.warn(
+      { err: error, machineId: input.machineId },
+      "chagent-node installation stopped at a step",
+    );
+    return { steps };
   } finally {
     client.end();
   }

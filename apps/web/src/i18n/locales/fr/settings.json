@@ -339,10 +339,43 @@
       "fingerprint": "Empreinte du serveur",
       "fingerprintCheck": "Vérifie que c’est bien l’empreinte de ton serveur (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
     },
+    "install": {
+      "title": "Installer chagent-node sur {{name}}",
+      "running": "Installation de chagent-node…",
+      "steps": {
+        "system": "Système",
+        "linger": "Session permanente",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "Service"
+      },
+      "state": {
+        "pending": "En attente",
+        "done": "Faite",
+        "failed": "Échec"
+      },
+      "command": "Lance cette commande sur le serveur, puis réessaie :",
+      "copy": "Copier",
+      "copied": "Copié",
+      "retry": "Réessayer",
+      "finish": "Terminer",
+      "close": "Fermer",
+      "done": "chagent-node est installé ; la machine sera en ligne dans quelques secondes.",
+      "install": "Installer",
+      "reinstall": "Réinstaller",
+      "failedAt": "L’installation s’est arrêtée à l’étape « {{step}} »."
+    },
     "forbidden": "Seul un administrateur voit les machines.",
     "noMeasure": "Pas encore de mesure : la machine n’a pas répondu.",
-    "kind": { "local": "Ce serveur", "ssh": "SSH" },
-    "state": { "online": "En ligne", "offline": "Hors ligne" },
+    "kind": {
+      "local": "Ce serveur",
+      "ssh": "SSH"
+    },
+    "state": {
+      "online": "En ligne",
+      "offline": "Hors ligne"
+    },
     "system": "{{os}} {{arch}} · {{cpus}} cœurs · Docker {{docker}}",
     "reserved": "Réservé à chagent · {{memory}}",
     "cpu": "Processeur",

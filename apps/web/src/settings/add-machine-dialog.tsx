@@ -5,6 +5,7 @@ import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
+import { InstallMachineDialog } from "./add-machine-install.tsx";
 import {
   emptySshForm,
   type SshField,
@@ -123,11 +124,13 @@ function ResultStep({ probe }: { probe: SshProbeResult }) {
   );
 }
 
-/** Two steps: the server's details, then the fingerprint the human confirms. */
+/** Three steps: the server's details, the fingerprint the human confirms, then
+ *  chagent-node's installation. */
 export function AddMachineDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("settings");
   const [form, setForm] = useState<SshForm>(emptySshForm);
   const [probe, setProbe] = useState<SshProbeResult | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
   const probing = useProbeSshMachine();
   const adding = useAddSshMachine();
   const target = {
@@ -144,13 +147,22 @@ export function AddMachineDialog({ onClose }: { onClose: () => void }) {
     }
     adding.mutate(
       { ...target, name: form.name.trim(), fingerprint: probe.fingerprint },
-      { onSuccess: onClose },
+      { onSuccess: ({ machine }) => setAdded(machine.id) },
     );
   };
   const back = () => {
     adding.reset();
     setProbe(null);
   };
+  if (added !== null) {
+    return (
+      <InstallMachineDialog
+        machineId={added}
+        title={t("machines.wizard.title")}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <FormDialog
       wide

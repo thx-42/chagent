@@ -13,6 +13,7 @@ export function FormDialog({
   canSubmit = true,
   wide = false,
   extra,
+  cancelLabel,
   state,
   onSubmit,
   onClose,
@@ -26,6 +27,8 @@ export function FormDialog({
   wide?: boolean;
   /** Another action of the form, at the left of its buttons. */
   extra?: ReactNode;
+  /** The quiet button that closes the dialog; « Annuler » by default. */
+  cancelLabel?: string;
   state: { isPending: boolean; error: Error | null };
   onSubmit: () => void;
   onClose: () => void;
@@ -63,7 +66,7 @@ export function FormDialog({
         <div className="flex items-center justify-end gap-2 pt-1">
           <span className="mr-auto">{extra}</span>
           <Button variant="ghost" onClick={onClose}>
-            {t("form.cancel")}
+            {cancelLabel ?? t("form.cancel")}
           </Button>
           <Button
             type="submit"

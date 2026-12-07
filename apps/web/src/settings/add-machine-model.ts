@@ -1,3 +1,5 @@
+import type { InstallStep } from "@chagent/shared";
+
 export type SshForm = {
   name: string;
   host: string;
@@ -36,4 +38,46 @@ export function sshFormIssues(form: SshForm): SshField[] {
   if (form.workspaceId === "") issues.push("workspaceId");
   if (!keyRefPattern.test(form.keyRef.trim())) issues.push("keyRef");
   return issues;
+}
+
+export const installStepKeys = [
+  "system",
+  "linger",
+  "docker",
+  "node",
+  "upload",
+  "service",
+] as const satisfies readonly InstallStep["key"][];
+
+export type InstallStepKey = (typeof installStepKeys)[number];
+export type InstallStepState = "pending" | "done" | "failed";
+
+/** What the dialog knows of the installation: under way, its report, or no answer. */
+export type InstallOutcome =
+  | { status: "pending" }
+  | { status: "report"; steps: InstallStep[] }
+  | { status: "error" };
+
+/** The state shown for each of the six steps; the route answers only at the end. */
+export function installStepStates(
+  outcome: InstallOutcome,
+): { key: InstallStepKey; state: InstallStepState }[] {
+  const steps = outcome.status === "report" ? outcome.steps : [];
+  return installStepKeys.map((key) => {
+    const state = steps.find((step) => step.key === key)?.state;
+    return {
+      key,
+      state: state === "done" || state === "failed" ? state : "pending",
+    };
+  });
+}
+
+/** The step the installation stopped at, with the server's detail. */
+export function failedInstallStep(steps: InstallStep[]): InstallStep | null {
+  return steps.find((step) => step.state === "failed") ?? null;
+}
+
+/** The command the human must run on the server, such as `sudo loginctl enable-linger teo`. */
+export function sudoCommand(detail: string): string | null {
+  return /(?:^|\s)(sudo \S[^\n]*)/.exec(detail)?.[1]?.trim() ?? null;
 }

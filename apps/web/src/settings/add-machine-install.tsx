@@ -1,0 +1,189 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormDialog } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
+import { Button } from "../ui/button.tsx";
+import { PixLoader } from "../ui/pix-loader.tsx";
+import {
+  failedInstallStep,
+  type InstallOutcome,
+  type InstallStepState,
+  installStepStates,
+  sudoCommand,
+} from "./add-machine-model.ts";
+import { errorText } from "./errors.ts";
+import { useInstallMachine } from "./machines-queries.ts";
+
+function StepIcon({ state }: { state: InstallStepState }) {
+  const { t } = useTranslation("settings");
+  const label = t(`machines.install.state.${state}`);
+  if (state === "pending") {
+    return (
+      <span
+        role="img"
+        aria-label={label}
+        className="inline-flex size-5 flex-none items-center justify-center"
+      >
+        <i className="size-2 rounded-full shadow-[inset_0_0_0_1.5px_var(--ink-3)]" />
+      </span>
+    );
+  }
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={cn(
+        "inline-flex size-5 flex-none items-center justify-center rounded-full",
+        state === "done" ? "bg-ok/15 text-ok" : "bg-danger/15 text-danger",
+      )}
+    >
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d={
+            state === "done" ? "M5 12.5l4.5 4.5L19 7.5" : "M6 6l12 12M18 6L6 18"
+          }
+        />
+      </svg>
+    </span>
+  );
+}
+
+function InstallSteps({ outcome }: { outcome: InstallOutcome }) {
+  const { t } = useTranslation("settings");
+  return (
+    <div className="relative flex flex-col gap-1 rounded-md border border-line bg-raised px-4 pt-3.5 pb-3">
+      {outcome.status === "pending" ? (
+        <div className="flex min-h-9 items-center gap-3">
+          <PixLoader />
+          <span className="shimmer font-medium">
+            {t("machines.install.running")}
+          </span>
+        </div>
+      ) : null}
+      <ul className="flex flex-col gap-1">
+        {installStepStates(outcome).map(({ key, state }) => (
+          <li key={key} className="flex min-h-9 items-start gap-3">
+            <StepIcon state={state} />
+            <span className={cn("pt-px", state === "pending" && "t3")}>
+              {t(`machines.install.steps.${key}`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function InstallFailure({
+  message,
+  detail,
+}: {
+  message: string;
+  detail: string;
+}) {
+  const { t } = useTranslation("settings");
+  const [copied, setCopied] = useState(false);
+  const command = sudoCommand(detail);
+  return (
+    <div className="flex flex-col gap-2.5">
+      <p role="alert" className="text-sm text-danger">
+        {message}
+      </p>
+      {command === null && detail !== "" ? (
+        <pre className="mono t2 whitespace-pre-wrap break-all text-xs">
+          {detail}
+        </pre>
+      ) : null}
+      {command === null ? null : (
+        <div className="flex flex-col gap-2">
+          <span className="t2 text-sm">{t("machines.install.command")}</span>
+          <div className="card flex items-center gap-3 px-3.5 py-2.5">
+            <code className="mono grow break-all text-sm">{command}</code>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(command)
+                  .then(() => setCopied(true))
+              }
+            >
+              {copied
+                ? t("machines.install.copied")
+                : t("machines.install.copy")}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Installs chagent-node on an added machine as soon as it opens; a failure can be retried. */
+export function InstallMachineDialog({
+  machineId,
+  title,
+  onClose,
+}: {
+  machineId: string;
+  title: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("settings");
+  const install = useInstallMachine();
+  const started = useRef(false);
+  const { mutate } = install;
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    mutate(machineId);
+  }, [mutate, machineId]);
+  const failed = install.isSuccess
+    ? failedInstallStep(install.data.steps)
+    : null;
+  const done = install.isSuccess && failed === null;
+  const retry = install.isError || failed !== null;
+  const outcome: InstallOutcome = install.isSuccess
+    ? { status: "report", steps: install.data.steps }
+    : install.isError
+      ? { status: "error" }
+      : { status: "pending" };
+  const failure = install.isError
+    ? { message: errorText(install.error), detail: "" }
+    : failed === null
+      ? null
+      : {
+          message: t("machines.install.failedAt", {
+            step: t(`machines.install.steps.${failed.key}`),
+          }),
+          detail: failed.detail ?? "",
+        };
+  return (
+    <FormDialog
+      wide
+      title={title}
+      cancelLabel={t("machines.install.close")}
+      submitLabel={
+        retry ? t("machines.install.retry") : t("machines.install.finish")
+      }
+      canSubmit={install.isError || install.isSuccess}
+      state={{ isPending: install.isPending, error: null }}
+      onSubmit={() => (done ? onClose() : mutate(machineId))}
+      onClose={onClose}
+    >
+      <InstallSteps outcome={outcome} />
+      {done ? <p className="text-sm">{t("machines.install.done")}</p> : null}
+      {failure === null ? null : <InstallFailure {...failure} />}
+    </FormDialog>
+  );
+}

@@ -338,10 +338,43 @@
       "fingerprint": "Server fingerprint",
       "fingerprintCheck": "Check that this is your server's fingerprint (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
     },
+    "install": {
+      "title": "Install chagent-node on {{name}}",
+      "running": "Installing chagent-node…",
+      "steps": {
+        "system": "System",
+        "linger": "Lasting session",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "Service"
+      },
+      "state": {
+        "pending": "Waiting",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "command": "Run this command on the server, then retry:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "retry": "Retry",
+      "finish": "Finish",
+      "close": "Close",
+      "done": "chagent-node is installed; the machine will be online in a few seconds.",
+      "install": "Install",
+      "reinstall": "Reinstall",
+      "failedAt": "The installation stopped at the “{{step}}” step."
+    },
     "forbidden": "Only an administrator sees the machines.",
     "noMeasure": "No measure yet: the machine has not answered.",
-    "kind": { "local": "This server", "ssh": "SSH" },
-    "state": { "online": "Online", "offline": "Offline" },
+    "kind": {
+      "local": "This server",
+      "ssh": "SSH"
+    },
+    "state": {
+      "online": "Online",
+      "offline": "Offline"
+    },
     "system": "{{os}} {{arch}} · {{cpus}} cores · Docker {{docker}}",
     "reserved": "Reserved to chagent · {{memory}}",
     "cpu": "Processor",

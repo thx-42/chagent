@@ -5,6 +5,7 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { AddMachineDialog } from "./add-machine-dialog.tsx";
+import { InstallMachineDialog } from "./add-machine-install.tsx";
 import { errorText } from "./errors.ts";
 import { useMachineList } from "./machines-queries.ts";
 import { gigabytes, percent } from "./resources-model.ts";
@@ -79,7 +80,13 @@ function MachineMeters({ machine }: { machine: Machine }) {
   );
 }
 
-function MachineCard({ machine }: { machine: Machine }) {
+function MachineCard({
+  machine,
+  onInstall,
+}: {
+  machine: Machine;
+  onInstall: () => void;
+}) {
   const { t } = useTranslation("settings");
   const { description } = machine;
   const locale = currentLocale();
@@ -102,6 +109,13 @@ function MachineCard({ machine }: { machine: Machine }) {
             })}
           </span>
         ) : null}
+        {machine.kind === "ssh" && machine.state === "offline" ? (
+          <Button size="sm" variant="ghost" onClick={onInstall}>
+            {description === null
+              ? t("machines.install.install")
+              : t("machines.install.reinstall")}
+          </Button>
+        ) : null}
       </div>
       {description === null ? null : (
         <p className="t3 text-sm">
@@ -123,6 +137,7 @@ export function MachinesPage() {
   const { t } = useTranslation("settings");
   const machines = useMachineList();
   const [adding, setAdding] = useState(false);
+  const [installing, setInstalling] = useState<Machine | null>(null);
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.machines")}</h2>
@@ -143,12 +158,23 @@ export function MachinesPage() {
         ) : (
           <div className="flex flex-col gap-3.5">
             {(machines.data ?? []).map((machine) => (
-              <MachineCard key={machine.id} machine={machine} />
+              <MachineCard
+                key={machine.id}
+                machine={machine}
+                onInstall={() => setInstalling(machine)}
+              />
             ))}
           </div>
         )}
       </Section>
       {adding ? <AddMachineDialog onClose={() => setAdding(false)} /> : null}
+      {installing === null ? null : (
+        <InstallMachineDialog
+          machineId={installing.id}
+          title={t("machines.install.title", { name: installing.name })}
+          onClose={() => setInstalling(null)}
+        />
+      )}
     </div>
   );
 }

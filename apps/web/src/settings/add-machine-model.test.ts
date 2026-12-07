@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   emptySshForm,
+  failedInstallStep,
+  installStepKeys,
+  installStepStates,
   type SshForm,
   sshFormIssues,
+  sudoCommand,
 } from "./add-machine-model.ts";
 
 const valid: SshForm = {
@@ -42,5 +46,54 @@ describe("sshFormIssues", () => {
     expect(sshFormIssues({ ...valid, keyRef: "{{vault:Nas Key}}" })).toEqual([
       "keyRef",
     ]);
+  });
+});
+
+describe("installStepStates", () => {
+  it("shows all six steps waiting while the route works", () => {
+    const states = installStepStates({ status: "pending" });
+    expect(states.map((step) => step.key)).toEqual([
+      "system",
+      "linger",
+      "docker",
+      "node",
+      "upload",
+      "service",
+    ]);
+    expect(states.every((step) => step.state === "pending")).toBe(true);
+  });
+
+  it("marks each step the server answered as done", () => {
+    const steps = installStepStates({
+      status: "report",
+      steps: installStepKeys.map((key) => ({ key, state: "done" as const })),
+    });
+    expect(steps.every((step) => step.state === "done")).toBe(true);
+  });
+
+  it("shows the report's states, later steps waiting, and nothing on an error", () => {
+    const steps = [
+      { key: "system", state: "done" },
+      {
+        key: "linger",
+        state: "failed",
+        detail: "sudo loginctl enable-linger 'teo'",
+      },
+    ] as const;
+    expect(
+      installStepStates({ status: "report", steps: [...steps] }).map(
+        (step) => step.state,
+      ),
+    ).toEqual(["done", "failed", "pending", "pending", "pending", "pending"]);
+    expect(
+      installStepStates({ status: "error" }).every(
+        (step) => step.state === "pending",
+      ),
+    ).toBe(true);
+    expect(failedInstallStep([...steps])?.key).toBe("linger");
+    expect(sudoCommand(steps[1].detail)).toBe(
+      "sudo loginctl enable-linger 'teo'",
+    );
+    expect(sudoCommand("permission denied")).toBeNull();
   });
 });
