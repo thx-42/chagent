@@ -32,6 +32,14 @@ async function perform(
       return driver.remove(request.computerId, request.keepFiles);
     case "computer.inspect":
       return driver.inspect(request.computerId);
+    case "project.start":
+      return driver.projects.start(request);
+    case "project.stop":
+      return driver.projects.stop(request.projectId);
+    case "project.inspect":
+      return driver.projects.inspect(request.projectId);
+    case "project.remove":
+      return driver.projects.remove(request.projectId, request.keepFiles);
     case "exec":
       return driver.exec(request);
     case "file.read":

@@ -4,7 +4,6 @@ import type {
   Container,
   ContainerCreateOptions,
   ContainerInfo,
-  ContainerInspectInfo,
 } from "dockerode";
 import {
   execInComputer,
@@ -13,9 +12,13 @@ import {
 } from "./docker-files.ts";
 import {
   DriverError,
+  ensureVolume,
   failed,
   HOME,
   notFound,
+  removeVolume,
+  stateFromInspect,
+  stateFromStatus,
   statusCodeOf,
 } from "./docker-runtime.ts";
 import { describeMachine, machineUsage } from "./machine.ts";
@@ -30,6 +33,7 @@ import {
 } from "./names.ts";
 import { removeIfOutdated } from "./outdated.ts";
 import { openProcess } from "./process.ts";
+import { createProjectDriver } from "./project-driver.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
@@ -50,24 +54,6 @@ type RemoveResult = Promise<SpawnerResult<"computer.remove">>;
 type InspectResult = Promise<SpawnerResult<"computer.inspect">>;
 
 const SHM_SIZE = 1024 * 1024 * 1024;
-
-function stateFromStatus(status: string): ComputerState {
-  switch (status) {
-    case "running":
-      return "running";
-    case "created":
-    case "exited":
-    case "paused":
-      return "stopped";
-    default:
-      return "error";
-  }
-}
-
-function stateFromInspect(info: ContainerInspectInfo): ComputerState {
-  if (info.State.Running) return "running";
-  return stateFromStatus(info.State.Status);
-}
 
 function containerConfig(
   computerId: string,
@@ -91,33 +77,6 @@ function containerConfig(
       RestartPolicy: { Name: "no" },
     },
   };
-}
-
-async function ensureVolume(
-  docker: Docker,
-  computerId: string,
-  name: string,
-): Promise<void> {
-  try {
-    await docker.createVolume({
-      Name: name,
-      Labels: computerLabels(computerId),
-    });
-  } catch (error) {
-    if (statusCodeOf(error) !== 409) {
-      throw failed("creating the volume", error);
-    }
-  }
-}
-
-async function removeVolume(docker: Docker, name: string): Promise<void> {
-  try {
-    await docker.getVolume(name).remove({ force: true });
-  } catch (error) {
-    if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du volume", error);
-    }
-  }
 }
 
 async function ensureContainer(
@@ -168,9 +127,10 @@ async function startComputer(
   computerId: string,
 ): StartResult {
   assertComputerId(computerId);
+  const labels = computerLabels(computerId);
   await Promise.all([
-    ensureVolume(context.docker, computerId, volumeName(computerId)),
-    ensureVolume(context.docker, computerId, mcpVolumeName(computerId)),
+    ensureVolume(context.docker, volumeName(computerId), labels),
+    ensureVolume(context.docker, mcpVolumeName(computerId), labels),
   ]);
   const container = await ensureContainer(
     context.docker,
@@ -246,6 +206,7 @@ async function inspectComputer(
 export function createDockerDriver(docker: Docker, options: DriverOptions) {
   const context: Context = { docker, options };
   return {
+    projects: createProjectDriver(docker),
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker),
     usage: () => machineUsage(context.docker),

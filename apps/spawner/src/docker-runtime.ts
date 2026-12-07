@@ -1,6 +1,7 @@
 import { type Duplex, Writable } from "node:stream";
+import type { ComputerState } from "@chagent/shared";
 import type Docker from "dockerode";
-import type { Container } from "dockerode";
+import type { Container, ContainerInspectInfo } from "dockerode";
 
 export type DriverErrorCode = "NOT_FOUND" | "DOCKER_FAILED" | "TIMEOUT";
 
@@ -62,6 +63,52 @@ export function notFound(computerId: string): DriverError {
     "NOT_FOUND",
     `Computer "${computerId}" does not exist: start it before this action.`,
   );
+}
+
+export function stateFromStatus(status: string): ComputerState {
+  switch (status) {
+    case "running":
+      return "running";
+    case "created":
+    case "exited":
+    case "paused":
+      return "stopped";
+    default:
+      return "error";
+  }
+}
+
+export function stateFromInspect(info: ContainerInspectInfo): ComputerState {
+  if (info.State.Running) return "running";
+  return stateFromStatus(info.State.Status);
+}
+
+/** Creates a named volume; an existing one with that name is fine. */
+export async function ensureVolume(
+  docker: Docker,
+  name: string,
+  labels: Record<string, string>,
+): Promise<void> {
+  try {
+    await docker.createVolume({ Name: name, Labels: labels });
+  } catch (error) {
+    if (statusCodeOf(error) !== 409) {
+      throw failed("creating the volume", error);
+    }
+  }
+}
+
+export async function removeVolume(
+  docker: Docker,
+  name: string,
+): Promise<void> {
+  try {
+    await docker.getVolume(name).remove({ force: true });
+  } catch (error) {
+    if (statusCodeOf(error) !== 404) {
+      throw failed("la suppression du volume", error);
+    }
+  }
 }
 
 function capture(limit: number): { sink: Writable; output(): Output } {

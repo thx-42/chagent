@@ -9,6 +9,7 @@ export const computerStateSchema = z.enum([
 ]);
 
 const computerId = z.string().min(1).max(64);
+const projectId = z.string().min(1).max(64);
 const requestId = z.string().min(1).max(64);
 
 /** A file path inside the computer; relative paths start at the home folder. */
@@ -33,6 +34,19 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   /** Deletes the container; its files too unless `keepFiles`. */
   requestOf("computer.remove", { computerId, keepFiles: z.boolean() }),
   requestOf("computer.inspect", { computerId }),
+  /** Creates the project's environment if needed and starts it. */
+  requestOf("project.start", {
+    projectId,
+    image: z.string().min(1).max(200),
+    cpus: z.number().min(0.5).max(64),
+    memoryBytes: z.number().int().min(268_435_456),
+    pids: z.number().int().min(64).max(65_536).default(4096),
+    gvisor: z.boolean(),
+  }),
+  requestOf("project.stop", { projectId }),
+  requestOf("project.inspect", { projectId }),
+  /** Deletes the container; its volumes and network too unless `keepFiles`. */
+  requestOf("project.remove", { projectId, keepFiles: z.boolean() }),
   requestOf("exec", {
     computerId,
     command: z.string().min(1).max(20_000),
@@ -91,6 +105,12 @@ export const spawnerResultSchemas = {
   "computer.stop": stateResult,
   "computer.remove": stateResult,
   "computer.inspect": stateResult.extend({
+    memoryBytes: z.number().int().nonnegative().optional(),
+  }),
+  "project.start": stateResult,
+  "project.stop": stateResult,
+  "project.remove": stateResult,
+  "project.inspect": stateResult.extend({
     memoryBytes: z.number().int().nonnegative().optional(),
   }),
   exec: z.object({
