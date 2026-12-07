@@ -1,6 +1,6 @@
 import { handleSchema } from "@chagent/shared";
 import type { TFunction } from "i18next";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
@@ -42,31 +42,32 @@ function Welcome({ onStart }: { onStart: () => void }) {
   const secure = window.isSecureContext;
   return (
     <>
-      <ul className="flex flex-col gap-1 text-sm text-muted">
-        <li>{t("install.welcome.listAgents")}</li>
-        <li>{t("install.welcome.listData")}</li>
-        <li>{t("install.welcome.listSignIn")}</li>
-      </ul>
-      <p className="text-sm">
-        {t("install.welcome.addressLabel")}{" "}
-        <strong className="break-all">{window.location.origin}</strong>{" "}
-        <span className={secure ? "text-ok" : "text-warn"}>
-          {secure ? t("install.welcome.secure") : t("install.welcome.insecure")}
-        </span>
-      </p>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="mono break-all">{window.location.origin}</span>
+        {secure ? (
+          <span className="chip">
+            <span className="dot" />
+            {t("install.welcome.secure")}
+          </span>
+        ) : (
+          <span className="chip text-warn">
+            <span className="dot warn" />
+            {t("install.welcome.insecure")}
+          </span>
+        )}
+      </div>
       {secure ? null : (
-        <aside
-          role="alert"
-          className="rounded-sm border border-warn p-3 text-sm text-warn"
-        >
+        <p role="alert" className="text-sm text-warn">
           <Trans
             ns="auth"
             i18nKey="install.welcome.httpsWarning"
-            components={{ code: <code className="font-mono" /> }}
+            components={{ code: <code className="mono" /> }}
           />
-        </aside>
+        </p>
       )}
-      <Button onClick={onStart}>{t("install.welcome.start")}</Button>
+      <Button variant="accent" size="lg" className="w-full" onClick={onStart}>
+        {t("install.welcome.start")}
+      </Button>
     </>
   );
 }
@@ -74,35 +75,34 @@ function Welcome({ onStart }: { onStart: () => void }) {
 function AccountFields({
   displayName,
   handle,
+  photo,
   onDisplayName,
   onHandle,
 }: {
   displayName: string;
   handle: string;
+  /** The photo button, beside the display name. */
+  photo: ReactNode;
   onDisplayName: (value: string) => void;
   onHandle: (value: string) => void;
 }) {
   const { t } = useTranslation("auth");
   return (
     <>
-      <label
-        htmlFor="install-display-name"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
-        {t("fields.displayName")}
-        <Input
-          id="install-display-name"
-          value={displayName}
-          onChange={(event) => onDisplayName(event.target.value)}
-          autoComplete="nickname"
-          maxLength={64}
-          className="font-normal"
-        />
-      </label>
-      <label
-        htmlFor="install-handle"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
+      <div className="flex items-start gap-3.5">
+        {photo}
+        <label htmlFor="install-display-name" className="field label flex-1">
+          {t("fields.displayName")}
+          <Input
+            id="install-display-name"
+            value={displayName}
+            onChange={(event) => onDisplayName(event.target.value)}
+            autoComplete="nickname"
+            maxLength={64}
+          />
+        </label>
+      </div>
+      <label htmlFor="install-handle" className="field label">
         {t("fields.handle")}
         <Input
           id="install-handle"
@@ -113,12 +113,8 @@ function AccountFields({
           autoComplete="off"
           spellCheck={false}
           maxLength={32}
-          aria-describedby="handle-hint"
-          className="font-normal"
+          className="mono"
         />
-        <span id="handle-hint" className="text-xs font-normal text-muted">
-          {t("install.handleHint")}
-        </span>
       </label>
     </>
   );
@@ -132,7 +128,12 @@ function PhotoFailed({ error }: { error: string }) {
       <p role="alert" className="text-sm text-danger">
         {t("install.photoFailed", { error })}
       </p>
-      <Button onClick={() => window.location.assign("/welcome")}>
+      <Button
+        variant="accent"
+        size="lg"
+        className="w-full"
+        onClick={() => window.location.assign("/welcome")}
+      >
         {t("install.continueWithoutPhoto")}
       </Button>
     </>
@@ -170,6 +171,33 @@ function PhotoField({
         />
       )}
     </>
+  );
+}
+
+function IdentityFields({
+  photo,
+  onPhoto,
+  ...fields
+}: {
+  displayName: string;
+  handle: string;
+  photo: { file: File; area: CropRect } | undefined;
+  onDisplayName: (value: string) => void;
+  onHandle: (value: string) => void;
+  onPhoto: (photo: { file: File; area: CropRect } | undefined) => void;
+}) {
+  return (
+    <AccountFields
+      {...fields}
+      photo={
+        <PhotoField
+          displayName={fields.displayName}
+          handle={fields.handle}
+          photo={photo}
+          onPhoto={onPhoto}
+        />
+      }
+    />
   );
 }
 
@@ -217,17 +245,13 @@ function AccountStep({ token }: { token: string }) {
   if (created && error !== undefined) return <PhotoFailed error={error} />;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <AccountFields
-        displayName={displayName}
-        handle={handle}
-        onDisplayName={setDisplayName}
-        onHandle={setHandle}
-      />
-      <PhotoField
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <IdentityFields
         displayName={displayName}
         handle={handle}
         photo={photo}
+        onDisplayName={setDisplayName}
+        onHandle={setHandle}
         onPhoto={setPhoto}
       />
       <CredentialFields
@@ -240,12 +264,15 @@ function AccountStep({ token }: { token: string }) {
           {error}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button
+        type="submit"
+        variant="accent"
+        size="lg"
+        className="w-full"
+        disabled={busy}
+      >
         {submitLabel(credential.method, busy, t)}
       </Button>
-      {credential.method === "passkey" ? (
-        <p className="text-xs text-muted">{t("install.passkeyPrompt")}</p>
-      ) : null}
     </form>
   );
 }

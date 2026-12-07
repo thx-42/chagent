@@ -35,7 +35,7 @@ export function PasswordInput({
   hint?: string;
 }) {
   return (
-    <label htmlFor={id} className="flex flex-col gap-1 text-sm font-semibold">
+    <label htmlFor={id} className="field label">
       {label}
       <Input
         id={id}
@@ -45,10 +45,9 @@ export function PasswordInput({
         autoComplete={autoComplete}
         maxLength={128}
         {...(hint === undefined ? {} : { "aria-describedby": `${id}-hint` })}
-        className="font-normal"
       />
       {hint === undefined ? null : (
-        <span id={`${id}-hint`} className="text-xs font-normal text-muted">
+        <span id={`${id}-hint`} className="t3 text-xs font-normal">
           {hint}
         </span>
       )}

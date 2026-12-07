@@ -4,7 +4,6 @@
   },
   "workspace": {
     "title": "Your workspace",
-    "intro": "A workspace brings together your rooms, your agents and their settings.",
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
     "iconLabel": "Icon (one letter or an emoji)",
@@ -18,7 +17,6 @@
   },
   "agent": {
     "title": "A new agent",
-    "intro": "Choose the model that will make it think. You will decide the rest together as you talk. Pick a model that can call tools.",
     "createFailed": "Creating the agent failed. Try again in a moment.",
     "creating": "Creating…",
     "submit": "Meet it",
@@ -26,17 +24,17 @@
       "label": "What kind of agent?",
       "workspace": {
         "title": "Workspace agent",
-        "text": "Stays in this workspace, at the service of all its members."
+        "text": "At the service of the whole team"
       },
       "personal": {
         "title": "Personal",
-        "text": "Follows you into all your workspaces; only you talk to it privately. It keeps its personality and memory, and carries nothing it read from one into another. Its computer and tools stay here."
+        "text": "It follows you, only you talk to it"
       }
     },
     "steps": {
-      "model": "Choose what will make it think.",
-      "talk": "It picks its name, face and role as you talk.",
-      "accept": "You accept, and it gets to work."
+      "model": "Choose the model",
+      "talk": "It introduces itself",
+      "accept": "You accept"
     },
     "cancel": "Cancel"
   },
@@ -47,43 +45,34 @@
   },
   "providers": {
     "title": "Providers",
-    "titleOwned": "Your providers",
-    "intro": "Choose at least one provider. You can add more later.",
+    "titleOwned": "Who makes your agents think?",
     "legend": "Provider",
     "preset": {
       "opencode-go": {
-        "label": "OpenCode Go",
-        "hint": "OpenCode gateway."
+        "label": "OpenCode Go"
       },
       "deepseek": {
-        "label": "DeepSeek",
-        "hint": "Official DeepSeek API."
+        "label": "DeepSeek"
       },
       "openai": {
-        "label": "OpenAI",
-        "hint": "OpenAI API, pay per token."
+        "label": "OpenAI"
       },
       "anthropic": {
-        "label": "Anthropic",
-        "hint": "Claude API, pay per token."
+        "label": "Anthropic"
       },
       "openrouter": {
-        "label": "OpenRouter",
-        "hint": "Multi-model gateway."
+        "label": "OpenRouter"
       },
       "inception": {
-        "label": "Inception",
-        "hint": "Mercury models."
+        "label": "Inception"
       },
       "openai-compatible": {
-        "label": "OpenAI-compatible",
-        "hint": "Any compatible /v1 API."
+        "label": "OpenAI-compatible"
       }
     },
     "baseUrlLabel": "Base URL",
     "baseUrlPlaceholder": "https://api.example.com/v1",
     "apiKeyLabel": "API key",
-    "apiKeyHint": "The key goes straight into the vault; agents only see a reference to it.",
     "testFailed": "The key test failed. Check it and try again.",
     "testing": "Testing…",
     "submit": "Test and save",

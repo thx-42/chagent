@@ -48,15 +48,13 @@ function NewAgentDialog({
           onEscapeKeyDown={(event) => threadId && event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
           className={cn(
-            "fixed left-1/2 top-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-md border border-line bg-bg text-ink shadow-2xl",
-            threadId ? "h-[92dvh] w-[min(72rem,95vw)]" : "w-[min(48rem,95vw)]",
+            "fixed left-1/2 top-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line bg-surface text-ink shadow-[var(--shadow-pop)]",
+            threadId ? "h-[92dvh] w-[min(72rem,95vw)]" : "w-[min(34rem,95vw)]",
           )}
         >
           {threadId === undefined ? (
-            <div className="overflow-y-auto">
-              <Dialog.Title className="border-b border-line px-6 py-4 text-xl font-semibold">
-                {t("agent.title")}
-              </Dialog.Title>
+            <div className="flex flex-col gap-5 overflow-y-auto p-6">
+              <Dialog.Title className="h1">{t("agent.title")}</Dialog.Title>
               <AgentSetup
                 workspaceId={workspaceId}
                 onBorn={(id) => onChange({ workspaceId, threadId: id })}

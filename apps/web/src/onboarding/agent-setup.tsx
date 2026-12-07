@@ -3,11 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
-import { wovenClass } from "../ui/woven.ts";
 import { KindChoice } from "./kind-choice.tsx";
 
 function failureText(failure: Error | null): string | undefined {
@@ -34,25 +32,40 @@ function useBirth(workspaceId: string, onBorn: (threadId: string) => unknown) {
 
 const steps = ["model", "talk", "accept"] as const;
 
-/** The cat to come, and what happens between now and its first day. */
-function WhatComes() {
+/** What happens between now and the agent's first day, in three short steps. */
+function Steps() {
   const { t } = useTranslation("onboarding");
   return (
-    <div
-      className={`${wovenClass} flex flex-col items-center gap-4 border-b border-line p-6 md:border-b-0 md:border-r`}
-    >
-      <CatAvatar seed="newborn" kind="agent" size={112} />
-      <ol className="flex w-full flex-col gap-3 text-sm">
-        {steps.map((step, index) => (
-          <li key={step} className="flex items-start gap-2">
-            <span className="grid size-6 flex-none place-items-center rounded-sm bg-accent font-mono text-xs font-semibold text-accent-ink">
+    <ol className="flex items-center gap-2.5 rounded-md border border-line bg-panel px-3.5 py-3">
+      {steps.map((step, index) => (
+        <li key={step} className="contents">
+          {index === 0 ? null : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="t3 flex-none"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          )}
+          <span className="flex flex-1 items-center gap-2">
+            <span className="num grid size-[22px] flex-none place-items-center rounded-full border border-line-2 bg-raised text-[11px]">
               {index + 1}
             </span>
-            <span>{t(`agent.steps.${step}`)}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
+            <span className="t2 text-xs leading-tight">
+              {t(`agent.steps.${step}`)}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -77,40 +90,41 @@ export function AgentSetup({
   const body = birthSchema.safeParse(choice);
   const error = failureText(birth.error);
   return (
-    <div className="grid md:grid-cols-[16rem_minmax(0,1fr)]">
-      <WhatComes />
-      <div className="flex flex-col gap-5 p-6">
-        <p className="text-sm text-muted">{t("agent.intro")}</p>
-        <KindChoice
-          personal={choice.personal}
-          onChange={(personal) => setChoice((now) => ({ ...now, personal }))}
+    <div className="flex flex-col gap-5">
+      <Steps />
+      <KindChoice
+        personal={choice.personal}
+        onChange={(personal) => setChoice((now) => ({ ...now, personal }))}
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ModelPicker
+          workspaceId={workspaceId}
+          provider={choice.provider}
+          model={choice.model}
+          onChange={(patch) => setChoice((now) => ({ ...now, ...patch }))}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <ModelPicker
-            workspaceId={workspaceId}
-            provider={choice.provider}
-            model={choice.model}
-            onChange={(patch) => setChoice((now) => ({ ...now, ...patch }))}
-          />
-        </div>
-        {error === undefined ? null : (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        <div className="mt-auto flex flex-wrap justify-end gap-2">
-          {onCancel === undefined ? null : (
-            <Button variant="secondary" onClick={onCancel}>
-              {t("agent.cancel")}
-            </Button>
-          )}
-          <Button
-            disabled={!body.success || birth.isPending}
-            onClick={() => body.success && birth.mutate(body.data)}
-          >
-            {birth.isPending ? t("agent.creating") : t("agent.submit")}
+      </div>
+      {error === undefined ? null : (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {onCancel === undefined ? (
+          <span />
+        ) : (
+          <Button variant="ghost" size="sm" onClick={onCancel}>
+            {t("agent.cancel")}
           </Button>
-        </div>
+        )}
+        <Button
+          variant="accent"
+          size="lg"
+          disabled={!body.success || birth.isPending}
+          onClick={() => body.success && birth.mutate(body.data)}
+        >
+          {birth.isPending ? t("agent.creating") : t("agent.submit")}
+        </Button>
       </div>
     </div>
   );

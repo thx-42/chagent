@@ -30,7 +30,12 @@ export function DiscardButton({
   const discard = useDiscard(agentId, onDiscarded);
   if (!asked) {
     return (
-      <Button variant="ghost" onClick={() => setAsked(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-center text-ink-3"
+        onClick={() => setAsked(true)}
+      >
         {t("discard.ask")}
       </Button>
     );
@@ -38,7 +43,7 @@ export function DiscardButton({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-2 rounded-md border border-danger bg-surface p-3 text-sm"
+      className="flex flex-col gap-2 rounded-md border border-danger bg-surface p-3 text-sm shadow-[var(--shadow-pop)]"
     >
       <p>{t("discard.warning")}</p>
       <div className="flex flex-wrap gap-2">

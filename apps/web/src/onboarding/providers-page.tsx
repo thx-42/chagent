@@ -9,7 +9,10 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
+import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
+import { providerBrand } from "../models/provider-brand.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -27,7 +30,7 @@ const presets = [
   "openai-compatible",
 ] as const;
 
-const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
+const fieldClass = "field label";
 
 function PresetPicker({
   preset,
@@ -38,27 +41,80 @@ function PresetPicker({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold">
-        {t("providers.legend")}
-      </legend>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {presets.map((option) => (
-          <Button
-            key={option}
-            variant={preset === option ? "primary" : "secondary"}
-            aria-pressed={preset === option}
-            onClick={() => onChange(option)}
-            className="h-auto flex-col gap-0.5 py-2"
-          >
-            <span>{t(`providers.preset.${option}.label`)}</span>
-            <span className="text-xs font-normal opacity-80">
-              {t(`providers.preset.${option}.hint`)}
-            </span>
-          </Button>
-        ))}
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="sr-only">{t("providers.legend")}</legend>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {presets.map((option) => {
+          const { brand } = providerBrand(option);
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={preset === option}
+              onClick={() => onChange(option)}
+              className={cn(
+                "card flex items-center gap-2.5 p-2.5 text-left text-[13px] font-semibold hover:bg-hover",
+                preset === option && "bg-hover",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="mono grid size-[30px] flex-none place-items-center rounded-[9px] bg-raised text-[13px] text-ink"
+              >
+                {brand === null ? "{}" : <BrandLogo brand={brand} />}
+              </span>
+              {t(`providers.preset.${option}.label`)}
+            </button>
+          );
+        })}
       </div>
     </fieldset>
+  );
+}
+
+function ProviderFields({
+  preset,
+  baseUrl,
+  apiKey,
+  onBaseUrl,
+  onApiKey,
+}: {
+  preset: ProviderPreset;
+  baseUrl: string;
+  apiKey: string;
+  onBaseUrl: (value: string) => void;
+  onApiKey: (value: string) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <>
+      {preset === "openai-compatible" ? (
+        <label htmlFor="provider-base-url" className={fieldClass}>
+          {t("providers.baseUrlLabel")}
+          <Input
+            id="provider-base-url"
+            type="url"
+            value={baseUrl}
+            onChange={(event) => onBaseUrl(event.target.value)}
+            placeholder={t("providers.baseUrlPlaceholder")}
+            autoComplete="off"
+          />
+        </label>
+      ) : null}
+      <label htmlFor="provider-key" className={fieldClass}>
+        {t("providers.apiKeyLabel")}
+        <Input
+          id="provider-key"
+          type="password"
+          value={apiKey}
+          onChange={(event) => onApiKey(event.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={500}
+          className="mono"
+        />
+      </label>
+    </>
   );
 }
 
@@ -112,47 +168,29 @@ function ProviderForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <PresetPicker preset={preset} onChange={setPreset} />
-      {preset === "openai-compatible" ? (
-        <label htmlFor="provider-base-url" className={fieldClass}>
-          {t("providers.baseUrlLabel")}
-          <Input
-            id="provider-base-url"
-            type="url"
-            value={baseUrl}
-            onChange={(event) => setBaseUrl(event.target.value)}
-            placeholder={t("providers.baseUrlPlaceholder")}
-            autoComplete="off"
-            className="font-normal"
-          />
-        </label>
-      ) : null}
-      <label htmlFor="provider-key" className={fieldClass}>
-        {t("providers.apiKeyLabel")}
-        <Input
-          id="provider-key"
-          type="password"
-          value={apiKey}
-          onChange={(event) => setApiKey(event.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={500}
-          className="font-normal"
+      <div className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3.5">
+        <ProviderFields
+          preset={preset}
+          baseUrl={baseUrl}
+          apiKey={apiKey}
+          onBaseUrl={setBaseUrl}
+          onApiKey={setApiKey}
         />
-        <span className="text-xs font-normal text-muted">
-          {t("providers.apiKeyHint")}
-        </span>
-      </label>
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        disabled={mutation.isPending || apiKey.trim() === ""}
-      >
-        {mutation.isPending ? t("providers.testing") : t("providers.submit")}
-      </Button>
+        {error === undefined ? null : (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="accent"
+          size="lg"
+          className="w-full"
+          disabled={mutation.isPending || apiKey.trim() === ""}
+        >
+          {mutation.isPending ? t("providers.testing") : t("providers.submit")}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -166,7 +204,7 @@ function CreatedProvider({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-ok bg-sunken p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-3 text-sm">
       <p role="status" className="font-semibold text-ok">
         {models === undefined
           ? t("providers.created.saved", { name: provider.name })
@@ -175,9 +213,9 @@ function CreatedProvider({
               count: models.length,
             })}
       </p>
-      <p className="text-muted">
+      <p className="t3">
         {t("providers.created.keyStored")}{" "}
-        <code className="break-all font-mono">{provider.apiKeyRef}</code>
+        <code className="mono break-all">{provider.apiKeyRef}</code>
       </p>
       {models === undefined ? null : (
         <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto text-xs">
@@ -212,15 +250,14 @@ export function ProvidersPage() {
   }
 
   return (
-    <OnboardingLayout step={2} title={t("providers.titleOwned")}>
-      <p className="text-sm text-muted">{t("providers.intro")}</p>
+    <OnboardingLayout step={2} title={t("providers.titleOwned")} wide>
       <ProviderForm workspaceId={workspaceId} onCreated={setCreated} />
       {created === undefined ? null : (
         <CreatedProvider provider={created} models={models.data?.models} />
       )}
       {existing.length === 0 ? null : (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">{t("providers.existing")}</h2>
+          <h2 className="eyebrow">{t("providers.existing")}</h2>
           <ul className="flex flex-col gap-1">
             {existing.map((provider) => (
               <li key={provider.id} className="flex items-center gap-2 text-sm">
@@ -237,7 +274,9 @@ export function ProvidersPage() {
         </p>
       ) : null}
       <Button
-        type="button"
+        variant="secondary"
+        size="sm"
+        className="self-end"
         disabled={!ready}
         onClick={() =>
           navigate({
@@ -247,6 +286,19 @@ export function ProvidersPage() {
         }
       >
         {t("providers.continue")}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
       </Button>
     </OnboardingLayout>
   );

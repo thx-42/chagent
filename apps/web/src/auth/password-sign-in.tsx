@@ -60,10 +60,7 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <label
-        htmlFor="login-handle"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
+      <label htmlFor="login-handle" className="field label">
         {t("fields.handle")}
         <Input
           id="login-handle"
@@ -72,7 +69,6 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          className="font-normal"
         />
       </label>
       <PasswordInput
@@ -85,7 +81,8 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
       <Alert text={error} />
       <Button
         type="submit"
-        variant="secondary"
+        variant="ghost"
+        className="w-full"
         disabled={busy || handle.trim() === "" || password === ""}
       >
         {busy ? t("login.signingIn") : t("login.passwordButton")}
@@ -119,11 +116,8 @@ export function SecondFactorStep({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <label
-        htmlFor="login-code"
-        className="flex flex-col gap-1 text-sm font-semibold"
-      >
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <label htmlFor="login-code" className="field label">
         {field}
         <Input
           id="login-code"
@@ -132,28 +126,36 @@ export function SecondFactorStep({ onBack }: { onBack: () => void }) {
           autoComplete="one-time-code"
           inputMode={kind === "totp" ? "numeric" : "text"}
           autoFocus
-          className="font-mono font-normal tracking-widest"
+          className="mono h-[52px] text-center text-xl tracking-widest"
         />
       </label>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
         <input
           type="checkbox"
+          className="size-4 accent-[var(--accent-strong)]"
           checked={trust}
           onChange={(event) => setTrust(event.target.checked)}
         />
         {t("secondFactor.trustDevice")}
       </label>
       <Alert text={error} />
-      <Button type="submit" disabled={busy || code.trim() === ""}>
+      <Button
+        type="submit"
+        variant="accent"
+        size="lg"
+        className="w-full"
+        disabled={busy || code.trim() === ""}
+      >
         {busy ? t("secondFactor.verifying") : t("secondFactor.submit")}
       </Button>
       <div className="flex justify-between gap-2">
-        <Button type="button" variant="ghost" onClick={onBack}>
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
           {t("secondFactor.back")}
         </Button>
         <Button
           type="button"
           variant="ghost"
+          size="sm"
           onClick={() => {
             setCode("");
             setKind(kind === "totp" ? "backup" : "totp");

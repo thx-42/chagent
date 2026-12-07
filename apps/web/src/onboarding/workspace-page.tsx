@@ -22,7 +22,7 @@ function WorkspaceForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       <WorkspaceFields form={form} />
       {mutation.error === null ? null : (
         <p role="alert" className="text-sm text-danger">
@@ -31,6 +31,9 @@ function WorkspaceForm() {
       )}
       <Button
         type="submit"
+        variant="accent"
+        size="lg"
+        className="w-full"
         disabled={mutation.isPending || form.name.trim() === ""}
       >
         {mutation.isPending ? t("workspace.creating") : t("workspace.continue")}
@@ -43,7 +46,6 @@ export function WorkspacePage() {
   const { t } = useTranslation("onboarding");
   return (
     <OnboardingLayout step={1} title={t("workspace.title")}>
-      <p className="text-sm text-muted">{t("workspace.intro")}</p>
       <WorkspaceForm />
     </OnboardingLayout>
   );

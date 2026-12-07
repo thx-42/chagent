@@ -49,7 +49,6 @@ export function LoginPage() {
   if (needsCode) {
     return (
       <AuthLayout title={t("secondFactor.title")}>
-        <p className="text-sm text-muted">{t("secondFactor.intro")}</p>
         <SecondFactorStep onBack={() => setNeedsCode(false)} />
       </AuthLayout>
     );
@@ -57,21 +56,17 @@ export function LoginPage() {
 
   return (
     <AuthLayout title={t("login.title")}>
-      <p className="text-sm text-muted">{t("login.intro")}</p>
       {installed === false ? (
-        <aside
-          role="alert"
-          className="flex flex-col gap-2 rounded-sm border border-warn p-3 text-sm text-warn"
-        >
-          <p>{t("login.noAccount")}</p>
-          <p className="text-muted">{t("login.installLinkHint")}</p>
-          <code className="overflow-x-auto rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
+        <aside role="alert" className="flex flex-col gap-2 text-sm">
+          <p className="text-warn">{t("login.noAccount")}</p>
+          <p className="t3">{t("login.installLinkHint")}</p>
+          <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
             docker compose logs chagent
           </code>
         </aside>
       ) : null}
       {installed === undefined && !checkFailed ? (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="t3 text-sm">
           {t("login.checking")}
         </p>
       ) : null}
@@ -81,7 +76,21 @@ export function LoginPage() {
         </p>
       ) : null}
       {installed === false ? null : (
-        <Button onClick={signIn} disabled={busy}>
+        <Button size="lg" className="w-full" onClick={signIn} disabled={busy}>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="15" r="4" />
+            <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+          </svg>
           {busy ? t("login.signingIn") : t("login.passkeyButton")}
         </Button>
       )}
@@ -92,11 +101,14 @@ export function LoginPage() {
       )}
       {installed === false ? null : (
         <>
-          <p className="text-center text-xs text-muted">{t("login.or")}</p>
+          <div className="t3 flex items-center gap-3 text-xs">
+            <hr className="divider flex-1" />
+            <span>{t("login.or")}</span>
+            <hr className="divider flex-1" />
+          </div>
           <PasswordSignIn onCode={() => setNeedsCode(true)} />
         </>
       )}
-      <p className="text-xs text-muted">{t("login.lostAccess")}</p>
     </AuthLayout>
   );
 }

@@ -11,7 +11,6 @@ import { Conversation } from "../chat/conversation.tsx";
 import { ProposalForm } from "../chat/proposal-form.tsx";
 import { useDms } from "../dms/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { wovenClass } from "../ui/woven.ts";
 import { DiscardButton } from "./discard-button.tsx";
 import { givenAnswers, previewAppearance } from "./preview.ts";
 
@@ -40,38 +39,38 @@ function Preview({
   return (
     <aside
       aria-label={t("preview")}
-      className="order-first flex max-h-[45dvh] flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-sunken p-3 md:order-last md:max-h-none md:w-96 md:border-b-0 md:border-l md:p-5"
+      className="order-first flex max-h-[45dvh] flex-none flex-col gap-4 overflow-y-auto border-b border-line bg-panel p-3 md:order-last md:max-h-none md:w-[440px] md:border-b-0 md:border-l md:p-7"
     >
-      <div
-        className={`${wovenClass} flex items-center gap-3 rounded-md p-3 md:flex-col md:py-6`}
-      >
-        <div className="md:hidden">
-          <CatAvatar
-            seed={member.handle}
-            kind="agent"
-            appearance={appearance}
-            size={72}
-          />
+      <div className="card overflow-hidden shadow-[var(--shadow-pop)]">
+        <div className="banner hidden h-[130px] md:block">
+          <span className="fade fade-radial o-15 -top-48 left-8 [--fade:var(--accent)]" />
+          <span className="fade fade-up" />
         </div>
-        <div className="hidden md:block">
-          <CatAvatar
-            seed={member.handle}
-            kind="agent"
-            appearance={appearance}
-            size={180}
-          />
+        <div className="relative flex flex-col gap-3.5 p-4 md:-mt-11 md:px-6 md:pb-6 md:pt-0">
+          <span className="av av-cat av-xl bg-surface shadow-[0_0_0_4px_var(--surface)]">
+            <CatAvatar
+              seed={member.handle}
+              kind="agent"
+              appearance={appearance}
+              size={72}
+            />
+          </span>
+          <strong className="h1">{name}</strong>
+          <dl className="hidden flex-col gap-3 text-sm md:flex">
+            {givenAnswers(messages).map((entry) => (
+              <div key={entry.question}>
+                <dt className="eyebrow">{entry.question}</dt>
+                <dd className="mt-1 leading-snug">{entry.answer}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <strong className="text-lg">{name}</strong>
       </div>
-      <dl className="hidden flex-col gap-2 text-sm md:flex">
-        {givenAnswers(messages).map((entry) => (
-          <div key={entry.question}>
-            <dt className="text-muted">{entry.question}</dt>
-            <dd>{entry.answer}</dd>
-          </div>
-        ))}
-      </dl>
-      <Button variant="ghost" onClick={() => setManual((open) => !open)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setManual((open) => !open)}
+      >
         {t(manual ? "backToChat" : "fillMyself")}
       </Button>
       {manual && member.agentId !== undefined ? (
@@ -119,9 +118,7 @@ export function BirthRoom({
   const { t } = useTranslation("birth");
   const { members, member } = useBornAgent(workspaceId, threadId);
   if (member === undefined) {
-    return (
-      <p className="p-6 text-center text-sm text-muted">{t("arriving")}</p>
-    );
+    return <p className="t3 p-6 text-center text-sm">{t("arriving")}</p>;
   }
   return (
     <Conversation

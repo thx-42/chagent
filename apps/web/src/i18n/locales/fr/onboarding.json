@@ -4,7 +4,6 @@
   },
   "workspace": {
     "title": "Ton workspace",
-    "intro": "Un workspace regroupe tes salons, tes agents et leurs réglages.",
     "localeLabel": "Langue",
     "timezoneLabel": "Fuseau horaire",
     "iconLabel": "Icône (une lettre ou un emoji)",
@@ -18,7 +17,6 @@
   },
   "agent": {
     "title": "Un nouvel agent",
-    "intro": "Choisis le modèle qui le fera penser. Le reste, vous le déciderez ensemble en discutant. Prends un modèle capable d’appeler des outils.",
     "createFailed": "La création de l’agent a échoué. Réessayez dans un instant.",
     "creating": "Création…",
     "submit": "Faire sa connaissance",
@@ -26,17 +24,17 @@
       "label": "Quel genre d’agent ?",
       "workspace": {
         "title": "Du workspace",
-        "text": "Reste dans ce workspace, au service de tous ses membres."
+        "text": "Au service de toute l’équipe"
       },
       "personal": {
         "title": "Personnel",
-        "text": "Te suit dans tous tes workspaces ; toi seul lui parles en privé. Il garde sa personnalité et sa mémoire, sans rien emporter de ce qu’il a lu dans un autre. Son ordinateur et ses outils restent ici."
+        "text": "Il te suit, toi seul lui parles"
       }
     },
     "steps": {
-      "model": "Choisis ce qui le fera penser.",
-      "talk": "Il choisit son nom, son visage et son rôle en discutant avec toi.",
-      "accept": "Tu valides, et il se met au travail."
+      "model": "Choisir le modèle",
+      "talk": "Il se présente",
+      "accept": "Tu valides"
     },
     "cancel": "Annuler"
   },
@@ -47,43 +45,34 @@
   },
   "providers": {
     "title": "Fournisseurs",
-    "titleOwned": "Tes fournisseurs",
-    "intro": "Choisis au moins un fournisseur. Tu pourras en ajouter d’autres plus tard.",
+    "titleOwned": "Qui fait penser tes agents ?",
     "legend": "Fournisseur",
     "preset": {
       "opencode-go": {
-        "label": "OpenCode Go",
-        "hint": "Passerelle OpenCode."
+        "label": "OpenCode Go"
       },
       "deepseek": {
-        "label": "DeepSeek",
-        "hint": "API DeepSeek officielle."
+        "label": "DeepSeek"
       },
       "openai": {
-        "label": "OpenAI",
-        "hint": "API OpenAI, au jeton."
+        "label": "OpenAI"
       },
       "anthropic": {
-        "label": "Anthropic",
-        "hint": "API Claude, au jeton."
+        "label": "Anthropic"
       },
       "openrouter": {
-        "label": "OpenRouter",
-        "hint": "Passerelle multi-modèles."
+        "label": "OpenRouter"
       },
       "inception": {
-        "label": "Inception",
-        "hint": "Modèles Mercury."
+        "label": "Inception"
       },
       "openai-compatible": {
-        "label": "Compatible OpenAI",
-        "hint": "Toute API /v1 compatible."
+        "label": "Compatible OpenAI"
       }
     },
     "baseUrlLabel": "Adresse de base",
     "baseUrlPlaceholder": "https://api.exemple.fr/v1",
     "apiKeyLabel": "Clé API",
-    "apiKeyHint": "La clé part directement dans le coffre ; les agents n’en voient qu’une référence.",
     "testFailed": "Le test de la clé a échoué. Vérifiez-la puis réessayez.",
     "testing": "Test en cours…",
     "submit": "Tester et enregistrer",
