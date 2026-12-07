@@ -62,13 +62,18 @@ function memorySteps(world: () => World): void {
     artifacts.handsBackABrokenPage(world()));
 }
 
-/** A failed step leaves its screen behind, for a human look. */
+/** A failed step leaves its screen behind, for a human look; with CHAGENT_SHOTS_EVERY, every
+ *  step does, to compare the screens with their boards (D-148). */
 function keepFailedScreens(world: () => World): void {
+  let step = 0;
   afterEach(async (context) => {
     const folder = process.env.CHAGENT_SHOTS;
-    if (!folder || context.task.result?.state !== "fail") return;
+    step += 1;
+    const failed = context.task.result?.state === "fail";
+    if (!folder || (!failed && !process.env.CHAGENT_SHOTS_EVERY)) return;
     const name = context.task.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60);
-    await world().page.screenshot({ path: `${folder}/failed-${name}.png` });
+    const prefix = failed ? "failed" : String(step).padStart(2, "0");
+    await world().page.screenshot({ path: `${folder}/${prefix}-${name}.png` });
   });
 }
 

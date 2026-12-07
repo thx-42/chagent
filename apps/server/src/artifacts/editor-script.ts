@@ -13,7 +13,7 @@ const editor = `(() => {
   const shown = ${JSON.stringify(editableProperties)};
   const tell = (message) => parent.postMessage({ chagent: "design", ...message }, "*");
   const style = document.createElement("style");
-  style.textContent = "[data-cg-hover]{outline:1px solid #c4501a99!important}[data-cg-same]{outline:1.5px dashed #c4501a!important;outline-offset:2px}[data-cg-picked]{outline:2px solid #c4501a!important;outline-offset:2px}[contenteditable]{cursor:text;outline:2px solid #2f6e73!important}";
+  style.textContent = "[data-cg-hover]{outline:1px solid #7b93ff99!important}[data-cg-same]{outline:1.5px dashed #7b93ff!important;outline-offset:2px}[data-cg-picked]{outline:2px solid #7b93ff!important;outline-offset:2px}[contenteditable]{cursor:text;outline:2px solid #2f6e73!important}";
   const marked = (node) => node instanceof Element ? node.closest("[" + mark + "]") : null;
   const hex = (value) => {
     const parts = /^rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)$/.exec(value);

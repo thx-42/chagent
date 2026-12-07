@@ -43,6 +43,12 @@ arrivent avec le computer, car c'est là que l'agent reçoit ses premiers outils
 | **1.1** | **Redesign complet** d'après la maquette v1.1, et l'**éditeur de design** à la Claude Design | 15 (redesign), 13 (éditeur de design) | Maquette en attente de validation |
 | **1.2** | **Mode code** : machines (Ce serveur, SSH, boat.dev, Hetzner Cloud, DigitalOcean), projets, IDE, Git, navigateur | 14a à 14e | Conçu, maquette en attente |
 
+**Une seule branche** (demande de Teo, 2026-12-07) : tout se fait sur `refonte`, créée depuis
+`tranche-13` (qui contient les tranches 9 à 13) : le redesign, l'éditeur de design, puis le mode
+code. Les tâches gardent leurs propres branches courtes, fusionnées en `--squash` dans `refonte`.
+Le redesign et l'éditeur de design forment la 1.1, le mode code la 1.2 ; les étiquettes sont
+posées à la fusion dans `main`, avec l'accord de Teo.
+
 **Pourquoi le redesign avant le mode code** : l'IDE, ses panneaux et ses paramètres sont
 dessinés dans la nouvelle direction. Construits dans l'ancien thème, il faudrait les refaire.
 Le serveur du mode code (machines, SSH, projets) ne dépend pas du thème. Il peut avancer pendant

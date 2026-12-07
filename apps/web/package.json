@@ -10,6 +10,8 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@github/markdown-toolbar-element": "^2.2.3",
     "@lobehub/icons-static-svg": "^1.107.0",
     "@material-symbols/font-400": "0.49.0",
