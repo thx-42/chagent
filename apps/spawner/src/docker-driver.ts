@@ -18,6 +18,7 @@ import {
   notFound,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import { describeMachine, machineUsage } from "./machine.ts";
 import {
   assertComputerId,
   COMPUTER_LABEL,
@@ -246,6 +247,8 @@ export function createDockerDriver(docker: Docker, options: DriverOptions) {
   const context: Context = { docker, options };
   return {
     list: () => listComputers(context.docker),
+    describe: () => describeMachine(context.docker),
+    usage: () => machineUsage(context.docker),
     start: (computerId: string) => startComputer(context, computerId),
     stop: (computerId: string) => stopComputer(context.docker, computerId),
     remove: (computerId: string, keepFiles: boolean) =>

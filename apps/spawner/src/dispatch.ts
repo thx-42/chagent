@@ -20,6 +20,10 @@ async function perform(
   request: SpawnerRequest,
 ) {
   switch (request.type) {
+    case "machine.describe":
+      return driver.describe();
+    case "machine.usage":
+      return driver.usage();
     case "computer.start":
       return driver.start(request.computerId);
     case "computer.stop":

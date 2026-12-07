@@ -23,6 +23,10 @@ function requestOf<T extends string, S extends z.ZodRawShape>(
 
 /** What the server asks the spawner, the only process that talks to Docker. */
 export const spawnerRequestSchema = z.discriminatedUnion("type", [
+  /** What this machine has: OS, architecture, resources, Docker and gVisor. */
+  requestOf("machine.describe", {}),
+  /** What this machine uses now, sampled every 15 s. */
+  requestOf("machine.usage", {}),
   /** Creates the computer if needed and starts it. */
   requestOf("computer.start", { computerId }),
   requestOf("computer.stop", { computerId }),
@@ -68,6 +72,21 @@ const stateResult = z.object({ state: computerStateSchema });
 
 /** The result each request type answers with. */
 export const spawnerResultSchemas = {
+  "machine.describe": z.object({
+    os: z.string(),
+    arch: z.string(),
+    cpus: z.number().int().positive(),
+    memoryBytes: z.number().int().nonnegative(),
+    diskBytes: z.number().int().nonnegative(),
+    dockerVersion: z.string(),
+    /** The `runsc` runtime is declared by Docker. */
+    gvisor: z.boolean(),
+  }),
+  "machine.usage": z.object({
+    cpuPercent: z.number().min(0).max(100),
+    memoryUsedBytes: z.number().int().nonnegative(),
+    diskUsedBytes: z.number().int().nonnegative(),
+  }),
   "computer.start": stateResult,
   "computer.stop": stateResult,
   "computer.remove": stateResult,
