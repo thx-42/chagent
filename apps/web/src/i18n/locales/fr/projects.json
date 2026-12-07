@@ -2,7 +2,11 @@
   "title": "Projets",
   "new": "Nouveau projet",
   "empty": "Aucun projet ici pour l’instant.",
-  "filters": { "all": "Tous", "running": "Allumés", "archived": "Archivés" },
+  "filters": {
+    "all": "Tous",
+    "running": "Allumés",
+    "archived": "Archivés"
+  },
   "state": {
     "stopped": "Éteint",
     "starting": "Démarrage",
@@ -11,11 +15,17 @@
     "archived": "Archivé",
     "error": "Erreur"
   },
-  "source": { "empty": "Vide", "clone": "Cloné" },
+  "source": {
+    "empty": "Vide",
+    "clone": "Cloné"
+  },
   "sizeLine": "{{cpus}} CPU · {{memory}} Go · {{disk}} Go",
   "machine": {
     "local": "Ce serveur",
-    "kind": { "local": "Local", "ssh": "SSH" }
+    "kind": {
+      "local": "Local",
+      "ssh": "SSH"
+    }
   },
   "form": {
     "title": "Nouveau projet",
@@ -24,14 +34,50 @@
     "namePlaceholder": "kumo-web",
     "nameHint": "Minuscules, chiffres et tirets.",
     "source": "Source",
-    "sources": { "empty": "Vide", "clone": "Cloner" },
+    "sources": {
+      "empty": "Vide",
+      "clone": "Cloner"
+    },
     "url": "URL du dépôt",
     "credential": "Clé du coffre",
     "credentialPlaceholder": "{{vault:github-teo}} (facultatif)",
     "machine": "Machine",
     "resources": "Ressources",
-    "sizes": { "small": "Petit", "medium": "Moyen", "large": "Grand" },
+    "sizes": {
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand",
+      "custom": "Personnalisé"
+    },
     "idle": "Extinction après inactivité",
-    "idles": { "15": "15 min", "60": "1 h", "240": "4 h", "never": "Jamais" }
+    "idles": {
+      "15": "15 min",
+      "60": "1 h",
+      "240": "4 h",
+      "never": "Jamais"
+    }
+  },
+  "power": {
+    "start": "Allumer",
+    "stop": "Éteindre"
+  },
+  "menu": {
+    "label": "Actions du projet",
+    "settings": "Réglages"
+  },
+  "settings": {
+    "title": "Réglages du projet",
+    "save": "Enregistrer",
+    "general": "Général",
+    "resources": "Ressources",
+    "network": "Réseau",
+    "localNetwork": "Réseau local",
+    "blocked": "{{ranges}} bloqués",
+    "variables": "Variables",
+    "visible": "Visibles par les agents du projet",
+    "variableName": "Nom de la variable",
+    "variableReference": "Référence du coffre",
+    "add": "Ajouter",
+    "remove": "Retirer {{name}}"
   }
 }

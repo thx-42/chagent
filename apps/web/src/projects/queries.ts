@@ -4,6 +4,8 @@ import {
   machinesSchema,
   projectSchema,
   projectsSchema,
+  type UpdateProject,
+  z,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "../lib/api.ts";
@@ -46,5 +48,48 @@ export function useCreateProject(workspaceId: string) {
         queryKey: ["projects", workspaceId],
       });
     },
+  });
+}
+
+const powerReplySchema = z.object({ project: projectSchema });
+
+function useInvalidate(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.invalidateQueries({ queryKey: ["projects", workspaceId] });
+}
+
+function usePower(workspaceId: string, action: "start" | "stop") {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (projectId: string) =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}/${action}`,
+        powerReplySchema,
+        { method: "POST", body: {} },
+      ),
+    onSettled: invalidate,
+  });
+}
+
+export const useStartProject = (workspaceId: string) =>
+  usePower(workspaceId, "start");
+
+export const useStopProject = (workspaceId: string) =>
+  usePower(workspaceId, "stop");
+
+export function useUpdateProject(workspaceId: string, projectId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (body: UpdateProject) =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}`,
+        projectSchema,
+        {
+          method: "PATCH",
+          body,
+        },
+      ),
+    onSuccess: invalidate,
   });
 }

@@ -1,4 +1,4 @@
-import type { Machine } from "@chagent/shared";
+import type { Machine, Project } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
@@ -11,6 +11,7 @@ import {
   type ProjectFilter,
   projectFilters,
 } from "./project-form.ts";
+import { ProjectSettingsDialog } from "./project-settings-dialog.tsx";
 import { useMachines, useProjects } from "./queries.ts";
 
 function machineName(
@@ -30,6 +31,7 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   const machines = useMachines().data ?? [];
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [creating, setCreating] = useState(false);
+  const [settings, setSettings] = useState<Project | null>(null);
   const shown = filterProjects(projects.data?.projects ?? [], filter);
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
@@ -65,6 +67,8 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
             <ProjectCard
               key={project.id}
               project={project}
+              workspaceId={workspaceId}
+              onSettings={() => setSettings(project)}
               machineName={machineName(
                 machines,
                 project.machineId,
@@ -73,6 +77,13 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
             />
           ))}
         </div>
+      )}
+      {settings === null ? null : (
+        <ProjectSettingsDialog
+          workspaceId={workspaceId}
+          project={settings}
+          onClose={() => setSettings(null)}
+        />
       )}
       {creating ? (
         <NewProjectDialog

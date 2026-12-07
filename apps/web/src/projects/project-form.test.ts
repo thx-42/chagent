@@ -5,6 +5,8 @@ import {
   machineChoices,
   type ProjectDraft,
   projectBody,
+  settingsDraftOf,
+  updateBody,
 } from "./project-form.ts";
 
 const draft: ProjectDraft = {
@@ -75,4 +77,39 @@ test("offers this server alone when no machine is listed", () => {
   expect(machineChoices([])).toEqual([
     { id: "local", kind: "local", name: "", online: true },
   ]);
+});
+
+const existing = {
+  name: "kumo-web",
+  size: "medium",
+  idleMinutes: 60,
+  localNetwork: false,
+  variables: { API_KEY: "{{vault:api-key}}" },
+} as unknown as Project;
+
+test("the update body holds only what changed", () => {
+  const same = settingsDraftOf(existing);
+  expect(updateBody(existing, same)).toBeUndefined();
+  expect(updateBody(existing, { ...same, size: "large" })).toEqual({
+    size: "large",
+  });
+  expect(
+    updateBody(existing, { ...same, idleMinutes: null, localNetwork: true }),
+  ).toEqual({ idleMinutes: null, localNetwork: true });
+  expect(
+    updateBody(existing, {
+      ...same,
+      variables: { ...same.variables, TOKEN: "{{vault:token}}" },
+    }),
+  ).toEqual({
+    variables: { API_KEY: "{{vault:api-key}}", TOKEN: "{{vault:token}}" },
+  });
+});
+
+test("an invalid change gives no body", () => {
+  const same = settingsDraftOf(existing);
+  expect(updateBody(existing, { ...same, name: "Bad Name" })).toBeUndefined();
+  expect(
+    updateBody(existing, { ...same, variables: { TOKEN: "plain-secret" } }),
+  ).toBeUndefined();
 });

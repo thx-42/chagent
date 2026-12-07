@@ -13,16 +13,18 @@ import {
 } from "./project-form.ts";
 import { useCreateProject, useMachines } from "./queries.ts";
 
-function Choice<T>({
+export function Choice<T>({
   values,
   value,
   label,
   onChange,
+  disabled = false,
 }: {
   values: readonly T[];
   value: T;
   label: (value: T) => string;
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="seg self-start">
@@ -31,6 +33,7 @@ function Choice<T>({
           key={label(entry)}
           type="button"
           aria-pressed={entry === value}
+          disabled={disabled}
           className={cn(entry === value && "on")}
           onClick={() => onChange(entry)}
         >
@@ -41,7 +44,7 @@ function Choice<T>({
   );
 }
 
-function Section({
+export function Section({
   title,
   children,
 }: {

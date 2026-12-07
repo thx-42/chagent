@@ -5,6 +5,8 @@ import {
   type Project,
   type ProjectState,
   projectSizes,
+  type UpdateProject,
+  updateProjectSchema,
 } from "@chagent/shared";
 
 export type ProjectFilter = "all" | "running" | "archived";
@@ -87,4 +89,58 @@ export function machineChoices(
     name: machine.name,
     online: machine.state === "online",
   }));
+}
+
+export type SettingsDraft = {
+  name: string;
+  size: Project["size"];
+  idleMinutes: 15 | 60 | 240 | null;
+  localNetwork: boolean;
+  variables: Record<string, string>;
+};
+
+/** The settings form of a project, as it is now. */
+export function settingsDraftOf(project: Project): SettingsDraft {
+  return {
+    name: project.name,
+    size: project.size,
+    idleMinutes: idleChoices.find((c) => c === project.idleMinutes) ?? null,
+    localNetwork: project.localNetwork,
+    variables: { ...project.variables },
+  };
+}
+
+function sameVariables(
+  left: Record<string, string>,
+  right: Record<string, string>,
+): boolean {
+  const keys = Object.keys(left);
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every((key) => left[key] === right[key])
+  );
+}
+
+/**
+ * The PATCH body: only what differs from the project. Undefined when nothing
+ * changed or when the result is not valid.
+ */
+export function updateBody(
+  project: Project,
+  draft: SettingsDraft,
+): UpdateProject | undefined {
+  const patch: Record<string, unknown> = {};
+  if (draft.name !== project.name) patch.name = draft.name;
+  if (draft.size !== project.size) patch.size = draft.size;
+  if (draft.idleMinutes !== project.idleMinutes) {
+    patch.idleMinutes = draft.idleMinutes;
+  }
+  if (draft.localNetwork !== project.localNetwork) {
+    patch.localNetwork = draft.localNetwork;
+  }
+  if (!sameVariables(draft.variables, project.variables)) {
+    patch.variables = draft.variables;
+  }
+  const parsed = updateProjectSchema.safeParse(patch);
+  return parsed.success ? parsed.data : undefined;
 }

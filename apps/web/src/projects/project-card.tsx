@@ -1,7 +1,13 @@
 import type { Project } from "@chagent/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
+import { PixLoader } from "../ui/pix-loader.tsx";
 import { sizeFigures } from "./project-form.ts";
+import { useStartProject, useStopProject } from "./queries.ts";
 
 const dotClass: Record<Project["state"], string> = {
   running: "",
@@ -26,14 +32,59 @@ export function SizeLine({ project }: { project: Project }) {
   return <span className="mono t3 text-xs">{t("sizeLine", figures)}</span>;
 }
 
+/** The power button of a card: on, off, or the state in progress. */
+function PowerControl({
+  project,
+  workspaceId,
+  onError,
+}: {
+  project: Project;
+  workspaceId: string;
+  onError: (error: Error | null) => void;
+}) {
+  const { t } = useTranslation("projects");
+  const start = useStartProject(workspaceId);
+  const stop = useStopProject(workspaceId);
+  const busy = start.isPending || stop.isPending;
+  if (project.state === "starting" || project.state === "stopping") {
+    return (
+      <span className="flex items-center gap-2 text-xs">
+        <PixLoader />
+        <span className="shimmer">{t(`state.${project.state}`)}</span>
+      </span>
+    );
+  }
+  // A project in error can be started again; an archived one cannot.
+  if (project.state === "archived") return null;
+  const running = project.state === "running";
+  const mutation = running ? stop : start;
+  return (
+    <Button
+      size="sm"
+      disabled={busy}
+      onClick={() => {
+        onError(null);
+        mutation.mutate(project.id, { onError });
+      }}
+    >
+      {running ? t("power.stop") : t("power.start")}
+    </Button>
+  );
+}
+
 export function ProjectCard({
   project,
   machineName,
+  workspaceId,
+  onSettings,
 }: {
   project: Project;
   machineName: string;
+  workspaceId: string;
+  onSettings: () => void;
 }) {
   const { t } = useTranslation("projects");
+  const [error, setError] = useState<Error | null>(null);
   return (
     <article className="card flex flex-col gap-3 p-4">
       <div className="flex items-center gap-2">
@@ -42,12 +93,44 @@ export function ProjectCard({
         </h2>
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2 text-xs">{t(`state.${project.state}`)}</span>
+        <ButtonMenu
+          label={t("menu.label")}
+          className="icon-btn"
+          entries={[{ label: t("menu.settings"), onSelect: onSettings }]}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h.01M12 12h.01M19 12h.01" />
+          </svg>
+        </ButtonMenu>
       </div>
       <div className="flex items-center gap-3.5 text-[13px]">
         <span className="text-ink-2">{machineName}</span>
         <span className="chip">{t(`source.${project.source.kind}`)}</span>
       </div>
-      <SizeLine project={project} />
+      <div className="flex min-h-7 items-center gap-3">
+        <SizeLine project={project} />
+        <span className="flex-1" />
+        <PowerControl
+          project={project}
+          workspaceId={workspaceId}
+          onError={setError}
+        />
+      </div>
+      {error === null ? null : (
+        <p role="alert" className="text-xs text-danger">
+          {errorText(error)}
+        </p>
+      )}
     </article>
   );
 }

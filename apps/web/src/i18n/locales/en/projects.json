@@ -2,7 +2,11 @@
   "title": "Projects",
   "new": "New project",
   "empty": "No projects here yet.",
-  "filters": { "all": "All", "running": "Running", "archived": "Archived" },
+  "filters": {
+    "all": "All",
+    "running": "Running",
+    "archived": "Archived"
+  },
   "state": {
     "stopped": "Stopped",
     "starting": "Starting",
@@ -11,11 +15,17 @@
     "archived": "Archived",
     "error": "Error"
   },
-  "source": { "empty": "Empty", "clone": "Cloned" },
+  "source": {
+    "empty": "Empty",
+    "clone": "Cloned"
+  },
   "sizeLine": "{{cpus}} CPU · {{memory}} GB · {{disk}} GB",
   "machine": {
     "local": "This server",
-    "kind": { "local": "Local", "ssh": "SSH" }
+    "kind": {
+      "local": "Local",
+      "ssh": "SSH"
+    }
   },
   "form": {
     "title": "New project",
@@ -24,14 +34,50 @@
     "namePlaceholder": "kumo-web",
     "nameHint": "Lowercase letters, digits and dashes.",
     "source": "Source",
-    "sources": { "empty": "Empty", "clone": "Clone" },
+    "sources": {
+      "empty": "Empty",
+      "clone": "Clone"
+    },
     "url": "Repository URL",
     "credential": "Vault key",
     "credentialPlaceholder": "{{vault:github-teo}} (optional)",
     "machine": "Machine",
     "resources": "Resources",
-    "sizes": { "small": "Small", "medium": "Medium", "large": "Large" },
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "custom": "Custom"
+    },
     "idle": "Stop after inactivity",
-    "idles": { "15": "15 min", "60": "1 h", "240": "4 h", "never": "Never" }
+    "idles": {
+      "15": "15 min",
+      "60": "1 h",
+      "240": "4 h",
+      "never": "Never"
+    }
+  },
+  "power": {
+    "start": "Start",
+    "stop": "Stop"
+  },
+  "menu": {
+    "label": "Project actions",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Project settings",
+    "save": "Save",
+    "general": "General",
+    "resources": "Resources",
+    "network": "Network",
+    "localNetwork": "Local network",
+    "blocked": "{{ranges}} blocked",
+    "variables": "Variables",
+    "visible": "Visible to the project's agents",
+    "variableName": "Variable name",
+    "variableReference": "Vault reference",
+    "add": "Add",
+    "remove": "Remove {{name}}"
   }
 }

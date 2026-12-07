@@ -1,0 +1,124 @@
+import type { Project, ProjectSize } from "@chagent/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
+import { Choice, Section } from "./new-project-dialog.tsx";
+import {
+  idleChoices,
+  type SettingsDraft,
+  settingsDraftOf,
+  sizeChoices,
+  sizeFigures,
+  updateBody,
+} from "./project-form.ts";
+import { VariablesSection } from "./project-variables.tsx";
+import { useUpdateProject } from "./queries.ts";
+
+const blockedRanges = "192.168.0.0/16 · 10.0.0.0/8 · 172.16.0.0/12";
+
+function NetworkSection({
+  draft,
+  readOnly,
+  set,
+}: {
+  draft: SettingsDraft;
+  readOnly: boolean;
+  set: (patch: Partial<SettingsDraft>) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <Section title={t("settings.network")}>
+      <div className="flex items-center gap-3 text-[13px]">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={draft.localNetwork}
+          aria-label={t("settings.localNetwork")}
+          disabled={readOnly}
+          className={cn("switch", draft.localNetwork && "on")}
+          onClick={() => set({ localNetwork: !draft.localNetwork })}
+        />
+        <span>{t("settings.localNetwork")}</span>
+      </div>
+      {draft.localNetwork ? null : (
+        <p className="t3 mono text-xs">
+          {t("settings.blocked", { ranges: blockedRanges })}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+/** The settings of a project: opened read-only when it is archived. */
+export function ProjectSettingsDialog({
+  workspaceId,
+  project,
+  onClose,
+}: {
+  workspaceId: string;
+  project: Project;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  const update = useUpdateProject(workspaceId, project.id);
+  const [draft, setDraft] = useState(() => settingsDraftOf(project));
+  const set = (patch: Partial<SettingsDraft>) =>
+    setDraft((current) => ({ ...current, ...patch }));
+  const readOnly = project.state === "archived";
+  const body = readOnly ? undefined : updateBody(project, draft);
+  return (
+    <FormDialog
+      wide
+      title={t("settings.title")}
+      submitLabel={t("settings.save")}
+      canSubmit={body !== undefined}
+      state={update}
+      onClose={onClose}
+      onSubmit={() => {
+        if (body) update.mutate(body, { onSuccess: onClose });
+      }}
+    >
+      <Section title={t("settings.general")}>
+        <input
+          aria-label={t("form.name")}
+          value={draft.name}
+          maxLength={60}
+          autoComplete="off"
+          disabled={readOnly}
+          onChange={(event) => set({ name: event.target.value })}
+          className={fieldClass}
+        />
+      </Section>
+      <Section title={t("settings.resources")}>
+        <div className="flex items-center gap-3.5">
+          <Choice<ProjectSize>
+            values={sizeChoices}
+            value={draft.size}
+            disabled={readOnly}
+            label={(size) => t(`form.sizes.${size}`)}
+            onChange={(size) => set({ size })}
+          />
+          {draft.size === "custom" ? null : (
+            <span className="mono t3 text-xs">
+              {t("sizeLine", sizeFigures(draft.size))}
+            </span>
+          )}
+        </div>
+        <Choice
+          values={idleChoices}
+          value={draft.idleMinutes}
+          disabled={readOnly}
+          label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
+          onChange={(idleMinutes) => set({ idleMinutes })}
+        />
+      </Section>
+      <NetworkSection draft={draft} readOnly={readOnly} set={set} />
+      <VariablesSection
+        variables={draft.variables}
+        readOnly={readOnly}
+        onChange={(variables) => set({ variables })}
+      />
+    </FormDialog>
+  );
+}
