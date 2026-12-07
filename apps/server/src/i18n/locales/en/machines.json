@@ -2,9 +2,18 @@
   "local": {
     "name": "This server"
   },
+  "install": {
+    "system": "System",
+    "linger": "Persistent session",
+    "docker": "Docker",
+    "node": "Node.js",
+    "upload": "chagent-node",
+    "service": "Service"
+  },
   "errors": {
     "adminOnly": "Only the instance administrator can see the machines.",
     "hostChanged": "This server’s fingerprint has changed: check that it is really it before connecting again.",
+    "installFailed": "Installation on the server failed ({{step}}): {{detail}}",
     "unreachable": "SSH connection failed: check the address, port, user and key."
   }
 }

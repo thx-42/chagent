@@ -15,6 +15,8 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
  && pnpm rebuild esbuild
 COPY . .
 RUN pnpm --filter @chagent/web exec vite build
+# chagent-node is one file, installed over SSH on a user's server (D-136).
+RUN pnpm --filter @chagent/spawner bundle
 
 FROM build AS deps
 WORKDIR /prod
@@ -51,6 +53,7 @@ COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
 COPY apps/spawner/src apps/spawner/src
+COPY --from=build /app/apps/spawner/dist/chagent-node.mjs /app/chagent-node.mjs
 COPY --from=build /app/apps/web/dist apps/web/dist
 USER chagent
 EXPOSE 8787

@@ -105,6 +105,7 @@ const envSchema = z
     CHAGENT_VAULT_KEY: vaultKeySchema,
     CHAGENT_TRUST_PROXY: trustProxySchema,
     CHAGENT_WEB_DIR: z.string().min(1).optional(),
+    CHAGENT_NODE_BUNDLE: z.string().min(1).default("/app/chagent-node.mjs"),
     CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
     CHAGENT_CODEX_COMMAND: codexCommandSchema,
     CHAGENT_MCP_REGISTRY_URL: registryUrlSchema,
@@ -116,6 +117,8 @@ const envSchema = z
     vaultKey: env.CHAGENT_VAULT_KEY,
     trustProxy: env.CHAGENT_TRUST_PROXY,
     webDir: env.CHAGENT_WEB_DIR ? resolve(env.CHAGENT_WEB_DIR) : undefined,
+    /** The single-file spawner installed on SSH machines. */
+    nodeBundle: resolve(env.CHAGENT_NODE_BUNDLE),
     /** Shared with the spawner; without it, agents get no computer. */
     spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
     /** For tests only: another app-server than Codex. */
@@ -134,6 +137,7 @@ const help: Record<string, TextKey> = {
   CHAGENT_VAULT_KEY: "common:env.CHAGENT_VAULT_KEY",
   CHAGENT_TRUST_PROXY: "common:env.CHAGENT_TRUST_PROXY",
   CHAGENT_WEB_DIR: "common:env.CHAGENT_WEB_DIR",
+  CHAGENT_NODE_BUNDLE: "common:env.CHAGENT_NODE_BUNDLE",
   CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
   CHAGENT_MCP_REGISTRY_URL: "common:env.CHAGENT_MCP_REGISTRY_URL",
 };
