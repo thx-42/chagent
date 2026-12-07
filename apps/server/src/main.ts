@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { defaultLocale } from "@chagent/shared";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
@@ -10,8 +11,13 @@ import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
+import { translate } from "./i18n/i18n.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import {
+  ensureLocalMachine,
+  watchLocalMachine,
+} from "./machines/local-machine.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
@@ -54,6 +60,7 @@ try {
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "chagent.db"));
+  ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const vault = createVault({
     db,
     key: await loadVaultKey({ vaultKey, dataDir }),
@@ -75,6 +82,8 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
         });
+  const stopMachineWatch =
+    spawner && watchLocalMachine(db, spawner.link, logger);
   const codex = createCodexPool({
     dataDir,
     logger,
@@ -195,6 +204,7 @@ try {
     },
   );
   spawner?.inject(server);
+  server.on("close", () => stopMachineWatch?.());
   server.on("error", (error) => {
     logger.error(
       { err: error },

@@ -36,6 +36,7 @@ import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { libraryRoutes } from "./library.ts";
+import { machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
@@ -102,6 +103,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
+    .route("/", machineRoutes(db))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))

@@ -1,0 +1,8 @@
+{
+  "local": {
+    "name": "This server"
+  },
+  "errors": {
+    "adminOnly": "Only the instance administrator can see the machines."
+  }
+}

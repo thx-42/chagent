@@ -1,0 +1,83 @@
+import { eq } from "drizzle-orm";
+import type { Logger } from "pino";
+import type { SpawnerLink } from "../computers/link.ts";
+import type { Database } from "../db/database.ts";
+import { machine } from "../db/schema.ts";
+
+/** The id of "Ce serveur", the machine this process runs on. */
+export const localMachineId = "local";
+
+const refreshEveryMs = 15_000;
+
+/** "Ce serveur": created once, its id is "local". */
+export function ensureLocalMachine(db: Database, name: string): void {
+  const now = new Date();
+  db.insert(machine)
+    .values({
+      id: localMachineId,
+      name,
+      kind: "local",
+      state: "offline",
+      updatedAt: now,
+      createdAt: now,
+    })
+    .onConflictDoNothing()
+    .run();
+}
+
+function markOffline(db: Database): void {
+  db.update(machine)
+    .set({ state: "offline", updatedAt: new Date() })
+    .where(eq(machine.id, localMachineId))
+    .run();
+}
+
+async function refresh(
+  db: Database,
+  link: Pick<SpawnerLink, "request" | "connected">,
+  logger?: Logger,
+): Promise<void> {
+  if (!link.connected()) {
+    markOffline(db);
+    return;
+  }
+  try {
+    const [description, usage] = await Promise.all([
+      link.request({ type: "machine.describe" }),
+      link.request({ type: "machine.usage" }),
+    ]);
+    db.update(machine)
+      .set({ state: "online", description, usage, updatedAt: new Date() })
+      .where(eq(machine.id, localMachineId))
+      .run();
+  } catch (error) {
+    markOffline(db);
+    logger?.warn(
+      { err: error, machineId: localMachineId },
+      "Local machine refresh failed: it is offline",
+    );
+  }
+}
+
+/** Asks the spawner what the machine is and what is taken, and stores it; offline when it cannot answer. */
+export async function refreshLocalMachine(
+  db: Database,
+  link: Pick<SpawnerLink, "request" | "connected">,
+): Promise<void> {
+  await refresh(db, link);
+}
+
+/** Refreshes every 15 s while the server runs; the timer does not keep the process alive. */
+export function watchLocalMachine(
+  db: Database,
+  link: Pick<SpawnerLink, "request" | "connected">,
+  logger: Logger,
+): () => void {
+  const tick = () => {
+    void refresh(db, link, logger);
+  };
+  tick();
+  const timer = setInterval(tick, refreshEveryMs);
+  timer.unref();
+  return () => clearInterval(timer);
+}

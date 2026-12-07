@@ -273,6 +273,7 @@ export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./machine-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
 export * from "./memory-schema.ts";
 export { message } from "./message-schema.ts";

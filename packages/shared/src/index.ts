@@ -16,6 +16,7 @@ export * from "./chat.ts";
 export * from "./computer.ts";
 export * from "./library.ts";
 export * from "./locale.ts";
+export * from "./machine.ts";
 export * from "./mcp.ts";
 export * from "./mcp-api.ts";
 export * from "./org.ts";
