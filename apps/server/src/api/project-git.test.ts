@@ -1,6 +1,6 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { gitDiffSchema, gitLogSchema, gitStatusSchema } from "@chagent/shared";
+import { gitLogSchema, gitStatusSchema } from "@chagent/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { gitServer, initRepository } from "./project-git-testing.ts";
 
@@ -41,32 +41,6 @@ test("reads modified, untracked and renamed files with their branch", async () =
     ]),
   );
   expect(status.files).toHaveLength(3);
-});
-
-test("gives both whole versions of a file, staged or not", async () => {
-  await writeFile(join(repo.dir, "a.ts"), "two\n");
-  await repo.sh("git add a.ts");
-  await writeFile(join(repo.dir, "a.ts"), "three\n");
-
-  const diff = async (staged: string) =>
-    gitDiffSchema.parse(
-      await (
-        await repo.server.browser.get(
-          `${repo.git}/diff?path=a.ts&staged=${staged}`,
-        )
-      ).json(),
-    );
-
-  expect(await diff("0")).toEqual({
-    path: "a.ts",
-    original: "two\n",
-    modified: "three\n",
-    truncated: false,
-  });
-  expect(await diff("1")).toMatchObject({
-    original: "one\n",
-    modified: "two\n",
-  });
 });
 
 test("commits a message full of shell characters as it was written", async () => {

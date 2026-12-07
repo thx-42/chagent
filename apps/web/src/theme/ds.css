@@ -650,3 +650,14 @@
     mask: var(--m-right-160) repeat-y 0 0;
   }
 }
+
+/* A line of a diff: a soft wash of the success colour when added, of the danger colour when
+   removed. */
+@layer components {
+  .diff-add {
+    background: color-mix(in srgb, var(--ok) 10%, transparent);
+  }
+  .diff-del {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+}

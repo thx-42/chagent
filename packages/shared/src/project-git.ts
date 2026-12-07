@@ -31,16 +31,6 @@ export const gitStatusSchema = z.object({
   files: z.array(gitFileStatusSchema),
 });
 
-/** Both versions of a file, whole, for a side-by-side diff. */
-export const gitDiffSchema = z.object({
-  path: projectPathSchema,
-  /** HEAD's version, or the index's when the diff is not staged. */
-  original: z.string(),
-  /** The index's version when staged, the working copy's otherwise. */
-  modified: z.string(),
-  truncated: z.boolean(),
-});
-
 /** At most this many diff lines come back at once; the IDE keeps at most three pages. */
 export const GIT_DIFF_PAGE_LINES = 1000;
 
@@ -127,7 +117,6 @@ export const gitCheckoutSchema = z.strictObject({
 export type GitChange = z.infer<typeof gitChangeSchema>;
 export type GitFileStatus = z.infer<typeof gitFileStatusSchema>;
 export type GitStatus = z.infer<typeof gitStatusSchema>;
-export type GitDiff = z.infer<typeof gitDiffSchema>;
 export type GitCommit = z.infer<typeof gitCommitSchema>;
 export type GitLog = z.infer<typeof gitLogSchema>;
 export type GitBranches = z.infer<typeof gitBranchesSchema>;

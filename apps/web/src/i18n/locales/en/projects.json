@@ -152,7 +152,10 @@
       "head": "HEAD",
       "index": "index",
       "worktree": "working copy",
-      "diffTruncated": "File too long: the diff is cut.",
+      "binary": "Binary file: no diff to show.",
+      "noChanges": "No changes.",
+      "earlierLines": "Load the previous lines",
+      "moreLines": "Load {{page}} more lines ({{shown}} of {{total}})",
       "branches": {
         "search": "Search or create a branch",
         "local": "Local",

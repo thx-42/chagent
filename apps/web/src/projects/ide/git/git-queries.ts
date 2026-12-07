@@ -1,7 +1,7 @@
 import {
   type GitCheckout,
   gitBranchesSchema,
-  gitDiffSchema,
+  gitDiffLinesSchema,
   gitLogSchema,
   gitStatusSchema,
   z,
@@ -45,23 +45,16 @@ export function useGitStatus(
   });
 }
 
-/** Both sides of one file; asked again each time the tab is shown. */
-export function useGitDiff(
+/** One window of a file's diff, from line `start`. */
+export function readDiffLines(
   workspaceId: string,
   projectId: string,
-  path: string,
-  staged: boolean,
+  input: { path: string; staged: boolean; start: number },
 ) {
-  return useQuery({
-    queryKey: [...key(workspaceId, projectId, "diff"), path, staged],
-    queryFn: () =>
-      api(
-        `${base(workspaceId, projectId)}/diff?path=${encodeURIComponent(path)}&staged=${staged ? 1 : 0}`,
-        gitDiffSchema,
-      ),
-    staleTime: 0,
-    retry: false,
-  });
+  return api(
+    `${base(workspaceId, projectId)}/diff/lines?path=${encodeURIComponent(input.path)}&staged=${input.staged ? 1 : 0}&start=${input.start}`,
+    gitDiffLinesSchema,
+  );
 }
 
 export function useGitLog(

@@ -1,16 +1,10 @@
 import {
   type GitChange,
-  type GitDiff,
   type GitFileStatus,
   type GitStatus,
   gitFileStatusSchema,
-  projectPathSchema,
 } from "@chagent/shared";
-import { AppError } from "../errors.ts";
-import { shellQuote } from "./project-clone.ts";
 import { GIT, type Link, runGitOrFail } from "./project-git-exec.ts";
-
-const MAX_DIFF_CHARS = 1_000_000;
 
 const changeByLetter: Record<string, GitChange> = {
   ".": "unmodified",
@@ -119,47 +113,4 @@ export async function gitStatus(
     }
   }
   return status;
-}
-
-/** A command printing one side of a diff: nothing if the file is absent there. */
-function sideCommand(source: string): string {
-  return `${GIT} rev-parse --git-dir >/dev/null && (${source} 2>/dev/null | head -c ${MAX_DIFF_CHARS + 1})`;
-}
-
-async function sideOf(
-  link: Link,
-  projectId: string,
-  source: string,
-): Promise<{ text: string; truncated: boolean }> {
-  const result = await runGitOrFail(link, projectId, sideCommand(source));
-  const truncated = result.truncated || result.stdout.length > MAX_DIFF_CHARS;
-  return { text: result.stdout.slice(0, MAX_DIFF_CHARS), truncated };
-}
-
-/** Both whole versions of a file: HEAD and index when staged, index and working copy otherwise. */
-export async function gitDiff(
-  link: Link,
-  projectId: string,
-  path: string,
-  staged: boolean,
-): Promise<GitDiff> {
-  if (!projectPathSchema.safeParse(path).success) {
-    throw new AppError("INVALID_REQUEST", "projects:errors.invalidPath");
-  }
-  const quoted = shellQuote(path);
-  const inIndex = `${GIT} show ${shellQuote(`:${path}`)}`;
-  const [original, modified] = await Promise.all([
-    sideOf(
-      link,
-      projectId,
-      staged ? `${GIT} show ${shellQuote(`HEAD:${path}`)}` : inIndex,
-    ),
-    sideOf(link, projectId, staged ? inIndex : `cat -- ${quoted}`),
-  ]);
-  return {
-    path,
-    original: original.text,
-    modified: modified.text,
-    truncated: original.truncated || modified.truncated,
-  };
 }
