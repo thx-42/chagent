@@ -5,6 +5,7 @@ import { ButtonMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import type { Tool } from "./board-node.tsx";
 import { Icon } from "./design-icons.tsx";
+import type { DesignHistory } from "./use-design-history.ts";
 
 /** The design's name, with a menu of its boards when it has several. */
 function Name({ title, canvas }: { title: string; canvas: Canvas }) {
@@ -36,6 +37,7 @@ export function DesignHeader({
   focused,
   tool,
   editable,
+  history,
   onFocus,
   onTool,
 }: {
@@ -44,6 +46,7 @@ export function DesignHeader({
   focused: boolean;
   tool: Tool;
   editable: boolean;
+  history: DesignHistory;
   onFocus: (file: string | undefined) => void;
   onTool: (tool: Tool) => void;
 }) {
@@ -72,12 +75,18 @@ export function DesignHeader({
         </button>
       </span>
       <div className="flex-1" />
+      {history.error ? (
+        <small role="alert" className="text-xs text-danger">
+          {history.error}
+        </small>
+      ) : null}
       <button
         type="button"
         className="icon-btn"
         aria-label={t("design.undo")}
         title={t("design.undo")}
-        disabled
+        disabled={!history.canUndo}
+        onClick={history.undo}
       >
         <Icon name="undo" />
       </button>
@@ -86,7 +95,8 @@ export function DesignHeader({
         className="icon-btn"
         aria-label={t("design.redo")}
         title={t("design.redo")}
-        disabled
+        disabled={!history.canRedo}
+        onClick={history.redo}
       >
         <Icon name="redo" />
       </button>

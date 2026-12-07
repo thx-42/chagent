@@ -131,9 +131,15 @@
       "element": "Selected element",
       "copy": "Copy",
       "copied": "Copied",
-      "none": "No code to show."
+      "none": "No code to show.",
+      "export": "Export",
+      "exportBoard": "This board as HTML",
+      "exportAll": "The whole design as HTML (.zip)"
     },
-    "failed": "The change failed: {{detail}}"
+    "failed": "The change failed: {{detail}}",
+    "agent": "the agent",
+    "askField": "Ask {{agent}}…",
+    "askSent": "Sent to the agent"
   },
   "begin": {
     "label": "Artifact creation mode",

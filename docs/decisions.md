@@ -1722,6 +1722,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Agent plus créatif** : `artifacts:model.designGuide`, ajouté au guide quand `begin_artifact`
   reçoit `kind: "design"` (direction affirmée, variantes, plans finis, jetons, réglages,
   `data-name`).
+- **Tâche 8 (côté front)** : **fflate** (MIT, sans dépendance) ajouté à `apps/web` pour le zip « tout le design en HTML » ; Annuler/Rétablir = pile côté client des versions de la session, restaurées par `POST /api/artifacts/:id/restore` ; « Demander à l'agent » réutilise `POST /api/artifacts/:id/comments`.
 
 ## D-136 · Machines : le spawner devient chagent-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
 

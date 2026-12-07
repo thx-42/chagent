@@ -25,7 +25,13 @@ export type ArtifactView = z.infer<typeof viewSchema>;
 
 /** What a preview needs: the panel's view and the public page's both fit. */
 export type Previewable = {
-  artifact: { id: string; slug: string; kind: "app" | "design"; title: string };
+  artifact: {
+    id: string;
+    slug: string;
+    kind: "app" | "design";
+    title: string;
+    authorMemberId?: string | null;
+  };
   contentUrl: string;
   /** The version shown, when the view knows it. */
   version?: number;

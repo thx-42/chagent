@@ -1,4 +1,4 @@
-import type { CanvasNote } from "@chagent/shared";
+import { type CanvasNote, z } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type RefObject,
@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { apiVoid } from "../lib/api.ts";
+import { api } from "../lib/api.ts";
 import {
   type BoardMessage,
   boardMessageSchema,
@@ -25,15 +25,26 @@ export type DesignChange =
   | { board: string; edits: ElementEdit[] }
   | { notes: CanvasNote[] };
 
+const savedSchema = z.object({
+  artifact: z.object({ version: z.number().int().positive() }),
+});
+
 /** Saves a human's change as the design's next version (D-126). */
-export function useSaveDesign(artifactId: string, version: number | undefined) {
+export function useSaveDesign(
+  artifactId: string,
+  version: number | undefined,
+  onVersion: (version: number) => void,
+) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (change: DesignChange) =>
-      apiVoid(`/api/artifacts/${encodeURIComponent(artifactId)}/edits`, {
-        method: "POST",
-        body: { version, ...change },
-      }),
+    mutationFn: async (change: DesignChange) => {
+      const saved = await api(
+        `/api/artifacts/${encodeURIComponent(artifactId)}/edits`,
+        savedSchema,
+        { body: { version, ...change } },
+      );
+      onVersion(saved.artifact.version);
+    },
     // Saved or refused for an older version: either way, the latest.
     onSettled: () =>
       client.invalidateQueries({ queryKey: ["artifact", artifactId] }),

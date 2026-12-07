@@ -131,9 +131,15 @@
       "element": "Élément sélectionné",
       "copy": "Copier",
       "copied": "Copié",
-      "none": "Aucun code à afficher."
+      "none": "Aucun code à afficher.",
+      "export": "Exporter",
+      "exportBoard": "Ce plan en HTML",
+      "exportAll": "Tout le design en HTML (.zip)"
     },
-    "failed": "La modification a échoué : {{detail}}"
+    "failed": "La modification a échoué : {{detail}}",
+    "agent": "l'agent",
+    "askField": "Demander à {{agent}}…",
+    "askSent": "Envoyé à l'agent"
   },
   "begin": {
     "label": "Mode création d'artefact",

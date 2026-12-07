@@ -81,6 +81,7 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
   return (
     <CodePanel
       artifactId={props.view.artifact.id}
+      title={props.view.artifact.title}
       version={props.view.version}
       boardFile={props.canvas.boards[0]?.file}
       picked={props.editor.picked}

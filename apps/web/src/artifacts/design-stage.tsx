@@ -6,7 +6,7 @@ import {
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   type BoardNode,
   boardTypes,
@@ -156,6 +156,9 @@ export function Stage({
   titleOf,
   onPin,
   onFocus,
+  asking,
+  onAsk,
+  ask,
 }: {
   view: Previewable;
   signedIn: boolean;
@@ -170,6 +173,10 @@ export function Stage({
   titleOf: (file: string) => string;
   onPin: (pin: Pin | undefined) => void;
   onFocus: (file: string | undefined) => void;
+  asking: boolean;
+  onAsk: () => void;
+  /** The bubble to ask the agent, which opens over the tools. */
+  ask: ReactNode;
 }) {
   return (
     <div className="relative min-w-0 flex-1 bg-bg">
@@ -183,7 +190,14 @@ export function Stage({
         }}
         onNoteMoved={notes.move}
       />
-      <Controls tool={tool} onTool={onTool} saving={saving} />
+      <Controls
+        tool={tool}
+        onTool={onTool}
+        saving={saving}
+        asking={asking}
+        onAsk={onAsk}
+      />
+      {ask}
       <Overlays
         view={view}
         signedIn={signedIn}

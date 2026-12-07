@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { elementHtml } from "./code-model.ts";
 import type { Picked } from "./design-bridge.ts";
+import { ExportMenu } from "./export-menu.tsx";
 import { useArtifactFiles } from "./queries.ts";
 
 /** The HTML of the picked element, or of its whole board, to read and copy. */
 export function CodePanel({
   artifactId,
+  title,
   version,
   boardFile,
   picked,
 }: {
   artifactId: string;
+  title: string;
   version: number | undefined;
   boardFile: string | undefined;
   picked: Picked | undefined;
@@ -46,18 +49,26 @@ export function CodePanel({
         <b className="eyebrow">
           {picked ? t("design.codePanel.element") : t("design.codePanel.whole")}
         </b>
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={() => {
-            void navigator.clipboard.writeText(code).then(() => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            });
-          }}
-        >
-          {copied ? t("design.codePanel.copied") : t("design.codePanel.copy")}
-        </button>
+        <span className="flex items-center gap-1">
+          <ExportMenu
+            title={title}
+            file={file}
+            source={source}
+            files={files.data.files}
+          />
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              void navigator.clipboard.writeText(code).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              });
+            }}
+          >
+            {copied ? t("design.codePanel.copied") : t("design.codePanel.copy")}
+          </button>
+        </span>
       </div>
       <pre className="mono min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-sm bg-bg p-3 text-xs leading-relaxed">
         {code}

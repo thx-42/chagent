@@ -11,10 +11,14 @@ export function Controls({
   tool,
   onTool,
   saving,
+  asking,
+  onAsk,
 }: {
   tool: Tool | undefined;
   onTool: (tool: Tool) => void;
   saving: { isPending: boolean; error: Error | null };
+  asking: boolean;
+  onAsk: () => void;
 }) {
   const { t } = useTranslation("artifacts");
   return (
@@ -32,7 +36,14 @@ export function Controls({
           {t("editor.saving")}
         </small>
       ) : null}
-      {tool ? <DesignToolbar tool={tool} onTool={onTool} /> : null}
+      {tool ? (
+        <DesignToolbar
+          tool={tool}
+          onTool={onTool}
+          asking={asking}
+          onAsk={onAsk}
+        />
+      ) : null}
       <DesignZoom />
     </>
   );

@@ -1,5 +1,5 @@
 import { designTokenSchema, z } from "@chagent/shared";
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.ts";
 import { type Layer, layerSchema } from "./design-queries.ts";
@@ -27,14 +27,27 @@ const tokenResult = z.object({
   tokens: z.array(designTokenSchema),
 });
 
+function refreshDesign(client: QueryClient, artifactId: string) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ["artifact", artifactId] }),
+    client.invalidateQueries({ queryKey: ["artifact-design", artifactId] }),
+  ]);
+}
+
 /**
  * The structure, token and setting changes of a design. Each is a version
  * and the next must start from it: they run one after the other, each with
  * the version the last one returned (D-135).
  */
-export function useDesignOps(artifactId: string, version: number | undefined) {
+export function useDesignOps(
+  artifactId: string,
+  version: number | undefined,
+  onVersion: (version: number) => void,
+) {
   const client = useQueryClient();
   const latest = useRef(version);
+  const told = useRef(onVersion);
+  told.current = onVersion;
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [error, setError] = useState<string | undefined>(undefined);
   useEffect(() => {
@@ -56,27 +69,21 @@ export function useDesignOps(artifactId: string, version: number | undefined) {
           { body: { version: latest.current, ...body } },
         );
         latest.current = result.artifact.version;
+        told.current(result.artifact.version);
         return result;
       });
       queue.current = step.catch(() => undefined);
-      const refresh = () =>
-        Promise.all([
-          client.invalidateQueries({ queryKey: ["artifact", artifactId] }),
-          client.invalidateQueries({
-            queryKey: ["artifact-design", artifactId],
-          }),
-        ]);
       return step.then(
         async (result) => {
           setError(undefined);
-          await refresh();
+          await refreshDesign(client, artifactId);
           return result;
         },
         async (failure: unknown) => {
           setError(
             failure instanceof Error ? failure.message : String(failure),
           );
-          await refresh();
+          await refreshDesign(client, artifactId);
           return undefined;
         },
       );

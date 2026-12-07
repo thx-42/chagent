@@ -21,14 +21,18 @@ const entries: Entry[] = [
 
 /**
  * The floating tools: selection, hand, note, text, rectangle and frame act;
- * the pencil and the agent wait for the tasks that come later.
+ * the pencil waits for a task that comes later; the agent opens a bubble.
  */
 export function DesignToolbar({
   tool,
   onTool,
+  asking,
+  onAsk,
 }: {
   tool: Tool;
   onTool: (tool: Tool) => void;
+  asking: boolean;
+  onAsk: () => void;
 }) {
   const { t } = useTranslation("artifacts");
   const soon = t("design.soon");
@@ -51,7 +55,12 @@ export function DesignToolbar({
         </button>
       ))}
       <span className="mx-1.5 h-6 w-px bg-line-2" aria-hidden="true" />
-      <button type="button" className="btn btn-ghost h-9" disabled title={soon}>
+      <button
+        type="button"
+        className={cn("btn btn-ghost h-9", asking && "bg-hover")}
+        aria-pressed={asking}
+        onClick={onAsk}
+      >
         <Icon name="ask" />
         {t("design.ask")}
       </button>

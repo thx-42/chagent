@@ -2,6 +2,7 @@ import type { Canvas } from "@chagent/shared";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAsk } from "./ask-layer.tsx";
 import type { Pin, Tool } from "./board-node.tsx";
 import {
   boardNodes,
@@ -15,7 +16,23 @@ import { useCanvas, useComments } from "./design-queries.ts";
 import { Stage } from "./design-stage.tsx";
 import type { Previewable } from "./queries.ts";
 import { useDesignEditor, useSaveDesign } from "./use-design-editor.ts";
+import { useDesignHistory } from "./use-design-history.ts";
 import { useDesignTools } from "./use-design-tools.ts";
+
+/** The tool at hand, the comment being written, the board shown alone. */
+function useUi() {
+  const [tool, setTool] = useState<Tool>("select");
+  const [pin, setPin] = useState<Pin | undefined>(undefined);
+  const [focused, setFocused] = useState<string | undefined>(undefined);
+  return { tool, setTool, pin, setPin, focused, setFocused };
+}
+
+/** What a hand change does: it is saved, and it is a step to undo. */
+function useSaving(artifactId: string, editVersion: number | undefined) {
+  const history = useDesignHistory(artifactId, editVersion);
+  const saving = useSaveDesign(artifactId, editVersion, history.edited);
+  return { history, saving };
+}
 
 function CanvasBody({
   view,
@@ -31,14 +48,11 @@ function CanvasBody({
   editVersion: number | undefined;
 }) {
   const editable = member && editVersion !== undefined;
-  const [tool, setTool] = useState<Tool>("select");
-  const [pin, setPin] = useState<Pin | undefined>(undefined);
-  const [focused, setFocused] = useState<string | undefined>(undefined);
+  const { tool, setTool, pin, setPin, focused, setFocused } = useUi();
   const comments = useComments(view.artifact.id, member).data?.comments ?? [];
-  const saving = useSaveDesign(view.artifact.id, editVersion);
-  const save = saving.mutate;
-  const editor = useDesignEditor(save);
-  const notes = useNotes(canvas.notes ?? [], editable, save);
+  const { history, saving } = useSaving(view.artifact.id, editVersion);
+  const editor = useDesignEditor(saving.mutate);
+  const notes = useNotes(canvas.notes ?? [], editable, saving.mutate);
   const tools = useDesignTools({
     artifactId: view.artifact.id,
     shown: view.version ?? editVersion,
@@ -46,6 +60,7 @@ function CanvasBody({
     member,
     editor,
     onTool: setTool,
+    onVersion: history.edited,
   });
   const nodes = [
     ...boardNodes(canvas, view.contentUrl, comments, {
@@ -58,6 +73,7 @@ function CanvasBody({
     ...notes.nodes,
   ];
   const titleOf = titleOfBoard(canvas);
+  const ask = useAsk({ view, canvas, picked: editor.picked, focused, titleOf });
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <DesignHeader
@@ -66,6 +82,7 @@ function CanvasBody({
         focused={focused !== undefined}
         tool={tool}
         editable={editable}
+        history={history}
         onFocus={setFocused}
         onTool={setTool}
       />
@@ -83,17 +100,17 @@ function CanvasBody({
           titleOf={titleOf}
           onPin={setPin}
           onFocus={setFocused}
+          {...ask}
         />
         <DesignPanel
           view={view}
           canvas={canvas}
           comments={comments}
           editor={editor}
-          design={tools.design}
-          ops={tools.ops}
+          {...tools}
           editable={editable}
           titleOf={titleOf}
-          save={save}
+          save={saving.mutate}
         />
       </div>
     </div>

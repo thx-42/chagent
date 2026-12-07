@@ -19,6 +19,7 @@ export function useDesignTools({
   member,
   editor,
   onTool,
+  onVersion,
 }: {
   artifactId: string;
   shown: number | undefined;
@@ -26,10 +27,11 @@ export function useDesignTools({
   member: boolean;
   editor: DesignEditor;
   onTool: (tool: Tool) => void;
+  onVersion: (version: number) => void;
 }) {
   const { t } = useTranslation("artifacts");
   const design = useDesign(artifactId, shown, member);
-  const ops = useDesignOps(artifactId, editVersion);
+  const ops = useDesignOps(artifactId, editVersion, onVersion);
   const insert = (board: string, kind: InsertKind) => {
     const picked = editor.picked?.board === board ? editor.picked : undefined;
     const parent = picked?.id ?? -1;

@@ -3,13 +3,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { tellBoard } from "./design-bridge.ts";
+import { isTyping } from "./design-history.ts";
 import { Icon } from "./design-icons.tsx";
 import type { DesignState } from "./design-queries.ts";
 import { LayersTree } from "./layers-panel.tsx";
 import type { DesignEditor } from "./use-design-editor.ts";
 import type { DesignOps } from "./use-design-ops.ts";
-
-const typing = /^(input|textarea|select)$/i;
 
 /** Delete or Backspace removes the picked element, but never while typing. */
 export function useRemoveKey(editor: DesignEditor, ops: DesignOps | undefined) {
@@ -18,13 +17,7 @@ export function useRemoveKey(editor: DesignEditor, ops: DesignOps | undefined) {
     if (!picked || !ops) return;
     const listen = (event: KeyboardEvent) => {
       if (event.key !== "Delete" && event.key !== "Backspace") return;
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (typing.test(target.tagName) || target.isContentEditable)
-      ) {
-        return;
-      }
+      if (isTyping(event.target)) return;
       event.preventDefault();
       editor.setPicked(undefined);
       void ops.structure(picked.board, { op: "remove", id: picked.id });
