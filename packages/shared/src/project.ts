@@ -1,0 +1,138 @@
+import { z } from "zod";
+
+/** A `{{vault:name}}` reference: secrets never sit in a project's config (D-139). */
+const vaultReference = z
+  .string()
+  .regex(/^\{\{vault:[a-z0-9][a-z0-9_-]{0,63}\}\}$/);
+
+const mebibyte = 1024 ** 2;
+const gibibyte = 1024 ** 3;
+
+export const projectSizeSchema = z.enum(["small", "medium", "large", "custom"]);
+
+/** Resources of a project's environment (D-138). */
+export type ProjectResources = {
+  cpus: number;
+  memoryBytes: number;
+  diskBytes: number;
+};
+
+/** Small 2 CPU 4 GB 10 GB, medium 4 CPU 8 GB 20 GB, large 8 CPU 16 GB 40 GB. */
+export const projectSizes: Record<
+  "small" | "medium" | "large",
+  ProjectResources
+> = {
+  small: { cpus: 2, memoryBytes: 4 * gibibyte, diskBytes: 10 * gibibyte },
+  medium: { cpus: 4, memoryBytes: 8 * gibibyte, diskBytes: 20 * gibibyte },
+  large: { cpus: 8, memoryBytes: 16 * gibibyte, diskBytes: 40 * gibibyte },
+};
+
+/** Where the repository comes from: a blank project or a clone. */
+export const projectSourceSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("empty") }),
+  z.object({
+    kind: z.literal("clone"),
+    url: z.string().url().max(500),
+    /** The Git credential, kept as a vault reference (D-139). */
+    credential: vaultReference.optional(),
+  }),
+]);
+
+export const projectStateSchema = z.enum([
+  "stopped",
+  "starting",
+  "running",
+  "stopping",
+  "archived",
+  "error",
+]);
+
+const projectName = z
+  .string()
+  .min(1)
+  .max(60)
+  .regex(/^[a-z0-9][a-z0-9-]*$/);
+
+const environmentVariableName = z
+  .string()
+  .min(1)
+  .max(256)
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
+
+const customResources = z.strictObject({
+  cpus: z.int().min(1).max(32),
+  memoryBytes: z
+    .int()
+    .min(512 * mebibyte)
+    .max(64 * gibibyte),
+  diskBytes: z
+    .int()
+    .min(gibibyte)
+    .max(500 * gibibyte),
+});
+
+export const projectSchema = z.object({
+  id: z.string(),
+  workspaceId: z.string(),
+  machineId: z.string(),
+  name: projectName,
+  source: projectSourceSchema,
+  size: projectSizeSchema,
+  cpus: z.number().int().positive(),
+  memoryBytes: z.number().int().positive(),
+  diskBytes: z.number().int().positive(),
+  /** Minutes without use before the environment stops; null means never. */
+  idleMinutes: z.number().int().nullable(),
+  localNetwork: z.boolean(),
+  /** Environment variables, as vault references: visible to the project's agents. */
+  variables: z.record(environmentVariableName, vaultReference),
+  state: projectStateSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const projectsSchema = z.object({
+  projects: z.array(projectSchema),
+});
+
+export const createProjectSchema = z
+  .strictObject({
+    name: projectName,
+    machineId: z.string(),
+    source: projectSourceSchema,
+    size: projectSizeSchema,
+    custom: customResources.optional(),
+    /** 15, 60 or 240 minutes, or null to never stop. */
+    idleMinutes: z
+      .union([z.literal(15), z.literal(60), z.literal(240), z.null()])
+      .default(60),
+  })
+  .superRefine((input, context) => {
+    if (input.size === "custom" && input.custom === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["custom"],
+        message: "required for a custom size",
+      });
+    }
+  });
+
+export const updateProjectSchema = z
+  .strictObject({
+    name: projectName.optional(),
+    size: projectSizeSchema.optional(),
+    custom: customResources.optional(),
+    idleMinutes: z
+      .union([z.literal(15), z.literal(60), z.literal(240), z.null()])
+      .optional(),
+    localNetwork: z.boolean().optional(),
+    variables: z.record(environmentVariableName, vaultReference).optional(),
+  })
+  .refine((patch) => Object.keys(patch).length > 0, "nothing to change");
+
+export type ProjectSize = z.infer<typeof projectSizeSchema>;
+export type ProjectSource = z.infer<typeof projectSourceSchema>;
+export type ProjectState = z.infer<typeof projectStateSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type CreateProject = z.infer<typeof createProjectSchema>;
+export type UpdateProject = z.infer<typeof updateProjectSchema>;

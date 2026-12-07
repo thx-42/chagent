@@ -1,0 +1,53 @@
+import type { ProjectSource } from "@chagent/shared";
+import {
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+import { machine } from "./machine-schema.ts";
+// Only read inside references(): the cycle with schema.ts is harmless.
+import { workspace } from "./schema.ts";
+
+const date = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+/** A repository and its isolated environment on a machine (tranche 14a). */
+export const project = sqliteTable(
+  "project",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    machineId: text("machine_id")
+      .notNull()
+      .references(() => machine.id),
+    name: text("name").notNull(),
+    source: text("source", { mode: "json" }).$type<ProjectSource>().notNull(),
+    size: text("size", {
+      enum: ["small", "medium", "large", "custom"],
+    }).notNull(),
+    cpus: integer("cpus").notNull(),
+    memoryBytes: integer("memory_bytes").notNull(),
+    diskBytes: integer("disk_bytes").notNull(),
+    /** Minutes without use before it stops; null means never. */
+    idleMinutes: integer("idle_minutes"),
+    localNetwork: integer("local_network", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    /** Environment variables, as `{{vault:name}}` references (D-139). */
+    variables: text("variables", { mode: "json" })
+      .$type<Record<string, string>>()
+      .notNull(),
+    state: text("state", {
+      enum: ["stopped", "starting", "running", "stopping", "archived", "error"],
+    })
+      .notNull()
+      .default("stopped"),
+    createdAt: date("created_at").notNull(),
+    updatedAt: date("updated_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("project_workspace_name_unique").on(t.workspaceId, t.name),
+  ],
+);

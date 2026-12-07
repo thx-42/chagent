@@ -44,6 +44,7 @@ import { muteRoutes } from "./mute.ts";
 import { orgRoutes } from "./org.ts";
 import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
+import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
 import { roomRoutes } from "./rooms.ts";
@@ -104,6 +105,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", machineRoutes(db))
+    .route("/", projectRoutes(db))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))

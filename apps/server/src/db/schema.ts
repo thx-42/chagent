@@ -279,6 +279,7 @@ export * from "./memory-schema.ts";
 export { message } from "./message-schema.ts";
 export * from "./org-schema.ts";
 export * from "./proactive-schema.ts";
+export * from "./project-schema.ts";
 export { provider } from "./provider-schema.ts";
 export * from "./push-schema.ts";
 export * from "./room-schema.ts";

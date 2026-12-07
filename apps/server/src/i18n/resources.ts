@@ -7,6 +7,7 @@ import en_common from "./locales/en/common.json" with { type: "json" };
 import en_computers from "./locales/en/computers.json" with { type: "json" };
 import en_machines from "./locales/en/machines.json" with { type: "json" };
 import en_mcp from "./locales/en/mcp.json" with { type: "json" };
+import en_projects from "./locales/en/projects.json" with { type: "json" };
 import en_providers from "./locales/en/providers.json" with { type: "json" };
 import en_runs from "./locales/en/runs.json" with { type: "json" };
 import en_skills from "./locales/en/skills.json" with { type: "json" };
@@ -19,6 +20,7 @@ import fr_common from "./locales/fr/common.json" with { type: "json" };
 import fr_computers from "./locales/fr/computers.json" with { type: "json" };
 import fr_machines from "./locales/fr/machines.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
+import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_providers from "./locales/fr/providers.json" with { type: "json" };
 import fr_runs from "./locales/fr/runs.json" with { type: "json" };
 import fr_skills from "./locales/fr/skills.json" with { type: "json" };
@@ -33,6 +35,7 @@ const fr = {
   computers: fr_computers,
   machines: fr_machines,
   mcp: fr_mcp,
+  projects: fr_projects,
   providers: fr_providers,
   runs: fr_runs,
   skills: fr_skills,
@@ -48,6 +51,7 @@ const en = {
   computers: en_computers,
   machines: en_machines,
   mcp: en_mcp,
+  projects: en_projects,
   providers: en_providers,
   runs: en_runs,
   skills: en_skills,
