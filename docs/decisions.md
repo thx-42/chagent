@@ -1911,3 +1911,11 @@ machine SSH (D-136) ; seul change qui la crée, l'arrête et la facture.
   utilisateur le demande.
 - Tests de la CI contre un faux serveur HTTP qui suit les réponses documentées ; appels réels
   seulement avec l'accord de Teo (ils coûtent).
+
+## D-150 · Le spawner garde son nom (2026-12-07, tranche 14a)
+
+D-136 prévoyait de renommer le `spawner` en `chagent-node`. Le nom reste `spawner` : la règle 6
+d'AGENTS.md (« seul le spawner parle à Docker »), l'image, le service et les tests le citent, et
+le renommer n'apporte rien à l'usage. Sur une machine SSH, le programme installé s'appelle
+toujours `chagent-node` (dossier `~/.chagent-node`, service systemd) : c'est le même spawner,
+démarré là-bas. Le protocole gagne `machine.describe` et `machine.usage`.
