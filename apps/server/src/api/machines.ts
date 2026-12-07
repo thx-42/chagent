@@ -1,4 +1,13 @@
-import { type Machine, machinesSchema, z } from "@chagent/shared";
+import { readFile } from "node:fs/promises";
+import {
+  type InstallResult,
+  type InstallStep,
+  installResultSchema,
+  type Machine,
+  machinesSchema,
+  z,
+} from "@chagent/shared";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -6,7 +15,14 @@ import { newId } from "../db/id.ts";
 import { machine } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { isInstanceAdmin } from "../machines/admin.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import {
+  type MachineTunnels,
+  nodeTunnelPort,
+} from "../machines/machine-tunnels.ts";
+import { installChagentNode } from "../machines/ssh-install.ts";
+import {
+  openSsh,
   probeSsh,
   type SshProbe,
   type SshTarget,
@@ -16,6 +32,14 @@ import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type MachineRow = typeof machine.$inferSelect;
+
+/** What installing chagent-node on an SSH machine needs; absent means offline. */
+export type MachineInstallDeps = {
+  links?: Pick<MachineLinks, "issueToken">;
+  tunnels?: Pick<MachineTunnels, "ensure">;
+  /** The chagent-node bundle uploaded to the machine. */
+  bundlePath?: string;
+};
 
 const sshTargetFields = {
   workspaceId: z.string().min(1),
@@ -103,11 +127,100 @@ function saveSshMachine(
   return toMachine(row);
 }
 
+/** Reads chagent-node's bundle; a missing file tells the operator how to build it. */
+async function readBundle(path: string): Promise<Buffer> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if ((error as { code?: string }).code === "ENOENT") {
+      throw new AppError(
+        "NODE_BUNDLE_MISSING",
+        "machines:errors.bundleMissing",
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
+
+type InstallRow = {
+  host: string | null;
+  port: number | null;
+  username: string | null;
+  keyRef: string | null;
+  workspaceId: string | null;
+  fingerprint: string | null;
+};
+
+/** Uploads chagent-node, issues its token, then asks for the reverse tunnel. */
+async function installOnMachine(input: {
+  db: Database;
+  vault: ReturnType<typeof createVault>;
+  logger?: Logger | undefined;
+  install: MachineInstallDeps;
+  machineId: string;
+}): Promise<InstallResult> {
+  const row = input.db
+    .select({
+      host: machine.host,
+      port: machine.port,
+      username: machine.username,
+      keyRef: machine.keyRef,
+      workspaceId: machine.workspaceId,
+      fingerprint: machine.hostKeyFingerprint,
+    })
+    .from(machine)
+    .where(and(eq(machine.id, input.machineId), eq(machine.kind, "ssh")))
+    .get() as InstallRow | undefined;
+  if (!row) {
+    throw new AppError("MACHINE_NOT_FOUND", "projects:errors.noMachine");
+  }
+  const { links, tunnels, bundlePath } = input.install;
+  if (
+    !links ||
+    !tunnels ||
+    !bundlePath ||
+    !row.host ||
+    row.port === null ||
+    !row.username ||
+    !row.keyRef ||
+    !row.workspaceId ||
+    !row.fingerprint
+  ) {
+    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+  }
+  const bundle = await readBundle(bundlePath);
+  const target: SshTarget = {
+    host: row.host,
+    port: row.port,
+    username: row.username,
+    privateKey: input.vault.resolve(row.workspaceId, row.keyRef),
+  };
+  const { client } = await openSsh(target, {
+    expectFingerprint: row.fingerprint,
+    ...(input.logger && { logger: input.logger }),
+  });
+  const steps: InstallStep[] = [];
+  try {
+    const token = links.issueToken(input.machineId);
+    await installChagentNode(
+      client,
+      { bundle, token, serverPort: nodeTunnelPort },
+      (step) => steps.push(step),
+    );
+  } finally {
+    client.end();
+  }
+  tunnels.ensure(input.machineId);
+  return { steps };
+}
+
 /** Instance administration: every machine of this chagent (D-136). */
 export function machineRoutes(
   db: Database,
   vault: ReturnType<typeof createVault>,
   logger?: Logger,
+  install?: MachineInstallDeps,
 ) {
   return new Hono<SessionEnv>()
     .get("/instance/machines", (context) => {
@@ -142,5 +255,16 @@ export function machineRoutes(
         });
         return context.json({ machine: saveSshMachine(db, input, probe) }, 201);
       },
-    );
+    )
+    .post("/instance/machines/:machineId/install", async (context) => {
+      requireAdmin(db, context.var.userId);
+      const result = await installOnMachine({
+        db,
+        vault,
+        logger,
+        install: install ?? {},
+        machineId: context.req.param("machineId"),
+      });
+      return context.json(installResultSchema.parse(result));
+    });
 }

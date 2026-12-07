@@ -1,0 +1,168 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { installResultSchema } from "@chagent/shared";
+import { hashPassword } from "better-auth/crypto";
+import pino from "pino";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { accountEmail } from "../auth/registration.ts";
+import { createBrowser } from "../auth/testing/passkey-client.ts";
+import { account, machine, user, workspace } from "../db/schema.ts";
+import {
+  createMachineLinks,
+  type MachineLinks,
+} from "../machines/machine-links.ts";
+import {
+  startTestSshServer,
+  type TestSshServer,
+} from "../machines/ssh-testing.ts";
+import type { MachineInstallDeps } from "./machines.ts";
+import { createSignedInApp, testOrigin } from "./testing.ts";
+
+const secondPassword = "a second account password";
+const logger = pino({ level: "silent" });
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+let ssh: TestSshServer;
+let bundleDir: string;
+let deps: MachineInstallDeps;
+let links: MachineLinks;
+let ensured: string[];
+
+beforeEach(async () => {
+  ssh = await startTestSshServer();
+  bundleDir = await mkdtemp(join(tmpdir(), "chagent-bundle-"));
+  const bundlePath = join(bundleDir, "chagent-node.mjs");
+  await writeFile(bundlePath, "console.log('chagent-node');\n");
+  deps = { bundlePath };
+  ensured = [];
+  server = await createSignedInApp({ machineInstall: deps });
+  links = createMachineLinks({
+    db: server.db,
+    localToken: "local-test-token",
+    logger,
+  });
+  deps.links = links;
+  deps.tunnels = { ensure: (machineId) => ensured.push(machineId) };
+  server.db
+    .insert(workspace)
+    .values({
+      id: "ws",
+      name: "Maison",
+      icon: "M",
+      locale: "fr",
+      timezone: "Europe/Paris",
+      createdAt: new Date(),
+    })
+    .run();
+  const keyRef = server.vault.set("ws", "deploy", ssh.clientKey);
+  const now = new Date();
+  server.db
+    .insert(machine)
+    .values({
+      id: "build",
+      name: "Build",
+      kind: "ssh",
+      state: "online",
+      host: "127.0.0.1",
+      port: ssh.port,
+      username: "dev",
+      keyRef,
+      workspaceId: "ws",
+      hostKeyFingerprint: ssh.fingerprint,
+      updatedAt: now,
+      createdAt: now,
+    })
+    .run();
+});
+
+afterEach(async () => {
+  await server.cleanup();
+  await ssh.close();
+  await rm(bundleDir, { recursive: true, force: true });
+});
+
+/** A second account, signed in by password: a later user, so not the admin. */
+async function signInSecondAccount() {
+  const userId = "lea";
+  const createdAt = new Date(Date.now() + 60_000);
+  server.db
+    .insert(user)
+    .values({
+      id: userId,
+      name: "Léa",
+      email: accountEmail(userId),
+      handle: "lea",
+      createdAt,
+      updatedAt: createdAt,
+    })
+    .run();
+  server.db
+    .insert(account)
+    .values({
+      id: "lea-credential",
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: await hashPassword(secondPassword),
+      createdAt,
+      updatedAt: createdAt,
+    })
+    .run();
+  const browser = createBrowser(server.app, testOrigin);
+  const response = await browser.post("/api/sign-in/password", {
+    handle: "lea",
+    password: secondPassword,
+  });
+  expect(response.status).toBe(200);
+  return browser;
+}
+
+test("the admin installs chagent-node and its token is recognised", async () => {
+  const response = await server.browser.post(
+    "/api/instance/machines/build/install",
+    {},
+  );
+
+  expect(response.status).toBe(200);
+  const { steps } = installResultSchema.parse(await response.json());
+  expect(
+    steps.filter((step) => step.state === "done").map((step) => step.key),
+  ).toEqual(["system", "linger", "docker", "node", "upload", "service"]);
+  const token = ssh.files.get("/home/dev/.chagent-node/token")?.data.toString();
+  expect(token).toBeDefined();
+  expect(links.machineOfToken(token ?? "")).toBe("build");
+  expect(ensured).toEqual(["build"]);
+});
+
+test("a missing bundle is a 503 that says how to build it", async () => {
+  deps.bundlePath = join(bundleDir, "missing.mjs");
+
+  const response = await server.browser.post(
+    "/api/instance/machines/build/install",
+    {},
+  );
+
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({
+    code: "NODE_BUNDLE_MISSING",
+  });
+});
+
+test("an unknown SSH machine is not found", async () => {
+  const response = await server.browser.post(
+    "/api/instance/machines/unknown/install",
+    {},
+  );
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toMatchObject({ code: "MACHINE_NOT_FOUND" });
+});
+
+test("another account cannot install", async () => {
+  const other = await signInSecondAccount();
+
+  const response = await other.post("/api/instance/machines/build/install", {});
+
+  expect(response.status).toBe(403);
+  expect(await response.json()).toMatchObject({ code: "INSTANCE_ADMIN_ONLY" });
+});

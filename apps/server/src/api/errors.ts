@@ -7,7 +7,7 @@ import { requestLocale } from "../i18n/request-locale.ts";
 
 const statusByCode: Record<
   string,
-  400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 502
+  400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 502 | 503
 > = {
   INVALID_REQUEST: 400,
   MCP_OFFICIAL_INPUT: 400,
@@ -37,6 +37,7 @@ const statusByCode: Record<
   GIT_NOTHING_TO_COMMIT: 409,
   GIT_FAILED: 409,
   MACHINE_OFFLINE: 409,
+  NODE_BUNDLE_MISSING: 503,
   SSH_UNREACHABLE: 409,
   SSH_HOST_CHANGED: 409,
   SSH_INSTALL_FAILED: 409,

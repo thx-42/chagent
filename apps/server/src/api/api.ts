@@ -38,7 +38,7 @@ import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { libraryRoutes } from "./library.ts";
-import { machineRoutes } from "./machines.ts";
+import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
@@ -73,6 +73,8 @@ export type ApiDeps = {
   computers?: Computers | undefined;
   /** The links of the machines, for a project's power. */
   links?: Pick<MachineLinks, "of"> | undefined;
+  /** Installing chagent-node on an SSH machine: token, tunnel and bundle. */
+  machineInstall?: MachineInstallDeps | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
@@ -110,7 +112,7 @@ export function apiRoutes(
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
-    .route("/", machineRoutes(db, vault, deps.logger))
+    .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
     .route("/", projectRoutes(db, deps.links))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))

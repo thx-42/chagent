@@ -17,7 +17,7 @@ export type SshProbe = {
   docker: string | null;
 };
 
-type ProbeOptions = {
+export type SshOptions = {
   /** Refuse the connection when the host key differs from this one. */
   expectFingerprint?: string;
   timeoutMs?: number;
@@ -55,9 +55,9 @@ function hostChanged(cause: unknown, logger?: Logger): AppError {
 }
 
 /** Opens one connection; the host key is checked, never trusted blindly. */
-function connect(
+export function openSsh(
   target: SshTarget,
-  options: ProbeOptions,
+  options: SshOptions = {},
 ): Promise<{ client: Client; fingerprint: string }> {
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   const expected = options.expectFingerprint;
@@ -151,9 +151,9 @@ function prettyName(release: string): string | undefined {
 /** One connection: the host key, the system and Docker; the key is not trusted blindly. */
 export async function probeSsh(
   target: SshTarget,
-  options: ProbeOptions = {},
+  options: SshOptions = {},
 ): Promise<SshProbe> {
-  const { client, fingerprint } = await connect(target, options);
+  const { client, fingerprint } = await openSsh(target, options);
   try {
     const uname = await exec(client, "uname -sm");
     const release = await exec(client, "cat /etc/os-release");

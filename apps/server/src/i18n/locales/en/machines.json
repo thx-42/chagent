@@ -12,6 +12,7 @@
   },
   "errors": {
     "adminOnly": "Only the instance administrator can see the machines.",
+    "bundleMissing": "chagent-node is not built: run pnpm --filter @chagent/spawner bundle, then point CHAGENT_NODE_BUNDLE at the file.",
     "hostChanged": "This server’s fingerprint has changed: check that it is really it before connecting again.",
     "installFailed": "Installation on the server failed ({{step}}): {{detail}}",
     "unreachable": "SSH connection failed: check the address, port, user and key."

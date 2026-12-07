@@ -1939,3 +1939,11 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Le spawner SSH a un jeton de 32 octets, seul son SHA-256 est en base (`spawnerTokenHash`), comparé en temps constant.
 - Chaque opération sur un projet passe par le lien de sa machine (`links.of(project.machineId)`).
 - Une machine sans spawner connecté est hors ligne (`MACHINE_OFFLINE`).
+
+## D-153 · Le réseau des machines SSH passe par un tunnel inverse (2026-12-07, tranche 14d)
+
+- chagent ouvre une connexion SSH par machine installée et y demande une redirection inverse (`forwardIn("127.0.0.1", 47870)`).
+- Chaque connexion reçue sur ce port distant est reliée à `127.0.0.1:<port HTTP de chagent>` ; `chagent-node` est installé avec ce port (`nodeTunnelPort`).
+- Aucun port n'est ouvert sur Internet, ni chez chagent ni sur le serveur.
+- Reconnexion à 5 s, 10 s, 20 s… plafonnée à 60 s ; l'empreinte enregistrée reste exigée, et son changement arrête la reconnexion et se journalise.
+- Tout processus du serveur distant peut joindre chagent par ce port, comme depuis Internet : l'authentification reste la seule barrière, aucune confiance n'est donnée à une connexion venue du tunnel.

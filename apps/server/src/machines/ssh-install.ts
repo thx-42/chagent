@@ -1,8 +1,10 @@
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale, type InstallStep } from "@chagent/shared";
 import type { Client, SFTPWrapper } from "ssh2";
 import { AppError } from "../errors.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { shellQuote } from "../projects/project-clone.ts";
+
+export type { InstallStep } from "@chagent/shared";
 
 /** Node 22 pinned for chagent-node, by architecture (uname -m), with its official SHA-256. */
 export const nodeRelease = {
@@ -15,12 +17,6 @@ export const nodeRelease = {
     file: "node-v22.23.5-linux-arm64.tar.xz",
     sha256: "2babb9eb5264860d540849f4b064a6fbdebcdc323657d9d382ce23d313fd5e09",
   },
-};
-
-export type InstallStep = {
-  key: "system" | "linger" | "docker" | "node" | "upload" | "service";
-  state: "running" | "done" | "failed";
-  detail?: string;
 };
 
 type Arch = "x86_64" | "aarch64";

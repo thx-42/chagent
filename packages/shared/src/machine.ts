@@ -32,6 +32,21 @@ export const machinesSchema = z.object({
   machines: z.array(machineSchema),
 });
 
+/** One step of chagent-node's installation, as it happens. */
+export const installStepSchema = z.object({
+  key: z.enum(["system", "linger", "docker", "node", "upload", "service"]),
+  state: z.enum(["running", "done", "failed"]),
+  /** The technical detail, when a step failed. */
+  detail: z.string().optional(),
+});
+
+export const installResultSchema = z.object({
+  steps: z.array(installStepSchema),
+});
+
+export type InstallStep = z.infer<typeof installStepSchema>;
+export type InstallResult = z.infer<typeof installResultSchema>;
+
 /** What the probe of an SSH server found, before it is added. */
 export const sshProbeResultSchema = z.object({
   /** OpenSSH's form, "SHA256:…": the human checks it before adding. */

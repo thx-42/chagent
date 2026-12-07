@@ -19,6 +19,10 @@ import {
   watchLocalMachine,
   watchRemoteMachines,
 } from "./machines/local-machine.ts";
+import {
+  createMachineTunnels,
+  startMachineTunnels,
+} from "./machines/machine-tunnels.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
@@ -84,6 +88,24 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
         });
+  // Each installed SSH machine keeps a reverse tunnel to this server's HTTP port.
+  const tunnels =
+    spawner === undefined
+      ? undefined
+      : createMachineTunnels({
+          db,
+          vault,
+          serverPort: listen.port,
+          logger,
+        });
+  const machineInstall =
+    spawner === undefined || tunnels === undefined
+      ? undefined
+      : {
+          links: spawner.links,
+          tunnels,
+          bundlePath: env.nodeBundle,
+        };
   const stopMachineWatch =
     spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
   const stopRemoteWatch =
@@ -179,6 +201,7 @@ try {
     const link = tokenLink(origin, "setup", issueToken(db, "setup"));
     logger.info(`Setup link (single use, 24 h): ${link}`);
   }
+  if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(
     {
       fetch: createApp({
@@ -197,6 +220,7 @@ try {
           mcp,
           computers: spawner?.computers,
           links: spawner?.links,
+          machineInstall,
           codex,
           vapid,
           modelFactory: apiKeyModel,
@@ -217,6 +241,7 @@ try {
     stopMachineWatch?.();
     stopRemoteWatch?.();
     stopIdleWatch?.();
+    void tunnels?.stop();
   });
   server.on("error", (error) => {
     logger.error(

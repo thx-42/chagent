@@ -27,6 +27,7 @@ import { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
+import type { MachineInstallDeps } from "./machines.ts";
 
 export const testOrigin = "https://chagent.example.test";
 
@@ -72,12 +73,32 @@ function testCodex(dataDir: string, command: string[] | undefined) {
     : undefined;
 }
 
+/** Ends what a test server started, then removes its temporary files. */
+async function cleanupServer(
+  database: Awaited<ReturnType<typeof createTestDatabase>>,
+  dataDir: string,
+  runs: ReturnType<typeof createRunService>,
+  mcp: ReturnType<typeof createMcpAccess>,
+  codex: ReturnType<typeof createCodexPool> | undefined,
+): Promise<void> {
+  try {
+    await runs.idle();
+    await mcp.close();
+    await codex?.stopAll();
+    await database.cleanup();
+  } finally {
+    await rm(dataDir, { recursive: true, force: true });
+  }
+}
+
 type AppOptions = {
   modelFactory?: ModelFactory;
   modelTimeout?: ModelTimeout;
   computers?: ComputerAccess;
   /** Stands in for every machine's spawner, for a project's power. */
   links?: Pick<MachineLinks, "of">;
+  /** Installing chagent-node on an SSH machine; mutable, filled after startup. */
+  machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
@@ -95,6 +116,7 @@ export async function createSignedInApp({
   modelTimeout,
   computers,
   links,
+  machineInstall,
   claude,
   codexCommand,
   mcpComputers,
@@ -141,6 +163,7 @@ export async function createSignedInApp({
       workflows,
       mcp,
       links,
+      machineInstall,
       claude,
       codex,
       vapid: await loadVapid(dataDir, testOrigin),
@@ -158,15 +181,6 @@ export async function createSignedInApp({
     vault,
     runs,
     workflows,
-    async cleanup() {
-      try {
-        await runs.idle();
-        await mcp.close();
-        await codex?.stopAll();
-        await database.cleanup();
-      } finally {
-        await rm(dataDir, { recursive: true, force: true });
-      }
-    },
+    cleanup: () => cleanupServer(database, dataDir, runs, mcp, codex),
   };
 }
