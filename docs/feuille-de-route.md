@@ -21,7 +21,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 12 | **Tâches** : plusieurs tableaux par workspace, colonnes décrites, cartes assignées, `#carte` | 🟨 à valider |
 | 13 | **Éditeur de design** comme Claude Design : propriétés, calques, jetons, réglages, export, agent plus créatif | 🟦 maquette |
 | 15 | **Redesign complet (1.1)** : sombre, accent pervenche, Geist, dithering en dégradés, écrans simplifiés | 🟦 maquette |
-| 14 | **Mode code (1.2)** : machines (Ce serveur, SSH), projets, IDE Monaco, terminal, Git, navigateur ; boat.dev ensuite | 🟦 maquette |
+| 14 | **Mode code (1.2)** : machines (Ce serveur, SSH), projets, IDE Monaco, terminal, Git, navigateur, fournisseurs de VM (boat.dev, Hetzner Cloud, DigitalOcean) | 🟦 maquette |
 | … | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · goals · auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,
@@ -41,8 +41,7 @@ arrivent avec le computer, car c'est là que l'agent reçoit ses premiers outils
 |---|---|---|---|
 | **1.0** | Tout ce qui est construit à ce jour, dans l'ancien style | 1 à 12 | Tranches 5 à 12 en attente de l'essai de Teo, puis fusion dans `main` |
 | **1.1** | **Redesign complet** d'après la maquette v1.1, et l'**éditeur de design** à la Claude Design | 15 (redesign), 13 (éditeur de design) | Maquette en attente de validation |
-| **1.2** | **Mode code** : machines (Ce serveur, SSH), projets, IDE, Git, navigateur | 14a à 14d | Conçu, maquette en attente |
-| plus tard | boat.dev (pour d'autres utilisateurs ; Teo ne s'en sert pas) | 14e | Conçu, optionnel |
+| **1.2** | **Mode code** : machines (Ce serveur, SSH, boat.dev, Hetzner Cloud, DigitalOcean), projets, IDE, Git, navigateur | 14a à 14e | Conçu, maquette en attente |
 
 **Pourquoi le redesign avant le mode code** : l'IDE, ses panneaux et ses paramètres sont
 dessinés dans la nouvelle direction. Construits dans l'ancien thème, il faudrait les refaire.

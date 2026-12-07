@@ -1886,3 +1886,28 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `panel` et `surface`.
 - Chaque écran refait est capturé par Playwright et comparé à sa planche par l'orchestrateur ;
   les captures ne sont pas commitées.
+
+## D-149 · Les fournisseurs de VM (2026-12-07, tranche 14e)
+
+Teo veut boat.dev « et équivalents » dans la 1.2. Toute machine d'un fournisseur finit en
+machine SSH (D-136) ; seul change qui la crée, l'arrête et la facture.
+
+- **Deux familles**, parce que la facturation diffère :
+  - **VM à pause** (boat.dev) : une VM **par projet**, à sa taille ; `stop` garde le disque et
+    arrête la facture du calcul ; reprise en secondes.
+  - **Serveur loué** (Hetzner Cloud, DigitalOcean) : un serveur éteint reste facturé (docs
+    Hetzner Cloud et DigitalOcean, lues le 2026-12-07). Le serveur est donc une machine
+    **partagée par plusieurs projets**, comme un serveur SSH. Après un délai sans projet allumé
+    (24 h par défaut), il est **mis en sommeil** : image disque, puis suppression ; le réveil le
+    recrée depuis l'image (quelques minutes).
+- **Empreinte d'hôte connue d'avance** : boat la donne par son API (`hostKey`) ; pour Hetzner et
+  DigitalOcean, chagent génère la clé d'hôte et la dépose par cloud-init. Aucune confiance à la
+  première connexion. Docker est installé par cloud-init depuis le dépôt officiel de Docker.
+- API appelées en `fetch` avec des schémas zod, sans SDK. Clés API dans le coffre, résolues à
+  l'appel. Prix lus dans l'API du fournisseur quand elle les donne (types de serveur chez
+  Hetzner, tailles chez DigitalOcean), sinon tableau tiré de la doc (boat).
+- Daytona et E2B pas retenus pour la 1.2 : bacs à sable pensés pour exécuter du code, accès SSH
+  par jeton court (Daytona : 60 min par défaut), Docker à l'intérieur non garanti. À revoir si un
+  utilisateur le demande.
+- Tests de la CI contre un faux serveur HTTP qui suit les réponses documentées ; appels réels
+  seulement avec l'accord de Teo (ils coûtent).
