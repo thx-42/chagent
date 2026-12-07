@@ -30,7 +30,7 @@ type Links = Pick<MachineLinks, "of">;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
 
 /** The link of the project's machine; a machine without one is offline. */
-function projectLink(
+export function projectLink(
   db: Database,
   links: Links | undefined,
   projectId: string,

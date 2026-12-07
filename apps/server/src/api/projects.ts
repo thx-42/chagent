@@ -23,6 +23,7 @@ import {
   updateProject,
 } from "../projects/project-store.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
+import { projectGitRoutes } from "./project-git-routes.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -162,5 +163,6 @@ export function projectRoutes(db: Database, links?: Links) {
       });
     })
     .route("/", lifeRoutes(db, links, projectIdOf))
-    .route("/", projectFileRoutes(db, links, projectIdOf));
+    .route("/", projectFileRoutes(db, links, projectIdOf))
+    .route("/", projectGitRoutes(db, links, projectIdOf));
 }

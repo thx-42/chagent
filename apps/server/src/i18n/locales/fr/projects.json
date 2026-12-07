@@ -12,6 +12,9 @@
     "notRunning": "Allume le projet pour voir et modifier ses fichiers.",
     "invalidPath": "Chemin de fichier invalide : il doit rester dans le projet.",
     "treeFailed": "La liste des fichiers du projet n’a pas pu être lue : {{detail}}",
-    "searchFailed": "La recherche n’a pas abouti : vérifie le motif."
+    "searchFailed": "La recherche n’a pas abouti : vérifie le motif.",
+    "gitNoRepository": "Ce projet n’est pas un dépôt Git : initialise-le depuis le terminal avec git init.",
+    "gitNothingToCommit": "Rien n’est indexé : indexe d’abord les fichiers à valider.",
+    "gitFailed": "Git a refusé l’opération : {{detail}}"
   }
 }
