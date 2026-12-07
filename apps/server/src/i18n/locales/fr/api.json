@@ -55,6 +55,11 @@
     "safeFixed": "Ce coffre ne se renomme ni ne se supprime, et seuls les coffres partagés ont des membres.",
     "googleExpired": "La connexion à Google a expiré ou ne vient pas de toi : recommence depuis ⚙ › Capteurs.",
     "googleRefused": "Google n’a pas donné d’accès hors ligne : vérifie l’identifiant et le secret du client OAuth, et que l’adresse de retour y est bien ajoutée, puis recommence.",
-    "eventInThePast": "Cet événement commence dans le passé : choisis une date à venir ou une répétition."
+    "eventInThePast": "Cet événement commence dans le passé : choisis une date à venir ou une répétition.",
+    "orgMemberUnknown": "Ce membre n'est plus dans ce workspace. Rechargez l'organigramme.",
+    "orgLoop": "Cet agent est déjà au-dessus de ce responsable : choisissez-en un autre pour éviter une boucle.",
+    "orgGroupUnknown": "Ce groupe n'existe plus. Rechargez l'organigramme.",
+    "orgGroupNameTaken": "Un groupe s'appelle déjà {{name}} : choisissez un autre nom.",
+    "orgChiefNotInGroup": "Le chef doit faire partie du groupe : glissez-y d'abord cet agent."
   }
 }

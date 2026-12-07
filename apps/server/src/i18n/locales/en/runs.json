@@ -116,7 +116,8 @@
       "waiting": "@{{handle}} waits for a human's approval before answering; its answer will come later in your conversation.",
       "failed": "@{{handle}} could not answer ({{error}}). Go on without it or say so.",
       "reply": "Answer from @{{handle}}:\n{{reply}}",
-      "empty": "(no text)"
+      "empty": "(no text)",
+      "outOfReach": "@{{handle}} is out of your reach: exchanges follow the hierarchy. Write to your chief, your reports or your group, and ask them to pass it on."
     },
     "chief": {
       "refused": "You cannot manage @{{handle}}: only agents placed under you, never yourself or your own chief.",
@@ -381,7 +382,12 @@
       "agent": "- @{{handle}} · {{name}}: {{description}}{{boss}}",
       "reportsTo": " (reports to @{{handle}})",
       "yourBoss": "You report to @{{handle}}: tell them what goes beyond your mission.",
-      "directLine": "When it is urgent, you may write directly to @{{handle}}."
+      "directLine": "When it is urgent, you may write directly to @{{handle}}.",
+      "inGroup": " · group {{group}}",
+      "chiefOf": " · chief of group {{group}}",
+      "yourGroup": "You belong to group {{group}}, led by @{{handle}}.",
+      "youLead": "You lead group {{group}}: a message to @{{group}} is for you; share the work among its members and report the result.",
+      "reach": "Exchanges follow the hierarchy: on your own, you may only reach {{handles}}. For anyone else, go through your chief."
     }
   },
   "push": {

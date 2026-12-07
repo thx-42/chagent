@@ -18,6 +18,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
+import { ProfileGroup } from "./profile-group.tsx";
 
 function InfoSection({
   title,
@@ -41,6 +42,8 @@ type ContentProps = {
   status: MemberStatus | undefined;
   agent: AgentSummary | undefined;
   workspaceName: string | undefined;
+  /** Where the card is opened: its group and place there. */
+  workspaceId: string | undefined;
   canSendDm: boolean;
   pending: boolean;
   error: string | undefined;
@@ -148,6 +151,7 @@ function ProfileContent(props: ContentProps) {
         <Identity {...props} />
         <Actions {...props} />
       </div>
+      <ProfileGroup member={member} workspaceId={props.workspaceId} />
       <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <InfoSection title={t("profileCard.about")}>
           {member.description === undefined || member.description === ""
@@ -233,6 +237,7 @@ export function ProfileCard({
         status={status}
         agent={agent}
         workspaceName={workspaceName}
+        workspaceId={workspaceId}
         canSendDm={
           member.kind === "agent" &&
           agentId !== undefined &&

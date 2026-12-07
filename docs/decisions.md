@@ -1603,3 +1603,20 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   disent de corriger et de rappeler l'outil dans le même tour, sans attendre l'humain.
 - Le guide précise que les photos d'Unsplash ou d'autres sites sont bloquées (pistage possible
   depuis une page qui lit `chagent.storage`) : illustrations en SVG ou en CSS.
+
+## D-131 · La place dans l'organigramme appartient au siège, pas à la fiche (2026-12-06, tranche 11)
+
+- **Contexte** : Teo veut des groupes à la Discord (nom, couleur, chef) et un organigramme qui
+  marche aussi dans « Mon espace ». Or un agent personnel y est en visite (D-112, D-118) : sa
+  fiche y perd toute la hiérarchie, il n'y aurait donc aucune place.
+- **Décision** : le responsable et le groupe sont des propriétés du **siège** (`member`) dans un
+  workspace : `member.reports_to_member_id`, `member.group_id`, table `agent_group` (workspace,
+  nom, couleur parmi huit clés, chef, ordre). `reports_to` quitte l'en-tête `.md` ; il reste dans
+  la zone de pouvoir (humain par l'interface, chef par ses outils et `authorize()`). Les
+  `reports_to` des fiches sont repris une fois au démarrage. La charpente (§ 3) est corrigée en
+  conséquence à la réalisation.
+- **Groupe** : un membre rend compte au chef ; le chef porte le responsable du groupe. Un agent
+  est dans un seul groupe, ou aucun.
+- **Échanges** : `authorize()` refuse à un agent placé de joindre un agent hors de son chef, de
+  ses subordonnés et de son groupe, et d'écrire de lui-même à un humain s'il n'est pas juste sous
+  lui (la ligne directe reste ouverte). Un agent sans place reste libre.

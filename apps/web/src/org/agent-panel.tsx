@@ -160,39 +160,39 @@ function Rhythm({
   );
 }
 
-/** One agent: whom it answers to, its rhythm, what it may manage, and its history. */
+/** One agent, over the chart: its direct line, rhythm, reports, history. */
 export function AgentPanel({
   workspaceId,
   member,
   hierarchy,
   members,
   changes,
+  onClose,
 }: {
   workspaceId: string;
   member: SidebarMember;
   hierarchy: AgentHierarchy;
   members: readonly SidebarMember[];
   changes: readonly AgentChangeView[];
+  onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
   const [draft, setDraft] = useState(hierarchy);
   const save = useSaveHierarchy(member.agentId ?? "");
-  const others = members.filter((entry) => entry.id !== member.id);
   const humans = members.filter((entry) => entry.kind === "human");
   const submit = (event: FormEvent) => {
     event.preventDefault();
     save.mutate(draft);
   };
   return (
-    <aside className="flex w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-surface p-4">
-      <h2 className="text-lg font-semibold">{member.displayName}</h2>
+    <aside className="absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-80 flex-col gap-3 overflow-y-auto rounded-md border border-ink bg-surface p-4 shadow-soft">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">{member.displayName}</h2>
+        <Button variant="ghost" aria-label={t("org.close")} onClick={onClose}>
+          ✕
+        </Button>
+      </div>
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <MemberSelect
-          label={t("org.reportsTo")}
-          value={draft.reportsTo}
-          options={others}
-          onChange={(reportsTo) => setDraft({ ...draft, reportsTo })}
-        />
         <MemberSelect
           label={t("org.directLine")}
           value={draft.directLine}

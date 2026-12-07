@@ -23,7 +23,8 @@
     "dmAgentInvalid": "A direct message has no valid agent. Check the database.",
     "roomNotFound": "Room not found.",
     "agentNotFound": "Agent not found.",
-    "noProposal": "This proposal no longer exists."
+    "noProposal": "This proposal no longer exists.",
+    "groupMentionInvalid": "This group no longer exists in this workspace: remove the mention and pick one from the list."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

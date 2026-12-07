@@ -7,6 +7,7 @@ import { newId } from "../db/id.ts";
 import { channel, member, message, thread } from "../db/schema.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { reachOf } from "../org/org-store.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
 import { runOutcome } from "../runs/outcome.ts";
@@ -123,17 +124,19 @@ export async function messageAgentTool(
   const { db, workspaceId, agentMemberId } = where;
   const locale = workspaceLocale(db, workspaceId);
   const { to, text } = messageAgentInputFor(locale).parse(input);
-  const verdict = authorize({
-    actorMemberId: agentMemberId,
-    targetMemberId: agentMemberId,
-    action: "agent.message",
-  });
-  if (verdict !== "allow" || !where.peers) {
-    return fail(locale, "runs:model.refusedByRule");
-  }
+  if (!where.peers) return fail(locale, "runs:model.refusedByRule");
   const target = memberByHandle(db, workspaceId, to, "agent");
   if (target.id === agentMemberId) {
     return fail(locale, "runs:model.peers.self");
+  }
+  const verdict = authorize({
+    actorMemberId: agentMemberId,
+    targetMemberId: target.id,
+    action: "agent.message",
+    reach: reachOf(db, agentMemberId),
+  });
+  if (verdict !== "allow") {
+    return fail(locale, "runs:model.peers.outOfReach", { handle: to });
   }
   const threadId = pairThread(db, {
     workspaceId,

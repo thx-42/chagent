@@ -3,11 +3,11 @@ import {
   type AgentHierarchy,
   agentHierarchySchema,
 } from "@chagent/shared";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
-import { agent, handle, member, workspace } from "../db/schema.ts";
+import { handle, member, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   removeSchedules,
@@ -17,59 +17,24 @@ import { agentOf } from "./computer.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-/** Who a handle is in the workspace: a human, an agent (with its file), or nobody. */
-function whoIs(db: Database, workspaceId: string, name: string) {
-  return (
-    db
-      .select({ userId: member.userId, filePath: agent.filePath })
-      .from(handle)
-      .innerJoin(
-        member,
-        or(
-          eq(member.agentId, handle.agentId),
-          eq(member.userId, handle.userId),
-        ),
-      )
-      // A visitor has no chain here: its file speaks of its home.
-      .leftJoin(
-        agent,
-        and(eq(agent.id, member.agentId), eq(agent.workspaceId, workspaceId)),
-      )
-      .where(and(eq(handle.handle, name), eq(member.workspaceId, workspaceId)))
-      .get()
-  );
+/** The human a handle names in the workspace, if any. */
+function humanNamed(db: Database, workspaceId: string, name: string) {
+  return db
+    .select({ userId: member.userId })
+    .from(handle)
+    .innerJoin(member, eq(member.userId, handle.userId))
+    .where(and(eq(handle.handle, name), eq(member.workspaceId, workspaceId)))
+    .get();
 }
 
-const refuse = (
-  key: "hierarchyUnknown" | "hierarchyLoop" | "hierarchyNotHuman",
-  name: string,
-) =>
-  new AppError("INVALID_REQUEST", `api:errors.${key}`, {
+const refuse = (name: string) =>
+  new AppError("INVALID_REQUEST", "api:errors.hierarchyNotHuman", {
     params: { handle: name },
   });
 
-/** The chain above must exist and never lead back to the agent itself. */
-async function checkChain(
-  db: Database,
-  workspaceId: string,
-  self: string,
-  boss: string,
-) {
-  let next: string | undefined = boss;
-  for (let depth = 0; next && depth < 32; depth += 1) {
-    if (next === self) throw refuse("hierarchyLoop", boss);
-    const found = whoIs(db, workspaceId, next);
-    if (!found) throw refuse("hierarchyUnknown", next);
-    next = found.filePath
-      ? (await readAgentFile(found.filePath)).header.reportsTo
-      : undefined;
-  }
-}
-
 function view(file: AgentFile): AgentHierarchy {
-  const { reportsTo, directLine, heartbeat, manageReports } = file.header;
+  const { directLine, heartbeat, manageReports } = file.header;
   return {
-    reportsTo: reportsTo ?? null,
     directLine: directLine ?? null,
     heartbeat: heartbeat ?? null,
     manageReports: manageReports ?? null,
@@ -78,6 +43,7 @@ function view(file: AgentFile): AgentHierarchy {
 
 function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
   const {
+    // Its place now belongs to its seat (D-131).
     reportsTo: _r,
     directLine: _d,
     heartbeat: _h,
@@ -88,7 +54,6 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
     ...file,
     header: {
       ...rest,
-      ...(input.reportsTo && { reportsTo: input.reportsTo }),
       ...(input.directLine && { directLine: input.directLine }),
       ...(input.heartbeat && { heartbeat: input.heartbeat }),
       ...(input.manageReports && { manageReports: input.manageReports }),
@@ -132,19 +97,11 @@ export function hierarchyRoutes(db: Database) {
         const target = agentOf(db, context.var.userId, context.req.param("id"));
         const input = context.req.valid("json");
         const file = await readAgentFile(target.filePath);
-        if (input.reportsTo) {
-          await checkChain(
-            db,
-            target.workspaceId,
-            file.header.handle,
-            input.reportsTo,
-          );
-        }
         if (
           input.directLine &&
-          !whoIs(db, target.workspaceId, input.directLine)?.userId
+          !humanNamed(db, target.workspaceId, input.directLine)?.userId
         ) {
-          throw refuse("hierarchyNotHuman", input.directLine);
+          throw refuse(input.directLine);
         }
         const next = withHierarchy(file, input);
         await writeAgentFile(target.filePath, next);

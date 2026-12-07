@@ -1,74 +1,84 @@
-import type {
-  AgentChangeView,
-  AgentHierarchy,
-  SidebarMember,
-} from "@chagent/shared";
+import type { AgentChangeView, Org, SidebarMember } from "@chagent/shared";
 import { expect, test } from "vitest";
 import { type OrgNode, orgForest } from "./org-tree.ts";
 
 const member = (
   id: string,
-  kind: "human" | "agent",
-  handle: string,
+  kind: "human" | "agent" = "agent",
 ): SidebarMember => ({
   id,
   kind,
-  handle,
-  displayName: handle,
+  handle: id,
+  displayName: id,
   ...(kind === "agent" ? { agentId: `a-${id}` } : {}),
 });
-const none: AgentHierarchy = {
-  reportsTo: null,
-  directLine: null,
-  heartbeat: null,
-  manageReports: null,
-};
 
 const shape = (node: OrgNode): string => {
+  const { card } = node;
   const name =
-    node.card.kind === "member"
-      ? node.card.member.handle
-      : `+${node.card.change.handle}`;
+    card.kind === "member"
+      ? card.member.handle
+      : card.kind === "proposed"
+        ? `+${card.change.handle}`
+        : `[${card.group.name}:${[card.chief, ...card.crew]
+            .map((entry) => entry?.member.handle)
+            .join(",")}]`;
   const below = node.reports.map(shape).join(" ");
   return below ? `${name}(${below})` : name;
 };
 
-test("a chief under its human, reports under the chief, proposals with them", () => {
-  const members = [
-    member("t", "human", "teo"),
-    member("m", "agent", "minou"),
-    member("p", "agent", "pixel"),
-    member("x", "agent", "loner"),
-  ];
-  const hierarchies = new Map([
-    ["a-m", { ...none, reportsTo: "teo" }],
-    ["a-p", { ...none, reportsTo: "minou" }],
+const forest = (
+  members: SidebarMember[],
+  org: Org,
+  pending: AgentChangeView[] = [],
+) => orgForest({ members, org, hierarchies: new Map(), pending });
+
+test("groups hang as frames under their chief's boss; agents with no place stay apart", () => {
+  const members = ["teo", "minou", "archi", "veille", "pixel", "trad"].map(
+    (id) => member(id, id === "teo" ? "human" : "agent"),
+  );
+  const org: Org = {
+    groups: [
+      {
+        id: "g",
+        name: "Recherche",
+        color: "blue",
+        chiefMemberId: "archi",
+        position: 0,
+      },
+    ],
+    places: [
+      { memberId: "minou", reportsTo: "teo", groupId: null },
+      { memberId: "archi", reportsTo: "minou", groupId: "g" },
+      { memberId: "veille", reportsTo: "archi", groupId: "g" },
+      { memberId: "pixel", reportsTo: "veille", groupId: null },
+    ],
+  };
+  const proposal = {
+    id: "c",
+    handle: "neo",
+    chiefMemberId: "minou",
+  } as AgentChangeView;
+  const chart = forest(members, org, [proposal]);
+  expect(chart.roots.map(shape)).toEqual([
+    "teo(minou([Recherche:archi,veille](pixel) +neo))",
   ]);
-  const pending: AgentChangeView[] = [
-    {
-      id: "c1",
-      kind: "create",
-      status: "pending",
-      chiefMemberId: "m",
-      handle: "trad",
-      name: "Traducteur",
-      agentId: null,
-      createdAt: "",
-      decidedAt: null,
-    },
-  ];
-  const forest = orgForest(members, hierarchies, pending);
-  expect(forest.humans.map(shape)).toEqual(["teo(minou(pixel +trad))"]);
-  expect(forest.alone.map(shape)).toEqual(["loner"]);
+  expect(chart.loose.map((card) => card.member.handle)).toEqual(["trad"]);
 });
 
-test("a loop in the chain does not hang and still places everyone", () => {
-  const members = [member("a", "agent", "ana"), member("b", "agent", "bob")];
-  const hierarchies = new Map([
-    ["a-a", { ...none, reportsTo: "bob" }],
-    ["a-b", { ...none, reportsTo: "ana" }],
-  ]);
-  expect(orgForest(members, hierarchies, []).alone.map(shape)).toEqual([
-    "ana(bob)",
-  ]);
+test("without groups the chart is the plain tree, and a loop still shows", () => {
+  const members = ["teo", "a", "b", "c", "d"].map((id) =>
+    member(id, id === "teo" ? "human" : "agent"),
+  );
+  const chart = forest(members, {
+    groups: [],
+    places: [
+      { memberId: "a", reportsTo: "teo", groupId: null },
+      { memberId: "b", reportsTo: "teo", groupId: null },
+      { memberId: "c", reportsTo: "d", groupId: null },
+      { memberId: "d", reportsTo: "c", groupId: null },
+    ],
+  });
+  expect(chart.roots.map(shape)).toEqual(["teo(a b)", "c(d)"]);
+  expect(chart.loose).toEqual([]);
 });

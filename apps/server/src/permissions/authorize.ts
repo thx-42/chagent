@@ -65,6 +65,11 @@ export type PermissionRequest = {
    * another agent: what only a human's word may start (D-086).
    */
   humanAsked?: boolean | undefined;
+  /**
+   * For `agent.message`: whom the agent may reach by the org chart, or null
+   * when it has no place there and is free (D-131).
+   */
+  reach?: readonly string[] | null | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -87,7 +92,6 @@ const harmless: readonly string[] = [
   "library.read",
   "artifact.read",
   "message.post",
-  "agent.message",
   // Names, uses and sites of the logins, never a value (D-096).
   "secret.list",
 ] satisfies AgentAction[];
@@ -171,6 +175,12 @@ function managerVerdict(request: PermissionRequest): Verdict {
  */
 export function authorize(request: PermissionRequest): Verdict {
   if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
+  // Exchanges follow the org chart: its chief, its reports, its group (D-131).
+  if (request.action === "agent.message") {
+    const { reach, targetMemberId, actorMemberId } = request;
+    if (targetMemberId === actorMemberId) return "deny";
+    return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
+  }
   if (request.actorMemberId !== request.targetMemberId) return "deny";
   // Only the agent's own message, on a human's word (D-086).
   if (request.action === "workflow.move") {

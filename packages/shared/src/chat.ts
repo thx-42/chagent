@@ -32,6 +32,8 @@ export const mentionsSchema = z.strictObject({
   artifacts: z.array(z.string().min(1)).max(10).default([]),
   /** Skills the agent must apply for this turn. */
   skills: z.array(z.string().min(1).max(64)).max(5).default([]),
+  /** Groups of agents: each group's chief is woken (D-131). */
+  groups: z.array(z.string().min(1)).max(5).optional(),
 });
 
 /** While the agent works: steer it now, or wait for its run to end. */

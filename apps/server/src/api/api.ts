@@ -39,6 +39,7 @@ import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
+import { orgRoutes } from "./org.ts";
 import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
 import { providerRoutes } from "./providers.ts";
@@ -111,6 +112,7 @@ export function apiRoutes(deps: ApiDeps & { unlocks: Unlocks }) {
     .route("/", workflowRoutes(db, deps.workflows))
     .route("/", agentTalkRoutes(db))
     .route("/", hierarchyRoutes(db))
+    .route("/", orgRoutes(db))
     .route("/", agendaRoutes(db))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))

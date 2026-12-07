@@ -1,9 +1,9 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useArtifacts } from "../artifacts/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { useOrg } from "../org/org-queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
@@ -26,7 +26,8 @@ import { usePinnedScroll } from "./pinned-scroll.ts";
 import { useReplying } from "./reply.tsx";
 import { ThreadContexts } from "./thread-contexts.tsx";
 import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
-import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
+import { useUploadFile } from "./uploads.ts";
+import { useSuggestSource } from "./use-suggest-source.ts";
 import { useThread } from "./use-thread.ts";
 
 function failureText(failure: unknown): string {
@@ -191,9 +192,10 @@ function ThreadBody({
 }
 
 export function Conversation(props: ComponentProps<typeof ConversationBody>) {
+  const groups = useOrg(props.workspaceId).data?.groups;
   return (
     <MentionsProvider
-      value={{ members: props.members, workspaceId: props.workspaceId }}
+      value={{ members: props.members, workspaceId: props.workspaceId, groups }}
     >
       <ConversationBody {...props} />
     </MentionsProvider>
@@ -238,8 +240,7 @@ function ConversationBody({
   const thread = useThread(workspaceId, threadId);
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
-  const files = useWorkspaceFiles(workspaceId).data;
-  const artifacts = useArtifacts(workspaceId).data?.artifacts;
+  const { files, source } = useSuggestSource(workspaceId, present);
   const state = thread.state;
   const opening = useOpening(workspaceId, threadId);
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
@@ -298,12 +299,7 @@ function ConversationBody({
           runAction={runAction}
           skippable={skippable}
           onAttach={skippable && !temporary ? upload : undefined}
-          suggest={{
-            workspaceId,
-            members: present,
-            files: files ?? [],
-            artifacts: artifacts ?? [],
-          }}
+          suggest={source}
           threadId={threadId}
           replying={replying}
           {...(skippable ? opening : noOpening)}

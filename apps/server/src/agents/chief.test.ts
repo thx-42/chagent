@@ -3,7 +3,8 @@ import { agentChangesSchema, dmResponseSchema } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { agent } from "../db/schema.ts";
+import { agent, member } from "../db/schema.ts";
+import { bossOf } from "../org/org-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
@@ -51,6 +52,14 @@ async function chiefMoka(steps: ScriptedStep[]) {
   return { ws, script, say, changes, answer };
 }
 
+const seatOf = (handle: string) =>
+  server.db
+    .select({ id: member.id })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(agent.handle, handle))
+    .get()?.id ?? "";
+
 const fileOf = async (handle: string) => {
   const row = server.db
     .select()
@@ -81,10 +90,10 @@ test("a report created by its chief waits for a human, then can be changed and u
   expect((await fileOf("trad")).row).toBeUndefined();
   expect((await answer(pending?.id ?? "", "accept")).status).toBe(204);
   const created = await fileOf("trad");
-  expect(created.file?.header).toMatchObject({
-    reportsTo: "moka",
-    name: "Traducteur",
-  });
+  expect(created.file?.header).toMatchObject({ name: "Traducteur" });
+  // It answers to its chief in the org chart, not in its file (D-131).
+  expect(created.file?.header.reportsTo).toBeUndefined();
+  expect(bossOf(server.db, seatOf("trad"))).toBe(seatOf("moka"));
   expect(created.file?.header.computer).toBeUndefined();
 
   await say("Qu'il traduise en anglais.");

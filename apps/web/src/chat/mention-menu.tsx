@@ -1,9 +1,15 @@
-import type { ArtifactSummary, SidebarMember, Upload } from "@chagent/shared";
+import type {
+  ArtifactSummary,
+  OrgGroup,
+  SidebarMember,
+  Upload,
+} from "@chagent/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { useSkillList } from "../library/skill-queries.ts";
+import "../org/org-tree.css";
 import {
   applyToken,
   commands,
@@ -17,6 +23,8 @@ export type SuggestSource = {
   workspaceId: string;
   members: readonly SidebarMember[];
   files: readonly Upload[];
+  /** Groups of agents, offered before the members. */
+  groups?: readonly OrgGroup[] | undefined;
   artifacts: readonly ArtifactSummary[];
 };
 
@@ -27,6 +35,8 @@ type Item = {
   pick?: Pick;
   /** The member named, shown with their face. */
   member?: SidebarMember;
+  /** The group named, shown with its colour. */
+  group?: OrgGroup;
 };
 
 const limit = 8;
@@ -34,6 +44,44 @@ const limit = 8;
 function matches(query: string, ...fields: (string | undefined)[]) {
   const wanted = query.toLowerCase();
   return fields.some((field) => field?.toLowerCase().includes(wanted));
+}
+
+/** Groups that have a chief: @Name reaches it (D-131). */
+function groupItems(query: string, source: SuggestSource): Item[] {
+  return (source.groups ?? [])
+    .filter((g) => g.chiefMemberId !== null && matches(query, g.name))
+    .map((group) => {
+      const token = `@${group.name}`;
+      const chief = source.members.find((m) => m.id === group.chiefMemberId);
+      return {
+        key: `group-${group.id}`,
+        token,
+        hint: i18n.t("chat:mention.groupHint", {
+          chief: chief?.displayName ?? "",
+        }),
+        group,
+        pick: { kind: "group", id: group.id, token },
+      };
+    });
+}
+
+function memberItems(query: string, source: SuggestSource): Item[] {
+  return source.members
+    .filter((m) => matches(query, m.handle, m.displayName))
+    .map((m) => {
+      const token = `@${m.handle}`;
+      const hint =
+        m.kind === "agent"
+          ? i18n.t("chat:mention.agentHint", { name: m.displayName })
+          : m.displayName;
+      return {
+        key: m.id,
+        token,
+        hint,
+        member: m,
+        pick: { kind: "member", id: m.id, token },
+      };
+    });
 }
 
 function itemsFor(
@@ -52,22 +100,7 @@ function itemsFor(
       }));
   }
   if (trigger.char === "@") {
-    return source.members
-      .filter((m) => matches(query, m.handle, m.displayName))
-      .map((m) => {
-        const token = `@${m.handle}`;
-        const hint =
-          m.kind === "agent"
-            ? i18n.t("chat:mention.agentHint", { name: m.displayName })
-            : m.displayName;
-        return {
-          key: m.id,
-          token,
-          hint,
-          member: m,
-          pick: { kind: "member", id: m.id, token },
-        };
-      });
+    return [...groupItems(query, source), ...memberItems(query, source)];
   }
   if (trigger.char === "#") return namedThings(query, source);
   return skills
@@ -191,6 +224,12 @@ function MentionList({
           }}
         >
           {item.member ? <MemberAvatar member={item.member} size={24} /> : null}
+          {item.group ? (
+            <span
+              aria-hidden
+              className={`org-${item.group.color} org-dot h-3 w-3 flex-none rounded-full`}
+            />
+          ) : null}
           <span className="font-mono text-sm text-ink">{item.token}</span>
           <span className="truncate text-xs text-muted">{item.hint}</span>
         </div>

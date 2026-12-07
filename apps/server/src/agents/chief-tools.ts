@@ -10,6 +10,7 @@ import type { Database } from "../db/database.ts";
 import { agent, handle, member } from "../db/schema.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { chainAbove } from "../org/org-store.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
@@ -89,19 +90,6 @@ async function named(db: Database, workspaceId: string, value: string) {
   return { id: row.id, agentId: row.agentId, file };
 }
 
-/** Whom an agent answers to, from its own chief upward. */
-async function chainAbove(db: Database, workspaceId: string, file: AgentFile) {
-  const chain: string[] = [];
-  let next = file.header.reportsTo;
-  while (next && chain.length < 20) {
-    const above = await named(db, workspaceId, next);
-    if (!above || chain.includes(above.id)) break;
-    chain.push(above.id);
-    next = above.file?.header.reportsTo;
-  }
-  return chain;
-}
-
 const say = (locale: Locale, key: TextKey, params = {}, failed = false) => ({
   text: translate(locale, key, params),
   failed,
@@ -176,7 +164,6 @@ export async function createAgentTool(where: Where, raw: unknown) {
       name: input.name,
       description: input.description,
       appearance: reportAppearance(input.handle),
-      ...(chief && { reportsTo: chief.header.handle }),
     },
     body: input.body,
   };
@@ -192,7 +179,7 @@ export async function createAgentTool(where: Where, raw: unknown) {
 async function report(where: Where, value: string) {
   const found = await named(where.db, where.workspaceId, value);
   if (!found?.file || !found.agentId) return undefined;
-  const chain = await chainAbove(where.db, where.workspaceId, found.file);
+  const chain = chainAbove(where.db, found.id);
   return { ...found, file: found.file, agentId: found.agentId, chain };
 }
 

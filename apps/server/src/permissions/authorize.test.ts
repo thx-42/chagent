@@ -145,3 +145,17 @@ test("an agent moves a workflow's output only on a human's word (D-086)", () => 
   expect(authorize(move)).toBe("deny");
   expect(authorize({ ...move, humanAsked: false })).toBe("deny");
 });
+
+test("lets an agent write to those the org chart puts in its reach (D-131)", () => {
+  const to = (target: string, reach: string[] | null) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: target,
+      action: "agent.message",
+      reach,
+    });
+  expect(to("chief", ["chief", "mate"])).toBe("allow");
+  expect(to("stranger", ["chief", "mate"])).toBe("deny");
+  expect(to("stranger", null)).toBe("allow");
+  expect(to("a", null)).toBe("deny");
+});

@@ -15,6 +15,7 @@
   "mention": {
     "suggestions": "Suggestions",
     "agentHint": "{{name}} · agent",
+    "groupHint": "group · reaches its chief, {{chief}}",
     "artifactApp": "App",
     "artifactDesign": "Design"
   },

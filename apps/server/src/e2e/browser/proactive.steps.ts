@@ -145,31 +145,33 @@ export async function launchesTheWorkflow(world: World): Promise<void> {
   await shot(page, "52-workflow-run");
 }
 
-/** Tranche 5, 7 and 4: the org chart, then Minou's heartbeat set from its card. */
+/** Tranche 5, 11, 7 and 4: the org chart and its groups, then Pixel's heartbeat. */
 export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Organigramme", exact: true }).click();
-  // Dragged onto oneself, then back out: the chart's lines follow.
-  const card = page.getByRole("button", { name: "Pixel Agent", exact: true });
-  const alone = page.getByRole("region", { name: "Sans responsable" });
-  await card.dragTo(page.locator(".org-tree > li > div").first());
-  await alone.getByRole("button", { name: /^Pixel/ }).waitFor({
-    state: "detached",
-  });
-  await shot(page, "52-org-drag");
-  // The zone's corner: its middle may hold another agent's card.
-  await card.dragTo(alone, { targetPosition: { x: 20, y: 20 } });
-  await alone
-    .locator(".org-tree > li > button")
-    .filter({ hasText: "Pixel" })
-    .waitFor();
-  // The chart's card, not the member list's button.
-  await page.getByRole("button", { name: "Pixel Agent", exact: true }).click();
+  const chart = page.locator(".org-canvas");
+  const pixel = chart.getByRole("button", { name: /^Pixel/ }).first();
+  const loose = page.getByRole("region", { name: "Sans place" });
+  // Out of the hierarchy first: the tray's corner, its middle may hold a card.
+  await pixel.dragTo(loose, { targetPosition: { x: 20, y: 20 } });
+  await loose.getByRole("button", { name: /^Pixel/ }).waitFor();
+  // A group, named in its settings beside the frame.
+  await button(page, "+ Groupe").click();
+  await page.getByLabel("Nom", { exact: true }).fill("Recherche");
+  await page.getByLabel("Nom", { exact: true }).press("Enter");
+  const frame = chart.getByRole("button", { name: "Recherche", exact: true });
+  await frame.waitFor();
+  await shot(page, "52-org-group");
+  await button(page, "Fermer").first().click();
+  // Dropped into the empty frame, Pixel becomes its chief.
+  await loose.getByRole("button", { name: /^Pixel/ }).dragTo(frame);
+  await frame.getByRole("button", { name: /^Pixel/ }).waitFor();
+  await shot(page, "53-org-chart");
+  await frame.getByRole("button", { name: /^Pixel/ }).click();
   await page.getByLabel(/Heartbeat/).check();
   await button(page, "Enregistrer").click();
   await button(page, "Enregistré").waitFor();
-  await shot(page, "53-org-chart");
   await page.getByRole("link", { name: "Entre agents", exact: true }).click();
   await sees(page, /Aucun échange entre agents/);
   await page.getByRole("link", { name: "Agenda", exact: true }).click();
