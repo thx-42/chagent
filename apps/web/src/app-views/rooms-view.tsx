@@ -1,12 +1,12 @@
 import type { Sidebar, Workspace } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { AddWorkspace } from "./add-workspace.tsx";
 import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
-const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const selectClass = "input min-h-[var(--touch)] text-md font-semibold";
 
 export function RoomsView({
   workspaces,
@@ -19,12 +19,18 @@ export function RoomsView({
 }) {
   const navigate = useNavigate();
   const { t } = useTranslation("rooms");
+  const color = workspaces.find(
+    (workspace) => workspace.id === workspaceId,
+  )?.color;
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4">
-      <div className="flex items-end gap-2">
+    <div className="flex flex-1 flex-col">
+      <div
+        className="ws-tint flex items-end gap-2 border-b border-line px-4 py-4"
+        style={color === undefined ? {} : ({ "--ws": color } as CSSProperties)}
+      >
         <label
           htmlFor="workspace-picker"
-          className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-semibold"
+          className="eyebrow flex min-w-0 flex-1 flex-col gap-1"
         >
           {t("workspacePicker.label")}
           <select
@@ -45,12 +51,17 @@ export function RoomsView({
             ))}
           </select>
         </label>
-        <AddWorkspace className="grid size-[var(--touch)] flex-none place-items-center rounded-md border border-dashed border-muted text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" />
+        <AddWorkspace className="icon-btn !size-[var(--touch)] flex-none text-accent" />
       </div>
-      <nav aria-label={t("navLabel")}>
+      <nav aria-label={t("navLabel")} className="px-3 pt-4">
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
-      <MembersList members={sidebar?.members ?? []} workspaceId={workspaceId} />
+      <div className="px-3 pb-4">
+        <MembersList
+          members={sidebar?.members ?? []}
+          workspaceId={workspaceId}
+        />
+      </div>
     </div>
   );
 }

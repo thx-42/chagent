@@ -54,7 +54,7 @@ function SettingsNav({ current }: { current: SettingsSection }) {
                 replace
                 aria-current={entry.id === page ? "page" : undefined}
                 className={cn(
-                  "nav-item whitespace-nowrap",
+                  "nav-item whitespace-nowrap max-md:min-h-[var(--touch)]",
                   entry.id === page && "on",
                 )}
               >
@@ -94,7 +94,7 @@ export function SettingsScreen() {
           onClick={close}
           aria-label={t("screen.closeLabel")}
           title={t("screen.closeTitle")}
-          className="icon-btn absolute right-6 top-5 z-10 w-auto gap-2 px-2"
+          className="icon-btn absolute right-6 top-5 z-10 w-auto gap-2 px-2 max-md:min-h-[var(--touch)] max-md:min-w-[var(--touch)]"
         >
           <svg
             viewBox="0 0 24 24"
