@@ -58,12 +58,15 @@
     "computers": "Computers",
     "mcp": "Tools (MCP)",
     "sensors": "Sensors",
+    "resources": "Projects and resources",
+    "machines": "Server and machines",
     "messages": "Messages",
     "preferences": "Preferences"
   },
   "groups": {
     "account": "My account",
     "workspace": "Workspace",
+    "instance": "Instance",
     "workspaceNamed": "{{name}} workspace"
   },
   "screen": {
@@ -290,5 +293,41 @@
     "deliveryLabel": "While an agent works, it reads your new messages",
     "now": "At its next step",
     "later": "When its task is done"
+  },
+  "resources": {
+    "projects": "Projects",
+    "empty": "No projects in this workspace.",
+    "gb": "{{value}} GB",
+    "cores_one": "{{count}} core",
+    "cores_other": "{{count}} cores",
+    "custom": "Custom",
+    "tiles": {
+      "projects": "Projects on",
+      "cpus": "Processors",
+      "memory": "Memory",
+      "disk": "Disk"
+    },
+    "columns": {
+      "project": "Project",
+      "machine": "Machine",
+      "size": "Size",
+      "state": "State",
+      "resources": "Resources"
+    }
+  },
+  "machines": {
+    "list": "Machines",
+    "add": "Add a machine",
+    "soon": "Soon",
+    "forbidden": "Only an administrator sees the machines.",
+    "noMeasure": "No measure yet: the machine has not answered.",
+    "kind": { "local": "This server", "ssh": "SSH" },
+    "state": { "online": "Online", "offline": "Offline" },
+    "system": "{{os}} {{arch}} · {{cpus}} cores · Docker {{docker}}",
+    "reserved": "Reserved to chagent · {{memory}}",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "disk": "Disk",
+    "usedOf": "{{used}} / {{total}}"
   }
 }

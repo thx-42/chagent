@@ -6,8 +6,11 @@ import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { ComputersPage } from "./computers-page.tsx";
+import { MachinesPage } from "./machines-page.tsx";
+import { useMachineList } from "./machines-queries.ts";
 import { McpPage } from "./mcp/mcp-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
+import { ResourcesPage } from "./resources-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
 import { SensorsPage } from "./sensors-page.tsx";
 import {
@@ -16,12 +19,15 @@ import {
   settingsSections,
 } from "./settings-sections.ts";
 
-const groups = [...new Set(settingsSections.map((entry) => entry.group))];
+const allGroups = [...new Set(settingsSections.map((entry) => entry.group))];
 
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
   const workspace = useMe().data?.workspaces[0];
   const page = menuSection(current);
+  // The instance group is for administrators: hidden when the server refuses.
+  const isAdmin = useMachineList().data !== null;
+  const groups = allGroups.filter((group) => group !== "instance" || isAdmin);
   return (
     <nav
       aria-label={t("screen.navLabel")}
@@ -118,6 +124,10 @@ export function SettingsScreen() {
             <McpPage />
           ) : section === "sensors" ? (
             <SensorsPage />
+          ) : section === "resources" ? (
+            <ResourcesPage />
+          ) : section === "machines" ? (
+            <MachinesPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

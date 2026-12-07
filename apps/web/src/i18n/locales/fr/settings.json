@@ -58,12 +58,15 @@
     "computers": "Ordinateurs",
     "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
+    "resources": "Projets et ressources",
+    "machines": "Serveur et machines",
     "messages": "Messages",
     "preferences": "Préférences"
   },
   "groups": {
     "account": "Mon compte",
     "workspace": "Workspace",
+    "instance": "Instance",
     "workspaceNamed": "Workspace {{name}}"
   },
   "screen": {
@@ -291,5 +294,41 @@
     "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
     "now": "À sa prochaine étape",
     "later": "À la fin de sa tâche"
+  },
+  "resources": {
+    "projects": "Projets",
+    "empty": "Aucun projet dans ce workspace.",
+    "gb": "{{value}} Go",
+    "cores_one": "{{count}} cœur",
+    "cores_other": "{{count}} cœurs",
+    "custom": "Sur mesure",
+    "tiles": {
+      "projects": "Projets allumés",
+      "cpus": "Processeurs",
+      "memory": "Mémoire",
+      "disk": "Disque"
+    },
+    "columns": {
+      "project": "Projet",
+      "machine": "Machine",
+      "size": "Taille",
+      "state": "État",
+      "resources": "Ressources"
+    }
+  },
+  "machines": {
+    "list": "Machines",
+    "add": "Ajouter une machine",
+    "soon": "Bientôt",
+    "forbidden": "Seul un administrateur voit les machines.",
+    "noMeasure": "Pas encore de mesure : la machine n’a pas répondu.",
+    "kind": { "local": "Ce serveur", "ssh": "SSH" },
+    "state": { "online": "En ligne", "offline": "Hors ligne" },
+    "system": "{{os}} {{arch}} · {{cpus}} cœurs · Docker {{docker}}",
+    "reserved": "Réservé à chagent · {{memory}}",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "usedOf": "{{used}} / {{total}}"
   }
 }

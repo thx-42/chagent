@@ -1,6 +1,7 @@
 import type { AgentSummary, Dm, Sidebar } from "@chagent/shared";
 import { agentAppearanceSchema } from "@chagent/shared";
 import { describe, expect, it } from "vitest";
+import { settingsSections } from "../settings/settings-sections.ts";
 import {
   type SearchEntry,
   type SearchLabels,
@@ -126,6 +127,7 @@ const labels: SearchLabels = {
   memory: "Mémoire",
   skills: "Skills",
   settingsSections: {
+    ...Object.fromEntries(settingsSections.map(({ id }) => [id, id])),
     profile: "Profil",
     security: "Sécurité",
     appearance: "Apparence",
@@ -133,11 +135,8 @@ const labels: SearchLabels = {
     messages: "Messages",
     chat: "Discussion",
     preferences: "Préférences",
-    providers: "Fournisseurs",
-    computers: "Ordinateurs",
     mcp: "MCP",
-    sensors: "Capteurs",
-  },
+  } as SearchLabels["settingsSections"],
   agentTabs: {
     profile: "Profil",
     model: "Modèle",

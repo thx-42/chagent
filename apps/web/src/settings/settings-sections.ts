@@ -9,6 +9,8 @@ export const settingsSections = [
   { id: "computers", group: "workspace" },
   { id: "mcp", group: "workspace" },
   { id: "sensors", group: "workspace" },
+  { id: "resources", group: "workspace" },
+  { id: "machines", group: "instance" },
 ] as const;
 
 /** Reached from a page rather than the menu: the cat from the profile, and the parts of
@@ -54,17 +56,27 @@ export const meSearchSchema = z.object({
     .catch(undefined),
 });
 
+export type SettingsPage =
+  | "account"
+  | "chat"
+  | "providers"
+  | "computers"
+  | "mcp"
+  | "sensors"
+  | "resources"
+  | "machines";
+
 /** Which page a section lives on: account, cat, providers, MCP… */
-export function settingsPage(
-  search: unknown,
-): "account" | "chat" | "providers" | "computers" | "mcp" | "sensors" {
+export function settingsPage(search: unknown): SettingsPage {
   const section = meSearchSchema.parse(search ?? {}).section ?? "profile";
   if (
     section === "chat" ||
     section === "providers" ||
     section === "computers" ||
     section === "mcp" ||
-    section === "sensors"
+    section === "sensors" ||
+    section === "resources" ||
+    section === "machines"
   ) {
     return section;
   }
