@@ -1,7 +1,7 @@
 import type { Profile } from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AppearanceSection } from "./appearance-section.tsx";
@@ -11,23 +11,67 @@ import { NotificationsSection } from "./notifications-section.tsx";
 import { useProfileDraft } from "./profile-form.tsx";
 import { ProfileSection } from "./profile-section.tsx";
 import { SecuritySection } from "./security-section.tsx";
-import { type SettingsSection, settingsPage } from "./settings-sections.ts";
+import {
+  menuSection,
+  type SettingsSection,
+  settingsPage,
+} from "./settings-sections.ts";
 
-function Section(props: {
-  id: SettingsSection;
-  current: SettingsSection;
-  children: ReactNode;
-}) {
+/** One part of a page; the anchor of the older links (#appearance, #notifications…). */
+function Section(props: { id: SettingsSection; children: ReactNode }) {
   return (
-    <div
-      id={props.id}
-      className={cn(
-        "scroll-mt-4 rounded-sm",
-        props.current === props.id && "ring-2 ring-accent",
-      )}
-    >
+    <div id={props.id} className="scroll-mt-4">
       {props.children}
     </div>
+  );
+}
+
+/** What a page of the account shows: the profile, the security, or the preferences. */
+function PageSections({
+  page,
+  draft,
+}: {
+  page: SettingsSection;
+  draft: ReturnType<typeof useProfileDraft>;
+}) {
+  const { t } = useTranslation("settings");
+  if (page === "security") {
+    return (
+      <Section id="security">
+        <SecuritySection />
+      </Section>
+    );
+  }
+  if (page === "preferences") {
+    return (
+      <>
+        <Section id="appearance">
+          <AppearanceSection />
+        </Section>
+        <Section id="notifications">
+          <NotificationsSection />
+        </Section>
+        <Section id="messages">
+          <MessagesSection />
+        </Section>
+      </>
+    );
+  }
+  return (
+    <>
+      <NextStepsCard />
+      <Section id="profile">
+        <ProfileSection draft={draft} />
+      </Section>
+      <Link
+        to="/settings"
+        search={{ section: "chat" }}
+        replace
+        className="btn self-start"
+      >
+        {t("account.chatLink")}
+      </Link>
+    </>
   );
 }
 
@@ -39,31 +83,10 @@ function Account({
   section: SettingsSection;
 }) {
   const draft = useProfileDraft(profile);
-  const { t } = useTranslation("settings");
   return (
     <div className="flex flex-1 flex-col">
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="lg:col-span-2">
-          <NextStepsCard />
-        </div>
-        <h2 className="text-xl font-semibold lg:col-span-2">
-          {t("account.title")}
-        </h2>
-        <Section id="profile" current={section}>
-          <ProfileSection draft={draft} />
-        </Section>
-        <Section id="security" current={section}>
-          <SecuritySection />
-        </Section>
-        <Section id="appearance" current={section}>
-          <AppearanceSection />
-        </Section>
-        <Section id="notifications" current={section}>
-          <NotificationsSection />
-        </Section>
-        <Section id="messages" current={section}>
-          <MessagesSection />
-        </Section>
+      <div className="flex flex-col gap-7">
+        <PageSections page={menuSection(section)} draft={draft} />
       </div>
       <UnsavedBar
         dirty={draft.dirty}
@@ -88,6 +111,6 @@ export function AccountPage({ section }: { section: SettingsSection }) {
     document.getElementById(section)?.scrollIntoView({ block: "start" });
   }, [section]);
   if (profile === undefined)
-    return <p className="text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
   return <Account key={profile.id} profile={profile} section={section} />;
 }

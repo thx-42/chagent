@@ -132,6 +132,7 @@ const labels: SearchLabels = {
     notifications: "Notifications",
     messages: "Messages",
     chat: "Discussion",
+    preferences: "Préférences",
     providers: "Fournisseurs",
     computers: "Ordinateurs",
     mcp: "MCP",

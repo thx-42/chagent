@@ -17,7 +17,7 @@
     "refused": "Les notifications n’ont pas été autorisées."
   },
   "account": {
-    "title": "Mon compte"
+    "chatLink": "Mon chat"
   },
   "profile": {
     "title": "Profil",
@@ -57,13 +57,15 @@
     "chat": "Mon chat",
     "providers": "Fournisseurs",
     "computers": "Ordinateurs",
-    "mcp": "MCP",
+    "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
-    "messages": "Messages"
+    "messages": "Messages",
+    "preferences": "Préférences"
   },
   "groups": {
     "account": "Mon compte",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "workspaceNamed": "Workspace {{name}}"
   },
   "screen": {
     "navLabel": "Paramètres",

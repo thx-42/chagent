@@ -1,24 +1,42 @@
 import { z } from "zod";
 
-/** The settings' sections, grouped and ordered as in the mockup (vision.html). */
+/** The settings' pages in the menu, grouped as in the v1.1 mockup (D-143). */
 export const settingsSections = [
   { id: "profile", group: "account" },
   { id: "security", group: "account" },
-  { id: "appearance", group: "account" },
-  { id: "notifications", group: "account" },
-  { id: "messages", group: "account" },
-  { id: "chat", group: "account" },
+  { id: "preferences", group: "account" },
   { id: "providers", group: "workspace" },
   { id: "computers", group: "workspace" },
   { id: "mcp", group: "workspace" },
   { id: "sensors", group: "workspace" },
 ] as const;
 
-export type SettingsSection = (typeof settingsSections)[number]["id"];
+/** Reached from a page rather than the menu: the cat from the profile, and the parts of
+ *  the preferences, which older links still name. */
+const innerSections = [
+  "chat",
+  "appearance",
+  "notifications",
+  "messages",
+] as const;
 
-export const settingsSectionSchema = z.enum(
-  settingsSections.map((entry) => entry.id),
-);
+export type SettingsSection =
+  | (typeof settingsSections)[number]["id"]
+  | (typeof innerSections)[number];
+
+export const settingsSectionSchema = z.enum([
+  ...settingsSections.map((entry) => entry.id),
+  ...innerSections,
+]);
+
+/** The page of the menu a section belongs to. */
+export function menuSection(section: SettingsSection): SettingsSection {
+  if (section === "chat") return "profile";
+  if (section === "appearance" || section === "notifications") {
+    return "preferences";
+  }
+  return section === "messages" ? "preferences" : section;
+}
 
 /** The page's search: which section to show. */
 export const meSearchSchema = z.object({
