@@ -2,9 +2,10 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Hono } from "hono";
 import pino from "pino";
 import { createApp } from "../app.ts";
-import { createAuth } from "../auth/auth.ts";
+import { type Auth, createAuth } from "../auth/auth.ts";
 import { createSetup } from "../auth/setup.ts";
 import { issueToken } from "../auth/setup-token.ts";
 import {
@@ -14,6 +15,7 @@ import {
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { SpawnerLink } from "../computers/link.ts";
+import type { Database } from "../db/database.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
@@ -83,6 +85,8 @@ type AppOptions = {
   mcpComputers?: McpAccessDeps["computers"];
   /** Answers Google's token endpoint. */
   googleFetch?: typeof fetch;
+  /** Routes outside the session check, such as a WebSocket. */
+  mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };
 
 /** A real server on a temporary database, with the first account signed in. */
@@ -95,10 +99,10 @@ export async function createSignedInApp({
   codexCommand,
   mcpComputers,
   googleFetch,
+  mount,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
-  const vapid = await loadVapid(dataDir, testOrigin);
   const { db } = database;
   const setup = createSetup(db);
   const auth = createAuth({
@@ -124,6 +128,7 @@ export async function createSignedInApp({
   });
   const app = createApp({
     auth,
+    ...(mount && { mount: (target) => mount(target, { auth, db }) }),
     setup,
     trustProxy: { kind: "x-forwarded-for", hops: 1 },
     api: {
@@ -138,7 +143,7 @@ export async function createSignedInApp({
       spawner,
       claude,
       codex,
-      vapid,
+      vapid: await loadVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,

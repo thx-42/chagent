@@ -9,6 +9,7 @@ import { createScreenRelay } from "./screen-relay.ts";
 import { mountScreen } from "./screen-route.ts";
 import { createComputers } from "./service.ts";
 import { mountSpawner } from "./spawner-route.ts";
+import { mountTerminal } from "./terminal-route.ts";
 
 const sweepEveryMs = 15_000;
 
@@ -47,6 +48,13 @@ export async function startComputers(input: {
         link,
         relay,
         computers,
+        logger: input.logger,
+      });
+      mountTerminal(app, sockets.upgradeWebSocket, {
+        auth: input.auth,
+        db: input.db,
+        link,
+        processes,
         logger: input.logger,
       });
       inject = sockets.injectWebSocket;

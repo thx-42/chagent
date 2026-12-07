@@ -27,6 +27,8 @@ const ownColours = new Set([
   "avatar/cat-accessories.ts",
   // Monaco draws outside our CSS: its theme is the one place that writes colours by hand.
   "projects/ide/monaco-theme.ts",
+  // xterm draws on a canvas too: its theme is written by hand, like Monaco's.
+  "projects/ide/terminal-theme.ts",
 ]);
 
 const read = (file: string) => readFileSync(join(root, file), "utf8");

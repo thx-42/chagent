@@ -101,6 +101,17 @@
     "stopped": "The project is off.",
     "conflict": "Conflict with another change",
     "saveFailed": "Could not save: {{reason}}",
+    "terminal": {
+      "title": "Terminal",
+      "problems": "Problems",
+      "ports": "Ports",
+      "new": "New terminal",
+      "name": "Terminal {{n}}",
+      "close": "Close terminal {{n}}",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "reconnect": "Session ended: reopen"
+    },
     "search": {
       "placeholder": "Search",
       "case": "Match case",

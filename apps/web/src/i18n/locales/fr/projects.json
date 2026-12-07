@@ -101,6 +101,17 @@
     "stopped": "Le projet est éteint.",
     "conflict": "Conflit avec une autre modification",
     "saveFailed": "Enregistrement impossible : {{reason}}",
+    "terminal": {
+      "title": "Terminal",
+      "problems": "Problèmes",
+      "ports": "Ports",
+      "new": "Nouveau terminal",
+      "name": "Terminal {{n}}",
+      "close": "Fermer le terminal {{n}}",
+      "collapse": "Replier",
+      "expand": "Déplier",
+      "reconnect": "Session terminée : rouvrir"
+    },
     "search": {
       "placeholder": "Rechercher",
       "case": "Respecter la casse",

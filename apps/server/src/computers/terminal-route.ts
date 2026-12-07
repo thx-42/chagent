@@ -1,0 +1,147 @@
+import { Hono } from "hono";
+import type { UpgradeWebSocket, WSContext } from "hono/ws";
+import type { Logger } from "pino";
+import { z } from "zod";
+import { requireRunning } from "../api/project-files-routes.ts";
+import { requireMember, requireUser, type SessionEnv } from "../api/session.ts";
+import type { Auth } from "../auth/auth.ts";
+import type { Database } from "../db/database.ts";
+import { projectOf } from "../projects/project-store.ts";
+import type { SpawnerLink } from "./link.ts";
+import type { ProcessInput, ProcessRelay } from "./process-relay.ts";
+import { bytesOf, screenEnd } from "./screen-route.ts";
+
+type Deps = {
+  auth: Auth;
+  db: Database;
+  link: Pick<SpawnerLink, "request">;
+  processes: ProcessRelay;
+  logger: Logger;
+};
+
+const sizeSchema = z.object({
+  cols: z.coerce.number().int().min(10).max(500).catch(80),
+  rows: z.coerce.number().int().min(5).max(200).catch(24),
+});
+
+type Size = z.infer<typeof sizeSchema>;
+
+/** The only text message the browser sends. */
+const resizeSchema = z.object({
+  type: z.literal("resize"),
+  cols: z.number().int().min(10).max(500),
+  rows: z.number().int().min(5).max(200),
+});
+
+/**
+ * A terminal in a project's container, for the IDE (D-140): binary frames go
+ * to the shell and come back, a text frame resizes it. Needs a running project.
+ */
+function terminalSession(deps: Deps, projectId: string, size: Size) {
+  let sessionId = "";
+  let ready: Promise<ProcessInput | undefined> = Promise.resolve(undefined);
+  const resize = async (cols: number, rows: number) => {
+    try {
+      await deps.link.request({
+        type: "project.terminal.resize",
+        projectId,
+        sessionId,
+        cols,
+        rows,
+      });
+    } catch (error) {
+      deps.logger.warn({ err: error, projectId }, "Terminal not resized");
+    }
+  };
+  return {
+    onOpen(_event: unknown, socket: WSContext) {
+      const end = screenEnd(socket);
+      const opened = deps.processes.open({
+        output: (data) => end.send(data),
+        errorOutput: (text) =>
+          deps.logger.warn({ projectId, text }, "Terminal error output"),
+        closed: () => end.close(),
+      });
+      sessionId = opened.sessionId;
+      ready = Promise.all([
+        deps.link.request({
+          type: "project.terminal.open",
+          projectId,
+          sessionId,
+          ...size,
+        }),
+        opened.joined,
+      ]).then(
+        ([, input]) => input,
+        (error: unknown) => {
+          deps.logger.warn({ err: error, projectId }, "Terminal not opened");
+          deps.processes.fail(
+            sessionId,
+            error instanceof Error ? error : new Error(String(error)),
+          );
+          return undefined;
+        },
+      );
+    },
+    async onMessage(event: { data: unknown }) {
+      if (typeof event.data === "string") {
+        const parsed = resizeSchema.safeParse(safeJson(event.data));
+        if (parsed.success) await resize(parsed.data.cols, parsed.data.rows);
+        else deps.logger.warn({ projectId }, "Invalid terminal message");
+        return;
+      }
+      const bytes = bytesOf(event.data);
+      if (bytes) (await ready)?.write(bytes);
+    },
+    onClose() {
+      deps.processes.end(sessionId);
+    },
+  };
+}
+
+/**
+ * A terminal in a project's container, for the IDE (D-140): binary frames go
+ * to the shell and come back, a text frame resizes it. Needs a running project.
+ */
+export function mountTerminal(
+  app: Hono,
+  upgrade: UpgradeWebSocket,
+  deps: Deps,
+): void {
+  const terminals = new Hono<
+    SessionEnv & { Variables: { projectId: string } }
+  >();
+  terminals.use("*", requireUser(deps.auth));
+  const handler = upgrade((context) =>
+    terminalSession(
+      deps,
+      context.var.projectId,
+      sizeSchema.parse({
+        cols: context.req.query("cols"),
+        rows: context.req.query("rows"),
+      }),
+    ),
+  );
+  terminals.get(
+    "/workspaces/:workspaceId/projects/:projectId/terminal",
+    async (context, next) => {
+      const workspaceId = context.req.param("workspaceId") ?? "";
+      const projectId = context.req.param("projectId") ?? "";
+      requireMember(deps.db, context.var.userId, workspaceId);
+      projectOf(deps.db, workspaceId, projectId);
+      requireRunning(deps.db, projectId);
+      context.set("projectId", projectId);
+      await next();
+    },
+    handler,
+  );
+  app.route("/api", terminals);
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}

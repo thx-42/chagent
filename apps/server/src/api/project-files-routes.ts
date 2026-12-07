@@ -41,7 +41,7 @@ function pathOf(context: Context<SessionEnv>): string {
 }
 
 /** Files live in the container: the project must be running, and any access is activity. */
-function requireRunning(db: Database, projectId: string): void {
+export function requireRunning(db: Database, projectId: string): void {
   const row = db
     .select({ state: project.state })
     .from(project)

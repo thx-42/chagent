@@ -8,6 +8,7 @@ import { useProjectTree } from "../ide-queries.ts";
 import { machineName } from "../machine-name.ts";
 import { useMachines, useProjects, useStartProject } from "../queries.ts";
 import { ActivityBar, type IdeView } from "./activity-bar.tsx";
+import { BottomPanel } from "./bottom-panel.tsx";
 import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
@@ -139,6 +140,7 @@ function Workbench({
             />
           </div>
         ))}
+        <BottomPanel workspaceId={workspaceId} projectId={projectId} />
       </main>
     </>
   );

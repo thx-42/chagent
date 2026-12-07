@@ -53,7 +53,12 @@ export function createBrowser(
     });
   }
 
-  return { get, post };
+  /** The cookie header a real WebSocket handshake would carry. */
+  function cookie(): string {
+    return [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+  }
+
+  return { get, post, cookie };
 }
 
 export type Browser = ReturnType<typeof createBrowser>;
