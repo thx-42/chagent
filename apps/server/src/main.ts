@@ -17,6 +17,7 @@ import { createLogger } from "./logger.ts";
 import {
   ensureLocalMachine,
   watchLocalMachine,
+  watchRemoteMachines,
 } from "./machines/local-machine.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
@@ -84,8 +85,10 @@ try {
           logger,
         });
   const stopMachineWatch =
-    spawner && watchLocalMachine(db, spawner.link, logger);
-  const stopIdleWatch = spawner && watchIdleProjects(db, spawner.link, logger);
+    spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
+  const stopRemoteWatch =
+    spawner && watchRemoteMachines(db, spawner.links, logger);
+  const stopIdleWatch = spawner && watchIdleProjects(db, spawner.links, logger);
   const codex = createCodexPool({
     dataDir,
     logger,
@@ -99,7 +102,10 @@ try {
     origin,
     computers: spawner && {
       computerOf: spawner.computers.computerOf,
-      openProcess: computerProcess(spawner.processes, spawner.link),
+      openProcess: computerProcess(
+        spawner.processes,
+        spawner.links.of("local"),
+      ),
     },
   });
   const notices = createAgentNotices({
@@ -190,7 +196,7 @@ try {
           workflows,
           mcp,
           computers: spawner?.computers,
-          spawner: spawner?.link,
+          links: spawner?.links,
           codex,
           vapid,
           modelFactory: apiKeyModel,
@@ -209,6 +215,7 @@ try {
   spawner?.inject(server);
   server.on("close", () => {
     stopMachineWatch?.();
+    stopRemoteWatch?.();
     stopIdleWatch?.();
   });
   server.on("error", (error) => {

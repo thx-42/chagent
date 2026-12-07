@@ -5,10 +5,12 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import { stopProject } from "./project-power.ts";
 import { toProject } from "./project-store.ts";
 
 type Link = Pick<SpawnerLink, "request" | "connected">;
+type Links = Pick<MachineLinks, "of">;
 type ProjectRow = typeof project.$inferSelect;
 
 const minuteMs = 60_000;
@@ -114,7 +116,7 @@ class IdleStopError extends Error {
 /** Stops every running project whose idleMinutes have passed since lastActiveAt (null: never). */
 export async function stopIdleProjects(
   db: Database,
-  link: Link,
+  links: Links,
   now: Date,
 ): Promise<string[]> {
   const running = db
@@ -127,7 +129,7 @@ export async function stopIdleProjects(
   for (const row of running) {
     if (!isIdle(row, now)) continue;
     try {
-      await stopProject(db, link, row.id);
+      await stopProject(db, links.of(row.machineId), row.id);
       stopped.push(row.id);
     } catch (error) {
       failures.push(new IdleStopError(row.id, error));
@@ -156,11 +158,11 @@ function idleFailuresOf(error: unknown): IdleStopError[] {
 /** Runs stopIdleProjects every minute; the timer does not keep the process alive. */
 export function watchIdleProjects(
   db: Database,
-  link: Link,
+  links: Links,
   logger: Logger,
 ): () => void {
   const tick = () => {
-    stopIdleProjects(db, link, new Date()).catch((error: unknown) => {
+    stopIdleProjects(db, links, new Date()).catch((error: unknown) => {
       const failures = idleFailuresOf(error);
       if (failures.length === 0) {
         logger.warn({ err: error }, "Idle project check failed");

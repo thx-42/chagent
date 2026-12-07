@@ -130,7 +130,9 @@ beforeEach(async () => {
       return answer(request, state) as SpawnerResult<R["type"]>;
     },
   };
-  server = await createSignedInApp({ spawner: link });
+  server = await createSignedInApp({
+    links: { of: () => link as SpawnerLink },
+  });
   ensureLocalMachine(
     server.db,
     translate(defaultLocale, "machines:local.name"),

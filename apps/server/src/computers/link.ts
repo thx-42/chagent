@@ -77,7 +77,7 @@ function receive(
     );
 }
 
-/** The one link to the spawner: requests out, replies and states back. */
+/** A link to one machine's spawner: requests out, replies and states back. */
 export function createSpawnerLink(options: LinkOptions) {
   let socket: SpawnerSocket | undefined;
   const waiting = new Map<string, Waiter>();

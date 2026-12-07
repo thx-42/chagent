@@ -23,6 +23,8 @@ export const machine = sqliteTable("machine", {
   hostKeyFingerprint: text("host_key_fingerprint"),
   /** The workspace whose vault holds `keyRef`. */
   workspaceId: text("workspace_id"),
+  /** The SHA-256 of the machine's spawner token; the local machine uses its file (D-152). */
+  spawnerTokenHash: text("spawner_token_hash"),
   /** Kept for chagent itself, never given to a project (D-138). */
   reservedMemoryBytes: integer("reserved_memory_bytes")
     .notNull()

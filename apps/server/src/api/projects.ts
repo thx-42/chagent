@@ -3,10 +3,13 @@ import {
   deleteProjectSchema,
   updateProjectSchema,
 } from "@chagent/shared";
+import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
+import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import {
   archiveProject,
   deleteProject,
@@ -26,12 +29,30 @@ import { jsonBody } from "./validate.ts";
 const base = "/workspaces/:workspaceId";
 
 type Link = Pick<SpawnerLink, "request" | "connected">;
+type Links = Pick<MachineLinks, "of">;
 type WorkspaceOf = (context: Context<SessionEnv>) => string;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
 
-function requireLink(link: Link | undefined): Link {
-  if (link) return link;
-  throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+/** The link of the project's machine; a machine without one is offline. */
+function projectLink(
+  db: Database,
+  links: Links | undefined,
+  projectId: string,
+): Link {
+  if (!links) {
+    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+  }
+  const row = db
+    .select({ machineId: project.machineId })
+    .from(project)
+    .where(eq(project.id, projectId))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  const link = links.of(row.machineId);
+  if (!link.connected()) {
+    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+  }
+  return link;
 }
 
 function workspaceResolver(db: Database): WorkspaceOf {
@@ -54,14 +75,18 @@ function projectResolver(db: Database, workspaceOf: WorkspaceOf): ProjectIdOf {
 /** Archiving, restoring and deleting a project (D-137). */
 function lifeRoutes(
   db: Database,
-  spawner: Link | undefined,
+  links: Links | undefined,
   projectIdOf: ProjectIdOf,
 ) {
   return new Hono<SessionEnv>()
     .post(`${base}/projects/:projectId/archive`, async (context) => {
       const projectId = projectIdOf(context);
       return context.json({
-        project: await archiveProject(db, requireLink(spawner), projectId),
+        project: await archiveProject(
+          db,
+          projectLink(db, links, projectId),
+          projectId,
+        ),
       });
     })
     .post(`${base}/projects/:projectId/restore`, (context) => {
@@ -75,7 +100,7 @@ function lifeRoutes(
         const projectId = projectIdOf(context);
         await deleteProject(
           db,
-          requireLink(spawner),
+          projectLink(db, links, projectId),
           projectId,
           context.req.valid("json").confirm,
         );
@@ -85,7 +110,7 @@ function lifeRoutes(
 }
 
 /** A workspace's projects: repositories and their future environments (14a). */
-export function projectRoutes(db: Database, spawner?: Link) {
+export function projectRoutes(db: Database, links?: Links) {
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
   return new Hono<SessionEnv>()
@@ -119,15 +144,23 @@ export function projectRoutes(db: Database, spawner?: Link) {
     .post(`${base}/projects/:projectId/start`, async (context) => {
       const projectId = projectIdOf(context);
       return context.json({
-        project: await startProject(db, requireLink(spawner), projectId),
+        project: await startProject(
+          db,
+          projectLink(db, links, projectId),
+          projectId,
+        ),
       });
     })
     .post(`${base}/projects/:projectId/stop`, async (context) => {
       const projectId = projectIdOf(context);
       return context.json({
-        project: await stopProject(db, requireLink(spawner), projectId),
+        project: await stopProject(
+          db,
+          projectLink(db, links, projectId),
+          projectId,
+        ),
       });
     })
-    .route("/", lifeRoutes(db, spawner, projectIdOf))
-    .route("/", projectFileRoutes(db, spawner, projectIdOf));
+    .route("/", lifeRoutes(db, links, projectIdOf))
+    .route("/", projectFileRoutes(db, links, projectIdOf));
 }

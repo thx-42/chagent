@@ -3,9 +3,9 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
-import type { SpawnerLink } from "../computers/link.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
 import { createPresence } from "../presence/presence.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
@@ -71,8 +71,8 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
-  /** The spawner's link, for a project's power. */
-  spawner?: Pick<SpawnerLink, "request" | "connected"> | undefined;
+  /** The links of the machines, for a project's power. */
+  links?: Pick<MachineLinks, "of"> | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
@@ -111,7 +111,7 @@ export function apiRoutes(
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", machineRoutes(db, vault, deps.logger))
-    .route("/", projectRoutes(db, deps.spawner))
+    .route("/", projectRoutes(db, deps.links))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))

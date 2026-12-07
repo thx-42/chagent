@@ -3,7 +3,8 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
-import { createSpawnerLink } from "./link.ts";
+import { localMachineId } from "../machines/local-machine.ts";
+import { createMachineLinks } from "../machines/machine-links.ts";
 import { createProcessRelay } from "./process-relay.ts";
 import { createScreenRelay } from "./screen-relay.ts";
 import { mountScreen } from "./screen-route.ts";
@@ -14,8 +15,8 @@ import { mountTerminal } from "./terminal-route.ts";
 const sweepEveryMs = 15_000;
 
 /**
- * Computers, when a spawner is configured: the shared token, the link, the
- * service, its idle sweep and the spawner's route.
+ * Computers, when a spawner is configured: each machine's link, the service,
+ * its idle sweep and the spawner's route. Agents' computers stay local.
  */
 export async function startComputers(input: {
   auth: Auth;
@@ -26,11 +27,18 @@ export async function startComputers(input: {
 }) {
   // The spawner sends the file's text as is: base64, like the file.
   const token = (await loadOrCreateKeyFile(input.tokenFile)).toString("base64");
-  const link = createSpawnerLink({
+  const links = createMachineLinks({
+    db: input.db,
+    localToken: token,
     logger: input.logger,
-    onStates: (states) => computers.onStates(states),
+    onStates: (machineId, states) => {
+      if (machineId === localMachineId) computers.onStates(states);
+    },
   });
-  const computers = createComputers({ ...input, link });
+  const computers = createComputers({
+    ...input,
+    link: links.of(localMachineId),
+  });
   setInterval(() => void computers.sweep(), sweepEveryMs).unref();
   const relay = createScreenRelay();
   const processes = createProcessRelay();
@@ -39,13 +47,13 @@ export async function startComputers(input: {
     computers,
     /** Processes run in computers (MCP servers), reached through the spawner. */
     processes,
-    link,
+    links,
     mount(app: Hono): void {
-      const sockets = mountSpawner(app, { token, link, relay, processes });
+      const sockets = mountSpawner(app, { links, relay, processes });
       mountScreen(app, sockets.upgradeWebSocket, {
         auth: input.auth,
         db: input.db,
-        link,
+        link: links.of(localMachineId),
         relay,
         computers,
         logger: input.logger,
@@ -53,7 +61,7 @@ export async function startComputers(input: {
       mountTerminal(app, sockets.upgradeWebSocket, {
         auth: input.auth,
         db: input.db,
-        link,
+        links,
         processes,
         logger: input.logger,
       });

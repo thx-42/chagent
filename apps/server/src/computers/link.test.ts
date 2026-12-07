@@ -19,8 +19,10 @@ async function listen(onStates = (_states: unknown) => undefined) {
   const link = createSpawnerLink({ marginMs: 2000, onStates });
   const app = new Hono();
   const { injectWebSocket: inject } = mountSpawner(app, {
-    token: "s3cret",
-    link,
+    links: {
+      of: () => link,
+      machineOfToken: (token) => (token === "s3cret" ? "local" : undefined),
+    },
   });
   const started = serve({ fetch: app.fetch, port: 0 });
   inject(started);

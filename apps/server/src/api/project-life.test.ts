@@ -85,7 +85,9 @@ beforeEach(async () => {
   const made = testLink();
   link = made.link;
   requests = made.requests;
-  server = await createSignedInApp({ spawner: link });
+  server = await createSignedInApp({
+    links: { of: () => link as SpawnerLink },
+  });
   ensureLocalMachine(
     server.db,
     translate(defaultLocale, "machines:local.name"),
@@ -217,7 +219,11 @@ test("stops only a running project idle past its idleMinutes", async () => {
   setLastActive(server.db, never.id, new Date(now.getTime() - 20 * minuteMs));
   requests.length = 0;
 
-  const stopped = await stopIdleProjects(server.db, link, now);
+  const stopped = await stopIdleProjects(
+    server.db,
+    { of: () => link as SpawnerLink },
+    now,
+  );
 
   expect(stopped).toEqual([stale.id]);
   expect(requests).toMatchObject([

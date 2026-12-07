@@ -45,16 +45,21 @@ const link = {
   },
 } as unknown as SpawnerLink;
 
+const links = {
+  of: () => link,
+  machineOfToken: (given: string) => (given === token ? "local" : undefined),
+};
+
 beforeEach(async () => {
   requests = [];
   const processes = createProcessRelay();
   server = await createSignedInApp({
     mount(app, { auth, db }) {
-      const sockets = mountSpawner(app, { token, link, processes });
+      const sockets = mountSpawner(app, { links, processes });
       mountTerminal(app, sockets.upgradeWebSocket, {
         auth,
         db,
-        link,
+        links,
         processes,
         logger: pino({ level: "silent" }),
       });

@@ -3,6 +3,7 @@ import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { machine } from "../db/schema.ts";
+import type { MachineLinks } from "./machine-links.ts";
 
 /** The id of "Ce serveur", the machine this process runs on. */
 export const localMachineId = "local";
@@ -25,20 +26,21 @@ export function ensureLocalMachine(db: Database, name: string): void {
     .run();
 }
 
-function markOffline(db: Database): void {
+function markOffline(db: Database, machineId: string): void {
   db.update(machine)
     .set({ state: "offline", updatedAt: new Date() })
-    .where(eq(machine.id, localMachineId))
+    .where(eq(machine.id, machineId))
     .run();
 }
 
 async function refresh(
   db: Database,
   link: Pick<SpawnerLink, "request" | "connected">,
+  machineId: string,
   logger?: Logger,
 ): Promise<void> {
   if (!link.connected()) {
-    markOffline(db);
+    markOffline(db, machineId);
     return;
   }
   try {
@@ -48,13 +50,13 @@ async function refresh(
     ]);
     db.update(machine)
       .set({ state: "online", description, usage, updatedAt: new Date() })
-      .where(eq(machine.id, localMachineId))
+      .where(eq(machine.id, machineId))
       .run();
   } catch (error) {
-    markOffline(db);
+    markOffline(db, machineId);
     logger?.warn(
-      { err: error, machineId: localMachineId },
-      "Local machine refresh failed: it is offline",
+      { err: error, machineId },
+      "Machine refresh failed: it is offline",
     );
   }
 }
@@ -64,7 +66,7 @@ export async function refreshLocalMachine(
   db: Database,
   link: Pick<SpawnerLink, "request" | "connected">,
 ): Promise<void> {
-  await refresh(db, link);
+  await refresh(db, link, localMachineId);
 }
 
 /** Refreshes every 15 s while the server runs; the timer does not keep the process alive. */
@@ -74,7 +76,29 @@ export function watchLocalMachine(
   logger: Logger,
 ): () => void {
   const tick = () => {
-    void refresh(db, link, logger);
+    void refresh(db, link, localMachineId, logger);
+  };
+  tick();
+  const timer = setInterval(tick, refreshEveryMs);
+  timer.unref();
+  return () => clearInterval(timer);
+}
+
+/** Every SSH machine's spawner says what it has; a missing link means offline. */
+export function watchRemoteMachines(
+  db: Database,
+  links: Pick<MachineLinks, "of">,
+  logger: Logger,
+): () => void {
+  const tick = () => {
+    const remotes = db
+      .select({ id: machine.id })
+      .from(machine)
+      .where(eq(machine.kind, "ssh"))
+      .all();
+    for (const remote of remotes) {
+      void refresh(db, links.of(remote.id), remote.id, logger);
+    }
   };
   tick();
   const timer = setInterval(tick, refreshEveryMs);

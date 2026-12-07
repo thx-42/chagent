@@ -12,6 +12,7 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import {
   projectTree,
   readProjectFile,
@@ -25,11 +26,29 @@ import { jsonBody } from "./validate.ts";
 const base = "/workspaces/:workspaceId";
 
 type Link = Pick<SpawnerLink, "request" | "connected">;
+type Links = Pick<MachineLinks, "of">;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
 
-function requireLink(link: Link | undefined): Link {
-  if (link) return link;
-  throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+/** The link of the project's machine; a machine without one is offline. */
+function projectLink(
+  db: Database,
+  links: Links | undefined,
+  projectId: string,
+): Link {
+  if (!links) {
+    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+  }
+  const row = db
+    .select({ machineId: project.machineId })
+    .from(project)
+    .where(eq(project.id, projectId))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  const link = links.of(row.machineId);
+  if (!link.connected()) {
+    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
+  }
+  return link;
 }
 
 function pathOf(context: Context<SessionEnv>): string {
@@ -57,21 +76,28 @@ export function requireRunning(db: Database, projectId: string): void {
 /** The IDE's files: the tree, one file, and a save merged with concurrent changes (D-140). */
 export function projectFileRoutes(
   db: Database,
-  spawner: Link | undefined,
+  links: Links | undefined,
   projectIdOf: ProjectIdOf,
 ) {
   return new Hono<SessionEnv>()
     .get(`${base}/projects/:projectId/files`, async (context) => {
       const projectId = projectIdOf(context);
       requireRunning(db, projectId);
-      const tree = await projectTree(requireLink(spawner), projectId);
+      const tree = await projectTree(
+        projectLink(db, links, projectId),
+        projectId,
+      );
       return context.json(projectTreeSchema.parse(tree));
     })
     .get(`${base}/projects/:projectId/files/content`, async (context) => {
       const projectId = projectIdOf(context);
       const path = pathOf(context);
       requireRunning(db, projectId);
-      const file = await readProjectFile(requireLink(spawner), projectId, path);
+      const file = await readProjectFile(
+        projectLink(db, links, projectId),
+        projectId,
+        path,
+      );
       return context.json(projectFileSchema.parse(file));
     })
     .get(`${base}/projects/:projectId/search`, async (context) => {
@@ -79,7 +105,7 @@ export function projectFileRoutes(
       const query = context.req.query("q") ?? "";
       requireRunning(db, projectId);
       const found = await searchProject(
-        requireLink(spawner),
+        projectLink(db, links, projectId),
         projectId,
         query,
         {
@@ -97,7 +123,7 @@ export function projectFileRoutes(
         const path = pathOf(context);
         requireRunning(db, projectId);
         const saved = await saveProjectFile(
-          requireLink(spawner),
+          projectLink(db, links, projectId),
           projectId,
           path,
           context.req.valid("json"),

@@ -6,6 +6,7 @@ import { requireRunning } from "../api/project-files-routes.ts";
 import { requireMember, requireUser, type SessionEnv } from "../api/session.ts";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import { projectOf } from "../projects/project-store.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ProcessInput, ProcessRelay } from "./process-relay.ts";
@@ -14,7 +15,7 @@ import { bytesOf, screenEnd } from "./screen-route.ts";
 type Deps = {
   auth: Auth;
   db: Database;
-  link: Pick<SpawnerLink, "request">;
+  links: Pick<MachineLinks, "of">;
   processes: ProcessRelay;
   logger: Logger;
 };
@@ -37,12 +38,17 @@ const resizeSchema = z.object({
  * A terminal in a project's container, for the IDE (D-140): binary frames go
  * to the shell and come back, a text frame resizes it. Needs a running project.
  */
-function terminalSession(deps: Deps, projectId: string, size: Size) {
+function terminalSession(
+  deps: Deps,
+  link: Pick<SpawnerLink, "request">,
+  projectId: string,
+  size: Size,
+) {
   let sessionId = "";
   let ready: Promise<ProcessInput | undefined> = Promise.resolve(undefined);
   const resize = async (cols: number, rows: number) => {
     try {
-      await deps.link.request({
+      await link.request({
         type: "project.terminal.resize",
         projectId,
         sessionId,
@@ -64,7 +70,7 @@ function terminalSession(deps: Deps, projectId: string, size: Size) {
       });
       sessionId = opened.sessionId;
       ready = Promise.all([
-        deps.link.request({
+        link.request({
           type: "project.terminal.open",
           projectId,
           sessionId,
@@ -109,12 +115,13 @@ export function mountTerminal(
   deps: Deps,
 ): void {
   const terminals = new Hono<
-    SessionEnv & { Variables: { projectId: string } }
+    SessionEnv & { Variables: { projectId: string; machineId: string } }
   >();
   terminals.use("*", requireUser(deps.auth));
   const handler = upgrade((context) =>
     terminalSession(
       deps,
+      deps.links.of(context.var.machineId),
       context.var.projectId,
       sizeSchema.parse({
         cols: context.req.query("cols"),
@@ -128,9 +135,10 @@ export function mountTerminal(
       const workspaceId = context.req.param("workspaceId") ?? "";
       const projectId = context.req.param("projectId") ?? "";
       requireMember(deps.db, context.var.userId, workspaceId);
-      projectOf(deps.db, workspaceId, projectId);
+      const project = projectOf(deps.db, workspaceId, projectId);
       requireRunning(deps.db, projectId);
       context.set("projectId", projectId);
+      context.set("machineId", project.machineId);
       await next();
     },
     handler,

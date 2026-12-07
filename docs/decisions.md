@@ -1932,3 +1932,10 @@ Les paramètres « Instance » (D-143) et la liste des machines demandent un adm
 n'existait pas. C'est le **premier compte créé** à l'installation (le plus ancien `user`, puis
 l'id pour départager). Pas de rôle stocké ni de transfert pour l'instant : un seul humain
 installe chagent, et il en est l'administrateur. Un transfert viendra avec plusieurs humains.
+
+## D-152 · Un lien par machine (2026-12-07, tranche 14d)
+
+- Un `SpawnerLink` par machine ; « Ce serveur » garde le jeton du fichier.
+- Le spawner SSH a un jeton de 32 octets, seul son SHA-256 est en base (`spawnerTokenHash`), comparé en temps constant.
+- Chaque opération sur un projet passe par le lien de sa machine (`links.of(project.machineId)`).
+- Une machine sans spawner connecté est hors ligne (`MACHINE_OFFLINE`).
