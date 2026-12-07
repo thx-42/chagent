@@ -6,6 +6,7 @@ import {
 } from "@chagent/shared";
 import { z } from "zod";
 import { readFile } from "../artifacts/artifact-store.ts";
+import { type Layer, layersOf } from "../artifacts/design-structure.ts";
 import {
   putToken,
   readTokens,
@@ -125,22 +126,39 @@ export function applyDesignEdit(
   return { artifact, tokens: readTokens(content) };
 }
 
-/** What the panel reads of a design: its tokens, its settings and their values. */
+/** Each board's elements as layers, by the board's file. */
+function boardLayers(
+  db: Database,
+  found: ArtifactSummary,
+  boards: readonly { file: string }[],
+): Record<string, Layer[]> {
+  return Object.fromEntries(
+    boards.map((board) => [
+      board.file,
+      layersOf(stored(db, found, board.file)),
+    ]),
+  );
+}
+
+/** What the panel reads of a design: its layers, tokens, settings and their values. */
 export function designState(
   db: Database,
   found: ArtifactSummary,
 ): {
+  layers: Record<string, Layer[]>;
   tokens: DesignToken[];
   tweaks: Tweak[];
   values: Record<string, string>;
 } {
-  const css = readFile(db, found.id, found.version, "tokens.css");
-  if (css === undefined) return { tokens: [], tweaks: [], values: {} };
   const canvas = canvasSchema.parse(
     JSON.parse(stored(db, found, "canvas.json")),
   );
+  const layers = boardLayers(db, found, canvas.boards);
+  const css = readFile(db, found.id, found.version, "tokens.css");
+  if (css === undefined) return { layers, tokens: [], tweaks: [], values: {} };
   const tweaks = canvas.tweaks ?? [];
   return {
+    layers,
     tokens: readTokens(css),
     tweaks,
     values: tweakValues(css, tweaks),

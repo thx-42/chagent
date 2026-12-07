@@ -261,6 +261,21 @@ test("a token or a tweak is a new version, and the design reads them back", asyn
   expect(state.values).toEqual({ "--radius": "16px" });
 });
 
+test("the design gives every board's layers, for the Layers panel", async () => {
+  const { made } = await design(tweakFiles);
+  const answer = await server.browser.get(`/api/artifacts/${made.id}/design`);
+  const { layers } = z
+    .object({
+      layers: z.record(
+        z.string(),
+        z.array(z.object({ id: z.number(), name: z.string() })),
+      ),
+    })
+    .parse(await answer.json());
+  expect(Object.keys(layers).sort()).toEqual(["country.html", "home.html"]);
+  expect(layers["home.html"]?.map((layer) => layer.name)).toContain("Comparer");
+});
+
 test("a comment on one button reaches every button of its style", async () => {
   const { made, script } = await design();
   script.current = sequenceModel([{ text: "Je corrige." }]);
