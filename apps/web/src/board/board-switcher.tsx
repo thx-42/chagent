@@ -9,7 +9,24 @@ import { useChangeBoard } from "./board-queries.ts";
 type Dialog = "create" | "rename" | "delete";
 
 const itemClass =
-  "flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-1.5 text-sm outline-none data-[disabled]:cursor-default data-[highlighted]:bg-sunken data-[disabled]:text-muted";
+  "flex h-8 cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 text-[13px] outline-none data-[disabled]:cursor-default data-[highlighted]:bg-hover data-[disabled]:text-ink-3";
+
+const chevron = (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    className="text-ink-3"
+  >
+    <path d="M7 10l5 5 5-5" />
+  </svg>
+);
 
 /** Creates a board, or renames the current one. */
 function BoardNameDialog({
@@ -131,18 +148,16 @@ export function BoardSwitcher({
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger
           aria-label={t("board.boards.switch", { name: current.name })}
-          className="flex min-h-8 items-center gap-1 rounded-sm px-2 font-semibold hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="btn btn-ghost -ml-1.5 h-8 gap-1 px-2.5 text-[17px] font-semibold text-ink"
         >
           {current.name}
-          <span aria-hidden="true" className="text-muted">
-            ▾
-          </span>
+          {chevron}
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
             align="start"
             sideOffset={4}
-            className="z-30 min-w-56 rounded-md border border-line bg-surface p-1 text-ink shadow-md"
+            className="pop z-30 min-w-56 p-1 text-ink"
           >
             <DropdownMenu.RadioGroup
               value={current.id}

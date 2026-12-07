@@ -33,7 +33,7 @@ function DescriptionMarkdown({
 }) {
   return (
     <div
-      className="streamdown mt-2 min-w-0 text-sm [&_li:has(>input)]:list-none"
+      className="streamdown mt-2 min-w-0 text-sm leading-[1.6] [&_li:has(>input)]:list-none"
       onChange={(event) => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement)) return;
@@ -78,10 +78,10 @@ function DescriptionEditor({
         )}
       />
       <div className="flex gap-2">
-        <Button className="min-h-8 px-3" onClick={onSave}>
+        <Button size="sm" onClick={onSave}>
           {t("board.card.description.save")}
         </Button>
-        <Button variant="secondary" className="min-h-8 px-3" onClick={onCancel}>
+        <Button variant="secondary" size="sm" onClick={onCancel}>
           {t("board.card.description.cancel")}
         </Button>
       </div>
@@ -92,7 +92,7 @@ function DescriptionEditor({
 function EmptyDescription() {
   const { t } = useTranslation("rooms");
   return (
-    <div className="mt-2 text-sm text-muted">
+    <div className="t3 mt-2 text-[13px]">
       <p>{t("board.card.description.empty")}</p>
       <pre className="mt-1 whitespace-pre-wrap font-mono text-xs">
         {t("board.card.description.example")}
@@ -114,15 +114,13 @@ export function CardDescription({
   const [draft, setDraft] = useState(description);
   const count = checklistCount(description);
   return (
-    <section className="mt-4 border-t border-line pt-3">
+    <section>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-bold">
-          {t("board.card.description.title")}
-        </h3>
+        <h3 className="eyebrow">{t("board.card.description.title")}</h3>
         {editing ? null : (
           <Button
             variant="ghost"
-            className="min-h-7 px-2 text-xs"
+            size="sm"
             onClick={() => {
               setDraft(description);
               setEditing(true);
@@ -133,10 +131,7 @@ export function CardDescription({
         )}
       </div>
       {count.total > 0 ? (
-        <p
-          title={t("board.card.checklist", count)}
-          className="mt-1 text-xs text-muted"
-        >
+        <p title={t("board.card.checklist", count)} className="t3 mt-1 text-xs">
           ☑{" "}
           {t("board.card.description.progress", {
             done: count.done,

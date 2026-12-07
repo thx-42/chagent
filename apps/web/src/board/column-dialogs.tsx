@@ -1,11 +1,7 @@
 import type { Board, BoardColumn } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  FormDialog,
-  fieldClass,
-  NameField,
-} from "../app-views/form-dialog.tsx";
+import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
 import { useChangeColumn } from "./board-queries.ts";
 
@@ -56,8 +52,8 @@ export function ColumnEditDialog({
         onChange={setName}
         maxLength={40}
       />
-      <label className="flex flex-col gap-1 text-sm">
-        <span>{t("board.editColumn.description")}</span>
+      <label className="field">
+        <span className="label">{t("board.editColumn.description")}</span>
         <textarea
           aria-label={t("board.editColumn.description")}
           placeholder={t("board.editColumn.descriptionPlaceholder")}
@@ -65,12 +61,10 @@ export function ColumnEditDialog({
           maxLength={500}
           rows={4}
           onChange={(event) => setDescription(event.target.value)}
-          className={`${fieldClass} py-2`}
+          className="textarea"
         />
       </label>
-      <p className="text-xs text-muted">
-        {t("board.editColumn.descriptionHelp")}
-      </p>
+      <p className="t3 text-xs">{t("board.editColumn.descriptionHelp")}</p>
     </FormDialog>
   );
 }
@@ -125,13 +119,13 @@ export function ColumnDeleteDialog({
         )}
       </p>
       {needsTarget ? (
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{t("board.deleteColumn.moveTo")}</span>
+        <label className="field">
+          <span className="label">{t("board.deleteColumn.moveTo")}</span>
           <select
             aria-label={t("board.deleteColumn.moveTo")}
             value={target}
             onChange={(event) => setTarget(event.target.value)}
-            className={fieldClass}
+            className="input"
           >
             {others.map((entry) => (
               <option key={entry.id} value={entry.id}>

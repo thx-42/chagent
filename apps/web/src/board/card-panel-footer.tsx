@@ -17,9 +17,9 @@ function CommentForm({
     onSend(next, () => setBody(""));
   };
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <textarea
-        rows={3}
+        rows={2}
         maxLength={10000}
         value={body}
         aria-label={t("board.card.comment.label")}
@@ -32,14 +32,12 @@ function CommentForm({
           event.preventDefault();
           send();
         }}
-        className="w-full resize-y rounded-md border border-line bg-sunken p-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="textarea min-h-11 resize-none"
       />
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted">
-          {t("board.card.comment.hint")}
-        </span>
+        <span className="t3 text-xs">{t("board.card.comment.hint")}</span>
         <Button
-          className="ml-auto min-h-8 px-3"
+          className="ml-auto"
           disabled={pending || body.trim().length === 0}
           onClick={send}
         >
@@ -65,17 +63,13 @@ function PanelActions({
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="secondary"
-        className="min-h-8 px-3"
-        disabled={busy}
-        onClick={onArchive}
-      >
+      <Button variant="secondary" size="sm" disabled={busy} onClick={onArchive}>
         {t(archived ? "board.restore" : "board.card.archive")}
       </Button>
       <Button
         variant={confirming ? "danger" : "ghost"}
-        className={confirming ? "min-h-8 px-3" : "min-h-8 px-3 text-danger"}
+        size="sm"
+        className={confirming ? "" : "text-danger"}
         disabled={busy}
         onClick={() => {
           if (confirming) onDelete();
@@ -103,7 +97,7 @@ export function CardPanelFooter({
   onDelete: () => void;
 }) {
   return (
-    <footer className="border-t border-line bg-bg p-3">
+    <footer className="border-t border-line px-6 pb-5 pt-3.5">
       <CommentForm pending={pending} onSend={onSend} />
       <div className="mt-2">
         <PanelActions

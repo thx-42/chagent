@@ -8,13 +8,31 @@ import type {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import "../org/org-tree.css";
-import { Face } from "../picker/face.tsx";
 import { Button } from "../ui/button.tsx";
 
-const tag =
-  "inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-0.5 text-xs";
+const commentIcon = (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" />
+  </svg>
+);
+
+const keyOf = (assignee: CardAssignee) =>
+  assignee.kind === "member"
+    ? `member:${assignee.memberId}`
+    : `group:${assignee.groupId}`;
 
 function Assignee({
   assignee,
@@ -28,14 +46,18 @@ function Assignee({
   if (assignee.kind === "member") {
     const member = members.find((entry) => entry.id === assignee.memberId);
     return member ? (
-      <span className="flex min-w-0 max-w-40 items-center">
-        <Face one={member} size={20} />
+      <span
+        title={member.displayName}
+        className="-ml-1.5 inline-flex rounded-xs shadow-[0_0_0_2px_var(--surface)] first:ml-0"
+      >
+        <MemberAvatar member={member} size={22} />
+        <span className="sr-only">{member.displayName}</span>
       </span>
     ) : null;
   }
   const group = groups.find((entry) => entry.id === assignee.groupId);
   return group ? (
-    <span className={`org-${group.color} ${tag}`}>
+    <span className={`org-${group.color} chip ml-1.5 first:ml-0`}>
       <span aria-hidden className="org-dot h-2.5 w-2.5 rounded-full" />
       {group.name}
     </span>
@@ -53,46 +75,47 @@ function CardBody({
 }) {
   const { t } = useTranslation("rooms");
   const checklist = card.checklist;
+  const percent =
+    checklist.total > 0 ? (checklist.done / checklist.total) * 100 : 0;
   return (
     <>
-      <span className="text-sm font-semibold">{card.title}</span>
-      <span className="flex w-full items-center gap-2">
-        {checklist.total > 0 ? (
-          <span
-            title={t("board.card.checklist", {
-              done: checklist.done,
-              total: checklist.total,
-            })}
-            className={cn(
-              "text-xs",
-              checklist.done === checklist.total ? "text-ok" : "text-muted",
-            )}
-          >
-            ☑ {checklist.done}/{checklist.total}
+      <span className="text-sm font-medium leading-[1.35]">{card.title}</span>
+      {checklist.total > 0 ? (
+        <span
+          title={t("board.card.checklist", {
+            done: checklist.done,
+            total: checklist.total,
+          })}
+          className="flex w-full items-center gap-2"
+        >
+          <span className="bar h-1 flex-1">
+            <i style={{ width: `${percent}%` }} />
           </span>
-        ) : null}
-        {card.comments > 0 ? (
-          <span
-            title={t("board.card.commentCount", { count: card.comments })}
-            className="text-xs text-muted"
-          >
-            💬 {card.comments}
+          <span className="t3 num text-xs">
+            {checklist.done}/{checklist.total}
           </span>
-        ) : null}
-        <span className="ml-auto flex min-w-0 items-center justify-end gap-1">
+        </span>
+      ) : null}
+      <span className="flex min-h-[22px] w-full items-center justify-between gap-2">
+        <span className="inline-flex min-w-0 items-center">
           {card.assignees.map((assignee) => (
             <Assignee
-              key={
-                assignee.kind === "member"
-                  ? `member:${assignee.memberId}`
-                  : `group:${assignee.groupId}`
-              }
+              key={keyOf(assignee)}
               assignee={assignee}
               members={members}
               groups={groups}
             />
           ))}
         </span>
+        {card.comments > 0 ? (
+          <span
+            title={t("board.card.commentCount", { count: card.comments })}
+            className="t3 num inline-flex items-center gap-1 text-xs"
+          >
+            {commentIcon}
+            {card.comments}
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -127,7 +150,7 @@ export function BoardCardTile({
         onClick={() => onOpen(card.id)}
         aria-label={t("board.card.open", { title: card.title })}
         className={cn(
-          "flex w-full cursor-grab touch-none flex-col items-start gap-2 rounded-sm border border-line bg-surface p-3 text-left shadow-sm hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing",
+          "card flex w-full cursor-grab touch-none flex-col items-start gap-2.5 rounded-md px-3.5 py-3 text-left hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing",
           sortable.isDragging && "opacity-50",
         )}
       >
@@ -148,7 +171,7 @@ export function CardGhost({
   groups: readonly OrgGroup[];
 }) {
   return (
-    <div className="flex w-64 flex-col items-start gap-2 rounded-sm border border-accent bg-surface p-3 shadow-soft">
+    <div className="card pop flex w-64 flex-col items-start gap-2.5 rounded-md px-3.5 py-3">
       <CardBody card={card} members={members} groups={groups} />
     </div>
   );
@@ -166,10 +189,10 @@ export function ArchivedCards({
 }) {
   const { t } = useTranslation("rooms");
   if (board.cards.length === 0) {
-    return <p className="p-6 text-sm text-muted">{t("board.archivedEmpty")}</p>;
+    return <p className="t3 p-7 text-[13px]">{t("board.archivedEmpty")}</p>;
   }
   return (
-    <ul className="grid list-none gap-2 p-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid list-none gap-2 px-7 py-6 sm:grid-cols-2 xl:grid-cols-3">
       {board.cards.map((card) => {
         const column = board.columns.find(
           (entry) => entry.id === card.columnId,
@@ -177,17 +200,18 @@ export function ArchivedCards({
         return (
           <li
             key={card.id}
-            className="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3"
+            className="card flex flex-col gap-2.5 rounded-md px-3.5 py-3"
           >
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-sm font-semibold">{card.title}</h2>
+              <h2 className="text-sm font-medium">{card.title}</h2>
               {column ? (
-                <small className="text-xs text-muted">{column.name}</small>
+                <small className="t3 text-xs">{column.name}</small>
               ) : null}
             </div>
             <Button
               variant="secondary"
-              className="min-h-8 self-start px-3"
+              size="sm"
+              className="self-start"
               disabled={busy}
               onClick={() => onRestore(card.id)}
             >

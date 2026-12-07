@@ -20,23 +20,26 @@ export function BoardBar({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5 text-sm">
-      <h1 className="text-base font-bold">{t("board.title")}</h1>
-      <span aria-hidden="true" className="text-muted">
+    <header className="flex min-h-16 flex-none flex-wrap items-center gap-3 border-b border-line px-7 py-2">
+      <h1 className="h1 text-[20px]">{t("board.title")}</h1>
+      <span aria-hidden="true" className="t3 -mx-1">
         /
       </span>
       {switcher}
-      <span className="text-muted">{t("board.cardCount", { count })}</span>
+      <span className="t3 num text-[13px]">
+        {t("board.cardCount", { count })}
+      </span>
       <Button
         variant="secondary"
-        className="ml-auto min-h-8 px-3"
+        size="sm"
+        className="ml-auto"
         aria-pressed={archived}
         onClick={onToggle}
       >
         {t(archived ? "board.showBoard" : "board.showArchived")}
       </Button>
       {error ? (
-        <p role="alert" className="w-full text-sm text-danger">
+        <p role="alert" className="w-full text-[13px] text-danger">
           {errorText(error)}
         </p>
       ) : null}

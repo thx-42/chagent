@@ -16,18 +16,27 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
-import { BoardCardTile } from "./board-card-tile.tsx";
 
-const topColors = [
-  "border-t-line",
-  "border-t-accent",
-  "border-t-warn",
-  "border-t-ok",
-];
+const dots = (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12h.01M12 12h.01M19 12h.01" />
+  </svg>
+);
+
+import { BoardCardTile } from "./board-card-tile.tsx";
 
 type Drag = {
   attributes: DraggableAttributes;
@@ -49,7 +58,7 @@ function ColumnHeader({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <header className="flex items-start gap-2 border-b border-line p-2">
+    <header className="flex items-start gap-2 px-1.5 pb-3">
       <button
         type="button"
         {...drag.attributes}
@@ -58,18 +67,18 @@ function ColumnHeader({
         className="min-w-0 flex-1 cursor-grab touch-none text-left"
       >
         <span className="flex items-center gap-2">
-          <span className="truncate text-sm font-bold">{column.name}</span>
-          <span className="text-xs text-muted">{count}</span>
+          <span className="truncate font-semibold">{column.name}</span>
+          <span className="t3 num text-[13px]">{count}</span>
         </span>
         {column.description.length > 0 ? (
-          <span className="line-clamp-2 block text-xs text-muted">
+          <span className="t3 line-clamp-2 block text-xs">
             {column.description}
           </span>
         ) : null}
       </button>
       <ButtonMenu
         label={t("board.column.actions", { name: column.name })}
-        className="rounded-sm p-1 text-muted hover:bg-sunken hover:text-ink"
+        className="icon-btn size-[26px]"
         entries={[
           { label: t("board.column.rename"), onSelect: onEdit },
           {
@@ -79,7 +88,7 @@ function ColumnHeader({
           },
         ]}
       >
-        ⋯
+        {dots}
       </ButtonMenu>
     </header>
   );
@@ -106,7 +115,7 @@ function AddCard({
     setTitle("");
   };
   return (
-    <div className="border-t border-line p-2">
+    <div>
       {editing ? (
         <input
           ref={input}
@@ -124,12 +133,12 @@ function AddCard({
               setTitle("");
             }
           }}
-          className={fieldClass}
+          className="input"
         />
       ) : (
         <Button
           variant="ghost"
-          className="w-full justify-start px-2 text-muted"
+          className="h-8 w-full justify-start text-[13px] text-ink-3"
           onClick={() => setEditing(true)}
         >
           {t("board.addCard")}
@@ -165,8 +174,8 @@ export function AddColumn({
     return (
       <div className="shrink-0 self-start">
         <Button
-          variant="secondary"
-          className="min-h-9 px-3"
+          variant="ghost"
+          className="h-9 w-[170px] justify-start border border-dashed border-line-2 text-ink-3"
           onClick={() => setEditing(true)}
         >
           {t("board.addColumn")}
@@ -175,7 +184,7 @@ export function AddColumn({
     );
   }
   return (
-    <div className="w-56 shrink-0 self-start">
+    <div className="w-[170px] shrink-0 self-start">
       <input
         ref={input}
         aria-label={t("board.newColumn")}
@@ -193,7 +202,7 @@ export function AddColumn({
             setName("");
           }
         }}
-        className={fieldClass}
+        className="input"
       />
     </div>
   );
@@ -203,7 +212,6 @@ export function AddColumn({
 export function BoardColumn({
   board,
   column,
-  index,
   members,
   groups,
   onOpen,
@@ -223,7 +231,6 @@ export function BoardColumn({
 }) {
   const sortable = useSortable({ id: column.id });
   const cards = board.cards.filter((card) => card.columnId === column.id);
-  const top = topColors[index % topColors.length] ?? "border-t-line";
   return (
     <section
       ref={sortable.setNodeRef}
@@ -232,8 +239,7 @@ export function BoardColumn({
         transition: sortable.transition,
       }}
       className={cn(
-        "flex w-72 shrink-0 flex-col rounded-md border border-t-[3px] border-line bg-bg",
-        top,
+        "flex max-h-full w-[276px] shrink-0 flex-col",
         sortable.isDragging && "opacity-60",
       )}
     >
@@ -251,7 +257,7 @@ export function BoardColumn({
         items={cards.map((card) => card.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
           {cards.map((card) => (
             <BoardCardTile
               key={card.id}
@@ -263,7 +269,9 @@ export function BoardColumn({
           ))}
         </div>
       </SortableContext>
-      <AddCard columnId={column.id} onAdd={onAddCard} />
+      <div className="pt-2">
+        <AddCard columnId={column.id} onAdd={onAddCard} />
+      </div>
     </section>
   );
 }

@@ -21,8 +21,21 @@ import { CardAssignees } from "./card-assignees.tsx";
 import { CardDescription } from "./card-description.tsx";
 import { CardPanelFooter } from "./card-panel-footer.tsx";
 
-const iconButton =
-  "grid size-8 flex-none place-items-center rounded-sm text-lg text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const closeIcon = (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
 
 function PanelHeader({
   card,
@@ -46,7 +59,7 @@ function PanelHeader({
     setTitle(next);
   };
   return (
-    <header className="flex items-start gap-2 border-b border-line px-4 py-3">
+    <header className="flex items-start gap-3 px-6 pb-3.5 pt-[22px]">
       <label className="min-w-0 flex-1">
         <span className="sr-only">{t("board.card.title")}</span>
         <input
@@ -60,16 +73,16 @@ function PanelHeader({
             event.preventDefault();
             event.currentTarget.blur();
           }}
-          className="w-full rounded-sm border border-transparent bg-transparent px-1 py-0.5 text-xl font-semibold text-ink hover:border-line focus-visible:border-accent focus-visible:outline-none"
+          className="input h-11 border-transparent px-2.5 text-[21px] font-semibold tracking-[-0.02em]"
         />
       </label>
       <button
         type="button"
         aria-label={t("board.card.close")}
         onClick={onClose}
-        className={iconButton}
+        className="icon-btn flex-none"
       >
-        ×
+        {closeIcon}
       </button>
     </header>
   );
@@ -86,13 +99,13 @@ function ColumnField({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="font-semibold">{t("board.card.column")}</span>
+    <label className="flex items-center gap-2 text-[13px]">
+      <span className="eyebrow w-[76px]">{t("board.card.column")}</span>
       <select
         value={columnId}
         aria-label={t("board.card.column")}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-sunken px-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="input h-8 min-w-0 flex-1 text-[13px]"
       >
         {columns.map((column) => (
           <option key={column.id} value={column.id}>
@@ -135,7 +148,7 @@ function PanelContent({
         onRename={(title) => update({ title })}
         onClose={onClose}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-1.5">
         <ColumnField
           columnId={card.columnId}
           columns={columns}
@@ -163,7 +176,7 @@ function PanelContent({
       {error ? (
         <p
           role="alert"
-          className="border-t border-line px-4 py-2 text-sm text-danger"
+          className="border-t border-line px-6 py-2 text-[13px] text-danger"
         >
           {errorText(error)}
         </p>
@@ -214,7 +227,7 @@ export function CardPanel({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 z-10 cursor-default bg-sunken/70"
+        className="absolute inset-0 z-10 cursor-default bg-bg/70"
       />
       <aside
         ref={panel}
@@ -227,7 +240,7 @@ export function CardPanel({
           event.stopPropagation();
           onClose();
         }}
-        className="absolute inset-y-0 right-0 z-20 flex w-[min(560px,100%)] flex-col border-l border-line bg-surface shadow-soft focus-visible:outline-none"
+        className="pop absolute inset-y-0 right-0 z-20 flex w-[min(640px,100%)] flex-col rounded-l-lg rounded-r-none border-r-0 bg-panel focus-visible:outline-none"
       >
         {card.data ? (
           <PanelContent
@@ -242,17 +255,17 @@ export function CardPanel({
             onClose={onClose}
           />
         ) : (
-          <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-            <p className="min-w-0 flex-1 text-sm text-muted">
+          <header className="flex items-center gap-2 px-6 py-4">
+            <p className="t3 min-w-0 flex-1 text-[13px]">
               {card.error ? errorText(card.error) : t("board.card.loading")}
             </p>
             <button
               type="button"
               aria-label={t("board.card.close")}
               onClick={onClose}
-              className={iconButton}
+              className="icon-btn"
             >
-              ×
+              {closeIcon}
             </button>
           </header>
         )}

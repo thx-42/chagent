@@ -5,8 +5,7 @@ import "../org/org-tree.css";
 import { Face } from "../picker/face.tsx";
 import { Button } from "../ui/button.tsx";
 
-const tag =
-  "inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-0.5 text-xs";
+const tag = "chip";
 
 const keyOf = (assignee: CardAssignee) =>
   assignee.kind === "member"
@@ -26,7 +25,7 @@ function RemoveButton({
       type="button"
       aria-label={t("board.card.assignees.remove", { name })}
       onClick={onRemove}
-      className="grid size-6 flex-none place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="icon-btn size-6 flex-none"
     >
       ×
     </button>
@@ -49,7 +48,7 @@ function AssigneeRow({
     const member = members.find((entry) => entry.id === assignee.memberId);
     if (!member) return null;
     return (
-      <li className="flex items-center gap-2 rounded-full bg-bg py-1 pl-2 pr-1">
+      <li className="chip h-[30px] gap-2 pl-1 pr-1.5">
         <Face one={member} size={20} />
         <RemoveButton name={member.displayName} onRemove={onRemove} />
       </li>
@@ -63,9 +62,7 @@ function AssigneeRow({
         <span aria-hidden className="org-dot h-2.5 w-2.5 rounded-full" />
         {group.name}
       </span>
-      <span className="text-xs text-muted">
-        {t("board.card.assignees.team")}
-      </span>
+      <span className="t3 text-xs">{t("board.card.assignees.team")}</span>
       <RemoveButton name={group.name} onRemove={onRemove} />
     </li>
   );
@@ -88,16 +85,14 @@ function TeamEntry({
         event.preventDefault();
         onToggle();
       }}
-      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-sunken"
+      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-hover"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={`org-${group.color} ${tag} self-start`}>
           <span aria-hidden className="org-dot h-2.5 w-2.5 rounded-full" />
           {group.name}
         </span>
-        <span className="text-xs text-muted">
-          {t("board.card.assignees.teamHint")}
-        </span>
+        <span className="t3 text-xs">{t("board.card.assignees.teamHint")}</span>
       </span>
       <DropdownMenu.ItemIndicator className="text-accent">
         ✓
@@ -122,7 +117,7 @@ function MemberEntry({
         event.preventDefault();
         onToggle();
       }}
-      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-sunken"
+      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-hover"
     >
       <Face one={member} size={24} />
       <DropdownMenu.ItemIndicator className="text-accent">
@@ -161,7 +156,7 @@ function AssignMenu({
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild disabled={disabled}>
-        <Button variant="secondary" className="min-h-8 px-3">
+        <Button variant="secondary" size="sm">
           {t("board.card.assignees.assign")}
         </Button>
       </DropdownMenu.Trigger>
@@ -169,9 +164,9 @@ function AssignMenu({
         <DropdownMenu.Content
           align="start"
           sideOffset={4}
-          className="z-40 max-h-80 w-72 overflow-auto rounded-md border border-line bg-surface p-1 text-ink shadow-md"
+          className="pop z-40 max-h-80 w-72 overflow-auto p-1 text-ink"
         >
-          <DropdownMenu.Label className="px-3 py-1.5 text-xs text-muted">
+          <DropdownMenu.Label className="t3 px-3 py-1.5 text-xs">
             {t("board.card.assignees.teams")}
           </DropdownMenu.Label>
           {groups.map((group) => {
@@ -189,7 +184,7 @@ function AssignMenu({
             );
           })}
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Label className="px-3 py-1.5 text-xs text-muted">
+          <DropdownMenu.Label className="t3 px-3 py-1.5 text-xs">
             {t("board.card.assignees.members")}
           </DropdownMenu.Label>
           {ordered.map((member) => {
@@ -228,14 +223,12 @@ export function CardAssignees({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <section className="mt-4 border-t border-line pt-3">
-      <h3 className="text-sm font-bold">{t("board.card.assignees.title")}</h3>
+    <section>
+      <h3 className="eyebrow mb-2.5">{t("board.card.assignees.title")}</h3>
       {assignees.length === 0 ? (
-        <p className="mt-1 text-sm text-muted">
-          {t("board.card.assignees.empty")}
-        </p>
+        <p className="t3 text-[13px]">{t("board.card.assignees.empty")}</p>
       ) : (
-        <ul className="mt-2 grid list-none gap-1.5">
+        <ul className="flex list-none flex-wrap items-center gap-2">
           {assignees.map((assignee) => (
             <AssigneeRow
               key={keyOf(assignee)}
@@ -251,7 +244,7 @@ export function CardAssignees({
           ))}
         </ul>
       )}
-      <div className="mt-2">
+      <div className="mt-2.5">
         <AssignMenu
           assignees={assignees}
           members={members}

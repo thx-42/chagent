@@ -20,7 +20,7 @@ function whenOf(iso: string): string {
 
 function CommentBody({ body }: { body: string }) {
   return (
-    <div className="streamdown mt-1 min-w-0 text-sm">
+    <div className="streamdown mt-0.5 min-w-0 text-sm">
       <Streamdown mode="static" skipHtml>
         {body}
       </Streamdown>
@@ -81,22 +81,24 @@ export function CardActivity({
     }
   };
   return (
-    <section className="mt-4 border-t border-line pt-3">
-      <h3 className="text-sm font-bold">{t("board.card.activity.title")}</h3>
+    <section className="flex flex-col gap-3">
+      <h3 className="eyebrow">{t("board.card.activity.title")}</h3>
       {activity.length === 0 ? (
-        <p className="mt-1 text-sm text-muted">
-          {t("board.card.activity.empty")}
-        </p>
+        <p className="t3 text-[13px]">{t("board.card.activity.empty")}</p>
       ) : (
-        <ol className="mt-2 grid list-none gap-3 text-sm">
+        <ol className="grid list-none gap-3 text-sm">
           {activity.map((entry) => {
             if (entry.kind !== "comment") {
               return (
                 <li
                   key={entry.id}
-                  className="ml-8 border-l-2 border-line pl-2 text-xs text-muted"
+                  className="t3 flex gap-2 pl-[34px] text-[12.5px]"
                 >
-                  {lineOf(entry)}
+                  <span
+                    aria-hidden="true"
+                    className="mt-[7px] size-1.5 flex-none rounded-full bg-line-2"
+                  />
+                  <span>{lineOf(entry)}</span>
                 </li>
               );
             }
@@ -104,14 +106,14 @@ export function CardActivity({
               (candidate) => candidate.id === entry.memberId,
             );
             return (
-              <li key={entry.id} className="flex gap-2">
-                <MemberAvatar member={member} size={24} />
+              <li key={entry.id} className="flex gap-3">
+                <MemberAvatar member={member} size={26} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-2">
-                    <span className="text-sm font-semibold">
+                    <span className="text-[13px] font-semibold">
                       {nameOf(entry.memberId)}
                     </span>
-                    <time dateTime={entry.at} className="text-xs text-muted">
+                    <time dateTime={entry.at} className="t3 text-xs">
                       {whenOf(entry.at)}
                     </time>
                   </p>
