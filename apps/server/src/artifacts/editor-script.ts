@@ -63,6 +63,10 @@ const editor = `(() => {
       if (node) pick(node);
       else { clear("data-cg-picked"); tell({ kind: "picked", id: null }); }
     }
+    if (data.kind === "pickId") {
+      const node = document.querySelector("[" + mark + "='" + Number(data.id) + "']");
+      if (node) pick(node);
+    }
     if (data.kind === "editAt") {
       const node = at(data);
       if (!node || !textOnly(node)) { tell({ kind: "text", id: null }); return; }

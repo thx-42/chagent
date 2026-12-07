@@ -12,16 +12,16 @@ type Entry = {
 const entries: Entry[] = [
   { icon: "select", key: "select", tool: "select" },
   { icon: "hand", key: "hand", tool: "hand" },
-  { icon: "text", key: "text" },
-  { icon: "rectangle", key: "rectangle" },
-  { icon: "frame", key: "frame" },
+  { icon: "text", key: "text", tool: "text" },
+  { icon: "rectangle", key: "rectangle", tool: "rect" },
+  { icon: "frame", key: "frame", tool: "frame" },
   { icon: "note", key: "note", tool: "note" },
   { icon: "pencil", key: "pencil" },
 ];
 
 /**
- * The floating tools: selection, hand and note act; the others wait for the
- * operations that come later in the tranche.
+ * The floating tools: selection, hand, note, text, rectangle and frame act;
+ * the pencil and the agent wait for the tasks that come later.
  */
 export function DesignToolbar({
   tool,

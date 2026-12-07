@@ -27,6 +27,8 @@ export type ArtifactView = z.infer<typeof viewSchema>;
 export type Previewable = {
   artifact: { id: string; slug: string; kind: "app" | "design"; title: string };
   contentUrl: string;
+  /** The version shown, when the view knows it. */
+  version?: number;
 };
 
 const publicSchema = z.object({

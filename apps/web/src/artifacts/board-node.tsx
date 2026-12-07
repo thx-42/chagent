@@ -5,7 +5,10 @@ import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
 
-export type Tool = "select" | "hand" | "comment" | "note";
+export type InsertKind = "text" | "rect" | "frame";
+export type Tool = "select" | "hand" | "comment" | "note" | InsertKind;
+const isInsert = (tool: Tool): tool is InsertKind =>
+  tool === "text" || tool === "rect" || tool === "frame";
 /** A point of a board, or the whole board when it has none. */
 export type Pin = { board: string; x?: number; y?: number };
 
@@ -25,6 +28,8 @@ export type BoardData = {
   onFrame: (file: string, frame: Window | null) => void;
   frameOf: (file: string) => Window | undefined;
   onWrite: (file: string) => void;
+  /** A click on the board with an inserting tool adds an element. */
+  onInsert: (file: string, kind: InsertKind) => void;
 };
 export type BoardNode = Node<BoardData, "board">;
 
@@ -56,37 +61,44 @@ function Pins({ comments }: { comments: DesignComment[] }) {
   );
 }
 
+/** The strip above a board: its name and a comment on all of it. */
+function Strip({ data }: { data: BoardData }) {
+  const { t } = useTranslation("artifacts");
+  // The strip above a board reads the same at any zoom.
+  const { zoom } = useViewport();
+  return (
+    <div
+      className="flex items-center gap-2 pb-1"
+      style={{ fontSize: 12 / zoom }}
+    >
+      <small className="min-w-0 flex-1 truncate t3 text-[1em]">
+        {data.title}
+      </small>
+      {data.editable ? (
+        <button
+          type="button"
+          onClick={() => data.onPin({ board: data.file })}
+          className="nodrag rounded-xs border border-line bg-raised px-[0.6em] py-[0.2em] text-[1em] text-ink"
+        >
+          {t("editor.commentBoard")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * One board: its page at its size, under a sheet that keeps the pointer, so
  * the canvas pans and zooms over it; the sheet tells the page where it
  * points, to show, pick or rewrite an element (D-126).
  */
 export function BoardView({ data }: NodeProps<BoardNode>) {
-  const { t } = useTranslation("artifacts");
   const frame = () => data.frameOf(data.file);
   const select = data.tool === "select" && data.editable;
-  // The strip above a board reads the same at any zoom.
-  const { zoom } = useViewport();
   const element = useRef<HTMLIFrameElement | null>(null);
   return (
     <div style={{ width: data.w }}>
-      <div
-        className="flex items-center gap-2 pb-1"
-        style={{ fontSize: 12 / zoom }}
-      >
-        <small className="min-w-0 flex-1 truncate t3 text-[1em]">
-          {data.title}
-        </small>
-        {data.editable ? (
-          <button
-            type="button"
-            onClick={() => data.onPin({ board: data.file })}
-            className="nodrag rounded-xs border border-line bg-raised px-[0.6em] py-[0.2em] text-[1em] text-ink"
-          >
-            {t("editor.commentBoard")}
-          </button>
-        ) : null}
-      </div>
+      <Strip data={data} />
       <div
         className="relative overflow-hidden border border-line bg-white"
         style={{ width: data.w, height: data.h }}
@@ -122,6 +134,8 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
             if (data.tool === "comment")
               data.onPin({ board: data.file, ...point });
             if (select) tellBoard(frame(), { kind: "pickAt", ...point });
+            if (data.editable && isInsert(data.tool))
+              data.onInsert(data.file, data.tool);
           }}
           onDoubleClick={(event) => {
             if (!select) return;
@@ -133,7 +147,8 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
           className={cn(
             "absolute inset-0 bg-transparent",
             data.writing && "pointer-events-none",
-            data.tool === "comment" && "nodrag cursor-crosshair",
+            (data.tool === "comment" || isInsert(data.tool)) &&
+              "nodrag cursor-crosshair",
             select && "cursor-default",
           )}
         />

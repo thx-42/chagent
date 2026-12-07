@@ -2,14 +2,28 @@ import type { Canvas, CanvasNote } from "@chagent/shared";
 import type { BoardData, BoardNode } from "./board-node.tsx";
 import type { DesignComment } from "./design-queries.ts";
 import type { NoteNode } from "./note-node.tsx";
-import type { DesignChange } from "./use-design-editor.ts";
+import type { DesignChange, DesignEditor } from "./use-design-editor.ts";
 
 export type Point = { x: number; y: number };
 
 export type Handlers = Pick<
   BoardData,
-  "tool" | "editable" | "onPin" | "onFrame" | "frameOf" | "onWrite"
+  "tool" | "editable" | "onPin" | "onFrame" | "frameOf" | "onWrite" | "onInsert"
 > & { writing: string | undefined };
+
+/** What the boards need of the editor: their frames and the text being written. */
+export function editorHandlers(editor: DesignEditor) {
+  return {
+    onFrame: editor.onFrame,
+    frameOf: editor.frameOf,
+    onWrite: editor.setWriting,
+    writing: editor.writing,
+  };
+}
+
+/** A board's title by its file. */
+export const titleOfBoard = (canvas: Canvas) => (file: string) =>
+  canvas.boards.find((board) => board.file === file)?.title ?? file;
 
 export function boardNodes(
   canvas: Canvas,

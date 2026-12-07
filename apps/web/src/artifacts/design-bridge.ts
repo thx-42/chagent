@@ -39,6 +39,7 @@ export type Picked = {
 export type ToBoard =
   | { kind: "hoverAt"; x: number | null; y: number | null }
   | { kind: "pickAt" | "editAt"; x: number; y: number }
+  | { kind: "pickId"; id: number }
   | { kind: "select"; id: number | null; group: string | null }
   | { kind: "style"; id: number; property: string; value: string };
 

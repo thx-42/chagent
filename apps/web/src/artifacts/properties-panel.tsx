@@ -1,8 +1,11 @@
+import type { DesignToken } from "@chagent/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { type Picked, tellBoard } from "./design-bridge.ts";
 import { Icon } from "./design-icons.tsx";
 import { useAddComment } from "./design-queries.ts";
+import { colorTokens, tokenReference } from "./tweaks-model.ts";
 import type { DesignChange, DesignEditor } from "./use-design-editor.ts";
 
 const textTags = /^(h[1-6]|p|span|a|button|label|li|strong|em|small)$/;
@@ -23,11 +26,13 @@ function Field({
   picked,
   property,
   frame,
+  tokens,
   onSave,
 }: {
   picked: Picked;
   property: Property;
   frame: Window | undefined;
+  tokens: DesignToken[];
   onSave: (value: string) => void;
 }) {
   const { t } = useTranslation("artifacts");
@@ -40,32 +45,59 @@ function Field({
   const commit = () => {
     if (value.trim() !== saved) onSave(value.trim());
   };
+  const swatches = colors.has(property) ? tokens : [];
+  const use = (token: DesignToken) => {
+    const reference = tokenReference(token);
+    change(reference);
+    onSave(reference);
+  };
   return (
-    <label className="flex items-center justify-between gap-2 text-[13px]">
-      <span className="t2">{t(`editor.property.${property}`)}</span>
-      <span className="flex w-32 items-center gap-1">
-        {colors.has(property) && /^#[0-9A-F]{6}$/i.test(value) ? (
+    <div className="grid gap-1.5">
+      {swatches.length > 0 ? (
+        <span className="flex flex-wrap items-center gap-1">
+          {swatches.map((token) => (
+            <button
+              key={token.name}
+              type="button"
+              title={token.label}
+              aria-label={token.label}
+              aria-pressed={value === tokenReference(token)}
+              onClick={() => use(token)}
+              className={cn(
+                "size-5 rounded-full border border-line-2",
+                value === tokenReference(token) && "ring-2 ring-accent",
+              )}
+              style={{ background: token.value }}
+            />
+          ))}
+        </span>
+      ) : null}
+      <label className="flex items-center justify-between gap-2 text-[13px]">
+        <span className="t2">{t(`editor.property.${property}`)}</span>
+        <span className="flex w-32 items-center gap-1">
+          {colors.has(property) && /^#[0-9A-F]{6}$/i.test(value) ? (
+            <input
+              type="color"
+              aria-label={t(`editor.property.${property}`)}
+              value={value}
+              onChange={(event) => change(event.target.value.toUpperCase())}
+              onBlur={commit}
+              className="size-5 flex-none border-0 bg-transparent p-0"
+            />
+          ) : null}
           <input
-            type="color"
-            aria-label={t(`editor.property.${property}`)}
             value={value}
-            onChange={(event) => change(event.target.value.toUpperCase())}
+            maxLength={100}
+            onChange={(event) => change(event.target.value)}
             onBlur={commit}
-            className="size-5 flex-none border-0 bg-transparent p-0"
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className="input mono h-8 w-full min-w-0 px-2 text-xs"
           />
-        ) : null}
-        <input
-          value={value}
-          maxLength={100}
-          onChange={(event) => change(event.target.value)}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }}
-          className="input mono h-8 w-full min-w-0 px-2 text-xs"
-        />
-      </span>
-    </label>
+        </span>
+      </label>
+    </div>
   );
 }
 
@@ -179,10 +211,12 @@ export function PropertiesPanel({
   artifactId,
   editor,
   titleOf,
+  tokens,
   save,
 }: {
   artifactId: string;
   editor: DesignEditor;
+  tokens: DesignToken[];
   titleOf: (file: string) => string;
   save: (change: DesignChange) => void;
 }) {
@@ -237,6 +271,7 @@ export function PropertiesPanel({
                 picked={picked}
                 property={property}
                 frame={editor.frameOf(picked.board)}
+                tokens={colorTokens(tokens)}
                 onSave={saveStyle(property)}
               />
             ))}

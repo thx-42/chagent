@@ -1,0 +1,104 @@
+import { designTokenSchema, z } from "@chagent/shared";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "../lib/api.ts";
+import { type Layer, layerSchema } from "./design-queries.ts";
+
+export type StructureOp =
+  | { op: "remove" | "duplicate"; id: number }
+  | { op: "hide"; id: number; hidden: boolean }
+  | { op: "rename"; id: number; name: string }
+  | {
+      op: "insert";
+      kind: "text" | "rect" | "frame";
+      parent: number;
+      index: number;
+      name: string;
+      text?: string;
+    };
+
+const versioned = z.object({ version: z.number().int().positive() });
+const structureResult = z.object({
+  artifact: versioned,
+  layers: z.array(layerSchema),
+});
+const tokenResult = z.object({
+  artifact: versioned,
+  tokens: z.array(designTokenSchema),
+});
+
+/**
+ * The structure, token and setting changes of a design. Each is a version
+ * and the next must start from it: they run one after the other, each with
+ * the version the last one returned (D-135).
+ */
+export function useDesignOps(artifactId: string, version: number | undefined) {
+  const client = useQueryClient();
+  const latest = useRef(version);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [error, setError] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (version !== undefined && version > (latest.current ?? 0)) {
+      latest.current = version;
+    }
+  }, [version]);
+
+  const run = useCallback(
+    <T extends { artifact: { version: number } }>(
+      body: object,
+      schema: z.ZodType<T>,
+    ): Promise<T | undefined> => {
+      const step = queue.current.then(async () => {
+        if (latest.current === undefined) return undefined;
+        const result = await api(
+          `/api/artifacts/${encodeURIComponent(artifactId)}/edits`,
+          schema,
+          { body: { version: latest.current, ...body } },
+        );
+        latest.current = result.artifact.version;
+        return result;
+      });
+      queue.current = step.catch(() => undefined);
+      const refresh = () =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: ["artifact", artifactId] }),
+          client.invalidateQueries({
+            queryKey: ["artifact-design", artifactId],
+          }),
+        ]);
+      return step.then(
+        async (result) => {
+          setError(undefined);
+          await refresh();
+          return result;
+        },
+        async (failure: unknown) => {
+          setError(
+            failure instanceof Error ? failure.message : String(failure),
+          );
+          await refresh();
+          return undefined;
+        },
+      );
+    },
+    [artifactId, client],
+  );
+
+  const structure = useCallback(
+    async (board: string, op: StructureOp): Promise<Layer[] | undefined> =>
+      (await run({ board, structure: op }, structureResult))?.layers,
+    [run],
+  );
+  const token = useCallback(
+    (name: string, value: string) =>
+      run({ token: { name, value } }, tokenResult),
+    [run],
+  );
+  const tweak = useCallback(
+    (name: string, value: string) =>
+      run({ tweak: { name, value } }, tokenResult),
+    [run],
+  );
+  return { structure, token, tweak, error };
+}
+export type DesignOps = ReturnType<typeof useDesignOps>;

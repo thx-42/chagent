@@ -106,7 +106,34 @@
       "size": "Taille",
       "layout": "Disposition",
       "appearance": "Apparence"
-    }
+    },
+    "layers": {
+      "title": "Calques",
+      "board": "Plan",
+      "empty": "Ce plan n'a aucun élément.",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "more": "Plus d'actions",
+      "rename": "Renommer",
+      "duplicate": "Dupliquer",
+      "remove": "Supprimer",
+      "name": "Nom du calque"
+    },
+    "tweaks": {
+      "empty": "Ce design n'expose aucun réglage.",
+      "color": "Couleurs",
+      "length": "Longueurs",
+      "font": "Polices",
+      "number": "Nombres"
+    },
+    "codePanel": {
+      "whole": "Plan entier",
+      "element": "Élément sélectionné",
+      "copy": "Copier",
+      "copied": "Copié",
+      "none": "Aucun code à afficher."
+    },
+    "failed": "La modification a échoué : {{detail}}"
   },
   "begin": {
     "label": "Mode création d'artefact",

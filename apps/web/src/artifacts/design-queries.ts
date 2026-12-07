@@ -1,4 +1,10 @@
-import { type Canvas, canvasSchema, z } from "@chagent/shared";
+import {
+  type Canvas,
+  canvasSchema,
+  designTokenSchema,
+  tweakSchema,
+  z,
+} from "@chagent/shared";
 import {
   keepPreviousData,
   useMutation,
@@ -65,5 +71,37 @@ export function useAddComment(id: string) {
       api(path(id), z.object({ id: z.string() }), { body: comment }),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: ["artifact-comments", id] }),
+  });
+}
+
+export const layerSchema = z.object({
+  id: z.number().int(),
+  tag: z.string(),
+  name: z.string(),
+  hidden: z.boolean(),
+  parent: z.number().int().nullable(),
+});
+export type Layer = z.infer<typeof layerSchema>;
+
+const designSchema = z.object({
+  layers: z.record(z.string(), z.array(layerSchema)),
+  tokens: z.array(designTokenSchema),
+  tweaks: z.array(tweakSchema),
+  values: z.record(z.string(), z.string()),
+});
+export type DesignState = z.infer<typeof designSchema>;
+
+/** What the panel reads of a design: layers, tokens, settings and their values. */
+export function useDesign(
+  id: string,
+  version: number | undefined,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: ["artifact-design", id, version ?? "latest"],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      api(`/api/artifacts/${encodeURIComponent(id)}/design`, designSchema),
   });
 }

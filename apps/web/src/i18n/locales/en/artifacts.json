@@ -106,7 +106,34 @@
       "size": "Size",
       "layout": "Layout",
       "appearance": "Appearance"
-    }
+    },
+    "layers": {
+      "title": "Layers",
+      "board": "Board",
+      "empty": "This board has no elements.",
+      "hide": "Hide",
+      "show": "Show",
+      "more": "More actions",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "remove": "Delete",
+      "name": "Layer name"
+    },
+    "tweaks": {
+      "empty": "This design exposes no settings.",
+      "color": "Colors",
+      "length": "Lengths",
+      "font": "Fonts",
+      "number": "Numbers"
+    },
+    "codePanel": {
+      "whole": "Whole board",
+      "element": "Selected element",
+      "copy": "Copy",
+      "copied": "Copied",
+      "none": "No code to show."
+    },
+    "failed": "The change failed: {{detail}}"
   },
   "begin": {
     "label": "Artifact creation mode",
