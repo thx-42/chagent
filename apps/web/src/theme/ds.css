@@ -644,7 +644,7 @@
     right: auto;
     width: 160px;
     background: var(--ws);
-    opacity: 0.22;
+    opacity: 0.12;
     -webkit-mask: var(--m-right-160) repeat-y 0 0;
     mask: var(--m-right-160) repeat-y 0 0;
   }
