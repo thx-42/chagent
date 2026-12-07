@@ -1,0 +1,192 @@
+import type { SshProbeResult } from "@chagent/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
+import { useMe } from "../onboarding/queries.ts";
+import { Button } from "../ui/button.tsx";
+import {
+  emptySshForm,
+  type SshField,
+  type SshForm,
+  sshFormIssues,
+} from "./add-machine-model.ts";
+import { useAddSshMachine, useProbeSshMachine } from "./machines-queries.ts";
+
+function Labeled({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child
+    <label className={cn("field", className)}>
+      <span className="label">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function FormStep({
+  form,
+  onChange,
+}: {
+  form: SshForm;
+  onChange: (field: SshField, value: string) => void;
+}) {
+  const { t } = useTranslation("settings");
+  const workspaces = useMe().data?.workspaces ?? [];
+  const text = (field: SshField, label: string, mono = false) => (
+    <Labeled label={label}>
+      <input
+        value={form[field]}
+        onChange={(event) => onChange(field, event.target.value)}
+        autoComplete="off"
+        spellCheck={false}
+        className={cn(fieldClass, mono && "mono")}
+      />
+    </Labeled>
+  );
+  return (
+    <div className="flex flex-col gap-3.5">
+      {text("name", t("machines.wizard.name"))}
+      <div className="grid grid-cols-[1fr_96px] gap-3">
+        {text("host", t("machines.wizard.host"), true)}
+        {text("port", t("machines.wizard.port"), true)}
+      </div>
+      {text("username", t("machines.wizard.username"), true)}
+      <Labeled label={t("machines.wizard.workspace")}>
+        <select
+          value={form.workspaceId}
+          onChange={(event) => onChange("workspaceId", event.target.value)}
+          className={fieldClass}
+        >
+          <option value="" />
+          {workspaces.map((workspace) => (
+            <option key={workspace.id} value={workspace.id}>
+              {workspace.name}
+            </option>
+          ))}
+        </select>
+      </Labeled>
+      <Labeled label={t("machines.wizard.keyRef")}>
+        <input
+          value={form.keyRef}
+          onChange={(event) => onChange("keyRef", event.target.value)}
+          placeholder="{{vault:nom}}"
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(fieldClass, "mono")}
+        />
+        <span className="t3 text-xs">{t("machines.wizard.keyNote")}</span>
+      </Labeled>
+    </div>
+  );
+}
+
+function Step({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5 text-sm">
+      <i className={cn("dot", !ok && "warn")} />
+      {children}
+    </li>
+  );
+}
+
+function ResultStep({ probe }: { probe: SshProbeResult }) {
+  const { t } = useTranslation("settings");
+  return (
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-2.5">
+        <Step ok>{t("machines.wizard.stepSsh")}</Step>
+        <Step ok>
+          {t("machines.wizard.stepSystem", { os: probe.os, arch: probe.arch })}
+        </Step>
+        <Step ok={probe.docker !== null}>
+          {probe.docker === null
+            ? t("machines.wizard.stepNoDocker")
+            : t("machines.wizard.stepDocker", { version: probe.docker })}
+        </Step>
+      </ul>
+      <div className="flex flex-col gap-2">
+        <span className="eyebrow">{t("machines.wizard.fingerprint")}</span>
+        <code className="mono card card-pad break-all text-sm">
+          {probe.fingerprint}
+        </code>
+        <p className="t3 text-xs">{t("machines.wizard.fingerprintCheck")}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Two steps: the server's details, then the fingerprint the human confirms. */
+export function AddMachineDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation("settings");
+  const [form, setForm] = useState<SshForm>(emptySshForm);
+  const [probe, setProbe] = useState<SshProbeResult | null>(null);
+  const probing = useProbeSshMachine();
+  const adding = useAddSshMachine();
+  const target = {
+    workspaceId: form.workspaceId,
+    host: form.host.trim(),
+    port: Number(form.port),
+    username: form.username,
+    keyRef: form.keyRef.trim(),
+  };
+  const submit = () => {
+    if (probe === null) {
+      probing.mutate(target, { onSuccess: setProbe });
+      return;
+    }
+    adding.mutate(
+      { ...target, name: form.name.trim(), fingerprint: probe.fingerprint },
+      { onSuccess: onClose },
+    );
+  };
+  const back = () => {
+    adding.reset();
+    setProbe(null);
+  };
+  return (
+    <FormDialog
+      wide
+      title={t("machines.wizard.title")}
+      submitLabel={
+        probe === null
+          ? t("machines.wizard.connect")
+          : t("machines.wizard.confirm")
+      }
+      canSubmit={
+        probe === null
+          ? sshFormIssues(form).length === 0
+          : probe.docker !== null
+      }
+      state={probe === null ? probing : adding}
+      extra={
+        probe === null ? null : (
+          <Button variant="ghost" onClick={back}>
+            {t("machines.wizard.back")}
+          </Button>
+        )
+      }
+      onSubmit={submit}
+      onClose={onClose}
+    >
+      {probe === null ? (
+        <FormStep
+          form={form}
+          onChange={(field, value) => {
+            probing.reset();
+            setForm({ ...form, [field]: value });
+          }}
+        />
+      ) : (
+        <ResultStep probe={probe} />
+      )}
+    </FormDialog>
+  );
+}

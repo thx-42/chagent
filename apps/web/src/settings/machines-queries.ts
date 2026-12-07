@@ -1,5 +1,10 @@
-import { type Machine, machinesSchema } from "@chagent/shared";
-import { useQuery } from "@tanstack/react-query";
+import {
+  type Machine,
+  machinesSchema,
+  sshMachineCreatedSchema,
+  sshProbeResultSchema,
+} from "@chagent/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "../lib/api.ts";
 
 /** The machines for an administrator; null for anyone else (403). */
@@ -15,5 +20,37 @@ export function useMachineList() {
       }
     },
     refetchInterval: 10_000,
+  });
+}
+
+export type SshTargetInput = {
+  workspaceId: string;
+  host: string;
+  port: number;
+  username: string;
+  keyRef: string;
+};
+
+/** Connects to the server and reads its host key, system and Docker. */
+export function useProbeSshMachine() {
+  return useMutation({
+    mutationFn: (input: SshTargetInput) =>
+      api("/api/instance/machines/ssh/probe", sshProbeResultSchema, {
+        body: input,
+      }),
+  });
+}
+
+/** Adds the machine once the human has confirmed the fingerprint. */
+export function useAddSshMachine() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      input: SshTargetInput & { name: string; fingerprint: string },
+    ) =>
+      api("/api/instance/machines/ssh", sshMachineCreatedSchema, {
+        body: input,
+      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["machines"] }),
   });
 }

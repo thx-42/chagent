@@ -32,6 +32,19 @@ export const machinesSchema = z.object({
   machines: z.array(machineSchema),
 });
 
+/** What the probe of an SSH server found, before it is added. */
+export const sshProbeResultSchema = z.object({
+  /** OpenSSH's form, "SHA256:…": the human checks it before adding. */
+  fingerprint: z.string(),
+  os: z.string(),
+  arch: z.string(),
+  /** The Docker server version; null when Docker is absent. */
+  docker: z.string().nullable(),
+});
+
+export const sshMachineCreatedSchema = z.object({ machine: machineSchema });
+
+export type SshProbeResult = z.infer<typeof sshProbeResultSchema>;
 export type Machine = z.infer<typeof machineSchema>;
 export type Machines = z.infer<typeof machinesSchema>;
 export type MachineDescription = z.infer<typeof machineDescriptionSchema>;

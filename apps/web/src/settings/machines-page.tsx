@@ -1,8 +1,10 @@
 import type { Machine } from "@chagent/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
+import { AddMachineDialog } from "./add-machine-dialog.tsx";
 import { errorText } from "./errors.ts";
 import { useMachineList } from "./machines-queries.ts";
 import { gigabytes, percent } from "./resources-model.ts";
@@ -120,13 +122,14 @@ function MachineCard({ machine }: { machine: Machine }) {
 export function MachinesPage() {
   const { t } = useTranslation("settings");
   const machines = useMachineList();
+  const [adding, setAdding] = useState(false);
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.machines")}</h2>
       <Section
         title={t("machines.list")}
         action={
-          <Button size="sm" variant="ghost" disabled title={t("machines.soon")}>
+          <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
             {t("machines.add")}
           </Button>
         }
@@ -145,6 +148,7 @@ export function MachinesPage() {
           </div>
         )}
       </Section>
+      {adding ? <AddMachineDialog onClose={() => setAdding(false)} /> : null}
     </div>
   );
 }
