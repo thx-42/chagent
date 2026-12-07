@@ -52,12 +52,11 @@ function ActiveBoard({
           items={board.columns.map((column) => column.id)}
           strategy={horizontalListSortingStrategy}
         >
-          {board.columns.map((column, index) => (
+          {board.columns.map((column) => (
             <BoardColumn
               key={column.id}
               board={board}
               column={column}
-              index={index}
               members={members}
               groups={groups}
               onOpen={onOpen}

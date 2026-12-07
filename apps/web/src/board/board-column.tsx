@@ -221,7 +221,6 @@ export function BoardColumn({
 }: {
   board: Board;
   column: ColumnData;
-  index: number;
   members: readonly SidebarMember[];
   groups: readonly OrgGroup[];
   onOpen: (cardId: string) => void;
