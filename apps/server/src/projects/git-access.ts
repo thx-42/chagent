@@ -5,10 +5,10 @@ import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
-import type { createVault } from "../vault/vault.ts";
+import type { ItemCrypto, StoredFields } from "../safe/fields.ts";
+import { humanItemFields } from "../safe/human-items.ts";
 import { toProject } from "./project-store.ts";
 
-type Vault = Pick<ReturnType<typeof createVault>, "resolve">;
 type Credential = { username: string; password: string };
 
 export type GitAccessAsk = {
@@ -26,9 +26,13 @@ export type GitAccess = {
   /** The asks of a project waiting for a human. */
   pending(projectId: string): GitAccessAsk[];
   /** A human allows once or refuses; the answer goes back to the container. */
-  decide(projectId: string, askId: string, allow: boolean): Promise<void>;
+  decide(
+    projectId: string,
+    askId: string,
+    decision: { allow: boolean; userId: string },
+  ): Promise<void>;
   /** The person just clicked Fetch, Pull or Push: the next ask within 60 s is allowed without asking. */
-  preApprove(projectId: string): void;
+  preApprove(projectId: string, userId: string): void;
 };
 
 /** How long a click on Fetch, Pull or Push stands for the ask that follows (D-154). */
@@ -38,8 +42,21 @@ const tokenUser = "x-access-token";
 
 type Waiting = { ask: GitAccessAsk; timer: ReturnType<typeof setTimeout> };
 
-/** A vault value `user:token`, or a token alone. */
-function credentialOf(value: string): Credential {
+/** A login gives its user and password; a secret is `user:token` or a token alone. */
+function credentialOf(fields: StoredFields): Credential {
+  if (fields.kind === "login") {
+    return {
+      username: fields.username || tokenUser,
+      password: fields.password,
+    };
+  }
+  if (fields.kind !== "secret") {
+    throw new AppError(
+      "SECRET_NOT_FOUND",
+      "common:errors.vault.secretNotFound",
+    );
+  }
+  const value = fields.value;
   const colon = value.indexOf(":");
   if (colon <= 0) return { username: tokenUser, password: value };
   return {
@@ -55,14 +72,13 @@ function projectRow(db: Database, projectId: string): Project | undefined {
 
 /** The reference of a project's Git key in the vault, or null. */
 export function gitKeyOf(target: Project): string | null {
-  return target.source.kind === "clone"
-    ? (target.source.credential ?? null)
-    : null;
+  return target.source.credential ?? null;
 }
 
 type Deps = {
   db: Database;
-  vault: Vault;
+  /** Opens the person's vault items (the vault itself). */
+  vault: ItemCrypto;
   links: Pick<MachineLinks, "of">;
   logger: Logger;
   timeoutMs?: number;
@@ -86,13 +102,23 @@ function answerer(deps: Deps) {
 
 /** Resolves the key now, for this ask only; refuses without one. */
 function granter(deps: Deps, answer: ReturnType<typeof answerer>) {
-  return async (target: Project, askId: string): Promise<void> => {
+  return async (
+    target: Project,
+    askId: string,
+    userId: string,
+  ): Promise<void> => {
     const ask = { projectId: target.id, askId };
     const ref = gitKeyOf(target);
     let credential: Credential | null = null;
     try {
       if (ref !== null) {
-        credential = credentialOf(deps.vault.resolve(target.workspaceId, ref));
+        // The key of the person who clicked, opened now, for this ask only (D-155).
+        const fields = humanItemFields(
+          { db: deps.db, crypto: deps.vault },
+          { workspaceId: target.workspaceId, userId },
+          ref,
+        );
+        credential = credentialOf(fields);
       }
     } catch (error) {
       await answer(target.machineId, ask, null);
@@ -121,7 +147,7 @@ export function createGitAccess(input: Deps): GitAccess {
   const { db, logger } = input;
   const timeoutMs = input.timeoutMs ?? 120_000;
   const waiting = new Map<string, Waiting>();
-  const approvals = new Map<string, number>();
+  const approvals = new Map<string, { until: number; userId: string }>();
   const answer = answerer(input);
   const grant = granter(input, answer);
 
@@ -136,8 +162,8 @@ export function createGitAccess(input: Deps): GitAccess {
     }
     const approved = approvals.get(projectId);
     approvals.delete(projectId);
-    if (approved !== undefined && approved > Date.now()) {
-      sendLater(logger, grant(target, askId), context);
+    if (approved !== undefined && approved.until > Date.now()) {
+      sendLater(logger, grant(target, askId, approved.userId), context);
       return;
     }
     const timer = setTimeout(() => {
@@ -158,7 +184,7 @@ export function createGitAccess(input: Deps): GitAccess {
   async function decide(
     projectId: string,
     askId: string,
-    allow: boolean,
+    decision: { allow: boolean; userId: string },
   ): Promise<void> {
     const found = waiting.get(askId);
     const target = projectRow(db, projectId);
@@ -167,7 +193,7 @@ export function createGitAccess(input: Deps): GitAccess {
     }
     waiting.delete(askId);
     clearTimeout(found.timer);
-    if (allow) return grant(target, askId);
+    if (decision.allow) return grant(target, askId, decision.userId);
     await answer(target.machineId, { projectId, askId }, null);
     logger.info({ projectId, askId }, "Git access refused");
   }
@@ -180,8 +206,8 @@ export function createGitAccess(input: Deps): GitAccess {
         .map((entry) => entry.ask)
         .filter((entry) => entry.projectId === projectId)
         .sort((a, b) => a.askedAt.getTime() - b.askedAt.getTime()),
-    preApprove(projectId) {
-      approvals.set(projectId, Date.now() + approvalMs);
+    preApprove(projectId, userId) {
+      approvals.set(projectId, { until: Date.now() + approvalMs, userId });
     },
   };
 }

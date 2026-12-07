@@ -1,11 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { createProjectSchema, type GitCredentialAsk } from "@chagent/shared";
+import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
-import { workspace } from "../db/schema.ts";
+import { project as projectTable, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
+import { personWithItem } from "../safe/testing-items.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
 import { createGitAccess, type GitAccess } from "./git-access.ts";
@@ -13,6 +15,8 @@ import { createProject } from "./project-store.ts";
 
 const workspaceId = "ws";
 const token = "ghp_secret-token-value";
+const teo = "teo";
+const allow = { allow: true, userId: teo };
 
 type Sent = { machineId: string; askId: string; credential: unknown };
 
@@ -50,7 +54,17 @@ afterEach(async () => {
 
 /** A project on the local machine, cloned with the vault key `github` when given. */
 function project(credential?: string): string {
-  if (credential !== undefined) vault.set(workspaceId, "github", credential);
+  if (credential !== undefined) {
+    personWithItem(
+      { db: database.db, crypto: vault },
+      {
+        workspaceId,
+        userId: teo,
+        name: "github",
+        fields: { kind: "secret", genre: "token", value: credential },
+      },
+    );
+  }
   const source = {
     kind: "clone",
     url: "https://github.com/teo/kumo-web.git",
@@ -107,7 +121,7 @@ test("waits for a human, then gives the token with the GitHub user", async () =>
   ]);
   expect(sent).toEqual([]);
 
-  await git.decide(projectId, "ask-1", true);
+  await git.decide(projectId, "ask-1", allow);
 
   expect(answers()).toEqual([
     {
@@ -116,7 +130,7 @@ test("waits for a human, then gives the token with the GitHub user", async () =>
     },
   ]);
   expect(git.pending(projectId)).toEqual([]);
-  await expect(git.decide(projectId, "ask-1", true)).rejects.toMatchObject({
+  await expect(git.decide(projectId, "ask-1", allow)).rejects.toMatchObject({
     code: "GIT_ASK_GONE",
   });
   expect(logs.join("")).not.toContain(token);
@@ -126,7 +140,7 @@ test("splits user:token at the first colon", async () => {
   const projectId = project("teo:abc:def");
   const git = access();
   git.ask("local", asked(projectId));
-  await git.decide(projectId, "ask-1", true);
+  await git.decide(projectId, "ask-1", allow);
   expect(answers()[0]?.credential).toEqual({
     username: "teo",
     password: "abc:def",
@@ -137,7 +151,7 @@ test("a refusal answers null", async () => {
   const projectId = project(token);
   const git = access();
   git.ask("local", asked(projectId));
-  await git.decide(projectId, "ask-1", false);
+  await git.decide(projectId, "ask-1", { allow: false, userId: teo });
   expect(answers()).toEqual([{ askId: "ask-1", credential: null }]);
 });
 
@@ -153,7 +167,7 @@ test("refuses at once an ask from a machine that does not hold the project", asy
 test("a click on Push allows the next ask without asking", async () => {
   const projectId = project(token);
   const git = access();
-  git.preApprove(projectId);
+  git.preApprove(projectId, teo);
   git.ask("local", asked(projectId));
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]?.credential).toEqual({
@@ -174,11 +188,48 @@ test("an ask nobody answers is refused after the delay", async () => {
   expect(git.pending(projectId)).toEqual([]);
 });
 
+test("a login item gives its own user, and someone else's click finds no key", async () => {
+  const projectId = project();
+  const ref = personWithItem(
+    { db: database.db, crypto: vault },
+    {
+      workspaceId,
+      userId: teo,
+      name: "gitlab",
+      fields: { kind: "login", username: "teo", password: "glpat", totp: "" },
+    },
+  );
+  database.db
+    .update(projectTable)
+    .set({
+      source: {
+        kind: "clone",
+        url: "https://gitlab.com/teo/kumo-web.git",
+        credential: ref,
+      },
+    })
+    .where(eq(projectTable.id, projectId))
+    .run();
+  const git = access();
+  git.ask("local", asked(projectId));
+  git.ask("local", asked(projectId, "ask-2"));
+
+  await git.decide(projectId, "ask-1", allow);
+  await expect(
+    git.decide(projectId, "ask-2", { allow: true, userId: "stranger" }),
+  ).rejects.toMatchObject({ code: "SECRET_NOT_FOUND" });
+
+  expect(answers()).toEqual([
+    { askId: "ask-1", credential: { username: "teo", password: "glpat" } },
+    { askId: "ask-2", credential: null },
+  ]);
+});
+
 test("a project without a key refuses and says to add one", async () => {
   const projectId = project();
   const git = access();
   git.ask("local", asked(projectId));
-  await expect(git.decide(projectId, "ask-1", true)).rejects.toMatchObject({
+  await expect(git.decide(projectId, "ask-1", allow)).rejects.toMatchObject({
     code: "GIT_NO_CREDENTIAL",
   });
   expect(answers()).toEqual([{ askId: "ask-1", credential: null }]);

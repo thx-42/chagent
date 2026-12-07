@@ -2,6 +2,8 @@ import { gitAccessListSchema } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { project } from "../db/schema.ts";
+import { instanceAdminId } from "../machines/admin.ts";
+import { personWithItem } from "../safe/testing-items.ts";
 import { gitServer, initRepository } from "./project-git-testing.ts";
 
 const token = "ghp_route-secret";
@@ -20,7 +22,15 @@ afterEach(async () => {
 /** The project as if cloned with the vault key `github`. */
 function withKey(): void {
   const { server } = repo;
-  server.vault.set(repo.project.workspaceId, "github", token);
+  personWithItem(
+    { db: server.db, crypto: server.vault },
+    {
+      workspaceId: repo.project.workspaceId,
+      userId: instanceAdminId(server.db) ?? "",
+      name: "github",
+      fields: { kind: "secret", genre: "token", value: token },
+    },
+  );
   server.db
     .update(project)
     .set({

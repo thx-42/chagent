@@ -21,6 +21,7 @@ import {
   nodeTunnelPort,
 } from "../machines/machine-tunnels.ts";
 import { installChagentNode } from "../machines/ssh-install.ts";
+import { sshPrivateKey } from "../machines/ssh-key.ts";
 import {
   openSsh,
   probeSsh,
@@ -89,14 +90,15 @@ function requireAdmin(db: Database, userId: string): void {
 
 /** The key is resolved from the workspace's vault only now, for this connection. */
 function targetOf(
-  vault: ReturnType<typeof createVault>,
+  deps: { db: Database; vault: ReturnType<typeof createVault> },
   input: z.infer<typeof sshProbeSchema>,
+  userId: string,
 ): SshTarget {
   return {
     host: input.host,
     port: input.port,
     username: input.username,
-    privateKey: vault.resolve(input.workspaceId, input.keyRef),
+    privateKey: sshPrivateKey(deps, { ...input, userId }),
   };
 }
 
@@ -150,6 +152,8 @@ async function installOnMachine(input: {
   logger?: Logger | undefined;
   install: MachineInstallDeps;
   machineId: string;
+  /** The administrator who clicked Install: the key is theirs to open. */
+  userId: string;
 }): Promise<InstallResult> {
   const row = input.db
     .select({
@@ -185,7 +189,11 @@ async function installOnMachine(input: {
     host: row.host,
     port: row.port,
     username: row.username,
-    privateKey: input.vault.resolve(row.workspaceId, row.keyRef),
+    privateKey: sshPrivateKey(input, {
+      workspaceId: row.workspaceId,
+      keyRef: row.keyRef,
+      userId: input.userId,
+    }),
   };
   const { client } = await openSsh(target, {
     expectFingerprint: row.fingerprint,
@@ -238,7 +246,7 @@ export function machineRoutes(
         requireAdmin(db, context.var.userId);
         const input = context.req.valid("json");
         return context.json(
-          await probeSsh(targetOf(vault, input), {
+          await probeSsh(targetOf({ db, vault }, input, context.var.userId), {
             ...(logger && { logger }),
           }),
         );
@@ -250,10 +258,13 @@ export function machineRoutes(
       async (context) => {
         requireAdmin(db, context.var.userId);
         const input = context.req.valid("json");
-        const probe = await probeSsh(targetOf(vault, input), {
-          expectFingerprint: input.fingerprint,
-          ...(logger && { logger }),
-        });
+        const probe = await probeSsh(
+          targetOf({ db, vault }, input, context.var.userId),
+          {
+            expectFingerprint: input.fingerprint,
+            ...(logger && { logger }),
+          },
+        );
         return context.json({ machine: saveSshMachine(db, input, probe) }, 201);
       },
     )
@@ -265,6 +276,7 @@ export function machineRoutes(
         logger,
         install: install ?? {},
         machineId: context.req.param("machineId"),
+        userId: context.var.userId,
       });
       return context.json(installResultSchema.parse(result));
     });

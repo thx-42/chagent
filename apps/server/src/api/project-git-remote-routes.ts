@@ -60,7 +60,10 @@ export function projectGitRemoteRoutes(
           throw new AppError("GIT_ASK_GONE", "projects:errors.gitAskGone");
         }
         const { allow } = context.req.valid("json");
-        await gitAccess.decide(projectId, context.req.param("askId"), allow);
+        await gitAccess.decide(projectId, context.req.param("askId"), {
+          allow,
+          userId: context.var.userId,
+        });
         return context.body(null, 204);
       },
     );
@@ -69,7 +72,7 @@ export function projectGitRemoteRoutes(
       const projectId = projectIdOf(context);
       requireRunning(db, projectId);
       const link = projectLink(db, links, projectId);
-      gitAccess?.preApprove(projectId);
+      gitAccess?.preApprove(projectId, context.var.userId);
       await gitRemote(link, projectId, action);
       return context.json({ ok: true });
     });

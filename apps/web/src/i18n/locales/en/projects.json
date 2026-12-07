@@ -81,7 +81,11 @@
     "variableName": "Variable name",
     "variableReference": "Vault reference",
     "add": "Add",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "git": "Git",
+    "access": "Access",
+    "removeKey": "Remove the key",
+    "keyUse": "Granted by a click on each send."
   },
   "open": "Open",
   "ide": {

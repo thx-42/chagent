@@ -12,6 +12,7 @@ import {
   sizeFigures,
   updateBody,
 } from "./project-form.ts";
+import { GitKeySection } from "./project-git-key.tsx";
 import { VariablesSection } from "./project-variables.tsx";
 import { useUpdateProject } from "./queries.ts";
 
@@ -118,6 +119,11 @@ export function ProjectSettingsDialog({
         variables={draft.variables}
         readOnly={readOnly}
         onChange={(variables) => set({ variables })}
+      />
+      <GitKeySection
+        credential={draft.credential}
+        readOnly={readOnly}
+        onChange={(credential) => set({ credential })}
       />
     </FormDialog>
   );

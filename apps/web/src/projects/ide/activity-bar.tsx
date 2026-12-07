@@ -48,11 +48,12 @@ function ActivityButton(props: {
   );
 }
 
-/** The 44 px strip of views. Files, search and Git exist so far; Git counts the changed files. */
+/** The 44 px strip of views. Files, search and Git exist so far; Git counts the changed files. Settings open the project's dialog. */
 export function ActivityBar(props: {
   view: IdeView;
   gitChanges: number;
   onView: (view: IdeView) => void;
+  onSettings: () => void;
 }) {
   const { t } = useTranslation("projects");
   const soon = t("ide.soon");
@@ -77,8 +78,9 @@ export function ActivityBar(props: {
       <ActivityButton
         label={t("ide.views.settings")}
         path={paths.settings}
-        active={false}
+        active
         soon={soon}
+        onClick={props.onSettings}
       />
     </nav>
   );

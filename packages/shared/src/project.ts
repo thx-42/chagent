@@ -27,14 +27,16 @@ export const projectSizes: Record<
   large: { cpus: 8, memoryBytes: 16 * gibibyte, diskBytes: 40 * gibibyte },
 };
 
+/** The Git credential, kept as a vault reference (D-139). */
+const gitCredential = vaultReference.optional();
+
 /** Where the repository comes from: a blank project or a clone. */
 export const projectSourceSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("empty") }),
+  z.object({ kind: z.literal("empty"), credential: gitCredential }),
   z.object({
     kind: z.literal("clone"),
     url: z.string().url().max(500),
-    /** The Git credential, kept as a vault reference (D-139). */
-    credential: vaultReference.optional(),
+    credential: gitCredential,
   }),
 ]);
 
@@ -129,6 +131,8 @@ export const updateProjectSchema = z
       .optional(),
     localNetwork: z.boolean().optional(),
     variables: z.record(environmentVariableName, vaultReference).optional(),
+    /** The Git key of the project; null takes it away. */
+    credential: vaultReference.nullable().optional(),
   })
   .refine((patch) => Object.keys(patch).length > 0, "nothing to change");
 

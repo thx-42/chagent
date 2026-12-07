@@ -9,15 +9,30 @@ import { accountEmail } from "../auth/registration.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import { account, user } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
+import { instanceAdminId } from "../machines/admin.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
 import {
   startTestSshServer,
   type TestSshServer,
 } from "../machines/ssh-testing.ts";
+import { personWithItem } from "../safe/testing-items.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
 const secondPassword = "a second account password";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
+
+/** The SSH key, as the administrator keeps it in the workspace's vault. */
+function adminItem(workspaceId: string, key: string): string {
+  return personWithItem(
+    { db: server.db, crypto: server.vault },
+    {
+      workspaceId,
+      userId: instanceAdminId(server.db) ?? "",
+      name: "deploy",
+      fields: { kind: "secret", genre: "ssh", value: key },
+    },
+  );
+}
 
 beforeEach(async () => {
   server = await createSignedInApp();
@@ -164,7 +179,7 @@ test("the admin probes then records an SSH server, without its key", async () =>
       host: "127.0.0.1",
       port: ssh.port,
       username: "dev",
-      keyRef: server.vault.set(workspace.id, "deploy", ssh.clientKey),
+      keyRef: adminItem(workspace.id, ssh.clientKey),
     };
 
     const probe = await server.browser.post(

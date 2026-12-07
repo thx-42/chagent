@@ -7,6 +7,7 @@ import { utils } from "ssh2";
 import { afterEach, expect, test } from "vitest";
 import { machine, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import { personWithItem } from "../safe/testing-items.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
 import {
@@ -105,7 +106,15 @@ async function startFixture(
       ...(options.clientKey && { clientKey: options.clientKey }),
     }));
   cleanups.push(ssh.close);
-  const keyRef = vault.set(workspaceId, "deploy", ssh.clientKey);
+  const keyRef = personWithItem(
+    { db: database.db, crypto: vault },
+    {
+      workspaceId,
+      userId: "teo",
+      name: "deploy",
+      fields: { kind: "secret", genre: "ssh", value: ssh.clientKey },
+    },
+  );
   const now = new Date();
   database.db
     .insert(machine)

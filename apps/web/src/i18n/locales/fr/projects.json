@@ -81,7 +81,11 @@
     "variableName": "Nom de la variable",
     "variableReference": "Référence du coffre",
     "add": "Ajouter",
-    "remove": "Retirer {{name}}"
+    "remove": "Retirer {{name}}",
+    "git": "Git",
+    "access": "Accès",
+    "removeKey": "Retirer la clé",
+    "keyUse": "Accordée par un clic à chaque envoi."
   },
   "open": "Ouvrir",
   "ide": {

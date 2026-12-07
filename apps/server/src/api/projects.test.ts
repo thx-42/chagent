@@ -193,6 +193,32 @@ test("turns on the local network and stores vault variables", async () => {
   expect(reread.variables).toEqual({ STRIPE_KEY: "{{vault:stripe-test}}" });
 });
 
+test("sets, rereads and takes away the Git key of a project", async () => {
+  const { send } = await setUp();
+  const created = projectSchema.parse(
+    await (await send("", "POST", input)).json(),
+  );
+  const path = `/${created.id}`;
+
+  const set = await send(path, "PATCH", { credential: "{{vault:github}}" });
+  expect(set.status).toBe(200);
+  const reread = projectSchema.parse(await (await send(path, "GET")).json());
+  expect(reread.source).toEqual({
+    kind: "empty",
+    credential: "{{vault:github}}",
+  });
+
+  const raw = await send(path, "PATCH", { credential: "ghp_plain_secret" });
+  expect(raw.status).toBe(400);
+  expect(await raw.json()).toMatchObject({ code: "INVALID_REQUEST" });
+
+  const removed = await send(path, "PATCH", { credential: null });
+  expect(removed.status).toBe(200);
+  expect(projectSchema.parse(await removed.json()).source).toEqual({
+    kind: "empty",
+  });
+});
+
 test("does not change an archived project", async () => {
   const { send } = await setUp();
   const created = projectSchema.parse(

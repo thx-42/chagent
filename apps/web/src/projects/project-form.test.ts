@@ -87,6 +87,7 @@ const existing = {
   idleMinutes: 60,
   localNetwork: false,
   variables: { API_KEY: "{{vault:api-key}}" },
+  source: { kind: "empty" },
 } as unknown as Project;
 
 test("the update body holds only what changed", () => {
@@ -106,6 +107,24 @@ test("the update body holds only what changed", () => {
   ).toEqual({
     variables: { API_KEY: "{{vault:api-key}}", TOKEN: "{{vault:token}}" },
   });
+});
+
+test("the Git key is set, kept or taken away by null", () => {
+  const same = settingsDraftOf(existing);
+  const keyed = {
+    ...existing,
+    source: { kind: "empty", credential: "{{vault:github}}" },
+  } as Project;
+  expect(
+    updateBody(existing, { ...same, credential: " {{vault:github}} " }),
+  ).toEqual({ credential: "{{vault:github}}" });
+  expect(updateBody(keyed, settingsDraftOf(keyed))).toBeUndefined();
+  expect(updateBody(keyed, { ...same, credential: "" })).toEqual({
+    credential: null,
+  });
+  expect(
+    updateBody(existing, { ...same, credential: "ghp_plain" }),
+  ).toBeUndefined();
 });
 
 test("an invalid change gives no body", () => {

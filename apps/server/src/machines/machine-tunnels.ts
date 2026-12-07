@@ -1,11 +1,13 @@
-import { connect as tcpConnect } from "node:net";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { Logger } from "pino";
-import type { Client, ClientChannel } from "ssh2";
+import type { Client } from "ssh2";
 import type { Database } from "../db/database.ts";
 import { machine } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
+import { instanceAdminId } from "./admin.ts";
+import { bridge, closeClient } from "./machine-tunnel-bridge.ts";
+import { sshPrivateKey } from "./ssh-key.ts";
 import { openSsh, type SshTarget } from "./ssh-probe.ts";
 
 /** The port chagent-node reaches on its own machine, forwarded back to this server (D-153). */
@@ -40,45 +42,6 @@ type State = {
 };
 
 const defaultRetry: Retry = { firstMs: 5_000, maxMs: 60_000 };
-
-/** The bridge between a forwarded connection and this server's HTTP port. */
-function bridge(
-  channel: ClientChannel,
-  serverPort: number,
-  machineId: string,
-  logger: Logger,
-): void {
-  const socket = tcpConnect({ host: "127.0.0.1", port: serverPort });
-  socket.on("error", (error) => {
-    logger.warn({ err: error, machineId }, "Machine tunnel bridge failed");
-    channel.destroy();
-  });
-  channel.on("error", (error: Error) => {
-    logger.warn({ err: error, machineId }, "Machine tunnel channel failed");
-    socket.destroy();
-  });
-  socket.on("close", () => channel.destroy());
-  channel.on("close", () => socket.destroy());
-  socket.pipe(channel);
-  channel.pipe(socket);
-}
-
-/** Closes one client and waits for it, at most a second. */
-function closeClient(client: Client): Promise<void> {
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve();
-    };
-    const timer = setTimeout(finish, 1_000);
-    timer.unref();
-    client.once("close", finish);
-    client.end();
-  });
-}
 
 function schedule(state: State, machineId: string, tunnel: Tunnel): void {
   if (state.stopped || tunnel.stopped || tunnel.disabled || tunnel.timer) {
@@ -131,8 +94,13 @@ function targetOf(state: State, row: MachineRow): SshTarget | undefined {
     host: row.host,
     port: row.port,
     username: row.username,
-    // Resolved only now, for this connection: never kept nor logged.
-    privateKey: state.vault.resolve(row.workspaceId, row.keyRef),
+    // Opened only now, for this connection, as the administrator: no one
+    // clicks for a reconnection (D-155).
+    privateKey: sshPrivateKey(state, {
+      workspaceId: row.workspaceId,
+      keyRef: row.keyRef,
+      userId: instanceAdminId(state.db) ?? "",
+    }),
   };
 }
 

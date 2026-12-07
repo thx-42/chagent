@@ -5,6 +5,7 @@ import { errorText } from "../../settings/errors.ts";
 import { Button } from "../../ui/button.tsx";
 import { useProjectTree } from "../ide-queries.ts";
 import { machineName } from "../machine-name.ts";
+import { ProjectSettingsDialog } from "../project-settings-dialog.tsx";
 import { useMachines, useProjects, useStartProject } from "../queries.ts";
 import { ActivityBar, type IdeView } from "./activity-bar.tsx";
 import { BottomPanel } from "./bottom-panel.tsx";
@@ -89,6 +90,50 @@ function OpenTab(
   );
 }
 
+/** The panel of the current view: the Git changes, the search or the files. */
+function SidePanel({
+  ids,
+  view,
+  title,
+  active,
+  tree,
+  open,
+}: {
+  ids: Ids;
+  view: IdeView;
+  title: string;
+  active: string | null;
+  tree: ReturnType<typeof useProjectTree>;
+  open: {
+    file: (path: string) => void;
+    at: (path: string, line: number, column: number) => void;
+    diff: (path: string) => void;
+  };
+}) {
+  if (view === "git") {
+    return <GitPanel {...ids} activeTab={active} onOpenDiff={open.diff} />;
+  }
+  if (view === "search") return <SearchPanel {...ids} onOpen={open.at} />;
+  return (
+    <FileTree
+      title={title}
+      files={tree.data?.files ?? []}
+      truncated={tree.data?.truncated ?? false}
+      active={active}
+      onOpen={open.file}
+      onRefresh={() => void tree.refetch()}
+    />
+  );
+}
+
+type WorkbenchProps = Ids & {
+  title: string;
+  view: IdeView;
+  active: string | null;
+  onActive: (path: string | null) => void;
+  onSettings: () => void;
+};
+
 /** The files, the tabs and the editor of a running project. */
 function Workbench({
   workspaceId,
@@ -97,12 +142,8 @@ function Workbench({
   view,
   active,
   onActive,
-}: Ids & {
-  title: string;
-  view: IdeView;
-  active: string | null;
-  onActive: (path: string | null) => void;
-}) {
+  onSettings,
+}: WorkbenchProps) {
   const tree = useProjectTree(workspaceId, projectId, true);
   const [open, setOpen] = useState<string[]>([]);
   const [reveal, setReveal] = useState<Reveal | null>(null);
@@ -123,31 +164,20 @@ function Workbench({
   };
   return (
     <>
-      {view === "git" ? (
-        <GitPanel
-          workspaceId={workspaceId}
-          projectId={projectId}
-          activeTab={active}
-          onOpenDiff={openDiff}
-        />
-      ) : view === "search" ? (
-        <SearchPanel
-          workspaceId={workspaceId}
-          projectId={projectId}
-          onOpen={openAt}
-        />
-      ) : (
-        <FileTree
-          title={title}
-          files={tree.data?.files ?? []}
-          truncated={tree.data?.truncated ?? false}
-          active={active}
-          onOpen={openFile}
-          onRefresh={() => void tree.refetch()}
-        />
-      )}
+      <SidePanel
+        ids={{ workspaceId, projectId }}
+        view={view}
+        title={title}
+        active={active}
+        tree={tree}
+        open={{ file: openFile, at: openAt, diff: openDiff }}
+      />
       <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
-        <GitAccessCard workspaceId={workspaceId} projectId={projectId} />
+        <GitAccessCard
+          workspaceId={workspaceId}
+          projectId={projectId}
+          onSettings={onSettings}
+        />
         <EditorTabs
           paths={open}
           active={active}
@@ -188,6 +218,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const me = useMe();
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState<IdeView>("files");
+  const [settings, setSettings] = useState(false);
   const { t } = useTranslation("projects");
   const project = projects.data?.projects.find(
     (entry) => entry.id === projectId,
@@ -214,7 +245,12 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         color={color}
       />
       <div className="flex min-h-0 flex-1">
-        <ActivityBar view={view} gitChanges={gitChanges} onView={setView} />
+        <ActivityBar
+          view={view}
+          gitChanges={gitChanges}
+          onView={setView}
+          onSettings={() => setSettings(true)}
+        />
         {project.state === "running" ? (
           <Workbench
             workspaceId={workspaceId}
@@ -223,6 +259,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
             view={view}
             active={active}
             onActive={setActive}
+            onSettings={() => setSettings(true)}
           />
         ) : (
           <Stopped workspaceId={workspaceId} projectId={projectId} />
@@ -233,6 +270,13 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         machine={machine}
         language={active === null ? null : languageOf(active)}
       />
+      {settings ? (
+        <ProjectSettingsDialog
+          workspaceId={workspaceId}
+          project={project}
+          onClose={() => setSettings(false)}
+        />
+      ) : null}
     </div>
   );
 }

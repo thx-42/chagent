@@ -1956,3 +1956,11 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Le serveur garde les demandes en mémoire ; l'IDE les affiche (« Accès à github.com · git push ») avec « Refuser » et « Autoriser une fois ». Ce n'est qu'au clic que la clé du coffre est résolue (`project.source.credential`), et pour cette seule demande.
 - Récupérer, tirer ou pousser lancés depuis le panneau Git sont déjà un clic humain : la demande qui suit, dans les 60 s, est accordée sans seconde question.
 - Valeur du coffre : `utilisateur:jeton`, ou un jeton seul (utilisateur `x-access-token`, accepté par GitHub). Sans clé, la demande est refusée et l'IDE dit d'en ajouter une dans les réglages du projet.
+
+## D-155 · Les clés de chagent viennent du coffre-fort de la personne (2026-12-08, tranche 14)
+
+- Le coffre que voient les humains est le coffre-fort (`safe_item`, D-097) ; le coffre interne (`vault_secret`) n'appartient qu'à chagent. La clé Git d'un projet (D-154) et la clé SSH d'une machine (D-136) sont donc des **éléments du coffre-fort**, nommés par `{{vault:nom}}`.
+- On ne les ouvre que pour **la personne qui clique** (« Autoriser une fois », Récupérer, Pousser, Installer, Brancher), avec ses droits d'ouverture du coffre : un coffre partagé où elle a un rôle, ou son coffre personnel. Une reconnexion de tunnel, que personne ne clique, se fait au nom de l'administrateur.
+- Pas de déverrouillage demandé : la valeur ne s'affiche jamais à l'humain, elle part seulement vers Git ou SSH (comme pour les agents, D-097).
+- Élément de type identifiant : son utilisateur et son mot de passe ; secret : `utilisateur:jeton` ou un jeton seul (Git), la clé privée (SSH).
+- Les variables de projet tirées du coffre (D-139) suivront la même règle quand elles seront injectées.

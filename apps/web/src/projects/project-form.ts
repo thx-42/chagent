@@ -97,6 +97,8 @@ export type SettingsDraft = {
   idleMinutes: 15 | 60 | 240 | null;
   localNetwork: boolean;
   variables: Record<string, string>;
+  /** The Git key, a `{{vault:name}}` reference; "" when there is none. */
+  credential: string;
 };
 
 /** The settings form of a project, as it is now. */
@@ -107,6 +109,7 @@ export function settingsDraftOf(project: Project): SettingsDraft {
     idleMinutes: idleChoices.find((c) => c === project.idleMinutes) ?? null,
     localNetwork: project.localNetwork,
     variables: { ...project.variables },
+    credential: project.source.credential ?? "",
   };
 }
 
@@ -140,6 +143,10 @@ export function updateBody(
   }
   if (!sameVariables(draft.variables, project.variables)) {
     patch.variables = draft.variables;
+  }
+  const credential = draft.credential.trim();
+  if (credential !== (project.source.credential ?? "")) {
+    patch.credential = credential === "" ? null : credential;
   }
   const parsed = updateProjectSchema.safeParse(patch);
   return parsed.success ? parsed.data : undefined;

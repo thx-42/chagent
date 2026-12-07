@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { accountEmail } from "../auth/registration.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import { account, machine, user, workspace } from "../db/schema.ts";
+import { instanceAdminId } from "../machines/admin.ts";
 import {
   createMachineLinks,
   type MachineLinks,
@@ -17,6 +18,7 @@ import {
   startTestSshServer,
   type TestSshServer,
 } from "../machines/ssh-testing.ts";
+import { personWithItem } from "../safe/testing-items.ts";
 import type { MachineInstallDeps } from "./machines.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
@@ -28,6 +30,19 @@ let bundleDir: string;
 let deps: MachineInstallDeps;
 let links: MachineLinks;
 let ensured: string[];
+
+/** The SSH key, as the administrator keeps it in the workspace's vault. */
+function adminItem(workspaceId: string, key: string, name = "deploy"): string {
+  return personWithItem(
+    { db: server.db, crypto: server.vault },
+    {
+      workspaceId,
+      userId: instanceAdminId(server.db) ?? "",
+      name,
+      fields: { kind: "secret", genre: "ssh", value: key },
+    },
+  );
+}
 
 beforeEach(async () => {
   ssh = await startTestSshServer();
@@ -55,7 +70,7 @@ beforeEach(async () => {
       createdAt: new Date(),
     })
     .run();
-  const keyRef = server.vault.set("ws", "deploy", ssh.clientKey);
+  const keyRef = adminItem("ws", ssh.clientKey);
   const now = new Date();
   server.db
     .insert(machine)
@@ -138,10 +153,10 @@ test("the admin installs chagent-node and its token is recognised", async () => 
 test("a failed step comes back in the report, with the command to run", async () => {
   await ssh.close();
   ssh = await startTestSshServer({ linger: false });
-  server.vault.set("ws", "deploy", ssh.clientKey);
+  const keyRef = adminItem("ws", ssh.clientKey, "deploy-linger");
   server.db
     .update(machine)
-    .set({ port: ssh.port, hostKeyFingerprint: ssh.fingerprint })
+    .set({ port: ssh.port, hostKeyFingerprint: ssh.fingerprint, keyRef })
     .where(eq(machine.id, "build"))
     .run();
 

@@ -11,3 +11,13 @@ export function isInstanceAdmin(db: Database, userId: string): boolean {
     .get();
   return first?.id === userId;
 }
+
+/** The administrator's account, for work no one clicked (reconnecting a machine). */
+export function instanceAdminId(db: Database): string | undefined {
+  return db
+    .select({ id: user.id })
+    .from(user)
+    .orderBy(user.createdAt, user.id)
+    .limit(1)
+    .get()?.id;
+}

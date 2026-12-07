@@ -1,5 +1,4 @@
 import type { GitAccessAskView } from "@chagent/shared";
-import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { errorText } from "../../../settings/errors.ts";
 import { Icon } from "../icons.tsx";
@@ -50,7 +49,11 @@ function Heading({ ask, more }: { ask: GitAccessAskView; more: number }) {
 }
 
 /** Git in the container asks for a credential: allow once or refuse (D-154). */
-export function GitAccessCard({ workspaceId, projectId }: Ids) {
+export function GitAccessCard({
+  workspaceId,
+  projectId,
+  onSettings,
+}: Ids & { onSettings: () => void }) {
   const { t } = useTranslation("projects");
   const asks = useGitAccess(workspaceId, projectId);
   const decide = useDecideGitAccess(workspaceId, projectId);
@@ -83,13 +86,9 @@ export function GitAccessCard({ workspaceId, projectId }: Ids) {
           {t("ide.git.access.refuse")}
         </button>
         {first.keyName === null ? (
-          <Link
-            to="/w/$workspaceId/projects"
-            params={{ workspaceId }}
-            className="btn btn-accent"
-          >
+          <button type="button" className="btn btn-accent" onClick={onSettings}>
             {t("ide.git.access.settings")}
-          </Link>
+          </button>
         ) : (
           <button
             type="button"

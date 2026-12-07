@@ -3,6 +3,7 @@ import {
   type Project,
   type ProjectResources,
   type ProjectSize,
+  type ProjectSource,
   projectSchema,
   projectSizes,
   type UpdateProject,
@@ -136,6 +137,15 @@ export function createProject(
   return projectOf(db, workspaceId, id);
 }
 
+/** The source with its Git key set, or taken away by null. */
+function withCredential(
+  source: ProjectSource,
+  credential: string | null,
+): ProjectSource {
+  const { credential: _old, ...rest } = source;
+  return credential === null ? rest : { ...rest, credential };
+}
+
 export function updateProject(
   db: Database,
   workspaceId: string,
@@ -171,6 +181,9 @@ export function updateProject(
         localNetwork: input.localNetwork,
       }),
       ...(input.variables !== undefined && { variables: input.variables }),
+      ...(input.credential !== undefined && {
+        source: withCredential(row.source, input.credential),
+      }),
       updatedAt: new Date(),
     })
     .where(eq(project.id, row.id))
