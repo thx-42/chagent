@@ -4,6 +4,7 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { machine, project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { cloneIfNeeded } from "./project-clone.ts";
 import { toProject } from "./project-store.ts";
 
 type ProjectRow = typeof project.$inferSelect;
@@ -101,6 +102,7 @@ export async function startProject(
       gvisor,
     });
     setState(db, row.id, result.state === "running" ? "running" : "error");
+    if (result.state === "running") await cloneIfNeeded(link, toProject(row));
   } catch (error) {
     setState(db, row.id, "error");
     throw error;

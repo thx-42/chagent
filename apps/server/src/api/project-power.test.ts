@@ -57,10 +57,26 @@ const input = {
   size: "medium",
 };
 
-function testLink(options: { connected?: boolean; failStart?: boolean } = {}) {
+const ok = {
+  exitCode: 0,
+  stdout: "",
+  stderr: "",
+  truncated: false,
+  timedOut: false,
+  durationMs: 1,
+};
+
+function testLink(
+  options: {
+    connected?: boolean;
+    failStart?: boolean;
+    failClone?: boolean;
+  } = {},
+) {
   const state = {
     connected: options.connected ?? true,
     failStart: options.failStart ?? false,
+    failClone: options.failClone ?? false,
   };
   const requests: LinkRequest[] = [];
   const link: Link = {
@@ -77,17 +93,27 @@ function testLink(options: { connected?: boolean; failStart?: boolean } = {}) {
           ? description
           : request.type === "machine.usage"
             ? usage
-            : { state: "running" };
+            : request.type === "project.exec"
+              ? execResultOf(request.command, state.failClone)
+              : { state: "running" };
       return result as SpawnerResult<R["type"]>;
     },
   };
   return { link, requests, state };
 }
 
+function execResultOf(command: string, failClone: boolean) {
+  if (!command.startsWith("git clone")) return { ...ok, exitCode: 1 };
+  if (failClone) {
+    return { ...ok, exitCode: 128, stderr: "fatal: repository not found" };
+  }
+  return ok;
+}
+
 let server: Server;
 let link: Link;
 let requests: LinkRequest[];
-let linkState: { connected: boolean; failStart: boolean };
+let linkState: { connected: boolean; failStart: boolean; failClone: boolean };
 
 beforeEach(async () => {
   const made = testLink();
@@ -107,7 +133,10 @@ afterEach(async () => {
 });
 
 /** A workspace of the first account, its project sender, and one medium project. */
-async function openProject(name = input.name) {
+async function openProject(
+  name = input.name,
+  source: Project["source"] = { kind: "empty" },
+) {
   const workspaceId = workspaceSchema.parse(
     await (
       await server.browser.post("/api/workspaces", {
@@ -130,7 +159,7 @@ async function openProject(name = input.name) {
           }),
     });
   const created: Project = projectSchema.parse(
-    await (await send("", "POST", { ...input, name })).json(),
+    await (await send("", "POST", { ...input, name, source })).json(),
   );
   return { send, created };
 }
@@ -182,6 +211,28 @@ test("marks the project in error when the spawner fails", async () => {
   const response = await send(`/${created.id}/start`, "POST");
 
   expect(response.status).toBe(500);
+  expect(
+    server.db
+      .select({ state: project.state })
+      .from(project)
+      .where(eq(project.id, created.id))
+      .get(),
+  ).toMatchObject({ state: "error" });
+});
+
+test("marks the project in error when the clone fails", async () => {
+  const { send, created } = await openProject("kumo-web", {
+    kind: "clone",
+    url: "https://github.com/example/repo.git",
+  });
+  linkState.failClone = true;
+
+  const response = await send(`/${created.id}/start`, "POST");
+
+  expect(response.status).toBe(409);
+  const failure = errorSchema.parse(await response.json());
+  expect(failure.code).toBe("PROJECT_CLONE_FAILED");
+  expect(failure.message).toContain("repository not found");
   expect(
     server.db
       .select({ state: project.state })

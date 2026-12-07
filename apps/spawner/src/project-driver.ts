@@ -11,6 +11,11 @@ import {
 } from "./docker-runtime.ts";
 import { removeIfOutdated } from "./outdated.ts";
 import {
+  execInProject,
+  readProjectFile,
+  writeProjectFile,
+} from "./project-files.ts";
+import {
   assertProjectId,
   projectContainerName,
   projectHomeVolume,
@@ -207,6 +212,12 @@ export function createProjectDriver(docker: Docker) {
     inspect: (projectId: string) => inspectProject(docker, projectId),
     remove: (projectId: string, keepFiles: boolean) =>
       removeProject(docker, projectId, keepFiles),
+    exec: (input: Parameters<typeof execInProject>[1]) =>
+      execInProject(docker, input),
+    readFile: (input: Parameters<typeof readProjectFile>[1]) =>
+      readProjectFile(docker, input),
+    writeFile: (input: Parameters<typeof writeProjectFile>[1]) =>
+      writeProjectFile(docker, input),
   };
 }
 

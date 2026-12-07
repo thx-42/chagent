@@ -1,5 +1,6 @@
 import type { SpawnerResult } from "@chagent/shared";
 import type Docker from "dockerode";
+import type { Container } from "dockerode";
 import {
   DriverError,
   ensureContainerExists,
@@ -9,6 +10,91 @@ import {
   stderrText,
 } from "./docker-runtime.ts";
 import { containerName } from "./names.ts";
+
+/** Where a file operation runs: the container, its user and the folder paths start at. */
+export type FilesContext = {
+  docker: Docker;
+  container: Container;
+  user: string;
+  cwd: string;
+};
+
+/** Runs a command as the context's user; the container is already known to exist. */
+export async function execIn(
+  context: FilesContext,
+  input: { command: string; cwd?: string | undefined; timeoutMs: number },
+): Promise<SpawnerResult<"exec">> {
+  const seconds = String(Math.ceil(input.timeoutMs / 1000));
+  const outcome = await runCommand(context.docker, {
+    container: context.container,
+    cmd: ["timeout", "--kill-after=2", seconds, "bash", "-lc", input.command],
+    user: context.user,
+    cwd: input.cwd ?? context.cwd,
+    stdoutLimit: MAX_OUTPUT_BYTES,
+  });
+  return {
+    exitCode: outcome.exitCode,
+    stdout: outcome.stdout.bytes.toString("utf8"),
+    stderr: outcome.stderr.bytes.toString("utf8"),
+    truncated: outcome.stdout.truncated || outcome.stderr.truncated,
+    timedOut: outcome.exitCode === 124 || outcome.exitCode === 137,
+    durationMs: outcome.durationMs,
+  };
+}
+
+/** Reads at most `maxBytes` of a file; a missing or unreadable file is an error. */
+export async function readFileIn(
+  context: FilesContext,
+  input: { path: string; maxBytes: number },
+): Promise<SpawnerResult<"file.read">> {
+  const outcome = await runCommand(context.docker, {
+    container: context.container,
+    cmd: ["head", "-c", String(input.maxBytes + 1), "--", input.path],
+    user: context.user,
+    cwd: context.cwd,
+    stdoutLimit: input.maxBytes + 1,
+  });
+  if (outcome.exitCode !== 0) {
+    throw new DriverError(
+      "NOT_FOUND",
+      `Cannot read "${input.path}": ${stderrText(outcome)}`,
+    );
+  }
+  const truncated =
+    outcome.stdout.bytes.length > input.maxBytes || outcome.stdout.truncated;
+  return {
+    content: outcome.stdout.bytes.subarray(0, input.maxBytes).toString("utf8"),
+    truncated,
+  };
+}
+
+/** Writes a file, creating its parent folders; the content comes on stdin. */
+export async function writeFileIn(
+  context: FilesContext,
+  input: { path: string; content: string },
+): Promise<SpawnerResult<"file.write">> {
+  const outcome = await runCommand(context.docker, {
+    container: context.container,
+    cmd: [
+      "sh",
+      "-c",
+      'mkdir -p "$(dirname "$1")" && cat > "$1"',
+      "sh",
+      input.path,
+    ],
+    user: context.user,
+    cwd: context.cwd,
+    stdoutLimit: MAX_OUTPUT_BYTES,
+    stdin: input.content,
+  });
+  if (outcome.exitCode !== 0) {
+    throw new DriverError(
+      "DOCKER_FAILED",
+      `Cannot write "${input.path}": ${stderrText(outcome)}. Check the folder permissions in the environment.`,
+    );
+  }
+  return { bytes: Buffer.byteLength(input.content, "utf8") };
+}
 
 export async function execInComputer(
   docker: Docker,
@@ -23,22 +109,7 @@ export async function execInComputer(
     docker.getContainer(containerName(input.computerId)),
     input.computerId,
   );
-  const seconds = String(Math.ceil(input.timeoutMs / 1000));
-  const outcome = await runCommand(docker, {
-    container,
-    cmd: ["timeout", "--kill-after=2", seconds, "bash", "-lc", input.command],
-    user: "agent",
-    cwd: input.cwd ?? HOME,
-    stdoutLimit: MAX_OUTPUT_BYTES,
-  });
-  return {
-    exitCode: outcome.exitCode,
-    stdout: outcome.stdout.bytes.toString("utf8"),
-    stderr: outcome.stderr.bytes.toString("utf8"),
-    truncated: outcome.stdout.truncated || outcome.stderr.truncated,
-    timedOut: outcome.exitCode === 124 || outcome.exitCode === 137,
-    durationMs: outcome.durationMs,
-  };
+  return execIn({ docker, container, user: "agent", cwd: HOME }, input);
 }
 
 export async function readComputerFile(
@@ -49,25 +120,7 @@ export async function readComputerFile(
     docker.getContainer(containerName(input.computerId)),
     input.computerId,
   );
-  const outcome = await runCommand(docker, {
-    container,
-    cmd: ["head", "-c", String(input.maxBytes + 1), "--", input.path],
-    user: "agent",
-    cwd: HOME,
-    stdoutLimit: input.maxBytes + 1,
-  });
-  if (outcome.exitCode !== 0) {
-    throw new DriverError(
-      "NOT_FOUND",
-      `Cannot read "${input.path}" in computer "${input.computerId}": ${stderrText(outcome)}`,
-    );
-  }
-  const truncated =
-    outcome.stdout.bytes.length > input.maxBytes || outcome.stdout.truncated;
-  return {
-    content: outcome.stdout.bytes.subarray(0, input.maxBytes).toString("utf8"),
-    truncated,
-  };
+  return readFileIn({ docker, container, user: "agent", cwd: HOME }, input);
 }
 
 export async function writeComputerFile(
@@ -78,25 +131,5 @@ export async function writeComputerFile(
     docker.getContainer(containerName(input.computerId)),
     input.computerId,
   );
-  const outcome = await runCommand(docker, {
-    container,
-    cmd: [
-      "sh",
-      "-c",
-      'mkdir -p "$(dirname "$1")" && cat > "$1"',
-      "sh",
-      input.path,
-    ],
-    user: "agent",
-    cwd: HOME,
-    stdoutLimit: MAX_OUTPUT_BYTES,
-    stdin: input.content,
-  });
-  if (outcome.exitCode !== 0) {
-    throw new DriverError(
-      "DOCKER_FAILED",
-      `Cannot write "${input.path}": ${stderrText(outcome)}. Check the folder permissions in the computer.`,
-    );
-  }
-  return { bytes: Buffer.byteLength(input.content, "utf8") };
+  return writeFileIn({ docker, container, user: "agent", cwd: HOME }, input);
 }

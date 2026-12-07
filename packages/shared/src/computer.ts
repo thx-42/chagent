@@ -15,6 +15,9 @@ const requestId = z.string().min(1).max(64);
 /** A file path inside the computer; relative paths start at the home folder. */
 const computerPath = z.string().min(1).max(4096);
 
+/** A file path inside a project's environment; relative paths start at /workspace. */
+const workspacePath = z.string().min(1).max(4096);
+
 function requestOf<T extends string, S extends z.ZodRawShape>(
   type: T,
   shape: S,
@@ -47,6 +50,23 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   requestOf("project.inspect", { projectId }),
   /** Deletes the container; its volumes and network too unless `keepFiles`. */
   requestOf("project.remove", { projectId, keepFiles: z.boolean() }),
+  /** Runs a command in the project's environment, as `dev`, from /workspace. */
+  requestOf("project.exec", {
+    projectId,
+    command: z.string().min(1).max(20_000),
+    cwd: workspacePath.optional(),
+    timeoutMs: z.number().int().min(1000).max(600_000),
+  }),
+  requestOf("project.file.read", {
+    projectId,
+    path: workspacePath,
+    maxBytes: z.number().int().min(1).max(1_000_000),
+  }),
+  requestOf("project.file.write", {
+    projectId,
+    path: workspacePath,
+    content: z.string().max(1_000_000),
+  }),
   requestOf("exec", {
     computerId,
     command: z.string().min(1).max(20_000),
@@ -84,6 +104,22 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
 
 const stateResult = z.object({ state: computerStateSchema });
 
+const execResult = z.object({
+  exitCode: z.number().int(),
+  stdout: z.string(),
+  stderr: z.string(),
+  /** Output past the limit was dropped. */
+  truncated: z.boolean(),
+  timedOut: z.boolean(),
+  durationMs: z.number().int().nonnegative(),
+});
+
+const fileReadResult = z.object({
+  content: z.string(),
+  truncated: z.boolean(),
+});
+const fileWriteResult = z.object({ bytes: z.number().int().nonnegative() });
+
 /** The result each request type answers with. */
 export const spawnerResultSchemas = {
   "machine.describe": z.object({
@@ -113,17 +149,12 @@ export const spawnerResultSchemas = {
   "project.inspect": stateResult.extend({
     memoryBytes: z.number().int().nonnegative().optional(),
   }),
-  exec: z.object({
-    exitCode: z.number().int(),
-    stdout: z.string(),
-    stderr: z.string(),
-    /** Output past the limit was dropped. */
-    truncated: z.boolean(),
-    timedOut: z.boolean(),
-    durationMs: z.number().int().nonnegative(),
-  }),
-  "file.read": z.object({ content: z.string(), truncated: z.boolean() }),
-  "file.write": z.object({ bytes: z.number().int().nonnegative() }),
+  "project.exec": execResult,
+  "project.file.read": fileReadResult,
+  "project.file.write": fileWriteResult,
+  exec: execResult,
+  "file.read": fileReadResult,
+  "file.write": fileWriteResult,
   "screen.open": z.object({}),
   "process.open": z.object({}),
 } satisfies Record<SpawnerRequest["type"], z.ZodType>;
