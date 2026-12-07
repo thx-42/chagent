@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
+import { parseDiffTab, splitPath } from "./git/git-model.ts";
 import { Icon, paths } from "./icons.tsx";
 
-/** The open files, 34 px high; the active one is lifted with a 2 px accent line. */
+/** The open files and diffs, 34 px high; the active one is lifted with a 2 px accent line. */
 export function EditorTabs({
   paths: open,
   active,
@@ -22,6 +23,13 @@ export function EditorTabs({
       {open.map((path) => {
         const isActive = path === active;
         const unsaved = dirty.has(path);
+        const diff = parseDiffTab(path);
+        const title =
+          diff === null
+            ? splitPath(path).name
+            : t(diff.staged ? "ide.git.diffStaged" : "ide.git.diffChanges", {
+                name: splitPath(diff.path).name,
+              });
         return (
           <div
             key={path}
@@ -39,7 +47,7 @@ export function EditorTabs({
               <span className="t3 flex">
                 <Icon d={paths.file} size={14} />
               </span>
-              {path.split("/").pop()}
+              {title}
             </button>
             {unsaved ? (
               <span
@@ -51,7 +59,9 @@ export function EditorTabs({
               <button
                 type="button"
                 className="t3 ml-0.5 flex"
-                aria-label={t("ide.close", { name: path })}
+                aria-label={t("ide.close", {
+                  name: diff === null ? path : title,
+                })}
                 onClick={() => onClose(path)}
               >
                 <Icon d={paths.close} size={14} />

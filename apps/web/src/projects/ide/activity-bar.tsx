@@ -2,12 +2,12 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Icon, paths } from "./icons.tsx";
 
-export type IdeView = "files" | "search";
+export type IdeView = "files" | "search" | "git";
 
 const items = [
   { id: "files", path: paths.files, active: true },
   { id: "search", path: paths.search, active: true },
-  { id: "git", path: paths.branch, active: false },
+  { id: "git", path: paths.branch, active: true },
   { id: "agents", path: paths.agents, active: false },
 ] as const;
 
@@ -42,7 +42,7 @@ function ActivityButton(props: {
   );
 }
 
-/** The 44 px strip of views. Files and search exist so far. */
+/** The 44 px strip of views. Files, search and Git exist so far. */
 export function ActivityBar(props: {
   view: IdeView;
   onView: (view: IdeView) => void;
@@ -60,16 +60,8 @@ export function ActivityBar(props: {
           label={t(`ide.views.${item.id}`)}
           path={item.path}
           active={item.active}
-          current={
-            item.id === "files" || item.id === "search"
-              ? item.id === props.view
-              : undefined
-          }
-          onClick={
-            item.id === "files" || item.id === "search"
-              ? () => props.onView(item.id)
-              : undefined
-          }
+          current={item.active ? item.id === props.view : undefined}
+          onClick={item.active ? () => props.onView(item.id) : undefined}
           soon={soon}
         />
       ))}

@@ -121,6 +121,51 @@
       "files": "{{count}} files",
       "none": "No results.",
       "truncated": "Incomplete results: narrow the pattern."
+    },
+    "git": {
+      "branch": "Switch branch",
+      "detached": "Detached HEAD",
+      "sync": "↑{{ahead}} ↓{{behind}}",
+      "syncTitle": "{{ahead}} to push, {{behind}} to pull",
+      "message": "Commit message",
+      "commit": "Commit",
+      "commitFiles_one": "Commit {{count}} file",
+      "commitFiles_other": "Commit {{count}} files",
+      "staged": "Staged",
+      "changes": "Changes",
+      "stage": "Stage {{name}}",
+      "unstage": "Unstage {{name}}",
+      "stageAll": "Stage all",
+      "unstageAll": "Unstage all",
+      "clean": "No changes.",
+      "history": "History",
+      "noCommits": "No commits.",
+      "historyTruncated": "Only the last 200 commits are shown.",
+      "letters": {
+        "M": "Modified",
+        "A": "Added",
+        "D": "Deleted",
+        "R": "Renamed",
+        "C": "Copied",
+        "U": "Conflicted",
+        "?": "Untracked"
+      },
+      "diffStaged": "{{name}} (staged)",
+      "diffChanges": "{{name}} (changes)",
+      "before": "Before · {{side}}",
+      "after": "After · {{side}}",
+      "head": "HEAD",
+      "index": "index",
+      "worktree": "working copy",
+      "diffTruncated": "File too long: the diff is cut.",
+      "branches": {
+        "search": "Search or create a branch",
+        "local": "Local",
+        "remote": "Remote",
+        "current": "Current branch",
+        "create": "Create branch {{name}}",
+        "none": "No branches."
+      }
     }
   },
   "archive": {

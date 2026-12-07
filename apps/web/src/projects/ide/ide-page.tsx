@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../../onboarding/queries.ts";
@@ -12,6 +11,9 @@ import { BottomPanel } from "./bottom-panel.tsx";
 import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
+import { GitDiffView } from "./git/git-diff-view.tsx";
+import { diffTabKey, parseDiffTab } from "./git/git-model.ts";
+import { GitPanel } from "./git/git-panel.tsx";
 import { languageOf } from "./language.ts";
 import { ProjectBar } from "./project-bar.tsx";
 import { SearchPanel } from "./search-panel.tsx";
@@ -59,6 +61,22 @@ function useDirtyPaths() {
   return { dirty, markDirty };
 }
 
+/** What an editor tab shows: a diff of the Git panel, or a file. */
+function OpenTab(
+  props: Ids & {
+    tab: string;
+    reveal: Reveal | null;
+    onDirty: (dirty: boolean) => void;
+  },
+) {
+  const diff = parseDiffTab(props.tab);
+  return diff === null ? (
+    <FileEditor {...props} path={props.tab} />
+  ) : (
+    <GitDiffView {...props} path={diff.path} staged={diff.staged} />
+  );
+}
+
 /** The files, the tabs and the editor of a running project. */
 function Workbench({
   workspaceId,
@@ -73,7 +91,6 @@ function Workbench({
   active: string | null;
   onActive: (path: string | null) => void;
 }) {
-  const queryClient = useQueryClient();
   const tree = useProjectTree(workspaceId, projectId, true);
   const [open, setOpen] = useState<string[]>([]);
   const [reveal, setReveal] = useState<Reveal | null>(null);
@@ -93,7 +110,14 @@ function Workbench({
   };
   return (
     <>
-      {view === "search" ? (
+      {view === "git" ? (
+        <GitPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          activeTab={active}
+          onOpenDiff={(path, staged) => openFile(diffTabKey(path, staged))}
+        />
+      ) : view === "search" ? (
         <SearchPanel
           workspaceId={workspaceId}
           projectId={projectId}
@@ -106,11 +130,7 @@ function Workbench({
           truncated={tree.data?.truncated ?? false}
           active={active}
           onOpen={openFile}
-          onRefresh={() =>
-            void queryClient.invalidateQueries({
-              queryKey: ["project-tree", workspaceId, projectId],
-            })
-          }
+          onRefresh={() => void tree.refetch()}
         />
       )}
       <main className="flex min-w-0 flex-1 flex-col bg-bg">
@@ -131,10 +151,10 @@ function Workbench({
             key={path}
             className={path === active ? "flex min-h-0 flex-1" : "hidden"}
           >
-            <FileEditor
+            <OpenTab
               workspaceId={workspaceId}
               projectId={projectId}
-              path={path}
+              tab={path}
               reveal={reveal?.path === path ? reveal : null}
               onDirty={(value) => markDirty(path, value)}
             />

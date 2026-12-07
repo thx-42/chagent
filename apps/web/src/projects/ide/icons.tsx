@@ -43,4 +43,7 @@ export const paths = {
   refresh: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5",
   play: "M8 5l11 7-11 7z",
   stop: "M7 7h10v10H7z",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
 } as const;
