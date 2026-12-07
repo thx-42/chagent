@@ -7,12 +7,14 @@
     "intro": "A workspace brings together your rooms, your agents and their settings.",
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
-    "timezoneHint": "Detected automatically, editable.",
     "iconLabel": "Icon (one letter or an emoji)",
     "nameLabel": "Workspace name",
     "createFailed": "Creation failed.",
     "creating": "Creating…",
-    "continue": "Continue"
+    "continue": "Continue",
+    "colorLabel": "Colour",
+    "detected": "Detected: {{locale}}, {{timezone}}",
+    "change": "Change"
   },
   "agent": {
     "title": "A new agent",

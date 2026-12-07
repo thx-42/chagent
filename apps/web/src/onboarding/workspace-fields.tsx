@@ -2,11 +2,12 @@ import {
   type CreateWorkspace,
   localeNames,
   locales,
+  WORKSPACE_COLORS,
   type Workspace,
   workspaceSchema,
 } from "@chagent/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
@@ -21,10 +22,9 @@ import {
 
 const zones = timeZones();
 
-const fieldClass = "flex flex-col gap-1 text-sm font-semibold";
+const fieldClass = "field label";
 
-const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const selectClass = "input";
 
 function WorkspaceOptions({
   locale,
@@ -57,9 +57,6 @@ function WorkspaceOptions({
       </label>
       <label htmlFor="workspace-timezone" className={fieldClass}>
         {t("workspace.timezoneLabel")}
-        <span className="text-xs font-normal text-muted">
-          {t("workspace.timezoneHint")}
-        </span>
         <select
           id="workspace-timezone"
           value={timezone}
@@ -77,12 +74,42 @@ function WorkspaceOptions({
   );
 }
 
+/** The eight colours a workspace may take, faded behind its name. */
+function ColorChoice({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (color: string) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <fieldset className="field border-0 p-0">
+      <legend className="label mb-1.5">{t("workspace.colorLabel")}</legend>
+      <div className="flex flex-wrap gap-2">
+        {WORKSPACE_COLORS.map((color) => (
+          <button
+            key={color}
+            type="button"
+            aria-label={color}
+            aria-pressed={color === value}
+            onClick={() => onChange(color)}
+            style={{ background: color }}
+            className="size-7 rounded-full aria-pressed:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--ink)]"
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** What is typed for a new workspace, and its creation. */
 export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("");
   const [locale, setLocale] = useState<string>(currentLocale);
   const [timezone, setTimezone] = useState(detectedTimeZone);
+  const [color, setColor] = useState<string>(WORKSPACE_COLORS[0]);
   const queryClient = useQueryClient();
   const preview = icon.trim() || defaultIcon(name);
   const mutation = useMutation({
@@ -92,6 +119,7 @@ export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
         icon: preview,
         locale,
         timezone,
+        color,
       });
       return api("/api/workspaces", workspaceSchema, { body });
     },
@@ -109,6 +137,8 @@ export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
     setLocale,
     timezone,
     setTimezone,
+    color,
+    setColor,
     preview,
     mutation,
   };
@@ -121,14 +151,17 @@ export function WorkspaceFields({
 }) {
   const { t } = useTranslation("onboarding");
   const { name, icon, preview } = form;
+  const [options, setOptions] = useState(false);
   return (
     <>
       <div className="flex items-end gap-3">
         <span
           aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-md border border-line bg-human-soft text-2xl font-semibold text-human"
+          style={{ "--ws": form.color } as CSSProperties}
+          className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-raised text-2xl font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--ws)]"
         >
-          {preview}
+          <span className="fade fade-down o-40 h-14 [--fade:var(--ws)]" />
+          <span className="relative">{preview}</span>
         </span>
         <label htmlFor="workspace-icon" className={`${fieldClass} flex-1`}>
           {t("workspace.iconLabel")}
@@ -154,12 +187,31 @@ export function WorkspaceFields({
           className="font-normal"
         />
       </label>
-      <WorkspaceOptions
-        locale={form.locale}
-        timezone={form.timezone}
-        onLocale={form.setLocale}
-        onTimezone={form.setTimezone}
-      />
+      <ColorChoice value={form.color} onChange={form.setColor} />
+      {options ? (
+        <WorkspaceOptions
+          locale={form.locale}
+          timezone={form.timezone}
+          onLocale={form.setLocale}
+          onTimezone={form.setTimezone}
+        />
+      ) : (
+        <p className="flex items-center gap-2 text-[13px] text-ink-3">
+          {t("workspace.detected", {
+            locale:
+              localeNames[form.locale as keyof typeof localeNames] ??
+              form.locale,
+            timezone: form.timezone,
+          })}
+          <button
+            type="button"
+            onClick={() => setOptions(true)}
+            className="font-medium text-accent"
+          >
+            {t("workspace.change")}
+          </button>
+        </p>
+      )}
     </>
   );
 }

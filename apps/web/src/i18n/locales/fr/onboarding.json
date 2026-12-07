@@ -7,12 +7,14 @@
     "intro": "Un workspace regroupe tes salons, tes agents et leurs réglages.",
     "localeLabel": "Langue",
     "timezoneLabel": "Fuseau horaire",
-    "timezoneHint": "Détecté automatiquement, modifiable.",
     "iconLabel": "Icône (une lettre ou un emoji)",
     "nameLabel": "Nom du workspace",
     "createFailed": "Échec de la création.",
     "creating": "Création…",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "colorLabel": "Couleur",
+    "detected": "Détecté : {{locale}}, {{timezone}}",
+    "change": "Modifier"
   },
   "agent": {
     "title": "Un nouvel agent",
