@@ -90,7 +90,7 @@ async function setUp() {
       active: true,
     },
   );
-  return { ws, saved, mokaId, calls };
+  return { ws, humanId, saved, mokaId, calls };
 }
 
 function sensorRow(id: string) {
@@ -159,4 +159,59 @@ test("an IMAP sensor launches its listening workflows, then waits its turn", asy
     error: "IMAP_UNREACHABLE",
     checkedAt: clock,
   });
+});
+
+test("a Gmail sensor launches its workflows from the Gmail reader", async () => {
+  const { ws, humanId, mokaId } = await setUp();
+  const id = "gmail-sensor";
+  server.db
+    .insert(sensor)
+    .values({
+      id,
+      workspaceId: ws,
+      name: "Gmail",
+      config: {
+        kind: "gmail",
+        user: "teo@gmail.com",
+        password: server.vault.set(ws, `sensor-${id}`, "1//refresh"),
+        google: {
+          clientId: "client-1",
+          clientSecret: server.vault.set(ws, `sensor-${id}-client`, "GOCSPX"),
+        },
+        everyMinutes: 5,
+      },
+      createdAt: new Date(),
+    })
+    .run();
+  server.workflows.save(
+    { workspaceId: ws, memberId: humanId },
+    { name: "Gmail", description: "", graph: graphFor(id), active: true },
+  );
+  const seen: { connection: unknown; state: unknown }[] = [];
+  const watch = createSensorWatch({
+    db: server.db,
+    vault: server.vault,
+    workflows: server.workflows,
+    logger: pino({ level: "silent" }),
+    now: () => new Date("2026-12-06T10:00:00Z"),
+    fetchMail: async () => ({
+      state: { uidValidity: "1", lastUid: 0 },
+      mails: [],
+    }),
+    fetchGmail: async (connection, state) => {
+      seen.push({ connection, state });
+      return { state: { historyId: "900" }, mails: [mail] };
+    },
+  });
+  await watch.tick();
+  expect(seen[0]).toEqual({
+    connection: {
+      clientId: "client-1",
+      clientSecret: "GOCSPX",
+      refreshToken: "1//refresh",
+    },
+    state: null,
+  });
+  expect(sensorRow(id)).toMatchObject({ state: { historyId: "900" } });
+  expect(sentTo(mokaId)).toContain("Hello : Un petit bonjour");
 });

@@ -72,6 +72,10 @@ function withoutSecret(config: SensorConfig): SensorViewConfig {
       const { password: _password, google, ...rest } = config;
       return google ? { ...rest, google: { clientId: google.clientId } } : rest;
     }
+    case "gmail": {
+      const { password: _password, google, ...rest } = config;
+      return { ...rest, google: { clientId: google.clientId } };
+    }
     case "webhook": {
       const { secret: _secret, ...rest } = config;
       return rest;
@@ -115,6 +119,25 @@ export function sensorViews(db: Database, workspaceId: string): SensorView[] {
     .map(sensorView);
 }
 
+/** A Gmail inbox keeps its sign-in: only its name and rhythm change. */
+function renameGmail(
+  db: Database,
+  workspaceId: string,
+  existing: SensorRow | undefined,
+  data: SaveSensor,
+): SavedSensor {
+  if (existing?.config.kind !== "gmail" || data.config.kind !== "gmail") {
+    throw new AppError("INVALID_REQUEST", "api:errors.gmailSignInRequired");
+  }
+  const { user, everyMinutes } = data.config;
+  const config = { ...existing.config, user, everyMinutes };
+  db.update(sensor)
+    .set({ name: data.name, config })
+    .where(eq(sensor.id, existing.id))
+    .run();
+  return { sensor: sensorIn(db, workspaceId, existing.id), hook: undefined };
+}
+
 /**
  * Creates a sensor or replaces it: the plain secret goes to the vault under
  * `sensor-<id>` and only its reference stays in the config. A webhook created
@@ -130,6 +153,10 @@ export function saveSensor(
   const existing = input.id ? sensorIn(db, input.workspaceId, id) : undefined;
   if (existing && existing.config.kind !== data.config.kind) {
     throw new AppError("INVALID_REQUEST", "api:errors.sensorKindChanged");
+  }
+
+  if (data.config.kind === "gmail") {
+    return renameGmail(db, input.workspaceId, existing, data);
   }
 
   const name = secretName(id);

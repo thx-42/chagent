@@ -241,6 +241,7 @@
     "new": "Add a sensor",
     "kind": "Type",
     "kinds": {
+      "gmail": "Gmail inbox (no IMAP)",
       "imap": "Mailbox (IMAP)",
       "caldav": "Calendar (CalDAV)",
       "webhook": "Webhook"
@@ -265,12 +266,15 @@
     "clientSecret": "OAuth client secret",
     "connectGoogle": "Connect with Google",
     "googleHelp": {
-      "create": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Google Calendar API enabled.",
+      "create": {
+        "calendar": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Google Calendar API enabled.",
+        "gmail": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Gmail API enabled (the one used for Google Calendar works: just enable the Gmail API too)."
+      },
       "redirect": "Add this authorized redirect URI:",
       "finish": "Then sign in."
     },
     "google": {
-      "connected": "Google Calendar is connected.",
+      "connected": "Google is connected.",
       "refused": "Google did not grant access: check the client ID, secret and redirect URI.",
       "expired": "The Google connection expired: start again."
     },

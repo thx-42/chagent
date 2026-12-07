@@ -107,3 +107,58 @@ test("a state is spent once; no refresh token, no sensor", async () => {
   );
   expect(list.sensors).toEqual([]);
 });
+
+test("signs in to Gmail with the read-only scope and keeps only references", async () => {
+  asked.length = 0;
+  server = await createSignedInApp({
+    googleFetch: google({ access_token: "ya29.a", refresh_token: "1//gm" }),
+  });
+  const workspaceId = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  ).id;
+  const started = await server.browser.post(
+    `/api/workspaces/${workspaceId}/sensors/gmail`,
+    {
+      name: "Ma boîte Gmail",
+      user: "teo@gmail.com",
+      clientId: "client-123.apps.googleusercontent.com",
+      clientSecret: "GOCSPX-secret",
+    },
+  );
+  const { url } = googleCalendarStartedSchema.parse(await started.json());
+  const parsed = new URL(url);
+  expect(parsed.searchParams.get("scope")).toBe(
+    "https://www.googleapis.com/auth/gmail.readonly",
+  );
+  const state = parsed.searchParams.get("state") ?? "";
+  await server.browser.get(
+    `/api/google-calendar/callback?state=${state}&code=c`,
+  );
+
+  const list = sensorsSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${workspaceId}/sensors`)
+    ).json(),
+  );
+  expect(list.sensors[0]).toMatchObject({
+    kind: "gmail",
+    name: "Ma boîte Gmail",
+    config: {
+      user: "teo@gmail.com",
+      google: { clientId: "client-123.apps.googleusercontent.com" },
+    },
+  });
+  const stored = server.db.select().from(sensor).get();
+  expect(JSON.stringify(stored?.config)).not.toMatch(/1\/\/gm|GOCSPX/);
+  if (stored?.config.kind !== "gmail") throw new Error("Not Gmail.");
+  expect(server.vault.resolve(workspaceId, stored.config.password)).toBe(
+    "1//gm",
+  );
+});

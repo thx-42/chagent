@@ -31,10 +31,12 @@ export type GoogleValues = Record<
 
 /** The human's own OAuth client: Google sends them back to this server. */
 export function GoogleCalendarFields({
+  service = "calendar",
   values,
   saving,
   onChange,
 }: {
+  service?: "calendar" | "gmail";
   values: GoogleValues;
   saving: boolean;
   onChange: (key: keyof GoogleValues, value: string) => void;
@@ -50,11 +52,13 @@ export function GoogleCalendarFields({
         value={values.user}
         onChange={(value) => onChange("user", value)}
       />
-      <Field
-        label={t("sensors.calendar")}
-        value={values.calendar}
-        onChange={(value) => onChange("calendar", value)}
-      />
+      {service === "calendar" ? (
+        <Field
+          label={t("sensors.calendar")}
+          value={values.calendar}
+          onChange={(value) => onChange("calendar", value)}
+        />
+      ) : null}
       <Field
         label={t("sensors.clientId")}
         value={values.clientId}
@@ -67,7 +71,7 @@ export function GoogleCalendarFields({
         onChange={(value) => onChange("clientSecret", value)}
       />
       <small className="text-xs text-muted">
-        {t("sensors.googleHelp.create")}
+        {t(`sensors.googleHelp.create.${service}`)}
         <br />
         {t("sensors.googleHelp.redirect")}{" "}
         <code className="select-all break-all font-mono">{redirectUri}</code>

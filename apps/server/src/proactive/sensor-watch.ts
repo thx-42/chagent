@@ -1,4 +1,4 @@
-import type { ImapSensorConfig } from "@chagent/shared";
+import type { GmailSensorConfig, ImapSensorConfig } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -13,6 +13,7 @@ import {
   isCaldav,
   isCalendarDue,
 } from "./calendar-watch.ts";
+import { fetchNewGmail } from "./gmail.ts";
 import {
   fetchNewMail,
   type ImapConnection,
@@ -33,11 +34,14 @@ export type SensorWatchDeps = {
   now?: () => Date;
   /** The IMAP reader; tests replace it. */
   fetchMail?: typeof fetchNewMail;
+  /** The Gmail reader; tests replace it. */
+  fetchGmail?: typeof fetchNewGmail;
   /** The CalDAV reader; tests replace it. */
   listCalendar?: typeof listEvents;
 };
 
 type ImapRow = SensorRow & { config: ImapSensorConfig };
+type MailRow = SensorRow & { config: ImapSensorConfig | GmailSensorConfig };
 
 const everyMs = 60_000;
 
@@ -55,11 +59,11 @@ function storedState(state: ImapState): Record<string, string> {
   return { uidValidity: state.uidValidity, lastUid: String(state.lastUid) };
 }
 
-function isImap(row: SensorRow): row is ImapRow {
-  return row.config.kind === "imap";
+function isMail(row: SensorRow): row is MailRow {
+  return row.config.kind === "imap" || row.config.kind === "gmail";
 }
 
-function isDue(row: ImapRow, now: Date): boolean {
+function isDue(row: MailRow, now: Date): boolean {
   if (row.checkedAt === null) return true;
   return (
     now.getTime() >= row.checkedAt.getTime() + row.config.everyMinutes * everyMs
@@ -86,7 +90,7 @@ function errorCode(error: unknown): string {
 
 function recordFailure(
   deps: SensorWatchDeps,
-  row: ImapRow,
+  row: MailRow,
   now: Date,
   error: unknown,
 ): void {
@@ -103,23 +107,58 @@ function recordFailure(
   );
 }
 
+/** What a mail sensor read, and the state to keep for its next check. */
+type MailRead = { state: Record<string, string>; mails: Mail[] };
+
+async function readImap(
+  deps: SensorWatchDeps,
+  row: ImapRow,
+): Promise<MailRead> {
+  const fetchMail = deps.fetchMail ?? fetchNewMail;
+  const password = deps.vault.resolve(row.workspaceId, row.config.password);
+  const result = await fetchMail(
+    connectionOf(row.config, password),
+    imapStateOf(row.state),
+  );
+  return { state: storedState(result.state), mails: result.mails };
+}
+
+async function readGmail(
+  deps: SensorWatchDeps,
+  row: SensorRow & { config: GmailSensorConfig },
+): Promise<MailRead> {
+  const fetchGmail = deps.fetchGmail ?? fetchNewGmail;
+  const { workspaceId, config } = row;
+  const historyId = row.state?.historyId;
+  const result = await fetchGmail(
+    {
+      clientId: config.google.clientId,
+      clientSecret: deps.vault.resolve(workspaceId, config.google.clientSecret),
+      refreshToken: deps.vault.resolve(workspaceId, config.password),
+    },
+    historyId ? { historyId } : null,
+  );
+  return { state: { historyId: result.state.historyId }, mails: result.mails };
+}
+
+function readMail(deps: SensorWatchDeps, row: MailRow): Promise<MailRead> {
+  return row.config.kind === "gmail"
+    ? readGmail(deps, { ...row, config: row.config })
+    : readImap(deps, { ...row, config: row.config });
+}
+
 /** Reads one mailbox, stores where it stopped, and launches its workflows. */
 async function checkSensor(
   deps: SensorWatchDeps,
-  row: ImapRow,
+  row: MailRow,
   now: Date,
 ): Promise<void> {
-  const fetchMail = deps.fetchMail ?? fetchNewMail;
   let mails: Mail[];
   try {
-    const password = deps.vault.resolve(row.workspaceId, row.config.password);
-    const result = await fetchMail(
-      connectionOf(row.config, password),
-      imapStateOf(row.state),
-    );
+    const result = await readMail(deps, row);
     deps.db
       .update(sensor)
-      .set({ state: storedState(result.state), checkedAt: now, error: null })
+      .set({ state: result.state, checkedAt: now, error: null })
       .where(eq(sensor.id, row.id))
       .run();
     mails = result.mails;
@@ -189,7 +228,7 @@ function calendarDeps(deps: SensorWatchDeps): CalendarWatchDeps {
 async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
   const calendars = calendarDeps(deps);
   for (const row of deps.db.select().from(sensor).all()) {
-    if (isImap(row)) {
+    if (isMail(row)) {
       if (!isDue(row, now)) continue;
       try {
         await checkSensor(deps, row, now);

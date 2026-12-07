@@ -17,11 +17,15 @@ const values = (overrides: Partial<GoogleValues> = {}): GoogleValues => ({
   ...overrides,
 });
 
-async function show(entries: GoogleValues): Promise<HTMLElement> {
+async function show(
+  entries: GoogleValues,
+  service?: "gmail",
+): Promise<HTMLElement> {
   const root = document.createElement("div");
   await act(async () => {
     createRoot(root).render(
       <GoogleCalendarFields
+        {...(service && { service })}
         values={entries}
         saving={false}
         onChange={() => undefined}
@@ -63,4 +67,10 @@ test("cannot connect without the OAuth client's id and secret", async () => {
     values({ user: "teo@gmail.com", clientId: "id", clientSecret: "secret" }),
   );
   expect(connectButton(complete).disabled).toBe(false);
+});
+
+test("a Gmail sign-in asks for no calendar name and mentions the Gmail API", async () => {
+  const root = await show(values(), "gmail");
+  expect(root.textContent).not.toContain("Nom du calendrier");
+  expect(root.textContent).toContain("API Gmail");
 });

@@ -1,6 +1,7 @@
 import {
   googleCalendarStartedSchema,
   googleCalendarStartSchema,
+  googleGmailStartSchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
@@ -25,7 +26,7 @@ function back(context: Context<SessionEnv>, result: string) {
   return context.redirect(`/settings?${search}`);
 }
 
-/** Connecting Google Calendar with the human's own OAuth client (D-103). */
+/** Connecting Google Calendar and Gmail with the human's own OAuth client (D-103). */
 export function googleCalendarRoutes(deps: Deps) {
   const signIns = createGoogleSignIns(deps);
   return new Hono<SessionEnv>()
@@ -37,7 +38,29 @@ export function googleCalendarRoutes(deps: Deps) {
         const userId = context.var.userId;
         requireMember(deps.db, userId, workspaceId);
         const input = context.req.valid("json");
-        const url = signIns.start({ ...input, workspaceId, userId });
+        const url = signIns.start({
+          ...input,
+          service: "calendar",
+          workspaceId,
+          userId,
+        });
+        return context.json(googleCalendarStartedSchema.parse({ url }));
+      },
+    )
+    .post(
+      "/workspaces/:ws/sensors/gmail",
+      jsonBody(googleGmailStartSchema),
+      (context) => {
+        const workspaceId = context.req.param("ws");
+        const userId = context.var.userId;
+        requireMember(deps.db, userId, workspaceId);
+        const input = context.req.valid("json");
+        const url = signIns.start({
+          ...input,
+          service: "gmail",
+          workspaceId,
+          userId,
+        });
         return context.json(googleCalendarStartedSchema.parse({ url }));
       },
     )

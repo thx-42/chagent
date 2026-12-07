@@ -1,76 +1,34 @@
-import type { GoogleCalendarStart, SaveSensor } from "@chagent/shared";
+import type { SaveSensor } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { Field, GoogleCalendarFields } from "./google-calendar-fields.tsx";
-import { useStartGoogleCalendar } from "./sensors-queries.ts";
+import {
+  type GoogleService,
+  type ManualKind,
+  toGoogle,
+  toSave,
+  type Values,
+} from "./sensor-values.ts";
+import { useStartGoogle } from "./sensors-queries.ts";
 
 type Kind = SaveSensor["config"]["kind"];
-const kinds = ["imap", "caldav", "webhook"] as const satisfies readonly Kind[];
+const kinds = [
+  "gmail",
+  "imap",
+  "caldav",
+  "webhook",
+] as const satisfies readonly Kind[];
 const kindOf = (value: string): Kind =>
-  kinds.find((kind) => kind === value) ?? "imap";
+  kinds.find((kind) => kind === value) ?? "gmail";
 
 type CalendarSource = "caldav" | "google";
 const sources = [
   "caldav",
   "google",
 ] as const satisfies readonly CalendarSource[];
-
-type Values = Record<
-  | "name"
-  | "host"
-  | "user"
-  | "password"
-  | "url"
-  | "calendar"
-  | "clientId"
-  | "clientSecret",
-  string
->;
-
-function toSave(kind: Kind, v: Values): SaveSensor {
-  const name = v.name.trim();
-  if (kind === "webhook") return { name, config: { kind } };
-  if (kind === "imap") {
-    return {
-      name,
-      config: {
-        kind,
-        host: v.host,
-        port: 993,
-        secure: true,
-        user: v.user,
-        password: v.password,
-        mailbox: "INBOX",
-        everyMinutes: 5,
-      },
-    };
-  }
-  return {
-    name,
-    config: {
-      kind,
-      url: v.url,
-      user: v.user,
-      password: v.password,
-      everyMinutes: 15,
-      ...(v.calendar.trim() ? { calendar: v.calendar.trim() } : {}),
-    },
-  };
-}
-
-function toGoogle(v: Values): GoogleCalendarStart {
-  const calendar = v.calendar.trim();
-  return {
-    name: v.name.trim(),
-    user: v.user.trim(),
-    clientId: v.clientId.trim(),
-    clientSecret: v.clientSecret,
-    ...(calendar ? { calendar } : {}),
-  };
-}
 
 function KindSelect(props: { value: Kind; onChange: (kind: Kind) => void }) {
   const { t } = useTranslation("settings");
@@ -142,7 +100,7 @@ function Credentials(props: {
 }
 
 function ManualFields(props: {
-  kind: Kind;
+  kind: ManualKind;
   values: Values;
   set: (key: keyof Values) => (value: string) => void;
 }) {
@@ -189,7 +147,9 @@ function SensorBody(props: {
   set: (key: keyof Values) => (value: string) => void;
 }) {
   const { t } = useTranslation("settings");
-  const isGoogle = props.kind === "caldav" && props.source === "google";
+  const isGoogle =
+    props.kind === "gmail" ||
+    (props.kind === "caldav" && props.source === "google");
   return (
     <>
       <KindSelect value={props.kind} onChange={props.setKind} />
@@ -211,6 +171,7 @@ function SensorBody(props: {
       ) : null}
       {isGoogle ? (
         <GoogleCalendarFields
+          service={props.kind === "gmail" ? "gmail" : "calendar"}
           values={props.values}
           saving={props.starting}
           onChange={(key, value) => props.set(key)(value)}
@@ -218,7 +179,7 @@ function SensorBody(props: {
       ) : (
         <>
           <ManualFields
-            kind={props.kind}
+            kind={props.kind === "gmail" ? "imap" : props.kind}
             values={props.values}
             set={props.set}
           />
@@ -239,7 +200,7 @@ function SensorBody(props: {
   );
 }
 
-/** A new sensor: a mailbox, a calendar or a webhook, with only what each needs. */
+/** A new sensor: Gmail, a mailbox, a calendar or a webhook, with only what each needs. */
 export function SensorForm({
   workspaceId,
   saving,
@@ -249,7 +210,7 @@ export function SensorForm({
   saving: boolean;
   onSave: (data: SaveSensor) => void;
 }) {
-  const [kind, setKind] = useState<Kind>("imap");
+  const [kind, setKind] = useState<Kind>("gmail");
   const [source, setSource] = useState<CalendarSource>("caldav");
   const [values, setValues] = useState<Values>({
     name: "",
@@ -261,17 +222,18 @@ export function SensorForm({
     clientId: "",
     clientSecret: "",
   });
-  const google = useStartGoogleCalendar(workspaceId);
+  const service: GoogleService = kind === "gmail" ? "gmail" : "calendar";
+  const google = useStartGoogle(workspaceId, service);
   const set = (key: keyof Values) => (value: string) =>
     setValues({ ...values, [key]: value });
+  const startGoogle = () =>
+    google.mutate(toGoogle(values, service), {
+      onSuccess: ({ url }) => window.location.assign(url),
+    });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (kind === "caldav" && source === "google") {
-      google.mutate(toGoogle(values), {
-        onSuccess: ({ url }) => window.location.assign(url),
-      });
-      return;
-    }
+    if (kind === "gmail") return startGoogle();
+    if (kind === "caldav" && source === "google") return startGoogle();
     onSave(toSave(kind, values));
   };
   return (

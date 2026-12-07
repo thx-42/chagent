@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
-import type { GoogleCalendarStart } from "@chagent/shared";
+import type { GoogleCalendarStart, GoogleGmailStart } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { fetchOauthTokens } from "tsdav";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
 import { sensor } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -16,17 +17,28 @@ type Vault = ReturnType<typeof createVault>;
 export const googleCaldavUrl =
   "https://apidata.googleusercontent.com/caldav/v2/";
 const authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth";
-const scope = "https://www.googleapis.com/auth/calendar";
+const scopes = {
+  calendar: "https://www.googleapis.com/auth/calendar",
+  // Read-only: a sensor watches the inbox, it never writes to it (D-130).
+  gmail: "https://www.googleapis.com/auth/gmail.readonly",
+} as const;
 const pendingMs = 10 * 60_000;
 
 /** Where Google sends the human back, to paste in the OAuth client. */
 export const googleCallbackPath = "/api/google-calendar/callback";
 
-type Pending = GoogleCalendarStart & {
+type Pending = (
+  | (GoogleCalendarStart & { service: "calendar" })
+  | (GoogleGmailStart & { service: "gmail"; calendar?: undefined })
+) & {
   workspaceId: string;
   userId: string;
   at: number;
 };
+
+type DistributiveOmit<T, K extends string> = T extends unknown
+  ? Omit<T, K>
+  : never;
 
 const tokensSchema = z.object({ refresh_token: z.string().min(1) });
 
@@ -98,20 +110,49 @@ function storeCalendar(deps: Deps, found: Pending, refreshToken: string) {
   return id;
 }
 
+/** A Gmail sensor whose vault "password" is the refresh token (D-130). */
+function storeGmail(deps: Deps, found: Pending, refreshToken: string) {
+  const id = newId();
+  const { workspaceId } = found;
+  const password = deps.vault.set(workspaceId, `sensor-${id}`, refreshToken);
+  const clientSecret = deps.vault.set(
+    workspaceId,
+    `sensor-${id}-client`,
+    found.clientSecret,
+  );
+  deps.db
+    .insert(sensor)
+    .values({
+      id,
+      workspaceId,
+      name: found.name,
+      config: {
+        kind: "gmail",
+        user: found.user,
+        password,
+        google: { clientId: found.clientId, clientSecret },
+        everyMinutes: 5,
+      },
+      createdAt: new Date(),
+    })
+    .run();
+  return id;
+}
+
 /** Sign-ins started and not finished, by their single-use state. */
 export function createGoogleSignIns(deps: Deps) {
   const pending = new Map<string, Pending>();
   const redirectUrl = `${deps.origin}${googleCallbackPath}`;
 
-  function start(input: Omit<Pending, "at">): string {
+  function start(input: DistributiveOmit<Pending, "at">): string {
     const state = randomBytes(24).toString("base64url");
     pending.set(state, { ...input, at: Date.now() });
     const search = new URLSearchParams({
       client_id: input.clientId,
       redirect_uri: redirectUrl,
       response_type: "code",
-      scope,
-      // A refresh token, every time: the calendar is read without the human.
+      scope: scopes[input.service],
+      // A refresh token, every time: it is read without the human.
       access_type: "offline",
       prompt: "consent",
       login_hint: input.user,
@@ -136,7 +177,9 @@ export function createGoogleSignIns(deps: Deps) {
 
   async function finish(found: Pending, code: string): Promise<string> {
     const refreshToken = await exchange(deps, found, code, redirectUrl);
-    return storeCalendar(deps, found, refreshToken);
+    return found.service === "gmail"
+      ? storeGmail(deps, found, refreshToken)
+      : storeCalendar(deps, found, refreshToken);
   }
 
   return { start, take, finish };

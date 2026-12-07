@@ -242,6 +242,7 @@
     "new": "Ajouter un capteur",
     "kind": "Type",
     "kinds": {
+      "gmail": "Boîte Gmail (sans IMAP)",
       "imap": "Boîte mail (IMAP)",
       "caldav": "Calendrier (CalDAV)",
       "webhook": "Webhook"
@@ -266,12 +267,15 @@
     "clientSecret": "Secret du client OAuth",
     "connectGoogle": "Se connecter avec Google",
     "googleHelp": {
-      "create": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Google Calendar activée.",
+      "create": {
+        "calendar": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Google Calendar activée.",
+        "gmail": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Gmail activée (le même client que pour Google Agenda convient : active simplement l’API Gmail en plus)."
+      },
       "redirect": "Ajoute-y cette adresse de redirection autorisée :",
       "finish": "Puis connecte-toi."
     },
     "google": {
-      "connected": "Google Agenda est connecté.",
+      "connected": "Google est connecté.",
       "refused": "Google n’a pas donné l’accès : vérifie l’identifiant, le secret et l’adresse de redirection du client OAuth.",
       "expired": "La connexion à Google a expiré : recommence."
     },

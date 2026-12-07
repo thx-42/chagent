@@ -1679,3 +1679,22 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   de 00:00 à 23:00 ».
 - Une période lointaine part de son propre début au lieu de dérouler chaque passage depuis
   aujourd'hui.
+
+## D-130 · Gmail comme capteur, par l'API et sans IMAP (2026-12-06, tranche 9)
+
+- **Demande de Teo** : un compte Gmail connecté déclenche un workflow à chaque mail reçu, sans passer
+  par IMAP (qui exige un mot de passe d'application).
+- **Décision** : nouveau capteur `gmail`, connecté comme Google Agenda (D-103) avec **le client OAuth
+  de l'utilisateur** (le même client convient, il suffit d'y activer l'API Gmail) et la portée
+  **`gmail.readonly`** : un capteur lit, il n'écrit jamais. Jeton de rafraîchissement dans
+  `sensor-<id>`, secret du client dans `sensor-<id>-client`.
+- **Relevé** : sondage toutes les 5 minutes de l'API REST (`users.history.list`, `messageAdded` sur
+  INBOX), curseur `historyId` gardé dans l'état du capteur. Premier relevé ou curseur périmé (404) :
+  on note où en est la boîte, les anciens mails ne déclenchent jamais. Aucune dépendance ajoutée
+  (`fetch` natif).
+- **Pas de push Gmail (Pub/Sub)** : il exigerait une adresse publique et un sujet Google Cloud à
+  configurer ; le sondage garde chagent auto-hébergeable derrière n'importe quel réseau. Reportable.
+- **Pas de réutilisation du jeton du serveur MCP Gmail** : ses portées sont celles du serveur MCP,
+  pas garanties pour l'API REST ; un capteur a son propre accès, en lecture seule.
+- Le déclencheur « Mail » d'un workflow propose les capteurs IMAP et Gmail ; la sortie est la même
+  (`from`, `subject`, `content`) et passe par la même quarantaine.

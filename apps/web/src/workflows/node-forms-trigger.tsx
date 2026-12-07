@@ -14,7 +14,7 @@ export function SensorField({
   sensor,
   onChange,
 }: {
-  kind: SensorView["kind"];
+  kind: SensorView["kind"] | readonly SensorView["kind"][];
   sensor: string;
   onChange: (sensor: string) => void;
 }): JSX.Element {
@@ -57,7 +57,7 @@ export function MailForm({
 }): JSX.Element {
   return (
     <SensorField
-      kind="imap"
+      kind={["imap", "gmail"]}
       sensor={config.sensor}
       onChange={(sensor) => onChange({ ...config, sensor })}
     />

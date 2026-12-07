@@ -9,6 +9,7 @@ import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { connectionOf, testCalendar } from "../proactive/caldav.ts";
+import { testGmail } from "../proactive/gmail.ts";
 import { testMailbox } from "../proactive/imap.ts";
 import {
   deleteSensor,
@@ -107,6 +108,15 @@ async function test(db: Database, vault: Vault, context: SensorContext) {
     } = config;
     return tested(context, async () =>
       testMailbox({ ...rest, password: vault.resolve(workspaceId, ref) }),
+    );
+  }
+  if (config.kind === "gmail") {
+    return tested(context, async () =>
+      testGmail({
+        clientId: config.google.clientId,
+        clientSecret: vault.resolve(workspaceId, config.google.clientSecret),
+        refreshToken: vault.resolve(workspaceId, config.password),
+      }),
     );
   }
   if (config.kind === "caldav") {

@@ -39,6 +39,21 @@ export const caldavSensorConfigSchema = z.strictObject({
     .optional(),
 });
 
+/**
+ * A Gmail inbox read through Gmail's API, signed in with the human's own
+ * OAuth client: the vault's "password" is the refresh token (D-130).
+ */
+export const gmailSensorConfigSchema = z.strictObject({
+  kind: z.literal("gmail"),
+  user: z.string().trim().min(1).max(320),
+  password: vaultReference,
+  google: z.strictObject({
+    clientId: z.string().trim().min(1).max(300),
+    clientSecret: vaultReference,
+  }),
+  everyMinutes: everyMinutes.default(5),
+});
+
 export const webhookSensorConfigSchema = z.strictObject({
   kind: z.literal("webhook"),
   /** The bearer secret callers send. */
@@ -48,10 +63,12 @@ export const webhookSensorConfigSchema = z.strictObject({
 export const sensorConfigSchema = z.discriminatedUnion("kind", [
   imapSensorConfigSchema,
   caldavSensorConfigSchema,
+  gmailSensorConfigSchema,
   webhookSensorConfigSchema,
 ]);
 
 export type ImapSensorConfig = z.infer<typeof imapSensorConfigSchema>;
 export type CaldavSensorConfig = z.infer<typeof caldavSensorConfigSchema>;
+export type GmailSensorConfig = z.infer<typeof gmailSensorConfigSchema>;
 export type WebhookSensorConfig = z.infer<typeof webhookSensorConfigSchema>;
 export type SensorConfig = z.infer<typeof sensorConfigSchema>;

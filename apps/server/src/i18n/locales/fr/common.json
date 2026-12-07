@@ -26,6 +26,7 @@
       "notFound": "Photo de profil introuvable."
     },
     "imapUnreachable": "Impossible de joindre la boîte {{host}} : vérifiez le serveur, le port et le mot de passe d’application.",
+    "gmailUnreachable": "Impossible de lire Gmail : reconnecte le compte depuis ⚙ › Capteurs, ou réessaie dans un instant.",
     "imapNoMailbox": "Le dossier {{mailbox}} n’existe pas dans cette boîte.",
     "caldavUnreachable": "Impossible de joindre l’agenda {{url}} : vérifiez l’adresse, le nom d’utilisateur et le mot de passe d’application.",
     "caldavNoCalendar": "Aucun calendrier ne correspond à « {{calendar}} » : vérifiez son nom ou le compte CalDAV.",
