@@ -41,47 +41,41 @@ export function SharePopover({
       role="dialog"
       aria-label={t("share.title")}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute top-24 right-3 z-30 grid w-[min(92vw,340px)] gap-2 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft"
+      className="pop absolute top-14 right-5 z-30 grid w-[min(92vw,340px)] gap-1 p-2 text-sm"
     >
-      <b>{t("share.title")}</b>
+      <b className="px-2.5 pt-1 pb-2 font-semibold">{t("share.title")}</b>
       {artifactVisibilities.map((visibility) => (
         <label
           key={visibility}
           className={cn(
-            "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-sm border p-2",
-            current === visibility
-              ? "border-accent bg-accent-soft"
-              : "border-line",
+            "row min-h-[38px] cursor-pointer text-sm",
+            current === visibility && "on",
           )}
         >
           <input
             type="radio"
             name="visibility"
-            className="mt-1 accent-[var(--accent)]"
+            className="accent-[var(--accent)]"
             checked={current === visibility}
             disabled={change.isPending}
             onChange={() => choose(visibility)}
           />
-          <span>
-            <b>{t(`share.${visibility}`)}</b>
-            <br />
-            <small className="text-xs text-muted">
-              {t(`share.${visibility}Hint`)}
-            </small>
-          </span>
+          {t(`share.${visibility}`)}
         </label>
       ))}
       {current === "private" ? null : (
-        <div className="flex gap-2">
+        <div className="mx-1 mt-2 mb-0.5 flex gap-2">
           <input
             readOnly
             value={link}
             aria-label={t("share.public")}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-w-0 flex-1 rounded-sm border border-line bg-sunken px-2 font-mono text-xs"
+            className="input mono h-[34px] min-w-0 flex-1 text-xs"
           />
           <Button
             variant="secondary"
+            size="sm"
+            className="h-[34px]"
             onClick={() =>
               void navigator.clipboard
                 .writeText(link)
@@ -92,9 +86,10 @@ export function SharePopover({
           </Button>
         </div>
       )}
-      <small className="text-xs text-muted">{t("share.data")}</small>
       {change.error ? (
-        <small className="text-xs text-danger">{change.error.message}</small>
+        <small className="px-2.5 text-xs text-danger">
+          {change.error.message}
+        </small>
       ) : null}
     </div>
   );

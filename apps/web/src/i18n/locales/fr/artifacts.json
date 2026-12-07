@@ -35,14 +35,10 @@
   "share": {
     "title": "Qui peut l'ouvrir ?",
     "private": "Moi seul",
-    "privateHint": "Par défaut dans une conversation privée.",
     "workspace": "Les membres du workspace",
-    "workspaceHint": "Connectés à chagent. Par défaut dans un salon.",
     "public": "Tout le monde, avec le lien",
-    "publicHint": "Sans compte. Le lien montre toujours la dernière version.",
     "copy": "Copier",
-    "copied": "Copié",
-    "data": "Les données qu'un visiteur saisit restent dans son navigateur ; celles des membres connectés les suivent d'un appareil à l'autre."
+    "copied": "Copié"
   },
   "visibility": {
     "private": "Moi seul",

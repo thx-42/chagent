@@ -45,7 +45,7 @@ export function ArtifactWindow({
           type="button"
           aria-label={t("window.close")}
           onClick={onClose}
-          className="absolute inset-0 cursor-default bg-ink/45"
+          className="absolute inset-0 cursor-default bg-bg/70"
         />
       )}
       <div
@@ -53,8 +53,8 @@ export function ArtifactWindow({
         aria-modal="true"
         aria-label={t("panel.label", { title })}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-surface",
-          !full && "md:rounded-md md:shadow-soft",
+          "relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-panel",
+          !full && "md:rounded-lg md:border md:border-line-2 md:shadow-soft",
         )}
       >
         <div className="hidden w-[340px] flex-none flex-col border-r border-line lg:flex">

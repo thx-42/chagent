@@ -35,14 +35,10 @@
   "share": {
     "title": "Who can open it?",
     "private": "Only me",
-    "privateHint": "The default in a private conversation.",
     "workspace": "The workspace's members",
-    "workspaceHint": "Signed in to chagent. The default in a room.",
     "public": "Anyone with the link",
-    "publicHint": "No account needed. The link always shows the latest version.",
     "copy": "Copy",
-    "copied": "Copied",
-    "data": "What a visitor types stays in their browser; signed-in members find theirs on every device."
+    "copied": "Copied"
   },
   "visibility": {
     "private": "Only me",

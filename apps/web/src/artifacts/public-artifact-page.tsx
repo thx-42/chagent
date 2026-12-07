@@ -9,13 +9,12 @@ function Refused({ error }: { error: Error }) {
   const signIn = error instanceof ApiError && error.status === 401;
   return (
     <main className="grid min-h-dvh place-items-center bg-bg p-6">
-      <div className="grid max-w-sm justify-items-center gap-3 text-center">
-        <p>{signIn ? t("public.signIn") : t("public.notFound")}</p>
+      <div className="card grid max-w-sm justify-items-center gap-4 p-6 text-center">
+        <p className="t2">
+          {signIn ? t("public.signIn") : t("public.notFound")}
+        </p>
         {signIn ? (
-          <Link
-            to="/login"
-            className="rounded-md border border-accent bg-accent px-4 py-2 text-sm font-semibold text-accent-ink no-underline"
-          >
+          <Link to="/login" className="btn btn-accent no-underline">
             {t("public.signInAction")}
           </Link>
         ) : null}
@@ -34,7 +33,7 @@ export function PublicArtifactPage({ slug }: { slug: string }) {
   if (query.error) return <Refused error={query.error} />;
   const shown = query.data;
   if (shown === undefined) {
-    return <p className="p-4 text-sm text-muted">{t("panel.loading")}</p>;
+    return <p className="t3 p-4 text-sm">{t("panel.loading")}</p>;
   }
   return (
     <main className="flex h-dvh flex-col">

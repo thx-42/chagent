@@ -47,19 +47,16 @@ export function ProblemsBar({
   });
   if (problems.length === 0) return null;
   return (
-    <div
-      role="alert"
-      className="grid gap-2 border-b border-line bg-danger/10 px-3 py-2 text-sm"
-    >
+    <div role="alert" className="card mx-5 mt-4 grid gap-2 px-3.5 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <b className="mr-auto">
+        <b className="mr-auto font-medium text-danger">
           {t("problems.title", { count: problems.length })}
         </b>
         {fix.isSuccess ? (
-          <span className="text-muted">{t("problems.sent")}</span>
+          <span className="t3">{t("problems.sent")}</span>
         ) : (
           <Button
-            variant="secondary"
+            size="sm"
             disabled={fix.isPending}
             onClick={() => fix.mutate()}
           >
@@ -68,7 +65,7 @@ export function ProblemsBar({
         )}
       </div>
       <details>
-        <summary className="cursor-pointer text-xs text-muted">
+        <summary className="t3 cursor-pointer text-xs">
           {t("problems.show")}
         </summary>
         <ul className="mt-1 grid gap-1 font-mono text-xs">

@@ -38,7 +38,7 @@ export function useOpenArtifact() {
 /** A small dithered page, the mark of an artifact. */
 export function ArtifactMark() {
   return (
-    <span className="relative size-11 flex-none overflow-hidden rounded-md bg-raised">
+    <span className="relative size-9 flex-none overflow-hidden rounded-md border border-line bg-bg">
       <span className="fade fade-down o-40 [--fade:var(--accent)]" />
       <span className="absolute inset-2.5 rounded-xs border border-line-2 bg-surface" />
     </span>
@@ -71,18 +71,22 @@ export function ArtifactCallCard({ call }: { call: ToolCall }) {
   if (!shown) return <ToolLine call={call} />;
   const label = call.toolName === "create_artifact" ? "created" : "edited";
   return (
-    <div className="mt-1 grid max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-line bg-surface px-3 py-2">
+    <div className="card mt-2 grid max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
       <ArtifactMark />
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{shown.title}</p>
-        <p className="text-xs text-muted">
+        <p className="truncate text-sm font-medium">{shown.title}</p>
+        <p className="t3 text-xs">
           {t(`card.${label}`, {
             kind: t(`kind.${shown.kind}`),
             version: shown.version,
           })}
         </p>
       </div>
-      <Button variant="secondary" onClick={() => open(shown.artifactId)}>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => open(shown.artifactId)}
+      >
         {t("card.open")}
       </Button>
     </div>

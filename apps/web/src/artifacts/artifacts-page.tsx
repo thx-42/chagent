@@ -11,7 +11,7 @@ const filters = ["all", "apps", "designs"] as const;
 type Filter = (typeof filters)[number];
 
 const visibilityTone = {
-  private: "text-muted",
+  private: "text-ink-3",
   workspace: "text-human",
   public: "text-ok",
 } as const;
@@ -28,9 +28,9 @@ function placeOf(sidebar: Sidebar | undefined, threadId: string | null) {
 
 /** A drawing of a page, or of boards for a design: no live page in a list. */
 function Thumb({ kind }: { kind: ArtifactSummary["kind"] }) {
-  const sheet = "absolute rounded-sm border border-line bg-surface";
+  const sheet = "absolute rounded-sm border border-line-2 bg-raised";
   return (
-    <div className="relative h-28 overflow-hidden border-b border-line bg-sunken">
+    <div className="relative h-36 overflow-hidden border-b border-line bg-bg">
       {kind === "design" ? (
         <>
           <b className={cn(sheet, "inset-y-4 right-1/2 left-3")} />
@@ -58,17 +58,17 @@ function Tile({
     dateStyle: "medium",
   }).format(artifact.updatedAt);
   return (
-    <article className="relative grid overflow-hidden rounded-sm border border-line bg-surface">
+    <article className="card relative grid overflow-hidden transition-colors hover:border-line-2 hover:bg-raised">
       <Thumb kind={artifact.kind} />
-      <div className="grid gap-0.5 px-3 py-2 text-sm">
+      <div className="grid gap-1.5 px-3.5 pt-3 pb-3.5 text-sm">
         <Link
           to="/a/$slug"
           params={{ slug: artifact.slug }}
-          className="truncate font-semibold text-ink no-underline after:absolute after:inset-0"
+          className="truncate font-medium text-ink no-underline after:absolute after:inset-0"
         >
           {artifact.title}
         </Link>
-        <small className="truncate text-muted">
+        <small className="t3 truncate text-xs">
           {t("list.meta", {
             author: author?.displayName ?? "—",
             place: placeOf(sidebar, artifact.threadId) ?? t("list.private"),
@@ -76,9 +76,12 @@ function Tile({
             date,
           })}
         </small>
-        <span className="flex items-center justify-between gap-2 text-xs">
-          <span className={visibilityTone[artifact.visibility]}>
-            ● {t(`visibility.${artifact.visibility}`)}
+        <span className="mt-1 flex items-center justify-between gap-2 text-xs">
+          <span className="flex items-center gap-2">
+            <span className="chip">{t(`kind.${artifact.kind}`)}</span>
+            <span className={visibilityTone[artifact.visibility]}>
+              ● {t(`visibility.${artifact.visibility}`)}
+            </span>
           </span>
           {artifact.threadId ? (
             <Link
@@ -88,7 +91,7 @@ function Tile({
                 threadId: artifact.threadId,
               }}
               search={{ artifact: artifact.id }}
-              className="relative z-10 text-muted"
+              className="t3 relative z-10"
             >
               {t("panel.conversation")}
             </Link>
@@ -110,30 +113,27 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
       filter === "all" || (filter === "apps") === (artifact.kind === "app"),
   );
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-bg">
-      <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-        <h1 className="mr-2 text-xl font-bold">{t("list.title")}</h1>
-        {filters.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={filter === name}
-            onClick={() => setFilter(name)}
-            className={cn(
-              "min-h-8 rounded-sm border px-3 text-sm font-semibold",
-              filter === name
-                ? "border-ink bg-ink text-bg"
-                : "border-line bg-surface",
-            )}
-          >
-            {t(`list.${name}`)}
-          </button>
-        ))}
-      </header>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-bg px-7 py-5">
+      <h1 className="sr-only">{t("list.title")}</h1>
+      <div className="mb-5 flex items-center gap-3">
+        <div className="seg">
+          {filters.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={filter === name}
+              onClick={() => setFilter(name)}
+              className={cn(filter === name && "on")}
+            >
+              {t(`list.${name}`)}
+            </button>
+          ))}
+        </div>
+      </div>
       {artifacts !== undefined && shown.length === 0 ? (
-        <p className="p-4 text-sm text-muted">{t("list.empty")}</p>
+        <p className="t3 text-sm">{t("list.empty")}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] content-start items-start gap-3 p-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start items-start gap-5">
           {shown.map((artifact) => (
             <Tile key={artifact.id} artifact={artifact} sidebar={sidebar} />
           ))}

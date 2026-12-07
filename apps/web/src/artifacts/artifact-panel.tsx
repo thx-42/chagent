@@ -1,19 +1,13 @@
-import { artifactFileSchema, z } from "@chagent/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ButtonMenu } from "../app-views/menu.tsx";
-import { currentLocale } from "../i18n/i18n.ts";
-import { api } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
-import {
-  DeleteDialog,
-  downloadFiles,
-  RenameDialog,
-} from "./artifact-dialogs.tsx";
+import { DeleteDialog, RenameDialog } from "./artifact-dialogs.tsx";
 import { ArtifactPreview } from "./artifact-preview.tsx";
 import { ArtifactWindow } from "./artifact-window.tsx";
+import type { PageProblem } from "./bridge-host.ts";
 import { CodeView } from "./code-view.tsx";
+import { type Dialog, Header } from "./panel-header.tsx";
 import { ProblemsBar, usePageProblems } from "./problems-bar.tsx";
 import {
   type ArtifactView,
@@ -22,70 +16,37 @@ import {
 } from "./queries.ts";
 import { SharePopover } from "./share-popover.tsx";
 
-type Dialog = "rename" | "delete" | null;
-
-const iconButton =
-  "inline-flex min-h-9 min-w-9 items-center justify-center rounded-sm text-md hover:bg-sunken";
-
-function VersionSelect({
+function PanelBody({
   view,
-  onChoose,
+  tab,
+  onProblem,
 }: {
   view: ArtifactView;
-  onChoose: (version: number | undefined) => void;
-}) {
-  const { t } = useTranslation("artifacts");
-  const date = new Intl.DateTimeFormat(currentLocale(), {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-  return (
-    <select
-      aria-label={t("panel.versionOf", { version: view.version, date: "" })}
-      value={view.version}
-      onChange={(event) => {
-        const chosen = Number(event.target.value);
-        onChoose(chosen === view.artifact.version ? undefined : chosen);
-      }}
-      className="min-h-9 rounded-sm border border-line bg-surface px-2 font-mono text-xs"
-    >
-      {view.versions.map((entry) => (
-        <option key={entry.number} value={entry.number}>
-          {t("panel.versionOf", {
-            version: entry.number,
-            date: date.format(entry.createdAt),
-          })}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function Tabs({
-  tab,
-  onTab,
-}: {
   tab: "preview" | "code";
-  onTab: (tab: "preview" | "code") => void;
+  onProblem: (problem: PageProblem) => void;
 }) {
-  const { t } = useTranslation("artifacts");
   return (
-    <span className="inline-flex overflow-hidden rounded-sm border border-line">
-      {(["preview", "code"] as const).map((name) => (
-        <button
-          key={name}
-          type="button"
-          aria-pressed={tab === name}
-          onClick={() => onTab(name)}
-          className={cn(
-            "min-h-8 px-3 text-sm font-semibold",
-            tab === name ? "bg-ink text-bg" : "bg-surface",
-          )}
-        >
-          {t(`panel.${name}`)}
-        </button>
-      ))}
-    </span>
+    <div
+      className={cn(
+        "flex min-h-0 flex-1 flex-col",
+        // A design keeps its whole canvas; the rest sits in a frame.
+        (tab === "code" || view.artifact.kind !== "design") &&
+          "mx-5 mt-4 mb-5 overflow-hidden rounded-md border border-line bg-bg",
+      )}
+    >
+      {tab === "code" ? (
+        <CodeView id={view.artifact.id} version={view.version} />
+      ) : (
+        <ArtifactPreview
+          view={view}
+          signedIn
+          onProblem={onProblem}
+          {...(view.version === view.artifact.version && {
+            editVersion: view.version,
+          })}
+        />
+      )}
+    </div>
   );
 }
 
@@ -94,82 +55,19 @@ function OlderNote({ view }: { view: ArtifactView }) {
   const restore = useRestoreArtifact(view.artifact.id);
   if (view.version === view.artifact.version) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-3 py-2 text-sm">
+    <div className="mx-5 mt-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-raised px-3 py-2 text-sm">
       <span className="mr-auto">
         {t("panel.olderNote", { version: view.version })}
       </span>
       <Button
         variant="secondary"
+        size="sm"
         disabled={restore.isPending}
         onClick={() => restore.mutate(view.version)}
       >
         {t("panel.restore")}
       </Button>
     </div>
-  );
-}
-
-function Header(props: {
-  view: ArtifactView;
-  tab: "preview" | "code";
-  onTab: (tab: "preview" | "code") => void;
-  onVersion: (version: number | undefined) => void;
-  onShare: () => void;
-  onDialog: (dialog: Dialog) => void;
-  full: boolean;
-  onFull: () => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation("artifacts");
-  const { view } = props;
-  const download = async () => {
-    const { files } = await api(
-      `/api/artifacts/${encodeURIComponent(view.artifact.id)}/files?version=${view.version}`,
-      z.object({ files: z.array(artifactFileSchema) }),
-    );
-    downloadFiles(files);
-  };
-  return (
-    <header className="grid gap-2 border-b border-line px-3 py-2">
-      <div className="flex items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate text-md font-semibold">
-          {view.artifact.title}
-        </h2>
-        <Button variant="secondary" onClick={props.onClose}>
-          × {t("panel.closeLabel")}
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <VersionSelect view={view} onChoose={props.onVersion} />
-        <Tabs tab={props.tab} onTab={props.onTab} />
-        <Button onClick={props.onShare}>{t("panel.share")}</Button>
-        <Button variant="secondary" onClick={props.onFull}>
-          {props.full ? t("window.leaveFull") : t("window.full")}
-        </Button>
-        <ButtonMenu
-          label={t("panel.more")}
-          className={iconButton}
-          entries={[
-            {
-              label: t("panel.rename"),
-              onSelect: () => props.onDialog("rename"),
-            },
-            { label: t("panel.download"), onSelect: () => void download() },
-            {
-              label: t("panel.fullscreen"),
-              onSelect: () => window.open(`/a/${view.artifact.slug}`, "_blank"),
-            },
-            {
-              label: t("panel.delete"),
-              danger: true,
-              onSelect: () => props.onDialog("delete"),
-            },
-          ]}
-        >
-          ⋯
-        </ButtonMenu>
-      </div>
-    </header>
   );
 }
 
@@ -205,9 +103,9 @@ export function ArtifactPanel({
       conversation={conversation}
       onClose={onClose}
     >
-      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-panel">
         {view === undefined ? (
-          <p className="p-4 text-sm text-muted">
+          <p className="t3 p-4 text-sm">
             {query.error ? t("panel.notFound") : t("panel.loading")}
           </p>
         ) : (
@@ -235,18 +133,7 @@ export function ArtifactPanel({
               version={view.version}
               problems={problems}
             />
-            {tab === "code" ? (
-              <CodeView id={view.artifact.id} version={view.version} />
-            ) : (
-              <ArtifactPreview
-                view={view}
-                signedIn
-                onProblem={onProblem}
-                {...(view.version === view.artifact.version && {
-                  editVersion: view.version,
-                })}
-              />
-            )}
+            <PanelBody view={view} tab={tab} onProblem={onProblem} />
             {dialog === "rename" ? (
               <RenameDialog
                 artifact={view.artifact}

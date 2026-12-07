@@ -29,7 +29,7 @@ export function ArtifactPreview({
     );
   }
   return (
-    <div className="min-h-0 flex-1 bg-sunken">
+    <div className="min-h-0 flex-1 bg-bg">
       <ArtifactFrame
         // A new version is a new page: the frame starts over.
         key={view.contentUrl}
