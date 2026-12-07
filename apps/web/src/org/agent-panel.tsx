@@ -10,8 +10,7 @@ import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
 
-const field =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-2 text-sm";
+const field = "input";
 
 function MemberSelect(props: {
   label: string;
@@ -48,7 +47,7 @@ function HeartbeatFields({
   if (!beat) return null;
   return (
     <div className="flex gap-2">
-      <label className="flex flex-1 flex-col gap-1 text-xs">
+      <label className="label flex flex-1 flex-col gap-1.5">
         {t("org.every")}
         <input
           type="number"
@@ -68,7 +67,7 @@ function HeartbeatFields({
         />
       </label>
       {(["from", "to"] as const).map((key) => (
-        <label key={key} className="flex flex-1 flex-col gap-1 text-xs">
+        <label key={key} className="label flex flex-1 flex-col gap-1.5">
           {t(`org.${key}`)}
           <input
             type="time"
@@ -111,6 +110,7 @@ function Rhythm({
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="accent-accent"
           role="switch"
           aria-checked={beat !== null}
           checked={beat !== null}
@@ -127,6 +127,7 @@ function Rhythm({
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="accent-accent"
           role="switch"
           aria-checked={approve !== undefined}
           checked={approve !== undefined}
@@ -143,11 +144,12 @@ function Rhythm({
       </label>
       {approve ? (
         <fieldset className="flex flex-col gap-1 pl-4 text-sm">
-          <legend className="text-xs text-muted">{t("org.approvals")}</legend>
+          <legend className="label">{t("org.approvals")}</legend>
           {(["create", "update", "delete"] as const).map((key) => (
             <label key={key} className="flex items-center gap-2">
               <input
                 type="checkbox"
+                className="accent-accent"
                 checked={approve[key]}
                 onChange={() => toggle(key)}
               />
@@ -185,12 +187,29 @@ export function AgentPanel({
     save.mutate(draft);
   };
   return (
-    <aside className="absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-80 flex-col gap-3 overflow-y-auto rounded-md border border-ink bg-surface p-4 shadow-soft">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{member.displayName}</h2>
-        <Button variant="ghost" aria-label={t("org.close")} onClick={onClose}>
-          ✕
-        </Button>
+    <aside className="pop absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-96 flex-col gap-3 overflow-y-auto px-[18px] py-4">
+      <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5">
+        <h2 className="h2">{member.displayName}</h2>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("org.close")}
+          onClick={onClose}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
       </div>
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <MemberSelect
@@ -200,13 +219,12 @@ export function AgentPanel({
           onChange={(directLine) => setDraft({ ...draft, directLine })}
         />
         <Rhythm draft={draft} setDraft={setDraft} />
-        <p className="text-xs text-muted">{t("org.limits")}</p>
         {save.error ? (
           <p role="alert" className="text-sm text-danger">
             {errorText(save.error)}
           </p>
         ) : null}
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" variant="accent" disabled={save.isPending}>
           {save.isSuccess && JSON.stringify(save.data) === JSON.stringify(draft)
             ? t("org.saved")
             : t("org.save")}
@@ -230,7 +248,7 @@ export function ChangeHistory({
   if (changes.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("org.history")}</h3>
+      <h3 className="eyebrow">{t("org.history")}</h3>
       {changes.map((change) => (
         <p
           key={change.id}
@@ -244,7 +262,7 @@ export function ChangeHistory({
           {change.status === "applied" ? (
             <Button
               variant="secondary"
-              className="min-h-0 px-2 py-1"
+              size="sm"
               onClick={() => answer.mutate({ id: change.id, answer: "undo" })}
             >
               {t("org.undo")}

@@ -32,26 +32,23 @@ function AccessChoice({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <b className="text-sm">{t("access.title")}</b>
-          <p className="text-xs text-muted">{t("access.hint")}</p>
+          <p className="t3 text-xs">{t("access.hint")}</p>
         </div>
-        <fieldset
-          className="flex rounded-sm border border-line"
-          aria-label={t("access.title")}
-        >
+        <fieldset className="seg" aria-label={t("access.title")}>
           {options.map((value) => (
-            <Button
+            <button
               key={value}
-              variant={status.access === value ? "primary" : "ghost"}
-              className="min-h-9 rounded-none px-3 shadow-none"
+              type="button"
+              className={status.access === value ? "on" : undefined}
               aria-pressed={status.access === value}
               onClick={() => onChange(value)}
             >
               {t(`access.${value}.label`)}
-            </Button>
+            </button>
           ))}
         </fieldset>
       </div>
-      <p className="text-xs text-muted">{t(`access.${status.access}.hint`)}</p>
+      <p className="t3 text-xs">{t(`access.${status.access}.hint`)}</p>
     </div>
   );
 }
@@ -76,8 +73,7 @@ function PowerButtons({
         {t(status.state === "running" ? "power.stop" : "power.start")}
       </Button>
       <Button
-        variant="secondary"
-        className="text-danger"
+        variant="danger"
         disabled={busy}
         onClick={() => {
           if (window.confirm(t("power.resetConfirm"))) {
@@ -95,8 +91,8 @@ function Heading({ available }: { available: boolean }) {
   const { t } = useTranslation("computer");
   return (
     <div className="grid gap-1">
-      <h2 className="font-semibold">{t("title")}</h2>
-      <p className="text-xs text-muted">
+      <h2 className="h2">{t("title")}</h2>
+      <p className="t3 text-xs">
         {t(available ? "agent.hint" : "unavailable")}
       </p>
     </div>
@@ -133,10 +129,7 @@ export function ComputerSettings({
       : t("statusLine.idle");
 
   return (
-    <section
-      aria-label={t("title")}
-      className="grid gap-4 rounded-md border border-line bg-surface p-4"
-    >
+    <section aria-label={t("title")} className="card card-pad grid gap-4">
       <Heading available={status.available} />
       {status.available ? (
         <ComputerRights
@@ -147,9 +140,7 @@ export function ComputerSettings({
           onFirst={() => set(true)}
         />
       ) : null}
-      {status.enabled ? (
-        <p className="text-xs text-muted">{stateLine}</p>
-      ) : null}
+      {status.enabled ? <p className="t3 text-xs">{stateLine}</p> : null}
       {status.available && status.enabled ? (
         <>
           <PowerButtons

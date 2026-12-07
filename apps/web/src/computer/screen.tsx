@@ -76,10 +76,10 @@ function ScreenView({
   }, [control]);
 
   return (
-    <div className={`relative bg-[#28333a] ${className}`}>
+    <div className={`relative bg-bg ${className}`}>
       <div ref={target} className="absolute inset-0" />
       {link === "live" ? null : (
-        <div className="absolute inset-0 grid place-items-center text-sm text-[#dfe6e9]">
+        <div className="absolute inset-0 grid place-items-center text-ink-2 text-sm">
           {link === "connecting" ? (
             t("screen.connecting")
           ) : (

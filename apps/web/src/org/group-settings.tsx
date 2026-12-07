@@ -7,9 +7,8 @@ import { Button } from "../ui/button.tsx";
 import type { Frame } from "./org-group.tsx";
 import { useChangeOrg } from "./org-queries.ts";
 
-const input =
-  "min-h-9 w-full rounded-sm border border-line bg-surface px-2 text-sm text-ink";
-const caption = "text-xs text-muted";
+const input = "input w-full";
+const caption = "label";
 
 type Change = ReturnType<typeof useChangeOrg>;
 
@@ -27,7 +26,7 @@ function NameField({ group, change }: { group: OrgGroup; change: Change }) {
     }
   };
   return (
-    <label className={cn("grid gap-1", caption)}>
+    <label className={cn("grid gap-1.5", caption)}>
       {t("org.group.name")}
       <input
         className={input}
@@ -56,7 +55,7 @@ function Colours({ group, change }: { group: OrgGroup; change: Change }) {
             aria-label={t(`org.colors.${color}`)}
             aria-pressed={color === group.color}
             className={cn(
-              `org-${color} org-swatch h-7 w-7 rounded-full border-2`,
+              `org-${color} org-swatch h-6 w-6 rounded-full border-2`,
               color === group.color ? "border-ink" : "border-transparent",
             )}
             onClick={() =>
@@ -81,7 +80,7 @@ function ChiefField(props: Frame & { change: Change }) {
   );
   if (members.length === 0) return null;
   return (
-    <label className={cn("grid gap-1", caption)}>
+    <label className={cn("grid gap-1.5", caption)}>
       {t("org.group.chief")}
       <select
         className={input}
@@ -110,26 +109,33 @@ export function GroupSettings(props: Frame & { close: () => void }) {
   const { group } = props;
   const change = useChangeOrg(props.workspaceId);
   return (
-    <div className="absolute top-0 left-[calc(100%+1rem)] z-20 grid w-72 cursor-default gap-3 rounded-sm border border-ink bg-surface p-3 text-sm shadow-soft">
-      <div className="flex items-center justify-between">
-        <strong>{t("org.group.title")}</strong>
-        <Button
-          variant="ghost"
-          size="icon"
+    <div className="pop absolute top-0 left-[calc(100%+1rem)] z-20 grid w-80 cursor-default gap-3 px-[18px] py-4 text-sm">
+      <div className="flex items-center justify-between border-b border-line pb-2.5">
+        <strong className="font-semibold">{t("org.group.title")}</strong>
+        <button
+          type="button"
+          className="icon-btn"
           aria-label={t("org.close")}
           onClick={props.close}
         >
-          ✕
-        </Button>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
       </div>
       <NameField key={group.name} group={group} change={change} />
       <Colours group={group} change={change} />
       <ChiefField {...props} change={change} />
-      <p className={caption}>
-        {props.boss
-          ? t("org.group.note", { boss: props.boss, name: group.name })
-          : t("org.group.noteTop", { name: group.name })}
-      </p>
       {change.error ? (
         <p role="alert" className="text-xs text-danger">
           {errorText(change.error)}
@@ -137,13 +143,12 @@ export function GroupSettings(props: Frame & { close: () => void }) {
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
-          variant="ghost"
-          className="min-h-9 px-2 text-danger"
+          variant="danger"
+          size="sm"
           onClick={() => change.mutate({ kind: "delete", groupId: group.id })}
         >
           {t("org.group.delete")}
         </Button>
-        <small className={caption}>{t("org.group.deleteNote")}</small>
       </div>
     </div>
   );

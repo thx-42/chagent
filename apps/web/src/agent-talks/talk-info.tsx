@@ -25,26 +25,33 @@ export function TalkInfo({
       agent.handle,
   );
   return (
-    <aside className="hidden w-64 flex-none flex-col gap-3 border-l border-line bg-surface p-4 lg:flex">
-      <h2 className="text-md font-semibold">{t("talks.info")}</h2>
-      <p className="text-sm">
-        <strong>{t("talks.exchanges")}</strong>{" "}
-        {t("talks.count", { count: talk.exchanges, max: talk.maxExchanges })}
-      </p>
-      <progress
-        value={talk.exchanges}
-        max={talk.maxExchanges}
+    <aside className="hidden w-64 flex-none flex-col gap-3 border-l border-line bg-bg p-4 lg:flex">
+      <h2 className="h2">{t("talks.info")}</h2>
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="t3">{t("talks.exchanges")}</span>
+        <span className="num">
+          {t("talks.count", { count: talk.exchanges, max: talk.maxExchanges })}
+        </span>
+      </div>
+      <div
+        role="progressbar"
         aria-label={t("talks.exchanges")}
-        className="w-full accent-accent"
-      />
-      <small className="text-xs text-muted">
-        {t("talks.limit", { max: talk.maxExchanges })}
-      </small>
-      <p className="text-sm">
+        aria-valuenow={talk.exchanges}
+        aria-valuemin={0}
+        aria-valuemax={talk.maxExchanges}
+        className="bar h-1"
+      >
+        <i
+          style={{
+            width: `${Math.min(100, (talk.exchanges / talk.maxExchanges) * 100)}%`,
+          }}
+        />
+      </div>
+      <p className="t2 text-sm">
         {t("talks.between", { first: names[0], second: names[1] })}
       </p>
       <Button
-        variant="secondary"
+        variant="danger"
         disabled={running === undefined}
         onClick={() => {
           if (running) onStop(running.id);

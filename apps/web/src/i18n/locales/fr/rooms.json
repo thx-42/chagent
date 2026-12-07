@@ -271,13 +271,11 @@
   },
   "talks": {
     "title": "Entre agents",
-    "subtitle": "Tu lis tout, tu peux intervenir : les deux agents te liront.",
     "list": "Échanges entre agents",
     "empty": "Aucun échange entre agents pour l’instant. Ils apparaissent ici quand un agent en sollicite un autre.",
     "info": "Cet échange",
     "exchanges": "Échanges d’affilée :",
     "count": "{{count}}/{{max}}",
-    "limit": "À {{max}}, l’échange s’arrête et attend un humain.",
     "between": "Entre {{first}} et {{second}}.",
     "stop": "Arrêter l’échange"
   },
@@ -303,7 +301,6 @@
       "update": "Modifier",
       "delete": "Retirer"
     },
-    "limits": "Un chef ne donne à ses subordonnés aucun pouvoir (ordinateur, MCP…) : vous seul les accordez. Il ne modifie ni sa propre zone de pouvoir ni celle de son responsable.",
     "save": "Enregistrer",
     "saved": "Enregistré",
     "history": "Historique des changements",
@@ -319,29 +316,21 @@
       "undone": "annulé"
     },
     "undo": "Annuler",
-    "how": "Glisse un agent sur un autre pour qu’il lui rende compte, ou dans un cadre pour qu’il rejoigne le groupe ; glisse un cadre pour déplacer tout le groupe. Un clic sur un agent ouvre ses réglages, un clic sur un cadre ceux du groupe.",
     "close": "Fermer",
     "addGroup": "+ Groupe",
     "newGroup": "Nouveau groupe",
-    "rule": "Les échanges suivent la hiérarchie",
-    "ruleHelp": "Un agent ne contacte que son chef, ses subordonnés et son groupe. Seuls les agents placés juste sous un humain lui écrivent d’eux-mêmes. Tu peux toujours écrire à n’importe qui.",
     "zoomOut": "Dézoomer",
     "zoomIn": "Zoomer",
     "fit": "Ajuster",
     "loose": "Sans place",
-    "looseNote": "(hors hiérarchie : ils parlent à qui ils veulent)",
-    "looseEmpty": "Tous les agents ont une place. Dépose-en un ici pour le sortir de la hiérarchie.",
     "sole": "seul à t’écrire",
     "group": {
       "title": "Groupe",
       "name": "Nom",
       "color": "Couleur",
       "chief": "Chef",
-      "note": "Le chef rend compte à {{boss}} ; les membres rendent compte au chef. @{{name}} dans un message s’adresse au chef, qui répartit.",
-      "noteTop": "Le chef ne rend compte à personne ; les membres rendent compte au chef. @{{name}} dans un message s’adresse au chef, qui répartit.",
       "empty": "Glisse des agents ici. Le premier devient le chef.",
       "delete": "Supprimer le groupe",
-      "deleteNote": "ses agents restent, sans groupe",
       "makeChief": "♛ Chef"
     },
     "colors": {

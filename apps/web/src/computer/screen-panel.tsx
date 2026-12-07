@@ -21,6 +21,25 @@ type ComputerPanel = Common & {
   workspaceId: string;
 };
 
+/** A 24x24 stroke icon, as in the board. */
+function Icon({ size, d }: { size: number; d: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
 function ScreenPanelView({
   title,
   hint,
@@ -58,44 +77,59 @@ function ScreenPanelView({
         event.stopPropagation();
         onClose();
       }}
-      className="m-auto h-[92dvh] max-h-none w-[94vw] max-w-none flex-col rounded-md border border-line bg-bg p-0 text-ink shadow-soft backdrop:bg-black/60 open:flex max-md:h-dvh max-md:w-screen max-md:rounded-none"
+      className="m-auto h-[92dvh] max-h-none w-[94vw] max-w-none flex-col rounded-lg border border-line bg-bg p-0 text-ink backdrop:bg-black/60 open:flex max-md:h-dvh max-md:w-screen max-md:rounded-none"
     >
-      <header
-        className={`flex flex-wrap items-center gap-2 border-b px-3 py-2 ${held ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
-      >
-        <div className="mr-auto min-w-0">
-          <h2 className="truncate text-sm font-semibold">{title}</h2>
-          <small className={held ? "text-xs text-muted" : "text-xs text-ok"}>
+      <header className="flex h-12 flex-none items-center gap-3 border-b border-line px-5">
+        <h2 className="min-w-0 truncate font-semibold">{title}</h2>
+        {held ? null : (
+          <span className="chip gap-1.5">
+            <span className="dot" />
             {hint}
-          </small>
-        </div>
-        <Button
-          variant="secondary"
-          className="min-h-9 px-3"
+          </span>
+        )}
+        <span className="flex-1" />
+        {held ? null : (
+          <Button disabled={taking} onClick={onTake}>
+            <Icon
+              size={16}
+              d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2L4 14a1.6 1.6 0 0 1 2.5-2L8 13.5"
+            />
+            {t("panel.take")}
+          </Button>
+        )}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("panel.fullscreen")}
           onClick={() => void frame.current?.requestFullscreen()}
         >
-          {t("panel.fullscreen")}
-        </Button>
-        <Button
-          variant={held ? "secondary" : "primary"}
-          className="min-h-9 px-3"
-          disabled={taking}
-          onClick={onTake}
-        >
-          {t(held ? "panel.give" : "panel.take")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
+          <Icon size={17} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
           aria-label={t("panel.close")}
           onClick={onClose}
         >
-          ×
-        </Button>
+          <Icon size={17} d="M6 6l12 12M18 6L6 18" />
+        </button>
       </header>
-      <div ref={frame} className="m-3 flex min-h-0 flex-1 border border-ink">
+      <div
+        ref={frame}
+        className="m-4 flex min-h-0 flex-1 overflow-hidden rounded-lg border border-line bg-bg"
+      >
         <Screen url={url} control={held} className="h-full w-full" />
       </div>
+      {held ? (
+        <footer className="flex h-12 flex-none items-center gap-3 border-t border-line bg-panel px-5">
+          <span className="dot busy" />
+          <span className="t2 min-w-0 text-sm">{hint}</span>
+          <span className="flex-1" />
+          <Button variant="accent" size="sm" disabled={taking} onClick={onTake}>
+            {t("panel.give")}
+          </Button>
+        </footer>
+      ) : null}
     </dialog>
   );
 }

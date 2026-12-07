@@ -1,4 +1,5 @@
 import type { OrgGroup } from "@chagent/shared";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { GroupSettings } from "./group-settings.tsx";
@@ -58,7 +59,7 @@ export function GroupFrame(props: Frame) {
         aria-expanded={props.open}
         aria-label={group.name}
         className={cn(
-          "org-group grid min-w-60 cursor-pointer justify-items-center gap-3 rounded-sm border-2 px-3 pt-6 pb-3",
+          "org-group relative grid min-w-60 cursor-pointer justify-items-center gap-3 overflow-hidden rounded-lg border px-4 pt-11 pb-4",
           props.open && "org-group-open",
           over && "border-dashed",
         )}
@@ -69,18 +70,25 @@ export function GroupFrame(props: Frame) {
         {...dragProps({ kind: "group", id: group.id })}
         {...targetProps}
       >
-        <span className="org-group-name absolute -top-3 left-3 flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-bold">
+        <span
+          aria-hidden
+          className="fade fade-corner o-15"
+          style={{ "--fade": "var(--group)" } as CSSProperties}
+        />
+        <span className="org-group-name absolute top-3.5 left-5 flex items-center gap-1.5 text-[13px] font-semibold">
           {group.name}
-          <small className="opacity-80">{crew.length + (chief ? 1 : 0)}</small>
+          <small className="t3 num text-xs">
+            {crew.length + (chief ? 1 : 0)}
+          </small>
         </span>
         {chief ? card(chief, true) : null}
         {crew.length > 0 ? (
-          <div className="org-group-crew flex flex-wrap justify-center gap-2 border-t border-dashed pt-3">
+          <div className="org-group-crew relative flex flex-wrap justify-center gap-2 border-t border-dashed pt-3">
             {crew.map((entry) => card(entry, false))}
           </div>
         ) : null}
         {chief ? null : (
-          <p className="max-w-52 text-center text-sm text-muted">
+          <p className="t3 relative max-w-52 text-center text-sm">
             {t("org.group.empty")}
           </p>
         )}

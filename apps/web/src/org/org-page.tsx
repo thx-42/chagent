@@ -106,60 +106,48 @@ function useZoom() {
   return { scale, by, fit, frame, content };
 }
 
-/** The thin bar: add a group, the exchange rule, zoom. */
-function OrgBar({
-  onAdd,
-  error,
-  zoom,
-}: {
-  onAdd: () => void;
-  error: Error | null;
-  zoom: ReturnType<typeof useZoom>;
-}) {
+/** The thin bar: add a group. */
+function OrgBar({ onAdd, error }: { onAdd: () => void; error: Error | null }) {
   const { t } = useTranslation("rooms");
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5 text-sm">
+    <header className="flex flex-wrap items-center gap-3 border-b border-line px-7 py-3 text-sm">
       <h1 className="sr-only">{t("org.title")}</h1>
-      <Button className="min-h-8 px-3" onClick={onAdd}>
-        {t("org.addGroup")}
-      </Button>
+      <Button onClick={onAdd}>{t("org.addGroup")}</Button>
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(error)}
         </p>
       ) : null}
-      <span
-        className="ml-auto flex items-center gap-2 text-muted"
-        title={t("org.ruleHelp")}
-      >
-        <span className="rounded-sm border border-current px-1 font-[family-name:var(--font-pixel)] text-[10px]">
-          {t("org.rule")}
-        </span>
-        <span aria-hidden>ⓘ</span>
-      </span>
-      <Button
-        variant="ghost"
-        className="min-h-8 px-2"
+    </header>
+  );
+}
+
+/** Zoom, in the canvas's corner. */
+function ZoomBar({ zoom }: { zoom: ReturnType<typeof useZoom> }) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div className="seg absolute right-5 bottom-5 z-10">
+      <button
+        type="button"
         aria-label={t("org.zoomOut")}
         onClick={() => zoom.by(-0.1)}
       >
         −
-      </Button>
-      <small className="w-10 text-center text-xs">
+      </button>
+      <span className="num t3 inline-flex min-w-12 items-center justify-center text-xs">
         {Math.round(zoom.scale * 100)} %
-      </small>
-      <Button
-        variant="ghost"
-        className="min-h-8 px-2"
+      </span>
+      <button
+        type="button"
         aria-label={t("org.zoomIn")}
         onClick={() => zoom.by(0.1)}
       >
         +
-      </Button>
-      <Button variant="ghost" className="min-h-8 px-2" onClick={zoom.fit}>
+      </button>
+      <button type="button" onClick={zoom.fit}>
         {t("org.fit")}
-      </Button>
-    </header>
+      </button>
+    </div>
   );
 }
 
@@ -182,7 +170,7 @@ export function OrgPage({ workspaceId }: { workspaceId: string }) {
   const add = useAddGroup(workspaceId, org, setOpenGroup);
   const zoom = useZoom();
   if (!sidebar.data)
-    return <p className="p-6 text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="p-6 t3 text-sm">{t("common:loading")}</p>;
   const forest = orgForest({ members, org, hierarchies, pending });
   const open = members.find((member) => member.id === selected);
   const openHierarchy = open?.agentId
@@ -190,7 +178,7 @@ export function OrgPage({ workspaceId }: { workspaceId: string }) {
     : undefined;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <OrgBar onAdd={add.run} error={change.error ?? add.error} zoom={zoom} />
+      <OrgBar onAdd={add.run} error={change.error ?? add.error} />
       <div className="relative min-h-0 flex-1">
         <div
           ref={zoom.frame}
@@ -211,12 +199,12 @@ export function OrgPage({ workspaceId }: { workspaceId: string }) {
               bossOf={(groupId) => groupBoss(org, members, groupId)}
               onDrop={onDrop}
             />
-            <p className="mt-4 max-w-3xl text-xs text-muted">{t("org.how")}</p>
             <div className="mt-4 max-w-3xl">
               <ChangeHistory workspaceId={workspaceId} changes={changes} />
             </div>
           </div>
         </div>
+        <ZoomBar zoom={zoom} />
         {open && openHierarchy ? (
           <AgentPanel
             key={open.id}

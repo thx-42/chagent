@@ -27,10 +27,12 @@ function CardBody({
         : t("org.agent");
   return (
     <>
-      <MemberAvatar member={member} size={32} />
+      <MemberAvatar member={member} size={36} />
       <span className="min-w-0 text-left">
-        <strong className="block truncate text-sm">{member.displayName}</strong>
-        <small className="block truncate text-xs text-muted">
+        <strong className="block truncate text-sm font-semibold">
+          {member.displayName}
+        </strong>
+        <small className="t3 block truncate text-xs">
           {caption ?? kind}
           {hierarchy?.directLine
             ? ` · ${t("org.urgent", { handle: hierarchy.directLine })}`
@@ -64,14 +66,13 @@ export function MemberCard(props: CardProps) {
     (dragged) => onDrop?.(dragged),
   );
   const className = cn(
-    "relative flex w-52 items-center gap-2 rounded-sm border bg-surface p-2",
-    props.chief ? "border-[var(--g)]" : "border-line",
-    card.member.kind === "human" && "border-human",
-    props.selected && "ring-2 ring-accent",
-    over && "border-dashed border-accent bg-accent-soft",
+    "card relative flex h-[60px] w-52 items-center gap-2.5 px-3",
+    props.chief && "border-[var(--group)]",
+    props.selected && "bg-hover",
+    over && "border-dashed border-line-2 bg-hover",
   );
   const sole = props.sole ? (
-    <span className="absolute top-1/2 left-[calc(100%+0.5rem)] -translate-y-1/2 whitespace-nowrap rounded-sm border border-accent px-1 font-[family-name:var(--font-pixel)] text-[10px] text-accent">
+    <span className="chip accent absolute top-1/2 left-[calc(100%+0.5rem)] -translate-y-1/2 whitespace-nowrap">
       {t("org.sole")}
     </span>
   ) : null;
@@ -96,8 +97,23 @@ export function MemberCard(props: CardProps) {
         {...targetProps}
       >
         {props.chief ? (
-          <span aria-hidden className="text-sm text-[var(--g)]">
-            ♛
+          <span
+            aria-hidden
+            className="absolute -top-2.5 left-3.5 flex rounded-xs bg-bg px-0.5 text-warn"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM5 20h14" />
+            </svg>
           </span>
         ) : null}
         <CardBody card={card} caption={props.caption} />
@@ -105,7 +121,7 @@ export function MemberCard(props: CardProps) {
       {props.onMakeChief ? (
         <button
           type="button"
-          className="absolute -top-3 right-1 hidden rounded-sm border border-line bg-surface px-1.5 text-[11px] font-semibold group-hover/card:block focus:block"
+          className="btn btn-sm absolute -top-3 right-1 hidden group-hover/card:inline-flex focus:inline-flex"
           onClick={(event) => {
             event.stopPropagation();
             props.onMakeChief?.();
@@ -137,16 +153,17 @@ export function ProposedCard({
     );
   };
   return (
-    <div className="flex w-56 flex-col gap-2 rounded-md border border-dashed border-muted bg-surface p-2">
+    <div className="card flex w-56 flex-col gap-2 border-dashed p-3">
       <span className="text-sm">
         <strong>{card.change.name}</strong> <code>@{card.change.handle}</code>
-        <small className="block text-muted">
+        <small className="t3 block">
           {t("org.proposedBy", { name: card.chief })}
         </small>
       </span>
       <span className="flex gap-2">
         <Button
-          className="min-h-0 px-2 py-1"
+          variant="accent"
+          size="sm"
           disabled={busy}
           onClick={() => reply("accept")}
         >
@@ -154,7 +171,7 @@ export function ProposedCard({
         </Button>
         <Button
           variant="secondary"
-          className="min-h-0 px-2 py-1"
+          size="sm"
           disabled={busy}
           onClick={() => reply("decline")}
         >

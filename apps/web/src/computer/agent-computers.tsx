@@ -24,13 +24,13 @@ function AgentComputers({
   const allowed = computers.filter((computer) => computer.allowed);
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-sm font-semibold">
+      <legend className="eyebrow mb-1">
         {t("agent.legend", { name: agentName })}
       </legend>
       {computers.map((computer) => (
         <label
           key={computer.id}
-          className="flex cursor-pointer items-center gap-2 rounded-sm border border-line px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+          className="row cursor-pointer text-sm has-[:checked]:bg-hover"
         >
           <input
             type="checkbox"

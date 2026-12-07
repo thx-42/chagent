@@ -64,58 +64,69 @@
   border-left: 2px solid var(--org-line);
 }
 
-/* A group's hue, as Discord's roles (D-131). */
+/* A group's hue, harmonised with the workspace palette: --group feeds the frame,
+   its name, its corner fade and its swatch; --g stays for the mentions and boards. */
 .org-blue {
-  --g: light-dark(#2f6fb5, #6ea8f0);
+  --group: #7b93ff;
+  --g: var(--group);
 }
 .org-pink {
-  --g: light-dark(#b8357d, #f07ab9);
+  --group: #f472b6;
+  --g: var(--group);
 }
 .org-green {
-  --g: light-dark(#2e7d4a, #6acb8c);
+  --group: #34d399;
+  --g: var(--group);
 }
 .org-gold {
-  --g: light-dark(#a86200, #f0b04a);
+  --group: #fbbf24;
+  --g: var(--group);
 }
 .org-violet {
-  --g: light-dark(#6a4bc4, #a891f5);
+  --group: #a78bfa;
+  --g: var(--group);
 }
 .org-red {
-  --g: light-dark(#b3261e, #ff7b6e);
+  --group: #f87171;
+  --g: var(--group);
 }
 .org-teal {
-  --g: light-dark(#1f7f86, #5fc8cf);
+  --group: #22d3ee;
+  --g: var(--group);
 }
 .org-grey {
-  --g: light-dark(#6b6b6b, #a8a8a8);
+  --group: var(--ink-3);
+  --g: var(--group);
 }
 
 .org-swatch,
 .org-dot {
-  background: var(--g);
+  background: var(--group);
 }
 
 .org-group {
-  border-color: var(--g);
-  background: color-mix(in oklab, var(--g) 9%, var(--surface));
+  border-color: color-mix(in oklab, var(--group) 28%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--group) 12%, transparent),
+    color-mix(in oklab, var(--group) 2%, transparent) 60%,
+    transparent
+  );
 }
 
 .org-group-open {
-  outline: 3px solid color-mix(in oklab, var(--g) 35%, transparent);
+  border-color: var(--group);
 }
 
 .org-group-name {
-  background: var(--g);
-  color: #fff;
+  color: var(--group);
 }
 
 .org-group-crew {
-  border-color: color-mix(in oklab, var(--g) 50%, transparent);
+  border-color: color-mix(in oklab, var(--group) 30%, transparent);
 }
 
-/* The canvas: a dotted ground under the trees. */
+/* The canvas: the page ground, nothing else. */
 .org-canvas {
-  background:
-    radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 20px 20px,
-    var(--bg);
+  background: var(--bg);
 }

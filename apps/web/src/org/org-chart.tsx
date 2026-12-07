@@ -101,7 +101,7 @@ export function OrgChart({
   );
   return (
     <div className="flex min-w-max flex-col items-center gap-8">
-      <div className="flex flex-wrap items-start justify-center gap-10 [--org-line:var(--muted)]">
+      <div className="flex flex-wrap items-start justify-center gap-10 [--org-line:var(--line-2)]">
         {forest.roots.map((node) => (
           <ul key={node.key} className="org-tree">
             <Branch node={node} sole={false} {...props} />
@@ -111,15 +111,12 @@ export function OrgChart({
       <section
         aria-label={t("org.loose")}
         className={cn(
-          "flex min-h-16 w-full max-w-5xl flex-wrap items-center gap-3 rounded-sm border border-dashed border-line bg-surface p-3 text-sm",
-          over && "border-accent bg-accent-soft",
+          "flex min-h-28 w-full max-w-5xl flex-wrap items-center gap-3 rounded-lg border border-dashed border-line-2 p-5 text-sm",
+          over && "bg-hover",
         )}
         {...targetProps}
       >
-        <strong>{t("org.loose")}</strong>
-        <small className="text-xs text-muted">
-          {forest.loose.length === 0 ? t("org.looseEmpty") : t("org.looseNote")}
-        </small>
+        <span className="eyebrow w-full">{t("org.loose")}</span>
         {forest.loose.map((card) => (
           <MemberCard
             key={card.member.id}

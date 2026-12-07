@@ -271,13 +271,11 @@
   },
   "talks": {
     "title": "Between agents",
-    "subtitle": "You read everything and may step in: both agents will read you.",
     "list": "Exchanges between agents",
     "empty": "No exchange between agents yet. They show here when an agent asks another one.",
     "info": "This exchange",
     "exchanges": "Exchanges in a row:",
     "count": "{{count}}/{{max}}",
-    "limit": "At {{max}}, the exchange stops and waits for a human.",
     "between": "Between {{first}} and {{second}}.",
     "stop": "Stop the exchange"
   },
@@ -303,7 +301,6 @@
       "update": "Changing",
       "delete": "Retiring"
     },
-    "limits": "A chief gives its reports no power (computer, MCP…): only you grant those. It changes neither its own power zone nor its chief's.",
     "save": "Save",
     "saved": "Saved",
     "history": "Change history",
@@ -319,29 +316,21 @@
       "undone": "undone"
     },
     "undo": "Undo",
-    "how": "Drag an agent onto another so it reports to it, or into a frame so it joins the group; drag a frame to move the whole group. Click an agent to open its settings, a frame for the group's.",
     "close": "Close",
     "addGroup": "+ Group",
     "newGroup": "New group",
-    "rule": "Exchanges follow the hierarchy",
-    "ruleHelp": "An agent only contacts its chief, its reports and its group. Only the agents placed right under a human write to them on their own. You can always write to anyone.",
     "zoomOut": "Zoom out",
     "zoomIn": "Zoom in",
     "fit": "Fit",
     "loose": "No place",
-    "looseNote": "(outside the hierarchy: they talk to whoever they want)",
-    "looseEmpty": "Every agent has a place. Drop one here to take it out of the hierarchy.",
     "sole": "only one writing to you",
     "group": {
       "title": "Group",
       "name": "Name",
       "color": "Colour",
       "chief": "Chief",
-      "note": "The chief reports to {{boss}}; the members report to the chief. @{{name}} in a message is for the chief, who shares the work.",
-      "noteTop": "The chief reports to nobody; the members report to the chief. @{{name}} in a message is for the chief, who shares the work.",
       "empty": "Drag agents here. The first one becomes the chief.",
       "delete": "Delete the group",
-      "deleteNote": "its agents stay, without a group",
       "makeChief": "♛ Chief"
     },
     "colors": {

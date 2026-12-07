@@ -36,22 +36,19 @@ function TalkLink({
       params={{ workspaceId }}
       search={{ thread: talk.threadId }}
       aria-current={current ? "page" : undefined}
-      className={cn(
-        "flex items-center gap-2 rounded-sm border border-transparent p-2 text-sm no-underline",
-        current && "border-accent bg-accent-soft",
-      )}
+      className={cn("row h-[60px] no-underline", current && "on")}
     >
-      <span className="flex flex-none -space-x-2">
+      <span className="flex flex-none -space-x-2.5">
         {people.map((member, index) => (
           <MemberAvatar
             key={talk.agents[index]?.memberId}
             member={member}
-            size={24}
+            size={30}
           />
         ))}
       </span>
-      <span className="min-w-0">
-        <strong className="block truncate">
+      <span className="min-w-0 flex-1">
+        <strong className="block truncate font-medium">
           {people
             .map(
               (member, index) =>
@@ -59,7 +56,7 @@ function TalkLink({
             )
             .join(" · ")}
         </strong>
-        <small className="block truncate text-muted">
+        <small className="t3 block truncate text-xs">
           {talk.lastMessage?.bodyMd ?? ""}
         </small>
       </span>
@@ -95,17 +92,15 @@ export function AgentTalksPage({
     );
   }
   if (!talks.data)
-    return <p className="p-6 text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="t3 p-6 text-sm">{t("common:loading")}</p>;
   if (!open)
-    return (
-      <p className="p-6 text-center text-sm text-muted">{t("talks.empty")}</p>
-    );
+    return <p className="t3 p-6 text-center text-sm">{t("talks.empty")}</p>;
 
   return (
     <div className="flex min-h-0 flex-1">
       <nav
         aria-label={t("talks.list")}
-        className="flex w-64 flex-none flex-col gap-1 overflow-y-auto border-r border-line p-2"
+        className="flex w-[340px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-line px-2.5 py-3.5"
       >
         {list.map((talk) => (
           <TalkLink
@@ -122,7 +117,6 @@ export function AgentTalksPage({
         workspaceId={workspaceId}
         threadId={open.threadId}
         title={t("talks.title")}
-        subtitle={t("talks.subtitle")}
         members={members}
         aside={(state) => (
           <TalkInfo
