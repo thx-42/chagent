@@ -259,11 +259,7 @@
   .textarea::placeholder {
     color: var(--ink-3);
   }
-  .input:focus,
-  .textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
+
   .textarea {
     width: 100%;
     min-height: 96px;
@@ -273,6 +269,11 @@
     background: var(--raised);
     resize: vertical;
     outline: none;
+  }
+  .input:focus,
+  .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   /* Segmented control. */
   .seg {
@@ -529,9 +530,6 @@
     border-radius: 999px;
     background: var(--ink-2);
   }
-  .bar.accent > i {
-    background: var(--accent);
-  }
 
   /* ---------- Working state: pixel-grid wavefront + shimmering label ---------- */
   .pix {
@@ -545,6 +543,9 @@
     background: var(--accent);
     opacity: 0.15;
     animation: pix 1.2s var(--ease) infinite;
+  }
+  .bar.accent > i {
+    background: var(--accent);
   }
   .pix > i:nth-child(4n + 2) {
     animation-delay: 0.1s;
