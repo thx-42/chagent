@@ -45,29 +45,29 @@ export function FormDialog({
       onClose={onClose}
       aria-labelledby={titleId}
       className={cn(
-        "m-auto rounded-md border border-line bg-surface p-4 text-ink backdrop:bg-ink/30",
+        "pop m-auto rounded-xl p-6 text-ink backdrop:bg-bg/70",
         wide ? "w-[min(92vw,640px)]" : "w-[min(90vw,360px)]",
       )}
     >
       <form
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (canSubmit && !state.isPending) onSubmit();
         }}
       >
-        <h2 id={titleId} className="text-md font-semibold">
+        <h2 id={titleId} className="h2">
           {title}
         </h2>
         {children}
-        <div className="flex justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 pt-1">
           <span className="mr-auto">{extra}</span>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("form.cancel")}
           </Button>
           <Button
             type="submit"
-            variant={danger ? "danger" : "primary"}
+            variant={danger ? "danger" : "accent"}
             disabled={state.isPending || !canSubmit}
           >
             {state.isPending ? t("form.pending") : submitLabel}

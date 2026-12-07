@@ -15,7 +15,7 @@ export function SpacePins({ keys }: { keys: readonly SpaceKey[] }) {
       <DropdownMenu.Trigger
         aria-label={t("spaces.pins")}
         title={t("spaces.pins")}
-        className="grid size-6 place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="grid size-6 place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         ⋯
       </DropdownMenu.Trigger>
@@ -23,9 +23,9 @@ export function SpacePins({ keys }: { keys: readonly SpaceKey[] }) {
         <DropdownMenu.Content
           align="start"
           sideOffset={4}
-          className="z-30 min-w-56 rounded-md border border-line bg-surface p-1 text-ink shadow-md"
+          className="z-30 min-w-56 pop p-1 text-ink"
         >
-          <DropdownMenu.Label className="px-3 py-1.5 text-xs text-muted">
+          <DropdownMenu.Label className="px-3 py-1.5 text-xs text-ink-3">
             {t("spaces.pinsHint")}
           </DropdownMenu.Label>
           {keys.map((key) => {
@@ -39,7 +39,7 @@ export function SpacePins({ keys }: { keys: readonly SpaceKey[] }) {
                   event.preventDefault();
                   toggleSpace(key);
                 }}
-                className="flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-1.5 text-sm outline-none data-[highlighted]:bg-sunken"
+                className="flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-1.5 text-sm outline-none data-[highlighted]:bg-hover"
               >
                 <SpaceIcon space={key} />
                 <span className="flex-1">{t(`spaces.${key}`)}</span>

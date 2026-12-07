@@ -12,6 +12,7 @@ import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { cn } from "../lib/cn.ts";
 import { formatMemberSince } from "../lib/member-since.ts";
 import { ModelLine } from "../models/model-line.tsx";
 import { useMe } from "../onboarding/queries.ts";
@@ -29,13 +30,21 @@ function InfoSection({
 }) {
   return (
     <div className="min-w-0 text-left">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        {title}
-      </h3>
+      <h3 className="eyebrow">{title}</h3>
       <div className="mt-1 text-sm">{children}</div>
     </div>
   );
 }
+
+const dotClass: Record<MemberStatus, string> = {
+  online: "",
+  idle: "warn",
+  dnd: "err",
+  offline: "off",
+  working: "busy",
+  computing: "busy",
+  waiting: "warn",
+};
 
 type ContentProps = {
   member: SidebarMember;
@@ -57,9 +66,7 @@ type ContentProps = {
 function PersonalNote({ member }: { member: SidebarMember }) {
   const { t } = useTranslation("rooms");
   const key = member.theirs ? "theirs" : member.away ? "away" : "home";
-  return (
-    <p className="text-xs text-muted">{t(`profileCard.personal.${key}`)}</p>
-  );
+  return <p className="t3 text-xs">{t(`profileCard.personal.${key}`)}</p>;
 }
 
 /** Name with its tag, role and handle beside the avatar, as on Discord. */
@@ -69,7 +76,7 @@ function Identity({ member, status, workspaceName }: ContentProps) {
   const isAgent = member.kind === "agent";
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
-      <h2 className="flex items-center gap-2 text-xl font-semibold">
+      <h2 className="h2 flex items-center gap-2 text-xl">
         {member.displayName}
         <Badge variant={isAgent ? "agent" : "human"} size="tag">
           {isAgent ? t("badge.agent") : t("badge.human")}
@@ -81,11 +88,16 @@ function Identity({ member, status, workspaceName }: ContentProps) {
       {member.title ? (
         <p className="text-sm font-medium text-accent">{member.title}</p>
       ) : null}
-      <p className="text-sm text-muted">
-        <span className="font-mono">@{member.handle}</span>
+      <p className="t2 text-sm">
+        <span className="mono">@{member.handle}</span>
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
-      {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
+      {status === undefined ? null : (
+        <p className="t2 flex items-center gap-2 text-sm">
+          <span aria-hidden="true" className={cn("dot", dotClass[status])} />
+          {label(status)}
+        </p>
+      )}
     </div>
   );
 }
@@ -102,7 +114,7 @@ function Actions({
   return (
     <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:pt-4">
       {canSendDm ? (
-        <Button disabled={pending} onClick={onSendDm}>
+        <Button variant="accent" disabled={pending} onClick={onSendDm}>
           {pending ? t("profileCard.opening") : t("profileCard.sendMessage")}
         </Button>
       ) : null}
@@ -117,7 +129,7 @@ function Actions({
         <Link
           to="/agents/$agentId"
           params={{ agentId: member.agentId }}
-          className="inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-sunken"
+          className="btn max-md:min-h-[var(--touch)]"
           onClick={onClose}
         >
           {t("profileCard.edit")}
@@ -137,13 +149,13 @@ function ProfileContent(props: ContentProps) {
         variant="ghost"
         size="icon"
         aria-label={t("profileCard.close")}
-        className="absolute -top-[4.5rem] right-2 bg-surface"
+        className="absolute -top-[4.5rem] right-2 bg-bg/60"
         onClick={onClose}
       >
         ×
       </Button>
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
-        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-surface">
+        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-panel">
           <WithStatus status={props.status}>
             <MemberAvatar member={member} size={64} />
           </WithStatus>
@@ -218,7 +230,7 @@ export function ProfileCard({
       ref={dialogRef}
       onClose={onClose}
       aria-label={t("profileCard.label", { name: member.displayName })}
-      className="m-auto w-[min(46rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
+      className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
     >
       {screen && agentId !== undefined ? (
         <ScreenPanel
@@ -230,7 +242,7 @@ export function ProfileCard({
       <ProfileBanner
         url={member.bannerUrl ?? null}
         hue={member.appearance?.hue}
-        className="max-md:rounded-none"
+        className="rounded-t-xl max-md:rounded-none"
       />
       <ProfileContent
         member={member}

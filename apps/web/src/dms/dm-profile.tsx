@@ -35,7 +35,7 @@ function Identity({ agent }: { agent: AgentSummary }) {
           {t("space.agent")}
         </Badge>
       </h2>
-      <p className="font-mono text-xs text-muted">@{agent.handle}</p>
+      <p className="mono text-xs text-ink-3">@{agent.handle}</p>
       {agent.personal ? <Badge>{t("space.personal")}</Badge> : null}
       {status === undefined ? null : <p className="text-sm">{label(status)}</p>}
       {agent.title ? (
@@ -51,7 +51,7 @@ function Details({ agent }: { agent: AgentSummary }) {
     (entry) => entry.id === agent.workspaceId,
   );
   return (
-    <dl className="flex flex-col gap-3 border-t border-line pt-3 text-sm [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:uppercase [&_dt]:text-muted">
+    <dl className="flex flex-col gap-3 border-t border-line pt-3 text-sm [&_dt]:text-xs [&_dt]:font-medium [&_dt]:text-ink-3">
       {agent.description === "" ? null : (
         <div>
           <dt>{t("space.about")}</dt>
@@ -79,7 +79,7 @@ function Unfinished({ agentId }: { agentId: string }) {
   const { t } = useTranslation("birth");
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-line bg-sunken p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-md border border-line bg-raised p-3 text-sm">
       <p>{t("discard.unfinished")}</p>
       <DiscardButton
         agentId={agentId}
@@ -109,7 +109,7 @@ export function DmProfile({ agentId }: { agentId: string }) {
       <Link
         to="/agents/$agentId"
         params={{ agentId }}
-        className="inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
+        className="btn max-md:min-h-[var(--touch)]"
       >
         {t("space.settings")}
       </Link>

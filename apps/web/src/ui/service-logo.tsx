@@ -78,7 +78,7 @@ export function ServiceLogo({
     return (
       <span
         aria-hidden="true"
-        className={cn(box, "bg-accent-soft text-xs font-bold text-ink")}
+        className={cn(box, "bg-raised text-xs font-semibold text-ink")}
       >
         {title.slice(0, 1).toUpperCase()}
       </span>

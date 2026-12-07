@@ -5,7 +5,7 @@ import { Face } from "./face.tsx";
 import type { Pickable } from "./pickable.ts";
 
 const rowClass =
-  "flex min-h-[var(--touch)] w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 outline-none data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[highlighted]:bg-sunken data-[state=checked]:bg-accent-soft";
+  "flex min-h-[var(--touch)] w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 outline-none data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
 type Props = {
   label: string;
@@ -23,7 +23,7 @@ type Props = {
 
 function Current({ one, empty }: { one: Pickable | undefined; empty: string }) {
   if (one) return <Face one={one} />;
-  return <span className="flex-1 text-left text-sm text-muted">{empty}</span>;
+  return <span className="flex-1 text-left text-sm text-ink-2">{empty}</span>;
 }
 
 /**
@@ -36,32 +36,29 @@ export function AgentSelect(props: Props) {
   const chosen = options.find((one) => one.id === value);
   return (
     <div className="relative flex min-w-0 flex-col gap-1">
-      <span
-        id={id}
-        className={cn("text-sm font-semibold", props.hideLabel && "sr-only")}
-      >
+      <span id={id} className={cn("label", props.hideLabel && "sr-only")}>
         {label}
       </span>
       <Menu.Root modal={false}>
         <Menu.Trigger
           disabled={props.disabled}
           aria-label={`${label} : ${chosen?.displayName ?? placeholder}`}
-          className="flex min-h-12 w-full items-center gap-2 rounded-md border border-line bg-sunken px-2 py-1 text-ink hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+          className="flex min-h-12 w-full items-center gap-2 rounded-sm border border-line-2 bg-raised px-2 py-1 text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
         >
           <Current one={chosen} empty={placeholder} />
-          <span aria-hidden="true" className="px-1 text-muted">
+          <span aria-hidden="true" className="px-1 text-ink-3">
             ▾
           </span>
         </Menu.Trigger>
         <Menu.Content
           align="start"
           sideOffset={4}
-          className="z-30 max-h-64 w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 overflow-y-auto rounded-md border border-line bg-surface p-1 text-ink shadow-[var(--shadow-soft)]"
+          className="z-30 max-h-64 w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 overflow-y-auto pop p-1 text-ink"
         >
           <Menu.RadioGroup value={value} onValueChange={onChange}>
             {props.clearable ? (
               <Menu.RadioItem value="" className={rowClass}>
-                <span className="text-sm text-muted">{placeholder}</span>
+                <span className="text-sm text-ink-2">{placeholder}</span>
               </Menu.RadioItem>
             ) : null}
             {options.map((one) => (

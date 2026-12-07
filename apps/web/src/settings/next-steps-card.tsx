@@ -16,7 +16,7 @@ function StepLink({ href, children }: { href: string; children?: ReactNode }) {
 export function NextStepsCard() {
   const { t } = useTranslation("settings");
   return (
-    <Card className="flex flex-col gap-3 border-accent bg-accent-soft">
+    <Card className="flex flex-col gap-3 bg-raised">
       <CardTitle>{t("nextSteps.title")}</CardTitle>
       <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
         <li>

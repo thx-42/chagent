@@ -29,10 +29,7 @@ function DayBody({
   const minutes = now.getHours() * 60 + now.getMinutes();
   return (
     <div
-      className={cn(
-        "relative border-l border-line",
-        isToday && "bg-accent-soft/20",
-      )}
+      className={cn("relative border-l border-line", isToday && "bg-hover/40")}
       style={{ height: hourHeight * 24 }}
     >
       {hours.map((hour) => {

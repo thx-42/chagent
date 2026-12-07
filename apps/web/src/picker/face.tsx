@@ -10,7 +10,7 @@ export function Face({ one, size = 28 }: { one: Pickable; size?: number }) {
         <span className="truncate text-sm font-semibold">
           {one.displayName}
         </span>
-        <span className="truncate text-xs text-muted">
+        <span className="truncate text-xs text-ink-3">
           {one.hint ?? `@${one.handle}`}
         </span>
       </span>

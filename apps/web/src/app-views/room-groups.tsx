@@ -115,11 +115,11 @@ export function RoomGroups({
           {t("groups.title")}
         </h3>
         {sidebar === undefined ? (
-          <p className="mt-3 px-2 text-sm text-muted">{t("common:loading")}</p>
+          <p className="mt-3 px-2 text-sm text-ink-3">{t("common:loading")}</p>
         ) : (
           <>
             {sidebar.rooms.length === 0 ? (
-              <p className="mt-3 px-2 text-sm text-muted">
+              <p className="mt-3 px-2 text-sm text-ink-3">
                 {t("groups.empty")}
               </p>
             ) : null}

@@ -45,7 +45,7 @@ export function ProfileGroup({
         <span className={tag}>♛ {t("org.chief")}</span>
       ) : null}
       {line.length > 0 ? (
-        <small className="text-xs text-muted">{line.join(" · ")}</small>
+        <small className="text-xs text-ink-3">{line.join(" · ")}</small>
       ) : null}
     </div>
   );

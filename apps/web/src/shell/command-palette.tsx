@@ -13,7 +13,7 @@ import { useTabs } from "./use-tabs.tsx";
 const kinds: readonly SearchKind[] = ["rooms", "agents", "features"];
 
 const groupClass =
-  "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted";
+  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3";
 
 /** One entry per open tab, in the tabs' order. */
 function openEntries(
@@ -29,15 +29,16 @@ function openEntries(
 function PaletteHelp() {
   const { t } = useTranslation("shell");
   return (
-    <footer className="flex gap-4 border-t border-line bg-bg px-4 py-2 text-xs text-muted">
+    <footer className="flex gap-4 border-t border-line px-4 py-2.5 text-xs text-ink-3">
       <span>
-        <kbd>↑</kbd> <kbd>↓</kbd> {t("search.choose")}
+        <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd>{" "}
+        {t("search.choose")}
       </span>
       <span>
-        <kbd>↵</kbd> {t("search.openHere")}
+        <kbd className="kbd">↵</kbd> {t("search.openHere")}
       </span>
       <span>
-        <kbd>{shortcutLabel("↵")}</kbd> {t("search.openNew")}
+        <kbd className="kbd">{shortcutLabel("↵")}</kbd> {t("search.openNew")}
       </span>
     </footer>
   );
@@ -91,18 +92,18 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
         commandKey.current = commandHeld(event);
       }}
     >
-      <div className="flex items-center gap-3 border-b border-line px-4 py-3 focus-within:shadow-[inset_0_-2px_0_var(--accent)]">
+      <div className="flex h-14 items-center gap-3 border-b border-line px-[18px] text-ink-2">
         <Glyph name="search" />
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder={t("search.placeholder")}
-          className="min-w-0 flex-1 bg-transparent py-1 text-lg outline-none"
+          className="min-w-0 flex-1 border-0 bg-transparent py-1 text-base text-ink outline-none"
         />
-        <kbd>{t("search.escape")}</kbd>
+        <kbd className="kbd">{t("search.escape")}</kbd>
       </div>
       <Command.List className="max-h-[400px] overflow-y-auto p-2">
-        <Command.Empty className="p-6 text-center text-muted">
+        <Command.Empty className="p-6 text-center text-ink-3">
           {t("search.empty", { query })}
         </Command.Empty>
         {groups.map(([group, found]) => (
@@ -149,7 +150,7 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-auto mt-[12vh] w-[min(620px,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-sunken/70"
+      className="pop mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-lg p-0 text-ink backdrop:bg-bg/70"
     >
       {open ? <PaletteSearch onClose={onClose} /> : null}
     </dialog>

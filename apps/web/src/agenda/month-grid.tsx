@@ -42,7 +42,7 @@ export function MonthGrid({
               className={cn(
                 "group relative flex min-h-24 min-w-0 flex-col gap-0.5 border-b border-l border-line p-1",
                 day.getMonth() !== month && "text-ink-3",
-                today && "bg-accent-soft/30",
+                today && "bg-hover/40",
               )}
             >
               <header className="flex items-center justify-between">

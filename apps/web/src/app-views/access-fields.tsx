@@ -46,7 +46,7 @@ export function AccessFields({
         : [...access.ids, id],
     });
   return (
-    <fieldset className="flex flex-col gap-1">
+    <fieldset className="field">
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

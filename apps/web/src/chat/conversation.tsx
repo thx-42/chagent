@@ -177,7 +177,7 @@ function ThreadBody({
   }
   if (error === null) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-muted">
+      <p className="px-4 py-8 text-center text-sm text-ink-3">
         {t("conversation.loading")}
       </p>
     );

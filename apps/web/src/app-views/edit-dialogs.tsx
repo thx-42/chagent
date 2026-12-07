@@ -9,7 +9,7 @@ import {
   agentsWithin,
   memberIdsOf,
 } from "./access-fields.tsx";
-import { FormDialog, fieldClass, NameField } from "./form-dialog.tsx";
+import { FormDialog, NameField } from "./form-dialog.tsx";
 import {
   editRoom,
   remove,
@@ -88,7 +88,7 @@ export function EditRoomDialog({
         onChange={(event) => setDescription(event.target.value)}
         maxLength={300}
         rows={3}
-        className={`${fieldClass} py-2`}
+        className="textarea"
       />
       <AgentSelect
         label={t("editRoom.agent")}
@@ -136,7 +136,7 @@ export function DeleteDialog(props: Props & { sidebar: Sidebar }) {
       onClose={onClose}
       onSubmit={() => mutation.mutate(() => remove(target))}
     >
-      <p className="text-sm text-muted">{t(`delete.warning.${target.type}`)}</p>
+      <p className="text-sm text-ink-2">{t(`delete.warning.${target.type}`)}</p>
     </FormDialog>
   );
 }

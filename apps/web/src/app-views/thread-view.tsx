@@ -195,7 +195,7 @@ export function ThreadView({
   if (loaded && room === undefined && dm === undefined) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-muted">{t("thread.notFound")}</p>
+        <p className="text-sm text-ink-2">{t("thread.notFound")}</p>
         <Link
           to="/w/$workspaceId"
           params={{ workspaceId }}
@@ -213,7 +213,7 @@ export function ThreadView({
         <BackLink workspaceId={workspaceId} dm={dm !== undefined} />
       </div>
       {loaded === false || (room === undefined && dm === undefined) ? (
-        <p className="px-4 py-8 text-center text-sm text-muted">
+        <p className="px-4 py-8 text-center text-sm text-ink-2">
           {t("thread.loading")}
         </p>
       ) : (
