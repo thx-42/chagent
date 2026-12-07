@@ -28,7 +28,7 @@ function createTestServer(seen: string[]): McpServer {
     },
     (context) => {
       const answer = accepted.safeParse(
-        context.mcpReq.inputResponses?.["approval_choice"],
+        context.mcpReq.inputResponses?.approval_choice,
       );
       if (answer.success && context.mcpReq.requestState() === requestState) {
         seen.push(answer.data.content.approval_choice);

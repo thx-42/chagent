@@ -158,7 +158,7 @@ function propertyType(property: Property): z.ZodType {
     return z.fromJSONSchema(property);
   } catch {
     // A construct zod cannot read: the server still validates the value.
-    const text = property["description"];
+    const text = property.description;
     return typeof text === "string" ? z.unknown().describe(text) : z.unknown();
   }
 }

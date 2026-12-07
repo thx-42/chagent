@@ -118,8 +118,7 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   /** A message an agent posted on its own, or as the end of its turn. */
   function spoke(threadId: string, agentMemberId: string): void {
     const place = placeOf(db, threadId);
-    if (!place || place.kind !== "dm" || place.hidden || place.workflowRunId)
-      return;
+    if (place?.kind !== "dm" || place.hidden || place.workflowRunId) return;
     const locale = workspaceLocale(db, place.workspaceId);
     send(userOf(db, place.dmMember), threadId, {
       title: translate(locale, "runs:push.message", {

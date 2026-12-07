@@ -69,7 +69,7 @@ test("always lists the browser of the computer, whatever hides", () => {
     server: { ...server, title: "Mail" },
   };
   const key = (offered: McpRunTool[]) =>
-    codexToolsKey([mcpSpecs(offered, "fr")["find_tools"]?.description]);
+    codexToolsKey([mcpSpecs(offered, "fr").find_tools?.description]);
   expect(key([...many, mail])).not.toBe(key(many));
 });
 
@@ -87,7 +87,7 @@ test("gives the Claude SDK each argument, optional unless required", () => {
     properties: { owner: { type: "string" }, limit: { type: "integer" } },
     required: ["owner"],
   });
-  expect(shape["owner"]?.safeParse(undefined).success).toBe(false);
-  expect(shape["limit"]?.safeParse(undefined).success).toBe(true);
-  expect(shape["limit"]?.safeParse("ten").success).toBe(false);
+  expect(shape.owner?.safeParse(undefined).success).toBe(false);
+  expect(shape.limit?.safeParse(undefined).success).toBe(true);
+  expect(shape.limit?.safeParse("ten").success).toBe(false);
 });

@@ -23,9 +23,7 @@ const minou = {
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let workspaceId: string;
-let agentId: string;
 let roomId: string;
-let userMemberId: string;
 let agentMemberId: string;
 
 beforeEach(async () => {
@@ -54,7 +52,6 @@ beforeEach(async () => {
     ).json(),
   );
   if (!created.channelId) throw new Error("agent sans salon");
-  agentId = created.id;
   roomId = created.channelId;
 
   const members = server.db
@@ -65,7 +62,6 @@ beforeEach(async () => {
   const human = members.find((entry) => entry.userId);
   const bot = members.find((entry) => entry.agentId);
   if (!human || !bot) throw new Error("membres absents");
-  userMemberId = human.id;
   agentMemberId = bot.id;
 });
 

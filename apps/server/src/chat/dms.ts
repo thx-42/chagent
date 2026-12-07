@@ -1,17 +1,10 @@
 import type { Dm, DmResponse, DmThread } from "@chagent/shared";
-import { and, asc, count, eq, gt, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  agent,
-  channel,
-  member,
-  message,
-  readMarker,
-  thread,
-} from "../db/schema.ts";
+import { agent, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";

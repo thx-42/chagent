@@ -44,7 +44,7 @@ function ownHandle(db: Database, memberId: string): string | undefined {
     .get()?.handle;
 }
 
-const fail = (locale: Locale, text: string): Answer => ({ text, failed: true });
+const fail = (text: string): Answer => ({ text, failed: true });
 
 /**
  * Sends a workflow's message elsewhere, on a human's word: only a message the
@@ -56,10 +56,7 @@ export function moveOutputTool(where: Where, input: unknown): Answer {
   const self = { actorMemberId: agentMemberId, targetMemberId: agentMemberId };
   const humanAsked = !enteredRun(db, where).noHuman;
   if (authorize({ ...self, action: "workflow.move", humanAsked }) !== "allow") {
-    return fail(
-      locale,
-      translate(locale, "runs:model.workflow.moveNeedsHuman"),
-    );
+    return fail(translate(locale, "runs:model.workflow.moveNeedsHuman"));
   }
   const { workflowId, nodeId, destination } =
     moveOutputInputFor(locale).parse(input);
@@ -79,7 +76,6 @@ export function moveOutputTool(where: Where, input: unknown): Answer {
     !handle
   ) {
     return fail(
-      locale,
       translate(locale, "runs:model.workflow.notOwnMessage", { nodeId }),
     );
   }
@@ -98,12 +94,12 @@ export function moveOutputTool(where: Where, input: unknown): Answer {
     ),
   };
   const issues = workspaceIssues(db, workspaceId, graph, locale);
-  if (issues.length > 0) return fail(locale, issues.join("\n"));
+  if (issues.length > 0) return fail(issues.join("\n"));
   if (
     destination.kind === "room" &&
     !inRoom(db, destination.roomId, agentMemberId)
   ) {
-    return fail(locale, translate(locale, "runs:model.workflow.notInRoom"));
+    return fail(translate(locale, "runs:model.workflow.notInRoom"));
   }
   // The human who last saved it stays its owner: an agent node works with them.
   db.update(workflow)

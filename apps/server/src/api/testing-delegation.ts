@@ -1,5 +1,5 @@
 // What the delegation tests share: a server, an agent allowed to delegate.
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,15 +8,13 @@ import {
   threadStateSchema,
   workspaceSchema,
 } from "@chagent/shared";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
 import { newId } from "../db/id.ts";
-import { agent, member, provider, run, toolCall } from "../db/schema.ts";
+import { agent, member, provider } from "../db/schema.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
-import { createRunService } from "../runs/service.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
-import { createSecretRegistry } from "../secret-registry.ts";
 import { createSignedInApp } from "./testing.ts";
 
 type Server = Awaited<ReturnType<typeof createSignedInApp>>;
