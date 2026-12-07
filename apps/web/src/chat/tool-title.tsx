@@ -8,14 +8,12 @@ export function ToolTitle({ view }: { view: ToolView }) {
   const { t } = useTranslation("chat");
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm">
-      {view.sentence ? null : (
-        <span className="text-muted">{t("tool.using")}</span>
-      )}
+      {view.sentence ? null : <span className="t3">{t("tool.using")}</span>}
       <strong className="min-w-0 truncate text-ink">{view.name}</strong>
       {view.talksWith ? <MentionButton handle={view.talksWith} /> : null}
       {view.provider ? (
         <>
-          <span className="text-muted">{t("tool.from")}</span>
+          <span className="t3">{t("tool.from")}</span>
           <span className="flex items-center gap-1.5 text-ink">
             <ServiceLogo
               name={view.provider.server}

@@ -48,32 +48,33 @@ export function HandoverPanel({
   return (
     <section
       aria-label={t("handover.label")}
-      className="mb-1 grid gap-2 rounded-sm border border-l-4 border-line border-l-warn bg-bg p-3"
+      className="card mb-1 grid gap-3 border-warn/30 p-4"
     >
-      <p className="text-sm font-bold text-warn">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <span className="dot warn" aria-hidden="true" />
         {t("handover.title", { name: agentName })}
       </p>
       <p className="text-sm">{card.reason}</p>
       {card.url === undefined ? null : (
-        <p className="truncate font-mono text-xs text-muted">
+        <p className="t3 truncate font-mono text-xs">
           {t("handover.url", { url: card.url })}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         {agentId === undefined ? null : (
-          <Button disabled={busy} onClick={take}>
+          <Button variant="accent" disabled={busy} onClick={take}>
             {t("handover.take")}
           </Button>
         )}
         <Button
-          variant={agentId === undefined ? "primary" : "secondary"}
+          variant={agentId === undefined ? "accent" : "ghost"}
           disabled={busy}
           onClick={() => void answer("done")}
         >
           {t("handover.done")}
         </Button>
         <Button
-          variant="secondary"
+          variant="ghost"
           className="text-danger"
           disabled={busy}
           onClick={() => void answer("failed")}

@@ -53,7 +53,7 @@ export function CardView({
   }
   if (card.applied) {
     return (
-      <p role="status" className="mt-1 text-sm text-muted">
+      <p role="status" className="t3 mt-1 text-sm">
         {t("cardView.applied", { name: card.name, handle: card.handle })}
       </p>
     );

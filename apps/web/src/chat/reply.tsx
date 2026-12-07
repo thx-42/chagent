@@ -25,10 +25,9 @@ export function excerpt(body: string): string {
 function jumpTo(id: string): void {
   const target = document.getElementById(messageAnchor(id));
   target?.scrollIntoView({ block: "center", behavior: "smooth" });
-  target?.animate(
-    [{ backgroundColor: "var(--color-accent-soft, #8882)" }, {}],
-    { duration: 1200 },
-  );
+  target?.animate([{ backgroundColor: "var(--accent-soft)" }, {}], {
+    duration: 1200,
+  });
 }
 
 /** The line above a reply: who it answers and how that message began. */
@@ -40,21 +39,17 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
     (entry) => entry.id === answered?.authorMemberId,
   );
   if (answered === undefined) {
-    return <p className="ml-11 text-xs text-muted">{t("reply.gone")}</p>;
+    return <p className="t3 ml-11 text-xs">{t("reply.gone")}</p>;
   }
   return (
     <button
       type="button"
       onClick={() => jumpTo(replyToId)}
       aria-label={t("reply.jump", { name: author?.displayName ?? "" })}
-      className="ml-4 flex min-w-0 max-w-full items-center gap-1.5 text-left text-xs text-muted hover:text-ink"
+      className="t3 ml-4 flex min-w-0 max-w-full items-center gap-2 rounded-sm bg-raised px-2.5 py-1 text-left text-xs hover:text-ink"
     >
-      <span
-        aria-hidden
-        className="mt-2 h-2.5 w-6 rounded-tl-md border-l-2 border-t-2 border-line"
-      />
       <MemberAvatar member={author} size={16} />
-      <strong className="flex-none font-semibold">
+      <strong className="flex-none font-semibold text-ink">
         {author?.displayName ?? t("messageFrame.unknownMember")}
       </strong>
       <span className="truncate">{excerpt(answered.bodyMd)}</span>

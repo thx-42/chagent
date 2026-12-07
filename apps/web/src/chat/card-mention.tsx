@@ -35,7 +35,7 @@ export function CardMention({
       params={{ workspaceId }}
       search={{ board: card.boardId, card: card.id }}
       title={`${card.boardName} › ${card.columnName}`}
-      className="rounded-sm bg-accent-soft px-1 font-semibold text-accent no-underline"
+      className="font-mono text-accent no-underline"
     >
       ▦ {card.title}
     </Link>

@@ -89,7 +89,7 @@ export function MentionButton({ handle }: { handle: string }) {
           event.preventDefault();
           setOpen(true);
         }}
-        className="cursor-pointer rounded-sm bg-accent-soft px-1 font-semibold text-accent"
+        className="cursor-pointer font-mono text-accent"
       >
         @{handle}
       </button>
@@ -110,7 +110,7 @@ function GroupMention({ id }: { id: string }) {
   if (!group) return null;
   return (
     <span
-      className={`org-${group.color} rounded-sm bg-[color-mix(in_oklab,var(--g)_15%,transparent)] px-1 font-semibold text-[var(--g)]`}
+      className={`org-${group.color} rounded-xs bg-[color-mix(in_oklab,var(--g)_15%,transparent)] px-1 font-mono text-[var(--g)]`}
     >
       @{group.name}
     </span>

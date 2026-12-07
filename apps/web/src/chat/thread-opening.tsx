@@ -10,7 +10,7 @@ export function TemporaryNote() {
   return (
     <p
       role="note"
-      className="flex-none border-b border-dashed border-line bg-sunken px-4 py-2 text-sm text-muted"
+      className="flex-none border-b border-line bg-raised px-4 py-2 text-sm text-ink-3"
     >
       {t("temporaryNote.body")}
     </p>

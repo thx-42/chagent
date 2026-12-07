@@ -226,7 +226,7 @@ function MentionList({
     <div
       role="listbox"
       aria-label={t("mention.suggestions")}
-      className="absolute bottom-full left-0 z-20 mb-1 max-h-72 w-full max-w-md overflow-y-auto rounded-sm border border-line bg-surface py-1 shadow-[var(--shadow-soft)]"
+      className="pop absolute bottom-full left-0 z-20 mb-2 max-h-72 w-full max-w-md overflow-y-auto p-1.5"
     >
       {items.map((item, index) => (
         <div
@@ -234,7 +234,7 @@ function MentionList({
           key={item.key}
           role="option"
           aria-selected={index === active}
-          className="flex min-h-[var(--touch)] cursor-pointer items-center gap-3 px-3 py-2 aria-selected:bg-sunken"
+          className={`row min-h-[var(--touch)] cursor-pointer md:min-h-10${index === active ? " on" : ""}`}
           onMouseDown={(event) => {
             event.preventDefault();
             onChoose(item);
@@ -247,8 +247,10 @@ function MentionList({
               className={`org-${item.group.color} org-dot h-3 w-3 flex-none rounded-full`}
             />
           ) : null}
-          <span className="font-mono text-sm text-ink">{item.token}</span>
-          <span className="truncate text-xs text-muted">{item.hint}</span>
+          <span className="font-mono text-sm font-medium text-ink">
+            {item.token}
+          </span>
+          <span className="t3 truncate text-xs">{item.hint}</span>
         </div>
       ))}
     </div>
