@@ -70,7 +70,7 @@ export function EventDialog({
           onChange={setDraft}
         />
       </fieldset>
-      <p className="text-xs text-muted">
+      <p className="t3 text-xs">
         {t(mine ? "agenda.event.hint" : "agenda.event.notMine")}
       </p>
     </FormDialog>

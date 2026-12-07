@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
 const tone: Record<AgendaItem["kind"], string> = {
-  event: "border-l-human",
-  planned: "border-l-human",
-  routine: "border-l-accent",
-  heartbeat: "border-l-muted",
+  event: "border-l-accent",
+  planned: "border-l-accent",
+  routine: "border-l-ok",
+  heartbeat: "border-l-ink-2",
   reminder: "border-l-warn",
-  run: "border-l-ok",
+  run: "border-l-ink-3",
 };
 
 /** One item as a small card; a planned event opens on click. */
@@ -50,17 +50,17 @@ export function ItemChip({
     ? ` · ${t(`agenda.status.${item.status}`, { defaultValue: item.status })}`
     : "";
   const frame = cn(
-    "block overflow-hidden rounded-sm border border-l-4 border-line bg-surface px-1.5 py-0.5 text-left text-xs leading-tight",
+    "block overflow-hidden rounded-sm border-l-2 bg-raised px-2 py-1 text-left text-xs leading-tight",
     tone[item.kind],
     compact && "truncate whitespace-nowrap",
     className,
   );
   const body = (
     <>
-      <span className="text-muted">{time}</span>{" "}
-      <strong className="font-semibold">{item.title || kind}</strong>
+      <span className="t3">{time}</span>{" "}
+      <strong className="font-medium">{item.title || kind}</strong>
       {compact ? null : (
-        <small className="block truncate text-muted">
+        <small className="t3 block truncate">
           {kind}
           {status}
         </small>
@@ -77,7 +77,7 @@ export function ItemChip({
         type="button"
         title={title}
         style={style}
-        className={cn(frame, "w-full hover:bg-sunken")}
+        className={cn(frame, "w-full hover:bg-hover")}
         onClick={() => onOpen(ref)}
       >
         {body}

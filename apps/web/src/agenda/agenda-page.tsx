@@ -25,46 +25,70 @@ function Toolbar({
   onAdd: () => void;
 }) {
   const { t } = useTranslation("rooms");
+  const chevron = "size-4";
   return (
-    <header className="flex flex-wrap items-center gap-2">
-      <h1 className="mr-auto text-lg font-bold first-letter:uppercase">
-        {title}
-      </h1>
-      <fieldset aria-label={t("agenda.views.label")} className="flex gap-1">
+    <header className="flex flex-wrap items-center gap-3.5 border-b border-line pb-4">
+      <h1 className="h1">{title}</h1>
+      <div className="flex items-center gap-0.5">
+        <Button
+          variant="ghost"
+          className="icon-btn"
+          aria-label={t(`agenda.previous.${view}`)}
+          onClick={() => onStep(-1)}
+        >
+          <svg
+            className={chevron}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14.5 6l-6 6 6 6" />
+          </svg>
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onToday}>
+          {t("agenda.today")}
+        </Button>
+        <Button
+          variant="ghost"
+          className="icon-btn"
+          aria-label={t(`agenda.next.${view}`)}
+          onClick={() => onStep(1)}
+        >
+          <svg
+            className={chevron}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9.5 6l6 6-6 6" />
+          </svg>
+        </Button>
+      </div>
+      <span className="flex-1" />
+      <fieldset aria-label={t("agenda.views.label")} className="seg">
         {views.map((name) => (
           <Button
             key={name}
-            variant={name === view ? "primary" : "secondary"}
+            variant="ghost"
             aria-pressed={name === view}
-            className="px-3"
+            className={name === view ? "on" : ""}
             onClick={() => onView(name)}
           >
             {t(`agenda.views.${name}`)}
           </Button>
         ))}
       </fieldset>
-      <div className="flex gap-1">
-        <Button
-          variant="secondary"
-          className="px-3"
-          aria-label={t(`agenda.previous.${view}`)}
-          onClick={() => onStep(-1)}
-        >
-          ‹
-        </Button>
-        <Button variant="secondary" className="px-3" onClick={onToday}>
-          {t("agenda.today")}
-        </Button>
-        <Button
-          variant="secondary"
-          className="px-3"
-          aria-label={t(`agenda.next.${view}`)}
-          onClick={() => onStep(1)}
-        >
-          ›
-        </Button>
-      </div>
-      <Button onClick={onAdd}>{t("agenda.event.add")}</Button>
+      <Button variant="accent" onClick={onAdd}>
+        {t("agenda.event.add")}
+      </Button>
     </header>
   );
 }
@@ -149,7 +173,6 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
           onPickDay={view === "week" ? pickDay : undefined}
         />
       )}
-      <p className="text-xs text-muted">{t("agenda.legend")}</p>
       {target === undefined ? null : (
         <EventDialog
           workspaceId={workspaceId}

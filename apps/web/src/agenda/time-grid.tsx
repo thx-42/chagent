@@ -31,7 +31,7 @@ function DayBody({
     <div
       className={cn(
         "relative border-l border-line",
-        isToday && "bg-accent-soft/40",
+        isToday && "bg-accent-soft/20",
       )}
       style={{ height: hourHeight * 24 }}
     >
@@ -56,7 +56,7 @@ function DayBody({
               }),
               hour: `${String(hour).padStart(2, "0")}:00`,
             })}
-            className="block w-full border-t border-line/70 hover:bg-sunken disabled:pointer-events-none"
+            className="block w-full border-t border-line hover:bg-hover disabled:pointer-events-none"
             style={{ height: hourHeight }}
             onClick={() => onAdd(day, hour)}
           />
@@ -82,7 +82,7 @@ function DayBody({
       {isToday ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger"
+          className="pointer-events-none absolute inset-x-0 z-10 h-px bg-danger"
           style={{ top: (minutes / 60) * hourHeight }}
         >
           <span className="absolute -left-1 -top-[3px] size-2 rounded-full bg-danger" />
@@ -112,23 +112,28 @@ function DayHead({
     day: "numeric",
   });
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 border-l border-line px-1 pb-1">
-      <h2
-        className={cn(
-          "py-2 text-center text-sm font-semibold capitalize",
-          today && "text-accent",
-        )}
-      >
+    <div className="flex min-w-0 flex-col gap-1 border-l border-line px-1 pb-1">
+      <h2 className="py-2 text-center">
         {onPickDay ? (
           <button
             type="button"
-            className="rounded-sm px-2 hover:bg-sunken"
+            className={cn(
+              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1 hover:bg-hover",
+              today && "bg-accent-strong text-white hover:bg-accent-strong",
+            )}
             onClick={() => onPickDay(day)}
           >
             {name}
           </button>
         ) : (
-          name
+          <span
+            className={cn(
+              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1",
+              today && "bg-accent-strong text-white",
+            )}
+          >
+            {name}
+          </span>
         )}
       </h2>
       {series.length > 0 ? (
@@ -162,7 +167,6 @@ export function TimeGrid({
   /** Absent when the view already is a single day. */
   onPickDay: ((day: Date) => void) | undefined;
 }) {
-  const { i18n } = useTranslation("rooms");
   const scroller = useRef<HTMLDivElement>(null);
   const first = columns[0]?.day.getTime();
   // Open on the working day: an hour before now, or 7:00 away from today.
@@ -178,10 +182,10 @@ export function TimeGrid({
   return (
     <div
       ref={scroller}
-      className="min-h-0 flex-1 overflow-auto rounded-md border border-line bg-surface"
+      className="min-h-0 flex-1 overflow-auto border-t border-line"
     >
       <div
-        className="sticky top-0 z-20 grid border-b border-line bg-surface"
+        className="sticky top-0 z-20 grid border-b border-line bg-bg"
         style={{ gridTemplateColumns: template }}
       >
         <div />
@@ -201,7 +205,7 @@ export function TimeGrid({
           {hours.slice(1).map((hour) => (
             <span
               key={hour}
-              className="absolute right-2 -translate-y-1/2 text-[11px] text-muted"
+              className="t3 num absolute right-2 -translate-y-1/2 text-[11px]"
               style={{ top: hour * hourHeight }}
             >
               {String(hour).padStart(2, "0")}:00

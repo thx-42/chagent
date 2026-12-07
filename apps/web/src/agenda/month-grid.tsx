@@ -25,13 +25,10 @@ export function MonthGrid({
   const { t, i18n } = useTranslation("rooms");
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto rounded-md border border-line bg-surface">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto border-t border-line">
       <div className="grid grid-cols-7 border-b border-line">
         {columns.slice(0, 7).map(({ day }) => (
-          <h2
-            key={day.getDay()}
-            className="py-2 text-center text-xs font-semibold uppercase text-muted"
-          >
+          <h2 key={day.getDay()} className="eyebrow py-2 text-center">
             {day.toLocaleDateString(i18n.language, { weekday: "short" })}
           </h2>
         ))}
@@ -44,16 +41,17 @@ export function MonthGrid({
               key={day.toISOString()}
               className={cn(
                 "group relative flex min-h-24 min-w-0 flex-col gap-0.5 border-b border-l border-line p-1",
-                day.getMonth() !== month && "bg-sunken/60 text-muted",
-                today && "bg-accent-soft/40",
+                day.getMonth() !== month && "text-ink-3",
+                today && "bg-accent-soft/30",
               )}
             >
               <header className="flex items-center justify-between">
                 <button
                   type="button"
                   className={cn(
-                    "grid size-6 place-items-center rounded-full text-xs font-semibold hover:bg-sunken",
-                    today && "bg-accent text-accent-ink hover:bg-accent",
+                    "grid size-6 place-items-center rounded-full text-xs font-semibold hover:bg-hover",
+                    today &&
+                      "bg-accent-strong text-white hover:bg-accent-strong",
                   )}
                   onClick={() => onPickDay(day)}
                 >
@@ -69,7 +67,7 @@ export function MonthGrid({
                         month: "long",
                       }),
                     })}
-                    className="grid size-6 place-items-center rounded-sm text-muted opacity-0 hover:bg-sunken hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+                    className="grid size-6 place-items-center rounded-sm text-ink-3 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
                     onClick={() => onAdd(day)}
                   >
                     +
@@ -82,13 +80,13 @@ export function MonthGrid({
                   item={item}
                   onOpen={onOpen}
                   compact
-                  className="truncate whitespace-nowrap text-ink"
+                  className="truncate whitespace-nowrap"
                 />
               ))}
               {items.length > visible ? (
                 <button
                   type="button"
-                  className="rounded-sm px-1 text-left text-xs text-muted hover:bg-sunken hover:text-ink"
+                  className="t3 num rounded-sm px-1 text-left text-[11.5px] hover:bg-hover hover:text-ink"
                   onClick={() => onPickDay(day)}
                 >
                   {t("agenda.more", { count: items.length - visible })}

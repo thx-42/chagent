@@ -376,7 +376,6 @@
       "day": "Day"
     },
     "more": "+{{count}} more",
-    "legend": "Events · calendar (CalDAV) · routines and heartbeats · reminders · past runs. Click a time slot to add an event; connect your own calendar in ⚙ › Sensors.",
     "kinds": {
       "event": "Calendar",
       "routine": "Routine",

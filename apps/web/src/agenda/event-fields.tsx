@@ -1,15 +1,14 @@
 import { eventRepeatSchema, type SidebarMember } from "@chagent/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { AgentSelect } from "../picker/agent-select.tsx";
 import { type EventDraft, withStart } from "./event-draft.ts";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child
-    <label className="flex min-w-0 flex-col gap-1 text-sm">
-      {label}
+    <label className="field">
+      <span className="label">{label}</span>
       {children}
     </label>
   );
@@ -28,7 +27,7 @@ function When({ draft, onChange }: Omit<Props, "agents">) {
       <Field label={t("agenda.event.start")}>
         <input
           type="datetime-local"
-          className={fieldClass}
+          className="input num font-normal"
           value={draft.start}
           onChange={(event) => onChange(withStart(draft, event.target.value))}
         />
@@ -36,7 +35,7 @@ function When({ draft, onChange }: Omit<Props, "agents">) {
       <Field label={t("agenda.event.end")}>
         <input
           type="datetime-local"
-          className={fieldClass}
+          className="input num font-normal"
           value={draft.end}
           min={draft.start}
           onChange={(event) => onChange({ ...draft, end: event.target.value })}
@@ -52,7 +51,7 @@ function Who({ draft, agents, onChange }: Props) {
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("agenda.event.repeat")}>
         <select
-          className={fieldClass}
+          className="input"
           value={draft.repeat}
           onChange={(event) =>
             onChange({
@@ -85,7 +84,7 @@ export function EventFields({ draft, agents, onChange }: Props) {
     <>
       <Field label={t("agenda.event.title")}>
         <input
-          className={fieldClass}
+          className="input"
           value={draft.title}
           maxLength={120}
           autoComplete="off"
@@ -96,7 +95,7 @@ export function EventFields({ draft, agents, onChange }: Props) {
       </Field>
       <Field label={t("agenda.event.description")}>
         <textarea
-          className={`${fieldClass} py-2`}
+          className="textarea min-h-[84px]"
           rows={4}
           maxLength={4000}
           value={draft.description}

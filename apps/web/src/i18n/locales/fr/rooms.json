@@ -376,7 +376,6 @@
       "day": "Jour"
     },
     "more": "+{{count}} de plus",
-    "legend": "Événements · calendrier (CalDAV) · routines et heartbeats · rappels · exécutions passées. Clique sur un créneau pour y ajouter un événement ; ton calendrier externe se branche dans ⚙ › Capteurs.",
     "kinds": {
       "event": "Calendrier",
       "routine": "Routine",
