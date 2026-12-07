@@ -76,11 +76,11 @@ function Avatar({
           alt={t("profile.avatarAlt", { name: profile.displayName })}
           width={64}
           height={64}
-          className="size-16 rounded-full border border-line object-cover"
+          className="size-16 rounded-full border border-line-2 object-cover"
         />
       )}
-      <div className="flex flex-col gap-2">
-        <label className="cursor-pointer text-sm font-semibold text-accent">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="btn btn-sm cursor-pointer">
           {t("profile.choosePhoto")}
           <input
             type="file"
@@ -95,7 +95,7 @@ function Avatar({
           />
         </label>
         {profile.avatarUrl === null ? null : (
-          <Button variant="ghost" size="md" disabled={busy} onClick={onRemove}>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={onRemove}>
             {t("profile.removePhoto")}
           </Button>
         )}
@@ -125,9 +125,13 @@ function Banner({
   const { t } = useTranslation("settings");
   return (
     <div className="flex flex-col gap-2">
-      <ProfileBanner url={profile.bannerUrl} hue={profile.appearance?.hue} />
+      <ProfileBanner
+        url={profile.bannerUrl}
+        hue={profile.appearance?.hue}
+        className="h-40 rounded-xl border"
+      />
       <div className="flex flex-wrap items-center gap-2">
-        <label className="cursor-pointer text-sm font-semibold text-accent">
+        <label className="btn btn-sm cursor-pointer">
           {t("profile.chooseBanner")}
           <input
             type="file"
@@ -142,7 +146,7 @@ function Banner({
           />
         </label>
         {profile.bannerUrl === null ? null : (
-          <Button variant="ghost" size="md" disabled={busy} onClick={onRemove}>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={onRemove}>
             {t("profile.removeBanner")}
           </Button>
         )}
@@ -222,7 +226,7 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
       />
       <ProfileFields draft={draft} />
       {notice === undefined ? null : (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-sm text-ink-3">
           {notice}
         </p>
       )}
