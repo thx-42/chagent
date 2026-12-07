@@ -2,7 +2,6 @@ import type { SkillListItem, SkillRevision } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -39,7 +38,7 @@ function Centered({
     <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
       <p
         role={danger ? "alert" : undefined}
-        className={danger ? "text-danger" : "text-muted"}
+        className={danger ? "text-danger" : "t2"}
       >
         {children}
       </p>
@@ -65,15 +64,27 @@ function SkillRow({
         aria-current={current ? "page" : undefined}
         onClick={() => onOpen(skill.name)}
         className={cn(
-          "flex w-full flex-col gap-0.5 rounded-sm border border-line bg-surface p-2 text-left hover:bg-sunken",
-          current && "border-accent bg-accent-soft",
+          "row block w-full px-3 py-2.5 text-left",
+          current && "on",
         )}
       >
-        <span className="font-mono text-sm font-semibold">{skill.name}</span>
-        <span className="line-clamp-1 text-xs text-muted">
+        <span className="flex items-center gap-2">
+          <span
+            className={cn(
+              "mono flex-1 text-[13px]",
+              current ? "font-medium" : "font-normal",
+            )}
+          >
+            {skill.name}
+          </span>
+          <span className="t3 num text-xs">
+            {t("library.skills.uses", { count: skill.meta.uses })}
+          </span>
+        </span>
+        <span className="t3 mt-0.5 block truncate text-[12.5px]">
           {skill.description}
         </span>
-        <span className="text-xs text-muted">
+        <span className="t3 block truncate text-xs">
           {author === null
             ? t("library.skills.unknownAuthor")
             : t("library.skills.by", { name: author.name })}
@@ -82,9 +93,6 @@ function SkillRow({
             : ` · ${t("library.skills.modified", {
                 date: dateLabel(skill.meta.updatedAt, i18n.language),
               })}`}
-        </span>
-        <span className="text-xs text-muted">
-          {t("library.skills.uses", { count: skill.meta.uses })}
         </span>
       </button>
     </li>
@@ -113,17 +121,34 @@ function SkillShelf({
   return (
     <nav
       aria-label={t("library.skills.listLabel")}
-      className="flex w-56 flex-none flex-col gap-2 overflow-y-auto border-r border-line bg-bg p-3"
+      className="flex w-[300px] flex-none flex-col gap-3 overflow-y-auto border-r border-line bg-panel px-3 py-4"
     >
-      <input
-        type="search"
-        className={fieldClass}
-        aria-label={t("library.skills.searchLabel")}
-        placeholder={t("library.skills.searchPlaceholder")}
-        value={query}
-        onChange={(event) => onSearch(event.target.value)}
-      />
-      <Button variant="secondary" onClick={onNew}>
+      <div className="relative">
+        <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
+          </svg>
+        </span>
+        <input
+          type="search"
+          className="input h-9 pl-[34px]"
+          aria-label={t("library.skills.searchLabel")}
+          placeholder={t("library.skills.searchPlaceholder")}
+          value={query}
+          onChange={(event) => onSearch(event.target.value)}
+        />
+      </div>
+      <Button className="w-full" onClick={onNew}>
         {t("library.skills.new")}
       </Button>
       {error ? (
@@ -132,13 +157,13 @@ function SkillShelf({
         </p>
       ) : null}
       {skills === undefined ? (
-        <p className="text-xs text-muted">{t("common:loading")}</p>
+        <p className="t3 text-xs">{t("common:loading")}</p>
       ) : skills.length === 0 ? (
-        <p className="text-xs text-muted">{t("library.skills.empty")}</p>
+        <p className="t3 text-xs">{t("library.skills.empty")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-xs text-muted">{t("library.skills.searchEmpty")}</p>
+        <p className="t3 text-xs">{t("library.skills.searchEmpty")}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-px">
           {rows.map((skill) => (
             <SkillRow
               key={skill.name}
@@ -189,9 +214,9 @@ function SkillCentre({
     return <Centered>{t("common:loading")}</Centered>;
   }
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex min-h-0 flex-1 flex-col">
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="px-10 pt-4 text-sm text-danger">
           {errorText(error)}
         </p>
       ) : null}
@@ -256,7 +281,7 @@ export function SkillsTab({
         onOpen={go}
         onNew={() => setEditing({ name: null })}
       />
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {editing === null ? (
           <SkillCentre
             item={item}
@@ -274,7 +299,7 @@ export function SkillsTab({
             onRestore={(revision) => restore.mutate(revision.id)}
           />
         ) : (
-          <div className="p-4">
+          <div className="overflow-y-auto p-6">
             <SkillEditor
               key={editing.name ?? "new"}
               workspaceId={workspaceId}

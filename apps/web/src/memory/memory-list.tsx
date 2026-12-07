@@ -5,12 +5,45 @@ import {
 } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
+import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { MemoryEntry } from "./memory-entry.tsx";
 import { MemoryForm } from "./memory-form.tsx";
 import { useMemories, useSaveMemory } from "./queries.ts";
+
+function TypeFilter({
+  filter,
+  onChange,
+}: {
+  filter: MemoryType | "";
+  onChange: (filter: MemoryType | "") => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <fieldset aria-label={t("memory.type")} className="seg mb-2 self-start">
+      <button
+        type="button"
+        className={cn(filter === "" && "on")}
+        aria-pressed={filter === ""}
+        onClick={() => onChange("")}
+      >
+        {t("memory.allTypes")}
+      </button>
+      {memoryTypes.map((type) => (
+        <button
+          key={type}
+          type="button"
+          className={cn(filter === type && "on")}
+          aria-pressed={filter === type}
+          onClick={() => onChange(type)}
+        >
+          {t(`memory.types.${type}`)}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
 
 /** One scope: its budget, its filter and its memories grouped by type. */
 export function MemoryList({
@@ -36,47 +69,35 @@ export function MemoryList({
     .map((type) => ({ type, entries: rows.filter((row) => row.type === type) }))
     .filter((group) => group.entries.length > 0);
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-9 pt-7 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-md font-semibold">{title}</h2>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          {t("memory.add")}
-        </Button>
+        <h2 className="h2 text-xl">{title}</h2>
+        <Button onClick={() => setAdding(true)}>{t("memory.add")}</Button>
       </div>
       {data ? (
-        <label className="flex flex-col gap-1 text-sm">
-          <span>
+        <div className="my-3 flex items-center gap-4">
+          <span
+            className="bar h-1 flex-1"
+            role="progressbar"
+            aria-valuenow={data.usedTokens}
+            aria-valuemin={0}
+            aria-valuemax={data.budgetTokens}
+          >
+            <i
+              style={{
+                width: `${Math.min(100, (data.usedTokens / Math.max(1, data.budgetTokens)) * 100)}%`,
+              }}
+            />
+          </span>
+          <span className="t2 num whitespace-nowrap text-[13px]">
             {t("memory.budget", {
               used: data.usedTokens,
               budget: data.budgetTokens,
             })}
           </span>
-          <progress
-            className="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-sunken [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-sunken [&::-webkit-progress-value]:bg-accent"
-            value={data.usedTokens}
-            max={data.budgetTokens}
-          />
-        </label>
+        </div>
       ) : null}
-      <label className="flex items-center gap-2 text-sm">
-        {t("memory.type")}
-        <select
-          className={`${fieldClass} w-auto`}
-          value={filter}
-          onChange={(event) =>
-            setFilter(
-              memoryTypes.find((entry) => entry === event.target.value) ?? "",
-            )
-          }
-        >
-          <option value="">{t("memory.allTypes")}</option>
-          {memoryTypes.map((type) => (
-            <option key={type} value={type}>
-              {t(`memory.types.${type}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <TypeFilter filter={filter} onChange={setFilter} />
       {adding ? (
         <MemoryForm
           ownerMemberId={owner}
@@ -98,23 +119,20 @@ export function MemoryList({
         </p>
       ) : null}
       {data && groups.length === 0 ? (
-        <p className="text-sm text-muted">{t("memory.empty")}</p>
+        <p className="t3 text-sm">{t("memory.empty")}</p>
       ) : null}
-      {groups.map((group) => (
-        <section key={group.type} className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold text-muted">
-            {t(`memory.types.${group.type}`)}
-          </h3>
-          {group.entries.map((entry) => (
+      <div className="flex flex-col gap-0.5">
+        {groups.flatMap((group) =>
+          group.entries.map((entry) => (
             <MemoryEntry
               key={entry.id}
               workspaceId={workspaceId}
               entry={entry}
               members={members}
             />
-          ))}
-        </section>
-      ))}
+          )),
+        )}
+      </div>
     </div>
   );
 }

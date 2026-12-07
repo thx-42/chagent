@@ -4,7 +4,7 @@ import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { MarkdownEditor } from "./markdown-editor.tsx";
 
-const small = "min-h-0 px-3 py-1 text-sm";
+const small = "btn-sm";
 
 /** A note being written, then saved or left as it was. */
 export function NoteEditor({
@@ -45,12 +45,17 @@ export function NoteEditor({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button type="submit" className={small} disabled={busy}>
+        <Button
+          type="submit"
+          variant="accent"
+          className={small}
+          disabled={busy}
+        >
           {t("notes.save")}
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           className={small}
           onClick={onCancel}
         >

@@ -428,7 +428,6 @@
   "memory": {
     "scopes": "Memories",
     "shared": "Shared memory",
-    "sharedHint": "Read by every agent",
     "agents": "Agents",
     "of": "{{name}}’s memory",
     "add": "+ Add a memory",

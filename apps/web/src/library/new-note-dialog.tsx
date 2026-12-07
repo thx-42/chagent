@@ -1,7 +1,7 @@
 import { notePathSchema } from "@chagent/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
 import { notePath } from "./note-path.ts";
 
@@ -37,20 +37,20 @@ export function NewNoteDialog({
       onSubmit={() => onCreate(path)}
       onClose={onClose}
     >
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="label flex flex-col gap-1">
         {t("notes.newName")}
         <input
-          className={fieldClass}
+          className="input"
           value={name}
           autoComplete="off"
           placeholder={t("notes.newNamePlaceholder")}
           onChange={(event) => setName(event.target.value)}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="label flex flex-col gap-1">
         {t("notes.newFolder")}
         <input
-          className={fieldClass}
+          className="input"
           value={folder}
           list={list}
           autoComplete="off"
@@ -63,7 +63,7 @@ export function NewNoteDialog({
           ))}
         </datalist>
       </label>
-      <p className="text-xs text-muted">
+      <p className="t3 text-xs">
         {name.trim() !== "" && !valid
           ? t("notes.invalidPath")
           : t("notes.pathPreview", { path })}

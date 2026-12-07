@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 
-const small = "min-h-0 px-2 py-1 text-xs";
+const small = "btn-sm";
 
 /** Shown when a wikilink points at a note that does not exist yet. */
 export function MissingNotePrompt({
@@ -22,7 +22,7 @@ export function MissingNotePrompt({
   return (
     <div
       role="status"
-      className="flex flex-none flex-col gap-2 border-b border-line bg-accent-soft px-4 py-3 text-sm"
+      className="flex flex-none flex-col gap-2 banner border-b border-line px-4 py-3 text-sm"
     >
       <p>{t("notes.missingNote", { target })}</p>
       {error ? (
@@ -31,10 +31,15 @@ export function MissingNotePrompt({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button className={small} disabled={busy} onClick={onConfirm}>
+        <Button
+          variant="accent"
+          className={small}
+          disabled={busy}
+          onClick={onConfirm}
+        >
           {t("notes.createIt")}
         </Button>
-        <Button variant="secondary" className={small} onClick={onCancel}>
+        <Button variant="ghost" className={small} onClick={onCancel}>
           {t("notes.cancel")}
         </Button>
       </div>

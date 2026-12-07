@@ -5,12 +5,11 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
-import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { MemoryForm } from "./memory-form.tsx";
 import { useForgetMemory, useSaveMemory } from "./queries.ts";
 
-const small = "min-h-0 px-2 py-1 text-xs";
+const small = "btn-sm";
 
 type Translate = ReturnType<typeof useTranslation<"rooms">>["t"];
 
@@ -54,10 +53,10 @@ function Origin({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <small className="flex flex-wrap items-center gap-2 text-muted">
+    <small className="t3 mt-1 flex flex-wrap items-center gap-2 text-xs">
       {entry.sourceThreadId ? (
         <Link
-          className="text-accent underline"
+          className="text-accent"
           to="/w/$workspaceId/t/$threadId"
           params={{ workspaceId, threadId: entry.sourceThreadId }}
         >
@@ -113,55 +112,62 @@ export function MemoryEntry({
   }
   const hints = hintsOf(entry, t, date);
   const togglePin = () => save.mutate({ id: entry.id, data: flipped(entry) });
+  const dot =
+    entry.type !== "inferred" || entry.confidence === "sure"
+      ? "bg-ok"
+      : entry.confidence === "guess"
+        ? "bg-ink-3"
+        : "bg-warn";
   return (
     <article
       className={cn(
-        "flex flex-col gap-1 rounded-sm border border-line bg-surface p-3 text-sm",
+        "row items-start gap-3.5 rounded-md px-3 py-3.5 text-sm",
         entry.expired && "opacity-60",
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge>{t(`memory.types.${entry.type}`)}</Badge>
-        <small className="text-muted">{hints.join(" · ")}</small>
+      <span className={cn("dot mt-[7px]", dot)} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="leading-normal">{entry.text}</p>
+        <Origin
+          workspaceId={workspaceId}
+          entry={entry}
+          author={author}
+          date={date(entry.updatedAt)}
+        />
+        <small className="t3 mt-1 block text-xs">{hints.join(" · ")}</small>
+        <div className="mt-2 flex gap-1.5">
+          <Button
+            variant="ghost"
+            className={small}
+            aria-pressed={entry.pinned}
+            disabled={save.isPending}
+            onClick={togglePin}
+          >
+            {entry.pinned ? t("memory.unpin") : t("memory.pin")}
+          </Button>
+          <Button
+            variant="ghost"
+            className={small}
+            onClick={() => setEditing(true)}
+          >
+            {t("memory.edit")}
+          </Button>
+          <Button
+            variant="ghost"
+            className={small}
+            disabled={forget.isPending}
+            onClick={() => forget.mutate(entry.id)}
+          >
+            {t("memory.forget")}
+          </Button>
+        </div>
+        {save.error || forget.error ? (
+          <p role="alert" className="mt-1 text-xs text-danger">
+            {errorText(save.error ?? forget.error)}
+          </p>
+        ) : null}
       </div>
-      <p>{entry.text}</p>
-      <Origin
-        workspaceId={workspaceId}
-        entry={entry}
-        author={author}
-        date={date(entry.updatedAt)}
-      />
-      <div className="flex gap-2">
-        <Button
-          variant="secondary"
-          className={small}
-          aria-pressed={entry.pinned}
-          disabled={save.isPending}
-          onClick={togglePin}
-        >
-          {entry.pinned ? t("memory.unpin") : t("memory.pin")}
-        </Button>
-        <Button
-          variant="secondary"
-          className={small}
-          onClick={() => setEditing(true)}
-        >
-          {t("memory.edit")}
-        </Button>
-        <Button
-          variant="secondary"
-          className={small}
-          disabled={forget.isPending}
-          onClick={() => forget.mutate(entry.id)}
-        >
-          {t("memory.forget")}
-        </Button>
-      </div>
-      {save.error || forget.error ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(save.error ?? forget.error)}
-        </p>
-      ) : null}
+      <span className="chip">{t(`memory.types.${entry.type}`)}</span>
     </article>
   );
 }

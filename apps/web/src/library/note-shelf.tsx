@@ -1,11 +1,26 @@
 import type { LibrarySearchHit, NoteSummary } from "@chagent/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
 import { NewNoteDialog } from "./new-note-dialog.tsx";
 import { noteFolders } from "./note-path.ts";
 import { buildTree, type NoteTreeNode } from "./note-tree.ts";
+
+const chevron = (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
 
 function TreeList({
   nodes,
@@ -17,12 +32,13 @@ function TreeList({
   onOpen: (path: string) => void;
 }) {
   return (
-    <ul className="flex flex-col gap-0.5 pl-2 text-sm">
+    <ul className="flex flex-col gap-px pl-2 text-sm">
       {nodes.map((node) =>
         node.kind === "folder" ? (
           <li key={`folder:${node.path}`}>
             <details open>
-              <summary className="cursor-pointer py-0.5 font-semibold text-muted">
+              <summary className="row min-h-8 cursor-pointer gap-2 px-2 py-1 font-medium text-[13.5px]">
+                <span className="t3 inline-flex">{chevron}</span>
                 {node.name}
               </summary>
               <TreeList
@@ -38,8 +54,8 @@ function TreeList({
               type="button"
               aria-current={node.path === currentPath ? "page" : undefined}
               className={cn(
-                "w-full rounded-sm px-1 py-0.5 text-left hover:bg-sunken",
-                node.path === currentPath && "bg-accent-soft font-semibold",
+                "row min-h-8 w-full gap-2 px-2 py-1 text-left text-[13.5px]",
+                node.path === currentPath && "on",
               )}
               onClick={() => onOpen(node.path)}
             >
@@ -61,10 +77,10 @@ function SearchHits({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   if (hits === undefined) {
-    return <p className="text-xs text-muted">{t("common:loading")}</p>;
+    return <p className="t3 text-xs">{t("common:loading")}</p>;
   }
   if (hits.length === 0) {
-    return <p className="text-xs text-muted">{t("notes.searchEmpty")}</p>;
+    return <p className="t3 text-xs">{t("notes.searchEmpty")}</p>;
   }
   return (
     <ul className="flex flex-col gap-1">
@@ -72,13 +88,11 @@ function SearchHits({
         <li key={hit.path}>
           <button
             type="button"
-            className="w-full rounded-sm border border-line bg-surface p-2 text-left hover:bg-sunken"
+            className="row block w-full px-2.5 py-2 text-left"
             onClick={() => onOpen(hit.path)}
           >
-            <span className="block text-sm font-semibold">{hit.title}</span>
-            <span className="line-clamp-2 text-xs text-muted">
-              {hit.snippet}
-            </span>
+            <span className="block text-[13.5px] font-medium">{hit.title}</span>
+            <span className="t3 line-clamp-2 text-xs">{hit.snippet}</span>
           </button>
         </li>
       ))}
@@ -94,6 +108,7 @@ export function NoteShelf({
   currentPath,
   createBusy,
   createError,
+  search,
   onOpen,
   onCreate,
 }: {
@@ -103,6 +118,7 @@ export function NoteShelf({
   currentPath: string | undefined;
   createBusy: boolean;
   createError: unknown;
+  search: ReactNode;
   onOpen: (path: string) => void;
   onCreate: (path: string) => Promise<boolean>;
 }) {
@@ -115,39 +131,51 @@ export function NoteShelf({
     return done;
   };
   return (
-    <nav
-      aria-label={t("notes.treeLabel")}
-      className="flex w-44 flex-none flex-col gap-2 overflow-y-auto border-r border-line bg-bg p-3"
-    >
-      {searching ? (
-        <SearchHits hits={hits} onOpen={onOpen} />
-      ) : (
-        <>
-          <Button
-            variant="secondary"
-            className="min-h-0 px-2 py-1 text-xs"
-            onClick={() => setCreating(true)}
+    <aside className="flex w-64 flex-none flex-col gap-3 overflow-y-auto border-r border-line bg-panel px-3 py-4">
+      <div className="flex gap-2">
+        {search}
+        <button
+          type="button"
+          className="icon-btn size-9 flex-none border border-line-2"
+          aria-label={t("notes.new")}
+          title={t("notes.new")}
+          onClick={() => setCreating(true)}
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            {t("notes.new")}
-          </Button>
-          {creating ? (
-            <NewNoteDialog
-              folders={noteFolders((notes ?? []).map((entry) => entry.path))}
-              busy={createBusy}
-              error={createError}
-              onCreate={(path) => void create(path)}
-              onClose={() => setCreating(false)}
-            />
-          ) : null}
-          {notes === undefined ? (
-            <p className="text-xs text-muted">{t("common:loading")}</p>
-          ) : tree.length === 0 ? (
-            <p className="text-xs text-muted">{t("notes.treeEmpty")}</p>
-          ) : (
-            <TreeList nodes={tree} currentPath={currentPath} onOpen={onOpen} />
-          )}
-        </>
-      )}
-    </nav>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+      {creating ? (
+        <NewNoteDialog
+          folders={noteFolders((notes ?? []).map((entry) => entry.path))}
+          busy={createBusy}
+          error={createError}
+          onCreate={(path) => void create(path)}
+          onClose={() => setCreating(false)}
+        />
+      ) : null}
+      <nav aria-label={t("notes.treeLabel")} className="flex flex-col gap-px">
+        {searching ? (
+          <SearchHits hits={hits} onOpen={onOpen} />
+        ) : notes === undefined ? (
+          <p className="t3 text-xs">{t("common:loading")}</p>
+        ) : tree.length === 0 ? (
+          <p className="t3 text-xs">{t("notes.treeEmpty")}</p>
+        ) : (
+          <TreeList nodes={tree} currentPath={currentPath} onOpen={onOpen} />
+        )}
+      </nav>
+    </aside>
   );
 }

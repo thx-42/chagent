@@ -16,8 +16,8 @@ function ScopeButton(props: {
       aria-pressed={props.selected}
       onClick={props.onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-sm border border-line p-2 text-left text-sm font-semibold",
-        props.selected && "border-accent bg-accent-soft",
+        "row min-h-11 w-full gap-2.5 text-left font-medium",
+        props.selected && "on",
       )}
     >
       {props.children}
@@ -36,17 +36,12 @@ export function MemoryTab({ workspaceId }: { workspaceId: string }) {
     <div className="flex min-h-0 flex-1">
       <nav
         aria-label={t("memory.scopes")}
-        className="flex w-44 flex-none flex-col gap-2 overflow-y-auto border-r border-line bg-bg p-3"
+        className="flex w-[244px] flex-none flex-col gap-px overflow-y-auto border-r border-line bg-panel px-3 py-4"
       >
         <ScopeButton selected={owner === null} onClick={() => setOwner(null)}>
-          <span>
-            {t("memory.shared")}
-            <small className="block font-normal text-muted">
-              {t("memory.sharedHint")}
-            </small>
-          </span>
+          <span>{t("memory.shared")}</span>
         </ScopeButton>
-        <h3 className="text-sm font-semibold">{t("memory.agents")}</h3>
+        <h3 className="eyebrow px-2.5 pt-4 pb-1.5">{t("memory.agents")}</h3>
         {agents.map((member) => (
           <ScopeButton
             key={member.id}

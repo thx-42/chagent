@@ -7,7 +7,6 @@ import {
 } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { Button } from "../ui/button.tsx";
 
 const confidences = ["sure", "likely", "guess"] as const;
@@ -19,11 +18,11 @@ function ExpiryField(props: {
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <label className="flex flex-col gap-1 text-sm">
+    <label className="label flex flex-col gap-1">
       {t("memory.expires")}
       <input
         type="date"
-        className={fieldClass}
+        className="input"
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
       />
@@ -69,24 +68,21 @@ export function MemoryForm({
     });
   };
   return (
-    <form
-      className="flex flex-col gap-2 rounded-md border border-accent bg-surface p-3"
-      onSubmit={submit}
-    >
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+    <form className="flex flex-col gap-2 card card-pad" onSubmit={submit}>
+      <label className="label flex flex-col gap-1">
         {t("memory.text")}
         <textarea
-          className={`${fieldClass} min-h-20 py-2`}
+          className="textarea min-h-20 py-2"
           maxLength={500}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="label flex flex-col gap-1">
           {t("memory.type")}
           <select
-            className={fieldClass}
+            className="input"
             value={type}
             onChange={(event) =>
               setType(
@@ -103,10 +99,10 @@ export function MemoryForm({
           </select>
         </label>
         {type === "inferred" ? (
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="label flex flex-col gap-1">
             {t("memory.confidence")}
             <select
-              className={fieldClass}
+              className="input"
               value={confidence}
               onChange={(event) =>
                 setConfidence(
@@ -128,10 +124,10 @@ export function MemoryForm({
         ) : null}
       </div>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!ready || saving}>
+        <Button type="submit" variant="accent" disabled={!ready || saving}>
           {t("memory.save")}
         </Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="ghost" onClick={onCancel}>
           {t("memory.cancel")}
         </Button>
       </div>

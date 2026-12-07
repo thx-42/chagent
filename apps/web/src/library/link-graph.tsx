@@ -130,7 +130,7 @@ export function LinkGraph({
     <svg
       viewBox={`0 0 ${width} ${height}`}
       aria-label={t("notes.graphLabel", { title })}
-      className="my-2 h-auto w-full border border-line bg-surface"
+      className="card h-auto w-full bg-surface p-1.5"
     >
       <title>{t("notes.graphLabel", { title })}</title>
       {neighbours.map((entry) => (
@@ -140,7 +140,7 @@ export function LinkGraph({
           y1={cy}
           x2={entry.x}
           y2={entry.y}
-          className="stroke-muted"
+          className="stroke-line-2"
         />
       ))}
       {center === undefined ? null : (

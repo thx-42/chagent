@@ -24,12 +24,16 @@ function RevisionRow({
     onRestore(revision);
   };
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-line bg-surface p-2">
+    <li className="row relative ml-[18px] min-h-[38px] flex-wrap justify-between gap-2 px-2 py-1.5">
+      <span
+        aria-hidden="true"
+        className="absolute top-3.5 -left-[18px] size-[9px] rounded-full bg-line-2 shadow-[0_0_0_3px_var(--bg)]"
+      />
       <div className="min-w-0">
-        <p className="text-sm font-semibold">
+        <p className="text-[13px] font-medium">
           {t(`library.skills.actions.${revision.action}`)}
         </p>
-        <p className="text-xs text-muted">
+        <p className="t3 text-xs">
           {t("library.skills.historyLine", {
             name: author,
             date: dateLabel(revision.createdAt, i18n.language),
@@ -38,8 +42,8 @@ function RevisionRow({
       </div>
       {revision.action === "delete" ? null : (
         <Button
-          variant="secondary"
-          className="min-h-0 px-2 py-1 text-xs"
+          variant="ghost"
+          className="btn-sm"
           disabled={restoring}
           onClick={restore}
         >
@@ -64,14 +68,14 @@ export function SkillHistory({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("library.skills.history")}</h3>
+    <section className="flex flex-col">
+      <h3 className="eyebrow px-2.5 pb-2">{t("library.skills.history")}</h3>
       {revisions === undefined ? (
-        <p className="text-sm text-muted">{t("common:loading")}</p>
+        <p className="t3 px-2.5 text-sm">{t("common:loading")}</p>
       ) : revisions.length === 0 ? (
-        <p className="text-sm text-muted">{t("library.skills.historyEmpty")}</p>
+        <p className="t3 px-2.5 text-sm">{t("library.skills.historyEmpty")}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="relative flex flex-col before:absolute before:top-[18px] before:bottom-[18px] before:left-1 before:w-px before:bg-line-2">
           {revisions.map((revision) => (
             <RevisionRow
               key={revision.id}

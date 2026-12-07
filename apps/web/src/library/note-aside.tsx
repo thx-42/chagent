@@ -19,18 +19,18 @@ export function NoteAside({
   const { t } = useTranslation(["rooms", "common"]);
   const graph = useNoteGraph(workspaceId, note.path);
   return (
-    <aside className="hidden w-[216px] flex-none flex-col gap-3 overflow-y-auto border-l border-line bg-bg p-4 lg:flex">
+    <aside className="hidden w-[296px] flex-none flex-col gap-[22px] overflow-y-auto border-l border-line px-4 py-[22px] lg:flex">
       <section>
-        <h2 className="text-sm font-semibold">{t("notes.backlinks")}</h2>
+        <h2 className="eyebrow px-2.5 pb-2">{t("notes.backlinks")}</h2>
         {note.backlinks.length === 0 ? (
-          <p className="mt-2 text-xs text-muted">{t("notes.noBacklinks")}</p>
+          <p className="t3 px-2.5 text-xs">{t("notes.noBacklinks")}</p>
         ) : (
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
+          <ul className="flex flex-col gap-px text-sm">
             {note.backlinks.map((backlink) => (
               <li key={backlink.path}>
                 <button
                   type="button"
-                  className="text-left text-accent underline underline-offset-2"
+                  className="row w-full px-2.5 py-2 text-left text-[13.5px] font-medium"
                   onClick={() => onOpen(backlink.path)}
                 >
                   {backlink.title}
@@ -41,9 +41,9 @@ export function NoteAside({
         )}
       </section>
       <section>
-        <h2 className="text-sm font-semibold">{t("notes.graph")}</h2>
+        <h2 className="eyebrow px-2.5 pb-2">{t("notes.graph")}</h2>
         {graph.data === undefined ? (
-          <p className="mt-2 text-xs text-muted">
+          <p className="t3 px-2.5 text-xs">
             {graph.isError ? errorText(graph.error) : t("common:loading")}
           </p>
         ) : (

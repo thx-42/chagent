@@ -35,7 +35,7 @@ function Toolbar({ target }: { target: string }) {
           aria-label={t(`notes.editor.tools.${key}`)}
           title={t(`notes.editor.tools.${key}`)}
           className={cn(
-            "grid h-8 min-w-8 cursor-pointer select-none place-items-center rounded-sm border border-line bg-surface px-1 text-sm hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "icon-btn h-8 min-w-8 cursor-pointer select-none px-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             "look" in rest && rest.look,
           )}
         >
@@ -55,17 +55,14 @@ function ModeSwitch({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="ml-auto flex">
+    <div className="seg ml-auto">
       {modes.map((entry) => (
         <button
           key={entry}
           type="button"
           aria-pressed={entry === mode}
           onClick={() => onChange(entry)}
-          className={cn(
-            "border border-line bg-surface px-3 py-1 text-xs first:rounded-l-sm last:rounded-r-sm",
-            entry === mode && "border-accent bg-accent-soft font-semibold",
-          )}
+          className={cn("text-xs", entry === mode && "on")}
         >
           {t(`notes.editor.modes.${entry}`)}
         </button>
@@ -112,14 +109,14 @@ export function MarkdownEditor({
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
           className={cn(
-            "min-h-64 w-full resize-none rounded-md border border-line bg-sunken p-3 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "textarea min-h-64 w-full resize-none p-3 font-mono text-sm",
             mode === "preview" && "hidden",
           )}
         />
         {mode === "write" ? null : (
           <section
             aria-label={label}
-            className="min-h-64 overflow-auto rounded-md border border-line bg-surface p-3"
+            className="min-h-64 overflow-auto card card-pad bg-surface"
           >
             {preview(value)}
           </section>

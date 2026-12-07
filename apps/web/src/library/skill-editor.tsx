@@ -9,7 +9,7 @@ import { MarkdownEditor } from "./markdown-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
-const labelClass = "flex flex-col gap-1 text-sm font-semibold";
+const labelClass = "label flex flex-col gap-1";
 
 type Draft = { name: string; description: string; body: string };
 
@@ -57,7 +57,7 @@ function SkillFields({
             autoComplete="off"
             spellCheck={false}
             placeholder={t("library.skills.editor.namePlaceholder")}
-            className="font-mono font-normal"
+            className="mono font-normal"
           />
           {problem === undefined ? null : (
             <span className="text-xs font-normal text-danger">{problem}</span>
@@ -115,8 +115,8 @@ export function SkillEditorForm({
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
   return (
-    <section className="flex flex-col gap-4 rounded-sm border border-accent bg-surface p-4">
-      <h3 className="font-semibold">
+    <section className="flex flex-col gap-4 mx-auto w-full max-w-[720px]">
+      <h3 className="h2">
         {creating
           ? t("library.skills.editor.new")
           : t("library.skills.editor.edit", { name: draft.name })}
@@ -135,12 +135,12 @@ export function SkillEditorForm({
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy || !ready}>
+          <Button type="submit" variant="accent" disabled={busy || !ready}>
             {busy
               ? t("library.skills.editor.saving")
               : t("library.skills.editor.save")}
           </Button>
-          <Button variant="secondary" onClick={onCancel} disabled={busy}>
+          <Button variant="ghost" onClick={onCancel} disabled={busy}>
             {t("library.skills.editor.cancel")}
           </Button>
           {onDelete === undefined ? null : (
@@ -243,7 +243,7 @@ export function SkillEditor({
   const { t } = useTranslation(["rooms", "common"]);
   const skill = useSkill(workspaceId, name);
   if (name !== null && skill.isPending) {
-    return <p className="text-sm text-muted">{t("common:loading")}</p>;
+    return <p className="t3 text-sm">{t("common:loading")}</p>;
   }
   if (name !== null && skill.isError) {
     return (

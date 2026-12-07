@@ -428,7 +428,6 @@
   "memory": {
     "scopes": "Mémoires",
     "shared": "Mémoire globale",
-    "sharedHint": "Partagée par tous les agents",
     "agents": "Agents",
     "of": "Mémoire de {{name}}",
     "add": "+ Ajouter un souvenir",

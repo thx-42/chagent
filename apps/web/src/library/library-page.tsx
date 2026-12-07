@@ -32,10 +32,7 @@ function TabLink({
       params={{ workspaceId }}
       search={{ tab }}
       aria-current={current ? "page" : undefined}
-      className={cn(
-        "-mb-px rounded-t-sm border border-transparent px-4 py-2 text-sm no-underline",
-        current && "border-line border-b-0 bg-surface font-semibold",
-      )}
+      className={cn("no-underline", current && "on")}
     >
       {t(`library.tabs.${tab}`)}
     </Link>
@@ -57,12 +54,9 @@ export function LibraryPage({
   const { t } = useTranslation("rooms");
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex flex-none flex-wrap items-end gap-4 border-b border-line bg-bg px-4 pt-3">
-        <h1 className="mr-2 pb-2 text-xl font-bold">{t("library.title")}</h1>
-        <nav
-          aria-label={t("library.tabsLabel")}
-          className="flex items-end gap-1"
-        >
+      <header className="flex h-16 flex-none items-center gap-5 border-b border-line px-7">
+        <h1 className="h1 text-xl">{t("library.title")}</h1>
+        <nav aria-label={t("library.tabsLabel")} className="seg">
           {tabs.map((entry) => (
             <TabLink
               key={entry}

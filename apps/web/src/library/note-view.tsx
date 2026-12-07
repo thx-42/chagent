@@ -1,14 +1,13 @@
 import { type Note, notePathSchema } from "@chagent/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { NoteEditor } from "./note-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
 import { useRemoveNote, useRenameNote, useSaveNote } from "./queries.ts";
 
-const small = "min-h-0 px-2 py-1 text-xs";
+const small = "btn-sm";
 type Mode = "view" | "edit" | "rename" | "delete";
 
 function dateOf(iso: string, language: string): string {
@@ -21,7 +20,7 @@ function Byline({ note }: { note: Note }) {
   const { t, i18n } = useTranslation("rooms");
   const date = dateOf(note.updatedAt, i18n.language);
   return (
-    <p className="text-xs text-muted">
+    <p className="t3 mb-7 text-[12.5px]">
       {note.modifiedBy === null
         ? t("notes.modified", { date })
         : t("notes.modifiedBy", { name: note.modifiedBy, date })}
@@ -57,10 +56,10 @@ function RenameForm({
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label className="flex flex-col gap-1 text-xs">
+      <label className="label flex flex-col gap-1">
         {t("notes.renamePath")}
         <input
-          className={`${fieldClass} text-sm`}
+          className="input text-sm"
           value={value}
           onChange={(event) => setValue(event.target.value)}
         />
@@ -85,7 +84,7 @@ function RenameForm({
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           className={small}
           onClick={onCancel}
         >
@@ -109,7 +108,7 @@ function DeleteConfirm({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <section className="flex flex-col gap-2 rounded-sm border border-danger p-3 text-sm">
+    <section className="flex flex-col gap-2 card card-pad border-danger text-sm">
       <p>{t("notes.deleteWarning")}</p>
       {error ? (
         <p role="alert" className="text-xs text-danger">
@@ -125,7 +124,7 @@ function DeleteConfirm({
         >
           {t("notes.delete")}
         </Button>
-        <Button variant="secondary" className={small} onClick={onCancel}>
+        <Button variant="ghost" className={small} onClick={onCancel}>
           {t("notes.cancel")}
         </Button>
       </div>
@@ -144,14 +143,27 @@ function ViewActions({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       <Button variant="secondary" className={small} onClick={onEdit}>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+        </svg>
         {t("notes.edit")}
       </Button>
-      <Button variant="secondary" className={small} onClick={onRename}>
+      <Button variant="ghost" className={small} onClick={onRename}>
         {t("notes.rename")}
       </Button>
-      <Button variant="secondary" className={small} onClick={onDelete}>
+      <Button variant="ghost" className={small} onClick={onDelete}>
         {t("notes.delete")}
       </Button>
     </div>
@@ -243,20 +255,24 @@ export function NoteView({
     setMode("edit");
   };
   return (
-    <article className="flex min-h-full flex-col gap-3 p-4">
+    <article className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-10 pt-11 pb-10">
       <header>
-        <h2 className="text-xl font-bold">{note.title}</h2>
+        <h2 className="mb-1.5 text-[32px] leading-tight font-semibold tracking-tight">
+          {note.title}
+        </h2>
         <Byline note={note} />
       </header>
-      <NoteActions
-        workspaceId={workspaceId}
-        path={note.path}
-        mode={mode}
-        onMode={setMode}
-        onEdit={startEdit}
-        onOpen={onOpen}
-        onRemoved={onRemoved}
-      />
+      <div className="mb-6 flex justify-end">
+        <NoteActions
+          workspaceId={workspaceId}
+          path={note.path}
+          mode={mode}
+          onMode={setMode}
+          onEdit={startEdit}
+          onOpen={onOpen}
+          onRemoved={onRemoved}
+        />
+      </div>
       {mode === "edit" ? (
         <NoteEditor
           draft={draft}

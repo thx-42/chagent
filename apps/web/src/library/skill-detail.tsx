@@ -27,7 +27,7 @@ function Authors({ meta, language }: { meta: SkillMeta; language: string }) {
           date: dateLabel(meta.updatedAt, language),
         });
   return (
-    <section className="flex flex-col gap-1 text-sm text-muted">
+    <section className="t3 flex flex-col gap-1 px-2.5 text-[12.5px]">
       <p>{created}</p>
       <p>{updated}</p>
     </section>
@@ -37,7 +37,7 @@ function Authors({ meta, language }: { meta: SkillMeta; language: string }) {
 function Usage({ meta, language }: { meta: SkillMeta; language: string }) {
   const { t } = useTranslation("rooms");
   return (
-    <p className="text-sm">
+    <p className="t2 px-2.5 text-sm">
       {meta.uses === 0 || meta.lastUsedAt === null
         ? t("library.skills.usedNever")
         : t("library.skills.usedTimes", {
@@ -51,9 +51,9 @@ function Usage({ meta, language }: { meta: SkillMeta; language: string }) {
 function UserRow({ user, language }: { user: SkillUser; language: string }) {
   const { t } = useTranslation("rooms");
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-2 rounded-sm border border-line bg-surface px-2 py-1 text-sm">
-      <span className="font-semibold">{user.name}</span>
-      <span className="text-xs text-muted">
+    <li className="row min-h-9 flex-wrap justify-between gap-2 px-2.5 py-1.5 text-sm">
+      <span className="font-medium">{user.name}</span>
+      <span className="t3 text-xs">
         {t("library.skills.usesCount", { count: user.uses })} ·{" "}
         {dateLabel(user.lastUsedAt, language)}
       </span>
@@ -70,12 +70,12 @@ function Users({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("library.skills.usedBy")}</h3>
+    <section className="flex flex-col">
+      <h3 className="eyebrow px-2.5 pb-1.5">{t("library.skills.usedBy")}</h3>
       {users.length === 0 ? (
-        <p className="text-sm text-muted">{t("library.skills.usedByEmpty")}</p>
+        <p className="t3 px-2.5 text-sm">{t("library.skills.usedByEmpty")}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col">
           {users.map((user) => (
             <UserRow key={user.agentId} user={user} language={language} />
           ))}
@@ -105,44 +105,43 @@ export function SkillDetail({
 }) {
   const { t, i18n } = useTranslation("rooms");
   return (
-    <article className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-mono text-xl font-bold">{skill.name}</h2>
-          <p className="text-sm text-muted">{skill.description}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            className="min-h-0 px-2 py-1 text-xs"
-            onClick={onEdit}
-          >
-            {t("library.skills.edit")}
-          </Button>
-          <Button
-            variant="ghost"
-            className="min-h-0 px-2 py-1 text-xs"
-            onClick={onDelete}
-          >
-            {t("library.skills.delete")}
-          </Button>
-        </div>
-      </header>
-      <NoteMarkdown
-        body={skill.body}
-        links={[]}
-        onOpen={() => undefined}
-        onCreate={() => undefined}
-      />
-      <Authors meta={meta} language={i18n.language} />
-      <Usage meta={meta} language={i18n.language} />
-      <Users users={meta.usedBy} language={i18n.language} />
-      <SkillHistory
-        skillName={skill.name}
-        revisions={history}
-        restoring={restoring}
-        onRestore={onRestore}
-      />
-    </article>
+    <div className="flex min-h-0 min-w-0 flex-1">
+      <article className="relative min-w-0 flex-1 overflow-y-auto px-10 pt-8 pb-10">
+        <header className="mb-6">
+          <div className="mb-3 flex justify-end gap-1.5">
+            <Button variant="secondary" className="btn-sm" onClick={onEdit}>
+              {t("library.skills.edit")}
+            </Button>
+            <Button variant="ghost" className="btn-sm" onClick={onDelete}>
+              {t("library.skills.delete")}
+            </Button>
+          </div>
+          <h2 className="mono mb-2 text-[28px] leading-tight font-medium tracking-tight">
+            {skill.name}
+          </h2>
+          <p className="t2 text-[15px]">{skill.description}</p>
+        </header>
+        <NoteMarkdown
+          body={skill.body}
+          links={[]}
+          onOpen={() => undefined}
+          onCreate={() => undefined}
+        />
+      </article>
+      <aside
+        aria-label={t("library.skills.usedBy")}
+        className="flex w-[312px] flex-none flex-col gap-[26px] overflow-y-auto border-l border-line px-4 py-6"
+      >
+        <Authors meta={meta} language={i18n.language} />
+        <Usage meta={meta} language={i18n.language} />
+        <Users users={meta.usedBy} language={i18n.language} />
+        <SkillHistory
+          skillName={skill.name}
+          revisions={history}
+          restoring={restoring}
+          onRestore={onRestore}
+        />
+      </aside>
+    </div>
   );
 }

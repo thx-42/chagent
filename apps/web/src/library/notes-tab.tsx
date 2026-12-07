@@ -2,7 +2,6 @@ import type { Note } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
 import { NoteAside } from "./note-aside.tsx";
 import { MissingNotePrompt } from "./note-create.tsx";
@@ -23,7 +22,7 @@ function Centered({
     <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
       <p
         role={danger ? "alert" : undefined}
-        className={danger ? "text-danger" : "text-muted"}
+        className={danger ? "text-danger" : "t2"}
       >
         {children}
       </p>
@@ -42,7 +41,7 @@ function EmptyState({ count }: { count: number | undefined }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
       <h2 className="text-lg font-semibold">{t("notes.emptyTitle")}</h2>
-      <p className="max-w-md text-sm text-muted">{t("notes.emptyBody")}</p>
+      <p className="t2 max-w-md text-sm">{t("notes.emptyBody")}</p>
     </div>
   );
 }
@@ -103,17 +102,32 @@ function SearchField({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex-none border-b border-line px-4 py-3">
+    <div className="relative min-w-0 flex-1">
+      <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
+        </svg>
+      </span>
       <input
         type="search"
-        className={fieldClass}
+        className="input h-9 pl-[34px]"
         aria-label={t("notes.searchLabel")}
         placeholder={t("notes.searchPlaceholder")}
         value={query}
         onChange={(event) => onChange(event.target.value)}
       />
       {error ? (
-        <p role="alert" className="mt-1 text-xs text-danger">
+        <p role="alert" className="absolute top-10 text-xs text-danger">
           {errorText(error)}
         </p>
       ) : null}
@@ -168,21 +182,11 @@ function CreateBanner({
   );
 }
 
-/** The Notes tab: search, tree, rendered note, backlinks and link graph. */
-export function NotesTab({
-  workspaceId,
-  note,
-}: {
-  workspaceId: string;
-  note: string | undefined;
-}) {
+function useNoteActions(workspaceId: string) {
   const navigate = useNavigate();
-  const notes = useNotes(workspaceId);
-  const detail = useNote(workspaceId, note);
   const save = useSaveNote(workspaceId);
   const [query, setQuery] = useState("");
   const [pendingCreate, setPendingCreate] = useState<string | null>(null);
-  const search = useNoteSearch(workspaceId, query);
   const go = (target: string | undefined) => {
     setQuery("");
     setPendingCreate(null);
@@ -206,9 +210,24 @@ export function NotesTab({
       return false;
     }
   };
+  return { save, query, setQuery, pendingCreate, setPendingCreate, go, create };
+}
+
+/** The Notes tab: search, tree, rendered note, backlinks and link graph. */
+export function NotesTab({
+  workspaceId,
+  note,
+}: {
+  workspaceId: string;
+  note: string | undefined;
+}) {
+  const notes = useNotes(workspaceId);
+  const detail = useNote(workspaceId, note);
+  const { save, query, setQuery, pendingCreate, setPendingCreate, go, create } =
+    useNoteActions(workspaceId);
+  const search = useNoteSearch(workspaceId, query);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SearchField query={query} error={search.error} onChange={setQuery} />
       <div className="flex min-h-0 flex-1">
         <NoteShelf
           notes={notes.data?.notes}
@@ -217,6 +236,13 @@ export function NotesTab({
           currentPath={note}
           createBusy={save.isPending}
           createError={save.error}
+          search={
+            <SearchField
+              query={query}
+              error={search.error}
+              onChange={setQuery}
+            />
+          }
           onOpen={go}
           onCreate={create}
         />
