@@ -7,6 +7,7 @@
     "noRoom": "Il reste {{free}} Go sur la machine et ce projet en demande {{needed}} : éteins un autre projet ou choisis une taille plus petite.",
     "badUrl": "Seuls les dépôts https:// peuvent être clonés. Vérifie l’adresse du dépôt.",
     "privateClone": "Le clonage d’un dépôt privé arrive avec l’accès Git : clone ce dépôt public, ou attends cette étape.",
-    "cloneFailed": "Le clonage du dépôt a échoué : {{detail}}"
+    "cloneFailed": "Le clonage du dépôt a échoué : {{detail}}",
+    "confirm": "Tape le nom du projet pour confirmer la suppression."
   }
 }

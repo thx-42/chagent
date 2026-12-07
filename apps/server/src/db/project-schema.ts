@@ -32,6 +32,8 @@ export const project = sqliteTable(
     diskBytes: integer("disk_bytes").notNull(),
     /** Minutes without use before it stops; null means never. */
     idleMinutes: integer("idle_minutes"),
+    /** Last known activity (start, command, file); null when it was never used. */
+    lastActiveAt: date("last_active_at"),
     localNetwork: integer("local_network", { mode: "boolean" })
       .notNull()
       .default(false),

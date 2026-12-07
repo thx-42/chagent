@@ -31,6 +31,7 @@ import {
 import { createScheduler } from "./proactive/scheduler.ts";
 import { createSensorWatch } from "./proactive/sensor-watch.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
+import { watchIdleProjects } from "./projects/project-life.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
@@ -84,6 +85,7 @@ try {
         });
   const stopMachineWatch =
     spawner && watchLocalMachine(db, spawner.link, logger);
+  const stopIdleWatch = spawner && watchIdleProjects(db, spawner.link, logger);
   const codex = createCodexPool({
     dataDir,
     logger,
@@ -205,7 +207,10 @@ try {
     },
   );
   spawner?.inject(server);
-  server.on("close", () => stopMachineWatch?.());
+  server.on("close", () => {
+    stopMachineWatch?.();
+    stopIdleWatch?.();
+  });
   server.on("error", (error) => {
     logger.error(
       { err: error },

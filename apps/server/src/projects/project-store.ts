@@ -27,6 +27,7 @@ export function toProject(row: ProjectRow): Project {
     memoryBytes: row.memoryBytes,
     diskBytes: row.diskBytes,
     idleMinutes: row.idleMinutes,
+    lastActiveAt: row.lastActiveAt?.toISOString() ?? null,
     localNetwork: row.localNetwork,
     variables: row.variables,
     state: row.state,

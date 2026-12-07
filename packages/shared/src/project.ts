@@ -83,6 +83,8 @@ export const projectSchema = z.object({
   diskBytes: z.number().int().positive(),
   /** Minutes without use before the environment stops; null means never. */
   idleMinutes: z.number().int().nullable(),
+  /** Last known activity (start, command, file); null when it was never used. */
+  lastActiveAt: z.string().nullable(),
   localNetwork: z.boolean(),
   /** Environment variables, as vault references: visible to the project's agents. */
   variables: z.record(environmentVariableName, vaultReference),
@@ -130,9 +132,13 @@ export const updateProjectSchema = z
   })
   .refine((patch) => Object.keys(patch).length > 0, "nothing to change");
 
+/** Deleting a project needs its name typed again (D-137). */
+export const deleteProjectSchema = z.strictObject({ confirm: z.string() });
+
 export type ProjectSize = z.infer<typeof projectSizeSchema>;
 export type ProjectSource = z.infer<typeof projectSourceSchema>;
 export type ProjectState = z.infer<typeof projectStateSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type CreateProject = z.infer<typeof createProjectSchema>;
 export type UpdateProject = z.infer<typeof updateProjectSchema>;
+export type DeleteProject = z.infer<typeof deleteProjectSchema>;

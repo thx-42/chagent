@@ -344,6 +344,13 @@
       "when": 1796675510528,
       "tag": "0048_unique_master_mold",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "6",
+      "when": 1796678258442,
+      "tag": "0049_adorable_ultimates",
+      "breakpoints": true
     }
   ]
 }

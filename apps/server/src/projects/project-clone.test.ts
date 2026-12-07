@@ -26,6 +26,7 @@ function projectWith(source: Project["source"]): Project {
     memoryBytes: 4 * gibibyte,
     diskBytes: 10 * gibibyte,
     idleMinutes: 60,
+    lastActiveAt: null,
     localNetwork: false,
     variables: {},
     state: "starting",

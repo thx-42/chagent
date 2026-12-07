@@ -7,6 +7,7 @@
     "noRoom": "The machine has {{free}} GB left and this project needs {{needed}}: stop another project or choose a smaller size.",
     "badUrl": "Only https:// repositories can be cloned. Check the repository address.",
     "privateClone": "Cloning a private repository comes with Git access: clone this public repository, or wait for that step.",
-    "cloneFailed": "Cloning the repository failed: {{detail}}"
+    "cloneFailed": "Cloning the repository failed: {{detail}}",
+    "confirm": "Type the project's name to confirm the deletion."
   }
 }
