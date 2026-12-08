@@ -56,7 +56,13 @@
     "resetPushed": "Des commits à défaire sont déjà poussés : un reset réécrirait l’historique partagé. Fais plutôt un nouveau commit qui corrige.",
     "pushNoHuman": "Aucun humain n’a demandé ce travail : un push doit venir de la demande d’un humain. Demande-lui de pousser depuis le panneau Git.",
     "projectRightLost": "Tu n’as plus le droit de modifier le projet {{name}} : demande à un humain de te le rendre.",
-    "tokenCap": "Le fournisseur « {{name}} » a atteint son plafond de {{cap}} jetons ce mois-ci : aucun nouveau tour ne démarre avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs pour continuer."
+    "tokenCap": "Le fournisseur « {{name}} » a atteint son plafond de {{cap}} jetons ce mois-ci : aucun nouveau tour ne démarre avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs pour continuer.",
+    "patchInvalid": "Correctif illisible à la ligne {{line}} : « {{text}} ». Le format attendu : *** Begin Patch, puis *** Add File:, *** Delete File: ou *** Update File: (avec @@ et des lignes qui commencent par une espace, - ou +), puis *** End Patch.",
+    "patchPath": "Chemin refusé à la ligne {{line}} : « {{path}} ». Donne un chemin relatif à /workspace, sans .. ni / au début.",
+    "patchTwice": "Le correctif touche deux fois {{path}} : regroupe ses changements dans une seule section.",
+    "patchMismatch": "Dans {{path}}, ces lignes du correctif n’ont pas été trouvées telles quelles :\n{{lines}}\nAucun fichier n’a été changé. Relis le fichier et recopie le contexte exactement.",
+    "patchUnreadable": "{{path}} est trop gros ou n’est pas du texte : aucun fichier n’a été changé ; modifie-le autrement.",
+    "patchRemove": "Les fichiers sont écrits, mais la suppression a échoué : {{output}}"
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -514,6 +520,9 @@
     "moreResults": "(Liste coupée : affine le motif.)",
     "switched": "Branche {{branch}} active.",
     "reset": "Branche ramenée à {{target}} ({{count}} commit(s) défait(s), changements gardés).",
-    "pushed": "Branche poussée."
+    "pushed": "Branche poussée.",
+    "applyPatch": "Applique un correctif au format *** Begin Patch / *** End Patch dans le projet nommé : ajoute (*** Add File:), supprime (*** Delete File:), modifie (*** Update File:, parties @@ avec lignes « », « - », « + ») et renomme (*** Move to:) des fichiers. Le contexte doit correspondre exactement ; si une partie manque, rien n’est écrit.",
+    "patch": "Le correctif entier, de *** Begin Patch à *** End Patch",
+    "patched": "Correctif appliqué :"
   }
 }

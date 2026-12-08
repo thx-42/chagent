@@ -74,6 +74,14 @@ function buildInputs(locale: Locale) {
       newText: z.string().max(100_000),
       replaceAll: z.boolean().optional(),
     }),
+    project_apply_patch: z.object({
+      project,
+      patch: z
+        .string()
+        .min(1)
+        .max(1_000_000)
+        .describe(translate(locale, "runs:projectTools.patch")),
+    }),
     project_glob: z.object({
       project,
       pattern: z
@@ -112,6 +120,7 @@ const descriptionKeys = {
   project_read_file: "runs:projectTools.readFile",
   project_write_file: "runs:projectTools.writeFile",
   project_edit_file: "runs:projectTools.editFile",
+  project_apply_patch: "runs:projectTools.applyPatch",
   project_glob: "runs:projectTools.glob",
   project_grep: "runs:projectTools.grep",
   git_branch: "runs:projectTools.gitBranch",
@@ -144,6 +153,7 @@ export const projectToolActions: Record<ProjectToolName, AgentAction> = {
   project_read_file: "project.read",
   project_write_file: "project.write",
   project_edit_file: "project.write",
+  project_apply_patch: "project.write",
   project_glob: "project.read",
   project_grep: "project.read",
   git_branch: "project.write",

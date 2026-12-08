@@ -7,6 +7,7 @@ import {
 } from "ai";
 import { AppError } from "../../errors.ts";
 import { apiKeyRefOf, conversationHeaders } from "../../providers/presets.ts";
+import { recordProviderUsage } from "../../providers/token-cap.ts";
 import { modelTimeout } from "../model.ts";
 import { computerSpecs } from "../tools.ts";
 import type { SubAgent } from "./types.ts";
@@ -44,6 +45,8 @@ async function step(sub: SubAgent, messages: ModelMessage[]) {
     else if (part.type === "error") throw part.error;
   }
   sub.signal.throwIfAborted();
+  // Each step counts in the provider's cap, even if a later one fails.
+  recordProviderUsage(sub.deps.db, sub.source.id, await result.totalUsage);
   return { text, calls, messages: (await result.response).messages };
 }
 

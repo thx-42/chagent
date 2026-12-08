@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AppError } from "../../errors.ts";
+import { recordProviderUsage } from "../../providers/token-cap.ts";
 import { threadOpened, turnFailure } from "../codex-run.ts";
 import { runCodexTurn } from "../codex-turn.ts";
 import { threadContext } from "../prompt.ts";
@@ -40,7 +41,7 @@ export async function runCodexSubAgent(sub: SubAgent): Promise<string> {
       said = "";
     };
     const timeZone = threadContext(deps.db, job.threadId).workspace.timezone;
-    await runCodexTurn(
+    const usage = await runCodexTurn(
       {
         signal: sub.signal,
         writer: {
@@ -56,6 +57,7 @@ export async function runCodexSubAgent(sub: SubAgent): Promise<string> {
       { threadId: started.thread.id, text: sub.task, effort: undefined },
       turnFailure(pool, source.id, timeZone, locale),
     );
+    recordProviderUsage(deps.db, source.id, usage);
     return said.trim();
   } finally {
     link.release();

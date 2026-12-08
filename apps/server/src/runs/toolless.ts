@@ -8,6 +8,7 @@ import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
+import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServer } from "./claude-tools.ts";
@@ -90,6 +91,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
   });
+  recordProviderUsage(deps.db, source.id, result.totalUsage);
   return result.output;
 }
 
@@ -139,12 +141,13 @@ async function withClaude(asker: Asker): Promise<unknown> {
       },
     });
     const ignore = () => undefined;
-    await followClaude(
+    const usage = await followClaude(
       keepOutput(turn),
       { text: ignore, tool: ignore, session: ignore, rateLimit: ignore },
       asker.timeZone,
       locale,
     );
+    recordProviderUsage(deps.db, source.id, usage);
     return output;
   } finally {
     asker.signal.removeEventListener("abort", stop);
@@ -171,7 +174,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
       threadOpened,
     );
     let said = "";
-    await runCodexTurn(
+    const usage = await runCodexTurn(
       {
         signal: asker.signal,
         writer: {
@@ -195,6 +198,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
+    recordProviderUsage(deps.db, source.id, usage);
     return JSON.parse(said);
   } finally {
     link.release();

@@ -39,6 +39,7 @@ export const projectToolNames = [
   "project_read_file",
   "project_write_file",
   "project_edit_file",
+  "project_apply_patch",
   "project_glob",
   "project_grep",
   "git_branch",

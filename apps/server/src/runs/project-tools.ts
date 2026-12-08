@@ -7,6 +7,7 @@ import { projectTree } from "../projects/project-files.ts";
 import { searchProject } from "../projects/project-search.ts";
 import type { Job } from "./execute.ts";
 import { runEdit, runRead } from "./file-tools.ts";
+import { runApplyPatch } from "./patch-apply.ts";
 import {
   type GitToolContext,
   runGitBranch,
@@ -69,6 +70,12 @@ const runners: Record<ProjectToolName, Runner> = {
       computer(context),
       "",
       projectToolInputs.project_edit_file.parse(raw),
+      context.locale,
+    ),
+  project_apply_patch: (context, raw) =>
+    runApplyPatch(
+      computer(context),
+      projectToolInputs.project_apply_patch.parse(raw).patch,
       context.locale,
     ),
   project_glob: async (context, raw) => {

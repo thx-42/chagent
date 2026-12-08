@@ -56,7 +56,13 @@
     "resetPushed": "Some commits to undo are already pushed: a reset would rewrite shared history. Make a new commit that fixes them instead.",
     "pushNoHuman": "No human asked for this work: a push must come from a human's request. Ask them to push from the Git panel.",
     "projectRightLost": "You may no longer edit the project {{name}}: ask a human to give the right back.",
-    "tokenCap": "The provider \"{{name}}\" has reached its cap of {{cap}} tokens this month: no new turn starts before next month. Raise the cap in Settings › Providers to go on."
+    "tokenCap": "The provider \"{{name}}\" has reached its cap of {{cap}} tokens this month: no new turn starts before next month. Raise the cap in Settings › Providers to go on.",
+    "patchInvalid": "Patch unreadable at line {{line}}: \"{{text}}\". Expected format: *** Begin Patch, then *** Add File:, *** Delete File: or *** Update File: (with @@ and lines starting with a space, - or +), then *** End Patch.",
+    "patchPath": "Path refused at line {{line}}: \"{{path}}\". Give a path relative to /workspace, without .. or a leading /.",
+    "patchTwice": "The patch touches {{path}} twice: put its changes in a single section.",
+    "patchMismatch": "In {{path}}, these lines of the patch were not found as they are:\n{{lines}}\nNo file was changed. Read the file again and copy the context exactly.",
+    "patchUnreadable": "{{path}} is too large or not text: no file was changed; change it another way.",
+    "patchRemove": "The files are written, but removing failed: {{output}}"
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -513,6 +519,9 @@
     "moreResults": "(List cut: narrow the pattern.)",
     "switched": "Branch {{branch}} is active.",
     "reset": "Branch brought back to {{target}} ({{count}} commit(s) undone, changes kept).",
-    "pushed": "Branch pushed."
+    "pushed": "Branch pushed.",
+    "applyPatch": "Applies a patch in the *** Begin Patch / *** End Patch format in the named project: adds (*** Add File:), deletes (*** Delete File:), updates (*** Update File:, @@ parts with \" \", \"-\", \"+\" lines) and renames (*** Move to:) files. The context must match exactly; if a part is missing, nothing is written.",
+    "patch": "The whole patch, from *** Begin Patch to *** End Patch",
+    "patched": "Patch applied:"
   }
 }

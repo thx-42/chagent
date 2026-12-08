@@ -1,7 +1,8 @@
-import type { ProviderLimits, ProviderUsage } from "@chagent/shared";
-import { and, eq, gte } from "drizzle-orm";
+import type { ProviderLimits, ProviderUsage, RunUsage } from "@chagent/shared";
+import { and, eq, gte, sum } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { provider, run } from "../db/schema.ts";
+import { newId } from "../db/id.ts";
+import { provider, providerSideUsage, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { totals } from "../runs/stats.ts";
 
@@ -12,7 +13,25 @@ export function monthStart(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), 1);
 }
 
-/** The tokens a provider's runs used since the month began (D-138). */
+/**
+ * Records the tokens a provider used outside a run of its own (a delegation,
+ * a call without tools), so that they count in its cap (D-159).
+ */
+export function recordProviderUsage(
+  db: Database,
+  providerId: string,
+  usage: RunUsage | undefined,
+  at = new Date(),
+): void {
+  const inputTokens = usage?.inputTokens ?? 0;
+  const outputTokens = usage?.outputTokens ?? 0;
+  if (inputTokens + outputTokens === 0) return;
+  db.insert(providerSideUsage)
+    .values({ id: newId(), providerId, inputTokens, outputTokens, at })
+    .run();
+}
+
+/** The tokens a provider used since the month began, runs or not (D-138). */
 export function monthTokens(
   db: Database,
   providerId: string,
@@ -26,7 +45,23 @@ export function monthTokens(
     )
     .all();
   const { inputTokens, outputTokens } = totals(rows);
-  return { inputTokens, outputTokens };
+  const side = db
+    .select({
+      input: sum(providerSideUsage.inputTokens).mapWith(Number),
+      output: sum(providerSideUsage.outputTokens).mapWith(Number),
+    })
+    .from(providerSideUsage)
+    .where(
+      and(
+        eq(providerSideUsage.providerId, providerId),
+        gte(providerSideUsage.at, monthStart(now)),
+      ),
+    )
+    .get();
+  return {
+    inputTokens: inputTokens + (side?.input ?? 0),
+    outputTokens: outputTokens + (side?.output ?? 0),
+  };
 }
 
 export function providerUsage(

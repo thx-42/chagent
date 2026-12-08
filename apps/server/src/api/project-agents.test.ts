@@ -194,3 +194,86 @@ test("an agent branches, pushes on the asking human's behalf, and never resets p
   });
   expect(setup.access?.pending(setup.project.id)).toEqual([]);
 });
+
+const patch = (...lines: string[]) =>
+  ["*** Begin Patch", ...lines, "*** End Patch"].join("\n");
+
+test("a patch updates, adds, deletes and moves files, each write recorded", async () => {
+  const { say, base } = await withAgent("edit", [
+    call("project_apply_patch", {
+      patch: patch(
+        "*** Update File: a.txt",
+        "@@",
+        " un",
+        "-deux",
+        "+DEUX",
+        " trois",
+        "*** Add File: src/neuf.ts",
+        "+export const neuf = 9;",
+        "*** Delete File: vieux.txt",
+        "*** Update File: b.txt",
+        "*** Move to: docs/b.md",
+        "@@ titre",
+        "-x",
+        "+y",
+      ),
+    }),
+    { text: "Fini." },
+  ]);
+  await setup.sh(
+    "printf 'un\\ndeux\\ntrois\\n' > a.txt && echo v > vieux.txt && printf 'titre\\nx\\n' > b.txt",
+  );
+  const [done] = await say("Applique.");
+  expect(done?.status).toBe("done");
+  expect(done?.output).toContain("R b.txt -> docs/b.md");
+  const read = (path: string) => readFile(join(setup.dir, path), "utf8");
+  expect(await read("a.txt")).toBe("un\nDEUX\ntrois\n");
+  expect(await read("src/neuf.ts")).toBe("export const neuf = 9;\n");
+  expect(await read("docs/b.md")).toBe("titre\ny\n");
+  await expect(read("vieux.txt")).rejects.toThrow();
+  await expect(read("b.txt")).rejects.toThrow();
+  const edits = agentEditsSchema.parse(
+    await (await setup.server.browser.get(`${base}/agent-edits`)).json(),
+  ).edits;
+  expect(edits.map(({ path, startLine }) => [path, startLine])).toEqual([
+    ["a.txt", 2],
+    ["src/neuf.ts", 1],
+    // Moved: new at its path, all its lines are the agent's.
+    ["docs/b.md", 1],
+  ]);
+});
+
+test("a patch whose context is not found changes no file and says which part", async () => {
+  const { say } = await withAgent("edit", [
+    call("project_apply_patch", {
+      patch: patch(
+        "*** Add File: nouveau.txt",
+        "+n",
+        "*** Update File: a.txt",
+        "@@",
+        "-absent",
+        "+rien",
+      ),
+    }),
+    { text: "Raté." },
+  ]);
+  await setup.sh("echo un > a.txt");
+  const [failed] = await say("Applique.");
+  expect(failed?.status).toBe("error");
+  expect(failed?.output).toContain("Dans a.txt");
+  expect(failed?.output).toContain("absent");
+  expect(await readFile(join(setup.dir, "a.txt"), "utf8")).toBe("un\n");
+  await expect(readFile(join(setup.dir, "nouveau.txt"))).rejects.toThrow();
+});
+
+test("authorize() refuses a patch to a reader", async () => {
+  const { say } = await withAgent("read", [
+    call("project_apply_patch", {
+      patch: patch("*** Add File: x.txt", "+volé"),
+    }),
+    { text: "Fini." },
+  ]);
+  const [refused] = await say("Écris.");
+  expect(refused?.status).toBe("denied");
+  await expect(readFile(join(setup.dir, "x.txt"))).rejects.toThrow();
+});

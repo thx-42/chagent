@@ -1,7 +1,10 @@
 // Agents hand a task to a temporary sub-agent (T13).
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
+import { provider, providerSideUsage, run } from "../db/schema.ts";
+import { totals } from "../runs/stats.ts";
 import {
   bash,
   cleanUp,
@@ -118,4 +121,32 @@ test("a ChatGPT sub-agent gets the computer tools only", async () => {
   expect(started).toContain('"name":"edit_file"');
   expect(started).not.toContain("delegate_task");
   expect(started).not.toContain("ask_user");
+});
+
+test("a delegation's tokens count in the monthly cap: the next turn is refused", async () => {
+  const { threadId, allow } = await setUp([
+    delegate("deepseek"),
+    { text: "Rapport." },
+    { text: "Fini." },
+  ]);
+  await allow(onItsKey);
+  await post(threadId, "Délègue.");
+  await server.runs.idle();
+  const sub = server.db.select().from(providerSideUsage).all();
+  expect(sub).toContainEqual(
+    expect.objectContaining({ inputTokens: 12, outputTokens: 3 }),
+  );
+  // The turns alone stay under the cap; with the sub-agent, it is reached.
+  const turns = totals(server.db.select().from(run).all());
+  const cap = turns.inputTokens + turns.outputTokens + 1;
+  server.db
+    .update(provider)
+    .set({ monthlyTokenCap: cap })
+    .where(eq(provider.name, "deepseek"))
+    .run();
+  await post(threadId, "Encore ?");
+  await server.runs.idle();
+  const refused = (await state(threadId)).runs.at(-1);
+  expect(refused?.status).toBe("error");
+  expect(refused?.error).toContain(`plafond de ${cap} jetons`);
 });

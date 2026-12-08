@@ -18,3 +18,17 @@ export const provider = sqliteTable("provider", {
   inputPricePerMillion: real("input_price_per_million"),
   outputPricePerMillion: real("output_price_per_million"),
 });
+
+/**
+ * Tokens a provider used outside a run of its own: delegations to a
+ * sub-agent and calls without tools. They count in the monthly cap (D-159).
+ */
+export const providerSideUsage = sqliteTable("provider_usage", {
+  id: text("id").primaryKey(),
+  providerId: text("provider_id")
+    .notNull()
+    .references(() => provider.id, { onDelete: "cascade" }),
+  inputTokens: integer("input_tokens").notNull(),
+  outputTokens: integer("output_tokens").notNull(),
+  at: integer("at", { mode: "timestamp_ms" }).notNull(),
+});
