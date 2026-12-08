@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
+import { refName } from "../safe/vault-choices.ts";
+import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
 import { Section } from "./new-project-dialog.tsx";
 
 /** The variables of a project, as name → `{{vault:name}}` references. */
 export function VariablesSection({
+  workspaceId,
   variables,
   readOnly,
   onChange,
 }: {
+  workspaceId: string;
   variables: Record<string, string>;
   readOnly: boolean;
   onChange: (variables: Record<string, string>) => void;
@@ -33,7 +37,13 @@ export function VariablesSection({
             <span className="t3" aria-hidden="true">
               →
             </span>
-            <span className="t2 flex-1 truncate">{value}</span>
+            <span className="flex min-w-0 flex-1">
+              <span className="chip mono h-6 truncate text-xs">
+                {refName(value) === null
+                  ? value
+                  : t("settings.vaultValue", { name: refName(value) })}
+              </span>
+            </span>
             {readOnly ? null : (
               <Button
                 variant="ghost"
@@ -60,13 +70,13 @@ export function VariablesSection({
             onChange={(event) => setName(event.target.value)}
             className={`${fieldClass} mono w-40`}
           />
-          <input
-            aria-label={t("settings.variableReference")}
-            placeholder="{{vault:api-key}}"
+          <VaultItemPicker
+            workspaceId={workspaceId}
+            use="any"
             value={reference}
-            autoComplete="off"
-            onChange={(event) => setReference(event.target.value)}
-            className={`${fieldClass} mono flex-1`}
+            onChange={setReference}
+            label={t("settings.variableReference")}
+            className="flex-1"
           />
           <Button size="sm" disabled={!ready} onClick={add}>
             {t("settings.add")}

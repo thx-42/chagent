@@ -117,5 +117,13 @@
     "newName": "Nouveau coffre partagé",
     "newPlaceholder": "Travail",
     "create": "Créer"
+  },
+  "picker": {
+    "choose": "Choisir une clé du coffre",
+    "chosen": "Clé du coffre : <0>{{name}}</0>",
+    "empty": "Aucun élément de tes coffres ne convient.",
+    "none": "Aucune clé",
+    "type": "Saisir une référence",
+    "list": "Choisir dans le coffre"
   }
 }

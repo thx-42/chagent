@@ -117,5 +117,13 @@
     "newName": "New shared vault",
     "newPlaceholder": "Work",
     "create": "Create"
+  },
+  "picker": {
+    "choose": "Choose a vault key",
+    "chosen": "Vault key: <0>{{name}}</0>",
+    "empty": "No item of your vaults fits.",
+    "none": "No key",
+    "type": "Type a reference",
+    "list": "Choose from the vault"
   }
 }

@@ -1,4 +1,5 @@
 import {
+  safeChoicesSchema,
   safeContentsSchema,
   safeItemDetailSchema,
   safeMembersSchema,
@@ -9,6 +10,7 @@ import { type Context, Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { safeChoices } from "../safe/choices.ts";
 import type { ItemCrypto } from "../safe/fields.ts";
 import {
   deleteItem,
@@ -148,9 +150,17 @@ function sharedSafeRoutes(db: Database) {
     );
 }
 
-/** The vault space (D-097): every route needs the vault open. */
+/** The vault space (D-097): every route needs the vault open, but the
+ *  choice of a key for chagent itself (D-155), which shows no value. */
 export function safeRoutes(db: Database, crypto: ItemCrypto, unlocks: Unlocks) {
   return new Hono<SessionEnv>()
+    .get("/workspaces/:ws/safe-choices", (context) =>
+      context.json(
+        safeChoicesSchema.parse(
+          safeChoices({ db, crypto }, whoOf(db, context)),
+        ),
+      ),
+    )
     .use("/workspaces/:ws/safe/*", requireUnlocked(unlocks))
     .use("/workspaces/:ws/safe", requireUnlocked(unlocks))
     .route("/", itemRoutes(db, crypto))

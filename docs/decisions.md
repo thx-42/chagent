@@ -2015,3 +2015,8 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - `#projet` dans un message : `mentions.projects` (ids vérifiés dans le workspace), un lien vers
   l'IDE dans le fil, une ligne pour l'agent. Cartes et projets se lient en une passe, les noms
   les plus longs d'abord.
+
+## D-161 · Choisir une clé du coffre sans le déverrouiller (2026-12-08, tranche 14)
+
+- `GET /api/workspaces/:ws/safe-choices` liste, sans déverrouillage, les éléments que la personne pourrait faire servir à chagent (mêmes droits que D-155) : nom, type, genre et coffre, jamais une valeur. Il sert au menu « Clé du coffre » (clé Git, variables, clé SSH).
+- Le genre d'un secret est chiffré avec sa valeur : la route l'ouvre côté serveur pour ne renvoyer que le genre. Si la liste devient longue, le genre passera en colonne claire.

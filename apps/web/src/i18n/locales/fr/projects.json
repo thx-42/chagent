@@ -40,7 +40,6 @@
     },
     "url": "URL du dépôt",
     "credential": "Clé du coffre",
-    "credentialPlaceholder": "{{vault:github-teo}} (facultatif)",
     "machine": "Machine",
     "resources": "Ressources",
     "sizes": {
@@ -85,7 +84,6 @@
     "remove": "Retirer {{name}}",
     "git": "Git",
     "access": "Accès",
-    "removeKey": "Retirer la clé",
     "keyUse": "Accordée par un clic à chaque envoi.",
     "runCommand": "Commande de lancement",
     "runCommandExample": "npm run dev",
@@ -95,7 +93,8 @@
       "read": "Lecture",
       "edit": "Modification"
     },
-    "noAgents": "Aucun agent dans ce workspace."
+    "noAgents": "Aucun agent dans ce workspace.",
+    "vaultValue": "coffre · {{name}}"
   },
   "open": "Ouvrir",
   "ide": {

@@ -2,6 +2,7 @@ import {
   type SafeMember,
   type SafeUnlock,
   type SaveSafeItem,
+  safeChoicesSchema,
   safeContentsSchema,
   safeItemDetailSchema,
   safeMembersSchema,
@@ -67,6 +68,19 @@ function lockedOut(queryClient: QueryClient, error: unknown): void {
   }
 }
 
+/** The keys the human may pick for chagent itself (D-155): no unlock, no value. */
+export function useSafeChoices(workspaceId: string) {
+  return useQuery({
+    queryKey: ["safe-choices", workspaceId],
+    queryFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/safe-choices`,
+        safeChoicesSchema,
+      ),
+    enabled: workspaceId !== "",
+  });
+}
+
 export function useSafeContents(workspaceId: string, enabled: boolean) {
   const queryClient = useQueryClient();
   return useQuery({
@@ -103,8 +117,12 @@ function useSafeMutation<T, R>(
   return useMutation({
     mutationFn: run,
     onError: (error) => lockedOut(queryClient, error),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ["safe", workspaceId] }),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["safe", workspaceId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["safe-choices", workspaceId],
+      });
+    },
   });
 }
 

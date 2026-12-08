@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import {
@@ -74,17 +75,17 @@ function FormStep({
           ))}
         </select>
       </Labeled>
-      <Labeled label={t("machines.wizard.keyRef")}>
-        <input
+      <div className="field">
+        <span className="label">{t("machines.wizard.keyRef")}</span>
+        <VaultItemPicker
+          workspaceId={form.workspaceId}
+          use="ssh"
           value={form.keyRef}
-          onChange={(event) => onChange("keyRef", event.target.value)}
-          placeholder="{{vault:nom}}"
-          autoComplete="off"
-          spellCheck={false}
-          className={cn(fieldClass, "mono")}
+          onChange={(value) => onChange("keyRef", value)}
+          label={t("machines.wizard.keyRef")}
         />
         <span className="t3 text-xs">{t("machines.wizard.keyNote")}</span>
-      </Labeled>
+      </div>
     </div>
   );
 }

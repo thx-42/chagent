@@ -200,11 +200,13 @@ export function ProjectSettingsDialog({
         set={set}
       />
       <VariablesSection
+        workspaceId={workspaceId}
         variables={draft.variables}
         readOnly={readOnly}
         onChange={(variables) => set({ variables })}
       />
       <GitKeySection
+        workspaceId={workspaceId}
         credential={draft.credential}
         readOnly={readOnly}
         onChange={(credential) => set({ credential })}

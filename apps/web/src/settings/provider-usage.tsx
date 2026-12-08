@@ -5,24 +5,15 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { LimitField } from "./limit-field.tsx";
-import {
-  compactTokens,
-  dollars,
-  estimateDollars,
-  fieldText,
-  monthTokens,
-  parseAmount,
-  parseWhole,
-} from "./limits-model.ts";
+import { fieldText, parseAmount, parseWhole } from "./limits-model.ts";
 import { useSetProviderLimits } from "./limits-queries.ts";
-import { percent } from "./resources-model.ts";
+import type { UsageFigures } from "./provider-rows.ts";
 
 type Props = {
   workspaceId: string;
   usage: ProviderUsage;
   /** A subscription has only its tokens: no price (D-138). */
   subscription: boolean;
-  canEdit: boolean;
 };
 
 function Field(props: {
@@ -34,7 +25,11 @@ function Field(props: {
   return <LimitField {...props} placeholder={t("providerUsage.none")} />;
 }
 
-function UsageForm({ onDone, ...props }: Props & { onDone: () => void }) {
+/** The cap and the prices of a provider, typed by an owner of the workspace. */
+export function ProviderLimitsForm({
+  onDone,
+  ...props
+}: Props & { onDone: () => void }) {
   const { t } = useTranslation("settings");
   const locale = currentLocale();
   const { usage, subscription } = props;
@@ -112,43 +107,36 @@ function UsageForm({ onDone, ...props }: Props & { onDone: () => void }) {
   );
 }
 
-/** The month's tokens against the cap, with the estimate in dollars, as in the board. */
-export function ProviderUsageLine(props: Props) {
+/** The row's cap: "4 M jetons / mois", or a dash without one. */
+export function CapCell({ figures }: { figures: UsageFigures | null }) {
   const { t } = useTranslation("settings");
-  const locale = currentLocale();
-  const [editing, setEditing] = useState(false);
-  const { usage } = props;
-  if (editing) return <UsageForm {...props} onDone={() => setEditing(false)} />;
-  const used = monthTokens(usage);
-  const cost = estimateDollars(usage);
-  const tokens = compactTokens(used, locale);
-  const cap = usage.monthlyTokenCap;
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <span className="t3 text-xs">{t("providerUsage.month")}</span>
-      <span className="num w-36 flex-none">
-        {cap === null
-          ? t("providerUsage.noCap")
-          : t("providerUsage.cap", { value: compactTokens(cap, locale) })}
-      </span>
+    <span className="num text-[13px]">
+      {figures?.cap ? t("providerUsage.cap", { value: figures.cap }) : "—"}
+    </span>
+  );
+}
+
+/** The month's tokens against the cap, with the estimate in dollars. */
+export function UsageCell({ figures }: { figures: UsageFigures | null }) {
+  const { t } = useTranslation("settings");
+  return (
+    <span className="flex items-center gap-3">
       <span className="grow">
         <span className="bar block h-1">
-          <i style={{ width: `${cap === null ? 0 : percent(used, cap)}%` }} />
+          <i style={{ width: `${figures?.percent ?? 0}%` }} />
         </span>
       </span>
-      <span className="num t2 text-right">
-        {cost === null
-          ? t("providerUsage.used", { tokens })
-          : t("providerUsage.usedCost", {
-              tokens,
-              cost: dollars(cost, locale),
-            })}
+      <span className="num t2 text-right text-[13px] whitespace-nowrap">
+        {figures === null
+          ? "—"
+          : figures.cost === null
+            ? t("providerUsage.used", { tokens: figures.tokens })
+            : t("providerUsage.usedCost", {
+                tokens: figures.tokens,
+                cost: figures.cost,
+              })}
       </span>
-      {props.canEdit ? (
-        <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-          {t("providerUsage.edit")}
-        </Button>
-      ) : null}
-    </div>
+    </span>
   );
 }

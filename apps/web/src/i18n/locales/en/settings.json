@@ -178,9 +178,6 @@
     "connectedWithPlan": "Connected · {{plan}}",
     "pending": "Pending",
     "disconnected": "Disconnected",
-    "viaCli": "Subscription through the official CLI {{cli}}",
-    "viaCliEmail": "Subscription through the official CLI {{cli}} · {{email}}",
-    "quotasLater": "Usage bars will appear after the first turn.",
     "connect": "Sign in",
     "refresh": "Refresh",
     "logout": "Sign out",
@@ -192,13 +189,17 @@
     "test": "Test",
     "testing": "Testing…",
     "modelsAvailable_one": "{{count}} model available.",
-    "modelsAvailable_other": "{{count}} models available."
+    "modelsAvailable_other": "{{count}} models available.",
+    "actions": "{{name}} actions",
+    "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
     "title": "Providers",
     "titleNamed": "Providers · {{name}}",
     "add": "+ Add",
-    "empty": "No provider yet: use “+ Add” to start."
+    "empty": "No provider yet: use “+ Add” to start.",
+    "cap": "Cap",
+    "usage": "This month"
   },
   "quotaBar": {
     "session": "5-hour session",
@@ -394,9 +395,7 @@
     "usedOf": "{{used}} / {{total}}"
   },
   "providerUsage": {
-    "month": "This month",
     "cap": "{{value}} tokens / month",
-    "noCap": "No cap",
     "used": "{{tokens}} tokens",
     "usedCost": "{{tokens}} · ≈ {{cost}}",
     "edit": "Cap",

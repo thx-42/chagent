@@ -33,7 +33,7 @@ test("a nearly spent window turns to the warning colour", () => {
 });
 
 test("names the plan as the mockup does", async () => {
-  const { planLabel } = await import("./provider-card.tsx");
+  const { planLabel } = await import("./provider-row-parts.tsx");
   expect(planLabel("chatgpt", "plus")).toBe("Connecté · ChatGPT Plus");
   expect(planLabel("claude", null)).toBe("Connecté");
 });

@@ -178,9 +178,6 @@
     "connectedWithPlan": "Connecté · {{plan}}",
     "pending": "En attente",
     "disconnected": "Déconnecté",
-    "viaCli": "Abonnement via le CLI officiel {{cli}}",
-    "viaCliEmail": "Abonnement via le CLI officiel {{cli}} · {{email}}",
-    "quotasLater": "Les jauges apparaîtront après le premier tour.",
     "connect": "Se connecter",
     "refresh": "Actualiser",
     "logout": "Se déconnecter",
@@ -193,13 +190,17 @@
     "testing": "Test…",
     "modelsAvailable_one": "{{count}} modèle disponible.",
     "modelsAvailable_many": "{{count}} modèles disponibles.",
-    "modelsAvailable_other": "{{count}} modèles disponibles."
+    "modelsAvailable_other": "{{count}} modèles disponibles.",
+    "actions": "Actions de {{name}}",
+    "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
     "title": "Fournisseurs",
     "titleNamed": "Fournisseurs · {{name}}",
     "add": "+ Ajouter",
-    "empty": "Aucun fournisseur : « + Ajouter » pour commencer."
+    "empty": "Aucun fournisseur : « + Ajouter » pour commencer.",
+    "cap": "Plafond",
+    "usage": "Consommation du mois"
   },
   "quotaBar": {
     "session": "Session 5 h",
@@ -395,9 +396,7 @@
     "usedOf": "{{used}} / {{total}}"
   },
   "providerUsage": {
-    "month": "Ce mois",
     "cap": "{{value}} jetons / mois",
-    "noCap": "Sans plafond",
     "used": "{{tokens}} jetons",
     "usedCost": "{{tokens}} · ≈ {{cost}}",
     "edit": "Plafond",

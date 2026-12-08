@@ -40,7 +40,6 @@
     },
     "url": "Repository URL",
     "credential": "Vault key",
-    "credentialPlaceholder": "{{vault:github-teo}} (optional)",
     "machine": "Machine",
     "resources": "Resources",
     "sizes": {
@@ -85,7 +84,6 @@
     "remove": "Remove {{name}}",
     "git": "Git",
     "access": "Access",
-    "removeKey": "Remove the key",
     "keyUse": "Granted by a click on each send.",
     "runCommand": "Run command",
     "runCommandExample": "npm run dev",
@@ -95,7 +93,8 @@
       "read": "Read",
       "edit": "Edit"
     },
-    "noAgents": "No agent in this workspace."
+    "noAgents": "No agent in this workspace.",
+    "vaultValue": "vault · {{name}}"
   },
   "open": "Open",
   "ide": {

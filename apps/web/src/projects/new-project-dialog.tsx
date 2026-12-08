@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
+import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import {
   idleChoices,
   localMachineId,
@@ -60,9 +61,11 @@ export function Section({
 }
 
 function SourceFields({
+  workspaceId,
   draft,
   set,
 }: {
+  workspaceId: string;
   draft: ProjectDraft;
   set: (patch: Partial<ProjectDraft>) => void;
 }) {
@@ -84,12 +87,12 @@ function SourceFields({
             onChange={(event) => set({ url: event.target.value })}
             className={cn(fieldClass, "mono")}
           />
-          <input
-            aria-label={t("form.credential")}
-            placeholder={t("form.credentialPlaceholder")}
+          <VaultItemPicker
+            workspaceId={workspaceId}
+            use="git"
             value={draft.credential}
-            onChange={(event) => set({ credential: event.target.value })}
-            className={cn(fieldClass, "mono")}
+            onChange={(credential) => set({ credential })}
+            label={t("form.credential")}
           />
         </>
       ) : null}
@@ -187,7 +190,7 @@ export function NewProjectDialog({
         />
         <p className="t3 text-xs">{t("form.nameHint")}</p>
       </Section>
-      <SourceFields draft={draft} set={set} />
+      <SourceFields workspaceId={workspaceId} draft={draft} set={set} />
       <MachineTiles
         choices={choices}
         value={machineId}

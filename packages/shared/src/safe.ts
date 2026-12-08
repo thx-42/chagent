@@ -151,6 +151,25 @@ export const safeMembersSchema = z.object({
 });
 export type SafeMember = z.infer<typeof safeMemberSchema>;
 
+/**
+ * An item a human may pick for chagent itself (D-155), without opening the
+ * vault: its name and what it is, never a value.
+ */
+export const safeChoiceSchema = z.object({
+  name: safeItemNameSchema,
+  kind: safeItemKindSchema,
+  /** A secret's genre; null for the other kinds. */
+  genre: z.enum(secretGenres).nullable(),
+  safeId: z.string(),
+});
+export type SafeChoice = z.infer<typeof safeChoiceSchema>;
+
+export const safeChoicesSchema = z.object({
+  safes: z.array(safeViewSchema.pick({ id: true, kind: true, name: true })),
+  items: z.array(safeChoiceSchema),
+});
+export type SafeChoices = z.infer<typeof safeChoicesSchema>;
+
 /** Where the session stands with the vault. */
 export const safeStateSchema = z.object({
   unlocked: z.boolean(),
