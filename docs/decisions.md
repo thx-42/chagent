@@ -2314,3 +2314,16 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   Une carte déjà dans cette colonne, archivée ou disparue n'est pas touchée. Clore une session sans
   la fusionner ne bouge pas la carte.
 - Pas de lien carte→projet à part : le projet d'une carte se lit par ses sessions.
+
+## D-180 · Les notes de la bibliothèque se mentionnent (2026-12-08, tranche 17d)
+
+- `mentions.notes` (chemins de notes, au plus 10) : le texte de chaque note est donné à l'agent
+  pour le tour, comme une skill imposée ou une carte (`runs/mentioned.ts`), coupé à 20 000
+  caractères. Une note introuvable le dit à l'agent au lieu d'échouer. La note reste lue à chaque
+  tour, jamais copiée dans le fil : elle ne se périme pas.
+- Les mentions marchent pareil avec un agent ou avec un modèle seul (D-175) : c'est le message qui
+  les porte. Le menu `#` du composeur proposera les notes à l'écran ; rien à changer côté serveur.
+- Pas de « note de projet » ni de souvenir de portée « projet » pour l'instant : une note se
+  nomme dans le message (ou par `[[lien]]` depuis une autre note), et la mémoire propre à un projet
+  s'écrit dans une note du projet. Si l'essai montre qu'il manque un rangement par projet, on
+  l'ajoutera alors (règle : rien en avance).

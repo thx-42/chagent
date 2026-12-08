@@ -246,7 +246,9 @@
       "mentionMissing": "A mentioned project was deleted since: say so if it matters for the request."
     },
     "projectRefused": "Proposal refused, nothing is shown. Fix it and call `propose_project` again.\n{{problem}}",
-    "projectCustomMissing": "With size custom, give `custom` (cpus, memoryMb, diskGb)."
+    "projectCustomMissing": "With size custom, give `custom` (cpus, memoryMb, diskGb).",
+    "noteGiven": "Library note “{{path}}”, given by the human as a reference for this turn:\n\n{{body}}",
+    "noteMissing": "Note “{{path}}” requested, but not found: {{error}}"
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",

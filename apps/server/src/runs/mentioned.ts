@@ -10,6 +10,7 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { readNote } from "../library/library-store.ts";
 import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
 import { isModelImage } from "./images.ts";
@@ -104,6 +105,34 @@ async function skillsText(
   return parts;
 }
 
+/** A note's text is cut here: it is a reference for the turn, not the whole library. */
+const noteMax = 20_000;
+
+async function notesText(where: Where & { dataDir: string }, paths: string[]) {
+  const parts: string[] = [];
+  const locale = workspaceLocale(where.db, where.workspaceId);
+  for (const path of paths) {
+    try {
+      const note = await readNote(where.dataDir, where.workspaceId, path);
+      parts.push(
+        translate(locale, "runs:model.noteGiven", {
+          path,
+          body: note.body.slice(0, noteMax),
+        }),
+      );
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      parts.push(
+        translate(locale, "runs:model.noteMissing", {
+          path,
+          error: error.messageIn(locale),
+        }),
+      );
+    }
+  }
+  return parts;
+}
+
 /** What a message's # files, artifacts and cards and $ skills give the agent to read. */
 async function extraFor(
   where: Where & { dataDir: string },
@@ -115,6 +144,7 @@ async function extraFor(
     ...artifactsText(where, mentions.artifacts),
     ...cardsText(where, mentions.cards),
     ...projectsText(where, mentions.projects ?? []),
+    ...(await notesText(where, mentions.notes ?? [])),
     ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
@@ -139,6 +169,7 @@ export async function mentionedExtras(
       mentions.artifacts.length +
       mentions.cards.length +
       (mentions.projects?.length ?? 0) +
+      (mentions.notes?.length ?? 0) +
       mentions.skills.length;
     if (named === 0) continue;
     extras.set(

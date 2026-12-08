@@ -246,7 +246,9 @@
       "mentionMissing": "Un projet mentionné a été supprimé depuis : dis-le s’il compte pour la demande."
     },
     "projectRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_project`.\n{{problem}}",
-    "projectCustomMissing": "Avec size custom, donne `custom` (cpus, memoryMb, diskGb)."
+    "projectCustomMissing": "Avec size custom, donne `custom` (cpus, memoryMb, diskGb).",
+    "noteGiven": "Note de la bibliothèque « {{path}} », donnée par l’humain comme référence pour ce tour :\n\n{{body}}",
+    "noteMissing": "Note « {{path}} » demandée, mais introuvable : {{error}}"
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",

@@ -104,6 +104,27 @@ test("a file named by # and a skill forced by $ reach the agent", async () => {
   );
 });
 
+test("a library note named in the message reaches the agent, and a missing one says so", async () => {
+  const { ws, threadId, script } = await setUp();
+  await server.browser.get(
+    `/api/workspaces/${ws}/library/note?path=${encodeURIComponent("Charte kumo.md")}`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ body: "Vert profond, jamais de noir pur." }),
+    },
+  );
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Applique la charte.",
+    mentions: { notes: ["Charte kumo.md", "Absente.md"] },
+  });
+  await server.runs.idle();
+  const prompt = script.prompts.at(-1) ?? "";
+  expect(prompt).toContain("Vert profond, jamais de noir pur.");
+  expect(prompt).toContain("Absente.md");
+  expect(prompt).toContain("introuvable");
+});
+
 test("a binary is recognised by its bytes, and an unknown file is refused", async () => {
   const { threadId } = await setUp();
   const png = Buffer.from(
