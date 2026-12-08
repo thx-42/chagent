@@ -66,12 +66,25 @@ function testLink(options: { git?: boolean; clone?: Outcome } = {}) {
   return { link, requests };
 }
 
-test("does nothing for an empty source", async () => {
-  const { link, requests } = testLink();
+test("makes an empty source a repository, once", async () => {
+  const { link, requests } = testLink({ git: true });
 
   await cloneIfNeeded(link, projectWith({ kind: "empty" }));
 
-  expect(requests).toEqual([]);
+  expect(requests).toEqual([
+    expect.objectContaining({
+      type: "project.exec",
+      command: "test -d .git || git init -q -b main",
+    }),
+  ]);
+});
+
+test("a failed git init leaves the project usable", async () => {
+  const { link } = testLink();
+
+  await expect(
+    cloneIfNeeded(link, projectWith({ kind: "empty" })),
+  ).resolves.toBeUndefined();
 });
 
 test("checks for .git, then clones a public repository", async () => {

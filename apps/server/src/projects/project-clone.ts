@@ -1,4 +1,5 @@
 import type { Project } from "@chagent/shared";
+import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
 
@@ -33,13 +34,42 @@ export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
+/** An empty project is a repository from its first start: the Git view and the agents' git tools need one. */
+async function initIfNeeded(
+  link: Link,
+  project: Project,
+  logger: Logger | undefined,
+): Promise<void> {
+  // Best effort: the project stays usable without it, and its terminal can
+  // still run git init; a failure is logged, never thrown at the start.
+  try {
+    const init = await link.request({
+      type: "project.exec",
+      projectId: project.id,
+      command: "test -d .git || git init -q -b main",
+      timeoutMs: CHECK_TIMEOUT_MS,
+    });
+    if (init.exitCode === 0) return;
+    logger?.warn(
+      { projectId: project.id, detail: init.stderr.slice(-DETAIL_LENGTH) },
+      "git init failed in an empty project",
+    );
+  } catch (error) {
+    logger?.warn(
+      { err: error, projectId: project.id },
+      "git init failed in an empty project",
+    );
+  }
+}
+
 /** The repository in /workspace, once: a public clone at the first start (D-139: private access comes with the Git helper). */
 export async function cloneIfNeeded(
   link: Link,
   project: Project,
+  logger?: Logger,
 ): Promise<void> {
   const source = project.source;
-  if (source.kind === "empty") return;
+  if (source.kind === "empty") return initIfNeeded(link, project, logger);
   if (source.credential !== undefined) {
     throw new AppError("PROJECT_PRIVATE_CLONE", "projects:errors.privateClone");
   }

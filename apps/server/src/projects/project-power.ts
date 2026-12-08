@@ -130,7 +130,7 @@ export async function startProject(
     setState(db, row.id, result.state === "running" ? "running" : "error");
     if (result.state === "running") {
       touchProject(db, row.id);
-      await cloneIfNeeded(link, toProject(row));
+      await cloneIfNeeded(link, toProject(row), starter?.logger);
     }
   } catch (error) {
     setState(db, row.id, "error");

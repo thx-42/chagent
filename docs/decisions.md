@@ -2086,3 +2086,11 @@ projet archivé, agent ou groupe du même workspace) ; le PUT ouvre le salon si 
 (l'agent, ou le chef du groupe) n'a aucun droit sur le projet, il reçoit « modifier » : un chef
 doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient chef du projet créé
 à l'acceptation. Réglage dans la section Agents des réglages du projet, enregistré tout de suite.
+
+
+
+## D-169 · Un projet vide est un dépôt Git dès son premier allumage (2026-12-08, tranche 14)
+
+- Au démarrage d'un projet sans source, `cloneIfNeeded` lance `test -d .git || git init -q -b main` dans `/workspace`. Sans ça, la vue Git, la branche de la barre et les outils `git_*` des agents échouaient sur « not a git repository » tant que personne n'avait initialisé le dépôt à la main.
+- Une seule commande, idempotente : un dépôt déjà là (créé par l'agent ou à la main) est laissé tel quel.
+- Un échec est journalisé sans bloquer l'allumage : le projet reste utilisable et son terminal peut encore lancer `git init`.

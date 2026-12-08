@@ -84,6 +84,8 @@ test("refuses a branch name Git would read as an option or a range", async () =>
 });
 
 test("says the folder is not a repository", async () => {
+  // A started project is one (D-169): its .git was removed by hand here.
+  await repo.sh("rm -rf .git");
   for (const path of ["status", "log", "branches"]) {
     const response = await repo.server.browser.get(`${repo.git}/${path}`);
     expect(response.status).toBe(409);

@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   createAgentResponseSchema,
@@ -134,6 +134,8 @@ test("a turn in the conversation is told the branch, the README and the command"
 
 test("without a README or a repository, the turn still answers", async () => {
   const { open, members, use } = await withProject();
+  // A started project is one (D-169): its .git was removed by hand here.
+  await rm(join(setup.dir, ".git"), { recursive: true, force: true });
   const script = use([{ text: "Vu." }]);
   const threadId = await open();
   await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
