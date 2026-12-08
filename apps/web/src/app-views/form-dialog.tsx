@@ -12,6 +12,7 @@ export function FormDialog({
   danger = false,
   canSubmit = true,
   wide = false,
+  large = false,
   extra,
   cancelLabel,
   state,
@@ -25,6 +26,8 @@ export function FormDialog({
   canSubmit?: boolean;
   /** For forms with more than a name or two. */
   wide?: boolean;
+  /** For forms in tabs, with a column of them on the left. */
+  large?: boolean;
   /** Another action of the form, at the left of its buttons. */
   extra?: ReactNode;
   /** The quiet button that closes the dialog; « Annuler » by default. */
@@ -49,7 +52,11 @@ export function FormDialog({
       aria-labelledby={titleId}
       className={cn(
         "pop m-auto rounded-xl p-6 text-ink backdrop:bg-bg/70",
-        wide ? "w-[min(92vw,640px)]" : "w-[min(90vw,360px)]",
+        large
+          ? "w-[min(94vw,820px)]"
+          : wide
+            ? "w-[min(92vw,640px)]"
+            : "w-[min(90vw,360px)]",
       )}
     >
       <form

@@ -124,6 +124,8 @@ async function setsTheProject(world: World): Promise<void> {
   await dialog
     .getByRole("textbox", { name: "Commande de lancement" })
     .fill("npm run dev -- --port 4000");
+  // The rights are in their own tab; the typed command stays in the draft.
+  await dialog.getByRole("tab", { name: "Agents" }).click();
   const pixel = dialog.getByRole("group", { name: "Pixel" });
   await button(pixel, "Modification").click();
   await pixel
