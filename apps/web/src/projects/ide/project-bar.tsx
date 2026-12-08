@@ -37,17 +37,51 @@ function PowerButton({
   );
 }
 
-/** The 44 px bar of the project: back, name, branch, machine, state, power. */
+/** What « Lancer » needs: the command (undefined while it loads) and the « dev » terminal. */
+export type RunControl = {
+  command: string | null | undefined;
+  active: boolean;
+  onRun: (command: string) => void;
+  onStop: () => void;
+  /** No command: the settings open on the field. */
+  onMissing: () => void;
+};
+
+function RunButton({ project, run }: { project: Project; run: RunControl }) {
+  const { t } = useTranslation("projects");
+  if (project.state === "archived") return null;
+  const ready = project.state === "running" && run.command !== undefined;
+  const onClick = () => {
+    if (run.active) run.onStop();
+    else if (run.command) run.onRun(run.command);
+    else run.onMissing();
+  };
+  return (
+    <Button
+      size="sm"
+      className="gap-1.5 pr-3 pl-2.5"
+      disabled={!ready}
+      onClick={onClick}
+    >
+      <Icon d={run.active ? paths.stop : paths.play} size={13} />
+      {run.active ? t("run.stop") : t("run.start")}
+    </Button>
+  );
+}
+
+/** The 44 px bar of the project: back, name, branch, machine, state, run, power. */
 export function ProjectBar({
   project,
   machine,
   workspaceId,
   color,
+  run,
 }: {
   project: Project;
   machine: string;
   workspaceId: string;
   color: string | undefined;
+  run: RunControl;
 }) {
   const { t } = useTranslation("projects");
   return (
@@ -81,6 +115,7 @@ export function ProjectBar({
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2">{t(`state.${project.state}`)}</span>
       </span>
+      <RunButton project={project} run={run} />
       <PowerButton project={project} workspaceId={workspaceId} />
     </header>
   );

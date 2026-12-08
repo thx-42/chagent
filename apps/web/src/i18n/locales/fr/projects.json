@@ -86,7 +86,9 @@
     "git": "Git",
     "access": "Accès",
     "removeKey": "Retirer la clé",
-    "keyUse": "Accordée par un clic à chaque envoi."
+    "keyUse": "Accordée par un clic à chaque envoi.",
+    "runCommand": "Commande de lancement",
+    "runCommandExample": "npm run dev"
   },
   "open": "Ouvrir",
   "ide": {
@@ -115,7 +117,8 @@
       "close": "Fermer le terminal {{n}}",
       "collapse": "Replier",
       "expand": "Déplier",
-      "reconnect": "Session terminée : rouvrir"
+      "reconnect": "Session terminée : rouvrir",
+      "dev": "dev"
     },
     "search": {
       "placeholder": "Rechercher",
@@ -198,6 +201,10 @@
         "noKey": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
         "settings": "Réglages du projet"
       }
+    },
+    "ports": {
+      "none": "Aucun port en écoute.",
+      "listening": "en écoute"
     }
   },
   "archive": {
@@ -209,5 +216,9 @@
     "title": "Supprimer {{name}}",
     "confirm": "Tape le nom du projet pour confirmer",
     "submit": "Supprimer"
+  },
+  "run": {
+    "start": "Lancer",
+    "stop": "Arrêter"
   }
 }

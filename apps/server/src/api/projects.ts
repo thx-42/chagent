@@ -26,6 +26,7 @@ import {
 import { projectFileRoutes } from "./project-files-routes.ts";
 import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
+import { projectRunRoutes } from "./project-run-routes.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -171,5 +172,6 @@ export function projectRoutes(
     .route("/", lifeRoutes(db, links, projectIdOf))
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
+    .route("/", projectRunRoutes(db, links, projectIdOf))
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf));
 }

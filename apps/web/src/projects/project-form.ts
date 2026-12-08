@@ -99,6 +99,8 @@ export type SettingsDraft = {
   variables: Record<string, string>;
   /** The Git key, a `{{vault:name}}` reference; "" when there is none. */
   credential: string;
+  /** The command « Lancer » runs; "" to detect it. */
+  runCommand: string;
 };
 
 /** The settings form of a project, as it is now. */
@@ -110,6 +112,7 @@ export function settingsDraftOf(project: Project): SettingsDraft {
     localNetwork: project.localNetwork,
     variables: { ...project.variables },
     credential: project.source.credential ?? "",
+    runCommand: project.runCommand ?? "",
   };
 }
 
@@ -147,6 +150,10 @@ export function updateBody(
   const credential = draft.credential.trim();
   if (credential !== (project.source.credential ?? "")) {
     patch.credential = credential === "" ? null : credential;
+  }
+  const runCommand = draft.runCommand.trim();
+  if (runCommand !== (project.runCommand ?? "")) {
+    patch.runCommand = runCommand === "" ? null : runCommand;
   }
   const parsed = updateProjectSchema.safeParse(patch);
   return parsed.success ? parsed.data : undefined;

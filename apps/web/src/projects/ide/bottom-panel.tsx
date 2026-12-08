@@ -1,102 +1,110 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Icon, paths } from "./icons.tsx";
+import { PortsView } from "./ports-view.tsx";
+import { useProjectPorts } from "./run-queries.ts";
 import { terminalTheme } from "./terminal-theme.ts";
 import { TerminalView } from "./terminal-view.tsx";
+import type { PanelTab, TerminalEntry, Terminals } from "./use-terminals.ts";
 
 type Ids = { workspaceId: string; projectId: string };
 
-/** The open terminals, the one shown and whether the panel is unfolded. */
-function useTerminals() {
-  const [open, setOpen] = useState(false);
-  const [terminals, setTerminals] = useState<number[]>([]);
-  const [current, setCurrent] = useState(0);
-  const [counter, setCounter] = useState(0);
-  const add = () => {
-    const id = counter + 1;
-    setCounter(id);
-    setTerminals((old) => [...old, id]);
-    setCurrent(id);
-    setOpen(true);
-  };
-  const close = (id: number) => {
-    const rest = terminals.filter((entry) => entry !== id);
-    setTerminals(rest);
-    if (current === id) setCurrent(rest[rest.length - 1] ?? 0);
-    if (rest.length === 0) setOpen(false);
-  };
-  const toggle = () => {
-    if (open) setOpen(false);
-    else if (terminals.length === 0) add();
-    else setOpen(true);
-  };
-  return { open, terminals, current, setCurrent, add, close, toggle };
+const activeTab = "font-medium text-ink shadow-[inset_0_-2px_0_var(--accent)]";
+
+function HeaderTab({
+  current,
+  onClick,
+  children,
+}: {
+  current: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "flex h-[34px] items-center gap-1.5",
+        current ? activeTab : "t3",
+      )}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
 }
 
 function PanelHeader({
-  open,
-  onToggle,
-  onAdd,
+  state,
+  hasPorts,
 }: {
-  open: boolean;
-  onToggle: () => void;
-  onAdd: () => void;
+  state: Terminals;
+  hasPorts: boolean;
 }) {
   const { t } = useTranslation("projects");
+  const shown = (tab: PanelTab) => state.open && state.tab === tab;
   return (
     <div className="flex h-[34px] flex-none items-center gap-5 border-b border-line px-3.5 text-[13px]">
-      <button
-        type="button"
-        className="flex h-[34px] items-center font-medium text-ink shadow-[inset_0_-2px_0_var(--accent)]"
-        onClick={onToggle}
+      <HeaderTab
+        current={shown("terminal")}
+        onClick={() => state.toggle("terminal")}
       >
         {t("ide.terminal.title")}
+      </HeaderTab>
+      <button
+        type="button"
+        disabled
+        title={t("ide.soon")}
+        className="t3 flex items-center"
+      >
+        {t("ide.terminal.problems")}
       </button>
-      {(["problems", "ports"] as const).map((name) => (
-        <button
-          key={name}
-          type="button"
-          disabled
-          title={t("ide.soon")}
-          className="t3 flex items-center"
-        >
-          {t(`ide.terminal.${name}`)}
-        </button>
-      ))}
+      <HeaderTab current={shown("ports")} onClick={() => state.toggle("ports")}>
+        {t("ide.terminal.ports")}
+        {hasPorts ? <span className="dot size-1.5" /> : null}
+      </HeaderTab>
       <span className="flex-1" />
       <button
         type="button"
         className="icon-btn size-6"
         aria-label={t("ide.terminal.new")}
-        onClick={onAdd}
+        onClick={state.add}
       >
-        <Icon d="M12 5v14M5 12h14" />
+        <Icon d={paths.plus} />
       </button>
       <button
         type="button"
         className="icon-btn size-6"
-        aria-label={t(open ? "ide.terminal.collapse" : "ide.terminal.expand")}
-        onClick={onToggle}
+        aria-label={t(
+          state.open ? "ide.terminal.collapse" : "ide.terminal.expand",
+        )}
+        onClick={() => state.toggle(state.tab)}
       >
-        <Icon d={open ? paths.down : "M7 14l5-5 5 5"} />
+        <Icon d={state.open ? paths.down : paths.up} />
       </button>
     </div>
   );
 }
 
 function TerminalTab({
-  id,
+  entry,
   current,
+  running,
   onSelect,
   onClose,
 }: {
-  id: number;
+  entry: TerminalEntry;
   current: boolean;
+  running: boolean;
   onSelect: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("projects");
+  const name =
+    entry.label === "dev"
+      ? t("ide.terminal.dev")
+      : t("ide.terminal.name", { n: entry.label });
   return (
     <span
       className={cn(
@@ -104,13 +112,16 @@ function TerminalTab({
         current ? "bg-hover text-ink" : "t3",
       )}
     >
+      {running ? <span className="dot size-1.5" /> : null}
       <button type="button" onClick={onSelect}>
-        {t("ide.terminal.name", { n: id })}
+        {name}
       </button>
       <button
         type="button"
         className="flex"
-        aria-label={t("ide.terminal.close", { n: id })}
+        aria-label={t("ide.terminal.close", {
+          n: entry.label === "dev" ? name : entry.label,
+        })}
         onClick={onClose}
       >
         <Icon d={paths.close} size={12} />
@@ -119,9 +130,51 @@ function TerminalTab({
   );
 }
 
-/** The 220 px panel under the editor (D-140): terminals now, problems and ports later. */
-export function BottomPanel({ workspaceId, projectId }: Ids) {
-  const state = useTerminals();
+/** The terminals; they stay mounted (and connected) while the ports are shown. */
+function TerminalsView({
+  ids,
+  state,
+  visible,
+}: {
+  ids: Ids;
+  state: Terminals;
+  visible: boolean;
+}) {
+  return (
+    <div className={cn("flex min-h-0 flex-1 flex-col", !visible && "hidden")}>
+      <div className="flex h-8 flex-none items-center gap-1 px-2.5">
+        {state.terminals.map((entry) => (
+          <TerminalTab
+            key={entry.id}
+            entry={entry}
+            current={entry.id === state.current}
+            running={entry.label === "dev"}
+            onSelect={() => state.setCurrent(entry.id)}
+            onClose={() => state.close(entry.id)}
+          />
+        ))}
+      </div>
+      {state.terminals.map((entry) => (
+        <TerminalView
+          key={entry.id}
+          workspaceId={ids.workspaceId}
+          projectId={ids.projectId}
+          visible={entry.id === state.current}
+          onConnected={(sender) => state.connected(entry.id, sender)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The 220 px panel under the editor (D-140): terminals and ports. */
+export function BottomPanel({
+  workspaceId,
+  projectId,
+  terminals: state,
+}: Ids & { terminals: Terminals }) {
+  const portsShown = state.open && state.tab === "ports";
+  const ports = useProjectPorts(workspaceId, projectId, portsShown);
   return (
     <section
       className={cn(
@@ -130,33 +183,23 @@ export function BottomPanel({ workspaceId, projectId }: Ids) {
       )}
     >
       <PanelHeader
-        open={state.open}
-        onToggle={state.toggle}
-        onAdd={state.add}
+        state={state}
+        hasPorts={(ports.data?.ports.length ?? 0) > 0}
       />
       <div
         className={cn("flex min-h-0 flex-1 flex-col", !state.open && "hidden")}
-        style={{ background: terminalTheme.background }}
+        style={
+          state.tab === "terminal"
+            ? { background: terminalTheme.background }
+            : undefined
+        }
       >
-        <div className="flex h-8 flex-none items-center gap-1 px-2.5">
-          {state.terminals.map((id) => (
-            <TerminalTab
-              key={id}
-              id={id}
-              current={id === state.current}
-              onSelect={() => state.setCurrent(id)}
-              onClose={() => state.close(id)}
-            />
-          ))}
-        </div>
-        {state.terminals.map((id) => (
-          <TerminalView
-            key={id}
-            workspaceId={workspaceId}
-            projectId={projectId}
-            visible={id === state.current}
-          />
-        ))}
+        <TerminalsView
+          ids={{ workspaceId, projectId }}
+          state={state}
+          visible={state.tab === "terminal"}
+        />
+        {portsShown ? <PortsView ports={ports} /> : null}
       </div>
     </section>
   );

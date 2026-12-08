@@ -61,6 +61,9 @@ const environmentVariableName = z
   .max(256)
   .regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
 
+/** The command « Lancer » types in a terminal (14b). */
+const runCommand = z.string().min(1).max(500);
+
 const customResources = z.strictObject({
   cpus: z.int().min(1).max(32),
   memoryBytes: z
@@ -90,6 +93,8 @@ export const projectSchema = z.object({
   localNetwork: z.boolean(),
   /** Environment variables, as vault references: visible to the project's agents. */
   variables: z.record(environmentVariableName, vaultReference),
+  /** The command « Lancer » runs; null means detected from package.json. */
+  runCommand: runCommand.nullable(),
   state: projectStateSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -131,10 +136,28 @@ export const updateProjectSchema = z
       .optional(),
     localNetwork: z.boolean().optional(),
     variables: z.record(environmentVariableName, vaultReference).optional(),
+    /** null goes back to the detected command. */
+    runCommand: runCommand.nullable().optional(),
     /** The Git key of the project; null takes it away. */
     credential: vaultReference.nullable().optional(),
   })
   .refine((patch) => Object.keys(patch).length > 0, "nothing to change");
+
+/** The command « Lancer » runs: the project's own, or one detected in package.json. */
+export const projectRunCommandSchema = z.object({
+  command: runCommand.nullable(),
+  detected: z.boolean(),
+});
+
+/** A TCP port listening in the project's container. */
+export const projectPortSchema = z.object({
+  port: z.int().min(1).max(65535),
+  address: z.string(),
+});
+
+export const projectPortsSchema = z.object({
+  ports: z.array(projectPortSchema),
+});
 
 /** Deleting a project needs its name typed again (D-137). */
 export const deleteProjectSchema = z.strictObject({ confirm: z.string() });
@@ -146,3 +169,6 @@ export type Project = z.infer<typeof projectSchema>;
 export type CreateProject = z.infer<typeof createProjectSchema>;
 export type UpdateProject = z.infer<typeof updateProjectSchema>;
 export type DeleteProject = z.infer<typeof deleteProjectSchema>;
+export type ProjectRunCommand = z.infer<typeof projectRunCommandSchema>;
+export type ProjectPort = z.infer<typeof projectPortSchema>;
+export type ProjectPorts = z.infer<typeof projectPortsSchema>;

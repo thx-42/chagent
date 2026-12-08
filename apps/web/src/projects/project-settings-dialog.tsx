@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
+import { useRunCommand } from "./ide/run-queries.ts";
 import { Choice, Section } from "./new-project-dialog.tsx";
 import {
   idleChoices,
@@ -59,14 +60,80 @@ function NetworkSection({
   );
 }
 
+/** The command « Lancer » runs; the detected one shows while the field is empty. */
+function RunCommandField({
+  workspaceId,
+  project,
+  draft,
+  readOnly,
+  focus,
+  set,
+}: {
+  workspaceId: string;
+  project: Project;
+  draft: SettingsDraft;
+  readOnly: boolean;
+  focus: boolean;
+  set: (patch: Partial<SettingsDraft>) => void;
+}) {
+  const { t } = useTranslation("projects");
+  const run = useRunCommand(
+    workspaceId,
+    project.id,
+    project.state === "running",
+  );
+  const detected = run.data?.detected ? run.data.command : null;
+  return (
+    <input
+      aria-label={t("settings.runCommand")}
+      placeholder={detected ?? t("settings.runCommandExample")}
+      value={draft.runCommand}
+      maxLength={500}
+      autoComplete="off"
+      spellCheck={false}
+      // biome-ignore lint/a11y/noAutofocus: « Lancer » without a command opens the settings on this field.
+      autoFocus={focus}
+      disabled={readOnly}
+      onChange={(event) => set({ runCommand: event.target.value })}
+      className={cn(fieldClass, "mono")}
+    />
+  );
+}
+
+function NameField({
+  draft,
+  readOnly,
+  set,
+}: {
+  draft: SettingsDraft;
+  readOnly: boolean;
+  set: (patch: Partial<SettingsDraft>) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <input
+      aria-label={t("form.name")}
+      value={draft.name}
+      maxLength={60}
+      autoComplete="off"
+      disabled={readOnly}
+      onChange={(event) => set({ name: event.target.value })}
+      className={fieldClass}
+    />
+  );
+}
+
 /** The settings of a project: opened read-only when it is archived. */
 export function ProjectSettingsDialog({
   workspaceId,
   project,
+  focusRunCommand = false,
   onClose,
 }: {
   workspaceId: string;
   project: Project;
+  /** Opened by « Lancer » without a command: the cursor goes to that field. */
+  focusRunCommand?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation("projects");
@@ -90,14 +157,16 @@ export function ProjectSettingsDialog({
       }}
     >
       <Section title={t("settings.general")}>
-        <input
-          aria-label={t("form.name")}
-          value={draft.name}
-          maxLength={60}
-          autoComplete="off"
-          disabled={readOnly}
-          onChange={(event) => set({ name: event.target.value })}
-          className={fieldClass}
+        <NameField draft={draft} readOnly={readOnly} set={set} />
+      </Section>
+      <Section title={t("settings.runCommand")}>
+        <RunCommandField
+          workspaceId={workspaceId}
+          project={project}
+          draft={draft}
+          readOnly={readOnly}
+          focus={focusRunCommand}
+          set={set}
         />
       </Section>
       <Section title={t("settings.resources")}>

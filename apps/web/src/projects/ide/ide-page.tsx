@@ -21,6 +21,8 @@ import { languageOf } from "./language.ts";
 import { ProjectBar } from "./project-bar.tsx";
 import { SearchPanel } from "./search-panel.tsx";
 import { StatusBar } from "./status-bar.tsx";
+import { useRun } from "./use-run.ts";
+import type { Terminals } from "./use-terminals.ts";
 
 function Stopped({ workspaceId, projectId }: Ids) {
   const { t } = useTranslation("projects");
@@ -127,6 +129,7 @@ function SidePanel({
 }
 
 type WorkbenchProps = Ids & {
+  terminals: Terminals;
   title: string;
   view: IdeView;
   active: string | null;
@@ -138,6 +141,7 @@ type WorkbenchProps = Ids & {
 function Workbench({
   workspaceId,
   projectId,
+  terminals,
   title,
   view,
   active,
@@ -205,7 +209,11 @@ function Workbench({
             />
           </div>
         ))}
-        <BottomPanel workspaceId={workspaceId} projectId={projectId} />
+        <BottomPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          terminals={terminals}
+        />
       </main>
     </>
   );
@@ -218,14 +226,15 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const me = useMe();
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState<IdeView>("files");
-  const [settings, setSettings] = useState(false);
+  const [settings, setSettings] = useState<"open" | "run" | null>(null);
   const { t } = useTranslation("projects");
   const project = projects.data?.projects.find(
     (entry) => entry.id === projectId,
   );
-  const gitChanges = useGitChanges(
-    { workspaceId, projectId },
-    project?.state === "running",
+  const running = project?.state === "running";
+  const gitChanges = useGitChanges({ workspaceId, projectId }, running);
+  const run = useRun({ workspaceId, projectId }, running, () =>
+    setSettings("run"),
   );
   if (project === undefined) {
     return projects.isError ? (
@@ -243,23 +252,25 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         machine={machine}
         workspaceId={workspaceId}
         color={color}
+        run={run.control}
       />
       <div className="flex min-h-0 flex-1">
         <ActivityBar
           view={view}
           gitChanges={gitChanges}
           onView={setView}
-          onSettings={() => setSettings(true)}
+          onSettings={() => setSettings("open")}
         />
         {project.state === "running" ? (
           <Workbench
             workspaceId={workspaceId}
             projectId={projectId}
+            terminals={run.terminals}
             title={project.name}
             view={view}
             active={active}
             onActive={setActive}
-            onSettings={() => setSettings(true)}
+            onSettings={() => setSettings("open")}
           />
         ) : (
           <Stopped workspaceId={workspaceId} projectId={projectId} />
@@ -274,7 +285,8 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         <ProjectSettingsDialog
           workspaceId={workspaceId}
           project={project}
-          onClose={() => setSettings(false)}
+          focusRunCommand={settings === "run"}
+          onClose={() => setSettings(null)}
         />
       ) : null}
     </div>

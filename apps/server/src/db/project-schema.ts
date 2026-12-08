@@ -41,6 +41,8 @@ export const project = sqliteTable(
     variables: text("variables", { mode: "json" })
       .$type<Record<string, string>>()
       .notNull(),
+    /** The command « Lancer » runs; null means detected from package.json. */
+    runCommand: text("run_command"),
     state: text("state", {
       enum: ["stopped", "starting", "running", "stopping", "archived", "error"],
     })

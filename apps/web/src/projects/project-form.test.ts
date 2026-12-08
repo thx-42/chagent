@@ -127,6 +127,18 @@ test("the Git key is set, kept or taken away by null", () => {
   ).toBeUndefined();
 });
 
+test("the run command is set, or emptied back to the detected one", () => {
+  const same = settingsDraftOf(existing);
+  const own = { ...existing, runCommand: "pnpm dev" } as Project;
+  expect(updateBody(existing, { ...same, runCommand: " pnpm dev " })).toEqual({
+    runCommand: "pnpm dev",
+  });
+  expect(updateBody(own, settingsDraftOf(own))).toBeUndefined();
+  expect(updateBody(own, { ...same, runCommand: "  " })).toEqual({
+    runCommand: null,
+  });
+});
+
 test("an invalid change gives no body", () => {
   const same = settingsDraftOf(existing);
   expect(updateBody(existing, { ...same, name: "Bad Name" })).toBeUndefined();

@@ -29,6 +29,7 @@ function projectWith(source: Project["source"]): Project {
     lastActiveAt: null,
     localNetwork: false,
     variables: {},
+    runCommand: null,
     state: "starting",
     createdAt: new Date(0).toISOString(),
     updatedAt: new Date(0).toISOString(),
