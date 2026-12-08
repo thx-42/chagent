@@ -19,8 +19,6 @@ import {
   createBoatMachine,
 } from "../machines/vm/boat-machine.ts";
 
-import { setCodeEnabled } from "./code-feature.ts";
-
 type ProjectRow = typeof project.$inferSelect;
 
 export function toProject(row: ProjectRow): Project {
@@ -135,8 +133,6 @@ export function createProject(
   }
   const now = new Date();
   const id = newId();
-  // Using a project is wanting the code mode (D-184).
-  setCodeEnabled(db, workspaceId, true);
   db.insert(project)
     .values({
       id,

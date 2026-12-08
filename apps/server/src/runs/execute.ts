@@ -24,11 +24,7 @@ import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers } from "./peers.ts";
-import {
-  codeToolsOn,
-  type ProjectAgents,
-  projectsOfRun,
-} from "./project-actions.ts";
+import { type ProjectAgents, projectsOfRun } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
@@ -264,7 +260,7 @@ export async function streamStep(
       mcp: prepared.mcp.offered,
       toolsOff: toolsOffIn(deps.db, job.threadId),
       projects: projectsOfRun(deps, job).length > 0,
-      spawner: codeToolsOn(deps, job),
+      spawner: deps.projects !== undefined,
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(

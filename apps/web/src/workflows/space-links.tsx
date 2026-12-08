@@ -1,6 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useCodeMode } from "../settings/features-queries.ts";
 import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 import { useHiddenSpaces } from "./hidden-spaces.ts";
 import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
@@ -32,15 +31,10 @@ export function SpaceLinks({
 }) {
   const { t } = useTranslation("rooms");
   const hidden = useHiddenSpaces();
-  // « Projets » is the code mode's: absent from a workspace that does not use it (D-184).
-  const code = useCodeMode(workspaceId);
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const offered = spaces.filter(
-    (space) =>
-      (only?.includes(space.key) ?? true) && (space.key !== "projects" || code),
-  );
+  const offered = spaces.filter((space) => only?.includes(space.key) ?? true);
   const heading = title ?? t("spaces.label");
   return (
     <section className="flex flex-col gap-1">

@@ -2400,3 +2400,19 @@ s'utiliser sans lui, sans rien de superflu à l'écran.
   avec les **mêmes réglages** (qui répond, mode, branche à soi si celle-ci en a une), titre
   « Nouvelle session », partie de la branche courante du projet. Hors session, `/new` garde son sens
   (nouveau fil).
+
+## D-185 · Le mode code n'a pas d'interrupteur : un sélecteur, qu'on ignore (2026-12-08, tranche 17)
+
+Retour de Teo sur D-184 : un réglage « Mode code » allumé ou éteint, c'est lourd. Il veut un
+**sélecteur « Conversation | Code » comme celui de Claude**, toujours là ; le mode Code occupe presque
+tout l'écran (tout sauf la barre des workspaces). **On ne peut pas désactiver le code : on l'ignore**
+si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
+
+- **Retiré** (D-184) : `workspace.code_enabled` (migration 0066), `GET/PUT …/features`, « Réglages ›
+  Fonctions », le masquage de « Projets » dans la barre d'espaces et du menu `#`, et le filtrage de
+  l'outil `propose_project`, qui revient à « un spawner est branché ».
+- **Gardé** (D-184) : `/new` dans une session (`POST …/sessions/:id/next`, mêmes réglages) et le
+  retour à la conversation ordinaire (« Ouvrir comme conversation » : une session est un fil du salon).
+- **Pourquoi pas de gêne** : le sélecteur est un contrôle seul, sans page ni réglage ; un workspace qui
+  n'y touche garde exactement l'écran d'avant. Le mode Code, lui, remplace la zone principale sans
+  retirer la barre des workspaces.
