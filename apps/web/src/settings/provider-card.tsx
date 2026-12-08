@@ -39,13 +39,22 @@ function Pill({ ok, children }: { ok: boolean; children: ReactNode }) {
   );
 }
 
+type CardProps = {
+  workspaceId: string;
+  provider: Provider;
+  /** The month's tokens and cap, under the header. */
+  usage?: ReactNode;
+};
+
 function Frame({
   provider,
   pill,
+  usage,
   children,
 }: {
   provider: Provider;
   pill: ReactNode;
+  usage: ReactNode;
   children: ReactNode;
 }) {
   const { brand, label } = providerBrand(provider.preset);
@@ -66,6 +75,7 @@ function Frame({
         </h3>
         {pill}
       </header>
+      {usage}
       {children}
     </article>
   );
@@ -82,13 +92,7 @@ function useRemove(workspaceId: string, provider: Provider) {
   };
 }
 
-function ApiKeyCard({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string;
-  provider: Provider;
-}) {
+function ApiKeyCard({ workspaceId, provider, usage }: CardProps) {
   const { t } = useTranslation("settings");
   const [message, setMessage] = useState<string>();
   const remove = useRemove(workspaceId, provider);
@@ -111,6 +115,7 @@ function ApiKeyCard({
   return (
     <Frame
       provider={provider}
+      usage={usage}
       pill={<Pill ok>{t("providerCard.connected")}</Pill>}
     >
       <p className="text-sm">
@@ -143,13 +148,7 @@ function ApiKeyCard({
   );
 }
 
-function SubscriptionCard({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string;
-  provider: Provider;
-}) {
+function SubscriptionCard({ workspaceId, provider, usage }: CardProps) {
   const { t } = useTranslation("settings");
   const status = useSubscriptionStatus(provider.id);
   const restart = useRestartChatgptLogin(workspaceId, provider.id);
@@ -170,7 +169,7 @@ function SubscriptionCard({
   const failure = status.error ?? restart.error ?? logout.error;
   const cli = chatgpt ? cliName.chatgpt : cliName.claude;
   return (
-    <Frame provider={provider} pill={pill}>
+    <Frame provider={provider} pill={pill} usage={usage}>
       <p className="t3 text-sm">
         {data?.state === "connected" && data.email
           ? t("providerCard.viaCliEmail", { cli, email: data.email })
@@ -234,16 +233,10 @@ function SubscriptionCard({
 }
 
 /** One provider, as a card of the mockup's "Providers" page. */
-export function ProviderCard({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string;
-  provider: Provider;
-}) {
-  return providerBrand(provider.preset).subscription ? (
-    <SubscriptionCard workspaceId={workspaceId} provider={provider} />
+export function ProviderCard(props: CardProps) {
+  return providerBrand(props.provider.preset).subscription ? (
+    <SubscriptionCard {...props} />
   ) : (
-    <ApiKeyCard workspaceId={workspaceId} provider={provider} />
+    <ApiKeyCard {...props} />
   );
 }

@@ -314,6 +314,16 @@
       "size": "Taille",
       "state": "État",
       "resources": "Ressources"
+    },
+    "limits": {
+      "title": "Limites",
+      "edit": "Modifier",
+      "none": "Aucune",
+      "cpusField": "Processeurs (cœurs)",
+      "memoryField": "Mémoire (Go)",
+      "invalid": "Saisis un nombre positif, ou laisse vide pour ne pas limiter.",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
     }
   },
   "machines": {
@@ -383,5 +393,20 @@
     "memory": "Mémoire",
     "disk": "Disque",
     "usedOf": "{{used}} / {{total}}"
+  },
+  "providerUsage": {
+    "month": "Ce mois",
+    "cap": "{{value}} jetons / mois",
+    "noCap": "Sans plafond",
+    "used": "{{tokens}} jetons",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Plafond",
+    "capField": "Plafond (jetons par mois)",
+    "inputPrice": "Entrée ($ par million de jetons)",
+    "outputPrice": "Sortie ($ par million de jetons)",
+    "none": "Aucun",
+    "invalid": "Saisis un nombre positif (un nombre entier de jetons), ou laisse vide.",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
   }
 }

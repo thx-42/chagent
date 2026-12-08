@@ -66,7 +66,8 @@
     "boardColumnNotEmpty": "This column still has cards: pick another column to move them to, or move them first.",
     "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
     "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
-    "boardOtherBoard": "A card does not move between boards: pick a column of the same board."
+    "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
+    "limitsOwnersOnly": "Only the workspace's owners can change its limits."
   },
   "board": {
     "defaultName": "General",

@@ -1,11 +1,32 @@
+import type { Provider, ProviderUsageList } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { providerBrand } from "../models/provider-brand.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
+import { useProviderUsage } from "./limits-queries.ts";
 import { ProviderCard } from "./provider-card.tsx";
+import { ProviderUsageLine } from "./provider-usage.tsx";
 import { Section } from "./section.tsx";
+
+function usageOf(
+  workspaceId: string,
+  provider: Provider,
+  list: ProviderUsageList | undefined,
+) {
+  const usage = list?.providers.find((e) => e.providerId === provider.id);
+  if (list === undefined || usage === undefined) return null;
+  return (
+    <ProviderUsageLine
+      workspaceId={workspaceId}
+      usage={usage}
+      subscription={providerBrand(provider.preset).subscription}
+      canEdit={list.canEdit}
+    />
+  );
+}
 
 function WorkspaceProviders({
   workspaceId,
@@ -18,6 +39,7 @@ function WorkspaceProviders({
 }) {
   const { t } = useTranslation("settings");
   const providers = useProviders(workspaceId);
+  const usage = useProviderUsage(workspaceId).data;
   const [adding, setAdding] = useState(false);
   const list = providers.data ?? [];
   return (
@@ -54,6 +76,7 @@ function WorkspaceProviders({
             key={provider.id}
             workspaceId={workspaceId}
             provider={provider}
+            usage={usageOf(workspaceId, provider, usage)}
           />
         ))}
       </div>

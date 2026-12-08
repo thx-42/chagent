@@ -55,7 +55,8 @@
     "resetNotAncestor": "{{target}} is not a commit of the current branch: pick an ancestor of HEAD, for example HEAD~1.",
     "resetPushed": "Some commits to undo are already pushed: a reset would rewrite shared history. Make a new commit that fixes them instead.",
     "pushNoHuman": "No human asked for this work: a push must come from a human's request. Ask them to push from the Git panel.",
-    "projectRightLost": "You may no longer edit the project {{name}}: ask a human to give the right back."
+    "projectRightLost": "You may no longer edit the project {{name}}: ask a human to give the right back.",
+    "tokenCap": "The provider \"{{name}}\" has reached its cap of {{cap}} tokens this month: no new turn starts before next month. Raise the cap in Settings › Providers to go on."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

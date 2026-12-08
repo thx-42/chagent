@@ -6,8 +6,11 @@ import { useMe } from "../onboarding/queries.ts";
 import { SizeLine } from "../projects/project-card.tsx";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "./errors.ts";
+import { useWorkspaceLimits } from "./limits-queries.ts";
+import { ResourceLimits } from "./resources-limits.tsx";
 import {
   gigabytes,
+  limitedTotals,
   percent,
   type ResourceTotals,
   workspaceResources,
@@ -48,7 +51,7 @@ function Tile({
   );
 }
 
-/** What the workspace's projects that are on take, against all its projects. */
+/** What the workspace's projects that are on take, against its limits or else all its projects. */
 function Tiles({ on, all }: { on: ResourceTotals; all: ResourceTotals }) {
   const { t } = useTranslation("settings");
   const locale = currentLocale();
@@ -151,6 +154,7 @@ export function ResourcesPage() {
   const { t } = useTranslation("settings");
   const workspace = useMe().data?.workspaces[0];
   const projects = useProjects(workspace?.id ?? "");
+  const limits = useWorkspaceLimits(workspace?.id ?? "");
   if (workspace === undefined) return null;
   if (projects.isError) {
     return (
@@ -160,11 +164,14 @@ export function ResourcesPage() {
     );
   }
   const list = projects.data?.projects ?? [];
-  const { on, all } = workspaceResources(list);
+  const { on, all } = limitedTotals(workspaceResources(list), limits.data);
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.resources")}</h2>
       <Tiles on={on} all={all} />
+      {limits.data === undefined ? null : (
+        <ResourceLimits workspaceId={workspace.id} view={limits.data} />
+      )}
       <Section title={t("resources.projects")}>
         {list.length === 0 && !projects.isPending ? (
           <p className="t3 text-sm">{t("resources.empty")}</p>

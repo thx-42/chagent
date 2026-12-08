@@ -34,6 +34,11 @@ export function forgetBrowser(db: Database, projectId: string): void {
   browsersOf(db).delete(projectId);
 }
 
+/** The projects whose browser runs, on every machine. */
+export function projectsWithBrowser(db: Database): Set<string> {
+  return new Set(browsersOf(db).keys());
+}
+
 /** The memory the running browsers take on a machine. */
 export function browserMemoryOn(db: Database, machineId: string): number {
   let count = 0;

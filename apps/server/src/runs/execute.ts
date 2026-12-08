@@ -17,6 +17,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
+import { requireTurnAllowed } from "../providers/token-cap.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
@@ -72,10 +73,7 @@ export function agentFileOf(db: Database, agentMemberId: string): string {
   return row.filePath;
 }
 
-/**
- * Reads the agent file at each run, so edits apply to the next answer, and
- * records which provider and model the run uses.
- */
+/** Reads the agent file at each run (edits apply to the next answer); records its provider and model. */
 export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
   const file = await readSeatFile(db, job.agentMemberId);
@@ -95,6 +93,7 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
       params: { name: providerName },
     });
   }
+  requireTurnAllowed(db, job.runId, source);
   db.update(run)
     .set({ providerId: source.id, model: modelId })
     .where(eq(run.id, job.runId))

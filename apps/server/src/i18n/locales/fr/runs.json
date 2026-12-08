@@ -55,7 +55,8 @@
     "resetNotAncestor": "{{target}} n’est pas un commit de la branche courante : choisis un ancêtre de HEAD, par exemple HEAD~1.",
     "resetPushed": "Des commits à défaire sont déjà poussés : un reset réécrirait l’historique partagé. Fais plutôt un nouveau commit qui corrige.",
     "pushNoHuman": "Aucun humain n’a demandé ce travail : un push doit venir de la demande d’un humain. Demande-lui de pousser depuis le panneau Git.",
-    "projectRightLost": "Tu n’as plus le droit de modifier le projet {{name}} : demande à un humain de te le rendre."
+    "projectRightLost": "Tu n’as plus le droit de modifier le projet {{name}} : demande à un humain de te le rendre.",
+    "tokenCap": "Le fournisseur « {{name}} » a atteint son plafond de {{cap}} jetons ce mois-ci : aucun nouveau tour ne démarre avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs pour continuer."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",

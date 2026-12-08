@@ -8,6 +8,7 @@ import { browserMemoryOn, forgetBrowser } from "./browser-memory.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
 import { toProject } from "./project-store.ts";
+import { requireWorkspaceRoom } from "./workspace-limits.ts";
 
 type ProjectRow = typeof project.$inferSelect;
 type Link = Pick<SpawnerLink, "request" | "connected">;
@@ -79,7 +80,7 @@ export function reservedOn(db: Database, machineId: string): number {
     );
 }
 
-/** Starts a project's environment; refused when the machine lacks the memory (D-138). */
+/** Starts a project's environment; refused when the machine or the workspace lacks room (D-138). */
 export async function startProject(
   db: Database,
   link: Link,
@@ -95,6 +96,7 @@ export async function startProject(
   if (!link.connected()) throw offline();
   const { free, gvisor } = roomOn(db, row.machineId);
   if (row.memoryBytes > free) throw noRoom(free, row.memoryBytes);
+  requireWorkspaceRoom(db, row.workspaceId, row);
   setState(db, row.id, "starting");
   try {
     const result = await link.request({

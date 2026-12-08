@@ -1984,3 +1984,10 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Le projet se présente aux outils d'ordinateur existants comme un ordinateur (adaptateur vers `project.exec` et `project.file.*`) : même code, mêmes bornes (bash 120 s, 600 s au plus).
 - Un bail par projet (une instance de `leases.ts`), rendu à la fin du tour ; le droit (`read` ou `edit`) passe par `authorize()` à la préparation et est revérifié juste avant l'exécution.
 - `git_reset` : `soft` ou `mixed`, vers un ancêtre, jamais sur un commit déjà présent sur une branche distante. `git_push` vaut le clic de l'humain qui a lancé le travail (D-154) ; sans humain à l'origine, refusé.
+
+## D-159 · Les limites d'un workspace, en pratique (2026-12-08, tranches 14a et 14d)
+
+- Table `workspace_limit` (mémoire et processeurs maximaux des projets allumés, vides = sans limite) ; refus `WORKSPACE_LIMIT` qui nomme les projets allumés et leur part, en plus du refus de la machine. Le navigateur d'un projet compte dans la part de son projet.
+- Plafond mensuel en jetons et prix au million (entrée, sortie) sur le fournisseur ; mois calendaire à l'heure du serveur. Contrôlé au démarrage d'un tour (`PROVIDER_TOKEN_CAP`), jamais au milieu. Pas de table de prix intégrée : les prix sont saisis.
+- Seuls les propriétaires du workspace changent ces limites ; tout membre les lit.
+- Les délégations à un sous-agent et les appels sans outil n'enregistrent pas encore leurs jetons : ils échappent au plafond (à rattraper).

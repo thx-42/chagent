@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project, WorkspaceLimitsView } from "@chagent/shared";
 
 const gibibyte = 1024 ** 3;
 
@@ -60,4 +60,24 @@ export function gigabytes(bytes: number, locale: string): string {
     maximumFractionDigits: 1,
     minimumFractionDigits: 0,
   }).format(bytes / gibibyte);
+}
+
+/**
+ * The tiles' figures: with limits, what is on (browsers included) against
+ * them; without, against what all the projects hold.
+ */
+export function limitedTotals(
+  totals: { on: ResourceTotals; all: ResourceTotals },
+  view: WorkspaceLimitsView | undefined,
+): { on: ResourceTotals; all: ResourceTotals } {
+  if (view === undefined) return totals;
+  const { limits, used } = view;
+  return {
+    on: { ...totals.on, cpus: used.cpus, memoryBytes: used.memoryBytes },
+    all: {
+      ...totals.all,
+      cpus: limits.cpus ?? totals.all.cpus,
+      memoryBytes: limits.memoryBytes ?? totals.all.memoryBytes,
+    },
+  };
 }

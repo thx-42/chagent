@@ -11,13 +11,21 @@ import {
   markBrowser,
 } from "./browser-memory.ts";
 import { noRoom, roomOn } from "./project-power.ts";
+import { requireWorkspaceRoom } from "./workspace-limits.ts";
 
 type Link = Pick<SpawnerLink, "request">;
 
 /** The machine of a running project; its browser needs it running. */
-function runningMachine(db: Database, projectId: string): string {
+function runningMachine(
+  db: Database,
+  projectId: string,
+): { machineId: string; workspaceId: string } {
   const row = db
-    .select({ state: project.state, machineId: project.machineId })
+    .select({
+      state: project.state,
+      machineId: project.machineId,
+      workspaceId: project.workspaceId,
+    })
     .from(project)
     .where(eq(project.id, projectId))
     .get();
@@ -25,7 +33,7 @@ function runningMachine(db: Database, projectId: string): string {
   if (row.state !== "running") {
     throw new AppError("PROJECT_NOT_RUNNING", "projects:errors.notRunning");
   }
-  return row.machineId;
+  return row;
 }
 
 /** Starts the project's browser (D-142); its 1 GB counts while it runs (D-138). */
@@ -34,10 +42,14 @@ export async function startBrowser(
   link: Link,
   projectId: string,
 ): Promise<void> {
-  const machineId = runningMachine(db, projectId);
+  const { machineId, workspaceId } = runningMachine(db, projectId);
   if (!browserRuns(db, projectId)) {
     const { free } = roomOn(db, machineId);
     if (BROWSER_MEMORY_BYTES > free) throw noRoom(free, BROWSER_MEMORY_BYTES);
+    requireWorkspaceRoom(db, workspaceId, {
+      memoryBytes: BROWSER_MEMORY_BYTES,
+      cpus: 0,
+    });
   }
   markBrowser(db, projectId, machineId);
   try {

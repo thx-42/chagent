@@ -40,6 +40,7 @@ import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { libraryRoutes } from "./library.ts";
+import { limitRoutes } from "./limits.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
@@ -152,6 +153,7 @@ export function apiRoutes(
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
+    .route("/", limitRoutes(db))
     .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
     .route("/", chatgptRoutes(db, deps.codex))
     .route("/", subscriptionRoutes(db, vault, dataDir, claude));

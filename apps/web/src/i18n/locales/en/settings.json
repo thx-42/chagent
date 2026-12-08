@@ -313,6 +313,16 @@
       "size": "Size",
       "state": "State",
       "resources": "Resources"
+    },
+    "limits": {
+      "title": "Limits",
+      "edit": "Edit",
+      "none": "None",
+      "cpusField": "Processors (cores)",
+      "memoryField": "Memory (GB)",
+      "invalid": "Enter a positive number, or leave empty for no limit.",
+      "save": "Save",
+      "cancel": "Cancel"
     }
   },
   "machines": {
@@ -382,5 +392,20 @@
     "memory": "Memory",
     "disk": "Disk",
     "usedOf": "{{used}} / {{total}}"
+  },
+  "providerUsage": {
+    "month": "This month",
+    "cap": "{{value}} tokens / month",
+    "noCap": "No cap",
+    "used": "{{tokens}} tokens",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Cap",
+    "capField": "Cap (tokens per month)",
+    "inputPrice": "Input ($ per million tokens)",
+    "outputPrice": "Output ($ per million tokens)",
+    "none": "None",
+    "invalid": "Enter a positive number (a whole number of tokens), or leave empty.",
+    "save": "Save",
+    "cancel": "Cancel"
   }
 }
