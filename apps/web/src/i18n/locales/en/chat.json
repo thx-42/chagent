@@ -270,5 +270,12 @@
     "later": "Waiting: it will read it when its task is done.",
     "sendNow": "Send now",
     "sendNowTitle": "It will read it at its next step"
+  },
+  "projectCard": {
+    "title": "Proposed project: {{name}}",
+    "create": "Create and start",
+    "creating": "Creating…",
+    "created": "Project created.",
+    "open": "Open the project"
   }
 }

@@ -50,7 +50,7 @@ export const projectStateSchema = z.enum([
   "error",
 ]);
 
-const projectName = z
+export const projectName = z
   .string()
   .min(1)
   .max(60)

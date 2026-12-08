@@ -8,6 +8,7 @@ import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
+import { projectProposalRefusal } from "../projects/project-proposal.ts";
 import { runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
@@ -66,6 +67,10 @@ function cardResult(
   if (kept !== undefined) return secondCard(locale);
   if (call.toolName === "propose_mcp_server") {
     const refusal = proposalRefusal(call.input, locale);
+    if (refusal) return refusal;
+  }
+  if (call.toolName === "propose_project") {
+    const refusal = projectProposalRefusal(call.input, locale);
     if (refusal) return refusal;
   }
   if (call.toolName !== "show_ui")

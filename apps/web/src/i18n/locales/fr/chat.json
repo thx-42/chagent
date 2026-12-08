@@ -272,5 +272,12 @@
     "later": "En attente : il le lira à la fin de sa tâche.",
     "sendNow": "Envoyer maintenant",
     "sendNowTitle": "Il le lira à sa prochaine étape"
+  },
+  "projectCard": {
+    "title": "Projet proposé : {{name}}",
+    "create": "Créer et allumer",
+    "creating": "Création…",
+    "created": "Projet créé.",
+    "open": "Ouvrir le projet"
   }
 }

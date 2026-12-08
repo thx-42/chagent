@@ -78,6 +78,15 @@ export function cardAsText(card: Card, locale: Locale): string {
       ),
     });
   }
+  if (card.kind === "project") {
+    return translate(locale, "runs:guide.card.project", {
+      name: card.name,
+      state: translate(
+        locale,
+        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,
     handle: card.handle,

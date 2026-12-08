@@ -43,6 +43,12 @@
       "connected_one": "prêt, {{count}} outil lu",
       "connected_many": "prêt, {{count}} outils lus",
       "connected_other": "prêt, {{count}} outils lus"
+    },
+    "project": {
+      "created": "Le projet « {{name}} » est créé et allumé ({{cpus}} CPU, {{memory}}). Tu y as le droit de modifier : travaille-y avec les outils project_*.",
+      "startFailed": "Le projet « {{name}} » est créé, mais il n’a pas pu s’allumer : {{error}} Tu y as le droit de modifier : aide-moi à l’allumer, puis travaille-y avec les outils project_*.",
+      "memoryMb": "{{size}} Mo",
+      "memoryGb": "{{size}} Go"
     }
   },
   "threads": {

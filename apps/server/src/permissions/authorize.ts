@@ -4,6 +4,7 @@ export type AgentAction =
   | "choices.ask"
   | "profile.propose"
   | "mcp.propose"
+  | "project.propose"
   | "ui.show"
   | "user.ask"
   | "skill.read"
@@ -85,6 +86,7 @@ const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
   "mcp.propose",
+  "project.propose",
   "ui.show",
   "user.ask",
   "skill.read",
@@ -220,7 +222,10 @@ export function authorize(request: PermissionRequest): Verdict {
     return request.humanAsked === true ? "allow" : "deny";
   }
   const { action, powers } = request;
-  if (action.startsWith("project.")) return projectVerdict(request);
+  // Proposing a project needs no right on one: it is harmless, below.
+  if (action.startsWith("project.") && action !== "project.propose") {
+    return projectVerdict(request);
+  }
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);

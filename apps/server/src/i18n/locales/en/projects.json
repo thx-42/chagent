@@ -26,6 +26,7 @@
     "limitMemoryAlone": "This workspace is limited to {{limit}} GB of memory for its running projects ({{free}} GB free) and {{needed}} are needed: choose a smaller size or raise the limit in Settings › Projects and resources.",
     "limitCpus": "This workspace is limited to {{limit}} processors for its running projects: {{free}} are left and {{needed}} are needed. Stop one of these projects (its share in processors): {{projects}}, or raise the limit in Settings › Projects and resources.",
     "limitCpusAlone": "This workspace is limited to {{limit}} processors for its running projects ({{free}} free) and {{needed}} are needed: choose a smaller size or raise the limit in Settings › Projects and resources.",
-    "vmHoursCap": "This workspace has reached its cap of {{limit}} provider machine hours this month ({{used}} h already counted): no project can start or wake a provider's machine until next month. Raise the cap in Settings › Providers."
+    "vmHoursCap": "This workspace has reached its cap of {{limit}} provider machine hours this month ({{used}} h already counted): no project can start or wake a provider's machine until next month. Raise the cap in Settings › Providers.",
+    "cardApplied": "This project was already created from this card. Open it from the project list."
   }
 }

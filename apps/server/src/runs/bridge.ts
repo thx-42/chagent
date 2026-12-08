@@ -2,6 +2,7 @@ import type { AgentHeader, Card } from "@chagent/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
+import { projectProposalRefusal } from "../projects/project-proposal.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
@@ -161,6 +162,10 @@ async function dispatch(
     }
     if (!card && call.toolName === "propose_mcp_server") {
       const refusal = proposalRefusal(call.input, locale);
+      if (refusal) return refusal;
+    }
+    if (!card && call.toolName === "propose_project") {
+      const refusal = projectProposalRefusal(call.input, locale);
       if (refusal) return refusal;
     }
     if (!card) return translate(locale, "runs:model.cardRefusedBridge");

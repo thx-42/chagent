@@ -3,83 +3,54 @@ import {
   deleteProjectSchema,
   updateProjectSchema,
 } from "@chagent/shared";
-import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
-import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
-import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineInstallDeps } from "../machines/install-on-machine.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import {
   type BoatDeps,
-  bringUpBoat,
   deleteBoatProject,
   stopBoat,
 } from "../machines/vm/boat-project.ts";
-import { requireVmHoursOn } from "../machines/vm/vm-hours.ts";
-import { wakeMachine } from "../machines/vm/vm-wake.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
-import { projectEnv } from "../projects/project-env.ts";
 import {
   archiveBoatProject,
   archiveProject,
   deleteProject,
   restoreProject,
 } from "../projects/project-life.ts";
-import { startProject, stopProject } from "../projects/project-power.ts";
+import { stopProject } from "../projects/project-power.ts";
 import {
   createProject,
   projectOf,
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { projectAgentRoutes } from "./project-agent-routes.ts";
 import { projectBrowserRoutes } from "./project-browser-routes.ts";
-import { projectFileRoutes } from "./project-files-routes.ts";
+import { projectCardRoutes } from "./project-card.ts";
+import { projectFileRoutes, projectLink } from "./project-files-routes.ts";
 import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
 import { projectRunRoutes } from "./project-run-routes.ts";
+import {
+  type PowerDeps,
+  powerDepsOf,
+  startForPerson,
+} from "./project-start.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 const base = "/workspaces/:workspaceId";
 
-type Link = Pick<SpawnerLink, "request" | "connected">;
 type Links = Pick<MachineLinks, "of">;
 type WorkspaceOf = (context: Context<SessionEnv>) => string;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
-
-/** The link of the project's machine; a machine without one is offline. */
-function projectLink(
-  db: Database,
-  links: Links | undefined,
-  projectId: string,
-): Link {
-  if (!links) {
-    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
-  }
-  const row = db
-    .select({ machineId: project.machineId })
-    .from(project)
-    .where(eq(project.id, projectId))
-    .get();
-  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  const link = links.of(row.machineId);
-  if (!link.connected()) {
-    throw new AppError("MACHINE_OFFLINE", "projects:errors.machineOffline");
-  }
-  return link;
-}
-
-function projectRowOf(db: Database, projectId: string) {
-  const row = db.select().from(project).where(eq(project.id, projectId)).get();
-  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  return row;
-}
 
 function workspaceResolver(db: Database): WorkspaceOf {
   return (context) => {
@@ -151,44 +122,19 @@ function lifeRoutes(
 
 /** Starting and stopping a project; on boat, its VM with it (D-149). */
 function powerRoutes(
-  deps: {
-    db: Database;
-    vault: ReturnType<typeof createVault>;
-    links?: Links | undefined;
-    logger?: Logger | undefined;
-    boat: BoatDeps | undefined;
-  },
+  deps: PowerDeps,
   workspaceOf: WorkspaceOf,
   projectIdOf: ProjectIdOf,
 ) {
-  const { db, vault, links, logger, boat } = deps;
+  const { db, links, boat } = deps;
   return new Hono<SessionEnv>()
     .post(`${base}/projects/:projectId/start`, async (context) => {
-      const workspaceId = workspaceOf(context);
-      const projectId = projectIdOf(context);
-      // The person who clicks opens the variables in their vault (D-155).
-      const who = { workspaceId, userId: context.var.userId };
-      const row = projectRowOf(db, projectId);
-      if (row.state === "stopped" || row.state === "error") {
-        // Provider hours are capped before any VM starts or wakes (D-138).
-        requireVmHoursOn(db, row.machineId, new Date());
-        if (boat) {
-          await bringUpBoat(boat, row, who.userId);
-          await wakeMachine(boat, row.machineId, who.userId);
-        }
-      }
-      return context.json({
-        project: await startProject(
-          db,
-          projectLink(db, links, projectId),
-          projectId,
-          {
-            env: (variables) =>
-              projectEnv({ db, crypto: vault }, who, variables),
-            logger,
-          },
-        ),
+      const project = await startForPerson(deps, {
+        workspaceId: workspaceOf(context),
+        userId: context.var.userId,
+        projectId: projectIdOf(context),
       });
+      return context.json({ project });
     })
     .post(`${base}/projects/:projectId/stop`, async (context) => {
       const projectId = projectIdOf(context);
@@ -213,15 +159,11 @@ export function projectRoutes(deps: {
   gitAccess?: GitAccess | undefined;
   projectAgents?: ProjectAgents | undefined;
   logger?: Logger | undefined;
+  /** Tells an agent that the project it proposed is ready. */
+  runs: RunService;
 }) {
-  const { db, vault, links, gitAccess, projectAgents, logger } = deps;
-  const boat: BoatDeps | undefined = links && {
-    db,
-    vault,
-    logger,
-    install: deps.machineInstall ?? {},
-    links,
-  };
+  const { db, links, gitAccess, projectAgents } = deps;
+  const power = powerDepsOf(deps);
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
   return new Hono<SessionEnv>()
@@ -252,12 +194,13 @@ export function projectRoutes(deps: {
         return context.json(updated);
       },
     )
-    .route("/", powerRoutes({ ...deps, boat }, workspaceOf, projectIdOf))
-    .route("/", lifeRoutes(db, links, projectIdOf, boat))
+    .route("/", powerRoutes(power, workspaceOf, projectIdOf))
+    .route("/", lifeRoutes(db, links, projectIdOf, power.boat))
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))
     .route("/", projectBrowserRoutes(db, links, projectIdOf))
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
-    .route("/", projectAgentRoutes(db, projectAgents, projectIdOf));
+    .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
+    .route("/", projectCardRoutes({ ...power, runs: deps.runs }));
 }

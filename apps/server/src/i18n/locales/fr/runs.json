@@ -244,7 +244,9 @@
     "project": {
       "mention": "Projet mentionné « {{name}} » (état : {{state}}). Pour y lire ou y changer quelque chose, passe par les outils project_* avec ce nom, si tu as un droit sur ce projet.",
       "mentionMissing": "Un projet mentionné a été supprimé depuis : dis-le s’il compte pour la demande."
-    }
+    },
+    "projectRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_project`.\n{{problem}}",
+    "projectCustomMissing": "Avec size custom, donne `custom` (cpus, memoryMb, diskGb)."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
@@ -380,7 +382,16 @@
     "boardGroups": "Noms des groupes à assigner : un groupe revient à son chef, qui répartit entre ses membres",
     "boardPosition": "L’index dans la colonne, 0 = en haut ; sans lui, la carte va en bas si elle change de colonne, sinon elle ne bouge pas",
     "boardArchive": "true pour archiver la carte, false pour la restaurer",
-    "boardBody": "Ton commentaire, en Markdown"
+    "boardBody": "Ton commentaire, en Markdown",
+    "proposeProject": "Propose de créer un projet (un environnement de code isolé, avec ses ressources) sur une carte sous ton message. Rien n’est créé avant que l’humain clique sur « Créer et allumer » : il peut tout modifier. Dimensionne au plus juste : une page statique, 0,5 CPU et 256 à 512 Mo ; un front avec une étape de build, 1 CPU et 1 Go ; davantage seulement si c’est nécessaire. Une fois créé et allumé, tu y as le droit de modifier et tu travailles avec les outils project_*.",
+    "project": {
+      "name": "Nom du projet : minuscules, chiffres et tirets, par exemple `pizzeria-site`",
+      "reason": "Pourquoi ce projet, en une phrase",
+      "size": "small (2 CPU, 4 Go), medium (4 CPU, 8 Go), large (8 CPU, 16 Go) ou custom (donne `custom`) ; préfère custom pour un petit besoin",
+      "custom": "Ressources sur mesure : cpus par quarts (0,25 à 32), memoryMb (256 à 65536), diskGb (1 à 500)",
+      "idleMinutes": "Extinction après ces minutes sans usage (15, 60 ou 240), null pour jamais ; 60 par défaut",
+      "cloneUrl": "Adresse d’un dépôt Git public à cloner au lieu d’un projet vide"
+    }
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -419,7 +430,8 @@
       "htmlSent_other": "{{shown}} Elle a envoyé {{count}} messages.",
       "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}}).",
       "workflow": "Tu as proposé un workflow (brouillon {{id}}). `read_workflow` avec cet id dit si l’humain l’a accepté.",
-      "handover": "[Tu as passé la main à l’humain sur ton ordinateur : {{reason}}]"
+      "handover": "[Tu as passé la main à l’humain sur ton ordinateur : {{reason}}]",
+      "project": "J’ai proposé le projet « {{name}} » ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
     "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs."

@@ -244,7 +244,9 @@
     "project": {
       "mention": "Mentioned project “{{name}}” (state: {{state}}). To read or change something in it, use the project_* tools with this name, if you have a right on this project.",
       "mentionMissing": "A mentioned project was deleted since: say so if it matters for the request."
-    }
+    },
+    "projectRefused": "Proposal refused, nothing is shown. Fix it and call `propose_project` again.\n{{problem}}",
+    "projectCustomMissing": "With size custom, give `custom` (cpus, memoryMb, diskGb)."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message.",
@@ -380,7 +382,16 @@
     "boardGroups": "Names of the groups to assign: a group goes to its chief, who shares it out among its members",
     "boardPosition": "The index in the column, 0 = at the top; without it, the card goes to the bottom when it changes column, otherwise it stays put",
     "boardArchive": "true to archive the card, false to restore it",
-    "boardBody": "Your comment, in Markdown"
+    "boardBody": "Your comment, in Markdown",
+    "proposeProject": "Proposes creating a project (an isolated code environment with its own resources) on a card under your message. Nothing is created until the human clicks “Create and start”: they may change everything. Size it as tightly as possible: a static page, 0.5 CPU and 256 to 512 MB; a front end with a build step, 1 CPU and 1 GB; more only when needed. Once it is created and started, you may change it and you work in it with the project_* tools.",
+    "project": {
+      "name": "Project name: lowercase letters, digits and hyphens, for example `pizzeria-site`",
+      "reason": "Why this project, in one sentence",
+      "size": "small (2 CPU, 4 GB), medium (4 CPU, 8 GB), large (8 CPU, 16 GB) or custom (give `custom`); prefer custom for a small need",
+      "custom": "Custom resources: cpus in quarters (0.25 to 32), memoryMb (256 to 65536), diskGb (1 to 500)",
+      "idleMinutes": "Stop after this many minutes unused (15, 60 or 240), null for never; 60 by default",
+      "cloneUrl": "Address of a public Git repository to clone instead of an empty project"
+    }
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -418,7 +429,8 @@
       "uiAnswer": "{{shown}} The human sent “{{action}}” from it.",
       "mcp": "I proposed adding the MCP server “{{title}}” ({{state}}).",
       "workflow": "You proposed a workflow (draft {{id}}). `read_workflow` with this id tells whether the human accepted it.",
-      "handover": "[You handed your computer over to the human: {{reason}}]"
+      "handover": "[You handed your computer over to the human: {{reason}}]",
+      "project": "I proposed the project “{{name}}” ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
     "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields."

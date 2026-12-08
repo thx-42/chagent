@@ -13,7 +13,7 @@ import { toProject } from "./project-store.ts";
 export type AgentProject = { project: Project; right: "read" | "edit" };
 
 /** The agent behind a member; a human has none. */
-function agentOf(db: Database, agentMemberId: string): string | null {
+export function agentOf(db: Database, agentMemberId: string): string | null {
   const row = db
     .select({ agentId: member.agentId })
     .from(member)

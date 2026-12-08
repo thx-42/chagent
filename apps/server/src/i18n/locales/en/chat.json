@@ -42,6 +42,12 @@
       "connect": "waiting for me to sign in on the service’s page",
       "error": "does not answer or refuses the credentials",
       "unchecked": "added, tools not read yet (a local server needs an agent with a computer)"
+    },
+    "project": {
+      "created": "The project “{{name}}” is created and started ({{cpus}} CPU, {{memory}}). You may change it: work in it with the project_* tools.",
+      "startFailed": "The project “{{name}}” is created, but it could not start: {{error}} You may change it: help me start it, then work in it with the project_* tools.",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
     }
   },
   "threads": {

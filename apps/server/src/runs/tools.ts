@@ -6,13 +6,12 @@ import {
   computerToolNames,
   defaultLocale,
   delegateToolName,
-  htmlMaxLength,
   isMcpToolName,
   type Locale,
   projectToolNames,
 } from "@chagent/shared";
 import type { Schema } from "ai";
-import { z } from "zod";
+import type { z } from "zod";
 import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { changedLook } from "../agents/try-on.ts";
@@ -36,6 +35,10 @@ import {
   proposeWorkflowInputFor,
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
+import {
+  proposedProject,
+  proposeProjectSpecs,
+} from "../projects/project-proposal.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
 import {
@@ -43,6 +46,7 @@ import {
   buildAskInput,
   buildAskUserInput,
   buildProposeInput,
+  buildShowHtmlInput,
 } from "./card-inputs.ts";
 import {
   computerToolDescriptionsFor,
@@ -59,17 +63,6 @@ import { shownUi, showUiInputs } from "./show-ui.ts";
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
-function buildShowHtmlInput(locale: Locale) {
-  return z.object({
-    title: z.string().min(1).max(120).optional(),
-    html: z
-      .string()
-      .min(1)
-      .max(htmlMaxLength)
-      .describe(translate(locale, "runs:tools.showHtmlBody")),
-  });
-}
-
 export { askUserInput };
 
 const askInput = buildAskInput(defaultLocale);
@@ -84,6 +77,7 @@ const names = [
   "show_ui",
   "show_html",
   "propose_workflow",
+  "propose_project",
 ] as const;
 type ToolName = (typeof names)[number];
 
@@ -179,6 +173,8 @@ export type ToolsOf = {
   toolsOff?: boolean | undefined;
   /** The agent has a right on at least one project of the workspace (D-141). */
   projects?: boolean | undefined;
+  /** Projects can run here (a spawner): the agent may propose one. */
+  spawner?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -189,6 +185,7 @@ export function toolsFor({
   mcp = [],
   toolsOff,
   projects,
+  spawner,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -198,6 +195,7 @@ export function toolsFor({
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
     ...(projects ? projectToolSpecs(locale) : {}),
+    ...(spawner ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
@@ -249,6 +247,7 @@ const actions: Record<ToolName, AgentAction> = {
   show_ui: "ui.show",
   show_html: "ui.show",
   propose_workflow: "workflow.propose",
+  propose_project: "project.propose",
 };
 
 /**
@@ -271,10 +270,10 @@ export function cardFromCall(
     const shown = shownUi(call.input);
     return "card" in shown ? shown.card : undefined;
   }
-  if (name === "propose_mcp_server") {
-    const proposed = proposedMcp(call.input, defaultLocale);
-    return "card" in proposed ? proposed.card : undefined;
-  }
+  const proposed =
+    (name === "propose_mcp_server" && proposedMcp(call.input, defaultLocale)) ||
+    (name === "propose_project" && proposedProject(call.input, defaultLocale));
+  if (proposed) return "card" in proposed ? proposed.card : undefined;
   if (name === "propose_workflow") {
     const input = proposeWorkflowInput.safeParse(call.input);
     return input.success ? { kind: "workflow", ...input.data } : undefined;

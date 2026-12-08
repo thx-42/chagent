@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
+import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
@@ -44,6 +45,16 @@ export function CardView({
         workspaceId={context.workspaceId}
         messageId={context.messageId}
         agentMemberId={context.authorMemberId}
+      />
+    );
+  }
+  if (card.kind === "project") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <ProjectCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
       />
     );
   }

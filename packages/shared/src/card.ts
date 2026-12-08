@@ -2,6 +2,12 @@ import { z } from "zod";
 import { handleSchema } from "./agent.ts";
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
+import {
+  customResourcesSchema,
+  projectName,
+  projectSchema,
+  projectSizeSchema,
+} from "./project.ts";
 
 /** Answers an agent offers to tick under its question. */
 export const choicesCardSchema = z.object({
@@ -148,6 +154,34 @@ export const applyMcpCardSchema = z.strictObject({
 });
 
 /**
+ * A project an agent proposes, already sized: nothing is created until a
+ * human accepts it, after changing what they want.
+ */
+export const projectCardSchema = z.object({
+  kind: z.literal("project"),
+  name: projectName,
+  reason: z.string().max(280).optional(),
+  size: projectSizeSchema,
+  custom: customResourcesSchema.optional(),
+  idleMinutes: z.union([
+    z.literal(15),
+    z.literal(60),
+    z.literal(240),
+    z.null(),
+  ]),
+  /** A repository to clone instead of an empty project. */
+  cloneUrl: z.string().max(2000).optional(),
+  /** The project created from it, once a human accepted it. */
+  applied: z.object({ projectId: z.string() }).optional(),
+});
+
+/** A proposed project, once a human created and started it. */
+export const acceptedProjectCardSchema = z.object({
+  card: projectCardSchema,
+  project: projectSchema,
+});
+
+/**
  * A workflow an agent drafted: the card points to the proposal, which holds
  * the graph and whether a human accepted it.
  */
@@ -161,6 +195,7 @@ export type WorkflowCard = z.infer<typeof workflowCardSchema>;
 export const cardSchema = z.discriminatedUnion("kind", [
   workflowCardSchema,
   mcpCardSchema,
+  projectCardSchema,
   choicesCardSchema,
   profileCardSchema,
   uiCardSchema,
@@ -195,6 +230,7 @@ export type UiAction = z.infer<typeof uiActionSchema>;
 export type HtmlCard = z.infer<typeof htmlCardSchema>;
 export type Card = z.infer<typeof cardSchema>;
 export type McpCard = z.infer<typeof mcpCardSchema>;
+export type ProjectCard = z.infer<typeof projectCardSchema>;
 export type McpCardField = z.infer<typeof mcpCardFieldSchema>;
 export type ApplyMcpCard = z.infer<typeof applyMcpCardSchema>;
 export type Birth = z.infer<typeof birthSchema>;

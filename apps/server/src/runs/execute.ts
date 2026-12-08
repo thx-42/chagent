@@ -270,6 +270,7 @@ export async function streamStep(
       mcp: prepared.mcp.offered,
       toolsOff: toolsOffIn(deps.db, job.threadId),
       projects: projectsOfRun(deps, job).length > 0,
+      spawner: deps.projects !== undefined,
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(

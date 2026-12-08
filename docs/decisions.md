@@ -2060,3 +2060,16 @@ de 256 Mo à 64 Go de mémoire, de 1 à 500 Go de disque (`customLimits`). Une p
 pas besoin des 4 Go du plus petit préréglage. Docker reçoit `NanoCpus`, donc un quart de CPU
 passe tel quel. La colonne `cpus` reste déclarée `integer` : SQLite y garde un réel sans perte
 (affinité de type), ce qui évite de recréer la table.
+
+## D-167 · Un agent propose un projet (2026-12-08, tranche 14)
+
+Outil `propose_project` : l'agent affiche une carte préconfigurée (nom, raison, taille au plus
+juste, extinction, dépôt éventuel). Rien n'est créé avant qu'un humain du fil clique sur
+« Créer et allumer » (`POST /workspaces/:id/project-cards/:messageId`, corps `createProject`
+puisqu'il a pu tout changer). À ce clic : le projet est créé, l'agent auteur reçoit le droit
+« modifier », la carte est marquée avant toute attente (pas de double création), puis le
+projet s'allume par la même fonction que le bouton (`startForPerson` : variables ouvertes dans
+le coffre de qui clique, VM boat réveillée). L'agent l'apprend par un message caché (D-060). Si
+l'allumage échoue, le projet reste créé et l'agent en reçoit la raison. `authorize()` traite
+`project.propose` comme `mcp.propose` (sans droit sur un projet existant). Sans spawner,
+l'outil n'est pas offert. La carte n'offre pas encore de VM boat dédiée : la page Projets le fait.

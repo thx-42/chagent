@@ -19,6 +19,7 @@ export function claudeTurnTools(deps: ExecuteDeps, turn: CliTurn) {
     mcp: turn.mcp,
     toolsOff: toolsOffIn(deps.db, turn.job.threadId),
     projects: projectsOfRun(deps, turn.job).length > 0,
+    spawner: deps.projects !== undefined,
   });
 }
 
