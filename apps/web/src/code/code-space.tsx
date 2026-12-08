@@ -92,62 +92,62 @@ function Panels({
     storage: localStorage,
   });
   return (
-    <Group
-      orientation="horizontal"
-      defaultLayout={layout.defaultLayout}
-      onLayoutChanged={layout.onLayoutChanged}
-      className="min-h-0 flex-1"
-    >
-      <Panel
-        id="inbox"
-        panelRef={refs.inbox}
-        defaultSize="20"
-        minSize="14"
-        maxSize="35"
-        collapsible
-        collapsedSize="0"
+    <ComposerInboxContext.Provider value={inbox}>
+      <Group
+        orientation="horizontal"
+        defaultLayout={layout.defaultLayout}
+        onLayoutChanged={layout.onLayoutChanged}
+        className="min-h-0 flex-1"
       >
-        <SessionInbox
-          workspaceId={workspaceId}
-          activeId={session?.id}
-          onOpen={onOpen}
-          onNew={onNew}
-        />
-      </Panel>
-      <Separator className={cn(handle)} />
-      <Panel id="session" minSize="25">
-        {session === undefined ? (
-          <p className="t3 p-6 text-sm">{t("code.pick")}</p>
-        ) : (
-          <ComposerInboxContext.Provider value={inbox}>
+        <Panel
+          id="inbox"
+          panelRef={refs.inbox}
+          defaultSize="20"
+          minSize="14"
+          maxSize="35"
+          collapsible
+          collapsedSize="0"
+        >
+          <SessionInbox
+            workspaceId={workspaceId}
+            activeId={session?.id}
+            onOpen={onOpen}
+            onNew={onNew}
+          />
+        </Panel>
+        <Separator className={cn(handle)} />
+        <Panel id="session" minSize="25">
+          {session === undefined ? (
+            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
+          ) : (
             <SessionView
               workspaceId={workspaceId}
               session={session}
               onNext={onOpen}
             />
-          </ComposerInboxContext.Provider>
-        )}
-      </Panel>
-      <Separator className={cn(handle)} />
-      <Panel
-        id="side"
-        panelRef={refs.side}
-        defaultSize="38"
-        minSize="20"
-        maxSize="65"
-        collapsible
-        collapsedSize="0"
-      >
-        {session === undefined ? null : (
-          <SessionPanels
-            workspaceId={workspaceId}
-            session={session}
-            running={running}
-            onElement={(text) => inbox.send(text)}
-          />
-        )}
-      </Panel>
-    </Group>
+          )}
+        </Panel>
+        <Separator className={cn(handle)} />
+        <Panel
+          id="side"
+          panelRef={refs.side}
+          defaultSize="38"
+          minSize="20"
+          maxSize="65"
+          collapsible
+          collapsedSize="0"
+        >
+          {session === undefined ? null : (
+            <SessionPanels
+              workspaceId={workspaceId}
+              session={session}
+              running={running}
+              onElement={(text, label) => inbox.attach({ label, text })}
+            />
+          )}
+        </Panel>
+      </Group>
+    </ComposerInboxContext.Provider>
   );
 }
 

@@ -2425,3 +2425,14 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
   de la barre latérale (D-160), donc rien d'autre ne le disait.
 - Dans une session, `/new` ouvre une autre session aux mêmes réglages (D-184) : la conversation prend
   `onNewSession` à la place de « nouveau fil », et `/temp` n'y est pas offert.
+
+## D-187 · Des étiquettes à côté du message (2026-12-08, tranche 17)
+
+- Le composeur garde des **étiquettes** (`InboxChip` : libellé et texte) au-dessus du champ : l'élément
+  pointé dans l'aperçu (libellé : son sélecteur), un commentaire sur une ligne du diff (libellé :
+  `chemin:ligne`). Elles partent avec le message, collées après ce qui est écrit, et reviennent si
+  l'envoi est refusé ; une étiquette seule suffit pour envoyer. Le texte envoyé est celui d'avant
+  (note d'élément, commentaire avec la ligne visée), pour l'agent comme pour les autres lecteurs.
+- Les autres panneaux parlent au composeur par `ComposerInbox.attach` ; `send` (texte brut) reste pour
+  ce qui doit s'écrire dans le message. Dans l'espace Code, la boîte entoure les trois colonnes : la
+  conversation, l'aperçu et le diff partagent la même.

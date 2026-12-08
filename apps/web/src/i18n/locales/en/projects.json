@@ -330,7 +330,10 @@
         "uncommitted": "Uncommitted",
         "commits": "Commits",
         "branch": "Branch"
-      }
+      },
+      "commentLabel": "Comment on {{path}}, line {{line}}",
+      "attach": "Attach to the next message",
+      "commentNote": "Comment on {{path}}, line {{line}} (“{{code}}”): {{comment}}"
     },
     "who": {
       "title": "Who answers",

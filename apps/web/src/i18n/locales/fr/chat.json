@@ -280,5 +280,8 @@
     "creating": "Création…",
     "created": "Projet créé.",
     "open": "Ouvrir le projet"
+  },
+  "chips": {
+    "remove": "Retirer « {{label}} »"
   }
 }

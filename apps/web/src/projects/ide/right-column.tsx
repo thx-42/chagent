@@ -124,8 +124,8 @@ function RightColumn(
           <BrowserView
             workspaceId={props.workspaceId}
             projectId={props.projectId}
-            onElement={(text) => {
-              inbox.send(text);
+            onElement={(text, label) => {
+              inbox.attach({ label, text });
               props.onTab("conversation");
             }}
           />

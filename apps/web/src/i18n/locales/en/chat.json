@@ -278,5 +278,8 @@
     "creating": "Creating…",
     "created": "Project created.",
     "open": "Open the project"
+  },
+  "chips": {
+    "remove": "Remove “{{label}}”"
   }
 }

@@ -13,10 +13,12 @@ import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Attachments } from "./attachments.tsx";
 import { ChoicePicker } from "./choice-picker.tsx";
+import { ComposerChips } from "./composer-chips.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
+import { SkipHint } from "./skip-hint.tsx";
 import { useDraft } from "./use-draft.ts";
 
 function placeholder(
@@ -74,7 +76,7 @@ export function Composer({
     onNewThread,
     onTemporary,
   });
-  useComposerInbox(draft.setText, field);
+  useComposerInbox(draft.setText, field, draft.addChip);
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
       void draft.files.attach(files, onAttach, draft.setError);
@@ -114,6 +116,7 @@ export function Composer({
           onPick={draft.setTicked}
         />
       )}
+      <ComposerChips chips={draft.chips} onRemove={draft.removeChip} />
       <Attachments files={draft.files.attached} onRemove={draft.files.remove} />
       {flow.panel}
       <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
@@ -236,33 +239,6 @@ function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
         </svg>
       </Button>
     </>
-  );
-}
-
-/** A question waits: × or Escape passes it, and the agent is told. */
-function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
-  const { t } = useTranslation("chat");
-  useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) void onSkip();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onSkip]);
-  return (
-    <div className="flex items-center justify-between gap-2 text-xs text-ink-3">
-      <span>{t("composer.skipHint")}</span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("composer.skip")}
-        title={t("composer.skipTitle")}
-        onClick={() => void onSkip()}
-      >
-        ×
-      </Button>
-    </div>
   );
 }
 

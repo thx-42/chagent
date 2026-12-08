@@ -24,7 +24,7 @@ export function SessionPanels({
   workspaceId: string;
   session: ProjectSession;
   running: boolean;
-  onElement: (text: string) => void;
+  onElement: (text: string, label: string) => void;
 }) {
   const { t } = useTranslation("projects");
   const projectId = session.projectId;

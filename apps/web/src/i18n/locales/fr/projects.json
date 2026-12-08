@@ -332,7 +332,10 @@
         "uncommitted": "Non validé",
         "commits": "Commits",
         "branch": "Branche"
-      }
+      },
+      "commentLabel": "Commenter {{path}}, ligne {{line}}",
+      "attach": "Joindre au prochain message",
+      "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}"
     },
     "who": {
       "title": "Qui répond",

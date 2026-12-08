@@ -93,7 +93,7 @@ function usePreviewSession(workspaceId: string, projectId: string) {
 function usePreview(
   workspaceId: string,
   projectId: string,
-  onElement: (text: string) => void,
+  onElement: (text: string, label: string) => void,
 ) {
   const { t } = useTranslation("projects");
   const session = usePreviewSession(workspaceId, projectId);
@@ -141,7 +141,7 @@ function usePreview(
           break;
         case "picked":
           setPicking(false);
-          onElement(elementNote(message.element, t));
+          onElement(elementNote(message.element, t), message.element.selector);
           break;
         case "pickCancelled":
           setPicking(false);
@@ -170,7 +170,7 @@ function usePreview(
 
 /** The project's preview in a frame on another origin (D-170). */
 export function BrowserView(
-  props: Ids & { onElement: (text: string) => void },
+  props: Ids & { onElement: (text: string, label: string) => void },
 ) {
   const { t } = useTranslation("projects");
   const preview = usePreview(

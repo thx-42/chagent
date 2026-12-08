@@ -1,6 +1,7 @@
 import type { ProjectSession, SessionDiffScope } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useInbox } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
 import {
   useCheckpoints,
@@ -25,6 +26,60 @@ const lineClass = {
 
 const mark = { add: "+", del: "−", hunk: " ", context: " " } as const;
 
+/** A comment being written under a line of the diff (D-187). */
+function LineComment({
+  path,
+  line,
+  code,
+  onDone,
+}: {
+  path: string;
+  line: number;
+  code: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  const inbox = useInbox();
+  const [text, setText] = useState("");
+  return (
+    <div className="mx-3 my-1 flex flex-col gap-1.5 rounded-md border border-line-2 bg-raised p-2 font-sans">
+      <textarea
+        // biome-ignore lint/a11y/noAutofocus: the person just asked to comment this line
+        autoFocus
+        rows={2}
+        value={text}
+        aria-label={t("code.diff.commentLabel", { path, line })}
+        onChange={(event) => setText(event.target.value)}
+        className="input min-h-14 text-[13px]"
+      />
+      <div className="flex justify-end gap-1.5">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>
+          {t("code.git.cancel")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-accent btn-sm"
+          disabled={text.trim() === "" || inbox === undefined}
+          onClick={() => {
+            inbox?.attach({
+              label: `${path}:${line}`,
+              text: t("code.diff.commentNote", {
+                path,
+                line,
+                code: code.trim(),
+                comment: text.trim(),
+              }),
+            });
+            onDone();
+          }}
+        >
+          {t("code.diff.attach")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Lines({
   workspaceId,
   session,
@@ -40,27 +95,58 @@ function Lines({
 }) {
   const { t } = useTranslation("projects");
   const lines = useSessionDiffLines(workspaceId, session, scope, turn, path);
+  const [commenting, setCommenting] = useState<number | undefined>(undefined);
   if (lines.data === undefined) return null;
   if (lines.data.binary) {
     return <p className="t3 px-3 py-2 text-sm">{t("code.diff.binary")}</p>;
   }
   return (
-    <pre className="mono overflow-x-auto border-t border-line py-1 text-[12px] leading-5">
-      {lines.data.lines.map((line, index) => (
-        <div
+    <div className="mono overflow-x-auto border-t border-line py-1 text-[12px] leading-5">
+      {lines.data.lines.map((line, index) => {
+        const number = line.newLine ?? line.oldLine;
+        return (
           // A diff has no stable ids: the order is its identity.
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
-          key={index}
-          className={cn("flex whitespace-pre px-3", lineClass[line.kind])}
-        >
-          <span className="w-9 flex-none select-none pr-2 text-right text-ink-3">
-            {line.newLine ?? line.oldLine ?? ""}
-          </span>
-          <span className="w-4 flex-none select-none">{mark[line.kind]}</span>
-          <span>{line.text}</span>
-        </div>
-      ))}
-    </pre>
+          <div key={index}>
+            <div
+              className={cn(
+                "group flex whitespace-pre px-3",
+                lineClass[line.kind],
+              )}
+            >
+              <span className="w-9 flex-none select-none pr-2 text-right text-ink-3">
+                {number ?? ""}
+              </span>
+              <span className="w-4 flex-none select-none">
+                {mark[line.kind]}
+              </span>
+              <span className="flex-1">{line.text}</span>
+              {line.kind === "hunk" || number === null ? null : (
+                <button
+                  type="button"
+                  className="icon-btn size-5 flex-none opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                  aria-label={t("code.diff.commentLabel", {
+                    path,
+                    line: number,
+                  })}
+                  onClick={() => setCommenting(index)}
+                >
+                  +
+                </button>
+              )}
+            </div>
+            {commenting === index && number !== null ? (
+              <LineComment
+                path={path}
+                line={number}
+                code={line.text}
+                onDone={() => setCommenting(undefined)}
+              />
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

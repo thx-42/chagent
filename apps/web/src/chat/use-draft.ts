@@ -1,8 +1,9 @@
 import type { ChoicesCard, Mentions, Upload } from "@chagent/shared";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
+import type { InboxChip } from "./composer-inbox.ts";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
@@ -83,11 +84,16 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
   const files = useAttachments();
+  const [chips, setChips] = useState<InboxChip[]>([]);
   // Ticks only count for the question they were made on.
   const picked = ticked.filter((item) => choices?.options.includes(item));
   const written = replyBody(picked, text);
-  const bodyMd =
+  const lead =
     written || files.attached.map((file) => `#${file.name}`).join(" ");
+  // Labelled notes travel with the message, after what was written.
+  const bodyMd = [lead, ...chips.map((chip) => chip.text)]
+    .filter((part) => part !== "")
+    .join("\n\n");
 
   function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
     setText(draft.text);
@@ -98,16 +104,18 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
   /** The field empties at once; a refused message comes back. */
   async function submit(): Promise<void> {
     if (bodyMd.length === 0 || sending || files.uploading > 0) return;
-    const kept = { text, ticked, picks, attached: files.attached };
+    const kept = { text, ticked, picks, attached: files.attached, chips };
     setSending(true);
     setError(undefined);
     fill({ text: "", ticked: [], picks: [] });
     files.setAttached([]);
+    setChips([]);
     try {
       await onSend(bodyMd, mentionsOf(text, picks, files.attached));
     } catch (failure) {
       fill(kept);
       files.setAttached(kept.attached);
+      setChips(kept.chips);
       setError(errorMessage(failure));
     } finally {
       setSending(false);
@@ -122,6 +130,13 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     setTicked,
     addPick: (pick: Pick) => setPicks((list) => [...list, pick]),
     files,
+    chips,
+    addChip: useCallback(
+      (chip: InboxChip) => setChips((list) => [...list, chip]),
+      [],
+    ),
+    removeChip: (index: number) =>
+      setChips((list) => list.filter((_, at) => at !== index)),
     error,
     setError,
     ready,
