@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
-import type { AgentFile, Locale } from "@chagent/shared";
+import type { AgentFile } from "@chagent/shared";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { cardWake } from "../board/card-wake.ts";
-import { openDm } from "../chat/dms.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
-import { agent, handle, member, thread, workspace } from "../db/schema.ts";
+import { agent, handle, member, workspace } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { bossOf, reachOf } from "../org/org-store.ts";
@@ -118,8 +116,6 @@ export function syncHeartbeats(
     }
   }
 }
-
-type Human = { id: string; userId: string; mayHear: boolean };
 
 /** The human an agent talks to on its own: its chief, its direct line, or the first human. */
 function humanOf(
