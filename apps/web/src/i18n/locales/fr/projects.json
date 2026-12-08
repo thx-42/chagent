@@ -88,7 +88,14 @@
     "removeKey": "Retirer la clé",
     "keyUse": "Accordée par un clic à chaque envoi.",
     "runCommand": "Commande de lancement",
-    "runCommandExample": "npm run dev"
+    "runCommandExample": "npm run dev",
+    "agents": "Agents",
+    "rights": {
+      "none": "Aucun",
+      "read": "Lecture",
+      "edit": "Modification"
+    },
+    "noAgents": "Aucun agent dans ce workspace."
   },
   "open": "Ouvrir",
   "ide": {
@@ -215,6 +222,12 @@
       "desktop": "Bureau",
       "phone": "Téléphone",
       "starting": "Démarrage du navigateur…"
+    },
+    "readBackFailed": "Relecture du fichier impossible : {{reason}}",
+    "agents": {
+      "none": "Aucun agent n’a accès à ce projet.",
+      "noWrites": "Pas encore d’écriture.",
+      "lines": "L{{start}}–{{end}}"
     }
   },
   "archive": {

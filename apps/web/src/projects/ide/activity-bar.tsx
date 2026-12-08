@@ -2,37 +2,33 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Icon, paths } from "./icons.tsx";
 
-export type IdeView = "files" | "search" | "git";
+export type IdeView = "files" | "search" | "git" | "agents";
 
 const items = [
-  { id: "files", path: paths.files, active: true },
-  { id: "search", path: paths.search, active: true },
-  { id: "git", path: paths.branch, active: true },
-  { id: "agents", path: paths.agents, active: false },
+  { id: "files", path: paths.files },
+  { id: "search", path: paths.search },
+  { id: "git", path: paths.branch },
+  { id: "agents", path: paths.agents },
 ] as const;
 
 function ActivityButton(props: {
   label: string;
   path: string;
-  active: boolean;
   current?: boolean | undefined;
-  soon: string;
   badge?: number | undefined;
-  onClick?: (() => void) | undefined;
+  busy?: boolean | undefined;
+  onClick: () => void;
 }) {
   return (
     <button
       type="button"
       aria-label={props.label}
-      title={props.active ? props.label : props.soon}
-      disabled={!props.active}
-      aria-pressed={props.active ? props.current === true : undefined}
+      title={props.label}
+      aria-pressed={props.current}
       onClick={props.onClick}
       className={cn(
         "relative flex size-11 items-center justify-center",
-        props.current === true && "text-ink",
-        props.current === false && "text-ink-2",
-        !props.active && "text-ink-3 opacity-60",
+        props.current === true ? "text-ink" : "text-ink-2",
       )}
     >
       {props.current === true ? (
@@ -44,19 +40,25 @@ function ActivityButton(props: {
           {props.badge}
         </span>
       ) : null}
+      {props.busy ? (
+        <span className="dot busy absolute top-[7px] right-[7px] size-[7px]" />
+      ) : null}
     </button>
   );
 }
 
-/** The 44 px strip of views. Files, search and Git exist so far; Git counts the changed files. Settings open the project's dialog. */
+/**
+ * The 44 px strip of views. Git counts the changed files; Agents shows a dot
+ * while an agent writes. Settings open the project's dialog.
+ */
 export function ActivityBar(props: {
   view: IdeView;
   gitChanges: number;
+  agentsBusy: boolean;
   onView: (view: IdeView) => void;
   onSettings: () => void;
 }) {
   const { t } = useTranslation("projects");
-  const soon = t("ide.soon");
   return (
     <nav
       aria-label={t("ide.activity")}
@@ -67,19 +69,16 @@ export function ActivityBar(props: {
           key={item.id}
           label={t(`ide.views.${item.id}`)}
           path={item.path}
-          active={item.active}
-          current={item.active ? item.id === props.view : undefined}
+          current={item.id === props.view}
           badge={item.id === "git" ? props.gitChanges : undefined}
-          onClick={item.active ? () => props.onView(item.id) : undefined}
-          soon={soon}
+          busy={item.id === "agents" && props.agentsBusy}
+          onClick={() => props.onView(item.id)}
         />
       ))}
       <span className="flex-1" />
       <ActivityButton
         label={t("ide.views.settings")}
         path={paths.settings}
-        active
-        soon={soon}
         onClick={props.onSettings}
       />
     </nav>

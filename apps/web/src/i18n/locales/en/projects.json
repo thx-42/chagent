@@ -88,7 +88,14 @@
     "removeKey": "Remove the key",
     "keyUse": "Granted by a click on each send.",
     "runCommand": "Run command",
-    "runCommandExample": "npm run dev"
+    "runCommandExample": "npm run dev",
+    "agents": "Agents",
+    "rights": {
+      "none": "None",
+      "read": "Read",
+      "edit": "Edit"
+    },
+    "noAgents": "No agent in this workspace."
   },
   "open": "Open",
   "ide": {
@@ -213,6 +220,12 @@
       "desktop": "Desktop",
       "phone": "Phone",
       "starting": "Starting the browser…"
+    },
+    "readBackFailed": "Could not read the file back: {{reason}}",
+    "agents": {
+      "none": "No agent has access to this project.",
+      "noWrites": "No writes yet.",
+      "lines": "L{{start}}–{{end}}"
     }
   },
   "archive": {

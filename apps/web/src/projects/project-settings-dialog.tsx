@@ -5,6 +5,7 @@ import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { useRunCommand } from "./ide/run-queries.ts";
 import { Choice, Section } from "./new-project-dialog.tsx";
+import { AgentsSection } from "./project-agents-section.tsx";
 import {
   idleChoices,
   type SettingsDraft,
@@ -207,6 +208,11 @@ export function ProjectSettingsDialog({
         credential={draft.credential}
         readOnly={readOnly}
         onChange={(credential) => set({ credential })}
+      />
+      <AgentsSection
+        workspaceId={workspaceId}
+        projectId={project.id}
+        readOnly={readOnly}
       />
     </FormDialog>
   );

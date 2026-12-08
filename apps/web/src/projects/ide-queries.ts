@@ -28,7 +28,19 @@ export function useProjectTree(
   });
 }
 
-/** One file as last read. The editor owns it afterwards: it is never refetched. */
+/** One file as it is on disk now. */
+export function readProjectFile(
+  workspaceId: string,
+  projectId: string,
+  path: string,
+): Promise<ProjectFile> {
+  return api(contentUrl(workspaceId, projectId, path), projectFileSchema);
+}
+
+/**
+ * One file as last read. The editor owns it afterwards: it is never refetched,
+ * an agent's write is read back by `readProjectFile`.
+ */
 export function useProjectFile(
   workspaceId: string,
   projectId: string,
@@ -36,8 +48,7 @@ export function useProjectFile(
 ) {
   return useQuery({
     queryKey: ["project-file", workspaceId, projectId, path],
-    queryFn: (): Promise<ProjectFile> =>
-      api(contentUrl(workspaceId, projectId, path), projectFileSchema),
+    queryFn: () => readProjectFile(workspaceId, projectId, path),
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
     refetchOnWindowFocus: false,
