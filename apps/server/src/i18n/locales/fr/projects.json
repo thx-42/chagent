@@ -45,5 +45,9 @@
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans chagent.",
     "unreachable": "Rien ne répond sur ce port du projet. Lance le serveur de développement (bouton Lancer ou terminal), puis recharge."
+  },
+  "cards": {
+    "sessionOpened": "Session ouverte pour cette carte : {{title}}.",
+    "sessionMerged": "Session fusionnée : {{title}}. La carte passe dans la dernière colonne du tableau."
   }
 }

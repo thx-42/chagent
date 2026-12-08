@@ -5,6 +5,7 @@ import {
   type CardAssignee,
   type CardDetail,
   type CardIndex,
+  type CardSession,
   cardActivitySchema,
   checklistCount,
 } from "@chagent/shared";
@@ -22,6 +23,7 @@ import {
 import { AppError } from "../errors.ts";
 import { boardsOf, requireBoard } from "./board-boards.ts";
 import { columnsOf, ensureColumns, requireColumn } from "./board-columns.ts";
+import { sessionsOfCards } from "./card-sessions.ts";
 
 type CardRow = typeof boardCard.$inferSelect;
 type AssigneeRow = typeof cardAssignee.$inferSelect;
@@ -95,6 +97,7 @@ function toCard(
   boardId: string,
   assignees: CardAssignee[],
   comments: number,
+  sessions: CardSession[],
 ): BoardCard {
   return {
     id: row.id,
@@ -105,6 +108,7 @@ function toCard(
     assignees,
     checklist: checklistCount(row.descriptionMd),
     comments,
+    sessions,
     archived: row.archivedAt !== null,
     createdByMemberId: row.createdByMemberId,
     updatedAt: new Date(row.updatedAt).toISOString(),
@@ -115,7 +119,9 @@ function toCard(
 function extrasOf(db: Database, cardIds: string[]) {
   const assignees = new Map<string, CardAssignee[]>();
   const comments = new Map<string, number>();
-  if (cardIds.length === 0) return { assignees, comments };
+  if (cardIds.length === 0) {
+    return { assignees, comments, sessions: new Map<string, CardSession[]>() };
+  }
   const assigneeRows = db
     .select()
     .from(cardAssignee)
@@ -140,7 +146,7 @@ function extrasOf(db: Database, cardIds: string[]) {
   for (const row of commentRows) {
     comments.set(row.cardId, (comments.get(row.cardId) ?? 0) + 1);
   }
-  return { assignees, comments };
+  return { assignees, comments, sessions: sessionsOfCards(db, cardIds) };
 }
 
 const compareKeys = (left: string, right: string): number =>
@@ -199,6 +205,7 @@ export function readBoard(
         found.id,
         extras.assignees.get(row.id) ?? [],
         extras.comments.get(row.id) ?? 0,
+        extras.sessions.get(row.id) ?? [],
       ),
     ),
   };
@@ -225,6 +232,7 @@ export function readCard(
       column.boardId,
       extras.assignees.get(cardId) ?? [],
       extras.comments.get(cardId) ?? 0,
+      extras.sessions.get(cardId) ?? [],
     ),
     activity,
   };

@@ -45,5 +45,9 @@
   "preview": {
     "expired": "This preview has expired. Open it again from the project’s browser in chagent.",
     "unreachable": "Nothing answers on this port of the project. Start the dev server (Run button or terminal), then reload."
+  },
+  "cards": {
+    "sessionOpened": "Session opened for this card: {{title}}.",
+    "sessionMerged": "Session merged: {{title}}. The card moves to the board's last column."
   }
 }

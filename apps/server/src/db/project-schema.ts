@@ -7,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { boardCard } from "./board-schema.ts";
 import { machine } from "./machine-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { agent, member, thread, workspace } from "./schema.ts";
@@ -105,6 +106,10 @@ export const projectSession = sqliteTable(
     state: text("state", { enum: ["active", "merged", "closed"] })
       .notNull()
       .default("active"),
+    /** The task card it works for; the card keeps its place if the session goes. */
+    cardId: text("card_id").references(() => boardCard.id, {
+      onDelete: "set null",
+    }),
     /** What the session may do without asking (D-176). */
     mode: text("mode", { enum: ["supervised", "edits", "auto", "full"] })
       .notNull()

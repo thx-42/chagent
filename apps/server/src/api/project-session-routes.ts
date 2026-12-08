@@ -1,12 +1,14 @@
 import {
   createProjectSessionSchema,
   endProjectSessionSchema,
+  type ProjectSession,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { endSession, sessionsOf } from "../projects/project-sessions.ts";
+import { finishSessionCard } from "../projects/session-card.ts";
 import { createSession } from "../projects/session-create.ts";
 import {
   dropSessionWorktree,
@@ -22,6 +24,27 @@ type Links = Pick<MachineLinks, "of">;
 type Resolve = (context: Context<SessionEnv>) => string;
 
 const base = "/workspaces/:workspaceId/projects/:projectId/sessions";
+
+/** Merges the session, ends it, and finishes its card (D-172, D-179). */
+async function merged(
+  db: Database,
+  ids: { workspaceOf: Resolve },
+  context: Context<
+    SessionEnv,
+    string,
+    { out: { json: { dropBranch: boolean } } }
+  >,
+  input: { link: Parameters<typeof mergeSession>[0]; session: ProjectSession },
+): Promise<void> {
+  const { link, session } = input;
+  await mergeSession(link, session, context.req.valid("json").dropBranch);
+  endSession(db, session.id, "merged", new Date());
+  finishSessionCard(db, {
+    workspaceId: ids.workspaceOf(context),
+    userId: context.var.userId,
+    session,
+  });
+}
 
 /** A project's sessions (D-172): list, open, review, merge, close. */
 export function projectSessionRoutes(
@@ -75,8 +98,7 @@ export function projectSessionRoutes(
       jsonBody(endProjectSessionSchema),
       async (context) => {
         const { link, session } = named(context);
-        await mergeSession(link, session, context.req.valid("json").dropBranch);
-        endSession(db, session.id, "merged", new Date());
+        await merged(db, ids, context, { link, session });
         return context.body(null, 204);
       },
     )

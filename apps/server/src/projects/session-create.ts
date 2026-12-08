@@ -22,6 +22,7 @@ import {
   sessionPath,
   worktreeScript,
 } from "./project-sessions.ts";
+import { noteSessionOpened, requireSessionCard } from "./session-card.ts";
 import { WORKSPACE_ROOT } from "./session-link.ts";
 
 type Who = { userId: string; workspaceId: string; projectId: string };
@@ -129,6 +130,7 @@ export async function createSession(
 ): Promise<ProjectSession> {
   requireEditor(db, who, input.agentMemberId);
   requireResponder(db, input.agentMemberId, input.responder);
+  if (input.cardId) requireSessionCard(db, who.workspaceId, input.cardId);
   const memberId = requireMember(db, who.userId, who.workspaceId).id;
   const current = await runGitOrFail(
     link,
@@ -161,8 +163,17 @@ export async function createSession(
       path,
       responder: input.responder,
       mode: input.mode ?? defaultMode(db, who.projectId),
+      cardId: input.cardId,
       now: new Date(),
     });
+    if (input.cardId) {
+      noteSessionOpened(db, {
+        workspaceId: who.workspaceId,
+        memberId,
+        cardId: input.cardId,
+        title: input.title,
+      });
+    }
     return created;
   });
   const session = sessionOfThread(db, threadId);

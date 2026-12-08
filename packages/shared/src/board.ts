@@ -28,6 +28,16 @@ export const checklistCountSchema = z.object({
   total: z.number().int(),
 });
 
+/** A session of a project working for a card (D-179). */
+export const cardSessionSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  projectName: z.string(),
+  title: z.string(),
+  state: z.enum(["active", "merged", "closed"]),
+  branch: z.string().nullable(),
+});
+
 export const boardCardSchema = z.object({
   id: z.string(),
   boardId: z.string(),
@@ -37,6 +47,8 @@ export const boardCardSchema = z.object({
   assignees: z.array(cardAssigneeSchema),
   checklist: checklistCountSchema,
   comments: z.number().int(),
+  /** The sessions opened from it, newest first; none for most cards. */
+  sessions: z.array(cardSessionSchema),
   archived: z.boolean(),
   createdByMemberId: z.string(),
   updatedAt: z.iso.datetime(),
@@ -167,6 +179,7 @@ export type CreateColumn = z.infer<typeof createColumnSchema>;
 export type UpdateColumn = z.infer<typeof updateColumnSchema>;
 export type DeleteColumn = z.infer<typeof deleteColumnSchema>;
 export type CreateCard = z.infer<typeof createCardSchema>;
+export type CardSession = z.infer<typeof cardSessionSchema>;
 export type UpdateCard = z.infer<typeof updateCardSchema>;
 export type AddComment = z.infer<typeof addCommentSchema>;
 

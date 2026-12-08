@@ -2301,3 +2301,16 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   GitHub (`…/compare/<base>...<branche>?expand=1`) d'après `origin`, en https ou en ssh, ou rend
   `null` pour un autre hébergeur ou une session sans branche à elle. Aucun secret, aucun appel
   réseau ; la création directe par l'API GitHub (jeton du coffre) viendra si Teo la veut.
+
+## D-179 · Une carte, ses sessions (2026-12-08, tranche 17d)
+
+- Une session peut naître d'une carte (`cardId` à la création, vérifié dans le workspace ; colonne
+  `project_session.card_id`, la carte reste si la session part). Plusieurs sessions pour une carte
+  sont possibles ; une carte lue (`BoardCard.sessions`) liste les siennes, la plus récente d'abord,
+  avec leur projet, leur état et leur branche : l'écran n'a pas de requête de plus à faire.
+- À l'ouverture, la carte reçoit un commentaire (de la personne qui ouvre) ; à la **fusion**, la
+  carte passe en tête de **la dernière colonne de son tableau** (là où un tableau range ce qui est
+  fini : les colonnes sont libres, aucune n'est marquée « terminé ») et le dit en commentaire.
+  Une carte déjà dans cette colonne, archivée ou disparue n'est pas touchée. Clore une session sans
+  la fusionner ne bouge pas la carte.
+- Pas de lien carte→projet à part : le projet d'une carte se lit par ses sessions.

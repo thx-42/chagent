@@ -69,6 +69,7 @@ export function insertSession(
     path: string;
     responder?: SessionResponder | undefined;
     mode: SessionMode;
+    cardId?: string | undefined;
     now: Date;
   },
 ): void {
@@ -84,6 +85,7 @@ export function insertSession(
       path: input.path,
       ...responderColumns(input.responder),
       mode: input.mode,
+      cardId: input.cardId ?? null,
       createdAt: input.now,
     })
     .run();
@@ -150,6 +152,7 @@ function toProjectSession(row: SessionRow, title: string): ProjectSession {
     state: row.state,
     responder: responderOf(row),
     mode: row.mode,
+    cardId: row.cardId,
     createdAt: row.createdAt.toISOString(),
   });
 }

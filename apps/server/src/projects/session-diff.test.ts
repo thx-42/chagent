@@ -62,6 +62,7 @@ const session: ProjectSession = {
   state: "active",
   responder: { kind: "agent" },
   mode: "edits",
+  cardId: null,
   createdAt: new Date().toISOString(),
 };
 const link = sessionLink(base, session.path);

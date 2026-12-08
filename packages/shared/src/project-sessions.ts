@@ -44,6 +44,8 @@ export const projectSessionSchema = z.object({
   state: projectSessionStateSchema,
   responder: sessionResponderSchema,
   mode: sessionModeSchema,
+  /** The task card the session works for, if it was opened from one. */
+  cardId: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });
 
@@ -56,6 +58,8 @@ export const createProjectSessionSchema = z.strictObject({
   responder: sessionResponderSchema.optional(),
   /** Absent: Supervised on a machine without isolation, else edits accepted. */
   mode: sessionModeSchema.optional(),
+  /** A card of the workspace: it follows the session, and moves on when it is merged. */
+  cardId: z.string().min(1).optional(),
 });
 
 /** Ending a session, merged or not: its branch goes too unless kept. */
