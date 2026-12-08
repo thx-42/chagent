@@ -2094,3 +2094,62 @@ doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient ch
 - Au démarrage d'un projet sans source, `cloneIfNeeded` lance `test -d .git || git init -q -b main` dans `/workspace`. Sans ça, la vue Git, la branche de la barre et les outils `git_*` des agents échouaient sur « not a git repository » tant que personne n'avait initialisé le dépôt à la main.
 - Une seule commande, idempotente : un dépôt déjà là (créé par l'agent ou à la main) est laissé tel quel.
 - Un échec est journalisé sans bloquer l'allumage : le projet reste utilisable et son terminal peut encore lancer `git init`.
+
+## D-170 · Le navigateur d'un projet devient un aperçu relayé (2026-12-08, tranche 16a)
+
+Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : trop lourd).
+
+- Plus de conteneur navigateur : la page du projet s'affiche dans une `iframe` du front, servie
+  par un **relais d'aperçu** du serveur chagent (HTTP et WebSocket, pour le rechargement à chaud).
+- **Autre origine** : `p-<étiquette>.<CHAGENT_PREVIEW_DOMAIN>` sur le même port que chagent, aiguillé
+  par l'en-tête `Host` avant Hono. Par défaut le domaine vaut `localhost` quand l'origine de chagent
+  est locale (Chrome et Firefox résolvent `*.localhost`) ; ailleurs, sans domaine joker déclaré,
+  l'aperçu est indisponible et l'interface le dit. L'étiquette (128 bits aléatoires, base32 en
+  minuscules) désigne (personne, projet, port), en mémoire, 12 h.
+- Entrée par un lien signé (HMAC, 60 s, usage unique) qui pose un cookie propre au sous-domaine
+  (`HttpOnly`, hôte seul) ; chaque requête le revérifie. Les cookies de chagent ne sont jamais
+  relayés. Comme l'aperçu est du même site que chagent, l'API refuse désormais toute écriture dont
+  l'`Origin` n'est pas celle de chagent (`hono/csrf`).
+- Transport : une connexion TCP de l'aperçu = un `docker exec socat - TCP:127.0.0.1:<port>` dans le
+  conteneur du projet (`socat` ajouté à `chagent-dev`), relié au serveur par une socket du spawner
+  comme l'écran (D-157). Le serveur relaie avec `http-proxy-3` (MIT, successeur maintenu de
+  `http-proxy`), dont l'agent ouvre ce tunnel au lieu d'un socket. `Host` et `Origin` sont réécrits
+  en `localhost:<port>` (Vite refuse les hôtes inconnus).
+- Le relais insère dans chaque page HTML (et seulement là) un script, le **pont**, servi sous
+  `/__chagent/` : adresse courante, précédent, suivant, recharger, et le **pointage d'élément**
+  (sélecteur unique par `@medv/finder`, MIT, servi tel quel depuis `node_modules`). Il ne parle au
+  parent que par `postMessage`, origine vérifiée des deux côtés. La réponse amont est demandée sans
+  compression pour pouvoir insérer le pont.
+- L'élément pointé rejoint le message en cours comme pièce jointe texte (sélecteur, extrait HTML
+  de 2 000 caractères au plus, texte visible, taille, adresse) ; l'agent la reçoit comme texte
+  extérieur (D-096).
+
+## D-171 · L'éditeur d'un projet est code-server (2026-12-08, tranche 16d)
+
+- Choix de Teo (voie A de la tranche 16) : le vrai VS Code plutôt que notre IDE Monaco.
+  `code-server` (Coder, MIT, maintenu) est installé dans `chagent-dev` (version épinglée, empreinte
+  vérifiée), lancé dans le conteneur à l'allumage sur `127.0.0.1`, sans mot de passe, et servi par
+  le relais d'aperçu (D-170) : son origine et son cookie le protègent.
+- Réglages imposés au premier démarrage : thème Dark Modern, langue française (pack de langue
+  d'Open VSX), télémétrie coupée, magasin Open VSX, dossier ouvert = celui de la session.
+- Notre explorateur, recherche, terminal, Git, Problèmes et l'éditeur Monaco du front sont retirés
+  une fois code-server en place. Restent côté chagent : conversation, sessions, aperçu, Lancer,
+  Ports, accès Git par clic (son relais d'identifiants dans le conteneur sert aussi à VS Code).
+
+## D-172 · Les sessions d'un projet (2026-12-08, tranche 16c)
+
+- Une session = un fil du salon du projet (D-160) et une ligne `project_session` (fil, agent,
+  branche, chemin, état). Par défaut elle travaille dans **sa propre branche**, dans un worktree Git
+  sous `/workspace/.chagent/sessions/<id>` (ignoré par Git) ; à la création on peut choisir la
+  branche courante. Le bail d'un projet (D-158) devient un bail par session.
+- « Fusionner » montre le diff de la branche puis la fusionne dans sa branche de départ ; un
+  conflit est rendu à la session (l'agent ou l'humain le résout).
+
+## D-173 · Les outils de langage d'un projet, par mise (2026-12-08, tranche 16e)
+
+- `chagent-dev` n'impose plus de langage : `mise` (MIT, très adopté, version épinglée et vérifiée)
+  installe ce que le projet déclare (`mise.toml` ou `.tool-versions`) dans le volume du projet.
+  C et C++ viennent de l'image (`build-essential`, `clang`, `cmake`, `gdb`). Node reste dans l'image
+  le temps que code-server (qui apporte le sien) et nos relais n'en dépendent plus.
+- Un dépôt cloné sans fichier `mise` est examiné (`Cargo.toml`, `go.mod`, `package.json`,
+  `pyproject.toml`…) ; les outils devinés sont installés au premier allumage, progression visible.
