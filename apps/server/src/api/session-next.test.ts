@@ -1,7 +1,7 @@
-import { projectSessionSchema } from "@chagent/shared";
-import { isNotNull } from "drizzle-orm";
+import { projectSessionSchema, z } from "@chagent/shared";
+import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { member } from "../db/schema.ts";
+import { member, run } from "../db/schema.ts";
 import { type AgentSetup, startWithAgent } from "./project-agent-testing.ts";
 
 let started: AgentSetup | undefined;
@@ -47,4 +47,48 @@ test("/new opens a session with the same defaults", async () => {
   expect(next.agentMemberId).toBe(first.agentMemberId);
   expect(next.branch).not.toBeNull();
   expect(next.branch).not.toBe(first.branch);
+});
+
+test("a session says whether its agent works or waits for a human's answer", async () => {
+  const { setup, base } = await startWithAgent("edit", [{ text: "Ok." }]);
+  started = setup;
+  await setup.sh("git add -A && git commit -qm départ --allow-empty");
+  const { browser, db } = setup.server;
+  const agentMemberId =
+    db
+      .select({ id: member.id })
+      .from(member)
+      .where(isNotNull(member.agentId))
+      .get()?.id ?? "";
+  const session = projectSessionSchema.parse(
+    await (
+      await browser.post(`${base}/sessions`, {
+        agentMemberId,
+        title: "Activité",
+      })
+    ).json(),
+  );
+  const activity = async () =>
+    z
+      .object({ sessions: z.array(projectSessionSchema) })
+      .parse(await (await browser.get(`${base}/sessions`)).json()).sessions[0]
+      ?.activity;
+  expect(await activity()).toBe("idle");
+
+  db.insert(run)
+    .values({
+      id: "r1",
+      threadId: session.threadId,
+      agentMemberId,
+      status: "running",
+      providerId: "",
+      model: "m",
+      startedAt: new Date(),
+    })
+    .run();
+  expect(await activity()).toBe("working");
+  db.update(run).set({ status: "waiting" }).where(eq(run.id, "r1")).run();
+  expect(await activity()).toBe("waiting");
+  db.update(run).set({ status: "done" }).where(eq(run.id, "r1")).run();
+  expect(await activity()).toBe("idle");
 });

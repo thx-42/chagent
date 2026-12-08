@@ -62,6 +62,7 @@ const session: ProjectSession = {
   state: "active",
   responder: { kind: "agent" },
   mode: "edits",
+  activity: "idle",
   cardId: null,
   createdAt: new Date().toISOString(),
 };

@@ -299,7 +299,8 @@
     "stopped": "The project is off: turn it on from the Projects page to see its page and terminal.",
     "state": {
       "merged": "merged",
-      "closed": "closed"
+      "closed": "closed",
+      "waiting": "waiting"
     },
     "panels": {
       "diff": "Diff",

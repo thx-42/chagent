@@ -44,6 +44,8 @@ export const projectSessionSchema = z.object({
   state: projectSessionStateSchema,
   responder: sessionResponderSchema,
   mode: sessionModeSchema,
+  /** Its agent is at work, or waits for a human's answer (D-186). */
+  activity: z.enum(["idle", "working", "waiting"]),
   /** The task card the session works for, if it was opened from one. */
   cardId: z.string().nullable(),
   createdAt: z.iso.datetime(),

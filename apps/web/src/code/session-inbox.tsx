@@ -5,11 +5,14 @@ import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
 import { useProjectSessions } from "./sessions-queries.ts";
 
-const dot: Record<ProjectSession["state"], string> = {
-  active: "bg-accent",
-  merged: "bg-ok",
-  closed: "bg-ink-3",
-};
+/** Merged and closed say so by their colour; an open one by what its agent does. */
+function dotOf(session: ProjectSession): string {
+  if (session.state === "merged") return "bg-ok";
+  if (session.state === "closed") return "bg-ink-3";
+  if (session.activity === "working") return "animate-pulse bg-accent";
+  if (session.activity === "waiting") return "bg-warn";
+  return "bg-ink-3/60";
+}
 
 function SessionRow({
   session,
@@ -33,10 +36,14 @@ function SessionRow({
     >
       <span
         aria-hidden="true"
-        className={cn("size-[7px] flex-none rounded-full", dot[session.state])}
+        className={cn("size-[7px] flex-none rounded-full", dotOf(session))}
       />
       <span className="min-w-0 flex-1 truncate">{session.title}</span>
-      {session.state === "active" ? null : (
+      {session.state === "active" ? (
+        session.activity === "waiting" ? (
+          <span className="text-warn text-xs">{t("code.state.waiting")}</span>
+        ) : null
+      ) : (
         <span className="t3 text-xs">{t(`code.state.${session.state}`)}</span>
       )}
     </button>

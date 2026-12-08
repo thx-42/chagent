@@ -120,7 +120,11 @@ function Panels({
           <p className="t3 p-6 text-sm">{t("code.pick")}</p>
         ) : (
           <ComposerInboxContext.Provider value={inbox}>
-            <SessionView workspaceId={workspaceId} session={session} />
+            <SessionView
+              workspaceId={workspaceId}
+              session={session}
+              onNext={onOpen}
+            />
           </ComposerInboxContext.Provider>
         )}
       </Panel>

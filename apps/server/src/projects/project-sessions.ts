@@ -4,9 +4,9 @@ import {
   type SessionMode,
   type SessionResponder,
 } from "@chagent/shared";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { projectSession, thread } from "../db/schema.ts";
+import { projectSession, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { shellQuote } from "./project-clone.ts";
 
@@ -139,7 +139,31 @@ function responderOf(row: SessionRow): SessionResponder {
   };
 }
 
-function toProjectSession(row: SessionRow, title: string): ProjectSession {
+type Activity = ProjectSession["activity"];
+
+/** Which sessions have a turn running or waiting for a human, by thread (D-186). */
+function activityOf(db: Database, threadIds: string[]): Map<string, Activity> {
+  const found = new Map<string, Activity>();
+  if (threadIds.length === 0) return found;
+  const rows = db
+    .select({ threadId: run.threadId, status: run.status })
+    .from(run)
+    .where(inArray(run.threadId, threadIds))
+    .all();
+  for (const { threadId, status } of rows) {
+    if (status === "waiting") found.set(threadId, "waiting");
+    else if (status === "running" && found.get(threadId) !== "waiting") {
+      found.set(threadId, "working");
+    }
+  }
+  return found;
+}
+
+function toProjectSession(
+  row: SessionRow,
+  title: string,
+  activity: Activity,
+): ProjectSession {
   return projectSessionSchema.parse({
     id: row.id,
     projectId: row.projectId,
@@ -152,6 +176,7 @@ function toProjectSession(row: SessionRow, title: string): ProjectSession {
     state: row.state,
     responder: responderOf(row),
     mode: row.mode,
+    activity,
     cardId: row.cardId,
     createdAt: row.createdAt.toISOString(),
   });
@@ -166,11 +191,17 @@ function sessionQuery(db: Database) {
 
 /** A project's sessions, the newest first, with their thread's title. */
 export function sessionsOf(db: Database, projectId: string): ProjectSession[] {
-  return sessionQuery(db)
+  const rows = sessionQuery(db)
     .where(eq(projectSession.projectId, projectId))
     .orderBy(desc(projectSession.createdAt), desc(projectSession.id))
-    .all()
-    .map(({ session, title }) => toProjectSession(session, title));
+    .all();
+  const busy = activityOf(
+    db,
+    rows.map(({ session }) => session.threadId),
+  );
+  return rows.map(({ session, title }) =>
+    toProjectSession(session, title, busy.get(session.threadId) ?? "idle"),
+  );
 }
 
 /** The session a thread is, if it is one. */
@@ -181,7 +212,9 @@ export function sessionOfThread(
   const found = sessionQuery(db)
     .where(eq(projectSession.threadId, threadId))
     .get();
-  return found && toProjectSession(found.session, found.title);
+  if (found === undefined) return undefined;
+  const busy = activityOf(db, [threadId]).get(threadId) ?? "idle";
+  return toProjectSession(found.session, found.title, busy);
 }
 
 /** Ends an active session; a session already over cannot end twice. */

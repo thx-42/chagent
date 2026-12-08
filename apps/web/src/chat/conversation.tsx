@@ -27,7 +27,7 @@ import { asking, openChoices, openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
 import { useReplying } from "./reply.tsx";
 import { ThreadContexts } from "./thread-contexts.tsx";
-import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
+import { TemporaryNote, useOpeningFor } from "./thread-opening.tsx";
 import { useUploadFile } from "./uploads.ts";
 import { useSuggestSource } from "./use-suggest-source.ts";
 import { useThread } from "./use-thread.ts";
@@ -219,6 +219,7 @@ function ConversationBody({
   onApplied = () => undefined,
   skippable = true,
   headless = false,
+  onNewSession,
 }: {
   workspaceId: string;
   threadId: string;
@@ -241,6 +242,8 @@ function ConversationBody({
   skippable?: boolean;
   /** No title bar: the column it sits in already names it. */
   headless?: boolean;
+  /** `/new` opens this instead of a thread, as in a code session (D-184). */
+  onNewSession?: () => Promise<void>;
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
@@ -248,7 +251,10 @@ function ConversationBody({
   const upload = useUploadFile(workspaceId, threadId);
   const { files, source } = useSuggestSource(workspaceId, present);
   const state = thread.state;
-  const opening = useOpening(workspaceId, threadId);
+  const opening = useOpeningFor(workspaceId, threadId, {
+    skippable,
+    onNewSession,
+  });
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const replying = useReplying(members);
@@ -311,7 +317,7 @@ function ConversationBody({
           suggest={source}
           threadId={threadId}
           replying={replying}
-          {...(skippable ? opening : noOpening)}
+          {...opening}
         />
       )}
     </section>

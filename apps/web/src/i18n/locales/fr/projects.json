@@ -301,7 +301,8 @@
     "stopped": "Le projet est éteint : allume-le depuis la page Projets pour voir sa page et son terminal.",
     "state": {
       "merged": "fusionnée",
-      "closed": "close"
+      "closed": "close",
+      "waiting": "t’attend"
     },
     "panels": {
       "diff": "Diff",

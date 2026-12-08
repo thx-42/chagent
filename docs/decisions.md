@@ -2416,3 +2416,12 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
 - **Pourquoi pas de gêne** : le sélecteur est un contrôle seul, sans page ni réglage ; un workspace qui
   n'y touche garde exactement l'écran d'avant. Le mode Code, lui, remplace la zone principale sans
   retirer la barre des workspaces.
+
+## D-186 · L'activité d'une session, et `/new` dans la zone de saisie (2026-12-08, tranche 17)
+
+- Chaque session porte `activity` : `working` (un tour tourne), `waiting` (un tour attend l'accord d'un
+  humain) ou `idle`, lue dans la table des tours (`run`) sans suivre chaque fil. La colonne des
+  sessions la montre : point qui pulse, point d'alerte « t'attend ». Les fils de session restent hors
+  de la barre latérale (D-160), donc rien d'autre ne le disait.
+- Dans une session, `/new` ouvre une autre session aux mêmes réglages (D-184) : la conversation prend
+  `onNewSession` à la place de « nouveau fil », et `/temp` n'y est pas offert.

@@ -7,6 +7,7 @@ import { useProjectAgentRights } from "../projects/agent-queries.ts";
 import { presentInProject } from "../projects/ide/project-present.ts";
 import { SessionActions } from "./session-actions.tsx";
 import { SessionMode } from "./session-mode.tsx";
+import { useNextSession } from "./sessions-queries.ts";
 import { WhoAnswers } from "./who-answers.tsx";
 
 /**
@@ -16,10 +17,14 @@ import { WhoAnswers } from "./who-answers.tsx";
 export function SessionView({
   workspaceId,
   session,
+  onNext,
 }: {
   workspaceId: string;
   session: ProjectSession;
+  /** `/new` made another session with the same settings: show it. */
+  onNext: (next: ProjectSession) => void;
 }) {
+  const next = useNextSession(workspaceId, session.projectId);
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members;
   const rights = useProjectAgentRights(workspaceId, session.projectId).data;
@@ -48,6 +53,7 @@ export function SessionView({
         {members === undefined ? null : (
           <Conversation
             headless
+            onNewSession={async () => onNext(await next.mutateAsync(session))}
             workspaceId={workspaceId}
             threadId={session.threadId}
             title={session.title}
