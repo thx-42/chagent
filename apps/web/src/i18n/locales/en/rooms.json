@@ -576,5 +576,10 @@
         "deleteConfirm": "Delete the skill “{{name}}”?"
       }
     }
+  },
+  "mode": {
+    "label": "Mode",
+    "chat": "Chat",
+    "code": "Code"
   }
 }

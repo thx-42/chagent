@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { wovenClass } from "../ui/woven.ts";
 import { SpaceLinks } from "../workflows/space-links.tsx";
 import { CreateMenu } from "./create-menu.tsx";
+import { ModeSwitch } from "./mode-switch.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
 export function WorkspaceSidebar({
@@ -37,6 +38,11 @@ export function WorkspaceSidebar({
         </div>
         <CreateMenu workspaceId={workspaceId} />
       </header>
+      <ModeSwitch
+        workspaceId={workspaceId}
+        mode="chat"
+        className="mx-2.5 mt-3 w-auto self-stretch"
+      />
       <nav
         aria-label={t("navLabel")}
         className="flex flex-1 flex-col gap-4 px-2.5 py-3"

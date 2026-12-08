@@ -2,6 +2,7 @@ import type { Project } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { ModeSwitch } from "../../app-views/mode-switch.tsx";
 import { cn } from "../../lib/cn.ts";
 import { errorText } from "../../settings/errors.ts";
 import { Button } from "../../ui/button.tsx";
@@ -107,6 +108,7 @@ export function ProjectBar({
   const { t } = useTranslation("projects");
   return (
     <header className="flex h-11 flex-none items-center gap-2.5 border-b border-line bg-panel pr-3 pl-2">
+      <ModeSwitch workspaceId={workspaceId} mode="code" />
       <Link
         to="/w/$workspaceId/projects"
         params={{ workspaceId }}
