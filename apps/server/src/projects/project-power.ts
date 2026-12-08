@@ -9,6 +9,7 @@ import { boatMachineOf } from "../machines/vm/boat-machine.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
 import { toProject } from "./project-store.ts";
+import { installToolchain } from "./project-toolchain.ts";
 import { requireWorkspaceRoom } from "./workspace-limits.ts";
 
 type ProjectRow = typeof project.$inferSelect;
@@ -127,6 +128,7 @@ export async function startProject(
     if (result.state === "running") {
       touchProject(db, row.id);
       await cloneIfNeeded(link, toProject(row), starter?.logger);
+      await installToolchain(link, row.id, starter?.logger);
     }
   } catch (error) {
     setState(db, row.id, "error");

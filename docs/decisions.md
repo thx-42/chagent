@@ -2170,5 +2170,12 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   `PATH` de toute commande (les outils des agents n'ouvrent pas de shell de connexion), le dossier
   `/workspace` est de confiance (`MISE_TRUSTED_CONFIG_PATHS`) et rien n'est demandé (`MISE_YES`).
   Essayé : un `mise.toml` qui demande Zig 0.13 l'installe, et `zig version` répond.
+- À chaque allumage, en arrière-plan (le projet est utilisable aussitôt) : `mise install` si le
+  dépôt a un fichier `mise`, sinon `mise use --global` des outils que ses fichiers suggèrent
+  (`Cargo.toml` → Rust, `go.mod` → Go), jamais écrit dans le dépôt ; trace dans
+  `~/.local/share/chagent/toolchain.log`. Un échec est journalisé, jamais bloquant.
+- « Lancer » et « Vérifier » devinent après `package.json` : `cargo run` / `cargo check
+  --message-format=short`, `go run .` / `go vet ./...`, CMake (construire), `make` / `make -k`. Les
+  erreurs de rustc (format court) et de Go sont lues dans la vue Problèmes.
 - Un dépôt cloné sans fichier `mise` est examiné (`Cargo.toml`, `go.mod`, `package.json`,
   `pyproject.toml`…) ; les outils devinés sont installés au premier allumage, progression visible.

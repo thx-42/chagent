@@ -37,6 +37,13 @@ const severityOf = (word: string): Severity =>
 /** `file(l,c): error TS2322: …` (plain) and `file:l:c - error TS2322: …` (pretty). */
 const tscPlain = /^(.+?)\((\d+),(\d+)\): (error|warning) (TS\d+): (.*)$/;
 const tscPretty = /^(.+?):(\d+):(\d+) - (error|warning) (TS\d+): (.*)$/;
+/** rustc's short form: `src/main.rs:4:13: error[E0308]: mismatched types`. */
+const rustcShort =
+  /^(.+?):(\d+):(\d+): (error|warning)(?:\[([A-Z]+\d+)\])?: (.*)$/;
+/** Go's diagnostics, sometimes after `vet: `: `./main.go:5:2: declared and not used: x`. */
+const goLine = /^(?:vet: )?(.+?):(\d+):(\d+): (.*)$/;
+/** ESLint's unix rule suffix, which tells its lines apart from Go's. */
+const eslintRule = /.* \[(?:Error|Warning)\/[^\]]+\]$/;
 /** `file:l:c: error: message`, as gcc, clang, rustc's short form and many others print. */
 const generic = /^(.+?):(\d+):(\d+): (error|warning): (.*)$/;
 /** ESLint's `unix` format: `file:l:c: message [Error/rule]`. */
@@ -57,6 +64,17 @@ function oneLine(text: string): ProjectProblem | null {
     const [, path = "", l = "", c = "", word = "", code = "", message = ""] =
       plain;
     return problem(path, l, c, severityOf(word), `${message} (${code})`, "tsc");
+  }
+  const rust = rustcShort.exec(text);
+  if (rust?.[1]?.endsWith(".rs")) {
+    const [, path = "", l = "", c = "", word = "", code, message = ""] = rust;
+    const shown = code === undefined ? message : `${message} (${code})`;
+    return problem(path, l, c, severityOf(word), shown, "rustc");
+  }
+  const go = eslintRule.test(text) ? null : goLine.exec(text);
+  if (go?.[1]?.endsWith(".go")) {
+    const [, path = "", l = "", c = "", message = ""] = go;
+    return problem(path, l, c, "error", message, "go");
   }
   const loose = generic.exec(text);
   if (loose) {
@@ -149,7 +167,8 @@ function readLine(reader: Reader, text: string): void {
 
 /**
  * The problems a check command printed, from the outputs of tsc, ESLint
- * (stylish and unix), Biome and the generic `file:l:c: error: …` form.
+ * (stylish and unix), Biome, rustc and Go, and the generic `file:l:c: error: …`
+ * form.
  */
 export function parseProblems(output: string): {
   problems: ProjectProblem[];

@@ -153,6 +153,73 @@ test("reads Biome's diagnostics, whose message follows the header", () => {
   ]);
 });
 
+test("reads rustc's short form, with the error code at the end", () => {
+  const cargo = [
+    "    Checking app v0.1.0 (/workspace)",
+    "src/main.rs:4:13: error[E0308]: mismatched types",
+    "src/lib.rs:2:9: warning: unused variable: `x`",
+    'error: could not compile `app` (bin "app") due to 1 previous error',
+  ].join("\n");
+
+  expect(parseProblems(cargo).problems).toEqual([
+    {
+      path: "src/main.rs",
+      line: 4,
+      column: 13,
+      severity: "error",
+      message: "mismatched types (E0308)",
+      source: "rustc",
+    },
+    {
+      path: "src/lib.rs",
+      line: 2,
+      column: 9,
+      severity: "warning",
+      message: "unused variable: `x`",
+      source: "rustc",
+    },
+  ]);
+});
+
+test("reads go vet and go build, whose lines have no error word", () => {
+  const vet = [
+    "# example.com/app",
+    "./main.go:5:2: declared and not used: x",
+    "vet: ./main.go:7:6: unreachable code",
+  ].join("\n");
+
+  expect(parseProblems(vet).problems).toEqual([
+    {
+      path: "main.go",
+      line: 5,
+      column: 2,
+      severity: "error",
+      message: "declared and not used: x",
+      source: "go",
+    },
+    {
+      path: "main.go",
+      line: 7,
+      column: 6,
+      severity: "error",
+      message: "unreachable code",
+      source: "go",
+    },
+  ]);
+  expect(
+    parseProblems("main.go:3:1: syntax error: unexpected EOF").problems,
+  ).toEqual([
+    {
+      path: "main.go",
+      line: 3,
+      column: 1,
+      severity: "error",
+      message: "syntax error: unexpected EOF",
+      source: "go",
+    },
+  ]);
+});
+
 test("reads the generic form and keeps 500 problems at most", () => {
   const generic = [
     "./src/main.c:10:3: warning: unused variable 'x' [-Wunused-variable]",
