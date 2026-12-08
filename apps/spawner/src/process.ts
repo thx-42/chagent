@@ -107,6 +107,25 @@ export function relayProcess(
 }
 
 /**
+ * Relays a raw byte stream, such as a TCP connection (D-170): standard output
+ * becomes binary frames. Standard error is not relayed: a refused connection
+ * ends the stream, which closes the socket and tells the server.
+ */
+export function relayBytes(
+  stream: Duplex,
+  socket: WebSocket,
+  demux: Demux,
+): void {
+  relayStream(stream, socket, (send) => {
+    demux(
+      stream,
+      sink((chunk) => send(chunk)),
+      sink(() => undefined),
+    );
+  });
+}
+
+/**
  * Relays a terminal: a pseudo-terminal writes stdout and stderr as one stream,
  * so every chunk is a binary frame and binary frames feed its input.
  */

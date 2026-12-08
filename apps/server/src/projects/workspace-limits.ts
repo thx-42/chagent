@@ -3,11 +3,10 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { project, workspaceLimit } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { BROWSER_MEMORY_BYTES, projectsWithBrowser } from "./browser-memory.ts";
 
 const gibibyte = 1024 ** 3;
 
-/** What one started project takes from its workspace: its memory with its browser's. */
+/** What one started project takes from its workspace. */
 type Share = { name: string; memoryBytes: number; cpus: number };
 
 export function workspaceLimitsOf(
@@ -40,10 +39,8 @@ export function setWorkspaceLimits(
 
 /** The started projects of a workspace and what each takes. */
 export function sharesOf(db: Database, workspaceId: string): Share[] {
-  const browsers = projectsWithBrowser(db);
   return db
     .select({
-      id: project.id,
       name: project.name,
       memoryBytes: project.memoryBytes,
       cpus: project.cpus,
@@ -55,13 +52,7 @@ export function sharesOf(db: Database, workspaceId: string): Share[] {
         inArray(project.state, ["running", "starting"]),
       ),
     )
-    .all()
-    .map((row) => ({
-      name: row.name,
-      cpus: row.cpus,
-      memoryBytes:
-        row.memoryBytes + (browsers.has(row.id) ? BROWSER_MEMORY_BYTES : 0),
-    }));
+    .all();
 }
 
 /** What the started projects of a workspace take together. */

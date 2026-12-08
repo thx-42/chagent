@@ -1,7 +1,6 @@
 import type { SpawnerRequest, SpawnerResult } from "@chagent/shared";
 import type Docker from "dockerode";
 import type { Container, ContainerCreateOptions } from "dockerode";
-import { openPage } from "./browser-session.ts";
 import {
   DriverError,
   ensureVolume,
@@ -12,11 +11,6 @@ import {
 } from "./docker-runtime.ts";
 import type { LanGuard } from "./lan-guard.ts";
 import { removeIfOutdated } from "./outdated.ts";
-import {
-  type BrowserOptions,
-  startBrowser,
-  stopBrowser,
-} from "./project-browser.ts";
 import { envChanged, envConfig } from "./project-env.ts";
 import {
   execInProject,
@@ -192,32 +186,17 @@ async function removeProject(
   return { state: "absent" };
 }
 
-export function createProjectDriver(
-  docker: Docker,
-  lan: LanGuard,
-  browser: BrowserOptions,
-) {
+export function createProjectDriver(docker: Docker, lan: LanGuard) {
   return {
     /** The local network rules are tried again first, until they hold. */
     start: async (request: ProjectStart) => {
       await lan.ensure();
       return startProject(docker, request);
     },
-    /** The browser lives in the project's network: it goes first. */
-    stop: async (projectId: string) => {
-      await stopBrowser(docker, projectId);
-      return stopProject(docker, projectId);
-    },
+    stop: (projectId: string) => stopProject(docker, projectId),
     inspect: (projectId: string) => inspectProject(docker, projectId),
-    remove: async (projectId: string, keepFiles: boolean) => {
-      await stopBrowser(docker, projectId);
-      return removeProject(docker, projectId, keepFiles);
-    },
-    browser: {
-      start: (projectId: string) => startBrowser(docker, browser, projectId),
-      stop: (projectId: string) => stopBrowser(docker, projectId),
-      open: (input: Parameters<typeof openPage>[1]) => openPage(docker, input),
-    },
+    remove: (projectId: string, keepFiles: boolean) =>
+      removeProject(docker, projectId, keepFiles),
     exec: (input: Parameters<typeof execInProject>[1]) =>
       execInProject(docker, input),
     readFile: (input: Parameters<typeof readProjectFile>[1]) =>

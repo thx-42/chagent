@@ -68,13 +68,13 @@ type Link = {
 function onMessage(socket: WebSocket, link: Link) {
   const { driver, log } = link;
   const openers: Openers = {
-    screen: ({ computerId, projectId, sessionId }) => {
-      const ends = { spawnerUrl: link.url, token: link.token, sessionId };
-      if (projectId !== undefined) {
-        return driver.openBrowserScreen({ ...ends, projectId });
-      }
-      return openScreen({ ...ends, computerId: computerId ?? "" });
-    },
+    screen: ({ computerId, sessionId }) =>
+      openScreen({
+        spawnerUrl: link.url,
+        token: link.token,
+        computerId,
+        sessionId,
+      }),
     process: (request) =>
       driver.openProcess({
         spawnerUrl: link.url,
@@ -83,6 +83,14 @@ function onMessage(socket: WebSocket, link: Link) {
         sessionId: request.sessionId,
         command: request.command,
         env: request.env,
+      }),
+    port: (request) =>
+      driver.openPortTunnel({
+        spawnerUrl: link.url,
+        token: link.token,
+        projectId: request.projectId,
+        port: request.port,
+        sessionId: request.sessionId,
       }),
     terminal: (request) =>
       driver.openTerminal({

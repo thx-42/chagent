@@ -5,7 +5,6 @@ import type {
   ContainerCreateOptions,
   ContainerInfo,
 } from "dockerode";
-import { openBrowserScreen } from "./browser-session.ts";
 import {
   execInComputer,
   readComputerFile,
@@ -34,6 +33,7 @@ import {
   volumeName,
 } from "./names.ts";
 import { removeIfOutdated } from "./outdated.ts";
+import { openPortTunnel } from "./port-tunnel.ts";
 import { openProcess } from "./process.ts";
 import { createProjectDriver } from "./project-driver.ts";
 import { openTerminal } from "./terminal.ts";
@@ -213,11 +213,7 @@ export function createDockerDriver(
 ) {
   const context: Context = { docker, options };
   return {
-    projects: createProjectDriver(docker, lan, {
-      image: options.image,
-      memoryBytes: options.memoryBytes,
-      nanoCpus: options.nanoCpus,
-    }),
+    projects: createProjectDriver(docker, lan),
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker, lan),
     usage: () => machineUsage(context.docker),
@@ -237,8 +233,8 @@ export function createDockerDriver(
       openProcess(context.docker, input),
     openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
       openTerminal(context.docker, input),
-    openBrowserScreen: (input: Parameters<typeof openBrowserScreen>[1]) =>
-      openBrowserScreen(context.docker, input),
+    openPortTunnel: (input: Parameters<typeof openPortTunnel>[1]) =>
+      openPortTunnel(context.docker, input),
   };
 }
 

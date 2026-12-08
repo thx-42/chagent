@@ -226,11 +226,18 @@
     "browser": {
       "title": "Browser",
       "open": "Browser",
+      "back": "Back",
+      "forward": "Forward",
       "reload": "Reload",
       "address": "Address",
+      "port": "Port",
       "desktop": "Desktop",
       "phone": "Phone",
-      "starting": "Starting the browser…"
+      "frameTitle": "Project preview",
+      "pick": "Pick an element",
+      "picking": "Click an element on the page — Escape to cancel",
+      "openTab": "Open in a tab",
+      "elementNote": "Element picked in the preview ({{path}}): `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
     },
     "readBackFailed": "Could not read the file back: {{reason}}",
     "agents": {

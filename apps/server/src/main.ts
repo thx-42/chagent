@@ -95,6 +95,7 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
           onGitAsk: (machineId, ask) => gitAccess?.ask(machineId, ask),
+          preview: { origin, domain: env.previewDomain, port: env.previewPort },
         });
   gitAccess =
     spawner && createGitAccess({ db, vault, links: spawner.links, logger });
@@ -262,6 +263,7 @@ try {
           vapid,
           modelFactory: apiKeyModel,
           artifactKey,
+          preview: spawner?.preview,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

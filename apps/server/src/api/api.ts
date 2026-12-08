@@ -8,6 +8,7 @@ import type { Database } from "../db/database.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
 import { createPresence } from "../presence/presence.ts";
+import type { Preview } from "../preview/preview.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
@@ -97,6 +98,8 @@ export type ApiDeps = {
   artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */
   googleFetch?: typeof fetch | undefined;
+  /** A project's pages, on their own origin (D-170). */
+  preview?: Preview | undefined;
 };
 
 /** Everything under /api that needs a signed-in user. */

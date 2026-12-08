@@ -12,9 +12,6 @@ const computerId = z.string().min(1).max(64);
 const projectId = z.string().min(1).max(64);
 const requestId = z.string().min(1).max(64);
 
-/** A page the browser of a project may open: http or https only. */
-export const projectBrowserUrl = z.url({ protocol: /^https?$/ }).max(2000);
-
 /** A file path inside the computer; relative paths start at the home folder. */
 const computerPath = z.string().min(1).max(4096);
 
@@ -126,31 +123,19 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     path: computerPath,
     content: z.string().max(1_000_000),
   }),
-  /**
-   * The spawner opens a socket to the server's screen relay for this session:
-   * a computer's screen, or the browser of a project (D-142), never both.
-   */
+  /** The spawner opens a socket to the server's screen relay for this session. */
   requestOf("screen.open", {
-    computerId: computerId.optional(),
-    projectId: projectId.optional(),
+    computerId,
     sessionId: z.string().min(1),
-  }).refine(
-    (request) =>
-      (request.computerId === undefined) !== (request.projectId === undefined),
-    { message: "Give either computerId or projectId." },
-  ),
+  }),
   /**
-   * Starts the browser of a project (D-142): a computer that shares the
-   * project's network, so localhost leads to its dev server.
+   * Opens one TCP connection to a port inside a running project (D-170): the
+   * spawner relays it to the server's screen relay for this session.
    */
-  requestOf("project.browser.start", { projectId }),
-  /** Removes the project's browser, with everything it kept. */
-  requestOf("project.browser.stop", { projectId }),
-  /** Opens a page in the project's browser, at a desktop or phone width. */
-  requestOf("project.browser.open", {
+  requestOf("project.port.open", {
     projectId,
-    url: projectBrowserUrl,
-    mobile: z.boolean(),
+    port: z.number().int().min(1).max(65_535),
+    sessionId: z.string().min(1),
   }),
   /**
    * Starts a process as the `mcp` user; the spawner opens a socket to the server
@@ -224,13 +209,11 @@ export const spawnerResultSchemas = {
   "project.terminal.open": z.object({}),
   "project.terminal.resize": z.object({}),
   "project.git.answer": z.object({}),
-  "project.browser.start": stateResult,
-  "project.browser.stop": stateResult,
-  "project.browser.open": z.object({}),
   exec: execResult,
   "file.read": fileReadResult,
   "file.write": fileWriteResult,
   "screen.open": z.object({}),
+  "project.port.open": z.object({}),
   "process.open": z.object({}),
 } satisfies Record<SpawnerRequest["type"], z.ZodType>;
 

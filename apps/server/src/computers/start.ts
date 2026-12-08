@@ -6,7 +6,8 @@ import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
 import { localMachineId } from "../machines/local-machine.ts";
 import { createMachineLinks } from "../machines/machine-links.ts";
-import { mountBrowserScreen } from "./browser-screen-route.ts";
+import { createPreview } from "../preview/preview.ts";
+import { previewDomainOf } from "../preview/preview-host.ts";
 import { createProcessRelay } from "./process-relay.ts";
 import { createScreenRelay } from "./screen-relay.ts";
 import { mountScreen } from "./screen-route.ts";
@@ -27,6 +28,12 @@ export async function startComputers(input: {
   notify(workspaceId: string): void;
   logger: Logger;
   onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
+  /** chagent's origin and where projects' previews are served (D-170). */
+  preview: {
+    origin: string;
+    domain?: string | undefined;
+    port?: number | undefined;
+  };
 }) {
   // The spawner sends the file's text as is: base64, like the file.
   const token = (await loadOrCreateKeyFile(input.tokenFile)).toString("base64");
@@ -46,12 +53,22 @@ export async function startComputers(input: {
   setInterval(() => void computers.sweep(), sweepEveryMs).unref();
   const relay = createScreenRelay();
   const processes = createProcessRelay();
+  const preview = createPreview({
+    links,
+    relay,
+    logger: input.logger,
+    origin: new URL(input.preview.origin),
+    domain: previewDomainOf(input.preview.origin, input.preview.domain),
+    port: input.preview.port,
+  });
   let inject: ReturnType<typeof mountSpawner>["injectWebSocket"] | undefined;
   return {
     computers,
     /** Processes run in computers (MCP servers), reached through the spawner. */
     processes,
     links,
+    /** Projects' pages, each on its own origin. */
+    preview,
     mount(app: Hono): void {
       const sockets = mountSpawner(app, { links, relay, processes });
       mountScreen(app, sockets.upgradeWebSocket, {
@@ -60,13 +77,6 @@ export async function startComputers(input: {
         link: links.of(localMachineId),
         relay,
         computers,
-        logger: input.logger,
-      });
-      mountBrowserScreen(app, sockets.upgradeWebSocket, {
-        auth: input.auth,
-        db: input.db,
-        links,
-        relay,
         logger: input.logger,
       });
       mountTerminal(app, sockets.upgradeWebSocket, {
@@ -78,9 +88,12 @@ export async function startComputers(input: {
       });
       inject = sockets.injectWebSocket;
     },
-    /** Attaches WebSockets to the Node server, once it exists. */
+    /** Attaches WebSockets, then the previews, to the Node server. */
     inject: (
       server: Parameters<ReturnType<typeof mountSpawner>["injectWebSocket"]>[0],
-    ) => inject?.(server),
+    ) => {
+      inject?.(server);
+      preview.attach(server);
+    },
   };
 }

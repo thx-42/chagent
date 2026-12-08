@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../../app-views/queries.ts";
+import {
+  ComposerInboxContext,
+  createComposerInbox,
+} from "../../chat/composer-inbox.ts";
 import { Conversation } from "../../chat/conversation.tsx";
 import { cn } from "../../lib/cn.ts";
 import { errorText } from "../../settings/errors.ts";
@@ -62,8 +66,10 @@ function RightColumn(
   const { t } = useTranslation("projects");
   const shown = props.running ? tabs : tabs.slice(0, 1);
   const tab = props.running ? props.tab : "conversation";
-  // The browser starts with its first showing (D-142), then stays on.
+  // The preview mounts on its first showing, then stays mounted so the page
+  // keeps its state when the conversation comes back.
   const [browserSeen, setBrowserSeen] = useState(false);
+  const [inbox] = useState(createComposerInbox);
   if (tab === "browser" && !browserSeen) setBrowserSeen(true);
   return (
     <aside
@@ -104,7 +110,9 @@ function RightColumn(
           tab !== "conversation" && "hidden",
         )}
       >
-        <ProjectConversation {...props} />
+        <ComposerInboxContext.Provider value={inbox}>
+          <ProjectConversation {...props} />
+        </ComposerInboxContext.Provider>
       </div>
       {props.running && browserSeen ? (
         <div
@@ -113,7 +121,14 @@ function RightColumn(
             tab !== "browser" && "hidden",
           )}
         >
-          <BrowserView {...props} />
+          <BrowserView
+            workspaceId={props.workspaceId}
+            projectId={props.projectId}
+            onElement={(text) => {
+              inbox.send(text);
+              props.onTab("conversation");
+            }}
+          />
         </div>
       ) : null}
     </aside>

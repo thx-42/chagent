@@ -28,6 +28,11 @@
     "limitCpusAlone": "Ce workspace est limité à {{limit}} processeurs pour ses projets allumés ({{free}} libres) et il en faut {{needed}} : choisis une taille plus petite ou relève la limite dans Réglages › Projets et ressources.",
     "vmHoursCap": "Ce workspace a atteint son plafond de {{limit}} heures de machines de fournisseur ce mois-ci ({{used}} h déjà comptées) : aucun projet ne peut démarrer ni réveiller une machine d’un fournisseur avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs.",
     "leadGroupNotFound": "Ce groupe n’existe pas dans ce workspace. Choisis un groupe de la liste.",
-    "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets."
+    "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets.",
+    "previewUnavailable": "L’aperçu n’est pas disponible : chagent n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare CHAGENT_PREVIEW_DOMAIN (voir docs/exposer.md)."
+  },
+  "preview": {
+    "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans chagent.",
+    "unreachable": "Rien ne répond sur ce port du projet. Lance le serveur de développement (bouton Lancer ou terminal), puis recharge."
   }
 }

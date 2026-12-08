@@ -117,18 +117,6 @@ test("refuses a project past the workspace's memory, naming what to stop", async
   expect(view.used).toEqual({ memoryBytes: 4 * gibibyte, cpus: 2 });
 });
 
-test("counts the project's browser against the workspace's memory", async () => {
-  const { send, add } = await workspace();
-  const limits = { memoryBytes: 4.5 * gibibyte, cpus: null };
-  await send("/limits", "PUT", limits);
-  const web = await add("kumo-web");
-  await send(`/projects/${web}/start`, "POST");
-
-  const refused = await send(`/projects/${web}/browser`, "POST");
-  expect(refused.status).toBe(409);
-  expect(await refused.json()).toMatchObject({ code: "WORKSPACE_LIMIT" });
-});
-
 test("refuses past the processors, and changes nothing without limits", async () => {
   const { send, add } = await workspace();
   const [a, b] = [await add("a"), await add("b")];

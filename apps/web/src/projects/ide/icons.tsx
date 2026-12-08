@@ -27,6 +27,7 @@ export function Icon({
 
 export const paths = {
   back: "M14 7l-5 5 5 5",
+  forward: "M10 7l5 5-5 5",
   branch:
     "M7 4v12M7 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 8c0 5-10 3-10 8",
   machine: "M4 5h16v14H4zM8 10l3 2-3 2M13 14h3",
@@ -48,6 +49,9 @@ export const paths = {
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   browser: "M3 5h18v11H3zM8 20h8M12 16v4",
+  external:
+    "M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6",
+  pick: "M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   chat: "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z",
   phone:
     "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",

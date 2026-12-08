@@ -140,11 +140,7 @@ const testLanGuard = createLanGuard(
 
 describe.skipIf(!enabled)("project driver, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createProjectDriver(docker, testLanGuard, {
-    image: "chagent-computer",
-    memoryBytes: 1024 ** 3,
-    nanoCpus: 1e9,
-  });
+  const driver = createProjectDriver(docker, testLanGuard);
 
   beforeAll(() => buildImage(docker), 180_000);
   afterAll(async () => {

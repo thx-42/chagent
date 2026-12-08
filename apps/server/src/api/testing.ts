@@ -18,6 +18,7 @@ import type { Database } from "../db/database.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
+import type { Preview } from "../preview/preview.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
@@ -127,6 +128,8 @@ type AppOptions = {
   computers?: ComputerAccess;
   /** Stands in for every machine's spawner, for a project's power. */
   links?: Pick<MachineLinks, "of">;
+  /** Projects' previews (D-170). */
+  preview?: Preview;
   /** Installing chagent-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
@@ -153,6 +156,7 @@ export async function createSignedInApp({
   modelTimeout,
   computers,
   links,
+  preview,
   machineInstall,
   claude,
   codexCommand,
@@ -208,6 +212,7 @@ export async function createSignedInApp({
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,
+      preview,
     },
   });
   const browser = await signIn(app, issueToken(db, "setup"));

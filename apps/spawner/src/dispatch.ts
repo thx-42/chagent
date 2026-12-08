@@ -13,13 +13,16 @@ type TerminalOpenRequest = Extract<
   SpawnerRequest,
   { type: "project.terminal.open" }
 >;
+type PortOpenRequest = Extract<SpawnerRequest, { type: "project.port.open" }>;
 
 /** How the spawner joins a live session to the server. */
 export type Openers = {
-  /** A computer's screen, or the browser of a project (D-142). */
+  /** A computer's screen. */
   screen(request: ScreenRequest): Promise<void>;
   process(request: ProcessRequest): Promise<void>;
   terminal(request: TerminalOpenRequest): Promise<void>;
+  /** One connection to a port of a project (D-170). */
+  port(request: PortOpenRequest): Promise<void>;
 };
 
 /** What answers a request: Docker, the live sessions, the Git relays. */
@@ -37,6 +40,7 @@ type SessionRequest = Extract<
       | "process.open"
       | "project.terminal.open"
       | "project.terminal.resize"
+      | "project.port.open"
       | "project.git.answer";
   }
 >;
@@ -53,6 +57,9 @@ async function performSession(handlers: Handlers, request: SessionRequest) {
       break;
     case "project.terminal.open":
       await openers.terminal(request);
+      break;
+    case "project.port.open":
+      await openers.port(request);
       break;
     case "project.terminal.resize":
       await resizeTerminal(request.sessionId, request.cols, request.rows);
@@ -93,12 +100,6 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
     case "project.remove":
       git.stop(request.projectId);
       return driver.projects.remove(request.projectId, request.keepFiles);
-    case "project.browser.start":
-      return driver.projects.browser.start(request.projectId);
-    case "project.browser.stop":
-      return driver.projects.browser.stop(request.projectId);
-    case "project.browser.open":
-      return driver.projects.browser.open(request);
     case "project.exec":
       return driver.projects.exec(request);
     case "project.file.read":

@@ -228,11 +228,18 @@
     "browser": {
       "title": "Navigateur",
       "open": "Navigateur",
+      "back": "Précédent",
+      "forward": "Suivant",
       "reload": "Actualiser",
       "address": "Adresse",
+      "port": "Port",
       "desktop": "Bureau",
       "phone": "Téléphone",
-      "starting": "Démarrage du navigateur…"
+      "frameTitle": "Aperçu du projet",
+      "pick": "Pointer un élément",
+      "picking": "Clique sur un élément de la page — Échap pour annuler",
+      "openTab": "Ouvrir dans un onglet",
+      "elementNote": "Élément pointé dans l’aperçu ({{path}}) : `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
     },
     "readBackFailed": "Relecture du fichier impossible : {{reason}}",
     "agents": {

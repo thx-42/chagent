@@ -56,6 +56,8 @@
     "CHAGENT_NODE_BUNDLE": "to the chagent-node.mjs file installed on SSH servers (/app/chagent-node.mjs by default)",
     "CHAGENT_SPAWNER_TOKEN_FILE": "to the path of the token shared with the spawner, or remove it",
     "CHAGENT_MCP_REGISTRY_URL": "to the MCP registry URL (https://registry.modelcontextprotocol.io by default), or an empty string to disable the sync",
-    "unknown": "to a valid value"
+    "unknown": "to a valid value",
+    "CHAGENT_PREVIEW_DOMAIN": "with a lower-case domain name (e.g. preview.example.com) whose every subdomain leads to chagent, or remove it",
+    "CHAGENT_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it"
   }
 }

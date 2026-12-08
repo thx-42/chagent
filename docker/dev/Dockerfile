@@ -22,6 +22,7 @@ RUN apt-get update \
       python3 \
       python3-venv \
       ripgrep \
+      socat \
  && rm -rf /var/lib/apt/lists/*
 
 ARG TARGETARCH

@@ -1,124 +1,230 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Screen } from "../../computer/screen.tsx";
 import { cn } from "../../lib/cn.ts";
 import { errorText } from "../../settings/errors.ts";
-import { browserScreenUrl, useProjectBrowser } from "./browser-queries.ts";
-import { Icon, paths } from "./icons.tsx";
+import { PreviewToolbar } from "./browser-toolbar.tsx";
+import {
+  elementNote,
+  type PreviewMessage,
+  previewMessageSchema,
+} from "./preview-bridge.ts";
+import { useProjectPreview } from "./preview-queries.ts";
 import { useProjectPorts } from "./run-queries.ts";
 
 type Ids = { workspaceId: string; projectId: string };
+type Command = "back" | "forward" | "reload" | "pick" | "cancelPick";
 
 const FALLBACK_PORT = 5173;
 
-/** The first listening port, once the list arrived; 5173 without any. */
-function useFirstUrl(ids: Ids, enabled: boolean): string | undefined {
-  const ports = useProjectPorts(ids.workspaceId, ids.projectId, enabled);
-  if (ports.data === undefined && !ports.isError) return undefined;
-  const port = ports.data?.ports[0]?.port ?? FALLBACK_PORT;
-  return `http://localhost:${port}/`;
-}
-
-function Toolbar(props: {
-  address: string;
-  mobile: boolean;
-  onAddress: (value: string) => void;
-  onGo: () => void;
-  onMobile: (mobile: boolean) => void;
+/** The page's own messages, from its separate origin and its own frame (D-170). */
+function usePreviewMessages(input: {
+  frame: RefObject<HTMLIFrameElement | null>;
+  origin: string | undefined;
+  onMessage: (message: PreviewMessage) => void;
 }) {
-  const { t } = useTranslation("projects");
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    props.onGo();
-  };
-  return (
-    <div className="flex h-12 flex-none items-center gap-1 border-b border-line px-2.5">
-      <button
-        type="button"
-        className="icon-btn size-7"
-        aria-label={t("ide.browser.reload")}
-        onClick={props.onGo}
-      >
-        <Icon d={paths.refresh} size={16} />
-      </button>
-      <form onSubmit={submit} className="mx-1 flex min-w-0 flex-1">
-        <input
-          className="input mono h-[30px] min-w-0 flex-1 px-2.5 text-[12.5px]"
-          aria-label={t("ide.browser.address")}
-          value={props.address}
-          onChange={(event) => props.onAddress(event.target.value)}
-          spellCheck={false}
-        />
-      </form>
-      <div className="seg p-0.5">
-        {[false, true].map((mobile) => (
-          <button
-            key={String(mobile)}
-            type="button"
-            className={cn("h-6 px-[7px]", props.mobile === mobile && "on")}
-            aria-label={t(mobile ? "ide.browser.phone" : "ide.browser.desktop")}
-            aria-pressed={props.mobile === mobile}
-            onClick={() => props.onMobile(mobile)}
-          >
-            <Icon d={mobile ? paths.phone : paths.browser} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+  const latest = useRef(input.onMessage);
+  useEffect(() => {
+    latest.current = input.onMessage;
+  });
+  useEffect(() => {
+    const origin = input.origin;
+    if (origin === undefined) return;
+    const receive = (event: MessageEvent) => {
+      const frame = input.frame.current;
+      if (frame === null || event.source !== frame.contentWindow) return;
+      if (event.origin !== origin) return;
+      const parsed = previewMessageSchema.safeParse(event.data);
+      if (parsed.success) latest.current(parsed.data);
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [input.origin, input.frame]);
 }
 
-/** The project's browser (Code-navigateur), on while its tab is shown. */
-export function BrowserView(props: Ids) {
-  const { t } = useTranslation("projects");
-  const browser = useProjectBrowser(props.workspaceId, props.projectId);
-  const [address, setAddress] = useState<string | undefined>(undefined);
-  const [opened, setOpened] = useState(false);
-  const first = useFirstUrl(props, !opened);
-  const [mobile, setMobile] = useState(false);
-  const shown = address ?? first ?? "";
-  const ready = browser.start.isSuccess;
-  const open = browser.navigate.mutate;
+/** The relayed preview: its port, its frame address and where the page is. */
+function usePreviewSession(workspaceId: string, projectId: string) {
+  const ports = useProjectPorts(workspaceId, projectId, true);
+  const preview = useProjectPreview(workspaceId, projectId);
+  const started = useRef(false);
+  const [port, setPort] = useState<number | undefined>(undefined);
+  const [src, setSrc] = useState<string | undefined>(undefined);
+  const [path, setPath] = useState("/");
+  const [address, setAddress] = useState("/");
+  const [located, setLocated] = useState(false);
+  const list = ports.data?.ports.map((entry) => entry.port) ?? [];
+  const chosen = port ?? list[0] ?? FALLBACK_PORT;
+  const options = list.includes(chosen) ? list : [chosen, ...list];
+  const origin = preview.data?.origin;
 
-  // The first page opens once, as soon as the browser and the port are known.
+  // A new preview (first open, another port, reload) resets the frame.
   useEffect(() => {
-    if (opened || !ready || first === undefined) return;
-    setOpened(true);
-    open({ url: first, mobile: false });
-  }, [opened, ready, first, open]);
+    if (preview.data === undefined) return;
+    setSrc(preview.data.url);
+    setPath("/");
+    setAddress("/");
+    setLocated(false);
+  }, [preview.data]);
 
-  const go = (url: string, phone: boolean) => {
-    setAddress(url);
-    if (ready) open({ url, mobile: phone });
+  // The first preview opens once the ports are known (or failed: 5173).
+  useEffect(() => {
+    if (started.current) return;
+    if (ports.data === undefined && !ports.isError) return;
+    started.current = true;
+    preview.mutate(chosen);
+  }, [ports.data, ports.isError, chosen, preview]);
+
+  return {
+    preview,
+    src,
+    path,
+    address,
+    setAddress,
+    setPath,
+    setSrc,
+    setLocated,
+    chosen,
+    options,
+    origin,
+    located,
+    setPort,
   };
-  const error = browser.start.error ?? browser.navigate.error;
+}
+
+function usePreview(
+  workspaceId: string,
+  projectId: string,
+  onElement: (text: string) => void,
+) {
+  const { t } = useTranslation("projects");
+  const session = usePreviewSession(workspaceId, projectId);
+  const [mobile, setMobile] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const { origin } = session;
+
+  const send = (command: Command) => {
+    const target = frame.current?.contentWindow;
+    if (target === null || target === undefined || origin === undefined) return;
+    target.postMessage({ source: "chagent", type: command }, origin);
+  };
+  const go = (next: string) => {
+    if (origin === undefined || !next.startsWith("/")) return;
+    session.setPath(next);
+    session.setAddress(next);
+    session.setSrc(origin + next);
+    session.setLocated(false);
+  };
+  const reload = () => {
+    if (session.located) {
+      send("reload");
+      return;
+    }
+    session.preview.mutate(session.chosen);
+  };
+  const changePort = (next: number) => {
+    session.setPort(next);
+    session.preview.mutate(next);
+  };
+  const openTab = () => {
+    if (origin !== undefined)
+      window.open(origin + session.path, "_blank", "noopener");
+  };
+  usePreviewMessages({
+    frame,
+    origin,
+    onMessage: (message) => {
+      switch (message.type) {
+        case "location":
+          session.setPath(message.path);
+          session.setAddress(message.path);
+          session.setLocated(true);
+          break;
+        case "picked":
+          setPicking(false);
+          onElement(elementNote(message.element, t));
+          break;
+        case "pickCancelled":
+          setPicking(false);
+          break;
+      }
+    },
+  });
+  const pick = () => {
+    send(picking ? "cancelPick" : "pick");
+    setPicking(!picking);
+  };
+  return {
+    session,
+    frame,
+    mobile,
+    setMobile,
+    picking,
+    send,
+    go,
+    reload,
+    changePort,
+    openTab,
+    pick,
+  };
+}
+
+/** The project's preview in a frame on another origin (D-170). */
+export function BrowserView(
+  props: Ids & { onElement: (text: string) => void },
+) {
+  const { t } = useTranslation("projects");
+  const preview = usePreview(
+    props.workspaceId,
+    props.projectId,
+    props.onElement,
+  );
+  const { session } = preview;
   return (
     <>
-      <Toolbar
-        address={shown}
-        mobile={mobile}
-        onAddress={setAddress}
-        onGo={() => go(shown, mobile)}
-        onMobile={(phone) => {
-          setMobile(phone);
-          go(shown, phone);
-        }}
+      <PreviewToolbar
+        address={session.address}
+        mobile={preview.mobile}
+        picking={preview.picking}
+        port={session.chosen}
+        ports={session.options}
+        onAddress={session.setAddress}
+        onBack={() => preview.send("back")}
+        onForward={() => preview.send("forward")}
+        onReload={preview.reload}
+        onGo={() => preview.go(session.address)}
+        onMobile={preview.setMobile}
+        onPick={preview.pick}
+        onOpenTab={preview.openTab}
+        onPort={preview.changePort}
       />
-      {error ? (
-        <p role="alert" className="px-3 py-2 text-danger text-sm">
-          {errorText(error)}
+      {preview.picking ? (
+        <p className="px-2.5 py-1 text-xs text-ink-3">
+          {t("ide.browser.picking")}
         </p>
       ) : null}
-      {ready ? (
-        <Screen
-          url={browserScreenUrl(props.workspaceId, props.projectId)}
-          control
-          className="min-h-0 flex-1"
-        />
-      ) : (
-        <p className="t3 grid flex-1 place-items-center text-sm">
-          {t("ide.browser.starting")}
+      {session.preview.isError ? (
+        <p role="alert" className="px-3 py-2 text-danger text-sm">
+          {errorText(session.preview.error)}
         </p>
+      ) : null}
+      {session.src === undefined ? null : (
+        <div
+          className={cn(
+            "min-h-0 flex-1 overflow-hidden bg-white",
+            preview.mobile && "flex justify-center",
+          )}
+        >
+          <iframe
+            ref={preview.frame}
+            src={session.src}
+            title={t("ide.browser.frameTitle")}
+            allow="clipboard-read; clipboard-write"
+            className={cn(
+              "h-full border-0",
+              preview.mobile ? "w-[390px]" : "w-full",
+            )}
+          />
+        </div>
       )}
     </>
   );

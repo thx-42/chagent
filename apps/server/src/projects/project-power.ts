@@ -6,7 +6,6 @@ import type { Database } from "../db/database.ts";
 import { machine, project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { boatMachineOf } from "../machines/vm/boat-machine.ts";
-import { browserMemoryOn, forgetBrowser } from "./browser-memory.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
 import { toProject } from "./project-store.ts";
@@ -64,7 +63,7 @@ export function noRoom(freeBytes: number, neededBytes: number): AppError {
   });
 }
 
-/** Memory taken on a machine by its running or starting projects and their browsers. */
+/** Memory taken on a machine by its running or starting projects. */
 export function reservedOn(db: Database, machineId: string): number {
   return db
     .select({ memoryBytes: project.memoryBytes })
@@ -76,10 +75,7 @@ export function reservedOn(db: Database, machineId: string): number {
       ),
     )
     .all()
-    .reduce(
-      (total, row) => total + row.memoryBytes,
-      browserMemoryOn(db, machineId),
-    );
+    .reduce((total, row) => total + row.memoryBytes, 0);
 }
 
 /** Who starts a project: their variables, opened only once it may start, and the log. */
@@ -149,7 +145,6 @@ export async function stopProject(
   setState(db, row.id, "stopping");
   try {
     await link.request({ type: "project.stop", projectId: row.id });
-    forgetBrowser(db, row.id);
     setState(db, row.id, "stopped");
   } catch (error) {
     setState(db, row.id, "error");

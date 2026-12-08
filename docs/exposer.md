@@ -44,6 +44,31 @@ chagent.exemple.fr {
 Caddy obtient et renouvelle le certificat tout seul. Définissez
 `CHAGENT_ORIGIN=https://chagent.exemple.fr` et `CHAGENT_TRUST_PROXY=x-forwarded-for:1`.
 
+## Aperçu des projets (mode code)
+
+Le navigateur d'un projet affiche la page servie par son serveur de développement sur une
+**autre adresse** que chagent (`p-<étiquette>.<domaine>`), pour que le code du projet ne puisse
+jamais agir avec votre session (D-170).
+
+- **En local** (`CHAGENT_ORIGIN` sur `localhost` ou `127.0.0.1`) : rien à régler, le navigateur
+  résout tout seul `*.localhost`.
+- **Derrière un domaine** : déclarez un domaine joker qui mène à la même instance, avec son
+  certificat, puis `CHAGENT_PREVIEW_DOMAIN=apercu.exemple.fr`. Avec Caddy (le certificat joker
+  demande un fournisseur DNS, voir la documentation de Caddy) :
+
+  ```caddyfile
+  *.apercu.exemple.fr {
+      tls { dns <votre-fournisseur> }
+      reverse_proxy 127.0.0.1:8787
+  }
+  ```
+
+  Avec Cloudflare Tunnel, ajoutez une règle `hostname: "*.apercu.exemple.fr"` vers le même
+  service et un enregistrement DNS joker vers le tunnel.
+
+Sans ce réglage, l'aperçu reste indisponible hors de la machine locale et l'interface le dit.
+`CHAGENT_PREVIEW_PORT` ne sert qu'en développement, quand chagent est servi par Vite.
+
 ## Récupération et sauvegarde
 
 Passkey perdue : `docker compose exec chagent pnpm admin:recovery-link` imprime un lien à usage

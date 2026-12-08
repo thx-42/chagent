@@ -97,6 +97,12 @@ const registryUrlSchema = z
     return value.replace(/\/+$/, "");
   });
 
+/** A host name under which each preview gets its own label (D-170). */
+const previewDomainSchema = z
+  .string()
+  .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/)
+  .optional();
+
 const envSchema = z
   .object({
     CHAGENT_LISTEN: listenSchema,
@@ -109,6 +115,8 @@ const envSchema = z
     CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
     CHAGENT_CODEX_COMMAND: codexCommandSchema,
     CHAGENT_MCP_REGISTRY_URL: registryUrlSchema,
+    CHAGENT_PREVIEW_DOMAIN: previewDomainSchema,
+    CHAGENT_PREVIEW_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
   })
   .transform((env) => ({
     listen: env.CHAGENT_LISTEN,
@@ -125,6 +133,10 @@ const envSchema = z
     codexCommand: env.CHAGENT_CODEX_COMMAND,
     /** The official MCP registry; undefined disables the daily sync. */
     mcpRegistryUrl: env.CHAGENT_MCP_REGISTRY_URL,
+    /** Projects' previews; undefined: `localhost` for a local origin, else none. */
+    previewDomain: env.CHAGENT_PREVIEW_DOMAIN,
+    /** Previews' port when chagent's own is another server's (dev: Vite). */
+    previewPort: env.CHAGENT_PREVIEW_PORT,
   }));
 
 export type Env = z.infer<typeof envSchema>;
@@ -140,6 +152,8 @@ const help: Record<string, TextKey> = {
   CHAGENT_NODE_BUNDLE: "common:env.CHAGENT_NODE_BUNDLE",
   CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
   CHAGENT_MCP_REGISTRY_URL: "common:env.CHAGENT_MCP_REGISTRY_URL",
+  CHAGENT_PREVIEW_DOMAIN: "common:env.CHAGENT_PREVIEW_DOMAIN",
+  CHAGENT_PREVIEW_PORT: "common:env.CHAGENT_PREVIEW_PORT",
 };
 
 /** Startup errors are read by the operator, in the default language. */

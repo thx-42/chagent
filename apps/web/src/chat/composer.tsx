@@ -13,6 +13,7 @@ import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Attachments } from "./attachments.tsx";
 import { ChoicePicker } from "./choice-picker.tsx";
+import { useComposerInbox } from "./composer-inbox.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
@@ -73,6 +74,7 @@ export function Composer({
     onNewThread,
     onTemporary,
   });
+  useComposerInbox(draft.setText, field);
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
       void draft.files.attach(files, onAttach, draft.setError);
@@ -83,7 +85,6 @@ export function Composer({
     submit,
     ...(reply && { dropReply: () => onReply(undefined) }),
   });
-
   return (
     <form
       className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-1"

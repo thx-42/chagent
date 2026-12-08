@@ -14,6 +14,7 @@ import {
   deleteBoatProject,
   stopBoat,
 } from "../machines/vm/boat-project.ts";
+import type { Preview } from "../preview/preview.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import {
@@ -32,11 +33,11 @@ import {
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { projectAgentRoutes } from "./project-agent-routes.ts";
-import { projectBrowserRoutes } from "./project-browser-routes.ts";
 import { projectCardRoutes } from "./project-card.ts";
 import { projectFileRoutes, projectLink } from "./project-files-routes.ts";
 import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
+import { projectPreviewRoutes } from "./project-preview-routes.ts";
 import { projectRunRoutes } from "./project-run-routes.ts";
 import {
   type PowerDeps,
@@ -161,6 +162,8 @@ export function projectRoutes(deps: {
   logger?: Logger | undefined;
   /** Tells an agent that the project it proposed is ready. */
   runs: RunService;
+  /** A project's pages, on their own origin (D-170). */
+  preview?: Preview | undefined;
 }) {
   const { db, links, gitAccess, projectAgents } = deps;
   const power = powerDepsOf(deps);
@@ -199,7 +202,10 @@ export function projectRoutes(deps: {
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))
-    .route("/", projectBrowserRoutes(db, links, projectIdOf))
+    .route(
+      "/",
+      projectPreviewRoutes(db, deps.preview, { workspaceOf, projectIdOf }),
+    )
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
     .route("/", projectCardRoutes({ ...power, runs: deps.runs }));
