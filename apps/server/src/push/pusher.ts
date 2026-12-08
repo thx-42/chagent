@@ -10,6 +10,8 @@ export type PushNotice = {
   body: string;
   url: string;
   tag?: string;
+  /** The call a human must answer, with the labels of the two buttons (D-183). */
+  approval?: { toolCallId: string; allow: string; deny: string };
 };
 
 type SubscriptionRow = typeof pushSubscription.$inferSelect;

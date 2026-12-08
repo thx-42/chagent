@@ -1,11 +1,11 @@
 // Which agent words reach the human's phone: private messages and approvals.
 import { dmResponseSchema } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { newId } from "../db/id.ts";
-import { member, thread, user } from "../db/schema.ts";
+import { member, run, thread, toolCall, user } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createAgentNotices } from "./agent-notices.ts";
 import type { PushNotice } from "./pusher.ts";
@@ -80,6 +80,80 @@ test("a private message and an approval notify the human, a hidden thread does n
     "waiting",
   );
   expect(sent.at(-1)?.notice.title).toBe("@moka attend votre accord");
+});
+
+/** A run waiting in a private thread, and what its notices send. */
+async function waitingRun() {
+  server = await createSignedInApp();
+  const { ws, agentId } = await workspaceWithMoka(server);
+  const memberOf = (where: ReturnType<typeof eq>) =>
+    server.db.select({ id: member.id }).from(member).where(where).get()?.id ??
+    "";
+  const mokaId = memberOf(eq(member.agentId, agentId));
+  const humanId = memberOf(isNotNull(member.userId));
+  const dm = dmResponseSchema.parse(
+    await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const sent: PushNotice[] = [];
+  const notices = createAgentNotices({
+    db: server.db,
+    pusher: { notifyUser: async (_userId, notice) => void sent.push(notice) },
+  });
+  const job = {
+    runId: "r1",
+    threadId: dm.threadId,
+    workspaceId: ws,
+    agentMemberId: mokaId,
+  };
+  server.db
+    .insert(run)
+    .values({
+      id: "r1",
+      threadId: dm.threadId,
+      agentMemberId: mokaId,
+      status: "waiting",
+      providerId: "",
+      model: "m",
+      startedAt: new Date(),
+    })
+    .run();
+  const call = (id: string, summary: string) =>
+    server.db
+      .insert(toolCall)
+      .values({
+        id,
+        runId: "r1",
+        threadId: dm.threadId,
+        callId: id,
+        toolName: "project_bash",
+        inputJson: {},
+        summary,
+        verdict: "ask",
+        status: "pending",
+        startedAt: new Date(),
+      })
+      .run();
+  const asked = (text: string) => {
+    postMessage(server.db, {
+      threadId: dm.threadId,
+      authorMemberId: humanId,
+      bodyMd: text,
+    });
+    notices.onTurn(job, "waiting");
+    return sent.at(-1);
+  };
+  return { call, asked };
+}
+
+test("an approval carries its two buttons when one call waits, and none when several do", async () => {
+  const { call, asked } = await waitingRun();
+  call("c1", "pnpm test --filter api");
+  expect(asked("Teste.")).toMatchObject({
+    body: "pnpm test --filter api",
+    approval: { toolCallId: "c1", allow: "Autoriser", deny: "Refuser" },
+  });
+  call("c2", "rm -rf build");
+  expect(asked("Et nettoie.")?.approval).toBeUndefined();
 });
 
 test("a login blocked by the guard reaches the human, even from a hidden thread", async () => {

@@ -11,6 +11,17 @@ export const pushNoticeSchema = z.strictObject({
   body: z.string(),
   url: z.string().min(1),
   tag: z.string().min(1).optional(),
+  /**
+   * An action waiting for a human's yes or no: the notification offers both
+   * buttons, which answer without opening the app (D-183).
+   */
+  approval: z
+    .strictObject({
+      toolCallId: z.string().min(1),
+      allow: z.string().min(1),
+      deny: z.string().min(1),
+    })
+    .optional(),
 });
 
 /** A browser's subscription, as `PushManager.subscribe()` returns it. */

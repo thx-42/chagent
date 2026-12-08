@@ -1,7 +1,14 @@
 import { and, desc, eq } from "drizzle-orm";
 import { isMuted } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
-import { agent, channel, member, message, thread } from "../db/schema.ts";
+import {
+  agent,
+  channel,
+  member,
+  message,
+  thread,
+  toolCall,
+} from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
@@ -36,6 +43,38 @@ function userOf(db: Database, memberId: string | null): string | undefined {
       .where(eq(member.id, memberId))
       .get()?.userId ?? undefined
   );
+}
+
+/**
+ * The call a turn waits on, when it is one alone: two at once cannot be
+ * answered by a button without saying which, so the app opens instead.
+ */
+function pendingCall(db: Database, runId: string) {
+  const rows = db
+    .select({ id: toolCall.id, summary: toolCall.summary })
+    .from(toolCall)
+    .where(
+      and(
+        eq(toolCall.runId, runId),
+        eq(toolCall.status, "pending"),
+        eq(toolCall.verdict, "ask"),
+      ),
+    )
+    .limit(2)
+    .all();
+  return rows.length === 1 ? rows[0] : undefined;
+}
+
+/** The two buttons of an approval notification, in the workspace's language. */
+function approvalOf(
+  toolCallId: string,
+  locale: ReturnType<typeof workspaceLocale>,
+) {
+  return {
+    toolCallId,
+    allow: translate(locale, "runs:push.allow"),
+    deny: translate(locale, "runs:push.deny"),
+  };
 }
 
 /** A conversation the human silenced sends them nothing (D-130). */
@@ -164,12 +203,14 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
       const place = placeOf(db, job.threadId);
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);
+      const call = pendingCall(db, job.runId);
       send(lastHuman(db, job.threadId), job.threadId, {
         title: translate(locale, "runs:push.waiting", {
           handle: handleOf(db, job.agentMemberId),
         }),
-        body: lastText(db, job.threadId, job.agentMemberId),
+        body: call?.summary ?? lastText(db, job.threadId, job.agentMemberId),
         tag: `wait-${job.runId}`,
+        ...(call && { approval: approvalOf(call.id, locale) }),
       });
     },
   };

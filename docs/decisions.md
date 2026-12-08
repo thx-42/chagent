@@ -2362,3 +2362,16 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 - Les **modèles** (de projet, de session) sont mis à plus tard, faute d'écran validé : rien en avance
   (AGENTS.md, règle 2). Le choix « Langage » en couvre l'essentiel pour partir ; « Enregistrer ce
   projet comme modèle » reviendra avec la maquette R1 validée.
+
+## D-183 · Répondre à une approbation depuis la notification (2026-12-08, tranche 17f)
+
+- La notification « @agent attend votre accord » (D-088) porte, quand **un seul** appel attend sur le
+  tour, son résumé comme texte et deux boutons « Autoriser » et « Refuser » (`PushNotice.approval`,
+  libellés dans la langue du workspace). Avec plusieurs appels en attente, un bouton ne dirait pas
+  lequel : la notification ouvre seulement le fil, où les cartes attendent.
+- Le service worker répond lui-même : `POST /api/tool-calls/:id/decision` en même origine, avec le
+  cookie de la session (la protection CSRF de `/api` voit l'origine) ; la décision passe par la même
+  route et donc les mêmes contrôles que le clic sur la carte. Hors ligne, déconnecté ou refusé : il
+  ouvre le fil. « Toujours autoriser » n'est volontairement pas offert depuis une notification.
+- Safari n'affiche pas les boutons : la notification s'ouvre comme avant sur le fil.
+- Rien de plus à faire côté serveur pour la vue téléphone : les routes sont celles du bureau.

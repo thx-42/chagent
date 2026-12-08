@@ -489,7 +489,9 @@
   "push": {
     "message": "@{{handle}} wrote to you",
     "waiting": "@{{handle}} waits for your approval",
-    "guardBlocked": "The guard blocked a login @{{handle}} asked for"
+    "guardBlocked": "The guard blocked a login @{{handle}} asked for",
+    "allow": "Allow",
+    "deny": "Deny"
   },
   "memory": {
     "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here. Library (second brain, linked Markdown notes, never loaded by itself): before answering about a followed subject, look with `search_library`; keep long knowledge with `write_note`, linked with [[Title]].",
