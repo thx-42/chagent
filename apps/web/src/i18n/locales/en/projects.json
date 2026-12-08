@@ -281,5 +281,32 @@
     "gb": "{{value}} GB",
     "mbShort": "MB",
     "gbShort": "GB"
+  },
+  "code": {
+    "inbox": "Sessions",
+    "noProject": "No project yet. Create one from the Projects page.",
+    "newIn": "New session in {{name}}",
+    "newTitle": "New session · {{name}}",
+    "start": "Start",
+    "titleLabel": "Title",
+    "defaultTitle": "New session",
+    "agentLabel": "Who works",
+    "noEditor": "No agent may edit this project: give it that right in the project settings.",
+    "ownBranch": "In its own branch",
+    "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
+    "pick": "Pick a session on the left, or open one with +.",
+    "openAsChat": "Open as a conversation",
+    "stopped": "The project is off: turn it on from the Projects page to see its page and terminal.",
+    "state": {
+      "merged": "merged",
+      "closed": "closed"
+    },
+    "panels": {
+      "preview": "Preview",
+      "terminal": "Terminal"
+    },
+    "foldInbox": "Fold or open the sessions (Ctrl+B)",
+    "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
+    "manage": "Manage projects"
   }
 }

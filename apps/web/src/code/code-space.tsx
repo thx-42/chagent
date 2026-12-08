@@ -1,0 +1,208 @@
+import type { Project, ProjectSession } from "@chagent/shared";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Group,
+  Panel,
+  Separator,
+  useDefaultLayout,
+  usePanelRef,
+} from "react-resizable-panels";
+import {
+  ComposerInboxContext,
+  createComposerInbox,
+} from "../chat/composer-inbox.ts";
+import { cn } from "../lib/cn.ts";
+import { useProjects } from "../projects/queries.ts";
+import { CodeBar } from "./code-bar.tsx";
+import { NewSessionDialog } from "./new-session-dialog.tsx";
+import { SessionInbox } from "./session-inbox.tsx";
+import { SessionPanels } from "./session-panels.tsx";
+import { SessionView } from "./session-view.tsx";
+import { useProjectSessions } from "./sessions-queries.ts";
+
+const handle =
+  "w-px flex-none bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent";
+
+/** The session asked for, found in its project's list. */
+function useSession(
+  workspaceId: string,
+  projectId: string | undefined,
+  id: string | undefined,
+): ProjectSession | undefined {
+  const list = useProjectSessions(workspaceId, projectId ?? "").data;
+  return projectId === undefined ? undefined : list?.find((s) => s.id === id);
+}
+
+/** Folds or unfolds a panel; a collapsed one comes back at its last size. */
+function toggle(panel: ReturnType<typeof usePanelRef>): void {
+  const handle = panel.current;
+  if (handle === null) return;
+  if (handle.isCollapsed()) handle.expand();
+  else handle.collapse();
+}
+
+/** Ctrl or Cmd + B folds the sessions, with Alt the right column (VS Code's own). */
+function useFoldShortcuts(
+  inbox: ReturnType<typeof usePanelRef>,
+  side: ReturnType<typeof usePanelRef>,
+) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== "b"
+      ) {
+        return;
+      }
+      event.preventDefault();
+      toggle(event.altKey ? side : inbox);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [inbox, side]);
+}
+
+type Refs = {
+  inbox: ReturnType<typeof usePanelRef>;
+  side: ReturnType<typeof usePanelRef>;
+};
+
+/** The three resizable columns; the layout is kept between visits. */
+function Panels({
+  workspaceId,
+  session,
+  running,
+  refs,
+  onOpen,
+  onNew,
+}: {
+  workspaceId: string;
+  session: ProjectSession | undefined;
+  running: boolean;
+  refs: Refs;
+  onOpen: (session: ProjectSession) => void;
+  onNew: (project: Project) => void;
+}) {
+  const { t } = useTranslation("projects");
+  const [inbox] = useState(createComposerInbox);
+  const layout = useDefaultLayout({
+    id: "chagent-code-space",
+    storage: localStorage,
+  });
+  return (
+    <Group
+      orientation="horizontal"
+      defaultLayout={layout.defaultLayout}
+      onLayoutChanged={layout.onLayoutChanged}
+      className="min-h-0 flex-1"
+    >
+      <Panel
+        id="inbox"
+        panelRef={refs.inbox}
+        defaultSize="20"
+        minSize="14"
+        maxSize="35"
+        collapsible
+        collapsedSize="0"
+      >
+        <SessionInbox
+          workspaceId={workspaceId}
+          activeId={session?.id}
+          onOpen={onOpen}
+          onNew={onNew}
+        />
+      </Panel>
+      <Separator className={cn(handle)} />
+      <Panel id="session" minSize="25">
+        {session === undefined ? (
+          <p className="t3 p-6 text-sm">{t("code.pick")}</p>
+        ) : (
+          <ComposerInboxContext.Provider value={inbox}>
+            <SessionView workspaceId={workspaceId} session={session} />
+          </ComposerInboxContext.Provider>
+        )}
+      </Panel>
+      <Separator className={cn(handle)} />
+      <Panel
+        id="side"
+        panelRef={refs.side}
+        defaultSize="38"
+        minSize="20"
+        maxSize="65"
+        collapsible
+        collapsedSize="0"
+      >
+        {session === undefined ? null : (
+          <SessionPanels
+            workspaceId={workspaceId}
+            projectId={session.projectId}
+            running={running}
+            onElement={(text) => inbox.send(text)}
+          />
+        )}
+      </Panel>
+    </Group>
+  );
+}
+
+/**
+ * The code mode (R1): sessions of every project on the left, the open
+ * session's conversation in the middle, its page and terminal on the right.
+ * Every edge is dragged, double-clicked to go back, and the layout is kept.
+ * It takes the page beside the rail (D-185).
+ */
+export function CodeSpace({
+  workspaceId,
+  projectId,
+  sessionId,
+}: {
+  workspaceId: string;
+  projectId: string | undefined;
+  sessionId: string | undefined;
+}) {
+  const { t } = useTranslation("projects");
+  const navigate = useNavigate();
+  const projects = useProjects(workspaceId).data?.projects ?? [];
+  const session = useSession(workspaceId, projectId, sessionId);
+  const project = projects.find((entry) => entry.id === session?.projectId);
+  const [creating, setCreating] = useState<Project | null>(null);
+  const inboxPanel = usePanelRef();
+  const sidePanel = usePanelRef();
+  useFoldShortcuts(inboxPanel, sidePanel);
+  const open = (next: ProjectSession) =>
+    void navigate({
+      to: "/w/$workspaceId/code",
+      params: { workspaceId },
+      search: { project: next.projectId, session: next.id },
+    });
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
+      <CodeBar
+        workspaceId={workspaceId}
+        onFoldInbox={() => toggle(inboxPanel)}
+        onFoldSide={() => toggle(sidePanel)}
+      />
+      <Panels
+        workspaceId={workspaceId}
+        session={session}
+        running={project?.state === "running"}
+        refs={{ inbox: inboxPanel, side: sidePanel }}
+        onOpen={open}
+        onNew={setCreating}
+      />
+      {creating === null ? null : (
+        <NewSessionDialog
+          workspaceId={workspaceId}
+          project={creating}
+          onClose={() => setCreating(null)}
+          onCreated={(created) => {
+            setCreating(null);
+            open(created);
+          }}
+        />
+      )}
+    </div>
+  );
+}

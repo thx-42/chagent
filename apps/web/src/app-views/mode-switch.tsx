@@ -27,7 +27,7 @@ export function ModeSwitch({
         {t("mode.chat")}
       </Link>
       <Link
-        to="/w/$workspaceId/projects"
+        to="/w/$workspaceId/code"
         params={{ workspaceId }}
         aria-current={mode === "code" ? "page" : undefined}
         className={cn(mode === "code" && "on")}

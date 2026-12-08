@@ -151,7 +151,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   const isThread = /\/t\//.test(pathname);
   // A project's IDE takes the sidebar's place; the rail stays.
-  const isIde = /^\/w\/[^/]+\/projects\/[^/]+$/.test(pathname);
+  const isIde = /^\/w\/[^/]+\/(projects\/[^/]+|code)$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     "artifact" in search && search.artifact ? undefined : rightColumn(where);

@@ -26,6 +26,7 @@ import { LoginPage } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BirthPage } from "./birth/birth-page.tsx";
 import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
+import { codeRoute } from "./code/routes.tsx";
 import { api } from "./lib/api.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { AgentPage } from "./onboarding/agent-page.tsx";
@@ -266,6 +267,7 @@ const routeTree = rootRoute.addChildren([
     libraryRoute,
     artifactsRoute(appRoute),
     ...projectsRoute(appRoute),
+    codeRoute(appRoute),
     safeRoute,
     messagesRoute(appRoute),
     agentsListRoute(appRoute),
