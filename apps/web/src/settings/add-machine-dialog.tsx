@@ -6,6 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
+import { DeviceMachineDialog } from "./add-machine-device.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import {
   BoatMachineDialog,
@@ -221,6 +222,9 @@ function SshMachineDialog({
 export function AddMachineDialog({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<MachineKind>("ssh");
   const tabs = <MachineKindTabs value={kind} onChange={setKind} />;
+  if (kind === "device") {
+    return <DeviceMachineDialog tabs={tabs} onClose={onClose} />;
+  }
   if (kind === "boat")
     return <BoatMachineDialog tabs={tabs} onClose={onClose} />;
   if (kind === "provider") {

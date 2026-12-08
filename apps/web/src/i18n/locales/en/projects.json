@@ -391,6 +391,11 @@
       "launch": "Start a session",
       "linked": "Card linked to this session"
     },
-    "actions": "Project actions"
+    "actions": "Project actions",
+    "phone": {
+      "sessions": "Sessions",
+      "chat": "Chat",
+      "review": "Review"
+    }
   }
 }

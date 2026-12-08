@@ -393,6 +393,11 @@
       "launch": "Lancer une session",
       "linked": "Carte liée à cette session"
     },
-    "actions": "Actions du projet"
+    "actions": "Actions du projet",
+    "phone": {
+      "sessions": "Sessions",
+      "chat": "Conversation",
+      "review": "Revue"
+    }
   }
 }

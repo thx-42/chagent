@@ -17,10 +17,12 @@ import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
 import { NewSessionDialog } from "./new-session-dialog.tsx";
+import { PhoneCode } from "./phone-code.tsx";
 import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
 import { SessionView } from "./session-view.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
+import { useWide } from "./use-wide.ts";
 
 const handle =
   "w-px flex-none bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent";
@@ -174,6 +176,7 @@ export function CodeSpace({
   const [creating, setCreating] = useState<Project | null>(null);
   const inboxPanel = usePanelRef();
   const sidePanel = usePanelRef();
+  const wide = useWide();
   useFoldShortcuts(inboxPanel, sidePanel);
   const open = (next: ProjectSession) =>
     void navigate({
@@ -185,17 +188,28 @@ export function CodeSpace({
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
       <CodeBar
         workspaceId={workspaceId}
+        folds={wide}
         onFoldInbox={() => toggle(inboxPanel)}
         onFoldSide={() => toggle(sidePanel)}
       />
-      <Panels
-        workspaceId={workspaceId}
-        session={session}
-        running={project?.state === "running"}
-        refs={{ inbox: inboxPanel, side: sidePanel }}
-        onOpen={open}
-        onNew={setCreating}
-      />
+      {wide ? (
+        <Panels
+          workspaceId={workspaceId}
+          session={session}
+          running={project?.state === "running"}
+          refs={{ inbox: inboxPanel, side: sidePanel }}
+          onOpen={open}
+          onNew={setCreating}
+        />
+      ) : (
+        <PhoneCode
+          workspaceId={workspaceId}
+          session={session}
+          running={project?.state === "running"}
+          onOpen={open}
+          onNew={setCreating}
+        />
+      )}
       {creating === null ? null : (
         <NewSessionDialog
           workspaceId={workspaceId}

@@ -404,6 +404,7 @@
     "usedOf": "{{used}} / {{total}}",
     "kinds": {
       "label": "Type de machine",
+      "device": "Cet ordinateur",
       "ssh": "Serveur SSH",
       "boat": "boat.dev",
       "provider": "Autre fournisseur"
@@ -424,6 +425,17 @@
       "confirm": "Tape le nom de la machine pour confirmer",
       "provider": "Le serveur et son image seront détruits chez le fournisseur.",
       "submit": "Supprimer"
+    },
+    "device": {
+      "done": "Terminer",
+      "close": "Fermer",
+      "intro": "Colle cette commande dans un terminal de l’ordinateur (Mac ou Linux). Il se connecte à chagent tout seul : aucun port à ouvrir, rien à configurer.",
+      "making": "Création du code…",
+      "copy": "Copier",
+      "copied": "Copié",
+      "valid": "Code valable 10 minutes, utilisable une seule fois.",
+      "joined": "{{name}} est connecté. Il apparaît dans la liste des machines.",
+      "modes": "Avec Docker, les projets y tournent isolés. Sans Docker, ils agissent directement dans un dossier de l’ordinateur (non isolé) : chaque session y démarre en mode Supervisé."
     }
   },
   "providerUsage": {

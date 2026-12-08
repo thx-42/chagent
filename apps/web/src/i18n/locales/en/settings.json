@@ -403,6 +403,7 @@
     "usedOf": "{{used}} / {{total}}",
     "kinds": {
       "label": "Machine type",
+      "device": "This computer",
       "ssh": "SSH server",
       "boat": "boat.dev",
       "provider": "Other provider"
@@ -422,6 +423,17 @@
       "confirm": "Type the machine’s name to confirm",
       "provider": "The server and its image will be destroyed at the provider.",
       "submit": "Delete"
+    },
+    "device": {
+      "done": "Done",
+      "close": "Close",
+      "intro": "Paste this command in a terminal of the computer (Mac or Linux). It connects to chagent by itself: no port to open, nothing to configure.",
+      "making": "Making the code…",
+      "copy": "Copy",
+      "copied": "Copied",
+      "valid": "The code works for 10 minutes, once.",
+      "joined": "{{name}} is connected. It shows in the list of machines.",
+      "modes": "With Docker, projects run isolated there. Without Docker they act directly in a folder of the computer (not isolated): each session starts in Supervised mode."
     }
   },
   "providerUsage": {

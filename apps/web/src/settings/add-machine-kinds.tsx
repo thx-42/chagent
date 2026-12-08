@@ -5,7 +5,7 @@ import { FormDialog } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 
-export const machineKinds = ["ssh", "boat", "provider"] as const;
+export const machineKinds = ["device", "ssh", "boat", "provider"] as const;
 export type MachineKind = (typeof machineKinds)[number];
 
 function KindIcon({ kind }: { kind: MachineKind }) {
@@ -22,7 +22,9 @@ function KindIcon({ kind }: { kind: MachineKind }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {kind === "boat" ? (
+      {kind === "device" ? (
+        <path d="M4 6h16v10H4zM2 19h20" />
+      ) : kind === "boat" ? (
         <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z" />
       ) : (
         <>
@@ -35,7 +37,7 @@ function KindIcon({ kind }: { kind: MachineKind }) {
   );
 }
 
-/** The board's three tiles: an SSH server, boat.dev, another provider. */
+/** The board's tiles: this computer, an SSH server, boat.dev, another provider. */
 export function MachineKindTabs({
   value,
   onChange,
