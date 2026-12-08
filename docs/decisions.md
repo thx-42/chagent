@@ -2342,3 +2342,23 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 - Les artefacts d'une session n'ont rien de plus à faire côté serveur : un design ou une application
   se joint par `mentions.artifacts` (existant), et « Implémenter dans un projet » sera un message de
   première session qui les porte ; le panneau d'artefact de l'espace Code est du front (17a).
+
+## D-182 · Le langage d'un nouveau projet, et ses actions (2026-12-08, tranche 17e)
+
+- Un projet vide choisit un **langage** : `source: { kind: "empty", starter }`, `starter` parmi `web`,
+  `python`, `rust`, `c`, `go` (« Vide » = pas de `starter`). Pas de colonne de plus : la source est
+  déjà un JSON. Au **premier démarrage**, après `git init`, chagent écrit dans un dossier qui ne
+  contient que `.git` : un `mise.toml` quand l'image n'apporte pas déjà l'outil (Node, Python, Rust,
+  Go ; C et C++ viennent de l'image, D-173), un petit programme qui se construit et se lance avec les
+  commandes que « Lancer » et « Vérifier » devinent déjà, un `.gitignore`, puis fait le **premier
+  commit** (`Départ`) : une session sur sa branche en demande un (D-172). Un dossier qui contient
+  déjà des fichiers n'est jamais touché ; un échec est journalisé sans bloquer le démarrage.
+- Les **actions** d'un projet sont ses tâches `mise` : `GET …/projects/:id/tasks` lit
+  `mise tasks ls --json` dans le projet et rend `{ name, description, command }` où `command` est
+  `mise run '<nom>'`, à taper dans le terminal comme « Lancer ». Rien n'est lancé par le serveur ;
+  un nom qui ne ressemble pas à un nom de tâche est écarté, 30 au plus ; sans `mise`, sans fichier
+  ou avec une réponse illisible : aucune action, jamais une erreur. « À la création d'une session »
+  et « à la fin d'un tour » (maquette) restent à faire avec l'écran.
+- Les **modèles** (de projet, de session) sont mis à plus tard, faute d'écran validé : rien en avance
+  (AGENTS.md, règle 2). Le choix « Langage » en couvre l'essentiel pour partir ; « Enregistrer ce
+  projet comme modèle » reviendra avec la maquette R1 validée.

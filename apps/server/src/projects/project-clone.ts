@@ -2,6 +2,7 @@ import type { Project } from "@chagent/shared";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
+import { starterScript } from "./project-starter.ts";
 
 type Link = Pick<SpawnerLink, "request">;
 
@@ -62,6 +63,31 @@ async function initIfNeeded(
   }
 }
 
+/** A blank project that chose a language gets its starter once; a failure is logged, never thrown. */
+async function starterIfNeeded(
+  link: Link,
+  project: Project,
+  logger: Logger | undefined,
+): Promise<void> {
+  const { source } = project;
+  if (source.kind !== "empty" || source.starter === undefined) return;
+  try {
+    const done = await link.request({
+      type: "project.exec",
+      projectId: project.id,
+      command: starterScript(source.starter),
+      timeoutMs: CHECK_TIMEOUT_MS,
+    });
+    if (done.exitCode === 0) return;
+    logger?.warn(
+      { projectId: project.id, detail: done.stderr.slice(-DETAIL_LENGTH) },
+      "The starter could not be written",
+    );
+  } catch (error) {
+    logger?.warn({ err: error, projectId: project.id }, "The starter failed");
+  }
+}
+
 /** The repository in /workspace, once: a public clone at the first start (D-139: private access comes with the Git helper). */
 export async function cloneIfNeeded(
   link: Link,
@@ -69,7 +95,10 @@ export async function cloneIfNeeded(
   logger?: Logger,
 ): Promise<void> {
   const source = project.source;
-  if (source.kind === "empty") return initIfNeeded(link, project, logger);
+  if (source.kind === "empty") {
+    await initIfNeeded(link, project, logger);
+    return starterIfNeeded(link, project, logger);
+  }
   if (source.credential !== undefined) {
     throw new AppError("PROJECT_PRIVATE_CLONE", "projects:errors.privateClone");
   }

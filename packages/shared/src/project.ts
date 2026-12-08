@@ -30,9 +30,23 @@ export const projectSizes: Record<
 /** The Git credential, kept as a vault reference (D-139). */
 const gitCredential = vaultReference.optional();
 
+/** The language a blank project starts with: its tools and a small program (D-182). */
+export const projectStarterSchema = z.enum([
+  "web",
+  "python",
+  "rust",
+  "c",
+  "go",
+]);
+
 /** Where the repository comes from: a blank project or a clone. */
 export const projectSourceSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("empty"), credential: gitCredential }),
+  z.object({
+    kind: z.literal("empty"),
+    credential: gitCredential,
+    /** Written once, at the first start, into a folder with no file yet. */
+    starter: projectStarterSchema.optional(),
+  }),
   z.object({
     kind: z.literal("clone"),
     url: z.string().url().max(500),
@@ -231,6 +245,20 @@ export const deleteProjectSchema = z.strictObject({ confirm: z.string() });
 export type ProjectSize = z.infer<typeof projectSizeSchema>;
 export type ProjectSource = z.infer<typeof projectSourceSchema>;
 export type ProjectState = z.infer<typeof projectStateSchema>;
+/** The actions a project declares for `mise run`, such as dev, test or lint (D-182). */
+export const projectTasksSchema = z.object({
+  tasks: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string(),
+      /** What to type in the terminal to run it. */
+      command: z.string(),
+    }),
+  ),
+});
+
+export type ProjectTasks = z.infer<typeof projectTasksSchema>;
+export type ProjectStarter = z.infer<typeof projectStarterSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectProblem = z.infer<typeof projectProblemSchema>;
 export type ProjectProblems = z.infer<typeof projectProblemsSchema>;

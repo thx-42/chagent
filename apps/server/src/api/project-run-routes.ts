@@ -2,6 +2,7 @@ import {
   projectPortsSchema,
   projectProblemsSchema,
   projectRunCommandSchema,
+  projectTasksSchema,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
@@ -12,6 +13,7 @@ import type { MachineLinks } from "../machines/machine-links.ts";
 import { projectPorts } from "../projects/project-ports.ts";
 import { projectProblems } from "../projects/project-problems.ts";
 import { detectProjectCommand } from "../projects/project-run.ts";
+import { projectTasks } from "../projects/project-tasks.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
 import type { SessionEnv } from "./session.ts";
 
@@ -66,6 +68,15 @@ export function projectRunRoutes(
           ? { command, problems: [], truncated: false, timedOut: false }
           : await projectProblems(link, projectId, command);
       return context.json(projectProblemsSchema.parse(read));
+    })
+    .get(`${base}/projects/:projectId/tasks`, async (context) => {
+      const projectId = projectIdOf(context);
+      requireRunning(db, projectId);
+      const tasks = await projectTasks(
+        projectLink(db, links, projectId),
+        projectId,
+      );
+      return context.json(projectTasksSchema.parse({ tasks }));
     })
     .get(`${base}/projects/:projectId/ports`, async (context) => {
       const projectId = projectIdOf(context);
