@@ -1,7 +1,9 @@
 import {
   agentEditsSchema,
   type ProjectAgentRight,
+  type ProjectLead,
   projectAgentRightsSchema,
+  projectLeadSchema,
   projectThreadSchema,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,6 +45,39 @@ export function useSetProjectAgentRight(
       ),
     onSuccess: (rights) =>
       queryClient.setQueryData(rightsKey(workspaceId, projectId), rights),
+  });
+}
+
+const leadKey = (workspaceId: string, projectId: string) => [
+  "project-lead",
+  workspaceId,
+  projectId,
+];
+
+/** Who answers in the project's conversation without being mentioned (D-168). */
+export function useProjectLead(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: leadKey(workspaceId, projectId),
+    queryFn: () =>
+      api(`${base(workspaceId, projectId)}/lead`, projectLeadSchema),
+  });
+}
+
+/** Chooses the lead at once; it may have been given the `edit` right. */
+export function useSetProjectLead(workspaceId: string, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (lead: ProjectLead["lead"]) =>
+      api(`${base(workspaceId, projectId)}/lead`, projectLeadSchema, {
+        method: "PUT",
+        body: { lead },
+      }),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(leadKey(workspaceId, projectId), saved);
+      await queryClient.invalidateQueries({
+        queryKey: rightsKey(workspaceId, projectId),
+      });
+    },
   });
 }
 

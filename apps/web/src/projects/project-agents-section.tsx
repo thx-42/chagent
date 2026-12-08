@@ -1,15 +1,19 @@
 import {
   type ProjectAgentRight,
+  type ProjectLead,
   projectAgentRightSchema,
   type SidebarMember,
 } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import {
   useProjectAgentRights,
+  useProjectLead,
   useSetProjectAgentRight,
+  useSetProjectLead,
 } from "./agent-queries.ts";
 import { Choice, Section } from "./form-parts.tsx";
 
@@ -43,6 +47,72 @@ function AgentRow(props: {
   );
 }
 
+const none = "none";
+
+function leadValue(lead: ProjectLead["lead"]): string {
+  if (lead === null) return none;
+  return lead.kind === "agent"
+    ? `agent:${lead.memberId}`
+    : `group:${lead.groupId}`;
+}
+
+function parseLead(value: string): ProjectLead["lead"] {
+  const [kind, id = ""] = value.split(/:(.*)/s);
+  if (kind === "agent") return { kind: "agent", memberId: id };
+  if (kind === "group") return { kind: "group", groupId: id };
+  return null;
+}
+
+/** The agent, or the group's chief, who answers without being mentioned (D-168). */
+function LeadRow({
+  workspaceId,
+  projectId,
+  readOnly,
+}: {
+  workspaceId: string;
+  projectId: string;
+  readOnly: boolean;
+}) {
+  const { t } = useTranslation("projects");
+  const lead = useProjectLead(workspaceId, projectId);
+  const set = useSetProjectLead(workspaceId, projectId);
+  const members = useSidebar(workspaceId).data?.members ?? [];
+  const groups = useOrg(workspaceId).data?.groups ?? [];
+  return (
+    <div className="flex flex-col gap-1 border-b border-line pb-3">
+      <label className="flex items-center gap-4 text-[13px]">
+        <span className="w-[180px] flex-none">{t("settings.lead")}</span>
+        <select
+          className="h-8 min-w-0 flex-1 rounded-md border border-line bg-transparent px-2"
+          value={leadValue(lead.data?.lead ?? null)}
+          disabled={readOnly || lead.isPending || set.isPending}
+          onChange={(event) => set.mutate(parseLead(event.target.value))}
+        >
+          <option value={none}>{t("settings.leadNone")}</option>
+          {members
+            .filter((m) => m.kind === "agent")
+            .map((m) => (
+              <option key={m.id} value={`agent:${m.id}`}>
+                {m.displayName}
+              </option>
+            ))}
+          {groups.map((group) => (
+            <option key={group.id} value={`group:${group.id}`}>
+              {group.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="t3 text-xs">{t("settings.leadHelp")}</p>
+      {set.error ? (
+        <p role="alert" className="text-xs text-danger">
+          {errorText(set.error)}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * What each agent of the workspace may do in the project (D-141). A choice is
  * saved at once: it is not part of the form's « Enregistrer ».
@@ -64,6 +134,11 @@ export function AgentsSection({
   const error = list.error ?? set.error;
   return (
     <Section title={t("settings.agents")}>
+      <LeadRow
+        workspaceId={workspaceId}
+        projectId={projectId}
+        readOnly={readOnly}
+      />
       <div className="flex flex-col">
         {agents.map((agent) => {
           const member = members.find((m) => m.agentId === agent.agentId);

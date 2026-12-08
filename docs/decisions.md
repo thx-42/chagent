@@ -2073,3 +2073,16 @@ le coffre de qui clique, VM boat réveillée). L'agent l'apprend par un message 
 l'allumage échoue, le projet reste créé et l'agent en reçoit la raison. `authorize()` traite
 `project.propose` comme `mcp.propose` (sans droit sur un projet existant). Sans spawner,
 l'outil n'est pas offert. La carte n'offre pas encore de VM boat dédiée : la page Projets le fait.
+
+## D-168 · Un chef de projet (2026-12-08, tranche 14)
+
+Le chef de projet est l'agent principal du salon du projet : `channel.principal_group_id`
+(nouvelle colonne, `set null` à la suppression du groupe) s'ajoute à `principal_agent_member_id`,
+et un salon n'a que l'un des deux. Un message humain sans mention réveille donc le chef ; une
+mention explicite garde la priorité. Un groupe est résolu par son chef **au moment de répondre**
+(`principal()` dans `runs/queue.ts`) : changer le chef du groupe change qui répond. Routes
+`GET`/`PUT /workspaces/:id/projects/:projectId/lead` (même accès que les droits, interdit sur un
+projet archivé, agent ou groupe du même workspace) ; le PUT ouvre le salon si besoin. Si le chef
+(l'agent, ou le chef du groupe) n'a aucun droit sur le projet, il reçoit « modifier » : un chef
+doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient chef du projet créé
+à l'acceptation. Réglage dans la section Agents des réglages du projet, enregistré tout de suite.

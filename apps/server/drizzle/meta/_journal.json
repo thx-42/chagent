@@ -421,6 +421,13 @@
       "when": 1796696891018,
       "tag": "0059_last_mach_iv",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1796731808123,
+      "tag": "0060_new_puppet_master",
+      "breakpoints": true
     }
   ]
 }

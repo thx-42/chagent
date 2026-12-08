@@ -1,8 +1,10 @@
 import {
   agentEditsSchema,
   projectAgentRightsSchema,
+  projectLeadSchema,
   projectThreadSchema,
   setProjectAgentRightSchema,
+  setProjectLeadSchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
 import { openProjectThread } from "../chat/project-thread.ts";
@@ -12,6 +14,7 @@ import {
   setProjectAgentRight,
 } from "../projects/agent-rights.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
+import { projectLead, setProjectLead } from "../projects/project-lead.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -57,6 +60,28 @@ export function projectAgentRoutes(
           ),
         );
       },
+    )
+    .get(`${base}/lead`, (context) =>
+      context.json(
+        projectLeadSchema.parse(
+          projectLead(db, {
+            workspaceId: context.req.param("workspaceId"),
+            projectId: projectIdOf(context),
+          }),
+        ),
+      ),
+    )
+    .put(`${base}/lead`, jsonBody(setProjectLeadSchema), (context) =>
+      context.json(
+        projectLeadSchema.parse(
+          setProjectLead(db, {
+            userId: context.var.userId,
+            workspaceId: context.req.param("workspaceId"),
+            projectId: projectIdOf(context),
+            lead: context.req.valid("json").lead,
+          }),
+        ),
+      ),
     )
     .post(`${base}/thread`, (context) => {
       const threadId = openProjectThread(db, {

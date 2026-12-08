@@ -16,6 +16,20 @@ export const setProjectAgentRightSchema = z.strictObject({
   right: projectAgentRightSchema,
 });
 
+/** The project's lead (D-168): an agent, or a group (answered by its chief). */
+export const projectLeadValueSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("agent"), memberId: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("group"), groupId: z.string().min(1) }),
+]);
+
+export const projectLeadSchema = z.object({
+  lead: projectLeadValueSchema.nullable(),
+});
+
+export const setProjectLeadSchema = z.strictObject({
+  lead: projectLeadValueSchema.nullable(),
+});
+
 /** One write of an agent in a project's file: where its cursor went. */
 export const agentEditSchema = z.object({
   projectId: z.string(),
@@ -60,3 +74,4 @@ export type ProjectAgentRight = z.infer<typeof projectAgentRightSchema>;
 export type ProjectAgentRights = z.infer<typeof projectAgentRightsSchema>;
 export type AgentEdit = z.infer<typeof agentEditSchema>;
 export type ProjectToolName = (typeof projectToolNames)[number];
+export type ProjectLead = z.infer<typeof projectLeadSchema>;

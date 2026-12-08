@@ -12,7 +12,8 @@ import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { agentOf, setProjectAgentRight } from "../projects/agent-rights.ts";
+import { agentOf } from "../projects/agent-rights.ts";
+import { setProjectLead } from "../projects/project-lead.ts";
 import { createProject } from "../projects/project-store.ts";
 import type { RunService } from "../runs/service.ts";
 import { type PowerDeps, startForPerson } from "./project-start.ts";
@@ -116,14 +117,13 @@ export async function acceptProjectCard(
   const { db } = deps;
   const { workspaceId, userId } = input;
   const created = createProject(db, workspaceId, input.body);
-  const agentId = agentOf(db, found.agentMemberId);
-  if (agentId !== null) {
-    const projectId = created.id;
-    setProjectAgentRight(db, {
+  if (agentOf(db, found.agentMemberId) !== null) {
+    // The proposing agent leads the project, and may change it (D-168).
+    setProjectLead(db, {
+      userId,
       workspaceId,
-      projectId,
-      agentId,
-      right: "edit",
+      projectId: created.id,
+      lead: { kind: "agent", memberId: found.agentMemberId },
     });
   }
   const card: ProjectCard = {

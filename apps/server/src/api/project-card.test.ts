@@ -114,6 +114,10 @@ test("accepting creates the project, gives the agent edit, starts it and tells t
     ).json(),
   );
   expect(rights.agents.map((row) => row.right)).toEqual(["edit"]);
+  const lead = await server.browser.get(
+    `/api/workspaces/${workspaceId}/projects/${project.id}/lead`,
+  );
+  expect(await lead.json()).toMatchObject({ lead: { kind: "agent" } });
   await server.runs.idle();
   expect(prompts().at(-1)).toContain(
     "« pizzeria-site » est créé et allumé (0,5 CPU, 256 Mo)",

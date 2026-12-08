@@ -104,6 +104,9 @@
       "read": "Lecture",
       "edit": "Modification"
     },
+    "lead": "Chef de projet",
+    "leadNone": "Personne",
+    "leadHelp": "Il répond dans la conversation du projet sans qu’on le mentionne.",
     "noAgents": "Aucun agent dans ce workspace.",
     "vaultValue": "coffre · {{name}}"
   },

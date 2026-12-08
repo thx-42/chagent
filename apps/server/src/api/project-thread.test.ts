@@ -2,6 +2,8 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   createAgentResponseSchema,
+  orgSchema,
+  projectAgentRightsSchema,
   projectThreadSchema,
   roomUnreadSchema,
   sidebarSchema,
@@ -194,4 +196,77 @@ test("a project's conversation leads to its project and counts in the unread", a
     messageId: state.messages.at(-1)?.id,
   });
   expect(await unread()).toBe(before);
+});
+
+/** Who wrote in the thread, once the runs are over. */
+async function authors(threadId: string) {
+  await setup.server.runs.idle();
+  const state = threadStateSchema.parse(
+    await (
+      await setup.server.browser.get(`/api/threads/${threadId}/messages`)
+    ).json(),
+  );
+  return state.messages.map((row) => row.authorMemberId);
+}
+
+test("the lead answers a message without mention, and an agent without a right gets edit", async () => {
+  const { open, members, use } = await withProject();
+  use([{ text: "Vu." }]);
+  const threadId = await open();
+  const url = `/api/workspaces/${setup.workspaceId}/projects/${setup.project.id}`;
+  const lead = { kind: "agent", memberId: members.pivo };
+  const put = await setup.server.browser.get(`${url}/lead`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ lead }),
+  });
+  expect(await put.json()).toEqual({ lead });
+  const rights = projectAgentRightsSchema.parse(
+    await (await setup.server.browser.get(`${url}/agents`)).json(),
+  );
+  expect(rights.agents.map((row) => row.right).sort()).toEqual([
+    "edit",
+    "edit",
+  ]);
+
+  await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Qui s’en occupe ?",
+  });
+  expect(await authors(threadId)).toContain(members.pivo);
+  expect(await authors(threadId)).not.toContain(members.moka);
+});
+
+test("a group as lead is answered by its chief as of now", async () => {
+  const { open, members, use } = await withProject();
+  use([{ text: "Vu." }]);
+  const threadId = await open();
+  const { browser } = setup.server;
+  const json = { "content-type": "application/json" };
+  const org = `/api/workspaces/${setup.workspaceId}/org`;
+  const created = await browser.post(`${org}/groups`, {
+    name: "Front",
+    color: "blue",
+  });
+  const groupId = orgSchema.parse(await created.json()).groups[0]?.id ?? "";
+  const place = (memberId: string) =>
+    browser.get(`${org}/places/${memberId}`, {
+      method: "PUT",
+      headers: json,
+      body: JSON.stringify({ reportsTo: null, groupId }),
+    });
+  await place(members.moka ?? "");
+  const url = `/api/workspaces/${setup.workspaceId}/projects/${setup.project.id}/lead`;
+  await browser.get(url, {
+    method: "PUT",
+    headers: json,
+    body: JSON.stringify({ lead: { kind: "group", groupId } }),
+  });
+  await browser.post(`/api/threads/${threadId}/messages`, { bodyMd: "Salut" });
+  expect(await authors(threadId)).toContain(members.moka);
+  const wrong = await browser.get(url, {
+    method: "PUT",
+    headers: json,
+    body: JSON.stringify({ lead: { kind: "group", groupId: "nope" } }),
+  });
+  expect(wrong.status).toBe(404);
 });

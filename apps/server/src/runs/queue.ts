@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { tryOn } from "../agents/try-on.ts";
 import { allowedIn } from "../chat/access.ts";
-import { agent, channel, member, thread } from "../db/schema.ts";
+import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -79,12 +79,19 @@ async function drive(
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {
   const row = db
-    .select({ agent: channel.principalAgentMemberId })
+    .select({
+      agent: channel.principalAgentMemberId,
+      chief: agentGroup.chiefMemberId,
+      group: channel.principalGroupId,
+    })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
+    .leftJoin(agentGroup, eq(agentGroup.id, channel.principalGroupId))
     .where(eq(thread.id, threadId))
     .get();
-  return row?.agent ? [row.agent] : [];
+  // A group is answered by its chief as of now (D-168).
+  const lead = row?.group ? row.chief : row?.agent;
+  return lead ? [lead] : [];
 }
 
 /** A retired agent keeps its messages and answers no more (D-085). */

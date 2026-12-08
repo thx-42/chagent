@@ -104,6 +104,9 @@
       "read": "Read",
       "edit": "Edit"
     },
+    "lead": "Project lead",
+    "leadNone": "Nobody",
+    "leadHelp": "It answers in the project conversation without being mentioned.",
     "noAgents": "No agent in this workspace.",
     "vaultValue": "vault · {{name}}"
   },

@@ -7,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { agentGroup } from "./org-schema.ts";
 import { project } from "./project-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { member, workspace } from "./schema.ts";
@@ -33,6 +34,11 @@ export const channel = sqliteTable(
     name: text("name"),
     description: text("description").notNull().default(""),
     principalAgentMemberId: text("principal_agent_member_id"),
+    /** A group whose chief answers by default; at most one of the two (D-168). */
+    principalGroupId: text("principal_group_id").references(
+      () => agentGroup.id,
+      { onDelete: "set null" },
+    ),
     dmMemberId: text("dm_member_id"),
     /** Only the members listed in `channel_member` are in it (D-061). */
     restricted: integer("restricted", { mode: "boolean" })
