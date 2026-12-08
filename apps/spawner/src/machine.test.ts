@@ -23,7 +23,7 @@ const sample = {
 describe("describeFrom", () => {
   test("reports what Docker sees and gVisor when runsc is declared", () => {
     expect(
-      describeFrom(dockerInfoSchema.parse(info), { bytes: 512e9 }),
+      describeFrom(dockerInfoSchema.parse(info), { bytes: 512e9 }, true),
     ).toEqual({
       os: "Debian GNU/Linux 12 (bookworm)",
       arch: "x86_64",
@@ -32,6 +32,7 @@ describe("describeFrom", () => {
       diskBytes: 512e9,
       dockerVersion: "27.3.1",
       gvisor: true,
+      lanIsolated: true,
     });
   });
 
@@ -40,7 +41,12 @@ describe("describeFrom", () => {
       ...info,
       Runtimes: { runc: {} },
     });
-    expect(describeFrom(parsed, { bytes: 1 }).gvisor).toBe(false);
+    expect(describeFrom(parsed, { bytes: 1 }, false).gvisor).toBe(false);
+  });
+
+  test("says when the local network rules do not hold", () => {
+    const parsed = dockerInfoSchema.parse(info);
+    expect(describeFrom(parsed, { bytes: 1 }, false).lanIsolated).toBe(false);
   });
 
   test("refuses Docker info without a core count", () => {

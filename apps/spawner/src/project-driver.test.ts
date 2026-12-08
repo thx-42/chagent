@@ -1,5 +1,6 @@
 import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { createLanGuard } from "./lan-guard.ts";
 import {
   createProjectDriver,
   type ProjectStart,
@@ -10,6 +11,7 @@ import {
   projectNetwork,
   projectWorkspaceVolume,
 } from "./project-names.ts";
+import { projectBridgeName, projectNetworkConfig } from "./project-network.ts";
 
 const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
 const image = "chagent-project-test";
@@ -23,6 +25,7 @@ function startRequest(overrides: Partial<ProjectStart> = {}): ProjectStart {
     memoryBytes: 512 * 1024 * 1024,
     pids: 256,
     gvisor: false,
+    localNetwork: false,
     ...overrides,
   };
 }
@@ -103,9 +106,15 @@ describe("projectContainerConfig", () => {
   });
 });
 
+/** Real rules are never set by tests: they would change the host's firewall. */
+const testLanGuard = createLanGuard(
+  () => Promise.resolve(),
+  () => undefined,
+);
+
 describe.skipIf(!enabled)("project driver, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createProjectDriver(docker);
+  const driver = createProjectDriver(docker, testLanGuard);
 
   beforeAll(() => buildImage(docker), 180_000);
   afterAll(async () => {
@@ -140,5 +149,32 @@ describe.skipIf(!enabled)("project driver, on a real Docker", () => {
     expect(
       await exists(() => docker.getNetwork(projectNetwork(id)).inspect()),
     ).toBe(false);
+  });
+});
+
+describe("project network", () => {
+  test("names the bridge chp… when the local network is cut, chl… when open", () => {
+    const cut = projectBridgeName(id, false);
+    const open = projectBridgeName(id, true);
+    expect(cut).toMatch(/^chp[0-9a-f]{12}$/);
+    expect(open).toMatch(/^chl[0-9a-f]{12}$/);
+    expect(cut.slice(3)).toBe(open.slice(3));
+    expect(projectBridgeName(id, false)).toBe(cut);
+    expect(projectBridgeName("other", false)).not.toBe(cut);
+    expect(projectBridgeName("a".repeat(64), true).length).toBeLessThanOrEqual(
+      15,
+    );
+  });
+
+  test("creates the network with the bridge its switch asks for", () => {
+    expect(projectNetworkConfig(id, false)).toEqual({
+      Name: `chagent-project-${id}`,
+      Driver: "bridge",
+      Labels: { "chagent.project": id },
+      CheckDuplicate: true,
+      Options: {
+        "com.docker.network.bridge.name": projectBridgeName(id, false),
+      },
+    });
   });
 });

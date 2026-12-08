@@ -42,6 +42,7 @@ const description: MachineDescription = {
   diskBytes: 500 * gibibyte,
   dockerVersion: "27.3.1",
   gvisor: true,
+  lanIsolated: true,
 };
 
 const usage: MachineUsage = {
@@ -183,7 +184,28 @@ test("starts a medium project with the machine's resources", async () => {
     cpus: 4,
     memoryBytes: 8 * gibibyte,
     gvisor: true,
+    localNetwork: false,
   });
+});
+
+test("changes the local network only while the project is stopped", async () => {
+  const { send, created } = await openProject();
+  await send(`/${created.id}/start`, "POST");
+  const refused = await send(`/${created.id}`, "PATCH", { localNetwork: true });
+  expect(refused.status).toBe(409);
+  expect(errorSchema.parse(await refused.json())).toMatchObject({
+    code: "PROJECT_RUNNING",
+    message: "Éteins le projet avant de changer son accès au réseau local.",
+  });
+
+  await send(`/${created.id}/stop`, "POST");
+  const changed = await send(`/${created.id}`, "PATCH", { localNetwork: true });
+  expect(changed.status).toBe(200);
+  requests.length = 0;
+  await send(`/${created.id}/start`, "POST");
+  expect(
+    requests.find((request) => request.type === "project.start"),
+  ).toMatchObject({ localNetwork: true });
 });
 
 test("refuses a project the machine has no room for, then starts it after a stop", async () => {

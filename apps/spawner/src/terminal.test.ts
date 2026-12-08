@@ -3,6 +3,7 @@ import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import type WebSocket from "ws";
 import { WebSocketServer } from "ws";
+import { createLanGuard } from "./lan-guard.ts";
 import { createProjectDriver, type ProjectStart } from "./project-driver.ts";
 import { openTerminal, resizeTerminal } from "./terminal.ts";
 
@@ -19,6 +20,7 @@ function startRequest(): ProjectStart {
     memoryBytes: 512 * 1024 * 1024,
     pids: 256,
     gvisor: false,
+    localNetwork: false,
   };
 }
 
@@ -59,9 +61,15 @@ test("refuses to resize a terminal that is not open", async () => {
   });
 });
 
+/** Real rules are never set by tests: they would change the host's firewall. */
+const testLanGuard = createLanGuard(
+  () => Promise.resolve(),
+  () => undefined,
+);
+
 describe.skipIf(!enabled)("terminal, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createProjectDriver(docker);
+  const driver = createProjectDriver(docker, testLanGuard);
 
   beforeAll(async () => {
     await buildImage(docker);

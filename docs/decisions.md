@@ -1964,3 +1964,10 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Pas de déverrouillage demandé : la valeur ne s'affiche jamais à l'humain, elle part seulement vers Git ou SSH (comme pour les agents, D-097).
 - Élément de type identifiant : son utilisateur et son mot de passe ; secret : `utilisateur:jeton` ou un jeton seul (Git), la clé privée (SSH).
 - Les variables de projet tirées du coffre (D-139) suivront la même règle quand elles seront injectées.
+
+## D-156 · Le réseau local d'un projet, coupé par une règle sur son pont (2026-12-08, tranche 14a)
+
+- Le pont Docker d'un projet porte un nom d'interface fixé à sa création (`com.docker.network.bridge.name`) : `chp` + 12 caractères hex du SHA-256 de l'id quand le réseau local est coupé, `chl…` quand il est ouvert. Changer l'interrupteur demande un projet éteint ; au démarrage suivant, réseau et conteneur sont recréés, les volumes gardés.
+- Une seule série de règles couvre tous les projets, sur l'iptables de l'hôte : `DOCKER-USER -i chp+` refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 ; `INPUT -i chp+` renvoie vers la chaîne `CHAGENT-LAN` (réponses acceptées, le reste refusé), pour que la machine elle-même ne soit pas joignable. Chaque règle est posée par `-C … || -I …` ; IPv6 (fc00::/7, fe80::/10) seulement si `ip6tables` répond.
+- Elles sont posées par un conteneur d'aide éphémère (`chagent-dev`, `--privileged --pid=host --network=host`, `nsenter -t 1 -m -n`) que le spawner lance au démarrage, puis à chaque `project.start` tant qu'elles n'ont pas tenu.
+- Échec (Docker sans root, pas d'iptables, image absente) : le projet démarre quand même, `machine.describe` renvoie `lanIsolated: false` et la page des machines affiche « réseau local non isolé ».

@@ -1,6 +1,7 @@
 import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createDockerDriver } from "./docker-driver.ts";
+import { createLanGuard } from "./lan-guard.ts";
 import { containerName, mcpVolumeName, volumeName } from "./names.ts";
 
 const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
@@ -84,14 +85,22 @@ async function removes(
   expect(await hasVolume(docker, mcpVolumeName(id))).toBe(false);
 }
 
+const options = {
+  image,
+  network: "bridge",
+  memoryBytes: 256 * 1024 * 1024,
+  nanoCpus: 500_000_000,
+};
+
+/** Real rules are never set by tests: they would change the host's firewall. */
+const testLanGuard = createLanGuard(
+  () => Promise.resolve(),
+  () => undefined,
+);
+
 describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createDockerDriver(docker, {
-    image,
-    network: "bridge",
-    memoryBytes: 256 * 1024 * 1024,
-    nanoCpus: 500_000_000,
-  });
+  const driver = createDockerDriver(docker, options, testLanGuard);
 
   beforeAll(buildImage.bind(null, docker), 180_000);
   afterAll(() => cleanUp(docker, driver));

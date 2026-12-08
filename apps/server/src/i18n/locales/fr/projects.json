@@ -19,6 +19,7 @@
     "diffStart": "Position invalide dans le diff : recharge le fichier.",
     "gitNoRemote": "Ce dépôt n’a pas de dépôt distant : ajoute-en un depuis le terminal avec git remote add origin <adresse>.",
     "gitNoCredential": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
-    "gitAskGone": "Cette demande d’accès a expiré : relance la commande Git."
+    "gitAskGone": "Cette demande d’accès a expiré : relance la commande Git.",
+    "running": "Éteins le projet avant de changer son accès au réseau local."
   }
 }

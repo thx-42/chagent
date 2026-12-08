@@ -378,6 +378,7 @@
     },
     "system": "{{os}} {{arch}} · {{cpus}} cœurs · Docker {{docker}}",
     "reserved": "Réservé à chagent · {{memory}}",
+    "lanOpen": "réseau local non isolé",
     "cpu": "Processeur",
     "memory": "Mémoire",
     "disk": "Disque",

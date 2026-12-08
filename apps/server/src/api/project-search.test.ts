@@ -34,6 +34,7 @@ const description: MachineDescription = {
   diskBytes: 500 * gibibyte,
   dockerVersion: "27.3.1",
   gvisor: true,
+  lanIsolated: true,
 };
 const usage: MachineUsage = {
   cpuPercent: 5,

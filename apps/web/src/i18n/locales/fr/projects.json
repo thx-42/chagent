@@ -76,6 +76,7 @@
     "network": "Réseau",
     "localNetwork": "Réseau local",
     "blocked": "{{ranges}} bloqués",
+    "stopFirst": "Éteins le projet pour changer son accès au réseau local.",
     "variables": "Variables",
     "visible": "Visibles par les agents du projet",
     "variableName": "Nom de la variable",

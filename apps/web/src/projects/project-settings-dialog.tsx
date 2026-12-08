@@ -16,37 +16,45 @@ import { GitKeySection } from "./project-git-key.tsx";
 import { VariablesSection } from "./project-variables.tsx";
 import { useUpdateProject } from "./queries.ts";
 
-const blockedRanges = "192.168.0.0/16 · 10.0.0.0/8 · 172.16.0.0/12";
+const blockedRanges = "192.168.0.0/16 · 10.0.0.0/8";
 
+/** The bridge is chosen when the environment starts: switched only while it is off (D-156). */
 function NetworkSection({
   draft,
   readOnly,
+  running,
   set,
 }: {
   draft: SettingsDraft;
   readOnly: boolean;
+  running: boolean;
   set: (patch: Partial<SettingsDraft>) => void;
 }) {
   const { t } = useTranslation("projects");
   return (
     <Section title={t("settings.network")}>
-      <div className="flex items-center gap-3 text-[13px]">
+      <div className="flex min-h-[46px] items-center gap-4 border-b border-line text-[13px]">
+        <span className="w-[180px] flex-none text-ink-2">
+          {t("settings.localNetwork")}
+        </span>
         <button
           type="button"
           role="switch"
           aria-checked={draft.localNetwork}
           aria-label={t("settings.localNetwork")}
-          disabled={readOnly}
+          disabled={readOnly || running}
           className={cn("switch", draft.localNetwork && "on")}
           onClick={() => set({ localNetwork: !draft.localNetwork })}
         />
-        <span>{t("settings.localNetwork")}</span>
+        <span className="flex-1" />
+        {running ? (
+          <span className="t3 text-xs">{t("settings.stopFirst")}</span>
+        ) : draft.localNetwork ? null : (
+          <span className="t3 mono text-xs">
+            {t("settings.blocked", { ranges: blockedRanges })}
+          </span>
+        )}
       </div>
-      {draft.localNetwork ? null : (
-        <p className="t3 mono text-xs">
-          {t("settings.blocked", { ranges: blockedRanges })}
-        </p>
-      )}
     </Section>
   );
 }
@@ -67,6 +75,7 @@ export function ProjectSettingsDialog({
   const set = (patch: Partial<SettingsDraft>) =>
     setDraft((current) => ({ ...current, ...patch }));
   const readOnly = project.state === "archived";
+  const running = ["running", "starting", "stopping"].includes(project.state);
   const body = readOnly ? undefined : updateBody(project, draft);
   return (
     <FormDialog
@@ -114,7 +123,12 @@ export function ProjectSettingsDialog({
           onChange={(idleMinutes) => set({ idleMinutes })}
         />
       </Section>
-      <NetworkSection draft={draft} readOnly={readOnly} set={set} />
+      <NetworkSection
+        draft={draft}
+        readOnly={readOnly}
+        running={running}
+        set={set}
+      />
       <VariablesSection
         variables={draft.variables}
         readOnly={readOnly}

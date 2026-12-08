@@ -9,6 +9,7 @@ import {
   stateFromInspect,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import type { LanGuard } from "./lan-guard.ts";
 import { removeIfOutdated } from "./outdated.ts";
 import {
   execInProject,
@@ -23,6 +24,7 @@ import {
   projectNetwork,
   projectWorkspaceVolume,
 } from "./project-names.ts";
+import { ensureProjectNetwork, removeNetwork } from "./project-network.ts";
 
 /** The resources a project asks for, without the protocol envelope. */
 export type ProjectStart = Omit<
@@ -59,35 +61,6 @@ export function projectContainerConfig(
   };
 }
 
-async function ensureNetwork(
-  docker: Docker,
-  name: string,
-  labels: Record<string, string>,
-): Promise<void> {
-  try {
-    await docker.createNetwork({
-      Name: name,
-      Driver: "bridge",
-      Labels: labels,
-      CheckDuplicate: true,
-    });
-  } catch (error) {
-    if (statusCodeOf(error) !== 409) {
-      throw failed("creating the project network", error);
-    }
-  }
-}
-
-async function removeNetwork(docker: Docker, name: string): Promise<void> {
-  try {
-    await docker.getNetwork(name).remove();
-  } catch (error) {
-    if (statusCodeOf(error) !== 404) {
-      throw failed("removing the project network", error);
-    }
-  }
-}
-
 async function ensureProjectContainer(
   docker: Docker,
   request: ProjectStart,
@@ -121,7 +94,7 @@ async function startProject(
   assertProjectId(request.projectId);
   const labels = projectLabels(request.projectId);
   await Promise.all([
-    ensureNetwork(docker, projectNetwork(request.projectId), labels),
+    ensureProjectNetwork(docker, request.projectId, request.localNetwork),
     ensureVolume(docker, projectWorkspaceVolume(request.projectId), labels),
     ensureVolume(docker, projectHomeVolume(request.projectId), labels),
   ]);
@@ -205,9 +178,13 @@ async function removeProject(
   return { state: "absent" };
 }
 
-export function createProjectDriver(docker: Docker) {
+export function createProjectDriver(docker: Docker, lan: LanGuard) {
   return {
-    start: (request: ProjectStart) => startProject(docker, request),
+    /** The local network rules are tried again first, until they hold. */
+    start: async (request: ProjectStart) => {
+      await lan.ensure();
+      return startProject(docker, request);
+    },
     stop: (projectId: string) => stopProject(docker, projectId),
     inspect: (projectId: string) => inspectProject(docker, projectId),
     remove: (projectId: string, keepFiles: boolean) =>

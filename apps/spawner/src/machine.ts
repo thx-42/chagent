@@ -4,6 +4,7 @@ import type { SpawnerResult } from "@chagent/shared";
 import type Docker from "dockerode";
 import { z } from "zod";
 import { failed } from "./docker-runtime.ts";
+import type { LanGuard } from "./lan-guard.ts";
 
 /** Docker's answer to `info()`, cut to what a machine announces. */
 export const dockerInfoSchema = z.object({
@@ -35,6 +36,7 @@ type UsageSample = {
 export function describeFrom(
   info: DockerInfo,
   disk: { bytes: number },
+  lanIsolated: boolean,
 ): MachineDescription {
   return {
     os: info.OperatingSystem,
@@ -44,6 +46,7 @@ export function describeFrom(
     diskBytes: disk.bytes,
     dockerVersion: info.ServerVersion,
     gvisor: Object.hasOwn(info.Runtimes, "runsc"),
+    lanIsolated,
   };
 }
 
@@ -87,9 +90,11 @@ async function readInfo(docker: Docker): Promise<DockerInfo> {
 
 export async function describeMachine(
   docker: Docker,
+  lan: LanGuard,
 ): Promise<MachineDescription> {
   const info = await readInfo(docker);
-  return describeFrom(info, await diskSpace(info.DockerRootDir));
+  const disk = await diskSpace(info.DockerRootDir);
+  return describeFrom(info, disk, await lan.isolated());
 }
 
 export async function machineUsage(docker: Docker): Promise<MachineUsage> {

@@ -36,6 +36,7 @@ const description: MachineDescription = {
   diskBytes: 500 * gibibyte,
   dockerVersion: "27.3.1",
   gvisor: true,
+  lanIsolated: true,
 };
 
 /** Git as in a fresh container: no global or system configuration of this machine. */

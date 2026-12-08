@@ -45,6 +45,8 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     memoryBytes: z.number().int().min(268_435_456),
     pids: z.number().int().min(64).max(65_536).default(4096),
     gvisor: z.boolean(),
+    /** The project may reach the local network; cut by default (D-137, D-156). */
+    localNetwork: z.boolean().default(false),
   }),
   requestOf("project.stop", { projectId }),
   requestOf("project.inspect", { projectId }),
@@ -162,6 +164,8 @@ export const spawnerResultSchemas = {
     dockerVersion: z.string(),
     /** The `runsc` runtime is declared by Docker. */
     gvisor: z.boolean(),
+    /** The rules cutting projects from the local network hold on this machine (D-156). */
+    lanIsolated: z.boolean().default(false),
   }),
   "machine.usage": z.object({
     cpuPercent: z.number().min(0).max(100),

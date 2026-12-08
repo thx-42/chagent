@@ -146,6 +146,17 @@ function withCredential(
   return credential === null ? rest : { ...rest, credential };
 }
 
+/** The bridge is chosen when the network is made: a running project keeps its own (D-156). */
+function ensureNetworkChangeable(
+  row: ProjectRow,
+  localNetwork: boolean | undefined,
+): void {
+  if (localNetwork === undefined || localNetwork === row.localNetwork) return;
+  if (["running", "starting", "stopping"].includes(row.state)) {
+    throw new AppError("PROJECT_RUNNING", "projects:errors.running");
+  }
+}
+
 export function updateProject(
   db: Database,
   workspaceId: string,
@@ -159,6 +170,7 @@ export function updateProject(
   if (input.name !== undefined) {
     ensureNameFree(db, workspaceId, input.name, row.id);
   }
+  ensureNetworkChangeable(row, input.localNetwork);
   const size = input.size ?? row.size;
   const custom =
     size === "custom"

@@ -21,6 +21,7 @@ import {
   stateFromStatus,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import type { LanGuard } from "./lan-guard.ts";
 import { describeMachine, machineUsage } from "./machine.ts";
 import {
   assertComputerId,
@@ -204,12 +205,16 @@ async function inspectComputer(
   }
 }
 
-export function createDockerDriver(docker: Docker, options: DriverOptions) {
+export function createDockerDriver(
+  docker: Docker,
+  options: DriverOptions,
+  lan: LanGuard,
+) {
   const context: Context = { docker, options };
   return {
-    projects: createProjectDriver(docker),
+    projects: createProjectDriver(docker, lan),
     list: () => listComputers(context.docker),
-    describe: () => describeMachine(context.docker),
+    describe: () => describeMachine(context.docker, lan),
     usage: () => machineUsage(context.docker),
     start: (computerId: string) => startComputer(context, computerId),
     stop: (computerId: string) => stopComputer(context.docker, computerId),

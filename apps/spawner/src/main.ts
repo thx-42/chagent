@@ -9,6 +9,7 @@ import {
   dockerRelay,
   runningProjects,
 } from "./git-bridge.ts";
+import { dockerLanGuard } from "./lan-guard.ts";
 
 const envSchema = z.object({
   CHAGENT_SPAWNER_URL: z.url({ protocol: /^wss?$/ }),
@@ -47,12 +48,24 @@ if (!env.success) {
 }
 const config = env.data;
 const docker = new Docker();
-const driver = createDockerDriver(docker, {
-  image: config.CHAGENT_COMPUTER_IMAGE,
-  network: config.CHAGENT_COMPUTER_NETWORK,
-  memoryBytes: config.CHAGENT_COMPUTER_MEMORY_MB * 1024 * 1024,
-  nanoCpus: Math.round(config.CHAGENT_COMPUTER_CPUS * 1e9),
-});
+const lan = dockerLanGuard(docker, (error) =>
+  log(
+    "The local network rules could not be set: projects are not isolated.",
+    error,
+  ),
+);
+// Set once at start; each project start tries again until they hold (D-156).
+void lan.ensure();
+const driver = createDockerDriver(
+  docker,
+  {
+    image: config.CHAGENT_COMPUTER_IMAGE,
+    network: config.CHAGENT_COMPUTER_NETWORK,
+    memoryBytes: config.CHAGENT_COMPUTER_MEMORY_MB * 1024 * 1024,
+    nanoCpus: Math.round(config.CHAGENT_COMPUTER_CPUS * 1e9),
+  },
+  lan,
+);
 const git = createGitBridges({ open: dockerRelay(docker), log });
 // Projects left running by a previous spawner get their Git relay back.
 try {

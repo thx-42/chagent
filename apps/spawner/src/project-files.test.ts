@@ -1,5 +1,6 @@
 import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { createLanGuard } from "./lan-guard.ts";
 import { createProjectDriver, type ProjectStart } from "./project-driver.ts";
 import {
   execInProject,
@@ -19,6 +20,7 @@ function startRequest(): ProjectStart {
     memoryBytes: 512 * 1024 * 1024,
     pids: 256,
     gvisor: false,
+    localNetwork: false,
   };
 }
 
@@ -46,9 +48,15 @@ async function buildImage(docker: Docker): Promise<void> {
   await base.remove();
 }
 
+/** Real rules are never set by tests: they would change the host's firewall. */
+const testLanGuard = createLanGuard(
+  () => Promise.resolve(),
+  () => undefined,
+);
+
 describe.skipIf(!enabled)("project files, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createProjectDriver(docker);
+  const driver = createProjectDriver(docker, testLanGuard);
 
   beforeAll(async () => {
     await buildImage(docker);

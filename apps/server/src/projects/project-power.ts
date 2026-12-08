@@ -101,6 +101,7 @@ export async function startProject(
       memoryBytes: row.memoryBytes,
       pids: 4096,
       gvisor,
+      localNetwork: row.localNetwork,
     });
     setState(db, row.id, result.state === "running" ? "running" : "error");
     if (result.state === "running") {

@@ -100,6 +100,12 @@ function MachineCard({
           {t(`machines.state.${machine.state}`)}
         </span>
         <span className="flex-1" />
+        {description !== null && !description.lanIsolated ? (
+          <span className="flex items-center gap-2 text-sm text-warn">
+            <i className="dot warn" />
+            {t("machines.lanOpen")}
+          </span>
+        ) : null}
         {machine.reservedMemoryBytes > 0 ? (
           <span className="chip">
             {t("machines.reserved", {
