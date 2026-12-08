@@ -2517,3 +2517,39 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
   dans les secrets GitHub), puis remplace son propre dossier et se relance. Un fichier téléchargé
   par l'app n'est pas mis en quarantaine par macOS : plus d'avertissement après le premier lancement.
 - **Plus tard** : un compte Apple permettrait de signer sans refaire l'app ni le mécanisme.
+
+## D-194 — Revue de la tranche 18 : une identité de signature stable, sans compte Apple
+
+Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
+
+- **Erreur 1 : « non signée » ferait perdre les autorisations à chaque mise à jour.** macOS
+  reconnaît une app à son exigence désignée (designated requirement). Une app signée ad hoc n'en a
+  pas de stable : à chaque version, macOS la prend pour une autre app et oublie Enregistrement de
+  l'écran, Accessibilité et Micro, donc la voix et le computer use. Le trousseau redemanderait
+  aussi l'accès au jeton. **Correction** : l'app est signée par un **certificat auto-signé
+  chagent**, créé une fois, rangé dans les secrets GitHub, le même pour toutes les versions.
+  Gratuit, sans compte Apple. Son exigence désignée (identifiant et empreinte du certificat) reste
+  la même d'une version à l'autre. À vérifier sur deux builds successifs (`codesign -d -r-`).
+- **Erreur 2 : le clic droit › Ouvrir n'existe plus.** Depuis macOS 15, une app non notarisée
+  s'ouvre la première fois par Réglages Système › Confidentialité et sécurité › « Ouvrir quand
+  même ». **Correction** : deux chemins d'installation. Le `.dmg`, avec cette étape expliquée une
+  fois. Ou une commande (`curl … | sh`) qui télécharge l'app sans la marque de quarantaine, donc
+  sans avertissement (à vérifier sur un Mac neuf). Les mises à jour, téléchargées par l'app
+  elle-même, ne sont pas marquées non plus.
+- **Oubli 1 : le pont entre une page distante et le Mac.** La fenêtre affiche une page servie par
+  l'instance ; si l'instance ou une page est compromise, le pont `chagentDesktop` ne doit rien
+  donner de dangereux. Règles : `contextIsolation`, `sandbox`, pas de `nodeIntegration` ; le pont
+  n'existe que dans le cadre principal et pour l'origine exacte de l'instance (jamais dans les
+  cadres d'aperçu, de VS Code ou d'artefacts) ; toute autre navigation part dans le navigateur.
+  Le pont ne fait que ce que Teo déclenche lui-même : dicter, lire à voix haute, choisir un dossier
+  (le sélecteur natif vaut accord), notifier. Le computer use et les actions dans les dossiers ne
+  passent **pas** par la page : ils vont du serveur à `chagent-node` par sa propre connexion,
+  après `authorize()`.
+- **Oubli 2 : le jeton.** Rangé chiffré par le trousseau (`safeStorage`). Ajouté en
+  `Authorization` seulement aux requêtes vers l'origine exacte de l'instance (WebSocket compris),
+  jamais ailleurs. Sur la page d'approbation, Teo voit d'où vient la demande (heure, adresse, nom
+  de l'appareil annoncé) et un avertissement : n'autoriser que si on vient de lancer l'app. C'est la
+  parade à l'hameçonnage par code d'appareil.
+- **Précision** : `chagent-node` tourne tant que l'app est ouverte ; fermer la fenêtre laisse
+  l'app dans la barre des menus (les agents continuent dans les dossiers du Mac), la quitter les
+  arrête.
