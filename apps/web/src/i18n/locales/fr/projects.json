@@ -304,11 +304,70 @@
       "closed": "close"
     },
     "panels": {
+      "diff": "Diff",
       "preview": "Aperçu",
       "terminal": "Terminal"
     },
     "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
     "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
-    "manage": "Gérer les projets"
+    "manage": "Gérer les projets",
+    "diff": {
+      "binary": "Fichier binaire : pas de lignes à montrer.",
+      "over": "La session est finie : son dossier n’existe plus.",
+      "empty": "Rien à relire ici.",
+      "restore": "Revenir au tour {{n}}",
+      "scope": {
+        "turn": "Dernier tour",
+        "uncommitted": "Non validé",
+        "commits": "Commits",
+        "branch": "Branche"
+      }
+    },
+    "who": {
+      "title": "Qui répond",
+      "agent": "L’agent",
+      "model": "Un modèle seul",
+      "apply": "Appliquer",
+      "effort": "Effort",
+      "effortNone": "Par défaut",
+      "effortLevels": {
+        "low": "Bas",
+        "medium": "Moyen",
+        "high": "Haut",
+        "xhigh": "Max"
+      },
+      "hint": "Un modèle seul travaille sans la personnalité de l’agent, avec les mêmes droits.",
+      "as": "Répond : {{name}}"
+    },
+    "mode": {
+      "label": "Mode",
+      "supervised": "Supervisé",
+      "edits": "Modifications acceptées",
+      "auto": "Auto",
+      "full": "Accès complet",
+      "hints": {
+        "supervised": "Te demande avant chaque modification et chaque commande.",
+        "edits": "Modifie les fichiers seule ; te demande avant une commande.",
+        "auto": "Fichiers et commandes libres ; te demande avant de pousser.",
+        "full": "Ne demande rien."
+      }
+    },
+    "git": {
+      "commit": "Valider",
+      "commitTitle": "Valider le travail de la session",
+      "message": "Message",
+      "push": "Pousser",
+      "pr": "Pull request",
+      "merge": "Fusionner",
+      "mergeTitle": "Fusionner « {{title}} »",
+      "mergeInto": "{{branch}} → {{base}}",
+      "files": "{{count}} fichiers · {{commits}} commits",
+      "noConflict": "Aucun conflit avec {{base}}.",
+      "conflicts": "Conflits avec {{base}} : {{files}}. Résous-les dans la session, puis recommence.",
+      "dropBranch": "Supprimer la branche et clore la session après la fusion",
+      "pushed": "Poussé.",
+      "working": "…",
+      "cancel": "Annuler"
+    }
   }
 }

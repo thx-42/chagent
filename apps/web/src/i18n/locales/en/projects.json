@@ -302,11 +302,70 @@
       "closed": "closed"
     },
     "panels": {
+      "diff": "Diff",
       "preview": "Preview",
       "terminal": "Terminal"
     },
     "foldInbox": "Fold or open the sessions (Ctrl+B)",
     "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
-    "manage": "Manage projects"
+    "manage": "Manage projects",
+    "diff": {
+      "binary": "Binary file: no lines to show.",
+      "over": "The session is over: its folder is gone.",
+      "empty": "Nothing to review here.",
+      "restore": "Go back to turn {{n}}",
+      "scope": {
+        "turn": "Last turn",
+        "uncommitted": "Uncommitted",
+        "commits": "Commits",
+        "branch": "Branch"
+      }
+    },
+    "who": {
+      "title": "Who answers",
+      "agent": "The agent",
+      "model": "A bare model",
+      "apply": "Apply",
+      "effort": "Effort",
+      "effortNone": "Default",
+      "effortLevels": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "xhigh": "Max"
+      },
+      "hint": "A bare model works without the agent's persona, with the same rights.",
+      "as": "Answers: {{name}}"
+    },
+    "mode": {
+      "label": "Mode",
+      "supervised": "Supervised",
+      "edits": "Edits accepted",
+      "auto": "Auto",
+      "full": "Full access",
+      "hints": {
+        "supervised": "Asks before every change and command.",
+        "edits": "Edits files on its own; asks before a command.",
+        "auto": "Files and commands are free; asks before pushing.",
+        "full": "Asks nothing."
+      }
+    },
+    "git": {
+      "commit": "Commit",
+      "commitTitle": "Commit the session's work",
+      "message": "Message",
+      "push": "Push",
+      "pr": "Pull request",
+      "merge": "Merge",
+      "mergeTitle": "Merge “{{title}}”",
+      "mergeInto": "{{branch}} → {{base}}",
+      "files": "{{count}} files · {{commits}} commits",
+      "noConflict": "No conflict with {{base}}.",
+      "conflicts": "Conflicts with {{base}}: {{files}}. Resolve them in the session, then try again.",
+      "dropBranch": "Delete the branch and close the session after merging",
+      "pushed": "Pushed.",
+      "working": "…",
+      "cancel": "Cancel"
+    }
   }
 }

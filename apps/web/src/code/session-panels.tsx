@@ -1,11 +1,13 @@
+import type { ProjectSession } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
 import { TerminalView } from "../projects/ide/terminal-view.tsx";
+import { SessionDiff } from "./session-diff.tsx";
 
-type Panel = "preview" | "terminal";
-const panels: readonly Panel[] = ["preview", "terminal"];
+type Panel = "diff" | "preview" | "terminal";
+const panels: readonly Panel[] = ["diff", "preview", "terminal"];
 
 /**
  * What sits beside a session: the project's page (pointable) and its
@@ -14,18 +16,19 @@ const panels: readonly Panel[] = ["preview", "terminal"];
  */
 export function SessionPanels({
   workspaceId,
-  projectId,
+  session,
   running,
   onElement,
 }: {
   workspaceId: string;
-  projectId: string;
+  session: ProjectSession;
   running: boolean;
   onElement: (text: string) => void;
 }) {
   const { t } = useTranslation("projects");
-  const [shown, setShown] = useState<Panel>("preview");
-  const [seen, setSeen] = useState<Set<Panel>>(new Set(["preview"]));
+  const projectId = session.projectId;
+  const [shown, setShown] = useState<Panel>("diff");
+  const [seen, setSeen] = useState<Set<Panel>>(new Set(["diff"]));
   const show = (panel: Panel) => {
     setShown(panel);
     if (!seen.has(panel)) setSeen(new Set([...seen, panel]));
@@ -47,7 +50,19 @@ export function SessionPanels({
           ))}
         </div>
       </div>
-      {running ? (
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col",
+          shown !== "diff" && "hidden",
+        )}
+      >
+        <SessionDiff
+          workspaceId={workspaceId}
+          session={session}
+          active={shown === "diff"}
+        />
+      </div>
+      {shown === "diff" ? null : running ? (
         <div className="relative min-h-0 flex-1">
           {seen.has("preview") ? (
             <div

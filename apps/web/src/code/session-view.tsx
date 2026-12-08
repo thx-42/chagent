@@ -5,6 +5,9 @@ import { useSidebar } from "../app-views/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
 import { useProjectAgentRights } from "../projects/agent-queries.ts";
 import { presentInProject } from "../projects/ide/project-present.ts";
+import { SessionActions } from "./session-actions.tsx";
+import { SessionMode } from "./session-mode.tsx";
+import { WhoAnswers } from "./who-answers.tsx";
 
 /**
  * A session's conversation, the ordinary chat of its thread (D-172): « Ouvrir
@@ -22,14 +25,17 @@ export function SessionView({
   const rights = useProjectAgentRights(workspaceId, session.projectId).data;
   return (
     <section className="flex h-full min-h-0 flex-col bg-bg">
-      <header className="flex h-11 flex-none items-center gap-2.5 border-b border-line px-4">
+      <header className="flex min-h-11 flex-none flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-line px-4 py-1.5">
         <h2 className="min-w-0 max-w-[40%] truncate font-semibold">
           {session.title}
         </h2>
         {session.branch === null ? null : (
           <span className="chip mono h-6 text-[11.5px]">{session.branch}</span>
         )}
+        <WhoAnswers workspaceId={workspaceId} session={session} />
+        <SessionMode workspaceId={workspaceId} session={session} />
         <span className="flex-1" />
+        <SessionActions workspaceId={workspaceId} session={session} />
         <Link
           to="/w/$workspaceId/t/$threadId"
           params={{ workspaceId, threadId: session.threadId }}

@@ -2,6 +2,8 @@ import {
   type CreateProjectSession,
   type ProjectSession,
   projectSessionSchema,
+  type SessionMode,
+  type SessionResponder,
   z,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,5 +59,51 @@ export function useNextSession(workspaceId: string, projectId: string) {
       ),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: key(workspaceId, projectId) }),
+  });
+}
+
+const sessionPath = (workspaceId: string, session: ProjectSession) =>
+  `${base(workspaceId, session.projectId)}/${encodeURIComponent(session.id)}`;
+
+/** After a change to a session, its list and what it shows are read again. */
+function useRefreshSession(workspaceId: string, session: ProjectSession) {
+  const queryClient = useQueryClient();
+  return async () => {
+    await queryClient.invalidateQueries({
+      queryKey: key(workspaceId, session.projectId),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: ["session-review", session.id],
+    });
+  };
+}
+
+/** Who answers from now on: its agent, or a bare model (D-175). */
+export function useSetResponder(workspaceId: string, session: ProjectSession) {
+  const refresh = useRefreshSession(workspaceId, session);
+  return useMutation({
+    mutationFn: (responder: SessionResponder) =>
+      api(
+        `${sessionPath(workspaceId, session)}/responder`,
+        projectSessionSchema,
+        {
+          method: "PUT",
+          body: responder,
+        },
+      ),
+    onSuccess: refresh,
+  });
+}
+
+/** What the session may do without asking (D-176). */
+export function useSetMode(workspaceId: string, session: ProjectSession) {
+  const refresh = useRefreshSession(workspaceId, session);
+  return useMutation({
+    mutationFn: (mode: SessionMode) =>
+      api(`${sessionPath(workspaceId, session)}/mode`, projectSessionSchema, {
+        method: "PUT",
+        body: { mode },
+      }),
+    onSuccess: refresh,
   });
 }

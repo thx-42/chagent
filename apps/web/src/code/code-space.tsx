@@ -137,7 +137,7 @@ function Panels({
         {session === undefined ? null : (
           <SessionPanels
             workspaceId={workspaceId}
-            projectId={session.projectId}
+            session={session}
             running={running}
             onElement={(text) => inbox.send(text)}
           />
