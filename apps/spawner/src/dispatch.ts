@@ -100,6 +100,8 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
     case "project.remove":
       git.stop(request.projectId);
       return driver.projects.remove(request.projectId, request.keepFiles);
+    case "project.editor.start":
+      return driver.projects.startEditor(request);
     case "project.exec":
       return driver.projects.exec(request);
     case "project.file.read":

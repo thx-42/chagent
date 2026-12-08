@@ -204,7 +204,10 @@ export function projectRoutes(deps: {
     .route("/", projectRunRoutes(db, links, projectIdOf))
     .route(
       "/",
-      projectPreviewRoutes(db, deps.preview, { workspaceOf, projectIdOf }),
+      projectPreviewRoutes(
+        { db, links, preview: deps.preview },
+        { workspaceOf, projectIdOf },
+      ),
     )
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))

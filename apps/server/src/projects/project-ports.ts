@@ -1,4 +1,4 @@
-import type { ProjectPort } from "@chagent/shared";
+import { EDITOR_PORT, type ProjectPort } from "@chagent/shared";
 import type { SpawnerLink } from "../computers/link.ts";
 
 type Link = Pick<SpawnerLink, "request">;
@@ -66,6 +66,8 @@ export function parseListeningPorts(text: string): ProjectPort[] {
     const found = listeningOf(line);
     // Docker's embedded DNS listens on 127.0.0.11 in every container: not the project's.
     if (found?.address === "127.0.0.11") continue;
+    // The project's editor is chagent's, not one of the project's servers (D-171).
+    if (found?.port === EDITOR_PORT) continue;
     if (found !== undefined && !byPort.has(found.port)) {
       byPort.set(found.port, found);
     }

@@ -2132,6 +2132,12 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   le relais d'aperçu (D-170) : son origine et son cookie le protègent.
 - Réglages imposés au premier démarrage : thème Dark Modern, langue française (pack de langue
   d'Open VSX), télémétrie coupée, magasin Open VSX, dossier ouvert = celui de la session.
+- En pratique : version 4.149.0, `/opt/code-server`, démarré à la demande par `project.editor.start`
+  (première ouverture de l'éditeur) sur `127.0.0.1:13337` (`EDITOR_PORT`, jamais listé dans les
+  Ports), une seule fois par conteneur. Les réglages ne sont écrits que s'ils manquent ; le pack de
+  langue de la personne qui ouvre est installé au premier démarrage (sans réseau, VS Code reste en
+  anglais). Il vit dans la mémoire du projet : un projet de 256 Mo ne peut pas l'ouvrir, le refus
+  le dit. `POST …/projects/:id/editor` démarre puis rend l'adresse d'entrée de l'aperçu.
 - Notre explorateur, recherche, terminal, Git, Problèmes et l'éditeur Monaco du front sont retirés
   une fois code-server en place. Restent côté chagent : conversation, sessions, aperçu, Lancer,
   Ports, accès Git par clic (son relais d'identifiants dans le conteneur sert aussi à VS Code).
@@ -2151,5 +2157,9 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   installe ce que le projet déclare (`mise.toml` ou `.tool-versions`) dans le volume du projet.
   C et C++ viennent de l'image (`build-essential`, `clang`, `cmake`, `gdb`). Node reste dans l'image
   le temps que code-server (qui apporte le sien) et nos relais n'en dépendent plus.
+- En pratique : `mise` 2026.12.5 vérifié ; ses raccourcis (`~/.local/share/mise/shims`) sont dans le
+  `PATH` de toute commande (les outils des agents n'ouvrent pas de shell de connexion), le dossier
+  `/workspace` est de confiance (`MISE_TRUSTED_CONFIG_PATHS`) et rien n'est demandé (`MISE_YES`).
+  Essayé : un `mise.toml` qui demande Zig 0.13 l'installe, et `zig version` répond.
 - Un dépôt cloné sans fichier `mise` est examiné (`Cargo.toml`, `go.mod`, `package.json`,
   `pyproject.toml`…) ; les outils devinés sont installés au premier allumage, progression visible.

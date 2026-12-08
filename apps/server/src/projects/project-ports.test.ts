@@ -41,3 +41,10 @@ test("leaves out Docker's embedded DNS on 127.0.0.11", () => {
     "   0: 0B00007F:9871 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1 1 0000000000000000 100 0 0 10 0";
   expect(parseListeningPorts(dns)).toEqual([]);
 });
+
+test("leaves out the project's editor", () => {
+  // 127.0.0.1:13337 (0x3419), where code-server listens.
+  const editor =
+    "   0: 0100007F:3419 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 1 1 0000000000000000 100 0 0 10 0";
+  expect(parseListeningPorts(editor)).toEqual([]);
+});

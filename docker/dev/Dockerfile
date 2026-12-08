@@ -15,7 +15,10 @@ RUN apt-get update \
  && apt-get install --no-install-recommends -y \
       build-essential \
       ca-certificates \
+      clang \
+      cmake \
       curl \
+      gdb \
       git \
       inotify-tools \
       openssh-client \
@@ -48,6 +51,41 @@ RUN groupadd --gid 1000 dev \
  && mkdir -p /workspace \
  && chown dev:dev /workspace /home/dev
 
+# The tools a project declares (mise.toml or .tool-versions: Rust, Go,
+# Python, Java…) are installed by mise into the project's home volume
+# (D-173). The binary is pinned and checked against its SHA-256.
+ARG MISE_VERSION=2026.12.5
+RUN set -eux; \
+    case "$TARGETARCH" in \
+      amd64) mise_arch=x64; \
+             mise_sha=144e9d71401f86e975375a1b466e8ee419f2e0c3f7a5d5d217e436545e1cc624 ;; \
+      arm64) mise_arch=arm64; \
+             mise_sha=6a229559d0f862ab0d336bea6878fe969b4833c3ee334506fb1c9b20c65365c6 ;; \
+    esac; \
+    curl -fsSLo /usr/local/bin/mise \
+      "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${mise_arch}"; \
+    echo "${mise_sha}  /usr/local/bin/mise" | sha256sum -c -; \
+    chmod 0755 /usr/local/bin/mise; \
+    printf '%s\n' 'eval "$(mise activate bash)"' > /etc/profile.d/mise.sh
+
+# The project's editor is VS Code itself (D-171): code-server, pinned and
+# checked, started on demand on the project's loopback, behind chagent.
+ARG CODE_SERVER_VERSION=4.149.0
+RUN set -eux; \
+    case "$TARGETARCH" in \
+      amd64) cs_arch=amd64; \
+             cs_sha=2a6afc1696d11214b03ac6114e7a46e87d6454efb022f9d5bee4d1fd10e510c1 ;; \
+      arm64) cs_arch=arm64; \
+             cs_sha=f9b22c68c3a6a4ecacd06ff6ad800f2913af33c6c87dfa5715f0b54fedbc7067 ;; \
+    esac; \
+    cs_tar="code-server-${CODE_SERVER_VERSION}-linux-${cs_arch}.tar.gz"; \
+    curl -fsSLO "https://github.com/coder/code-server/releases/download/v${CODE_SERVER_VERSION}/${cs_tar}"; \
+    echo "${cs_sha}  ${cs_tar}" | sha256sum -c -; \
+    mkdir -p /opt/code-server; \
+    tar -xzf "${cs_tar}" -C /opt/code-server --strip-components=1 --no-same-owner; \
+    rm "${cs_tar}"; \
+    ln -s /opt/code-server/bin/code-server /usr/local/bin/code-server
+
 # Git asks chagent for a credential, and a human allows each use (D-154): the
 # helper talks to a relay that the spawner runs in the container, through a
 # socket in /run/chagent.
@@ -57,6 +95,12 @@ RUN mkdir -p /run/chagent \
  && git config --system credential.helper \
       '/usr/local/bin/node /usr/local/lib/chagent/git-credential.mjs' \
  && git config --system credential.useHttpPath true
+
+# Every command, a login shell or not (agents' tools), finds the tools mise
+# installed; the project's own mise file is trusted without a question.
+ENV PATH=/home/dev/.local/share/mise/shims:$PATH \
+    MISE_TRUSTED_CONFIG_PATHS=/workspace \
+    MISE_YES=1
 
 USER dev
 WORKDIR /workspace

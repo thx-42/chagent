@@ -35,11 +35,14 @@ const description: MachineDescription = {
 };
 
 let server: Server;
+let sent: { type: SpawnerRequest["type"] }[];
 
 beforeEach(async () => {
+  sent = [];
   const link = {
     connected: () => true,
     async request<R extends { type: SpawnerRequest["type"] }>(request: R) {
+      sent.push(request);
       const result =
         request.type === "machine.describe"
           ? description
@@ -119,4 +122,22 @@ test("opens a preview of a running project on its own origin", async () => {
     new RegExp(`^${opened.origin}/__chagent/enter\\?t=[\\w-]{43}$`),
   );
   expect((await send(`/${id}/preview`, { port: 0 })).status).toBe(400);
+});
+
+test("starts the editor in the person's language, then opens it like a preview", async () => {
+  const { send, id } = await project();
+  expect((await send(`/${id}/editor`)).status).toBe(409);
+
+  await send(`/${id}/start`);
+  const opened = projectPreviewSchema.parse(
+    await (await send(`/${id}/editor`)).json(),
+  );
+  expect(sent).toContainEqual(
+    expect.objectContaining({
+      type: "project.editor.start",
+      projectId: id,
+      locale: "fr",
+    }),
+  );
+  expect(opened.origin).toMatch(/^http:\/\/p-[a-z2-7]{26}\.localhost:8787$/);
 });

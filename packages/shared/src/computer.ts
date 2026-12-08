@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { localeSchema } from "./locale.ts";
 
 /** Where a computer stands, as Docker sees it. */
 export const computerStateSchema = z.enum([
@@ -7,6 +8,9 @@ export const computerStateSchema = z.enum([
   "running",
   "error",
 ]);
+
+/** The port of a project's editor, on its loopback; never offered as a preview (D-171). */
+export const EDITOR_PORT = 13_337;
 
 const computerId = z.string().min(1).max(64);
 const projectId = z.string().min(1).max(64);
@@ -60,6 +64,8 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   /** Deletes the container; its volumes and network too unless `keepFiles`. */
   requestOf("project.remove", { projectId, keepFiles: z.boolean() }),
   /** Runs a command in the project's environment, as `dev`, from /workspace. */
+  /** Starts the project's editor, code-server, on its loopback (D-171). */
+  requestOf("project.editor.start", { projectId, locale: localeSchema }),
   requestOf("project.exec", {
     projectId,
     command: z.string().min(1).max(20_000),
@@ -203,6 +209,7 @@ export const spawnerResultSchemas = {
   "project.inspect": stateResult.extend({
     memoryBytes: z.number().int().nonnegative().optional(),
   }),
+  "project.editor.start": z.object({}),
   "project.exec": execResult,
   "project.file.read": fileReadResult,
   "project.file.write": fileWriteResult,

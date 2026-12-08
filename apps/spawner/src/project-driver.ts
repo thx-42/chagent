@@ -11,6 +11,7 @@ import {
 } from "./docker-runtime.ts";
 import type { LanGuard } from "./lan-guard.ts";
 import { removeIfOutdated } from "./outdated.ts";
+import { startEditor } from "./project-editor.ts";
 import { envChanged, envConfig } from "./project-env.ts";
 import {
   execInProject,
@@ -197,6 +198,8 @@ export function createProjectDriver(docker: Docker, lan: LanGuard) {
     inspect: (projectId: string) => inspectProject(docker, projectId),
     remove: (projectId: string, keepFiles: boolean) =>
       removeProject(docker, projectId, keepFiles),
+    startEditor: (input: Parameters<typeof startEditor>[1]) =>
+      startEditor(docker, input),
     exec: (input: Parameters<typeof execInProject>[1]) =>
       execInProject(docker, input),
     readFile: (input: Parameters<typeof readProjectFile>[1]) =>
