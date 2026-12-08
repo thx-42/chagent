@@ -42,6 +42,11 @@ const statusByCode: Record<
   GIT_NO_CREDENTIAL: 409,
   GIT_ASK_GONE: 404,
   MACHINE_OFFLINE: 409,
+  // A spawner's refusal (link.ts): a known state, not a server failure.
+  COMPUTER_BAD_REQUEST: 400,
+  COMPUTER_NOT_FOUND: 409,
+  COMPUTER_DOCKER_FAILED: 502,
+  COMPUTER_TIMEOUT: 502,
   NODE_BUNDLE_MISSING: 503,
   SSH_UNREACHABLE: 409,
   SSH_HOST_CHANGED: 409,
