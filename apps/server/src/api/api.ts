@@ -120,10 +120,7 @@ export function apiRoutes(
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
-    .route(
-      "/",
-      projectRoutes(db, deps.links, deps.gitAccess, deps.projectAgents),
-    )
+    .route("/", projectRoutes(deps))
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))

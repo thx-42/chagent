@@ -50,6 +50,13 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     gvisor: z.boolean(),
     /** The project may reach the local network; cut by default (D-137, D-156). */
     localNetwork: z.boolean().default(false),
+    /**
+     * The project's variables, resolved for the person who starts it (D-155).
+     * Absent: the container keeps the environment it has.
+     */
+    env: z
+      .record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/), z.string())
+      .optional(),
   }),
   requestOf("project.stop", { projectId }),
   requestOf("project.inspect", { projectId }),

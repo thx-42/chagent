@@ -30,6 +30,29 @@ function scriptsOf(packageJson: string): Record<string, unknown> {
   return parsed.success ? (parsed.data.scripts ?? {}) : {};
 }
 
+/** The first of `names` among the scripts, run by the package manager of the lock file. */
+function detectScript(
+  names: readonly string[],
+  packageJson: string | null,
+  files: readonly string[],
+): string | null {
+  if (packageJson === null) return null;
+  const scripts = scriptsOf(packageJson);
+  const script = names.find((name) => typeof scripts[name] === "string");
+  if (script === undefined) return null;
+  const manager = managerOf(files);
+  if (manager === "pnpm" || manager === "yarn") return `${manager} ${script}`;
+  return `${manager} run ${script}`;
+}
+
+/** The kinds of command read from package.json: « Lancer » and « Problèmes ». */
+const scriptsFor = {
+  run: ["dev", "start"],
+  check: ["typecheck", "lint", "check"],
+} as const;
+
+export type DetectedCommand = keyof typeof scriptsFor;
+
 /**
  * The command that starts the project: its `dev` script, else its `start`
  * script, run by the package manager of its lock file. Null when neither exists.
@@ -38,15 +61,15 @@ export function detectRunCommand(
   packageJson: string | null,
   files: readonly string[],
 ): string | null {
-  if (packageJson === null) return null;
-  const scripts = scriptsOf(packageJson);
-  const script = ["dev", "start"].find(
-    (name) => typeof scripts[name] === "string",
-  );
-  if (script === undefined) return null;
-  const manager = managerOf(files);
-  if (manager === "pnpm" || manager === "yarn") return `${manager} ${script}`;
-  return `${manager} run ${script}`;
+  return detectScript(scriptsFor.run, packageJson, files);
+}
+
+/** The command that checks the project: `typecheck`, else `lint`, else `check`. */
+export function detectCheckCommand(
+  packageJson: string | null,
+  files: readonly string[],
+): string | null {
+  return detectScript(scriptsFor.check, packageJson, files);
 }
 
 async function execOut(
@@ -63,15 +86,16 @@ async function execOut(
   return result.exitCode === 0 ? result.stdout : null;
 }
 
-/** The command detected in the project's /workspace/package.json. */
-export async function detectProjectRunCommand(
+/** The command of a kind detected in the project's package.json (commands run in /workspace). */
+export async function detectProjectCommand(
   link: Link,
   projectId: string,
+  kind: DetectedCommand = "run",
 ): Promise<string | null> {
   const [packageJson, listing] = await Promise.all([
-    execOut(link, projectId, "cat /workspace/package.json"),
-    execOut(link, projectId, "ls -1A /workspace"),
+    execOut(link, projectId, "cat package.json"),
+    execOut(link, projectId, "ls -1A"),
   ]);
   const files = (listing ?? "").split("\n").filter((line) => line !== "");
-  return detectRunCommand(packageJson, files);
+  return detectScript(scriptsFor[kind], packageJson, files);
 }

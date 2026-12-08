@@ -109,6 +109,18 @@ function projectsOf(
   return { git, projectAgents };
 }
 
+/** The first-run setup and the authentication of a test server. */
+function testAuth(db: Database) {
+  const setup = createSetup(db);
+  const auth = createAuth({
+    db,
+    origin: testOrigin,
+    secret: randomBytes(32).toString("base64"),
+    registration: setup.gate,
+  });
+  return { setup, auth };
+}
+
 type AppOptions = {
   modelFactory?: ModelFactory;
   modelTimeout?: ModelTimeout;
@@ -129,6 +141,8 @@ type AppOptions = {
     db: Database;
     vault: ReturnType<typeof createVault>;
   }) => GitAccess;
+  /** Where the server logs, to read what it wrote. */
+  logger?: pino.Logger;
   /** Routes outside the session check, such as a WebSocket. */
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };
@@ -145,18 +159,13 @@ export async function createSignedInApp({
   mcpComputers,
   googleFetch,
   gitAccess,
+  logger,
   mount,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
   const { db } = database;
-  const setup = createSetup(db);
-  const auth = createAuth({
-    db,
-    origin: testOrigin,
-    secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
-  });
+  const { setup, auth } = testAuth(db);
   const registry = createSecretRegistry();
   const vault = createVault({ db, key: randomBytes(32), registry });
   const codex = testCodex(dataDir, codexCommand);
@@ -176,6 +185,7 @@ export async function createSignedInApp({
   });
   const app = createApp({
     auth,
+    ...(logger && { logger }),
     ...(mount && { mount: (target) => mount(target, { auth, db }) }),
     setup,
     trustProxy: { kind: "x-forwarded-for", hops: 1 },

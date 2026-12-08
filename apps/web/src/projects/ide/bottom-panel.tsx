@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Icon, paths } from "./icons.tsx";
 import { PortsView } from "./ports-view.tsx";
-import { useProjectPorts } from "./run-queries.ts";
+import { ProblemsView } from "./problems-view.tsx";
+import { useProjectPorts, useProjectProblems } from "./run-queries.ts";
 import { terminalTheme } from "./terminal-theme.ts";
 import { TerminalView } from "./terminal-view.tsx";
 import type { PanelTab, TerminalEntry, Terminals } from "./use-terminals.ts";
@@ -38,9 +39,12 @@ function HeaderTab({
 function PanelHeader({
   state,
   hasPorts,
+  problemCount,
 }: {
   state: Terminals;
   hasPorts: boolean;
+  /** Null until the first check. */
+  problemCount: number | null;
 }) {
   const { t } = useTranslation("projects");
   const shown = (tab: PanelTab) => state.open && state.tab === tab;
@@ -52,14 +56,15 @@ function PanelHeader({
       >
         {t("ide.terminal.title")}
       </HeaderTab>
-      <button
-        type="button"
-        disabled
-        title={t("ide.soon")}
-        className="t3 flex items-center"
+      <HeaderTab
+        current={shown("problems")}
+        onClick={() => state.toggle("problems")}
       >
         {t("ide.terminal.problems")}
-      </button>
+        {problemCount ? (
+          <span className="num text-[11px] text-warn">{problemCount}</span>
+        ) : null}
+      </HeaderTab>
       <HeaderTab current={shown("ports")} onClick={() => state.toggle("ports")}>
         {t("ide.terminal.ports")}
         {hasPorts ? <span className="dot size-1.5" /> : null}
@@ -167,14 +172,19 @@ function TerminalsView({
   );
 }
 
-/** The 220 px panel under the editor (D-140): terminals and ports. */
+/** The 220 px panel under the editor (D-140): terminals, problems and ports. */
 export function BottomPanel({
   workspaceId,
   projectId,
   terminals: state,
-}: Ids & { terminals: Terminals }) {
+  onOpen,
+}: Ids & {
+  terminals: Terminals;
+  onOpen: (path: string, line: number, column: number) => void;
+}) {
   const portsShown = state.open && state.tab === "ports";
   const ports = useProjectPorts(workspaceId, projectId, portsShown);
+  const problems = useProjectProblems(workspaceId, projectId);
   return (
     <section
       className={cn(
@@ -185,6 +195,7 @@ export function BottomPanel({
       <PanelHeader
         state={state}
         hasPorts={(ports.data?.ports.length ?? 0) > 0}
+        problemCount={problems.data?.problems.length ?? null}
       />
       <div
         className={cn("flex min-h-0 flex-1 flex-col", !state.open && "hidden")}
@@ -199,6 +210,9 @@ export function BottomPanel({
           state={state}
           visible={state.tab === "terminal"}
         />
+        {state.open && state.tab === "problems" ? (
+          <ProblemsView problems={problems} onOpen={onOpen} />
+        ) : null}
         {portsShown ? <PortsView ports={ports} /> : null}
       </div>
     </section>

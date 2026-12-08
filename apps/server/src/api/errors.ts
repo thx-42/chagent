@@ -40,6 +40,7 @@ const statusByCode: Record<
   GIT_NOTHING_TO_COMMIT: 409,
   GIT_FAILED: 409,
   GIT_NO_CREDENTIAL: 409,
+  PROJECT_VARIABLE_MISSING: 409,
   GIT_ASK_GONE: 404,
   MACHINE_OFFLINE: 409,
   // A spawner's refusal (link.ts): a known state, not a server failure.

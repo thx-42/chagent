@@ -19,6 +19,7 @@
     "diffStart": "Invalid position in the diff: reload the file.",
     "gitNoRemote": "This repository has no remote: add one from the terminal with git remote add origin <url>.",
     "gitNoCredential": "This project has no Git key: add one in the project's settings, then run the command again.",
+    "variableMissing": "The variable {{name}} points to a vault item that does not exist or that you cannot use: fix it in the project's settings, then start it again.",
     "gitAskGone": "This access request has expired: run the Git command again.",
     "running": "Stop the project before changing its access to the local network.",
     "limitMemory": "This workspace is limited to {{limit}} GB of memory for its running projects: {{free}} GB are left and {{needed}} are needed. Stop one of these projects (its share in GB): {{projects}}, or raise the limit in Settings › Projects and resources.",

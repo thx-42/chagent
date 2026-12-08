@@ -19,6 +19,7 @@
     "diffStart": "Position invalide dans le diff : recharge le fichier.",
     "gitNoRemote": "Ce dépôt n’a pas de dépôt distant : ajoute-en un depuis le terminal avec git remote add origin <adresse>.",
     "gitNoCredential": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
+    "variableMissing": "La variable {{name}} renvoie à un élément du coffre-fort introuvable ou que tu ne peux pas utiliser : corrige-la dans les réglages du projet, puis rallume-le.",
     "gitAskGone": "Cette demande d’accès a expiré : relance la commande Git.",
     "running": "Éteins le projet avant de changer son accès au réseau local.",
     "limitMemory": "Ce workspace est limité à {{limit}} Go de mémoire pour ses projets allumés : il en reste {{free}} Go et il en faut {{needed}}. Éteins l’un de ces projets (sa part en Go) : {{projects}}, ou relève la limite dans Réglages › Projets et ressources.",

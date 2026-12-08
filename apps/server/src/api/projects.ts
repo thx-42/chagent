@@ -5,6 +5,7 @@ import {
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
@@ -12,6 +13,7 @@ import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
+import { projectEnv } from "../projects/project-env.ts";
 import {
   archiveProject,
   deleteProject,
@@ -24,6 +26,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import type { ItemCrypto } from "../safe/fields.ts";
 import { projectAgentRoutes } from "./project-agent-routes.ts";
 import { projectBrowserRoutes } from "./project-browser-routes.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
@@ -117,12 +120,15 @@ function lifeRoutes(
 }
 
 /** A workspace's projects: repositories and their future environments (14a). */
-export function projectRoutes(
-  db: Database,
-  links?: Links,
-  gitAccess?: GitAccess,
-  projectAgents?: ProjectAgents,
-) {
+export function projectRoutes(deps: {
+  db: Database;
+  vault: ItemCrypto;
+  links?: Links | undefined;
+  gitAccess?: GitAccess | undefined;
+  projectAgents?: ProjectAgents | undefined;
+  logger?: Logger | undefined;
+}) {
+  const { db, vault, links, gitAccess, projectAgents, logger } = deps;
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
   return new Hono<SessionEnv>()
@@ -154,12 +160,20 @@ export function projectRoutes(
       },
     )
     .post(`${base}/projects/:projectId/start`, async (context) => {
+      const workspaceId = workspaceOf(context);
       const projectId = projectIdOf(context);
+      // The person who clicks opens the variables in their vault (D-155).
+      const who = { workspaceId, userId: context.var.userId };
       return context.json({
         project: await startProject(
           db,
           projectLink(db, links, projectId),
           projectId,
+          {
+            env: (variables) =>
+              projectEnv({ db, crypto: vault }, who, variables),
+            logger,
+          },
         ),
       });
     })

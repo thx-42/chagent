@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type TerminalEntry = { id: number; label: number | "dev" };
 
 /** What the bottom panel shows. */
-export type PanelTab = "terminal" | "ports";
+export type PanelTab = "terminal" | "problems" | "ports";
 
 /** Sends bytes to a terminal's shell; set while its socket is open. */
 export type TerminalSender = (data: string) => void;

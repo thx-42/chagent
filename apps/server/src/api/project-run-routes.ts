@@ -1,4 +1,8 @@
-import { projectPortsSchema, projectRunCommandSchema } from "@chagent/shared";
+import {
+  projectPortsSchema,
+  projectProblemsSchema,
+  projectRunCommandSchema,
+} from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
@@ -6,7 +10,8 @@ import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { projectPorts } from "../projects/project-ports.ts";
-import { detectProjectRunCommand } from "../projects/project-run.ts";
+import { projectProblems } from "../projects/project-problems.ts";
+import { detectProjectCommand } from "../projects/project-run.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
 import type { SessionEnv } from "./session.ts";
 
@@ -15,17 +20,17 @@ const base = "/workspaces/:workspaceId";
 type Links = Pick<MachineLinks, "of">;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
 
-function ownCommand(db: Database, projectId: string): string | null {
+function ownCommands(db: Database, projectId: string) {
   const row = db
-    .select({ runCommand: project.runCommand })
+    .select({ run: project.runCommand, check: project.checkCommand })
     .from(project)
     .where(eq(project.id, projectId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  return row.runCommand;
+  return row;
 }
 
-/** « Lancer » and the Ports panel of the IDE (14b). */
+/** « Lancer », the Problems and the Ports panels of the IDE (14b). */
 export function projectRunRoutes(
   db: Database,
   links: Links | undefined,
@@ -34,20 +39,33 @@ export function projectRunRoutes(
   return new Hono<SessionEnv>()
     .get(`${base}/projects/:projectId/run-command`, async (context) => {
       const projectId = projectIdOf(context);
-      const own = ownCommand(db, projectId);
+      const own = ownCommands(db, projectId).run;
       if (own !== null) {
         return context.json(
           projectRunCommandSchema.parse({ command: own, detected: false }),
         );
       }
       requireRunning(db, projectId);
-      const command = await detectProjectRunCommand(
+      const command = await detectProjectCommand(
         projectLink(db, links, projectId),
         projectId,
       );
       return context.json(
         projectRunCommandSchema.parse({ command, detected: true }),
       );
+    })
+    .post(`${base}/projects/:projectId/problems`, async (context) => {
+      const projectId = projectIdOf(context);
+      requireRunning(db, projectId);
+      const link = projectLink(db, links, projectId);
+      const command =
+        ownCommands(db, projectId).check ??
+        (await detectProjectCommand(link, projectId, "check"));
+      const read =
+        command === null
+          ? { command, problems: [], truncated: false, timedOut: false }
+          : await projectProblems(link, projectId, command);
+      return context.json(projectProblemsSchema.parse(read));
     })
     .get(`${base}/projects/:projectId/ports`, async (context) => {
       const projectId = projectIdOf(context);

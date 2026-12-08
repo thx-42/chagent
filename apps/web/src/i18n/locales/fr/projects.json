@@ -87,6 +87,8 @@
     "keyUse": "Accordée par un clic à chaque envoi.",
     "runCommand": "Commande de lancement",
     "runCommandExample": "npm run dev",
+    "checkCommand": "Vérification",
+    "checkCommandDetected": "Script typecheck, lint ou check de package.json",
     "agents": "Agents",
     "rights": {
       "none": "Aucun",
@@ -98,7 +100,6 @@
   },
   "open": "Ouvrir",
   "ide": {
-    "soon": "Bientôt",
     "activity": "Activité",
     "views": {
       "files": "Fichiers",
@@ -230,6 +231,17 @@
     "side": {
       "conversation": "Conversation",
       "close": "Fermer le panneau"
+    },
+    "problems": {
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "notRun": "Lance la vérification pour voir les erreurs du projet.",
+      "none": "Aucun problème.",
+      "noCommand": "Aucune commande de vérification : ajoute-en une dans les réglages du projet.",
+      "truncated": "Seuls les 500 premiers problèmes sont affichés.",
+      "timedOut": "La vérification a dépassé 2 minutes : voici ce qu’elle a affiché.",
+      "error": "Erreur",
+      "warning": "Avertissement"
     }
   },
   "archive": {

@@ -160,6 +160,7 @@ function Workbench(props: WorkbenchProps) {
           workspaceId={workspaceId}
           projectId={projectId}
           terminals={props.terminals}
+          onOpen={openAt}
         />
       </main>
     </>

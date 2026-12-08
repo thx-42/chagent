@@ -96,6 +96,8 @@ export const projectSchema = z.object({
   variables: z.record(environmentVariableName, vaultReference),
   /** The command « Lancer » runs; null means detected from package.json. */
   runCommand: runCommand.nullable(),
+  /** The command « Problèmes » runs; null means detected from package.json. */
+  checkCommand: runCommand.nullable(),
   state: projectStateSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -139,6 +141,8 @@ export const updateProjectSchema = z
     variables: z.record(environmentVariableName, vaultReference).optional(),
     /** null goes back to the detected command. */
     runCommand: runCommand.nullable().optional(),
+    /** null goes back to the detected command. */
+    checkCommand: runCommand.nullable().optional(),
     /** The Git key of the project; null takes it away. */
     credential: vaultReference.nullable().optional(),
   })
@@ -148,6 +152,27 @@ export const updateProjectSchema = z
 export const projectRunCommandSchema = z.object({
   command: runCommand.nullable(),
   detected: z.boolean(),
+});
+
+/** One error or warning the check command printed, its path relative to /workspace. */
+export const projectProblemSchema = z.object({
+  path: z.string(),
+  line: z.int().min(1),
+  column: z.int().min(1),
+  severity: z.enum(["error", "warning"]),
+  message: z.string(),
+  /** The tool that printed it: tsc, eslint, biome, or the generic format. */
+  source: z.string(),
+});
+
+/** What the check command found; `command` is null when there is none to run. */
+export const projectProblemsSchema = z.object({
+  command: runCommand.nullable(),
+  problems: z.array(projectProblemSchema),
+  /** More problems than shown (500 at most). */
+  truncated: z.boolean(),
+  /** The command did not end within its time. */
+  timedOut: z.boolean(),
 });
 
 /** A TCP port listening in the project's container. */
@@ -173,6 +198,8 @@ export type ProjectSize = z.infer<typeof projectSizeSchema>;
 export type ProjectSource = z.infer<typeof projectSourceSchema>;
 export type ProjectState = z.infer<typeof projectStateSchema>;
 export type Project = z.infer<typeof projectSchema>;
+export type ProjectProblem = z.infer<typeof projectProblemSchema>;
+export type ProjectProblems = z.infer<typeof projectProblemsSchema>;
 export type CreateProject = z.infer<typeof createProjectSchema>;
 export type UpdateProject = z.infer<typeof updateProjectSchema>;
 export type DeleteProject = z.infer<typeof deleteProjectSchema>;

@@ -32,6 +32,7 @@ export function toProject(row: ProjectRow): Project {
     localNetwork: row.localNetwork,
     variables: row.variables,
     runCommand: row.runCommand,
+    checkCommand: row.checkCommand,
     state: row.state,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -195,6 +196,9 @@ export function updateProject(
       }),
       ...(input.variables !== undefined && { variables: input.variables }),
       ...(input.runCommand !== undefined && { runCommand: input.runCommand }),
+      ...(input.checkCommand !== undefined && {
+        checkCommand: input.checkCommand,
+      }),
       ...(input.credential !== undefined && {
         source: withCredential(row.source, input.credential),
       }),

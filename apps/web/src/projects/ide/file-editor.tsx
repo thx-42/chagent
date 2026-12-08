@@ -13,6 +13,7 @@ import { editorFont, themeName } from "./monaco-theme.ts";
 import type { AgentActivity } from "./use-agent-activity.tsx";
 import { useAgentMarks } from "./use-agent-marks.ts";
 import { useAutosave } from "./use-autosave.ts";
+import { useProblemMarkers } from "./use-problem-markers.ts";
 
 setupMonaco();
 
@@ -89,6 +90,7 @@ function Loaded(props: {
   });
   const readBack = useReadBack(props, props.agents, applyRemote);
   useAgentMarks(instance, props.path, props.agents, readBack.revision);
+  useProblemMarkers(instance, props);
   const failure = state.error ?? readBack.error;
   return (
     <div className="flex min-h-0 flex-1 flex-col">

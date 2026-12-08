@@ -17,6 +17,7 @@ import {
   startBrowser,
   stopBrowser,
 } from "./project-browser.ts";
+import { envChanged, envConfig } from "./project-env.ts";
 import {
   execInProject,
   readProjectFile,
@@ -44,12 +45,14 @@ export function projectContainerConfig(
   request: ProjectStart,
 ): ContainerCreateOptions {
   assertProjectId(projectId);
+  const { Env, labels } = envConfig(request.env);
   return {
     name: projectContainerName(projectId),
     Image: request.image,
     User: "dev",
     WorkingDir: "/workspace",
-    Labels: projectLabels(projectId),
+    ...(Env && { Env }),
+    Labels: { ...projectLabels(projectId), ...labels },
     HostConfig: {
       Binds: [
         `${projectWorkspaceVolume(projectId)}:/workspace`,
@@ -67,6 +70,16 @@ export function projectContainerConfig(
   };
 }
 
+async function removeContainer(container: Container): Promise<void> {
+  try {
+    await container.remove({ force: true });
+  } catch (error) {
+    if (statusCodeOf(error) !== 404) {
+      throw failed("removing the project container", error);
+    }
+  }
+}
+
 async function ensureProjectContainer(
   docker: Docker,
   request: ProjectStart,
@@ -76,7 +89,9 @@ async function ensureProjectContainer(
   try {
     const info = await container.inspect();
     const gone = await removeIfOutdated(docker, container, info, request.image);
-    if (!gone) return container;
+    if (!gone && !envChanged(info, request.env)) return container;
+    // Other variables: made again with them, its volumes kept.
+    if (!gone) await removeContainer(container);
   } catch (error) {
     if (error instanceof DriverError) throw error;
     if (statusCodeOf(error) !== 404) {
@@ -166,14 +181,7 @@ async function removeProject(
   projectId: string,
   keepFiles: boolean,
 ): Promise<SpawnerResult<"project.remove">> {
-  const container = docker.getContainer(projectContainerName(projectId));
-  try {
-    await container.remove({ force: true });
-  } catch (error) {
-    if (statusCodeOf(error) !== 404) {
-      throw failed("removing the project container", error);
-    }
-  }
+  await removeContainer(docker.getContainer(projectContainerName(projectId)));
   if (!keepFiles) {
     await Promise.all([
       removeVolume(docker, projectWorkspaceVolume(projectId)),

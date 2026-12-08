@@ -1970,7 +1970,8 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - On ne les ouvre que pour **la personne qui clique** (« Autoriser une fois », Récupérer, Pousser, Installer, Brancher), avec ses droits d'ouverture du coffre : un coffre partagé où elle a un rôle, ou son coffre personnel. Une reconnexion de tunnel, que personne ne clique, se fait au nom de l'administrateur.
 - Pas de déverrouillage demandé : la valeur ne s'affiche jamais à l'humain, elle part seulement vers Git ou SSH (comme pour les agents, D-097).
 - Élément de type identifiant : son utilisateur et son mot de passe ; secret : `utilisateur:jeton` ou un jeton seul (Git), la clé privée (SSH).
-- Les variables de projet tirées du coffre (D-139) suivront la même règle quand elles seront injectées.
+- Les variables de projet tirées du coffre (D-139) suivent la même règle : ouvertes au démarrage dans le coffre-fort de la personne qui allume, passées au conteneur en variables d'environnement (recréé, volumes gardés, si elles ont changé), jamais journalisées ; un élément introuvable empêche le démarrage en nommant la variable.
+- L'extinction automatique et la reprise par un agent n'ont pas de personne : elles réutilisent l'environnement déjà présent dans le conteneur, sans le recréer.
 
 ## D-156 · Le réseau local d'un projet, coupé par une règle sur son pont (2026-12-08, tranche 14a)
 

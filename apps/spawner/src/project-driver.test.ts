@@ -6,6 +6,7 @@ import {
   type ProjectStart,
   projectContainerConfig,
 } from "./project-driver.ts";
+import { ENV_LABEL, envChanged } from "./project-env.ts";
 import {
   projectHomeVolume,
   projectNetwork,
@@ -89,6 +90,31 @@ describe("projectContainerConfig", () => {
     expect(config.HostConfig?.Privileged).toBeUndefined();
   });
 
+  test("passes the variables as Env, with their fingerprint as a label", () => {
+    const env = { STRIPE_KEY: "sk_test_1", DATABASE_URL: "postgres://db" };
+    const config = projectContainerConfig(id, startRequest({ env }));
+    expect(config.Env).toEqual([
+      "STRIPE_KEY=sk_test_1",
+      "DATABASE_URL=postgres://db",
+    ]);
+    const label = config.Labels?.[ENV_LABEL] ?? "";
+    expect(label).toMatch(/^[0-9a-f]{64}$/);
+    expect(label).not.toContain("sk_test_1");
+
+    const made = { Config: { Labels: config.Labels ?? {} } };
+    const reordered = {
+      DATABASE_URL: "postgres://db",
+      STRIPE_KEY: "sk_test_1",
+    };
+    expect(envChanged(made, reordered)).toBe(false);
+    expect(envChanged(made, { ...env, STRIPE_KEY: "sk_test_2" })).toBe(true);
+    expect(envChanged(made, {})).toBe(true);
+    // Nobody started it (idle stop, an agent): the container keeps its own.
+    expect(envChanged(made, undefined)).toBe(false);
+    const older = { Config: { Labels: { "chagent.project": id } } };
+    expect(envChanged(older, {})).toBe(false);
+  });
+
   test("asks for gVisor only when the project wants it", () => {
     expect(
       projectContainerConfig(id, startRequest({ gvisor: true })).HostConfig
@@ -153,6 +179,22 @@ describe.skipIf(!enabled)("project driver, on a real Docker", () => {
     expect(
       await exists(() => docker.getNetwork(projectNetwork(id)).inspect()),
     ).toBe(false);
+  });
+
+  test("makes the container again when its variables change", async () => {
+    const container = docker.getContainer(`chagent-project-${id}`);
+    await driver.start(startRequest({ env: { API_KEY: "one" } }));
+    const first = await container.inspect();
+    await driver.start(startRequest({ env: { API_KEY: "one" } }));
+    await driver.start(startRequest());
+    expect((await container.inspect()).Id).toBe(first.Id);
+
+    await driver.start(startRequest({ env: { API_KEY: "two" } }));
+
+    const second = await container.inspect();
+    expect(second.Id).not.toBe(first.Id);
+    expect(second.Config.Env).toContain("API_KEY=two");
+    await driver.remove(id, false);
   });
 });
 

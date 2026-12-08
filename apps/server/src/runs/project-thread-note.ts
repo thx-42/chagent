@@ -3,7 +3,7 @@ import type { Locale, Project } from "@chagent/shared";
 import { threadProject } from "../chat/project-thread.ts";
 import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";
-import { detectProjectRunCommand } from "../projects/project-run.ts";
+import { detectProjectCommand } from "../projects/project-run.ts";
 import { toProject } from "../projects/project-store.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 
@@ -66,7 +66,7 @@ async function readings(deps: ExecuteDeps, target: Project) {
     maybe(() => currentBranch(link, target.id)),
     maybe(() => readmeStart(link, target.id)),
     target.runCommand === null
-      ? maybe(() => detectProjectRunCommand(link, target.id))
+      ? maybe(() => detectProjectCommand(link, target.id))
       : Promise.resolve(target.runCommand),
   ]);
   return { branch, readme, command: detected };

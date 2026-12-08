@@ -87,6 +87,8 @@
     "keyUse": "Granted by a click on each send.",
     "runCommand": "Run command",
     "runCommandExample": "npm run dev",
+    "checkCommand": "Check",
+    "checkCommandDetected": "typecheck, lint or check script of package.json",
     "agents": "Agents",
     "rights": {
       "none": "None",
@@ -98,7 +100,6 @@
   },
   "open": "Open",
   "ide": {
-    "soon": "Soon",
     "activity": "Activity",
     "views": {
       "files": "Files",
@@ -228,6 +229,17 @@
     "side": {
       "conversation": "Conversation",
       "close": "Close the panel"
+    },
+    "problems": {
+      "check": "Check",
+      "checking": "Checking…",
+      "notRun": "Run the check to see the project's errors.",
+      "none": "No problems.",
+      "noCommand": "No check command: add one in the project's settings.",
+      "truncated": "Only the first 500 problems are shown.",
+      "timedOut": "The check took more than 2 minutes: here is what it printed.",
+      "error": "Error",
+      "warning": "Warning"
     }
   },
   "archive": {

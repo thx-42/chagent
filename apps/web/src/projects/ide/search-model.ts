@@ -1,19 +1,19 @@
 import type { ProjectSearchMatch } from "@chagent/shared";
 
-export type SearchGroup = {
+export type SearchGroup<T = ProjectSearchMatch> = {
   path: string;
   name: string;
   dir: string;
-  matches: ProjectSearchMatch[];
+  matches: T[];
 };
 
 export type Piece = { text: string; hit: boolean };
 
-/** The matches grouped by file, in the order the files first appear. */
-export function groupMatches(
-  matches: readonly ProjectSearchMatch[],
-): SearchGroup[] {
-  const groups = new Map<string, SearchGroup>();
+/** The matches (or problems) grouped by file, in the order the files first appear. */
+export function groupMatches<T extends { path: string }>(
+  matches: readonly T[],
+): SearchGroup<T>[] {
+  const groups = new Map<string, SearchGroup<T>>();
   for (const match of matches) {
     let group = groups.get(match.path);
     if (group === undefined) {

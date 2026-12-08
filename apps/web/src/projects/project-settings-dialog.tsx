@@ -101,6 +101,32 @@ function RunCommandField({
   );
 }
 
+/** The command « Problèmes » runs; package.json's scripts stand in while it is empty. */
+function CheckCommandField({
+  draft,
+  readOnly,
+  set,
+}: {
+  draft: SettingsDraft;
+  readOnly: boolean;
+  set: (patch: Partial<SettingsDraft>) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <input
+      aria-label={t("settings.checkCommand")}
+      placeholder={t("settings.checkCommandDetected")}
+      value={draft.checkCommand}
+      maxLength={500}
+      autoComplete="off"
+      spellCheck={false}
+      disabled={readOnly}
+      onChange={(event) => set({ checkCommand: event.target.value })}
+      className={cn(fieldClass, "mono")}
+    />
+  );
+}
+
 function NameField({
   draft,
   readOnly,
@@ -169,6 +195,9 @@ export function ProjectSettingsDialog({
           focus={focusRunCommand}
           set={set}
         />
+      </Section>
+      <Section title={t("settings.checkCommand")}>
+        <CheckCommandField draft={draft} readOnly={readOnly} set={set} />
       </Section>
       <Section title={t("settings.resources")}>
         <div className="flex items-center gap-3.5">

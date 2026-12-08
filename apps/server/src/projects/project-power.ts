@@ -1,5 +1,6 @@
 import type { Project, ProjectState } from "@chagent/shared";
 import { and, eq, inArray } from "drizzle-orm";
+import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { machine, project } from "../db/schema.ts";
@@ -80,11 +81,18 @@ export function reservedOn(db: Database, machineId: string): number {
     );
 }
 
+/** Who starts a project: their variables, opened only once it may start, and the log. */
+export type Starter = {
+  env: (variables: Record<string, string>) => Record<string, string>;
+  logger?: Logger | undefined;
+};
+
 /** Starts a project's environment; refused when the machine or the workspace lacks room (D-138). */
 export async function startProject(
   db: Database,
   link: Link,
   projectId: string,
+  starter?: Starter,
 ): Promise<Project> {
   const row = requireRow(db, projectId);
   if (row.state === "archived") {
@@ -97,6 +105,7 @@ export async function startProject(
   const { free, gvisor } = roomOn(db, row.machineId);
   if (row.memoryBytes > free) throw noRoom(free, row.memoryBytes);
   requireWorkspaceRoom(db, row.workspaceId, row);
+  const env = starter?.env(row.variables);
   setState(db, row.id, "starting");
   try {
     const result = await link.request({
@@ -108,7 +117,13 @@ export async function startProject(
       pids: 4096,
       gvisor,
       localNetwork: row.localNetwork,
+      ...(env && { env }),
     });
+    // Names only: the values never reach a log (rule 3).
+    starter?.logger?.info(
+      { projectId: row.id, variables: Object.keys(env ?? {}) },
+      "Project started",
+    );
     setState(db, row.id, result.state === "running" ? "running" : "error");
     if (result.state === "running") {
       touchProject(db, row.id);

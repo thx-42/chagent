@@ -114,11 +114,11 @@ async function runningProject(): Promise<string> {
 }
 
 test("detects the dev command, then answers the project's own", async () => {
-  outputs["cat /workspace/package.json"] = {
+  outputs["cat package.json"] = {
     ...exec,
     stdout: JSON.stringify({ scripts: { dev: "vite" } }),
   };
-  outputs["ls -1A /workspace"] = {
+  outputs["ls -1A"] = {
     ...exec,
     stdout: ".git\npackage.json\npnpm-lock.yaml\nsrc\n",
   };
