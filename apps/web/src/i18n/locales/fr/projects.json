@@ -19,7 +19,7 @@
     "empty": "Vide",
     "clone": "Cloné"
   },
-  "sizeLine": "{{cpus}} CPU · {{memory}} Go · {{disk}} Go",
+  "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} Go",
   "machine": {
     "local": "Ce serveur",
     "kind": {
@@ -47,7 +47,7 @@
       "small": "Petit",
       "medium": "Moyen",
       "large": "Grand",
-      "custom": "Personnalisé"
+      "custom": "Sur mesure"
     },
     "idle": "Extinction après inactivité",
     "idles": {
@@ -57,7 +57,13 @@
       "never": "Jamais"
     },
     "vmKey": "Clé SSH du coffre",
-    "boatDisk": "boat ne garantit le disque d’un projet éteint que 14 jours : au-delà, il peut être effacé."
+    "boatDisk": "boat ne garantit le disque d’un projet éteint que 14 jours : au-delà, il peut être effacé.",
+    "custom": {
+      "cpus": "Processeur",
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "invalid": "De 0,25 à 32 CPU par quarts, 256 Mo à 64 Go de mémoire, 1 à 500 Go de disque."
+    }
   },
   "power": {
     "start": "Allumer",
@@ -260,5 +266,11 @@
   "run": {
     "start": "Lancer",
     "stop": "Arrêter"
+  },
+  "units": {
+    "mb": "{{value}} Mo",
+    "gb": "{{value}} Go",
+    "mbShort": "Mo",
+    "gbShort": "Go"
   }
 }

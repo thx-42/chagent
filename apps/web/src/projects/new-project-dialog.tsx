@@ -4,6 +4,7 @@ import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { useVmAccounts } from "../settings/vm-queries.ts";
+import { Choice, Section } from "./form-parts.tsx";
 import {
   boatAccountOf,
   idleChoices,
@@ -12,56 +13,10 @@ import {
   machineChoices,
   type ProjectDraft,
   projectBody,
-  sizeChoices,
-  sizeFigures,
 } from "./project-form.ts";
 import { useCreateProject, useMachines } from "./queries.ts";
-
-export function Choice<T>({
-  values,
-  value,
-  label,
-  onChange,
-  disabled = false,
-}: {
-  values: readonly T[];
-  value: T;
-  label: (value: T) => string;
-  onChange: (value: T) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="seg self-start">
-      {values.map((entry) => (
-        <button
-          key={label(entry)}
-          type="button"
-          aria-pressed={entry === value}
-          disabled={disabled}
-          className={cn(entry === value && "on")}
-          onClick={() => onChange(entry)}
-        >
-          {label(entry)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-2">
-      <div className="eyebrow">{title}</div>
-      {children}
-    </section>
-  );
-}
+import { resourcesDraftOf } from "./resources.ts";
+import { ResourcesField } from "./resources-field.tsx";
 
 function SourceFields({
   workspaceId,
@@ -181,7 +136,7 @@ const emptyDraft: ProjectDraft = {
   credential: "",
   machineId: localMachineId,
   vmKeyRef: "",
-  size: "medium",
+  resources: resourcesDraftOf("medium"),
   idleMinutes: 60,
 };
 
@@ -244,17 +199,12 @@ export function NewProjectDialog({
         )}
       </MachineTiles>
       <Section title={t("form.resources")}>
-        <div className="flex items-center gap-3.5">
-          <Choice
-            values={sizeChoices}
-            value={draft.size}
-            label={(size) => t(`form.sizes.${size}`)}
-            onChange={(size) => set({ size })}
-          />
-          <span className="mono t3 text-xs">
-            {t("sizeLine", sizeFigures(draft.size))}
-          </span>
-        </div>
+        <ResourcesField
+          value={draft.resources}
+          onChange={(patch) =>
+            set({ resources: { ...draft.resources, ...patch } })
+          }
+        />
       </Section>
       <Section title={t("form.idle")}>
         <Choice

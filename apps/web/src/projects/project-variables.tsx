@@ -4,7 +4,7 @@ import { fieldClass } from "../app-views/form-dialog.tsx";
 import { refName } from "../safe/vault-choices.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
-import { Section } from "./new-project-dialog.tsx";
+import { Section } from "./form-parts.tsx";
 
 /** The variables of a project, as name → `{{vault:name}}` references. */
 export function VariablesSection({

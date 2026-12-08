@@ -1,4 +1,9 @@
-import type { Machine, Project, VmAccount } from "@chagent/shared";
+import {
+  type Machine,
+  type Project,
+  projectSizes,
+  type VmAccount,
+} from "@chagent/shared";
 import { expect, test } from "vitest";
 import {
   cardActions,
@@ -10,6 +15,7 @@ import {
   settingsDraftOf,
   updateBody,
 } from "./project-form.ts";
+import { resourcesDraftOf } from "./resources.ts";
 
 const draft: ProjectDraft = {
   name: "kumo-web",
@@ -18,7 +24,7 @@ const draft: ProjectDraft = {
   credential: "",
   machineId: "local",
   vmKeyRef: "",
-  size: "medium",
+  resources: resourcesDraftOf("medium"),
   idleMinutes: 60,
 };
 
@@ -106,6 +112,7 @@ test("offers boat accounts, never a boat project's own VM", () => {
 const existing = {
   name: "kumo-web",
   size: "medium",
+  ...projectSizes.medium,
   idleMinutes: 60,
   localNetwork: false,
   variables: { API_KEY: "{{vault:api-key}}" },
@@ -115,9 +122,9 @@ const existing = {
 test("the update body holds only what changed", () => {
   const same = settingsDraftOf(existing);
   expect(updateBody(existing, same)).toBeUndefined();
-  expect(updateBody(existing, { ...same, size: "large" })).toEqual({
-    size: "large",
-  });
+  expect(
+    updateBody(existing, { ...same, resources: resourcesDraftOf("large") }),
+  ).toEqual({ size: "large" });
   expect(
     updateBody(existing, { ...same, idleMinutes: null, localNetwork: true }),
   ).toEqual({ idleMinutes: null, localNetwork: true });

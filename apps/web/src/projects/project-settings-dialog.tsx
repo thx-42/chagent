@@ -1,22 +1,21 @@
-import type { Project, ProjectSize } from "@chagent/shared";
+import type { Project } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
+import { Choice, Section } from "./form-parts.tsx";
 import { useRunCommand } from "./ide/run-queries.ts";
-import { Choice, Section } from "./new-project-dialog.tsx";
 import { AgentsSection } from "./project-agents-section.tsx";
 import {
   idleChoices,
   type SettingsDraft,
   settingsDraftOf,
-  sizeChoices,
-  sizeFigures,
   updateBody,
 } from "./project-form.ts";
 import { GitKeySection } from "./project-git-key.tsx";
 import { VariablesSection } from "./project-variables.tsx";
 import { useUpdateProject } from "./queries.ts";
+import { ResourcesField } from "./resources-field.tsx";
 
 const blockedRanges = "192.168.0.0/16 · 10.0.0.0/8";
 
@@ -200,20 +199,13 @@ export function ProjectSettingsDialog({
         <CheckCommandField draft={draft} readOnly={readOnly} set={set} />
       </Section>
       <Section title={t("settings.resources")}>
-        <div className="flex items-center gap-3.5">
-          <Choice<ProjectSize>
-            values={sizeChoices}
-            value={draft.size}
-            disabled={readOnly}
-            label={(size) => t(`form.sizes.${size}`)}
-            onChange={(size) => set({ size })}
-          />
-          {draft.size === "custom" ? null : (
-            <span className="mono t3 text-xs">
-              {t("sizeLine", sizeFigures(draft.size))}
-            </span>
-          )}
-        </div>
+        <ResourcesField
+          value={draft.resources}
+          disabled={readOnly}
+          onChange={(patch) =>
+            set({ resources: { ...draft.resources, ...patch } })
+          }
+        />
         <Choice
           values={idleChoices}
           value={draft.idleMinutes}

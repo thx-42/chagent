@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
-import { Section } from "./new-project-dialog.tsx";
+import { Section } from "./form-parts.tsx";
 
 /** The Git key of a project: a vault reference, used only once a human allows a send (D-154). */
 export function GitKeySection({

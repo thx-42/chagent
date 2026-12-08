@@ -11,7 +11,7 @@ import {
   useProjectAgentRights,
   useSetProjectAgentRight,
 } from "./agent-queries.ts";
-import { Choice, Section } from "./new-project-dialog.tsx";
+import { Choice, Section } from "./form-parts.tsx";
 
 const rights = projectAgentRightSchema.options;
 

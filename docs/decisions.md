@@ -2052,3 +2052,11 @@ Comme Hetzner (D-162), sauf :
 - **Plafond** : `workspace_limit.vm_hours` (heures par mois, vide = sans plafond), réglé par la même route que les autres limites. Atteint, tout démarrage d'un projet sur une machine de fournisseur (donc tout réveil et toute VM boat) est refusé avant d'appeler le fournisseur : `VM_HOURS_CAP`, qui dit le plafond et où le relever (Réglages › Fournisseurs).
 - **Archiver un projet boat** : le projet s'éteint (par son spawner, la VM tournant encore), puis la VM est arrêtée (`stop`) et le projet passe `archived`, sans `project.remove` : la VM arrêtée garde le conteneur et les fichiers. **Attention** : boat ne garantit le disque d'une VM arrêtée que 14 jours (D-164) ; un projet boat archivé plus longtemps peut perdre ses fichiers. Restaurer puis allumer reprend la VM.
 - Supprimer une machine (administrateur) : refusé tant qu'un projet y est rattaché, même archivé ; « Ce serveur » ne se supprime jamais. Pour Hetzner et DigitalOcean, le serveur puis son image sont détruits chez le fournisseur (un 404 est toléré, une autre erreur laisse la machine hors ligne), la période de marche close et la clé d'hôte retirée ; l'écran fait retaper le nom.
+
+## D-166 · Taille sur mesure, au quart de CPU (2026-12-08, tranche 14)
+
+Un projet peut prendre une taille sur mesure dès la création : de 0,25 à 32 CPU par quarts,
+de 256 Mo à 64 Go de mémoire, de 1 à 500 Go de disque (`customLimits`). Une page vitrine n'a
+pas besoin des 4 Go du plus petit préréglage. Docker reçoit `NanoCpus`, donc un quart de CPU
+passe tel quel. La colonne `cpus` reste déclarée `integer` : SQLite y garde un réel sans perte
+(affinité de type), ce qui évite de recréer la table.

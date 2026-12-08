@@ -44,7 +44,7 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   requestOf("project.start", {
     projectId,
     image: z.string().min(1).max(200),
-    cpus: z.number().min(0.5).max(64),
+    cpus: z.number().min(0.25).max(64),
     memoryBytes: z.number().int().min(268_435_456),
     pids: z.number().int().min(64).max(65_536).default(4096),
     gvisor: z.boolean(),

@@ -7,12 +7,13 @@ import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
-import { type CardAction, cardActions, sizeFigures } from "./project-form.ts";
+import { type CardAction, cardActions } from "./project-form.ts";
 import {
   useRestoreProject,
   useStartProject,
   useStopProject,
 } from "./queries.ts";
+import { SizeText } from "./resources-field.tsx";
 
 export const dotClass: Record<Project["state"], string> = {
   running: "",
@@ -25,16 +26,7 @@ export const dotClass: Record<Project["state"], string> = {
 
 /** « 2 CPU · 4 Go · 10 Go » of a project's size. */
 export function SizeLine({ project }: { project: Project }) {
-  const { t } = useTranslation("projects");
-  const figures =
-    project.size === "custom"
-      ? {
-          cpus: project.cpus,
-          memory: project.memoryBytes / 1024 ** 3,
-          disk: project.diskBytes / 1024 ** 3,
-        }
-      : sizeFigures(project.size);
-  return <span className="mono t3 text-xs">{t("sizeLine", figures)}</span>;
+  return <SizeText resources={project} />;
 }
 
 /** The power button of a card: on, off, or the state in progress. */

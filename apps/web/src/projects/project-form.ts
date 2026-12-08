@@ -3,12 +3,17 @@ import {
   createProjectSchema,
   type Machine,
   type Project,
+  type ProjectResources,
   type ProjectState,
-  projectSizes,
   type UpdateProject,
   updateProjectSchema,
   type VmAccount,
 } from "@chagent/shared";
+import {
+  type ResourcesDraft,
+  resourcesBody,
+  resourcesDraftOf,
+} from "./resources.ts";
 
 export type ProjectFilter = "all" | "running" | "archived";
 export const projectFilters = ["all", "running", "archived"] as const;
@@ -36,12 +41,11 @@ export type ProjectDraft = {
   machineId: string;
   /** The SSH key of a boat VM, a `{{vault:name}}` reference. */
   vmKeyRef: string;
-  size: "small" | "medium" | "large";
+  resources: ResourcesDraft;
   idleMinutes: 15 | 60 | 240 | null;
 };
 
 export const idleChoices = [15, 60, 240, null] as const;
-export const sizeChoices = ["small", "medium", "large"] as const;
 
 /** The machine offered when none is listed: this server. */
 export const localMachineId = "local";
@@ -59,28 +63,18 @@ export function projectBody(draft: ProjectDraft): CreateProject | undefined {
             : { credential: draft.credential.trim() }),
         };
   const accountId = boatAccountOf(draft.machineId);
+  const resources = resourcesBody(draft.resources);
+  if (!resources) return undefined;
   const parsed = createProjectSchema.safeParse({
     name: draft.name,
     ...(accountId === null
       ? { machineId: draft.machineId }
       : { vm: { accountId, keyRef: draft.vmKeyRef.trim() } }),
     source,
-    size: draft.size,
+    ...resources,
     idleMinutes: draft.idleMinutes,
   });
   return parsed.success ? parsed.data : undefined;
-}
-
-const gibibyte = 1024 ** 3;
-
-/** CPU, memory and disk of a size, in gibibytes. */
-export function sizeFigures(size: keyof typeof projectSizes) {
-  const resources = projectSizes[size];
-  return {
-    cpus: resources.cpus,
-    memory: resources.memoryBytes / gibibyte,
-    disk: resources.diskBytes / gibibyte,
-  };
 }
 
 const boatPrefix = "boat:";
@@ -133,7 +127,7 @@ export function machineChoices(
 
 export type SettingsDraft = {
   name: string;
-  size: Project["size"];
+  resources: ResourcesDraft;
   idleMinutes: 15 | 60 | 240 | null;
   localNetwork: boolean;
   variables: Record<string, string>;
@@ -149,7 +143,7 @@ export type SettingsDraft = {
 export function settingsDraftOf(project: Project): SettingsDraft {
   return {
     name: project.name,
-    size: project.size,
+    resources: resourcesDraftOf(project.size, project),
     idleMinutes: idleChoices.find((c) => c === project.idleMinutes) ?? null,
     localNetwork: project.localNetwork,
     variables: { ...project.variables },
@@ -158,6 +152,13 @@ export function settingsDraftOf(project: Project): SettingsDraft {
     checkCommand: project.checkCommand ?? "",
   };
 }
+
+/** Custom figures that are not the project's own. */
+const differs = (custom: ProjectResources | undefined, project: Project) =>
+  custom !== undefined &&
+  (custom.cpus !== project.cpus ||
+    custom.memoryBytes !== project.memoryBytes ||
+    custom.diskBytes !== project.diskBytes);
 
 function sameVariables(
   left: Record<string, string>,
@@ -180,7 +181,11 @@ export function updateBody(
 ): UpdateProject | undefined {
   const patch: Record<string, unknown> = {};
   if (draft.name !== project.name) patch.name = draft.name;
-  if (draft.size !== project.size) patch.size = draft.size;
+  const resources = resourcesBody(draft.resources);
+  if (!resources) return undefined;
+  if (resources.size !== project.size || differs(resources.custom, project)) {
+    Object.assign(patch, resources);
+  }
   if (draft.idleMinutes !== project.idleMinutes) {
     patch.idleMinutes = draft.idleMinutes;
   }

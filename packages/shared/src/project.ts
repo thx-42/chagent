@@ -65,16 +65,31 @@ const environmentVariableName = z
 /** The command « Lancer » types in a terminal (14b). */
 const runCommand = z.string().min(1).max(500);
 
-const customResources = z.strictObject({
-  cpus: z.int().min(1).max(32),
+/** The smallest share: a quarter of a CPU and 256 MB, enough for a static site. */
+export const customLimits = {
+  minCpus: 0.25,
+  maxCpus: 32,
+  minMemoryBytes: 256 * mebibyte,
+  maxMemoryBytes: 64 * gibibyte,
+  minDiskBytes: gibibyte,
+  maxDiskBytes: 500 * gibibyte,
+} as const;
+
+export const customResourcesSchema = z.strictObject({
+  /** In quarters of a CPU. */
+  cpus: z
+    .number()
+    .min(customLimits.minCpus)
+    .max(customLimits.maxCpus)
+    .multipleOf(0.25),
   memoryBytes: z
     .int()
-    .min(512 * mebibyte)
-    .max(64 * gibibyte),
+    .min(customLimits.minMemoryBytes)
+    .max(customLimits.maxMemoryBytes),
   diskBytes: z
     .int()
-    .min(gibibyte)
-    .max(500 * gibibyte),
+    .min(customLimits.minDiskBytes)
+    .max(customLimits.maxDiskBytes),
 });
 
 export const projectSchema = z.object({
@@ -84,7 +99,7 @@ export const projectSchema = z.object({
   name: projectName,
   source: projectSourceSchema,
   size: projectSizeSchema,
-  cpus: z.number().int().positive(),
+  cpus: z.number().positive(),
   memoryBytes: z.number().int().positive(),
   diskBytes: z.number().int().positive(),
   /** Minutes without use before the environment stops; null means never. */
@@ -121,7 +136,7 @@ export const createProjectSchema = z
       .optional(),
     source: projectSourceSchema,
     size: projectSizeSchema,
-    custom: customResources.optional(),
+    custom: customResourcesSchema.optional(),
     /** 15, 60 or 240 minutes, or null to never stop. */
     idleMinutes: z
       .union([z.literal(15), z.literal(60), z.literal(240), z.null()])
@@ -148,7 +163,7 @@ export const updateProjectSchema = z
   .strictObject({
     name: projectName.optional(),
     size: projectSizeSchema.optional(),
-    custom: customResources.optional(),
+    custom: customResourcesSchema.optional(),
     idleMinutes: z
       .union([z.literal(15), z.literal(60), z.literal(240), z.null()])
       .optional(),

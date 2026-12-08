@@ -28,6 +28,7 @@ export const project = sqliteTable(
     size: text("size", {
       enum: ["small", "medium", "large", "custom"],
     }).notNull(),
+    /** SQLite keeps a quarter of a CPU as a real in this column (D-166). */
     cpus: integer("cpus").notNull(),
     memoryBytes: integer("memory_bytes").notNull(),
     diskBytes: integer("disk_bytes").notNull(),

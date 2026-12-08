@@ -19,7 +19,7 @@
     "empty": "Empty",
     "clone": "Cloned"
   },
-  "sizeLine": "{{cpus}} CPU · {{memory}} GB · {{disk}} GB",
+  "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
     "local": "This server",
     "kind": {
@@ -57,7 +57,13 @@
       "never": "Never"
     },
     "vmKey": "SSH key from the vault",
-    "boatDisk": "boat only guarantees a stopped project's disk for 14 days: after that, it may be erased."
+    "boatDisk": "boat only guarantees a stopped project's disk for 14 days: after that, it may be erased.",
+    "custom": {
+      "cpus": "Processor",
+      "memory": "Memory",
+      "disk": "Disk",
+      "invalid": "0.25 to 32 CPU in quarters, 256 MB to 64 GB of memory, 1 to 500 GB of disk."
+    }
   },
   "power": {
     "start": "Start",
@@ -258,5 +264,11 @@
   "run": {
     "start": "Run",
     "stop": "Stop"
+  },
+  "units": {
+    "mb": "{{value}} MB",
+    "gb": "{{value}} GB",
+    "mbShort": "MB",
+    "gbShort": "GB"
   }
 }
