@@ -64,6 +64,8 @@ export function parseListeningPorts(text: string): ProjectPort[] {
   const byPort = new Map<number, ProjectPort>();
   for (const line of text.split("\n")) {
     const found = listeningOf(line);
+    // Docker's embedded DNS listens on 127.0.0.11 in every container: not the project's.
+    if (found?.address === "127.0.0.11") continue;
     if (found !== undefined && !byPort.has(found.port)) {
       byPort.set(found.port, found);
     }

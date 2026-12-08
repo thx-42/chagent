@@ -35,3 +35,9 @@ test("writes an IPv4-mapped IPv6 address in its short form", () => {
     { port: 8080, address: "::ffff:127.0.0.1" },
   ]);
 });
+
+test("leaves out Docker's embedded DNS on 127.0.0.11", () => {
+  const dns =
+    "   0: 0B00007F:9871 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1 1 0000000000000000 100 0 0 10 0";
+  expect(parseListeningPorts(dns)).toEqual([]);
+});

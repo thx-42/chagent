@@ -223,6 +223,15 @@ test("saves a file no one changed since it was read", async () => {
   expect(state.files.get("src/app.ts")).toBe("const x = 2;\n");
 });
 
+test("creates a new file without conflict markers, whatever its base", async () => {
+  const { send, id } = await runningProject();
+  const body = { content: "export {};\n", baseVersion: "" };
+  const response = await send(contentUrl(id, "src/new.ts"), "PUT", body);
+  const saved = savedProjectFileSchema.parse(await response.json());
+  expect(saved.outcome).toBe("saved");
+  expect(state.files.get("src/new.ts")).toBe("export {};\n");
+});
+
 test("merges a save with a line another writer changed elsewhere", async () => {
   const { send, id } = await runningProject();
   state.files.set("README.md", "alpha\nbeta\ngamma\n");

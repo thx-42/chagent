@@ -187,7 +187,8 @@ export async function saveProjectFile(
   const current = await readForSave(link, projectId, safePath);
   let content: string;
   let outcome: SavedProjectFile["outcome"];
-  if (fileVersion(current) === input.baseVersion) {
+  // An absent or empty file has nothing to lose: no merge, no conflict.
+  if (current === "" || fileVersion(current) === input.baseVersion) {
     content = input.content;
     outcome = "saved";
   } else {
