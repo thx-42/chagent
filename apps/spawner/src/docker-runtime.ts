@@ -3,7 +3,11 @@ import type { ComputerState } from "@chagent/shared";
 import type Docker from "dockerode";
 import type { Container, ContainerInspectInfo } from "dockerode";
 
-export type DriverErrorCode = "NOT_FOUND" | "DOCKER_FAILED" | "TIMEOUT";
+export type DriverErrorCode =
+  | "BAD_REQUEST"
+  | "NOT_FOUND"
+  | "DOCKER_FAILED"
+  | "TIMEOUT";
 
 export class DriverError extends Error {
   readonly code: DriverErrorCode;
