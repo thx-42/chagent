@@ -306,7 +306,8 @@
     "panels": {
       "diff": "Diff",
       "preview": "Aperçu",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "editor": "VS Code"
     },
     "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
     "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
@@ -368,6 +369,10 @@
       "pushed": "Poussé.",
       "working": "…",
       "cancel": "Annuler"
+    },
+    "editor": {
+      "starting": "VS Code démarre…",
+      "frameTitle": "VS Code"
     }
   }
 }

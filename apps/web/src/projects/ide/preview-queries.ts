@@ -15,3 +15,18 @@ export function useProjectPreview(workspaceId: string, projectId: string) {
       }),
   });
 }
+
+/**
+ * Starts the project's VS Code (code-server) and opens it in the relay: it
+ * answers the entry address, on an origin of its own (D-171).
+ */
+export function useProjectEditor(workspaceId: string, projectId: string) {
+  return useMutation({
+    mutationFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/editor`,
+        projectPreviewSchema,
+        { method: "POST", body: {} },
+      ),
+  });
+}

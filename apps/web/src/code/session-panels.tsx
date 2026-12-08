@@ -5,9 +5,10 @@ import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
 import { TerminalView } from "../projects/ide/terminal-view.tsx";
 import { SessionDiff } from "./session-diff.tsx";
+import { SessionEditor } from "./session-editor.tsx";
 
-type Panel = "diff" | "preview" | "terminal";
-const panels: readonly Panel[] = ["diff", "preview", "terminal"];
+type Panel = "diff" | "preview" | "editor" | "terminal";
+const panels: readonly Panel[] = ["diff", "preview", "editor", "terminal"];
 
 /**
  * What sits beside a session: the project's page (pointable) and its
@@ -76,6 +77,13 @@ export function SessionPanels({
                 projectId={projectId}
                 onElement={onElement}
               />
+            </div>
+          ) : null}
+          {seen.has("editor") ? (
+            <div
+              className={cn("absolute inset-0", shown !== "editor" && "hidden")}
+            >
+              <SessionEditor workspaceId={workspaceId} session={session} />
             </div>
           ) : null}
           {seen.has("terminal") ? (
