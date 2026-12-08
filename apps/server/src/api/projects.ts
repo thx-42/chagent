@@ -214,6 +214,9 @@ export function projectRoutes(deps: {
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
     .route("/", projectSessionRoutes(db, links, { workspaceOf, projectIdOf }))
-    .route("/", sessionSideRoutes(db, links, gitAccess, { projectIdOf }))
+    .route(
+      "/",
+      sessionSideRoutes(db, links, gitAccess, { workspaceOf, projectIdOf }),
+    )
     .route("/", projectCardRoutes({ ...power, runs: deps.runs }));
 }

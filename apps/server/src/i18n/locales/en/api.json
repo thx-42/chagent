@@ -69,7 +69,8 @@
     "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
     "limitsOwnersOnly": "Only the workspace's owners can change its limits.",
     "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
-    "pairingLocked": "Too many tries. Wait a minute, then try again."
+    "pairingLocked": "Too many tries. Wait a minute, then try again.",
+    "featuresOwnersOnly": "Only the workspace owners choose its features (code mode…)."
   },
   "board": {
     "defaultName": "General",

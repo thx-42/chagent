@@ -49,5 +49,8 @@
   "cards": {
     "sessionOpened": "Session ouverte pour cette carte : {{title}}.",
     "sessionMerged": "Session fusionnée : {{title}}. La carte passe dans la dernière colonne du tableau."
+  },
+  "sessions": {
+    "newTitle": "Nouvelle session"
   }
 }

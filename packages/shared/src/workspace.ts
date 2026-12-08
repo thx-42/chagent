@@ -34,6 +34,13 @@ export const workspaceSchema = z.object({
   timezone: z.string(),
 });
 
+/** The optional parts of a workspace; the code mode is off until it is wanted (D-184). */
+export const workspaceFeaturesSchema = z.object({ code: z.boolean() });
+export const updateWorkspaceFeaturesSchema = z.strictObject({
+  code: z.boolean(),
+});
+export type WorkspaceFeatures = z.infer<typeof workspaceFeaturesSchema>;
+
 /** What a person changes on their profile; at least one field (D-043). */
 export const updateProfileSchema = z
   .strictObject({

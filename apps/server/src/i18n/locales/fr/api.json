@@ -69,7 +69,8 @@
     "boardOtherBoard": "Une carte ne change pas de tableau : choisissez une colonne du même tableau.",
     "limitsOwnersOnly": "Seuls les propriétaires du workspace peuvent changer ses limites.",
     "pairingInvalid": "Ce code d’appairage est inconnu ou expiré. Demandez-en un nouveau dans Réglages › Machines.",
-    "pairingLocked": "Trop d’essais. Attendez une minute puis recommencez."
+    "pairingLocked": "Trop d’essais. Attendez une minute puis recommencez.",
+    "featuresOwnersOnly": "Seuls les propriétaires du workspace choisissent ses fonctions (mode code…)."
   },
   "board": {
     "defaultName": "Général",

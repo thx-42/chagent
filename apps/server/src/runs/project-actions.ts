@@ -3,6 +3,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
 import { type AgentProject, agentProjects } from "../projects/agent-rights.ts";
+import { codeEnabled } from "../projects/code-feature.ts";
 import { touchProject } from "../projects/project-life.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -11,6 +12,15 @@ import { runProjectTool } from "./project-tools.ts";
 import type { ToolOutcome } from "./tool-outcome.ts";
 
 export type { ProjectAgents } from "../projects/project-agents.ts";
+
+/**
+ * Whether the agent is offered the tool that proposes a project: projects can
+ * run here, and this workspace uses the code mode (D-184). Else a workspace
+ * with no code in it never hears of projects.
+ */
+export function codeToolsOn(deps: ExecuteDeps, job: Job): boolean {
+  return deps.projects !== undefined && codeEnabled(deps.db, job.workspaceId);
+}
 
 /** The projects an agent works in during this run; none without a spawner. */
 export function projectsOfRun(deps: ExecuteDeps, job: Job): AgentProject[] {

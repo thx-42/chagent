@@ -48,6 +48,10 @@ export const workspace = sqliteTable("workspace", {
   color: text("color").notNull().default("#7b93ff"),
   locale: text("locale").notNull(),
   timezone: text("timezone").notNull(),
+  /** The code mode (projects, sessions, machines) is part of this workspace (D-184). */
+  codeEnabled: integer("code_enabled", { mode: "boolean" })
+    .notNull()
+    .default(false),
   /** Set on a human's own space: theirs alone, listed with no workspace (D-118). */
   ownerUserId: text("owner_user_id")
     .unique()

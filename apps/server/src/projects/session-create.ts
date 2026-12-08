@@ -12,6 +12,8 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { machine, project, provider, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentProjects } from "./agent-rights.ts";
 import { shellQuote } from "./project-clone.ts";
 import { GIT, type Link, runGit, runGitOrFail } from "./project-git-exec.ts";
@@ -179,4 +181,27 @@ export async function createSession(
   const session = sessionOfThread(db, threadId);
   if (session === undefined) throw new Error(`Session ${id} vanished`);
   return session;
+}
+
+/**
+ * « /new » in a session (D-184): another session of the same project with the
+ * same defaults, who answers, the mode, and a branch of its own if this one
+ * has one. It starts from the project's current branch, not from this session.
+ */
+export function nextSession(
+  db: Database,
+  link: Link,
+  who: Who,
+  from: ProjectSession,
+): Promise<ProjectSession> {
+  return createSession(db, link, who, {
+    agentMemberId: from.agentMemberId,
+    ownBranch: from.branch !== null,
+    title: translate(
+      workspaceLocale(db, who.workspaceId),
+      "projects:sessions.newTitle",
+    ),
+    responder: from.responder,
+    mode: from.mode,
+  });
 }

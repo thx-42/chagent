@@ -49,5 +49,8 @@
   "cards": {
     "sessionOpened": "Session opened for this card: {{title}}.",
     "sessionMerged": "Session merged: {{title}}. The card moves to the board's last column."
+  },
+  "sessions": {
+    "newTitle": "New session"
   }
 }

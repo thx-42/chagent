@@ -2375,3 +2375,28 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   ouvre le fil. « Toujours autoriser » n'est volontairement pas offert depuis une notification.
 - Safari n'affiche pas les boutons : la notification s'ouvre comme avant sur le fil.
 - Rien de plus à faire côté serveur pour la vue téléphone : les routes sont celles du bureau.
+
+## D-184 · Le mode code est une fonction du workspace, jamais une obligation (2026-12-08, tranche 17)
+
+Retour de Teo sur la maquette R1 : elle lui convient, mais le mode code doit rester **une partie**
+de chagent, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
+s'utiliser sans lui, sans rien de superflu à l'écran.
+
+- **Réglage par workspace** : `workspace.code_enabled`, **éteint** pour tout nouveau workspace (et
+  pour « Mon espace »). Les workspaces qui ont déjà un projet sont allumés par la migration ; créer
+  un projet l'allume. `GET/PUT /workspaces/:ws/features` (`{ code }`) : tout membre lit, seuls les
+  propriétaires changent.
+- **Ce qu'il commande** : l'outil `propose_project` n'est offert aux agents que si le workspace l'a
+  allumé : un agent d'entreprise n'entend plus parler de projets, et ses tours ne portent plus
+  ces outils. Côté écran (17a, à construire) : l'entrée « Code » du rail, la page Projets, le menu
+  `#projet`, « Machines » et « Ajouter cet ordinateur » ne s'affichent que si `code` est vrai ;
+  « Réglages › Fonctions › Mode code » l'allume et l'éteint (éteindre ne supprime rien : les projets
+  sont conservés, seulement cachés).
+- **Retour au mode normal, toujours à un clic** : une session n'est qu'un fil du salon de son projet
+  (D-160, D-172). L'en-tête de l'espace Code offre « Ouvrir comme conversation » qui mène à la vue
+  ordinaire de ce fil (`/w/:ws/t/:fil`), avec le composeur de chagent ; le rail de chagent reste
+  entier (replié en icônes, jamais retiré). Le mode code ne remplace aucun écran existant.
+- **`/new` dans une session** : `POST …/sessions/:id/next` ouvre une autre session du même projet
+  avec les **mêmes réglages** (qui répond, mode, branche à soi si celle-ci en a une), titre
+  « Nouvelle session », partie de la branche courante du projet. Hors session, `/new` garde son sens
+  (nouveau fil).

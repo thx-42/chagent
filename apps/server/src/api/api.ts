@@ -71,6 +71,7 @@ import {
 } from "./vm-accounts.ts";
 import { workflowRoutes } from "./workflows.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
+import { workspaceFeatureRoutes } from "./workspace-features.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -141,6 +142,7 @@ export function apiRoutes(
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
+    .route("/", workspaceFeatureRoutes(db))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", presenceRoutes(db, createPresence(db), deps.computers))

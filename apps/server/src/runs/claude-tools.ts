@@ -4,7 +4,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type CliResult, type CliTurn, runCliTool } from "./bridge.ts";
 import { shapeOf } from "./cli-specs.ts";
 import type { ExecuteDeps } from "./execute.ts";
-import { projectsOfRun } from "./project-actions.ts";
+import { codeToolsOn, projectsOfRun } from "./project-actions.ts";
 import { type ToolSpec, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
 
@@ -19,7 +19,7 @@ export function claudeTurnTools(deps: ExecuteDeps, turn: CliTurn) {
     mcp: turn.mcp,
     toolsOff: toolsOffIn(deps.db, turn.job.threadId),
     projects: projectsOfRun(deps, turn.job).length > 0,
-    spawner: deps.projects !== undefined,
+    spawner: codeToolsOn(deps, turn.job),
   });
 }
 
