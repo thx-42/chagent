@@ -37,6 +37,7 @@ export * from "./sidebar.ts";
 export * from "./skill.ts";
 export * from "./subscription.ts";
 export * from "./tool.ts";
+export * from "./vm.ts";
 export * from "./workflow.ts";
 export * from "./workflow-api.ts";
 export * from "./workspace.ts";

@@ -407,6 +407,13 @@
       "when": 1796694101800,
       "tag": "0057_woozy_havok",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1796694991563,
+      "tag": "0058_mature_nomad",
+      "breakpoints": true
     }
   ]
 }

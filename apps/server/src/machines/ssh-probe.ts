@@ -115,7 +115,7 @@ export function openSsh(
   return opened.then((connected) => ({ client: connected, fingerprint }));
 }
 
-function exec(client: Client, command: string): Promise<CommandResult> {
+export function exec(client: Client, command: string): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
     client.exec(command, (error, stream) => {
       if (error) {

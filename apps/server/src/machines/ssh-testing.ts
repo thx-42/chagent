@@ -76,9 +76,7 @@ function answer(
 ): Reply {
   state.commands.push(command);
   const arch = options.architecture ?? "x86_64";
-  if (command === "uname -sm") {
-    return { output: `Linux ${arch}\n`, code: 0 };
-  }
+  if (command === "uname -sm") return { output: `Linux ${arch}\n`, code: 0 };
   if (command === "uname -m") return { output: `${arch}\n`, code: 0 };
   if (command.includes("/etc/os-release")) {
     return {
@@ -125,7 +123,8 @@ function answer(
     command.startsWith("mkdir ") ||
     command.startsWith("curl ") ||
     command.startsWith("rm ") ||
-    command.startsWith("systemctl ")
+    command.startsWith("systemctl ") ||
+    command.startsWith("cloud-init ")
   ) {
     return { output: "", code: 0 };
   }

@@ -2021,3 +2021,10 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 
 - `GET /api/workspaces/:ws/safe-choices` liste, sans déverrouillage, les éléments que la personne pourrait faire servir à chagent (mêmes droits que D-155) : nom, type, genre et coffre, jamais une valeur. Il sert au menu « Clé du coffre » (clé Git, variables, clé SSH).
 - Le genre d'un secret est chiffré avec sa valeur : la route l'ouvre côté serveur pour ne renvoyer que le genre. Si la liste devient longue, le genre passera en colonne claire.
+
+## D-162 · Hetzner Cloud, en pratique (2026-12-08, tranche 14e)
+
+- API lue dans la spécification OpenAPI officielle (`docs.hetzner.cloud/cloud.spec.json`) ; `fetch` et zod, `user-agent: chagent`. Image `ubuntu-24.04`, nom `chagent-<slug>-<6 hex>`.
+- La clé SSH de chagent est un élément du coffre de qui crée la machine (`keyRef`, comme un serveur SSH) ; la clé d'hôte est générée par chagent et seule présente (`ssh_genkeytypes: []`), mot de passe SSH coupé.
+- La machine est enregistrée dès la création du serveur : un serveur facturé n'est jamais perdu de vue ; un échec de démarrage la laisse hors ligne, réinstallable.
+- Prix affichés TVA comprise (`gross`) ; arrêter fait un arrêt propre (`shutdown`).

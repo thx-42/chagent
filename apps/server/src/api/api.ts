@@ -61,6 +61,7 @@ import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
+import { vmAccountRoutes, vmMachineRoutes } from "./vm-accounts.ts";
 import { workflowRoutes } from "./workflows.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
@@ -120,6 +121,8 @@ export function apiRoutes(
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", vmMachineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", vmAccountRoutes(db, vault, deps.machineInstall))
     .route("/", projectRoutes(deps))
     .route("/", chatRoutes(db, runs))
     .route("/", threadProjectRoutes(db))

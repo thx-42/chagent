@@ -15,6 +15,13 @@
     "bundleMissing": "chagent-node is not built: run pnpm --filter @chagent/spawner bundle, then point CHAGENT_NODE_BUNDLE at the file.",
     "hostChanged": "This server’s fingerprint has changed: check that it is really it before connecting again.",
     "installFailed": "Installation on the server failed ({{step}}): {{detail}}",
-    "unreachable": "SSH connection failed: check the address, port, user and key."
+    "unreachable": "SSH connection failed: check the address, port, user and key.",
+    "vmAccountNotFound": "This provider account does not exist in this workspace.",
+    "vmAccountOwnersOnly": "Only the workspace’s owners manage provider accounts.",
+    "vmAccountInUse": "Machines still use this account: delete them first.",
+    "vmProviderUnsupported": "chagent cannot create machines at this provider yet.",
+    "vmProviderRefused": "The provider refuses the API key: check the vault item and its rights (read and write).",
+    "vmProviderFailed": "The provider answered with an error ({{status}}): {{detail}}",
+    "vmProviderUnreachable": "The provider does not answer: try again in a moment."
   }
 }
