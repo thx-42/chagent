@@ -36,7 +36,7 @@ import { removeIfOutdated } from "./outdated.ts";
 import { openPortTunnel } from "./port-tunnel.ts";
 import { openProcess } from "./process.ts";
 import { createProjectDriver } from "./project-driver.ts";
-import { openTerminal } from "./terminal.ts";
+import { openTerminal, resizeTerminal } from "./terminal.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
@@ -235,6 +235,7 @@ export function createDockerDriver(
       openTerminal(context.docker, input),
     openPortTunnel: (input: Parameters<typeof openPortTunnel>[1]) =>
       openPortTunnel(context.docker, input),
+    resizeTerminal,
   };
 }
 

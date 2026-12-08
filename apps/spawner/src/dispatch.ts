@@ -5,7 +5,6 @@ import type {
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
-import { resizeTerminal } from "./terminal.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
 type ScreenRequest = Extract<SpawnerRequest, { type: "screen.open" }>;
@@ -62,7 +61,11 @@ async function performSession(handlers: Handlers, request: SessionRequest) {
       await openers.port(request);
       break;
     case "project.terminal.resize":
-      await resizeTerminal(request.sessionId, request.cols, request.rows);
+      await handlers.driver.resizeTerminal(
+        request.sessionId,
+        request.cols,
+        request.rows,
+      );
       break;
     case "project.git.answer":
       git.answer(request.projectId, request.askId, request.credential);

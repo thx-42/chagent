@@ -2206,7 +2206,13 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
     droits de la personne. chagent-node choisit Docker s'il répond, sinon le mode dossier.
 - **Pseudo-terminal en mode dossier** : `@lydell/node-pty` (MIT), car il a des binaires
   précompilés pour macOS, Linux et Windows. `node-pty` 1.1.0 n'en a pas pour Linux. C'est celui
-  de Gemini CLI.
+  de Gemini CLI. Version épinglée `1.2.0-beta.18` (la seule qui a des binaires Linux). Il est
+  natif : chargé à la demande (`import()`) et exclu du paquet `chagent-node.mjs`, que l'installation
+  SSH (Docker) n'a donc pas à embarquer.
+- **Ordre au démarrage de `chagent-node`** : sans `CHAGENT_SPAWNER_URL`, il lit
+  `~/.chagent-node/device.json` (jeton en 0600, écrit par `chagent-node pair <code> --server <url>`).
+  Un ordinateur appairé choisit Docker s'il répond, sinon le mode dossier (`~/chagent`, ou
+  `CHAGENT_FOLDER_BASE`). Un serveur installé par chagent reste en Docker.
 - **Ce que le mode dossier n'a pas** :
   - pas d'ordinateur de bureau (`computer.*` refusé) ;
   - pas de relais Git (Git prend les identifiants de la personne) ;

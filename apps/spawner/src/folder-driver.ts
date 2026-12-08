@@ -3,6 +3,8 @@ import { arch, cpus, freemem, loadavg, release, totalmem, type } from "node:os";
 import type { DockerDriver } from "./docker-driver.ts";
 import { DriverError } from "./docker-runtime.ts";
 import { createFolderProjects } from "./folder-projects.ts";
+import { openFolderTerminal, resizeFolderTerminal } from "./folder-terminal.ts";
+import { openFolderTunnel } from "./folder-tunnel.ts";
 import { usageFrom } from "./machine.ts";
 
 type DiskSpace = { bytes: number; freeBytes: number };
@@ -35,24 +37,11 @@ async function needDocker(): Promise<never> {
   );
 }
 
-async function needTerminal(): Promise<never> {
-  throw new DriverError(
-    "BAD_REQUEST",
-    "The terminal is not available in folder mode yet: a later chagent version opens one.",
-  );
-}
-
-async function needPortTunnel(): Promise<never> {
-  throw new DriverError(
-    "BAD_REQUEST",
-    "Port tunnels are not available in folder mode yet: a later chagent version opens them.",
-  );
-}
-
 /** A driver for a computer without Docker: its projects are folders of this machine. */
 export function createFolderDriver(base: string): DockerDriver {
+  const projects = createFolderProjects(base);
   return {
-    projects: createFolderProjects(base),
+    projects,
     list: async () => [],
     describe: async () => {
       const disk = await diskSpace(base);
@@ -87,7 +76,12 @@ export function createFolderDriver(base: string): DockerDriver {
     readFile: needDocker,
     writeFile: needDocker,
     openProcess: needDocker,
-    openTerminal: needTerminal,
-    openPortTunnel: needPortTunnel,
+    openTerminal: async (input) =>
+      openFolderTerminal(await projects.launch(input.projectId), input),
+    resizeTerminal: resizeFolderTerminal,
+    openPortTunnel: async (input) => {
+      await projects.launch(input.projectId);
+      return openFolderTunnel(input);
+    },
   };
 }
