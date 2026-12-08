@@ -33,7 +33,8 @@ function markOffline(db: Database, machineId: string): void {
     .run();
 }
 
-async function refresh(
+/** Asks a machine's spawner what it has and stores it; offline when it cannot answer. */
+export async function refreshMachine(
   db: Database,
   link: Pick<SpawnerLink, "request" | "connected">,
   machineId: string,
@@ -66,7 +67,7 @@ export async function refreshLocalMachine(
   db: Database,
   link: Pick<SpawnerLink, "request" | "connected">,
 ): Promise<void> {
-  await refresh(db, link, localMachineId);
+  await refreshMachine(db, link, localMachineId);
 }
 
 /** Refreshes every 15 s while the server runs; the timer does not keep the process alive. */
@@ -76,7 +77,7 @@ export function watchLocalMachine(
   logger: Logger,
 ): () => void {
   const tick = () => {
-    void refresh(db, link, localMachineId, logger);
+    void refreshMachine(db, link, localMachineId, logger);
   };
   tick();
   const timer = setInterval(tick, refreshEveryMs);
@@ -97,7 +98,7 @@ export function watchRemoteMachines(
       .where(eq(machine.kind, "ssh"))
       .all();
     for (const remote of remotes) {
-      void refresh(db, links.of(remote.id), remote.id, logger);
+      void refreshMachine(db, links.of(remote.id), remote.id, logger);
     }
   };
   tick();

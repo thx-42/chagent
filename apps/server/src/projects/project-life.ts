@@ -118,6 +118,8 @@ export async function stopIdleProjects(
   db: Database,
   links: Links,
   now: Date,
+  /** Runs once a project is stopped: its boat VM stops too (D-149). */
+  afterStop?: (row: ProjectRow) => Promise<void>,
 ): Promise<string[]> {
   const running = db
     .select()
@@ -130,6 +132,7 @@ export async function stopIdleProjects(
     if (!isIdle(row, now)) continue;
     try {
       await stopProject(db, links.of(row.machineId), row.id);
+      await afterStop?.(row);
       stopped.push(row.id);
     } catch (error) {
       failures.push(new IdleStopError(row.id, error));
@@ -160,21 +163,24 @@ export function watchIdleProjects(
   db: Database,
   links: Links,
   logger: Logger,
+  afterStop?: (row: ProjectRow) => Promise<void>,
 ): () => void {
   const tick = () => {
-    stopIdleProjects(db, links, new Date()).catch((error: unknown) => {
-      const failures = idleFailuresOf(error);
-      if (failures.length === 0) {
-        logger.warn({ err: error }, "Idle project check failed");
-        return;
-      }
-      for (const failure of failures) {
-        logger.warn(
-          { err: failure.cause ?? failure, projectId: failure.projectId },
-          "Idle project stop failed",
-        );
-      }
-    });
+    stopIdleProjects(db, links, new Date(), afterStop).catch(
+      (error: unknown) => {
+        const failures = idleFailuresOf(error);
+        if (failures.length === 0) {
+          logger.warn({ err: error }, "Idle project check failed");
+          return;
+        }
+        for (const failure of failures) {
+          logger.warn(
+            { err: failure.cause ?? failure, projectId: failure.projectId },
+            "Idle project stop failed",
+          );
+        }
+      },
+    );
   };
   tick();
   const timer = setInterval(tick, minuteMs);

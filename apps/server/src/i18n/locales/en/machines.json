@@ -22,6 +22,8 @@
     "vmProviderUnsupported": "chagent cannot create machines at this provider yet.",
     "vmProviderRefused": "The provider refuses the API key: check the vault item and its rights (read and write).",
     "vmProviderFailed": "The provider answered with an error ({{status}}): {{detail}}",
-    "vmProviderUnreachable": "The provider does not answer: try again in a moment."
+    "vmProviderUnreachable": "The provider does not answer: try again in a moment.",
+    "vmBootFailed": "The project’s VM did not start: {{detail}}. It was stopped; try starting the project again.",
+    "vmSizeTooBig": "No VM size at this provider holds this project: choose fewer processors or less memory."
   }
 }

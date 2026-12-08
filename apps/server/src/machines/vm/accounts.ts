@@ -5,6 +5,7 @@ import { vmAccount } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import type { ItemCrypto } from "../../safe/fields.ts";
 import { humanItemFields, humanItemSecret } from "../../safe/human-items.ts";
+import { type BoatClient, boatClient } from "./boat.ts";
 import { digitaloceanProvider } from "./digitalocean.ts";
 import { hetznerProvider } from "./hetzner.ts";
 import type { VmProvider } from "./provider.ts";
@@ -15,6 +16,8 @@ export type VmOptions = {
   hetznerUrl?: string;
   /** DigitalOcean's API base, a local fake in tests. */
   digitaloceanUrl?: string;
+  /** boat.dev's API base, a local fake in tests. */
+  boatUrl?: string;
   /** The SSH port of created servers (22). */
   sshPort?: number;
   /** Between two looks at a starting server or a running action. */
@@ -48,12 +51,51 @@ export function findVmAccount(db: Database, id: string): VmAccountRow {
   return row;
 }
 
+type AccountDeps = {
+  db: Database;
+  vault: ItemCrypto;
+  options?: VmOptions | undefined;
+};
+
+/** The account's API key, opened in the vault of the person who clicked (D-155). */
+function apiKeyOf(
+  deps: AccountDeps,
+  account: VmAccountRow,
+  userId: string,
+): string {
+  return humanItemSecret(
+    humanItemFields(
+      { db: deps.db, crypto: deps.vault },
+      { workspaceId: account.workspaceId, userId },
+      account.apiKeyRef,
+    ),
+  );
+}
+
+/** A boat.dev account's client (D-136): one VM per project, not a VmProvider. */
+export function boatOf(
+  deps: AccountDeps,
+  account: VmAccountRow,
+  userId: string,
+): BoatClient {
+  if (account.kind !== "boat") {
+    throw new AppError(
+      "VM_PROVIDER_UNSUPPORTED",
+      "machines:errors.vmProviderUnsupported",
+    );
+  }
+  return boatClient({
+    apiKey: apiKeyOf(deps, account, userId),
+    baseUrl: deps.options?.boatUrl,
+  });
+}
+
 /**
  * The account's provider, its API key opened in the vault of the person who
  * clicked (D-155): only now, for these calls, never kept nor logged.
  */
 export function providerOf(
-  deps: { db: Database; vault: ItemCrypto; options?: VmOptions | undefined },
+  deps: AccountDeps,
   account: VmAccountRow,
   userId: string,
 ): VmProvider {
@@ -63,13 +105,7 @@ export function providerOf(
       "machines:errors.vmProviderUnsupported",
     );
   }
-  const apiKey = humanItemSecret(
-    humanItemFields(
-      { db: deps.db, crypto: deps.vault },
-      { workspaceId: account.workspaceId, userId },
-      account.apiKeyRef,
-    ),
-  );
+  const apiKey = apiKeyOf(deps, account, userId);
   if (account.kind === "digitalocean") {
     return digitaloceanProvider({
       apiKey,

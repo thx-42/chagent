@@ -10,7 +10,14 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import type { MachineInstallDeps } from "../machines/install-on-machine.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
+import {
+  type BoatDeps,
+  bringUpBoat,
+  deleteBoatProject,
+  stopBoat,
+} from "../machines/vm/boat-project.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { projectEnv } from "../projects/project-env.ts";
@@ -26,7 +33,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
-import type { ItemCrypto } from "../safe/fields.ts";
+import type { createVault } from "../vault/vault.ts";
 import { projectAgentRoutes } from "./project-agent-routes.ts";
 import { projectBrowserRoutes } from "./project-browser-routes.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
@@ -65,6 +72,12 @@ function projectLink(
   return link;
 }
 
+function projectRowOf(db: Database, projectId: string) {
+  const row = db.select().from(project).where(eq(project.id, projectId)).get();
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  return row;
+}
+
 function workspaceResolver(db: Database): WorkspaceOf {
   return (context) => {
     const workspaceId = context.req.param("workspaceId");
@@ -87,6 +100,7 @@ function lifeRoutes(
   db: Database,
   links: Links | undefined,
   projectIdOf: ProjectIdOf,
+  boat: BoatDeps | undefined,
 ) {
   return new Hono<SessionEnv>()
     .post(`${base}/projects/:projectId/archive`, async (context) => {
@@ -108,27 +122,94 @@ function lifeRoutes(
       jsonBody(deleteProjectSchema),
       async (context) => {
         const projectId = projectIdOf(context);
+        const { confirm } = context.req.valid("json");
+        const userId = context.var.userId;
+        // On boat, deleting the VM deletes everything: no spawner needed.
+        if (
+          boat &&
+          (await deleteBoatProject(boat, { projectId, confirm, userId }))
+        ) {
+          return context.body(null, 204);
+        }
         await deleteProject(
           db,
           projectLink(db, links, projectId),
           projectId,
-          context.req.valid("json").confirm,
+          confirm,
         );
         return context.body(null, 204);
       },
     );
 }
 
+/** Starting and stopping a project; on boat, its VM with it (D-149). */
+function powerRoutes(
+  deps: {
+    db: Database;
+    vault: ReturnType<typeof createVault>;
+    links?: Links | undefined;
+    logger?: Logger | undefined;
+    boat: BoatDeps | undefined;
+  },
+  workspaceOf: WorkspaceOf,
+  projectIdOf: ProjectIdOf,
+) {
+  const { db, vault, links, logger, boat } = deps;
+  return new Hono<SessionEnv>()
+    .post(`${base}/projects/:projectId/start`, async (context) => {
+      const workspaceId = workspaceOf(context);
+      const projectId = projectIdOf(context);
+      // The person who clicks opens the variables in their vault (D-155).
+      const who = { workspaceId, userId: context.var.userId };
+      const row = projectRowOf(db, projectId);
+      if (boat && (row.state === "stopped" || row.state === "error")) {
+        await bringUpBoat(boat, row, who.userId);
+      }
+      return context.json({
+        project: await startProject(
+          db,
+          projectLink(db, links, projectId),
+          projectId,
+          {
+            env: (variables) =>
+              projectEnv({ db, crypto: vault }, who, variables),
+            logger,
+          },
+        ),
+      });
+    })
+    .post(`${base}/projects/:projectId/stop`, async (context) => {
+      const projectId = projectIdOf(context);
+      const stopped = await stopProject(
+        db,
+        projectLink(db, links, projectId),
+        projectId,
+      );
+      // Then the boat VM: boat keeps its disk and stops billing (D-136).
+      if (boat) await stopBoat(boat, stopped.machineId, context.var.userId);
+      return context.json({ project: stopped });
+    });
+}
+
 /** A workspace's projects: repositories and their future environments (14a). */
 export function projectRoutes(deps: {
   db: Database;
-  vault: ItemCrypto;
+  vault: ReturnType<typeof createVault>;
   links?: Links | undefined;
+  /** Bringing up a project's boat VM: install, tunnel and provider options. */
+  machineInstall?: MachineInstallDeps | undefined;
   gitAccess?: GitAccess | undefined;
   projectAgents?: ProjectAgents | undefined;
   logger?: Logger | undefined;
 }) {
   const { db, vault, links, gitAccess, projectAgents, logger } = deps;
+  const boat: BoatDeps | undefined = links && {
+    db,
+    vault,
+    logger,
+    install: deps.machineInstall ?? {},
+    links,
+  };
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
   return new Hono<SessionEnv>()
@@ -159,35 +240,8 @@ export function projectRoutes(deps: {
         return context.json(updated);
       },
     )
-    .post(`${base}/projects/:projectId/start`, async (context) => {
-      const workspaceId = workspaceOf(context);
-      const projectId = projectIdOf(context);
-      // The person who clicks opens the variables in their vault (D-155).
-      const who = { workspaceId, userId: context.var.userId };
-      return context.json({
-        project: await startProject(
-          db,
-          projectLink(db, links, projectId),
-          projectId,
-          {
-            env: (variables) =>
-              projectEnv({ db, crypto: vault }, who, variables),
-            logger,
-          },
-        ),
-      });
-    })
-    .post(`${base}/projects/:projectId/stop`, async (context) => {
-      const projectId = projectIdOf(context);
-      return context.json({
-        project: await stopProject(
-          db,
-          projectLink(db, links, projectId),
-          projectId,
-        ),
-      });
-    })
-    .route("/", lifeRoutes(db, links, projectIdOf))
+    .route("/", powerRoutes({ ...deps, boat }, workspaceOf, projectIdOf))
+    .route("/", lifeRoutes(db, links, projectIdOf, boat))
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))

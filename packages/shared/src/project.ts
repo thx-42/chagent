@@ -110,7 +110,15 @@ export const projectsSchema = z.object({
 export const createProjectSchema = z
   .strictObject({
     name: projectName,
-    machineId: z.string(),
+    /** A machine to run on, or `vm`: a VM of its own at a boat.dev account (D-149). */
+    machineId: z.string().optional(),
+    vm: z
+      .strictObject({
+        accountId: z.string().min(1),
+        /** The SSH key chagent connects with, from the clicker's vault. */
+        keyRef: vaultReference,
+      })
+      .optional(),
     source: projectSourceSchema,
     size: projectSizeSchema,
     custom: customResources.optional(),
@@ -120,6 +128,13 @@ export const createProjectSchema = z
       .default(60),
   })
   .superRefine((input, context) => {
+    if ((input.machineId === undefined) === (input.vm === undefined)) {
+      context.addIssue({
+        code: "custom",
+        path: ["machineId"],
+        message: "either a machine or a VM account",
+      });
+    }
     if (input.size === "custom" && input.custom === undefined) {
       context.addIssue({
         code: "custom",

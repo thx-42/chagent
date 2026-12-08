@@ -14,6 +14,7 @@ import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
+import { instanceAdminId } from "./machines/admin.ts";
 import {
   ensureLocalMachine,
   watchLocalMachine,
@@ -23,6 +24,7 @@ import {
   createMachineTunnels,
   startMachineTunnels,
 } from "./machines/machine-tunnels.ts";
+import { stopBoat } from "./machines/vm/boat-project.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
@@ -119,7 +121,22 @@ try {
     spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
   const stopRemoteWatch =
     spawner && watchRemoteMachines(db, spawner.links, logger);
-  const stopIdleWatch = spawner && watchIdleProjects(db, spawner.links, logger);
+  // No one clicks an idle stop: the boat VM stops as the administrator (D-155).
+  const stopIdleWatch =
+    spawner &&
+    watchIdleProjects(db, spawner.links, logger, (row) =>
+      stopBoat(
+        {
+          db,
+          vault,
+          logger,
+          install: machineInstall ?? {},
+          links: spawner.links,
+        },
+        row.machineId,
+        instanceAdminId(db) ?? "",
+      ),
+    );
   const codex = createCodexPool({
     dataDir,
     logger,

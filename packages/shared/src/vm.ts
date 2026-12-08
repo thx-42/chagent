@@ -25,9 +25,9 @@ export const vmAccountsSchema = z.object({
   accounts: z.array(vmAccountSchema),
 });
 
-/** Only the providers already wired can be added (Hetzner Cloud, DigitalOcean, 14e). */
+/** The providers wired so far (Hetzner Cloud, DigitalOcean, boat.dev, 14e). */
 export const createVmAccountSchema = z.strictObject({
-  kind: z.enum(["hetzner", "digitalocean"]),
+  kind: z.enum(["hetzner", "digitalocean", "boat"]),
   name: z.string().trim().min(1).max(100),
   apiKeyRef: vaultReference,
   region: z.string().trim().min(1).max(64).nullable().default(null),

@@ -5,6 +5,7 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { machine, project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { boatMachineOf } from "../machines/vm/boat-machine.ts";
 import { browserMemoryOn, forgetBrowser } from "./browser-memory.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
@@ -103,7 +104,9 @@ export async function startProject(
   }
   if (!link.connected()) throw offline();
   const { free, gvisor } = roomOn(db, row.machineId);
-  if (row.memoryBytes > free) throw noRoom(free, row.memoryBytes);
+  // A boat VM is the project's own, sized for it: its memory is all the project's.
+  const dedicated = boatMachineOf(db, row.machineId) !== undefined;
+  if (!dedicated && row.memoryBytes > free) throw noRoom(free, row.memoryBytes);
   requireWorkspaceRoom(db, row.workspaceId, row);
   const env = starter?.env(row.variables);
   setState(db, row.id, "starting");

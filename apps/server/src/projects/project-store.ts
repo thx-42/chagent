@@ -13,6 +13,11 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { machine, project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { boatSizeFor } from "../machines/vm/boat.ts";
+import {
+  boatMachineOf,
+  createBoatMachine,
+} from "../machines/vm/boat-machine.ts";
 
 type ProjectRow = typeof project.$inferSelect;
 
@@ -39,13 +44,14 @@ export function toProject(row: ProjectRow): Project {
   });
 }
 
+/** A machine a project may be put on: a boat VM belongs to its own project only. */
 function requireMachine(db: Database, machineId: string): void {
   const found = db
     .select({ id: machine.id })
     .from(machine)
     .where(eq(machine.id, machineId))
     .get();
-  if (!found) {
+  if (!found || boatMachineOf(db, machineId)) {
     throw new AppError("MACHINE_NOT_FOUND", "projects:errors.noMachine");
   }
 }
@@ -114,16 +120,24 @@ export function createProject(
   workspaceId: string,
   input: CreateProject,
 ): Project {
-  requireMachine(db, input.machineId);
+  if (input.machineId !== undefined) requireMachine(db, input.machineId);
   ensureNameFree(db, workspaceId, input.name);
   const resources = resourcesOf(input.size, input.custom);
+  // On boat, the project gets a VM of its own at its size (D-149).
+  if (input.vm) boatSizeFor(resources.cpus, resources.memoryBytes);
+  const machineId = input.vm
+    ? createBoatMachine(db, { workspaceId, name: input.name, vm: input.vm })
+    : input.machineId;
+  if (machineId === undefined) {
+    throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
+  }
   const now = new Date();
   const id = newId();
   db.insert(project)
     .values({
       id,
       workspaceId,
-      machineId: input.machineId,
+      machineId,
       name: input.name,
       source: input.source,
       size: input.size,

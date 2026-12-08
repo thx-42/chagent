@@ -32,7 +32,7 @@ const { utils } = ssh2;
 type HostKey = { private: string; public: string; fingerprint: string };
 
 /** The OpenSSH public line of a private key, to authorize it on the server. */
-function publicLineOf(privateKey: string): string {
+export function publicLineOf(privateKey: string): string {
   const parsed = utils.parseKey(privateKey);
   const key = Array.isArray(parsed) ? parsed[0] : parsed;
   if (!key || key instanceof Error) {

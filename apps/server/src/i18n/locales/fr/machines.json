@@ -22,6 +22,8 @@
     "vmProviderUnsupported": "chagent ne sait pas encore créer de machine chez ce fournisseur.",
     "vmProviderRefused": "Le fournisseur refuse la clé API : vérifie l’élément du coffre et ses droits (lecture et écriture).",
     "vmProviderFailed": "Le fournisseur a répondu par une erreur ({{status}}) : {{detail}}",
-    "vmProviderUnreachable": "Le fournisseur ne répond pas : réessaie dans un moment."
+    "vmProviderUnreachable": "Le fournisseur ne répond pas : réessaie dans un moment.",
+    "vmBootFailed": "La VM du projet n’a pas démarré : {{detail}}. Elle a été arrêtée ; réessaie d’allumer le projet.",
+    "vmSizeTooBig": "Aucune taille de VM de ce fournisseur ne contient ce projet : choisis moins de processeurs ou de mémoire."
   }
 }

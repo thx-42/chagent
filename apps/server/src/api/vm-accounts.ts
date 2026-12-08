@@ -19,6 +19,7 @@ import {
   toVmAccount,
   type VmAccountRow,
 } from "../machines/vm/accounts.ts";
+import { boatSizes } from "../machines/vm/boat.ts";
 import { createVmMachine } from "../machines/vm/create-machine.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireAdmin, toMachine } from "./machines.ts";
@@ -110,14 +111,16 @@ export function vmAccountRoutes(
     .get(`${base}/:id/sizes`, async (context) => {
       const workspaceId = requireOwner(db, context);
       const row = accountIn(db, workspaceId, context.req.param("id"));
-      const provider = providerOf(
-        { db, vault, options: install?.vm },
-        row,
-        context.var.userId,
-      );
-      return context.json(
-        vmSizesSchema.parse({ sizes: await provider.sizes() }),
-      );
+      // boat's API does not list its sizes: they come from its docs (D-149).
+      const sizes =
+        row.kind === "boat"
+          ? boatSizes()
+          : await providerOf(
+              { db, vault, options: install?.vm },
+              row,
+              context.var.userId,
+            ).sizes();
+      return context.json(vmSizesSchema.parse({ sizes }));
     });
 }
 

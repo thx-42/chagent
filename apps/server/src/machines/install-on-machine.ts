@@ -16,7 +16,8 @@ import type { VmOptions } from "./vm/accounts.ts";
 /** What installing chagent-node on an SSH machine needs; absent means offline. */
 export type MachineInstallDeps = {
   links?: Pick<MachineLinks, "issueToken">;
-  tunnels?: Pick<MachineTunnels, "ensure">;
+  tunnels?: Pick<MachineTunnels, "ensure"> &
+    Partial<Pick<MachineTunnels, "forget">>;
   /** The chagent-node bundle uploaded to the machine. */
   bundlePath?: string;
   /** Where VM providers are called and how long a new server may take. */

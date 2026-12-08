@@ -18,6 +18,8 @@ export type MachineTunnels = {
   ensure(machineId: string): void;
   /** Whether a machine's tunnel is up right now. */
   isOpen(machineId: string): boolean;
+  /** Closes one machine's tunnel and forgets it: a VM that stops or changes host (boat). */
+  forget(machineId: string): Promise<void>;
   /** Closes every connection; no reconnection after. */
   stop(): Promise<void>;
 };
@@ -215,21 +217,28 @@ function ensureTunnel(state: State, machineId: string): void {
   void openTunnel(state, machineId, tunnel);
 }
 
+async function closeTunnel(tunnel: Tunnel): Promise<void> {
+  tunnel.stopped = true;
+  tunnel.open = false;
+  if (tunnel.timer !== undefined) {
+    clearTimeout(tunnel.timer);
+    tunnel.timer = undefined;
+  }
+  const client = tunnel.client;
+  tunnel.client = undefined;
+  if (client) await closeClient(client);
+}
+
+async function forgetTunnel(state: State, machineId: string): Promise<void> {
+  const tunnel = state.tunnels.get(machineId);
+  if (!tunnel) return;
+  state.tunnels.delete(machineId);
+  await closeTunnel(tunnel);
+}
+
 async function stopTunnels(state: State): Promise<void> {
   state.stopped = true;
-  const closing: Promise<void>[] = [];
-  for (const tunnel of state.tunnels.values()) {
-    tunnel.stopped = true;
-    tunnel.open = false;
-    if (tunnel.timer !== undefined) {
-      clearTimeout(tunnel.timer);
-      tunnel.timer = undefined;
-    }
-    const client = tunnel.client;
-    tunnel.client = undefined;
-    if (client) closing.push(closeClient(client));
-  }
-  await Promise.all(closing);
+  await Promise.all([...state.tunnels.values()].map(closeTunnel));
 }
 
 export function createMachineTunnels(input: {
@@ -249,6 +258,7 @@ export function createMachineTunnels(input: {
     ensure: (machineId) => ensureTunnel(state, machineId),
     isOpen: (machineId) =>
       !state.stopped && state.tunnels.get(machineId)?.open === true,
+    forget: (machineId) => forgetTunnel(state, machineId),
     stop: () => stopTunnels(state),
   };
 }
