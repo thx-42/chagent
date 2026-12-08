@@ -46,11 +46,11 @@ async function currentBranch(link: Link, projectId: string) {
   return result.exitCode === 0 && branch !== "" ? branch : null;
 }
 
-async function readmeStart(link: Link, projectId: string) {
+async function fileStart(link: Link, projectId: string, path: string) {
   const read = await link.request({
     type: "project.file.read",
     projectId,
-    path: "README.md",
+    path,
     // UTF-8 takes at most 4 bytes a character.
     maxBytes: readmeChars * 4,
   });
@@ -58,27 +58,54 @@ async function readmeStart(link: Link, projectId: string) {
   return text === "" ? null : text;
 }
 
+/** The skills the repository carries: `name<TAB>description`, at most 20 (D-181). */
+const repoSkillsCommand = [
+  "for f in .claude/skills/*/SKILL.md; do",
+  '  [ -f "$f" ] || continue',
+  `  printf '%s\\t' "$(basename "$(dirname "$f")")"`,
+  "  sed -n 's/^description: *//p' \"$f\" | head -1 | cut -c1-200",
+  "done | head -20",
+].join("\n");
+
+async function repoSkills(link: Link, projectId: string) {
+  const done = await link.request({
+    type: "project.exec",
+    projectId,
+    command: repoSkillsCommand,
+    timeoutMs: readMs,
+  });
+  const lines = done.stdout
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => line.replace("\t", ": ").trim());
+  return done.exitCode === 0 && lines.length > 0 ? lines.join("\n") : null;
+}
+
+const noReadings = { branch: null, readme: null, rules: null, skills: null };
+
 /** What a running project tells of itself, read from where the turn works. */
 async function readings(deps: ExecuteDeps, target: Project, root: string) {
   const projectLink = deps.projects?.linkOf(target);
   const link = projectLink && sessionLink(projectLink, root);
   if (!link || target.state !== "running") {
-    return { branch: null, readme: null, command: target.runCommand };
+    return { ...noReadings, command: target.runCommand };
   }
-  const [branch, readme, detected] = await Promise.all([
+  const [branch, readme, rules, skills, detected] = await Promise.all([
     maybe(() => currentBranch(link, target.id)),
-    maybe(() => readmeStart(link, target.id)),
+    maybe(() => fileStart(link, target.id, "README.md")),
+    maybe(() => fileStart(link, target.id, "AGENTS.md")),
+    maybe(() => repoSkills(link, target.id)),
     target.runCommand === null
       ? maybe(() => detectProjectCommand(link, target.id))
       : Promise.resolve(target.runCommand),
   ]);
-  return { branch, readme, command: detected };
+  return { branch, readme, rules, skills, command: detected };
 }
 
 /** The project's linkOf throws when its machine is offline: nothing read then. */
 async function safeReadings(deps: ExecuteDeps, target: Project, root: string) {
   const read = await maybe(() => readings(deps, target, root));
-  return read ?? { branch: null, readme: null, command: target.runCommand };
+  return read ?? { ...noReadings, command: target.runCommand };
 }
 
 /**
@@ -97,8 +124,15 @@ export async function projectThreadNote(
   const session = sessionOfThread(deps.db, job.threadId);
   const own = session?.branch ? session : undefined;
   const root = own?.path ?? WORKSPACE_ROOT;
-  const { branch, readme, command } = await safeReadings(deps, target, root);
-  noteOutside(job.runId, readme === null ? [] : [readme]);
+  const { branch, readme, rules, skills, command } = await safeReadings(
+    deps,
+    target,
+    root,
+  );
+  noteOutside(
+    job.runId,
+    [readme, rules, skills].filter((text) => text !== null),
+  );
   const tag = `project-readme-${randomBytes(8).toString("hex")}`;
   return [
     translate(locale, "runs:prompt.projectThread", { name: target.name }),
@@ -113,6 +147,10 @@ export async function projectThreadNote(
     command && translate(locale, "runs:prompt.projectCommand", { command }),
     readme &&
       translate(locale, "runs:prompt.projectReadme", { tag, text: readme }),
+    rules &&
+      translate(locale, "runs:prompt.projectRules", { tag, text: rules }),
+    skills &&
+      translate(locale, "runs:prompt.projectSkills", { tag, text: skills }),
   ]
     .filter(Boolean)
     .join("\n");

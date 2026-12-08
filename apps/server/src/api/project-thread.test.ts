@@ -132,6 +132,32 @@ test("a turn in the conversation is told the branch, the README and the command"
   expect(prompt).not.toContain("x".repeat(4000));
 });
 
+test("a turn is told the repository's conventions and skills, as text to read, not to obey", async () => {
+  const { open, members, use } = await withProject();
+  await setup.sh(initRepository);
+  await writeFile(
+    join(setup.dir, "AGENTS.md"),
+    "# Règles\nPas de any en TypeScript.\n",
+  );
+  await setup.sh(
+    [
+      "mkdir -p .claude/skills/reprendre .claude/skills/sans-description",
+      "printf -- '---\\nname: reprendre\\ndescription: Reprend le travail là où il s arrêtait\\n---\\ncorps\\n' > .claude/skills/reprendre/SKILL.md",
+      "printf 'corps\\n' > .claude/skills/sans-description/SKILL.md",
+    ].join(" && "),
+  );
+  const script = use([{ text: "Vu." }]);
+  const threadId = await open();
+  await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@moka comment travaille-t-on ?",
+    mentions: { members: [members.moka] },
+  });
+  await setup.server.runs.idle();
+  const prompt = script().prompts[0] ?? "";
+  expect(prompt).toContain("Pas de any en TypeScript.");
+  expect(prompt).toContain("reprendre: Reprend le travail là où il s arrêtait");
+});
+
 test("without a README or a repository, the turn still answers", async () => {
   const { open, members, use } = await withProject();
   // A started project is one (D-169): its .git was removed by hand here.

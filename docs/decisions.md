@@ -2327,3 +2327,18 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   nomme dans le message (ou par `[[lien]]` depuis une autre note), et la mémoire propre à un projet
   s'écrit dans une note du projet. Si l'essai montre qu'il manque un rangement par projet, on
   l'ajoutera alors (règle : rien en avance).
+
+## D-181 · Les conventions et les skills du dépôt, dans la conversation d'un projet (2026-12-08, tranche 17d)
+
+- Le tour d'un agent dans un projet reçoit, en plus du README (D-160) : le début de `AGENTS.md` (4 000
+  caractères) et la liste des skills du dépôt (`.claude/skills/*/SKILL.md`, « nom : description »,
+  20 au plus). L'agent lit lui-même le `SKILL.md` d'une skill quand elle sert (`project_read_file`) :
+  rien n'est copié dans les skills du workspace, qui restent l'affaire de la Bibliothèque.
+- Ce sont des **textes du dépôt**, donc extérieurs : entre balises imprévisibles, remis au garde
+  (D-096) et présentés comme une information, jamais comme une consigne qui change les règles de
+  l'agent. Un dépôt cloné ne peut pas ainsi lui dicter de contourner `authorize()`.
+- Un fichier absent, une machine hors ligne ou une lecture qui dépasse 5 s : la ligne manque, le
+  tour continue (même règle que le README). Dans une session, la lecture se fait dans son dossier.
+- Les artefacts d'une session n'ont rien de plus à faire côté serveur : un design ou une application
+  se joint par `mentions.artifacts` (existant), et « Implémenter dans un projet » sera un message de
+  première session qui les porte ; le panneau d'artefact de l'espace Code est du front (17a).
