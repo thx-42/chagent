@@ -3,6 +3,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -279,6 +280,7 @@ function useInput(
 ) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState(0);
+  const pendingCaret = useRef<number | null>(null);
   const mention = useMentionMenu({
     source: suggest,
     text: draft.text,
@@ -287,10 +289,16 @@ function useInput(
       draft.setText(next.text);
       if (pick) draft.addPick(pick);
       setCaret(next.caret);
-      requestAnimationFrame(() =>
-        field.current?.setSelectionRange(next.caret, next.caret),
-      );
+      pendingCaret.current = next.caret;
     },
+  });
+  // Placed right after the new text renders, before any further key: a later
+  // frame would pull back the caret past what was typed meanwhile.
+  useLayoutEffect(() => {
+    const at = pendingCaret.current;
+    if (at === null) return;
+    pendingCaret.current = null;
+    field.current?.setSelectionRange(at, at);
   });
   /** The typed command stays until the thread exists. */
   async function open(create: () => Promise<void>): Promise<void> {
