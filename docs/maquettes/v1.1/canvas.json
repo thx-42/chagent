@@ -7,7 +7,7 @@
  "title": "chagent — inventaire complet des écrans",
  "launch": {
   "view": "canvas",
-  "page": "code"
+  "page": "code2"
  },
  "pages": [
   {
@@ -45,6 +45,10 @@
   {
    "id": "code",
    "name": "Mode code"
+  },
+  {
+   "id": "code2",
+   "name": "Mode code v2"
   }
  ],
  "boards": {
@@ -631,6 +635,46 @@
    "h": 900,
    "page": "code",
    "title": "Mode code · démarrage"
+  },
+  "Code-v2-conversation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · conversation et aperçu"
+  },
+  "Code-v2-element.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · élément joint"
+  },
+  "Code-v2-editeur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · éditeur (VS Code)"
+  },
+  "Code-v2-session.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · nouvelle session"
+  },
+  "Code-v2-fusion.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · fusionner une session"
   }
  },
  "order": [
@@ -706,7 +750,12 @@
   "Design-multi.dc.html",
   "Projet-reglages.dc.html",
   "Code-acces-git.dc.html",
-  "Code-demarrage.dc.html"
+  "Code-demarrage.dc.html",
+  "Code-v2-conversation.dc.html",
+  "Code-v2-element.dc.html",
+  "Code-v2-editeur.dc.html",
+  "Code-v2-session.dc.html",
+  "Code-v2-fusion.dc.html"
  ],
  "notes": {
   "t_fondations": {
@@ -787,6 +836,15 @@
    "page": "code",
    "text": "Mode code",
    "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_code2": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "code2",
+   "text": "Mode code v2 (tranche 16)",
+   "w": 480,
    "x": 0,
    "y": -300
   }
