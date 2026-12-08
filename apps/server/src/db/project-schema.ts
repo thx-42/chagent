@@ -1,13 +1,14 @@
 import type { ProjectSource } from "@chagent/shared";
 import {
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { machine } from "./machine-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { workspace } from "./schema.ts";
+import { agent, workspace } from "./schema.ts";
 
 const date = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -54,4 +55,19 @@ export const project = sqliteTable(
   (t) => [
     uniqueIndex("project_workspace_name_unique").on(t.workspaceId, t.name),
   ],
+);
+
+/** What an agent may do in a project (D-141); no row means nothing. */
+export const projectAgentRight = sqliteTable(
+  "project_agent_right",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agent.id, { onDelete: "cascade" }),
+    right: text("right", { enum: ["read", "edit"] }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.agentId] })],
 );

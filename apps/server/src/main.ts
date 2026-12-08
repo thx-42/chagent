@@ -37,6 +37,7 @@ import { createScheduler } from "./proactive/scheduler.ts";
 import { createSensorWatch } from "./proactive/sensor-watch.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
+import { createProjectAgents } from "./projects/project-agents.ts";
 import { watchIdleProjects } from "./projects/project-life.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
@@ -94,6 +95,8 @@ try {
         });
   gitAccess =
     spawner && createGitAccess({ db, vault, links: spawner.links, logger });
+  const projectAgents =
+    spawner && createProjectAgents({ db, links: spawner.links, gitAccess });
   // Each installed SSH machine keeps a reverse tunnel to this server's HTTP port.
   const tunnels =
     spawner === undefined
@@ -142,7 +145,10 @@ try {
   });
   const runs = createRunService({
     onTurn: notices.onTurn,
-    onRunEnded: (agentMemberId) => spawner?.computers.turnEnded(agentMemberId),
+    onRunEnded: (agentMemberId) => {
+      spawner?.computers.turnEnded(agentMemberId);
+      projectAgents?.turnEnded(agentMemberId);
+    },
     notices,
     db,
     vault,
@@ -151,6 +157,7 @@ try {
     logger,
     modelFactory: apiKeyModel,
     computers: spawner?.computers.access,
+    projects: projectAgents,
     codex,
     dataDir,
   });
@@ -227,6 +234,7 @@ try {
           computers: spawner?.computers,
           links: spawner?.links,
           gitAccess,
+          projectAgents,
           machineInstall,
           codex,
           vapid,

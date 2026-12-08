@@ -36,7 +36,10 @@ export type AgentAction =
   | "agent.update"
   | "agent.retire"
   | "agent.message"
-  | "secret.list";
+  | "secret.list"
+  | "project.read"
+  | "project.write"
+  | "project.push";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -73,6 +76,8 @@ export type PermissionRequest = {
    * when it has no place there and is free (D-131).
    */
   reach?: readonly string[] | null | undefined;
+  /** For `project.*`: what a human gave the agent on that project (D-141). */
+  projectRight?: "none" | "read" | "edit" | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -149,6 +154,24 @@ function delegateVerdict({
   return ticked ? "allow" : "deny";
 }
 
+/**
+ * A project a human opened to the agent: reading needs `read`, any change
+ * (writing, a command, a branch, a push) needs `edit` and waits for a human
+ * when the agent is set to "ask". A plan only reads.
+ */
+function projectVerdict({
+  action,
+  projectRight,
+  powers,
+  planning,
+}: PermissionRequest): Verdict {
+  if (projectRight !== "read" && projectRight !== "edit") return "deny";
+  if (action === "project.read") return "allow";
+  if (action !== "project.write" && action !== "project.push") return "deny";
+  if (projectRight !== "edit" || planning === true) return "deny";
+  return powers?.access === "ask" ? "ask" : "allow";
+}
+
 const managing = {
   "agent.create": "create",
   "agent.update": "update",
@@ -197,6 +220,7 @@ export function authorize(request: PermissionRequest): Verdict {
     return request.humanAsked === true ? "allow" : "deny";
   }
   const { action, powers } = request;
+  if (action.startsWith("project.")) return projectVerdict(request);
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
   if (action === "mcp.call") return mcpVerdict(request);

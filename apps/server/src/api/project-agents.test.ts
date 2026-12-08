@@ -1,0 +1,196 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  agentEditsSchema,
+  createAgentResponseSchema,
+  type ProjectAgentRight,
+  threadStateSchema,
+} from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import { afterEach, expect, test } from "vitest";
+import { newId } from "../db/id.ts";
+import { agent, provider } from "../db/schema.ts";
+import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import { gitServer, initRepository, sh } from "./project-git-testing.ts";
+
+type Setup = Awaited<ReturnType<typeof gitServer>>;
+let setup: Setup;
+const extra: string[] = [];
+
+afterEach(async () => {
+  await setup.cleanup();
+  for (const dir of extra.splice(0)) {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+/** A project with its agent Moka, given `right`, then driven by `steps`. */
+async function withAgent(right: ProjectAgentRight, steps: ScriptedStep[]) {
+  let script = sequenceModel([{ text: "Salut." }]);
+  setup = await gitServer({ access: true, modelFactory: () => script.model });
+  const { server, workspaceId, project } = setup;
+  server.db
+    .insert(provider)
+    .values({
+      id: newId(),
+      workspaceId,
+      preset: "deepseek",
+      name: "deepseek",
+      baseUrl: "https://example.test/v1",
+      apiKeyRef: server.vault.set(workspaceId, "key", "sk-test"),
+    })
+    .run();
+  const response = await server.browser.post(
+    `/api/workspaces/${workspaceId}/agents`,
+    {
+      handle: "moka",
+      name: "Moka",
+      description: "",
+      appearance: { hue: 240, pattern: "solid" },
+      provider: "deepseek",
+      model: "deepseek-chat",
+      body: "Tu es Moka.",
+    },
+  );
+  const created = createAgentResponseSchema.parse(await response.json());
+  await server.runs.idle();
+  const row = server.db
+    .select({ id: agent.id })
+    .from(agent)
+    .where(eq(agent.handle, "moka"))
+    .get();
+  const base = `/api/workspaces/${workspaceId}/projects/${project.id}`;
+  const set = await server.browser.get(`${base}/agents/${row?.id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ right }),
+  });
+  expect(set.status).toBe(200);
+  script = sequenceModel(steps);
+  const threadId = created.threadId ?? "";
+  return {
+    base,
+    script: () => script,
+    async say(bodyMd: string) {
+      await server.browser.post(`/api/threads/${threadId}/messages`, {
+        bodyMd,
+      });
+      await server.runs.idle();
+      const state = await server.browser.get(
+        `/api/threads/${threadId}/messages`,
+      );
+      return threadStateSchema.parse(await state.json()).toolCalls;
+    },
+  };
+}
+
+const call = (name: string, input: Record<string, unknown>): ScriptedStep => ({
+  tool: { name, input: { project: "kumo-web", ...input } },
+});
+
+test("an agent without a right is offered no project tool and not told of the project", async () => {
+  const { say, script } = await withAgent("none", [{ text: "Ok." }]);
+  await say("Bonjour.");
+  const offered = script().model.doStreamCalls[0]?.tools ?? [];
+  expect(offered.map((tool) => tool.name)).not.toContain("project_bash");
+  expect(script().prompts[0]).not.toContain("kumo-web");
+});
+
+test("a reader reads, searches and lists, but authorize() refuses its writes", async () => {
+  const { say, script } = await withAgent("read", [
+    call("project_read_file", { path: "notes.md" }),
+    call("project_grep", { query: "deux" }),
+    call("project_glob", { pattern: "**/*.md" }),
+    call("project_write_file", { path: "notes.md", content: "volé" }),
+    { text: "Fini." },
+  ]);
+  await setup.sh(
+    "mkdir -p docs && printf 'un\\ndeux\\n' > notes.md && touch docs/a.md",
+  );
+  const calls = await say("Lis les notes.");
+  expect(script().prompts[0]).toContain("kumo-web (lecture seule, allumé)");
+  expect(calls.map((row) => [row.toolName, row.status])).toEqual([
+    ["project_read_file", "done"],
+    ["project_grep", "done"],
+    ["project_glob", "done"],
+    ["project_write_file", "denied"],
+  ]);
+  expect(calls[0]?.output).toBe("un\ndeux\n");
+  expect(calls[1]?.output).toBe("notes.md:2:1: deux");
+  expect(calls[2]?.output).toBe("docs/a.md\nnotes.md");
+  expect(await readFile(join(setup.dir, "notes.md"), "utf8")).toBe(
+    "un\ndeux\n",
+  );
+});
+
+test("an editor runs commands and edits files; each write is recorded with its lines", async () => {
+  const { say, base } = await withAgent("edit", [
+    call("project_bash", { command: "printf 'a\\nb\\na\\n' > x.txt" }),
+    call("project_edit_file", { path: "x.txt", oldText: "a", newText: "z" }),
+    call("project_edit_file", { path: "x.txt", oldText: "b", newText: "B" }),
+    call("project_write_file", { path: "src/y.ts", content: "1\n2\n" }),
+    { text: "Fini." },
+  ]);
+  const calls = await say("Corrige x.txt.");
+  expect(calls.map((row) => row.status)).toEqual([
+    "done",
+    "error",
+    "done",
+    "done",
+  ]);
+  expect(calls[0]?.exitCode).toBe(0);
+  expect(calls[1]?.output).toContain("2 fois");
+  expect(await readFile(join(setup.dir, "x.txt"), "utf8")).toBe("a\nB\na\n");
+  const edits = agentEditsSchema.parse(
+    await (await setup.server.browser.get(`${base}/agent-edits`)).json(),
+  ).edits;
+  expect(
+    edits.map(({ path, startLine, endLine }) => [path, startLine, endLine]),
+  ).toEqual([
+    ["x.txt", 2, 2],
+    ["src/y.ts", 1, 2],
+  ]);
+});
+
+test("an agent branches, pushes on the asking human's behalf, and never resets pushed commits", async () => {
+  const bare = await mkdtemp(join(tmpdir(), "chagent-bare-"));
+  extra.push(bare);
+  const { say } = await withAgent("edit", [
+    call("git_branch", { branch: "feature", create: true }),
+    call("project_bash", {
+      command: "echo 2 > b.txt && git add b.txt && git commit -qm deux",
+    }),
+    call("git_reset", { target: "HEAD~1", mode: "soft" }),
+    call("project_bash", { command: "git commit -qm deux" }),
+    call("git_push", {}),
+    call("git_reset", { target: "HEAD~1", mode: "mixed" }),
+    { text: "Poussé." },
+  ]);
+  await sh(bare, "git init -q --bare");
+  await setup.sh(
+    `${initRepository} && echo 1 > a.txt && git add a.txt && git commit -qm un && git remote add origin ${bare} && git push -q origin main`,
+  );
+  const calls = await say("Pousse une branche feature.");
+  expect(calls.map((row) => [row.toolName, row.status])).toEqual([
+    ["git_branch", "done"],
+    ["project_bash", "done"],
+    ["git_reset", "done"],
+    ["project_bash", "done"],
+    ["git_push", "done"],
+    ["git_reset", "error"],
+  ]);
+  expect(calls[5]?.output).toContain("déjà poussés");
+  const remote = await sh(bare, "git log --format=%s feature");
+  expect(remote.stdout).toBe("deux\nun\n");
+  // The push stands for the human's click: Git's next ask is not shown to anyone.
+  setup.access?.ask("local", {
+    type: "git.credential.ask",
+    askId: "ask-1",
+    projectId: setup.project.id,
+    protocol: "https",
+    host: "github.com",
+    command: "push",
+  });
+  expect(setup.access?.pending(setup.project.id)).toEqual([]);
+});

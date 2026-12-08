@@ -10,6 +10,7 @@ import type { McpAccess } from "../mcp/agent-access.ts";
 import { createPresence } from "../presence/presence.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
+import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -76,6 +77,8 @@ export type ApiDeps = {
   links?: Pick<MachineLinks, "of"> | undefined;
   /** Git credentials asked by projects' containers (D-154). */
   gitAccess?: GitAccess | undefined;
+  /** Agents at work in projects: their writes, for the IDE (D-141). */
+  projectAgents?: ProjectAgents | undefined;
   /** Installing chagent-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
   claude?: ClaudeAccess | undefined;
@@ -116,7 +119,10 @@ export function apiRoutes(
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
     .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
-    .route("/", projectRoutes(db, deps.links, deps.gitAccess))
+    .route(
+      "/",
+      projectRoutes(db, deps.links, deps.gitAccess, deps.projectAgents),
+    )
     .route("/", chatRoutes(db, runs))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))

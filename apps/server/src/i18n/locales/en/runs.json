@@ -49,7 +49,13 @@
     "workflowIssues": "This workflow cannot be turned on: {{issues}} Fix it or save it inactive.",
     "workflowCut": "Run cut by a server restart during “{{node}}”: this node acts outside, so it is not run again, to avoid repeating its effect. Launch the workflow again if needed.",
     "modelSilent": "The model's provider sent nothing for several minutes: the task was stopped. Try again, or pick another model if it is often slow.",
-    "nodeVisitorDm": "A personal agent does not write privately from another workspace than its own: choose a room."
+    "nodeVisitorDm": "A personal agent does not write privately from another workspace than its own: choose a room.",
+    "projectUnknown": "You have no access to a project named {{name}}: pick a name from your list of projects.",
+    "projectOff": "The project {{name}} is stopped: ask a human to start it, then try again.",
+    "resetNotAncestor": "{{target}} is not a commit of the current branch: pick an ancestor of HEAD, for example HEAD~1.",
+    "resetPushed": "Some commits to undo are already pushed: a reset would rewrite shared history. Make a new commit that fixes them instead.",
+    "pushNoHuman": "No human asked for this work: a push must come from a human's request. Ask them to push from the Git panel.",
+    "projectRightLost": "You may no longer edit the project {{name}}: ask a human to give the right back."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -437,7 +443,14 @@
       "yourGroup": "You belong to group {{group}}, led by @{{handle}}.",
       "youLead": "You lead group {{group}}: a message to @{{group}} is for you; share the work among its members and report the result.",
       "reach": "Exchanges follow the hierarchy: on your own, you may only reach {{handles}}. For anyone else, go through your chief."
-    }
+    },
+    "projects": "Projects you can work in (project_* and git_* tools, one agent at a time per project):",
+    "projectLine": "- {{name}} ({{right}}, {{state}}); run command: {{command}}",
+    "rightRead": "read only",
+    "rightEdit": "edit",
+    "running": "running",
+    "stopped": "stopped",
+    "noCommand": "guessed from package.json"
   },
   "push": {
     "message": "@{{handle}} wrote to you",
@@ -464,5 +477,32 @@
     "until": "until {{date}}",
     "private": "Private conversation with your human: you are their personal agent, outside any workspace. Whatever you remember here is yours (own scope) and follows you everywhere; the shared memory and the library are not available.",
     "scope": "Scope: own by default, for anything about your mission: what is expected of you, how you are wanted to work or talk. shared only for a fact about the humans that other agents need too (first name, city, allergy)."
+  },
+  "projectTools": {
+    "bash": "Runs a bash command in the named project's environment (folder /workspace, user dev). Returns the output and the exit code.",
+    "readFile": "Reads a text file of the named project (1 MB at most).",
+    "writeFile": "Writes a text file in the named project, creating its folders; replaces the file if it exists.",
+    "editFile": "Replaces an exact passage of a file of the named project. The passage must appear once, unless replaceAll is set.",
+    "glob": "Lists the files of the named project whose path matches a glob pattern (for example src/**/*.ts), without those Git ignores.",
+    "grep": "Searches for a text (or a regular expression with regex) in the files of the named project; returns path:line:column and the line.",
+    "gitBranch": "Switches branch in the named project's repository, or creates one from the current position with create.",
+    "gitReset": "Undoes commits not pushed yet, keeping their changes: soft keeps them staged, mixed unstaged.",
+    "gitPush": "Pushes the named project's current branch to its remote, on behalf of the human who asked you for this work.",
+    "project": "Name of the project, as your list of projects gives it",
+    "path": "Path in the project, relative to /workspace",
+    "pattern": "Glob pattern, relative to /workspace",
+    "query": "Text to search for",
+    "regex": "The text is a regular expression",
+    "caseSensitive": "Match case",
+    "branch": "Name of the branch",
+    "create": "Create the branch from the current position",
+    "target": "Commit to bring the branch back to, an ancestor of HEAD (for example HEAD~1)",
+    "mode": "soft keeps the changes staged, mixed leaves them unstaged",
+    "noFile": "No file matches this pattern.",
+    "noMatch": "No match.",
+    "moreResults": "(List cut: narrow the pattern.)",
+    "switched": "Branch {{branch}} is active.",
+    "reset": "Branch brought back to {{target}} ({{count}} commit(s) undone, changes kept).",
+    "pushed": "Branch pushed."
   }
 }

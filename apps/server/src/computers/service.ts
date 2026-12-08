@@ -118,7 +118,8 @@ async function acting<T>(
   }
 }
 
-function running(db: Database, agentMemberId: string): boolean {
+/** The agent has a run going: what it holds stays its own. */
+export function running(db: Database, agentMemberId: string): boolean {
   const found = db
     .select({ id: run.id })
     .from(run)

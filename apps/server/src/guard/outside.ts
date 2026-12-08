@@ -1,5 +1,6 @@
 import { delegateToolName, isMcpToolName } from "@chagent/shared";
 import { isComputerTool } from "../runs/computer-inputs.ts";
+import { isProjectTool } from "../runs/project-inputs.ts";
 
 /**
  * Calls whose result brings text the agent did not write and no human of the
@@ -10,6 +11,7 @@ import { isComputerTool } from "../runs/computer-inputs.ts";
 export function readsOutside(name: string): boolean {
   return (
     isComputerTool(name) ||
+    isProjectTool(name) ||
     isMcpToolName(name) ||
     name === delegateToolName ||
     ["message_agent", "read_note", "search_library"].includes(name)

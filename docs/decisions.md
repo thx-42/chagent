@@ -1978,3 +1978,9 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - La barre d'adresse relance Chromium en fenêtre d'application (`--app=<url>`) ; « Téléphone » ne change que la largeur (390 px), sans emprunter le user-agent d'un téléphone (règle 7).
 - Le spawner ne joint pas le réseau du projet : l'écran passe par un `docker exec` qui relaie `127.0.0.1:5900` du navigateur. Le VNC sans mot de passe écoute donc dans l'espace réseau du projet : le code du projet peut le joindre, ce qui ne lui donne que son propre navigateur.
 - Essayé sur un vrai Docker : un serveur sur `localhost:5173` du projet s'affiche dans le navigateur, et le relais rend la poignée de main VNC.
+## D-158 · Les outils d'un agent dans un projet (2026-12-08, tranche 14b)
+
+- Outils nommés `project_bash`, `project_read_file`, `project_write_file`, `project_edit_file`, `project_glob`, `project_grep` (paramètre `project` obligatoire), plus `git_branch`, `git_reset`, `git_push` : un agent peut avoir un ordinateur et des projets, la cible reste toujours explicite.
+- Le projet se présente aux outils d'ordinateur existants comme un ordinateur (adaptateur vers `project.exec` et `project.file.*`) : même code, mêmes bornes (bash 120 s, 600 s au plus).
+- Un bail par projet (une instance de `leases.ts`), rendu à la fin du tour ; le droit (`read` ou `edit`) passe par `authorize()` à la préparation et est revérifié juste avant l'exécution.
+- `git_reset` : `soft` ou `mixed`, vers un ancêtre, jamais sur un commit déjà présent sur une branche distante. `git_push` vaut le clic de l'humain qui a lancé le travail (D-154) ; sans humain à l'origine, refusé.

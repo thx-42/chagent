@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   defaultLocale,
   type MachineDescription,
@@ -18,6 +18,7 @@ import {
   refreshLocalMachine,
 } from "../machines/local-machine.ts";
 import { createGitAccess, type GitAccess } from "../projects/git-access.ts";
+import type { ModelFactory } from "../runs/model.ts";
 import { createSignedInApp } from "./testing.ts";
 
 type LinkRequest = SpawnerRequest extends infer R
@@ -51,26 +52,32 @@ const gitEnv = {
 /** Runs a command with `sh -c` in `cwd`, as the project's machine does in /workspace. */
 export function sh(cwd: string, command: string) {
   return new Promise<SpawnerResult<"project.exec">>((resolve) => {
-    execFile("sh", ["-c", command], { cwd, env: gitEnv }, (error, out, err) => {
-      const code = error?.code;
-      resolve({
-        exitCode: typeof code === "number" ? code : error ? 1 : 0,
-        stdout: out,
-        stderr: err,
-        truncated: false,
-        timedOut: false,
-        durationMs: 1,
-      });
-    });
+    // No input, as in the container: a tool like rg then searches the folder.
+    execFile(
+      "sh",
+      ["-c", `exec </dev/null\n${command}`],
+      { cwd, env: gitEnv },
+      (error, out, err) => {
+        const code = error?.code;
+        resolve({
+          exitCode: typeof code === "number" ? code : error ? 1 : 0,
+          stdout: out,
+          stderr: err,
+          truncated: false,
+          timedOut: false,
+          durationMs: 1,
+        });
+      },
+    );
   });
 }
 
-/** A signed-in server whose running project's /workspace is a temporary folder. */
-export async function gitServer(options: { access?: boolean } = {}) {
-  const dir = await mkdtemp(join(tmpdir(), "chagent-git-"));
-  /** The answers to Git credential asks, as the spawner receives them. */
-  const answers: LinkRequest[] = [];
-  const link: Pick<SpawnerLink, "request" | "connected"> = {
+/** A machine's link whose project runs commands and keeps files in `dir`. */
+function folderLink(
+  dir: string,
+  answers: LinkRequest[],
+): Pick<SpawnerLink, "request" | "connected"> {
+  return {
     connected: () => true,
     async request<R extends LinkRequest>(
       request: R,
@@ -82,15 +89,37 @@ export async function gitServer(options: { access?: boolean } = {}) {
         answer = { cpuPercent: 5, memoryUsedBytes: 1, diskUsedBytes: 1 };
       }
       if (request.type === "project.exec") {
-        answer = await sh(dir, request.command);
+        answer = await sh(join(dir, request.cwd ?? "."), request.command);
+      }
+      if (request.type === "project.file.read") {
+        const bytes = await readFile(join(dir, request.path));
+        const content = bytes.subarray(0, request.maxBytes).toString();
+        answer = { content, truncated: bytes.length > request.maxBytes };
+      }
+      if (request.type === "project.file.write") {
+        const target = join(dir, request.path);
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, request.content);
+        answer = { bytes: Buffer.byteLength(request.content) };
       }
       return answer as SpawnerResult<R["type"]>;
     },
   };
+}
+
+/** A signed-in server whose running project's /workspace is a temporary folder. */
+export async function gitServer(
+  options: { access?: boolean; modelFactory?: ModelFactory } = {},
+) {
+  const dir = await mkdtemp(join(tmpdir(), "chagent-git-"));
+  /** The answers to Git credential asks, as the spawner receives them. */
+  const answers: LinkRequest[] = [];
+  const link = folderLink(dir, answers);
   const links = { of: () => link as SpawnerLink };
   let access: GitAccess | undefined;
   const server = await createSignedInApp({
     links,
+    ...(options.modelFactory && { modelFactory: options.modelFactory }),
     ...(options.access && {
       gitAccess: (deps) => {
         access = createGitAccess({ ...deps, links, logger: silent });
@@ -129,6 +158,7 @@ export async function gitServer(options: { access?: boolean } = {}) {
     server,
     dir,
     project: created,
+    workspaceId: workspace.id,
     answers,
     access,
     git: `${projects}/${created.id}/git`,

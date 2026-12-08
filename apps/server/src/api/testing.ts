@@ -20,6 +20,7 @@ import type { MachineLinks } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
+import { createProjectAgents } from "../projects/project-agents.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import { loadVapid } from "../push/vapid.ts";
@@ -59,7 +60,10 @@ async function signIn(app: ReturnType<typeof createApp>, token: string) {
 
 /** The runs and the workflows of a test server, on the same model. */
 function services(deps: Parameters<typeof createRunService>[0]) {
-  const runs = createRunService(deps);
+  const runs = createRunService({
+    ...deps,
+    onRunEnded: (agentMemberId) => deps.projects?.turnEnded(agentMemberId),
+  });
   const workflows = createWorkflowService({
     ...deps,
     runs,
@@ -90,6 +94,19 @@ async function cleanupServer(
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }
+}
+
+/** Git access and agents' work in projects, when machines are linked. */
+function projectsOf(
+  db: Database,
+  vault: ReturnType<typeof createVault>,
+  links: AppOptions["links"],
+  gitAccess: AppOptions["gitAccess"],
+) {
+  const git = gitAccess?.({ db, vault });
+  const projectAgents =
+    links && createProjectAgents({ db, links, gitAccess: git });
+  return { git, projectAgents };
 }
 
 type AppOptions = {
@@ -144,6 +161,7 @@ export async function createSignedInApp({
   const vault = createVault({ db, key: randomBytes(32), registry });
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
+  const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
   const { runs, workflows } = services({
     db,
     vault,
@@ -152,6 +170,7 @@ export async function createSignedInApp({
     modelFactory,
     modelTimeout,
     computers,
+    projects: projectAgents,
     codex,
     dataDir,
   });
@@ -170,7 +189,8 @@ export async function createSignedInApp({
       workflows,
       mcp,
       links,
-      gitAccess: gitAccess?.({ db, vault }),
+      gitAccess: git,
+      projectAgents,
       machineInstall,
       claude,
       codex,
@@ -189,6 +209,7 @@ export async function createSignedInApp({
     vault,
     runs,
     workflows,
+    projectAgents,
     cleanup: () => cleanupServer(database, dataDir, runs, mcp, codex),
   };
 }

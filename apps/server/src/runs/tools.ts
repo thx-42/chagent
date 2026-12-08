@@ -9,6 +9,7 @@ import {
   htmlMaxLength,
   isMcpToolName,
   type Locale,
+  projectToolNames,
 } from "@chagent/shared";
 import type { Schema } from "ai";
 import { z } from "zod";
@@ -52,6 +53,7 @@ import { delegateSpecs } from "./delegate/spec.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
+import { projectToolSpecs } from "./project-inputs.ts";
 import { shownUi, showUiInputs } from "./show-ui.ts";
 
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
@@ -175,6 +177,8 @@ export type ToolsOf = {
   mcp?: McpRunTool[] | undefined;
   /** A workflow node without its tools gets none at all (D-090). */
   toolsOff?: boolean | undefined;
+  /** The agent has a right on at least one project of the workspace (D-141). */
+  projects?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -184,6 +188,7 @@ export function toolsFor({
   locale,
   mcp = [],
   toolsOff,
+  projects,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -192,6 +197,7 @@ export function toolsFor({
     ...(withComputer ? computerToolsByLocale[locale] : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
+    ...(projects ? projectToolSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(header.manageReports ? chiefSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
@@ -231,6 +237,7 @@ export function runsInLoop(name: string): boolean {
     ...artifactToolNames,
     findToolsName,
     delegateToolName,
+    ...projectToolNames,
   ];
   return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
 }

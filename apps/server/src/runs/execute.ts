@@ -1,9 +1,9 @@
-import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
   type AgentHeader,
   apiKeyPresetSchema,
   type Card,
+  type FixedEffort,
   type RunUsage,
 } from "@chagent/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
@@ -23,6 +23,7 @@ import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers } from "./peers.ts";
+import { type ProjectAgents, projectsOfRun } from "./project-actions.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -36,8 +37,9 @@ export type Job = {
 
 export type ExecuteDeps = {
   db: Database;
-  /** Absent when no spawner is configured: agents then have no computer. */
+  /** Both absent without a spawner: agents then have no computer, no project. */
   computers?: ComputerAccess | undefined;
+  projects?: ProjectAgents | undefined;
   vault: ReturnType<typeof createVault>;
   /** Absent in most tests: agents then have no MCP server. */
   mcp?: McpAccess | undefined;
@@ -268,6 +270,7 @@ export async function streamStep(
       locale: workspaceLocale(deps.db, job.workspaceId),
       mcp: prepared.mcp.offered,
       toolsOff: toolsOffIn(deps.db, job.threadId),
+      projects: projectsOfRun(deps, job).length > 0,
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(

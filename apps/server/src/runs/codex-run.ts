@@ -20,6 +20,7 @@ import {
   startRun,
 } from "./execute.ts";
 import type { LoopEnd } from "./loop.ts";
+import { projectsOfRun } from "./project-actions.ts";
 import { threadContext } from "./prompt.ts";
 import { toolsOffIn } from "./tools-off.ts";
 
@@ -63,6 +64,7 @@ async function openThread(
     locale: workspaceLocale(deps.db, job.workspaceId),
     mcp: mcp.offered,
     toolsOff: toolsOffIn(deps.db, job.threadId),
+    projects: projectsOfRun(deps, job).length > 0,
   });
   const toolsKey = codexToolsKey(tools);
   const base = await cliBase(deps, job, { file, answer, mcp });

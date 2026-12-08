@@ -184,3 +184,40 @@ test("the board is read at any time, but written only outside a plan", () => {
     "deny",
   );
 });
+
+test("a project is read with `read`, changed only with `edit` and outside a plan", () => {
+  const on = (action: string, projectRight?: "none" | "read" | "edit") =>
+    authorize({ ...self, action, projectRight });
+  expect(on("project.read")).toBe("deny");
+  expect(on("project.read", "none")).toBe("deny");
+  expect(on("project.read", "read")).toBe("allow");
+  expect(on("project.write", "read")).toBe("deny");
+  expect(on("project.push", "read")).toBe("deny");
+  expect(on("project.write", "edit")).toBe("allow");
+  expect(on("project.push", "edit")).toBe("allow");
+  expect(on("project.unknown", "edit")).toBe("deny");
+  expect(
+    authorize({
+      ...self,
+      action: "project.write",
+      projectRight: "edit",
+      planning: true,
+    }),
+  ).toBe("deny");
+  expect(
+    authorize({
+      ...self,
+      action: "project.write",
+      projectRight: "edit",
+      powers: { access: "ask" },
+    }),
+  ).toBe("ask");
+  expect(
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "b",
+      action: "project.read",
+      projectRight: "edit",
+    }),
+  ).toBe("deny");
+});

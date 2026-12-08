@@ -23,6 +23,8 @@ import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
+import { performProjectCall, planProjectCall } from "./project-actions.ts";
+import { isProjectTool } from "./project-inputs.ts";
 import {
   awaitConfirmation,
   completeCall,
@@ -34,7 +36,10 @@ import { toolTouched } from "./touched.ts";
 /** Calls that act: on the agent's computer, or through an MCP server. */
 export function runsAction(name: string): boolean {
   return (
-    isComputerTool(name) || isMcpToolName(name) || name === delegateToolName
+    isComputerTool(name) ||
+    isProjectTool(name) ||
+    isMcpToolName(name) ||
+    name === delegateToolName
   );
 }
 
@@ -78,6 +83,14 @@ function plan(
       planning: isPlanning,
     });
     return { toolName, input, summary: summarize(toolName, input), verdict };
+  }
+  if (isProjectTool(toolName)) {
+    const planned = planProjectCall(deps, job, {
+      header,
+      call: { toolName, input },
+      planning: isPlanning,
+    });
+    return planned && { toolName, input, ...planned };
   }
   const resolved = resolveMcpCall(deps.db, { ...job, header }, call);
   if (!resolved) return undefined;
@@ -152,6 +165,9 @@ async function perform(
     });
     deps.mcp?.keepImages(callRowId, images);
     return outcome;
+  }
+  if (isProjectTool(toolName)) {
+    return performProjectCall(deps, job, { toolName, input }, locale);
   }
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");

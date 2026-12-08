@@ -11,6 +11,7 @@ import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { GitAccess } from "../projects/git-access.ts";
+import type { ProjectAgents } from "../projects/project-agents.ts";
 import {
   archiveProject,
   deleteProject,
@@ -23,6 +24,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import { projectAgentRoutes } from "./project-agent-routes.ts";
 import { projectBrowserRoutes } from "./project-browser-routes.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
 import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
@@ -119,6 +121,7 @@ export function projectRoutes(
   db: Database,
   links?: Links,
   gitAccess?: GitAccess,
+  projectAgents?: ProjectAgents,
 ) {
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
@@ -175,5 +178,6 @@ export function projectRoutes(
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))
     .route("/", projectBrowserRoutes(db, links, projectIdOf))
-    .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf));
+    .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
+    .route("/", projectAgentRoutes(db, projectAgents, projectIdOf));
 }

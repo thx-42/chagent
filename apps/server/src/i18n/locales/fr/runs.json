@@ -49,7 +49,13 @@
     "workflowIssues": "Ce workflow ne peut pas être activé : {{issues}} Corrigez-le ou enregistrez-le inactif.",
     "workflowCut": "Exécution coupée par un redémarrage du serveur pendant « {{node}} » : ce nœud agit au dehors, il n’est pas relancé pour ne pas répéter son effet. Relancez le workflow si besoin.",
     "modelSilent": "Le fournisseur du modèle n’a plus rien envoyé pendant plusieurs minutes : la tâche est arrêtée. Réessaie, ou choisis un autre modèle s’il est souvent lent.",
-    "nodeVisitorDm": "Un agent personnel n’écrit pas en privé depuis un autre workspace que le sien : choisissez un salon."
+    "nodeVisitorDm": "Un agent personnel n’écrit pas en privé depuis un autre workspace que le sien : choisissez un salon.",
+    "projectUnknown": "Tu n’as pas accès à un projet nommé {{name}} : prends un nom dans la liste de tes projets.",
+    "projectOff": "Le projet {{name}} est éteint : demande à un humain de l’allumer, puis réessaie.",
+    "resetNotAncestor": "{{target}} n’est pas un commit de la branche courante : choisis un ancêtre de HEAD, par exemple HEAD~1.",
+    "resetPushed": "Des commits à défaire sont déjà poussés : un reset réécrirait l’historique partagé. Fais plutôt un nouveau commit qui corrige.",
+    "pushNoHuman": "Aucun humain n’a demandé ce travail : un push doit venir de la demande d’un humain. Demande-lui de pousser depuis le panneau Git.",
+    "projectRightLost": "Tu n’as plus le droit de modifier le projet {{name}} : demande à un humain de te le rendre."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -438,7 +444,14 @@
       "yourGroup": "Tu fais partie du groupe {{group}}, dont @{{handle}} est le chef.",
       "youLead": "Tu es le chef du groupe {{group}} : un message adressé à @{{group}} est pour toi ; répartis le travail entre ses membres et rends compte du résultat.",
       "reach": "Les échanges suivent la hiérarchie : de toi-même, tu ne peux joindre que {{handles}}. Pour tout autre, passe par ton chef."
-    }
+    },
+    "projects": "Projets où tu peux travailler (outils project_* et git_*, un seul agent à la fois par projet) :",
+    "projectLine": "- {{name}} ({{right}}, {{state}}) ; commande de lancement : {{command}}",
+    "rightRead": "lecture seule",
+    "rightEdit": "modification",
+    "running": "allumé",
+    "stopped": "éteint",
+    "noCommand": "devinée depuis package.json"
   },
   "push": {
     "message": "@{{handle}} vous a écrit",
@@ -465,5 +478,32 @@
     "until": "jusqu’au {{date}}",
     "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Tout ce que tu retiens ici est à toi (portée own) et te suit partout ; la mémoire globale et la bibliothèque n’y sont pas.",
     "scope": "Portée : own par défaut, pour tout ce qui touche à ta mission : ce qu’on attend de toi, comment on veut que tu travailles ou que tu parles. shared seulement pour un fait sur les humains dont les autres agents ont eux aussi besoin (prénom, ville, allergie)."
+  },
+  "projectTools": {
+    "bash": "Lance une commande bash dans l’environnement du projet nommé (dossier /workspace, utilisateur dev). Rend la sortie et le code de retour.",
+    "readFile": "Lit un fichier texte du projet nommé (1 Mo au plus).",
+    "writeFile": "Écrit un fichier texte dans le projet nommé, en créant ses dossiers ; remplace le fichier s’il existe.",
+    "editFile": "Remplace un passage exact d’un fichier du projet nommé. Le passage doit y être une seule fois, sauf avec replaceAll.",
+    "glob": "Liste les fichiers du projet nommé dont le chemin correspond à un motif glob (par exemple src/**/*.ts), sans ceux que Git ignore.",
+    "grep": "Cherche un texte (ou une expression régulière avec regex) dans les fichiers du projet nommé ; rend chemin:ligne:colonne et la ligne.",
+    "gitBranch": "Change de branche dans le dépôt du projet nommé, ou en crée une depuis la position actuelle avec create.",
+    "gitReset": "Défait des commits qui n’ont pas encore été poussés, en gardant leurs changements : soft les garde indexés, mixed non indexés.",
+    "gitPush": "Pousse la branche courante du projet nommé vers son dépôt distant, au nom de l’humain qui t’a demandé ce travail.",
+    "project": "Nom du projet, tel que la liste de tes projets le donne",
+    "path": "Chemin dans le projet, relatif à /workspace",
+    "pattern": "Motif glob, relatif à /workspace",
+    "query": "Texte cherché",
+    "regex": "Le texte est une expression régulière",
+    "caseSensitive": "Respecte les majuscules",
+    "branch": "Nom de la branche",
+    "create": "Crée la branche depuis la position actuelle",
+    "target": "Commit où ramener la branche, ancêtre de HEAD (par exemple HEAD~1)",
+    "mode": "soft garde les changements indexés, mixed les laisse non indexés",
+    "noFile": "Aucun fichier ne correspond à ce motif.",
+    "noMatch": "Aucune correspondance.",
+    "moreResults": "(Liste coupée : affine le motif.)",
+    "switched": "Branche {{branch}} active.",
+    "reset": "Branche ramenée à {{target}} ({{count}} commit(s) défait(s), changements gardés).",
+    "pushed": "Branche poussée."
   }
 }
