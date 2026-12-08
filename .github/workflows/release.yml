@@ -1,0 +1,57 @@
+name: Release
+
+# On a version tag (v1.2.0), packs chagent-node for macOS and Linux and attaches
+# the archives to a GitHub release. The Docker images of the same tag are built
+# by docker.yml. Runners are free for a public repository.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      # The official Node build: it runs on its own, which the archive relies on.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild esbuild
+      - run: pnpm --filter @chagent/spawner bundle
+      - env:
+          LABEL: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: node scripts/package-node.ts "$LABEL" dist/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chagent-node-${{ matrix.os }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/release
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/release/* \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes

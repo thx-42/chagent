@@ -98,8 +98,13 @@ Prérequis : Docker avec Compose.
 
 ### Avec les images publiées (recommandé)
 
-Les images sont construites par GitHub à chaque mise à jour de `main` et publiées sur
-`ghcr.io` (`chagent` et `chagent-computer`, pour amd64 et arm64).
+Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
+(`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`chagent` et `chagent-computer`,
+pour amd64 et arm64).
+
+Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/chagent/releases),
+`chagent-node` pour macOS (Apple et Intel) et Linux (amd64 et arm64) : une archive avec son
+propre Node, à décompresser puis `./chagent-node pair <code> --server <url>`.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml

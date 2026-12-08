@@ -2461,3 +2461,21 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
 - **Décision** : `securityHeaders(frameSources)` ajoute à `frame-src` le seul motif
   `<protocole>//*.<domaine>[:port]` du relais d'aperçu (`preview.frameSource()`), et rien sans domaine
   d'aperçu configuré. Aucune autre origine n'est autorisée.
+
+## D-190 — GitHub construit les images et `chagent-node` à chaque version
+
+- **Déclencheur** : un tag `v*`. `docker.yml` publie alors les deux images sous `X.Y.Z` et `X.Y`
+  (en plus de `latest` et du hash, sur `main`) ; `release.yml` empaquette `chagent-node` sur quatre
+  machines (macOS Apple et Intel, Linux amd64 et arm64) et crée la release GitHub avec les archives
+  et leur somme SHA-256.
+- **Contenu d'une archive** (`scripts/package-node.ts`) : le bundle, le Node officiel de la machine
+  de construction, `@lydell/node-pty` installé pour cette plateforme et un lanceur `chagent-node`.
+  Rien à télécharger à côté. Le script refuse un Node qui dépend d'une bibliothèque partagée
+  (Homebrew, distribution) : il ne marcherait pas ailleurs.
+- **Pas une app native** : il n'y a pas encore d'application Mac (fenêtre, icône, mise à jour). Ce
+  workflow est celui où elle se branchera ; la construire maintenant serait construire en avance.
+  `install.sh` ne change pas (il télécharge toujours Node et le bundle depuis le serveur).
+- **Dépôt public** : les workflows de pull request restent en lecture seule et ne reçoivent aucun
+  secret ; seules les pushs sur `main` et les tags publient. Aucun secret trouvé dans l'historique
+  (seulement des faux jetons de test). Les paquets `ghcr.io` naissent privés : il faut les passer
+  en public une fois, dans les réglages du paquet sur GitHub.

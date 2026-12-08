@@ -1,11 +1,13 @@
 name: Docker images
 
 # Builds and publishes both images to GitHub Container Registry on every push
-# to main: ghcr.io/<owner>/chagent (server and spawner) and
+# to main and on every version tag (v1.2.0 also gets the tags 1.2.0 and 1.2):
+# ghcr.io/<owner>/chagent (server and spawner) and
 # ghcr.io/<owner>/chagent-computer (the agents' desktop).
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +44,8 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
             type=sha,format=short
       - uses: docker/build-push-action@v6
         with:
