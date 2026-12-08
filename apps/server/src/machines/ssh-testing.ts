@@ -5,10 +5,10 @@ import {
   Server,
   type Session,
   type TcpipBindInfo,
-  utils,
 } from "ssh2";
 import { nodeTunnelPort } from "./machine-tunnels.ts";
 import { nodeRelease } from "./ssh-install.ts";
+import { newEd25519Pair, type SshKeyPair } from "./ssh-keys.ts";
 import { fingerprintOf } from "./ssh-probe.ts";
 
 /** A real SSH server in memory, accepting one client key and answering our commands. */
@@ -31,7 +31,7 @@ export type TestSshServer = {
   close(): Promise<void>;
 };
 
-type KeyPair = ReturnType<typeof utils.generateKeyPairSync>;
+type KeyPair = SshKeyPair;
 
 export type TestSshOptions = {
   architecture?: string;
@@ -253,8 +253,8 @@ function closeServer(
 export async function startTestSshServer(
   options: TestSshOptions = {},
 ): Promise<TestSshServer> {
-  const hostKey = options.hostKey ?? utils.generateKeyPairSync("ed25519");
-  const clientKey = options.clientKey ?? utils.generateKeyPairSync("ed25519");
+  const hostKey = options.hostKey ?? newEd25519Pair();
+  const clientKey = options.clientKey ?? newEd25519Pair();
   const accepted = keyBlob(clientKey.public);
   const state: TestState = {
     commands: [],

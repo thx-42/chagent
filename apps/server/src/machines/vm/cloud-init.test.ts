@@ -1,11 +1,11 @@
-import { utils } from "ssh2";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { newEd25519Pair } from "../ssh-keys.ts";
 import { cloudInit } from "./cloud-init.ts";
 
 test("the cloud-init document sets the user, our host key, Docker and linger", () => {
-  const client = utils.generateKeyPairSync("ed25519");
-  const hostKey = utils.generateKeyPairSync("ed25519");
+  const client = newEd25519Pair();
+  const hostKey = newEd25519Pair();
 
   const text = cloudInit({ sshPublicKey: client.public, hostKey });
 

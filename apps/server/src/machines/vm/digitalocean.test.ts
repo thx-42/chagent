@@ -1,5 +1,5 @@
-import { utils } from "ssh2";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { newEd25519Pair } from "../ssh-keys.ts";
 import { digitaloceanProvider } from "./digitalocean.ts";
 import {
   type FakeDigitalocean,
@@ -21,7 +21,7 @@ const input = {
   name: "chagent-build-a1b2c3",
   size: "s-2vcpu-4gb",
   region: "fra1",
-  sshPublicKey: utils.generateKeyPairSync("ed25519").public,
+  sshPublicKey: newEd25519Pair().public,
   hostKey: "ssh-ed25519 BBBB",
   userData: "#cloud-config\n",
 };

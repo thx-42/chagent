@@ -12,6 +12,7 @@ import {
   type MachineInstallDeps,
 } from "../install-on-machine.ts";
 import { sshPrivateKey } from "../ssh-key.ts";
+import { newEd25519Pair } from "../ssh-keys.ts";
 import { fingerprintOf } from "../ssh-probe.ts";
 import { findVmAccount, providerOf, type VmAccountRow } from "./accounts.ts";
 import { cloudInit, vmUsername } from "./cloud-init.ts";
@@ -44,7 +45,7 @@ function publicLineOf(privateKey: string): string {
 
 /** A host key generated here: its fingerprint is known before the server exists (D-149). */
 function newHostKey(): HostKey {
-  const pair = utils.generateKeyPairSync("ed25519");
+  const pair = newEd25519Pair();
   const blob = Buffer.from(pair.public.split(/\s+/)[1] ?? "", "base64");
   return { ...pair, fingerprint: fingerprintOf(blob) };
 }

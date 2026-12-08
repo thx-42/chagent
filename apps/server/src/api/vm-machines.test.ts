@@ -8,13 +8,13 @@ import {
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
-import { utils } from "ssh2";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { parse } from "yaml";
 import { machine, workspace } from "../db/schema.ts";
 import { instanceAdminId } from "../machines/admin.ts";
 import type { MachineInstallDeps } from "../machines/install-on-machine.ts";
 import { createMachineLinks } from "../machines/machine-links.ts";
+import { newEd25519Pair } from "../machines/ssh-keys.ts";
 import {
   startTestSshServer,
   type TestSshServer,
@@ -25,7 +25,7 @@ import { personWithItem } from "../safe/testing-items.ts";
 import { createSignedInApp } from "./testing.ts";
 
 const apiKey = "secret-api-token-0123456789";
-const clientKey = utils.generateKeyPairSync("ed25519");
+const clientKey = newEd25519Pair();
 
 type Deps = MachineInstallDeps & { vm: NonNullable<MachineInstallDeps["vm"]> };
 type Fake = { created: Record<string, unknown>[]; close(): Promise<void> };
@@ -74,7 +74,7 @@ let sshKeyRef: string;
 async function bootFromCloudInit(body: Record<string, unknown>, other = false) {
   const document = parse(String(body.user_data));
   const hostKey = other
-    ? utils.generateKeyPairSync("ed25519")
+    ? newEd25519Pair()
     : {
         private: document.ssh_keys.ed25519_private,
         public: document.ssh_keys.ed25519_public,

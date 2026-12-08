@@ -3,7 +3,6 @@ import type { AddressInfo } from "node:net";
 import { createServer, type Socket, type Server as TcpServer } from "node:net";
 import type { Duplex } from "node:stream";
 import pino from "pino";
-import { utils } from "ssh2";
 import { afterEach, expect, test } from "vitest";
 import { machine, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
@@ -15,6 +14,7 @@ import {
   type MachineTunnels,
   nodeTunnelPort,
 } from "./machine-tunnels.ts";
+import { newEd25519Pair, type SshKeyPair } from "./ssh-keys.ts";
 import { startTestSshServer, type TestSshServer } from "./ssh-testing.ts";
 
 const logger = pino({ level: "silent" });
@@ -71,8 +71,8 @@ type FixtureOptions = {
   ssh?: TestSshServer;
   fingerprint?: string;
   port?: number;
-  hostKey?: ReturnType<typeof utils.generateKeyPairSync>;
-  clientKey?: ReturnType<typeof utils.generateKeyPairSync>;
+  hostKey?: SshKeyPair;
+  clientKey?: SshKeyPair;
 };
 
 /** A machine row, its vault key and the tunnels under test. */
@@ -184,8 +184,8 @@ test("ensure opens the reverse forward and bridges it to the HTTP port", async (
 });
 
 test("reopens the tunnel by itself after the SSH server comes back", async () => {
-  const hostKey = utils.generateKeyPairSync("ed25519");
-  const clientKey = utils.generateKeyPairSync("ed25519");
+  const hostKey = newEd25519Pair();
+  const clientKey = newEd25519Pair();
   const first = await startTestSshServer({ hostKey, clientKey });
   const { tunnels } = await startFixture(await echoPort(), {
     ssh: first,

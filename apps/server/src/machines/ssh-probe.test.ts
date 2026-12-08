@@ -1,5 +1,5 @@
-import { utils } from "ssh2";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { newEd25519Pair } from "./ssh-keys.ts";
 import { fingerprintOf, probeSsh, type SshTarget } from "./ssh-probe.ts";
 import { startTestSshServer, type TestSshServer } from "./ssh-testing.ts";
 
@@ -35,7 +35,7 @@ test("probes the host key, the system and Docker", async () => {
 });
 
 test("a client key the server refuses is unreachable", async () => {
-  const otherKey = utils.generateKeyPairSync("ed25519");
+  const otherKey = newEd25519Pair();
 
   await expect(
     probeSsh(target({ privateKey: otherKey.private })),
