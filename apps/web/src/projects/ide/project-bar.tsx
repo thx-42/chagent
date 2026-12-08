@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
+import { errorText } from "../../settings/errors.ts";
 import { Button } from "../../ui/button.tsx";
 import { dotClass } from "../project-card.tsx";
 import { useStartProject, useStopProject } from "../queries.ts";
@@ -24,16 +25,28 @@ function PowerButton({
     project.state === "starting" || project.state === "stopping";
   if (project.state === "archived") return null;
   const mutation = running ? stop : start;
+  const failure = mutation.isError ? errorText(mutation.error) : null;
   return (
-    <Button
-      size="sm"
-      className="gap-1.5 pr-3 pl-2.5"
-      disabled={transient || mutation.isPending}
-      onClick={() => mutation.mutate(project.id)}
-    >
-      <Icon d={running ? paths.stop : paths.play} />
-      {running ? t("power.stop") : t("power.start")}
-    </Button>
+    <span className="flex min-w-0 items-center gap-2">
+      {failure === null ? null : (
+        <span
+          role="alert"
+          title={failure}
+          className="max-w-[360px] truncate text-xs text-danger"
+        >
+          {failure}
+        </span>
+      )}
+      <Button
+        size="sm"
+        className="gap-1.5 pr-3 pl-2.5"
+        disabled={transient || mutation.isPending}
+        onClick={() => mutation.mutate(project.id)}
+      >
+        <Icon d={running ? paths.stop : paths.play} />
+        {running ? t("power.stop") : t("power.start")}
+      </Button>
+    </span>
   );
 }
 

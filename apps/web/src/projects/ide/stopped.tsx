@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { errorText } from "../../settings/errors.ts";
 import { Button } from "../../ui/button.tsx";
 import { useStartProject } from "../queries.ts";
 
@@ -18,6 +19,11 @@ export function Stopped({ workspaceId, projectId }: Ids) {
       >
         {t("power.start")}
       </Button>
+      {start.isError ? (
+        <p role="alert" className="max-w-md text-center text-sm text-danger">
+          {errorText(start.error)}
+        </p>
+      ) : null}
     </div>
   );
 }
