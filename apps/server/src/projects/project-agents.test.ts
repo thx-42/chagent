@@ -1,3 +1,4 @@
+import { type Project, spawnerRequestSchema } from "@chagent/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { createTestDatabase } from "../db/testing.ts";
@@ -60,4 +61,32 @@ test("the changed lines are those between what both versions share", () => {
     startLine: 2,
     endLine: 2,
   });
+});
+
+test("a write sends the spawner only what its request allows", async () => {
+  const sent: unknown[] = [];
+  const link = {
+    connected: () => true,
+    request: (request: object) => {
+      sent.push(spawnerRequestSchema.parse({ ...request, id: "r1" }));
+      return Promise.resolve({ bytes: 2 });
+    },
+  } as unknown as SpawnerLink;
+  const agents = createProjectAgents({
+    db: database.db,
+    links: { of: () => link },
+  });
+  const target = { id: "kumo", machineId: "local" } as Project;
+  // The tool's input also names the project: it must not reach the spawner.
+  const input = { path: "package.json", content: "{}", project: "test" };
+  await agents.computerOf(target, "moka").writeFile("", input);
+  expect(sent).toEqual([
+    {
+      id: "r1",
+      type: "project.file.write",
+      projectId: "kumo",
+      path: "package.json",
+      content: "{}",
+    },
+  ]);
 });

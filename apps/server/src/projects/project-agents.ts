@@ -49,7 +49,8 @@ function projectComputer(
       const read = await link.request({
         type: "project.file.read",
         projectId,
-        ...input,
+        path: input.path,
+        maxBytes: input.maxBytes,
       });
       seen.set(input.path, read.content);
       return read;
@@ -58,7 +59,10 @@ function projectComputer(
       const written = await link.request({
         type: "project.file.write",
         projectId,
-        ...input,
+        // Only these fields: the tool's input also names the project, and
+        // the spawner refuses an unknown key without answering.
+        path: input.path,
+        content: input.content,
       });
       onWrite(input.path, seen.get(input.path), input.content);
       seen.set(input.path, input.content);
