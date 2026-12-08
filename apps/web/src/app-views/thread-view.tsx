@@ -160,8 +160,8 @@ function BackLink({ workspaceId, dm }: { workspaceId: string; dm: boolean }) {
 }
 
 /**
- * A thread outside the sidebar: a project's conversation opens the IDE, whose
- * right column shows it (D-160); any other is not found.
+ * A thread outside the sidebar: a project's conversation opens in the code
+ * space (D-160, D-185); any other is not found.
  */
 function ThreadElsewhere({
   workspaceId,
@@ -176,8 +176,9 @@ function ThreadElsewhere({
   if (projectId) {
     return (
       <Navigate
-        to="/w/$workspaceId/projects/$projectId"
-        params={{ workspaceId, projectId }}
+        to="/w/$workspaceId/code"
+        params={{ workspaceId }}
+        search={{ project: projectId }}
         replace
       />
     );

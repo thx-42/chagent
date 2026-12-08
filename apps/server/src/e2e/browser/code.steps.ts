@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   machinesSchema,
@@ -13,10 +13,10 @@ import { button, openWorkspace, sees, shot } from "./actions.ts";
 import { startTestSpawner, type TestSpawner } from "./test-spawner.ts";
 import type { World } from "./world.ts";
 
-/** The workspace and project of the IDE's address. */
+/** The workspace and project of the code space's address. */
 function idsOf(page: Page): { workspaceId: string; projectId: string } {
-  const [, workspaceId = "", projectId = ""] =
-    /\/w\/([^/]+)\/projects\/([^/?]+)/.exec(page.url()) ?? [];
+  const [, workspaceId = ""] = /\/w\/([^/]+)\/code/.exec(page.url()) ?? [];
+  const projectId = new URL(page.url()).searchParams.get("project") ?? "";
   return { workspaceId, projectId };
 }
 
@@ -52,7 +52,9 @@ async function createsTheProject(world: World): Promise<void> {
   await page.goto(world.server.origin);
   // Maison, where Pixel lives: the last steps left the page in another workspace.
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Projets", exact: true }).click();
+  // The projects page is reached from the code space (D-185).
+  await page.getByRole("link", { name: "Code", exact: true }).click();
+  await page.getByRole("link", { name: "Gérer les projets" }).click();
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
@@ -63,63 +65,33 @@ async function createsTheProject(world: World): Promise<void> {
   await shot(page, "80-code-projects");
 }
 
-/** What a human would have typed in the terminal, which needs a container. */
+/** What a human would have typed in the terminal, which needs a container: files, then a first commit. */
 async function seedsTheFolder(dir: string): Promise<void> {
   await mkdir(join(dir, "src"));
   await writeFile(join(dir, "README.md"), "# kumo-web\n\nLe site de Kumo.\n");
   await writeFile(join(dir, "src/app.ts"), "export const greeting = 1;\n");
-  expect((await sh(dir, initRepository)).exitCode).toBe(0);
-}
-
-/** The tree, a file opened, changed and saved on its own. */
-async function editsAFile(world: World, dir: string): Promise<void> {
-  const { page } = world;
-  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
-  await button(page, "README.md").waitFor();
-  await button(page, "src").click();
-  await button(page, "app.ts").click();
-  const lines = page.locator(".monaco-editor .view-lines");
-  await lines.getByText("greeting").waitFor();
-  await lines.click();
-  await page.keyboard.press("ControlOrMeta+End");
-  await page.keyboard.type("export const size = 42;");
-  await waitFor(async () => {
-    const saved = await readFile(join(dir, "src/app.ts"), "utf8");
-    if (!saved.includes("size = 42")) throw new Error(saved);
-  }, "the change is saved without a click");
-  await shot(page, "81-code-editor");
-}
-
-/** ripgrep finds the line just written. */
-async function searches(page: Page): Promise<void> {
-  const activity = page.getByRole("navigation", { name: "Activité" });
-  await button(activity, "Rechercher").click();
-  await page.getByRole("textbox", { name: "Rechercher" }).fill("size = 42");
-  await sees(page, "1 résultat");
-  await shot(page, "82-code-search");
-}
-
-/** Every change staged, committed with a message, then seen in the history. */
-async function commits(page: Page): Promise<void> {
-  const activity = page.getByRole("navigation", { name: "Activité" });
-  await button(activity, "Git").click();
-  // The box follows the index, once the server staged: a click, not a check.
-  await page.getByRole("checkbox", { name: "Tout indexer" }).click();
-  await page.getByRole("button", { name: /^Valider \d+ fichiers?$/ }).waitFor();
-  await page
-    .getByRole("textbox", { name: "Message du commit" })
-    .fill("Premier jet du site");
-  await page.getByRole("button", { name: /^Valider \d+ fichiers?$/ }).click();
-  await sees(page, "Aucune modification.");
-  await sees(page, "Premier jet du site");
-  await shot(page, "83-code-git");
+  // The server runs its own `git init` as the project starts: the two may meet
+  // on Git's lock, so the repository is made again until one of them holds.
+  const made = await sh(
+    dir,
+    `for try in 1 2 3 4 5 6 7 8; do (${initRepository}) && break; sleep 0.5; done`,
+  );
+  expect(made.stderr).toBe("");
+  expect(made.exitCode).toBe(0);
+  // A session in a branch of its own starts from a commit (D-172).
+  const committed = await sh(
+    dir,
+    "git add -A && git -c user.name=teo -c user.email=teo@example.test commit -qm 'Premier jet du site'",
+  );
+  expect(committed.stderr).toBe("");
+  expect(committed.exitCode).toBe(0);
 }
 
 /** The run command changed, and Pixel (on the fake provider) given the Modification right. */
 async function setsTheProject(world: World): Promise<void> {
   const { page } = world;
-  const activity = page.getByRole("navigation", { name: "Activité" });
-  await button(activity, "Réglages du projet").click();
+  await button(page, "Actions du projet").click();
+  await page.getByRole("menuitem", { name: "Réglages", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Réglages du projet" });
   await dialog
     .getByRole("textbox", { name: "Commande de lancement" })
@@ -134,14 +106,23 @@ async function setsTheProject(world: World): Promise<void> {
   await shot(page, "84-code-settings");
   await button(dialog, "Enregistrer").click();
   await dialog.waitFor({ state: "detached" });
-  const { workspaceId, projectId } = idsOf(page);
+  const [, workspaceId = ""] = /\/w\/([^/]+)\//.exec(page.url()) ?? [];
   const response = await page.request.get(
     `${world.server.origin}/api/workspaces/${workspaceId}/projects`,
   );
   const { projects } = projectsSchema.parse(await response.json());
-  expect(projects.find((entry) => entry.id === projectId)?.runCommand).toBe(
+  expect(projects.find((entry) => entry.name === "kumo-web")?.runCommand).toBe(
     "npm run dev -- --port 4000",
   );
+}
+
+/** « Ouvrir » leads to the code space, on the project's own conversation. */
+async function opensTheCodeSpace(world: World): Promise<void> {
+  const { page } = world;
+  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
+  await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
+  await sees(page, "Conversation du projet");
+  await shot(page, "81-code-space");
 }
 
 /** Pixel, now in the project, answers in its conversation, told the branch and the README. */
@@ -163,7 +144,34 @@ async function talksInTheProject(world: World): Promise<void> {
   await shot(page, "85-code-conversation");
 }
 
-/** The conversation's own address (a notification, a copied link) opens the IDE. */
+/** A session in its own branch: Pixel answers in it without being mentioned. */
+async function startsASession(world: World): Promise<void> {
+  const { page, fake } = world;
+  await button(page, "Nouvelle session dans kumo-web").click();
+  const dialog = page.getByRole("dialog", {
+    name: "Nouvelle session · kumo-web",
+  });
+  await dialog.getByRole("textbox", { name: "Titre" }).fill("Choix du créneau");
+  await button(dialog, "Démarrer").click();
+  await dialog.waitFor({ state: "detached" });
+  await page.waitForURL(/session=/);
+  await page
+    .getByRole("button", { name: /Choix du créneau/ })
+    .first()
+    .waitFor();
+  const composer = page.getByRole("textbox", { name: /^Écrire à / });
+  fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
+  await composer.fill("Commence par la page de réservation.");
+  await composer.press("Enter");
+  await sees(page, "Session ouverte, je m'y mets.");
+  const sent =
+    fake.calls.findLast((call) => call.body?.includes("Commence par"))?.body ??
+    "";
+  expect(sent).toContain(".chagent/sessions/");
+  await shot(page, "86-code-session");
+}
+
+/** The conversation's own address (a notification, a copied link) opens the code space. */
 async function opensTheThreadByItsAddress(world: World): Promise<void> {
   const { page } = world;
   const { origin } = world.server;
@@ -174,7 +182,9 @@ async function opensTheThreadByItsAddress(world: World): Promise<void> {
   );
   const { threadId } = projectThreadSchema.parse(await opened.json());
   await page.goto(`${origin}/w/${workspaceId}/t/${threadId}`);
-  await page.waitForURL(`**/w/${workspaceId}/projects/${projectId}`);
+  await page.waitForURL(
+    new RegExp(`/w/${workspaceId}/code\\?project=${projectId}`),
+  );
   await sees(page, "Le premier jet est validé.");
 }
 
@@ -186,17 +196,16 @@ export function codeSteps(world: () => World): void {
   });
   test("slice 14a. kumo-web created empty and turned on", () =>
     createsTheProject(world()));
-  test("slice 14b. tree, file edited and saved, search", async () => {
-    await seedsTheFolder(spawner.dir);
-    await editsAFile(world(), spawner.dir);
-    await searches(world().page);
-  });
-  test("slice 14c. staged, committed, in the history", () =>
-    commits(world().page));
+  test("slice 14b. the folder is a repository with a first commit", () =>
+    seedsTheFolder(spawner.dir));
   test("slice 14. run command and an agent's right", () =>
     setsTheProject(world()));
-  test("slice 14. the project's conversation, and its address", async () => {
+  test("slice 17. the code space opens on the project's conversation", async () => {
+    await opensTheCodeSpace(world());
     await talksInTheProject(world());
+  });
+  test("slice 17. a session in its own branch, and the conversation's address", async () => {
+    await startsASession(world());
     await opensTheThreadByItsAddress(world());
   });
 }

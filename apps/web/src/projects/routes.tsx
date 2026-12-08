@@ -1,9 +1,10 @@
-import { type AnyRoute, createRoute, useParams } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import {
+  type AnyRoute,
+  createRoute,
+  Navigate,
+  useParams,
+} from "@tanstack/react-router";
 import { ProjectsPage } from "./projects-page.tsx";
-
-// Monaco is heavy: the IDE loads only when a project is opened.
-const IdePage = lazy(() => import("./ide/ide-page.tsx"));
 
 function ProjectsRoute() {
   const { workspaceId } = useParams({ strict: false });
@@ -11,13 +12,20 @@ function ProjectsRoute() {
   return <ProjectsPage workspaceId={workspaceId} />;
 }
 
+/**
+ * The old address of a project's IDE: the code space replaces it (D-185),
+ * so links made before still lead somewhere.
+ */
 function IdeRoute() {
   const { workspaceId, projectId } = useParams({ strict: false });
   if (workspaceId === undefined || projectId === undefined) return null;
   return (
-    <Suspense fallback={null}>
-      <IdePage workspaceId={workspaceId} projectId={projectId} />
-    </Suspense>
+    <Navigate
+      to="/w/$workspaceId/code"
+      params={{ workspaceId }}
+      search={{ project: projectId }}
+      replace
+    />
   );
 }
 

@@ -18,6 +18,7 @@ import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
 import { NewSessionDialog } from "./new-session-dialog.tsx";
 import { PhoneCode } from "./phone-code.tsx";
+import { ProjectChat } from "./project-chat.tsx";
 import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
 import { SessionView } from "./session-view.tsx";
@@ -71,20 +72,23 @@ type Refs = {
   side: ReturnType<typeof usePanelRef>;
 };
 
+/** What the code space shows: a session of a project, or the project itself. */
+export type Target = { project: Project; session: ProjectSession | undefined };
+
 /** The three resizable columns; the layout is kept between visits. */
 function Panels({
   workspaceId,
-  session,
-  running,
+  target,
   refs,
   onOpen,
+  onProject,
   onNew,
 }: {
   workspaceId: string;
-  session: ProjectSession | undefined;
-  running: boolean;
+  target: Target | undefined;
   refs: Refs;
   onOpen: (session: ProjectSession) => void;
+  onProject: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -112,19 +116,25 @@ function Panels({
         >
           <SessionInbox
             workspaceId={workspaceId}
-            activeId={session?.id}
+            activeId={target?.session?.id}
+            activeProjectId={
+              target?.session === undefined ? target?.project.id : undefined
+            }
             onOpen={onOpen}
+            onProject={onProject}
             onNew={onNew}
           />
         </Panel>
         <Separator className={cn(handle)} />
         <Panel id="session" minSize="25">
-          {session === undefined ? (
+          {target === undefined ? (
             <p className="t3 p-6 text-sm">{t("code.pick")}</p>
+          ) : target.session === undefined ? (
+            <ProjectChat workspaceId={workspaceId} project={target.project} />
           ) : (
             <SessionView
               workspaceId={workspaceId}
-              session={session}
+              session={target.session}
               onNext={onOpen}
             />
           )}
@@ -139,11 +149,13 @@ function Panels({
           collapsible
           collapsedSize="0"
         >
-          {session === undefined ? null : (
+          {target === undefined ? null : (
             <SessionPanels
+              key={target.session?.id ?? target.project.id}
               workspaceId={workspaceId}
-              session={session}
-              running={running}
+              projectId={target.project.id}
+              session={target.session}
+              running={target.project.state === "running"}
               onElement={(text, label) => inbox.attach({ label, text })}
             />
           )}
@@ -168,22 +180,26 @@ export function CodeSpace({
   projectId: string | undefined;
   sessionId: string | undefined;
 }) {
-  const { t } = useTranslation("projects");
   const navigate = useNavigate();
   const projects = useProjects(workspaceId).data?.projects ?? [];
   const session = useSession(workspaceId, projectId, sessionId);
-  const project = projects.find((entry) => entry.id === session?.projectId);
+  const project = projects.find((entry) => entry.id === projectId);
+  const target: Target | undefined =
+    project === undefined ? undefined : { project, session };
   const [creating, setCreating] = useState<Project | null>(null);
   const inboxPanel = usePanelRef();
   const sidePanel = usePanelRef();
   const wide = useWide();
   useFoldShortcuts(inboxPanel, sidePanel);
-  const open = (next: ProjectSession) =>
+  const go = (search: { project: string; session?: string }) =>
     void navigate({
       to: "/w/$workspaceId/code",
       params: { workspaceId },
-      search: { project: next.projectId, session: next.id },
+      search,
     });
+  const open = (next: ProjectSession) =>
+    go({ project: next.projectId, session: next.id });
+  const openProject = (next: Project) => go({ project: next.id });
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
       <CodeBar
@@ -195,18 +211,18 @@ export function CodeSpace({
       {wide ? (
         <Panels
           workspaceId={workspaceId}
-          session={session}
-          running={project?.state === "running"}
+          target={target}
           refs={{ inbox: inboxPanel, side: sidePanel }}
           onOpen={open}
+          onProject={openProject}
           onNew={setCreating}
         />
       ) : (
         <PhoneCode
           workspaceId={workspaceId}
-          session={session}
-          running={project?.state === "running"}
+          target={target}
           onOpen={open}
+          onProject={openProject}
           onNew={setCreating}
         />
       )}

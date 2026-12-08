@@ -398,6 +398,7 @@
       "sessions": "Sessions",
       "chat": "Conversation",
       "review": "Revue"
-    }
+    },
+    "projectChat": "Conversation du projet"
   }
 }

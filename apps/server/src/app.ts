@@ -46,7 +46,8 @@ export function createApp({
   const app = new Hono();
   app.onError(errorHandler(logger));
   app.use(detectLocale);
-  app.use(securityHeaders);
+  const frameSource = api?.preview?.frameSource();
+  app.use(securityHeaders(frameSource === undefined ? [] : [frameSource]));
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),
   );

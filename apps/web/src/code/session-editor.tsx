@@ -1,4 +1,3 @@
-import type { ProjectSession } from "@chagent/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useProjectEditor } from "../projects/ide/preview-queries.ts";
@@ -17,16 +16,18 @@ export function editorAddress(entry: string, folder: string): string {
 /** The real VS Code, in a frame: started once the panel is first shown. */
 export function SessionEditor({
   workspaceId,
-  session,
+  projectId,
+  folder,
 }: {
   workspaceId: string;
-  session: ProjectSession;
+  projectId: string;
+  /** The session's folder, or `/workspace` for the project itself. */
+  folder: string;
 }) {
   const { t } = useTranslation("projects");
-  const editor = useProjectEditor(workspaceId, session.projectId);
+  const editor = useProjectEditor(workspaceId, projectId);
   const [src, setSrc] = useState<string | undefined>(undefined);
   const { mutate } = editor;
-  const folder = session.path;
   // One entry address per session and folder: it lives a minute and works
   // once, so a refresh of the session's data must not ask for another.
   useEffect(() => {

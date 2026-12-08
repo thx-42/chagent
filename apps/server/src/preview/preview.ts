@@ -71,6 +71,15 @@ export function createPreview(
       url.searchParams.set("t", enterToken);
       return { url: url.href, origin };
     },
+    /**
+     * What a page of chagent's must allow to frame any preview, as a CSP
+     * source: `http://*.localhost:8787`. Undefined without a domain.
+     */
+    frameSource(): string | undefined {
+      if (domain === undefined) return undefined;
+      const { protocol, port } = publicOrigin;
+      return `${protocol}//*.${domain}${port === "" ? "" : `:${port}`}`;
+    },
     attach(server: EventEmitter): void {
       if (domain === undefined) return;
       routeByHost(

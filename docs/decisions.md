@@ -2436,3 +2436,28 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
 - Les autres panneaux parlent au composeur par `ComposerInbox.attach` ; `send` (texte brut) reste pour
   ce qui doit s'écrire dans le message. Dans l'espace Code, la boîte entoure les trois colonnes : la
   conversation, l'aperçu et le diff partagent la même.
+
+## D-188 · L'ancien IDE est retiré, VS Code le remplace (2026-12-08, tranche 17)
+
+- `/w/:ws/projects/:id` ne montre plus l'IDE Monaco : il redirige vers l'espace Code
+  (`/w/:ws/code?project=`), de sorte que les liens existants (carte de projet, mention `#projet`, fil
+  d'un projet, notification) mènent toujours quelque part. Supprimés : tout `projects/ide/` sauf ce que
+  l'espace Code réutilise (aperçu et pointage, terminal, présence, requêtes de ports), les tests de ce
+  qui est parti (arbre de fichiers, recherche, Git en panneau, activité de l'agent), et les dépendances
+  `monaco-editor` et `@monaco-editor/react`.
+- **La conversation d'un projet** (D-160) n'avait pas d'autre écran que la colonne de l'IDE : elle
+  devient la ligne « Conversation du projet » de chaque projet dans la colonne des sessions, avec
+  l'aperçu, VS Code (sur la racine du dépôt) et le terminal, sans onglet Diff (rien à relire hors
+  session). Un lien vers son fil l'ouvre directement.
+- Ce que fait VS Code à la place : explorateur, recherche, Git (indexer, valider, historique,
+  branches), diff, problèmes, Ctrl+clic. Perdus pour de bon : les lignes marquées « écrit par l'agent »
+  dans l'éditeur (une petite extension plus tard, D-171) et les vues Problèmes et Ports de chagent.
+
+## D-189 — Les pages de chagent peuvent cadrer l'aperçu et VS Code
+
+- **Défaut trouvé par le parcours navigateur** : depuis D-170, l'aperçu et VS Code s'affichent dans
+  des cadres d'une origine à part (`p-<label>.<domaine>`), mais la politique de sécurité des pages
+  de chagent (`default-src 'self'`, sans `frame-src`) les bloquait. Le panneau restait vide.
+- **Décision** : `securityHeaders(frameSources)` ajoute à `frame-src` le seul motif
+  `<protocole>//*.<domaine>[:port]` du relais d'aperçu (`preview.frameSource()`), et rien sans domaine
+  d'aperçu configuré. Aucune autre origine n'est autorisée.

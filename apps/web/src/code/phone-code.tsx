@@ -6,6 +6,8 @@ import {
   createComposerInbox,
 } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
+import type { Target } from "./code-space.tsx";
+import { ProjectChat } from "./project-chat.tsx";
 import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
 import { SessionView } from "./session-view.tsx";
@@ -19,17 +21,18 @@ const panes: readonly Pane[] = ["sessions", "chat", "review"];
  */
 export function PhoneCode({
   workspaceId,
-  session,
-  running,
+  target,
   onOpen,
+  onProject,
   onNew,
 }: {
   workspaceId: string;
-  session: ProjectSession | undefined;
-  running: boolean;
+  target: Target | undefined;
   onOpen: (session: ProjectSession) => void;
+  onProject: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
+  const session = target?.session;
   const { t } = useTranslation("projects");
   const [shown, setShown] = useState<Pane>(
     session === undefined ? "sessions" : "chat",
@@ -56,28 +59,41 @@ export function PhoneCode({
             <SessionInbox
               workspaceId={workspaceId}
               activeId={session?.id}
+              activeProjectId={
+                session === undefined ? target?.project.id : undefined
+              }
               onOpen={(next) => {
                 onOpen(next);
                 setShown("chat");
               }}
-              onNew={onNew}
-            />
-          ) : session === undefined ? (
-            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
-          ) : shown === "chat" ? (
-            <SessionView
-              workspaceId={workspaceId}
-              session={session}
-              onNext={(next) => {
-                onOpen(next);
+              onProject={(next) => {
+                onProject(next);
                 setShown("chat");
               }}
+              onNew={onNew}
             />
+          ) : target === undefined ? (
+            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
+          ) : shown === "chat" ? (
+            session === undefined ? (
+              <ProjectChat workspaceId={workspaceId} project={target.project} />
+            ) : (
+              <SessionView
+                workspaceId={workspaceId}
+                session={session}
+                onNext={(next) => {
+                  onOpen(next);
+                  setShown("chat");
+                }}
+              />
+            )
           ) : (
             <SessionPanels
+              key={session?.id ?? target.project.id}
               workspaceId={workspaceId}
+              projectId={target.project.id}
               session={session}
-              running={running}
+              running={target.project.state === "running"}
               phone
               onElement={(text, label) => inbox.attach({ label, text })}
             />

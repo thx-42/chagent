@@ -25,6 +25,19 @@ export function useNotes(workspaceId: string) {
   });
 }
 
+/**
+ * The notes the # menu offers. Its own query, kept briefly: an agent writes
+ * notes while a conversation is open, and the Library's own list (kept 30 s)
+ * must not be the one that goes stale for it.
+ */
+export function useNoteChoices(workspaceId: string) {
+  return useQuery({
+    queryKey: ["library", workspaceId, "note-choices"],
+    queryFn: () => api(`${base(workspaceId)}/notes`, notesSchema),
+    staleTime: 5_000,
+  });
+}
+
 /** One note, with its body, backlinks and resolved links. */
 export function useNote(workspaceId: string, path: string | undefined) {
   return useQuery({

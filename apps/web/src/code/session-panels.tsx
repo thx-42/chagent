@@ -14,16 +14,20 @@ const panels: readonly Panel[] = ["diff", "preview", "editor", "terminal"];
 function PanelTabs({
   shown,
   phone,
+  review,
   onShow,
 }: {
   shown: Panel;
   phone: boolean;
+  /** The review tab needs a session. */
+  review: boolean;
   onShow: (panel: Panel) => void;
 }) {
   const { t } = useTranslation("projects");
-  const offered = phone
-    ? panels.filter((p) => p === "diff" || p === "preview")
-    : panels;
+  const offered = panels.filter(
+    (p) =>
+      (review || p !== "diff") && (!phone || p === "diff" || p === "preview"),
+  );
   return (
     <div className="flex h-11 flex-none items-center gap-2 border-b border-line px-3">
       <div className="seg">
@@ -43,6 +47,17 @@ function PanelTabs({
   );
 }
 
+/** Which panel is shown, and which have been shown: those stay mounted. */
+function usePanelState(first: Panel) {
+  const [shown, setShown] = useState<Panel>(first);
+  const [seen, setSeen] = useState<Set<Panel>>(new Set([first]));
+  const show = (panel: Panel) => {
+    setShown(panel);
+    if (!seen.has(panel)) setSeen(new Set([...seen, panel]));
+  };
+  return { shown, seen, show };
+}
+
 /**
  * What sits beside a session: the project's page (pointable) and its
  * terminal. Each mounts on its first showing and then stays, so the page
@@ -50,41 +65,47 @@ function PanelTabs({
  */
 export function SessionPanels({
   workspaceId,
+  projectId,
   session,
   running,
   phone = false,
   onElement,
 }: {
   workspaceId: string;
-  session: ProjectSession;
+  projectId: string;
+  /** Absent on the project's own conversation: nothing to review there. */
+  session: ProjectSession | undefined;
   running: boolean;
   /** On a phone: the review and the page only, no editor or terminal. */
   phone?: boolean;
   onElement: (text: string, label: string) => void;
 }) {
   const { t } = useTranslation("projects");
-  const projectId = session.projectId;
-  const [shown, setShown] = useState<Panel>("diff");
-  const [seen, setSeen] = useState<Set<Panel>>(new Set(["diff"]));
-  const show = (panel: Panel) => {
-    setShown(panel);
-    if (!seen.has(panel)) setSeen(new Set([...seen, panel]));
-  };
+  const { shown, seen, show } = usePanelState(
+    session === undefined ? "preview" : "diff",
+  );
   return (
     <aside className="flex h-full min-h-0 flex-col bg-panel">
-      <PanelTabs shown={shown} phone={phone} onShow={show} />
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col",
-          shown !== "diff" && "hidden",
-        )}
-      >
-        <SessionDiff
-          workspaceId={workspaceId}
-          session={session}
-          active={shown === "diff"}
-        />
-      </div>
+      <PanelTabs
+        shown={shown}
+        phone={phone}
+        review={session !== undefined}
+        onShow={show}
+      />
+      {session === undefined ? null : (
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            shown !== "diff" && "hidden",
+          )}
+        >
+          <SessionDiff
+            workspaceId={workspaceId}
+            session={session}
+            active={shown === "diff"}
+          />
+        </div>
+      )}
       {shown === "diff" ? null : running ? (
         <div className="relative min-h-0 flex-1">
           {seen.has("preview") ? (
@@ -105,7 +126,11 @@ export function SessionPanels({
             <div
               className={cn("absolute inset-0", shown !== "editor" && "hidden")}
             >
-              <SessionEditor workspaceId={workspaceId} session={session} />
+              <SessionEditor
+                workspaceId={workspaceId}
+                projectId={projectId}
+                folder={session?.path ?? "/workspace"}
+              />
             </div>
           ) : null}
           {seen.has("terminal") ? (

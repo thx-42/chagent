@@ -54,13 +54,18 @@ function ProjectGroup({
   workspaceId,
   project,
   activeId,
+  active,
   onOpen,
+  onProject,
   onNew,
 }: {
   workspaceId: string;
   project: Project;
   activeId: string | undefined;
+  /** The project's own conversation is the open one. */
+  active: boolean;
   onOpen: (session: ProjectSession) => void;
+  onProject: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -88,6 +93,26 @@ function ProjectGroup({
           +
         </button>
       </div>
+      {open ? (
+        <button
+          type="button"
+          onClick={() => onProject(project)}
+          aria-current={active ? "true" : undefined}
+          className={cn(
+            "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-ink-2 hover:bg-hover",
+            active &&
+              "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="size-[7px] flex-none rounded-full bg-ink-3/30"
+          />
+          <span className="min-w-0 flex-1 truncate">
+            {t("code.projectChat")}
+          </span>
+        </button>
+      ) : null}
       {open
         ? sessions.map((session) => (
             <SessionRow
@@ -106,12 +131,17 @@ function ProjectGroup({
 export function SessionInbox({
   workspaceId,
   activeId,
+  activeProjectId,
   onOpen,
+  onProject,
   onNew,
 }: {
   workspaceId: string;
   activeId: string | undefined;
+  /** Set when a project's own conversation is the open one. */
+  activeProjectId: string | undefined;
   onOpen: (session: ProjectSession) => void;
+  onProject: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -133,7 +163,9 @@ export function SessionInbox({
           workspaceId={workspaceId}
           project={project}
           activeId={activeId}
+          active={project.id === activeProjectId}
           onOpen={onOpen}
+          onProject={onProject}
           onNew={onNew}
         />
       ))}

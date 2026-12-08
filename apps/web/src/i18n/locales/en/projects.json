@@ -396,6 +396,7 @@
       "sessions": "Sessions",
       "chat": "Chat",
       "review": "Review"
-    }
+    },
+    "projectChat": "Project conversation"
   }
 }

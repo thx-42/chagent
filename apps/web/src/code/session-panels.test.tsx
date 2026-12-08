@@ -29,7 +29,7 @@ const session: ProjectSession = {
   createdAt: "2026-12-08T10:00:00.000Z",
 };
 
-function tabs(phone: boolean): string[] {
+function tabs(phone: boolean, withSession = true): string[] {
   const root = document.createElement("div");
   document.body.append(root);
   act(() => {
@@ -37,7 +37,8 @@ function tabs(phone: boolean): string[] {
       <QueryClientProvider client={new QueryClient()}>
         <SessionPanels
           workspaceId="w1"
-          session={session}
+          projectId="p1"
+          session={withSession ? session : undefined}
           running={false}
           phone={phone}
           onElement={() => undefined}
@@ -54,4 +55,10 @@ test("a desktop offers the review, the page, VS Code and the terminal; a phone o
   expect(tabs(false)).toEqual(["Diff", "Aperçu", "VS Code", "Terminal"]);
   document.body.replaceChildren();
   expect(tabs(true)).toEqual(["Diff", "Aperçu"]);
+});
+
+test("the project's own conversation has nothing to review: no Diff tab", () => {
+  expect(tabs(false, false)).toEqual(["Aperçu", "VS Code", "Terminal"]);
+  document.body.replaceChildren();
+  expect(tabs(true, false)).toEqual(["Aperçu"]);
 });

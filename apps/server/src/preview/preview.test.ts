@@ -188,3 +188,7 @@ describe("project preview", () => {
     expect(seen.at(-1)?.origin).toBe(`http://localhost:${upstreamPort}`);
   });
 });
+
+it("the pages of chagent are told which origins they may frame: any preview, on the serving port", () => {
+  expect(preview.frameSource()).toBe(`http://*.localhost:${frontPort}`);
+});
