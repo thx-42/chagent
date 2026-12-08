@@ -50,6 +50,11 @@ export const projectToolNames = [
 /** A project's conversation (D-141), opened at its first reading. */
 export const projectThreadSchema = z.object({ threadId: z.string() });
 
+/** The project whose conversation a thread is, or null for any other thread. */
+export const threadProjectSchema = z.object({
+  projectId: z.string().nullable(),
+});
+
 export type ProjectThread = z.infer<typeof projectThreadSchema>;
 export type ProjectAgentRight = z.infer<typeof projectAgentRightSchema>;
 export type ProjectAgentRights = z.infer<typeof projectAgentRightsSchema>;

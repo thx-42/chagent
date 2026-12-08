@@ -3,7 +3,10 @@ import { join } from "node:path";
 import {
   createAgentResponseSchema,
   projectThreadSchema,
+  roomUnreadSchema,
   sidebarSchema,
+  threadProjectSchema,
+  threadStateSchema,
 } from "@chagent/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
@@ -159,4 +162,36 @@ test("#project in a room names the project, and only one of the workspace", asyn
   expect((await post([setup.project.id])).status).toBe(201);
   await setup.server.runs.idle();
   expect(script().prompts[0]).toContain("Projet mentionné « kumo-web »");
+});
+
+test("a project's conversation leads to its project and counts in the unread", async () => {
+  const { open, members, use } = await withProject();
+  use([{ text: "Vu." }]);
+  const threadId = await open();
+  const owner = await setup.server.browser.get(
+    `/api/threads/${threadId}/project`,
+  );
+  expect(threadProjectSchema.parse(await owner.json()).projectId).toBe(
+    setup.project.id,
+  );
+  const unread = async () =>
+    roomUnreadSchema.parse(
+      await (await setup.server.browser.get("/api/me/room-unread")).json(),
+    ).workspaces[setup.workspaceId];
+  const before = (await unread()) ?? 0;
+  await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@moka bonjour",
+    mentions: { members: [members.moka] },
+  });
+  await setup.server.runs.idle();
+  expect(await unread()).toBe(before + 1);
+  const state = threadStateSchema.parse(
+    await (
+      await setup.server.browser.get(`/api/threads/${threadId}/messages`)
+    ).json(),
+  );
+  await setup.server.browser.post(`/api/threads/${threadId}/read`, {
+    messageId: state.messages.at(-1)?.id,
+  });
+  expect(await unread()).toBe(before);
 });

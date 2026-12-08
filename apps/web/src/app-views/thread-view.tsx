@@ -4,7 +4,7 @@ import {
   type SidebarRoom,
   z,
 } from "@chagent/shared";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
@@ -15,7 +15,7 @@ import { useDms } from "../dms/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { MemberStack } from "./member-stack.tsx";
 import { presentIn } from "./present.ts";
-import { useSidebar } from "./queries.ts";
+import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
 
 type ScreenAgent = { id: string; name: string };
@@ -159,6 +159,50 @@ function BackLink({ workspaceId, dm }: { workspaceId: string; dm: boolean }) {
   );
 }
 
+/**
+ * A thread outside the sidebar: a project's conversation opens the IDE, whose
+ * right column shows it (D-160); any other is not found.
+ */
+function ThreadElsewhere({
+  workspaceId,
+  threadId,
+}: {
+  workspaceId: string;
+  threadId: string;
+}) {
+  const { t } = useTranslation("rooms");
+  const owner = useThreadProject(threadId);
+  const projectId = owner.data?.projectId;
+  if (projectId) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/projects/$projectId"
+        params={{ workspaceId, projectId }}
+        replace
+      />
+    );
+  }
+  if (owner.isPending) {
+    return (
+      <p className="px-4 py-8 text-center text-sm text-ink-2">
+        {t("thread.loading")}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <p className="text-sm text-ink-2">{t("thread.notFound")}</p>
+      <Link
+        to="/w/$workspaceId"
+        params={{ workspaceId }}
+        className="text-sm font-semibold text-accent"
+      >
+        {t("thread.backToRooms")}
+      </Link>
+    </div>
+  );
+}
+
 export function ThreadView({
   workspaceId,
   threadId,
@@ -193,18 +237,7 @@ export function ThreadView({
   const loaded = data !== undefined && dms.data !== undefined;
 
   if (loaded && room === undefined && dm === undefined) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-ink-2">{t("thread.notFound")}</p>
-        <Link
-          to="/w/$workspaceId"
-          params={{ workspaceId }}
-          className="text-sm font-semibold text-accent"
-        >
-          {t("thread.backToRooms")}
-        </Link>
-      </div>
-    );
+    return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
   }
 
   return (

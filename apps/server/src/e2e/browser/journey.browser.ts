@@ -3,6 +3,7 @@ import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
+import { codeSteps } from "./code.steps.ts";
 import * as design from "./design.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
@@ -175,5 +176,6 @@ describe("slice 1 in a real browser", () => {
   proactiveSteps(() => world);
   memorySteps(() => world);
   personalSteps(() => world);
+  codeSteps(() => world);
   test("no console error, no key in the logs", () => checksTheLogs(world));
 });

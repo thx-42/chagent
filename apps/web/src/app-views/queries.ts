@@ -1,4 +1,8 @@
-import { roomUnreadSchema, sidebarSchema } from "@chagent/shared";
+import {
+  roomUnreadSchema,
+  sidebarSchema,
+  threadProjectSchema,
+} from "@chagent/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
@@ -32,4 +36,17 @@ export function useRoomUnread(): Readonly<Record<string, number>> {
       refetchInterval: 5_000,
     }).data?.workspaces ?? {}
   );
+}
+
+/** The project whose conversation a thread is: asked only for a thread outside the sidebar. */
+export function useThreadProject(threadId: string) {
+  return useQuery({
+    queryKey: ["thread-project", threadId],
+    queryFn: () =>
+      api(
+        `/api/threads/${encodeURIComponent(threadId)}/project`,
+        threadProjectSchema,
+      ),
+    retry: false,
+  });
 }

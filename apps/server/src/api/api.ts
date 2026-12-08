@@ -30,7 +30,7 @@ import { artifactEditRoutes } from "./artifact-edits.ts";
 import { artifactRoutes } from "./artifacts.ts";
 import { boardRoutes } from "./board.ts";
 import { branchRoutes } from "./branches.ts";
-import { chatRoutes, questionRoutes } from "./chat.ts";
+import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
@@ -122,6 +122,7 @@ export function apiRoutes(
     .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
     .route("/", projectRoutes(deps))
     .route("/", chatRoutes(db, runs))
+    .route("/", threadProjectRoutes(db))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))
     .route(

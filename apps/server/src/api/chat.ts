@@ -4,6 +4,7 @@ import {
   markReadSchema,
   type PostMessage,
   postMessageSchema,
+  threadProjectSchema,
   toolDecisionSchema,
 } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
@@ -15,7 +16,7 @@ import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { checkProjects } from "../chat/project-thread.ts";
+import { checkProjects, threadProject } from "../chat/project-thread.ts";
 import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
@@ -159,6 +160,16 @@ export function chatRoutes(db: Database, runs: RunService) {
         available: isHandleAvailable(db, context.req.param("handle")),
       }),
     );
+}
+
+/** A project's conversation has no room in the sidebar: its address leads to the IDE (D-160). */
+export function threadProjectRoutes(db: Database) {
+  return new Hono<SessionEnv>().get("/threads/:id/project", (context) => {
+    const threadId = context.req.param("id");
+    threadMember(db, context.var.userId, threadId);
+    const projectId = threadProject(db, threadId)?.id ?? null;
+    return context.json(threadProjectSchema.parse({ projectId }));
+  });
 }
 
 /** Passing a question (D-046), or saying how a hand-over went (D-102). */

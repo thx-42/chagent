@@ -73,9 +73,9 @@ export function sh(cwd: string, command: string) {
 }
 
 /** A machine's link whose project runs commands and keeps files in `dir`. */
-function folderLink(
+export function folderLink(
   dir: string,
-  answers: LinkRequest[],
+  answers: LinkRequest[] = [],
 ): Pick<SpawnerLink, "request" | "connected"> {
   return {
     connected: () => true,
