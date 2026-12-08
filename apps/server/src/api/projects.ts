@@ -46,6 +46,7 @@ import {
   startForPerson,
 } from "./project-start.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
+import { sessionSideRoutes } from "./session-side-routes.ts";
 import { jsonBody } from "./validate.ts";
 
 const base = "/workspaces/:workspaceId";
@@ -213,5 +214,6 @@ export function projectRoutes(deps: {
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
     .route("/", projectSessionRoutes(db, links, { workspaceOf, projectIdOf }))
+    .route("/", sessionSideRoutes(db, links, gitAccess, { projectIdOf }))
     .route("/", projectCardRoutes({ ...power, runs: deps.runs }));
 }

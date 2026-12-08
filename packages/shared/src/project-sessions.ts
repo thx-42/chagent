@@ -86,6 +86,29 @@ export const sessionCheckpointsSchema = z.object({
   checkpoints: z.array(sessionCheckpointSchema),
 });
 
+/** What a review looks at: the last turn, what is not committed, the commits, the whole branch. */
+export const sessionDiffScopeSchema = z.enum([
+  "turn",
+  "uncommitted",
+  "commits",
+  "branch",
+]);
+
+export const sessionDiffSchema = z.object({
+  files: z.array(
+    z.object({ path: z.string(), added: z.number(), removed: z.number() }),
+  ),
+});
+
+/** Committing the session's work: all it changed, under the person's message. */
+export const sessionCommitSchema = z.strictObject({
+  message: z.string().trim().min(1).max(2000),
+});
+
+/** Where to open a pull request, when the remote is one we know how to name. */
+export const sessionPullRequestSchema = z.object({ url: z.url().nullable() });
+
+export type SessionDiffScope = z.infer<typeof sessionDiffScopeSchema>;
 export type SessionCheckpoint = z.infer<typeof sessionCheckpointSchema>;
 export type SessionMode = z.infer<typeof sessionModeSchema>;
 export type SessionResponder = z.infer<typeof sessionResponderSchema>;

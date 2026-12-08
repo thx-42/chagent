@@ -2282,3 +2282,22 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   rien perdre, donc. « Fichiers et conversation » reste à faire côté écran, avec le `runId`.
 - Un échec de l'instantané est journalisé et n'échoue jamais le tour. Une session finie n'a plus de
   dossier : lister et restaurer sont refusés (`SESSION_ENDED`).
+
+## D-178 · Revoir, valider, pousser une session (2026-12-08, tranche 17c)
+
+- Le diff d'une session compare deux arbres (`from`, `to`), jamais l'index de la personne :
+  - **dernier tour** : le point de retour du tour contre le précédent (le premier, contre le début
+    de la branche, `merge-base`) ;
+  - **non validé** : `HEAD` contre l'arbre de travail, fichiers nouveaux compris ;
+  - **commits** : début de la branche contre `HEAD` ;
+  - **branche** : début de la branche contre l'arbre de travail.
+  L'arbre de travail se lit par un index temporaire (comme D-177). Les lignes d'un fichier passent
+  par la même fenêtre numérotée que le panneau Git (`gitDiffWindow`), donc la même borne de sortie.
+- `POST …/sessions/:id/commit` : tout est ajouté (`add -A`) puis validé sous le message de la
+  personne (`gitCommit` du panneau Git : mêmes refus, « rien à valider » = 409). `POST …/push`
+  pousse la branche de la session depuis son dossier, avec le même accord d'identifiants Git que
+  le panneau (D-154) : un humain clique, jamais l'agent.
+- La pull request n'est pas créée par chagent : `GET …/pull-request` nomme la page de comparaison
+  GitHub (`…/compare/<base>...<branche>?expand=1`) d'après `origin`, en https ou en ssh, ou rend
+  `null` pour un autre hébergeur ou une session sans branche à elle. Aucun secret, aucun appel
+  réseau ; la création directe par l'API GitHub (jeton du coffre) viendra si Teo la veut.

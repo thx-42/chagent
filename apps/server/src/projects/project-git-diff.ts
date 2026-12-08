@@ -65,12 +65,25 @@ function lineOf(row: string): GitDiffLine | undefined {
 }
 
 /** A window of a file's diff: at most a page of lines from `start`. */
-export async function gitDiffLines(
+export function gitDiffLines(
   link: Link,
   projectId: string,
   input: { path: string; staged: boolean; start: number },
 ): Promise<GitDiffLines> {
-  const command = `{ ${diffCommand(input.path, input.staged)}; } | awk -v s=${input.start} -v n=${GIT_DIFF_PAGE_LINES} ${shellQuote(windowScript)}`;
+  return gitDiffWindow(link, projectId, {
+    command: diffCommand(input.path, input.staged),
+    path: input.path,
+    start: input.start,
+  });
+}
+
+/** The window of whatever unified diff `command` prints (D-178: also a session's). */
+export async function gitDiffWindow(
+  link: Link,
+  projectId: string,
+  input: { command: string; path: string; start: number },
+): Promise<GitDiffLines> {
+  const command = `{ ${input.command}; } | awk -v s=${input.start} -v n=${GIT_DIFF_PAGE_LINES} ${shellQuote(windowScript)}`;
   const result = await runGit(link, projectId, command);
   const lines: GitDiffLine[] = [];
   let total = 0;
