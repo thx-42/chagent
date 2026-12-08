@@ -7,6 +7,7 @@ import type {
   UpdateAgent,
 } from "@chagent/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -173,9 +174,7 @@ async function writeAndInsert(
       const hasRoom = tx
         .select({ id: channel.id })
         .from(channel)
-        .where(
-          and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")),
-        )
+        .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
         .get();
       if (hasRoom) return { id };
       return { id, ...createWorkspaceRoom(tx, workspaceId, memberId) };

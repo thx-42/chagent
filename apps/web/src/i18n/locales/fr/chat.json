@@ -18,7 +18,8 @@
     "groupHint": "groupe · s’adresse à son chef, {{chief}}",
     "artifactApp": "Application",
     "artifactDesign": "Maquette",
-    "cardHint": "Carte · {{board}} › {{column}}"
+    "cardHint": "Carte · {{board}} › {{column}}",
+    "projectHint": "Projet"
   },
   "attachments": {
     "label": "Fichiers joints",

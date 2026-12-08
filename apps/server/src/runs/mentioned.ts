@@ -4,6 +4,7 @@ import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { cardsText } from "../board/card-mention.ts";
 import { contextMessages } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
+import { projectsText } from "../chat/project-thread.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -113,6 +114,7 @@ async function extraFor(
     ...(await filesText(where, mentions.files)),
     ...artifactsText(where, mentions.artifacts),
     ...cardsText(where, mentions.cards),
+    ...projectsText(where, mentions.projects ?? []),
     ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
@@ -136,6 +138,7 @@ export async function mentionedExtras(
       mentions.files.length +
       mentions.artifacts.length +
       mentions.cards.length +
+      (mentions.projects?.length ?? 0) +
       mentions.skills.length;
     if (named === 0) continue;
     extras.set(

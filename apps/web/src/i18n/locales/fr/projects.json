@@ -216,7 +216,6 @@
     "browser": {
       "title": "Navigateur",
       "open": "Navigateur",
-      "close": "Fermer le navigateur",
       "reload": "Actualiser",
       "address": "Adresse",
       "desktop": "Bureau",
@@ -228,6 +227,10 @@
       "none": "Aucun agent n’a accès à ce projet.",
       "noWrites": "Pas encore d’écriture.",
       "lines": "L{{start}}–{{end}}"
+    },
+    "side": {
+      "conversation": "Conversation",
+      "close": "Fermer le panneau"
     }
   },
   "archive": {

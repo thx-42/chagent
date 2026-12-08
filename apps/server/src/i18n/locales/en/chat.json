@@ -25,7 +25,8 @@
     "agentNotFound": "Agent not found.",
     "noProposal": "This proposal no longer exists.",
     "groupMentionInvalid": "This group no longer exists in this workspace: remove the mention and pick one from the list.",
-    "cardMentionInvalid": "This card no longer exists in this workspace: remove it from the message and send again."
+    "cardMentionInvalid": "This card no longer exists in this workspace: remove it from the message and send again.",
+    "projectMentionInvalid": "This project no longer exists in this workspace: remove it from the message and send again."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

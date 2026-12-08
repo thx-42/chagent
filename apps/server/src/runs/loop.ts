@@ -22,6 +22,7 @@ import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { projectsNote, projectsOfRun } from "./project-actions.ts";
+import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId } from "./tool-calls.ts";
@@ -168,6 +169,7 @@ async function runContext(deps: ExecuteDeps, job: Job) {
     unreachableNote(prepared.mcp.unreachable, locale),
     roster,
     projectsNote(projectsOfRun(deps, job), locale),
+    await projectThreadNote(deps, job, locale),
     memories,
   ]
     .filter(Boolean)

@@ -68,8 +68,8 @@ function Toolbar(props: {
   );
 }
 
-/** The 560 px column of the project's browser (Code-navigateur), on while shown. */
-export function BrowserPanel(props: Ids & { onClose: () => void }) {
+/** The project's browser (Code-navigateur), on while its tab is shown. */
+export function BrowserView(props: Ids) {
   const { t } = useTranslation("projects");
   const browser = useProjectBrowser(props.workspaceId, props.projectId);
   const [address, setAddress] = useState<string | undefined>(undefined);
@@ -93,22 +93,7 @@ export function BrowserPanel(props: Ids & { onClose: () => void }) {
   };
   const error = browser.start.error ?? browser.navigate.error;
   return (
-    <aside className="flex w-[560px] flex-none flex-col border-l border-line bg-panel">
-      <div className="flex h-11 flex-none items-center gap-2 border-b border-line px-3">
-        <Icon d={paths.browser} size={14} />
-        <span className="text-[13px] font-medium">
-          {t("ide.browser.title")}
-        </span>
-        <span className="flex-1" />
-        <button
-          type="button"
-          className="icon-btn size-7"
-          aria-label={t("ide.browser.close")}
-          onClick={props.onClose}
-        >
-          <Icon d={paths.close} size={16} />
-        </button>
-      </div>
+    <>
       <Toolbar
         address={shown}
         mobile={mobile}
@@ -135,6 +120,6 @@ export function BrowserPanel(props: Ids & { onClose: () => void }) {
           {t("ide.browser.starting")}
         </p>
       )}
-    </aside>
+    </>
   );
 }

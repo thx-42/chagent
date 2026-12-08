@@ -2,6 +2,7 @@ import { muteSchema, type RoomUnread } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { inChannel } from "../chat/access.ts";
+import { isRoom } from "../chat/room-kind.ts";
 import { isMuted, setMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member, thread } from "../db/schema.ts";
@@ -18,9 +19,7 @@ function roomUnread(db: Database, userId: string): RoomUnread {
     const rooms = db
       .select()
       .from(channel)
-      .where(
-        and(eq(channel.workspaceId, me.workspaceId), eq(channel.kind, "room")),
-      )
+      .where(and(eq(channel.workspaceId, me.workspaceId), isRoom()))
       .all()
       .filter(
         (room) => inChannel(db, room, me.id) && !isMuted(db, room.id, me.id),

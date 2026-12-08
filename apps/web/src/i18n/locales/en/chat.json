@@ -18,7 +18,8 @@
     "groupHint": "group · reaches its chief, {{chief}}",
     "artifactApp": "App",
     "artifactDesign": "Design",
-    "cardHint": "Card · {{board}} › {{column}}"
+    "cardHint": "Card · {{board}} › {{column}}",
+    "projectHint": "Project"
   },
   "attachments": {
     "label": "Attached files",

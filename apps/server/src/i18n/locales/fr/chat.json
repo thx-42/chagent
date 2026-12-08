@@ -25,7 +25,8 @@
     "agentNotFound": "Agent introuvable.",
     "noProposal": "Cette proposition n’existe plus.",
     "groupMentionInvalid": "Ce groupe n’existe plus dans ce workspace : retirez la mention et choisissez-en un dans la liste.",
-    "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retirez-la du message et renvoyez."
+    "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retirez-la du message et renvoyez.",
+    "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retirez-le du message et renvoyez."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",

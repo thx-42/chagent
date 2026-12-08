@@ -5,6 +5,7 @@ import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { useOrg } from "../org/org-queries.ts";
+import { useProjects } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
@@ -196,8 +197,9 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   const { workspaceId, members } = props;
   const groups = useOrg(workspaceId).data?.groups;
   const cards = useCardIndex(workspaceId).data?.cards;
+  const projects = useProjects(workspaceId).data?.projects;
   return (
-    <MentionsProvider value={{ members, workspaceId, groups, cards }}>
+    <MentionsProvider value={{ members, workspaceId, groups, cards, projects }}>
       <ConversationBody {...props} />
     </MentionsProvider>
   );
@@ -216,6 +218,7 @@ function ConversationBody({
   actions,
   onApplied = () => undefined,
   skippable = true,
+  headless = false,
 }: {
   workspaceId: string;
   threadId: string;
@@ -236,6 +239,8 @@ function ConversationBody({
   onApplied?: () => void;
   /** Whether a question may be passed; never during an agent's birth. */
   skippable?: boolean;
+  /** No title bar: the column it sits in already names it. */
+  headless?: boolean;
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
@@ -249,7 +254,10 @@ function ConversationBody({
   const replying = useReplying(members);
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-      <header className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5">
+      <header
+        hidden={headless}
+        className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5"
+      >
         <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
           <h1 className="truncate text-sm font-semibold">{title}</h1>
           {subtitle === "" ? null : (

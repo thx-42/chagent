@@ -4,6 +4,7 @@ import { homeMemberOf, seatOf } from "../../agents/seat.ts";
 import { allowedIn } from "../../chat/access.ts";
 import { openDm } from "../../chat/dms.ts";
 import { postMessage } from "../../chat/post-message.ts";
+import { isRoom } from "../../chat/room-kind.ts";
 import type { Database } from "../../db/database.ts";
 import { channel, thread } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
@@ -68,7 +69,7 @@ function destinationOf(
       and(
         eq(channel.id, destination.roomId),
         eq(channel.workspaceId, workspaceId),
-        eq(channel.kind, "room"),
+        isRoom(),
         eq(thread.isMain, true),
       ),
     )

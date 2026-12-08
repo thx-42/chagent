@@ -1,9 +1,11 @@
 import {
   agentEditsSchema,
   projectAgentRightsSchema,
+  projectThreadSchema,
   setProjectAgentRightSchema,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
+import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";
 import {
   projectAgentRights,
@@ -56,6 +58,14 @@ export function projectAgentRoutes(
         );
       },
     )
+    .post(`${base}/thread`, (context) => {
+      const threadId = openProjectThread(db, {
+        userId: context.var.userId,
+        workspaceId: context.req.param("workspaceId"),
+        projectId: projectIdOf(context),
+      });
+      return context.json(projectThreadSchema.parse({ threadId }));
+    })
     .get(`${base}/agent-edits`, (context) => {
       const projectId = projectIdOf(context);
       const edits = projectAgents?.edits.recent(projectId) ?? [];

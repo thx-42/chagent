@@ -2,6 +2,7 @@ import {
   agentEditsSchema,
   type ProjectAgentRight,
   projectAgentRightsSchema,
+  projectThreadSchema,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
@@ -59,5 +60,18 @@ export function useAgentEdits(
     refetchInterval: editsEveryMs,
     refetchIntervalInBackground: false,
     retry: false,
+  });
+}
+
+/** The project's conversation (D-141): opened on the server at its first reading. */
+export function useProjectThread(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: ["project-thread", workspaceId, projectId],
+    queryFn: () =>
+      api(`${base(workspaceId, projectId)}/thread`, projectThreadSchema, {
+        method: "POST",
+        body: {},
+      }),
+    staleTime: Number.POSITIVE_INFINITY,
   });
 }

@@ -4,6 +4,7 @@ import type { Database } from "../db/database.ts";
 import { member, message, thread } from "../db/schema.ts";
 import { runCalls } from "../runs/tool-calls.ts";
 import { readsOutside } from "./outside.ts";
+import { outsideNotes } from "./outside-notes.ts";
 
 /** What reached an agent during one run, sorted by whom it can be trusted. */
 export type Entered = {
@@ -131,5 +132,9 @@ export function enteredRun(
       ? [cut(`${row.toolName}: ${row.resultText}`)]
       : [],
   );
-  return { ...side, outside: budget([...side.outside, ...results]) };
+  const notes = outsideNotes(job.runId).map(cut);
+  return {
+    ...side,
+    outside: budget([...notes, ...side.outside, ...results]),
+  };
 }

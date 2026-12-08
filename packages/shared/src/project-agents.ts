@@ -46,6 +46,10 @@ export const projectToolNames = [
   "git_push",
 ] as const;
 
+/** A project's conversation (D-141), opened at its first reading. */
+export const projectThreadSchema = z.object({ threadId: z.string() });
+
+export type ProjectThread = z.infer<typeof projectThreadSchema>;
 export type ProjectAgentRight = z.infer<typeof projectAgentRightSchema>;
 export type ProjectAgentRights = z.infer<typeof projectAgentRightsSchema>;
 export type AgentEdit = z.infer<typeof agentEditSchema>;

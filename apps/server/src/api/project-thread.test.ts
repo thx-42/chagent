@@ -1,0 +1,162 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import {
+  createAgentResponseSchema,
+  projectThreadSchema,
+  sidebarSchema,
+} from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import { afterEach, expect, test } from "vitest";
+import { newId } from "../db/id.ts";
+import { agent, member, project, provider } from "../db/schema.ts";
+import { sequenceModel } from "../runs/testing.ts";
+import { gitServer, initRepository } from "./project-git-testing.ts";
+
+type Setup = Awaited<ReturnType<typeof gitServer>>;
+let setup: Setup;
+
+afterEach(async () => {
+  await setup.cleanup();
+});
+
+/** A project, Moka given `edit` on it, Pivo given nothing. */
+async function withProject() {
+  let script = sequenceModel([{ text: "Salut." }]);
+  setup = await gitServer({ modelFactory: () => script.model });
+  const { server, workspaceId, project: created } = setup;
+  server.db
+    .insert(provider)
+    .values({
+      id: newId(),
+      workspaceId,
+      preset: "deepseek",
+      name: "deepseek",
+      baseUrl: "https://example.test/v1",
+      apiKeyRef: server.vault.set(workspaceId, "key", "sk-test"),
+    })
+    .run();
+  const members: Record<string, string> = {};
+  for (const handle of ["moka", "pivo"]) {
+    const response = await server.browser.post(
+      `/api/workspaces/${workspaceId}/agents`,
+      {
+        handle,
+        name: handle,
+        description: "",
+        appearance: { hue: 240, pattern: "solid" },
+        provider: "deepseek",
+        model: "deepseek-chat",
+        body: `Tu es ${handle}.`,
+      },
+    );
+    createAgentResponseSchema.parse(await response.json());
+    await server.runs.idle();
+    const row = server.db
+      .select({ agentId: agent.id, memberId: member.id })
+      .from(agent)
+      .innerJoin(member, eq(member.agentId, agent.id))
+      .where(eq(agent.handle, handle))
+      .get();
+    members[handle] = row?.memberId ?? "";
+    if (handle === "moka") {
+      await server.browser.get(
+        `/api/workspaces/${workspaceId}/projects/${created.id}/agents/${row?.agentId}`,
+        {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ right: "edit" }),
+        },
+      );
+    }
+  }
+  const base = `/api/workspaces/${workspaceId}/projects/${created.id}`;
+  const open = async () =>
+    projectThreadSchema.parse(
+      await (await server.browser.post(`${base}/thread`, {})).json(),
+    ).threadId;
+  return {
+    members,
+    open,
+    use(steps: Parameters<typeof sequenceModel>[0]) {
+      script = sequenceModel(steps);
+      return () => script;
+    },
+  };
+}
+
+test("a project has one conversation, opened at its first reading and out of the rooms", async () => {
+  const { open } = await withProject();
+  const first = await open();
+  expect(await open()).toBe(first);
+  const sidebar = await setup.server.browser.get(
+    `/api/workspaces/${setup.workspaceId}/sidebar`,
+  );
+  expect(JSON.stringify(await sidebar.json())).not.toContain(first);
+});
+
+test("an agent without a right on the project cannot be called in its conversation", async () => {
+  const { open, members } = await withProject();
+  const threadId = await open();
+  const response = await setup.server.browser.post(
+    `/api/threads/${threadId}/messages`,
+    { bodyMd: "@pivo regarde", mentions: { members: [members.pivo] } },
+  );
+  expect(response.status).toBe(422);
+});
+
+test("a turn in the conversation is told the branch, the README and the command", async () => {
+  const { open, members, use } = await withProject();
+  await setup.sh(initRepository);
+  await writeFile(join(setup.dir, "README.md"), `# Kumo\n${"x".repeat(5000)}`);
+  setup.server.db
+    .update(project)
+    .set({ runCommand: "pnpm dev" })
+    .where(eq(project.id, setup.project.id))
+    .run();
+  const script = use([{ text: "Vu." }]);
+  const threadId = await open();
+  await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@moka où en est-on ?",
+    mentions: { members: [members.moka] },
+  });
+  await setup.server.runs.idle();
+  const prompt = script().prompts[0] ?? "";
+  expect(prompt).toContain("Branche courante du projet : main");
+  expect(prompt).toContain("Commande de lancement du projet : pnpm dev");
+  expect(prompt).toContain("# Kumo");
+  expect(prompt).not.toContain("x".repeat(4000));
+});
+
+test("without a README or a repository, the turn still answers", async () => {
+  const { open, members, use } = await withProject();
+  const script = use([{ text: "Vu." }]);
+  const threadId = await open();
+  await setup.server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@moka bonjour",
+    mentions: { members: [members.moka] },
+  });
+  await setup.server.runs.idle();
+  const prompt = script().prompts[0] ?? "";
+  expect(prompt).toContain("conversation du projet « kumo-web »");
+  expect(prompt).not.toContain("README");
+  expect(prompt).not.toContain("Branche courante");
+});
+
+test("#project in a room names the project, and only one of the workspace", async () => {
+  const { members, use } = await withProject();
+  const script = use([{ text: "Vu." }]);
+  const rooms = await setup.server.browser.get(
+    `/api/workspaces/${setup.workspaceId}/sidebar`,
+  );
+  const sidebar = sidebarSchema.parse(await rooms.json());
+  const room = sidebar.rooms[0]?.mainThreadId ?? "";
+  const post = (projects: string[]) =>
+    setup.server.browser.post(`/api/threads/${room}/messages`, {
+      bodyMd: "@moka regarde #kumo-web",
+      mentions: { members: [members.moka], projects },
+    });
+  expect((await post(["nope"])).status).toBe(422);
+  expect((await post([setup.project.id])).status).toBe(201);
+  await setup.server.runs.idle();
+  expect(script().prompts[0]).toContain("Projet mentionné « kumo-web »");
+});

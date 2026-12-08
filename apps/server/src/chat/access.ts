@@ -4,6 +4,7 @@ import {
   channel,
   channelMember,
   member,
+  projectAgentRight,
   thread,
   type upload,
 } from "../db/schema.ts";
@@ -31,12 +32,30 @@ export function betweenAgents(db: Database, room: Channel): boolean {
   return row?.agentId != null;
 }
 
+/** A project's conversation: every human, and the agents given the project (D-141). */
+function inProject(db: Database, projectId: string, memberId: string) {
+  const row = db
+    .select({ userId: member.userId, right: projectAgentRight.right })
+    .from(member)
+    .leftJoin(
+      projectAgentRight,
+      and(
+        eq(projectAgentRight.agentId, member.agentId),
+        eq(projectAgentRight.projectId, projectId),
+      ),
+    )
+    .where(eq(member.id, memberId))
+    .get();
+  return row !== undefined && (row.userId !== null || row.right !== null);
+}
+
 /** Whether a member, human or agent, may be in this channel (D-061, D-082). */
 export function inChannel(
   db: Database,
   room: Channel,
   memberId: string,
 ): boolean {
+  if (room.projectId !== null) return inProject(db, room.projectId, memberId);
   if (room.kind === "dm") {
     if ([room.dmMemberId, room.principalAgentMemberId].includes(memberId)) {
       return true;

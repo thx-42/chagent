@@ -10,6 +10,7 @@ import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { useSkillList } from "../library/skill-queries.ts";
 import type { IndexedCard } from "./card-mention.tsx";
+import type { NamedProject } from "./project-mention.tsx";
 import "../org/org-tree.css";
 import {
   applyToken,
@@ -29,6 +30,8 @@ export type SuggestSource = {
   artifacts: readonly ArtifactSummary[];
   /** The cards of the task boards, offered first after # (D-133). */
   cards?: readonly IndexedCard[] | undefined;
+  /** The workspace's projects, offered after the cards (D-141). */
+  projects?: readonly NamedProject[] | undefined;
 };
 
 type Item = {
@@ -119,7 +122,22 @@ function itemsFor(
     });
 }
 
-/** After #: the cards of the boards, the artifacts, then the files. */
+/** After #, the projects: each opens its IDE once sent (D-141). */
+function projectItems(query: string, source: SuggestSource): Item[] {
+  return (source.projects ?? [])
+    .filter((project) => matches(query, project.name))
+    .map((project): Item => {
+      const token = `#${project.name}`;
+      return {
+        key: `project-${project.id}`,
+        token,
+        hint: i18n.t("chat:mention.projectHint"),
+        pick: { kind: "project", id: project.id, token },
+      };
+    });
+}
+
+/** After #: the cards of the boards, the projects, the artifacts, then the files. */
 function namedThings(query: string, source: SuggestSource): Item[] {
   const cards = (source.cards ?? [])
     .filter((card) => matches(query, card.title))
@@ -158,7 +176,7 @@ function namedThings(query: string, source: SuggestSource): Item[] {
         pick: { kind: "file", id: file.id, token },
       };
     });
-  return [...cards, ...artifacts, ...files];
+  return [...cards, ...projectItems(query, source), ...artifacts, ...files];
 }
 
 /**

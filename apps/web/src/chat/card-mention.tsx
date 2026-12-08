@@ -7,18 +7,29 @@ export const cardScheme = "#card-";
 
 const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** `#Préparer le TDAC` becomes a link to its card, longest titles first. */
-export function linkCards(part: string, cards: readonly IndexedCard[]) {
-  const named = [...cards].sort((a, b) => b.title.length - a.title.length);
+/** Something named with #, and where its link points. */
+export type Hashed = { name: string; href: string };
+
+/** `#name` becomes a link, longest names first so that none cuts another. */
+export function linkHashes(part: string, entries: readonly Hashed[]) {
+  const named = [...entries].sort((a, b) => b.name.length - a.name.length);
   if (named.length === 0) return part;
   const pattern = new RegExp(
-    `(^|[^\\w#/[])#(${named.map((card) => escaped(card.title)).join("|")})(?![\\p{L}\\p{N}_])`,
+    `(^|[^\\w#/[])#(${named.map((entry) => escaped(entry.name)).join("|")})(?![\\p{L}\\p{N}_])`,
     "gu",
   );
-  return part.replace(pattern, (all, lead: string, title: string) => {
-    const card = named.find((one) => one.title === title);
-    return card ? `${lead}[#${title}](${cardScheme}${card.id})` : all;
+  return part.replace(pattern, (all, lead: string, name: string) => {
+    const entry = named.find((one) => one.name === name);
+    return entry ? `${lead}[#${name}](${entry.href})` : all;
   });
+}
+
+/** The cards as # names, linked to their card. */
+export function hashedCards(cards: readonly IndexedCard[]): Hashed[] {
+  return cards.map((card) => ({
+    name: card.title,
+    href: `${cardScheme}${card.id}`,
+  }));
 }
 
 /** A card named in a message: a chip that opens it over its board. */

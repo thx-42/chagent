@@ -11,9 +11,16 @@ import "../org/org-tree.css";
 import {
   CardMention,
   cardScheme,
+  hashedCards,
   type IndexedCard,
-  linkCards,
+  linkHashes,
 } from "./card-mention.tsx";
+import {
+  hashedProjects,
+  type NamedProject,
+  ProjectMention,
+  projectScheme,
+} from "./project-mention.tsx";
 
 type Known = {
   members: readonly SidebarMember[];
@@ -22,6 +29,8 @@ type Known = {
   groups?: readonly OrgGroup[] | undefined;
   /** The cards of the task boards, named as #Title (D-133). */
   cards?: readonly IndexedCard[] | undefined;
+  /** The workspace's projects, named as #name (D-141). */
+  projects?: readonly NamedProject[] | undefined;
 };
 
 const MentionsContext = createContext<Known | undefined>(undefined);
@@ -53,6 +62,7 @@ export function linkMentions(
   members: readonly SidebarMember[],
   groups: readonly OrgGroup[] = [],
   cards: readonly IndexedCard[] = [],
+  projects: readonly NamedProject[] = [],
 ) {
   const handles = new Set(members.map((member) => member.handle));
   return text
@@ -60,7 +70,7 @@ export function linkMentions(
     .map((part, index) =>
       index % 2 === 1
         ? part
-        : linkCards(
+        : linkHashes(
             linkGroups(
               part.replace(
                 /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
@@ -69,7 +79,8 @@ export function linkMentions(
               ),
               groups,
             ),
-            cards,
+            // Together, so that a card never cuts a longer project name.
+            [...hashedCards(cards), ...hashedProjects(projects)],
           ),
     )
     .join("");
@@ -126,7 +137,19 @@ function CardLink({ id, children }: { id: string; children: ReactNode }) {
   return <CardMention card={card} workspaceId={known.workspaceId} />;
 }
 
+/** A project named in a message, while it exists. */
+function ProjectLink({ id, children }: { id: string; children: ReactNode }) {
+  const known = useContext(MentionsContext);
+  const found = known?.projects?.find((one) => one.id === id);
+  if (!known || !found) return <span>{children}</span>;
+  return <ProjectMention project={found} workspaceId={known.workspaceId} />;
+}
+
 export function MarkdownLink({ href, children, ...rest }: ComponentProps<"a">) {
+  if (typeof href === "string" && href.startsWith(projectScheme)) {
+    const id = href.slice(projectScheme.length);
+    return <ProjectLink id={id}>{children}</ProjectLink>;
+  }
   if (typeof href === "string" && href.startsWith(cardScheme)) {
     return <CardLink id={href.slice(cardScheme.length)}>{children}</CardLink>;
   }
@@ -149,6 +172,10 @@ export function useGroups(): readonly OrgGroup[] {
 
 export function useCards(): readonly IndexedCard[] {
   return useContext(MentionsContext)?.cards ?? [];
+}
+
+export function useProjects(): readonly NamedProject[] {
+  return useContext(MentionsContext)?.projects ?? [];
 }
 
 export function useMembers(): readonly SidebarMember[] {

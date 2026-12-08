@@ -15,6 +15,7 @@ import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
+import { checkProjects } from "../chat/project-thread.ts";
 import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
@@ -61,6 +62,7 @@ export function postHumanMessage(
     checkUploads(db, author, mentions.files);
     checkArtifacts(db, { ...author, userId }, mentions.artifacts);
     checkCards(db, author, mentions.cards);
+    checkProjects(db, author, mentions.projects ?? []);
   }
   if (allowedIn(db, threadId, named).length !== named.length) {
     throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");

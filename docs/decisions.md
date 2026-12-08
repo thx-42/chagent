@@ -1991,3 +1991,19 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Plafond mensuel en jetons et prix au million (entrée, sortie) sur le fournisseur ; mois calendaire à l'heure du serveur. Contrôlé au démarrage d'un tour (`PROVIDER_TOKEN_CAP`), jamais au milieu. Pas de table de prix intégrée : les prix sont saisis.
 - Seuls les propriétaires du workspace changent ces limites ; tout membre les lit.
 - Les délégations à un sous-agent et les appels sans outil n'enregistrent pas encore leurs jetons : ils échappent au plafond (à rattraper).
+## D-160 · La conversation d'un projet, en pratique (2026-12-08, tranche 14b)
+
+- Un salon (`channel.kind = 'room'`) marqué par `channel.project_id` (unique, supprimé avec le
+  projet), ouvert à la première lecture (`POST …/projects/:id/thread`) ; les listes de salons
+  l'écartent (`isRoom()`). Pas de nouveau `kind` : changer la contrainte CHECK obligerait SQLite à
+  reconstruire `channel`, et le migrateur (dans une transaction, où `foreign_keys=OFF` ne joue
+  pas) effacerait en cascade fils et messages.
+- Y sont tous les humains du workspace et les agents qui ont un droit sur le projet
+  (`inChannel`) : un autre agent ne peut pas y être appelé.
+- À chaque tour dans ce fil, la note du prompt donne la branche (`git branch --show-current`),
+  les 4 000 premiers caractères de `README.md` (dans une balise imprévisible, et remis au garde
+  comme texte extérieur, D-096) et la commande de lancement ; chaque lecture est bornée à 5 s et
+  absente en cas d'échec.
+- `#projet` dans un message : `mentions.projects` (ids vérifiés dans le workspace), un lien vers
+  l'IDE dans le fil, une ligne pour l'agent. Cartes et projets se lient en une passe, les noms
+  les plus longs d'abord.

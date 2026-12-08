@@ -80,6 +80,7 @@ export function ProjectBar({
   color,
   run,
   browser,
+  conversation,
 }: {
   project: Project;
   machine: string;
@@ -87,6 +88,8 @@ export function ProjectBar({
   color: string | undefined;
   run: RunControl;
   browser: BrowserToggle;
+  /** Shows or hides the project's conversation (D-141). */
+  conversation: BrowserToggle;
 }) {
   const { t } = useTranslation("projects");
   return (
@@ -120,6 +123,15 @@ export function ProjectBar({
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2">{t(`state.${project.state}`)}</span>
       </span>
+      <button
+        type="button"
+        className={cn("icon-btn size-7", conversation.open && "bg-hover")}
+        aria-label={t("ide.side.conversation")}
+        aria-pressed={conversation.open}
+        onClick={conversation.onToggle}
+      >
+        <Icon d={paths.chat} size={16} />
+      </button>
       {project.state === "running" ? (
         <Button
           size="sm"

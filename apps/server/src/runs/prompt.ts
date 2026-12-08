@@ -75,10 +75,13 @@ export function instructions(
     .map(({ handle, kind }) => `@${handle} (${kind})`)
     .join(", ");
   const locale = toLocale(space.locale);
+  const name = room.name ?? "";
   const place =
     room.kind === "dm"
       ? translate(locale, "runs:prompt.dm")
-      : translate(locale, "runs:prompt.room", { name: room.name ?? "" });
+      : room.projectId !== null
+        ? translate(locale, "runs:prompt.projectPlace", { name })
+        : translate(locale, "runs:prompt.room", { name });
   return [
     file.body.trim(),
     "---",

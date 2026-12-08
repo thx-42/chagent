@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import { and, eq, inArray, notExists, sql } from "drizzle-orm";
+import { isRoom } from "../chat/room-kind.ts";
 import { eraseThread } from "../chat/temporary.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -32,7 +33,7 @@ function channelsOf(db: Database, memberIds: string[]): string[] {
   const empty = db
     .select({ id: channel.id })
     .from(channel)
-    .where(and(led, eq(channel.kind, "room"), notExists(said)))
+    .where(and(led, isRoom(), notExists(said)))
     .all();
   return [...dms, ...empty].map((row) => row.id);
 }

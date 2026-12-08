@@ -1,0 +1,106 @@
+import { randomBytes } from "node:crypto";
+import type { Locale, Project } from "@chagent/shared";
+import { threadProject } from "../chat/project-thread.ts";
+import { noteOutside } from "../guard/outside-notes.ts";
+import { translate } from "../i18n/i18n.ts";
+import { detectProjectRunCommand } from "../projects/project-run.ts";
+import { toProject } from "../projects/project-store.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
+
+/** Each reading gives up after this long: the turn does not wait for it. */
+const readMs = 5000;
+/** The start of the README the agent reads (D-141). */
+const readmeChars = 4000;
+
+type Link = ReturnType<NonNullable<ExecuteDeps["projects"]>["linkOf"]>;
+
+/**
+ * A reading that may not happen: the machine is offline, the file is missing,
+ * it takes too long. Absent is then the expected answer, never a failed turn.
+ */
+async function maybe<T>(read: () => Promise<T | null>): Promise<T | null> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), readMs);
+  });
+  try {
+    return await Promise.race([read(), late]);
+  } catch {
+    // Offline machine, missing file, refused command: the note leaves it out.
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function currentBranch(link: Link, projectId: string) {
+  const result = await link.request({
+    type: "project.exec",
+    projectId,
+    command: "git branch --show-current",
+    timeoutMs: readMs,
+  });
+  const branch = result.stdout.trim();
+  return result.exitCode === 0 && branch !== "" ? branch : null;
+}
+
+async function readmeStart(link: Link, projectId: string) {
+  const read = await link.request({
+    type: "project.file.read",
+    projectId,
+    path: "README.md",
+    // UTF-8 takes at most 4 bytes a character.
+    maxBytes: readmeChars * 4,
+  });
+  const text = read.content.slice(0, readmeChars).trim();
+  return text === "" ? null : text;
+}
+
+/** What a running project tells of itself: its branch, README and command. */
+async function readings(deps: ExecuteDeps, target: Project) {
+  const link = deps.projects?.linkOf(target);
+  if (!link || target.state !== "running") {
+    return { branch: null, readme: null, command: target.runCommand };
+  }
+  const [branch, readme, detected] = await Promise.all([
+    maybe(() => currentBranch(link, target.id)),
+    maybe(() => readmeStart(link, target.id)),
+    target.runCommand === null
+      ? maybe(() => detectProjectRunCommand(link, target.id))
+      : Promise.resolve(target.runCommand),
+  ]);
+  return { branch, readme, command: detected };
+}
+
+/** The project's linkOf throws when its machine is offline: nothing read then. */
+async function safeReadings(deps: ExecuteDeps, target: Project) {
+  const read = await maybe(() => readings(deps, target));
+  return read ?? { branch: null, readme: null, command: target.runCommand };
+}
+
+/**
+ * In a project's conversation (D-141), what the agent is told of the project
+ * once per turn: its branch, the start of its README (outside text, in a tag
+ * the README cannot guess, and given to the guard, D-096), its run command.
+ */
+export async function projectThreadNote(
+  deps: ExecuteDeps,
+  job: Job,
+  locale: Locale,
+): Promise<string> {
+  const row = threadProject(deps.db, job.threadId);
+  if (!row) return "";
+  const target = toProject(row);
+  const { branch, readme, command } = await safeReadings(deps, target);
+  noteOutside(job.runId, readme === null ? [] : [readme]);
+  const tag = `project-readme-${randomBytes(8).toString("hex")}`;
+  return [
+    translate(locale, "runs:prompt.projectThread", { name: target.name }),
+    branch && translate(locale, "runs:prompt.projectBranch", { branch }),
+    command && translate(locale, "runs:prompt.projectCommand", { command }),
+    readme &&
+      translate(locale, "runs:prompt.projectReadme", { tag, text: readme }),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

@@ -10,6 +10,7 @@ import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { projectsNote, projectsOfRun } from "./project-actions.ts";
+import { projectThreadNote } from "./project-thread-note.ts";
 
 /** What a CLI turn's prompt is built from, whatever the subscription. */
 export async function cliBase(
@@ -26,6 +27,7 @@ export async function cliBase(
       unreachableNote(mcp.unreachable, locale),
       await rosterNote(deps.db, job, locale),
       projectsNote(projectsOfRun(deps, job), locale),
+      await projectThreadNote(deps, job, locale),
       memoryBlock(
         deps.db,
         { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },

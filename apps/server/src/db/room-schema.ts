@@ -5,7 +5,9 @@ import {
   primaryKey,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { project } from "./project-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { member, workspace } from "./schema.ts";
 
@@ -41,8 +43,18 @@ export const channel = sqliteTable(
     }),
     /** Order among the rooms of the same category. */
     position: integer("position").notNull().default(0),
+    /**
+     * Set on a project's conversation (D-141): a room kept out of the rooms
+     * lists, one per project.
+     */
+    projectId: text("project_id").references(() => project.id, {
+      onDelete: "cascade",
+    }),
   },
-  (t) => [check("channel_kind_valid", sql`${t.kind} IN ('room', 'dm')`)],
+  (t) => [
+    check("channel_kind_valid", sql`${t.kind} IN ('room', 'dm')`),
+    uniqueIndex("channel_project_unique").on(t.projectId),
+  ],
 );
 
 /** Who is in a restricted room: humans and agents. */

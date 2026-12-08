@@ -1,5 +1,6 @@
 import type { Locale, WorkflowGraph, WorkflowNode } from "@chagent/shared";
 import { and, eq, or } from "drizzle-orm";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { channel, handle, member, sensor } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -24,7 +25,7 @@ function known(db: Database, workspaceId: string): Known {
   const rooms = db
     .select({ id: channel.id })
     .from(channel)
-    .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
+    .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
     .all();
   const sensors = db
     .select({ id: sensor.id })

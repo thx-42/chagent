@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { linkCards } from "./card-mention.tsx";
+import { hashedCards, type IndexedCard, linkHashes } from "./card-mention.tsx";
+
+const linkCards = (part: string, cards: IndexedCard[]) =>
+  linkHashes(part, hashedCards(cards));
 
 const card = (id: string, title: string) => ({
   id,

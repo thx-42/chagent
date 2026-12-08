@@ -214,7 +214,6 @@
     "browser": {
       "title": "Browser",
       "open": "Browser",
-      "close": "Close the browser",
       "reload": "Reload",
       "address": "Address",
       "desktop": "Desktop",
@@ -226,6 +225,10 @@
       "none": "No agent has access to this project.",
       "noWrites": "No writes yet.",
       "lines": "L{{start}}–{{end}}"
+    },
+    "side": {
+      "conversation": "Conversation",
+      "close": "Close the panel"
     }
   },
   "archive": {

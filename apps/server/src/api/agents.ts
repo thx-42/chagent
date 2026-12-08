@@ -16,6 +16,7 @@ import {
 } from "../agents/create-agent.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
+import { isRoom } from "../chat/room-kind.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
@@ -119,7 +120,7 @@ function roomRows(
   return db
     .select()
     .from(channel)
-    .where(and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")))
+    .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
     .orderBy(asc(channel.position), asc(channel.id))
     .all()
     .filter((room) => inChannel(db, room, reader))

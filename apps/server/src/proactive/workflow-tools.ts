@@ -1,6 +1,7 @@
 import { type Locale, workflowDraftSchema } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, sensor, workflow, workflowProposal } from "../db/schema.ts";
@@ -95,9 +96,7 @@ export function listWorkflowsTool(where: Where): Answer {
     rooms: db
       .select({ id: channel.id, name: channel.name })
       .from(channel)
-      .where(
-        and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")),
-      )
+      .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
       .all(),
   });
 }

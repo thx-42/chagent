@@ -10,6 +10,7 @@ import {
   useCards,
   useGroups,
   useMembers,
+  useProjects,
 } from "./mentions.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
@@ -54,6 +55,7 @@ export function Markdown({
   const members = useMembers();
   const groups = useGroups();
   const cards = useCards();
+  const projects = useProjects();
   return (
     <div className="streamdown min-w-0 text-[14.5px] leading-[1.6]">
       <Streamdown
@@ -62,7 +64,7 @@ export function Markdown({
         components={markdownComponents}
         {...(streaming ? { caret: "block" as const } : {})}
       >
-        {linkMentions(text, members, groups, cards)}
+        {linkMentions(text, members, groups, cards, projects)}
       </Streamdown>
     </div>
   );
