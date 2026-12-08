@@ -203,6 +203,16 @@
     "ports": {
       "none": "No port listening.",
       "listening": "listening"
+    },
+    "browser": {
+      "title": "Browser",
+      "open": "Browser",
+      "close": "Close the browser",
+      "reload": "Reload",
+      "address": "Address",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "starting": "Starting the browser…"
     }
   },
   "archive": {

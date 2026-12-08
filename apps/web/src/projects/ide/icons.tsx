@@ -47,4 +47,7 @@ export const paths = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
+  browser: "M3 5h18v11H3zM8 20h8M12 16v4",
+  phone:
+    "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
 } as const;

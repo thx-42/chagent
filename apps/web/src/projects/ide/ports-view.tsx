@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { errorText } from "../../settings/errors.ts";
 import type { useProjectPorts } from "./run-queries.ts";
 
-/** The ports listening in the container: not clickable until the project's browser comes. */
+/** The ports listening in the container. */
 export function PortsView({
   ports,
 }: {

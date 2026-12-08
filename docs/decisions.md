@@ -1971,3 +1971,10 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - Une seule série de règles couvre tous les projets, sur l'iptables de l'hôte : `DOCKER-USER -i chp+` refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 ; `INPUT -i chp+` renvoie vers la chaîne `CHAGENT-LAN` (réponses acceptées, le reste refusé), pour que la machine elle-même ne soit pas joignable. Chaque règle est posée par `-C … || -I …` ; IPv6 (fc00::/7, fe80::/10) seulement si `ip6tables` répond.
 - Elles sont posées par un conteneur d'aide éphémère (`chagent-dev`, `--privileged --pid=host --network=host`, `nsenter -t 1 -m -n`) que le spawner lance au démarrage, puis à chaque `project.start` tant qu'elles n'ont pas tenu.
 - Échec (Docker sans root, pas d'iptables, image absente) : le projet démarre quand même, `machine.describe` renvoie `lanIsolated: false` et la page des machines affiche « réseau local non isolé ».
+
+## D-157 · Le navigateur d'un projet, en pratique (2026-12-08, tranche 14c)
+
+- Le conteneur du navigateur (`chagent-project-<id>-browser`) n'a pas de fichiers à lui : il repart à zéro à chaque ouverture du panneau, et compte 1 Go dans les réservations tant qu'il tourne (en mémoire du serveur : un redémarrage l'oublie jusqu'à l'arrêt du projet).
+- La barre d'adresse relance Chromium en fenêtre d'application (`--app=<url>`) ; « Téléphone » ne change que la largeur (390 px), sans emprunter le user-agent d'un téléphone (règle 7).
+- Le spawner ne joint pas le réseau du projet : l'écran passe par un `docker exec` qui relaie `127.0.0.1:5900` du navigateur. Le VNC sans mot de passe écoute donc dans l'espace réseau du projet : le code du projet peut le joindre, ce qui ne lui donne que son propre navigateur.
+- Essayé sur un vrai Docker : un serveur sur `localhost:5173` du projet s'affiche dans le navigateur, et le relais rend la poignée de main VNC.

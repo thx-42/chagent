@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { projectBrowserUrl } from "./computer.ts";
 
 /** A `{{vault:name}}` reference: secrets never sit in a project's config (D-139). */
 const vaultReference = z
@@ -159,6 +160,12 @@ export const projectPortsSchema = z.object({
   ports: z.array(projectPortSchema),
 });
 
+/** A page to open in the project's browser (D-142). */
+export const projectBrowserPageSchema = z.strictObject({
+  url: projectBrowserUrl,
+  mobile: z.boolean().default(false),
+});
+
 /** Deleting a project needs its name typed again (D-137). */
 export const deleteProjectSchema = z.strictObject({ confirm: z.string() });
 
@@ -172,3 +179,4 @@ export type DeleteProject = z.infer<typeof deleteProjectSchema>;
 export type ProjectRunCommand = z.infer<typeof projectRunCommandSchema>;
 export type ProjectPort = z.infer<typeof projectPortSchema>;
 export type ProjectPorts = z.infer<typeof projectPortsSchema>;
+export type ProjectBrowserPage = z.infer<typeof projectBrowserPageSchema>;

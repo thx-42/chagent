@@ -8,6 +8,7 @@ import type { GitBridges } from "./git-bridge.ts";
 import { resizeTerminal } from "./terminal.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
+type ScreenRequest = Extract<SpawnerRequest, { type: "screen.open" }>;
 type TerminalOpenRequest = Extract<
   SpawnerRequest,
   { type: "project.terminal.open" }
@@ -15,7 +16,8 @@ type TerminalOpenRequest = Extract<
 
 /** How the spawner joins a live session to the server. */
 export type Openers = {
-  screen(computerId: string, sessionId: string): Promise<void>;
+  /** A computer's screen, or the browser of a project (D-142). */
+  screen(request: ScreenRequest): Promise<void>;
   process(request: ProcessRequest): Promise<void>;
   terminal(request: TerminalOpenRequest): Promise<void>;
 };
@@ -44,7 +46,7 @@ async function performSession(handlers: Handlers, request: SessionRequest) {
   const { openers, git } = handlers;
   switch (request.type) {
     case "screen.open":
-      await openers.screen(request.computerId, request.sessionId);
+      await openers.screen(request);
       break;
     case "process.open":
       await openers.process(request);
@@ -91,6 +93,12 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
     case "project.remove":
       git.stop(request.projectId);
       return driver.projects.remove(request.projectId, request.keepFiles);
+    case "project.browser.start":
+      return driver.projects.browser.start(request.projectId);
+    case "project.browser.stop":
+      return driver.projects.browser.stop(request.projectId);
+    case "project.browser.open":
+      return driver.projects.browser.open(request);
     case "project.exec":
       return driver.projects.exec(request);
     case "project.file.read":

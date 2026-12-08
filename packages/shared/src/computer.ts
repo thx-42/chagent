@@ -12,6 +12,9 @@ const computerId = z.string().min(1).max(64);
 const projectId = z.string().min(1).max(64);
 const requestId = z.string().min(1).max(64);
 
+/** A page the browser of a project may open: http or https only. */
+export const projectBrowserUrl = z.url({ protocol: /^https?$/ }).max(2000);
+
 /** A file path inside the computer; relative paths start at the home folder. */
 const computerPath = z.string().min(1).max(4096);
 
@@ -116,8 +119,32 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     path: computerPath,
     content: z.string().max(1_000_000),
   }),
-  /** The spawner opens a socket to the server's screen relay for this session. */
-  requestOf("screen.open", { computerId, sessionId: z.string().min(1) }),
+  /**
+   * The spawner opens a socket to the server's screen relay for this session:
+   * a computer's screen, or the browser of a project (D-142), never both.
+   */
+  requestOf("screen.open", {
+    computerId: computerId.optional(),
+    projectId: projectId.optional(),
+    sessionId: z.string().min(1),
+  }).refine(
+    (request) =>
+      (request.computerId === undefined) !== (request.projectId === undefined),
+    { message: "Give either computerId or projectId." },
+  ),
+  /**
+   * Starts the browser of a project (D-142): a computer that shares the
+   * project's network, so localhost leads to its dev server.
+   */
+  requestOf("project.browser.start", { projectId }),
+  /** Removes the project's browser, with everything it kept. */
+  requestOf("project.browser.stop", { projectId }),
+  /** Opens a page in the project's browser, at a desktop or phone width. */
+  requestOf("project.browser.open", {
+    projectId,
+    url: projectBrowserUrl,
+    mobile: z.boolean(),
+  }),
   /**
    * Starts a process as the `mcp` user; the spawner opens a socket to the server
    * for its standard input and output.
@@ -190,6 +217,9 @@ export const spawnerResultSchemas = {
   "project.terminal.open": z.object({}),
   "project.terminal.resize": z.object({}),
   "project.git.answer": z.object({}),
+  "project.browser.start": stateResult,
+  "project.browser.stop": stateResult,
+  "project.browser.open": z.object({}),
   exec: execResult,
   "file.read": fileReadResult,
   "file.write": fileWriteResult,

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../../onboarding/queries.ts";
 import { errorText } from "../../settings/errors.ts";
@@ -9,6 +9,7 @@ import { ProjectSettingsDialog } from "../project-settings-dialog.tsx";
 import { useMachines, useProjects, useStartProject } from "../queries.ts";
 import { ActivityBar, type IdeView } from "./activity-bar.tsx";
 import { BottomPanel } from "./bottom-panel.tsx";
+import { BrowserPanel } from "./browser-panel.tsx";
 import { EditorTabs } from "./editor-tabs.tsx";
 import { FileEditor } from "./file-editor.tsx";
 import { FileTree } from "./file-tree.tsx";
@@ -18,9 +19,11 @@ import { changeList, diffTabKey, parseDiffTab } from "./git/git-model.ts";
 import { GitPanel } from "./git/git-panel.tsx";
 import { useGitStatus } from "./git/git-queries.ts";
 import { languageOf } from "./language.ts";
+import { MissingProject } from "./missing-project.tsx";
 import { ProjectBar } from "./project-bar.tsx";
 import { SearchPanel } from "./search-panel.tsx";
 import { StatusBar } from "./status-bar.tsx";
+import { useDirtyPaths } from "./use-dirty-paths.ts";
 import { useRun } from "./use-run.ts";
 import type { Terminals } from "./use-terminals.ts";
 
@@ -50,21 +53,6 @@ export type Reveal = {
   column: number;
   nonce: number;
 };
-
-/** The paths whose buffer holds changes not yet saved. */
-function useDirtyPaths() {
-  const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set());
-  const markDirty = useCallback((path: string, value: boolean) => {
-    setDirty((old) => {
-      if (old.has(path) === value) return old;
-      const next = new Set(old);
-      if (value) next.add(path);
-      else next.delete(path);
-      return next;
-    });
-  }, []);
-  return { dirty, markDirty };
-}
 
 /** The number of changed files, for the Git badge; polled slowly while the project runs. */
 function useGitChanges(ids: Ids, running: boolean): number {
@@ -135,6 +123,8 @@ type WorkbenchProps = Ids & {
   active: string | null;
   onActive: (path: string | null) => void;
   onSettings: () => void;
+  /** Set while the browser column is shown. */
+  onCloseBrowser: (() => void) | null;
 };
 
 /** The files, the tabs and the editor of a running project. */
@@ -147,6 +137,7 @@ function Workbench({
   active,
   onActive,
   onSettings,
+  onCloseBrowser,
 }: WorkbenchProps) {
   const tree = useProjectTree(workspaceId, projectId, true);
   const [open, setOpen] = useState<string[]>([]);
@@ -215,6 +206,13 @@ function Workbench({
           terminals={terminals}
         />
       </main>
+      {onCloseBrowser ? (
+        <BrowserPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          onClose={onCloseBrowser}
+        />
+      ) : null}
     </>
   );
 }
@@ -227,6 +225,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState<IdeView>("files");
   const [settings, setSettings] = useState<"open" | "run" | null>(null);
+  const [browser, setBrowser] = useState(false);
   const { t } = useTranslation("projects");
   const project = projects.data?.projects.find(
     (entry) => entry.id === projectId,
@@ -236,13 +235,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
   const run = useRun({ workspaceId, projectId }, running, () =>
     setSettings("run"),
   );
-  if (project === undefined) {
-    return projects.isError ? (
-      <p role="alert" className="p-6 text-sm text-danger">
-        {errorText(projects.error)}
-      </p>
-    ) : null;
-  }
+  if (project === undefined) return <MissingProject projects={projects} />;
   const machine = machineName(machines, project.machineId, t("machine.local"));
   const color = me.data?.workspaces.find((w) => w.id === workspaceId)?.color;
   return (
@@ -253,6 +246,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
         workspaceId={workspaceId}
         color={color}
         run={run.control}
+        browser={{ open: browser, onToggle: () => setBrowser((on) => !on) }}
       />
       <div className="flex min-h-0 flex-1">
         <ActivityBar
@@ -271,6 +265,7 @@ export default function IdePage({ workspaceId, projectId }: Ids) {
             active={active}
             onActive={setActive}
             onSettings={() => setSettings("open")}
+            onCloseBrowser={browser ? () => setBrowser(false) : null}
           />
         ) : (
           <Stopped workspaceId={workspaceId} projectId={projectId} />

@@ -5,6 +5,7 @@ import type {
   ContainerCreateOptions,
   ContainerInfo,
 } from "dockerode";
+import { openBrowserScreen } from "./browser-session.ts";
 import {
   execInComputer,
   readComputerFile,
@@ -212,7 +213,11 @@ export function createDockerDriver(
 ) {
   const context: Context = { docker, options };
   return {
-    projects: createProjectDriver(docker, lan),
+    projects: createProjectDriver(docker, lan, {
+      image: options.image,
+      memoryBytes: options.memoryBytes,
+      nanoCpus: options.nanoCpus,
+    }),
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker, lan),
     usage: () => machineUsage(context.docker),
@@ -232,6 +237,8 @@ export function createDockerDriver(
       openProcess(context.docker, input),
     openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
       openTerminal(context.docker, input),
+    openBrowserScreen: (input: Parameters<typeof openBrowserScreen>[1]) =>
+      openBrowserScreen(context.docker, input),
   };
 }
 

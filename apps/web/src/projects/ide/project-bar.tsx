@@ -69,19 +69,24 @@ function RunButton({ project, run }: { project: Project; run: RunControl }) {
   );
 }
 
-/** The 44 px bar of the project: back, name, branch, machine, state, run, power. */
+/** Shows or hides the project's browser column (D-142). */
+export type BrowserToggle = { open: boolean; onToggle: () => void };
+
+/** The 44 px bar of the project: back, name, branch, machine, state, browser, run, power. */
 export function ProjectBar({
   project,
   machine,
   workspaceId,
   color,
   run,
+  browser,
 }: {
   project: Project;
   machine: string;
   workspaceId: string;
   color: string | undefined;
   run: RunControl;
+  browser: BrowserToggle;
 }) {
   const { t } = useTranslation("projects");
   return (
@@ -115,6 +120,18 @@ export function ProjectBar({
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2">{t(`state.${project.state}`)}</span>
       </span>
+      {project.state === "running" ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className={cn("gap-1.5 pr-3 pl-2.5", browser.open && "bg-hover")}
+          aria-pressed={browser.open}
+          onClick={browser.onToggle}
+        >
+          <Icon d={paths.browser} size={14} />
+          {t("ide.browser.open")}
+        </Button>
+      ) : null}
       <RunButton project={project} run={run} />
       <PowerButton project={project} workspaceId={workspaceId} />
     </header>

@@ -23,6 +23,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import { projectBrowserRoutes } from "./project-browser-routes.ts";
 import { projectFileRoutes } from "./project-files-routes.ts";
 import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
@@ -173,5 +174,6 @@ export function projectRoutes(
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))
+    .route("/", projectBrowserRoutes(db, links, projectIdOf))
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf));
 }

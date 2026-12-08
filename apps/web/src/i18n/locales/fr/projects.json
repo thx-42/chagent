@@ -205,6 +205,16 @@
     "ports": {
       "none": "Aucun port en écoute.",
       "listening": "en écoute"
+    },
+    "browser": {
+      "title": "Navigateur",
+      "open": "Navigateur",
+      "close": "Fermer le navigateur",
+      "reload": "Actualiser",
+      "address": "Adresse",
+      "desktop": "Bureau",
+      "phone": "Téléphone",
+      "starting": "Démarrage du navigateur…"
     }
   },
   "archive": {

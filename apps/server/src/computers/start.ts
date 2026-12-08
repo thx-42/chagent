@@ -6,6 +6,7 @@ import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
 import { localMachineId } from "../machines/local-machine.ts";
 import { createMachineLinks } from "../machines/machine-links.ts";
+import { mountBrowserScreen } from "./browser-screen-route.ts";
 import { createProcessRelay } from "./process-relay.ts";
 import { createScreenRelay } from "./screen-relay.ts";
 import { mountScreen } from "./screen-route.ts";
@@ -59,6 +60,13 @@ export async function startComputers(input: {
         link: links.of(localMachineId),
         relay,
         computers,
+        logger: input.logger,
+      });
+      mountBrowserScreen(app, sockets.upgradeWebSocket, {
+        auth: input.auth,
+        db: input.db,
+        links,
+        relay,
         logger: input.logger,
       });
       mountTerminal(app, sockets.upgradeWebSocket, {

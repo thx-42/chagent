@@ -4,6 +4,7 @@ import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
 import { machine, project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { browserMemoryOn, forgetBrowser } from "./browser-memory.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
 import { toProject } from "./project-store.ts";
@@ -31,7 +32,7 @@ function setState(db: Database, projectId: string, state: ProjectState): void {
 }
 
 /** What the machine has left for this project: memory minus chagent's share and every started project's. */
-function roomOn(
+export function roomOn(
   db: Database,
   machineId: string,
 ): { free: number; gvisor: boolean } {
@@ -49,7 +50,7 @@ function roomOn(
   };
 }
 
-function noRoom(freeBytes: number, neededBytes: number): AppError {
+export function noRoom(freeBytes: number, neededBytes: number): AppError {
   const gigabytes = (bytes: number) =>
     (Math.max(0, bytes) / gibibyte).toFixed(1);
   return new AppError("PROJECT_NO_ROOM", "projects:errors.noRoom", {
@@ -60,7 +61,7 @@ function noRoom(freeBytes: number, neededBytes: number): AppError {
   });
 }
 
-/** Memory taken on a machine by its running or starting projects. */
+/** Memory taken on a machine by its running or starting projects and their browsers. */
 export function reservedOn(db: Database, machineId: string): number {
   return db
     .select({ memoryBytes: project.memoryBytes })
@@ -72,7 +73,10 @@ export function reservedOn(db: Database, machineId: string): number {
       ),
     )
     .all()
-    .reduce((total, row) => total + row.memoryBytes, 0);
+    .reduce(
+      (total, row) => total + row.memoryBytes,
+      browserMemoryOn(db, machineId),
+    );
 }
 
 /** Starts a project's environment; refused when the machine lacks the memory (D-138). */
@@ -125,6 +129,7 @@ export async function stopProject(
   setState(db, row.id, "stopping");
   try {
     await link.request({ type: "project.stop", projectId: row.id });
+    forgetBrowser(db, row.id);
     setState(db, row.id, "stopped");
   } catch (error) {
     setState(db, row.id, "error");
