@@ -6,6 +6,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
+import { keepSessionTurn } from "../projects/session-checkpoint.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
@@ -71,11 +72,23 @@ async function drive(
   const missed = releaseHeld(deps.db, job.runId);
   execution.notify(job.workspaceId);
   if (outcome.status !== "done") return [];
+  await keepTurn(deps, job);
   deps.onTurn?.(job, "done");
   // The agents its message names by @handle answer after it; a message sent
   // meanwhile and left unread gets its own answer.
   const named = agentsNamedBy(deps.db, job);
   return missed ? [job.agentMemberId, ...named] : named;
+}
+
+/** What a finished turn leaves to keep; a failure is logged, never the turn's. */
+async function keepTurn(deps: RunServiceDeps, job: Job): Promise<void> {
+  try {
+    if (deps.projects) {
+      await keepSessionTurn({ db: deps.db, linkOf: deps.projects.linkOf }, job);
+    }
+  } catch (error) {
+    deps.logger?.warn({ err: error, runId: job.runId }, "Turn not kept");
+  }
 }
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {

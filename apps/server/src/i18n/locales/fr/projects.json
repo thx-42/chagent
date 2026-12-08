@@ -38,7 +38,8 @@
     "sessionConflict": "La fusion dans {{base}} entre en conflit : rien n’a été changé. Demande à l’agent de la session de reprendre {{base}} et de résoudre le conflit, puis recommence.",
     "sessionNoCommit": "La branche {{base}} n’a encore aucun commit : valide un premier commit (barre Git ou terminal), ou ouvre la session sur la branche courante.",
     "sessionProviderUnknown": "Ce fournisseur n’existe pas dans l’espace de travail : « {{name}} ». Ajoute-le dans les réglages des fournisseurs, ou choisis-en un autre.",
-    "pathRefused": "Les fichiers de .git (configuration, hooks) ne se modifient pas par cet outil : Git y lit des commandes à exécuter. Utilise les commandes git pour ce qui doit changer."
+    "pathRefused": "Les fichiers de .git (configuration, hooks) ne se modifient pas par cet outil : Git y lit des commandes à exécuter. Utilise les commandes git pour ce qui doit changer.",
+    "checkpointUnknown": "Le point de retour {{n}} n’existe pas : choisis-en un dans la liste des tours de la session."
   },
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans chagent.",

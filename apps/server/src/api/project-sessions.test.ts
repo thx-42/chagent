@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { projectSessionSchema } from "@chagent/shared";
+import {
+  projectSessionSchema,
+  sessionCheckpointsSchema,
+} from "@chagent/shared";
 import { isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, toolCall } from "../db/schema.ts";
@@ -215,4 +218,56 @@ test("an agent cannot edit files under .git, even where its session lets it writ
   expect(await readFile(join(setup.dir, ".git", "config"), "utf8")).toBe(
     before,
   );
+});
+
+test("each turn of a session keeps a checkpoint the API lists and restores", async () => {
+  const { setup, base } = await startWithAgent("edit", [
+    call("project_write_file", { path: "a.txt", content: "un\n" }),
+    { text: "Un." },
+    call("project_write_file", { path: "a.txt", content: "deux\n" }),
+    { text: "Deux." },
+  ]);
+  started = setup;
+  await setup.sh("git add -A && git commit -qm départ --allow-empty");
+  const agentMemberId = setup.server.db
+    .select({ id: member.id })
+    .from(member)
+    .where(isNotNull(member.agentId))
+    .get()?.id;
+  const session = projectSessionSchema.parse(
+    await (
+      await setup.server.browser.post(`${base}/sessions`, {
+        agentMemberId,
+        title: "Points de retour",
+        ownBranch: false,
+        mode: "auto",
+      })
+    ).json(),
+  );
+  const say = async (text: string) => {
+    await setup.server.browser.post(
+      `/api/threads/${session.threadId}/messages`,
+      { bodyMd: text },
+    );
+    await setup.server.runs.idle();
+  };
+  await say("Écris un.");
+  await say("Écris deux.");
+
+  const listed = sessionCheckpointsSchema.parse(
+    await (
+      await setup.server.browser.get(
+        `${base}/sessions/${session.id}/checkpoints`,
+      )
+    ).json(),
+  );
+  expect(listed.checkpoints.map((entry) => entry.n)).toEqual([1, 2]);
+  expect(await readFile(join(setup.dir, "a.txt"), "utf8")).toBe("deux\n");
+
+  const restored = await setup.server.browser.get(
+    `${base}/sessions/${session.id}/checkpoints/1/restore`,
+    { method: "POST" },
+  );
+  expect(restored.status).toBe(204);
+  expect(await readFile(join(setup.dir, "a.txt"), "utf8")).toBe("un\n");
 });

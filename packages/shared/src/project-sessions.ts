@@ -73,6 +73,20 @@ export const projectSessionReviewSchema = z.object({
   conflicts: z.array(z.string()),
 });
 
+/** The state of a session's files after one of its turns, kept to go back to (D-177). */
+export const sessionCheckpointSchema = z.object({
+  /** 1 for its first turn. */
+  n: z.number().int().positive(),
+  /** The run (the turn) it was taken after: the conversation goes back to there. */
+  runId: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
+export const sessionCheckpointsSchema = z.object({
+  checkpoints: z.array(sessionCheckpointSchema),
+});
+
+export type SessionCheckpoint = z.infer<typeof sessionCheckpointSchema>;
 export type SessionMode = z.infer<typeof sessionModeSchema>;
 export type SessionResponder = z.infer<typeof sessionResponderSchema>;
 export type ProjectSessionReview = z.infer<typeof projectSessionReviewSchema>;

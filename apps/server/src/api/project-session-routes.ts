@@ -15,6 +15,7 @@ import {
 } from "../projects/session-merge.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
 import type { SessionEnv } from "./session.ts";
+import { sessionCheckpointRoutes } from "./session-checkpoint-routes.ts";
 import {
   sessionIn,
   sessionResponderRoutes,
@@ -70,6 +71,7 @@ export function projectSessionRoutes(
       return context.json(created, 201);
     })
     .route("/", sessionResponderRoutes(db, ids))
+    .route("/", sessionCheckpointRoutes(db, links, ids))
     .get(`${base}/:sessionId/review`, async (context) => {
       const { link, session } = named(context);
       return context.json(await reviewSession(link, session));

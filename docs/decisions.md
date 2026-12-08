@@ -2268,3 +2268,17 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   autoriser » d'une carte d'approbation garde son effet de D-… sur la fiche de l'agent (hors mode).
 - Durci au passage : les outils de fichiers refusent tout chemin passant par `.git` (Git y lit des
   commandes à exécuter : `core.fsmonitor`, hooks), quel que soit le mode.
+
+## D-177 · Les points de retour d'une session (2026-12-08, tranche 17c)
+
+- À la fin de chaque tour d'une session d'un projet allumé, chagent garde l'état des fichiers :
+  un commit de tout l'arbre de travail (fichiers nouveaux compris, fichiers ignorés exclus), bâti
+  dans un index temporaire, rangé sous `refs/chagent/turns/<session>/<n>`. L'index, la branche et
+  les validations de la personne ne bougent pas. Le sujet du commit porte `turn <n> <runId>` :
+  l'écran retrouve le message du tour, sans table de plus.
+- Revenir (`POST …/checkpoints/:n/restore`) remet l'arbre de travail comme il était
+  (`read-tree -u --reset`, `clean -fd`, puis index remis sur HEAD) : les validations faites depuis
+  restent dans l'historique, ce qui diffère apparaît comme des changements à valider. Revenir sans
+  rien perdre, donc. « Fichiers et conversation » reste à faire côté écran, avec le `runId`.
+- Un échec de l'instantané est journalisé et n'échoue jamais le tour. Une session finie n'a plus de
+  dossier : lister et restaurer sont refusés (`SESSION_ENDED`).
