@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
@@ -26,10 +26,11 @@ export function ensureLocalMachine(db: Database, name: string): void {
     .run();
 }
 
+/** Offline, unless asleep: an asleep server has no spawner to answer (D-149). */
 function markOffline(db: Database, machineId: string): void {
   db.update(machine)
     .set({ state: "offline", updatedAt: new Date() })
-    .where(eq(machine.id, machineId))
+    .where(and(eq(machine.id, machineId), ne(machine.state, "asleep")))
     .run();
 }
 

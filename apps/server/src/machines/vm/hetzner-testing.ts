@@ -210,6 +210,14 @@ async function route(
     }
     return [201, await createServerReply(state, body)];
   }
+  const actionId = /^\/actions\/(\d+)$/.exec(path)?.[1];
+  if (method === "GET" && actionId) {
+    const done = { ...action(Number(actionId), "create_image", 0) };
+    return [200, { action: { ...done, status: "success", progress: 100 } }];
+  }
+  if (method === "DELETE" && /^\/images\/\d+$/.test(path)) {
+    return [204, null];
+  }
   if (!state.servers.has(id)) return notFound;
   if (method === "GET") return [200, readServer(state, id)];
   if (method === "DELETE") {

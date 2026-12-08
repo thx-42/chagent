@@ -37,6 +37,7 @@ export function toVmAccount(row: VmAccountRow): VmAccount {
     apiKeyRef: row.apiKeyRef,
     region: row.region,
     size: row.size,
+    sleepAfterHours: row.sleepAfterHours,
   };
 }
 
@@ -113,5 +114,9 @@ export function providerOf(
       pollMs: deps.options?.pollMs,
     });
   }
-  return hetznerProvider({ apiKey, baseUrl: deps.options?.hetznerUrl });
+  return hetznerProvider({
+    apiKey,
+    baseUrl: deps.options?.hetznerUrl,
+    pollMs: deps.options?.pollMs,
+  });
 }

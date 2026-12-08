@@ -6,6 +6,7 @@ import {
   vmAccountsSchema,
   vmMachineCreatedSchema,
   vmSizesSchema,
+  vmUsageSchema,
 } from "@chagent/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
@@ -22,6 +23,7 @@ import {
 } from "../machines/vm/accounts.ts";
 import { boatSizes } from "../machines/vm/boat.ts";
 import { createVmMachine } from "../machines/vm/create-machine.ts";
+import { vmUsageOf } from "../machines/vm/vm-hours.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireAdmin, toMachine } from "./machines.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -143,6 +145,19 @@ export function vmAccountRoutes(
             ).sizes();
       return context.json(vmSizesSchema.parse({ sizes }));
     });
+}
+
+/** A workspace's provider hours of a month (D-138): any member reads them. */
+export function vmUsageRoutes(db: Database) {
+  return new Hono<SessionEnv>().get("/workspaces/:ws/vm-usage", (context) => {
+    const workspaceId = context.req.param("ws");
+    requireMember(db, context.var.userId, workspaceId);
+    // `month` is "YYYY-MM", now by default.
+    const month = context.req.query("month");
+    return context.json(
+      vmUsageSchema.parse(vmUsageOf(db, workspaceId, new Date(), month)),
+    );
+  });
 }
 
 /** The administrator creates a server at a provider: it becomes an SSH machine. */

@@ -16,7 +16,8 @@ export const machineSchema = z.object({
   id: z.string(),
   name: z.string(),
   kind: z.enum(["local", "ssh"]),
-  state: z.enum(["online", "offline"]),
+  /** "asleep": a provider's server kept as a disk image, woken by starting a project (D-149). */
+  state: z.enum(["online", "offline", "asleep"]),
   description: machineDescriptionSchema.nullable(),
   usage: machineUsageSchema.nullable(),
   /** An SSH server's address, port and user; null for "this server". */

@@ -20,6 +20,8 @@ export const vmAccountSchema = z.object({
   /** The provider's region and size used when none is chosen. */
   region: z.string().nullable(),
   size: z.string().nullable(),
+  /** A rented server with no started project sleeps after this many hours (D-149). */
+  sleepAfterHours: z.int().positive(),
 });
 
 export const vmAccountsSchema = z.object({
@@ -33,13 +35,40 @@ export const createVmAccountSchema = z.strictObject({
   apiKeyRef: vaultReference,
   region: z.string().trim().min(1).max(64).nullable().default(null),
   size: z.string().trim().min(1).max(64).nullable().default(null),
+  sleepAfterHours: z.int().min(1).max(720).optional(),
 });
 
-/** The account's default region and size, chosen once its sizes can be listed. */
-export const updateVmAccountSchema = z.strictObject({
-  region: z.string().trim().min(1).max(64).nullable(),
-  size: z.string().trim().min(1).max(64).nullable(),
+/** One provider machine's running hours in a month, and their estimated cost. */
+export const vmMachineHoursSchema = z.object({
+  /** Null once the machine was deleted: its hours still count. */
+  machineId: z.string().nullable(),
+  name: z.string(),
+  hours: z.number().nonnegative(),
+  /** Hours × the hourly price read at creation; null when no price was known. */
+  cost: z.number().nonnegative().nullable(),
+  currency: z.string().nullable(),
 });
+
+/** A workspace's provider hours for one calendar month (D-138). */
+export const vmUsageSchema = z.object({
+  /** "YYYY-MM", at the server's time. */
+  month: z.string(),
+  machines: z.array(vmMachineHoursSchema),
+  hours: z.number().nonnegative(),
+  /** The estimated cost by currency (EUR at Hetzner, USD elsewhere). */
+  costs: z.array(z.object({ currency: z.string(), amount: z.number() })),
+  /** The monthly cap; null means none. */
+  cap: z.int().positive().nullable(),
+});
+
+/** What an owner may change on an account: its defaults and its sleep delay (D-165). */
+export const updateVmAccountSchema = z
+  .strictObject({
+    region: z.string().trim().min(1).max(64).nullable(),
+    size: z.string().trim().min(1).max(64).nullable(),
+    sleepAfterHours: z.int().min(1).max(720),
+  })
+  .partial();
 
 /** A size's price in one region, as the provider's API gives it (VAT included where the API gives it). */
 export const vmPriceSchema = z.object({
@@ -88,6 +117,8 @@ export type VmProviderKind = z.infer<typeof vmProviderKindSchema>;
 export type VmAccount = z.infer<typeof vmAccountSchema>;
 export type CreateVmAccount = z.infer<typeof createVmAccountSchema>;
 export type UpdateVmAccount = z.infer<typeof updateVmAccountSchema>;
+export type VmMachineHours = z.infer<typeof vmMachineHoursSchema>;
+export type VmUsage = z.infer<typeof vmUsageSchema>;
 export type VmSize = z.infer<typeof vmSizeSchema>;
 export type CreateVmMachine = z.infer<typeof createVmMachineSchema>;
 export type VmMachineStep = z.infer<typeof vmMachineStepSchema>;

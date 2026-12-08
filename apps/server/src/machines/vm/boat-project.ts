@@ -26,6 +26,7 @@ import {
 import {
   boatMachineOf,
   type MachineRow,
+  markBoatRunning,
   markBoatStopped,
   saveBoatAddress,
   saveSandboxId,
@@ -86,6 +87,7 @@ async function sandboxUp(
       await boat.resume(id, size);
     }
   }
+  markBoatRunning(deps.db, row.machine.id, size);
   await waitForSandbox(boat, id, readyStates, wait);
   return id;
 }
@@ -224,6 +226,7 @@ export async function deleteBoatProject(
   if (found.machine.externalId) {
     await found.boat.remove(found.machine.externalId);
   }
+  markBoatStopped(deps.db, row.machineId);
   deps.db.delete(project).where(eq(project.id, row.id)).run();
   deps.db.delete(machine).where(eq(machine.id, row.machineId)).run();
   return true;

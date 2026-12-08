@@ -1,5 +1,7 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { type VmSize, z } from "@chagent/shared";
 import { AppError } from "../../errors.ts";
+import { type Call, caller, type HetznerOptions } from "./hetzner-api.ts";
 import type {
   VmCreateInput,
   VmProvider,
@@ -7,15 +9,8 @@ import type {
   VmStatus,
 } from "./provider.ts";
 
-/** Hetzner Cloud's API (docs.hetzner.cloud, OpenAPI cloud.spec.json, read 2026-12-08). */
-export const hetznerBaseUrl = "https://api.hetzner.cloud/v1";
-
 /** The system image chagent's cloud-init is written for. */
 const systemImage = "ubuntu-24.04";
-
-const errorSchema = z.object({
-  error: z.object({ code: z.string(), message: z.string() }),
-});
 
 const serverSchema = z.object({
   id: z.number().int(),
@@ -62,75 +57,17 @@ const pricingSchema = z.object({
   pricing: z.object({ currency: z.string() }),
 });
 
-const imageReplySchema = z.object({
-  image: z.object({ id: z.number().int() }),
+const actionSchema = z.object({
+  id: z.number().int(),
+  status: z.enum(["running", "success", "error"]),
 });
 
-export type HetznerOptions = {
-  /** The account's API token, resolved from the vault for this call only. */
-  apiKey: string;
-  /** Tests point this at a local fake. */
-  baseUrl?: string | undefined;
-};
+const imageReplySchema = z.object({
+  image: z.object({ id: z.number().int() }),
+  action: actionSchema,
+});
 
-type Request = { method: string; path: string; body?: unknown };
-
-function unreachable(cause: unknown): AppError {
-  return new AppError(
-    "VM_PROVIDER_FAILED",
-    "machines:errors.vmProviderUnreachable",
-    { cause },
-  );
-}
-
-/** A refused call, with Hetzner's own message (never the token). */
-async function refusal(response: Response): Promise<AppError> {
-  if (response.status === 401 || response.status === 403) {
-    return new AppError(
-      "VM_PROVIDER_REFUSED",
-      "machines:errors.vmProviderRefused",
-    );
-  }
-  const parsed = errorSchema.safeParse(await response.json().catch(() => null));
-  return new AppError(
-    "VM_PROVIDER_FAILED",
-    "machines:errors.vmProviderFailed",
-    {
-      params: {
-        status: response.status,
-        detail: parsed.success
-          ? parsed.data.error.message
-          : response.statusText,
-      },
-    },
-  );
-}
-
-function caller(options: HetznerOptions) {
-  const base = options.baseUrl ?? hetznerBaseUrl;
-  return async <T>(request: Request, schema: z.ZodType<T>): Promise<T> => {
-    let response: Response;
-    try {
-      response = await fetch(`${base}${request.path}`, {
-        method: request.method,
-        headers: {
-          authorization: `Bearer ${options.apiKey}`,
-          "content-type": "application/json",
-          "user-agent": "chagent",
-        },
-        ...(request.body !== undefined && {
-          body: JSON.stringify(request.body),
-        }),
-      });
-    } catch (cause) {
-      throw unreachable(cause);
-    }
-    if (!response.ok) throw await refusal(response);
-    const parsed = schema.safeParse(await response.json().catch(() => null));
-    if (!parsed.success) throw unreachable(parsed.error);
-    return parsed.data;
-  };
-}
+const actionReplySchema = z.object({ action: actionSchema });
 
 function statusOf(server: z.infer<typeof serverSchema>): VmStatus {
   const host = server.public_net.ipv4?.ip ?? null;
@@ -167,8 +104,6 @@ function sizeOf(
       })),
   };
 }
-
-type Call = ReturnType<typeof caller>;
 
 async function createServer(
   call: Call,
@@ -217,6 +152,41 @@ async function sizesOf(call: Call): Promise<VmSize[]> {
 
 const anyReply = z.object({}).loose();
 
+/**
+ * Takes a snapshot and waits for it: the server is locked until it is made,
+ * and deleting it before would lose the disk.
+ */
+async function snapshotOf(
+  call: Call,
+  externalId: string,
+  pollMs: number,
+): Promise<{ imageId: string }> {
+  const reply = await call(
+    {
+      method: "POST",
+      path: `/servers/${externalId}/actions/create_image`,
+      body: { type: "snapshot", description: "chagent" },
+    },
+    imageReplySchema,
+  );
+  let { action } = reply;
+  while (action.status === "running") {
+    await sleep(pollMs);
+    ({ action } = await call(
+      { method: "GET", path: `/actions/${action.id}` },
+      actionReplySchema,
+    ));
+  }
+  if (action.status !== "success") {
+    throw new AppError(
+      "VM_PROVIDER_FAILED",
+      "machines:errors.vmProviderFailed",
+      { params: { status: 0, detail: "snapshot error" } },
+    );
+  }
+  return { imageId: String(reply.image.id) };
+}
+
 /** Hetzner Cloud: plain `fetch`, every answer read by a schema (D-149). */
 export function hetznerProvider(options: HetznerOptions): VmProvider {
   const call = caller(options);
@@ -246,16 +216,10 @@ export function hetznerProvider(options: HetznerOptions): VmProvider {
         anyReply,
       );
     },
-    async snapshot(externalId) {
-      const { image } = await call(
-        {
-          method: "POST",
-          path: `/servers/${externalId}/actions/create_image`,
-          body: { type: "snapshot", description: "chagent" },
-        },
-        imageReplySchema,
-      );
-      return { imageId: String(image.id) };
+    snapshot: (externalId) =>
+      snapshotOf(call, externalId, options.pollMs ?? 5_000),
+    async removeImage(imageId) {
+      await call({ method: "DELETE", path: `/images/${imageId}` }, anyReply);
     },
   };
 }

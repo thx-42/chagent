@@ -62,7 +62,11 @@ test("a server is created with our user data, then runs with its address", async
 });
 
 test("stop, resume, snapshot, recreate from the image and remove", async () => {
-  const hetzner = hetznerProvider({ apiKey: token, baseUrl: fake.url });
+  const hetzner = hetznerProvider({
+    apiKey: token,
+    baseUrl: fake.url,
+    pollMs: 10,
+  });
   const { externalId } = await hetzner.create(input);
 
   await hetzner.stop(externalId);
@@ -72,11 +76,15 @@ test("stop, resume, snapshot, recreate from the image and remove", async () => {
   const { imageId } = await hetzner.snapshot(externalId);
   await hetzner.remove(externalId);
   await hetzner.createFromImage({ ...input, imageId });
+  await hetzner.removeImage(imageId);
 
   expect(fake.servers.has(Number(externalId))).toBe(false);
   expect(fake.created[1]).toMatchObject({ image: imageId });
   expect(fake.calls.map((call) => `${call.method} ${call.path}`)).toContain(
     `POST /v1/servers/${externalId}/actions/create_image`,
+  );
+  expect(fake.calls.map((call) => call.path)).toContain(
+    `/v1/images/${imageId}`,
   );
 });
 

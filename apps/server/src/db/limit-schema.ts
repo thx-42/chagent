@@ -11,4 +11,6 @@ export const workspaceLimit = sqliteTable("workspace_limit", {
   memoryBytes: integer("memory_bytes"),
   /** The sum of the processor caps of its started projects. */
   cpus: integer("cpus"),
+  /** The hours its provider machines may run in a calendar month (D-138). */
+  vmHours: integer("vm_hours"),
 });

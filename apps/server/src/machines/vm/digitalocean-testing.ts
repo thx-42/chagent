@@ -227,6 +227,8 @@ async function route(state: State, request: IncomingMessage): Promise<Reply> {
   if (method === "GET" && actionId) {
     return [200, { action: action(Number(actionId), "snapshot", "completed") }];
   }
+  const snapshotId = /^\/snapshots\/(\d+)$/.exec(path)?.[1];
+  if (method === "DELETE" && snapshotId) return [204, null];
   if (path.startsWith("/droplets")) return dropletRoute(state, request, path);
   return notFound;
 }

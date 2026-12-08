@@ -65,6 +65,7 @@ test("an account's defaults fill the form, which then makes the request body", (
       apiKeyRef: "{{vault:hetzner}}",
       region: "fsn1",
       size: "cpx22",
+      sleepAfterHours: 24,
     },
   );
   expect(vmMachineBody(form)).toEqual({

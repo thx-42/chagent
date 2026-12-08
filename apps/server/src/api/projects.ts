@@ -18,10 +18,13 @@ import {
   deleteBoatProject,
   stopBoat,
 } from "../machines/vm/boat-project.ts";
+import { requireVmHoursOn } from "../machines/vm/vm-hours.ts";
+import { wakeMachine } from "../machines/vm/vm-wake.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { projectEnv } from "../projects/project-env.ts";
 import {
+  archiveBoatProject,
   archiveProject,
   deleteProject,
   restoreProject,
@@ -105,6 +108,10 @@ function lifeRoutes(
   return new Hono<SessionEnv>()
     .post(`${base}/projects/:projectId/archive`, async (context) => {
       const projectId = projectIdOf(context);
+      // On boat, the stopped VM keeps the files: no spawner needed.
+      const onBoat =
+        boat && (await archiveBoatProject(boat, projectId, context.var.userId));
+      if (onBoat) return context.json({ project: onBoat });
       return context.json({
         project: await archiveProject(
           db,
@@ -162,8 +169,13 @@ function powerRoutes(
       // The person who clicks opens the variables in their vault (D-155).
       const who = { workspaceId, userId: context.var.userId };
       const row = projectRowOf(db, projectId);
-      if (boat && (row.state === "stopped" || row.state === "error")) {
-        await bringUpBoat(boat, row, who.userId);
+      if (row.state === "stopped" || row.state === "error") {
+        // Provider hours are capped before any VM starts or wakes (D-138).
+        requireVmHoursOn(db, row.machineId, new Date());
+        if (boat) {
+          await bringUpBoat(boat, row, who.userId);
+          await wakeMachine(boat, row.machineId, who.userId);
+        }
       }
       return context.json({
         project: await startProject(

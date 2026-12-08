@@ -4,6 +4,8 @@ import { newId } from "../../db/id.ts";
 import { machine, vmAccount } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import type { VmAccountRow } from "./accounts.ts";
+import { type BoatSize, boatSizes } from "./boat.ts";
+import { closeRun, openRun } from "./vm-hours.ts";
 
 export type MachineRow = typeof machine.$inferSelect;
 
@@ -109,6 +111,26 @@ export function markBoatStopped(db: Database, machineId: string): void {
     .set({ state: "offline", spawnerTokenHash: null, updatedAt: new Date() })
     .where(eq(machine.id, machineId))
     .run();
+  closeRun(db, machineId, new Date());
+}
+
+/** The sandbox bills from now, at its size's price from boat's table (D-138). */
+export function markBoatRunning(
+  db: Database,
+  machineId: string,
+  size: BoatSize,
+): void {
+  const found = boatSizes().find((entry) => entry.id === size);
+  db.update(machine)
+    .set({
+      size,
+      hourlyPrice: found?.prices[0]?.hourly ?? null,
+      currency: found?.currency ?? null,
+      updatedAt: new Date(),
+    })
+    .where(eq(machine.id, machineId))
+    .run();
+  openRun(db, machineId, new Date());
 }
 
 export function saveSandboxId(

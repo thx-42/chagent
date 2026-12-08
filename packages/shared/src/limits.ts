@@ -6,6 +6,8 @@ export const workspaceLimitsSchema = z.object({
   memoryBytes: z.int().positive().nullable(),
   /** The sum of the processor caps of its started projects. */
   cpus: z.int().positive().nullable(),
+  /** The hours its provider machines may run in a calendar month; left out keeps it. */
+  vmHours: z.int().positive().nullable().optional(),
 });
 
 /** The limits, what the started projects take now, and whether the reader may change them. */

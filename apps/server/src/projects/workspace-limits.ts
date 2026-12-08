@@ -19,7 +19,11 @@ export function workspaceLimitsOf(
     .from(workspaceLimit)
     .where(eq(workspaceLimit.workspaceId, workspaceId))
     .get();
-  return { memoryBytes: row?.memoryBytes ?? null, cpus: row?.cpus ?? null };
+  return {
+    memoryBytes: row?.memoryBytes ?? null,
+    cpus: row?.cpus ?? null,
+    vmHours: row?.vmHours ?? null,
+  };
 }
 
 export function setWorkspaceLimits(

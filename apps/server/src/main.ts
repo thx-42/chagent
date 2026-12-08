@@ -25,6 +25,7 @@ import {
   startMachineTunnels,
 } from "./machines/machine-tunnels.ts";
 import { stopBoat } from "./machines/vm/boat-project.ts";
+import { watchSleepingMachines } from "./machines/vm/vm-sleep.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
@@ -137,6 +138,10 @@ try {
         instanceAdminId(db) ?? "",
       ),
     );
+  // A rented server with nothing started sleeps after its account's delay (D-149).
+  const stopSleepWatch =
+    spawner &&
+    watchSleepingMachines({ db, vault, logger, install: machineInstall ?? {} });
   const codex = createCodexPool({
     dataDir,
     logger,
@@ -273,6 +278,7 @@ try {
     stopMachineWatch?.();
     stopRemoteWatch?.();
     stopIdleWatch?.();
+    stopSleepWatch?.();
     void tunnels?.stop();
   });
   server.on("error", (error) => {

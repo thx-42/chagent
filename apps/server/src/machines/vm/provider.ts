@@ -40,4 +40,6 @@ export type VmProvider = {
   createFromImage(
     input: VmCreateInput & { imageId: string },
   ): Promise<VmServer>;
+  /** Deletes a disk image, once a server woke from it. */
+  removeImage(imageId: string): Promise<void>;
 };

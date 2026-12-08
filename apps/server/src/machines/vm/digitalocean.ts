@@ -236,5 +236,8 @@ export function digitaloceanProvider(options: DigitaloceanOptions): VmProvider {
     },
     snapshot: (externalId) =>
       snapshotOf(call, externalId, options.pollMs ?? 5_000),
+    async removeImage(imageId) {
+      await call({ method: "DELETE", path: `/snapshots/${imageId}` }, anyReply);
+    },
   };
 }

@@ -6,6 +6,8 @@ import type { Database } from "../db/database.ts";
 import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
+import { boatMachineOf } from "../machines/vm/boat-machine.ts";
+import { type BoatDeps, stopBoat } from "../machines/vm/boat-project.ts";
 import { stopProject } from "./project-power.ts";
 import { toProject } from "./project-store.ts";
 
@@ -48,6 +50,34 @@ export async function archiveProject(
     .where(eq(project.id, row.id))
     .run();
   return toProject(requireRow(db, row.id));
+}
+
+/**
+ * Archiving a project on boat (D-164): the project stops, then its VM, and
+ * the stopped VM keeps the files; no spawner is asked, its VM being off.
+ * Undefined for a project on any other machine.
+ */
+export async function archiveBoatProject(
+  deps: BoatDeps,
+  projectId: string,
+  userId: string,
+): Promise<Project | undefined> {
+  const row = requireRow(deps.db, projectId);
+  const found = boatMachineOf(deps.db, row.machineId);
+  if (!found) return undefined;
+  if (row.state === "archived") return toProject(row);
+  if (isLive(row.state)) {
+    await stopProject(deps.db, deps.links.of(row.machineId), projectId);
+  }
+  if (found.machine.state === "online") {
+    await stopBoat(deps, row.machineId, userId);
+  }
+  deps.db
+    .update(project)
+    .set({ state: "archived", updatedAt: new Date() })
+    .where(eq(project.id, row.id))
+    .run();
+  return toProject(requireRow(deps.db, row.id));
 }
 
 /** Back to "stopped", ready to start again. */

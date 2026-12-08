@@ -386,7 +386,8 @@
     },
     "state": {
       "online": "Online",
-      "offline": "Offline"
+      "offline": "Offline",
+      "asleep": "Asleep"
     },
     "system": "{{os}} {{arch}} · {{cpus}} cores · Docker {{docker}}",
     "reserved": "Reserved to chagent · {{memory}}",

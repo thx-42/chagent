@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { CreateVmMachine, VmMachineStep } from "@chagent/shared";
+import type { CreateVmMachine, VmMachineStep, VmSize } from "@chagent/shared";
 import type { Logger } from "pino";
 import ssh2 from "ssh2";
 import type { Database } from "../../db/database.ts";
@@ -18,6 +18,7 @@ import { findVmAccount, providerOf, type VmAccountRow } from "./accounts.ts";
 import { cloudInit, vmUsername } from "./cloud-init.ts";
 import type { VmProvider } from "./provider.ts";
 import { BootFailure, waitForBoot } from "./vm-boot.ts";
+import { openRun } from "./vm-hours.ts";
 
 type Deps = {
   db: Database;
@@ -29,7 +30,30 @@ type Deps = {
 // `utils` is not seen as a named export when Node loads ssh2 (CommonJS).
 const { utils } = ssh2;
 
-type HostKey = { private: string; public: string; fingerprint: string };
+export type HostKey = {
+  private: string;
+  public: string;
+  fingerprint: string;
+};
+
+/** The internal vault's name for a server's host key, kept to wake it with the same one. */
+export function hostKeySecret(machineId: string): string {
+  return `machine-host-${machineId}`;
+}
+
+/** The size's hourly price where the server is made, kept on the machine (D-138). */
+export function priceOf(
+  sizes: VmSize[],
+  size: string,
+  region: string | undefined,
+): { hourlyPrice: number; currency: string } | undefined {
+  const found = sizes.find((entry) => entry.id === size);
+  const price =
+    found?.prices.find((entry) => entry.region === region) ?? found?.prices[0];
+  return (
+    found && price && { hourlyPrice: price.hourly, currency: found.currency }
+  );
+}
 
 /** The OpenSSH public line of a private key, to authorize it on the server. */
 export function publicLineOf(privateKey: string): string {
@@ -44,7 +68,7 @@ export function publicLineOf(privateKey: string): string {
 }
 
 /** A host key generated here: its fingerprint is known before the server exists (D-149). */
-function newHostKey(): HostKey {
+export function newHostKey(): HostKey {
   const pair = newEd25519Pair();
   const blob = Buffer.from(pair.public.split(/\s+/)[1] ?? "", "base64");
   return { ...pair, fingerprint: fingerprintOf(blob) };
@@ -62,9 +86,17 @@ export function hostnameOf(name: string): string {
   return `chagent-${slug || "machine"}-${randomBytes(3).toString("hex")}`;
 }
 
+type Placed = {
+  request: CreateVmMachine;
+  account: VmAccountRow;
+  port: number;
+  region: string | undefined;
+  price: ReturnType<typeof priceOf>;
+};
+
 function saveMachine(
   db: Database,
-  input: { request: CreateVmMachine; account: VmAccountRow; port: number },
+  input: Placed,
   server: { externalId: string; host: string | null; fingerprint: string },
 ): string {
   const now = new Date();
@@ -83,6 +115,10 @@ function saveMachine(
       workspaceId: input.account.workspaceId,
       vmAccountId: input.account.id,
       externalId: server.externalId,
+      size: input.request.size,
+      region: input.region ?? null,
+      hourlyPrice: input.price?.hourlyPrice ?? null,
+      currency: input.price?.currency ?? null,
       updatedAt: now,
       createdAt: now,
     })
@@ -135,10 +171,12 @@ export async function createVmMachine(
   });
   const sshPublicKey = publicLineOf(privateKey);
   const hostKey = newHostKey();
+  const region = request.region ?? account.region ?? undefined;
+  const price = priceOf(await provider.sizes(), request.size, region);
   const created = await provider.create({
     name: hostnameOf(request.name),
     size: request.size,
-    region: request.region ?? account.region ?? undefined,
+    region,
     sshPublicKey,
     hostKey: hostKey.public,
     userData: cloudInit({ sshPublicKey, hostKey }),
@@ -146,9 +184,16 @@ export async function createVmMachine(
   const port = options.sshPort ?? 22;
   const machineId = saveMachine(
     deps.db,
-    { request, account, port },
+    { request, account, port, region, price },
     { ...created, fingerprint: hostKey.fingerprint },
   );
+  // chagent's own secret, in its internal vault: a wake reuses it (D-149).
+  deps.vault.set(
+    account.workspaceId,
+    hostKeySecret(machineId),
+    JSON.stringify({ private: hostKey.private, public: hostKey.public }),
+  );
+  openRun(deps.db, machineId, new Date());
   const steps: VmMachineStep[] = [{ key: "create", state: "done" }];
   const boot = await bootStep(deps, machineId, {
     provider,
