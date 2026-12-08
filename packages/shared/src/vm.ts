@@ -1,13 +1,14 @@
 import { z } from "zod";
-import { installStepSchema, machineSchema } from "./machine.ts";
+import {
+  installStepSchema,
+  machineSchema,
+  vmProviderKindSchema,
+} from "./machine.ts";
 
 /** A `{{vault:name}}` reference to an item of the clicker's vault (D-155). */
 const vaultReference = z
   .string()
   .regex(/^\{\{vault:[a-z0-9][a-z0-9_-]{0,63}\}\}$/);
-
-/** The VM providers chagent knows (D-149). */
-export const vmProviderKindSchema = z.enum(["hetzner", "digitalocean", "boat"]);
 
 /** A workspace's account at a VM provider; its API key stays in the vault. */
 export const vmAccountSchema = z.object({
@@ -32,6 +33,12 @@ export const createVmAccountSchema = z.strictObject({
   apiKeyRef: vaultReference,
   region: z.string().trim().min(1).max(64).nullable().default(null),
   size: z.string().trim().min(1).max(64).nullable().default(null),
+});
+
+/** The account's default region and size, chosen once its sizes can be listed. */
+export const updateVmAccountSchema = z.strictObject({
+  region: z.string().trim().min(1).max(64).nullable(),
+  size: z.string().trim().min(1).max(64).nullable(),
 });
 
 /** A size's price in one region, as the provider's API gives it (VAT included where the API gives it). */
@@ -80,6 +87,7 @@ export const vmMachineCreatedSchema = z.object({
 export type VmProviderKind = z.infer<typeof vmProviderKindSchema>;
 export type VmAccount = z.infer<typeof vmAccountSchema>;
 export type CreateVmAccount = z.infer<typeof createVmAccountSchema>;
+export type UpdateVmAccount = z.infer<typeof updateVmAccountSchema>;
 export type VmSize = z.infer<typeof vmSizeSchema>;
 export type CreateVmMachine = z.infer<typeof createVmMachineSchema>;
 export type VmMachineStep = z.infer<typeof vmMachineStepSchema>;

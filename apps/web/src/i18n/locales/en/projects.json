@@ -24,7 +24,8 @@
     "local": "This server",
     "kind": {
       "local": "Local",
-      "ssh": "SSH"
+      "ssh": "SSH",
+      "boat": "boat.dev · a VM for this project"
     }
   },
   "form": {
@@ -54,7 +55,9 @@
       "60": "1 h",
       "240": "4 h",
       "never": "Never"
-    }
+    },
+    "vmKey": "SSH key from the vault",
+    "boatDisk": "boat only guarantees a stopped project's disk for 14 days: after that, it may be erased."
   },
   "power": {
     "start": "Start",

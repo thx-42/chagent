@@ -8,6 +8,9 @@ export const machineDescriptionSchema =
 /** What a machine uses now, sampled by the spawner. */
 export const machineUsageSchema = spawnerResultSchemas["machine.usage"];
 
+/** The VM providers chagent knows (D-149). */
+export const vmProviderKindSchema = z.enum(["hetzner", "digitalocean", "boat"]);
+
 /** A place where projects' environments run, such as this server. */
 export const machineSchema = z.object({
   id: z.string(),
@@ -25,6 +28,9 @@ export const machineSchema = z.object({
   /** The workspace whose vault holds the machine's key. */
   workspaceId: z.string().nullable(),
   reservedMemoryBytes: z.number().int().nonnegative(),
+  /** The provider account that created it, and that provider; null otherwise. */
+  vmAccountId: z.string().nullable(),
+  vmKind: vmProviderKindSchema.nullable(),
   updatedAt: z.string(),
 });
 

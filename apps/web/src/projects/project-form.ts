@@ -7,6 +7,7 @@ import {
   projectSizes,
   type UpdateProject,
   updateProjectSchema,
+  type VmAccount,
 } from "@chagent/shared";
 
 export type ProjectFilter = "all" | "running" | "archived";
@@ -31,7 +32,10 @@ export type ProjectDraft = {
   source: "empty" | "clone";
   url: string;
   credential: string;
+  /** A machine's id, or a boat account's choice (`boatChoiceId`). */
   machineId: string;
+  /** The SSH key of a boat VM, a `{{vault:name}}` reference. */
+  vmKeyRef: string;
   size: "small" | "medium" | "large";
   idleMinutes: 15 | 60 | 240 | null;
 };
@@ -54,9 +58,12 @@ export function projectBody(draft: ProjectDraft): CreateProject | undefined {
             ? {}
             : { credential: draft.credential.trim() }),
         };
+  const accountId = boatAccountOf(draft.machineId);
   const parsed = createProjectSchema.safeParse({
     name: draft.name,
-    machineId: draft.machineId,
+    ...(accountId === null
+      ? { machineId: draft.machineId }
+      : { vm: { accountId, keyRef: draft.vmKeyRef.trim() } }),
     source,
     size: draft.size,
     idleMinutes: draft.idleMinutes,
@@ -76,19 +83,52 @@ export function sizeFigures(size: keyof typeof projectSizes) {
   };
 }
 
-/** Machines to offer: the listed ones, or this server alone. */
+const boatPrefix = "boat:";
+
+/** The choice of a VM of its own at a boat account. */
+export const boatChoiceId = (accountId: string) => `${boatPrefix}${accountId}`;
+
+/** The boat account a choice names; null for a machine. */
+export function boatAccountOf(choiceId: string): string | null {
+  return choiceId.startsWith(boatPrefix)
+    ? choiceId.slice(boatPrefix.length)
+    : null;
+}
+
+export type MachineChoice = {
+  id: string;
+  kind: Machine["kind"] | "boat";
+  name: string;
+  online: boolean;
+};
+
+/**
+ * Machines to offer: the listed ones, or this server alone, then a VM of its
+ * own at each boat account. A boat project's own VM is never offered (D-164).
+ */
 export function machineChoices(
   machines: readonly Machine[],
-): { id: string; kind: Machine["kind"]; name: string; online: boolean }[] {
-  if (machines.length === 0) {
-    return [{ id: localMachineId, kind: "local", name: "", online: true }];
-  }
-  return machines.map((machine) => ({
-    id: machine.id,
-    kind: machine.kind,
-    name: machine.name,
-    online: machine.state === "online",
-  }));
+  accounts: readonly VmAccount[] = [],
+): MachineChoice[] {
+  const shared = machines.filter((machine) => machine.vmKind !== "boat");
+  const listed: MachineChoice[] =
+    shared.length === 0
+      ? [{ id: localMachineId, kind: "local", name: "", online: true }]
+      : shared.map((machine) => ({
+          id: machine.id,
+          kind: machine.kind,
+          name: machine.name,
+          online: machine.state === "online",
+        }));
+  const boats = accounts
+    .filter((account) => account.kind === "boat")
+    .map((account) => ({
+      id: boatChoiceId(account.id),
+      kind: "boat" as const,
+      name: account.name,
+      online: true,
+    }));
+  return [...listed, ...boats];
 }
 
 export type SettingsDraft = {

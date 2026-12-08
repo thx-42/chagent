@@ -1,6 +1,7 @@
 import {
   createVmAccountSchema,
   createVmMachineSchema,
+  updateVmAccountSchema,
   vmAccountSchema,
   vmAccountsSchema,
   vmMachineCreatedSchema,
@@ -61,6 +62,15 @@ function accountIn(
   return row;
 }
 
+function accountKind(db: Database, id: string): VmAccountRow["kind"] | null {
+  const row = db
+    .select({ kind: vmAccount.kind })
+    .from(vmAccount)
+    .where(eq(vmAccount.id, id))
+    .get();
+  return row?.kind ?? null;
+}
+
 /** A workspace's accounts at VM providers (D-149). */
 export function vmAccountRoutes(
   db: Database,
@@ -90,6 +100,17 @@ export function vmAccountRoutes(
         .returning()
         .get();
       return context.json(vmAccountSchema.parse(toVmAccount(row)), 201);
+    })
+    .patch(`${base}/:id`, jsonBody(updateVmAccountSchema), (context) => {
+      const workspaceId = requireOwner(db, context);
+      const row = accountIn(db, workspaceId, context.req.param("id"));
+      const updated = db
+        .update(vmAccount)
+        .set(context.req.valid("json"))
+        .where(eq(vmAccount.id, row.id))
+        .returning()
+        .get();
+      return context.json(vmAccountSchema.parse(toVmAccount(updated ?? row)));
     })
     .delete(`${base}/:id`, (context) => {
       const workspaceId = requireOwner(db, context);
@@ -136,11 +157,13 @@ export function vmMachineRoutes(
     jsonBody(createVmMachineSchema),
     async (context) => {
       requireAdmin(db, context.var.userId);
+      const input = context.req.valid("json");
       const { machineId, steps } = await createVmMachine(
         { db, vault, logger, install: install ?? {} },
-        context.req.valid("json"),
+        input,
         context.var.userId,
       );
+      const kind = accountKind(db, input.accountId);
       const row = db
         .select()
         .from(machine)
@@ -149,7 +172,7 @@ export function vmMachineRoutes(
       if (!row)
         throw new AppError("MACHINE_NOT_FOUND", "projects:errors.noMachine");
       return context.json(
-        vmMachineCreatedSchema.parse({ machine: toMachine(row), steps }),
+        vmMachineCreatedSchema.parse({ machine: toMachine(row, kind), steps }),
         201,
       );
     },

@@ -166,6 +166,15 @@ test.each(providers)(
     expect(response.status).toBe(200);
     const { sizes } = vmSizesSchema.parse(await response.json());
     expect(sizes.map((size) => size.id)).toEqual(provider.sizes);
+    const chosen = await server.browser.get(
+      `/api/workspaces/ws/vm-accounts/${accountId}`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ region: null, size: "x" }),
+      },
+    );
+    expect(await chosen.json()).toMatchObject({ region: null, size: "x" });
   },
 );
 
@@ -200,6 +209,8 @@ test.each(providers)(
       username: "chagent",
       state: "online",
       hostKeyFingerprint: ssh?.fingerprint,
+      vmAccountId: accountId,
+      vmKind: provider.kind,
     });
     expect(fake?.created[0]).toMatchObject(provider.created);
     const row = server.db

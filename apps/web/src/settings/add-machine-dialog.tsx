@@ -8,11 +8,17 @@ import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import {
+  BoatMachineDialog,
+  type MachineKind,
+  MachineKindTabs,
+} from "./add-machine-kinds.tsx";
+import {
   emptySshForm,
   type SshField,
   type SshForm,
   sshFormIssues,
 } from "./add-machine-model.ts";
+import { VmMachineDialog } from "./add-machine-vm.tsx";
 import { useAddSshMachine, useProbeSshMachine } from "./machines-queries.ts";
 
 function Labeled({
@@ -127,7 +133,13 @@ function ResultStep({ probe }: { probe: SshProbeResult }) {
 
 /** Three steps: the server's details, the fingerprint the human confirms, then
  *  chagent-node's installation. */
-export function AddMachineDialog({ onClose }: { onClose: () => void }) {
+function SshMachineDialog({
+  tabs,
+  onClose,
+}: {
+  tabs: React.ReactNode;
+  onClose: () => void;
+}) {
   const { t } = useTranslation("settings");
   const [form, setForm] = useState<SshForm>(emptySshForm);
   const [probe, setProbe] = useState<SshProbeResult | null>(null);
@@ -189,6 +201,7 @@ export function AddMachineDialog({ onClose }: { onClose: () => void }) {
       onSubmit={submit}
       onClose={onClose}
     >
+      {probe === null ? tabs : null}
       {probe === null ? (
         <FormStep
           form={form}
@@ -202,4 +215,16 @@ export function AddMachineDialog({ onClose }: { onClose: () => void }) {
       )}
     </FormDialog>
   );
+}
+
+/** « Ajouter une machine »: an SSH server, boat.dev or another provider. */
+export function AddMachineDialog({ onClose }: { onClose: () => void }) {
+  const [kind, setKind] = useState<MachineKind>("ssh");
+  const tabs = <MachineKindTabs value={kind} onChange={setKind} />;
+  if (kind === "boat")
+    return <BoatMachineDialog tabs={tabs} onClose={onClose} />;
+  if (kind === "provider") {
+    return <VmMachineDialog tabs={tabs} onClose={onClose} />;
+  }
+  return <SshMachineDialog tabs={tabs} onClose={onClose} />;
 }

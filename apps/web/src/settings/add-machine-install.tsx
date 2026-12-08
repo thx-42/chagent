@@ -13,6 +13,7 @@ import {
 } from "./add-machine-model.ts";
 import { errorText } from "./errors.ts";
 import { useInstallMachine } from "./machines-queries.ts";
+import type { VmStepKey } from "./vm-model.ts";
 
 function StepIcon({ state }: { state: InstallStepState }) {
   const { t } = useTranslation("settings");
@@ -58,20 +59,26 @@ function StepIcon({ state }: { state: InstallStepState }) {
   );
 }
 
-function InstallSteps({ outcome }: { outcome: InstallOutcome }) {
+/** The steps of a machine's setup, with what is under way above them. */
+export function StepList({
+  running,
+  rows,
+}: {
+  /** The line shown while the request is under way; null once it answered. */
+  running: string | null;
+  rows: { key: VmStepKey; state: InstallStepState }[];
+}) {
   const { t } = useTranslation("settings");
   return (
     <div className="relative flex flex-col gap-1 rounded-md border border-line bg-raised px-4 pt-3.5 pb-3">
-      {outcome.status === "pending" ? (
+      {running === null ? null : (
         <div className="flex min-h-9 items-center gap-3">
           <PixLoader />
-          <span className="shimmer font-medium">
-            {t("machines.install.running")}
-          </span>
+          <span className="shimmer font-medium">{running}</span>
         </div>
-      ) : null}
+      )}
       <ul className="flex flex-col gap-1">
-        {installStepStates(outcome).map(({ key, state }) => (
+        {rows.map(({ key, state }) => (
           <li key={key} className="flex min-h-9 items-start gap-3">
             <StepIcon state={state} />
             <span className={cn("pt-px", state === "pending" && "t3")}>
@@ -84,7 +91,7 @@ function InstallSteps({ outcome }: { outcome: InstallOutcome }) {
   );
 }
 
-function InstallFailure({
+export function InstallFailure({
   message,
   detail,
 }: {
@@ -181,7 +188,12 @@ export function InstallMachineDialog({
       onSubmit={() => (done ? onClose() : mutate(machineId))}
       onClose={onClose}
     >
-      <InstallSteps outcome={outcome} />
+      <StepList
+        running={
+          outcome.status === "pending" ? t("machines.install.running") : null
+        }
+        rows={installStepStates(outcome)}
+      />
       {done ? <p className="text-sm">{t("machines.install.done")}</p> : null}
       {failure === null ? null : <InstallFailure {...failure} />}
     </FormDialog>

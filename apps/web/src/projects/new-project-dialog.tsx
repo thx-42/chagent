@@ -3,9 +3,12 @@ import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
+import { useVmAccounts } from "../settings/vm-queries.ts";
 import {
+  boatAccountOf,
   idleChoices,
   localMachineId,
+  type MachineChoice,
   machineChoices,
   type ProjectDraft,
   projectBody,
@@ -100,14 +103,41 @@ function SourceFields({
   );
 }
 
+/** A boat VM connects with an SSH key of the vault; its disk is kept 14 days once off (D-164). */
+function BoatKey({
+  workspaceId,
+  value,
+  onChange,
+}: {
+  workspaceId: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <>
+      <VaultItemPicker
+        workspaceId={workspaceId}
+        use="ssh"
+        value={value}
+        onChange={onChange}
+        label={t("form.vmKey")}
+      />
+      <p className="t3 text-xs">{t("form.boatDisk")}</p>
+    </>
+  );
+}
+
 function MachineTiles({
   choices,
   value,
   onChange,
+  children,
 }: {
-  choices: ReturnType<typeof machineChoices>;
+  choices: MachineChoice[];
   value: string;
   onChange: (id: string) => void;
+  children: React.ReactNode;
 }) {
   const { t } = useTranslation("projects");
   return (
@@ -129,7 +159,9 @@ function MachineTiles({
               <span className="flex-1 truncate">
                 {machine.kind === "local" ? t("machine.local") : machine.name}
               </span>
-              <span className={cn("dot", !machine.online && "off")} />
+              {machine.kind === "boat" ? null : (
+                <span className={cn("dot", !machine.online && "off")} />
+              )}
             </span>
             <span className="t2 text-xs">
               {t(`machine.kind.${machine.kind}`)}
@@ -137,9 +169,21 @@ function MachineTiles({
           </button>
         ))}
       </div>
+      {children}
     </Section>
   );
 }
+
+const emptyDraft: ProjectDraft = {
+  name: "",
+  source: "empty",
+  url: "",
+  credential: "",
+  machineId: localMachineId,
+  vmKeyRef: "",
+  size: "medium",
+  idleMinutes: 60,
+};
 
 export function NewProjectDialog({
   workspaceId,
@@ -150,18 +194,13 @@ export function NewProjectDialog({
 }) {
   const { t } = useTranslation("projects");
   const create = useCreateProject(workspaceId);
-  const [draft, setDraft] = useState<ProjectDraft>({
-    name: "",
-    source: "empty",
-    url: "",
-    credential: "",
-    machineId: localMachineId,
-    size: "medium",
-    idleMinutes: 60,
-  });
+  const [draft, setDraft] = useState<ProjectDraft>(emptyDraft);
   const set = (patch: Partial<ProjectDraft>) =>
     setDraft((current) => ({ ...current, ...patch }));
-  const choices = machineChoices(useMachines().data ?? []);
+  const choices = machineChoices(
+    useMachines().data ?? [],
+    useVmAccounts(workspaceId).data ?? [],
+  );
   const machineId = choices.some((choice) => choice.id === draft.machineId)
     ? draft.machineId
     : (choices[0]?.id ?? localMachineId);
@@ -195,7 +234,15 @@ export function NewProjectDialog({
         choices={choices}
         value={machineId}
         onChange={(machineId) => set({ machineId })}
-      />
+      >
+        {boatAccountOf(machineId) === null ? null : (
+          <BoatKey
+            workspaceId={workspaceId}
+            value={draft.vmKeyRef}
+            onChange={(vmKeyRef) => set({ vmKeyRef })}
+          />
+        )}
+      </MachineTiles>
       <Section title={t("form.resources")}>
         <div className="flex items-center gap-3.5">
           <Choice

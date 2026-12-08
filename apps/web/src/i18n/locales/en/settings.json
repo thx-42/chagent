@@ -358,7 +358,9 @@
         "docker": "Docker",
         "node": "Node.js",
         "upload": "chagent-node",
-        "service": "Service"
+        "service": "Service",
+        "create": "Creating the server",
+        "boot": "Booting"
       },
       "state": {
         "pending": "Waiting",
@@ -392,7 +394,22 @@
     "cpu": "Processor",
     "memory": "Memory",
     "disk": "Disk",
-    "usedOf": "{{used}} / {{total}}"
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "Machine type",
+      "ssh": "SSH server",
+      "boat": "boat.dev",
+      "provider": "Other provider"
+    },
+    "boat": {
+      "newProject": "Create a project",
+      "perProject": "With boat.dev, each project has its own VM: created with the project, started with it and billed only while it runs.",
+      "howTo": "Add a boat.dev account in Settings › Providers, then choose it as the machine when creating a project.",
+      "group": "boat.dev project VMs",
+      "groupNote": "Each belongs to a single project, which starts and stops it.",
+      "count_one": "{{count}} VM",
+      "count_other": "{{count}} VMs"
+    }
   },
   "providerUsage": {
     "cap": "{{value}} tokens / month",
@@ -406,5 +423,41 @@
     "invalid": "Enter a positive number (a whole number of tokens), or leave empty.",
     "save": "Save",
     "cancel": "Cancel"
+  },
+  "vm": {
+    "title": "Machines",
+    "titleNamed": "Machines · {{name}}",
+    "add": "Add an account",
+    "empty": "No provider account: add Hetzner Cloud, DigitalOcean or boat.dev to rent machines.",
+    "delete": "Delete",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "Account name",
+    "apiKey": "API key from the vault",
+    "addTitle": "Add a provider account",
+    "addSubmit": "Add",
+    "defaultsTitle": "Default region and size · {{name}}",
+    "later": "Later",
+    "save": "Save",
+    "region": "Region",
+    "size": "Size",
+    "sizeLine": "{{id}} · {{cores}} cores · {{memory}} GB · {{disk}} GB — {{monthly}} / month ({{hourly}} / h)",
+    "arm": "ARM",
+    "loadingSizes": "Reading the provider's sizes…",
+    "priceNote": {
+      "vatIncluded": "Prices include VAT.",
+      "taxExcluded": "Prices exclude taxes.",
+      "fromDocs": "Prices from boat.dev's documentation, billed by the second."
+    },
+    "account": "Account",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "No Hetzner Cloud or DigitalOcean account in this workspace: add one in Settings › Providers.",
+    "sshKey": "SSH key from the vault",
+    "create": "Create the machine",
+    "creating": "Creating the server…",
+    "failedAt": "The server stopped at the “{{step}}” step. It is kept offline: reinstall it from its card, or delete it at the provider."
   }
 }

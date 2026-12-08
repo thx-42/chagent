@@ -10,6 +10,8 @@ import { errorText } from "./errors.ts";
 import { useMachineList } from "./machines-queries.ts";
 import { gigabytes, percent } from "./resources-model.ts";
 import { Section } from "./section.tsx";
+import { VmKindIcon } from "./vm-accounts-section.tsx";
+import { splitMachines } from "./vm-model.ts";
 
 function Meter({
   label,
@@ -138,12 +140,42 @@ function MachineCard({
   );
 }
 
+/** boat's VMs, one per project, grouped apart: they are not machines to choose. */
+function BoatMachines({ machines }: { machines: readonly Machine[] }) {
+  const { t } = useTranslation("settings");
+  return (
+    <article className="card flex flex-col gap-3 px-[22px] pt-4 pb-4">
+      <div className="flex items-center gap-3">
+        <VmKindIcon kind="boat" />
+        <h3 className="h2">{t("machines.boat.group")}</h3>
+        <span className="chip">
+          {t("machines.boat.count", { count: machines.length })}
+        </span>
+      </div>
+      <p className="t3 text-sm">{t("machines.boat.groupNote")}</p>
+      <ul className="flex flex-col">
+        {machines.map((machine) => (
+          <li
+            key={machine.id}
+            className="flex min-h-9 items-center gap-3 text-sm"
+          >
+            <span className="flex-1 truncate">{machine.name}</span>
+            <i className={cn("dot", machine.state === "online" ? "" : "off")} />
+            <span className="t2">{t(`machines.state.${machine.state}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
 /** « Server and machines »: what each machine has and uses (administrators only). */
 export function MachinesPage() {
   const { t } = useTranslation("settings");
   const machines = useMachineList();
   const [adding, setAdding] = useState(false);
   const [installing, setInstalling] = useState<Machine | null>(null);
+  const { shared, boat } = splitMachines(machines.data ?? []);
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.machines")}</h2>
@@ -163,13 +195,14 @@ export function MachinesPage() {
           <p className="t3 text-sm">{t("machines.forbidden")}</p>
         ) : (
           <div className="flex flex-col gap-3.5">
-            {(machines.data ?? []).map((machine) => (
+            {shared.map((machine) => (
               <MachineCard
                 key={machine.id}
                 machine={machine}
                 onInstall={() => setInstalling(machine)}
               />
             ))}
+            {boat.length === 0 ? null : <BoatMachines machines={boat} />}
           </div>
         )}
       </Section>

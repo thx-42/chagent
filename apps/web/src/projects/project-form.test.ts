@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Machine, Project, VmAccount } from "@chagent/shared";
 import { expect, test } from "vitest";
 import {
   cardActions,
@@ -17,6 +17,7 @@ const draft: ProjectDraft = {
   url: "",
   credential: "",
   machineId: "local",
+  vmKeyRef: "",
   size: "medium",
   idleMinutes: 60,
 };
@@ -79,6 +80,27 @@ test("offers this server alone when no machine is listed", () => {
   expect(machineChoices([])).toEqual([
     { id: "local", kind: "local", name: "", online: true },
   ]);
+});
+
+test("offers boat accounts, never a boat project's own VM", () => {
+  const machines = [
+    { id: "m1", kind: "ssh", name: "nas", state: "online", vmKind: null },
+    { id: "m2", kind: "ssh", name: "kumo", state: "online", vmKind: "boat" },
+  ] as Machine[];
+  const accounts = [
+    { id: "a1", kind: "boat", name: "Studio" },
+    { id: "a2", kind: "hetzner", name: "Perso" },
+  ] as VmAccount[];
+  const choices = machineChoices(machines, accounts);
+  expect(choices.map((choice) => choice.id)).toEqual(["m1", "boat:a1"]);
+  const vm = { ...draft, machineId: "boat:a1" };
+  expect(projectBody(vm)).toBeUndefined();
+  expect(projectBody({ ...vm, vmKeyRef: "{{vault:boat-ssh}}" })).toMatchObject({
+    vm: { accountId: "a1", keyRef: "{{vault:boat-ssh}}" },
+  });
+  expect(
+    projectBody({ ...vm, vmKeyRef: "{{vault:boat-ssh}}" }),
+  ).not.toHaveProperty("machineId");
 });
 
 const existing = {

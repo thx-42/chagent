@@ -4,11 +4,12 @@ import {
   machinesSchema,
   z,
 } from "@chagent/shared";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { machine } from "../db/schema.ts";
+import { machine, vmAccount } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { isInstanceAdmin } from "../machines/admin.ts";
 import {
@@ -51,7 +52,11 @@ const createSshMachineSchema = z.strictObject({
   fingerprint: z.string().regex(/^SHA256:[A-Za-z0-9+/]{43}$/),
 });
 
-export function toMachine(row: MachineRow): Machine {
+/** `vmKind` is the kind of the row's provider account, when it has one. */
+export function toMachine(
+  row: MachineRow,
+  vmKind: Machine["vmKind"] = null,
+): Machine {
   return {
     id: row.id,
     name: row.name,
@@ -65,6 +70,8 @@ export function toMachine(row: MachineRow): Machine {
     hostKeyFingerprint: row.hostKeyFingerprint,
     workspaceId: row.workspaceId,
     reservedMemoryBytes: row.reservedMemoryBytes,
+    vmAccountId: row.vmAccountId,
+    vmKind: row.vmAccountId === null ? null : vmKind,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -126,9 +133,16 @@ export function machineRoutes(
   return new Hono<SessionEnv>()
     .get("/instance/machines", (context) => {
       requireAdmin(db, context.var.userId);
-      const rows = db.select().from(machine).orderBy(machine.createdAt).all();
+      const rows = db
+        .select({ machine, kind: vmAccount.kind })
+        .from(machine)
+        .leftJoin(vmAccount, eq(machine.vmAccountId, vmAccount.id))
+        .orderBy(machine.createdAt)
+        .all();
       return context.json(
-        machinesSchema.parse({ machines: rows.map(toMachine) }),
+        machinesSchema.parse({
+          machines: rows.map((row) => toMachine(row.machine, row.kind)),
+        }),
       );
     })
     .post(

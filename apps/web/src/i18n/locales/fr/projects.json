@@ -24,7 +24,8 @@
     "local": "Ce serveur",
     "kind": {
       "local": "Local",
-      "ssh": "SSH"
+      "ssh": "SSH",
+      "boat": "boat.dev · une VM pour ce projet"
     }
   },
   "form": {
@@ -54,7 +55,9 @@
       "60": "1 h",
       "240": "4 h",
       "never": "Jamais"
-    }
+    },
+    "vmKey": "Clé SSH du coffre",
+    "boatDisk": "boat ne garantit le disque d’un projet éteint que 14 jours : au-delà, il peut être effacé."
   },
   "power": {
     "start": "Allumer",

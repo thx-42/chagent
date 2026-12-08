@@ -11,6 +11,7 @@ import { ProviderRow } from "./provider-row.tsx";
 import { providerGrid } from "./provider-row-parts.tsx";
 import { providerRows } from "./provider-rows.ts";
 import { Section } from "./section.tsx";
+import { VmAccountsSection } from "./vm-accounts-section.tsx";
 
 function WorkspaceProviders({
   workspaceId,
@@ -94,6 +95,14 @@ export function ProvidersPage() {
       ) : null}
       {workspaces.map((workspace) => (
         <WorkspaceProviders
+          key={workspace.id}
+          workspaceId={workspace.id}
+          name={workspace.name}
+          titled={workspaces.length > 1}
+        />
+      ))}
+      {workspaces.map((workspace) => (
+        <VmAccountsSection
           key={workspace.id}
           workspaceId={workspace.id}
           name={workspace.name}
