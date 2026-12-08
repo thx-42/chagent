@@ -1719,6 +1719,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Export** : PNG par **modern-screenshot** (MIT) dans le script d'édition, ce qui exige
   `connect-src` vers les CDN déjà permis et Google Fonts dans la CSP des plans de design ; HTML en
   zip par **fflate** (MIT).
+  - PNG : **modern-screenshot 4.7** (MIT, typé, maintenu en 2026, sans dépendance, 29 Ko) plutôt
+    que html-to-image (sans version depuis 2025, polices web moins fidèles) ; son build navigateur
+    est injecté avant le script d'édition, qui rend le plan à 1× ou 2× et renvoie un PNG en données
+    (le cadre reste d'origine opaque, le parent ne peut pas lire ses pixels).
+  - Crayon : le tracé lissé (courbes par les milieux) devient un `<svg>` en position absolue par
+    `insert` de genre `drawing`, construit par le serveur à partir de nombres et d'une couleur
+    validés (jeton `var(--…)`, hex ou `currentColor`), jamais d'un HTML fourni.
 - **Agent plus créatif** : `artifacts:model.designGuide`, ajouté au guide quand `begin_artifact`
   reçoit `kind: "design"` (direction affirmée, variantes, plans finis, jetons, réglages,
   `data-name`).

@@ -16,6 +16,18 @@ describe("code export", () => {
     );
   });
 
+  it("puts the boards' PNGs beside the HTML when asked", () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    const zip = unzipSync(
+      zipDesign(
+        [{ path: "home.html", content: "<h1>Hi</h1>" }],
+        [{ path: "png/home.png", bytes: png }],
+      ),
+    );
+    expect(Object.keys(zip).sort()).toEqual(["home.html", "png/home.png"]);
+    expect(zip["png/home.png"]).toEqual(png);
+  });
+
   it("makes a safe file name from a title", () => {
     expect(fileStem("Site du cabinet « Lemoine »")).toBe(
       "site-du-cabinet-lemoine",

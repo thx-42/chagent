@@ -27,6 +27,7 @@
     "noElement": "L'élément n°{{id}} n'existe plus dans ce plan : recharge le design et recommence.",
     "badName": "Le nom doit faire entre 1 et 60 caractères.",
     "badMove": "On ne peut pas placer un élément dans lui-même.",
+    "badDrawing": "Le tracé est incomplet : dessinez-le à nouveau.",
     "noToken": "Ce jeton n’existe pas : {{name}}.",
     "badValue": "Cette valeur n’est pas acceptée.",
     "noTweak": "Ce réglage n’existe pas : {{name}}."

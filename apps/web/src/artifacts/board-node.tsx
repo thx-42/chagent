@@ -4,9 +4,17 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
+import { PencilLayer } from "./pencil-layer.tsx";
+import type { Point } from "./pencil-path.ts";
 
 export type InsertKind = "text" | "rect" | "frame";
-export type Tool = "select" | "hand" | "comment" | "note" | InsertKind;
+export type Tool =
+  | "select"
+  | "hand"
+  | "comment"
+  | "note"
+  | "pencil"
+  | InsertKind;
 const isInsert = (tool: Tool): tool is InsertKind =>
   tool === "text" || tool === "rect" || tool === "frame";
 /** A point of a board, or the whole board when it has none. */
@@ -30,6 +38,8 @@ export type BoardData = {
   onWrite: (file: string) => void;
   /** A click on the board with an inserting tool adds an element. */
   onInsert: (file: string, kind: InsertKind) => void;
+  /** A line drawn with the pencil, in the board's own pixels. */
+  onDraw: (file: string, points: Point[]) => void;
 };
 export type BoardNode = Node<BoardData, "board">;
 
@@ -158,6 +168,7 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
             select && "cursor-default",
           )}
         />
+        <PencilLayer data={data} />
         <Pins comments={data.comments} />
       </div>
     </div>

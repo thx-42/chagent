@@ -82,7 +82,6 @@
     "settled": "réglé par une version suivante",
     "open": "en cours · fait sur la v{{version}}",
     "note": "Note",
-    "soon": "Bientôt",
     "hand": "Main",
     "text": "Texte",
     "rectangle": "Rectangle",
@@ -134,7 +133,9 @@
       "none": "Aucun code à afficher.",
       "export": "Exporter",
       "exportBoard": "Ce plan en HTML",
-      "exportAll": "Tout le design en HTML (.zip)"
+      "exportAll": "Tout le design en HTML (.zip)",
+      "exportPng": "Ce plan en PNG ({{scale}}×)",
+      "exportAllPng": "Tout le design en HTML et PNG (.zip)"
     },
     "failed": "La modification a échoué : {{detail}}",
     "agent": "l'agent",
@@ -147,7 +148,11 @@
       "airy": "Plus aéré",
       "variants": "Variantes",
       "dark": "Version sombre"
-    }
+    },
+    "png": {
+      "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : rechargez-le puis réessayez."
+    },
+    "drawing": "Tracé"
   },
   "begin": {
     "label": "Mode création d'artefact",

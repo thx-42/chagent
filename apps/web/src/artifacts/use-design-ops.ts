@@ -3,6 +3,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.ts";
 import { type Layer, layerSchema } from "./design-queries.ts";
+import type { Drawing } from "./pencil-path.ts";
 
 export type StructureOp =
   | { op: "remove" | "duplicate"; id: number }
@@ -11,11 +12,12 @@ export type StructureOp =
   | { op: "rename"; id: number; name: string }
   | {
       op: "insert";
-      kind: "text" | "rect" | "frame";
+      kind: "text" | "rect" | "frame" | "drawing";
       parent: number;
       index: number;
       name: string;
       text?: string;
+      drawing?: Drawing;
     };
 
 const versioned = z.object({ version: z.number().int().positive() });

@@ -45,13 +45,14 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
     const extension = path.data.split(".").pop() ?? "";
     const html = extension === "html";
     // A design's boards can be picked apart in the editor (D-126).
-    const page =
-      html && getArtifact(db, grant.artifactId)?.kind === "design"
-        ? withEditor(markElements(content))
-        : content;
+    const design = getArtifact(db, grant.artifactId)?.kind === "design";
+    const page = html && design ? withEditor(markElements(content)) : content;
     return context.body(html ? withBridge(page) : page, 200, {
       "content-type": artifactTypes[extension] ?? "text/plain; charset=utf-8",
-      "content-security-policy": filesPolicy(filesPrefix(origin, token)),
+      "content-security-policy": filesPolicy(
+        filesPrefix(origin, token),
+        design,
+      ),
       "x-frame-options": "SAMEORIGIN",
       // The page runs in an opaque origin: its own scripts, styles and data
       // are cross-origin requests to it. The token alone grants them.

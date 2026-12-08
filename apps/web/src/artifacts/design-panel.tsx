@@ -84,7 +84,9 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
       title={props.view.artifact.title}
       version={props.view.version}
       boardFile={props.canvas.boards[0]?.file}
+      boards={props.canvas.boards.map((board) => board.file)}
       picked={props.editor.picked}
+      png={props.editor.png}
     />
   );
 }

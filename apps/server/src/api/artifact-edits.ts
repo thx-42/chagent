@@ -38,6 +38,22 @@ const elementIdSchema = z.number().int().min(0);
 const parentIdSchema = z.number().int().min(-1);
 const elementNameSchema = z.string().trim().min(1).max(60);
 
+/** A pencil line: a path of moves, lines and curves, coloured by a token or a hex. */
+const drawingSchema = z.strictObject({
+  d: z
+    .string()
+    .max(20_000)
+    .regex(/^[MLQ0-9 .-]+$/),
+  x: z.number().finite(),
+  y: z.number().finite(),
+  w: z.number().min(0).max(20_000),
+  h: z.number().min(0).max(20_000),
+  stroke: z
+    .string()
+    .regex(/^(#[0-9a-fA-F]{3,8}|var\(--[a-zA-Z0-9-]{1,40}\)|currentColor)$/),
+  width: z.number().min(0.5).max(64),
+});
+
 const structureSchema = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("remove"), id: elementIdSchema }),
   z.strictObject({ op: z.literal("duplicate"), id: elementIdSchema }),
@@ -59,11 +75,12 @@ const structureSchema = z.discriminatedUnion("op", [
   }),
   z.strictObject({
     op: z.literal("insert"),
-    kind: z.enum(["text", "rect", "frame"]),
+    kind: z.enum(["text", "rect", "frame", "drawing"]),
     parent: parentIdSchema,
     index: z.number().int().min(0),
     name: elementNameSchema,
     text: z.string().max(2000).optional(),
+    drawing: drawingSchema.optional(),
   }),
 ]);
 

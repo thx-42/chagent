@@ -1,14 +1,19 @@
 import { strToU8, zipSync } from "fflate";
 
 type SourceFile = { path: string; content: string };
+type Image = { path: string; bytes: Uint8Array };
 
-/** A design's files, each at its own path, as one zip. */
-export function zipDesign(files: SourceFile[]): Uint8Array<ArrayBuffer> {
+/** A design's files, each at its own path, and its boards' PNGs, as one zip. */
+export function zipDesign(
+  files: SourceFile[],
+  images: Image[] = [],
+): Uint8Array<ArrayBuffer> {
   return new Uint8Array(
     zipSync(
-      Object.fromEntries(
-        files.map((file) => [file.path, strToU8(file.content)]),
-      ),
+      Object.fromEntries([
+        ...files.map((file) => [file.path, strToU8(file.content)]),
+        ...images.map((image) => [image.path, image.bytes]),
+      ]),
     ),
   );
 }

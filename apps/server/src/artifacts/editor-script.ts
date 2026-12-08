@@ -1,4 +1,12 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { editableProperties, markAttribute } from "./design-dom.ts";
+
+/** modern-screenshot's browser build, which draws a board as a PNG (D-135). */
+const screenshot = readFileSync(
+  createRequire(import.meta.url).resolve("modern-screenshot/dist/index.js"),
+  "utf8",
+);
 
 /**
  * What a design's board does in the editor (D-126). The canvas keeps the
@@ -7,7 +15,8 @@ import { editableProperties, markAttribute } from "./design-dom.ts";
  * look are told back) or its text opened to be rewritten in place. The
  * frame also shows a change before it is saved, marks the elements picked
  * (several with Shift) and those of the same style, and tells where the
- * picked ones are, again when the page scrolls or resizes.
+ * picked ones are, again when the page scrolls or resizes. Asked, it draws
+ * itself as a PNG at its size, without the editor's marks.
  */
 const editor = `(() => {
   const mark = ${JSON.stringify(markAttribute)};
@@ -110,6 +119,21 @@ const editor = `(() => {
       frame();
     }
   });
+  const png = (data) => {
+    style.remove();
+    const done = (image) => {
+      document.head.append(style);
+      tell({ kind: "png", request: data.request, png: image });
+    };
+    const scale = data.scale === 2 ? 2 : 1;
+    modernScreenshot
+      .domToPng(document.documentElement, { scale, width: innerWidth, height: innerHeight })
+      .then(done, () => done(null));
+  };
+  addEventListener("message", (event) => {
+    const data = event.data;
+    if (event.source === parent && data && data.chagent === "design" && data.kind === "png") png(data);
+  });
   addEventListener("scroll", frame, { capture: true, passive: true });
   addEventListener("resize", frame);
   addEventListener("DOMContentLoaded", () => {
@@ -118,9 +142,9 @@ const editor = `(() => {
   });
 })();`;
 
-/** A design's board with the editor's script last, after its own. */
+/** A design's board with the editor's scripts last, after its own. */
 export function withEditor(html: string): string {
-  const tag = `<script>${editor}</script>`;
+  const tag = `<script>${screenshot}</script><script>${editor}</script>`;
   const end = html.toLowerCase().lastIndexOf("</body>");
   return end < 0
     ? `${html}${tag}`

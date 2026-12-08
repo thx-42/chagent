@@ -1,4 +1,4 @@
-import { cdnHosts } from "./script-check.ts";
+import { cdnHosts, fontHosts } from "./script-check.ts";
 
 /** Where an artifact's scripts, styles, data and pictures may come from (D-120). */
 const cdns = cdnHosts.map((host) => `https://${host}`);
@@ -7,10 +7,12 @@ const cdns = cdnHosts.map((host) => `https://${host}`);
  * An artifact runs scripts in an opaque origin: no cookies, no chagent API,
  * no network but the CDNs and its own files, framed by chagent only. The
  * CDNs serve data and textures too: a script from them could already reach
- * them, so this opens no new way out (D-125).
+ * them, so this opens no new way out (D-125). A design's board also reads
+ * its fonts' files, to put them in its PNG export (D-135).
  */
-export function filesPolicy(prefix: string): string {
+export function filesPolicy(prefix: string, design = false): string {
   const own = [prefix, ...cdns].join(" ");
+  const fonts = design ? fontHosts.map((host) => ` https://${host}`) : [];
   return [
     "sandbox allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox",
     "default-src 'none'",
@@ -19,7 +21,7 @@ export function filesPolicy(prefix: string): string {
     `font-src data: ${own} https://fonts.gstatic.com`,
     `img-src data: blob: ${own}`,
     `media-src data: blob: ${own}`,
-    `connect-src ${own}`,
+    `connect-src ${own}${fonts.join("")}`,
     `worker-src blob: ${own}`,
     "form-action 'none'",
     "base-uri 'none'",

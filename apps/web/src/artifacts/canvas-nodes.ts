@@ -8,7 +8,14 @@ export type Point = { x: number; y: number };
 
 export type Handlers = Pick<
   BoardData,
-  "tool" | "editable" | "onPin" | "onFrame" | "frameOf" | "onWrite" | "onInsert"
+  | "tool"
+  | "editable"
+  | "onPin"
+  | "onFrame"
+  | "frameOf"
+  | "onWrite"
+  | "onInsert"
+  | "onDraw"
 > & { writing: string | undefined };
 
 /** What the boards need of the editor: their frames and the text being written. */

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { elementHtml } from "./code-model.ts";
 import type { Picked } from "./design-bridge.ts";
-import { ExportMenu } from "./export-menu.tsx";
+import { type DrawPng, ExportMenu } from "./export-menu.tsx";
 import { useArtifactFiles } from "./queries.ts";
 
 /** The HTML of the picked element, or of its whole board, to read and copy. */
@@ -11,13 +11,17 @@ export function CodePanel({
   title,
   version,
   boardFile,
+  boards,
   picked,
+  png,
 }: {
   artifactId: string;
   title: string;
   version: number | undefined;
   boardFile: string | undefined;
+  boards: string[];
   picked: Picked | undefined;
+  png: DrawPng;
 }) {
   const { t } = useTranslation("artifacts");
   const files = useArtifactFiles(
@@ -55,6 +59,8 @@ export function CodePanel({
             file={file}
             source={source}
             files={files.data.files}
+            boards={boards}
+            png={png}
           />
           <button
             type="button"

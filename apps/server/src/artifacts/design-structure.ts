@@ -16,12 +16,24 @@ export type StructureOp =
   | { op: "move"; id: number; parent: number; index: number }
   | {
       op: "insert";
-      kind: "text" | "rect" | "frame";
+      kind: "text" | "rect" | "frame" | "drawing";
       parent: number;
       index: number;
       name: string;
       text?: string | undefined;
+      drawing?: Drawing | undefined;
     };
+
+/** A line drawn with the pencil: its path inside its box, on the board. */
+export type Drawing = {
+  d: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  stroke: string;
+  width: number;
+};
 
 export type Layer = {
   id: number;
@@ -90,8 +102,21 @@ function escapeAttribute(value: string): string {
   return escapeText(value).replaceAll('"', "&quot;");
 }
 
+/** A drawing as an SVG laid over the board where it was drawn. */
+function drawingSnippet(name: string, drawing: Drawing | undefined): string {
+  if (!drawing) {
+    throw new AppError("ARTIFACT_BAD_DRAWING", "artifacts:errors.badDrawing");
+  }
+  const { d, x, y, w, h, stroke, width } = drawing;
+  const box = `width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`;
+  const place = `position: absolute; left: ${x}px; top: ${y}px; overflow: visible`;
+  const line = `fill: none; stroke: ${stroke}; stroke-width: ${width}px; stroke-linecap: round; stroke-linejoin: round`;
+  return `<svg data-name="${name}" ${box} style="${escapeAttribute(place)}"><path d="${escapeAttribute(d)}" style="${escapeAttribute(line)}"></path></svg>`;
+}
+
 function snippet(op: Insert): string {
   const name = escapeAttribute(cleanName(op.name));
+  if (op.kind === "drawing") return drawingSnippet(name, op.drawing);
   if (op.kind === "text") {
     return `<p data-name="${name}">${escapeText(op.text ?? "")}</p>`;
   }

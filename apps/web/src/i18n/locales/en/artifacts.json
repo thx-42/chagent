@@ -82,7 +82,6 @@
     "settled": "settled by a later version",
     "open": "open · made on v{{version}}",
     "note": "Note",
-    "soon": "Soon",
     "hand": "Hand",
     "text": "Text",
     "rectangle": "Rectangle",
@@ -134,7 +133,9 @@
       "none": "No code to show.",
       "export": "Export",
       "exportBoard": "This board as HTML",
-      "exportAll": "The whole design as HTML (.zip)"
+      "exportAll": "The whole design as HTML (.zip)",
+      "exportPng": "This board as PNG ({{scale}}×)",
+      "exportAllPng": "The whole design as HTML and PNG (.zip)"
     },
     "failed": "The change failed: {{detail}}",
     "agent": "the agent",
@@ -147,7 +148,11 @@
       "airy": "More airy",
       "variants": "Variants",
       "dark": "Dark version"
-    }
+    },
+    "png": {
+      "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
+    },
+    "drawing": "Drawing"
   },
   "begin": {
     "label": "Artifact creation mode",

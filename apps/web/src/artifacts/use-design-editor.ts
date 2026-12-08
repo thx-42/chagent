@@ -15,6 +15,7 @@ import {
   tellBoard,
 } from "./design-bridge.ts";
 import { type Box, nextSelection } from "./design-selection.ts";
+import { useBoardPng } from "./use-board-png.ts";
 
 export type Scope = "all" | "one";
 type ElementEdit = {
@@ -89,6 +90,18 @@ function useBoardMessages(
   }, [frames]);
 }
 
+/** How many elements of all the boards share a style. */
+function countOf(
+  counts: Map<string, Record<string, number>>,
+  group: string | null,
+): number {
+  if (group === null) return 0;
+  return [...counts.values()].reduce(
+    (sum, found) => sum + (found[group] ?? 0),
+    0,
+  );
+}
+
 /** The picked elements, the first one, and where they are on their board. */
 function useSelection() {
   const [picks, setPicks] = useState<Picked[]>([]);
@@ -119,6 +132,7 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
   const [scope, setScope] = useState<Scope>("all");
   const [writing, setWriting] = useState<string | undefined>(undefined);
   const [, recount] = useState(0);
+  const drawn = useBoardPng(frames);
 
   const show = useCallback((shown: Picked[], shownScope: Scope) => {
     const [only, ...more] = shown;
@@ -145,6 +159,8 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
       show(picks, scope);
     } else if (data.kind === "box") {
       selection.onBox(board, data.box);
+    } else if (data.kind === "png") {
+      drawn.settle(data.request, data.png);
     } else if (data.kind === "picked") {
       const picked = pickedOf(board, data);
       setPicks((current) => nextSelection(current, picked, data.add === true));
@@ -156,13 +172,7 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
     }
   });
 
-  const groupCount = (group: string | null) =>
-    group === null
-      ? 0
-      : [...counts.current.values()].reduce(
-          (sum, found) => sum + (found[group] ?? 0),
-          0,
-        );
+  const groupCount = (group: string | null) => countOf(counts.current, group);
   const onFrame = useCallback((board: string, frame: Window | null) => {
     if (frame) frames.current.set(board, frame);
     else frames.current.delete(board);
@@ -181,6 +191,7 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
     groupCount,
     onFrame,
     frameOf,
+    png: drawn.png,
   };
 }
 export type DesignEditor = ReturnType<typeof useDesignEditor>;

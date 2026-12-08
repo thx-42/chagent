@@ -27,6 +27,7 @@
     "noElement": "Element no. {{id}} is no longer on this board: reload the design and try again.",
     "badName": "The name must be 1 to 60 characters.",
     "badMove": "An element cannot be placed inside itself.",
+    "badDrawing": "The drawing is incomplete: draw it again.",
     "noToken": "No such token: {{name}}.",
     "badValue": "This value is not accepted.",
     "noTweak": "No such setting: {{name}}."

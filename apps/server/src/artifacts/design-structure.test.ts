@@ -158,3 +158,29 @@ test("an index counts the layers only, not the scripts between them", () => {
     "<html><body><script>1</script><p>B</p><h1>A</h1></body></html>",
   );
 });
+
+test("insert lays a pencil drawing over the board, refused without its line", () => {
+  const drawn = applyStructure(source, {
+    op: "insert",
+    kind: "drawing",
+    parent: -1,
+    index: 1,
+    name: "Tracé",
+    drawing: {
+      d: "M 2 2 Q 10 4 20 12",
+      x: 40,
+      y: 30,
+      w: 22,
+      h: 14,
+      stroke: "var(--accent)",
+      width: 3,
+    },
+  });
+  expect(drawn).toContain(
+    '<svg data-name="Tracé" width="22" height="14" viewBox="0 0 22 14" style="position: absolute; left: 40px; top: 30px; overflow: visible"><path d="M 2 2 Q 10 4 20 12" style="fill: none; stroke: var(--accent); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"/></svg>',
+  );
+  expect(layersOf(drawn).at(-2)).toMatchObject({ tag: "svg", name: "Tracé" });
+  expect(
+    codeOf({ op: "insert", kind: "drawing", parent: -1, index: 0, name: "x" }),
+  ).toBe("ARTIFACT_BAD_DRAWING");
+});

@@ -69,6 +69,7 @@ function CanvasBody({
       onPin: setPin,
       ...editorHandlers(editor),
       onInsert: tools.insert,
+      onDraw: tools.draw,
     }),
     ...notes.nodes,
   ];
