@@ -33,6 +33,7 @@ describe("describeFrom", () => {
       dockerVersion: "27.3.1",
       gvisor: true,
       lanIsolated: true,
+      isolation: "container",
     });
   });
 

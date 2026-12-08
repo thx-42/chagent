@@ -31,7 +31,6 @@ type Link = Pick<SpawnerLink, "request" | "connected">;
 type Server = Awaited<ReturnType<typeof createSignedInApp>>;
 
 const gibibyte = 1024 ** 3;
-
 const description: MachineDescription = {
   os: "linux",
   arch: "x64",
@@ -41,6 +40,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: true,
   lanIsolated: true,
+  isolation: "container",
 };
 
 const usage: MachineUsage = {

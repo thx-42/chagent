@@ -47,6 +47,7 @@ export function describeFrom(
     dockerVersion: info.ServerVersion,
     gvisor: Object.hasOwn(info.Runtimes, "runsc"),
     lanIsolated,
+    isolation: "container",
   };
 }
 

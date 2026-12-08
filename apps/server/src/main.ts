@@ -259,6 +259,7 @@ try {
           gitAccess,
           projectAgents,
           machineInstall,
+          pairing: spawner?.pairing,
           codex,
           vapid,
           modelFactory: apiKeyModel,

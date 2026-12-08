@@ -15,7 +15,7 @@ export const vmProviderKindSchema = z.enum(["hetzner", "digitalocean", "boat"]);
 export const machineSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(["local", "ssh"]),
+  kind: z.enum(["local", "ssh", "device"]),
   /** "asleep": a provider's server kept as a disk image, woken by starting a project (D-149). */
   state: z.enum(["online", "offline", "asleep"]),
   description: machineDescriptionSchema.nullable(),
@@ -37,6 +37,26 @@ export const machineSchema = z.object({
 
 export const machinesSchema = z.object({
   machines: z.array(machineSchema),
+});
+
+/** A code an administrator shows to a computer, and when it stops working (D-174). */
+export const machinePairingSchema = z.object({
+  code: z.string(),
+  expiresAt: z.string(),
+});
+
+/** What a computer running chagent-node sends to exchange its code for a token. */
+export const devicePairSchema = z.strictObject({
+  code: z.string().min(1).max(20),
+  name: z.string().trim().min(1).max(100),
+  os: z.string().max(100),
+  arch: z.string().max(40),
+});
+
+/** The machine a code created, and the token that names it. */
+export const devicePairedSchema = z.object({
+  machineId: z.string(),
+  token: z.string(),
 });
 
 /** One step of chagent-node's installation, as it happens. */
@@ -71,3 +91,6 @@ export type Machine = z.infer<typeof machineSchema>;
 export type Machines = z.infer<typeof machinesSchema>;
 export type MachineDescription = z.infer<typeof machineDescriptionSchema>;
 export type MachineUsage = z.infer<typeof machineUsageSchema>;
+export type MachinePairing = z.infer<typeof machinePairingSchema>;
+export type DevicePair = z.infer<typeof devicePairSchema>;
+export type DevicePaired = z.infer<typeof devicePairedSchema>;

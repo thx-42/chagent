@@ -25,6 +25,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: true,
   lanIsolated: true,
+  isolation: "container",
 };
 
 const usage: MachineUsage = {

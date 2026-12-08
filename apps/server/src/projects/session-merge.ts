@@ -8,6 +8,7 @@ import {
   runGit,
   runGitOrFail,
 } from "./project-git-exec.ts";
+import { inRepository } from "./project-sessions.ts";
 
 /** Exit codes of the merge script, each a known refusal. */
 const NOT_ON_BASE = 3;
@@ -94,7 +95,7 @@ export async function mergeSession(
     `[ "$(git branch --show-current)" = ${base} ] || exit ${NOT_ON_BASE}`,
     `git diff --quiet && git diff --cached --quiet || exit ${BASE_CHANGED}`,
     `${GIT} merge --no-ff --no-edit ${head} || { git merge --abort; exit ${CONFLICT}; }`,
-    `${GIT} worktree remove --force ${shellQuote(path)}`,
+    `${GIT} worktree remove --force ${shellQuote(inRepository(path))}`,
     ...(dropBranch ? [`${GIT} branch -D ${head}`] : []),
   ].join("\n");
   const result = await runGit(link, projectId, script, 60_000);
@@ -133,7 +134,7 @@ export async function dropSessionWorktree(
     link,
     projectId,
     [
-      `${GIT} worktree remove --force ${shellQuote(path)}`,
+      `${GIT} worktree remove --force ${shellQuote(inRepository(path))}`,
       ...(dropBranch ? [`${GIT} branch -D ${shellQuote(branch)}`] : []),
     ].join(" && "),
   );

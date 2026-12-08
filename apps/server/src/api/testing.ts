@@ -14,9 +14,14 @@ import {
 } from "../auth/testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
 import type { ComputerAccess } from "../computers/access.ts";
+import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import type { MachineLinks } from "../machines/machine-links.ts";
+import { createDevicePairing } from "../machines/device-pairing.ts";
+import {
+  createMachineLinks,
+  type MachineLinks,
+} from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import type { Preview } from "../preview/preview.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
@@ -97,6 +102,35 @@ async function cleanupServer(
   }
 }
 
+/** Machine links and the codes a computer exchanges for one (D-174). */
+function testPairing(db: Database) {
+  const links = createMachineLinks({
+    db,
+    localToken: randomBytes(32).toString("base64"),
+    logger: pino({ level: "silent" }),
+  });
+  return { links, pairing: createDevicePairing({ db, links }) };
+}
+
+/** The API's pairing route and the spawner's, when a computer pairs by code. */
+function pairingMount(
+  mount: AppOptions["mount"],
+  devicePairing: ReturnType<typeof testPairing> | undefined,
+  auth: Auth,
+  db: Database,
+) {
+  if (!mount && !devicePairing) return undefined;
+  return (target: Hono) => {
+    mount?.(target, { auth, db });
+    if (devicePairing) {
+      mountSpawner(target, {
+        links: devicePairing.links,
+        pairing: devicePairing.pairing,
+      });
+    }
+  };
+}
+
 /** Git access and agents' work in projects, when machines are linked. */
 function projectsOf(
   db: Database,
@@ -128,6 +162,8 @@ type AppOptions = {
   computers?: ComputerAccess;
   /** Stands in for every machine's spawner, for a project's power. */
   links?: Pick<MachineLinks, "of">;
+  /** A computer pairs itself by code: the API's route and the spawner's (D-174). */
+  pairDevice?: boolean;
   /** Projects' previews (D-170). */
   preview?: Preview;
   /** Installing chagent-node on an SSH machine; mutable, filled after startup. */
@@ -156,6 +192,7 @@ export async function createSignedInApp({
   modelTimeout,
   computers,
   links,
+  pairDevice,
   preview,
   machineInstall,
   claude,
@@ -170,6 +207,8 @@ export async function createSignedInApp({
   const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
   const { db } = database;
   const { setup, auth } = testAuth(db);
+  const devicePairing = pairDevice ? testPairing(db) : undefined;
+  const mountAll = pairingMount(mount, devicePairing, auth, db);
   const registry = createSecretRegistry();
   const vault = createVault({ db, key: randomBytes(32), registry });
   const codex = testCodex(dataDir, codexCommand);
@@ -190,7 +229,7 @@ export async function createSignedInApp({
   const app = createApp({
     auth,
     ...(logger && { logger }),
-    ...(mount && { mount: (target) => mount(target, { auth, db }) }),
+    ...(mountAll && { mount: mountAll }),
     setup,
     trustProxy: { kind: "x-forwarded-for", hops: 1 },
     api: {
@@ -206,6 +245,7 @@ export async function createSignedInApp({
       gitAccess: git,
       projectAgents,
       machineInstall,
+      pairing: devicePairing?.pairing,
       claude,
       codex,
       vapid: await loadVapid(dataDir, testOrigin),

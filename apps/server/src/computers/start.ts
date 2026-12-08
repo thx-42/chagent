@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
+import { createDevicePairing } from "../machines/device-pairing.ts";
 import { localMachineId } from "../machines/local-machine.ts";
 import { createMachineLinks } from "../machines/machine-links.ts";
 import { createPreview } from "../preview/preview.ts";
@@ -46,6 +47,7 @@ export async function startComputers(input: {
       if (machineId === localMachineId) computers.onStates(states);
     },
   });
+  const pairing = createDevicePairing({ db: input.db, links });
   const computers = createComputers({
     ...input,
     link: links.of(localMachineId),
@@ -67,10 +69,12 @@ export async function startComputers(input: {
     /** Processes run in computers (MCP servers), reached through the spawner. */
     processes,
     links,
+    /** Codes a computer exchanges for its machine token (D-174). */
+    pairing,
     /** Projects' pages, each on its own origin. */
     preview,
     mount(app: Hono): void {
-      const sockets = mountSpawner(app, { links, relay, processes });
+      const sockets = mountSpawner(app, { links, relay, processes, pairing });
       mountScreen(app, sockets.upgradeWebSocket, {
         auth: input.auth,
         db: input.db,

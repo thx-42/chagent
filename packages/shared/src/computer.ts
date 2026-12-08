@@ -191,6 +191,8 @@ export const spawnerResultSchemas = {
     gvisor: z.boolean(),
     /** The rules cutting projects from the local network hold on this machine (D-156). */
     lanIsolated: z.boolean().default(false),
+    /** container = Docker; folder = a folder of the computer itself (D-174). */
+    isolation: z.enum(["container", "folder"]).default("container"),
   }),
   "machine.usage": z.object({
     cpuPercent: z.number().min(0).max(100),

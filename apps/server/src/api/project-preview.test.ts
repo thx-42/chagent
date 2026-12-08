@@ -32,6 +32,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: false,
   lanIsolated: true,
+  isolation: "container",
 };
 
 let server: Server;

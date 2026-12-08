@@ -38,6 +38,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: true,
   lanIsolated: true,
+  isolation: "container",
 };
 
 /** Git as in a fresh container: no global or system configuration of this machine. */

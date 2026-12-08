@@ -25,6 +25,7 @@
     "kind": {
       "local": "Local",
       "ssh": "SSH",
+      "device": "Computer",
       "boat": "boat.dev · a VM for this project"
     }
   },

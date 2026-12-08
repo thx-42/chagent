@@ -67,7 +67,9 @@
     "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
     "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
     "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
-    "limitsOwnersOnly": "Only the workspace's owners can change its limits."
+    "limitsOwnersOnly": "Only the workspace's owners can change its limits.",
+    "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
+    "pairingLocked": "Too many tries. Wait a minute, then try again."
   },
   "board": {
     "defaultName": "General",

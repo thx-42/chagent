@@ -67,7 +67,9 @@
     "boardLastColumn": "Un tableau garde au moins une colonne : ajoutez-en une autre avant de supprimer celle-ci.",
     "boardLastBoard": "Un workspace garde au moins un tableau : ajoutez-en un autre avant de supprimer celui-ci.",
     "boardOtherBoard": "Une carte ne change pas de tableau : choisissez une colonne du même tableau.",
-    "limitsOwnersOnly": "Seuls les propriétaires du workspace peuvent changer ses limites."
+    "limitsOwnersOnly": "Seuls les propriétaires du workspace peuvent changer ses limites.",
+    "pairingInvalid": "Ce code d’appairage est inconnu ou expiré. Demandez-en un nouveau dans Réglages › Machines.",
+    "pairingLocked": "Trop d’essais. Attendez une minute puis recommencez."
   },
   "board": {
     "defaultName": "Général",

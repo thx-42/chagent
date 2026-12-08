@@ -1,6 +1,9 @@
+import { devicePairedSchema, devicePairSchema } from "@chagent/shared";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { type Context, Hono, type Next } from "hono";
 import type { UpgradeWebSocket } from "hono/ws";
+import { jsonBody } from "../api/validate.ts";
+import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ProcessRelay } from "./process-relay.ts";
@@ -46,11 +49,20 @@ export function mountSpawner(
     links: Links;
     relay?: ScreenRelay;
     processes?: ProcessRelay;
+    /** A computer pairs itself by exchanging an administrator's code (D-174). */
+    pairing?: Pick<DevicePairing, "redeem">;
   },
 ) {
   const sockets = createNodeWebSocket({ app });
   const { upgradeWebSocket } = sockets;
   const routes = new Hono<SpawnerEnv>();
+  if (input.pairing) {
+    const { pairing } = input;
+    routes.post("/spawner/pair", jsonBody(devicePairSchema), (context) => {
+      const paired = pairing.redeem(context.req.valid("json"));
+      return context.json(devicePairedSchema.parse(paired), 201);
+    });
+  }
   routes.get(
     "/spawner",
     checkToken(input.links.machineOfToken),

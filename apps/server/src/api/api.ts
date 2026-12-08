@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
 import { createPresence } from "../presence/presence.ts";
@@ -42,6 +43,7 @@ import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { libraryRoutes } from "./library.ts";
 import { limitRoutes } from "./limits.ts";
+import { machinePairingRoutes } from "./machine-pairing-routes.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
@@ -88,6 +90,8 @@ export type ApiDeps = {
   projectAgents?: ProjectAgents | undefined;
   /** Installing chagent-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
+  /** A computer pairs itself by exchanging an administrator's code (D-174). */
+  pairing?: Pick<DevicePairing, "open"> | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
@@ -102,13 +106,38 @@ export type ApiDeps = {
   preview?: Preview | undefined;
 };
 
+/** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
+function mountProviders(
+  routes: Hono<SessionEnv>,
+  deps: ApiDeps,
+  claude: ClaudeAccess,
+) {
+  routes
+    .route(
+      "/",
+      providerRoutes(deps.db, deps.vault, deps.dataDir, claude, deps.codex),
+    )
+    .route("/", chatgptRoutes(deps.db, deps.codex))
+    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
+}
+
+/** The pairing route exists only when a computer can pair (D-174). */
+function withPairing(
+  routes: Hono<SessionEnv>,
+  db: Database,
+  pairing: Pick<DevicePairing, "open"> | undefined,
+) {
+  if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  return routes;
+}
+
 /** Everything under /api that needs a signed-in user. */
 export function apiRoutes(
   deps: ApiDeps & { unlocks: Unlocks; logger?: Logger },
 ) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
   const claude = deps.claude ?? claudeAccess;
-  return new Hono<SessionEnv>()
+  const routes = new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
@@ -162,8 +191,7 @@ export function apiRoutes(
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
-    .route("/", limitRoutes(db))
-    .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
-    .route("/", chatgptRoutes(db, deps.codex))
-    .route("/", subscriptionRoutes(db, vault, dataDir, claude));
+    .route("/", limitRoutes(db));
+  mountProviders(routes, deps, claude);
+  return withPairing(routes, db, deps.pairing);
 }

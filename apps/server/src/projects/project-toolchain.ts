@@ -16,7 +16,6 @@ const script = `
 log="$HOME/.local/share/chagent/toolchain.log"
 mkdir -p "$(dirname "$log")"
 setsid bash -c '
-  cd /workspace
   if [ -f mise.toml ] || [ -f .mise.toml ] || [ -f .tool-versions ]; then
     mise install
   else

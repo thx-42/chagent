@@ -36,6 +36,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: true,
   lanIsolated: true,
+  isolation: "container",
 };
 const secretValue = "sk_test_51HxQ9Kumo";
 const errorSchema = z.object({ code: z.string(), message: z.string() });

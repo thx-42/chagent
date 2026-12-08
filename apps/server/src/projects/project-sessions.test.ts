@@ -134,7 +134,8 @@ test("the worktree script ignores .chagent and quotes every value", () => {
   expect(script.startsWith("set -e")).toBe(true);
   expect(script).toContain('grep -qxF ".chagent/" "$exclude"');
   expect(script).toContain(`'session/l'\\''ete-abcd'`);
-  expect(script).toContain(`'/workspace/.chagent/sessions/s1'`);
+  expect(script).toContain(`'.chagent/sessions/s1'`);
+  expect(script).not.toContain("/workspace");
   expect(script).toContain(`'main'`);
 });
 

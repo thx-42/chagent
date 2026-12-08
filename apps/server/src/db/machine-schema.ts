@@ -27,7 +27,7 @@ export const vmAccount = sqliteTable("vm_account", {
 export const machine = sqliteTable("machine", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
-  kind: text("kind", { enum: ["local", "ssh"] }).notNull(),
+  kind: text("kind", { enum: ["local", "ssh", "device"] }).notNull(),
   /** "asleep": a rented server deleted after its disk image was kept (D-149). */
   state: text("state", { enum: ["online", "offline", "asleep"] }).notNull(),
   description: text("description", {

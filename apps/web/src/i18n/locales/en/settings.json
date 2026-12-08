@@ -386,7 +386,8 @@
     "noMeasure": "No measure yet: the machine has not answered.",
     "kind": {
       "local": "This server",
-      "ssh": "SSH"
+      "ssh": "SSH",
+      "device": "Computer"
     },
     "state": {
       "online": "Online",

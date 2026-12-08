@@ -27,6 +27,15 @@ export function sessionPath(id: string): string {
 }
 
 /** The bash script that makes a session's worktree, ignoring it in Git. */
+/**
+ * A session's folder as Git commands name it: relative to the repository,
+ * since each machine places /workspace where it wants (D-174).
+ */
+export function inRepository(path: string): string {
+  const root = "/workspace/";
+  return path.startsWith(root) ? path.slice(root.length) : path;
+}
+
 export function worktreeScript(input: {
   branch: string;
   path: string;
@@ -38,7 +47,7 @@ export function worktreeScript(input: {
     "mkdir -p .git/info",
     'touch "$exclude"',
     'grep -qxF ".chagent/" "$exclude" || echo ".chagent/" >> "$exclude"',
-    `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(input.path)} ${shellQuote(input.base)}`,
+    `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(inRepository(input.path))} ${shellQuote(input.base)}`,
   ].join("\n");
 }
 

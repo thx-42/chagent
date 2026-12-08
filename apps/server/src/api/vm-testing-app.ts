@@ -40,6 +40,7 @@ const description: MachineDescription = {
   dockerVersion: "27.3.1",
   gvisor: false,
   lanIsolated: true,
+  isolation: "container",
 };
 
 type Deps = MachineInstallDeps & { vm: NonNullable<MachineInstallDeps["vm"]> };
