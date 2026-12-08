@@ -139,7 +139,15 @@
     "failed": "The change failed: {{detail}}",
     "agent": "the agent",
     "askField": "Ask {{agent}}…",
-    "askSent": "Sent to the agent"
+    "askSent": "Sent to the agent",
+    "mixed": "Mixed",
+    "picked_one": "{{count}} element",
+    "picked_other": "{{count}} elements",
+    "askIdeas": {
+      "airy": "More airy",
+      "variants": "Variants",
+      "dark": "Dark version"
+    }
   },
   "begin": {
     "label": "Artifact creation mode",

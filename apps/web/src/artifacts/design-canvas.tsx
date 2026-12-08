@@ -73,7 +73,7 @@ function CanvasBody({
     ...notes.nodes,
   ];
   const titleOf = titleOfBoard(canvas);
-  const ask = useAsk({ view, canvas, picked: editor.picked, focused, titleOf });
+  const ask = useAsk({ view, canvas, editor, focused, design: tools.design });
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <DesignHeader

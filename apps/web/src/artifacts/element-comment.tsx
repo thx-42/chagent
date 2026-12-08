@@ -1,0 +1,81 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useAddComment } from "./design-queries.ts";
+import type { DesignEditor } from "./use-design-editor.ts";
+
+/** What the human says about the element, or every element of its style. */
+export function ElementComment({
+  artifactId,
+  boardTitle,
+  editor,
+  count,
+}: {
+  artifactId: string;
+  boardTitle: string;
+  editor: DesignEditor;
+  count: number;
+}) {
+  const { t } = useTranslation("artifacts");
+  const add = useAddComment(artifactId);
+  const [text, setText] = useState("");
+  const picked = editor.picked;
+  if (!picked) return null;
+  const grouped = picked.group !== null && count > 1;
+  const scope = grouped ? editor.scope : "one";
+  return (
+    <form
+      className="mt-auto grid gap-2 border-t border-line p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        add.mutate(
+          {
+            board: picked.board,
+            boardTitle,
+            element: { id: picked.id, scope },
+            text: text.trim(),
+          },
+          { onSuccess: () => setText("") },
+        );
+      }}
+    >
+      <small className="t3 text-xs">{t("editor.commentFor")}</small>
+      <textarea
+        rows={2}
+        value={text}
+        maxLength={2000}
+        aria-label={t("editor.commentFor")}
+        onChange={(event) => setText(event.target.value)}
+        className="textarea"
+      />
+      {grouped ? (
+        <fieldset className="grid gap-1 text-xs">
+          <legend className="sr-only">{t("editor.scope")}</legend>
+          {(["all", "one"] as const).map((each) => (
+            <label key={each} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="scope"
+                checked={editor.scope === each}
+                onChange={() => editor.setScope(each)}
+              />
+              {t(`editor.${each}`, { count })}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {add.isSuccess ? (
+        <small className="text-xs text-ok">{t("design.sentTo")}</small>
+      ) : null}
+      {add.error ? (
+        <small className="text-xs text-danger">{add.error.message}</small>
+      ) : null}
+      <button
+        type="submit"
+        className="btn btn-accent btn-sm"
+        disabled={add.isPending || text.trim() === ""}
+      >
+        {t("design.send")}
+      </button>
+    </form>
+  );
+}

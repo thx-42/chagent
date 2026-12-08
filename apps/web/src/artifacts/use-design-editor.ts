@@ -14,6 +14,7 @@ import {
   type Picked,
   tellBoard,
 } from "./design-bridge.ts";
+import { type Box, nextSelection } from "./design-selection.ts";
 
 export type Scope = "all" | "one";
 type ElementEdit = {
@@ -88,37 +89,65 @@ function useBoardMessages(
   }, [frames]);
 }
 
+/** The picked elements, the first one, and where they are on their board. */
+function useSelection() {
+  const [picks, setPicks] = useState<Picked[]>([]);
+  const [box, setBox] = useState<({ board: string } & Box) | undefined>(
+    undefined,
+  );
+  const setPicked = useCallback(
+    (picked: Picked | undefined) => setPicks(picked ? [picked] : []),
+    [],
+  );
+  const onBox = (board: string, found: Box | null) =>
+    setBox((last) =>
+      found ? { board, ...found } : last?.board === board ? undefined : last,
+    );
+  return { picks, setPicks, picked: picks[0], setPicked, box, onBox };
+}
+
 /**
- * The editor's state across boards: their frames, what is picked, which
- * elements share its style, a text being rewritten in place.
+ * The editor's state across boards: their frames, what is picked (one
+ * element, or several with Shift), which elements share its style, a text
+ * being rewritten in place.
  */
 export function useDesignEditor(save: (change: DesignChange) => void) {
   const frames = useRef(new Map<string, Window>());
   const counts = useRef(new Map<string, Record<string, number>>());
-  const [picked, setPicked] = useState<Picked | undefined>(undefined);
+  const selection = useSelection();
+  const { picks, setPicks } = selection;
   const [scope, setScope] = useState<Scope>("all");
   const [writing, setWriting] = useState<string | undefined>(undefined);
   const [, recount] = useState(0);
 
-  const show = useCallback((shown: Picked | undefined, shownScope: Scope) => {
+  const show = useCallback((shown: Picked[], shownScope: Scope) => {
+    const [only, ...more] = shown;
     for (const [board, frame] of frames.current) {
       tellBoard(frame, {
         kind: "select",
-        id: shown?.board === board ? shown.id : null,
-        group: shownScope === "all" ? (shown?.group ?? null) : null,
+        ids: shown
+          .filter((each) => each.board === board)
+          .map((each) => each.id),
+        group:
+          shownScope === "all" && more.length === 0
+            ? (only?.group ?? null)
+            : null,
       });
     }
   }, []);
-  useEffect(() => show(picked, scope), [show, picked, scope]);
+  useEffect(() => show(picks, scope), [show, picks, scope]);
 
   useBoardMessages(frames, (board, data) => {
     if (data.kind === "styles") {
       counts.current.set(board, data.counts);
       recount((n) => n + 1);
       // A board saved anew reloads: what was picked shows again.
-      show(picked, scope);
+      show(picks, scope);
+    } else if (data.kind === "box") {
+      selection.onBox(board, data.box);
     } else if (data.kind === "picked") {
-      setPicked(pickedOf(board, data));
+      const picked = pickedOf(board, data);
+      setPicks((current) => nextSelection(current, picked, data.add === true));
     } else {
       setWriting(undefined);
       if (data.id !== null && data.text !== undefined) {
@@ -140,8 +169,11 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
   }, []);
   const frameOf = (board: string) => frames.current.get(board);
   return {
-    picked,
-    setPicked,
+    picks,
+    setPicks,
+    picked: selection.picked,
+    setPicked: selection.setPicked,
+    box: selection.box,
     scope,
     setScope,
     writing,

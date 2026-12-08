@@ -139,7 +139,15 @@
     "failed": "La modification a échoué : {{detail}}",
     "agent": "l'agent",
     "askField": "Demander à {{agent}}…",
-    "askSent": "Envoyé à l'agent"
+    "askSent": "Envoyé à l'agent",
+    "mixed": "Mixte",
+    "picked_one": "{{count}} élément",
+    "picked_other": "{{count}} éléments",
+    "askIdeas": {
+      "airy": "Plus aéré",
+      "variants": "Variantes",
+      "dark": "Version sombre"
+    }
   },
   "begin": {
     "label": "Mode création d'artefact",

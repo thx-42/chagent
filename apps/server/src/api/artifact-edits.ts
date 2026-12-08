@@ -9,7 +9,7 @@ import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";
 import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { applyEdits, editableProperties } from "../artifacts/design-dom.ts";
-import { applyStructure, layersOf } from "../artifacts/design-structure.ts";
+import { applyStructures, layersOf } from "../artifacts/design-structure.ts";
 import { publishVersion } from "../artifacts/publish.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -82,6 +82,12 @@ const changeSchema = z.union([
     board: artifactPathSchema,
     structure: structureSchema,
   }),
+  // Several elements changed at once (a multiple selection): one version.
+  z.strictObject({
+    version: z.number().int().positive(),
+    board: artifactPathSchema,
+    structures: z.array(structureSchema).min(1).max(50),
+  }),
   tokenChangeSchema,
   tweakChangeSchema,
 ]);
@@ -143,10 +149,10 @@ export function artifactEditRoutes(db: Database) {
       if ("token" in input || "tweak" in input) {
         return context.json(applyDesignEdit(db, found, author, input));
       }
-      if ("structure" in input) {
-        const content = applyStructure(
+      if ("structure" in input || "structures" in input) {
+        const content = applyStructures(
           source(db, found, input.board),
-          input.structure,
+          "structure" in input ? [input.structure] : input.structures,
         );
         const artifact = publishVersion(db, found.id, {
           baseVersion: input.version,

@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { type Picked, tellBoard } from "./design-bridge.ts";
 import { Icon } from "./design-icons.tsx";
-import { useAddComment } from "./design-queries.ts";
+import { commonValue } from "./design-selection.ts";
+import { ElementComment } from "./element-comment.tsx";
 import { colorTokens, tokenReference } from "./tweaks-model.ts";
 import type { DesignChange, DesignEditor } from "./use-design-editor.ts";
 
@@ -23,27 +24,32 @@ const colors = new Set<Property>(["color", "background-color"]);
 
 /** One property: shown at once on the board, saved when left. */
 function Field({
-  picked,
+  picks,
   property,
   frame,
   tokens,
   onSave,
 }: {
-  picked: Picked;
+  picks: Picked[];
   property: Property;
   frame: Window | undefined;
   tokens: DesignToken[];
   onSave: (value: string) => void;
 }) {
   const { t } = useTranslation("artifacts");
-  const saved = picked.look[property] ?? "";
+  // Several elements that differ read as mixed, until a value is given.
+  const shared = commonValue(picks, property);
+  const saved = shared ?? "";
   const [value, setValue] = useState(saved);
   const change = (next: string) => {
     setValue(next);
-    tellBoard(frame, { kind: "style", id: picked.id, property, value: next });
+    for (const each of picks) {
+      tellBoard(frame, { kind: "style", id: each.id, property, value: next });
+    }
   };
   const commit = () => {
-    if (value.trim() !== saved) onSave(value.trim());
+    const next = value.trim();
+    if (next !== saved && !(shared === undefined && next === "")) onSave(next);
   };
   const swatches = colors.has(property) ? tokens : [];
   const use = (token: DesignToken) => {
@@ -87,6 +93,7 @@ function Field({
           ) : null}
           <input
             value={value}
+            placeholder={shared === undefined ? t("design.mixed") : undefined}
             maxLength={100}
             onChange={(event) => change(event.target.value)}
             onBlur={commit}
@@ -129,84 +136,40 @@ function Section({
   );
 }
 
-/** What the human says about the element, or every element of its style. */
-function ElementComment({
-  artifactId,
-  boardTitle,
-  editor,
-  count,
-}: {
-  artifactId: string;
-  boardTitle: string;
-  editor: DesignEditor;
-  count: number;
-}) {
+/** What is picked: its style group or tag, or how many elements. */
+function PickedHead({ editor }: { editor: DesignEditor }) {
   const { t } = useTranslation("artifacts");
-  const add = useAddComment(artifactId);
-  const [text, setText] = useState("");
-  const picked = editor.picked;
+  const [picked, ...more] = editor.picks;
   if (!picked) return null;
-  const grouped = picked.group !== null && count > 1;
-  const scope = grouped ? editor.scope : "one";
   return (
-    <form
-      className="mt-auto grid gap-2 border-t border-line p-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        add.mutate(
-          {
-            board: picked.board,
-            boardTitle,
-            element: { id: picked.id, scope },
-            text: text.trim(),
-          },
-          { onSuccess: () => setText("") },
-        );
-      }}
-    >
-      <small className="t3 text-xs">{t("editor.commentFor")}</small>
-      <textarea
-        rows={2}
-        value={text}
-        maxLength={2000}
-        aria-label={t("editor.commentFor")}
-        onChange={(event) => setText(event.target.value)}
-        className="textarea"
-      />
-      {grouped ? (
-        <fieldset className="grid gap-1 text-xs">
-          <legend className="sr-only">{t("editor.scope")}</legend>
-          {(["all", "one"] as const).map((each) => (
-            <label key={each} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="scope"
-                checked={editor.scope === each}
-                onChange={() => editor.setScope(each)}
-              />
-              {t(`editor.${each}`, { count })}
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
-      {add.isSuccess ? (
-        <small className="text-xs text-ok">{t("design.sentTo")}</small>
-      ) : null}
-      {add.error ? (
-        <small className="text-xs text-danger">{add.error.message}</small>
+    <div className="flex items-baseline gap-2 border-b border-line px-3 py-2">
+      <b className="truncate">
+        {more.length > 0
+          ? t("design.picked", { count: editor.picks.length })
+          : (picked.group ?? picked.tag)}
+      </b>
+      {more.length === 0 ? (
+        <small className="t3 mono text-xs">{picked.tag}</small>
       ) : null}
       <button
-        type="submit"
-        className="btn btn-accent btn-sm"
-        disabled={add.isPending || text.trim() === ""}
+        type="button"
+        aria-label={t("editor.unpick")}
+        onClick={() => editor.setPicked(undefined)}
+        className="icon-btn ml-auto size-6 text-sm"
       >
-        {t("design.send")}
+        ×
       </button>
-    </form>
+    </div>
   );
 }
 
-/** The picked element's look, changed by hand, and a comment for the agent. */
+const isText = (picked: Picked) =>
+  picked.text !== null || textTags.test(picked.tag);
+
+/**
+ * The picked elements' look, changed by hand (several at once: what they
+ * share, one change for all, one version), and a comment for the agent.
+ */
 export function PropertiesPanel({
   artifactId,
   editor,
@@ -221,54 +184,45 @@ export function PropertiesPanel({
   save: (change: DesignChange) => void;
 }) {
   const { t } = useTranslation("artifacts");
-  const picked = editor.picked;
+  const picks = editor.picks;
+  const [picked, ...more] = picks;
   if (!picked) return null;
+  const single = more.length === 0;
   const count = editor.groupCount(picked.group);
   const saveStyle = (property: Property) => (value: string) =>
     save({
       board: picked.board,
-      edits: [{ id: picked.id, style: { [property]: value } }],
+      edits: picks.map((each) => ({
+        id: each.id,
+        style: { [property]: value },
+      })),
     });
   return (
     <aside
       aria-label={t("editor.properties")}
-      // A new element, or the same one reloaded: fields start from its look.
-      key={`${picked.board}:${picked.id}:${JSON.stringify(picked.look)}`}
+      // New elements, or the same reloaded: fields start from their look.
+      key={picks
+        .map((each) => `${each.board}:${each.id}:${JSON.stringify(each.look)}`)
+        .join("|")}
       className="flex min-h-full flex-col"
     >
-      <div className="flex items-baseline gap-2 border-b border-line px-3 py-2">
-        <b className="truncate">{picked.group ?? picked.tag}</b>
-        <small className="t3 mono text-xs">{picked.tag}</small>
-        <button
-          type="button"
-          aria-label={t("editor.unpick")}
-          onClick={() => editor.setPicked(undefined)}
-          className="icon-btn ml-auto size-6 text-sm"
-        >
-          ×
-        </button>
-      </div>
-      {picked.group !== null && count > 1 ? (
+      <PickedHead editor={editor} />
+      {single && picked.group !== null && count > 1 ? (
         <p className="mx-3 mt-2 rounded-sm bg-hover px-2 py-1.5 text-xs">
           {t("editor.group", { group: picked.group, count })}
         </p>
       ) : null}
-      {picked.text !== null ? (
+      {single && picked.text !== null ? (
         <small className="t3 px-3 pt-2 text-xs">{t("editor.rewrite")}</small>
       ) : null}
       {sections
-        .filter(
-          (section) =>
-            section.name !== "text" ||
-            picked.text !== null ||
-            textTags.test(picked.tag),
-        )
+        .filter((section) => section.name !== "text" || picks.every(isText))
         .map((section) => (
           <Section key={section.name} name={section.name}>
             {section.fields.map((property) => (
               <Field
                 key={property}
-                picked={picked}
+                picks={picks}
                 property={property}
                 frame={editor.frameOf(picked.board)}
                 tokens={colorTokens(tokens)}
@@ -277,12 +231,14 @@ export function PropertiesPanel({
             ))}
           </Section>
         ))}
-      <ElementComment
-        artifactId={artifactId}
-        boardTitle={titleOf(picked.board)}
-        editor={editor}
-        count={count}
-      />
+      {single ? (
+        <ElementComment
+          artifactId={artifactId}
+          boardTitle={titleOf(picked.board)}
+          editor={editor}
+          count={count}
+        />
+      ) : null}
     </aside>
   );
 }

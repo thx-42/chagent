@@ -133,7 +133,13 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
             const point = pointOn(event, data);
             if (data.tool === "comment")
               data.onPin({ board: data.file, ...point });
-            if (select) tellBoard(frame(), { kind: "pickAt", ...point });
+            if (select) {
+              tellBoard(frame(), {
+                kind: "pickAt",
+                ...point,
+                add: event.shiftKey,
+              });
+            }
             if (data.editable && isInsert(data.tool))
               data.onInsert(data.file, data.tool);
           }}

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { AppError } from "../errors.ts";
 import {
   applyStructure,
+  applyStructures,
   layersOf,
   type StructureOp,
 } from "./design-structure.ts";
@@ -132,4 +133,28 @@ test("insert builds a rect or a frame, under the body if asked", () => {
 
 test("an unknown number is refused, like a hand edit", () => {
   expect(codeOf({ op: "remove", id: 9 })).toBe("ARTIFACT_NO_ELEMENT");
+});
+
+test("several changes at once name the elements as they were before any", () => {
+  const result = applyStructures(
+    "<html><body><h1>A</h1><p>B</p><p>C</p></body></html>",
+    [
+      { op: "remove", id: 0 },
+      { op: "hide", id: 2, hidden: true },
+      { op: "duplicate", id: 1 },
+    ],
+  );
+  expect(result).toBe(
+    "<html><body><p>B</p><p>B</p><p hidden>C</p></body></html>",
+  );
+});
+
+test("an index counts the layers only, not the scripts between them", () => {
+  const result = applyStructure(
+    "<html><body><script>1</script><h1>A</h1><p>B</p></body></html>",
+    { op: "move", id: 1, parent: -1, index: 0 },
+  );
+  expect(result).toBe(
+    "<html><body><script>1</script><p>B</p><h1>A</h1></body></html>",
+  );
 });

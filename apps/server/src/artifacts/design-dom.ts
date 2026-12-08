@@ -7,6 +7,9 @@ type Document = ReturnType<typeof parseDocument>;
 /** Elements a human never picks: they draw nothing of their own. */
 const unseen = new Set(["script", "style", "noscript", "template", "link"]);
 
+/** Whether an element draws something a human may pick (it is a layer). */
+export const isSeen = (element: Element): boolean => !unseen.has(element.name);
+
 /** The attribute that numbers each element of a board as it is served. */
 export const markAttribute = "data-cg";
 

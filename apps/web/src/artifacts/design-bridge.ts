@@ -6,6 +6,8 @@ export const boardMessageSchema = z.discriminatedUnion("kind", [
     chagent: z.literal("design"),
     kind: z.literal("picked"),
     id: z.number().int().min(0).nullable(),
+    /** Shift was held: the element joins or leaves the selection. */
+    add: z.boolean().optional(),
     tag: z.string().max(40).optional(),
     group: z.string().max(120).nullable().optional(),
     text: z.string().max(2000).nullable().optional(),
@@ -16,6 +18,14 @@ export const boardMessageSchema = z.discriminatedUnion("kind", [
     kind: z.literal("text"),
     id: z.number().int().min(0).nullable(),
     text: z.string().max(2000).optional(),
+  }),
+  z.object({
+    chagent: z.literal("design"),
+    kind: z.literal("box"),
+    /** Around the picked elements, in the board's own pixels. */
+    box: z
+      .object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() })
+      .nullable(),
   }),
   z.object({
     chagent: z.literal("design"),
@@ -38,9 +48,10 @@ export type Picked = {
 /** What the editor says to a board: where the pointer is, what to show. */
 export type ToBoard =
   | { kind: "hoverAt"; x: number | null; y: number | null }
-  | { kind: "pickAt" | "editAt"; x: number; y: number }
-  | { kind: "pickId"; id: number }
-  | { kind: "select"; id: number | null; group: string | null }
+  | { kind: "pickAt"; x: number; y: number; add: boolean }
+  | { kind: "editAt"; x: number; y: number }
+  | { kind: "pickId"; id: number; add: boolean }
+  | { kind: "select"; ids: number[]; group: string | null }
   | { kind: "style"; id: number; property: string; value: string };
 
 export function tellBoard(frame: Window | undefined, message: ToBoard) {

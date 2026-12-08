@@ -5,8 +5,9 @@ import { editableProperties, markAttribute } from "./design-dom.ts";
  * pointer, so it pans and zooms over the boards too, and says where it
  * points: there an element is shown, picked (its number, style group and
  * look are told back) or its text opened to be rewritten in place. The
- * frame also shows a change before it is saved, and marks the elements of
- * the same style.
+ * frame also shows a change before it is saved, marks the elements picked
+ * (several with Shift) and those of the same style, and tells where the
+ * picked ones are, again when the page scrolls or resizes.
  */
 const editor = `(() => {
   const mark = ${JSON.stringify(markAttribute)};
@@ -30,21 +31,34 @@ const editor = `(() => {
     });
     return found;
   };
-  const pick = (node) => {
-    clear("data-cg-picked");
-    node.setAttribute("data-cg-picked", "");
+  const pick = (node, add) => {
     const computed = getComputedStyle(node);
     const look = {};
     for (const property of shown) look[property] = hex(computed.getPropertyValue(property));
     tell({
       kind: "picked",
       id: Number(node.getAttribute(mark)),
+      add: add === true,
       tag: node.tagName.toLowerCase(),
       group: node.getAttribute("data-style"),
       text: textOnly(node) ? node.textContent : null,
       look,
     });
   };
+  let framed = 0;
+  const frame = () => {
+    cancelAnimationFrame(framed);
+    framed = requestAnimationFrame(() => {
+      const boxes = [...document.querySelectorAll("[data-cg-picked]")].map((node) => node.getBoundingClientRect());
+      if (boxes.length === 0) { tell({ kind: "box", box: null }); return; }
+      const left = Math.min(...boxes.map((box) => box.left));
+      const top = Math.min(...boxes.map((box) => box.top));
+      const right = Math.max(...boxes.map((box) => box.right));
+      const bottom = Math.max(...boxes.map((box) => box.bottom));
+      tell({ kind: "box", box: { x: left, y: top, w: right - left, h: bottom - top } });
+    });
+  };
+  const byId = (id) => document.querySelector("[" + mark + "='" + Number(id) + "']");
   const write = (node) => {
     node.removeAttribute("contenteditable");
     tell({ kind: "text", id: Number(node.getAttribute(mark)), text: node.textContent });
@@ -60,17 +74,17 @@ const editor = `(() => {
     }
     if (data.kind === "pickAt") {
       const node = at(data);
-      if (node) pick(node);
-      else { clear("data-cg-picked"); tell({ kind: "picked", id: null }); }
+      if (node) pick(node, data.add);
+      else tell({ kind: "picked", id: null, add: data.add === true });
     }
     if (data.kind === "pickId") {
-      const node = document.querySelector("[" + mark + "='" + Number(data.id) + "']");
-      if (node) pick(node);
+      const node = byId(data.id);
+      if (node) pick(node, data.add);
     }
     if (data.kind === "editAt") {
       const node = at(data);
       if (!node || !textOnly(node)) { tell({ kind: "text", id: null }); return; }
-      pick(node);
+      pick(node, false);
       node.setAttribute("contenteditable", "plaintext-only");
       node.addEventListener("blur", () => write(node), { once: true });
       node.addEventListener("keydown", (event) => {
@@ -81,19 +95,23 @@ const editor = `(() => {
     if (data.kind === "select") {
       clear("data-cg-picked");
       clear("data-cg-same");
-      const node = data.id === null ? null : document.querySelector("[" + mark + "='" + Number(data.id) + "']");
-      if (node) node.setAttribute("data-cg-picked", "");
+      const nodes = (Array.isArray(data.ids) ? data.ids : []).map(byId).filter(Boolean);
+      for (const node of nodes) node.setAttribute("data-cg-picked", "");
       if (typeof data.group === "string") {
         document.querySelectorAll("[data-style]").forEach((other) => {
-          if (other.getAttribute("data-style") === data.group && other !== node) other.setAttribute("data-cg-same", "");
+          if (other.getAttribute("data-style") === data.group && !nodes.includes(other)) other.setAttribute("data-cg-same", "");
         });
       }
+      frame();
     }
     if (data.kind === "style") {
-      const node = document.querySelector("[" + mark + "='" + Number(data.id) + "']");
+      const node = byId(data.id);
       if (node && shown.includes(data.property)) node.style.setProperty(data.property, String(data.value));
+      frame();
     }
   });
+  addEventListener("scroll", frame, { capture: true, passive: true });
+  addEventListener("resize", frame);
   addEventListener("DOMContentLoaded", () => {
     document.head.append(style);
     tell({ kind: "styles", counts: counts() });

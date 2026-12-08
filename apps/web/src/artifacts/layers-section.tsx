@@ -6,25 +6,76 @@ import { tellBoard } from "./design-bridge.ts";
 import { isTyping } from "./design-history.ts";
 import { Icon } from "./design-icons.tsx";
 import type { DesignState } from "./design-queries.ts";
-import { LayersTree } from "./layers-panel.tsx";
+import { type LayerActions, LayersTree } from "./layers-panel.tsx";
 import type { DesignEditor } from "./use-design-editor.ts";
 import type { DesignOps } from "./use-design-ops.ts";
 
-/** Delete or Backspace removes the picked element, but never while typing. */
+/** Delete or Backspace removes the picked elements, but never while typing. */
 export function useRemoveKey(editor: DesignEditor, ops: DesignOps | undefined) {
-  const picked = editor.picked;
+  const { picks, setPicked } = editor;
   useEffect(() => {
-    if (!picked || !ops) return;
+    const board = picks[0]?.board;
+    if (board === undefined || !ops) return;
     const listen = (event: KeyboardEvent) => {
       if (event.key !== "Delete" && event.key !== "Backspace") return;
       if (isTyping(event.target)) return;
       event.preventDefault();
-      editor.setPicked(undefined);
-      void ops.structure(picked.board, { op: "remove", id: picked.id });
+      setPicked(undefined);
+      void ops.structure(
+        board,
+        picks.map((each) => ({ op: "remove", id: each.id })),
+      );
     };
     window.addEventListener("keydown", listen);
     return () => window.removeEventListener("keydown", listen);
-  }, [picked, ops, editor]);
+  }, [picks, ops, setPicked]);
+}
+
+/**
+ * What the layer rows do on a board. Hiding, copying or deleting a picked
+ * layer does it to every picked one, as one version.
+ */
+function layerActions(
+  board: string,
+  editor: DesignEditor,
+  ops: DesignOps,
+): LayerActions {
+  const picked = editor.picks
+    .filter((each) => each.board === board)
+    .map((each) => each.id);
+  const targets = (id: number) => (picked.includes(id) ? picked : [id]);
+  const done = () => editor.setPicked(undefined);
+  return {
+    onPick: (id, add) =>
+      tellBoard(editor.frameOf(board), { kind: "pickId", id, add }),
+    onMove: (id, parent, index) => {
+      done();
+      void ops.structure(board, { op: "move", id, parent, index });
+    },
+    onHide: (id, hidden) =>
+      void ops.structure(
+        board,
+        targets(id).map((each) => ({ op: "hide", id: each, hidden })),
+      ),
+    onRename: (id, name) =>
+      void ops.structure(board, { op: "rename", id, name }),
+    onDuplicate: (id) => {
+      const ids = targets(id);
+      done();
+      void ops.structure(
+        board,
+        ids.map((each) => ({ op: "duplicate", id: each })),
+      );
+    },
+    onRemove: (id) => {
+      const ids = targets(id);
+      done();
+      void ops.structure(
+        board,
+        ids.map((each) => ({ op: "remove", id: each })),
+      );
+    },
+  };
 }
 
 /** The layers of the board at hand, foldable, at the top of the panel. */
@@ -46,7 +97,6 @@ export function LayersSection({
   if (board === undefined || !design) return null;
   const titleOf = (file: string) =>
     canvas.boards.find((each) => each.file === file)?.title ?? file;
-  const done = () => editor.setPicked(undefined);
   return (
     <section className="grid gap-1 border-b border-line px-3 py-2">
       <div className="flex h-6 items-center justify-between gap-2">
@@ -78,25 +128,10 @@ export function LayersSection({
       {open ? (
         <LayersTree
           layers={design.layers[board] ?? []}
-          selected={
-            editor.picked?.board === board ? editor.picked.id : undefined
-          }
-          actions={{
-            onPick: (id) =>
-              tellBoard(editor.frameOf(board), { kind: "pickId", id }),
-            onHide: (id, hidden) =>
-              void ops.structure(board, { op: "hide", id, hidden }),
-            onRename: (id, name) =>
-              void ops.structure(board, { op: "rename", id, name }),
-            onDuplicate: (id) => {
-              done();
-              void ops.structure(board, { op: "duplicate", id });
-            },
-            onRemove: (id) => {
-              done();
-              void ops.structure(board, { op: "remove", id });
-            },
-          }}
+          selected={editor.picks
+            .filter((each) => each.board === board)
+            .map((each) => each.id)}
+          actions={layerActions(board, editor, ops)}
         />
       ) : null}
     </section>

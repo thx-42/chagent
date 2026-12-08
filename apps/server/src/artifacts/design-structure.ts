@@ -1,6 +1,6 @@
 import { DomUtils, parseDocument } from "htmlparser2";
 import { AppError } from "../errors.ts";
-import { elementsOf, parse, render } from "./design-dom.ts";
+import { elementsOf, isSeen, parse, render } from "./design-dom.ts";
 
 type Document = ReturnType<typeof parse>;
 type Element = Parameters<typeof DomUtils.getAttributeValue>[0];
@@ -55,13 +55,14 @@ function elementAt(
   return element;
 }
 
+/** A parent's children that are layers: indexes count as the layers do. */
 function elementChildren(parent: Parent): Element[] {
-  return parent.children.filter((node): node is Element =>
-    DomUtils.isTag(node),
+  return parent.children.filter(
+    (node): node is Element => DomUtils.isTag(node) && isSeen(node),
   );
 }
 
-/** Inserts `element` as the `index`-th element child of `parent`. */
+/** Inserts `element` as the `index`-th layer child of `parent`. */
 function insertChild(parent: Parent, index: number, element: Element): void {
   const children = elementChildren(parent);
   const at = Math.min(Math.max(index, 0), children.length);
@@ -168,8 +169,18 @@ function change(
 
 /** The board's source after one structural change. */
 export function applyStructure(html: string, op: StructureOp): string {
+  return applyStructures(html, [op]);
+}
+
+/**
+ * The board's source after several changes made at once, as one version:
+ * every number names an element of the source as it was before any of
+ * them, so a removal does not shift the others.
+ */
+export function applyStructures(html: string, ops: StructureOp[]): string {
   const document = parse(html);
-  change(document, elementsOf(document), op);
+  const elements = elementsOf(document);
+  for (const op of ops) change(document, elements, op);
   return render(document);
 }
 

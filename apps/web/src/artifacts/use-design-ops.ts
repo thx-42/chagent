@@ -6,6 +6,7 @@ import { type Layer, layerSchema } from "./design-queries.ts";
 
 export type StructureOp =
   | { op: "remove" | "duplicate"; id: number }
+  | { op: "move"; id: number; parent: number; index: number }
   | { op: "hide"; id: number; hidden: boolean }
   | { op: "rename"; id: number; name: string }
   | {
@@ -26,6 +27,9 @@ const tokenResult = z.object({
   artifact: versioned,
   tokens: z.array(designTokenSchema),
 });
+
+const structureBody = (board: string, op: StructureOp | StructureOp[]) =>
+  Array.isArray(op) ? { board, structures: op } : { board, structure: op };
 
 function refreshDesign(client: QueryClient, artifactId: string) {
   return Promise.all([
@@ -91,9 +95,13 @@ export function useDesignOps(
     [artifactId, client],
   );
 
+  /** One change, or several at once (a multiple selection): one version. */
   const structure = useCallback(
-    async (board: string, op: StructureOp): Promise<Layer[] | undefined> =>
-      (await run({ board, structure: op }, structureResult))?.layers,
+    async (
+      board: string,
+      op: StructureOp | StructureOp[],
+    ): Promise<Layer[] | undefined> =>
+      (await run(structureBody(board, op), structureResult))?.layers,
     [run],
   );
   const token = useCallback(

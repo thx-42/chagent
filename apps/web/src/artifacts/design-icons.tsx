@@ -14,6 +14,7 @@ export const iconPaths = {
     "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z",
   play: "M8 5l11 7-11 7z",
   chevron: "M6 9l6 6 6-6",
+  send: "M12 19V6M6 12l6-6 6 6",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
