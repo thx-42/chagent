@@ -64,6 +64,15 @@
       "memory": "Mémoire",
       "disk": "Disque",
       "invalid": "De 0,25 à 32 CPU par quarts, 256 Mo à 64 Go de mémoire, 1 à 500 Go de disque."
+    },
+    "starter": {
+      "label": "Langage",
+      "none": "Vide : un dépôt Git, rien d’autre",
+      "web": "Web : Vite, TypeScript",
+      "python": "Python",
+      "rust": "Rust : Cargo",
+      "c": "C / C++ : CMake, clang",
+      "go": "Go"
     }
   },
   "power": {
@@ -374,6 +383,13 @@
     "editor": {
       "starting": "VS Code démarre…",
       "frameTitle": "VS Code"
-    }
+    },
+    "card": {
+      "title": "Sessions de code",
+      "project": "Projet",
+      "launch": "Lancer une session",
+      "linked": "Carte liée à cette session"
+    },
+    "actions": "Actions du projet"
   }
 }

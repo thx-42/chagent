@@ -1,5 +1,6 @@
 import type {
   ArtifactSummary,
+  NoteSummary,
   OrgGroup,
   SidebarMember,
   Upload,
@@ -32,6 +33,8 @@ export type SuggestSource = {
   cards?: readonly IndexedCard[] | undefined;
   /** The workspace's projects, offered after the cards (D-141). */
   projects?: readonly NamedProject[] | undefined;
+  /** The library's notes, offered after the projects (D-180). */
+  notes?: readonly NoteSummary[] | undefined;
 };
 
 type Item = {
@@ -137,6 +140,21 @@ function projectItems(query: string, source: SuggestSource): Item[] {
     });
 }
 
+/** After #, the library's notes: their text goes to the agent with the message (D-180). */
+function noteItems(query: string, source: SuggestSource): Item[] {
+  return (source.notes ?? [])
+    .filter((note) => matches(query, note.title))
+    .map((note): Item => {
+      const token = `#${note.title}`;
+      return {
+        key: `note-${note.path}`,
+        token,
+        hint: i18n.t("chat:mention.noteHint"),
+        pick: { kind: "note", id: note.path, token },
+      };
+    });
+}
+
 /** After #: the cards of the boards, the projects, the artifacts, then the files. */
 function namedThings(query: string, source: SuggestSource): Item[] {
   const cards = (source.cards ?? [])
@@ -176,7 +194,13 @@ function namedThings(query: string, source: SuggestSource): Item[] {
         pick: { kind: "file", id: file.id, token },
       };
     });
-  return [...cards, ...projectItems(query, source), ...artifacts, ...files];
+  return [
+    ...cards,
+    ...projectItems(query, source),
+    ...noteItems(query, source),
+    ...artifacts,
+    ...files,
+  ];
 }
 
 /**

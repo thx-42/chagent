@@ -19,7 +19,8 @@
     "artifactApp": "Application",
     "artifactDesign": "Maquette",
     "cardHint": "Carte · {{board}} › {{column}}",
-    "projectHint": "Projet"
+    "projectHint": "Projet",
+    "noteHint": "Note de la bibliothèque"
   },
   "attachments": {
     "label": "Fichiers joints",

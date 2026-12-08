@@ -8,6 +8,7 @@ import type {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
+import { CardSessions } from "../code/card-sessions.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import {
@@ -118,6 +119,7 @@ function ColumnField({
 }
 
 function PanelContent({
+  workspaceId,
   card,
   columns,
   members,
@@ -128,6 +130,7 @@ function PanelContent({
   error,
   onClose,
 }: {
+  workspaceId: string;
   card: CardDetail;
   columns: readonly BoardColumn[];
   members: readonly SidebarMember[];
@@ -167,6 +170,7 @@ function PanelContent({
           description={card.description}
           onChange={(description) => update({ description })}
         />
+        <CardSessions workspaceId={workspaceId} card={card} />
         <CardActivity
           activity={card.activity}
           members={members}
@@ -244,6 +248,7 @@ export function CardPanel({
       >
         {card.data ? (
           <PanelContent
+            workspaceId={workspaceId}
             card={card.data}
             columns={board.data?.columns ?? []}
             members={members}

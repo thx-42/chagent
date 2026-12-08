@@ -3,9 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
-import { TerminalView } from "../projects/ide/terminal-view.tsx";
 import { SessionDiff } from "./session-diff.tsx";
 import { SessionEditor } from "./session-editor.tsx";
+import { SessionTerminal } from "./session-terminal.tsx";
 
 type Panel = "diff" | "preview" | "editor" | "terminal";
 const panels: readonly Panel[] = ["diff", "preview", "editor", "terminal"];
@@ -93,7 +93,7 @@ export function SessionPanels({
                 shown !== "terminal" && "hidden",
               )}
             >
-              <TerminalView
+              <SessionTerminal
                 workspaceId={workspaceId}
                 projectId={projectId}
                 visible={shown === "terminal"}

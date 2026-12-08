@@ -2,6 +2,7 @@ import type { ProjectSession } from "@chagent/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
+import { useCardIndex } from "../board/board-queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
 import { useProjectAgentRights } from "../projects/agent-queries.ts";
 import { presentInProject } from "../projects/ide/project-present.ts";
@@ -25,6 +26,9 @@ export function SessionView({
   onNext: (next: ProjectSession) => void;
 }) {
   const next = useNextSession(workspaceId, session.projectId);
+  const card = useCardIndex(workspaceId).data?.cards.find(
+    (entry) => entry.id === session.cardId,
+  );
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members;
   const rights = useProjectAgentRights(workspaceId, session.projectId).data;
@@ -36,6 +40,16 @@ export function SessionView({
         </h2>
         {session.branch === null ? null : (
           <span className="chip mono h-6 text-[11.5px]">{session.branch}</span>
+        )}
+        {card === undefined ? null : (
+          <Link
+            to="/w/$workspaceId/tasks"
+            params={{ workspaceId }}
+            className="chip h-6 text-[12px]"
+            title={t("code.card.linked")}
+          >
+            #{card.title}
+          </Link>
         )}
         <WhoAnswers workspaceId={workspaceId} session={session} />
         <SessionMode workspaceId={workspaceId} session={session} />

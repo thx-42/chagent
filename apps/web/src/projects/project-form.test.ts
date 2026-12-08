@@ -20,6 +20,7 @@ import { resourcesDraftOf } from "./resources.ts";
 const draft: ProjectDraft = {
   name: "kumo-web",
   source: "empty",
+  starter: "none",
   url: "",
   credential: "",
   machineId: "local",
@@ -190,4 +191,12 @@ test("deleting needs the exact name", () => {
   expect(deleteConfirmed(kumo, "kumo-we")).toBe(false);
   expect(deleteConfirmed(kumo, "Kumo-web")).toBe(false);
   expect(deleteConfirmed(kumo, "")).toBe(false);
+});
+
+test("a blank project may name its language, and « none » leaves the source bare", () => {
+  expect(projectBody({ ...draft, starter: "rust" })?.source).toEqual({
+    kind: "empty",
+    starter: "rust",
+  });
+  expect(projectBody(draft)?.source).toEqual({ kind: "empty" });
 });

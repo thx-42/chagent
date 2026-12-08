@@ -50,6 +50,7 @@ function useAccept(workspaceId: string, messageId: string) {
 function draftOf(card: ProjectCard): ProjectDraft {
   return {
     name: card.name,
+    starter: "none",
     source: card.cloneUrl ? "clone" : "empty",
     url: card.cloneUrl ?? "",
     credential: "",

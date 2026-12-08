@@ -6,7 +6,15 @@ import { replyBody } from "./choice-picker.tsx";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
-  kind: "member" | "group" | "file" | "artifact" | "card" | "project" | "skill";
+  kind:
+    | "member"
+    | "group"
+    | "file"
+    | "artifact"
+    | "card"
+    | "project"
+    | "note"
+    | "skill";
   id: string;
   /** What stands for it in the text: @handle, @Group, #name, #title, $name. */
   token: string;
@@ -30,6 +38,7 @@ export function mentionsOf(
     kept.filter((pick) => pick.kind === kind).map((pick) => pick.id);
   const groups = [...new Set(ids("group"))];
   const projects = [...new Set(ids("project"))];
+  const notes = [...new Set(ids("note"))];
   return {
     members: [...new Set(ids("member"))],
     files: [...new Set([...attached.map((file) => file.id), ...ids("file")])],
@@ -38,6 +47,7 @@ export function mentionsOf(
     skills: [...new Set(ids("skill"))],
     ...(groups.length > 0 && { groups }),
     ...(projects.length > 0 && { projects }),
+    ...(notes.length > 0 && { notes }),
   };
 }
 

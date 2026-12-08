@@ -1,3 +1,4 @@
+import { projectStarterSchema } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
@@ -18,6 +19,14 @@ import { useCreateProject, useMachines } from "./queries.ts";
 import { resourcesDraftOf } from "./resources.ts";
 import { ResourcesField } from "./resources-field.tsx";
 
+const starters = ["none", ...projectStarterSchema.options] as const;
+
+/** The option picked in the language list; anything unknown is « none ». */
+function starterOf(value: string): ProjectDraft["starter"] {
+  const parsed = projectStarterSchema.safeParse(value);
+  return parsed.success ? parsed.data : "none";
+}
+
 function SourceFields({
   workspaceId,
   draft,
@@ -36,6 +45,24 @@ function SourceFields({
         label={(kind) => t(`form.sources.${kind}`)}
         onChange={(source) => set({ source })}
       />
+      {draft.source === "empty" ? (
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label">{t("form.starter.label")}</span>
+          <select
+            className={fieldClass}
+            value={draft.starter}
+            onChange={(event) =>
+              set({ starter: starterOf(event.target.value) })
+            }
+          >
+            {starters.map((starter) => (
+              <option key={starter} value={starter}>
+                {t(`form.starter.${starter}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {draft.source === "clone" ? (
         <>
           <input
@@ -132,6 +159,7 @@ function MachineTiles({
 const emptyDraft: ProjectDraft = {
   name: "",
   source: "empty",
+  starter: "none",
   url: "",
   credential: "",
   machineId: localMachineId,

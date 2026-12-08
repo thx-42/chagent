@@ -1,3 +1,4 @@
+import type { ProjectStarter } from "@chagent/shared";
 import {
   type CreateProject,
   createProjectSchema,
@@ -35,6 +36,8 @@ export function filterProjects(
 export type ProjectDraft = {
   name: string;
   source: "empty" | "clone";
+  /** The language a blank project starts with; none is an empty repository (D-182). */
+  starter: ProjectStarter | "none";
   url: string;
   credential: string;
   /** A machine's id, or a boat account's choice (`boatChoiceId`). */
@@ -54,7 +57,10 @@ export const localMachineId = "local";
 export function projectBody(draft: ProjectDraft): CreateProject | undefined {
   const source =
     draft.source === "empty"
-      ? { kind: "empty" }
+      ? {
+          kind: "empty",
+          ...(draft.starter === "none" ? {} : { starter: draft.starter }),
+        }
       : {
           kind: "clone",
           url: draft.url.trim(),

@@ -32,3 +32,15 @@ test("a project picked after # is sent while its token stays in the text", () =>
   expect(mentionsOf("regarde #kumo-web", [pick], []).projects).toEqual(["p1"]);
   expect(mentionsOf("regarde", [pick], []).projects).toBeUndefined();
 });
+
+test("a note picked after # is sent by its path while its token stays in the text", () => {
+  const pick = {
+    kind: "note" as const,
+    id: "Charte kumo.md",
+    token: "#Charte kumo",
+  };
+  expect(mentionsOf("applique #Charte kumo", [pick], []).notes).toEqual([
+    "Charte kumo.md",
+  ]);
+  expect(mentionsOf("applique", [pick], []).notes).toBeUndefined();
+});

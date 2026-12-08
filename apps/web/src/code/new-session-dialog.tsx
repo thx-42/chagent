@@ -16,11 +16,14 @@ import { useCreateSession } from "./sessions-queries.ts";
 export function NewSessionDialog({
   workspaceId,
   project,
+  card,
   onClose,
   onCreated,
 }: {
   workspaceId: string;
   project: Project;
+  /** The task card the session works for: it follows the session (D-179). */
+  card?: { id: string; title: string };
   onClose: () => void;
   onCreated: (session: ProjectSession) => void;
 }) {
@@ -35,7 +38,7 @@ export function NewSessionDialog({
         (entry) => entry.agentId === member.agentId && entry.right === "edit",
       ),
   );
-  const [title, setTitle] = useState(t("code.defaultTitle"));
+  const [title, setTitle] = useState(card?.title ?? t("code.defaultTitle"));
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const [ownBranch, setOwnBranch] = useState(true);
   const create = useCreateSession(workspaceId, project.id);
@@ -55,7 +58,12 @@ export function NewSessionDialog({
       onSubmit={() => {
         if (agentMemberId === undefined) return;
         create.mutate(
-          { agentMemberId, title: title.trim(), ownBranch },
+          {
+            agentMemberId,
+            title: title.trim(),
+            ownBranch,
+            ...(card && { cardId: card.id }),
+          },
           { onSuccess: onCreated },
         );
       }}

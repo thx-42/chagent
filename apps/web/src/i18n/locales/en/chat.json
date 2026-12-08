@@ -19,7 +19,8 @@
     "artifactApp": "App",
     "artifactDesign": "Design",
     "cardHint": "Card · {{board}} › {{column}}",
-    "projectHint": "Project"
+    "projectHint": "Project",
+    "noteHint": "Library note"
   },
   "attachments": {
     "label": "Attached files",
