@@ -4,6 +4,17 @@ import { fixedEffortSchema } from "./agent.ts";
 export const projectSessionStateSchema = z.enum(["active", "merged", "closed"]);
 
 /**
+ * What a session may do without asking a human (D-176): everything asks, edits
+ * are free, edits and commands are free, or nothing asks.
+ */
+export const sessionModeSchema = z.enum([
+  "supervised",
+  "edits",
+  "auto",
+  "full",
+]);
+
+/**
  * Who answers in a session: its agent as itself, or a bare model of one of the
  * workspace's providers, without the agent's persona (D-175).
  */
@@ -32,6 +43,7 @@ export const projectSessionSchema = z.object({
   path: z.string(),
   state: projectSessionStateSchema,
   responder: sessionResponderSchema,
+  mode: sessionModeSchema,
   createdAt: z.iso.datetime(),
 });
 
@@ -42,6 +54,8 @@ export const createProjectSessionSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
   /** Absent: the agent answers as itself. */
   responder: sessionResponderSchema.optional(),
+  /** Absent: Supervised on a machine without isolation, else edits accepted. */
+  mode: sessionModeSchema.optional(),
 });
 
 /** Ending a session, merged or not: its branch goes too unless kept. */
@@ -59,6 +73,7 @@ export const projectSessionReviewSchema = z.object({
   conflicts: z.array(z.string()),
 });
 
+export type SessionMode = z.infer<typeof sessionModeSchema>;
 export type SessionResponder = z.infer<typeof sessionResponderSchema>;
 export type ProjectSessionReview = z.infer<typeof projectSessionReviewSchema>;
 export type ProjectSessionState = z.infer<typeof projectSessionStateSchema>;

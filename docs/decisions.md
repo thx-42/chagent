@@ -2242,3 +2242,29 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   changement est libre d'un message à l'autre (`PUT …/sessions/:id/responder`, ou à la création).
 - Limite connue : la mémoire propre de l'agent reste ajoutée au prompt ; et le message garde
   l'agent pour auteur (le modèle utilisé est enregistré dans le tour : l'écran l'affiche).
+
+## D-176 · Les modes d'une session (2026-12-08, tranche 17b)
+
+- Une session a un `mode`, qu'un humain seul change (`PUT …/sessions/:id/mode`, ou à la création) :
+  aucun outil d'agent n'y touche. Il remplace le réglage `access` de l'agent pour les actions de
+  projet, dans `authorize()` (`modeVerdicts`) :
+
+  | Mode | Écrire des fichiers | Commandes, branches | Pousser |
+  |---|---|---|---|
+  | Supervisé | demande | demande | demande |
+  | Modifications acceptées | libre | demande | demande |
+  | Auto | libre | libre | demande |
+  | Accès complet | libre | libre | libre |
+
+- Lire reste libre ; un plan (`/plan`) refuse tout changement et un droit `read` aussi, quel que soit
+  le mode. Le mode ne vaut que pour le projet de la session : un autre projet que l'agent atteint
+  garde son propre réglage. Sans mode (conversation principale du projet), le comportement d'avant.
+- Nouvelle action `project.exec` (`project_bash`, `git_branch`, `git_reset`), distincte de
+  `project.write` (fichiers) : c'est ce qui permet « Modifications acceptées ».
+- Défaut : Supervisé sur une machine sans isolation (mode dossier), sinon Modifications acceptées ;
+  les sessions déjà créées passent en Supervisé.
+- Limites assumées, relues par Codex : « Auto » n'arrête pas un `git push` lancé par `project_bash` ;
+  la vraie barrière est le relais d'identifiants Git (D-154), qui demande un humain. « Toujours
+  autoriser » d'une carte d'approbation garde son effet de D-… sur la fiche de l'agent (hors mode).
+- Durci au passage : les outils de fichiers refusent tout chemin passant par `.git` (Git y lit des
+  commandes à exécuter : `core.fsmonitor`, hooks), quel que soit le mode.

@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import type { Project } from "@chagent/shared";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createLeases, type Leases } from "../computers/leases.ts";
@@ -25,6 +26,16 @@ type Deps = {
 
 const waitEnded = () =>
   new AppError("COMPUTER_WAIT_ENDED", "computers:errors.waitEnded");
+
+/**
+ * Git runs what its configuration and hooks say: an agent that edits files
+ * must not edit those, whatever the session lets it do unasked (D-176).
+ */
+function refuseGitFolder(path: string): void {
+  if (posix.normalize(path).split("/").includes(".git")) {
+    throw new AppError("PROJECT_PATH_REFUSED", "projects:errors.pathRefused");
+  }
+}
 
 /**
  * The project's environment as a computer, so that the computer's tools run
@@ -57,6 +68,7 @@ function projectComputer(
       return read;
     },
     async writeFile(_agent, input) {
+      refuseGitFolder(input.path);
       const written = await link.request({
         type: "project.file.write",
         projectId,

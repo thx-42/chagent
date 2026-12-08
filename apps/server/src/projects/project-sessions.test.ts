@@ -110,6 +110,7 @@ function addSession(id: string, threadId: string, at: Date): void {
     branch: sessionBranch("Travail", id),
     baseBranch: "main",
     path: sessionPath(id),
+    mode: "edits",
     now: at,
   });
 }

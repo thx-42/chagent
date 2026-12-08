@@ -1,6 +1,7 @@
 import type {
   CreateProjectSession,
   ProjectSession,
+  SessionMode,
   SessionResponder,
 } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
@@ -9,7 +10,7 @@ import { requireMember } from "../api/session.ts";
 import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { provider, thread } from "../db/schema.ts";
+import { machine, project, provider, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { agentProjects } from "./agent-rights.ts";
 import { shellQuote } from "./project-clone.ts";
@@ -62,6 +63,17 @@ export function requireResponder(
       { params: { name: responder.provider } },
     );
   }
+}
+
+/** Supervised where nothing isolates the agent from the person's files; else edits accepted (D-176). */
+function defaultMode(db: Database, projectId: string): SessionMode {
+  const row = db
+    .select({ description: machine.description })
+    .from(project)
+    .innerJoin(machine, eq(machine.id, project.machineId))
+    .where(eq(project.id, projectId))
+    .get();
+  return row?.description?.isolation === "folder" ? "supervised" : "edits";
 }
 
 /** A branch of its own starts from a commit: a new repository has none yet. */
@@ -148,6 +160,7 @@ export async function createSession(
       baseBranch: base,
       path,
       responder: input.responder,
+      mode: input.mode ?? defaultMode(db, who.projectId),
       now: new Date(),
     });
     return created;

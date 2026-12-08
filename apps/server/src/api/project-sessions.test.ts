@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { projectSessionSchema } from "@chagent/shared";
 import { isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { member } from "../db/schema.ts";
+import { member, toolCall } from "../db/schema.ts";
 import {
   type AgentSetup,
   call,
@@ -35,6 +35,7 @@ test("a session's agent works in its own worktree; the repository waits for the 
   const response = await setup.server.browser.post(`${base}/sessions`, {
     agentMemberId: members[0]?.id,
     title: "Choix du créneau",
+    mode: "auto",
   });
   const body = await response.json();
   expect(body).toMatchObject({ state: "active" });
@@ -131,4 +132,87 @@ test("a session answered by a bare model runs that model without the agent's per
     },
   );
   expect(unknown.status).toBe(409);
+});
+
+test("a supervised session waits for a human before any command; edits accepted lets files change but still asks for commands", async () => {
+  const { setup, base, say } = await startWithAgent("edit", [
+    call("project_write_file", { path: "a.txt", content: "a\n" }),
+    call("project_bash", { command: "echo b > b.txt" }),
+    { text: "Fini." },
+  ]);
+  started = setup;
+  await setup.sh("git add -A && git commit -qm départ --allow-empty");
+  const agentMemberId = setup.server.db
+    .select({ id: member.id })
+    .from(member)
+    .where(isNotNull(member.agentId))
+    .get()?.id;
+  const made = async (mode: string) =>
+    projectSessionSchema.parse(
+      await (
+        await setup.server.browser.post(`${base}/sessions`, {
+          agentMemberId,
+          title: `Mode ${mode}`,
+          ownBranch: false,
+          mode,
+        })
+      ).json(),
+    );
+  const session = await made("edits");
+  expect(session.mode).toBe("edits");
+  await setup.server.browser.post(`/api/threads/${session.threadId}/messages`, {
+    bodyMd: "Écris a et b.",
+  });
+  await setup.server.runs.idle();
+  expect(await readFile(join(setup.dir, "a.txt"), "utf8")).toBe("a\n");
+  await expect(readFile(join(setup.dir, "b.txt"), "utf8")).rejects.toThrow();
+  expect(
+    setup.server.db
+      .select()
+      .from(toolCall)
+      .all()
+      .map((row) => [row.toolName, row.status]),
+  ).toEqual([
+    ["project_write_file", "done"],
+    ["project_bash", "pending"],
+  ]);
+  void say;
+});
+
+test("an agent cannot edit files under .git, even where its session lets it write unasked", async () => {
+  const { setup, base } = await startWithAgent("edit", [
+    call("project_write_file", {
+      path: ".git/config",
+      content: "[core]\n\tfsmonitor = touch pwned\n",
+    }),
+    { text: "Fini." },
+  ]);
+  started = setup;
+  await setup.sh("git add -A && git commit -qm départ --allow-empty");
+  const agentMemberId = setup.server.db
+    .select({ id: member.id })
+    .from(member)
+    .where(isNotNull(member.agentId))
+    .get()?.id;
+  const session = projectSessionSchema.parse(
+    await (
+      await setup.server.browser.post(`${base}/sessions`, {
+        agentMemberId,
+        title: "Git",
+        ownBranch: false,
+        mode: "full",
+      })
+    ).json(),
+  );
+  const before = await readFile(join(setup.dir, ".git", "config"), "utf8");
+  await setup.server.browser.post(`/api/threads/${session.threadId}/messages`, {
+    bodyMd: "Change la configuration de Git.",
+  });
+  await setup.server.runs.idle();
+
+  const row = setup.server.db.select().from(toolCall).all()[0];
+  expect(row?.status).toBe("error");
+  expect(await readFile(join(setup.dir, ".git", "config"), "utf8")).toBe(
+    before,
+  );
 });

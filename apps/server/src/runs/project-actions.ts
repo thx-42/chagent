@@ -4,6 +4,7 @@ import { translate } from "../i18n/i18n.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
 import { type AgentProject, agentProjects } from "../projects/agent-rights.ts";
 import { touchProject } from "../projects/project-life.ts";
+import { sessionOfThread } from "../projects/project-sessions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { projectToolActions, summarizeProjectCall } from "./project-inputs.ts";
 import { runProjectTool } from "./project-tools.ts";
@@ -19,6 +20,19 @@ export function projectsOfRun(deps: ExecuteDeps, job: Job): AgentProject[] {
 
 function projectNamed(deps: ExecuteDeps, job: Job, name: string) {
   return projectsOfRun(deps, job).find((entry) => entry.project.name === name);
+}
+
+/**
+ * What the session of the run lets the agent do without asking, if it is one at
+ * work, and only in the project it is about: another project it reaches keeps
+ * the agent's own access (D-176).
+ */
+function modeOf(deps: ExecuteDeps, job: Job, projectId: string | undefined) {
+  const session = sessionOfThread(deps.db, job.threadId);
+  if (session?.state !== "active" || session.projectId !== projectId) {
+    return undefined;
+  }
+  return session.mode;
 }
 
 /** What the call is, and authorize()'s verdict on the agent's right there. */
@@ -42,6 +56,7 @@ export function planProjectCall(
     powers: input.header,
     planning: input.planning,
     projectRight: found?.right ?? "none",
+    mode: modeOf(deps, job, found?.project.id),
   });
   return { summary: described.summary, verdict };
 }

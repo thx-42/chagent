@@ -66,6 +66,7 @@ function session(id: string, branch: string): ProjectSession {
     path: sessionPath(id),
     state: "active",
     responder: { kind: "agent" },
+    mode: "edits",
     createdAt: new Date().toISOString(),
   };
 }

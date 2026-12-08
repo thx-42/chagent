@@ -37,7 +37,8 @@
     "sessionBaseChanged": "Changes on {{base}} are not committed. Commit or stash them, then merge.",
     "sessionConflict": "Merging into {{base}} conflicts: nothing was changed. Ask the session’s agent to take in {{base}} and resolve the conflict, then try again.",
     "sessionNoCommit": "The branch {{base}} has no commit yet: make a first commit (Git bar or terminal), or open the session on the current branch.",
-    "sessionProviderUnknown": "This provider does not exist in the workspace: “{{name}}”. Add it in the provider settings, or pick another."
+    "sessionProviderUnknown": "This provider does not exist in the workspace: “{{name}}”. Add it in the provider settings, or pick another.",
+    "pathRefused": "Files under .git (configuration, hooks) cannot be edited with this tool: Git reads commands to run from them. Use git commands for what must change."
   },
   "preview": {
     "expired": "This preview has expired. Open it again from the project’s browser in chagent.",

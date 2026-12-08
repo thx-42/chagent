@@ -1,6 +1,7 @@
 import {
   type ProjectSession,
   projectSessionSchema,
+  type SessionMode,
   type SessionResponder,
 } from "@chagent/shared";
 import { desc, eq } from "drizzle-orm";
@@ -67,6 +68,7 @@ export function insertSession(
     baseBranch: string;
     path: string;
     responder?: SessionResponder | undefined;
+    mode: SessionMode;
     now: Date;
   },
 ): void {
@@ -81,6 +83,7 @@ export function insertSession(
       baseBranch: input.baseBranch,
       path: input.path,
       ...responderColumns(input.responder),
+      mode: input.mode,
       createdAt: input.now,
     })
     .run();
@@ -100,6 +103,14 @@ function responderColumns(responder: SessionResponder | undefined) {
     responderModel: responder.model,
     responderEffort: responder.effort ?? null,
   };
+}
+
+/** Changes what the session may do without asking (D-176). */
+export function setMode(db: Database, id: string, mode: SessionMode): void {
+  db.update(projectSession)
+    .set({ mode })
+    .where(eq(projectSession.id, id))
+    .run();
 }
 
 /** Changes who answers in a session; the agent stays its identity (D-175). */
@@ -138,6 +149,7 @@ function toProjectSession(row: SessionRow, title: string): ProjectSession {
     path: row.path,
     state: row.state,
     responder: responderOf(row),
+    mode: row.mode,
     createdAt: row.createdAt.toISOString(),
   });
 }

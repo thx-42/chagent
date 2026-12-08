@@ -221,3 +221,44 @@ test("a project is read with `read`, changed only with `edit` and outside a plan
     }),
   ).toBe("deny");
 });
+
+test("a session's mode decides what a project edit, command and push ask, never beyond the right or a plan", () => {
+  const ask = { computer: true, access: "ask" } as const;
+  const on = (
+    action: string,
+    mode: "supervised" | "edits" | "auto" | "full",
+    extra: Partial<Parameters<typeof authorize>[0]> = {},
+  ) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "a",
+      action,
+      powers: ask,
+      projectRight: "edit",
+      mode,
+      ...extra,
+    });
+  const rows = (mode: "supervised" | "edits" | "auto" | "full") =>
+    ["project.write", "project.exec", "project.push"].map((a) => on(a, mode));
+  expect(rows("supervised")).toEqual(["ask", "ask", "ask"]);
+  expect(rows("edits")).toEqual(["allow", "ask", "ask"]);
+  expect(rows("auto")).toEqual(["allow", "allow", "ask"]);
+  // A human's explicit "full access" for the session outweighs the agent's "ask".
+  expect(rows("full")).toEqual(["allow", "allow", "allow"]);
+  expect(on("project.read", "supervised", { projectRight: "read" })).toBe(
+    "allow",
+  );
+  expect(on("project.exec", "full", { projectRight: "read" })).toBe("deny");
+  expect(on("project.exec", "full", { planning: true })).toBe("deny");
+  expect(on("project.exec", "full", { projectRight: "none" })).toBe("deny");
+  // Without a mode, the agent's own access still decides.
+  expect(
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "a",
+      action: "project.exec",
+      powers: ask,
+      projectRight: "edit",
+    }),
+  ).toBe("ask");
+});

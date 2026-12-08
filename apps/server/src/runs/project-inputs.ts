@@ -149,15 +149,15 @@ export function projectToolSpecs(locale: Locale): Record<string, ToolSpec> {
 }
 
 export const projectToolActions: Record<ProjectToolName, AgentAction> = {
-  project_bash: "project.write",
+  project_bash: "project.exec",
   project_read_file: "project.read",
   project_write_file: "project.write",
   project_edit_file: "project.write",
   project_apply_patch: "project.write",
   project_glob: "project.read",
   project_grep: "project.read",
-  git_branch: "project.write",
-  git_reset: "project.write",
+  git_branch: "project.exec",
+  git_reset: "project.exec",
   git_push: "project.push",
 };
 

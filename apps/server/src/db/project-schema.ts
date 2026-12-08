@@ -105,6 +105,10 @@ export const projectSession = sqliteTable(
     state: text("state", { enum: ["active", "merged", "closed"] })
       .notNull()
       .default("active"),
+    /** What the session may do without asking (D-176). */
+    mode: text("mode", { enum: ["supervised", "edits", "auto", "full"] })
+      .notNull()
+      .default("supervised"),
     /** Set together when a bare model answers instead of the agent (D-175). */
     responderProvider: text("responder_provider"),
     responderModel: text("responder_model"),

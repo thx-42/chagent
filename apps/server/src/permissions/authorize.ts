@@ -1,4 +1,4 @@
-import type { AgentHeader, ToolPermission } from "@chagent/shared";
+import type { AgentHeader, SessionMode, ToolPermission } from "@chagent/shared";
 
 export type AgentAction =
   | "choices.ask"
@@ -40,6 +40,7 @@ export type AgentAction =
   | "secret.list"
   | "project.read"
   | "project.write"
+  | "project.exec"
   | "project.push";
 
 export type Verdict = "allow" | "deny" | "ask";
@@ -79,6 +80,11 @@ export type PermissionRequest = {
   reach?: readonly string[] | null | undefined;
   /** For `project.*`: what a human gave the agent on that project (D-141). */
   projectRight?: "none" | "read" | "edit" | undefined;
+  /**
+   * For `project.*` in a session: what its human let it do without asking,
+   * instead of the agent's own access (D-176). Only a human sets it.
+   */
+  mode?: SessionMode | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -156,21 +162,51 @@ function delegateVerdict({
   return ticked ? "allow" : "deny";
 }
 
+/** What each mode does with the three kinds of change; reading is always open. */
+const modeVerdicts = {
+  supervised: {
+    "project.write": "ask",
+    "project.exec": "ask",
+    "project.push": "ask",
+  },
+  edits: {
+    "project.write": "allow",
+    "project.exec": "ask",
+    "project.push": "ask",
+  },
+  auto: {
+    "project.write": "allow",
+    "project.exec": "allow",
+    "project.push": "ask",
+  },
+  full: {
+    "project.write": "allow",
+    "project.exec": "allow",
+    "project.push": "allow",
+  },
+} as const satisfies Record<SessionMode, Record<string, Verdict>>;
+
+const changes = ["project.write", "project.exec", "project.push"] as const;
+
 /**
  * A project a human opened to the agent: reading needs `read`, any change
  * (writing, a command, a branch, a push) needs `edit` and waits for a human
- * when the agent is set to "ask". A plan only reads.
+ * when the agent is set to "ask", or as the session's mode says. A plan only
+ * reads, whatever the mode.
  */
 function projectVerdict({
   action,
   projectRight,
   powers,
   planning,
+  mode,
 }: PermissionRequest): Verdict {
   if (projectRight !== "read" && projectRight !== "edit") return "deny";
   if (action === "project.read") return "allow";
-  if (action !== "project.write" && action !== "project.push") return "deny";
+  const change = changes.find((known) => known === action);
+  if (change === undefined) return "deny";
   if (projectRight !== "edit" || planning === true) return "deny";
+  if (mode !== undefined) return modeVerdicts[mode][change];
   return powers?.access === "ask" ? "ask" : "allow";
 }
 
