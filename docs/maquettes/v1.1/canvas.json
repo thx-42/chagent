@@ -7,7 +7,7 @@
  "title": "chagent — inventaire complet des écrans",
  "launch": {
   "view": "canvas",
-  "page": "code2"
+  "page": "code3"
  },
  "pages": [
   {
@@ -49,6 +49,10 @@
   {
    "id": "code2",
    "name": "Mode code v2"
+  },
+  {
+   "id": "code3",
+   "name": "Code tout-en-un"
   }
  ],
  "boards": {
@@ -675,6 +679,78 @@
    "h": 900,
    "page": "code2",
    "title": "Mode code v2 · fusionner une session"
+  },
+  "Code-tout-espace.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Espace Code"
+  },
+  "Code-tout-qui.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Agent ou modèle seul, mode"
+  },
+  "Code-tout-revue.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Revue : diff, points de retour, Git"
+  },
+  "Code-tout-chagent.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Tout chagent dans la session"
+  },
+  "Code-tout-session.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Nouvelle session"
+  },
+  "Code-tout-carte.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Carte et session"
+  },
+  "Code-tout-telephone.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Téléphone et notifications"
+  },
+  "Code-tout-ordinateur.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Ajouter cet ordinateur"
+  },
+  "Code-tout-projet.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Nouveau projet et modèles"
   }
  },
  "order": [
@@ -755,7 +831,16 @@
   "Code-v2-element.dc.html",
   "Code-v2-editeur.dc.html",
   "Code-v2-session.dc.html",
-  "Code-v2-fusion.dc.html"
+  "Code-v2-fusion.dc.html",
+  "Code-tout-espace.dc.html",
+  "Code-tout-qui.dc.html",
+  "Code-tout-revue.dc.html",
+  "Code-tout-chagent.dc.html",
+  "Code-tout-session.dc.html",
+  "Code-tout-carte.dc.html",
+  "Code-tout-telephone.dc.html",
+  "Code-tout-ordinateur.dc.html",
+  "Code-tout-projet.dc.html"
  ],
  "notes": {
   "t_fondations": {
@@ -844,6 +929,15 @@
    "maxW": 4480,
    "page": "code2",
    "text": "Mode code v2 (tranche 16)",
+   "w": 480,
+   "x": 0,
+   "y": -300
+  },
+  "t_code3": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "code3",
+   "text": "Code tout-en-un (tranche 17)",
    "w": 480,
    "x": 0,
    "y": -300
