@@ -117,3 +117,24 @@ export const twoFactor = sqliteTable(
     index("two_factor_secret_index").on(table.secret),
   ],
 );
+
+/** Codes shown by a desktop app until its owner approves them in the browser (D-193). */
+export const deviceCode = sqliteTable(
+  "device_code",
+  {
+    id: text("id").primaryKey(),
+    deviceCode: text("device_code").notNull(),
+    userCode: text("user_code").notNull(),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: date("expires_at").notNull(),
+    status: text("status").notNull(),
+    lastPolledAt: date("last_polled_at"),
+    pollingInterval: integer("polling_interval"),
+    clientId: text("client_id"),
+    scope: text("scope"),
+  },
+  (table) => [
+    index("device_code_device_code_index").on(table.deviceCode),
+    index("device_code_user_code_index").on(table.userCode),
+  ],
+);

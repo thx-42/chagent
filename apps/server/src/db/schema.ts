@@ -13,6 +13,7 @@ import { channel } from "./room-schema.ts";
 
 export {
   account,
+  deviceCode,
   passkey,
   session,
   setupToken,

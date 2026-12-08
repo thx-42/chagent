@@ -2,7 +2,7 @@ import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { twoFactor } from "better-auth/plugins";
+import { bearer, deviceAuthorization, twoFactor } from "better-auth/plugins";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
@@ -10,6 +10,8 @@ import { clientIpHeader } from "../http/client-ip.ts";
 import { passkeyHooks } from "./passkey-hooks.ts";
 import type { RegistrationGate } from "./registration.ts";
 
+/** The only client that may ask for a device code: the Mac app (D-193). */
+export const desktopClientId = "chagent-desktop";
 const passkeyLimit = { window: 60, max: 20 };
 /** Passwords and codes can be guessed: few tries per minute and per address. */
 const guessLimit = { window: 60, max: 10 };
@@ -113,6 +115,7 @@ export function createAuth(options: {
         "/change-password": guessLimit,
         "/verify-password": guessLimit,
         "/two-factor/*": guessLimit,
+        "/device/*": guessLimit,
       },
     },
     user: {
@@ -125,6 +128,13 @@ export function createAuth(options: {
       registrationPasskey(origin, registration),
       // A passkey account turns two-factor on to open the vault (D-097).
       twoFactor({ issuer: "chagent", allowPasswordless: true }),
+      // The Mac app signs in through the browser, where passkeys live (D-193).
+      bearer(),
+      deviceAuthorization({
+        expiresIn: "10m",
+        interval: "3s",
+        validateClient: (clientId) => clientId === desktopClientId,
+      }),
     ],
   });
 }

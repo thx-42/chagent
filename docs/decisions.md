@@ -2497,7 +2497,23 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
 - **Constat** (vérifié) : les passkeys iCloud ne s'ouvrent pas dans une fenêtre Electron sans un
   droit Apple réservé aux navigateurs ; Touch ID y exige Electron 42, un groupe de trousseau et un
   profil de signature. Une instance auto-hébergée ne peut pas non plus déclarer son domaine à Apple.
-- **Décision** : l'app ouvre la page de connexion de l'instance dans le navigateur de Teo (où ses
-  passkeys marchent), puis y revient par un lien `chagent://` portant un code à usage unique,
-  échangé contre une session. Même mécanisme que l'appairage d'un ordinateur (D-174), côté serveur :
-  autorisation d'appareil de Better Auth.
+- **Décision** : l'app suit le flux « autorisation d'appareil » (RFC 8628) du plugin officiel de
+  Better Auth, plus le plugin `bearer`. L'app demande un code (`POST /api/auth/device/code`, seul
+  le client `chagent-desktop` est admis), ouvre la page de vérification dans le navigateur de Teo
+  (où ses passkeys marchent), puis attend. Teo y approuve ; l'app, qui interroge toutes les
+  3 secondes, reçoit un jeton de session et l'envoie en `Authorization: Bearer` (la fenêtre
+  l'ajoute à chaque requête vers l'instance). Pas de lien `chagent://` à enregistrer.
+- **Garde-fous** : le code expire en 10 minutes, la page doit d'abord le réclamer pour l'utilisateur
+  connecté avant qu'il l'approuve, les essais sont limités (`/device/*`, 10 par minute), et
+  l'approbation sans session répond 401. Table `device_code` (migration 0067).
+
+## D-193 — Pas de compte Apple : l'app est non signée et se met à jour elle-même
+
+- **Choix de Teo** : pas de compte Apple Developer pour l'instant, « on fera notre système de mise
+  à jour ». L'app n'est donc ni signée ni notarisée : premier lancement par clic droit › Ouvrir.
+- **Conséquence technique** : Squirrel.Mac (le système de mise à jour d'Electron) exige la
+  signature. L'app interroge donc elle-même les releases GitHub, télécharge l'archive, vérifie sa
+  somme SHA-256 et une signature ed25519 de notre clé (la clé publique est dans l'app, la privée
+  dans les secrets GitHub), puis remplace son propre dossier et se relance. Un fichier téléchargé
+  par l'app n'est pas mis en quarantaine par macOS : plus d'avertissement après le premier lancement.
+- **Plus tard** : un compte Apple permettrait de signer sans refaire l'app ni le mécanisme.
