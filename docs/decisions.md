@@ -2028,3 +2028,11 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 - La clé SSH de chagent est un élément du coffre de qui crée la machine (`keyRef`, comme un serveur SSH) ; la clé d'hôte est générée par chagent et seule présente (`ssh_genkeytypes: []`), mot de passe SSH coupé.
 - La machine est enregistrée dès la création du serveur : un serveur facturé n'est jamais perdu de vue ; un échec de démarrage la laisse hors ligne, réinstallable.
 - Prix affichés TVA comprise (`gross`) ; arrêter fait un arrêt propre (`shutdown`).
+
+## D-163 · DigitalOcean, en pratique (2026-12-08, tranche 14e)
+
+Comme Hetzner (D-162), sauf :
+- API lue dans la spécification OpenAPI officielle (`github.com/digitalocean/openapi`, dossier `specification/`) ; base `https://api.digitalocean.com/v2`, image `ubuntu-24-04-x64`, même cloud-init.
+- La clé SSH de chagent doit être **enregistrée sur le compte** avant d'être donnée au Droplet : chagent cherche son empreinte MD5 (`GET /account/keys/<empreinte>`), sinon l'ajoute (`POST /account/keys`, nom `chagent`), puis passe son id dans `ssh_keys`. Elle reste sur le compte après suppression des Droplets.
+- Prix en dollars, **hors taxes** (l'API ne donne pas de TVA) ; une taille vaut le même prix dans toutes ses régions ; seules les tailles `available` sont proposées. Pas de Droplet ARM : tout est `x86_64`.
+- Le snapshot ne renvoie qu'une action : chagent attend qu'elle se termine (`GET /actions/<id>`), puis retrouve l'image par son nom dans `GET /droplets/<id>/snapshots`.

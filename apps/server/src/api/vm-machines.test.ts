@@ -19,20 +19,53 @@ import {
   startTestSshServer,
   type TestSshServer,
 } from "../machines/ssh-testing.ts";
-import {
-  type FakeHetzner,
-  startFakeHetzner,
-} from "../machines/vm/hetzner-testing.ts";
+import { startFakeDigitalocean } from "../machines/vm/digitalocean-testing.ts";
+import { startFakeHetzner } from "../machines/vm/hetzner-testing.ts";
 import { personWithItem } from "../safe/testing-items.ts";
 import { createSignedInApp } from "./testing.ts";
 
-const apiKey = "hz-secret-api-token-0123456789";
+const apiKey = "secret-api-token-0123456789";
 const clientKey = utils.generateKeyPairSync("ed25519");
+
+type Deps = MachineInstallDeps & { vm: NonNullable<MachineInstallDeps["vm"]> };
+type Fake = { created: Record<string, unknown>[]; close(): Promise<void> };
+type Boot = (body: Record<string, unknown>) => Promise<void>;
+
+/** Each provider's fake, and what its API is expected to receive. */
+const providers = [
+  {
+    kind: "hetzner" as const,
+    region: "fsn1",
+    size: "cpx22",
+    sizes: ["cpx22", "cax21"],
+    created: { server_type: "cpx22", location: "fsn1", image: "ubuntu-24.04" },
+    externalId: "4201",
+    async start(deps: Deps, onCreate: Boot): Promise<Fake> {
+      const fake = await startFakeHetzner({ token: apiKey, onCreate });
+      deps.vm.hetznerUrl = fake.url;
+      return fake;
+    },
+  },
+  {
+    kind: "digitalocean" as const,
+    region: "fra1",
+    size: "s-2vcpu-4gb",
+    sizes: ["s-2vcpu-4gb", "c-4"],
+    created: { size: "s-2vcpu-4gb", region: "fra1", image: "ubuntu-24-04-x64" },
+    externalId: "3164001",
+    async start(deps: Deps, onCreate: Boot): Promise<Fake> {
+      const fake = await startFakeDigitalocean({ token: apiKey, onCreate });
+      deps.vm.digitaloceanUrl = fake.url;
+      return fake;
+    },
+  },
+];
+
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
-let hetzner: FakeHetzner;
+let fake: Fake | undefined;
 let ssh: TestSshServer | undefined;
 let bundleDir: string;
-let deps: MachineInstallDeps & { vm: NonNullable<MachineInstallDeps["vm"]> };
+let deps: Deps;
 let logs: string[];
 let accountId: string;
 let sshKeyRef: string;
@@ -46,7 +79,11 @@ async function bootFromCloudInit(body: Record<string, unknown>, other = false) {
         private: document.ssh_keys.ed25519_private,
         public: document.ssh_keys.ed25519_public,
       };
-  ssh = await startTestSshServer({ hostKey, clientKey, home: "/home/chagent" });
+  ssh = await startTestSshServer({
+    hostKey,
+    clientKey,
+    home: "/home/chagent",
+  });
   deps.vm.sshPort = ssh.port;
 }
 
@@ -62,12 +99,22 @@ function vaultItem(name: string, value: string): string {
   );
 }
 
-async function setUp(otherHostKey: boolean) {
-  hetzner = await startFakeHetzner({
-    token: apiKey,
-    onCreate: (body) => bootFromCloudInit(body, otherHostKey),
+type Provider = (typeof providers)[number];
+
+/** Starts the provider's fake, then adds an account at it. */
+async function setUp(provider: Provider, otherHostKey: boolean) {
+  fake = await provider.start(deps, (body) =>
+    bootFromCloudInit(body, otherHostKey),
+  );
+  const apiKeyRef = vaultItem(provider.kind, apiKey);
+  const created = await server.browser.post("/api/workspaces/ws/vm-accounts", {
+    kind: provider.kind,
+    name: "Compte perso",
+    apiKeyRef,
+    region: provider.region,
   });
-  deps.vm.hetznerUrl = hetzner.url;
+  expect(created.status).toBe(201);
+  accountId = vmAccountSchema.parse(await created.json()).id;
 }
 
 beforeEach(async () => {
@@ -95,122 +142,125 @@ beforeEach(async () => {
       createdAt: new Date(),
     })
     .run();
-  const apiKeyRef = vaultItem("hetzner", apiKey);
   sshKeyRef = vaultItem("deploy", clientKey.private);
-  const created = await server.browser.post("/api/workspaces/ws/vm-accounts", {
-    kind: "hetzner",
-    name: "Hetzner perso",
-    apiKeyRef,
-    region: "fsn1",
-  });
-  expect(created.status).toBe(201);
-  accountId = vmAccountSchema.parse(await created.json()).id;
 });
 
 afterEach(async () => {
   await server.cleanup();
-  await hetzner.close();
+  await fake?.close();
+  fake = undefined;
   await ssh?.close();
   ssh = undefined;
   await rm(bundleDir, { recursive: true, force: true });
 });
 
-test("sizes and prices come from the account's provider", async () => {
-  await setUp(false);
+test.each(providers)(
+  "sizes and prices come from the account's provider ($kind)",
+  async (provider) => {
+    await setUp(provider, false);
 
-  const response = await server.browser.get(
-    `/api/workspaces/ws/vm-accounts/${accountId}/sizes`,
-  );
+    const response = await server.browser.get(
+      `/api/workspaces/ws/vm-accounts/${accountId}/sizes`,
+    );
 
-  expect(response.status).toBe(200);
-  const { sizes } = vmSizesSchema.parse(await response.json());
-  expect(sizes.map((size) => size.id)).toEqual(["cpx22", "cax21"]);
-});
+    expect(response.status).toBe(200);
+    const { sizes } = vmSizesSchema.parse(await response.json());
+    expect(sizes.map((size) => size.id)).toEqual(provider.sizes);
+  },
+);
 
-test("a Hetzner server becomes an SSH machine whose fingerprint was known in advance", async () => {
-  await setUp(false);
+test.each(providers)(
+  "a provider's server becomes an SSH machine whose fingerprint was known in advance ($kind)",
+  async (provider) => {
+    await setUp(provider, false);
 
-  const response = await server.browser.post("/api/instance/machines/vm", {
-    accountId,
-    name: "Build Hetzner",
-    size: "cpx22",
-    keyRef: sshKeyRef,
-  });
+    const response = await server.browser.post("/api/instance/machines/vm", {
+      accountId,
+      name: "Build perso",
+      size: provider.size,
+      keyRef: sshKeyRef,
+    });
 
-  expect(response.status).toBe(201);
-  const result = vmMachineCreatedSchema.parse(await response.json());
-  const done = result.steps.filter((step) => step.state === "done");
-  expect(done.map((step) => `${step.key}:${step.state}`)).toEqual([
-    "create:done",
-    "boot:done",
-    "system:done",
-    "linger:done",
-    "docker:done",
-    "node:done",
-    "upload:done",
-    "service:done",
-  ]);
-  expect(result.machine).toMatchObject({
-    kind: "ssh",
-    host: "127.0.0.1",
-    username: "chagent",
-    state: "online",
-    hostKeyFingerprint: ssh?.fingerprint,
-  });
-  expect(hetzner.created[0]).toMatchObject({
-    server_type: "cpx22",
-    location: "fsn1",
-    image: "ubuntu-24.04",
-  });
-  const row = server.db
-    .select()
-    .from(machine)
-    .where(eq(machine.id, result.machine.id))
-    .get();
-  expect(row).toMatchObject({ vmAccountId: accountId, externalId: "4201" });
-  expect(ssh?.commands).toContain("cloud-init status --wait");
-  expect(ssh?.files.has("/home/chagent/.chagent-node/token")).toBe(true);
-  expect(logs.join("\n")).not.toContain(apiKey);
-});
+    expect(response.status).toBe(201);
+    const result = vmMachineCreatedSchema.parse(await response.json());
+    const done = result.steps.filter((step) => step.state === "done");
+    expect(done.map((step) => `${step.key}:${step.state}`)).toEqual([
+      "create:done",
+      "boot:done",
+      "system:done",
+      "linger:done",
+      "docker:done",
+      "node:done",
+      "upload:done",
+      "service:done",
+    ]);
+    expect(result.machine).toMatchObject({
+      kind: "ssh",
+      host: "127.0.0.1",
+      username: "chagent",
+      state: "online",
+      hostKeyFingerprint: ssh?.fingerprint,
+    });
+    expect(fake?.created[0]).toMatchObject(provider.created);
+    const row = server.db
+      .select()
+      .from(machine)
+      .where(eq(machine.id, result.machine.id))
+      .get();
+    expect(row).toMatchObject({
+      vmAccountId: accountId,
+      externalId: provider.externalId,
+    });
+    expect(ssh?.commands).toContain("cloud-init status --wait");
+    expect(ssh?.files.has("/home/chagent/.chagent-node/token")).toBe(true);
+    expect(logs.join("\n")).not.toContain(apiKey);
+  },
+);
 
-test("a server showing another host key is refused, and kept to be deleted", async () => {
-  await setUp(true);
+test.each(providers)(
+  "a server showing another host key is refused, and kept to be deleted ($kind)",
+  async (provider) => {
+    await setUp(provider, true);
 
-  const response = await server.browser.post("/api/instance/machines/vm", {
-    accountId,
-    name: "Build",
-    size: "cpx22",
-    keyRef: sshKeyRef,
-  });
+    const response = await server.browser.post("/api/instance/machines/vm", {
+      accountId,
+      name: "Build",
+      size: provider.size,
+      keyRef: sshKeyRef,
+    });
 
-  expect(response.status).toBe(201);
-  const result = vmMachineCreatedSchema.parse(await response.json());
-  expect(result.steps.at(-1)).toMatchObject({ key: "boot", state: "failed" });
-  expect(result.machine.state).toBe("offline");
-  expect(ssh?.commands).toEqual([]);
-  expect(logs.join("\n")).toContain("did not boot");
-  expect(logs.join("\n")).not.toContain(apiKey);
-});
+    expect(response.status).toBe(201);
+    const result = vmMachineCreatedSchema.parse(await response.json());
+    expect(result.steps.at(-1)).toMatchObject({ key: "boot", state: "failed" });
+    expect(result.machine.state).toBe("offline");
+    expect(ssh?.commands).toEqual([]);
+    expect(logs.join("\n")).toContain("did not boot");
+    expect(logs.join("\n")).not.toContain(apiKey);
+  },
+);
 
-test("an account in use cannot be deleted; an unused one can", async () => {
-  await setUp(false);
-  await server.browser.post("/api/instance/machines/vm", {
-    accountId,
-    name: "Build",
-    size: "cpx22",
-    keyRef: sshKeyRef,
-  });
+test.each(providers)(
+  "an account in use cannot be deleted; an unused one can ($kind)",
+  async (provider) => {
+    await setUp(provider, false);
+    await server.browser.post("/api/instance/machines/vm", {
+      accountId,
+      name: "Build",
+      size: provider.size,
+      keyRef: sshKeyRef,
+    });
 
-  const refused = await server.browser.get(
-    `/api/workspaces/ws/vm-accounts/${accountId}`,
-    { method: "DELETE" },
-  );
-  server.db.delete(machine).where(eq(machine.vmAccountId, accountId)).run();
-  const deleted = await server.browser.get(
-    `/api/workspaces/ws/vm-accounts/${accountId}`,
-    { method: "DELETE" },
-  );
+    const refused = await server.browser.get(
+      `/api/workspaces/ws/vm-accounts/${accountId}`,
+      { method: "DELETE" },
+    );
+    server.db.delete(machine).where(eq(machine.vmAccountId, accountId)).run();
+    const deleted = await server.browser.get(
+      `/api/workspaces/ws/vm-accounts/${accountId}`,
+      { method: "DELETE" },
+    );
 
-  expect(await refused.json()).toMatchObject({ code: "VM_ACCOUNT_IN_USE" });
-  expect(deleted.status).toBe(204);
-});
+    expect(await refused.json()).toMatchObject({ code: "VM_ACCOUNT_IN_USE" });
+    expect(deleted.status).toBe(204);
+  },
+);

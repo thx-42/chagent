@@ -5,6 +5,7 @@ import { vmAccount } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import type { ItemCrypto } from "../../safe/fields.ts";
 import { humanItemFields, humanItemSecret } from "../../safe/human-items.ts";
+import { digitaloceanProvider } from "./digitalocean.ts";
 import { hetznerProvider } from "./hetzner.ts";
 import type { VmProvider } from "./provider.ts";
 
@@ -12,9 +13,11 @@ import type { VmProvider } from "./provider.ts";
 export type VmOptions = {
   /** Hetzner Cloud's API base, a local fake in tests. */
   hetznerUrl?: string;
+  /** DigitalOcean's API base, a local fake in tests. */
+  digitaloceanUrl?: string;
   /** The SSH port of created servers (22). */
   sshPort?: number;
-  /** Between two looks at a starting server. */
+  /** Between two looks at a starting server or a running action. */
   pollMs?: number;
   /** How long a new server may take to answer over SSH, cloud-init done. */
   bootTimeoutMs?: number;
@@ -54,7 +57,7 @@ export function providerOf(
   account: VmAccountRow,
   userId: string,
 ): VmProvider {
-  if (account.kind !== "hetzner") {
+  if (account.kind === "boat") {
     throw new AppError(
       "VM_PROVIDER_UNSUPPORTED",
       "machines:errors.vmProviderUnsupported",
@@ -67,5 +70,12 @@ export function providerOf(
       account.apiKeyRef,
     ),
   );
+  if (account.kind === "digitalocean") {
+    return digitaloceanProvider({
+      apiKey,
+      baseUrl: deps.options?.digitaloceanUrl,
+      pollMs: deps.options?.pollMs,
+    });
+  }
   return hetznerProvider({ apiKey, baseUrl: deps.options?.hetznerUrl });
 }

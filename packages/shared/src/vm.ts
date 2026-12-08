@@ -25,16 +25,16 @@ export const vmAccountsSchema = z.object({
   accounts: z.array(vmAccountSchema),
 });
 
-/** Only the providers already wired can be added (Hetzner Cloud, 14e). */
+/** Only the providers already wired can be added (Hetzner Cloud, DigitalOcean, 14e). */
 export const createVmAccountSchema = z.strictObject({
-  kind: z.enum(["hetzner"]),
+  kind: z.enum(["hetzner", "digitalocean"]),
   name: z.string().trim().min(1).max(100),
   apiKeyRef: vaultReference,
   region: z.string().trim().min(1).max(64).nullable().default(null),
   size: z.string().trim().min(1).max(64).nullable().default(null),
 });
 
-/** A size's price in one region, as the provider's API gives it, VAT included. */
+/** A size's price in one region, as the provider's API gives it (VAT included where the API gives it). */
 export const vmPriceSchema = z.object({
   region: z.string(),
   hourly: z.number().nonnegative(),
