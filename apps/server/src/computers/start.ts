@@ -18,6 +18,17 @@ import { mountTerminal } from "./terminal-route.ts";
 
 const sweepEveryMs = 15_000;
 
+/** Where computers download chagent-node, when the bundle is configured (D-174). */
+function installOf(input: {
+  nodeBundle?: string | undefined;
+  preview: { origin: string };
+}) {
+  if (!input.nodeBundle) return {};
+  return {
+    install: { origin: input.preview.origin, bundlePath: input.nodeBundle },
+  };
+}
+
 /**
  * Computers, when a spawner is configured: each machine's link, the service,
  * its idle sweep and the spawner's route. Agents' computers stay local.
@@ -29,6 +40,8 @@ export async function startComputers(input: {
   notify(workspaceId: string): void;
   logger: Logger;
   onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
+  /** The chagent-node bundle computers download to join (D-174). */
+  nodeBundle?: string | undefined;
   /** chagent's origin and where projects' previews are served (D-170). */
   preview: {
     origin: string;
@@ -74,7 +87,13 @@ export async function startComputers(input: {
     /** Projects' pages, each on its own origin. */
     preview,
     mount(app: Hono): void {
-      const sockets = mountSpawner(app, { links, relay, processes, pairing });
+      const sockets = mountSpawner(app, {
+        links,
+        relay,
+        processes,
+        pairing,
+        ...installOf(input),
+      });
       mountScreen(app, sockets.upgradeWebSocket, {
         auth: input.auth,
         db: input.db,

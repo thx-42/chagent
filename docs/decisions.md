@@ -2220,3 +2220,10 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   - pas de code-server tant que l'app native ne l'embarque pas.
 - **Ce qui s'affiche** : une session sur une machine `folder` démarre en mode Supervisé, et
   l'interface marque la machine « non isolé ».
+- **Installation d'un ordinateur** : `GET /spawner/install.sh` et `GET /spawner/chagent-node.mjs`
+  (publics, sans secret : le code d'appairage est tapé par la personne, jamais servi). Le script
+  porte l'adresse de `CHAGENT_ORIGIN` (jamais l'en-tête `Host`) et télécharge Node 22 épinglé
+  par SHA-256 (macOS et Linux, x64 et arm64), puis `@lydell/node-pty`, appaire, et installe un
+  service launchd (macOS) ou systemd utilisateur (Linux). La commande à copier est
+  `curl -fsSL <origine>/spawner/install.sh | sh -s -- <code>`. Pas encore exécuté en entier sur un
+  Mac : l'essai de bout en bout revient à Teo, ou à un essai sur un dossier jetable.

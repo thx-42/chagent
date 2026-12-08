@@ -5,6 +5,7 @@ import type { UpgradeWebSocket } from "hono/ws";
 import { jsonBody } from "../api/validate.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
+import { deviceInstallRoutes } from "./device-install.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ProcessRelay } from "./process-relay.ts";
 import type { ScreenRelay } from "./screen-relay.ts";
@@ -51,6 +52,8 @@ export function mountSpawner(
     processes?: ProcessRelay;
     /** A computer pairs itself by exchanging an administrator's code (D-174). */
     pairing?: Pick<DevicePairing, "redeem">;
+    /** Where a computer downloads the install script and chagent-node (D-174). */
+    install?: { origin: string; bundlePath: string };
   },
 ) {
   const sockets = createNodeWebSocket({ app });
@@ -63,6 +66,7 @@ export function mountSpawner(
       return context.json(devicePairedSchema.parse(paired), 201);
     });
   }
+  if (input.install) app.route("/", deviceInstallRoutes(input.install));
   routes.get(
     "/spawner",
     checkToken(input.links.machineOfToken),

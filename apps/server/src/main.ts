@@ -95,6 +95,7 @@ try {
           notify: (workspaceId) => runs.signals.notify(workspaceId),
           logger,
           onGitAsk: (machineId, ask) => gitAccess?.ask(machineId, ask),
+          nodeBundle: env.nodeBundle,
           preview: { origin, domain: env.previewDomain, port: env.previewPort },
         });
   gitAccess =
