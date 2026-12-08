@@ -1,10 +1,13 @@
 import { posix } from "node:path";
 import type { Locale, Project, ProjectToolName } from "@chagent/shared";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { projectTree } from "../projects/project-files.ts";
 import { searchProject } from "../projects/project-search.ts";
+import { sessionOfThread } from "../projects/project-sessions.ts";
+import { sessionLink, WORKSPACE_ROOT } from "../projects/session-link.ts";
 import type { Job } from "./execute.ts";
 import { runEdit, runRead } from "./file-tools.ts";
 import { runApplyPatch } from "./patch-apply.ts";
@@ -20,11 +23,16 @@ import { cut, plain, runCommand, type ToolOutcome } from "./tool-outcome.ts";
 /** At most this many paths or matches go back to the model. */
 const listed = 500;
 
-type Context = GitToolContext & { target: Project };
+/** `root`: the folder the agent works in, its session's worktree or the repository. */
+type Context = GitToolContext & { target: Project; root: string };
 type Runner = (context: Context, input: unknown) => Promise<ToolOutcome>;
 
 const computer = (context: Context) =>
-  context.projects.computerOf(context.target, context.job.agentMemberId);
+  context.projects.computerOf(
+    context.target,
+    context.job.agentMemberId,
+    context.root,
+  );
 
 function list(lines: string[], empty: string, locale: Locale): ToolOutcome {
   if (lines.length === 0) return plain(empty);
@@ -121,8 +129,32 @@ export async function runProjectTool(
   call: { toolName: ProjectToolName; input: unknown },
 ): Promise<ToolOutcome> {
   const { projects, target } = input;
-  const link = projects.linkOf(target);
-  await projects.take(target.id, input.job.agentMemberId);
-  const context: Context = { ...input, link, projectId: target.id };
+  const { root, place } = placeOf(input.db, input.job.threadId, target.id);
+  const link = sessionLink(projects.linkOf(target), root);
+  await projects.take(place, input.job.agentMemberId);
+  const context: Context = { ...input, link, projectId: target.id, root };
   return runners[call.toolName](context, call.input);
+}
+
+/**
+ * Where a turn works in a project (D-172): the worktree of the session its
+ * thread is, with a line of its own when it has its own branch; anywhere
+ * else, the repository and the project's line.
+ */
+function placeOf(
+  db: Database,
+  threadId: string,
+  projectId: string,
+): { root: string; place: string } {
+  const session = sessionOfThread(db, threadId);
+  if (session === undefined || session.projectId !== projectId) {
+    return { root: WORKSPACE_ROOT, place: projectId };
+  }
+  if (session.state !== "active") {
+    throw new AppError("SESSION_ENDED", "projects:errors.sessionEnded");
+  }
+  return {
+    root: session.path,
+    place: session.branch === null ? projectId : session.id,
+  };
 }

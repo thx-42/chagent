@@ -5,88 +5,36 @@ import {
   agentEditsSchema,
   createAgentResponseSchema,
   type ProjectAgentRight,
+  projectSessionSchema,
   threadStateSchema,
 } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { agent, provider } from "../db/schema.ts";
+import { agent, member, provider } from "../db/schema.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import {
+  type AgentSetup,
+  call,
+  startWithAgent,
+} from "./project-agent-testing.ts";
 import { gitServer, initRepository, sh } from "./project-git-testing.ts";
 
-type Setup = Awaited<ReturnType<typeof gitServer>>;
-let setup: Setup;
+let setup: AgentSetup;
 const extra: string[] = [];
+
+/** A project with its agent Moka, given `right`, then driven by `steps`. */
+async function withAgent(right: ProjectAgentRight, steps: ScriptedStep[]) {
+  const started = await startWithAgent(right, steps);
+  setup = started.setup;
+  return started;
+}
 
 afterEach(async () => {
   await setup.cleanup();
   for (const dir of extra.splice(0)) {
     await rm(dir, { recursive: true, force: true });
   }
-});
-
-/** A project with its agent Moka, given `right`, then driven by `steps`. */
-async function withAgent(right: ProjectAgentRight, steps: ScriptedStep[]) {
-  let script = sequenceModel([{ text: "Salut." }]);
-  setup = await gitServer({ access: true, modelFactory: () => script.model });
-  const { server, workspaceId, project } = setup;
-  server.db
-    .insert(provider)
-    .values({
-      id: newId(),
-      workspaceId,
-      preset: "deepseek",
-      name: "deepseek",
-      baseUrl: "https://example.test/v1",
-      apiKeyRef: server.vault.set(workspaceId, "key", "sk-test"),
-    })
-    .run();
-  const response = await server.browser.post(
-    `/api/workspaces/${workspaceId}/agents`,
-    {
-      handle: "moka",
-      name: "Moka",
-      description: "",
-      appearance: { hue: 240, pattern: "solid" },
-      provider: "deepseek",
-      model: "deepseek-chat",
-      body: "Tu es Moka.",
-    },
-  );
-  const created = createAgentResponseSchema.parse(await response.json());
-  await server.runs.idle();
-  const row = server.db
-    .select({ id: agent.id })
-    .from(agent)
-    .where(eq(agent.handle, "moka"))
-    .get();
-  const base = `/api/workspaces/${workspaceId}/projects/${project.id}`;
-  const set = await server.browser.get(`${base}/agents/${row?.id}`, {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ right }),
-  });
-  expect(set.status).toBe(200);
-  script = sequenceModel(steps);
-  const threadId = created.threadId ?? "";
-  return {
-    base,
-    script: () => script,
-    async say(bodyMd: string) {
-      await server.browser.post(`/api/threads/${threadId}/messages`, {
-        bodyMd,
-      });
-      await server.runs.idle();
-      const state = await server.browser.get(
-        `/api/threads/${threadId}/messages`,
-      );
-      return threadStateSchema.parse(await state.json()).toolCalls;
-    },
-  };
-}
-
-const call = (name: string, input: Record<string, unknown>): ScriptedStep => ({
-  tool: { name, input: { project: "kumo-web", ...input } },
 });
 
 test("an agent without a right is offered no project tool and not told of the project", async () => {

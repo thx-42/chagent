@@ -1,0 +1,136 @@
+import { type ProjectSession, projectSessionSchema } from "@chagent/shared";
+import { desc, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { projectSession, thread } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { shellQuote } from "./project-clone.ts";
+
+type SessionRow = typeof projectSession.$inferSelect;
+
+/** A Git branch name for a session: the title's slug and the id's first four. */
+export function sessionBranch(title: string, id: string): string {
+  const slug = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  const stem = slug === "" ? "travail" : slug;
+  return `session/${stem}-${id.slice(0, 4).toLowerCase()}`;
+}
+
+/** Where a session works in the container: a Git worktree of its own. */
+export function sessionPath(id: string): string {
+  return `/workspace/.chagent/sessions/${id}`;
+}
+
+/** The bash script that makes a session's worktree, ignoring it in Git. */
+export function worktreeScript(input: {
+  branch: string;
+  path: string;
+  base: string;
+}): string {
+  return [
+    "set -e",
+    'exclude=".git/info/exclude"',
+    "mkdir -p .git/info",
+    'touch "$exclude"',
+    'grep -qxF ".chagent/" "$exclude" || echo ".chagent/" >> "$exclude"',
+    `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(input.path)} ${shellQuote(input.base)}`,
+  ].join("\n");
+}
+
+export function insertSession(
+  db: Database,
+  input: {
+    id: string;
+    projectId: string;
+    threadId: string;
+    agentMemberId: string;
+    createdByMemberId: string | null;
+    branch: string | null;
+    baseBranch: string;
+    path: string;
+    now: Date;
+  },
+): void {
+  db.insert(projectSession)
+    .values({
+      id: input.id,
+      projectId: input.projectId,
+      threadId: input.threadId,
+      agentMemberId: input.agentMemberId,
+      createdByMemberId: input.createdByMemberId,
+      branch: input.branch,
+      baseBranch: input.baseBranch,
+      path: input.path,
+      createdAt: input.now,
+    })
+    .run();
+}
+
+function toProjectSession(row: SessionRow, title: string): ProjectSession {
+  return projectSessionSchema.parse({
+    id: row.id,
+    projectId: row.projectId,
+    threadId: row.threadId,
+    agentMemberId: row.agentMemberId,
+    title,
+    branch: row.branch,
+    baseBranch: row.baseBranch,
+    path: row.path,
+    state: row.state,
+    createdAt: row.createdAt.toISOString(),
+  });
+}
+
+function sessionQuery(db: Database) {
+  return db
+    .select({ session: projectSession, title: thread.title })
+    .from(projectSession)
+    .innerJoin(thread, eq(thread.id, projectSession.threadId));
+}
+
+/** A project's sessions, the newest first, with their thread's title. */
+export function sessionsOf(db: Database, projectId: string): ProjectSession[] {
+  return sessionQuery(db)
+    .where(eq(projectSession.projectId, projectId))
+    .orderBy(desc(projectSession.createdAt), desc(projectSession.id))
+    .all()
+    .map(({ session, title }) => toProjectSession(session, title));
+}
+
+/** The session a thread is, if it is one. */
+export function sessionOfThread(
+  db: Database,
+  threadId: string,
+): ProjectSession | undefined {
+  const found = sessionQuery(db)
+    .where(eq(projectSession.threadId, threadId))
+    .get();
+  return found && toProjectSession(found.session, found.title);
+}
+
+/** Ends an active session; a session already over cannot end twice. */
+export function endSession(
+  db: Database,
+  id: string,
+  state: "merged" | "closed",
+  now: Date,
+): void {
+  const row = db
+    .select({ state: projectSession.state })
+    .from(projectSession)
+    .where(eq(projectSession.id, id))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  if (row.state !== "active") {
+    throw new AppError("SESSION_ENDED", "projects:errors.sessionEnded");
+  }
+  db.update(projectSession)
+    .set({ state, endedAt: now })
+    .where(eq(projectSession.id, id))
+    .run();
+}

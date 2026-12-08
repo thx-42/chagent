@@ -1,5 +1,6 @@
 import type { ProjectSource } from "@chagent/shared";
 import {
+  index,
   integer,
   primaryKey,
   sqliteTable,
@@ -8,7 +9,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { machine } from "./machine-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { agent, workspace } from "./schema.ts";
+import { agent, member, thread, workspace } from "./schema.ts";
 
 const date = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -73,4 +74,39 @@ export const projectAgentRight = sqliteTable(
     right: text("right", { enum: ["read", "edit"] }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.agentId] })],
+);
+
+/** A session of a project: a thread working in a branch of its own (D-172). */
+export const projectSession = sqliteTable(
+  "project_session",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    threadId: text("thread_id")
+      .notNull()
+      .unique()
+      .references(() => thread.id, { onDelete: "cascade" }),
+    agentMemberId: text("agent_member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    createdByMemberId: text("created_by_member_id").references(
+      () => member.id,
+      {
+        onDelete: "set null",
+      },
+    ),
+    /** Null means it works on the current branch, without a worktree. */
+    branch: text("branch"),
+    baseBranch: text("base_branch").notNull(),
+    /** Its working directory in the container. */
+    path: text("path").notNull(),
+    state: text("state", { enum: ["active", "merged", "closed"] })
+      .notNull()
+      .default("active"),
+    createdAt: date("created_at").notNull(),
+    endedAt: date("ended_at"),
+  },
+  (t) => [index("project_session_project_index").on(t.projectId)],
 );

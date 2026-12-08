@@ -29,7 +29,14 @@
     "vmHoursCap": "Ce workspace a atteint son plafond de {{limit}} heures de machines de fournisseur ce mois-ci ({{used}} h déjà comptées) : aucun projet ne peut démarrer ni réveiller une machine d’un fournisseur avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs.",
     "leadGroupNotFound": "Ce groupe n’existe pas dans ce workspace. Choisis un groupe de la liste.",
     "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets.",
-    "previewUnavailable": "L’aperçu n’est pas disponible : chagent n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare CHAGENT_PREVIEW_DOMAIN (voir docs/exposer.md)."
+    "previewUnavailable": "L’aperçu n’est pas disponible : chagent n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare CHAGENT_PREVIEW_DOMAIN (voir docs/exposer.md).",
+    "sessionEnded": "Cette session est déjà terminée : ouvre-en une nouvelle.",
+    "sessionAgentNoRight": "Cet agent ne peut pas modifier le projet. Donne-lui le droit de modifier dans les réglages du projet, puis recommence.",
+    "sessionNoBranch": "Cette session travaille sur la branche courante : il n’y a rien à fusionner.",
+    "sessionNotOnBase": "Le dépôt n’est plus sur la branche {{base}}. Reviens sur {{base}} (barre Git ou terminal), puis fusionne.",
+    "sessionBaseChanged": "Des changements de {{base}} ne sont pas validés. Valide-les ou mets-les de côté, puis fusionne.",
+    "sessionConflict": "La fusion dans {{base}} entre en conflit : rien n’a été changé. Demande à l’agent de la session de reprendre {{base}} et de résoudre le conflit, puis recommence.",
+    "sessionNoCommit": "La branche {{base}} n’a encore aucun commit : valide un premier commit (barre Git ou terminal), ou ouvre la session sur la branche courante."
   },
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans chagent.",

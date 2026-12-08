@@ -39,6 +39,7 @@ import { projectGitRemoteRoutes } from "./project-git-remote-routes.ts";
 import { projectGitRoutes } from "./project-git-routes.ts";
 import { projectPreviewRoutes } from "./project-preview-routes.ts";
 import { projectRunRoutes } from "./project-run-routes.ts";
+import { projectSessionRoutes } from "./project-session-routes.ts";
 import {
   type PowerDeps,
   powerDepsOf,
@@ -211,5 +212,6 @@ export function projectRoutes(deps: {
     )
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
+    .route("/", projectSessionRoutes(db, links, { workspaceOf, projectIdOf }))
     .route("/", projectCardRoutes({ ...power, runs: deps.runs }));
 }

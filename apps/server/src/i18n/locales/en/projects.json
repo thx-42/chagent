@@ -29,7 +29,14 @@
     "vmHoursCap": "This workspace has reached its cap of {{limit}} provider machine hours this month ({{used}} h already counted): no project can start or wake a provider's machine until next month. Raise the cap in Settings › Providers.",
     "leadGroupNotFound": "This group does not exist in this workspace. Pick a group from the list.",
     "cardApplied": "This project was already created from this card. Open it from the project list.",
-    "previewUnavailable": "The preview is not available: chagent is not served from this machine and no preview domain is set. Set CHAGENT_PREVIEW_DOMAIN (see docs/exposer.md)."
+    "previewUnavailable": "The preview is not available: chagent is not served from this machine and no preview domain is set. Set CHAGENT_PREVIEW_DOMAIN (see docs/exposer.md).",
+    "sessionEnded": "This session has already ended: start a new one.",
+    "sessionAgentNoRight": "This agent may not edit the project. Give it the edit right in the project’s settings, then try again.",
+    "sessionNoBranch": "This session works on the current branch: there is nothing to merge.",
+    "sessionNotOnBase": "The repository is no longer on {{base}}. Switch back to {{base}} (Git bar or terminal), then merge.",
+    "sessionBaseChanged": "Changes on {{base}} are not committed. Commit or stash them, then merge.",
+    "sessionConflict": "Merging into {{base}} conflicts: nothing was changed. Ask the session’s agent to take in {{base}} and resolve the conflict, then try again.",
+    "sessionNoCommit": "The branch {{base}} has no commit yet: make a first commit (Git bar or terminal), or open the session on the current branch."
   },
   "preview": {
     "expired": "This preview has expired. Open it again from the project’s browser in chagent.",

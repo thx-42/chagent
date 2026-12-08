@@ -72,11 +72,16 @@ export function sh(cwd: string, command: string) {
   });
 }
 
-/** A machine's link whose project runs commands and keeps files in `dir`. */
+/**
+ * A machine's link whose project runs commands and keeps files in `dir`, which
+ * stands for the container's /workspace, absolute paths included.
+ */
 export function folderLink(
   dir: string,
   answers: LinkRequest[] = [],
 ): Pick<SpawnerLink, "request" | "connected"> {
+  const at = (path: string) =>
+    path.startsWith("/workspace") ? join(dir, path.slice(10)) : join(dir, path);
   return {
     connected: () => true,
     async request<R extends LinkRequest>(
@@ -89,15 +94,18 @@ export function folderLink(
         answer = { cpuPercent: 5, memoryUsedBytes: 1, diskUsedBytes: 1 };
       }
       if (request.type === "project.exec") {
-        answer = await sh(join(dir, request.cwd ?? "."), request.command);
+        answer = await sh(
+          at(request.cwd ?? "."),
+          request.command.replaceAll("/workspace", dir),
+        );
       }
       if (request.type === "project.file.read") {
-        const bytes = await readFile(join(dir, request.path));
+        const bytes = await readFile(at(request.path));
         const content = bytes.subarray(0, request.maxBytes).toString();
         answer = { content, truncated: bytes.length > request.maxBytes };
       }
       if (request.type === "project.file.write") {
-        const target = join(dir, request.path);
+        const target = at(request.path);
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, request.content);
         answer = { bytes: Buffer.byteLength(request.content) };

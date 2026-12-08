@@ -428,6 +428,13 @@
       "when": 1796731808123,
       "tag": "0060_new_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1796744147767,
+      "tag": "0061_polite_vulcan",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,9 @@ import { threadProject } from "../chat/project-thread.ts";
 import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";
 import { detectProjectCommand } from "../projects/project-run.ts";
+import { sessionOfThread } from "../projects/project-sessions.ts";
 import { toProject } from "../projects/project-store.ts";
+import { sessionLink, WORKSPACE_ROOT } from "../projects/session-link.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 
 /** Each reading gives up after this long: the turn does not wait for it. */
@@ -56,9 +58,10 @@ async function readmeStart(link: Link, projectId: string) {
   return text === "" ? null : text;
 }
 
-/** What a running project tells of itself: its branch, README and command. */
-async function readings(deps: ExecuteDeps, target: Project) {
-  const link = deps.projects?.linkOf(target);
+/** What a running project tells of itself, read from where the turn works. */
+async function readings(deps: ExecuteDeps, target: Project, root: string) {
+  const projectLink = deps.projects?.linkOf(target);
+  const link = projectLink && sessionLink(projectLink, root);
   if (!link || target.state !== "running") {
     return { branch: null, readme: null, command: target.runCommand };
   }
@@ -73,8 +76,8 @@ async function readings(deps: ExecuteDeps, target: Project) {
 }
 
 /** The project's linkOf throws when its machine is offline: nothing read then. */
-async function safeReadings(deps: ExecuteDeps, target: Project) {
-  const read = await maybe(() => readings(deps, target));
+async function safeReadings(deps: ExecuteDeps, target: Project, root: string) {
+  const read = await maybe(() => readings(deps, target, root));
   return read ?? { branch: null, readme: null, command: target.runCommand };
 }
 
@@ -91,11 +94,21 @@ export async function projectThreadNote(
   const row = threadProject(deps.db, job.threadId);
   if (!row) return "";
   const target = toProject(row);
-  const { branch, readme, command } = await safeReadings(deps, target);
+  const session = sessionOfThread(deps.db, job.threadId);
+  const own = session?.branch ? session : undefined;
+  const root = own?.path ?? WORKSPACE_ROOT;
+  const { branch, readme, command } = await safeReadings(deps, target, root);
   noteOutside(job.runId, readme === null ? [] : [readme]);
   const tag = `project-readme-${randomBytes(8).toString("hex")}`;
   return [
     translate(locale, "runs:prompt.projectThread", { name: target.name }),
+    own &&
+      translate(locale, "runs:prompt.projectSession", {
+        title: own.title,
+        branch: own.branch ?? "",
+        base: own.baseBranch,
+        path: own.path,
+      }),
     branch && translate(locale, "runs:prompt.projectBranch", { branch }),
     command && translate(locale, "runs:prompt.projectCommand", { command }),
     readme &&

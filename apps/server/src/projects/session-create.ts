@@ -1,0 +1,125 @@
+import type { CreateProjectSession, ProjectSession } from "@chagent/shared";
+import { eq } from "drizzle-orm";
+import { requireMember } from "../api/session.ts";
+import { openProjectThread } from "../chat/project-thread.ts";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { thread } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { agentProjects } from "./agent-rights.ts";
+import { shellQuote } from "./project-clone.ts";
+import { GIT, type Link, runGit, runGitOrFail } from "./project-git-exec.ts";
+import {
+  insertSession,
+  sessionBranch,
+  sessionOfThread,
+  sessionPath,
+  worktreeScript,
+} from "./project-sessions.ts";
+import { WORKSPACE_ROOT } from "./session-link.ts";
+
+type Who = { userId: string; workspaceId: string; projectId: string };
+
+/** Only an agent that may edit the project leads a session in it. */
+function requireEditor(db: Database, who: Who, agentMemberId: string): void {
+  const found = agentProjects(db, who.workspaceId, agentMemberId).find(
+    (entry) => entry.project.id === who.projectId,
+  );
+  if (found?.right !== "edit") {
+    throw new AppError(
+      "SESSION_AGENT_NO_RIGHT",
+      "projects:errors.sessionAgentNoRight",
+    );
+  }
+}
+
+/** A branch of its own starts from a commit: a new repository has none yet. */
+async function requireCommit(link: Link, projectId: string, base: string) {
+  const found = await runGit(
+    link,
+    projectId,
+    `${GIT} rev-parse --verify --quiet ${shellQuote(`${base}^{commit}`)}`,
+  );
+  if (found.exitCode !== 0) {
+    throw new AppError("SESSION_NO_COMMIT", "projects:errors.sessionNoCommit", {
+      params: { base },
+    });
+  }
+}
+
+/** A thread of the project's room, beside its main conversation. */
+function newThread(
+  db: Database,
+  who: Who,
+  input: { title: string; memberId: string },
+): string {
+  const main = openProjectThread(db, who);
+  const room = db
+    .select({ channelId: thread.channelId })
+    .from(thread)
+    .where(eq(thread.id, main))
+    .get();
+  if (room === undefined) throw new Error(`Project thread ${main} vanished`);
+  const id = newId();
+  db.insert(thread)
+    .values({
+      id,
+      channelId: room.channelId,
+      title: input.title,
+      isMain: false,
+      createdByMemberId: input.memberId,
+      createdAt: new Date(),
+    })
+    .run();
+  return id;
+}
+
+/**
+ * Opens a session (D-172): a thread of the project's room led by an agent,
+ * in a worktree on a branch of its own unless it works on the current one.
+ */
+export async function createSession(
+  db: Database,
+  link: Link,
+  who: Who,
+  input: CreateProjectSession,
+): Promise<ProjectSession> {
+  requireEditor(db, who, input.agentMemberId);
+  const memberId = requireMember(db, who.userId, who.workspaceId).id;
+  const current = await runGitOrFail(
+    link,
+    who.projectId,
+    `${GIT} branch --show-current`,
+  );
+  const base = current.stdout.trim() || "main";
+  if (input.ownBranch) await requireCommit(link, who.projectId, base);
+  const id = newId();
+  const branch = input.ownBranch ? sessionBranch(input.title, id) : null;
+  const path = branch === null ? WORKSPACE_ROOT : sessionPath(id);
+  // The worktree first: a refused one leaves no thread behind.
+  if (branch !== null) {
+    await runGitOrFail(
+      link,
+      who.projectId,
+      worktreeScript({ branch, path, base }),
+    );
+  }
+  const threadId = db.transaction(() => {
+    const created = newThread(db, who, { title: input.title, memberId });
+    insertSession(db, {
+      id,
+      projectId: who.projectId,
+      threadId: created,
+      agentMemberId: input.agentMemberId,
+      createdByMemberId: memberId,
+      branch,
+      baseBranch: base,
+      path,
+      now: new Date(),
+    });
+    return created;
+  });
+  const session = sessionOfThread(db, threadId);
+  if (session === undefined) throw new Error(`Session ${id} vanished`);
+  return session;
+}

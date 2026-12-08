@@ -2150,6 +2150,15 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   branche courante. Le bail d'un projet (D-158) devient un bail par session.
 - « Fusionner » montre le diff de la branche puis la fusionne dans sa branche de départ ; un
   conflit est rendu à la session (l'agent ou l'humain le résout).
+- En pratique : un seul point de passage, `sessionLink` (les commandes démarrent dans le worktree,
+  les chemins relatifs de fichiers y mènent, les absolus restent tels quels) : outils, Git, glob et
+  grep des agents marchent sans changement. Le prompt dit à l'agent son dossier et sa branche. Dans
+  un fil de session, son agent répond sans mention (avant le chef du salon). Une branche à soi part
+  d'un commit : un dépôt neuf le dit (`SESSION_NO_COMMIT`).
+- La revue lit `git diff --numstat base...branche` et `git merge-tree --write-tree` (conflits
+  connus avant de toucher au dépôt). La fusion exige le dépôt sur la branche de départ et propre ;
+  un conflit annule la fusion (`git merge --abort`) et ne change rien. Routes :
+  `…/projects/:id/sessions` (liste, création), `…/:sessionId/review`, `/merge`, `/close`.
 
 ## D-173 · Les outils de langage d'un projet, par mise (2026-12-08, tranche 16e)
 

@@ -12,6 +12,7 @@ import {
   createAgentEdits,
 } from "./agent-edits.ts";
 import type { GitAccess } from "./git-access.ts";
+import { sessionLink, WORKSPACE_ROOT } from "./session-link.ts";
 
 type Link = Pick<SpawnerLink, "request" | "connected">;
 
@@ -79,15 +80,16 @@ function projectComputer(
 export function createProjectAgents(deps: Deps) {
   const leases = new Map<string, Leases>();
   const edits: AgentEdits = createAgentEdits();
-  function leasesOf(projectId: string): Leases {
-    let found = leases.get(projectId);
+  /** One line per place an agent works: the project, or a session's worktree (D-172). */
+  function leasesOf(place: string): Leases {
+    let found = leases.get(place);
     if (!found) {
-      // A project is a workspace of one computer: itself.
+      // A place is a workspace of one computer: itself.
       found = createLeases({
-        computersOf: () => [projectId],
+        computersOf: () => [place],
         onChange: () => undefined,
       });
-      leases.set(projectId, found);
+      leases.set(place, found);
     }
     return found;
   }
@@ -102,15 +104,26 @@ export function createProjectAgents(deps: Deps) {
     edits,
     gitAccess: deps.gitAccess,
     linkOf,
-    /** The agent's turn in the project: at once when free, else after the holder's. */
-    async take(projectId: string, agentMemberId: string): Promise<void> {
-      await leasesOf(projectId).acquire(projectId, agentMemberId);
+    /**
+     * The agent's turn in a place (the project, or a session in its own
+     * branch): at once when free, else after the holder's.
+     */
+    async take(place: string, agentMemberId: string): Promise<void> {
+      await leasesOf(place).acquire(place, agentMemberId);
     },
     holderOf: (projectId: string) =>
       leases.get(projectId)?.holderOf(projectId, projectId),
-    /** The environment as the computer's tools see it, writes recorded for the agent. */
-    computerOf(target: Project, agentMemberId: string): ComputerAccess {
-      return projectComputer(linkOf(target), target.id, (path, before, after) =>
+    /**
+     * The environment as the computer's tools see it, from the folder the
+     * agent works in, writes recorded for the agent.
+     */
+    computerOf(
+      target: Project,
+      agentMemberId: string,
+      root = WORKSPACE_ROOT,
+    ): ComputerAccess {
+      const link = sessionLink(linkOf(target), root);
+      return projectComputer(link, target.id, (path, before, after) =>
         edits.record({
           projectId: target.id,
           path,
