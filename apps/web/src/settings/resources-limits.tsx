@@ -41,18 +41,21 @@ function LimitsForm({
       locale,
     ),
   );
+  const [vmHours, setVmHours] = useState(
+    fieldText(limits.vmHours ?? null, locale),
+  );
   const parsed = {
     cpus: parseWhole(cpus),
     memoryBytes: parseGigabytes(memory),
+    vmHours: parseWhole(vmHours),
   };
-  const invalid = parsed.cpus === undefined || parsed.memoryBytes === undefined;
   const submit = () => {
-    if (parsed.cpus === undefined || parsed.memoryBytes === undefined) return;
-    save.mutate(
-      { cpus: parsed.cpus, memoryBytes: parsed.memoryBytes },
-      { onSuccess: onDone },
-    );
+    const { cpus, memoryBytes, vmHours } = parsed;
+    if (cpus === undefined || memoryBytes === undefined) return;
+    if (vmHours === undefined) return;
+    save.mutate({ cpus, memoryBytes, vmHours }, { onSuccess: onDone });
   };
+  const invalid = Object.values(parsed).includes(undefined);
   return (
     <form
       className="card flex flex-col gap-3 p-4"
@@ -61,7 +64,7 @@ function LimitsForm({
         submit();
       }}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <LimitField
           label={t("resources.limits.cpusField")}
           value={cpus}
@@ -73,6 +76,12 @@ function LimitsForm({
           value={memory}
           placeholder={t("resources.limits.none")}
           onChange={setMemory}
+        />
+        <LimitField
+          label={t("resources.limits.vmHoursField")}
+          value={vmHours}
+          placeholder={t("resources.limits.none")}
+          onChange={setVmHours}
         />
       </div>
       {invalid ? (
@@ -106,7 +115,7 @@ export function ResourceLimits({
   const { t } = useTranslation("settings");
   const locale = currentLocale();
   const [editing, setEditing] = useState(false);
-  const { cpus, memoryBytes } = view.limits;
+  const { cpus, memoryBytes, vmHours } = view.limits;
   const none = t("resources.limits.none");
   return (
     <Section
@@ -126,7 +135,7 @@ export function ResourceLimits({
           onDone={() => setEditing(false)}
         />
       ) : (
-        <div className="card grid grid-cols-2 gap-x-3 p-1.5">
+        <div className="card grid grid-cols-3 gap-x-3 p-1.5">
           <Row
             label={t("resources.tiles.cpus")}
             value={cpus === null ? none : t("resources.cores", { count: cpus })}
@@ -137,6 +146,14 @@ export function ResourceLimits({
               memoryBytes === null
                 ? none
                 : t("resources.gb", { value: gigabytes(memoryBytes, locale) })
+            }
+          />
+          <Row
+            label={t("resources.limits.vmHoursField")}
+            value={
+              vmHours === null || vmHours === undefined
+                ? none
+                : t("resources.limits.vmHoursValue", { value: vmHours })
             }
           />
         </div>

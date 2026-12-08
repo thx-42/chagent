@@ -306,7 +306,8 @@
       "projects": "Projects on",
       "cpus": "Processors",
       "memory": "Memory",
-      "disk": "Disk"
+      "disk": "Disk",
+      "vmHours": "VM hours this month"
     },
     "columns": {
       "project": "Project",
@@ -323,8 +324,11 @@
       "memoryField": "Memory (GB)",
       "invalid": "Enter a positive number, or leave empty for no limit.",
       "save": "Save",
-      "cancel": "Cancel"
-    }
+      "cancel": "Cancel",
+      "vmHoursField": "VM hours per month",
+      "vmHoursValue": "{{value}} h / month"
+    },
+    "hours": "{{value}} h"
   },
   "machines": {
     "list": "Machines",
@@ -410,6 +414,13 @@
       "groupNote": "Each belongs to a single project, which starts and stops it.",
       "count_one": "{{count}} VM",
       "count_other": "{{count}} VMs"
+    },
+    "delete": "Delete",
+    "remove": {
+      "title": "Delete {{name}}",
+      "confirm": "Type the machine’s name to confirm",
+      "provider": "The server and its image will be destroyed at the provider.",
+      "submit": "Delete"
     }
   },
   "providerUsage": {
@@ -459,6 +470,26 @@
     "sshKey": "SSH key from the vault",
     "create": "Create the machine",
     "creating": "Creating the server…",
-    "failedAt": "The server stopped at the “{{step}}” step. It is kept offline: reinstall it from its card, or delete it at the provider."
+    "failedAt": "The server stopped at the “{{step}}” step. It is kept offline: reinstall it from its card, or delete it at the provider.",
+    "sleepAfter": "Sleep after (h)",
+    "hours": {
+      "title": "This month",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · no cap",
+      "cap": "Cap",
+      "capValue": "{{hours}} h / month",
+      "capField": "Cap (hours per month)",
+      "none": "None",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Type a whole number of hours, or leave it empty for no cap.",
+      "value": "{{hours}} h",
+      "noPrice": "Unknown price",
+      "gone": "Deleted",
+      "asleep": "Asleep · after {{hours}} h with no project on",
+      "total": "Total",
+      "empty": "No machine hours this month."
+    }
   }
 }

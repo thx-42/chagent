@@ -2,7 +2,7 @@ import type { VmMachineHours, VmUsage } from "@chagent/shared";
 import { and, eq, gt, isNull, lt, or } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";
-import { machine, vmRun } from "../../db/schema.ts";
+import { machine, vmAccount, vmRun } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import { workspaceLimitsOf } from "../../projects/workspace-limits.ts";
 
@@ -67,6 +67,24 @@ export function runningSince(
     .get()?.startedAt;
 }
 
+/** A machine's state now, and its account's sleep delay when it sleeps (D-165). */
+function machineNow(
+  db: Database,
+  machineId: string | null,
+): Pick<VmMachineHours, "state" | "sleepAfterHours"> {
+  const row = db
+    .select({ state: machine.state, account: vmAccount })
+    .from(machine)
+    .leftJoin(vmAccount, eq(machine.vmAccountId, vmAccount.id))
+    .where(eq(machine.id, machineId ?? ""))
+    .get();
+  const sleeps = row?.account && row.account.kind !== "boat";
+  return {
+    state: row?.state ?? null,
+    sleepAfterHours: sleeps ? (row.account?.sleepAfterHours ?? null) : null,
+  };
+}
+
 const rounded = (value: number) => Math.round(value * 100) / 100;
 
 /** Each machine's hours within the month, and their cost at each stretch's price. */
@@ -99,6 +117,7 @@ function machineHours(
       hours: 0,
       cost: run.hourlyPrice === null ? null : 0,
       currency: run.currency,
+      ...machineNow(db, run.machineId),
     };
     entry.hours += hours;
     if (entry.cost !== null && run.hourlyPrice !== null) {

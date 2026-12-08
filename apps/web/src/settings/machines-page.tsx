@@ -7,10 +7,12 @@ import { Button } from "../ui/button.tsx";
 import { AddMachineDialog } from "./add-machine-dialog.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import { errorText } from "./errors.ts";
+import { RemoveMachineDialog } from "./machine-remove-dialog.tsx";
 import { useMachineList } from "./machines-queries.ts";
 import { gigabytes, percent } from "./resources-model.ts";
 import { Section } from "./section.tsx";
 import { VmKindIcon } from "./vm-accounts-section.tsx";
+import { machineRemoval } from "./vm-hours-model.ts";
 import { splitMachines } from "./vm-model.ts";
 
 function Meter({
@@ -85,9 +87,11 @@ function MachineMeters({ machine }: { machine: Machine }) {
 function MachineCard({
   machine,
   onInstall,
+  onRemove,
 }: {
   machine: Machine;
   onInstall: () => void;
+  onRemove: () => void;
 }) {
   const { t } = useTranslation("settings");
   const { description } = machine;
@@ -124,6 +128,11 @@ function MachineCard({
               : t("machines.install.reinstall")}
           </Button>
         ) : null}
+        {machineRemoval(machine) === "none" ? null : (
+          <Button size="sm" variant="ghost" onClick={onRemove}>
+            {t("machines.delete")}
+          </Button>
+        )}
       </div>
       {description === null ? null : (
         <p className="t3 text-sm">
@@ -175,6 +184,7 @@ export function MachinesPage() {
   const machines = useMachineList();
   const [adding, setAdding] = useState(false);
   const [installing, setInstalling] = useState<Machine | null>(null);
+  const [removing, setRemoving] = useState<Machine | null>(null);
   const { shared, boat } = splitMachines(machines.data ?? []);
   return (
     <div className="flex flex-col gap-6">
@@ -200,6 +210,7 @@ export function MachinesPage() {
                 key={machine.id}
                 machine={machine}
                 onInstall={() => setInstalling(machine)}
+                onRemove={() => setRemoving(machine)}
               />
             ))}
             {boat.length === 0 ? null : <BoatMachines machines={boat} />}
@@ -212,6 +223,12 @@ export function MachinesPage() {
           machineId={installing.id}
           title={t("machines.install.title", { name: installing.name })}
           onClose={() => setInstalling(null)}
+        />
+      )}
+      {removing === null ? null : (
+        <RemoveMachineDialog
+          machine={removing}
+          onClose={() => setRemoving(null)}
         />
       )}
     </div>

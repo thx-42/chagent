@@ -47,6 +47,10 @@ export const vmMachineHoursSchema = z.object({
   /** Hours × the hourly price read at creation; null when no price was known. */
   cost: z.number().nonnegative().nullable(),
   currency: z.string().nullable(),
+  /** The machine's state now; null once it was deleted. */
+  state: z.enum(["online", "offline", "asleep"]).nullable(),
+  /** Its account's sleep delay (Hetzner, DigitalOcean); null elsewhere. */
+  sleepAfterHours: z.int().positive().nullable(),
 });
 
 /** A workspace's provider hours for one calendar month (D-138). */

@@ -7,6 +7,7 @@ import {
   vmAccountsSchema,
   vmMachineCreatedSchema,
   vmSizesSchema,
+  vmUsageSchema,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
@@ -67,8 +68,10 @@ export function useUpdateVmAccount(workspaceId: string) {
         vmAccountSchema,
         { method: "PATCH", body: input },
       ),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: ["vm-accounts", workspaceId] }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ["vm-accounts", workspaceId] });
+      client.invalidateQueries({ queryKey: ["vm-usage", workspaceId] });
+    },
   });
 }
 
@@ -90,5 +93,19 @@ export function useCreateVmMachine() {
     mutationFn: (input: CreateVmMachine) =>
       api("/api/instance/machines/vm", vmMachineCreatedSchema, { body: input }),
     onSettled: () => client.invalidateQueries({ queryKey: ["machines"] }),
+  });
+}
+
+/** The workspace's provider hours this month, by machine, with the cap. */
+export function useVmUsage(workspaceId: string) {
+  return useQuery({
+    queryKey: ["vm-usage", workspaceId],
+    enabled: workspaceId !== "",
+    queryFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/vm-usage`,
+        vmUsageSchema,
+      ),
+    refetchInterval: 60_000,
   });
 }

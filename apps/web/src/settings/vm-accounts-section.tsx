@@ -5,7 +5,9 @@ import { Button } from "../ui/button.tsx";
 import { AddVmAccountDialog } from "./add-vm-account.tsx";
 import { errorText } from "./errors.ts";
 import { RowIcon, Section } from "./section.tsx";
+import { VmHoursCard } from "./vm-hours-card.tsx";
 import { useDeleteVmAccount, useVmAccounts } from "./vm-queries.ts";
+import { VmSleepField } from "./vm-sleep-field.tsx";
 
 const cloudPath = "M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z";
 
@@ -28,9 +30,11 @@ export function VmKindIcon({ kind }: { kind: VmAccount["kind"] }) {
 }
 
 function AccountRow({
+  workspaceId,
   account,
   onDelete,
 }: {
+  workspaceId: string;
   account: VmAccount;
   onDelete: () => void;
 }) {
@@ -47,6 +51,9 @@ function AccountRow({
           {[t(`vm.kinds.${account.kind}`), ...defaults].join(" · ")}
         </span>
       </span>
+      {account.kind === "boat" ? null : (
+        <VmSleepField workspaceId={workspaceId} account={account} />
+      )}
       <Button size="sm" variant="ghost" onClick={onDelete}>
         {t("vm.delete")}
       </Button>
@@ -92,12 +99,14 @@ export function VmAccountsSection({
           {list.map((account) => (
             <AccountRow
               key={account.id}
+              workspaceId={workspaceId}
               account={account}
               onDelete={() => remove.mutate(account.id)}
             />
           ))}
         </div>
       )}
+      {list.length === 0 ? null : <VmHoursCard workspaceId={workspaceId} />}
       {remove.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(remove.error)}

@@ -24,6 +24,8 @@
     "vmProviderFailed": "The provider answered with an error ({{status}}): {{detail}}",
     "vmProviderUnreachable": "The provider does not answer: try again in a moment.",
     "vmBootFailed": "The project’s VM did not start: {{detail}}. It was stopped; try starting the project again.",
-    "vmSizeTooBig": "No VM size at this provider holds this project: choose fewer processors or less memory."
+    "vmSizeTooBig": "No VM size at this provider holds this project: choose fewer processors or less memory.",
+    "machineInUse": "Projects still use this machine ({{projects}}): delete them first.",
+    "localMachine": "This server cannot be deleted: chagent runs on it."
   }
 }

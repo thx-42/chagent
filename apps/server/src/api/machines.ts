@@ -22,6 +22,7 @@ import {
   type SshProbe,
   type SshTarget,
 } from "../machines/ssh-probe.ts";
+import { removeMachine } from "../machines/vm/remove-machine.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -185,5 +186,14 @@ export function machineRoutes(
         userId: context.var.userId,
       });
       return context.json(installResultSchema.parse(result));
+    })
+    .delete("/instance/machines/:machineId", async (context) => {
+      requireAdmin(db, context.var.userId);
+      await removeMachine(
+        { db, vault, logger, install: install ?? {} },
+        context.req.param("machineId"),
+        context.var.userId,
+      );
+      return context.body(null, 204);
     });
 }

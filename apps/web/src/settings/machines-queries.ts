@@ -6,7 +6,7 @@ import {
   sshProbeResultSchema,
 } from "@chagent/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, api } from "../lib/api.ts";
+import { ApiError, api, apiVoid } from "../lib/api.ts";
 
 /** The machines for an administrator; null for anyone else (403). */
 export function useMachineList() {
@@ -66,6 +66,16 @@ export function useInstallMachine() {
         installResultSchema,
         { method: "POST" },
       ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["machines"] }),
+  });
+}
+
+/** Deletes a machine; a provider's server is destroyed at its provider. */
+export function useDeleteMachine() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (machineId: string) =>
+      apiVoid(`/api/instance/machines/${encodeURIComponent(machineId)}`),
     onSuccess: () => client.invalidateQueries({ queryKey: ["machines"] }),
   });
 }

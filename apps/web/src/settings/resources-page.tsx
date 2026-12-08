@@ -1,4 +1,4 @@
-import type { Machine, Project } from "@chagent/shared";
+import type { Machine, Project, VmUsage } from "@chagent/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
@@ -16,6 +16,8 @@ import {
   workspaceResources,
 } from "./resources-model.ts";
 import { Section } from "./section.tsx";
+import { hoursText } from "./vm-hours-model.ts";
+import { useVmUsage } from "./vm-queries.ts";
 
 const dotClass: Record<Project["state"], string> = {
   running: "",
@@ -51,14 +53,53 @@ function Tile({
   );
 }
 
+/** The provider hours of the month, against the cap when there is one. */
+function VmTile({ usage }: { usage: VmUsage }) {
+  const { t } = useTranslation("settings");
+  return (
+    <div className="glow px-[18px] pt-4 pb-2.5">
+      <div className="eyebrow relative text-ink-2">
+        {t("resources.tiles.vmHours")}
+      </div>
+      <div className="num relative mt-2 text-[34px] leading-[1.1]">
+        {t("resources.hours", {
+          value: hoursText(usage.hours, currentLocale()),
+        })}
+        {usage.cap === null ? null : (
+          <span className="text-[18px] font-medium text-ink-2">
+            {" / "}
+            {t("resources.hours", { value: usage.cap })}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** What the workspace's projects that are on take, against its limits or else all its projects. */
-function Tiles({ on, all }: { on: ResourceTotals; all: ResourceTotals }) {
+function Tiles({
+  on,
+  all,
+  vm,
+}: {
+  on: ResourceTotals;
+  all: ResourceTotals;
+  /** Shown once the workspace rents machines or caps their hours. */
+  vm: VmUsage | undefined;
+}) {
   const { t } = useTranslation("settings");
   const locale = currentLocale();
   const gb = (bytes: number) =>
     t("resources.gb", { value: gigabytes(bytes, locale) });
+  const showVm =
+    vm !== undefined && (vm.machines.length > 0 || vm.cap !== null);
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-3",
+        showVm ? "md:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]" : "md:grid-cols-4",
+      )}
+    >
       <Tile
         label={t("resources.tiles.projects")}
         value={String(on.projects)}
@@ -83,6 +124,7 @@ function Tiles({ on, all }: { on: ResourceTotals; all: ResourceTotals }) {
         of={gb(all.diskBytes)}
         share={percent(on.diskBytes, all.diskBytes)}
       />
+      {showVm ? <VmTile usage={vm} /> : null}
     </div>
   );
 }
@@ -155,6 +197,7 @@ export function ResourcesPage() {
   const workspace = useMe().data?.workspaces[0];
   const projects = useProjects(workspace?.id ?? "");
   const limits = useWorkspaceLimits(workspace?.id ?? "");
+  const vm = useVmUsage(workspace?.id ?? "").data;
   if (workspace === undefined) return null;
   if (projects.isError) {
     return (
@@ -168,7 +211,7 @@ export function ResourcesPage() {
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.resources")}</h2>
-      <Tiles on={on} all={all} />
+      <Tiles on={on} all={all} vm={vm} />
       {limits.data === undefined ? null : (
         <ResourceLimits workspaceId={workspace.id} view={limits.data} />
       )}

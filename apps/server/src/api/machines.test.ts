@@ -118,6 +118,25 @@ test("another account is refused", async () => {
   });
   expect(probed.status).toBe(403);
   expect(await probed.json()).toMatchObject({ code: "INSTANCE_ADMIN_ONLY" });
+
+  const removed = await other.get("/api/instance/machines/local", {
+    method: "DELETE",
+  });
+  expect(removed.status).toBe(403);
+  expect(await removed.json()).toMatchObject({ code: "INSTANCE_ADMIN_ONLY" });
+});
+
+test("Ce serveur is never deleted", async () => {
+  const response = await server.browser.get("/api/instance/machines/local", {
+    method: "DELETE",
+  });
+
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({ code: "MACHINE_LOCAL" });
+  const { machines } = machinesSchema.parse(
+    await (await server.browser.get("/api/instance/machines")).json(),
+  );
+  expect(machines.map((entry) => entry.id)).toEqual(["local"]);
 });
 
 /** A workspace whose vault can hold a key. */
@@ -203,6 +222,19 @@ test("the admin probes then records an SSH server, without its key", async () =>
     expect(await refused.json()).toMatchObject({ code: "SSH_HOST_CHANGED" });
 
     await recordSsh(target, ssh);
+
+    const { machines } = machinesSchema.parse(
+      await (await server.browser.get("/api/instance/machines")).json(),
+    );
+    const id = machines.find((entry) => entry.kind === "ssh")?.id ?? "";
+    const removed = await server.browser.get(`/api/instance/machines/${id}`, {
+      method: "DELETE",
+    });
+    expect(removed.status).toBe(204);
+    const after = machinesSchema.parse(
+      await (await server.browser.get("/api/instance/machines")).json(),
+    );
+    expect(after.machines.map((entry) => entry.id)).toEqual(["local"]);
   } finally {
     await ssh.close();
   }

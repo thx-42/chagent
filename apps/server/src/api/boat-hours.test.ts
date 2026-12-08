@@ -70,6 +70,8 @@ test("a boat VM's hours and cost are counted for the month, at its size's price"
       hours: 4,
       cost: 0.07,
       currency: "USD",
+      state: "offline",
+      sleepAfterHours: null,
     },
   ]);
   expect(usage.costs).toEqual([{ currency: "USD", amount: 0.07 }]);

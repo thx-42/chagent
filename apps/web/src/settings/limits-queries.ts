@@ -28,8 +28,10 @@ export function useSetWorkspaceLimits(workspaceId: string) {
         method: "PUT",
         body: limits,
       }),
-    onSuccess: (view) =>
-      queryClient.setQueryData(["workspace-limits", workspaceId], view),
+    onSuccess: (view) => {
+      queryClient.setQueryData(["workspace-limits", workspaceId], view);
+      queryClient.invalidateQueries({ queryKey: ["vm-usage", workspaceId] });
+    },
   });
 }
 

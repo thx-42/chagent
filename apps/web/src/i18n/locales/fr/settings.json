@@ -307,7 +307,8 @@
       "projects": "Projets allumés",
       "cpus": "Processeurs",
       "memory": "Mémoire",
-      "disk": "Disque"
+      "disk": "Disque",
+      "vmHours": "Heures de VM ce mois"
     },
     "columns": {
       "project": "Projet",
@@ -324,8 +325,11 @@
       "memoryField": "Mémoire (Go)",
       "invalid": "Saisis un nombre positif, ou laisse vide pour ne pas limiter.",
       "save": "Enregistrer",
-      "cancel": "Annuler"
-    }
+      "cancel": "Annuler",
+      "vmHoursField": "Heures de VM par mois",
+      "vmHoursValue": "{{value}} h / mois"
+    },
+    "hours": "{{value}} h"
   },
   "machines": {
     "list": "Machines",
@@ -412,6 +416,13 @@
       "count_one": "{{count}} VM",
       "count_many": "{{count}} VM",
       "count_other": "{{count}} VM"
+    },
+    "delete": "Supprimer",
+    "remove": {
+      "title": "Supprimer {{name}}",
+      "confirm": "Tape le nom de la machine pour confirmer",
+      "provider": "Le serveur et son image seront détruits chez le fournisseur.",
+      "submit": "Supprimer"
     }
   },
   "providerUsage": {
@@ -461,6 +472,26 @@
     "sshKey": "Clé SSH du coffre",
     "create": "Créer la machine",
     "creating": "Création du serveur…",
-    "failedAt": "Le serveur s’est arrêté à l’étape « {{step}} ». Il est gardé hors ligne : réinstalle-le depuis sa carte, ou supprime-le chez le fournisseur."
+    "failedAt": "Le serveur s’est arrêté à l’étape « {{step}} ». Il est gardé hors ligne : réinstalle-le depuis sa carte, ou supprime-le chez le fournisseur.",
+    "sleepAfter": "Sommeil après (h)",
+    "hours": {
+      "title": "Ce mois",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · sans plafond",
+      "cap": "Plafond",
+      "capValue": "{{hours}} h / mois",
+      "capField": "Plafond (heures par mois)",
+      "none": "Aucun",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "invalid": "Saisis un nombre d’heures entier, ou laisse vide pour ne pas plafonner.",
+      "value": "{{hours}} h",
+      "noPrice": "Prix inconnu",
+      "gone": "Supprimée",
+      "asleep": "En sommeil · après {{hours}} h sans projet allumé",
+      "total": "Total",
+      "empty": "Aucune heure de machine ce mois-ci."
+    }
   }
 }
