@@ -6,6 +6,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { ComputersPage } from "./computers-page.tsx";
+import { FeaturesPage } from "./features-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
 import { McpPage } from "./mcp/mcp-page.tsx";
@@ -126,6 +127,8 @@ export function SettingsScreen() {
             <SensorsPage />
           ) : section === "resources" ? (
             <ResourcesPage />
+          ) : section === "features" ? (
+            <FeaturesPage />
           ) : section === "machines" ? (
             <MachinesPage />
           ) : section === "chat" ? (

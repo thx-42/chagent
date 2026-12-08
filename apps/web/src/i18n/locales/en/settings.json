@@ -61,7 +61,8 @@
     "resources": "Projects and resources",
     "machines": "Server and machines",
     "messages": "Messages",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "features": "Features"
   },
   "groups": {
     "account": "My account",
@@ -491,6 +492,14 @@
       "asleep": "Asleep · after {{hours}} h with no project on",
       "total": "Total",
       "empty": "No machine hours this month."
+    }
+  },
+  "features": {
+    "title": "Workspace features",
+    "code": {
+      "title": "Code mode",
+      "hint": "Projects, code sessions, machines and preview. When off, chagent stays a chat with agents, with nothing more on screen.",
+      "offNote": "Turning it off deletes nothing: your projects are kept, only hidden."
     }
   }
 }

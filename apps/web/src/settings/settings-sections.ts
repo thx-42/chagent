@@ -10,6 +10,7 @@ export const settingsSections = [
   { id: "mcp", group: "workspace" },
   { id: "sensors", group: "workspace" },
   { id: "resources", group: "workspace" },
+  { id: "features", group: "workspace" },
   { id: "machines", group: "instance" },
 ] as const;
 

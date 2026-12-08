@@ -61,7 +61,8 @@
     "resources": "Projets et ressources",
     "machines": "Serveur et machines",
     "messages": "Messages",
-    "preferences": "Préférences"
+    "preferences": "Préférences",
+    "features": "Fonctions"
   },
   "groups": {
     "account": "Mon compte",
@@ -493,6 +494,14 @@
       "asleep": "En sommeil · après {{hours}} h sans projet allumé",
       "total": "Total",
       "empty": "Aucune heure de machine ce mois-ci."
+    }
+  },
+  "features": {
+    "title": "Fonctions du workspace",
+    "code": {
+      "title": "Mode code",
+      "hint": "Projets, sessions de code, machines et aperçu. Éteint, chagent reste une messagerie d’agents, sans rien de plus à l’écran.",
+      "offNote": "Éteindre ne supprime rien : vos projets sont conservés, seulement cachés."
     }
   }
 }
