@@ -2479,3 +2479,25 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
   secret ; seules les pushs sur `main` et les tags publient. Aucun secret trouvé dans l'historique
   (seulement des faux jetons de test). Les paquets `ghcr.io` naissent privés : il faut les passer
   en public une fois, dans les réglages du paquet sur GitHub.
+
+## D-191 — L'application Mac est une coquille Electron autour du web
+
+- **Décision** : Electron charge l'interface de l'instance et expose un pont `window.chagentDesktop`
+  que le web détecte. Une seule interface à maintenir ; les fonctions du Mac (voix, ordinateur,
+  dossiers) s'y branchent par le pont.
+- **Pourquoi Electron et pas Tauri** : `chagent-node`, `node-pty` et le pilote dossier sont du
+  Node. Electron les embarque tels quels ; Tauri aurait demandé un processus Node à côté, pour
+  gagner une taille (5 à 10 Mo contre 80 à 100 Mo) qui ne compte pas ici.
+- **Coût côté Teo** : signer et notariser l'app, donc les mises à jour automatiques, demandent le
+  compte Apple Developer (99 $/an). Sans lui, l'app s'ouvre par clic droit › Ouvrir et se met à jour
+  à la main.
+
+## D-192 — On se connecte à l'app par le navigateur du système
+
+- **Constat** (vérifié) : les passkeys iCloud ne s'ouvrent pas dans une fenêtre Electron sans un
+  droit Apple réservé aux navigateurs ; Touch ID y exige Electron 42, un groupe de trousseau et un
+  profil de signature. Une instance auto-hébergée ne peut pas non plus déclarer son domaine à Apple.
+- **Décision** : l'app ouvre la page de connexion de l'instance dans le navigateur de Teo (où ses
+  passkeys marchent), puis y revient par un lien `chagent://` portant un code à usage unique,
+  échangé contre une session. Même mécanisme que l'appairage d'un ordinateur (D-174), côté serveur :
+  autorisation d'appareil de Better Auth.
