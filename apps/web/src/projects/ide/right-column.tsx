@@ -49,7 +49,7 @@ const tabs = [
 ] as const satisfies readonly { tab: RightTab; icon: string; label: string }[];
 
 /** The right column of the IDE: Conversation / Navigateur tabs, as Code-agent. */
-export function RightColumn(
+function RightColumn(
   props: Ids & {
     title: string;
     tab: RightTab;
@@ -117,5 +117,46 @@ export function RightColumn(
         </div>
       ) : null}
     </aside>
+  );
+}
+
+/** The column once hidden: a strip at the edge where it was, to bring it back. */
+function ClosedColumn({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation("projects");
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-9 flex-none flex-col items-center gap-2 border-l border-line bg-panel pt-3 text-[13px] text-ink-3 hover:bg-raised hover:text-ink-2"
+    >
+      <Icon d={paths.chat} size={16} />
+      <span className="[writing-mode:vertical-rl]">
+        {t("ide.side.conversation")}
+      </span>
+    </button>
+  );
+}
+
+/** The right column, or the strip that brings it back once hidden. */
+export function SideColumn({
+  side,
+  onSide,
+  ...props
+}: Ids & {
+  title: string;
+  side: RightTab | null;
+  running: boolean;
+  onSide: (side: RightTab | null) => void;
+}) {
+  if (side === null) {
+    return <ClosedColumn onOpen={() => onSide("conversation")} />;
+  }
+  return (
+    <RightColumn
+      {...props}
+      tab={side}
+      onTab={onSide}
+      onClose={() => onSide(null)}
+    />
   );
 }

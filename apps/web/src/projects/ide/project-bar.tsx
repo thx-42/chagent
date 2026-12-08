@@ -136,15 +136,16 @@ export function ProjectBar({
         <span className={cn("dot", dotClass[project.state])} />
         <span className="t2">{t(`state.${project.state}`)}</span>
       </span>
-      <button
-        type="button"
-        className={cn("icon-btn size-7", conversation.open && "bg-hover")}
-        aria-label={t("ide.side.conversation")}
+      <Button
+        size="sm"
+        variant="ghost"
+        className={cn("gap-1.5 pr-3 pl-2.5", conversation.open && "bg-hover")}
         aria-pressed={conversation.open}
         onClick={conversation.onToggle}
       >
-        <Icon d={paths.chat} size={16} />
-      </button>
+        <Icon d={paths.chat} size={14} />
+        {t("ide.side.conversation")}
+      </Button>
       {project.state === "running" ? (
         <Button
           size="sm"

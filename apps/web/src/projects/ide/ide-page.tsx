@@ -17,7 +17,7 @@ import { useGitStatus } from "./git/git-queries.ts";
 import { languageOf } from "./language.ts";
 import { MissingProject } from "./missing-project.tsx";
 import { ProjectBar } from "./project-bar.tsx";
-import { RightColumn, type RightTab } from "./right-column.tsx";
+import { type RightTab, SideColumn } from "./right-column.tsx";
 import { SidePanel } from "./side-panel.tsx";
 import { StatusBar } from "./status-bar.tsx";
 import { Stopped } from "./stopped.tsx";
@@ -209,17 +209,14 @@ function IdeColumns(
       ) : (
         <Stopped workspaceId={workspaceId} projectId={projectId} />
       )}
-      {side === null ? null : (
-        <RightColumn
-          workspaceId={workspaceId}
-          projectId={projectId}
-          title={props.title}
-          tab={side}
-          running={props.running}
-          onTab={props.onSide}
-          onClose={() => props.onSide(null)}
-        />
-      )}
+      <SideColumn
+        workspaceId={workspaceId}
+        projectId={projectId}
+        title={props.title}
+        side={side}
+        running={props.running}
+        onSide={props.onSide}
+      />
     </div>
   );
 }
