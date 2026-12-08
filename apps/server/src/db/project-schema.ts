@@ -105,6 +105,12 @@ export const projectSession = sqliteTable(
     state: text("state", { enum: ["active", "merged", "closed"] })
       .notNull()
       .default("active"),
+    /** Set together when a bare model answers instead of the agent (D-175). */
+    responderProvider: text("responder_provider"),
+    responderModel: text("responder_model"),
+    responderEffort: text("responder_effort", {
+      enum: ["low", "medium", "high", "xhigh"],
+    }),
     createdAt: date("created_at").notNull(),
     endedAt: date("ended_at"),
   },

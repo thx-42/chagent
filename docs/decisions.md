@@ -2227,3 +2227,18 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   service launchd (macOS) ou systemd utilisateur (Linux). La commande à copier est
   `curl -fsSL <origine>/spawner/install.sh | sh -s -- <code>`. Pas encore exécuté en entier sur un
   Mac : l'essai de bout en bout revient à Teo, ou à un essai sur un dossier jetable.
+
+## D-175 · Un modèle seul répond dans une session (2026-12-08, tranche 17b)
+
+- Une session garde toujours un agent : c'est son identité (droits sur le projet, place dans le
+  salon, bail, auteur des messages). Qui *répond* est une colonne de la session (`responder_*`,
+  vides = l'agent tel quel) : un modèle nu d'un fournisseur du workspace (`provider`, `model`,
+  `effort` facultatif). Aucune identité cachée n'est créée : pas d'agent fantôme dans l'annuaire,
+  l'organigramme ni les mentions.
+- Dans un tour, `runFileOf` (`runs/responder.ts`) remplace fournisseur, modèle et effort de la fiche
+  de l'agent et sa personnalité par un bref texte d'assistant (`runs:prompt.modelOnly`). Tous les
+  moteurs (clé API, Claude, Codex) passent par `startRun` et `engines.ts` : un seul point.
+- `authorize()` est inchangé : les droits sont ceux de l'agent de la session, jamais plus. Le
+  changement est libre d'un message à l'autre (`PUT …/sessions/:id/responder`, ou à la création).
+- Limite connue : la mémoire propre de l'agent reste ajoutée au prompt ; et le message garde
+  l'agent pour auteur (le modèle utilisé est enregistré dans le tour : l'écran l'affiche).

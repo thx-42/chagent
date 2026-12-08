@@ -8,7 +8,7 @@ import {
 } from "@chagent/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
-import { homeOf, readSeatFile } from "../agents/seat.ts";
+import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
@@ -25,6 +25,7 @@ import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers } from "./peers.ts";
 import { type ProjectAgents, projectsOfRun } from "./project-actions.ts";
+import { runFileOf } from "./responder.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -62,21 +63,10 @@ export type ExecuteDeps = {
 
 const flushMs = 80;
 
-export function agentFileOf(db: Database, agentMemberId: string): string {
-  const row = db
-    .select({ filePath: agent.filePath })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, agentMemberId))
-    .get();
-  if (!row) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
-  return row.filePath;
-}
-
 /** Reads the agent file at each run (edits apply to the next answer); records its provider and model. */
 export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
-  const file = await readSeatFile(db, job.agentMemberId);
+  const file = await runFileOf(db, job);
   const { provider: providerName, model: modelId } = file.header;
   const source = db
     .select()

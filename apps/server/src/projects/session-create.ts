@@ -1,10 +1,15 @@
-import type { CreateProjectSession, ProjectSession } from "@chagent/shared";
-import { eq } from "drizzle-orm";
+import type {
+  CreateProjectSession,
+  ProjectSession,
+  SessionResponder,
+} from "@chagent/shared";
+import { and, eq } from "drizzle-orm";
+import { homeOf } from "../agents/seat.ts";
 import { requireMember } from "../api/session.ts";
 import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { thread } from "../db/schema.ts";
+import { provider, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { agentProjects } from "./agent-rights.ts";
 import { shellQuote } from "./project-clone.ts";
@@ -29,6 +34,32 @@ function requireEditor(db: Database, who: Who, agentMemberId: string): void {
     throw new AppError(
       "SESSION_AGENT_NO_RIGHT",
       "projects:errors.sessionAgentNoRight",
+    );
+  }
+}
+
+/** A bare model must be one of the providers the agent's home workspace has. */
+export function requireResponder(
+  db: Database,
+  agentMemberId: string,
+  responder: SessionResponder | undefined,
+): void {
+  if (responder?.kind !== "model") return;
+  const found = db
+    .select({ id: provider.id })
+    .from(provider)
+    .where(
+      and(
+        eq(provider.workspaceId, homeOf(db, agentMemberId)),
+        eq(provider.name, responder.provider),
+      ),
+    )
+    .get();
+  if (found === undefined) {
+    throw new AppError(
+      "SESSION_PROVIDER_UNKNOWN",
+      "projects:errors.sessionProviderUnknown",
+      { params: { name: responder.provider } },
     );
   }
 }
@@ -85,6 +116,7 @@ export async function createSession(
   input: CreateProjectSession,
 ): Promise<ProjectSession> {
   requireEditor(db, who, input.agentMemberId);
+  requireResponder(db, input.agentMemberId, input.responder);
   const memberId = requireMember(db, who.userId, who.workspaceId).id;
   const current = await runGitOrFail(
     link,
@@ -115,6 +147,7 @@ export async function createSession(
       branch,
       baseBranch: base,
       path,
+      responder: input.responder,
       now: new Date(),
     });
     return created;

@@ -18,9 +18,14 @@ export async function startWithAgent(
   steps: ScriptedStep[],
 ) {
   let script = sequenceModel([{ text: "Salut." }]);
+  /** The model id each run asked for, in order. */
+  const requested: string[] = [];
   const setup = await gitServer({
     access: true,
-    modelFactory: () => script.model,
+    modelFactory: (input) => {
+      requested.push(input.modelId);
+      return script.model;
+    },
   });
   const { server, workspaceId, project } = setup;
   server.db
@@ -66,6 +71,7 @@ export async function startWithAgent(
     setup,
     base,
     script: () => script,
+    requested,
     async say(bodyMd: string) {
       await server.browser.post(`/api/threads/${threadId}/messages`, {
         bodyMd,

@@ -1,7 +1,6 @@
 import {
   createProjectSessionSchema,
   endProjectSessionSchema,
-  type ProjectSession,
 } from "@chagent/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
@@ -16,24 +15,16 @@ import {
 } from "../projects/session-merge.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
 import type { SessionEnv } from "./session.ts";
+import {
+  sessionIn,
+  sessionResponderRoutes,
+} from "./session-responder-routes.ts";
 import { jsonBody } from "./validate.ts";
 
 type Links = Pick<MachineLinks, "of">;
 type Resolve = (context: Context<SessionEnv>) => string;
 
 const base = "/workspaces/:workspaceId/projects/:projectId/sessions";
-
-/** The session named in the path, among the project's. */
-function sessionIn(
-  db: Database,
-  projectId: string,
-  id: string,
-): ProjectSession {
-  const found = sessionsOf(db, projectId).find((entry) => entry.id === id);
-  if (found === undefined)
-    throw new AppError("NOT_FOUND", "api:errors.notFound");
-  return found;
-}
 
 /** A project's sessions (D-172): list, open, review, merge, close. */
 export function projectSessionRoutes(
@@ -78,6 +69,7 @@ export function projectSessionRoutes(
       );
       return context.json(created, 201);
     })
+    .route("/", sessionResponderRoutes(db, ids))
     .get(`${base}/:sessionId/review`, async (context) => {
       const { link, session } = named(context);
       return context.json(await reviewSession(link, session));

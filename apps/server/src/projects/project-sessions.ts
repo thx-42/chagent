@@ -1,4 +1,8 @@
-import { type ProjectSession, projectSessionSchema } from "@chagent/shared";
+import {
+  type ProjectSession,
+  projectSessionSchema,
+  type SessionResponder,
+} from "@chagent/shared";
 import { desc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { projectSession, thread } from "../db/schema.ts";
@@ -62,6 +66,7 @@ export function insertSession(
     branch: string | null;
     baseBranch: string;
     path: string;
+    responder?: SessionResponder | undefined;
     now: Date;
   },
 ): void {
@@ -75,9 +80,50 @@ export function insertSession(
       branch: input.branch,
       baseBranch: input.baseBranch,
       path: input.path,
+      ...responderColumns(input.responder),
       createdAt: input.now,
     })
     .run();
+}
+
+/** The three columns that hold a bare model as the responder, or all empty. */
+function responderColumns(responder: SessionResponder | undefined) {
+  if (responder?.kind !== "model") {
+    return {
+      responderProvider: null,
+      responderModel: null,
+      responderEffort: null,
+    };
+  }
+  return {
+    responderProvider: responder.provider,
+    responderModel: responder.model,
+    responderEffort: responder.effort ?? null,
+  };
+}
+
+/** Changes who answers in a session; the agent stays its identity (D-175). */
+export function setResponder(
+  db: Database,
+  id: string,
+  responder: SessionResponder,
+): void {
+  db.update(projectSession)
+    .set(responderColumns(responder))
+    .where(eq(projectSession.id, id))
+    .run();
+}
+
+function responderOf(row: SessionRow): SessionResponder {
+  if (row.responderProvider === null || row.responderModel === null) {
+    return { kind: "agent" };
+  }
+  return {
+    kind: "model",
+    provider: row.responderProvider,
+    model: row.responderModel,
+    ...(row.responderEffort !== null && { effort: row.responderEffort }),
+  };
 }
 
 function toProjectSession(row: SessionRow, title: string): ProjectSession {
@@ -91,6 +137,7 @@ function toProjectSession(row: SessionRow, title: string): ProjectSession {
     baseBranch: row.baseBranch,
     path: row.path,
     state: row.state,
+    responder: responderOf(row),
     createdAt: row.createdAt.toISOString(),
   });
 }

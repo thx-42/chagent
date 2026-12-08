@@ -16,10 +16,11 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
 import { execute } from "./actions.ts";
-import { agentFileOf, type ExecuteDeps } from "./execute.ts";
+import type { ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
 import { resolveMcpCall } from "./mcp-catalog.ts";
 import { threadContext } from "./prompt.ts";
+import { agentFileOf } from "./responder.ts";
 import { callOf, confirmationOf, decideCall, runCalls } from "./tool-calls.ts";
 import { toolTouched } from "./touched.ts";
 

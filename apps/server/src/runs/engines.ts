@@ -1,17 +1,18 @@
 import { and, eq } from "drizzle-orm";
-import { homeOf, readSeatFile } from "../agents/seat.ts";
+import { homeOf } from "../agents/seat.ts";
 import { provider } from "../db/schema.ts";
 import { runClaude } from "./claude-run.ts";
 import { runCodex } from "./codex-run.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { type LoopEnd, runLoop } from "./loop.ts";
+import { runFileOf } from "./responder.ts";
 
 /** The provider preset the agent answers with, if its provider still exists. */
 async function presetOf(
   deps: ExecuteDeps,
   job: Job,
 ): Promise<string | undefined> {
-  const file = await readSeatFile(deps.db, job.agentMemberId);
+  const file = await runFileOf(deps.db, job);
   return deps.db
     .select({ preset: provider.preset })
     .from(provider)

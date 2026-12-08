@@ -1,6 +1,21 @@
 import { z } from "zod";
+import { fixedEffortSchema } from "./agent.ts";
 
 export const projectSessionStateSchema = z.enum(["active", "merged", "closed"]);
+
+/**
+ * Who answers in a session: its agent as itself, or a bare model of one of the
+ * workspace's providers, without the agent's persona (D-175).
+ */
+export const sessionResponderSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("agent") }),
+  z.object({
+    kind: z.literal("model"),
+    provider: z.string().min(1).max(100),
+    model: z.string().min(1).max(200),
+    effort: fixedEffortSchema.optional(),
+  }),
+]);
 
 /** A session of a project: a thread, an agent, a branch and a place (D-172). */
 export const projectSessionSchema = z.object({
@@ -16,6 +31,7 @@ export const projectSessionSchema = z.object({
   /** Its working directory in the container. */
   path: z.string(),
   state: projectSessionStateSchema,
+  responder: sessionResponderSchema,
   createdAt: z.iso.datetime(),
 });
 
@@ -24,6 +40,8 @@ export const createProjectSessionSchema = z.strictObject({
   agentMemberId: z.string().min(1),
   ownBranch: z.boolean().default(true),
   title: z.string().trim().min(1).max(120),
+  /** Absent: the agent answers as itself. */
+  responder: sessionResponderSchema.optional(),
 });
 
 /** Ending a session, merged or not: its branch goes too unless kept. */
@@ -41,6 +59,7 @@ export const projectSessionReviewSchema = z.object({
   conflicts: z.array(z.string()),
 });
 
+export type SessionResponder = z.infer<typeof sessionResponderSchema>;
 export type ProjectSessionReview = z.infer<typeof projectSessionReviewSchema>;
 export type ProjectSessionState = z.infer<typeof projectSessionStateSchema>;
 export type ProjectSession = z.infer<typeof projectSessionSchema>;
