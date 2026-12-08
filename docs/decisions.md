@@ -2179,3 +2179,38 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   erreurs de rustc (format court) et de Go sont lues dans la vue Problèmes.
 - Un dépôt cloné sans fichier `mise` est examiné (`Cargo.toml`, `go.mod`, `package.json`,
   `pyproject.toml`…) ; les outils devinés sont installés au premier allumage, progression visible.
+
+## D-174 · Un ordinateur comme machine : appairage, mode dossier (2026-12-08, tranche 17g)
+
+- **Appairage sans SSH.** Un administrateur demande un code (`POST /machines/pairing`).
+  - Le code a 8 caractères (base32 de Crockford, affiché `XXXX-XXXX`). Il sert une fois et
+    expire au bout de 10 minutes.
+  - Seule son empreinte SHA-256 est gardée, en mémoire.
+  - Au-delà de 10 essais faux par minute, l'échange est refusé pendant une minute.
+  - `chagent-node pair <code>` échange le code contre un jeton de machine (`POST /spawner/pair`).
+    Le jeton est rangé en 0600 dans `~/.chagent-node`.
+  - Le serveur crée alors une machine de type `device`.
+  - Ensuite, chagent-node se connecte comme sur un serveur SSH (D-152) : WebSocket sortant,
+    jeton haché, aucun port ouvert.
+  - Le plugin d'autorisation d'appareil de Better Auth n'est pas pris : il connecte une
+    *personne* ; ici c'est une machine qu'on enregistre, comme le jeton d'un serveur SSH.
+- **`/workspace` est une racine virtuelle du protocole.**
+  - Les chemins et les dossiers de travail (`cwd`) des requêtes `project.*` commencent par
+    `/workspace`, et chaque pilote les traduit : identité dans Docker, `<base>/projects/<id>` en
+    mode dossier.
+  - Les commandes envoyées par le serveur n'écrivent jamais `/workspace` en dur : elles
+    s'exécutent dans leur `cwd`, et le worktree d'une session est créé par un chemin relatif.
+- **Deux isolations**, annoncées par `machine.describe` (`isolation`) :
+  - `container` : Docker, comme aujourd'hui ;
+  - `folder` : le projet est un dossier de l'ordinateur, et ses commandes s'exécutent avec les
+    droits de la personne. chagent-node choisit Docker s'il répond, sinon le mode dossier.
+- **Pseudo-terminal en mode dossier** : `@lydell/node-pty` (MIT), car il a des binaires
+  précompilés pour macOS, Linux et Windows. `node-pty` 1.1.0 n'en a pas pour Linux. C'est celui
+  de Gemini CLI.
+- **Ce que le mode dossier n'a pas** :
+  - pas d'ordinateur de bureau (`computer.*` refusé) ;
+  - pas de relais Git (Git prend les identifiants de la personne) ;
+  - pas de règle réseau ;
+  - pas de code-server tant que l'app native ne l'embarque pas.
+- **Ce qui s'affiche** : une session sur une machine `folder` démarre en mode Supervisé, et
+  l'interface marque la machine « non isolé ».
