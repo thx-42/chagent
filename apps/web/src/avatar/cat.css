@@ -46,11 +46,11 @@
 
 @keyframes cat-look {
   from {
-    transform: translateX(-0.5px);
+    transform: translateX(-0.25px);
   }
 
   to {
-    transform: translateX(0.5px);
+    transform: translateX(0.25px);
   }
 }
 

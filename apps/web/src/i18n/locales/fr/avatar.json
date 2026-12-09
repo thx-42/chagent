@@ -56,10 +56,14 @@
       "values": {
         "neutral": "Neutre",
         "happy": "Content",
-        "asleep": "Endormi",
-        "surprised": "Surpris",
+        "laughing": "Rieur",
         "wink": "Clin d’œil",
-        "grumpy": "Grognon"
+        "sad": "Triste",
+        "puzzled": "Perplexe",
+        "focused": "Concentré",
+        "grumpy": "Grognon",
+        "surprised": "Surpris",
+        "asleep": "Endormi"
       }
     },
     "head": {
@@ -84,7 +88,11 @@
     },
     "neck": {
       "label": "Au cou",
-      "values": { "none": "Rien", "bowtie": "Nœud", "collar": "Collier" }
+      "values": {
+        "none": "Rien",
+        "bowtie": "Nœud",
+        "collar": "Collier"
+      }
     }
   }
 }

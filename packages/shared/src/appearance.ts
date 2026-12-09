@@ -13,10 +13,14 @@ export const catEyes = [
 export const catMoods = [
   "neutral",
   "happy",
-  "asleep",
-  "surprised",
+  "laughing",
   "wink",
+  "sad",
+  "puzzled",
+  "focused",
   "grumpy",
+  "surprised",
+  "asleep",
 ] as const;
 export const catHeadwear = [
   "none",

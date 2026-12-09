@@ -53,13 +53,14 @@ export function CatAvatar({
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
+      <Shapes shapes={drawing.head} />
       <g className="cat-ear">
         <Shapes shapes={drawing.ear} />
       </g>
-      <Shapes shapes={drawing.head} />
-      <g className="cat-gaze">
-        <g className="cat-eyes">
-          <Shapes shapes={drawing.eyes} />
+      <g className="cat-eyes">
+        <Shapes shapes={drawing.eyes} />
+        <g className="cat-gaze">
+          <Shapes shapes={drawing.pupils} />
         </g>
       </g>
       <Shapes shapes={drawing.face} />

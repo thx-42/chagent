@@ -2862,3 +2862,19 @@ plus simple.
   « installée » veut dire « un compte existe ».
 - **Instances existantes** : un compte créé avec une passkey seule n'a pas de mot de passe et ne
   peut plus se connecter ; son lien de récupération (`pnpm admin:recovery-link`) en crée un.
+
+## D-206 — Le chat noir du logo est le chat par défaut, avec dix visages
+
+- **Demande de Teo** : le chat par défaut (en-têtes d'authentification, installation, connexion,
+  À propos) reprend le chat noir du logo du dépôt (`docs/assets/logo.svg`), le sourire en « ω »
+  remplace la bouche d'origine, et les expressions doivent lire un état du chat, avec des yeux
+  mignons.
+- **Décision** : un humain sans chat choisi a un chat noir, pelage `#12110f`, rayures `#2e2b26`,
+  intérieur des oreilles et nez `#c4501a`, yeux `#ffb347`, bouche grise. Ces couleurs sont celles
+  du chat (`avatar/cat.ts`) : l'interdiction de l'orange dans l'interface ne les concerne pas.
+  L'intérieur de l'oreille gauche bouge avec l'oreille, qui déborde sous la tête (plus de trou).
+- **Visages** : le bloc nez + bouche est commun ; les dix expressions (`catMoods`) changent les
+  yeux, les sourcils et la forme de la bouche. Les anciennes valeurs (`neutral`, `happy`, `asleep`,
+  `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
+  ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
+  écrit.

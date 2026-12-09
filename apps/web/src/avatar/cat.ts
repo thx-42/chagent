@@ -14,6 +14,13 @@ const leftEar: Box[] = [
   [2, 0, 1, 1],
   [2, 1, 2, 1],
   [2, 2, 3, 1],
+  // The base overlaps the head: the twitch must not open a gap there.
+  [2, 3, 3, 1],
+];
+// The left inner ear moves with its ear; the others stay on the head.
+const leftInner: Box[] = [
+  [3, 2, 1, 1],
+  [3, 3, 2, 1],
 ];
 const head: Box[] = [
   [13, 0, 1, 1],
@@ -24,12 +31,16 @@ const head: Box[] = [
   [2, 9, 12, 1],
   [4, 10, 8, 1],
 ];
-const leftEarTip: Box[] = [[3, 2, 1, 1]];
 // The bases sit on the head, so they are painted after it.
 const innerEars: Box[] = [
-  [3, 3, 2, 1],
   [12, 2, 1, 1],
   [11, 3, 2, 1],
+];
+// The black cat of the logo: three tabby marks, no cheek stripes.
+const logoMarks: Box[] = [
+  [5, 4, 1, 1],
+  [7.5, 3, 1, 2],
+  [10, 4, 1, 1],
 ];
 const muzzle: Box[] = [[5, 8, 6, 4]];
 const markings: Record<AgentAppearance["pattern"], Box[]> = {
@@ -61,7 +72,7 @@ const tones: Record<AgentAppearance["tone"], [number, number]> = {
   bright: [0.72, 0.14],
   pastel: [0.86, 0.07],
   grey: [0.68, 0.015],
-  black: [0.34, 0.015],
+  black: [0.17, 0.005],
   cream: [0.92, 0.045],
 };
 
@@ -72,13 +83,20 @@ function coatColors(look: AgentAppearance) {
   const [light, chroma] = tones[look.tone];
   const black = look.tone === "black";
   return {
-    coat: `oklch(${light} ${chroma} ${hue})`,
-    muzzle: `oklch(${Math.min(light + 0.14, 0.97)} ${chroma * 0.6} ${hue})`,
+    coat: black ? "#12110f" : `oklch(${light} ${chroma} ${hue})`,
+    // On the black coat the muzzle only extends the face, same colour.
+    muzzle: black
+      ? "#12110f"
+      : `oklch(${Math.min(light + 0.14, 0.97)} ${chroma * 0.6} ${hue})`,
     mark: black
-      ? `oklch(.5 .03 ${hue})`
+      ? "#2e2b26"
       : `oklch(${light - 0.18} ${Math.max(chroma, 0.04)} ${hue})`,
+    // The mouth of a black cat must stay visible on its coat.
+    mouth: black ? "#8a8378" : `oklch(.24 .04 ${hue})`,
     ink: black ? "#0e0c0b" : `oklch(.24 .04 ${hue})`,
-    pink: "oklch(.74 .12 15)",
+    pink: black ? "#c4501a" : "oklch(.74 .12 15)",
+    // A black cat has dark orange inner ears, like the logo.
+    inner: black ? "#c4501a" : "oklch(.74 .12 15)",
   };
 }
 
@@ -88,6 +106,8 @@ export type CatDrawing = {
   ear: Shape[];
   head: Shape[];
   eyes: Shape[];
+  /** Pupils and glints: they move inside the eyes. */
+  pupils: Shape[];
   face: Shape[];
   accessories: Shape[];
 };
@@ -95,16 +115,18 @@ export type CatDrawing = {
 export function drawCat(look: AgentAppearance): CatDrawing {
   const colors = coatColors(look);
   const face = drawFace(look, colors);
-  const pattern = markings[look.pattern];
+  const black = look.tone === "black";
+  const pattern = black ? logoMarks : markings[look.pattern];
   return {
-    ear: [box(colors.coat, leftEar), box(colors.pink, leftEarTip)],
+    ear: [box(colors.coat, leftEar), box(colors.inner, leftInner)],
     head: [
       box(colors.coat, head),
       ...(pattern.length > 0 ? [box(colors.mark, pattern)] : []),
-      box(colors.pink, innerEars),
+      box(colors.inner, innerEars),
       box(colors.muzzle, muzzle),
     ],
     eyes: face.eyes,
+    pupils: face.pupils,
     face: face.rest,
     accessories: drawAccessories(look),
   };
@@ -130,12 +152,16 @@ export function defaultAppearance(
   const hash = hashOf(seed);
   const patterns = ["solid", "stripes", "spots"] as const;
   return agentAppearanceSchema.parse({
+    ...(kind === "human" ? { tone: "black", mood: "happy" } : {}),
     hue:
       kind === "human"
         ? humanHue
         : (catPalette[(Math.imul(hash, 175) >>> 0) % catPalette.length]?.hue ??
           humanHue),
-    pattern: patterns[(hash >>> 16) % patterns.length] ?? "solid",
+    pattern:
+      kind === "human"
+        ? "stripes"
+        : (patterns[(hash >>> 16) % patterns.length] ?? "solid"),
   });
 }
 

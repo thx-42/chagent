@@ -19,9 +19,13 @@ describe("defaultAppearance", () => {
     );
   });
 
-  it("gives every human the same teal until they choose", () => {
-    expect(defaultAppearance("teo", "human").hue).toBe(195);
-    expect(defaultAppearance("ana", "human").hue).toBe(195);
+  it("gives every human the same smiling black cat until they choose", () => {
+    for (const handle of ["teo", "ana"]) {
+      expect(defaultAppearance(handle, "human")).toMatchObject({
+        tone: "black",
+        mood: "happy",
+      });
+    }
   });
 });
 
@@ -41,7 +45,7 @@ describe("drawCat", () => {
 
   it("keeps the eyes of a black cat coloured", () => {
     const eyes = drawCat({ ...base, tone: "black" }).eyes;
-    expect(eyes[0]?.fill).toBe("oklch(.8 .16 80)");
+    expect(eyes[0]?.fill).toBe("#ffb347");
   });
 });
 
