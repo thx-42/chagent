@@ -1,0 +1,668 @@
+{
+  "appearance": {
+    "title": "外観",
+    "theme": {
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク"
+    },
+    "language": "言語"
+  },
+  "notifications": {
+    "title": "通知",
+    "messages": "プライベートメッセージと承認リクエスト",
+    "unsupported": "このブラウザは通知を受け取れません。iPhoneの場合は、まずchagentをホーム画面に追加し（共有 › ホーム画面に追加）、そこから開いてください。",
+    "blocked": "ブラウザの設定でchagentの通知がブロックされています。",
+    "refused": "通知が許可されませんでした。"
+  },
+  "account": {
+    "chatLink": "うちの猫"
+  },
+  "profile": {
+    "title": "プロフィール",
+    "name": "ニックネーム",
+    "handle": "ハンドル",
+    "description": "説明",
+    "descriptionPlaceholder": "プロフィールに表示される、あなたについての一言",
+    "avatarAlt": "{{name}}のアバター",
+    "choosePhoto": "写真を選択",
+    "removePhoto": "写真を削除",
+    "chooseBanner": "バナーを変更",
+    "removeBanner": "バナーを削除",
+    "hints": {
+      "unchanged": "@メンション用のハンドルです。",
+      "invalid": "小文字、数字、アンダースコアを使用し、英字で始めてください（2〜32文字）。",
+      "taken": "@{{handle}}はすでに使用されています。",
+      "changed": "以前のメッセージで、あなたへの@メンションは古い@のままになります。"
+    },
+    "invalid": "保存する前にニックネームとハンドルを確認してください。"
+  },
+  "cat": {
+    "title": "うちの猫",
+    "hint": "あなたが表示されるすべての場所に、あなたの猫が表示されます。",
+    "photoHint": "代わりに写真が表示されます。「プロフィール」で写真を削除すると猫が表示されます。"
+  },
+  "nextSteps": {
+    "title": "次のステップ",
+    "photo": "<link>プロフィール写真を追加</link>すると、会話の中で認識されやすくなります。",
+    "passkey": "別のデバイスで<link>passkeyを追加</link>しておけば、デバイスやパスワードを失ってもサインインできます。",
+    "install": "<bold>iPhoneのホーム画面にインストール：</bold>Safariでchagentを開き、共有ボタンをタップして「ホーム画面に追加」を選んでください。アプリはネイティブアプリのように全画面で開きます。"
+  },
+  "sections": {
+    "profile": "プロフィール",
+    "security": "セキュリティ",
+    "appearance": "外観",
+    "notifications": "通知",
+    "chat": "うちの猫",
+    "providers": "プロバイダー",
+    "computers": "コンピューター",
+    "mcp": "ツール（MCP）",
+    "sensors": "センサー",
+    "resources": "プロジェクトとリソース",
+    "machines": "サーバーとマシン",
+    "mac": "このMac",
+    "voice": "音声",
+    "about": "このアプリについて",
+    "messages": "メッセージ",
+    "preferences": "環境設定"
+  },
+  "groups": {
+    "account": "マイアカウント",
+    "workspace": "ワークスペース",
+    "instance": "インスタンス",
+    "app": "このアプリ",
+    "workspaceNamed": "{{name}}のワークスペース"
+  },
+  "screen": {
+    "navLabel": "設定",
+    "title": "設定",
+    "closeLabel": "設定を閉じる",
+    "closeTitle": "閉じる（Esc）"
+  },
+  "avatar": {
+    "cropFailed": "画像の切り抜きに失敗しました。",
+    "prepareFailed": "ブラウザが画像を準備できませんでした。",
+    "cropTitle": "写真の範囲を調整",
+    "zoom": "ズーム",
+    "confirm": "確認",
+    "cancel": "キャンセル"
+  },
+  "security": {
+    "title": "セキュリティ",
+    "signOut": "サインアウト",
+    "signOutFailed": "サインアウトに失敗しました。",
+    "passkeys": {
+      "title": "passkey",
+      "loadFailed": "passkeyを読み込めませんでした。",
+      "createFailed": "passkeyの作成に失敗しました。もう一度お試しください。",
+      "deleteFailed": "passkeyを削除できませんでした。",
+      "defaultName": "passkey",
+      "name": "passkey {{date}}",
+      "remove": "削除",
+      "creating": "作成中…",
+      "add": "passkeyを追加"
+    },
+    "sessions": {
+      "title": "開いているセッション",
+      "loadFailed": "セッションを読み込めませんでした。",
+      "revokeFailed": "セッションを閉じられませんでした。もう一度お試しください。",
+      "current": "このセッション",
+      "close": "閉じる"
+    }
+  },
+  "password": {
+    "title": "パスワード",
+    "current": "現在のパスワード",
+    "changed": "パスワードを変更しました。他のセッションは閉じられました。",
+    "added": "パスワードを追加しました。",
+    "change": "パスワードを変更",
+    "add": "パスワードを追加",
+    "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
+    "saveFailed": "パスワードは保存されませんでした。",
+    "changeFailed": "パスワードは変更されませんでした。"
+  },
+  "twoFactor": {
+    "title": "二要素認証（TOTP）",
+    "enabled": "有効",
+    "hint": {
+      "needsPassword": "パスワードでのサインインを保護します。先にパスワードを追加してください。"
+    },
+    "disable": "二要素認証を無効にする",
+    "enable": "二要素認証を設定する",
+    "enroll": {
+      "stepScan": "1. 認証アプリ（Aegis、2FAS、Google Authenticator、1Password…）でこのコードをスキャンしてください。",
+      "qrAlt": "二要素認証のQRコード",
+      "secretHint": "カメラがない場合は、キーを入力してください：<code>{{secret}}</code>",
+      "stepBackup": "2. これらのバックアップコードは安全な場所に保管してください。スマートフォンを紛失した場合、各コードは1回のサインインに使用できます。",
+      "stepCode": "3. アプリに表示されるコード",
+      "verifying": "確認中…",
+      "submit": "有効にする",
+      "codeRejected": "コードが拒否されました。もう一度お試しください。"
+    },
+    "gate": {
+      "password": "パスワード",
+      "enableFailed": "有効化が拒否されました。",
+      "disableFailed": "無効化が拒否されました。"
+    }
+  },
+  "session": {
+    "label": "{{device}}の{{browser}}",
+    "unknown": "不明なデバイス"
+  },
+  "error": {
+    "generic": "問題が発生しました。しばらくしてからもう一度お試しください。"
+  },
+  "addProvider": {
+    "title": "プロバイダーを追加",
+    "close": "閉じる",
+    "addKey": "APIキーを追加",
+    "kinds": {
+      "key": {
+        "title": "APIキー",
+        "hint": "OpenAI、Anthropic、OpenRouter、DeepSeek…"
+      },
+      "chatgpt": {
+        "title": "Codex",
+        "hint": "ChatGPTプランで利用できます"
+      },
+      "claude": {
+        "title": "Claude",
+        "hint": "ProまたはMax（トークンを使用）"
+      }
+    },
+    "codex": {
+      "hint": "chagentがOpenAIで入力するためのコードを発行します。その後、ここにカードが表示されます。",
+      "connecting": "接続中…",
+      "connect": "サインイン"
+    }
+  },
+  "providerCard": {
+    "apiKey": "APIキー",
+    "connected": "接続済み",
+    "connectedWithPlan": "接続済み · {{plan}}",
+    "pending": "保留中",
+    "disconnected": "未接続",
+    "connect": "サインイン",
+    "refresh": "更新",
+    "logout": "サインアウト",
+    "logoutConfirm": "ChatGPTからサインアウトしますか？",
+    "delete": "削除",
+    "removeConfirm": "「{{name}}」と{{what}}を削除しますか？これを使用しているエージェントは応答しなくなります。",
+    "removeWhatKey": "そのキー",
+    "removeWhatConnection": "その接続",
+    "test": "テスト",
+    "testing": "テスト中…",
+    "modelsAvailable_one": "{{count}}個のモデルが利用できます。",
+    "modelsAvailable_other": "{{count}}個のモデルが利用できます。",
+    "actions": "{{name}}の操作",
+    "statusEmail": "{{status}} · {{email}}"
+  },
+  "providersPage": {
+    "title": "プロバイダー",
+    "titleNamed": "プロバイダー · {{name}}",
+    "add": "+ 追加",
+    "empty": "プロバイダーはまだありません。「+ 追加」から始めてください。",
+    "cap": "上限",
+    "usage": "今月"
+  },
+  "quotaBar": {
+    "session": "5時間セッション",
+    "week": "週",
+    "resetToday": "本日{{time}}にリセット",
+    "resetTomorrow": "明日{{time}}にリセット",
+    "resetWeekday": "{{weekday}}の{{time}}にリセット",
+    "resetDate": "{{date}}の{{time}}にリセット",
+    "percent": "{{value}}%"
+  },
+  "pendingLogin": {
+    "stepOpen": "1. 任意のデバイスで<link>{{url}}</link>を開いてください。",
+    "stepCode": "2. サインインして、次のコードを入力してください：",
+    "copied": "コードをコピーしました。",
+    "copy": "コードをコピー",
+    "openPage": "ページを開く",
+    "waiting": "OpenAIでのサインインを待っています…",
+    "privacy": "chagentはパスワードを一切参照しません。接続情報はサーバーのボリューム内に保持され、エージェントもコンピューターも読み取ることはできません。"
+  },
+  "claudeSetup": {
+    "warningTitle": "ご注意",
+    "warningBody": "Anthropicはサブスクリプションを自社のアプリケーションに限定しています。ここで使用すると、アカウントが停止される可能性があります。他の人と共有するエージェントには、APIキーの使用をおすすめします。",
+    "stepTerminal": "1. Claude Codeをインストール済みのMacのターミナルで：",
+    "stepToken": "2. 開いたページでサインインし、表示されたトークンをここに貼り付けてください（有効期限は1年です）：",
+    "tokenLabel": "Claudeトークン",
+    "tokenPlaceholder": "sk-ant-oat01-…",
+    "verifying": "確認中…",
+    "verify": "確認して保存"
+  },
+  "subscriptionQueries": {
+    "noChatgptToRestart": "再起動できるChatGPTのサブスクリプションはありません。",
+    "noChatgptToLogout": "サインアウトできるChatGPTのサブスクリプションはありません。"
+  },
+  "sensors": {
+    "title": "センサー",
+    "titleIn": "{{name}}のセンサー",
+    "empty": "センサーはまだありません。",
+    "new": "センサーを追加",
+    "kind": "種類",
+    "kinds": {
+      "gmail": "Gmail受信箱（IMAPなし）",
+      "imap": "メールボックス（IMAP）",
+      "caldav": "カレンダー（CalDAV）",
+      "webhook": "Webhook"
+    },
+    "name": "名前",
+    "host": "IMAPサーバー",
+    "url": "CalDAVアドレス",
+    "calendar": "カレンダー名（空欄：すべて）",
+    "user": "ユーザー名",
+    "password": "パスワード",
+    "passwordHint": {
+      "imap": "Gmailの場合：アプリパスワード（Googleアカウント › セキュリティ）。",
+      "caldav": "CalDAVサーバーのパスワードです。Googleカレンダーの場合は、上で「Googleカレンダー」を選択してください。"
+    },
+    "calendarSource": "カレンダーのソース",
+    "sources": {
+      "caldav": "CalDAVサーバー",
+      "google": "Googleカレンダー"
+    },
+    "gmail": "Gmailアドレス",
+    "clientId": "OAuthクライアントID",
+    "clientSecret": "OAuthクライアントシークレット",
+    "connectGoogle": "Googleで接続",
+    "googleHelp": {
+      "create": {
+        "calendar": "Google Cloud Consoleで、Google Calendar APIを有効にしたうえで、種類「ウェブアプリケーション」のOAuthクライアントを作成してください。",
+        "gmail": "Google Cloud Consoleで、Gmail APIを有効にしたうえで、種類「ウェブアプリケーション」のOAuthクライアントを作成してください（Googleカレンダー用のものをそのまま使えます。Gmail APIも有効にするだけです）。"
+      },
+      "redirect": "次の承認済みリダイレクトURIを追加してください：",
+      "finish": "その後、サインインしてください。"
+    },
+    "google": {
+      "connected": "Googleに接続されています。",
+      "refused": "Googleがアクセスを許可しませんでした。クライアントID、シークレット、リダイレクトURIを確認してください。",
+      "expired": "Googleへの接続が期限切れです。最初からやり直してください。"
+    },
+    "add": "追加",
+    "test": "テスト",
+    "remove": "削除",
+    "checked": "{{at}}に確認済み",
+    "never": "未確認",
+    "failed": "前回の確認は失敗しました（{{code}}）。アドレスとパスワードを確認してから「テスト」を押してください。",
+    "messages_one": "接続済み：メールボックスに{{count}}件のメッセージがあります。",
+    "messages_other": "接続済み：メールボックスに{{count}}件のメッセージがあります。",
+    "calendars": "接続済み：{{names}}。",
+    "hookUrl": "アドレス：{{url}}",
+    "hookOnce": "今すぐコピーしてください。このシークレットは二度と表示されません。"
+  },
+  "messages": {
+    "title": "メッセージ",
+    "deliveryLabel": "エージェントの作業中、新しいメッセージを読み取ります",
+    "now": "次のステップで",
+    "later": "タスク完了時に"
+  },
+  "resources": {
+    "projects": "プロジェクト",
+    "empty": "このワークスペースにプロジェクトはありません。",
+    "gb": "{{value}} GB",
+    "cores_one": "{{count}}コア",
+    "cores_other": "{{count}}コア",
+    "custom": "カスタム",
+    "tiles": {
+      "projects": "稼働中のプロジェクト",
+      "cpus": "プロセッサ",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "vmHours": "今月のVM時間"
+    },
+    "columns": {
+      "project": "プロジェクト",
+      "machine": "マシン",
+      "size": "サイズ",
+      "state": "状態",
+      "resources": "リソース"
+    },
+    "limits": {
+      "title": "上限",
+      "edit": "編集",
+      "none": "なし",
+      "cpusField": "プロセッサ（コア）",
+      "memoryField": "メモリ（GB）",
+      "invalid": "正の数値を入力してください。上限なしの場合は空欄にします。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "vmHoursField": "1か月あたりのVM時間",
+      "vmHoursValue": "{{value}}時間 / 月"
+    },
+    "hours": "{{value}}時間"
+  },
+  "machines": {
+    "list": "マシン",
+    "add": "マシンを追加",
+    "wizard": {
+      "title": "マシンを追加",
+      "name": "名前",
+      "host": "アドレス",
+      "port": "ポート",
+      "username": "ユーザー",
+      "workspace": "Vaultワークスペース",
+      "keyRef": "Vault内のキー参照",
+      "keyNote": "秘密鍵はVault内に保持されます。",
+      "connect": "接続",
+      "connecting": "接続中…",
+      "back": "戻る",
+      "confirm": "これで正しいので追加",
+      "stepSsh": "SSH接続",
+      "stepSystem": "システム：{{os}} {{arch}}",
+      "stepDocker": "Docker {{version}} が見つかりました",
+      "stepNoDocker": "このサーバーにはDockerが必要です",
+      "fingerprint": "サーバーのフィンガープリント",
+      "fingerprintCheck": "これがお使いのサーバーのフィンガープリントであることを確認してください（ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub）。"
+    },
+    "install": {
+      "title": "{{name}} に chagent-node をインストール",
+      "running": "chagent-node をインストールしています…",
+      "steps": {
+        "system": "システム",
+        "linger": "セッションの維持",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "サービス",
+        "create": "サーバーを作成中",
+        "boot": "起動中"
+      },
+      "state": {
+        "pending": "待機中",
+        "done": "完了",
+        "failed": "失敗"
+      },
+      "command": "サーバーでこのコマンドを実行してから、再試行してください:",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "retry": "再試行",
+      "finish": "完了",
+      "close": "閉じる",
+      "done": "chagent-node がインストールされました。マシンは数秒でオンラインになります。",
+      "install": "インストール",
+      "reinstall": "再インストール",
+      "failedAt": "インストールは「{{step}}」ステップで停止しました。"
+    },
+    "forbidden": "マシンを表示できるのは管理者のみです。",
+    "noMeasure": "測定値はまだありません。マシンが応答していません。",
+    "kind": {
+      "local": "このサーバー",
+      "ssh": "SSH",
+      "device": "コンピューター"
+    },
+    "state": {
+      "online": "オンライン",
+      "offline": "オフライン",
+      "asleep": "スリープ中"
+    },
+    "system": "{{os}} {{arch}} · {{cpus}} コア · Docker {{docker}}",
+    "reserved": "chagent 専用 · {{memory}}",
+    "lanOpen": "ローカルネットワークが分離されていません",
+    "cpu": "プロセッサー",
+    "memory": "メモリ",
+    "disk": "ディスク",
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "マシンの種類",
+      "device": "このコンピューター",
+      "ssh": "SSH サーバー",
+      "boat": "boat.dev",
+      "provider": "その他のプロバイダー"
+    },
+    "boat": {
+      "newProject": "プロジェクトを作成",
+      "perProject": "boat.dev では、各プロジェクトに専用の VM があります。プロジェクトと一緒に作成され、一緒に起動し、実行中のみ課金されます。",
+      "howTo": "設定 › プロバイダーで boat.dev アカウントを追加し、プロジェクト作成時にマシンとして選択してください。",
+      "group": "boat.dev プロジェクトの VM",
+      "groupNote": "それぞれが 1 つのプロジェクトに属し、そのプロジェクトが起動と停止を行います。",
+      "count_one": "{{count}} 台の VM",
+      "count_other": "{{count}} 台の VM"
+    },
+    "delete": "削除",
+    "remove": {
+      "title": "{{name}} を削除",
+      "confirm": "確認のためマシン名を入力してください",
+      "provider": "サーバーとそのイメージはプロバイダー側で破棄されます。",
+      "submit": "削除"
+    },
+    "device": {
+      "done": "完了",
+      "close": "閉じる",
+      "intro": "コンピューター（Mac または Linux）のターミナルにこのコマンドを貼り付けてください。自動的に chagent に接続します。開放するポートも、設定する項目もありません。",
+      "making": "コードを生成しています…",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "valid": "このコードは 10 分間、1 回のみ有効です。",
+      "joined": "{{name}} が接続されました。マシンの一覧に表示されます。",
+      "modes": "Docker を使用すると、プロジェクトはその中で分離されて実行されます。Docker を使用しない場合、プロジェクトはコンピューターのフォルダー内で直接動作します（分離されません）。各セッションは Supervised モードで開始されます。"
+    }
+  },
+  "mac": {
+    "appVersion": "Mac 版 chagent {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "node": {
+      "running": "オンライン",
+      "starting": "起動中…",
+      "failed": "停止しました。再試行しています…",
+      "off": "未連携"
+    },
+    "link": {
+      "explanation": "この Mac を連携すると、エージェントがそのフォルダーで作業できるようになります。",
+      "button": "この Mac を連携",
+      "linking": "連携しています…",
+      "notAdmin": "Mac を連携できるのはインスタンス管理者のみです。",
+      "failed": "この Mac を連携できませんでした。しばらくしてからもう一度お試しください。"
+    },
+    "folders": {
+      "title": "フォルダー",
+      "intro": "フォルダーは分離されたボックスなしで、この Mac 上で直接実行されます。エージェントは実行前に承認を求めます（Supervised モード）。",
+      "open": "フォルダーを開く",
+      "drop": "ここにフォルダーをドロップして、エージェントに任せます",
+      "notIsolated": "分離されていません",
+      "openCode": "開く",
+      "showInFinder": "Finderで表示",
+      "remove": "削除",
+      "removeConfirm": "「{{name}}」をchagentから削除しますか？フォルダとそのファイルはこのMacに残ります。",
+      "empty": "まだ預けられたフォルダはありません。",
+      "pickFailed": "フォルダを選択できませんでした。しばらくしてからもう一度お試しください。",
+      "attachFailed": "フォルダは選択されましたが、chagentに預けることができませんでした。",
+      "showFailed": "Finderを開けませんでした。",
+      "removeFailed": "フォルダを削除できませんでした。"
+    },
+    "permissions": {
+      "title": "macOSの権限",
+      "microphone": "マイク",
+      "microphoneHint": "音声入力に使用",
+      "screen": "画面収録",
+      "screenHint": "エージェントが画面を見られるようにする",
+      "accessibility": "アクセシビリティ",
+      "accessibilityHint": "クリックと入力に使用",
+      "granted": "許可済み",
+      "restricted": "組織によってブロックされています",
+      "allow": "許可",
+      "openFailed": "システム設定を開けませんでした。"
+    },
+    "screen": {
+      "title": "このMacの画面",
+      "consent": "セッションごとに同意",
+      "consentHint": "バナーを表示 · ⌃⌥⌘ . で停止",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · 画面全体",
+      "today": "今日 {{time}}",
+      "yesterday": "昨日 {{time}}",
+      "date": "{{date}} {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}}分",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "終了",
+        "stopped": "停止",
+        "refused": "拒否"
+      },
+      "empty": "まだどのエージェントも画面を使用していません。"
+    },
+    "login": {
+      "title": "ログイン時にchagentを開く",
+      "hint": "アプリはメニューバーに常駐し、エージェントは動き続けます。",
+      "failed": "設定を変更できませんでした。しばらくしてからもう一度お試しください。"
+    }
+  },
+  "voice": {
+    "withSize": "{{line}} · {{size}} MB",
+    "byApi": "API経由、Providersのキーを使用",
+    "modelLabel": "モデル",
+    "noProvider": "ElevenLabsまたはOpenAIを使うには、以下で追加してください",
+    "providersLink": "Providers",
+    "model": {
+      "installed": "インストール済み",
+      "install": "インストール",
+      "cancel": "キャンセル",
+      "remove": "削除",
+      "retry": "再試行",
+      "actionFailed": "実行できませんでした。しばらくしてからもう一度お試しください。",
+      "failed": {
+        "download": "ダウンロードに失敗しました。接続を確認してください。",
+        "checksum": "受信したファイルが正しくありませんでした。削除されました。",
+        "extract": "モデルを展開できませんでした。"
+      }
+    },
+    "dictate": {
+      "title": "音声入力",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "最も高精度 · 英語とその他24言語",
+        "canary-180m": "最も軽量 · 英語、フランス語、ドイツ語、スペイン語",
+        "whisper-turbo": "99言語"
+      },
+      "shortcut": "ショートカット（アプリがバックグラウンドでも動作）",
+      "shortcutKey": "⌥ Space",
+      "sendHint": "{{key}}をもう一度押すと送信"
+    },
+    "listen": {
+      "title": "読み上げ",
+      "mac": "Macの音声",
+      "macLine": "このMacにインストールされている音声",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "自然な音声 · 31言語 · OpenRAIL-Mライセンス",
+      "numbered": "音声{{n}}",
+      "voiceLabel": "音声",
+      "systemVoice": "システムの音声",
+      "sample": "サンプルを再生",
+      "sampleText": "こんにちは。これは読み上げのサンプルです。",
+      "auto": "各返信を読み上げる",
+      "speed": "速度",
+      "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ"
+    },
+    "privacy": "音声と読み上げるテキストはこのMacに留まります。",
+    "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。"
+  },
+  "about": {
+    "update": {
+      "readyTitle": "chagent {{version}} の準備ができました",
+      "readyText": "ダウンロードと検証が完了しました。作業は中断したところから再開できます。",
+      "restart": "再起動",
+      "downloadingTitle": "chagent {{version}} をダウンロード中…",
+      "failedText": "アップデート {{version}} を検証できませんでした。インストールされていません。"
+    },
+    "notesTitle": "{{version}} の新機能",
+    "app": {
+      "name": "chagent for Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "chagent による署名済み",
+      "signedHint": "各アップデートはインストール前に検証されます",
+      "development": "開発バージョン: 自動アップデートはありません"
+    },
+    "auto": {
+      "title": "アップデートを自動でインストールする",
+      "hint": "次回アプリを再起動したときに"
+    },
+    "install": {
+      "title": "別の Mac にインストール",
+      "appleSilicon": "Apple Silicon Mac 用をダウンロード",
+      "intel": "Intel Mac 用をダウンロード",
+      "firstOpen": "ファイルを開いて chagent をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"
+    },
+    "links": {
+      "releases": "すべてのバージョン",
+      "source": "ソースコード"
+    },
+    "actionFailed": "処理できませんでした。しばらくしてからもう一度お試しください。"
+  },
+  "providerUsage": {
+    "cap": "{{value}} トークン / 月",
+    "used": "{{tokens}} トークン",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "上限",
+    "capField": "上限（1か月あたりのトークン数）",
+    "inputPrice": "入力（100万トークンあたり $）",
+    "outputPrice": "出力（100万トークンあたり $）",
+    "none": "なし",
+    "invalid": "正の数（トークンの整数）を入力するか、空欄のままにしてください。",
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "vm": {
+    "title": "マシン",
+    "titleNamed": "マシン · {{name}}",
+    "add": "アカウントを追加",
+    "empty": "プロバイダーアカウントがありません: マシンをレンタルするには Hetzner Cloud、DigitalOcean、boat.dev のいずれかを追加してください。",
+    "delete": "削除",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "アカウント名",
+    "apiKey": "保管庫の API キー",
+    "addTitle": "プロバイダーアカウントを追加",
+    "addSubmit": "追加",
+    "defaultsTitle": "既定のリージョンとサイズ · {{name}}",
+    "later": "後で",
+    "save": "保存",
+    "region": "リージョン",
+    "size": "サイズ",
+    "sizeLine": "{{id}} · {{cores}} コア · {{memory}} GB · {{disk}} GB — {{monthly}} / 月（{{hourly}} / 時間）",
+    "arm": "ARM",
+    "loadingSizes": "プロバイダーのサイズを読み込んでいます…",
+    "priceNote": {
+      "vatIncluded": "価格には消費税が含まれます。",
+      "taxExcluded": "価格は税抜きです。",
+      "fromDocs": "価格は boat.dev のドキュメントによるもので、秒単位で課金されます。"
+    },
+    "account": "アカウント",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "このワークスペースに Hetzner Cloud または DigitalOcean のアカウントがありません: 設定 › プロバイダーで追加してください。",
+    "sshKey": "保管庫の SSH キー",
+    "create": "マシンを作成",
+    "creating": "サーバーを作成しています…",
+    "failedAt": "サーバーは「{{step}}」の手順で停止しました。オフラインのまま保持されています: カードから再インストールするか、プロバイダーで削除してください。",
+    "sleepAfter": "スリープまでの時間（時間）",
+    "hours": {
+      "title": "今月",
+      "used": "{{used}} 時間 / {{cap}} 時間",
+      "usedNoCap": "{{used}} 時間 · 上限なし",
+      "cap": "上限",
+      "capValue": "{{hours}} 時間 / 月",
+      "capField": "上限（1か月あたりの時間）",
+      "none": "なし",
+      "edit": "編集",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "invalid": "時間を整数で入力するか、上限なしにする場合は空欄のままにしてください。",
+      "value": "{{hours}} 時間",
+      "noPrice": "価格不明",
+      "gone": "削除済み",
+      "asleep": "スリープ中 · プロジェクト未稼働で {{hours}} 時間経過",
+      "total": "合計",
+      "empty": "今月のマシン稼働時間はありません。"
+    }
+  }
+}

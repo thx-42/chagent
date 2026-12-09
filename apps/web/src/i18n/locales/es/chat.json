@@ -1,0 +1,299 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "O responde con tus propias palabras…",
+    "refusalPlaceholder": "O explica por qué te niegas…",
+    "send": "Enviar",
+    "uploading": "Subiendo el archivo…",
+    "attach": "Adjuntar un archivo",
+    "attachTitle": "Adjuntar un archivo (20 MB máx.)",
+    "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",
+    "skip": "Omitir la pregunta",
+    "skipTitle": "Omitir la pregunta (Escape)",
+    "createFailed": "No se pudo crear el hilo. Inténtalo de nuevo."
+  },
+  "dictation": {
+    "start": "Dictar",
+    "send": "Enviar el dictado",
+    "hint": "⌥ Espacio o el micrófono para enviar · Escape cancela",
+    "transcribing": "Transcribiendo…",
+    "micDenied": "No se pudo abrir el micrófono. Permite chagent en los ajustes de tu Mac.",
+    "notInstalled": "El modelo de dictado no está instalado. Instálalo en Ajustes › Voz.",
+    "failed": "El dictado falló. Inténtalo de nuevo."
+  },
+  "mention": {
+    "suggestions": "Sugerencias",
+    "agentHint": "{{name}} · agente",
+    "groupHint": "grupo · llega a su jefe, {{chief}}",
+    "artifactApp": "App",
+    "artifactDesign": "Diseño",
+    "cardHint": "Tarjeta · {{board}} › {{column}}",
+    "projectHint": "Proyecto",
+    "noteHint": "Nota de la biblioteca"
+  },
+  "attachments": {
+    "label": "Archivos adjuntos",
+    "remove": "Quitar {{name}}"
+  },
+  "uploads": {
+    "bytes": "{{size}} B",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "draft": {
+    "sendFailed": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "insights": {
+    "calculating": "Calculando…",
+    "tokens": "{{input}} tokens leídos, {{output}} escritos, {{runs}} turnos",
+    "durationSeconds": "{{value}} s",
+    "durationMinutes": "{{value}} min",
+    "durationHours": "{{hours}} h {{minutes}} min",
+    "statsTitle": "Cifras del hilo",
+    "usageTitle": "Uso",
+    "seenByYou": "solo visible para ti",
+    "close": "Cerrar",
+    "stats": {
+      "messages": "Mensajes",
+      "messageCount": "{{messages}} ({{humans}} de personas, {{agents}} de agentes)",
+      "models": "Modelos",
+      "tools": "Herramientas",
+      "toolCalls": "{{calls}} llamadas",
+      "work": "Trabajo"
+    },
+    "quotasMissing": "Esta suscripción no informa de sus cuotas.",
+    "today": "Hoy: {{tokens}}",
+    "week": "7 días: {{tokens}}",
+    "noAgent": "Todavía no ha trabajado ningún agente aquí."
+  },
+  "messageActions": {
+    "editLabel": "Editar el mensaje",
+    "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
+    "cancel": "Cancelar",
+    "sendInThread": "Enviar en un hilo",
+    "createThread": "Crear un hilo",
+    "edit": "Editar",
+    "fork": "Bifurcar",
+    "delete": "Eliminar",
+    "menuLabel": "Acciones del mensaje",
+    "deleteTitle": "¿Eliminar este mensaje?",
+    "deleteConfirm": "Eliminar",
+    "deleteBody": "Se borra de forma permanente. Los hilos abiertos desde este mensaje se mantienen.",
+    "reply": "Responder"
+  },
+  "activity": {
+    "unknownAgent": "Un agente",
+    "waitingComputer": "está esperando un ordenador libre",
+    "thinking": "está pensando",
+    "writing": "está escribiendo",
+    "showUi": "está puliendo una interfaz",
+    "showHtml": "está creando una página",
+    "askUser": "está preparando una pregunta",
+    "askChoices": "está preparando una pregunta",
+    "proposeProfile": "está preparando una propuesta",
+    "otherTool": "está usando la herramienta {{tool}}",
+    "others_one": "{{first}}, {{second}} y {{count}} más está activo…",
+    "others_other": "{{first}}, {{second}} y {{count}} más están activos…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}} está esperando tu respuesta",
+    "waiting_other": "{{names}} están esperando tu respuesta",
+    "stopTask": "Detener la tarea",
+    "stop": "Detener",
+    "mcpTool": "está usando {{tool}}",
+    "bash": "está ejecutando un comando",
+    "readFile": "está leyendo un archivo",
+    "writeFile": "está escribiendo un archivo",
+    "skill": "está leyendo una habilidad",
+    "findTools": "está buscando una herramienta",
+    "proposeMcp": "está preparando un acceso",
+    "editFile": "está editando un archivo",
+    "python": "está ejecutando Python",
+    "lsp": "está analizando código",
+    "delegate": "está esperando a su subagente"
+  },
+  "approval": {
+    "label": "Solicitud de aprobación",
+    "ask": {
+      "bash": "{{name}} pide ejecutar un comando",
+      "read_file": "{{name}} pide leer un archivo",
+      "write_file": "{{name}} pide escribir un archivo",
+      "mcp": "{{name}} pide usar una herramienta",
+      "edit_file": "{{name}} pide editar un archivo",
+      "python": "{{name}} pide ejecutar Python",
+      "lsp": "{{name}} pide analizar código"
+    },
+    "allow": "Permitir",
+    "always": "Cambiar a acceso total",
+    "deny": "Denegar",
+    "alwaysTool": "Permitir siempre esta herramienta",
+    "serverAsks": "El servicio también te pide que confirmes:"
+  },
+  "conversation": {
+    "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
+    "composerLabel": "Escribe a {{title}}",
+    "agentFallback": "El agente",
+    "loading": "Cargando mensajes…",
+    "retry": "Inténtalo de nuevo",
+    "messagesLabel": "Mensajes de {{title}}"
+  },
+  "markdown": {
+    "imageFallback": "Imagen",
+    "imageBroken": "{{alt}} (imagen no encontrada)"
+  },
+  "messageFrame": {
+    "runTokens": " · {{input}} tokens de entrada, {{output}} de salida",
+    "unknownMember": "Miembro desconocido",
+    "agentBadge": "AGENTE"
+  },
+  "messageList": {
+    "empty": "Aún no hay mensajes. Escribe el primero."
+  },
+  "runNotice": {
+    "cancelled": "Respuesta detenida.",
+    "interrupted": "Respuesta interrumpida por un reinicio.",
+    "failed": "La respuesta falló.",
+    "changeModel": "Cambiar de modelo",
+    "retry": "Ejecutar otro turno"
+  },
+  "threadOrigin": {
+    "label": "Mensaje original"
+  },
+  "temporaryNote": {
+    "body": "Hilo temporal: se borra en cuanto lo abandonas. Lo que el agente hace en su equipo permanece."
+  },
+  "tool": {
+    "using": "Usando",
+    "from": "de",
+    "terminal": "Terminal",
+    "readFile": "Leer archivo",
+    "writeFile": "Escribir archivo",
+    "skill": "Habilidad {{name}}",
+    "listSkills": "Lista de habilidades",
+    "findTools": "Búsqueda de herramientas",
+    "result": "Resultado",
+    "exitCode": "código de salida {{code}}",
+    "status": {
+      "pending": {
+        "label": "esperando tu aprobación"
+      },
+      "running": {
+        "label": "ejecutando"
+      },
+      "done": {
+        "label": "terminado"
+      },
+      "error": {
+        "label": "falló"
+      },
+      "denied": {
+        "label": "denegado"
+      }
+    },
+    "editFile": "Edición de archivo",
+    "python": "Python",
+    "lsp": "Análisis de código",
+    "delegate": "Delegando en {{target}}",
+    "memory": {
+      "added": "Memoria añadida: {{text}}",
+      "updated": "Memoria modificada: {{text}}",
+      "forgotten": "Memoria olvidada: {{text}}",
+      "searched": "Busca en la memoria: {{text}}"
+    },
+    "library": {
+      "searched": "Busca en la biblioteca: {{text}}",
+      "read": "Lee la nota: {{text}}",
+      "written": "Nota escrita: {{text}}",
+      "deleted": "Nota movida a la papelera: {{text}}"
+    },
+    "listSecrets": "Comprueba la caja fuerte de los agentes",
+    "skillWritten": "Habilidad escrita: {{text}}",
+    "selfEdited": "Edita su propio perfil",
+    "talkingWith": "Hablando con",
+    "openTalk": "Abrir la conversación"
+  },
+  "cardView": {
+    "applied": "Perfil aplicado: {{name}} (@{{handle}})."
+  },
+  "proposalForm": {
+    "label": "Perfil propuesto",
+    "name": "Apodo",
+    "handle": "@handle",
+    "handleHint": "letras minúsculas, dígitos o guiones bajos",
+    "handleStatus": {
+      "available": "disponible",
+      "taken": "ya en uso"
+    },
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo en un momento.",
+    "apply": "Aplicar",
+    "applying": "Aplicando…",
+    "openStudio": "Abrir el estudio",
+    "closeStudio": "Cerrar el estudio"
+  },
+  "uiCard": {
+    "sendFailed": "No se pudo enviar. Inténtalo de nuevo en un momento.",
+    "renderFailed": "No se pudo mostrar esta interfaz.",
+    "sent": "✓ Respuesta enviada"
+  },
+  "htmlCard": {
+    "tooLong": "La página intentó enviar más de {{max}} caracteres: rechazado.",
+    "sent": "Enviado al agente.",
+    "sendFailed": "No se pudo enviar. Inténtalo de nuevo en un momento.",
+    "pageTitle": "Página del agente"
+  },
+  "handover": {
+    "label": "Tomando el control del equipo",
+    "title": "{{name}} te cede el control",
+    "url": "Abrir página: {{url}}",
+    "take": "Tomar el control",
+    "done": "Hecho",
+    "failed": "No puedo hacerlo"
+  },
+  "commands": {
+    "new": "Un hilo nuevo aquí; su nombre puede venir después",
+    "temp": "Un hilo temporal, se borra al salir",
+    "plan": "Primero un plan: el agente solo actúa cuando se inicia",
+    "usage": "Las cuotas y tokens del agente (solo los ves tú)",
+    "stats": "Las cifras de este hilo (solo las ves tú)"
+  },
+  "workflowCard": {
+    "label": "Flujo de trabajo propuesto",
+    "steps_one": "{{count}} paso",
+    "steps_other": "{{count}} pasos",
+    "preview": "Vista previa",
+    "accept": "Aceptar",
+    "accepting": "Activando…",
+    "acceptedBy": "Aceptado por {{name}} el {{when}}: el flujo de trabajo está activo.",
+    "declinedBy": "Rechazado por {{name}} el {{when}}.",
+    "someone": "alguien",
+    "close": "Cerrar",
+    "previewTitle": "Vista previa de “{{name}}”"
+  },
+  "reply": {
+    "to": "Respondiendo a {{name}}",
+    "cancel": "Dejar de responder",
+    "cancelTitle": "Dejar de responder (Esc)",
+    "jump": "Ir al mensaje de {{name}}",
+    "gone": "Mensaje original eliminado"
+  },
+  "pending": {
+    "now": "Aún sin leer: lo leerá en su próximo paso.",
+    "later": "En espera: lo leerá cuando termine su tarea.",
+    "sendNow": "Enviar ahora",
+    "sendNowTitle": "Lo leerá en su próximo paso"
+  },
+  "projectCard": {
+    "title": "Proyecto propuesto: {{name}}",
+    "create": "Crear e iniciar",
+    "creating": "Creando…",
+    "created": "Proyecto creado.",
+    "open": "Abrir el proyecto"
+  },
+  "chips": {
+    "remove": "Quitar “{{label}}”"
+  },
+  "readAloud": {
+    "read": "Leer en voz alta",
+    "stop": "Detener la lectura",
+    "failed": "No se pudo leer en voz alta. Revisa la voz elegida en Ajustes › Voz."
+  }
+}

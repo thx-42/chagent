@@ -1,21 +1,4 @@
-import en_agents from "./locales/en/agents.json" with { type: "json" };
-import en_artifacts from "./locales/en/artifacts.json" with { type: "json" };
-import en_auth from "./locales/en/auth.json" with { type: "json" };
-import en_avatar from "./locales/en/avatar.json" with { type: "json" };
-import en_birth from "./locales/en/birth.json" with { type: "json" };
-import en_chat from "./locales/en/chat.json" with { type: "json" };
-import en_common from "./locales/en/common.json" with { type: "json" };
-import en_computer from "./locales/en/computer.json" with { type: "json" };
-import en_dms from "./locales/en/dms.json" with { type: "json" };
-import en_mcp from "./locales/en/mcp.json" with { type: "json" };
-import en_models from "./locales/en/models.json" with { type: "json" };
-import en_onboarding from "./locales/en/onboarding.json" with { type: "json" };
-import en_projects from "./locales/en/projects.json" with { type: "json" };
-import en_rooms from "./locales/en/rooms.json" with { type: "json" };
-import en_safe from "./locales/en/safe.json" with { type: "json" };
-import en_settings from "./locales/en/settings.json" with { type: "json" };
-import en_shell from "./locales/en/shell.json" with { type: "json" };
-import en_workflows from "./locales/en/workflows.json" with { type: "json" };
+import { type Locale, locales } from "@chagent/shared";
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };
@@ -34,6 +17,34 @@ import fr_safe from "./locales/fr/safe.json" with { type: "json" };
 import fr_settings from "./locales/fr/settings.json" with { type: "json" };
 import fr_shell from "./locales/fr/shell.json" with { type: "json" };
 import fr_workflows from "./locales/fr/workflows.json" with { type: "json" };
+
+const catalogFiles = import.meta.glob<Record<string, unknown>>(
+  "./locales/*/*.json",
+  {
+    eager: true,
+    import: "default",
+  },
+);
+
+/**
+ * Every language other than French, gathered from `locales/<language>/<namespace>.json`:
+ * adding a language is adding its folder, with no import to write.
+ */
+function otherLocales(): Record<string, typeof fr> {
+  const found: Record<string, Record<string, unknown>> = {};
+  for (const [path, catalog] of Object.entries(catalogFiles)) {
+    const [, , locale, file] = path.split("/");
+    if (locale === undefined || file === undefined || locale === "fr") continue;
+    const namespaces = found[locale] ?? {};
+    namespaces[file.replace(".json", "")] = catalog;
+    found[locale] = namespaces;
+  }
+  return Object.fromEntries(
+    locales
+      .filter((locale) => locale !== "fr")
+      .map((locale) => [locale, found[locale] ?? {}]),
+  ) as Record<string, typeof fr>;
+}
 
 const fr = {
   common: fr_common,
@@ -56,29 +67,8 @@ const fr = {
   workflows: fr_workflows,
 };
 
-const en = {
-  common: en_common,
-  agents: en_agents,
-  rooms: en_rooms,
-  artifacts: en_artifacts,
-  auth: en_auth,
-  avatar: en_avatar,
-  birth: en_birth,
-  chat: en_chat,
-  computer: en_computer,
-  dms: en_dms,
-  mcp: en_mcp,
-  models: en_models,
-  onboarding: en_onboarding,
-  projects: en_projects,
-  safe: en_safe,
-  settings: en_settings,
-  shell: en_shell,
-  workflows: en_workflows,
-};
-
 /** Every catalog, by locale then namespace: one namespace per feature folder. */
-export const resources = { fr, en };
+export const resources = { fr, ...otherLocales() } as Record<Locale, typeof fr>;
 
 export type Namespace = keyof typeof fr;
 export const namespaces = Object.keys(fr) as Namespace[];

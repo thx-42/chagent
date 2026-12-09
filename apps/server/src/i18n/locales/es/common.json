@@ -1,0 +1,64 @@
+{
+  "errors": {
+    "internal": "Error del servidor. Revisa su registro.",
+    "noteNotFound": "No se encontró la nota \"{{path}}\". Revisa su ruta o créala.",
+    "noteExists": "Ya existe una nota en \"{{path}}\". Elige otra ruta o edita la nota existente.",
+    "noteInvalidWorkspace": "El id del espacio de trabajo \"{{path}}\" no es un UUID válido. Usa el id que proporciona chagent.",
+    "noteInvalidPath": "La ruta de la nota \"{{path}}\" no es válida. Usa una ruta relativa sin \".md\", con 1 a 8 carpetas y sin los caracteres reservados \\ : * ? \" < > | # ^ [ ].",
+    "noteInvalidAuthor": "El autor de la nota \"{{path}}\" no es válido. Indica un nombre de 1 a 200 caracteres.",
+    "noteUnreadable": "No se puede leer la nota \"{{path}}\". Comprueba que existe y que chagent puede leerla.",
+    "noteWriteFailed": "No se puede escribir la nota \"{{path}}\". Revisa los permisos de escritura de la carpeta y el espacio libre en disco.",
+    "noteUnclosedHeader": "El encabezado YAML de la nota \"{{path}}\" no está cerrado. Añade una línea \"---\" después del encabezado o quítalo.",
+    "noteInvalidYaml": "El encabezado YAML de la nota \"{{path}}\" no es válido: {{detail}}. Corrige la sintaxis entre las líneas \"---\".",
+    "noteInvalidHeader": "El encabezado YAML de la nota \"{{path}}\" debe ser un objeto de claves y valores. Corrígelo entre las líneas \"---\".",
+    "noteTooLarge": "El contenido de la nota \"{{path}}\" supera los 200.000 caracteres. Acórtalo.",
+    "noteOutsideLibrary": "La ruta \"{{path}}\" sale de la biblioteca o pasa por un enlace simbólico de salida. Usa una ruta dentro de la biblioteca.",
+    "noteListFailed": "No se pueden listar las notas de la carpeta \"{{directory}}\". Revisa los permisos de lectura.",
+    "noteDeleteFailed": "No se puede eliminar la nota \"{{path}}\". Revisa los permisos de escritura de la carpeta.",
+    "invalidCron": "Programación no válida: se esperan cinco campos, por ejemplo \"0 8 * * *\".",
+    "unauthenticated": "Inicia sesión para continuar.",
+    "database": {
+      "openFailed": "No se puede abrir la base de datos en \"{{filePath}}\". Comprueba que la carpeta existe y tiene permisos de escritura."
+    },
+    "avatar": {
+      "invalidImage": "La imagen no es válida. Elige un archivo PNG, JPEG o WebP.",
+      "handleTaken": "@{{handle}} ya está en uso. Elige otro.",
+      "notFound": "No se encontró la foto de perfil."
+    },
+    "imapUnreachable": "No se pudo acceder al buzón en {{host}}: revisa el servidor, el puerto y la contraseña de aplicación.",
+    "gmailUnreachable": "No se pudo leer Gmail: vuelve a iniciar sesión en la cuenta desde ⚙ › Sensores o reinténtalo en un momento.",
+    "imapNoMailbox": "La carpeta {{mailbox}} no existe en este buzón.",
+    "caldavUnreachable": "No se pudo acceder al calendario en {{url}}: revisa la dirección, el nombre de usuario y la contraseña de aplicación.",
+    "caldavNoCalendar": "Ningún calendario coincide con “{{calendar}}”: revisa su nombre o la cuenta de CalDAV.",
+    "vault": {
+      "secretNotFound": "Revisa la referencia o guarda el secreto en este espacio de trabajo.",
+      "secretUnreadable": "Restaura la clave de la bóveda o vuelve a guardar el secreto.",
+      "invalidRef": "Usa una referencia {{example}} con un nombre de 1 a 64 caracteres. Empieza por una letra ASCII minúscula o un dígito y luego usa solo letras ASCII minúsculas, dígitos, guiones o guiones bajos."
+    },
+    "recovery": {
+      "notInstalled": "No hay ninguna cuenta que recuperar. Reinicia chagent y usa el enlace de instalación del registro.",
+      "link": "Enlace de recuperación (de un solo uso, 30 minutos):\n{{link}}\n"
+    },
+    "invalidEnv": "Configuración no válida. {{details}}",
+    "envVariable": "Establece {{name}} {{help}}.",
+    "keyFileUnreadable": "No se puede leer el archivo de clave \"{{path}}\". Restáuralo desde una copia de seguridad.",
+    "vapidFileUnreadable": "No se puede leer el archivo de claves de Web Push \"{{path}}\". Restáuralo desde una copia de seguridad o elimínalo para generar uno nuevo.",
+    "vapidKeyFailed": "No se pueden preparar las claves de Web Push. Comprueba que Node proporciona WebCrypto."
+  },
+  "env": {
+    "CHAGENT_CODEX_COMMAND": "como JSON, un arreglo de cadenas (reservado para pruebas; déjalo vacío)",
+    "CHAGENT_LISTEN": "como host:puerto (por ejemplo 127.0.0.1:8787), con un puerto de 1 a 65535",
+    "CHAGENT_DATA_DIR": "a la ruta de la carpeta de datos",
+    "CHAGENT_ORIGIN": "a la URL pública, sin ruta (por ejemplo https://chagent.example.com)",
+    "CHAGENT_VAULT_KEY": "a 32 bytes en base64 (openssl rand -base64 32), o elimínala",
+    "CHAGENT_TRUST_PROXY": "a none, cloudflare o x-forwarded-for:<n> (n de 1 a 9 proxies de confianza)",
+    "CHAGENT_WEB_DIR": "a la carpeta del front compilado (apps/web/dist), o elimínala",
+    "CHAGENT_NODE_BUNDLE": "a la ruta del archivo chagent-node.mjs instalado en los servidores SSH (/app/chagent-node.mjs de forma predeterminada)",
+    "CHAGENT_SPAWNER_TOKEN_FILE": "a la ruta del token compartido con el spawner, o elimínalo",
+    "CHAGENT_MCP_REGISTRY_URL": "a la URL del registro MCP (https://registry.modelcontextprotocol.io de forma predeterminada), o una cadena vacía para desactivar la sincronización",
+    "unknown": "a un valor válido",
+    "CHAGENT_PREVIEW_DOMAIN": "con un nombre de dominio en minúsculas (p. ej., preview.example.com) cuyos subdominios lleven todos a chagent, o elimínalo",
+    "CHAGENT_PREVIEW_PORT": "con un número de puerto entre 1 y 65535, o elimínalo",
+    "CHAGENT_SETUP_TOKEN_FILE": "con la ruta donde se escribe el token de configuración, o elimínalo"
+  }
+}

@@ -1,5 +1,6 @@
 import {
   type CreateWorkspace,
+  localeFlags,
   localeNames,
   locales,
   WORKSPACE_COLORS,
@@ -50,7 +51,7 @@ function WorkspaceOptions({
         >
           {locales.map((option) => (
             <option key={option} value={option}>
-              {localeNames[option]}
+              {localeFlags[option]} {localeNames[option]}
             </option>
           ))}
         </select>

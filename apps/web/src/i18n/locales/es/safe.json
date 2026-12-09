@@ -1,0 +1,129 @@
+{
+  "kinds": {
+    "login": "Inicio de sesión",
+    "passkey": "Passkey",
+    "secret": "Secreto o nota",
+    "card": "Tarjeta de pago"
+  },
+  "genres": {
+    "token": "Clave de API o token",
+    "ssh": "Clave SSH",
+    "note": "Nota segura"
+  },
+  "unlock": {
+    "title": "Bóveda bloqueada",
+    "passkey": "Usar mi passkey",
+    "passkeyFailed": "El passkey no funcionó: inténtalo de nuevo.",
+    "usePassword": "Usar mi contraseña",
+    "password": "Contraseña",
+    "next": "Continuar",
+    "codeTitle": "Código de la app de autenticación",
+    "codeHint": "Paso 2 de 2. El código de 6 dígitos que muestra tu app.",
+    "backupTitle": "Código de respaldo",
+    "backupHint": "Paso 2 de 2. Uno de tus códigos de respaldo; cada uno sirve una vez.",
+    "open": "Abrir la bóveda",
+    "useBackup": "Usar un código de respaldo",
+    "useCode": "Usar el código de la app",
+    "back": "Volver al paso 1"
+  },
+  "enroll": {
+    "title": "Activa el 2FA para abrir la bóveda",
+    "why": "Solo una vez: escanea el código QR con una app de autenticación y luego escribe el código. Guarda tus códigos de respaldo fuera de chagent.",
+    "start": "Activar 2FA",
+    "failed": "No se pudo activar el 2FA: vuelve a iniciar sesión y reinténtalo."
+  },
+  "open": {
+    "locksIn": "Abierta · se bloquea en {{clock}}",
+    "lock": "Bloquear",
+    "search": "Buscar",
+    "filters": "Filtros de la bóveda",
+    "all": "Todos los elementos",
+    "safes": "Bóvedas",
+    "manage": "Gestionar bóvedas compartidas",
+    "kinds": "Tipos",
+    "guard": "Guardián",
+    "blocked": "Bloqueados recientemente",
+    "blockedBadge_one": "{{count}} bloqueo",
+    "blockedBadge_other": "{{count}} bloqueos",
+    "allAgents": "todos los agentes",
+    "agents_zero": "ningún agente",
+    "agents_one": "{{count}} agente",
+    "agents_other": "{{count}} agentes",
+    "new": "+ {{kind}}",
+    "empty": "Aquí no hay ningún elemento.",
+    "pick": "Elige un elemento o crea uno."
+  },
+  "fields": {
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "totp": "Clave 2FA del sitio",
+    "totpNow": "Código 2FA del sitio · quedan {{seconds}} s",
+    "sites": "Sitios",
+    "genre": "Tipo",
+    "value": "Valor",
+    "holder": "Titular",
+    "number": "Número",
+    "expiry": "Vencimiento",
+    "cvc": "CVC",
+    "site": "Sitio",
+    "account": "Cuenta"
+  },
+  "item": {
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar “{{name}}”? Los agentes ya no podrán usarlo.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "badTotp": "No se puede leer la clave 2FA de este elemento: edítalo.",
+    "agents": "Agentes que pueden usarlo",
+    "allAgents": "Todos los agentes",
+    "noAgent": "Ninguno",
+    "uses": "Usos por agentes",
+    "noUse": "Aún no hay ninguno.",
+    "used": "{{agent}} · {{at}}",
+    "blocked": "{{agent}} · {{at}} · bloqueado por el guardián: {{reason}}",
+    "see": "Ver"
+  },
+  "form": {
+    "newTitle": "Nuevo elemento: {{kind}}",
+    "editTitle": "Editar “{{name}}”",
+    "safe": "Bóveda",
+    "name": "Nombre",
+    "nameHint": "Los agentes lo escriben {{ref}}: minúsculas, dígitos, - o _.",
+    "description": "Para qué sirve (lo leen los agentes y el guardián)",
+    "optional": "opcional",
+    "generate": "Generar una contraseña",
+    "cardNote": "Un agente nunca paga sin tu aprobación en cada pago.",
+    "agents": "Agentes que pueden usarlo",
+    "allAgents": "Todos los agentes",
+    "agentsHint": "Un elemento de tu bóveda personal solo sirve para el trabajo que pediste para ti.",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "safes": {
+    "personal": "Personal",
+    "workspace": "Compartida en el espacio de trabajo",
+    "title": "Bóvedas compartidas",
+    "roleOf": "Acceso de {{name}}",
+    "roles": {
+      "none": "Sin acceso",
+      "read": "Lectura",
+      "edit": "Lectura y edición"
+    },
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar la bóveda “{{name}}” y todos sus elementos?",
+    "newName": "Nueva bóveda compartida",
+    "newPlaceholder": "Trabajo",
+    "create": "Crear"
+  },
+  "picker": {
+    "choose": "Elige una clave de la bóveda",
+    "chosen": "Clave de la bóveda: <0>{{name}}</0>",
+    "empty": "Ningún elemento de tus bóvedas encaja.",
+    "none": "Sin clave",
+    "type": "Escribe una referencia",
+    "list": "Elegir de la bóveda"
+  }
+}

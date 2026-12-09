@@ -1,0 +1,299 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "或用自己的话回答…",
+    "refusalPlaceholder": "或说明你拒绝的理由…",
+    "send": "发送",
+    "uploading": "正在上传文件…",
+    "attach": "附加文件",
+    "attachTitle": "附加文件（最大 20 MB）",
+    "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",
+    "skip": "跳过此问题",
+    "skipTitle": "跳过此问题（Escape）",
+    "createFailed": "无法创建话题。请重试。"
+  },
+  "dictation": {
+    "start": "听写",
+    "send": "发送听写内容",
+    "hint": "⌥ Space 或麦克风发送 · Escape 取消",
+    "transcribing": "正在转写…",
+    "micDenied": "无法打开麦克风。请在 Mac 设置中允许 chagent。",
+    "notInstalled": "听写模型尚未安装。请在“设置 › 语音”中安装。",
+    "failed": "听写失败。请重试。"
+  },
+  "mention": {
+    "suggestions": "建议",
+    "agentHint": "{{name}} · 智能体",
+    "groupHint": "群组 · 会联系其负责人 {{chief}}",
+    "artifactApp": "应用",
+    "artifactDesign": "设计",
+    "cardHint": "卡片 · {{board}} › {{column}}",
+    "projectHint": "项目",
+    "noteHint": "资料库笔记"
+  },
+  "attachments": {
+    "label": "已附加的文件",
+    "remove": "移除 {{name}}"
+  },
+  "uploads": {
+    "bytes": "{{size}} B",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "draft": {
+    "sendFailed": "发送失败。请检查网络连接后重试。"
+  },
+  "insights": {
+    "calculating": "正在计算…",
+    "tokens": "已读取 {{input}} 个 token，写入 {{output}} 个，共 {{runs}} 轮",
+    "durationSeconds": "{{value}} 秒",
+    "durationMinutes": "{{value}} 分钟",
+    "durationHours": "{{hours}} 小时 {{minutes}} 分钟",
+    "statsTitle": "话题数据",
+    "usageTitle": "用量",
+    "seenByYou": "仅你可见",
+    "close": "关闭",
+    "stats": {
+      "messages": "消息",
+      "messageCount": "{{messages}}（{{humans}} 条来自人类，{{agents}} 条来自智能体）",
+      "models": "模型",
+      "tools": "工具",
+      "toolCalls": "{{calls}} 次调用",
+      "work": "工作"
+    },
+    "quotasMissing": "此订阅不上报配额。",
+    "today": "今天：{{tokens}}",
+    "week": "7 天：{{tokens}}",
+    "noAgent": "还没有智能体在这里工作过。"
+  },
+  "messageActions": {
+    "editLabel": "编辑消息",
+    "editHint": "编辑后的版本会进入一个新话题；此消息保留。",
+    "cancel": "取消",
+    "sendInThread": "在话题中发送",
+    "createThread": "创建话题",
+    "edit": "编辑",
+    "fork": "分叉",
+    "delete": "删除",
+    "menuLabel": "消息操作",
+    "deleteTitle": "删除这条消息？",
+    "deleteConfirm": "删除",
+    "deleteBody": "它将永久删除。从此消息打开的话题会保留。",
+    "reply": "回复"
+  },
+  "activity": {
+    "unknownAgent": "某个智能体",
+    "waitingComputer": "正在等待空闲的电脑",
+    "thinking": "正在思考",
+    "writing": "正在撰写",
+    "showUi": "正在打磨界面",
+    "showHtml": "正在构建页面",
+    "askUser": "正在准备问题",
+    "askChoices": "正在准备问题",
+    "proposeProfile": "正在准备提案",
+    "otherTool": "正在使用 {{tool}} 工具",
+    "others_one": "{{first}}、{{second}} 和另外 {{count}} 个正在活动…",
+    "others_other": "{{first}}、{{second}} 和另外 {{count}} 个正在活动…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}} 正在等待你的回答",
+    "waiting_other": "{{names}} 正在等待你的回答",
+    "stopTask": "停止任务",
+    "stop": "停止",
+    "mcpTool": "正在使用 {{tool}}",
+    "bash": "正在运行命令",
+    "readFile": "正在读取文件",
+    "writeFile": "正在写入文件",
+    "skill": "正在读取技能",
+    "findTools": "正在查找工具",
+    "proposeMcp": "正在准备一项访问授权",
+    "editFile": "正在编辑文件",
+    "python": "正在运行 Python",
+    "lsp": "正在分析代码",
+    "delegate": "正在等待其子智能体"
+  },
+  "approval": {
+    "label": "审批请求",
+    "ask": {
+      "bash": "{{name}} 请求运行命令",
+      "read_file": "{{name}} 请求读取文件",
+      "write_file": "{{name}} 请求写入文件",
+      "mcp": "{{name}} 请求使用工具",
+      "edit_file": "{{name}} 请求编辑文件",
+      "python": "{{name}} 请求运行 Python",
+      "lsp": "{{name}} 请求分析代码"
+    },
+    "allow": "允许",
+    "always": "切换为完全访问",
+    "deny": "拒绝",
+    "alwaysTool": "始终允许此工具",
+    "serverAsks": "服务还要求你确认："
+  },
+  "conversation": {
+    "actionFailed": "操作失败。请检查网络连接后重试。",
+    "composerLabel": "写给 {{title}}",
+    "agentFallback": "该智能体",
+    "loading": "正在加载消息…",
+    "retry": "重试",
+    "messagesLabel": "来自 {{title}} 的消息"
+  },
+  "markdown": {
+    "imageFallback": "图片",
+    "imageBroken": "{{alt}}（图片未找到）"
+  },
+  "messageFrame": {
+    "runTokens": " · {{input}} 个输入 token，{{output}} 个输出",
+    "unknownMember": "未知成员",
+    "agentBadge": "智能体"
+  },
+  "messageList": {
+    "empty": "还没有消息。写下第一条吧。"
+  },
+  "runNotice": {
+    "cancelled": "回答已停止。",
+    "interrupted": "回答因重启而中断。",
+    "failed": "回答失败。",
+    "changeModel": "更换模型",
+    "retry": "再来一轮"
+  },
+  "threadOrigin": {
+    "label": "原始消息"
+  },
+  "temporaryNote": {
+    "body": "临时会话：离开后立即清除。智能体在其计算机上的操作会保留。"
+  },
+  "tool": {
+    "using": "正在使用",
+    "from": "来自",
+    "terminal": "终端",
+    "readFile": "读取文件",
+    "writeFile": "写入文件",
+    "skill": "{{name}} 技能",
+    "listSkills": "技能列表",
+    "findTools": "工具搜索",
+    "result": "结果",
+    "exitCode": "退出码 {{code}}",
+    "status": {
+      "pending": {
+        "label": "等待你的批准"
+      },
+      "running": {
+        "label": "运行中"
+      },
+      "done": {
+        "label": "已完成"
+      },
+      "error": {
+        "label": "失败"
+      },
+      "denied": {
+        "label": "已拒绝"
+      }
+    },
+    "editFile": "文件编辑",
+    "python": "Python",
+    "lsp": "代码分析",
+    "delegate": "正在委派给 {{target}}",
+    "memory": {
+      "added": "已添加记忆：{{text}}",
+      "updated": "已更新记忆：{{text}}",
+      "forgotten": "已遗忘记忆：{{text}}",
+      "searched": "搜索记忆：{{text}}"
+    },
+    "library": {
+      "searched": "搜索资料库：{{text}}",
+      "read": "读取笔记：{{text}}",
+      "written": "已写入笔记：{{text}}",
+      "deleted": "笔记已移入回收站：{{text}}"
+    },
+    "listSecrets": "检查智能体的密钥库",
+    "skillWritten": "已写入技能：{{text}}",
+    "selfEdited": "编辑自己的资料",
+    "talkingWith": "正在与对方交谈",
+    "openTalk": "打开对话"
+  },
+  "cardView": {
+    "applied": "已应用资料：{{name}}（@{{handle}}）。"
+  },
+  "proposalForm": {
+    "label": "建议的资料",
+    "name": "昵称",
+    "handle": "@handle",
+    "handleHint": "小写字母、数字或下划线",
+    "handleStatus": {
+      "available": "可用",
+      "taken": "已被占用"
+    },
+    "saveFailed": "保存失败。请稍后重试。",
+    "apply": "应用",
+    "applying": "正在应用…",
+    "openStudio": "打开工作室",
+    "closeStudio": "关闭工作室"
+  },
+  "uiCard": {
+    "sendFailed": "发送失败。请稍后重试。",
+    "renderFailed": "此界面无法显示。",
+    "sent": "✓ 已发送回复"
+  },
+  "htmlCard": {
+    "tooLong": "页面尝试发送超过 {{max}} 个字符：已拒绝。",
+    "sent": "已发送给智能体。",
+    "sendFailed": "发送失败。请稍后重试。",
+    "pageTitle": "智能体页面"
+  },
+  "handover": {
+    "label": "接管计算机",
+    "title": "{{name}} 交由你接手",
+    "url": "打开页面：{{url}}",
+    "take": "接管",
+    "done": "完成",
+    "failed": "我无法完成"
+  },
+  "commands": {
+    "new": "在此新建会话；名称稍后可设",
+    "temp": "临时会话，离开后即删除",
+    "plan": "先制定计划：智能体只有在启动后才行动",
+    "usage": "智能体的配额与 token（仅你可见）",
+    "stats": "本会话的数据（仅你可见）"
+  },
+  "workflowCard": {
+    "label": "建议的工作流",
+    "steps_one": "{{count}} 步",
+    "steps_other": "{{count}} 步",
+    "preview": "预览",
+    "accept": "接受",
+    "accepting": "正在开启…",
+    "acceptedBy": "已由 {{name}} 于 {{when}} 接受：工作流已开启。",
+    "declinedBy": "已由 {{name}} 于 {{when}} 拒绝。",
+    "someone": "某人",
+    "close": "关闭",
+    "previewTitle": "“{{name}}”的预览"
+  },
+  "reply": {
+    "to": "正在回复 {{name}}",
+    "cancel": "停止回复",
+    "cancelTitle": "停止回复 (Esc)",
+    "jump": "跳转到 {{name}} 的消息",
+    "gone": "原消息已删除"
+  },
+  "pending": {
+    "now": "尚未读取：将在下一步读取。",
+    "later": "等待中：任务完成后将读取。",
+    "sendNow": "立即发送",
+    "sendNowTitle": "将在下一步读取"
+  },
+  "projectCard": {
+    "title": "提议的项目：{{name}}",
+    "create": "创建并开始",
+    "creating": "正在创建…",
+    "created": "项目已创建。",
+    "open": "打开项目"
+  },
+  "chips": {
+    "remove": "移除“{{label}}”"
+  },
+  "readAloud": {
+    "read": "朗读",
+    "stop": "停止朗读",
+    "failed": "无法朗读此内容。请检查“设置 › 语音”中选择的声音。"
+  }
+}

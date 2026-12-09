@@ -1,16 +1,6 @@
-import en_agents from "./locales/en/agents.json" with { type: "json" };
-import en_api from "./locales/en/api.json" with { type: "json" };
-import en_artifacts from "./locales/en/artifacts.json" with { type: "json" };
-import en_auth from "./locales/en/auth.json" with { type: "json" };
-import en_chat from "./locales/en/chat.json" with { type: "json" };
-import en_common from "./locales/en/common.json" with { type: "json" };
-import en_computers from "./locales/en/computers.json" with { type: "json" };
-import en_machines from "./locales/en/machines.json" with { type: "json" };
-import en_mcp from "./locales/en/mcp.json" with { type: "json" };
-import en_projects from "./locales/en/projects.json" with { type: "json" };
-import en_providers from "./locales/en/providers.json" with { type: "json" };
-import en_runs from "./locales/en/runs.json" with { type: "json" };
-import en_skills from "./locales/en/skills.json" with { type: "json" };
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { type Locale, locales } from "@chagent/shared";
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_api from "./locales/fr/api.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
@@ -24,6 +14,23 @@ import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_providers from "./locales/fr/providers.json" with { type: "json" };
 import fr_runs from "./locales/fr/runs.json" with { type: "json" };
 import fr_skills from "./locales/fr/skills.json" with { type: "json" };
+
+/**
+ * The catalogs of any language other than French are read from their folder:
+ * adding a language is adding `locales/<language>/`, with no import to write.
+ */
+function loadCatalogs(locale: Locale): typeof fr {
+  const entries = Object.keys(fr).map((namespace) => {
+    const file = join(
+      import.meta.dirname,
+      "locales",
+      locale,
+      `${namespace}.json`,
+    );
+    return [namespace, JSON.parse(readFileSync(file, "utf8"))];
+  });
+  return Object.fromEntries(entries) as typeof fr;
+}
 
 const fr = {
   common: fr_common,
@@ -41,27 +48,18 @@ const fr = {
   skills: fr_skills,
 };
 
-const en = {
-  common: en_common,
-  agents: en_agents,
-  api: en_api,
-  artifacts: en_artifacts,
-  auth: en_auth,
-  chat: en_chat,
-  computers: en_computers,
-  machines: en_machines,
-  mcp: en_mcp,
-  projects: en_projects,
-  providers: en_providers,
-  runs: en_runs,
-  skills: en_skills,
-};
-
 /**
  * Every server catalog, by locale then namespace: one namespace per area.
  * Errors, texts written into the chat, and instructions given to models.
  */
-export const resources = { fr, en };
+export const resources = {
+  fr,
+  ...Object.fromEntries(
+    locales
+      .filter((locale) => locale !== "fr")
+      .map((locale) => [locale, loadCatalogs(locale)]),
+  ),
+} as Record<Locale, typeof fr>;
 
 export type Namespace = keyof typeof fr;
 export const namespaces = Object.keys(fr) as Namespace[];

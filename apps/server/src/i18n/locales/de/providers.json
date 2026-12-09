@@ -1,0 +1,24 @@
+{
+  "errors": {
+    "tokenRefused": "Claude hat dieses Token abgelehnt. Führe „claude setup-token“ erneut auf deinem Rechner aus und füge dann das neue Token ein.",
+    "claudeUnavailable": "Claude war nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
+    "codexNoModelList": "Codex hat seine Modellliste nicht zurückgegeben. Prüfe, ob @openai/codex installiert ist, und versuche es dann erneut.",
+    "noTurnAwaiting": "Kein Turn wartet auf „{{method}}“.",
+    "codexNoStdio": "Der Codex-Prozess wurde nicht mit seinen Standard-Streams gestartet. Prüfe, ob @openai/codex installiert ist.",
+    "codexClosed": "Die Verbindung zu Codex ist geschlossen. Wiederhole den Vorgang oder prüfe, ob der Codex-Prozess läuft.",
+    "rpcRefused": "Codex hat „{{method}}“ abgelehnt: {{message}}. Korrigiere die Anfrage und versuche es erneut.",
+    "protocol": "Codex hat eine unerwartete Antwort für „{{method}}“ zurückgegeben. Prüfe die festgelegte @openai/codex-Version.",
+    "codexUnavailable": "Codex ist auf diesem Server nicht verfügbar.",
+    "providerUnreachable": "Der Anbieter ist nicht erreichbar. Prüfe die Basis-URL und die Netzwerkverbindung und versuche es dann erneut.",
+    "providerRejected": "Der Anbieter hat den API-Schlüssel abgelehnt. Prüfe ihn und versuche es erneut.",
+    "baseUrlRequired": "Gib die Basis-URL des Anbieters ein und versuche es erneut.",
+    "notApiKeyProvider": "Dieser Anbieter nutzt ein Abo: Er hat keinen API-Schlüssel.",
+    "notVoiceProvider": "Dieser Anbieter unterstützt keine Stimme. Wähle einen OpenAI- oder ElevenLabs-Anbieter.",
+    "voiceOnly": "Dieser Anbieter unterstützt nur Stimme: Er kann kein Gespräch führen.",
+    "audioTooLarge": "Die Aufnahme ist über 6 MB groß. Nimm einen kürzeren Ausschnitt auf und versuche es erneut.",
+    "loginRefused": "Verbindung abgelehnt"
+  },
+  "prompts": {
+    "replyOk": "Antworte nur: ok"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "invalidSkillName": "Der Skill-Name „{{name}}\" ist ungültig. Verwende 2 bis 64 Zeichen: einen Kleinbuchstaben, dann Kleinbuchstaben, Ziffern oder Bindestriche.",
+    "missingHeader": "Der YAML-Header fehlt: SKILL.md muss mit einer Zeile „---\" beginnen. Füge den Header hinzu oder generiere die Datei neu.",
+    "unclosedHeader": "Der YAML-Header ist nicht geschlossen: Füge nach den Feldern eine Zeile „---\" hinzu. Der Markdown-Body beginnt nach dieser Zeile.",
+    "invalidYaml": "Der YAML-Header ist ungültig: {{detail}}. Korrigiere die Syntax zwischen den beiden Zeilen „---\".",
+    "invalidHeader": "Ungültiger Skill-Header: Das Feld „{{field}}\" ist falsch. Es braucht „name\" (Kleinbuchstaben, Ziffern, Bindestriche) und „description\" (1 bis 1024 Zeichen).",
+    "invalidFile": "Ungültige Skill-Datei: Das Feld „{{field}}\" ist falsch. Prüfe den Header und die Größe des Bodys (höchstens 50000 Zeichen).",
+    "invalidSkill": "Ungültiger Skill: Das Feld „{{field}}\" ist falsch. Prüfe den Namen, die Beschreibung und die Größe des Bodys.",
+    "invalidWorkspaceId": "Die Workspace-ID „{{workspaceId}}\" ist keine gültige UUID. Verwende die ID, die chagent bereitstellt.",
+    "notFound": "Der Skill „{{name}}\" wurde nicht gefunden. Prüfe den Namen oder erstelle ihn.",
+    "readFailed": "Die Skill-Datei „{{filePath}}\" kann nicht gelesen werden. Prüfe, ob sie existiert und ob chagent sie lesen kann.",
+    "invalidStoredFile": "Ungültige Skill-Datei „{{filePath}}\": {{detail}}",
+    "nameMismatch": "Ungültige Skill-Datei „{{filePath}}\": Das Namensfeld „{{skillName}}\" stimmt nicht mit dem Ordner „{{name}}\" überein. Bringe sie zur Übereinstimmung.",
+    "listFailed": "Die Skills im Ordner „{{directory}}\" können nicht aufgelistet werden. Prüfe die Leserechte.",
+    "writeFailed": "Die Skill-Datei „{{filePath}}\" kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
+    "deleteFailed": "Der Skill „{{name}}\" kann nicht gelöscht werden. Prüfe die Schreibrechte des Ordners.",
+    "revisionNotFound": "Version „{{revisionId}}\" des Skills „{{name}}\" wurde nicht gefunden. Lade die Historie neu und wähle eine andere Version."
+  },
+  "model": {
+    "nameDescription": "Der Skill-Name, wie aufgelistet",
+    "writeDescription": "Was der Skill macht, in einem Satz",
+    "writeBody": "Der Markdown-Body: die Anweisungen, denen der Agent folgt.",
+    "catalogIntro": "Workspace-Skills: Bevor du eine Aufgabe bearbeitest, die zu einem davon passt, lade ihn mit `use_skill` und befolge ihn.",
+    "catalogItem": "- {{name}}: {{description}}",
+    "unavailable": "Skills sind hier nicht verfügbar.",
+    "empty": "Der Workspace hat keine Skills.",
+    "malformedCall": "Fehlerhafter Aufruf: Gib den `name` eines Skills an.",
+    "malformedWrite": "Fehlerhafter Aufruf: Gib `name`, `description` und `body` eines Skills an.",
+    "written": "Skill „{{name}}\" gespeichert.",
+    "body": "Skill „{{name}}\":\n\n{{body}}"
+  }
+}

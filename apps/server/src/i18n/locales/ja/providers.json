@@ -1,0 +1,24 @@
+{
+  "errors": {
+    "tokenRefused": "Claude がこのトークンを拒否しました。お使いのマシンで「claude setup-token」をもう一度実行し、新しいトークンを貼り付けてください。",
+    "claudeUnavailable": "Claude に接続できませんでした。接続を確認してから、もう一度お試しください。",
+    "codexNoModelList": "Codex がモデル一覧を返しませんでした。@openai/codex がインストールされていることを確認してから、もう一度お試しください。",
+    "noTurnAwaiting": "「{{method}}」を待っているターンはありません。",
+    "codexNoStdio": "Codex プロセスが標準ストリーム付きで起動しませんでした。@openai/codex がインストールされていることを確認してください。",
+    "codexClosed": "Codex への接続が閉じられています。操作を再試行するか、Codex プロセスが実行中であることを確認してください。",
+    "rpcRefused": "Codex が「{{method}}」を拒否しました: {{message}}。リクエストを修正して、もう一度お試しください。",
+    "protocol": "Codex が「{{method}}」に対して予期しない応答を返しました。固定している @openai/codex のバージョンを確認してください。",
+    "codexUnavailable": "このサーバーでは Codex を利用できません。",
+    "providerUnreachable": "プロバイダーに接続できません。ベース URL とネットワーク接続を確認してから、もう一度お試しください。",
+    "providerRejected": "プロバイダーが API キーを拒否しました。確認してから、もう一度お試しください。",
+    "baseUrlRequired": "プロバイダーのベース URL を入力して、もう一度お試しください。",
+    "notApiKeyProvider": "このプロバイダーはサブスクリプション方式です。API キーはありません。",
+    "notVoiceProvider": "このプロバイダーは音声に対応していません。OpenAI または ElevenLabs のプロバイダーを選択してください。",
+    "voiceOnly": "このプロバイダーは音声専用です。会話を行うことはできません。",
+    "audioTooLarge": "録音が 6 MB を超えています。もっと短いクリップを録音して、もう一度お試しください。",
+    "loginRefused": "接続が拒否されました"
+  },
+  "prompts": {
+    "replyOk": "ok とのみ返信してください"
+  }
+}

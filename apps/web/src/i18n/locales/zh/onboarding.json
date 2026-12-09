@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "step": "第 {{step}} 步，共 3 步"
+  },
+  "workspace": {
+    "title": "你的工作区",
+    "localeLabel": "语言",
+    "timezoneLabel": "时区",
+    "iconLabel": "图标（一个字母或一个 emoji）",
+    "nameLabel": "工作区名称",
+    "createFailed": "创建失败。",
+    "creating": "创建中…",
+    "continue": "继续",
+    "colorLabel": "颜色",
+    "detected": "已检测到：{{locale}}，{{timezone}}",
+    "change": "更改"
+  },
+  "agent": {
+    "title": "一个新智能体",
+    "createFailed": "创建智能体失败，请稍后重试。",
+    "creating": "创建中…",
+    "submit": "见个面",
+    "kind": {
+      "label": "哪种智能体？",
+      "workspace": {
+        "title": "工作区智能体",
+        "text": "为整个团队服务"
+      },
+      "personal": {
+        "title": "个人",
+        "text": "它跟着你，只有你能和它对话"
+      }
+    },
+    "steps": {
+      "model": "选择模型",
+      "talk": "它自我介绍",
+      "accept": "你接受"
+    },
+    "cancel": "取消"
+  },
+  "arrival": {
+    "label": "后续步骤",
+    "text": "<strong>后续步骤：</strong><link>在手机上添加 passkey</link>，这样你就不会失去访问权限。",
+    "dismiss": "关闭"
+  },
+  "providers": {
+    "title": "提供商",
+    "titleOwned": "谁让你的智能体思考？",
+    "legend": "提供商",
+    "preset": {
+      "opencode-go": {
+        "label": "OpenCode Go"
+      },
+      "deepseek": {
+        "label": "DeepSeek"
+      },
+      "openai": {
+        "label": "OpenAI"
+      },
+      "anthropic": {
+        "label": "Anthropic"
+      },
+      "openrouter": {
+        "label": "OpenRouter"
+      },
+      "inception": {
+        "label": "Inception"
+      },
+      "openai-compatible": {
+        "label": "兼容 OpenAI"
+      }
+    },
+    "baseUrlLabel": "Base URL",
+    "baseUrlPlaceholder": "https://api.example.com/v1",
+    "apiKeyLabel": "API 密钥",
+    "testFailed": "密钥测试失败，请检查后重试。",
+    "testing": "测试中…",
+    "submit": "测试并保存",
+    "created": {
+      "saved": "✓ {{name}} 已保存。",
+      "savedWithModels_one": "✓ {{name}} 已保存 · {{count}} 个模型。",
+      "savedWithModels_other": "✓ {{name}} 已保存 · {{count}} 个模型。",
+      "keyStored": "密钥已存储在保险库中："
+    },
+    "missingWorkspace": "未找到工作区，请返回上一步。",
+    "existing": "已配置",
+    "loadFailed": "无法加载提供商列表。",
+    "continue": "继续"
+  },
+  "form": {
+    "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",
+    "invalidBaseUrl": "请输入有效的 Base URL（https…），然后重试。",
+    "invalidApiKey": "请粘贴有效的 API 密钥，然后重试。"
+  }
+}

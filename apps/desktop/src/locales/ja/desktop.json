@@ -1,0 +1,116 @@
+{
+  "launch": {
+    "opening": "{{host}} を開いています",
+    "secure": "安全な接続",
+    "syncing": "スペースを同期しています",
+    "reconnecting": "{{host}} に再接続しています",
+    "ready": "準備完了",
+    "startingLocal": "この Mac で chagent を起動しています",
+    "account": "アカウントを準備しています",
+    "downloading": "chagent をダウンロードしています · {{done}}/{{total}} MB",
+    "downloadingNoSize": "chagent をダウンロードしています · {{done}} MB"
+  },
+  "address": {
+    "tagline": "あなたのエージェントを、あなたのインスタンスで、この Mac に。",
+    "title": "インスタンスに接続",
+    "hint": "ブラウザで chagent を開くアドレスです。",
+    "label": "アドレス",
+    "placeholder": "chagent.example.com",
+    "found": "chagent が見つかりました",
+    "checking": "確認しています…",
+    "continue": "続行",
+    "recent": "この Mac で使用済み",
+    "signedIn": "サインイン済み",
+    "signedOut": "もう一度サインイン",
+    "noInstance": "インスタンスがまだありませんか？",
+    "install": "サーバーに chagent をインストール",
+    "or": "または",
+    "local": "この Mac で chagent を使用",
+    "localHint": "サーバーなし: アプリが chagent 自体を実行します。",
+    "localName": "この Mac"
+  },
+  "code": {
+    "title": "ブラウザで承認",
+    "hint": "{{host}} で開きました。このコードが表示されていることを確認してください。",
+    "waiting": "承認を待っています",
+    "reopen": "ページをもう一度開く",
+    "cancel": "キャンセル",
+    "expires": "コードは {{time}} 後に期限切れになります。"
+  },
+  "screen": {
+    "consent": {
+      "title": "{{agent}} が画面を使用しようとしています",
+      "session": "セッション「{{title}}」 · {{workspace}}",
+      "see": "画面上の内容を表示します",
+      "move": "マウスを動かしてクリックします",
+      "type": "キーボードで入力します",
+      "where": "範囲",
+      "appOnly": "{{app}} のみ",
+      "wholeScreen": "画面全体",
+      "refuse": "拒否",
+      "grant": "このセッションで許可",
+      "stopHint": "いつでもすべてを停止できます:"
+    },
+    "banner": {
+      "usesApp": "{{agent}} が {{app}} を使用しています",
+      "usesScreen": "{{agent}} が画面を使用しています",
+      "stop": "停止"
+    }
+  },
+  "errors": {
+    "empty": "インスタンスのアドレスを入力してください。",
+    "invalid": "これは Web アドレスではないようです。",
+    "insecure": "https: を使用してください。アプリが http で接続できるのは、この Mac またはローカルネットワークのみです。",
+    "unreachable": "このアドレスに到達できません。アドレスが正しいことと、インスタンスが実行中であることを確認してください。",
+    "not-chagent": "このアドレスで応答する chagent インスタンスはありません。",
+    "denied": "ブラウザで接続が拒否されました。",
+    "expired": "コードの期限が切れました。接続をやり直してください。",
+    "cancelled": "接続がキャンセルされました。",
+    "signedOut": "{{host}} のセッションが終了しました。もう一度サインインしてください。",
+    "local": "この Mac で chagent を起動できませんでした。しばらくしてからもう一度お試しください。"
+  },
+  "titlebar": {
+    "online": "接続済み",
+    "offline": "オフライン"
+  },
+  "tray": {
+    "tooltip": "chagent",
+    "connected": "{{host}} に接続済み",
+    "open": "chagent を開く",
+    "switchInstance": "インスタンスを切り替え…",
+    "settings": "設定…",
+    "quit": "chagent を終了"
+  },
+  "menu": {
+    "file": "ファイル",
+    "edit": "編集",
+    "view": "表示",
+    "window": "ウインドウ",
+    "help": "ヘルプ",
+    "about": "chagent について",
+    "hide": "chagent を隠す",
+    "hideOthers": "ほかを隠す",
+    "showAll": "すべてを表示",
+    "quit": "chagent を終了",
+    "switchInstance": "インスタンスを切り替え…",
+    "signOut": "このインスタンスからサインアウト",
+    "settings": "設定…",
+    "close": "ウインドウを閉じる",
+    "undo": "取り消す",
+    "redo": "やり直す",
+    "cut": "カット",
+    "copy": "コピー",
+    "paste": "ペースト",
+    "selectAll": "すべて選択",
+    "reload": "再読み込み",
+    "actualSize": "実際のサイズ",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "fullScreen": "フルスクリーンに切り替え",
+    "minimize": "最小化",
+    "zoom": "ズーム",
+    "front": "すべてを前面に移動",
+    "docs": "chagent ドキュメント",
+    "openFolder": "フォルダーを開く…"
+  }
+}

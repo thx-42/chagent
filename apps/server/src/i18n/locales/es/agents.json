@@ -1,0 +1,58 @@
+{
+  "errors": {
+    "agentNotFound": "Agente no encontrado.",
+    "unknownProvider": "El proveedor \"{{name}}\" no existe en este workspace. Elige un proveedor configurado.",
+    "handleTaken": "El identificador \"{{handle}}\" ya está en uso. Elige otro.",
+    "createFailed": "No se pudo guardar el agente. Inténtalo de nuevo; si el problema persiste, revisa el registro del servidor.",
+    "createFailedCleanup": "No se pudo guardar el agente ni eliminar su archivo. Revisa los permisos de la carpeta de datos.",
+    "alreadyBorn": "Este agente ya tiene una identidad: retíralo desde su página en lugar de cancelar su creación.",
+    "profileProposalGone": "Esta propuesta ya no existe o ya se ha aplicado. Pide una nueva.",
+    "agentFile": {
+      "missingHeader": "Falta el encabezado YAML: el archivo del agente debe empezar por una línea \"---\". Añade el encabezado o vuelve a generar el archivo.",
+      "unclosedHeader": "El encabezado YAML no está cerrado: añade una línea \"---\" después de los campos. El cuerpo Markdown empieza después de esa línea.",
+      "invalidYaml": "El encabezado YAML no es válido: {{detail}}. Corrige la sintaxis entre las dos líneas \"---\".",
+      "validationNoIssue": "Archivo de agente inválido: un campo no es válido.",
+      "issueUnrecognizedKeys": "Archivo de agente inválido: el campo \"{{keys}}\" no está permitido; elimínalo o corrige su nombre.",
+      "tooBig": "Archivo de agente inválido: el campo \"{{field}}\" supera el valor máximo de {{maximum}}; corrige este campo.",
+      "tooBigHeader": "Archivo de agente inválido: el campo \"header\" supera el valor máximo de {{maximum}}; corrige este campo.",
+      "tooSmall": "Archivo de agente inválido: el campo \"{{field}}\" está por debajo del valor mínimo de {{minimum}}; corrige este campo.",
+      "tooSmallHeader": "Archivo de agente inválido: el campo \"header\" está por debajo del valor mínimo de {{minimum}}; corrige este campo.",
+      "invalidType": "Archivo de agente inválido: el campo \"{{field}}\" debe ser de tipo {{expected}}; corrige este campo.",
+      "invalidTypeHeader": "Archivo de agente inválido: el campo \"header\" debe ser de tipo {{expected}}; corrige este campo.",
+      "invalidFormat": "Archivo de agente inválido: el campo \"{{field}}\" no tiene el formato esperado; corrige este campo.",
+      "invalidFormatHeader": "Archivo de agente inválido: el campo \"header\" no tiene el formato esperado; corrige este campo.",
+      "invalidValue": "Archivo de agente inválido: el campo \"{{field}}\" debe ser uno de {{values}}; corrige este campo.",
+      "invalidValueHeader": "Archivo de agente inválido: el campo \"header\" debe ser uno de {{values}}; corrige este campo.",
+      "invalidField": "Archivo de agente inválido: el campo \"{{field}}\" no es válido; corrige este campo.",
+      "invalidFieldHeader": "Archivo de agente inválido: el campo \"header\" no es válido; corrige este campo."
+    },
+    "agentStore": {
+      "invalidWorkspaceId": "El id de workspace \"{{workspaceId}}\" no es un UUID válido. Usa el id que proporciona chagent.",
+      "invalidHandle": "El identificador del agente \"{{handle}}\" no es válido. Usa de 2 a 32 caracteres: una letra minúscula y después letras minúsculas, dígitos o guiones bajos.",
+      "fileNotFound": "No se encontró el archivo del agente \"{{filePath}}\". Comprueba el workspace y el identificador, o vuelve a crear el agente.",
+      "fileReadFailed": "No se puede leer el archivo del agente \"{{filePath}}\". Comprueba que existe y que chagent tiene permiso de lectura.",
+      "fileWriteFailed": "No se puede escribir el archivo del agente \"{{filePath}}\". Comprueba los permisos de escritura de la carpeta y el espacio en disco disponible."
+    },
+    "changeAgentGone": "Este agente ya no existe: el cambio no se puede aplicar.",
+    "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama."
+  },
+  "defaults": {
+    "description": "Agente del workspace",
+    "body": "Eres {{name}}, un agente de este workspace.\n",
+    "roomName": "general",
+    "welcomeThread": "Bienvenida"
+  },
+  "birth": {
+    "handlePrefix": "new",
+    "name": "Agente nuevo",
+    "description": "Configurándose",
+    "body": "Eres un agente nuevo en este workspace, aún sin configurar.\n"
+  },
+  "minou": {
+    "description": "Asistente general del workspace",
+    "body": "Eres Minou, el asistente general de este workspace. Hablas de tú al usuario, respondes en inglés y vas directo al grano. Sugieres próximos pasos concretos cuando resulta útil y haces una sola pregunta a la vez cuando te falta información.\n"
+  },
+  "space": {
+    "name": "Mi espacio"
+  }
+}

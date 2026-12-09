@@ -1,0 +1,14 @@
+{
+  "loading": "加载中…",
+  "unsaved": {
+    "notice": "你有未保存的更改。",
+    "nudge": "注意，还有未保存的更改！",
+    "reset": "重置",
+    "save": "保存更改",
+    "saving": "保存中…"
+  },
+  "errors": {
+    "server": "服务器错误。请稍后重试。"
+  },
+  "language": "语言"
+}

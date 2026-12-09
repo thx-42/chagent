@@ -1,0 +1,94 @@
+{
+  "random": "Aleatorio",
+  "groups": {
+    "coat": "Pelaje",
+    "face": "Cara",
+    "accessories": "Accesorios"
+  },
+  "coatColor": "Color",
+  "accessoryColor": "Color del accesorio",
+  "colors": {
+    "red": "Rojo",
+    "ginger": "Jengibre",
+    "amber": "Ámbar",
+    "yellow": "Amarillo",
+    "green": "Verde",
+    "mint": "Menta",
+    "turquoise": "Turquesa",
+    "blue": "Azul",
+    "indigo": "Índigo",
+    "violet": "Violeta",
+    "pink": "Rosa"
+  },
+  "traits": {
+    "tone": {
+      "label": "Tono del pelaje",
+      "values": {
+        "bright": "Vivo",
+        "pastel": "Pastel",
+        "grey": "Gris",
+        "black": "Negro",
+        "cream": "Crema"
+      }
+    },
+    "pattern": {
+      "label": "Patrón",
+      "values": {
+        "solid": "Sólido",
+        "stripes": "Rayas",
+        "spots": "Manchas",
+        "patch": "Máscara"
+      }
+    },
+    "eyes": {
+      "label": "Color de ojos",
+      "values": {
+        "dark": "Oscuro",
+        "amber": "Ámbar",
+        "green": "Verde",
+        "blue": "Azul",
+        "copper": "Cobrizo",
+        "violet": "Violeta"
+      }
+    },
+    "mood": {
+      "label": "Expresión",
+      "values": {
+        "neutral": "Neutral",
+        "happy": "Feliz",
+        "asleep": "Dormido",
+        "surprised": "Sorprendido",
+        "wink": "Guiño",
+        "grumpy": "Gruñón"
+      }
+    },
+    "head": {
+      "label": "En la cabeza",
+      "values": {
+        "none": "Nada",
+        "hat": "Sombrero",
+        "top_hat": "Chistera",
+        "crown": "Corona",
+        "headband": "Diadema",
+        "flower": "Flor"
+      }
+    },
+    "face": {
+      "label": "En los ojos",
+      "values": {
+        "none": "Nada",
+        "glasses": "Gafas",
+        "sunglasses": "Gafas de sol",
+        "monocle": "Monóculo"
+      }
+    },
+    "neck": {
+      "label": "Alrededor del cuello",
+      "values": {
+        "none": "Nada",
+        "bowtie": "Pajarita",
+        "collar": "Collar"
+      }
+    }
+  }
+}

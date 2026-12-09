@@ -1,0 +1,31 @@
+{
+  "local": {
+    "name": "此服务器"
+  },
+  "install": {
+    "system": "系统",
+    "linger": "持久会话",
+    "docker": "Docker",
+    "node": "Node.js",
+    "upload": "chagent-node",
+    "service": "服务"
+  },
+  "errors": {
+    "adminOnly": "只有实例管理员可以查看这些机器。",
+    "bundleMissing": "chagent-node 尚未构建：请先运行 pnpm --filter @chagent/spawner bundle，再将 CHAGENT_NODE_BUNDLE 指向该文件。",
+    "hostChanged": "此服务器的指纹已更改：请确认确实是它，然后再连接。",
+    "installFailed": "服务器上的安装失败（{{step}}）：{{detail}}",
+    "unreachable": "SSH 连接失败：请检查地址、端口、用户和密钥。",
+    "vmAccountNotFound": "此提供商账户在此工作区中不存在。",
+    "vmAccountOwnersOnly": "只有工作区的所有者可以管理提供商账户。",
+    "vmAccountInUse": "仍有机器在使用此账户：请先删除它们。",
+    "vmProviderUnsupported": "chagent 目前还不能在此提供商处创建机器。",
+    "vmProviderRefused": "提供商拒绝了此 API 密钥：请检查保险库条目及其权限（读取和写入）。",
+    "vmProviderFailed": "提供商返回错误（{{status}}）：{{detail}}",
+    "vmProviderUnreachable": "提供商无响应：请稍后重试。",
+    "vmBootFailed": "项目的虚拟机未能启动：{{detail}}。它已停止；请尝试重新启动项目。",
+    "vmSizeTooBig": "此提供商没有能容纳此项目的虚拟机规格：请选择更少的处理器或更少的内存。",
+    "machineInUse": "仍有项目在使用此机器（{{projects}}）：请先删除它们。",
+    "localMachine": "无法删除此服务器：chagent 正在其上运行。"
+  }
+}

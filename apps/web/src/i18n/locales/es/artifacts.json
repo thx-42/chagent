@@ -1,0 +1,211 @@
+{
+  "kind": {
+    "app": "App",
+    "design": "Diseño"
+  },
+  "card": {
+    "open": "Abrir",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · modificado"
+  },
+  "panel": {
+    "closeLabel": "Cerrar",
+    "label": "Artefacto «{{title}}»",
+    "preview": "Vista previa",
+    "code": "Código",
+    "share": "Compartir",
+    "fullscreen": "Abrir solo en una pestaña",
+    "more": "Más",
+    "close": "Cerrar",
+    "version": "v{{version}}",
+    "versionOf": "Versión {{version}} · {{date}}",
+    "latest": "más reciente",
+    "olderNote": "Versión {{version}}, solo lectura.",
+    "restore": "Volver a esta versión",
+    "rename": "Cambiar nombre",
+    "renamePrompt": "Nuevo título",
+    "download": "Descargar los archivos",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar «{{title}}» y todas sus versiones? El enlace público dejará de funcionar.",
+    "conversation": "Conversación",
+    "loading": "Cargando el artefacto…",
+    "notFound": "No se encuentra este artefacto.",
+    "back": "Volver"
+  },
+  "share": {
+    "title": "¿Quién puede abrirlo?",
+    "private": "Solo yo",
+    "workspace": "Los miembros del espacio de trabajo",
+    "public": "Cualquiera con el enlace",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  },
+  "visibility": {
+    "private": "Solo yo",
+    "workspace": "Miembros",
+    "public": "Público"
+  },
+  "list": {
+    "title": "Artefactos",
+    "all": "Todos",
+    "apps": "Apps",
+    "designs": "Diseños",
+    "empty": "Aún no hay artefactos. Pídele a un agente una app o un diseño: aparecerá aquí.",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "mensaje privado"
+  },
+  "public": {
+    "signIn": "Este artefacto es para los miembros de su espacio de trabajo.",
+    "signInAction": "Iniciar sesión",
+    "notFound": "No se encuentra este artefacto o no está compartido contigo."
+  },
+  "bridge": {
+    "signIn": "Inicia sesión en chagent para guardar estos datos.",
+    "failed": "No se pudo guardar."
+  },
+  "design": {
+    "select": "Seleccionar",
+    "comment": "Comentar",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar",
+    "back": "Volver al lienzo",
+    "broken": "No se puede leer el lienzo de este diseño: pídele al agente que arregle «canvas.json».",
+    "on": "En «{{board}}»",
+    "sentTo": "Enviado al agente en la conversación en la que nació.",
+    "cancel": "Cancelar",
+    "send": "Enviar",
+    "prototype": "Prototipo ▶",
+    "boards": "Tableros",
+    "comments": "Comentarios",
+    "noComments": "Aún no hay comentarios. Haz clic en un elemento, en «Comentar en el tablero» o elige «Comentar» para un punto.",
+    "settled": "resuelto por una versión posterior",
+    "open": "abierto · creado en la v{{version}}",
+    "note": "Nota",
+    "hand": "Mano",
+    "text": "Texto",
+    "rectangle": "Rectángulo",
+    "frame": "Marco",
+    "pencil": "Lápiz",
+    "ask": "Preguntar al agente",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "grid": "Cuadrícula",
+    "single": "Un solo tablero",
+    "pages": "Páginas",
+    "nothingSelected": "Nada seleccionado.",
+    "empty": "Aún no hay nada.",
+    "tab": {
+      "properties": "Propiedades",
+      "settings": "Ajustes",
+      "code": "Código"
+    },
+    "section": {
+      "text": "Texto",
+      "size": "Tamaño",
+      "layout": "Disposición",
+      "appearance": "Apariencia"
+    },
+    "layers": {
+      "title": "Capas",
+      "board": "Tablero",
+      "empty": "Este tablero no tiene elementos.",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "more": "Más acciones",
+      "rename": "Cambiar nombre",
+      "duplicate": "Duplicar",
+      "remove": "Eliminar",
+      "name": "Nombre de la capa"
+    },
+    "tweaks": {
+      "empty": "Este diseño no expone ajustes.",
+      "color": "Colores",
+      "length": "Longitudes",
+      "font": "Fuentes",
+      "number": "Números"
+    },
+    "codePanel": {
+      "whole": "Todo el tablero",
+      "element": "Elemento seleccionado",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "none": "No hay código que mostrar.",
+      "export": "Exportar",
+      "exportBoard": "Este tablero como HTML",
+      "exportAll": "Todo el diseño como HTML (.zip)",
+      "exportPng": "Este tablero como PNG ({{scale}}×)",
+      "exportAllPng": "Todo el diseño como HTML y PNG (.zip)"
+    },
+    "failed": "El cambio falló: {{detail}}",
+    "agent": "el agente",
+    "askField": "Preguntar a {{agent}}…",
+    "askSent": "Enviado al agente",
+    "mixed": "Mixto",
+    "picked_one": "{{count}} elemento",
+    "picked_other": "{{count}} elementos",
+    "askIdeas": {
+      "airy": "Con más aire",
+      "variants": "Variantes",
+      "dark": "Versión oscura"
+    },
+    "png": {
+      "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
+    },
+    "drawing": "Dibujo"
+  },
+  "begin": {
+    "label": "Modo de creación de artefactos",
+    "working": "Escribiendo la página…",
+    "done": "Listo: la tarjeta de abajo abre el resultado."
+  },
+  "problems": {
+    "title_one": "La página encontró {{count}} error.",
+    "title_other": "La página encontró {{count}} errores.",
+    "show": "Ver los detalles",
+    "fix": "Pide al agente que lo corrija",
+    "sent": "Enviado al agente en la conversación.",
+    "error": "Error: {{detail}}",
+    "load": "No cargado: {{detail}}",
+    "policy": "Bloqueado por la seguridad de la página: {{detail}}"
+  },
+  "window": {
+    "close": "Cerrar el artefacto",
+    "full": "Abrir a página completa",
+    "leaveFull": "Reducir"
+  },
+  "editor": {
+    "commentBoard": "Comentar el tablero",
+    "onBoard": "En todo el tablero «{{board}}»",
+    "properties": "Propiedades del elemento",
+    "unpick": "Deseleccionar",
+    "group": "Estilo «{{group}}» · {{count}} elementos, discontinuo",
+    "rewrite": "Haz doble clic en el texto para reescribirlo.",
+    "commentFor": "Comentario para el agente",
+    "scope": "Alcance del comentario",
+    "all": "Los {{count}} elementos de este estilo",
+    "one": "Solo este",
+    "saving": "Guardando…",
+    "note": "Nota",
+    "notePlaceholder": "Escribe una nota…",
+    "removeNote": "Quitar la nota",
+    "property": {
+      "font-size": "Tamaño del texto",
+      "font-weight": "Grosor",
+      "color": "Color del texto",
+      "text-align": "Alineación",
+      "background-color": "Fondo",
+      "border-radius": "Radio",
+      "padding": "Espaciado interior",
+      "margin": "Margen",
+      "width": "Ancho",
+      "height": "Alto",
+      "gap": "Espacio",
+      "opacity": "Opacidad"
+    },
+    "wholeBoard": "todo el tablero",
+    "point": "un punto",
+    "onStyle": "estilo «{{group}}»",
+    "onElement": "un elemento"
+  }
+}

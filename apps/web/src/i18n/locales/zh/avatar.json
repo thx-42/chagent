@@ -1,0 +1,94 @@
+{
+  "random": "随机",
+  "groups": {
+    "coat": "外套",
+    "face": "脸部",
+    "accessories": "配饰"
+  },
+  "coatColor": "颜色",
+  "accessoryColor": "配饰颜色",
+  "colors": {
+    "red": "红色",
+    "ginger": "姜黄色",
+    "amber": "琥珀色",
+    "yellow": "黄色",
+    "green": "绿色",
+    "mint": "薄荷色",
+    "turquoise": "青绿色",
+    "blue": "蓝色",
+    "indigo": "靛蓝色",
+    "violet": "紫罗兰色",
+    "pink": "粉色"
+  },
+  "traits": {
+    "tone": {
+      "label": "毛色深浅",
+      "values": {
+        "bright": "鲜艳",
+        "pastel": "柔和",
+        "grey": "灰色",
+        "black": "黑色",
+        "cream": "奶油色"
+      }
+    },
+    "pattern": {
+      "label": "花纹",
+      "values": {
+        "solid": "纯色",
+        "stripes": "条纹",
+        "spots": "斑点",
+        "patch": "面罩"
+      }
+    },
+    "eyes": {
+      "label": "眼睛颜色",
+      "values": {
+        "dark": "深色",
+        "amber": "琥珀色",
+        "green": "绿色",
+        "blue": "蓝色",
+        "copper": "铜色",
+        "violet": "紫罗兰色"
+      }
+    },
+    "mood": {
+      "label": "表情",
+      "values": {
+        "neutral": "平静",
+        "happy": "开心",
+        "asleep": "睡着",
+        "surprised": "惊讶",
+        "wink": "眨眼",
+        "grumpy": "不高兴"
+      }
+    },
+    "head": {
+      "label": "头上",
+      "values": {
+        "none": "无",
+        "hat": "帽子",
+        "top_hat": "礼帽",
+        "crown": "王冠",
+        "headband": "发带",
+        "flower": "花朵"
+      }
+    },
+    "face": {
+      "label": "眼睛上",
+      "values": {
+        "none": "无",
+        "glasses": "眼镜",
+        "sunglasses": "太阳镜",
+        "monocle": "单片眼镜"
+      }
+    },
+    "neck": {
+      "label": "脖子上",
+      "values": {
+        "none": "无",
+        "bowtie": "领结",
+        "collar": "项圈"
+      }
+    }
+  }
+}

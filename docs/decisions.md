@@ -2801,3 +2801,21 @@ commande.
   - Effet visible : l'app n'est pas notarisée par Apple (pas de compte développeur), donc au
     premier lancement d'un DMG téléchargé, macOS demande de confirmer dans Réglages Système ›
     Confidentialité et sécurité › « Ouvrir quand même ». La commande évitait cette étape.
+
+## D-203 — Quatre langues de plus et un sélecteur à portée de main (espagnol, allemand, japonais, chinois)
+
+Demande de Teo : ajouter dans chagent les langues du README et rendre le changement de langue
+plus simple.
+
+- **Langues** : `es`, `de`, `ja`, `zh` (chinois simplifié) s'ajoutent à `fr` et `en`, pour le front,
+  le serveur (erreurs, texte écrit dans le chat, consignes aux modèles) et l'app Mac. Les
+  catalogues sont traduits de l'anglais, par morceaux, par un modèle, avec contrôle automatique
+  des clés et des `{{variables}}` (le test `catalogs.test.ts` les vérifie comme pour l'anglais).
+  Ce sont des premiers jets : à relire par des locuteurs avant de s'y fier.
+- **Ajouter une langue ne demande plus d'imports** : le front lit ses catalogues avec
+  `import.meta.glob`, le serveur lit le dossier `locales/<langue>/`. Seul le bureau garde ses
+  imports explicites.
+- **Sélecteur** : `LanguageSwitch` (drapeau et nom de la langue dans sa propre langue, liste native)
+  remplace les boutons côte à côte, qui ne tiennent plus à six langues. Il est en haut à droite des
+  écrans de connexion et de premier lancement, donc réglable avant même d'avoir un compte, et dans
+  Paramètres › Apparence.

@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "invalidSkillName": "技能名称 \"{{name}}\" 无效。请使用 2 到 64 个字符：先一个小写字母，后接小写字母、数字或连字符。",
+    "missingHeader": "缺少 YAML 头：SKILL.md 必须以 \"---\" 行开头。请添加头信息或重新生成文件。",
+    "unclosedHeader": "YAML 头未闭合：请在字段后添加一行 \"---\"。Markdown 正文从该行之后开始。",
+    "invalidYaml": "YAML 头无效：{{detail}}。请修正两行 \"---\" 之间的语法。",
+    "invalidHeader": "技能头无效：字段 \"{{field}}\" 有误。需要 \"name\"（小写字母、数字、连字符）和 \"description\"（1 到 1024 个字符）。",
+    "invalidFile": "技能文件无效：字段 \"{{field}}\" 有误。请检查头信息和正文大小（最多 50000 个字符）。",
+    "invalidSkill": "技能无效：字段 \"{{field}}\" 有误。请检查名称、描述和正文大小。",
+    "invalidWorkspaceId": "workspace id \"{{workspaceId}}\" 不是有效的 UUID。请使用 chagent 提供的 id。",
+    "notFound": "未找到技能 \"{{name}}\"。请检查名称或创建该技能。",
+    "readFailed": "无法读取技能文件 \"{{filePath}}\"。请确认文件存在且 chagent 可以读取。",
+    "invalidStoredFile": "技能文件 \"{{filePath}}\" 无效：{{detail}}",
+    "nameMismatch": "技能文件 \"{{filePath}}\" 无效：name 字段 \"{{skillName}}\" 与文件夹 \"{{name}}\" 不一致。请使两者一致。",
+    "listFailed": "无法列出文件夹 \"{{directory}}\" 中的技能。请检查读取权限。",
+    "writeFailed": "无法写入技能文件 \"{{filePath}}\"。请检查文件夹写入权限和可用磁盘空间。",
+    "deleteFailed": "无法删除技能 \"{{name}}\"。请检查文件夹写入权限。",
+    "revisionNotFound": "未找到技能 \"{{name}}\" 的版本 \"{{revisionId}}\"。请重新加载历史记录并选择其他版本。"
+  },
+  "model": {
+    "nameDescription": "技能名称（如列表中所示）",
+    "writeDescription": "用一句话说明该技能的作用",
+    "writeBody": "Markdown 正文：agent 将遵循的指令。",
+    "catalogIntro": "工作区技能：当任务匹配其中某个技能时，先用 `use_skill` 加载并遵循它。",
+    "catalogItem": "- {{name}}：{{description}}",
+    "unavailable": "此处不支持技能。",
+    "empty": "该工作区没有技能。",
+    "malformedCall": "调用格式错误：请提供技能的 `name`。",
+    "malformedWrite": "调用格式错误：请提供技能的 `name`、`description` 和 `body`。",
+    "written": "技能 \"{{name}}\" 已保存。",
+    "body": "技能 \"{{name}}\"：\n\n{{body}}"
+  }
+}

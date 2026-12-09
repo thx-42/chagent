@@ -1,0 +1,585 @@
+{
+  "accessFields": {
+    "private": "私密房间：选择谁可以访问",
+    "kind": {
+      "agent": "智能体",
+      "human": "人类"
+    },
+    "who": "房间里有谁"
+  },
+  "badge": {
+    "agent": "智能体",
+    "human": "人类",
+    "personal": "个人"
+  },
+  "createMenu": {
+    "label": "创建",
+    "room": "新建房间",
+    "agent": "新建智能体",
+    "category": "新建房间分类"
+  },
+  "form": {
+    "cancel": "取消",
+    "pending": "进行中…"
+  },
+  "newRoom": {
+    "title": "新建房间",
+    "submit": "创建房间",
+    "name": "房间名称",
+    "agent": "在此应答的智能体",
+    "category": "分类",
+    "noCategory": "无分类"
+  },
+  "newCategory": {
+    "title": "新建房间分类",
+    "submit": "创建分类",
+    "name": "分类名称"
+  },
+  "rename": {
+    "title": {
+      "room": "重命名房间",
+      "category": "重命名分类",
+      "thread": "重命名话题"
+    },
+    "submit": "重命名",
+    "name": "新名称"
+  },
+  "editRoom": {
+    "title": "编辑房间",
+    "submit": "保存",
+    "name": "房间名称",
+    "description": "描述",
+    "descriptionPlaceholder": "描述（可选）",
+    "agent": "在此应答的智能体"
+  },
+  "delete": {
+    "title": {
+      "room": "删除房间“{{name}}”？",
+      "category": "删除分类“{{name}}”？",
+      "thread": "删除话题“{{name}}”？"
+    },
+    "submit": "删除",
+    "warning": {
+      "thread": "其所有消息将被永久删除。",
+      "room": "其话题及所有消息将被永久删除。正在进行的回复会停止。",
+      "category": "其房间会保留，并归为未分类。"
+    }
+  },
+  "memberRow": {
+    "dm": "私信",
+    "screen": "查看其屏幕",
+    "profile": "查看资料",
+    "settings": "智能体设置"
+  },
+  "membersList": {
+    "title": "成员",
+    "humans": "人类",
+    "agents": "智能体",
+    "ungrouped": "无分组",
+    "chief": "组长",
+    "empty": "暂无成员。"
+  },
+  "profileCard": {
+    "label": "{{name}} 的资料",
+    "reportsTo": "汇报给 {{name}}",
+    "manages": "管理 {{names}}",
+    "via": "经由",
+    "opening": "正在打开…",
+    "sendMessage": "发送消息",
+    "screen": "查看其屏幕",
+    "edit": "编辑",
+    "close": "关闭",
+    "about": "关于",
+    "noDescription": "暂无描述。",
+    "model": "模型",
+    "file": "文件",
+    "memberSince": "加入时间",
+    "personal": {
+      "home": "个人智能体：它会跟随你进入所有工作区。其电脑和工具仅保留在此工作区。",
+      "away": "来访中：它在此既没有电脑也没有工具，你与它的私密对话会在它自己的工作区打开。",
+      "theirs": "他人的个人智能体：你在房间中与它交谈。"
+    }
+  },
+  "navLabel": "房间与话题",
+  "spaces": {
+    "projects": "项目",
+    "tasks": "任务",
+    "label": "空间",
+    "workflows": "工作流",
+    "agentTalks": "智能体之间",
+    "org": "团队",
+    "agenda": "日程",
+    "library": "资料库",
+    "safe": "保险库",
+    "artifacts": "制品",
+    "workspace": "工作区",
+    "mine": "我的空间",
+    "pins": "显示或隐藏空间",
+    "pinsHint": "已固定在侧边栏：",
+    "pinned": "已固定",
+    "hidden": "已隐藏"
+  },
+  "board": {
+    "title": "任务",
+    "cardCount_one": "{{count}} 张卡片",
+    "cardCount_many": "{{count}} 张卡片",
+    "cardCount_other": "{{count}} 张卡片",
+    "showArchived": "已归档",
+    "showBoard": "看板",
+    "archivedEmpty": "暂无已归档的卡片。",
+    "restore": "恢复",
+    "addColumn": "+ 列",
+    "newColumn": "列名称",
+    "addCard": "+ 添加卡片",
+    "addCardPlaceholder": "卡片标题",
+    "column": {
+      "actions": "列“{{name}}”的操作",
+      "drag": "移动列“{{name}}”",
+      "rename": "重命名并描述",
+      "delete": "删除该列"
+    },
+    "card": {
+      "open": "打开卡片“{{title}}”",
+      "checklist": "清单：{{done}}/{{total}}",
+      "commentCount_one": "{{count}} 条评论",
+      "commentCount_many": "{{count}} 条评论",
+      "commentCount_other": "{{count}} 条评论",
+      "panel": "卡片详情",
+      "close": "关闭详情",
+      "loading": "正在打开卡片…",
+      "title": "标题",
+      "column": "列",
+      "assignees": {
+        "title": "负责人",
+        "empty": "还没有人。",
+        "remove": "移除 {{name}}",
+        "assign": "+ 指派",
+        "teams": "团队",
+        "teamHint": "由主管分配工作",
+        "members": "成员",
+        "team": "团队"
+      },
+      "description": {
+        "title": "描述",
+        "empty": "还没有描述。写下要做什么，需要的话可以加上清单：",
+        "example": "- [ ] 待完成的步骤\n- [x] 已完成的步骤",
+        "progress": "{{done}}/{{total}}",
+        "edit": "编辑",
+        "label": "Markdown 描述",
+        "save": "保存",
+        "cancel": "取消"
+      },
+      "activity": {
+        "title": "动态与评论",
+        "empty": "还没有内容。",
+        "someone": "某人",
+        "created": "{{name}} 创建了卡片",
+        "moved": "{{name}} 将卡片从“{{from}}”移到“{{to}}”",
+        "assigned": "{{name}} 指派了“{{target}}”",
+        "unassigned": "{{name}} 移除了“{{target}}”",
+        "archived": "{{name}} 归档了卡片",
+        "restored": "{{name}} 恢复了卡片"
+      },
+      "comment": {
+        "label": "评论",
+        "placeholder": "写评论（Markdown）",
+        "send": "发送",
+        "hint": "⌘/Ctrl + Enter 发送"
+      },
+      "archive": "归档",
+      "delete": "删除",
+      "confirmDelete": "确认删除"
+    },
+    "editColumn": {
+      "title": "重命名并添加描述",
+      "name": "名称",
+      "description": "描述",
+      "descriptionPlaceholder": "什么情况下把卡片放到这里",
+      "descriptionHelp": "智能体会阅读此描述，以判断何时把卡片放到这里。",
+      "submit": "保存"
+    },
+    "deleteColumn": {
+      "title": "删除列“{{name}}”？",
+      "warning": "该列的卡片不会被删除：请选择接收它们的列。",
+      "emptyWarning": "此列为空。删除后无法撤销。",
+      "moveTo": "将卡片移到",
+      "submit": "删除"
+    },
+    "boards": {
+      "switch": "当前看板：{{name}}。切换看板",
+      "new": "+ 新建看板",
+      "newTitle": "新建看板",
+      "create": "创建看板",
+      "name": "看板名称",
+      "renameItem": "重命名“{{name}}”",
+      "renameTitle": "重命名看板",
+      "rename": "重命名",
+      "deleteItem": "删除“{{name}}”",
+      "lastBoard": "最后一个看板无法删除",
+      "deleteTitle": "删除“{{name}}”？",
+      "deleteHelp_one": "其列及其卡片将被删除。此操作无法撤销。",
+      "deleteHelp_many": "其列及其 {{count}} 张卡片将被删除。此操作无法撤销。",
+      "deleteHelp_other": "其列及其 {{count}} 张卡片将被删除。此操作无法撤销。",
+      "delete": "删除"
+    }
+  },
+  "unnamed": "未命名",
+  "entries": {
+    "mute": "静音",
+    "unmute": "取消静音",
+    "up": "上移",
+    "down": "下移",
+    "rename": "重命名",
+    "remove": "删除",
+    "temporaryThread": "临时线程",
+    "edit": "编辑",
+    "moveTo": "移动到",
+    "newRoomHere": "在此新建房间"
+  },
+  "working": "正在输入或思考…",
+  "muted": "已静音",
+  "roomPicker": {
+    "title": "要放入的房间"
+  },
+  "groups": {
+    "title": "房间",
+    "empty": "还没有房间。"
+  },
+  "categoryRow": {
+    "actions": "分类操作：{{name}}"
+  },
+  "roomRow": {
+    "actions": "房间操作：{{name}}"
+  },
+  "workspacePicker": {
+    "label": "工作区"
+  },
+  "heading": {
+    "dm": "私信",
+    "threadOf": "{{name}} 中的线程",
+    "threadWith": "与 {{name}} 的线程"
+  },
+  "thread": {
+    "notFound": "找不到此线程。它可能已被删除。",
+    "backToRooms": "‹ 返回房间",
+    "rooms": "房间",
+    "loading": "正在加载线程…",
+    "messages": "‹ 消息"
+  },
+  "home": {
+    "empty": "还没有线程。在左栏创建一个。",
+    "opening": "正在打开第一个线程…"
+  },
+  "talks": {
+    "title": "智能体之间",
+    "list": "智能体之间的交流",
+    "empty": "还没有智能体之间的交流。当某个智能体询问另一个智能体时，会显示在这里。",
+    "info": "此交流",
+    "exchanges": "连续交流：",
+    "count": "{{count}}/{{max}}",
+    "between": "在 {{first}} 与 {{second}} 之间。",
+    "stop": "停止交流"
+  },
+  "org": {
+    "title": "组织架构图",
+    "nobody": "无人",
+    "human": "人类",
+    "agent": "智能体",
+    "chief": "负责人",
+    "urgent": "紧急直线 @{{handle}}",
+    "proposedBy": "（由 {{name}} 提议）",
+    "accept": "接受",
+    "decline": "拒绝",
+    "directLine": "直线（紧急情况）",
+    "heartbeat": "心跳：定期检查是否有任务",
+    "every": "每隔（分钟）",
+    "from": "从",
+    "to": "至",
+    "manages": "可管理其下属",
+    "approvals": "需要你批准：",
+    "approve": {
+      "create": "创建",
+      "update": "更改",
+      "delete": "停用"
+    },
+    "save": "保存",
+    "saved": "已保存",
+    "history": "变更历史",
+    "change": {
+      "create": "已创建 {{name}}",
+      "update": "已更改 {{name}}",
+      "retire": "已停用 {{name}}"
+    },
+    "status": {
+      "pending": "等待中",
+      "applied": "已应用",
+      "declined": "已拒绝",
+      "undone": "已撤销"
+    },
+    "undo": "撤销",
+    "close": "关闭",
+    "addGroup": "+ 分组",
+    "newGroup": "新建分组",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "fit": "适应",
+    "loose": "未分组",
+    "sole": "唯一与你交流的",
+    "group": {
+      "title": "分组",
+      "name": "名称",
+      "color": "颜色",
+      "chief": "负责人",
+      "empty": "将智能体拖到这里。第一个将成为负责人。",
+      "delete": "删除分组",
+      "makeChief": "♛ 负责人"
+    },
+    "colors": {
+      "blue": "蓝色",
+      "pink": "粉色",
+      "green": "绿色",
+      "gold": "金色",
+      "violet": "紫罗兰色",
+      "red": "红色",
+      "teal": "蓝绿色",
+      "grey": "灰色"
+    }
+  },
+  "agenda": {
+    "week": "{{from}} 至 {{to}}",
+    "previous": {
+      "month": "上个月",
+      "week": "上周",
+      "day": "前一天"
+    },
+    "today": "今天",
+    "next": {
+      "month": "下个月",
+      "week": "下周",
+      "day": "后一天"
+    },
+    "views": {
+      "label": "视图",
+      "month": "月",
+      "week": "周",
+      "day": "日"
+    },
+    "more": "+{{count}} 项",
+    "kinds": {
+      "event": "日历",
+      "routine": "例行",
+      "heartbeat": "心跳",
+      "reminder": "提醒",
+      "run": "运行",
+      "planned": "事件"
+    },
+    "status": {
+      "running": "运行中",
+      "done": "已完成",
+      "silent": "静默",
+      "failed": "失败",
+      "interrupted": "已中断",
+      "waiting": "等待中"
+    },
+    "event": {
+      "add": "+ 事件",
+      "addAt": "在 {{day}} {{hour}} 添加事件",
+      "addOn": "在 {{day}} 添加事件",
+      "new": "新建事件",
+      "edit": "事件",
+      "create": "创建",
+      "save": "保存",
+      "delete": "删除",
+      "title": "标题",
+      "description": "描述",
+      "descriptionPlaceholder": "届时智能体需要做什么",
+      "start": "开始",
+      "end": "结束",
+      "repeat": "重复",
+      "agent": "智能体",
+      "pickAgent": "选择智能体",
+      "repeats": {
+        "none": "一次",
+        "daily": "每天",
+        "weekdays": "周一至周五",
+        "weekly": "每周",
+        "monthly": "每月"
+      },
+      "hint": "事件开始时，系统会把描述交给智能体，由它在你的私密对话中回复你。",
+      "notMine": "只有创建者才能更改此事件。"
+    },
+    "series": {
+      "times": "{{count}}×",
+      "span": "{{kind}} · {{count}} 次，{{from}} 至 {{to}}"
+    },
+    "seriesLabel": "当天重复项"
+  },
+  "memory": {
+    "scopes": "记忆",
+    "shared": "共享记忆",
+    "agents": "智能体",
+    "of": "{{name}} 的记忆",
+    "add": "+ 添加记忆",
+    "budget": "提示词中：{{used}} / {{budget}} 个 token",
+    "type": "类型",
+    "allTypes": "所有类型",
+    "empty": "暂无记忆。",
+    "text": "记忆",
+    "confidence": "置信度",
+    "expires": "过期时间",
+    "save": "保存",
+    "cancel": "取消",
+    "pinned": "已固定",
+    "injected": "提示词中",
+    "notInjected": "按需检索",
+    "expiresOn": "于 {{date}} 过期",
+    "expired": "已于 {{date}} 过期",
+    "source": "打开对话",
+    "manual": "手动添加",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "edit": "编辑",
+    "forget": "忘记",
+    "types": {
+      "permanent": "永久",
+      "mentioned": "提及",
+      "inferred": "推断",
+      "temporary": "临时"
+    },
+    "confidences": {
+      "sure": "置信度：确定",
+      "likely": "置信度：可能",
+      "guess": "置信度：猜测"
+    }
+  },
+  "notes": {
+    "searchLabel": "全文搜索",
+    "searchPlaceholder": "搜索所有笔记…",
+    "searchEmpty": "没有匹配的笔记。",
+    "treeLabel": "笔记树",
+    "new": "新建笔记",
+    "create": "创建",
+    "cancel": "取消",
+    "invalidPath": "路径无效：文件夹用“/”分隔，不能包含保留字符。",
+    "missingNote": "笔记“{{target}}”尚不存在。",
+    "createIt": "创建它",
+    "treeEmpty": "暂无笔记。",
+    "emptyTitle": "还没有笔记",
+    "emptyBody": "Agent 会在这里记录所学内容，你也可以创建一条笔记开始。",
+    "pick": "在树中选择一条笔记。",
+    "modifiedBy": "由 @{{name}} 于 {{date}} 修改",
+    "modified": "于 {{date}} 修改",
+    "edit": "编辑",
+    "save": "保存",
+    "rename": "重命名",
+    "renamePath": "新路径",
+    "delete": "删除",
+    "deleteWarning": "笔记将移入回收站。",
+    "bodyLabel": "笔记正文",
+    "backlinks": "反向链接",
+    "noBacklinks": "暂无反向链接。",
+    "graph": "链接图",
+    "graphLabel": "{{title}} 及其相邻节点",
+    "openNote": "打开 {{title}}",
+    "createNote": "创建 {{title}}",
+    "newName": "名称",
+    "newNamePlaceholder": "泰国",
+    "newFolder": "文件夹（可选）",
+    "newFolderPlaceholder": "旅行/亚洲",
+    "pathPreview": "路径：{{path}}",
+    "editor": {
+      "modes": {
+        "write": "代码",
+        "split": "并排",
+        "preview": "预览"
+      },
+      "tools": {
+        "h1": "标题 1",
+        "h2": "标题 2",
+        "h3": "标题 3",
+        "bold": "加粗",
+        "italic": "斜体",
+        "strike": "删除线",
+        "bullets": "项目符号列表",
+        "numbers": "编号列表",
+        "tasks": "任务列表",
+        "quote": "引用",
+        "code": "代码",
+        "link": "链接"
+      }
+    }
+  },
+  "library": {
+    "title": "库",
+    "tabsLabel": "库内容",
+    "tabs": {
+      "notes": "笔记",
+      "memory": "记忆",
+      "skills": "技能"
+    },
+    "skills": {
+      "listLabel": "技能列表",
+      "searchLabel": "搜索技能",
+      "searchPlaceholder": "按名称或描述搜索…",
+      "new": "+ 新建技能",
+      "empty": "暂无技能。Agent 可以自行编写；点击“新建技能”开始。",
+      "searchEmpty": "没有匹配的技能。",
+      "pick": "在列表中选择一个技能。",
+      "by": "作者 {{name}}",
+      "unknownAuthor": "未知作者",
+      "modified": "修改于 {{date}}",
+      "uses_one": "{{count}} 次使用",
+      "uses_many": "{{count}} 次使用",
+      "uses_other": "{{count}} 次使用",
+      "createdBy": "由 {{name}} 于 {{date}} 创建",
+      "createdUnknown": "创建信息未知。",
+      "updatedBy": "由 {{name}} 于 {{date}} 修改",
+      "updatedUnknown": "无修改记录。",
+      "usedNever": "从未使用。",
+      "usedTimes_one": "已使用 {{count}} 次（上次使用于 {{date}}）。",
+      "usedTimes_many": "已使用 {{count}} 次（上次使用于 {{date}}）。",
+      "usedTimes_other": "已使用 {{count}} 次（上次使用于 {{date}}）。",
+      "usedBy": "使用方",
+      "usedByEmpty": "尚无 Agent 使用。",
+      "usesCount_one": "{{count}} 次使用",
+      "usesCount_many": "{{count}} 次使用",
+      "usesCount_other": "{{count}} 次使用",
+      "history": "历史记录",
+      "historyEmpty": "暂无修订。",
+      "historyLine": "由 {{name}} 于 {{date}}",
+      "actions": {
+        "create": "创建",
+        "update": "修改",
+        "delete": "删除",
+        "restore": "恢复"
+      },
+      "restore": "恢复此版本",
+      "restoreConfirm": "恢复“{{name}}”的这个版本？",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteConfirm": "删除技能“{{name}}”？",
+      "editor": {
+        "nameHint": "仅限小写字母、数字和连字符，且以字母开头。",
+        "name": "名称",
+        "namePlaceholder": "meeting-notes",
+        "description": "描述",
+        "descriptionPlaceholder": "技能教给智能体的内容",
+        "body": "正文",
+        "bodyPlaceholder": "技能的 Markdown 内容",
+        "new": "新建技能",
+        "edit": "编辑“{{name}}”",
+        "save": "保存",
+        "saving": "保存中…",
+        "cancel": "取消",
+        "delete": "删除",
+        "invalid": "保存前请检查名称和描述。",
+        "deleteConfirm": "删除技能“{{name}}”？"
+      }
+    }
+  },
+  "mode": {
+    "label": "模式",
+    "chat": "对话",
+    "code": "代码"
+  }
+}

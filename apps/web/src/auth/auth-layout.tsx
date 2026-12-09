@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { Card } from "../ui/card.tsx";
 
 /** Two discreet dithered fades behind a centred screen: one corner, one radial. */
@@ -35,6 +36,7 @@ export function AuthLayout({
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg p-4 text-ink">
       <AuthBackdrop />
+      <LanguageSwitch className="absolute right-4 top-4 z-10" />
       <div className="relative flex w-full max-w-[420px] flex-col gap-5">
         <AuthBrand />
         <Card className="flex flex-col gap-5 p-6 shadow-[var(--shadow-pop)]">

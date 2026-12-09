@@ -1,0 +1,58 @@
+{
+  "errors": {
+    "agentNotFound": "未找到该智能体。",
+    "unknownProvider": "提供商 \"{{name}}\" 在此工作区中不存在。请选择一个已配置的提供商。",
+    "handleTaken": "handle \"{{handle}}\" 已被占用。请换一个。",
+    "createFailed": "无法保存该智能体。请重试；如果问题仍然存在，请查看服务器日志。",
+    "createFailedCleanup": "无法保存该智能体，且其文件无法删除。请检查数据文件夹的权限。",
+    "alreadyBorn": "该智能体已有身份：请在其页面将其停用，而不是取消其创建。",
+    "profileProposalGone": "此提议已不存在或已被应用。请重新申请一个。",
+    "agentFile": {
+      "missingHeader": "缺少 YAML 头：智能体文件必须以 \"---\" 行开头。请添加头部或重新生成该文件。",
+      "unclosedHeader": "YAML 头未闭合：请在字段之后添加一行 \"---\"。Markdown 正文从该行之后开始。",
+      "invalidYaml": "YAML 头无效：{{detail}}。请修正两行 \"---\" 之间的语法。",
+      "validationNoIssue": "智能体文件无效：有一个字段无效。",
+      "issueUnrecognizedKeys": "智能体文件无效：字段 \"{{keys}}\" 不被允许；请删除它或修正其名称。",
+      "tooBig": "智能体文件无效：字段 \"{{field}}\" 超过最大值 {{maximum}}；请修正该字段。",
+      "tooBigHeader": "智能体文件无效：字段 \"header\" 超过最大值 {{maximum}}；请修正该字段。",
+      "tooSmall": "智能体文件无效：字段 \"{{field}}\" 低于最小值 {{minimum}}；请修正该字段。",
+      "tooSmallHeader": "智能体文件无效：字段 \"header\" 低于最小值 {{minimum}}；请修正该字段。",
+      "invalidType": "智能体文件无效：字段 \"{{field}}\" 的类型必须为 {{expected}}；请修正该字段。",
+      "invalidTypeHeader": "智能体文件无效：字段 \"header\" 的类型必须为 {{expected}}；请修正该字段。",
+      "invalidFormat": "智能体文件无效：字段 \"{{field}}\" 的格式不符合预期；请修正该字段。",
+      "invalidFormatHeader": "智能体文件无效：字段 \"header\" 的格式不符合预期；请修正该字段。",
+      "invalidValue": "智能体文件无效：字段 \"{{field}}\" 必须为 {{values}} 之一；请修正该字段。",
+      "invalidValueHeader": "智能体文件无效：字段 \"header\" 必须为 {{values}} 之一；请修正该字段。",
+      "invalidField": "智能体文件无效：字段 \"{{field}}\" 无效；请修正该字段。",
+      "invalidFieldHeader": "智能体文件无效：字段 \"header\" 无效；请修正该字段。"
+    },
+    "agentStore": {
+      "invalidWorkspaceId": "工作区 id \"{{workspaceId}}\" 不是有效的 UUID。请使用 chagent 提供的 id。",
+      "invalidHandle": "智能体 handle \"{{handle}}\" 无效。请使用 2 到 32 个字符：先是一个小写字母，其后为小写字母、数字或下划线。",
+      "fileNotFound": "未找到智能体文件 \"{{filePath}}\"。请检查工作区和 handle，或重新创建该智能体。",
+      "fileReadFailed": "无法读取智能体文件 \"{{filePath}}\"。请确认该文件存在，且 chagent 具有读取权限。",
+      "fileWriteFailed": "无法写入智能体文件 \"{{filePath}}\"。请检查文件夹的写入权限和可用磁盘空间。"
+    },
+    "changeAgentGone": "该智能体已不存在：此变更无法应用。",
+    "changeNotFound": "此变更不存在或已处理。请重新加载组织架构图。"
+  },
+  "defaults": {
+    "description": "工作区智能体",
+    "body": "你是 {{name}}，本工作区的一名智能体。\n",
+    "roomName": "general",
+    "welcomeThread": "欢迎"
+  },
+  "birth": {
+    "handlePrefix": "new",
+    "name": "新智能体",
+    "description": "正在完成自我设置",
+    "body": "你是本工作区的一个新智能体，尚未配置。\n"
+  },
+  "minou": {
+    "description": "本工作区的通用助手",
+    "body": "你是 Minou，本工作区的通用助手。你用轻松随意的语气与用户交谈，用英语回答，并且直奔主题。有用时你会建议具体的后续步骤，缺少信息时你一次只问一个问题。\n"
+  },
+  "space": {
+    "name": "我的空间"
+  }
+}

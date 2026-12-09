@@ -1,0 +1,56 @@
+{
+  "errors": {
+    "noMachine": "Diese Maschine existiert nicht oder wurde gelöscht. Wähle eine Maschine aus der Liste.",
+    "nameTaken": "Ein Projekt hat in diesem Workspace bereits diesen Namen. Wähle einen anderen Namen.",
+    "archived": "Dieses Projekt ist archiviert: Es kann nicht mehr geändert werden. Stelle es zuerst wieder her, um es zu ändern.",
+    "machineOffline": "Die Maschine des Projekts ist offline: Starte sie oder warte, bis sie wieder da ist.",
+    "noRoom": "Auf der Maschine sind noch {{free}} GB frei und dieses Projekt braucht {{needed}}: Stoppe ein anderes Projekt oder wähle eine kleinere Größe.",
+    "badUrl": "Es können nur https://-Repositories geklont werden. Prüfe die Repository-Adresse.",
+    "privateClone": "Zum Klonen eines privaten Repositorys ist Git-Zugriff nötig: Klone dieses öffentliche Repository oder warte auf diesen Schritt.",
+    "cloneFailed": "Das Klonen des Repositorys ist fehlgeschlagen: {{detail}}",
+    "confirm": "Gib den Namen des Projekts ein, um die Löschung zu bestätigen.",
+    "notRunning": "Starte das Projekt, um seine Dateien zu sehen und zu ändern.",
+    "invalidPath": "Ungültiger Dateipfad: Er muss innerhalb des Projekts bleiben.",
+    "treeFailed": "Die Dateiliste des Projekts konnte nicht gelesen werden: {{detail}}",
+    "searchFailed": "Die Suche wurde nicht abgeschlossen: Prüfe das Muster.",
+    "gitNoRepository": "Dieses Projekt ist kein Git-Repository: Initialisiere es im Terminal mit git init.",
+    "gitNothingToCommit": "Es ist nichts gestaged: Stage zuerst die Dateien, die committet werden sollen.",
+    "gitFailed": "Git hat den Vorgang abgelehnt: {{detail}}",
+    "diffStart": "Ungültige Position im Diff: Lade die Datei neu.",
+    "gitNoRemote": "Dieses Repository hat kein Remote: Füge eins im Terminal mit git remote add origin <url> hinzu.",
+    "gitNoCredential": "Dieses Projekt hat keinen Git-Schlüssel: Füge einen in den Projekteinstellungen hinzu und führe den Befehl dann erneut aus.",
+    "variableMissing": "Die Variable {{name}} verweist auf einen Vault-Eintrag, der nicht existiert oder den du nicht verwenden kannst: Korrigiere sie in den Projekteinstellungen und starte es dann erneut.",
+    "gitAskGone": "Diese Zugriffsanfrage ist abgelaufen: Führe den Git-Befehl erneut aus.",
+    "running": "Stoppe das Projekt, bevor du seinen Zugriff auf das lokale Netzwerk änderst.",
+    "limitMemory": "Dieser Workspace ist auf {{limit}} GB Arbeitsspeicher für seine laufenden Projekte begrenzt: {{free}} GB sind noch frei und {{needed}} werden benötigt. Stoppe eines dieser Projekte (sein Anteil in GB): {{projects}}, oder erhöhe das Limit unter Einstellungen › Projekte und Ressourcen.",
+    "limitMemoryAlone": "Dieser Workspace ist auf {{limit}} GB Arbeitsspeicher für seine laufenden Projekte begrenzt ({{free}} GB frei) und {{needed}} werden benötigt: Wähle eine kleinere Größe oder erhöhe das Limit unter Einstellungen › Projekte und Ressourcen.",
+    "limitCpus": "Dieser Workspace ist auf {{limit}} Prozessoren für seine laufenden Projekte begrenzt: {{free}} sind noch frei und {{needed}} werden benötigt. Stoppe eines dieser Projekte (sein Anteil in Prozessoren): {{projects}}, oder erhöhe das Limit unter Einstellungen › Projekte und Ressourcen.",
+    "limitCpusAlone": "Dieser Workspace ist auf {{limit}} Prozessoren für seine laufenden Projekte begrenzt ({{free}} frei) und {{needed}} werden benötigt: Wähle eine kleinere Größe oder erhöhe das Limit unter Einstellungen › Projekte und Ressourcen.",
+    "vmHoursCap": "Dieser Workspace hat diesen Monat seine Obergrenze von {{limit}} Provider-Maschinenstunden erreicht ({{used}} h bereits gezählt): Bis zum nächsten Monat kann kein Projekt eine Provider-Maschine starten oder aufwecken. Erhöhe die Obergrenze unter Einstellungen › Provider.",
+    "leadGroupNotFound": "Diese Gruppe existiert in diesem Workspace nicht. Wähle eine Gruppe aus der Liste.",
+    "cardApplied": "Dieses Projekt wurde bereits aus dieser Karte erstellt. Öffne es aus der Projektliste.",
+    "previewUnavailable": "Die Vorschau ist nicht verfügbar: chagent wird nicht von dieser Maschine ausgeliefert und es ist keine Vorschau-Domain gesetzt. Setze CHAGENT_PREVIEW_DOMAIN (siehe docs/exposer.md).",
+    "sessionEnded": "Diese Sitzung ist bereits beendet: Starte eine neue.",
+    "sessionAgentNoRight": "Dieser Agent darf das Projekt nicht bearbeiten. Gib ihm das Bearbeitungsrecht in den Projekteinstellungen und versuche es dann erneut.",
+    "sessionNoBranch": "Diese Sitzung arbeitet auf dem aktuellen Branch: Es gibt nichts zu mergen.",
+    "sessionNotOnBase": "Das Repository ist nicht mehr auf {{base}}. Wechsle zurück zu {{base}} (Git-Leiste oder Terminal) und führe dann den Merge aus.",
+    "sessionBaseChanged": "Änderungen auf {{base}} sind nicht committet. Committe oder stashe sie und führe dann den Merge aus.",
+    "sessionConflict": "Der Merge in {{base}} führt zu Konflikten: Es wurde nichts geändert. Bitte den Agent der Sitzung, {{base}} aufzunehmen und den Konflikt aufzulösen, und versuche es dann erneut.",
+    "sessionNoCommit": "Der Branch {{base}} hat noch keinen Commit: Erstelle einen ersten Commit (Git-Leiste oder Terminal) oder öffne die Session auf dem aktuellen Branch.",
+    "sessionProviderUnknown": "Dieser Anbieter existiert nicht im workspace: „{{name}}“. Füge ihn in den Anbieter-Einstellungen hinzu oder wähle einen anderen.",
+    "pathRefused": "Dateien unter .git (Konfiguration, Hooks) können mit diesem Tool nicht bearbeitet werden: Git liest daraus die auszuführenden Befehle. Nutze git-Befehle für das, was geändert werden muss.",
+    "checkpointUnknown": "Checkpoint {{n}} existiert nicht: Wähle einen aus der Liste der Züge dieser Session.",
+    "diffScope": "Unbekannter Diff-Bereich: Wähle „turn“, „uncommitted“, „commits“ oder „branch“ und eine ganze Zugnummer ab 1."
+  },
+  "preview": {
+    "expired": "Diese Vorschau ist abgelaufen. Öffne sie erneut im Browser des Projekts in chagent.",
+    "unreachable": "Auf diesem Port des Projekts antwortet nichts. Starte den Dev-Server (Run-Button oder Terminal) und lade dann neu."
+  },
+  "cards": {
+    "sessionOpened": "Session für diese Karte geöffnet: {{title}}.",
+    "sessionMerged": "Session zusammengeführt: {{title}}. Die Karte wandert in die letzte Spalte des Boards."
+  },
+  "sessions": {
+    "newTitle": "Neue Session"
+  }
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthBackdrop, AuthBrand } from "../auth/auth-layout.tsx";
+import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { Card } from "../ui/card.tsx";
 
@@ -50,6 +51,7 @@ export function OnboardingLayout({
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg p-4 text-ink">
       <AuthBackdrop />
+      <LanguageSwitch className="absolute right-4 top-4 z-10" />
       <div
         className={cn(
           "relative flex w-full flex-col gap-5 py-4",

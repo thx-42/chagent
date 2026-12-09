@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** The languages chagent speaks. The first one is the reference catalog. */
-export const locales = ["fr", "en"] as const;
+export const locales = ["fr", "en", "es", "de", "ja", "zh"] as const;
 
 export const localeSchema = z.enum(locales);
 export type Locale = z.infer<typeof localeSchema>;
@@ -12,6 +12,20 @@ export const defaultLocale: Locale = "fr";
 export const localeNames: Record<Locale, string> = {
   fr: "Français",
   en: "English",
+  es: "Español",
+  de: "Deutsch",
+  ja: "日本語",
+  zh: "中文",
+};
+
+/** A flag for each language, to spot it at a glance in a picker. */
+export const localeFlags: Record<Locale, string> = {
+  fr: "🇫🇷",
+  en: "🇬🇧",
+  es: "🇪🇸",
+  de: "🇩🇪",
+  ja: "🇯🇵",
+  zh: "🇨🇳",
 };
 
 /** A supported locale from a tag such as `en-GB`, or the default one. */

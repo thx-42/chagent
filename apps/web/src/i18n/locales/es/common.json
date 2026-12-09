@@ -1,0 +1,14 @@
+{
+  "loading": "Cargando…",
+  "unsaved": {
+    "notice": "Tienes cambios sin guardar.",
+    "nudge": "¡Cuidado, todavía tienes cambios sin guardar!",
+    "reset": "Restablecer",
+    "save": "Guardar cambios",
+    "saving": "Guardando…"
+  },
+  "errors": {
+    "server": "Error del servidor. Inténtalo de nuevo en un momento."
+  },
+  "language": "Idioma"
+}

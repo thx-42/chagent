@@ -1,0 +1,15 @@
+{
+  "title": "Un nuevo agente",
+  "arriving": "Tu agente está llegando…",
+  "preview": "Vista previa del agente",
+  "proposedName": "{{name}} (propuesto)",
+  "backToChat": "Volver al chat",
+  "fillMyself": "Lo relleno yo",
+  "discard": {
+    "ask": "Cancelar la creación",
+    "warning": "El agente y esta conversación se borrarán.",
+    "confirm": "Borrar el agente",
+    "keep": "Seguir creando",
+    "unfinished": "Su creación no ha terminado: respóndele o cancélala."
+  }
+}

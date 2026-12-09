@@ -1,0 +1,56 @@
+{
+  "errors": {
+    "noMachine": "Esta máquina no existe o se ha eliminado. Elige una máquina de la lista.",
+    "nameTaken": "Ya hay un proyecto con este nombre en este workspace. Elige otro nombre.",
+    "archived": "Este proyecto está archivado: ya no se puede modificar. Restáuralo primero para cambiarlo.",
+    "machineOffline": "La máquina del proyecto está desconectada: iníciala o espera a que vuelva.",
+    "noRoom": "A la máquina le quedan {{free}} GB y este proyecto necesita {{needed}}: detén otro proyecto o elige un tamaño menor.",
+    "badUrl": "Solo se pueden clonar repositorios https://. Revisa la dirección del repositorio.",
+    "privateClone": "Clonar un repositorio privado requiere acceso a Git: clona este repositorio público o espera a ese paso.",
+    "cloneFailed": "No se pudo clonar el repositorio: {{detail}}",
+    "confirm": "Escribe el nombre del proyecto para confirmar la eliminación.",
+    "notRunning": "Inicia el proyecto para ver y cambiar sus archivos.",
+    "invalidPath": "Ruta de archivo no válida: debe permanecer dentro del proyecto.",
+    "treeFailed": "No se pudo leer la lista de archivos del proyecto: {{detail}}",
+    "searchFailed": "La búsqueda no se completó: revisa el patrón.",
+    "gitNoRepository": "Este proyecto no es un repositorio Git: inicialízalo desde la terminal con git init.",
+    "gitNothingToCommit": "No hay nada en el área de preparación: prepara los archivos antes de hacer commit.",
+    "gitFailed": "Git rechazó la operación: {{detail}}",
+    "diffStart": "Posición no válida en el diff: recarga el archivo.",
+    "gitNoRemote": "Este repositorio no tiene remoto: añade uno desde la terminal con git remote add origin <url>.",
+    "gitNoCredential": "Este proyecto no tiene clave Git: añade una en los ajustes del proyecto y vuelve a ejecutar el comando.",
+    "variableMissing": "La variable {{name}} apunta a un elemento de la bóveda que no existe o que no puedes usar: corrígelo en los ajustes del proyecto y vuelve a iniciarlo.",
+    "gitAskGone": "Esta solicitud de acceso ha caducado: vuelve a ejecutar el comando Git.",
+    "running": "Detén el proyecto antes de cambiar su acceso a la red local.",
+    "limitMemory": "Este workspace está limitado a {{limit}} GB de memoria para sus proyectos en ejecución: quedan {{free}} GB y se necesitan {{needed}}. Detén uno de estos proyectos (su parte en GB): {{projects}}, o aumenta el límite en Ajustes › Proyectos y recursos.",
+    "limitMemoryAlone": "Este workspace está limitado a {{limit}} GB de memoria para sus proyectos en ejecución ({{free}} GB libres) y se necesitan {{needed}}: elige un tamaño menor o aumenta el límite en Ajustes › Proyectos y recursos.",
+    "limitCpus": "Este workspace está limitado a {{limit}} procesadores para sus proyectos en ejecución: quedan {{free}} y se necesitan {{needed}}. Detén uno de estos proyectos (su parte en procesadores): {{projects}}, o aumenta el límite en Ajustes › Proyectos y recursos.",
+    "limitCpusAlone": "Este workspace está limitado a {{limit}} procesadores para sus proyectos en ejecución ({{free}} libres) y se necesitan {{needed}}: elige un tamaño menor o aumenta el límite en Ajustes › Proyectos y recursos.",
+    "vmHoursCap": "Este workspace ha alcanzado su tope de {{limit}} horas de máquina de proveedor este mes ({{used}} h ya contabilizadas): ningún proyecto puede iniciar ni despertar una máquina de un proveedor hasta el próximo mes. Aumenta el tope en Ajustes › Proveedores.",
+    "leadGroupNotFound": "Este grupo no existe en este workspace. Elige un grupo de la lista.",
+    "cardApplied": "Este proyecto ya se creó a partir de esta tarjeta. Ábrelo desde la lista de proyectos.",
+    "previewUnavailable": "La vista previa no está disponible: chagent no se sirve desde esta máquina y no hay ningún dominio de vista previa configurado. Configura CHAGENT_PREVIEW_DOMAIN (consulta docs/exposer.md).",
+    "sessionEnded": "Esta sesión ya ha terminado: inicia una nueva.",
+    "sessionAgentNoRight": "Este agente no puede editar el proyecto. Dale el derecho de edición en los ajustes del proyecto y vuelve a intentarlo.",
+    "sessionNoBranch": "Esta sesión trabaja en la rama actual: no hay nada que fusionar.",
+    "sessionNotOnBase": "El repositorio ya no está en {{base}}. Vuelve a {{base}} (barra de Git o terminal) y luego fusiona.",
+    "sessionBaseChanged": "Los cambios en {{base}} no están confirmados. Haz commit o guárdalos en stash y luego fusiona.",
+    "sessionConflict": "La fusión en {{base}} tiene conflictos: no se ha cambiado nada. Pide al agente de la sesión que integre {{base}} y resuelva el conflicto, y luego vuelve a intentarlo.",
+    "sessionNoCommit": "La rama {{base}} todavía no tiene ningún commit: haz un primer commit (barra Git o terminal) o abre la sesión en la rama actual.",
+    "sessionProviderUnknown": "Este proveedor no existe en el espacio de trabajo: “{{name}}”. Añádelo en los ajustes de proveedores o elige otro.",
+    "pathRefused": "Los archivos dentro de .git (configuración, hooks) no se pueden editar con esta herramienta: Git lee de ellos los comandos que debe ejecutar. Usa comandos git para lo que haya que cambiar.",
+    "checkpointUnknown": "El checkpoint {{n}} no existe: elige uno de la lista de turnos de la sesión.",
+    "diffScope": "Ámbito de diff desconocido: elige “turn”, “uncommitted”, “commits” o “branch”, y un número de turno entero a partir de 1."
+  },
+  "preview": {
+    "expired": "Esta vista previa ha caducado. Ábrela de nuevo desde el navegador del proyecto en chagent.",
+    "unreachable": "Nada responde en este puerto del proyecto. Inicia el servidor de desarrollo (botón Run o terminal) y vuelve a cargar."
+  },
+  "cards": {
+    "sessionOpened": "Sesión abierta para esta tarjeta: {{title}}.",
+    "sessionMerged": "Sesión fusionada: {{title}}. La tarjeta se mueve a la última columna del tablero."
+  },
+  "sessions": {
+    "newTitle": "Nueva sesión"
+  }
+}

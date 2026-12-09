@@ -4,7 +4,8 @@ import { catalogDifferences, toLocale } from "./locale.ts";
 test("a browser tag maps to a supported locale, or the default", () => {
   expect(toLocale("en-GB")).toBe("en");
   expect(toLocale("FR_ca")).toBe("fr");
-  expect(toLocale("de")).toBe("fr");
+  expect(toLocale("zh-CN")).toBe("zh");
+  expect(toLocale("it")).toBe("fr");
   expect(toLocale(undefined)).toBe("fr");
 });
 

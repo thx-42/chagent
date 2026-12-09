@@ -1,0 +1,668 @@
+{
+  "appearance": {
+    "title": "Apariencia",
+    "theme": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "language": "Idioma"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "messages": "Mensajes privados y solicitudes de aprobación",
+    "unsupported": "Este navegador no puede recibir notificaciones. En iPhone, primero añade chagent a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y luego ábrelo desde allí.",
+    "blocked": "Las notificaciones están bloqueadas para chagent en los ajustes del navegador.",
+    "refused": "No se permitieron las notificaciones."
+  },
+  "account": {
+    "chatLink": "Mi gato"
+  },
+  "profile": {
+    "title": "Perfil",
+    "name": "Apodo",
+    "handle": "Usuario",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Una línea sobre ti, visible en tu perfil",
+    "avatarAlt": "Avatar de {{name}}",
+    "choosePhoto": "Elegir una foto",
+    "removePhoto": "Eliminar foto",
+    "chooseBanner": "Cambiar banner",
+    "removeBanner": "Eliminar banner",
+    "hints": {
+      "unchanged": "Tu usuario para las @menciones.",
+      "invalid": "Letras minúsculas, dígitos o guiones bajos, empezando por una letra (de 2 a 32).",
+      "taken": "@{{handle}} ya está en uso.",
+      "changed": "Los mensajes anteriores que te mencionan conservan el @ antiguo."
+    },
+    "invalid": "Revisa tu apodo y usuario antes de guardar."
+  },
+  "cat": {
+    "title": "Mi gato",
+    "hint": "Tu gato se muestra en todos los lugares donde apareces.",
+    "photoHint": "En su lugar se muestra tu foto: elimínala en «Perfil» para mostrar tu gato."
+  },
+  "nextSteps": {
+    "title": "Próximos pasos",
+    "photo": "<link>Añade una foto de perfil</link> para que te reconozcan en las conversaciones.",
+    "passkey": "<link>Añade una passkey</link> en otro dispositivo: si pierdes un dispositivo o tu contraseña, podrás seguir iniciando sesión.",
+    "install": "<bold>Instala en la pantalla de inicio de tu iPhone:</bold> abre chagent en Safari, toca el botón Compartir y luego «Añadir a pantalla de inicio». Así, la app se abre a pantalla completa, como una app nativa."
+  },
+  "sections": {
+    "profile": "Perfil",
+    "security": "Seguridad",
+    "appearance": "Apariencia",
+    "notifications": "Notificaciones",
+    "chat": "Mi gato",
+    "providers": "Proveedores",
+    "computers": "Ordenadores",
+    "mcp": "Herramientas (MCP)",
+    "sensors": "Sensores",
+    "resources": "Proyectos y recursos",
+    "machines": "Servidor y máquinas",
+    "mac": "Este Mac",
+    "voice": "Voz",
+    "about": "Acerca de",
+    "messages": "Mensajes",
+    "preferences": "Preferencias"
+  },
+  "groups": {
+    "account": "Mi cuenta",
+    "workspace": "Espacio de trabajo",
+    "instance": "Instancia",
+    "app": "Esta app",
+    "workspaceNamed": "Espacio de trabajo {{name}}"
+  },
+  "screen": {
+    "navLabel": "Ajustes",
+    "title": "Ajustes",
+    "closeLabel": "Cerrar ajustes",
+    "closeTitle": "Cerrar (Esc)"
+  },
+  "avatar": {
+    "cropFailed": "No se pudo recortar la imagen.",
+    "prepareFailed": "El navegador no pudo preparar la imagen.",
+    "cropTitle": "Encuadra la foto",
+    "zoom": "Zoom",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
+  },
+  "security": {
+    "title": "Seguridad",
+    "signOut": "Cerrar sesión",
+    "signOutFailed": "No se pudo cerrar sesión.",
+    "passkeys": {
+      "title": "Passkeys",
+      "loadFailed": "No se pudieron cargar tus passkeys.",
+      "createFailed": "No se pudo crear la passkey. Inténtalo de nuevo.",
+      "deleteFailed": "No se pudo eliminar la passkey.",
+      "defaultName": "Passkey",
+      "name": "Passkey {{date}}",
+      "remove": "Eliminar",
+      "creating": "Creando…",
+      "add": "Añadir una passkey"
+    },
+    "sessions": {
+      "title": "Sesiones abiertas",
+      "loadFailed": "No se pudieron cargar tus sesiones.",
+      "revokeFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+      "current": "esta sesión",
+      "close": "Cerrar"
+    }
+  },
+  "password": {
+    "title": "Contraseña",
+    "current": "Contraseña actual",
+    "changed": "Contraseña cambiada. Se han cerrado las demás sesiones.",
+    "added": "Contraseña añadida.",
+    "change": "Cambiar contraseña",
+    "add": "Añadir una contraseña",
+    "accountLoadFailed": "No se pudo cargar el estado de la cuenta.",
+    "saveFailed": "No se pudo guardar la contraseña.",
+    "changeFailed": "No se pudo cambiar la contraseña."
+  },
+  "twoFactor": {
+    "title": "Autenticación en dos pasos (TOTP)",
+    "enabled": "activada",
+    "hint": {
+      "needsPassword": "Protege el inicio de sesión con contraseña: primero añade una contraseña."
+    },
+    "disable": "Desactivar la autenticación de dos factores",
+    "enable": "Configurar la autenticación de dos factores",
+    "enroll": {
+      "stepScan": "1. Escanea este código con tu app de autenticación (Aegis, 2FAS, Google Authenticator, 1Password…).",
+      "qrAlt": "Código QR de autenticación de dos factores",
+      "secretHint": "Sin cámara, introduce la clave: <code>{{secret}}</code>",
+      "stepBackup": "2. Guarda estos códigos de respaldo en un lugar seguro: cada uno permite un único inicio de sesión si pierdes el teléfono.",
+      "stepCode": "3. Código que muestra la app",
+      "verifying": "Comprobando…",
+      "submit": "Activar",
+      "codeRejected": "Código rechazado. Inténtalo de nuevo."
+    },
+    "gate": {
+      "password": "Contraseña",
+      "enableFailed": "Se rechazó la activación.",
+      "disableFailed": "Se rechazó la desactivación."
+    }
+  },
+  "session": {
+    "label": "{{browser}} en {{device}}",
+    "unknown": "Dispositivo desconocido"
+  },
+  "error": {
+    "generic": "Algo salió mal. Inténtalo de nuevo en un momento."
+  },
+  "addProvider": {
+    "title": "Añadir un proveedor",
+    "close": "Cerrar",
+    "addKey": "Añadir una clave de API",
+    "kinds": {
+      "key": {
+        "title": "Clave de API",
+        "hint": "OpenAI, Anthropic, OpenRouter, DeepSeek…"
+      },
+      "chatgpt": {
+        "title": "Codex",
+        "hint": "Con tu plan de ChatGPT"
+      },
+      "claude": {
+        "title": "Claude",
+        "hint": "Pro o Max, con un token"
+      }
+    },
+    "codex": {
+      "hint": "chagent te da un código para introducirlo en OpenAI; su tarjeta aparecerá aquí.",
+      "connecting": "Conectando…",
+      "connect": "Iniciar sesión"
+    }
+  },
+  "providerCard": {
+    "apiKey": "Clave de API",
+    "connected": "Conectado",
+    "connectedWithPlan": "Conectado · {{plan}}",
+    "pending": "Pendiente",
+    "disconnected": "Desconectado",
+    "connect": "Iniciar sesión",
+    "refresh": "Actualizar",
+    "logout": "Cerrar sesión",
+    "logoutConfirm": "¿Cerrar sesión de ChatGPT?",
+    "delete": "Eliminar",
+    "removeConfirm": "¿Eliminar «{{name}}» y {{what}}? Los agentes que lo usen dejarán de responder.",
+    "removeWhatKey": "su clave",
+    "removeWhatConnection": "su conexión",
+    "test": "Probar",
+    "testing": "Probando…",
+    "modelsAvailable_one": "{{count}} modelo disponible.",
+    "modelsAvailable_other": "{{count}} modelos disponibles.",
+    "actions": "Acciones de {{name}}",
+    "statusEmail": "{{status}} · {{email}}"
+  },
+  "providersPage": {
+    "title": "Proveedores",
+    "titleNamed": "Proveedores · {{name}}",
+    "add": "+ Añadir",
+    "empty": "Aún no hay proveedores: usa «+ Añadir» para empezar.",
+    "cap": "Límite",
+    "usage": "Este mes"
+  },
+  "quotaBar": {
+    "session": "Sesión de 5 horas",
+    "week": "Semana",
+    "resetToday": "Se restablece hoy a las {{time}}",
+    "resetTomorrow": "Se restablece mañana a las {{time}}",
+    "resetWeekday": "Se restablece el {{weekday}} a las {{time}}",
+    "resetDate": "Se restablece el {{date}} a las {{time}}",
+    "percent": "{{value}}%"
+  },
+  "pendingLogin": {
+    "stepOpen": "1. Abre <link>{{url}}</link> en cualquier dispositivo.",
+    "stepCode": "2. Inicia sesión y luego introduce este código:",
+    "copied": "Código copiado.",
+    "copy": "Copiar el código",
+    "openPage": "Abrir la página",
+    "waiting": "Esperando a que inicies sesión en OpenAI…",
+    "privacy": "chagent nunca ve tu contraseña. La conexión permanece en el volumen del servidor: ningún agente ni ordenador puede leerla."
+  },
+  "claudeSetup": {
+    "warningTitle": "Atención",
+    "warningBody": "Anthropic restringe la suscripción a sus propias aplicaciones: si la usas aquí, tu cuenta podría suspenderse. Para agentes compartidos con otras personas, es preferible una clave de API.",
+    "stepTerminal": "1. En tu Mac, en una terminal con Claude Code instalado:",
+    "stepToken": "2. Inicia sesión en la página que se abre y pega el token que aparece aquí (válido durante un año):",
+    "tokenLabel": "Token de Claude",
+    "tokenPlaceholder": "sk-ant-oat01-…",
+    "verifying": "Comprobando…",
+    "verify": "Verificar y guardar"
+  },
+  "subscriptionQueries": {
+    "noChatgptToRestart": "No hay ninguna suscripción de ChatGPT que reiniciar.",
+    "noChatgptToLogout": "No hay ninguna suscripción de ChatGPT de la que cerrar sesión."
+  },
+  "sensors": {
+    "title": "Sensores",
+    "titleIn": "Sensores de {{name}}",
+    "empty": "Aún no hay ningún sensor.",
+    "new": "Añadir un sensor",
+    "kind": "Tipo",
+    "kinds": {
+      "gmail": "Bandeja de entrada de Gmail (sin IMAP)",
+      "imap": "Buzón (IMAP)",
+      "caldav": "Calendario (CalDAV)",
+      "webhook": "Webhook"
+    },
+    "name": "Nombre",
+    "host": "Servidor IMAP",
+    "url": "Dirección CalDAV",
+    "calendar": "Nombre del calendario (vacío: todos)",
+    "user": "Usuario",
+    "password": "Contraseña",
+    "passwordHint": {
+      "imap": "Para Gmail: una contraseña de aplicación (Cuenta de Google › Seguridad).",
+      "caldav": "La contraseña de tu servidor CalDAV. Para Google Calendar, elige «Google Calendar» arriba."
+    },
+    "calendarSource": "Origen del calendario",
+    "sources": {
+      "caldav": "Servidor CalDAV",
+      "google": "Google Calendar"
+    },
+    "gmail": "Dirección de Gmail",
+    "clientId": "ID de cliente OAuth",
+    "clientSecret": "Secreto de cliente OAuth",
+    "connectGoogle": "Conectar con Google",
+    "googleHelp": {
+      "create": {
+        "calendar": "Crea un cliente OAuth de tipo «Aplicación web» en Google Cloud Console con la API de Google Calendar habilitada.",
+        "gmail": "Crea un cliente OAuth de tipo «Aplicación web» en Google Cloud Console con la API de Gmail habilitada (el que usaste para Google Calendar sirve: solo tienes que habilitar también la API de Gmail)."
+      },
+      "redirect": "Añade este URI de redirección autorizado:",
+      "finish": "Después, inicia sesión."
+    },
+    "google": {
+      "connected": "Google está conectado.",
+      "refused": "Google no concedió el acceso: revisa el ID de cliente, el secreto y el URI de redirección.",
+      "expired": "La conexión con Google ha caducado: vuelve a empezar."
+    },
+    "add": "Añadir",
+    "test": "Probar",
+    "remove": "Eliminar",
+    "checked": "Comprobado el {{at}}",
+    "never": "Aún no se ha comprobado",
+    "failed": "La última comprobación falló ({{code}}). Revisa la dirección y la contraseña y pulsa « Probar ».",
+    "messages_one": "Conectado: {{count}} mensaje en el buzón.",
+    "messages_other": "Conectado: {{count}} mensajes en el buzón.",
+    "calendars": "Conectado: {{names}}.",
+    "hookUrl": "Dirección: {{url}}",
+    "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar."
+  },
+  "messages": {
+    "title": "Mensajes",
+    "deliveryLabel": "Mientras un agente trabaja, lee tus mensajes nuevos",
+    "now": "En su siguiente paso",
+    "later": "Cuando termine su tarea"
+  },
+  "resources": {
+    "projects": "Proyectos",
+    "empty": "No hay proyectos en este espacio de trabajo.",
+    "gb": "{{value}} GB",
+    "cores_one": "{{count}} núcleo",
+    "cores_other": "{{count}} núcleos",
+    "custom": "Personalizado",
+    "tiles": {
+      "projects": "Proyectos activos",
+      "cpus": "Procesadores",
+      "memory": "Memoria",
+      "disk": "Disco",
+      "vmHours": "Horas de VM este mes"
+    },
+    "columns": {
+      "project": "Proyecto",
+      "machine": "Máquina",
+      "size": "Tamaño",
+      "state": "Estado",
+      "resources": "Recursos"
+    },
+    "limits": {
+      "title": "Límites",
+      "edit": "Editar",
+      "none": "Ninguno",
+      "cpusField": "Procesadores (núcleos)",
+      "memoryField": "Memoria (GB)",
+      "invalid": "Introduce un número positivo o déjalo vacío para no poner límite.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "vmHoursField": "Horas de VM al mes",
+      "vmHoursValue": "{{value}} h / mes"
+    },
+    "hours": "{{value}} h"
+  },
+  "machines": {
+    "list": "Máquinas",
+    "add": "Añadir una máquina",
+    "wizard": {
+      "title": "Añadir una máquina",
+      "name": "Nombre",
+      "host": "Dirección",
+      "port": "Puerto",
+      "username": "Usuario",
+      "workspace": "Espacio de trabajo de la bóveda",
+      "keyRef": "Referencia de la clave en la bóveda",
+      "keyNote": "La clave privada se queda en la bóveda.",
+      "connect": "Conectar",
+      "connecting": "Conectando…",
+      "back": "Atrás",
+      "confirm": "Es la correcta, añádela",
+      "stepSsh": "Conexión SSH",
+      "stepSystem": "Sistema: {{os}} {{arch}}",
+      "stepDocker": "Docker {{version}} detectado",
+      "stepNoDocker": "Se requiere Docker en este servidor",
+      "fingerprint": "Huella del servidor",
+      "fingerprintCheck": "Comprueba que esta es la huella digital de tu servidor (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
+    },
+    "install": {
+      "title": "Instalar chagent-node en {{name}}",
+      "running": "Instalando chagent-node…",
+      "steps": {
+        "system": "Sistema",
+        "linger": "Sesión persistente",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "Servicio",
+        "create": "Creando el servidor",
+        "boot": "Arrancando"
+      },
+      "state": {
+        "pending": "Esperando",
+        "done": "Hecho",
+        "failed": "Fallido"
+      },
+      "command": "Ejecuta este comando en el servidor y vuelve a intentarlo:",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "retry": "Reintentar",
+      "finish": "Finalizar",
+      "close": "Cerrar",
+      "done": "chagent-node está instalado; la máquina estará en línea en unos segundos.",
+      "install": "Instalar",
+      "reinstall": "Reinstalar",
+      "failedAt": "La instalación se detuvo en el paso “{{step}}”."
+    },
+    "forbidden": "Solo un administrador puede ver las máquinas.",
+    "noMeasure": "Aún no hay mediciones: la máquina no ha respondido.",
+    "kind": {
+      "local": "Este servidor",
+      "ssh": "SSH",
+      "device": "Equipo"
+    },
+    "state": {
+      "online": "En línea",
+      "offline": "Sin conexión",
+      "asleep": "En reposo"
+    },
+    "system": "{{os}} {{arch}} · {{cpus}} núcleos · Docker {{docker}}",
+    "reserved": "Reservado para chagent · {{memory}}",
+    "lanOpen": "red local no aislada",
+    "cpu": "Procesador",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "Tipo de máquina",
+      "device": "Este equipo",
+      "ssh": "Servidor SSH",
+      "boat": "boat.dev",
+      "provider": "Otro proveedor"
+    },
+    "boat": {
+      "newProject": "Crear un proyecto",
+      "perProject": "Con boat.dev, cada proyecto tiene su propia VM: se crea con el proyecto, se inicia con él y solo se factura mientras está en marcha.",
+      "howTo": "Añade una cuenta de boat.dev en Ajustes › Proveedores y elígela como máquina al crear un proyecto.",
+      "group": "VM de proyectos de boat.dev",
+      "groupNote": "Cada una pertenece a un solo proyecto, que la inicia y la detiene.",
+      "count_one": "{{count}} VM",
+      "count_other": "{{count}} VM"
+    },
+    "delete": "Eliminar",
+    "remove": {
+      "title": "Eliminar {{name}}",
+      "confirm": "Escribe el nombre de la máquina para confirmar",
+      "provider": "El servidor y su imagen se destruirán en el proveedor.",
+      "submit": "Eliminar"
+    },
+    "device": {
+      "done": "Hecho",
+      "close": "Cerrar",
+      "intro": "Pega este comando en una terminal del equipo (Mac o Linux). Se conecta a chagent por sí solo: no hay que abrir ningún puerto ni configurar nada.",
+      "making": "Generando el código…",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "valid": "El código funciona durante 10 minutos, una sola vez.",
+      "joined": "{{name}} está conectado. Aparece en la lista de máquinas.",
+      "modes": "Con Docker, los proyectos se ejecutan allí de forma aislada. Sin Docker, actúan directamente en una carpeta del equipo (sin aislamiento): cada sesión se inicia en modo Supervisado."
+    }
+  },
+  "mac": {
+    "appVersion": "chagent para Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "node": {
+      "running": "En línea",
+      "starting": "Iniciando…",
+      "failed": "Detenido, reintentando…",
+      "off": "Sin vincular"
+    },
+    "link": {
+      "explanation": "Vincular este Mac permite a los agentes trabajar en sus carpetas.",
+      "button": "Vincular este Mac",
+      "linking": "Vinculando…",
+      "notAdmin": "Solo un administrador de la instancia puede vincular un Mac.",
+      "failed": "No se pudo vincular este Mac. Inténtalo de nuevo en un momento."
+    },
+    "folders": {
+      "title": "Carpetas",
+      "intro": "Tus carpetas se ejecutan directamente en este Mac, sin un entorno aislado. El agente te pide aprobación antes de actuar (modo Supervisado).",
+      "open": "Abrir una carpeta",
+      "drop": "Suelta una carpeta aquí para encomendarla a tus agentes",
+      "notIsolated": "no aislada",
+      "openCode": "Abrir",
+      "showInFinder": "Mostrar en Finder",
+      "remove": "Quitar",
+      "removeConfirm": "¿Quitar “{{name}}” de chagent? La carpeta y sus archivos se quedan en este Mac.",
+      "empty": "Aún no has confiado ninguna carpeta.",
+      "pickFailed": "No se pudo seleccionar la carpeta. Inténtalo de nuevo en un momento.",
+      "attachFailed": "La carpeta se seleccionó, pero no se pudo confiar a chagent.",
+      "showFailed": "No se pudo abrir el Finder.",
+      "removeFailed": "No se pudo quitar la carpeta."
+    },
+    "permissions": {
+      "title": "Permisos de macOS",
+      "microphone": "Micrófono",
+      "microphoneHint": "Para dictar",
+      "screen": "Grabación de pantalla",
+      "screenHint": "Para que el agente pueda ver la pantalla",
+      "accessibility": "Accesibilidad",
+      "accessibilityHint": "Para hacer clic y escribir",
+      "granted": "Concedido",
+      "restricted": "Bloqueado por tu organización",
+      "allow": "Permitir",
+      "openFailed": "No se pudo abrir Ajustes del Sistema."
+    },
+    "screen": {
+      "title": "La pantalla de este Mac",
+      "consent": "Consentimiento en cada sesión",
+      "consentHint": "Aviso visible · detén con ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · pantalla completa",
+      "today": "Hoy a las {{time}}",
+      "yesterday": "Ayer a las {{time}}",
+      "date": "{{date}} a las {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} min",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Finalizada",
+        "stopped": "Detenida",
+        "refused": "Rechazada"
+      },
+      "empty": "Ningún agente ha usado la pantalla todavía."
+    },
+    "login": {
+      "title": "Abrir chagent al iniciar sesión",
+      "hint": "La app se queda en la barra de menús: tus agentes siguen trabajando.",
+      "failed": "No se pudo cambiar el ajuste. Inténtalo de nuevo en un momento."
+    }
+  },
+  "voice": {
+    "withSize": "{{line}} · {{size}} MB",
+    "byApi": "A través de la API, con la clave de Proveedores",
+    "modelLabel": "Modelo",
+    "noProvider": "Para usar ElevenLabs u OpenAI, añádelos en",
+    "providersLink": "Proveedores",
+    "model": {
+      "installed": "Instalado",
+      "install": "Instalar",
+      "cancel": "Cancelar",
+      "remove": "Quitar",
+      "retry": "Reintentar",
+      "actionFailed": "No funcionó. Inténtalo de nuevo en un momento.",
+      "failed": {
+        "download": "La descarga falló. Comprueba tu conexión.",
+        "checksum": "El archivo recibido no era el correcto y se eliminó.",
+        "extract": "No se pudo descomprimir el modelo."
+      }
+    },
+    "dictate": {
+      "title": "Dictar",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "La más precisa · Inglés y otros 24 idiomas",
+        "canary-180m": "La más ligera · Inglés, francés, alemán, español",
+        "whisper-turbo": "99 idiomas"
+      },
+      "shortcut": "Atajo, incluso con la app en segundo plano",
+      "shortcutKey": "⌥ Espacio",
+      "sendHint": "Un segundo {{key}} envía"
+    },
+    "listen": {
+      "title": "Escuchar",
+      "mac": "Voces del Mac",
+      "macLine": "Las voces instaladas en este Mac",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Voces naturales · 31 idiomas · Licencia OpenRAIL-M",
+      "numbered": "Voz {{n}}",
+      "voiceLabel": "Voz",
+      "systemVoice": "Voz del sistema",
+      "sample": "Reproducir una muestra",
+      "sampleText": "Hola, esto es una muestra de lectura en voz alta.",
+      "auto": "Leer cada respuesta en voz alta",
+      "speed": "Velocidad",
+      "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado"
+    },
+    "privacy": "Tu voz y los textos leídos se quedan en este Mac.",
+    "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}."
+  },
+  "about": {
+    "update": {
+      "readyTitle": "chagent {{version}} está listo",
+      "readyText": "Descargado y verificado. Tu trabajo continúa donde lo dejaste.",
+      "restart": "Reiniciar",
+      "downloadingTitle": "Descargando chagent {{version}}…",
+      "failedText": "No se pudo verificar la actualización {{version}}: no se instaló."
+    },
+    "notesTitle": "Novedades en {{version}}",
+    "app": {
+      "name": "chagent para Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "Firmado por chagent",
+      "signedHint": "Cada actualización se verifica antes de instalarse",
+      "development": "Versión de desarrollo: sin actualizaciones automáticas"
+    },
+    "auto": {
+      "title": "Instalar las actualizaciones por su cuenta",
+      "hint": "En el próximo reinicio de la app"
+    },
+    "install": {
+      "title": "Instalar en otro Mac",
+      "appleSilicon": "Descargar para Mac con Apple silicon",
+      "intel": "Descargar para Mac con Intel",
+      "firstOpen": "Abre el archivo y arrastra chagent a Aplicaciones. En el primer inicio, macOS te pide confirmar: Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente."
+    },
+    "links": {
+      "releases": "Todas las versiones",
+      "source": "Código fuente"
+    },
+    "actionFailed": "No se pudo completar. Inténtalo de nuevo en un momento."
+  },
+  "providerUsage": {
+    "cap": "{{value}} tokens / mes",
+    "used": "{{tokens}} tokens",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Límite",
+    "capField": "Límite (tokens por mes)",
+    "inputPrice": "Entrada ($ por millón de tokens)",
+    "outputPrice": "Salida ($ por millón de tokens)",
+    "none": "Ninguno",
+    "invalid": "Introduce un número positivo (un número entero de tokens) o déjalo vacío.",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "vm": {
+    "title": "Máquinas",
+    "titleNamed": "Máquinas · {{name}}",
+    "add": "Añadir una cuenta",
+    "empty": "Sin cuenta de proveedor: añade Hetzner Cloud, DigitalOcean o boat.dev para alquilar máquinas.",
+    "delete": "Eliminar",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "Nombre de la cuenta",
+    "apiKey": "Clave API de la bóveda",
+    "addTitle": "Añadir una cuenta de proveedor",
+    "addSubmit": "Añadir",
+    "defaultsTitle": "Región y tamaño predeterminados · {{name}}",
+    "later": "Más tarde",
+    "save": "Guardar",
+    "region": "Región",
+    "size": "Tamaño",
+    "sizeLine": "{{id}} · {{cores}} núcleos · {{memory}} GB · {{disk}} GB — {{monthly}} / mes ({{hourly}} / h)",
+    "arm": "ARM",
+    "loadingSizes": "Leyendo los tamaños del proveedor…",
+    "priceNote": {
+      "vatIncluded": "Los precios incluyen IVA.",
+      "taxExcluded": "Los precios no incluyen impuestos.",
+      "fromDocs": "Precios de la documentación de boat.dev, facturados por segundo."
+    },
+    "account": "Cuenta",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "No hay ninguna cuenta de Hetzner Cloud o DigitalOcean en este espacio de trabajo: añade una en Ajustes › Proveedores.",
+    "sshKey": "Clave SSH de la bóveda",
+    "create": "Crear la máquina",
+    "creating": "Creando el servidor…",
+    "failedAt": "El servidor se detuvo en el paso «{{step}}». Se mantiene apagado: reinstálalo desde su tarjeta o elimínalo en el proveedor.",
+    "sleepAfter": "Suspender tras (h)",
+    "hours": {
+      "title": "Este mes",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · sin límite",
+      "cap": "Límite",
+      "capValue": "{{hours}} h / mes",
+      "capField": "Límite (horas por mes)",
+      "none": "Ninguno",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "invalid": "Escribe un número entero de horas o déjalo vacío para no poner límite.",
+      "value": "{{hours}} h",
+      "noPrice": "Precio desconocido",
+      "gone": "Eliminada",
+      "asleep": "Dormida · tras {{hours}} h sin ningún proyecto activo",
+      "total": "Total",
+      "empty": "No hay horas de máquina este mes."
+    }
+  }
+}

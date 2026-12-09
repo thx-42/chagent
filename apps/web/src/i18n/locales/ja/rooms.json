@@ -1,0 +1,585 @@
+{
+  "accessFields": {
+    "private": "プライベートルーム：アクセスできるメンバーを選択してください",
+    "kind": {
+      "agent": "エージェント",
+      "human": "人間"
+    },
+    "who": "ルームのメンバー"
+  },
+  "badge": {
+    "agent": "エージェント",
+    "human": "人間",
+    "personal": "パーソナル"
+  },
+  "createMenu": {
+    "label": "作成",
+    "room": "新しいルーム",
+    "agent": "新しいエージェント",
+    "category": "新しいルームカテゴリ"
+  },
+  "form": {
+    "cancel": "キャンセル",
+    "pending": "処理中…"
+  },
+  "newRoom": {
+    "title": "新しいルーム",
+    "submit": "ルームを作成",
+    "name": "ルーム名",
+    "agent": "応答を担当するエージェント",
+    "category": "カテゴリ",
+    "noCategory": "カテゴリなし"
+  },
+  "newCategory": {
+    "title": "新しいルームカテゴリ",
+    "submit": "カテゴリを作成",
+    "name": "カテゴリ名"
+  },
+  "rename": {
+    "title": {
+      "room": "ルーム名を変更",
+      "category": "カテゴリ名を変更",
+      "thread": "スレッド名を変更"
+    },
+    "submit": "名前を変更",
+    "name": "新しい名前"
+  },
+  "editRoom": {
+    "title": "ルームを編集",
+    "submit": "保存",
+    "name": "ルーム名",
+    "description": "説明",
+    "descriptionPlaceholder": "説明（任意）",
+    "agent": "応答を担当するエージェント"
+  },
+  "delete": {
+    "title": {
+      "room": "ルーム「{{name}}」を削除しますか？",
+      "category": "カテゴリ「{{name}}」を削除しますか？",
+      "thread": "スレッド「{{name}}」を削除しますか？"
+    },
+    "submit": "削除",
+    "warning": {
+      "thread": "すべてのメッセージが完全に削除されます。",
+      "room": "スレッドとすべてのメッセージが完全に削除されます。進行中の返信は停止されます。",
+      "category": "ルームは保持され、「カテゴリなし」に戻ります。"
+    }
+  },
+  "memberRow": {
+    "dm": "ダイレクトメッセージ",
+    "screen": "画面を表示",
+    "profile": "プロフィールを表示",
+    "settings": "エージェント設定"
+  },
+  "membersList": {
+    "title": "メンバー",
+    "humans": "人間",
+    "agents": "エージェント",
+    "ungrouped": "グループなし",
+    "chief": "グループリーダー",
+    "empty": "メンバーはまだいません。"
+  },
+  "profileCard": {
+    "label": "{{name}}のプロフィール",
+    "reportsTo": "報告先：{{name}}",
+    "manages": "{{names}}を管理",
+    "via": "経由",
+    "opening": "開いています…",
+    "sendMessage": "メッセージを送信",
+    "screen": "画面を表示",
+    "edit": "編集",
+    "close": "閉じる",
+    "about": "概要",
+    "noDescription": "説明はまだありません。",
+    "model": "モデル",
+    "file": "ファイル",
+    "memberSince": "参加日",
+    "personal": {
+      "home": "パーソナルエージェント：すべてのワークスペースに同行します。コンピューターとツールはこのワークスペースに残ります。",
+      "away": "訪問中：ここにはコンピューターもツールもありません。このエージェントとのプライベートな会話は、エージェント自身のワークスペースで開きます。",
+      "theirs": "他の人のパーソナルエージェントです。ルームで会話できます。"
+    }
+  },
+  "navLabel": "ルームとスレッド",
+  "spaces": {
+    "projects": "プロジェクト",
+    "tasks": "タスク",
+    "label": "スペース",
+    "workflows": "ワークフロー",
+    "agentTalks": "エージェント間",
+    "org": "チーム",
+    "agenda": "アジェンダ",
+    "library": "ライブラリ",
+    "safe": "保管庫",
+    "artifacts": "アーティファクト",
+    "workspace": "ワークスペース",
+    "mine": "マイスペース",
+    "pins": "スペースの表示/非表示",
+    "pinsHint": "サイドバーにピン留め：",
+    "pinned": "ピン留め済み",
+    "hidden": "非表示"
+  },
+  "board": {
+    "title": "タスク",
+    "cardCount_one": "{{count}}件のカード",
+    "cardCount_many": "{{count}}件のカード",
+    "cardCount_other": "{{count}}件のカード",
+    "showArchived": "アーカイブ済み",
+    "showBoard": "ボード",
+    "archivedEmpty": "アーカイブされたカードはありません。",
+    "restore": "復元",
+    "addColumn": "+ 列を追加",
+    "newColumn": "列名",
+    "addCard": "+ カードを追加",
+    "addCardPlaceholder": "カードのタイトル",
+    "column": {
+      "actions": "列「{{name}}」の操作",
+      "drag": "列「{{name}}」を移動",
+      "rename": "名前と説明を変更",
+      "delete": "列を削除"
+    },
+    "card": {
+      "open": "カード「{{title}}」を開く",
+      "checklist": "チェックリスト：{{done}}/{{total}}",
+      "commentCount_one": "{{count}}件のコメント",
+      "commentCount_many": "{{count}}件のコメント",
+      "commentCount_other": "{{count}}件のコメント",
+      "panel": "カードの詳細",
+      "close": "詳細を閉じる",
+      "loading": "カードを開いています…",
+      "title": "タイトル",
+      "column": "列",
+      "assignees": {
+        "title": "担当者",
+        "empty": "まだ誰もいません。",
+        "remove": "{{name}} を外す",
+        "assign": "+ 割り当て",
+        "teams": "チーム",
+        "teamHint": "チーフが作業を割り振ります",
+        "members": "メンバー",
+        "team": "チーム"
+      },
+      "description": {
+        "title": "説明",
+        "empty": "説明はまだありません。やることを書いてください。必要ならチェックリストも使えます：",
+        "example": "- [ ] やること\n- [x] 終わったこと",
+        "progress": "{{done}}/{{total}}",
+        "edit": "編集",
+        "label": "Markdown の説明",
+        "save": "保存",
+        "cancel": "キャンセル"
+      },
+      "activity": {
+        "title": "アクティビティとコメント",
+        "empty": "まだ何もありません。",
+        "someone": "誰か",
+        "created": "{{name}} がカードを作成しました",
+        "moved": "{{name}} がカードを「{{from}}」から「{{to}}」へ移動しました",
+        "assigned": "{{name}} が「{{target}}」を割り当てました",
+        "unassigned": "{{name}} が「{{target}}」を外しました",
+        "archived": "{{name}} がカードをアーカイブしました",
+        "restored": "{{name}} がカードを復元しました"
+      },
+      "comment": {
+        "label": "コメント",
+        "placeholder": "コメントを書く（Markdown）",
+        "send": "送信",
+        "hint": "⌘/Ctrl + Enter で送信"
+      },
+      "archive": "アーカイブ",
+      "delete": "削除",
+      "confirmDelete": "削除を確定"
+    },
+    "editColumn": {
+      "title": "名前と説明を変更",
+      "name": "名前",
+      "description": "説明",
+      "descriptionPlaceholder": "どんなときにここにカードを置くか",
+      "descriptionHelp": "エージェントはこの説明を読んで、いつここにカードを置くかを判断します。",
+      "submit": "保存"
+    },
+    "deleteColumn": {
+      "title": "列「{{name}}」を削除しますか？",
+      "warning": "カードは削除されません。受け取る列を選んでください。",
+      "emptyWarning": "この列は空です。削除すると元に戻せません。",
+      "moveTo": "カードの移動先",
+      "submit": "削除"
+    },
+    "boards": {
+      "switch": "表示中のボード：{{name}}。ボードを切り替え",
+      "new": "+ 新しいボード",
+      "newTitle": "新しいボード",
+      "create": "ボードを作成",
+      "name": "ボード名",
+      "renameItem": "「{{name}}」の名前を変更",
+      "renameTitle": "ボードの名前を変更",
+      "rename": "名前を変更",
+      "deleteItem": "「{{name}}」を削除",
+      "lastBoard": "最後のボードは削除できません",
+      "deleteTitle": "「{{name}}」を削除しますか？",
+      "deleteHelp_one": "その列とカードが削除されます。この操作は元に戻せません。",
+      "deleteHelp_many": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
+      "deleteHelp_other": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
+      "delete": "削除"
+    }
+  },
+  "unnamed": "無題",
+  "entries": {
+    "mute": "ミュート",
+    "unmute": "ミュート解除",
+    "up": "上に移動",
+    "down": "下に移動",
+    "rename": "名前を変更",
+    "remove": "削除",
+    "temporaryThread": "一時スレッド",
+    "edit": "編集",
+    "moveTo": "移動先",
+    "newRoomHere": "ここに新しいルーム"
+  },
+  "working": "入力中または考え中…",
+  "muted": "ミュート中",
+  "roomPicker": {
+    "title": "入れるルーム"
+  },
+  "groups": {
+    "title": "ルーム",
+    "empty": "ルームはまだありません。"
+  },
+  "categoryRow": {
+    "actions": "カテゴリの操作：{{name}}"
+  },
+  "roomRow": {
+    "actions": "ルームの操作：{{name}}"
+  },
+  "workspacePicker": {
+    "label": "ワークスペース"
+  },
+  "heading": {
+    "dm": "ダイレクトメッセージ",
+    "threadOf": "{{name}} のスレッド",
+    "threadWith": "{{name}} とのスレッド"
+  },
+  "thread": {
+    "notFound": "このスレッドは見つかりません。削除された可能性があります。",
+    "backToRooms": "‹ ルームに戻る",
+    "rooms": "ルーム",
+    "loading": "スレッドを読み込み中…",
+    "messages": "‹ メッセージ"
+  },
+  "home": {
+    "empty": "スレッドはまだありません。左の列で作成してください。",
+    "opening": "最初のスレッドを開いています…"
+  },
+  "talks": {
+    "title": "エージェント同士",
+    "list": "エージェント間のやり取り",
+    "empty": "エージェント間のやり取りはまだありません。あるエージェントが別のエージェントに尋ねると、ここに表示されます。",
+    "info": "このやり取り",
+    "exchanges": "連続するやり取り：",
+    "count": "{{count}}/{{max}}",
+    "between": "{{first}} と {{second}} の間です。",
+    "stop": "やり取りを停止"
+  },
+  "org": {
+    "title": "組織図",
+    "nobody": "なし",
+    "human": "人間",
+    "agent": "エージェント",
+    "chief": "チーフ",
+    "urgent": "直通 @{{handle}}",
+    "proposedBy": "（{{name}} による提案）",
+    "accept": "承認",
+    "decline": "辞退",
+    "directLine": "直通（緊急時）",
+    "heartbeat": "ハートビート：定期的に確認し、やることがないか見ます",
+    "every": "間隔（分）",
+    "from": "開始",
+    "to": "終了",
+    "manages": "配下を管理できます",
+    "approvals": "承認を求められています：",
+    "approve": {
+      "create": "作成",
+      "update": "変更",
+      "delete": "廃止"
+    },
+    "save": "保存",
+    "saved": "保存しました",
+    "history": "変更履歴",
+    "change": {
+      "create": "{{name}} を作成しました",
+      "update": "{{name}} を変更しました",
+      "retire": "{{name}} を廃止しました"
+    },
+    "status": {
+      "pending": "待機中",
+      "applied": "適用済み",
+      "declined": "辞退",
+      "undone": "取り消し済み"
+    },
+    "undo": "元に戻す",
+    "close": "閉じる",
+    "addGroup": "+ グループ",
+    "newGroup": "新しいグループ",
+    "zoomOut": "縮小",
+    "zoomIn": "拡大",
+    "fit": "全体表示",
+    "loose": "未配置",
+    "sole": "あなたに書き込んでいるのは1人だけです",
+    "group": {
+      "title": "グループ",
+      "name": "名前",
+      "color": "色",
+      "chief": "チーフ",
+      "empty": "エージェントをここにドラッグします。最初の1人がチーフになります。",
+      "delete": "グループを削除",
+      "makeChief": "♛ チーフ"
+    },
+    "colors": {
+      "blue": "青",
+      "pink": "ピンク",
+      "green": "緑",
+      "gold": "金",
+      "violet": "紫",
+      "red": "赤",
+      "teal": "ティール",
+      "grey": "グレー"
+    }
+  },
+  "agenda": {
+    "week": "{{from}} から {{to}} まで",
+    "previous": {
+      "month": "前月",
+      "week": "前週",
+      "day": "前日"
+    },
+    "today": "今日",
+    "next": {
+      "month": "翌月",
+      "week": "翌週",
+      "day": "翌日"
+    },
+    "views": {
+      "label": "表示",
+      "month": "月",
+      "week": "週",
+      "day": "日"
+    },
+    "more": "他 {{count}} 件",
+    "kinds": {
+      "event": "カレンダー",
+      "routine": "ルーティン",
+      "heartbeat": "ハートビート",
+      "reminder": "リマインダー",
+      "run": "実行",
+      "planned": "イベント"
+    },
+    "status": {
+      "running": "実行中",
+      "done": "完了",
+      "silent": "通知なし",
+      "failed": "失敗",
+      "interrupted": "中断",
+      "waiting": "待機中"
+    },
+    "event": {
+      "add": "+ イベント",
+      "addAt": "{{day}} の {{hour}} にイベントを追加",
+      "addOn": "{{day}} にイベントを追加",
+      "new": "新しいイベント",
+      "edit": "イベント",
+      "create": "作成",
+      "save": "保存",
+      "delete": "削除",
+      "title": "タイトル",
+      "description": "説明",
+      "descriptionPlaceholder": "その時刻にエージェントが行うこと",
+      "start": "開始",
+      "end": "終了",
+      "repeat": "繰り返し",
+      "agent": "エージェント",
+      "pickAgent": "エージェントを選択",
+      "repeats": {
+        "none": "1回",
+        "daily": "毎日",
+        "weekdays": "月曜日から金曜日",
+        "weekly": "毎週",
+        "monthly": "毎月"
+      },
+      "hint": "開始時に、エージェントに説明が伝えられ、プライベートな会話で回答します。",
+      "notMine": "このイベントを変更できるのは作成者だけです。"
+    },
+    "series": {
+      "times": "{{count}} 回",
+      "span": "{{kind}} · {{count}} 回、{{from}} から {{to}} まで"
+    },
+    "seriesLabel": "その日の繰り返し"
+  },
+  "memory": {
+    "scopes": "メモリー",
+    "shared": "共有メモリー",
+    "agents": "エージェント",
+    "of": "{{name}} のメモリー",
+    "add": "+ メモリーを追加",
+    "budget": "プロンプト内：{{used}} / {{budget}} トークン",
+    "type": "種類",
+    "allTypes": "すべての種類",
+    "empty": "メモリーはありません。",
+    "text": "メモリー",
+    "confidence": "信頼度",
+    "expires": "有効期限",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "pinned": "ピン留め",
+    "injected": "プロンプト内",
+    "notInjected": "オンデマンドで検索",
+    "expiresOn": "{{date}} に有効期限",
+    "expired": "{{date}} に期限切れ",
+    "source": "会話を開く",
+    "manual": "手動で追加",
+    "pin": "ピン留め",
+    "unpin": "ピン留めを解除",
+    "edit": "編集",
+    "forget": "忘れる",
+    "types": {
+      "permanent": "永続",
+      "mentioned": "言及",
+      "inferred": "推論",
+      "temporary": "一時的"
+    },
+    "confidences": {
+      "sure": "確信度: 確実",
+      "likely": "確信度: 高い",
+      "guess": "確信度: 推測"
+    }
+  },
+  "notes": {
+    "searchLabel": "全文検索",
+    "searchPlaceholder": "すべてのノートを検索…",
+    "searchEmpty": "一致するノートはありません。",
+    "treeLabel": "ノートツリー",
+    "new": "新しいノート",
+    "create": "作成",
+    "cancel": "キャンセル",
+    "invalidPath": "無効なパスです。フォルダは“/”で区切り、予約文字は使用できません。",
+    "missingNote": "ノート“{{target}}”はまだ存在しません。",
+    "createIt": "作成する",
+    "treeEmpty": "ノートはありません。",
+    "emptyTitle": "ノートはまだありません",
+    "emptyBody": "エージェントは学んだことをここに書き込みます。ノートを作成して始めることもできます。",
+    "pick": "ツリーからノートを選択してください。",
+    "modifiedBy": "@{{name}} が {{date}} に変更",
+    "modified": "{{date}} に変更",
+    "edit": "編集",
+    "save": "保存",
+    "rename": "名前を変更",
+    "renamePath": "新しいパス",
+    "delete": "削除",
+    "deleteWarning": "ノートはゴミ箱に移動します。",
+    "bodyLabel": "ノート本文",
+    "backlinks": "バックリンク",
+    "noBacklinks": "バックリンクはまだありません。",
+    "graph": "リンクグラフ",
+    "graphLabel": "{{title}} とその隣接ノート",
+    "openNote": "{{title}} を開く",
+    "createNote": "{{title}} を作成",
+    "newName": "名前",
+    "newNamePlaceholder": "タイ",
+    "newFolder": "フォルダ（任意）",
+    "newFolderPlaceholder": "旅行/アジア",
+    "pathPreview": "パス: {{path}}",
+    "editor": {
+      "modes": {
+        "write": "コード",
+        "split": "並べて表示",
+        "preview": "プレビュー"
+      },
+      "tools": {
+        "h1": "見出し1",
+        "h2": "見出し2",
+        "h3": "見出し3",
+        "bold": "太字",
+        "italic": "斜体",
+        "strike": "取り消し線",
+        "bullets": "箇条書き",
+        "numbers": "番号付きリスト",
+        "tasks": "タスクリスト",
+        "quote": "引用",
+        "code": "コード",
+        "link": "リンク"
+      }
+    }
+  },
+  "library": {
+    "title": "ライブラリ",
+    "tabsLabel": "ライブラリの内容",
+    "tabs": {
+      "notes": "ノート",
+      "memory": "メモリ",
+      "skills": "スキル"
+    },
+    "skills": {
+      "listLabel": "スキル一覧",
+      "searchLabel": "スキルを検索",
+      "searchPlaceholder": "名前または説明で検索…",
+      "new": "+ 新しいスキル",
+      "empty": "スキルはまだありません。エージェントが作成できます。「新しいスキル」から始められます。",
+      "searchEmpty": "一致するスキルはありません。",
+      "pick": "リストからスキルを選択してください。",
+      "by": "{{name}} 作",
+      "unknownAuthor": "不明な作成者",
+      "modified": "{{date}} に変更",
+      "uses_one": "{{count}} 回使用",
+      "uses_many": "{{count}} 回使用",
+      "uses_other": "{{count}} 回使用",
+      "createdBy": "{{date}} に {{name}} が作成",
+      "createdUnknown": "作成日時は不明です。",
+      "updatedBy": "{{date}} に {{name}} が変更",
+      "updatedUnknown": "変更履歴はありません。",
+      "usedNever": "使用されたことはありません。",
+      "usedTimes_one": "{{count}} 回使用（最終使用: {{date}}）。",
+      "usedTimes_many": "{{count}} 回使用（最終使用: {{date}}）。",
+      "usedTimes_other": "{{count}} 回使用（最終使用: {{date}}）。",
+      "usedBy": "使用しているエージェント",
+      "usedByEmpty": "まだどのエージェントも使用していません。",
+      "usesCount_one": "{{count}} 回使用",
+      "usesCount_many": "{{count}} 回使用",
+      "usesCount_other": "{{count}} 回使用",
+      "history": "履歴",
+      "historyEmpty": "リビジョンはありません。",
+      "historyLine": "{{date}} に {{name}} が変更",
+      "actions": {
+        "create": "作成",
+        "update": "変更",
+        "delete": "削除",
+        "restore": "復元"
+      },
+      "restore": "このバージョンを復元",
+      "restoreConfirm": "“{{name}}”のこのバージョンを復元しますか？",
+      "edit": "編集",
+      "delete": "削除",
+      "deleteConfirm": "スキル「{{name}}」を削除しますか？",
+      "editor": {
+        "nameHint": "小文字、数字、ハイフンのみ使用できます。先頭は英字にしてください。",
+        "name": "名前",
+        "namePlaceholder": "meeting-notes",
+        "description": "説明",
+        "descriptionPlaceholder": "スキルがエージェントに教える内容",
+        "body": "本文",
+        "bodyPlaceholder": "スキルのMarkdown",
+        "new": "新しいスキル",
+        "edit": "「{{name}}」を編集",
+        "save": "保存",
+        "saving": "保存中…",
+        "cancel": "キャンセル",
+        "delete": "削除",
+        "invalid": "保存する前に名前と説明を確認してください。",
+        "deleteConfirm": "スキル「{{name}}」を削除しますか？"
+      }
+    }
+  },
+  "mode": {
+    "label": "モード",
+    "chat": "チャット",
+    "code": "コード"
+  }
+}

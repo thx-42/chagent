@@ -1,7 +1,6 @@
-import { type Locale, localeNames, locales } from "@chagent/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { currentLocale, setLocale } from "../i18n/i18n.ts";
+import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import {
   applyThemeChoice,
@@ -14,30 +13,10 @@ const themes: readonly ThemeChoice[] = ["system", "light", "dark"];
 
 function LanguagePicker() {
   const { t } = useTranslation("settings");
-  const [locale, setChoice] = useState<Locale>(currentLocale);
-
-  function choose(next: Locale) {
-    setChoice(next);
-    void setLocale(next);
-  }
-
   return (
     <div className="card flex min-h-14 items-center gap-3 p-1.5 pl-4">
       <h3 className="flex-1 font-medium">{t("appearance.language")}</h3>
-      <div className="seg">
-        {locales.map((option) => (
-          <button
-            key={option}
-            type="button"
-            lang={option}
-            className={cn(locale === option && "on")}
-            aria-pressed={locale === option}
-            onClick={() => choose(option)}
-          >
-            {localeNames[option]}
-          </button>
-        ))}
-      </div>
+      <LanguageSwitch />
     </div>
   );
 }

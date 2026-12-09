@@ -1,0 +1,113 @@
+{
+  "identity": {
+    "sendDm": "Nachricht senden",
+    "opening": "Wird geöffnet…"
+  },
+  "banner": {
+    "choose": "Banner ändern",
+    "remove": "Banner entfernen"
+  },
+  "profile": {
+    "name": "Name",
+    "title": "Titel (seine Rolle)",
+    "description": "Beschreibung (eine Zeile)"
+  },
+  "instructions": {
+    "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen"
+  },
+  "effort": {
+    "label": "Reasoning-Aufwand",
+    "default": "Modellstandard",
+    "auto": "Auto",
+    "max": "Höchstens",
+    "levels": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch"
+    }
+  },
+  "edit": {
+    "saveFailed": "Speichern fehlgeschlagen. Versuch es gleich noch einmal.",
+    "invalid": "Prüfe den Namen, den Titel, die Beschreibung (120 Zeichen, eine Zeile), den Anbieter und das Modell."
+  },
+  "list": {
+    "title": "Agenten",
+    "new": "Neuer Agent",
+    "newIn": "Neuer Agent in {{workspace}}",
+    "search": "Agent suchen",
+    "dm": "Private Nachricht",
+    "dmError": "Die private Nachricht konnte nicht geöffnet werden.",
+    "loadError": "Die Agentenliste konnte nicht geladen werden.",
+    "empty": "Noch keine Agenten.",
+    "noMatch": "Kein Agent passt.",
+    "filterLabel": "Nach Verfügbarkeit filtern",
+    "filters": {
+      "all": "Alle",
+      "available": "Verfügbar",
+      "busy": "Beschäftigt"
+    },
+    "available": "Verfügbar",
+    "busy": "Beschäftigt",
+    "personal": "Persönlich · alle deine Workspaces",
+    "count_one": "{{count}} Agent",
+    "count_other": "{{count}} Agenten",
+    "online_one": "{{count}} Agent online",
+    "online_other": "{{count}} Agenten online"
+  },
+  "profilePanel": {
+    "label": "Agentenprofil",
+    "noDescription": "Noch keine Beschreibung.",
+    "model": "Modell",
+    "workspace": "Workspace",
+    "memberSince": "Mitglied seit",
+    "open": "Profil ansehen",
+    "close": "Profil schließen"
+  },
+  "tabs": {
+    "label": "Tabs",
+    "settingsLabel": "Agent-Einstellungen",
+    "settings": "Einstellungen",
+    "agentFallback": "Agent",
+    "profile": {
+      "label": "Profil"
+    },
+    "model": {
+      "label": "Modell"
+    },
+    "instructions": {
+      "label": "Anweisungen"
+    },
+    "appearance": {
+      "label": "Darstellung"
+    },
+    "computer": {
+      "label": "Computer"
+    },
+    "tools": {
+      "label": "Werkzeuge"
+    }
+  },
+  "model": {
+    "provider": "Anbieter",
+    "chooseProvider": "Anbieter auswählen…",
+    "apiKeys": "API-Schlüssel, pro Token bezahlt",
+    "subscriptions": "Abonnements",
+    "providersError": "Die Anbieterliste konnte nicht geladen werden.",
+    "noProvider": "Kein Anbieter. Geh zum vorherigen Schritt zurück, um einen hinzuzufügen.",
+    "model": "Modell",
+    "chooseModel": "Modell auswählen…",
+    "modelsError": "Die Modelle dieses Anbieters konnten nicht geladen werden."
+  },
+  "delegates": {
+    "title": "Unteragenten",
+    "help": "Für tiefergehendes Coding kann {{name}} eine Aufgabe an einen temporären Agenten übergeben, der auf seinem Computer arbeitet und Bericht erstattet. Dabei wird das Kontingent oder Guthaben des gewählten Anbieters genutzt.",
+    "needsComputer": "Gib diesem Agenten zuerst einen Computer.",
+    "model": "Modell für {{provider}}",
+    "none": "Kein Anbieter verbunden."
+  },
+  "activity": {
+    "title": "Gerade jetzt",
+    "quiet": "Alles ruhig"
+  }
+}

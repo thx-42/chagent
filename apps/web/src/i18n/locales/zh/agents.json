@@ -1,0 +1,113 @@
+{
+  "identity": {
+    "sendDm": "发送消息",
+    "opening": "正在打开…"
+  },
+  "banner": {
+    "choose": "更换横幅",
+    "remove": "移除横幅"
+  },
+  "profile": {
+    "name": "名称",
+    "title": "头衔（其角色）",
+    "description": "描述（一行）"
+  },
+  "instructions": {
+    "label": "其 .md 文件：角色、性格、指令"
+  },
+  "effort": {
+    "label": "推理强度",
+    "default": "模型默认",
+    "auto": "自动",
+    "max": "最高",
+    "levels": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "极高"
+    }
+  },
+  "edit": {
+    "saveFailed": "保存失败。请稍后重试。",
+    "invalid": "请检查名称、头衔、描述（120 个字符，一行）、提供商和模型。"
+  },
+  "list": {
+    "title": "智能体",
+    "new": "新建智能体",
+    "newIn": "在 {{workspace}} 中新建智能体",
+    "search": "搜索智能体",
+    "dm": "私信",
+    "dmError": "无法打开私信。",
+    "loadError": "无法加载智能体列表。",
+    "empty": "还没有智能体。",
+    "noMatch": "没有匹配的智能体。",
+    "filterLabel": "按可用状态筛选",
+    "filters": {
+      "all": "全部",
+      "available": "可用",
+      "busy": "忙碌"
+    },
+    "available": "可用",
+    "busy": "忙碌",
+    "personal": "个人 · 你的所有工作区",
+    "count_one": "{{count}} 个智能体",
+    "count_other": "{{count}} 个智能体",
+    "online_one": "{{count}} 个智能体在线",
+    "online_other": "{{count}} 个智能体在线"
+  },
+  "profilePanel": {
+    "label": "智能体资料",
+    "noDescription": "暂无描述。",
+    "model": "模型",
+    "workspace": "工作区",
+    "memberSince": "加入时间",
+    "open": "查看资料",
+    "close": "关闭资料"
+  },
+  "tabs": {
+    "label": "标签页",
+    "settingsLabel": "智能体设置",
+    "settings": "设置",
+    "agentFallback": "智能体",
+    "profile": {
+      "label": "资料"
+    },
+    "model": {
+      "label": "模型"
+    },
+    "instructions": {
+      "label": "指令"
+    },
+    "appearance": {
+      "label": "外观"
+    },
+    "computer": {
+      "label": "电脑"
+    },
+    "tools": {
+      "label": "工具"
+    }
+  },
+  "model": {
+    "provider": "提供商",
+    "chooseProvider": "选择提供商…",
+    "apiKeys": "API 密钥，按 token 计费",
+    "subscriptions": "订阅",
+    "providersError": "无法加载提供商列表。",
+    "noProvider": "没有提供商。请返回上一步添加一个。",
+    "model": "模型",
+    "chooseModel": "选择模型…",
+    "modelsError": "无法加载此提供商的模型。"
+  },
+  "delegates": {
+    "title": "子智能体",
+    "help": "为了进行更深入的编码，{{name}} 可以将任务交给一个临时智能体，由它在自己的电脑上工作并回报结果。这会消耗所选提供商的配额或额度。",
+    "needsComputer": "请先为此智能体分配一台电脑。",
+    "model": "{{provider}} 的模型",
+    "none": "未连接提供商。"
+  },
+  "activity": {
+    "title": "当前动态",
+    "quiet": "暂无动态"
+  }
+}

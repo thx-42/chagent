@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "offline": "El spawner no está conectado: comprueba que el servicio «spawner» esté en ejecución (docker compose ps).",
+    "spawner": "El equipo no pudo realizar la acción: {{detail}}",
+    "badReply": "Respuesta no válida del spawner.",
+    "timeout": "El spawner no respondió a tiempo.",
+    "noComputer": "Este espacio de trabajo aún no tiene equipo.",
+    "processTimeout": "El proceso no se inició en el equipo del agente. Comprueba que su equipo esté en ejecución y vuelve a intentarlo.",
+    "inUse": "Un agente está usando este equipo: espera a que termine y vuelve a intentarlo.",
+    "waitEnded": "El turno del agente terminó antes de que se liberara un equipo.",
+    "notFound": "No se encontró el equipo: es posible que se haya eliminado.",
+    "noneAllowed": "Ningún equipo está permitido para este agente: elige uno en Ajustes › Equipos o en su página."
+  }
+}

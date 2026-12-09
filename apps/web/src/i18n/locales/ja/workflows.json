@@ -1,0 +1,230 @@
+{
+  "families": {
+    "trigger": "トリガー",
+    "action": "アクション",
+    "logic": "ロジック",
+    "ai": "AI",
+    "output": "出力"
+  },
+  "titles": {
+    "schedule": "スケジュール",
+    "mail": "新着メール",
+    "webhook": "Webhook",
+    "calendar": "カレンダー",
+    "manual": "手動",
+    "bash": "Bash スクリプト",
+    "http": "HTTP リクエスト",
+    "mcp": "MCP ツール",
+    "read_file": "ファイルを読み込む",
+    "if": "条件分岐",
+    "wait": "待機",
+    "agent": "エージェント",
+    "quarantine": "隔離",
+    "message": "メッセージを送信",
+    "notify": "通知",
+    "calendar_event": "カレンダーに追加"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "センサー {{sensor}}",
+    "manual": "手動で",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}}「{{expected}}」",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} 分",
+    "waitUntil": "{{until}} まで",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · タイトル、概要",
+    "quarantineFields": "@{{agent}} · タイトル、概要、フィールド",
+    "messageDm": "@{{agent}} → DM @{{human}}",
+    "messageRoom": "@{{agent}} → ルーム",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "@{{handle}} が {{date}} に移動"
+  },
+  "operators": {
+    "equals": "等しい",
+    "contains": "含む",
+    "matches": "一致する",
+    "gt": "より大きい",
+    "lt": "より小さい"
+  },
+  "states": {
+    "done": "✓",
+    "running": "実行中",
+    "skipped": "スキップ",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "ツールなし"
+  },
+  "branches": {
+    "yes": "はい",
+    "no": "いいえ"
+  },
+  "comment": {
+    "anonymous": "コメント",
+    "meta": "{{author}} · コメント",
+    "placeholder": "コメントを書く…"
+  },
+  "group": {
+    "defaultLabel": "グループ",
+    "nameLabel": "グループ名",
+    "create": "グループを作成",
+    "cancel": "キャンセル",
+    "rename": "グループ名を変更"
+  },
+  "drawing": {
+    "select": "図形を選択"
+  },
+  "tools": {
+    "label": "キャンバスツール",
+    "select": "選択して移動（Shift + クリックで複数選択）",
+    "comment": "コメント",
+    "draw": "描画",
+    "group": "選択範囲をグループ化",
+    "add": "ブロックを追加"
+  },
+  "library": {
+    "title": "ブロックを追加",
+    "search": "ブロックを検索…",
+    "none": "一致するブロックはありません。",
+    "families": {
+      "trigger": "次のときに開始…",
+      "ai": "AI に渡す",
+      "action": "実行",
+      "logic": "判断または待機",
+      "output": "通知して送信"
+    },
+    "hints": {
+      "schedule": "毎時、毎週月曜 8:00…",
+      "mail": "⚙ › センサーから IMAP ボックス",
+      "webhook": "呼び出すアドレスとシークレット",
+      "calendar": "CalDAV · 開始前または開始時",
+      "manual": "▶ ボタン、またはエージェントからの依頼",
+      "bash": "コンピューター内で実行。出力と終了コード",
+      "http": "ヘッダーに Vault のシークレット",
+      "mcp": "接続済みサーバーのツール",
+      "read_file": "コンピューター内",
+      "if": "ルール、またはモデルへの質問",
+      "wait": "遅延または時刻",
+      "agent": "エージェント、入力、指示",
+      "quarantine": "外部コンテンツ、ツールなしのモデル",
+      "message": "ダイレクトメッセージまたはルーム",
+      "notify": "スマートフォンとコンピューター",
+      "calendar_event": "CalDAV イベント"
+    }
+  },
+  "issues": {
+    "more_one": "+ 他 {{count}} 件",
+    "more_other": "+ 他 {{count}} 件"
+  },
+  "forms": {
+    "close": "閉じる",
+    "delete": "ブロックを削除",
+    "label": "表示名",
+    "incoming": "受信 · クリックして挿入",
+    "choose": "選択…",
+    "sensor": "センサー ID",
+    "computer": "コンピューター",
+    "script": "スクリプト",
+    "timeout": "最大時間（秒）",
+    "method": "メソッド",
+    "url": "アドレス",
+    "body": "本文",
+    "server": "サーバー",
+    "tool": "ツール",
+    "path": "パス",
+    "schedule": {
+      "cron": "Cron 式"
+    },
+    "calendar": {
+      "minutesBefore": "開始前の分数"
+    },
+    "manual": {
+      "note": "このトリガーに設定はありません。"
+    },
+    "if": {
+      "mode": "条件",
+      "rule": "フィールドのルール",
+      "model": "モデルへの質問",
+      "value": "フィールドまたはテキスト",
+      "operator": "演算子",
+      "expected": "期待値",
+      "question": "質問",
+      "agent": "回答するモデルのエージェント（ツールなし）"
+    },
+    "wait": {
+      "mode": "待機",
+      "delay": "遅延",
+      "time": "時刻",
+      "minutes": "分",
+      "until": "時刻 (HH:MM)"
+    },
+    "agent": {
+      "agent": "引き継ぐエージェント",
+      "input": "入力",
+      "instructions": "指示",
+      "maySkip": "何も送信しない場合があります",
+      "maySkipHint": "問題ないと判断した場合、エージェントは何も送信せず、分岐は停止します。",
+      "withTools": "ツールを使用",
+      "withToolsHint": "自身のツール (コンピューター、MCP) とその権限を使用します。"
+    },
+    "quarantine": {
+      "agent": "モデル",
+      "fields": "抽出するフィールド (カンマ区切り)"
+    },
+    "message": {
+      "agent": "作成するエージェント",
+      "destination": "送信先",
+      "dm": "プライベートメッセージ",
+      "room": "ルーム",
+      "human": "担当者",
+      "roomChoice": "送信先のルーム",
+      "text": "メッセージ"
+    },
+    "notify": {
+      "human": "受信者",
+      "title": "タイトル",
+      "body": "本文"
+    },
+    "calendarEvent": {
+      "title": "タイトル",
+      "start": "開始",
+      "duration": "所要時間 (分)"
+    }
+  },
+  "page": {
+    "empty": "ワークフローがありません。エージェントに作成を依頼するか、新規に作成してください。"
+  },
+  "bar": {
+    "label": "ワークフロー",
+    "runs": "実行履歴",
+    "launch": "▶ 起動",
+    "launching": "起動中…",
+    "active": "アクティブ"
+  },
+  "runStatus": {
+    "running": "実行中",
+    "waiting": "待機中",
+    "done": "完了",
+    "silent": "サイレント",
+    "failed": "失敗",
+    "interrupted": "中断"
+  },
+  "runs": {
+    "title": "最近の実行",
+    "close": "閉じる",
+    "time": "日時",
+    "empty": "実行履歴はまだありません。"
+  },
+  "create": {
+    "open": "+ 新しいワークフロー",
+    "title": "新しいワークフロー",
+    "name": "ワークフロー名",
+    "submit": "作成"
+  }
+}

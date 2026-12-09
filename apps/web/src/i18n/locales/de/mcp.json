@@ -1,0 +1,184 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "connected": "„{{server}}“ ist verbunden.",
+    "failed": "Verbindung zu „{{server}}“ fehlgeschlagen. Prüfe Client-ID und Secret und versuche es erneut.",
+    "expired": "Diese Verbindungsanfrage ist abgelaufen. Klicke erneut auf „Verbinden“."
+  },
+  "servers": {
+    "title": "Verbundene Server",
+    "empty": "Noch kein Server. Füge einen Zugang hinzu, den deine Agenten nutzen können.",
+    "states": {
+      "connected": "Verbunden",
+      "connect": "Zu verbinden",
+      "error": "Antwortet nicht",
+      "unchecked": "Tools noch nicht gelesen"
+    },
+    "connect": "Verbinden",
+    "reconnect": "Erneut verbinden",
+    "remove": "Entfernen",
+    "removeConfirm": "„{{server}}“ entfernen? Seine Agenten können ihn dann nicht mehr nutzen.",
+    "refresh": "Tools erneut lesen",
+    "reading": "Lese…",
+    "toolCount_one": "{{count}} Tool",
+    "toolCount_other": "{{count}} Tools",
+    "remote": "Remote",
+    "local": "Lokal"
+  },
+  "add": {
+    "title": "Server hinzufügen",
+    "tabs": {
+      "catalog": "Katalog",
+      "custom": "Eigene",
+      "import": "Importieren"
+    }
+  },
+  "access": {
+    "give": "{{server}} an {{agent}} geben",
+    "needsComputer": "Dieser Server läuft in einem Computer: Gib diesem Agenten zuerst einen Computer.",
+    "tools": "Tools",
+    "toolsTitle": "{{server}} · Tools von {{agent}}",
+    "noTools": "Tools noch nicht gelesen.",
+    "permissionOf": "Berechtigung für {{tool}}",
+    "permissions": {
+      "allow": "Erlauben",
+      "ask": "Fragen",
+      "deny": "Verweigern"
+    }
+  },
+  "catalog": {
+    "search": "MCP-Server suchen…",
+    "searchLabel": "MCP-Server suchen",
+    "added": "Hinzugefügt",
+    "add": "Hinzufügen",
+    "cancel": "Abbrechen",
+    "install": "Installieren",
+    "installing": "Installiere…",
+    "loading": "Lade…",
+    "empty": "Kein passender Server.",
+    "registry": "Offizielles MCP-Register",
+    "synced": "Synchronisiert {{when}}",
+    "neverSynced": "Noch nicht synchronisiert",
+    "unverified": "Ungeprüft",
+    "unverifiedNote": "Ungeprüfte Server von Drittanbietern sind markiert.",
+    "googleServices": "Gmail · Kalender · Drive",
+    "columns": {
+      "name": "Name",
+      "publisher": "Herausgeber",
+      "install": "Installation",
+      "action": "Aktion"
+    },
+    "installTypes": {
+      "remote": "Remote",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "form": {
+      "title": "{{name}} verbinden",
+      "token": "Persönliches Zugriffstoken",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Secret",
+      "tokenMethod": "Persönliches Zugriffstoken",
+      "clientMethod": "OAuth-Client",
+      "submit": "Hinzufügen"
+    },
+    "categories": {
+      "work": "Arbeit und Büro",
+      "dev": "Entwicklung",
+      "business": "Business",
+      "search": "Suche und Web"
+    },
+    "effort": {
+      "oauth": "Ein Klick",
+      "none": "Kein Konto",
+      "token-or-client": "Ein Schlüssel zum Einfügen",
+      "client": "Etwas Einrichtung, geführt"
+    },
+    "guide": {
+      "open": "Seite öffnen",
+      "callback": "Callback-Adresse:",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "github": {
+        "create": "Erstelle unter deinem Namen einen feinkörnigen Token mit der gewünschten Laufzeit.",
+        "rights": "Wähle die Repositories, dann die Berechtigungen: mindestens Contents, Issues und Pull requests.",
+        "paste": "Erzeuge den Token, kopiere ihn und füge ihn unten ein."
+      },
+      "google": {
+        "apis": "Wähle ein Projekt oder erstelle eines und aktiviere dann die sechs Gmail-, Drive- und Kalender-APIs.",
+        "audience": "Füge unter Zielgruppe deine Adresse als Testnutzer hinzu.",
+        "client": "Erstelle einen OAuth-Client vom Typ „Webanwendung“ und füge die Callback-Adresse unten zu seinen Weiterleitungs-URIs hinzu.",
+        "paste": "Füge Client-ID und Secret ein und verbinde dann Gmail, Drive und Kalender."
+      }
+    }
+  },
+  "custom": {
+    "name": "Name",
+    "namePlaceholder": "Reisenotizen",
+    "type": "Typ",
+    "remote": "Remote",
+    "local": "Lokal",
+    "nameHint": "Technischer Name: {{name}}",
+    "nameProblem": "Kleinbuchstaben, Ziffern und Bindestriche; beginnt mit einem Buchstaben (2–32).",
+    "url": "URL",
+    "urlPlaceholder": "https://example.com/mcp",
+    "auth": {
+      "title": "Authentifizierung",
+      "none": "Keine",
+      "oauth": "OAuth",
+      "header": "Header",
+      "clientId": "Client-ID (optional)",
+      "clientSecret": "Client-Secret (optional)",
+      "oauthHelp": "Leer lassen, wenn der Dienst sie selbst registriert (Notion, Linear…).",
+      "callback": "Callback-URL:",
+      "headerName": "Header-Name",
+      "headerValue": "Wert",
+      "headerPlaceholder": "{{vault:name}}",
+      "headerHelp": "Ein Wert oder eine {{vault:name}}-Referenz."
+    },
+    "command": "Befehl",
+    "args": "Argumente",
+    "argsHelp": "Durch Leerzeichen getrennt; Anführungszeichen fassen sie zusammen.",
+    "env": "Umgebungsvariablen",
+    "envPlaceholder": "API_TOKEN={{vault:name}}",
+    "envHelp": "Eine KEY=value pro Zeile.",
+    "computer": "Läuft auf dem Computer des Agents, der ihn nutzt.",
+    "test": "Verbindung testen",
+    "found_one": "✓ {{count}} Tool gefunden",
+    "found_other": "✓ {{count}} Tools gefunden",
+    "add": "Hinzufügen",
+    "invalid": "Prüfe die Felder: Der technische Name und die Konfiguration müssen gültig sein.",
+    "required": "erforderlich",
+    "added": "„{{server}}“ wurde hinzugefügt."
+  },
+  "import": {
+    "label": "JSON-Konfiguration",
+    "help": "Claude Desktop, Cursor oder VS Code",
+    "analyze": "Analysieren",
+    "submit": "Auswahl importieren",
+    "detected_one": "{{count}} Server erkannt",
+    "detected_other": "{{count}} Server erkannt",
+    "secrets_one": "{{count}} Secret, das im Vault gespeichert wird",
+    "secrets_other": "{{count}} Secrets, die im Vault gespeichert werden",
+    "none": "Kein Server erkannt.",
+    "imported_one": "{{count}} Server importiert",
+    "imported_other": "{{count}} Server importiert"
+  },
+  "agent": {
+    "help": "Was dieser Agent nutzen darf. Jede Änderung wird sofort gespeichert.",
+    "manage": "Server verwalten"
+  },
+  "card": {
+    "title": "{{title}} hinzufügen?",
+    "official": "Aus dem chagent-Katalog.",
+    "remote": "Remote-Server: {{url}}",
+    "local": "Befehl, der auf einem Computer ausgeführt wird: {{command}}",
+    "agents": "Wer es nutzen darf",
+    "accept": "Hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "added": "Hinzugefügt",
+    "removed": "Dieser Server wurde entfernt.",
+    "secretNote": "Was du hier eingibst, geht in den Vault: Der Agent sieht es nicht."
+  }
+}

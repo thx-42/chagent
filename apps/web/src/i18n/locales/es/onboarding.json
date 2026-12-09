@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "step": "Paso {{step}} de 3"
+  },
+  "workspace": {
+    "title": "Tu espacio de trabajo",
+    "localeLabel": "Idioma",
+    "timezoneLabel": "Zona horaria",
+    "iconLabel": "Icono (una letra o un emoji)",
+    "nameLabel": "Nombre del espacio de trabajo",
+    "createFailed": "No se pudo crear.",
+    "creating": "Creando…",
+    "continue": "Continuar",
+    "colorLabel": "Color",
+    "detected": "Detectado: {{locale}}, {{timezone}}",
+    "change": "Cambiar"
+  },
+  "agent": {
+    "title": "Un agente nuevo",
+    "createFailed": "No se pudo crear el agente. Inténtalo de nuevo en un momento.",
+    "creating": "Creando…",
+    "submit": "Conócelo",
+    "kind": {
+      "label": "¿Qué tipo de agente?",
+      "workspace": {
+        "title": "Agente del espacio de trabajo",
+        "text": "Al servicio de todo el equipo"
+      },
+      "personal": {
+        "title": "Personal",
+        "text": "Te acompaña, solo tú hablas con él"
+      }
+    },
+    "steps": {
+      "model": "Elige el modelo",
+      "talk": "Se presenta",
+      "accept": "Tú aceptas"
+    },
+    "cancel": "Cancelar"
+  },
+  "arrival": {
+    "label": "Siguientes pasos",
+    "text": "<strong>Siguientes pasos:</strong> <link>añade un passkey en tu teléfono</link> para que no pierdas nunca el acceso.",
+    "dismiss": "Cerrar"
+  },
+  "providers": {
+    "title": "Proveedores",
+    "titleOwned": "¿Quién hace pensar a tus agentes?",
+    "legend": "Proveedor",
+    "preset": {
+      "opencode-go": {
+        "label": "OpenCode Go"
+      },
+      "deepseek": {
+        "label": "DeepSeek"
+      },
+      "openai": {
+        "label": "OpenAI"
+      },
+      "anthropic": {
+        "label": "Anthropic"
+      },
+      "openrouter": {
+        "label": "OpenRouter"
+      },
+      "inception": {
+        "label": "Inception"
+      },
+      "openai-compatible": {
+        "label": "Compatible con OpenAI"
+      }
+    },
+    "baseUrlLabel": "URL base",
+    "baseUrlPlaceholder": "https://api.example.com/v1",
+    "apiKeyLabel": "Clave de API",
+    "testFailed": "La prueba de la clave ha fallado. Revísala e inténtalo de nuevo.",
+    "testing": "Probando…",
+    "submit": "Probar y guardar",
+    "created": {
+      "saved": "✓ {{name}} está guardado.",
+      "savedWithModels_one": "✓ {{name}} está guardado · {{count}} modelo.",
+      "savedWithModels_other": "✓ {{name}} está guardado · {{count}} modelos.",
+      "keyStored": "Clave guardada en la bóveda bajo"
+    },
+    "missingWorkspace": "No se encontró el espacio de trabajo. Vuelve al paso anterior.",
+    "existing": "Ya configurado",
+    "loadFailed": "No se pudo cargar la lista de proveedores.",
+    "continue": "Continuar"
+  },
+  "form": {
+    "invalidWorkspace": "Comprueba el nombre, el icono, el idioma y la zona horaria, e inténtalo de nuevo.",
+    "invalidBaseUrl": "Introduce una URL base válida (https…), e inténtalo de nuevo.",
+    "invalidApiKey": "Pega una clave de API válida, e inténtalo de nuevo."
+  }
+}

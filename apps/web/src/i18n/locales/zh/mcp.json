@@ -1,0 +1,184 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "connected": "“{{server}}”已连接。",
+    "failed": "连接“{{server}}”失败。请检查客户端 ID 和密钥，然后重试。",
+    "expired": "此连接请求已过期。请再次点击“连接”。"
+  },
+  "servers": {
+    "title": "已连接的服务器",
+    "empty": "还没有服务器。添加一个访问权限，供你的智能体使用。",
+    "states": {
+      "connected": "已连接",
+      "connect": "待连接",
+      "error": "无响应",
+      "unchecked": "尚未读取工具"
+    },
+    "connect": "连接",
+    "reconnect": "重新连接",
+    "remove": "移除",
+    "removeConfirm": "移除“{{server}}”？其智能体将无法再使用它。",
+    "refresh": "重新读取工具",
+    "reading": "正在读取…",
+    "toolCount_one": "{{count}} 个工具",
+    "toolCount_other": "{{count}} 个工具",
+    "remote": "远程",
+    "local": "本地"
+  },
+  "add": {
+    "title": "添加服务器",
+    "tabs": {
+      "catalog": "目录",
+      "custom": "自定义",
+      "import": "导入"
+    }
+  },
+  "access": {
+    "give": "将 {{server}} 提供给 {{agent}}",
+    "needsComputer": "此服务器在电脑中运行：请先为此智能体分配一台电脑。",
+    "tools": "工具",
+    "toolsTitle": "{{server}} · {{agent}} 的工具",
+    "noTools": "尚未读取工具。",
+    "permissionOf": "{{tool}} 的权限",
+    "permissions": {
+      "allow": "允许",
+      "ask": "询问",
+      "deny": "拒绝"
+    }
+  },
+  "catalog": {
+    "search": "搜索 MCP 服务器…",
+    "searchLabel": "搜索 MCP 服务器",
+    "added": "已添加",
+    "add": "添加",
+    "cancel": "取消",
+    "install": "安装",
+    "installing": "正在安装…",
+    "loading": "正在加载…",
+    "empty": "没有匹配的服务器。",
+    "registry": "官方 MCP 注册表",
+    "synced": "同步于 {{when}}",
+    "neverSynced": "尚未同步",
+    "unverified": "未验证",
+    "unverifiedNote": "未验证的第三方服务器会被标记。",
+    "googleServices": "Gmail · Calendar · Drive",
+    "columns": {
+      "name": "名称",
+      "publisher": "发布者",
+      "install": "安装方式",
+      "action": "操作"
+    },
+    "installTypes": {
+      "remote": "远程",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "form": {
+      "title": "连接 {{name}}",
+      "token": "个人访问令牌",
+      "clientId": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "tokenMethod": "个人访问令牌",
+      "clientMethod": "OAuth 客户端",
+      "submit": "添加"
+    },
+    "categories": {
+      "work": "工作与办公",
+      "dev": "开发",
+      "business": "商业",
+      "search": "搜索与网络"
+    },
+    "effort": {
+      "oauth": "一键完成",
+      "none": "无需账号",
+      "token-or-client": "粘贴一个密钥即可",
+      "client": "需少量设置，有指引"
+    },
+    "guide": {
+      "open": "打开页面",
+      "callback": "回调地址：",
+      "copy": "复制",
+      "copied": "已复制",
+      "github": {
+        "create": "在你的账号下创建一个细粒度令牌，并设置所需有效期。",
+        "rights": "选择仓库，然后设置权限：至少包括 Contents、Issues 和 Pull requests。",
+        "paste": "生成令牌，复制后粘贴到下方。"
+      },
+      "google": {
+        "apis": "选择或创建一个项目，然后启用 Gmail、Drive 和 Calendar 的六个 API。",
+        "audience": "在“Audience”下，将你的地址添加为测试用户。",
+        "client": "创建一个“Web 应用”OAuth 客户端，并将下方的回调地址添加到其重定向 URI 中。",
+        "paste": "粘贴客户端 ID 和密钥，然后连接 Gmail、Drive 和 Calendar。"
+      }
+    }
+  },
+  "custom": {
+    "name": "名称",
+    "namePlaceholder": "旅行笔记",
+    "type": "类型",
+    "remote": "远程",
+    "local": "本地",
+    "nameHint": "技术名称：{{name}}",
+    "nameProblem": "小写字母、数字和连字符；以字母开头（2–32）。",
+    "url": "URL",
+    "urlPlaceholder": "https://example.com/mcp",
+    "auth": {
+      "title": "身份验证",
+      "none": "无",
+      "oauth": "OAuth",
+      "header": "请求头",
+      "clientId": "客户端 ID（可选）",
+      "clientSecret": "客户端密钥（可选）",
+      "oauthHelp": "当服务自行注册这些信息时（Notion、Linear…），请留空。",
+      "callback": "回调 URL：",
+      "headerName": "请求头名称",
+      "headerValue": "值",
+      "headerPlaceholder": "{{vault:name}}",
+      "headerHelp": "一个值或 {{vault:name}} 引用。"
+    },
+    "command": "命令",
+    "args": "参数",
+    "argsHelp": "以空格分隔；引号可用于分组。",
+    "env": "环境变量",
+    "envPlaceholder": "API_TOKEN={{vault:name}}",
+    "envHelp": "每行一个 KEY=value。",
+    "computer": "在使用它的智能体所在的电脑上运行。",
+    "test": "测试连接",
+    "found_one": "✓ 找到 {{count}} 个工具",
+    "found_other": "✓ 找到 {{count}} 个工具",
+    "add": "添加",
+    "invalid": "请检查这些字段：技术名称和配置必须有效。",
+    "required": "必填",
+    "added": "已添加“{{server}}”。"
+  },
+  "import": {
+    "label": "JSON 配置",
+    "help": "Claude Desktop、Cursor 或 VS Code",
+    "analyze": "分析",
+    "submit": "导入所选",
+    "detected_one": "检测到 {{count}} 个服务器",
+    "detected_other": "检测到 {{count}} 个服务器",
+    "secrets_one": "{{count}} 个密钥将存入保险库",
+    "secrets_other": "{{count}} 个密钥将存入保险库",
+    "none": "未检测到服务器。",
+    "imported_one": "已导入 {{count}} 个服务器",
+    "imported_other": "已导入 {{count}} 个服务器"
+  },
+  "agent": {
+    "help": "此智能体可以使用的内容。每次更改都会立即保存。",
+    "manage": "管理服务器"
+  },
+  "card": {
+    "title": "添加 {{title}}？",
+    "official": "来自 chagent 目录。",
+    "remote": "远程服务器：{{url}}",
+    "local": "在电脑上运行的命令：{{command}}",
+    "agents": "谁可以使用",
+    "accept": "添加",
+    "adding": "正在添加…",
+    "added": "已添加",
+    "removed": "此服务器已被移除。",
+    "secretNote": "你在此输入的内容会存入保险库：智能体看不到它。"
+  }
+}
