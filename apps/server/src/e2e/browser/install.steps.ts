@@ -64,8 +64,8 @@ const identity = {
 
 export async function createFirstAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("select").nth(0).selectOption({ index: 1 });
-  await page.locator("select").nth(1).selectOption("demo");
+  await page.locator("#agent-provider").selectOption({ index: 1 });
+  await page.locator("#agent-model").selectOption("demo");
   fake.queue({
     chunks: ["Salut !"],
     tool: { name: "ask_choices", input: question },

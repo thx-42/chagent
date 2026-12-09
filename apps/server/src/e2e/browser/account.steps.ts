@@ -69,7 +69,7 @@ export async function dressesOwnCat(world: World): Promise<void> {
 async function signIn(
   world: World,
   page: Page,
-  withPasskey = false,
+  { withPasskey = false } = {},
 ): Promise<void> {
   await page.goto(`${world.server.origin}/login`);
   await page.locator("#login-handle").fill("theo");
@@ -114,7 +114,7 @@ export async function managesPasskeys(world: World): Promise<void> {
   await remove.nth(1).waitFor({ state: "hidden" });
   await button(page, "Se déconnecter").click();
   await page.waitForURL(/\/login/);
-  await signIn(world, page, true);
+  await signIn(world, page, { withPasskey: true });
 }
 
 export async function recoversALostPassword(world: World): Promise<void> {
@@ -124,20 +124,22 @@ export async function recoversALostPassword(world: World): Promise<void> {
   try {
     const page = await watch(context, world.problems);
     await page.goto(`${origin}/recovery#${token}`);
-    await page.locator("#recovery-password").fill(`${PASSWORD} again`);
-    await page.locator("#recovery-confirmation").fill(`${PASSWORD} again`);
+    await page.locator("#recovery-password").fill(PASSWORD);
+    await page.locator("#recovery-confirmation").fill(PASSWORD);
     await button(page, "Enregistrer le nouveau mot de passe").click();
     await page.waitForURL(/\/w\//);
     await context.clearCookies();
     await page.goto(`${origin}/recovery#${token}`);
     await page.reload();
-    await page.locator("#recovery-password").fill(`${PASSWORD} again`);
-    await page.locator("#recovery-confirmation").fill(`${PASSWORD} again`);
+    await page.locator("#recovery-password").fill(PASSWORD);
+    await page.locator("#recovery-confirmation").fill(PASSWORD);
     await button(page, "Enregistrer le nouveau mot de passe").click();
     await page.getByRole("alert").waitFor();
   } finally {
     await context.close();
   }
+  // A recovery closes every session, this browser's included.
+  await signIn(world, world.page);
 }
 
 async function overflow(page: Page): Promise<number> {

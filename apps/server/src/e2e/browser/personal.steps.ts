@@ -22,8 +22,8 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   const home = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${origin}/welcome/${home}/agent`);
   await page.getByRole("radio", { name: /^Personnel/ }).check();
-  await page.locator("select").nth(0).selectOption({ index: 1 });
-  await page.locator("select").nth(1).selectOption("demo");
+  await page.locator("#agent-provider").selectOption({ index: 1 });
+  await page.locator("#agent-model").selectOption("demo");
   await shot(page, "t9-personal-choice");
   fake.queue({ chunks: [hello] });
   await button(page, "Faire sa connaissance").click();
@@ -64,8 +64,8 @@ async function givesUpACreation(world: World): Promise<void> {
   await button(page, "Créer").click();
   await page.getByRole("menuitem", { name: "Nouvel agent" }).click();
   const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
-  await popup.locator("select").nth(0).selectOption({ index: 1 });
-  await popup.locator("select").nth(1).selectOption("demo");
+  await popup.locator("#agent-provider").selectOption({ index: 1 });
+  await popup.locator("#agent-model").selectOption("demo");
   await shot(page, "t9-new-agent");
   fake.queue({ chunks: ["Miaou, qui suis-je ?"] });
   await popup.getByRole("button", { name: "Faire sa connaissance" }).click();
