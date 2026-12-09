@@ -2878,3 +2878,18 @@ plus simple.
   `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
   ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
   écrit.
+
+## D-207 — Branches, pull requests et notes de version
+
+- **Demande de Teo** : des règles de travail sur le dépôt : branches, PR avec description,
+  notes de version listant nouveautés, modifications, corrections, ajustements.
+- **Décision** : plus de commit direct sur `main`. Hors tranche : branche `<type>/<sujet>`, PR
+  fusionnée en squash. Tranche : PR de `tranche-<n>`, fusionnée en merge commit. Titre de PR au
+  format Conventional Commits, vérifié par la CI (`pr-title.yml`, commitlint). Modèle de
+  description dans `.github/pull_request_template.md`.
+- **Notes de version** : générées depuis les commits par `scripts/release-notes.ts` (sans
+  dépendance, au lieu de `--generate-notes` qui ne connaît pas nos types) ; `release.yml` les
+  publie avec la release. Pas de `CHANGELOG.md` maintenu à la main (doublon). Règles :
+  `docs/releases.md`.
+- **Limite connue** : la distinction « modification » / « ajustement » repose sur le type de
+  commit (`refactor`/`perf` contre `style`).
