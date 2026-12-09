@@ -13,6 +13,7 @@ export const settingsSections = [
   { id: "machines", group: "instance" },
   { id: "mac", group: "app" },
   { id: "voice", group: "app" },
+  { id: "about", group: "app" },
 ] as const;
 
 /** Reached from a page rather than the menu: the cat from the profile, and the parts of
@@ -68,7 +69,8 @@ export type SettingsPage =
   | "resources"
   | "machines"
   | "mac"
-  | "voice";
+  | "voice"
+  | "about";
 
 /** Which page a section lives on: account, cat, providers, MCP… */
 export function settingsPage(search: unknown): SettingsPage {
@@ -82,7 +84,8 @@ export function settingsPage(search: unknown): SettingsPage {
     section === "resources" ||
     section === "machines" ||
     section === "mac" ||
-    section === "voice"
+    section === "voice" ||
+    section === "about"
   ) {
     return section;
   }

@@ -2679,3 +2679,30 @@ nouveau jeu d'outils.
 - **Historique** : l'app garde les 10 dernières sessions (agent, app, début, fin, terminée,
   arrêtée ou refusée) dans son dossier ; Réglages › Ce Mac les montre avec l'état des
   autorisations de macOS et un bouton qui ouvre le bon panneau de Réglages Système.
+
+## D-199 — Distribution de l'app Mac et mises à jour maison (18e)
+
+- **Paquet** : `electron-builder` (MIT) à partir d'un dossier préparé (`scripts/stage.ts` : les
+  bundles, les pages, les ressources). Les seules dépendances de l'app sont ses trois modules
+  natifs (`@jitsi/robotjs`, `@lydell/node-pty`, `sherpa-onnx-node`) avec leurs binaires ; tout le
+  reste est déjà dans les bundles esbuild. Résultat : environ 130 Mo par architecture.
+  `.dmg` pour installer, `.zip` pour les mises à jour (`chagent-mac-<arch>.<ext>`). Une machine
+  Apple et une machine Intel de GitHub construisent chacune la leur.
+- **Signature** : notre certificat auto-signé « chagent », créé une fois par
+  `scripts/mac-release-keys.sh` (que Teo lance, les clés ne passent par personne d'autre) et
+  rangé dans les secrets GitHub. L'app est signée par `codesign` dans un crochet d'
+  electron-builder ; essayé ici : l'exigence désignée est `identifier "dev.chagent.desktop" and
+  certificate leaf = H"…"`, la même pour toutes les versions signées par ce certificat. Sans les
+  secrets (fork, avant le script), l'app est construite sans signature ni mises à jour.
+- **Mises à jour** : l'app lit la dernière release GitHub toutes les 6 heures. Elle télécharge
+  `chagent-mac-<arch>.zip` et `.zip.sig`. Elle n'installe rien si la signature ed25519 de
+  l'empreinte SHA-256 de l'archive ne vérifie pas avec la clé publique que la release a mise dans
+  l'app. L'archive vérifiée est décompressée à part (`ditto`), puis remplace l'app au
+  redémarrage (bouton « Redémarrer ») ou quand l'app se ferme (« Installer les mises à jour
+  seule »). Une archive téléchargée par l'app n'a pas de marque de quarantaine.
+- **Installer sans l'étape de Réglages Système** : `curl -fsSL https://<instance>/mac | sh`.
+  L'instance sert un script fixe qui prend la dernière release sur GitHub et l'installe dans
+  Applications.
+- **Perdre la clé de mise à jour**, c'est obliger chaque Mac à réinstaller l'app à la main : le
+  script garde une copie dans `~/chagent-release-keys`, à ranger dans un gestionnaire de mots de
+  passe.

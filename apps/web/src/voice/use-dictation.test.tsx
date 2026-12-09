@@ -42,6 +42,22 @@ function fakeBridge(overrides: Partial<ChagentDesktop> = {}): ChagentDesktop {
     removeVoice: async () => ({ state: "absent", bytes: 1 }),
     transcribe: async () => "",
     onVoice: () => () => undefined,
+    update: async () => ({
+      current: "1.4.0",
+      arch: "arm64",
+      updatable: true,
+      auto: true,
+      next: null,
+    }),
+    restartToUpdate: async () => undefined,
+    setAutoUpdate: async () => ({
+      current: "1.4.0",
+      arch: "arm64",
+      updatable: true,
+      auto: true,
+      next: null,
+    }),
+    onUpdate: () => () => undefined,
     onDictate: () => () => undefined,
     ...overrides,
   };

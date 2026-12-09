@@ -8,19 +8,21 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "start": "node scripts/build.ts && electron .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
+    "package": "node scripts/build.ts && node scripts/stage.ts && electron-builder --mac --publish never"
   },
   "dependencies": {
-    "@chagent/shared": "workspace:*",
     "@jitsi/robotjs": "0.6.24",
     "@lydell/node-pty": "1.2.0-beta.18",
-    "i18next": "^27.2.10",
-    "pino": "^10.4.0",
-    "sherpa-onnx-node": "2.0.3",
-    "zod": "^4.6.7"
+    "sherpa-onnx-node": "2.0.3"
   },
   "devDependencies": {
+    "@chagent/shared": "workspace:*",
     "electron": "^45.6.1",
-    "esbuild": "^0.25.12"
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.12",
+    "i18next": "^27.2.10",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
   }
 }

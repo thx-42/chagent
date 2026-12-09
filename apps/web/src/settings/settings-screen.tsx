@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { AboutPage } from "./about-page.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { ComputersPage } from "./computers-page.tsx";
@@ -140,6 +141,8 @@ export function SettingsScreen() {
             <ThisMacPage />
           ) : section === "voice" ? (
             <VoicePage />
+          ) : section === "about" ? (
+            <AboutPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

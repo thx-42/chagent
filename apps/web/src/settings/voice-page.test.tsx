@@ -55,6 +55,22 @@ function fakeBridge(initial: VoiceState) {
         listener = null;
       };
     },
+    update: async () => ({
+      current: "1.4.0",
+      arch: "arm64",
+      updatable: true,
+      auto: true,
+      next: null,
+    }),
+    restartToUpdate: async () => undefined,
+    setAutoUpdate: async () => ({
+      current: "1.4.0",
+      arch: "arm64",
+      updatable: true,
+      auto: true,
+      next: null,
+    }),
+    onUpdate: () => () => undefined,
     onDictate: () => () => undefined,
   };
   return {

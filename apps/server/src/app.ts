@@ -14,6 +14,7 @@ import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
 import type { TrustProxy } from "./env.ts";
 import { withClientIp } from "./http/client-ip.ts";
+import { macInstallRoutes } from "./http/mac-install.ts";
 import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
 import { detectLocale } from "./i18n/request-locale.ts";
@@ -51,6 +52,7 @@ export function createApp({
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),
   );
+  app.route("/", macInstallRoutes());
   const toAuth: ToAuth = (context, request) =>
     auth.handler(withClientIp(request, trustProxy, remoteAddress(context)));
   // Only /api/sign-in/password reaches it, with the e-mail of a handle.

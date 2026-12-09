@@ -21,6 +21,9 @@ for (const packageRoot of packageRoots) {
     ".vite",
     ".vitest",
     ".vite-temp",
+    // The Mac app's staging and packages (D-199).
+    ".stage",
+    "release",
   ]) {
     rmSync(join(packageRoot, directory), { recursive: true, force: true });
   }

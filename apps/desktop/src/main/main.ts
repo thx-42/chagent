@@ -11,6 +11,7 @@ import { LauncherController } from "./launcher-controller.ts";
 import { logger } from "./log.ts";
 import { ThisMacController } from "./this-mac.ts";
 import { installTray } from "./tray.ts";
+import { installUpdates } from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
@@ -28,6 +29,7 @@ function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
   const thisMac = new ThisMacController(page, () => shell.signed, screen);
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
+  installUpdates(page, () => shell.signed);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
     if (origin === undefined) thisMac.close();

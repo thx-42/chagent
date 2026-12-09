@@ -62,6 +62,7 @@
     "machines": "Serveur et machines",
     "mac": "Ce Mac",
     "voice": "Voix",
+    "about": "À propos",
     "messages": "Messages",
     "preferences": "Préférences"
   },
@@ -537,6 +538,39 @@
       "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
     },
     "privacy": "Ta voix et les textes lus restent sur ce Mac."
+  },
+  "about": {
+    "update": {
+      "readyTitle": "chagent {{version}} est prête",
+      "readyText": "Téléchargée et vérifiée. Ton travail reprend où il était.",
+      "restart": "Redémarrer",
+      "downloadingTitle": "Téléchargement de chagent {{version}}…",
+      "failedText": "La mise à jour {{version}} n’a pas pu être vérifiée : elle n’a pas été installée."
+    },
+    "notesTitle": "Nouveautés de la {{version}}",
+    "app": {
+      "name": "chagent pour Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "Signée par chagent",
+      "signedHint": "Chaque mise à jour est vérifiée avant d’être installée",
+      "development": "Version de développement : pas de mise à jour automatique"
+    },
+    "auto": {
+      "title": "Installer les mises à jour seule",
+      "hint": "Au prochain redémarrage de l’app"
+    },
+    "install": {
+      "title": "Installer sur un autre Mac",
+      "copy": "Copier",
+      "copied": "Copié"
+    },
+    "links": {
+      "releases": "Toutes les versions",
+      "source": "Code source"
+    },
+    "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant."
   },
   "providerUsage": {
     "cap": "{{value}} jetons / mois",

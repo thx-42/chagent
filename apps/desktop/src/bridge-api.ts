@@ -17,6 +17,10 @@ export const bridgeChannels = {
   transcribe: "desktop:transcribe",
   voiceChanged: "desktop:voice-changed",
   dictate: "desktop:dictate",
+  update: "desktop:update",
+  restartToUpdate: "desktop:restart-to-update",
+  setAutoUpdate: "desktop:set-auto-update",
+  updateChanged: "desktop:update-changed",
 } as const;
 
 /** What a bridge call answers: errors cross as codes, never as stacks. */

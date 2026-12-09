@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
+import { quietBridge } from "../desktop/testing.ts";
 import { ThisMacPanel } from "./this-mac-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -59,14 +60,13 @@ function fakeBridge(initial: ThisMac) {
     for (const listener of listeners) listener(next);
   };
   const bridge: ChagentDesktop = {
+    ...quietBridge(),
     thisMac: async () => current,
     link: async () => {
       links += 1;
       publish(mac({ machineId: "m1", node: "running" }));
       return current;
     },
-    pickFolder: async () => null,
-    folderOfDrop: async () => null,
     attachFolder: async (_ticket, projectId) => {
       publish({
         ...current,
@@ -88,19 +88,12 @@ function fakeBridge(initial: ThisMac) {
       return current;
     },
     openPermission,
-    showFolder: async () => undefined,
     onChange: (listener) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
-    voice: async () => ({ state: "absent", bytes: 0 }),
-    installVoice: async () => ({ state: "absent", bytes: 0 }),
-    removeVoice: async () => ({ state: "absent", bytes: 0 }),
-    transcribe: async () => "",
-    onVoice: () => () => undefined,
-    onDictate: () => () => undefined,
   };
   return { bridge, forgotten, openPermission, linked: () => links };
 }

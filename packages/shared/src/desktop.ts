@@ -89,6 +89,24 @@ export const voiceStateSchema = z.discriminatedUnion("state", [
   }),
 ]);
 
+/** The app's version and its next one (D-199), for Réglages › À propos. */
+export const updateStateSchema = z.object({
+  current: z.string(),
+  arch: z.string(),
+  /** Built by the release, with our key inside: it can update itself. */
+  updatable: z.boolean(),
+  /** Install a ready update when the app quits. */
+  auto: z.boolean(),
+  next: z
+    .object({
+      version: z.string(),
+      notes: z.string(),
+      state: z.enum(["downloading", "ready", "failed"]),
+    })
+    .nullable(),
+});
+
+export type UpdateState = z.infer<typeof updateStateSchema>;
 export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
 export type MacPermission = z.infer<typeof macPermissionSchema>;
 export type ScreenSession = z.infer<typeof screenSessionSchema>;
@@ -124,6 +142,11 @@ export type ChagentDesktop = {
   /** Mono samples at 16 kHz, from the page's microphone. */
   transcribe(samples: Float32Array): Promise<string>;
   onVoice(listener: (state: VoiceState) => void): () => void;
+  update(): Promise<UpdateState>;
+  /** Installs the ready update and restarts the app. */
+  restartToUpdate(): Promise<void>;
+  setAutoUpdate(auto: boolean): Promise<UpdateState>;
+  onUpdate(listener: (state: UpdateState) => void): () => void;
   /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
   onDictate(listener: () => void): () => void;
 };

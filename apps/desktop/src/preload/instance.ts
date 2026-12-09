@@ -3,6 +3,7 @@ import {
   pickedFolderSchema,
   type ThisMac,
   thisMacSchema,
+  updateStateSchema,
   voiceStateSchema,
 } from "@chagent/shared";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
@@ -65,6 +66,19 @@ const bridge: ChagentDesktop = {
       listener(voiceStateSchema.parse(value));
     ipcRenderer.on(bridgeChannels.voiceChanged, relay);
     return () => ipcRenderer.removeListener(bridgeChannels.voiceChanged, relay);
+  },
+  update: () => call(updateStateSchema, bridgeChannels.update),
+  restartToUpdate: async () => {
+    await call(z.unknown(), bridgeChannels.restartToUpdate);
+  },
+  setAutoUpdate: (auto) =>
+    call(updateStateSchema, bridgeChannels.setAutoUpdate, auto),
+  onUpdate: (listener) => {
+    const relay = (_event: unknown, value: unknown) =>
+      listener(updateStateSchema.parse(value));
+    ipcRenderer.on(bridgeChannels.updateChanged, relay);
+    return () =>
+      ipcRenderer.removeListener(bridgeChannels.updateChanged, relay);
   },
   onDictate: (listener) => {
     const relay = () => listener();
