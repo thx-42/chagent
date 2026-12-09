@@ -168,7 +168,7 @@ export function SelectedNodePopover(
       role="dialog"
       aria-label={title}
       style={{ left, top }}
-      className="pop absolute z-20 grid max-h-[70vh] w-[312px] gap-2 overflow-y-auto p-3 text-ink"
+      className="pop absolute z-20 grid max-h-[70vh] w-[312px] grid-cols-[minmax(0,1fr)] gap-2 overflow-x-hidden overflow-y-auto p-3 text-ink"
     >
       <span
         aria-hidden="true"

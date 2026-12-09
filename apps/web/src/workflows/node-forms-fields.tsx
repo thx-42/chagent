@@ -52,7 +52,7 @@ export function useFocusedField(): {
   return { register, insert };
 }
 
-const labelClass = "grid gap-0.5 text-sm font-semibold";
+const labelClass = "grid min-w-0 gap-0.5 text-sm font-semibold";
 const inputClass =
   "w-full rounded-sm border border-line bg-bg px-2 py-1 text-sm font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 

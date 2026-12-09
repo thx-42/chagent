@@ -253,9 +253,9 @@ export function NodeForm({
   const showsChips = upstream.length > 0 && referenceTypes.includes(node.type);
 
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       {showsChips ? (
-        <div className="grid gap-1">
+        <div className="grid min-w-0 gap-1">
           <small className="text-xs text-ink-3">{t("forms.incoming")}</small>
           <ReferenceChips fields={upstream} onInsert={insert} />
         </div>
