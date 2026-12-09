@@ -34,6 +34,10 @@ type Hooks = {
   isReady(): boolean;
   /** Signed in: load the instance behind the launcher. */
   signedIn(origin: string, token: string): Promise<void>;
+  /** This Mac's own instance, if the app has made one. */
+  localOrigin(): Promise<string | undefined>;
+  /** Starts this Mac's instance and signs in to it; resolves with its origin and token. */
+  startLocal(): Promise<{ origin: string; token: string }>;
   /** The cat reached the app: remove the launcher. */
   left(): void;
 };
@@ -61,10 +65,12 @@ export class LauncherController {
   }
 
   async #state(): Promise<LauncherState> {
+    const local = await this.#hooks.localOrigin();
     const recent = (await this.#store.list()).map((item) => ({
       origin: item.origin,
       host: displayHost(item.origin),
       signedIn: item.signedIn,
+      local: item.origin === local,
     }));
     return {
       mode: this.#mode,
@@ -115,6 +121,14 @@ export class LauncherController {
     }
   }
 
+  /** chagent on this Mac: no address, no code to approve (D-201). */
+  async #useLocal(): Promise<void> {
+    this.#hooks.send(channels.connecting, "");
+    const { origin, token } = await this.#hooks.startLocal();
+    await this.#store.signIn(origin, token);
+    await this.#hooks.signedIn(origin, token);
+  }
+
   #listen(): void {
     const text = z.string().max(2048);
     const handle = (channel: string, run: (value: unknown) => unknown) => {
@@ -134,6 +148,12 @@ export class LauncherController {
       this.#signIn(parsed.origin).catch((error: unknown) => {
         logger.error({ err: error }, "device sign-in failed");
         this.#hooks.send(channels.failed, "unreachable");
+      });
+    });
+    handle(channels.useLocal, () => {
+      this.#useLocal().catch((error: unknown) => {
+        logger.error({ err: error }, "chagent could not start on this Mac");
+        this.#hooks.send(channels.failed, "local");
       });
     });
     handle(channels.reopen, async () => {

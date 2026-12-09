@@ -2,10 +2,9 @@ import { join } from "node:path";
 import { defaultLocale } from "@chagent/shared";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
+import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
-import { tokenLink } from "./auth/links.ts";
 import { createSetup } from "./auth/setup.ts";
-import { issueToken } from "./auth/setup-token.ts";
 import { abandonedMs, sweepTemporary } from "./chat/temporary.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
@@ -235,8 +234,7 @@ try {
     });
   }, 60_000).unref();
   if (!setup.isInstalled()) {
-    const link = tokenLink(origin, "setup", issueToken(db, "setup"));
-    logger.info(`Setup link (single use, 24 h): ${link}`);
+    await announceSetup(db, origin, env.setupTokenFile, logger);
   }
   if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(

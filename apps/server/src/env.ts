@@ -113,6 +113,7 @@ const envSchema = z
     CHAGENT_WEB_DIR: z.string().min(1).optional(),
     CHAGENT_NODE_BUNDLE: z.string().min(1).default("/app/chagent-node.mjs"),
     CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
+    CHAGENT_SETUP_TOKEN_FILE: z.string().min(1).optional(),
     CHAGENT_CODEX_COMMAND: codexCommandSchema,
     CHAGENT_MCP_REGISTRY_URL: registryUrlSchema,
     CHAGENT_PREVIEW_DOMAIN: previewDomainSchema,
@@ -129,6 +130,8 @@ const envSchema = z
     nodeBundle: resolve(env.CHAGENT_NODE_BUNDLE),
     /** Shared with the spawner; without it, agents get no computer. */
     spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
+    /** The Mac app reads the setup token here to install its own instance (D-201). */
+    setupTokenFile: env.CHAGENT_SETUP_TOKEN_FILE,
     /** For tests only: another app-server than Codex. */
     codexCommand: env.CHAGENT_CODEX_COMMAND,
     /** The official MCP registry; undefined disables the daily sync. */
@@ -151,6 +154,7 @@ const help: Record<string, TextKey> = {
   CHAGENT_WEB_DIR: "common:env.CHAGENT_WEB_DIR",
   CHAGENT_NODE_BUNDLE: "common:env.CHAGENT_NODE_BUNDLE",
   CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
+  CHAGENT_SETUP_TOKEN_FILE: "common:env.CHAGENT_SETUP_TOKEN_FILE",
   CHAGENT_MCP_REGISTRY_URL: "common:env.CHAGENT_MCP_REGISTRY_URL",
   CHAGENT_PREVIEW_DOMAIN: "common:env.CHAGENT_PREVIEW_DOMAIN",
   CHAGENT_PREVIEW_PORT: "common:env.CHAGENT_PREVIEW_PORT",

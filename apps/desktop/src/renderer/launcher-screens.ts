@@ -25,7 +25,7 @@ export function show(screen: "address" | "code" | undefined): void {
 /** The instances already used on this Mac, as buttons. */
 export function showRecent(
   recent: LauncherState["recent"],
-  choose: (origin: string) => void,
+  choose: (item: LauncherState["recent"][number]) => void,
 ): void {
   byId("recent-block").hidden = recent.length === 0;
   const list = byId("recent");
@@ -37,14 +37,16 @@ export function showRecent(
       button.className = "recent";
       const host = document.createElement("span");
       host.className = "host";
-      host.textContent = item.host;
+      host.textContent = item.local
+        ? i18next.t("address.localName")
+        : item.host;
       const state = document.createElement("span");
       state.className = "t3";
       state.textContent = i18next.t(
         item.signedIn ? "address.signedIn" : "address.signedOut",
       );
       button.append(host, state);
-      button.addEventListener("click", () => choose(item.origin));
+      button.addEventListener("click", () => choose(item));
       row.append(button);
       return row;
     }),

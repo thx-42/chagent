@@ -2,6 +2,8 @@ node_modules/
 dist/
 # The Mac app: staged for electron-builder, then packaged (D-199).
 apps/desktop/.stage/
+# chagent on this Mac: the server staged for the app (D-201).
+apps/desktop/.stage-server/
 apps/desktop/release/
 data/
 .worktrees/

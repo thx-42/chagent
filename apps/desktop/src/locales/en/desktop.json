@@ -4,7 +4,9 @@
     "secure": "Secure connection",
     "syncing": "Syncing your spaces",
     "reconnecting": "Reconnecting to {{host}}",
-    "ready": "Ready"
+    "ready": "Ready",
+    "startingLocal": "Starting chagent on this Mac",
+    "account": "Getting your account ready"
   },
   "address": {
     "tagline": "Your agents, your instance, on this Mac.",
@@ -19,7 +21,11 @@
     "signedIn": "Signed in",
     "signedOut": "Sign in again",
     "noInstance": "No instance yet?",
-    "install": "Install chagent on a server"
+    "install": "Install chagent on a server",
+    "or": "or",
+    "local": "Use chagent on this Mac",
+    "localHint": "No server: the app runs chagent itself.",
+    "localName": "This Mac"
   },
   "code": {
     "title": "Approve in your browser",
@@ -58,7 +64,8 @@
     "denied": "The connection was refused in the browser.",
     "expired": "The code expired. Start the connection again.",
     "cancelled": "Connection cancelled.",
-    "signedOut": "Your session on {{host}} ended. Sign in again."
+    "signedOut": "Your session on {{host}} ended. Sign in again.",
+    "local": "chagent could not start on this Mac. Try again in a moment."
   },
   "titlebar": {
     "online": "Connected",

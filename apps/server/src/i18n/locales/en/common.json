@@ -58,6 +58,7 @@
     "CHAGENT_MCP_REGISTRY_URL": "to the MCP registry URL (https://registry.modelcontextprotocol.io by default), or an empty string to disable the sync",
     "unknown": "to a valid value",
     "CHAGENT_PREVIEW_DOMAIN": "with a lower-case domain name (e.g. preview.example.com) whose every subdomain leads to chagent, or remove it",
-    "CHAGENT_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it"
+    "CHAGENT_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it",
+    "CHAGENT_SETUP_TOKEN_FILE": "with the path where the setup token is written, or remove it"
   }
 }

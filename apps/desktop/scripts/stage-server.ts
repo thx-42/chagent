@@ -1,0 +1,129 @@
+// Assembles chagent's server for the Mac app in .stage-server/ (D-201): the same
+// layout as the Docker image, run by the app with Electron's own Node.
+// Usage: pnpm --filter @chagent/web build && node scripts/stage-server.ts
+import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const desktop = fileURLToPath(new URL("..", import.meta.url));
+const repo = join(desktop, "..", "..");
+const out = join(desktop, ".stage-server");
+rmSync(out, { recursive: true, force: true });
+
+const web = join(repo, "apps", "web", "dist");
+if (!existsSync(join(web, "index.html"))) {
+  throw new Error("Build the web app first: pnpm --filter @chagent/web build");
+}
+
+// The workspace's manifests, so pnpm installs exactly the server's locked dependencies.
+for (const file of [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "apps/server/package.json",
+  "apps/web/package.json",
+  "apps/spawner/package.json",
+  "packages/shared/package.json",
+]) {
+  mkdirSync(join(out, file, ".."), { recursive: true });
+  cpSync(join(repo, file), join(out, file));
+}
+execFileSync(
+  "pnpm",
+  [
+    "install",
+    "--prod",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--filter",
+    "@chagent/server...",
+    "--config.node-linker=hoisted",
+  ],
+  { cwd: out, stdio: "inherit" },
+);
+
+// Node runs no TypeScript inside node_modules: the shared package goes in as one JS file.
+const shared = join(out, "node_modules", "@chagent", "shared");
+rmSync(shared, { recursive: true, force: true });
+mkdirSync(shared, { recursive: true });
+await build({
+  entryPoints: [join(repo, "packages", "shared", "src", "index.ts")],
+  outfile: join(shared, "index.js"),
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  packages: "external",
+});
+writeFileSync(
+  join(shared, "package.json"),
+  `${JSON.stringify({ name: "@chagent/shared", type: "module", exports: { ".": "./index.js" } })}\n`,
+);
+
+// The server's code, without its tests, and the pages it serves.
+cpSync(
+  join(repo, "apps", "server", "src"),
+  join(out, "apps", "server", "src"),
+  {
+    recursive: true,
+    filter: (path) =>
+      !/\.test\.tsx?$/.test(path) &&
+      !path.includes("/e2e") &&
+      !path.endsWith("/testing"),
+  },
+);
+cpSync(
+  join(repo, "apps", "server", "drizzle"),
+  join(out, "apps", "server", "drizzle"),
+  { recursive: true },
+);
+cpSync(web, join(out, "apps", "web", "dist"), { recursive: true });
+rmSync(join(out, "packages"), { recursive: true, force: true });
+
+// What the Docker image drops too: build tools, types, the workspace's own links,
+// and Codex's voice files, which chagent does not use.
+const modules = join(out, "node_modules");
+for (const path of [
+  "esbuild",
+  "@esbuild",
+  "drizzle-kit",
+  "@types",
+  "react",
+  "react-dom",
+  "better-sqlite3/deps",
+  "@chagent/server",
+  "@chagent/spawner",
+  "@chagent/web",
+]) {
+  rmSync(join(modules, path), { recursive: true, force: true });
+}
+const openai = join(modules, "@openai");
+for (const name of existsSync(openai) ? readdirSync(openai) : []) {
+  const vendor = join(openai, name, "vendor");
+  for (const target of existsSync(vendor) ? readdirSync(vendor) : []) {
+    rmSync(join(vendor, target, "codex-resources", "voice"), {
+      recursive: true,
+      force: true,
+    });
+  }
+}
+// No command links, and no link left pointing at what was removed: codesign
+// refuses an app with a broken link inside.
+function prune(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.name === ".bin") rmSync(path, { recursive: true, force: true });
+    else if (entry.isSymbolicLink() && !existsSync(path)) rmSync(path);
+    else if (entry.isDirectory()) prune(path);
+  }
+}
+prune(out);
+process.stdout.write(`staged the server in ${out}\n`);

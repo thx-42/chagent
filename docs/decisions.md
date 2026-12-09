@@ -2739,3 +2739,35 @@ pouvoir passer par une API comme ElevenLabs.
   appareil garde le sien. La voix par API marche donc aussi dans le navigateur, hors de l'app Mac.
 - Non testé avec un vrai compte ElevenLabs (Teo ne veut pas payer pour l'essai) : les tests
   passent par un faux serveur HTTP qui répond comme ElevenLabs et OpenAI.
+
+## D-201 — chagent sur ce Mac, sans serveur (19b)
+
+Demande de Teo : utiliser chagent directement sur le Mac, sans serveur distant, le serveur
+tournant en arrière-plan.
+
+- **L'app fait tourner le vrai serveur chagent** dans un processus utilitaire d'Electron
+  (`utilityProcess`), avec le Node d'Electron 45 (Node 24) qui exécute le TypeScript du serveur
+  tel quel. Essai : le serveur démarre, `better-sqlite3` compris, sans recompilation. Rien n'est
+  réécrit ni dupliqué.
+  - Il écoute sur `127.0.0.1` seulement, sur un port libre choisi une fois puis gardé (l'adresse,
+    `http://localhost:<port>`, ne change pas). Ses données vont dans le dossier de l'app
+    (`local/data`), son journal dans `local/server.log`.
+  - Il tourne tant que l'app tourne (elle reste dans la barre des menus quand on ferme la
+    fenêtre) et redémarre après un plantage, comme `chagent-node`.
+- **Aucune saisie pour la personne** : au premier lancement, l'app crée le compte elle-même, avec
+  le nom du compte macOS et un mot de passe aléatoire de 32 octets scellé par le trousseau
+  (`safeStorage`). Elle se connecte ensuite par le flux d'appareil habituel (D-195), qu'elle
+  approuve elle-même avec ce mot de passe.
+  - Pour cela, le serveur écrit le jeton d'installation dans un fichier lisible par son seul
+    propriétaire (`CHAGENT_SETUP_TOKEN_FILE`). L'app le supprime une fois le compte créé.
+  - On peut ajouter une passkey ou changer le mot de passe dans Réglages › Sécurité, pour ouvrir
+    la même instance dans un navigateur du Mac.
+- **Empaquetage** : `scripts/stage-server.ts` prépare le serveur comme l'image Docker (dépendances
+  de production, mêmes élagages, pages du web). Le paquet partagé y est compilé en un seul
+  fichier JS, car Node refuse le TypeScript dans `node_modules`. Le hook `afterPack` le copie
+  dans `Contents/Resources/server` avant de signer : electron-builder n'y met jamais de
+  `node_modules`.
+  - Les liens cassés et les `.bin` sont retirés, sinon `codesign --verify --strict` refuse l'app.
+  - Effet visible : l'app passe de 319 Mo à 1,2 Go une fois installée (environ 350 Mo de plus à
+    télécharger). Codex et Claude Code en font près de 750 Mo : ils servent aux abonnements
+    ChatGPT et Claude, gardés.

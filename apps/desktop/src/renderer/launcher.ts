@@ -55,6 +55,18 @@ async function signIn(origin: string): Promise<void> {
   }
 }
 
+/** chagent on this Mac: the app starts it and signs in by itself (D-201). */
+async function useLocal(): Promise<void> {
+  if (busy) return;
+  busy = true;
+  byId("address-error").textContent = "";
+  try {
+    await api.useLocal();
+  } finally {
+    busy = false;
+  }
+}
+
 async function submitAddress(event: SubmitEvent): Promise<void> {
   event.preventDefault();
   if (busy) return;
@@ -82,6 +94,7 @@ function wire(): void {
     event.preventDefault();
     void api.openInstallGuide();
   });
+  byId("local").addEventListener("click", () => void useLocal());
   byId("reopen").addEventListener("click", () => void api.reopen());
   byId("cancel").addEventListener("click", () => void api.cancel());
   api.onCode((code) => {
@@ -96,12 +109,19 @@ function wire(): void {
   });
   api.onConnecting((host) => {
     stopCountdown?.();
+    // No host: this Mac's own instance is starting.
     connect(
-      [
-        i18next.t("launch.opening", { host }),
-        i18next.t("launch.secure"),
-        i18next.t("launch.syncing"),
-      ],
+      host === ""
+        ? [
+            i18next.t("launch.startingLocal"),
+            i18next.t("launch.account"),
+            i18next.t("launch.syncing"),
+          ]
+        : [
+            i18next.t("launch.opening", { host }),
+            i18next.t("launch.secure"),
+            i18next.t("launch.syncing"),
+          ],
       false,
     );
   });
@@ -116,7 +136,9 @@ async function start(): Promise<void> {
   wire();
   drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
   drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
-  showRecent(state.recent, (origin) => void signIn(origin));
+  showRecent(state.recent, (item) =>
+    item.local ? void useLocal() : void signIn(item.origin),
+  );
   host = state.host ?? "";
   if (state.failure !== undefined) fail(state.failure);
   if (state.mode === "next") {

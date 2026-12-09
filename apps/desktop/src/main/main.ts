@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { app, safeStorage } from "electron";
 import { setUpI18n } from "../i18n.ts";
@@ -8,6 +9,8 @@ import { HostScreen } from "./host/host-screen.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
+import { localSession } from "./local-account.ts";
+import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { ThisMacController } from "./this-mac.ts";
 import { installTray } from "./tray.ts";
@@ -49,13 +52,18 @@ function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
 
 async function start(): Promise<void> {
   await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+  const cipher = {
+    encrypt: (plain: string) => safeStorage.encryptString(plain),
+    decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),
+  };
   const store = new InstanceStore(
     join(app.getPath("userData"), "instances.json"),
-    {
-      encrypt: (plain) => safeStorage.encryptString(plain),
-      decrypt: (sealed) => safeStorage.decryptString(sealed),
-    },
+    cipher,
   );
+  const local = new LocalServer(join(app.getPath("userData"), "local"));
+  app.on("will-quit", () => local.stop());
+  const localOrigin = async () =>
+    existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();
   const shell = new InstanceShell(view, store);
   const launcher = new LauncherController(store, {
@@ -63,6 +71,11 @@ async function start(): Promise<void> {
     isLauncher: (sender) => view.launcher?.webContents === sender,
     isReady: () => shell.loaded,
     signedIn: (origin, token) => shell.open(origin, token),
+    localOrigin,
+    startLocal: async () => {
+      const origin = await local.start();
+      return { origin, token: await localSession(origin, local.files, cipher) };
+    },
     left: () => view.hideLauncher(),
   });
   installMacFeatures(view, shell);
@@ -101,7 +114,10 @@ async function start(): Promise<void> {
   }
   view.showLauncher();
   view.show();
-  if (current !== undefined) await shell.open(current.origin, current.token);
+  if (current === undefined) return;
+  // This Mac's own instance runs only while the app does: start it first.
+  if (current.origin === (await localOrigin())) await local.start();
+  await shell.open(current.origin, current.token);
 }
 
 app.on("before-quit", () => {

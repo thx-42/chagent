@@ -14,6 +14,8 @@ export const failureSchema = z.enum([
   "expired",
   "cancelled",
   "signedOut",
+  /** chagent could not start on this Mac. */
+  "local",
 ]);
 export type Failure = z.infer<typeof failureSchema>;
 
@@ -26,7 +28,13 @@ export type LauncherState = {
   mode: "first" | "next" | "signin";
   locale: string;
   host?: string;
-  recent: { origin: string; host: string; signedIn: boolean }[];
+  recent: {
+    origin: string;
+    host: string;
+    signedIn: boolean;
+    /** This Mac's own instance, run by the app (D-201). */
+    local: boolean;
+  }[];
   failure?: Failure;
   /** The instance has already loaded behind the launcher. */
   ready: boolean;
@@ -43,6 +51,8 @@ export type LauncherApi = {
   state(): Promise<LauncherState>;
   probe(input: string): Promise<{ origin: string } | { failure: Failure }>;
   signIn(origin: string): Promise<void>;
+  /** chagent on this Mac, without a server: the app runs it (D-201). */
+  useLocal(): Promise<void>;
   reopen(): Promise<void>;
   cancel(): Promise<void>;
   openInstallGuide(): Promise<void>;
@@ -57,6 +67,7 @@ export const channels = {
   state: "launcher:state",
   probe: "launcher:probe",
   signIn: "launcher:sign-in",
+  useLocal: "launcher:use-local",
   reopen: "launcher:reopen",
   cancel: "launcher:cancel",
   openInstallGuide: "launcher:install-guide",

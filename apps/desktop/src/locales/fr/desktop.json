@@ -4,7 +4,9 @@
     "secure": "Connexion sécurisée",
     "syncing": "Synchronisation de tes espaces",
     "reconnecting": "Reconnexion à {{host}}",
-    "ready": "Prêt"
+    "ready": "Prêt",
+    "startingLocal": "Démarrage de chagent sur ce Mac",
+    "account": "Préparation de ton compte"
   },
   "address": {
     "tagline": "Tes agents, ton instance, sur ce Mac.",
@@ -19,7 +21,11 @@
     "signedIn": "Connectée",
     "signedOut": "À reconnecter",
     "noInstance": "Pas encore d’instance ?",
-    "install": "Installer chagent sur un serveur"
+    "install": "Installer chagent sur un serveur",
+    "or": "ou",
+    "local": "Utiliser chagent sur ce Mac",
+    "localHint": "Sans serveur : l’app fait tourner chagent elle-même.",
+    "localName": "Ce Mac"
   },
   "code": {
     "title": "Approuve dans ton navigateur",
@@ -58,7 +64,8 @@
     "denied": "La connexion a été refusée dans le navigateur.",
     "expired": "Le code a expiré. Recommence la connexion.",
     "cancelled": "Connexion annulée.",
-    "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi."
+    "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi.",
+    "local": "chagent n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
   },
   "titlebar": {
     "online": "Connecté",

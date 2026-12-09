@@ -14,6 +14,7 @@ const api: LauncherApi = {
   state: () => ipcRenderer.invoke(channels.state),
   probe: (input) => ipcRenderer.invoke(channels.probe, input),
   signIn: (origin) => ipcRenderer.invoke(channels.signIn, origin),
+  useLocal: () => ipcRenderer.invoke(channels.useLocal),
   reopen: () => ipcRenderer.invoke(channels.reopen),
   cancel: () => ipcRenderer.invoke(channels.cancel),
   openInstallGuide: () => ipcRenderer.invoke(channels.openInstallGuide),

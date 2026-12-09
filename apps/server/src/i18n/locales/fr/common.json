@@ -58,6 +58,7 @@
     "CHAGENT_MCP_REGISTRY_URL": "avec l'URL du registre MCP (https://registry.modelcontextprotocol.io par défaut), ou une chaîne vide pour désactiver la synchronisation",
     "unknown": "avec une valeur valide",
     "CHAGENT_PREVIEW_DOMAIN": "avec un nom de domaine en minuscules (ex. apercu.exemple.fr), dont chaque sous-domaine mène à chagent, ou retirez-la",
-    "CHAGENT_PREVIEW_PORT": "avec un numéro de port entre 1 et 65535, ou retirez-la"
+    "CHAGENT_PREVIEW_PORT": "avec un numéro de port entre 1 et 65535, ou retirez-la",
+    "CHAGENT_SETUP_TOKEN_FILE": "avec le chemin où écrire le jeton d’installation, ou retirez-la"
   }
 }

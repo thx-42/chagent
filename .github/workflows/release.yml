@@ -92,6 +92,8 @@ jobs:
           fi
           node scripts/build.ts
           node scripts/stage.ts
+          pnpm --filter @chagent/web exec vite build
+          node scripts/stage-server.ts
           pnpm exec electron-builder --mac --${{ matrix.arch }} --publish never
           if [ -n "$CHAGENT_UPDATE_PRIVATE_KEY" ]; then
             node scripts/sign-update.ts release/chagent-mac-${{ matrix.arch }}.zip
