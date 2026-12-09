@@ -12,9 +12,24 @@
     "skipTitle": "Passer la question (Échap)",
     "createFailed": "Le fil n’a pas pu être créé. Réessayez."
   },
+  "dictation": {
+    "start": "Dicter",
+    "send": "Envoyer la dictée",
+    "hint": "⌥ Espace ou micro pour envoyer · Échap annule",
+    "transcribing": "Transcription…",
+    "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise chagent dans les réglages de ton Mac.",
+    "notInstalled": "Le modèle de dictée n’est pas installé. Installe-le dans Réglages › Voix.",
+    "failed": "La dictée a échoué. Réessaie."
+  },
   "mention": {
     "suggestions": "Suggestions",
-    "agentHint": "{{name}} · agent"
+    "agentHint": "{{name}} · agent",
+    "groupHint": "groupe · s’adresse à son chef, {{chief}}",
+    "artifactApp": "Application",
+    "artifactDesign": "Maquette",
+    "cardHint": "Carte · {{board}} › {{column}}",
+    "projectHint": "Projet",
+    "noteHint": "Note de la bibliothèque"
   },
   "attachments": {
     "label": "Fichiers joints",
@@ -63,10 +78,12 @@
     "menuLabel": "Actions du message",
     "deleteTitle": "Supprimer ce message ?",
     "deleteConfirm": "Supprimer",
-    "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent."
+    "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent.",
+    "reply": "Répondre"
   },
   "activity": {
     "unknownAgent": "Un agent",
+    "waitingComputer": "attend qu’un ordinateur se libère",
     "thinking": "est en train de réfléchir",
     "writing": "est en train d’écrire",
     "showUi": "est en train de peaufiner une interface",
@@ -177,7 +194,24 @@
     "editFile": "Modification de fichier",
     "python": "Python",
     "lsp": "Analyse du code",
-    "delegate": "Délègue à {{target}}"
+    "delegate": "Délègue à {{target}}",
+    "memory": {
+      "added": "Mémoire ajoutée : {{text}}",
+      "updated": "Mémoire modifiée : {{text}}",
+      "forgotten": "Mémoire oubliée : {{text}}",
+      "searched": "Cherche dans la mémoire : {{text}}"
+    },
+    "library": {
+      "searched": "Cherche dans la bibliothèque : {{text}}",
+      "read": "Lit la note : {{text}}",
+      "written": "Note écrite : {{text}}",
+      "deleted": "Note mise à la corbeille : {{text}}"
+    },
+    "listSecrets": "Consulte le coffre des agents",
+    "skillWritten": "Skill écrite : {{text}}",
+    "selfEdited": "Modifie son propre profil",
+    "talkingWith": "En discussion avec",
+    "openTalk": "Ouvrir la discussion"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."
@@ -208,11 +242,60 @@
     "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
     "pageTitle": "Page de l’agent"
   },
+  "handover": {
+    "label": "Prise en main de l’ordinateur",
+    "title": "{{name}} te passe la main",
+    "url": "Page ouverte : {{url}}",
+    "take": "Prendre la main",
+    "done": "C’est fait",
+    "failed": "Je n’y arrive pas"
+  },
   "commands": {
     "new": "Un nouveau fil ici ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)"
+  },
+  "workflowCard": {
+    "label": "Workflow proposé",
+    "steps_one": "{{count}} étape",
+    "steps_other": "{{count}} étapes",
+    "preview": "Prévisualiser",
+    "accept": "Accepter",
+    "accepting": "Activation…",
+    "acceptedBy": "Validé par {{name}} le {{when}} : le workflow est actif.",
+    "declinedBy": "Refusé par {{name}} le {{when}}.",
+    "someone": "quelqu’un",
+    "close": "Fermer",
+    "previewTitle": "Aperçu de « {{name}} »"
+  },
+  "reply": {
+    "to": "Réponse à {{name}}",
+    "cancel": "Ne plus répondre",
+    "cancelTitle": "Ne plus répondre (Échap)",
+    "jump": "Aller au message de {{name}}",
+    "gone": "Message d’origine supprimé"
+  },
+  "pending": {
+    "now": "Pas encore lu : il le lira à sa prochaine étape.",
+    "later": "En attente : il le lira à la fin de sa tâche.",
+    "sendNow": "Envoyer maintenant",
+    "sendNowTitle": "Il le lira à sa prochaine étape"
+  },
+  "projectCard": {
+    "title": "Projet proposé : {{name}}",
+    "create": "Créer et allumer",
+    "creating": "Création…",
+    "created": "Projet créé.",
+    "open": "Ouvrir le projet"
+  },
+  "chips": {
+    "remove": "Retirer « {{label}} »"
+  },
+  "readAloud": {
+    "read": "Lire à voix haute",
+    "stop": "Arrêter la lecture",
+    "failed": "La lecture n’a pas pu se faire. Vérifie la voix choisie dans Réglages › Voix."
   }
 }

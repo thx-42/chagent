@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { hetznerProvider } from "./hetzner.ts";
+import { type FakeHetzner, startFakeHetzner } from "./hetzner-testing.ts";
+
+const token = "hz-test-token";
+let fake: FakeHetzner;
+
+beforeEach(async () => {
+  fake = await startFakeHetzner({ token });
+});
+
+afterEach(async () => {
+  await fake.close();
+});
+
+const input = {
+  name: "chagent-build-a1b2c3",
+  size: "cpx22",
+  region: "fsn1",
+  sshPublicKey: "ssh-ed25519 AAAA chagent",
+  hostKey: "ssh-ed25519 BBBB",
+  userData: "#cloud-config\n",
+};
+
+test("sizes come from every page, priced where they can still be created", async () => {
+  const sizes = await hetznerProvider({
+    apiKey: token,
+    baseUrl: fake.url,
+  }).sizes();
+
+  expect(sizes).toEqual([
+    {
+      id: "cpx22",
+      cores: 2,
+      memoryGb: 4,
+      diskGb: 80,
+      arch: "x86_64",
+      currency: "EUR",
+      prices: [{ region: "fsn1", hourly: 0.0119, monthly: 7.49 }],
+    },
+    expect.objectContaining({ id: "cax21", arch: "aarch64" }),
+  ]);
+});
+
+test("a server is created with our user data, then runs with its address", async () => {
+  const hetzner = hetznerProvider({ apiKey: token, baseUrl: fake.url });
+
+  const server = await hetzner.create(input);
+  const first = await hetzner.status(server.externalId);
+  const second = await hetzner.status(server.externalId);
+
+  expect(fake.created[0]).toMatchObject({
+    name: input.name,
+    server_type: "cpx22",
+    image: "ubuntu-24.04",
+    location: "fsn1",
+    user_data: "#cloud-config\n",
+  });
+  expect(server.host).toBe("127.0.0.1");
+  expect(first.state).toBe("starting");
+  expect(second).toEqual({ state: "running", host: "127.0.0.1" });
+});
+
+test("stop, resume, snapshot, recreate from the image and remove", async () => {
+  const hetzner = hetznerProvider({
+    apiKey: token,
+    baseUrl: fake.url,
+    pollMs: 10,
+  });
+  const { externalId } = await hetzner.create(input);
+
+  await hetzner.stop(externalId);
+  expect((await hetzner.status(externalId)).state).toBe("stopped");
+  await hetzner.resume(externalId);
+  expect((await hetzner.status(externalId)).state).toBe("running");
+  const { imageId } = await hetzner.snapshot(externalId);
+  await hetzner.remove(externalId);
+  await hetzner.createFromImage({ ...input, imageId });
+  await hetzner.removeImage(imageId);
+
+  expect(fake.servers.has(Number(externalId))).toBe(false);
+  expect(fake.created[1]).toMatchObject({ image: imageId });
+  expect(fake.calls.map((call) => `${call.method} ${call.path}`)).toContain(
+    `POST /v1/servers/${externalId}/actions/create_image`,
+  );
+  expect(fake.calls.map((call) => call.path)).toContain(
+    `/v1/images/${imageId}`,
+  );
+});
+
+test("a refused token and a refused request are told apart", async () => {
+  const refused = hetznerProvider({ apiKey: "wrong", baseUrl: fake.url });
+  const hetzner = hetznerProvider({ apiKey: token, baseUrl: fake.url });
+
+  await expect(refused.sizes()).rejects.toMatchObject({
+    code: "VM_PROVIDER_REFUSED",
+  });
+  await expect(
+    hetzner.create({ ...input, size: "unknown" }),
+  ).rejects.toMatchObject({
+    code: "VM_PROVIDER_FAILED",
+    message: expect.stringContaining("server type unknown not found"),
+  });
+});

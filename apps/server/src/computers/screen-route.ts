@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import type { UpgradeWebSocket, WSContext } from "hono/ws";
 import type { Logger } from "pino";
-import { readAgentFile } from "../agents/agent-store.ts";
-import { agentOf } from "../api/computer.ts";
+import { agentAllowed, agentComputer, agentOf } from "../api/computer.ts";
 import { requireUser, type SessionEnv } from "../api/session.ts";
+import { computerFor } from "../api/workspace-computers.ts";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -35,10 +35,25 @@ type Deps = {
   logger: Logger;
 };
 
+/** Where a screen goes: a computer named, or the one an agent uses. */
+async function target(deps: Deps, userId: string, path: string, id: string) {
+  if (path.includes("/computers/")) return computerFor(deps.db, userId, id).id;
+  const agent = agentOf(deps.db, userId, id);
+  const computerId = agentComputer(
+    deps.computers,
+    agent,
+    await agentAllowed(deps.db, agent),
+  );
+  if (computerId === null) {
+    throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
+  }
+  return computerId;
+}
+
 /**
  * The browser's screen: noVNC connects here with its session; the spawner is
- * asked to join from the computer's side. Closing the last screen of an agent
- * gives its computer back.
+ * asked to join from the computer's side. Closing the last screen of a
+ * computer gives it back to the agents.
  */
 export function mountScreen(
   app: Hono,
@@ -46,54 +61,52 @@ export function mountScreen(
   deps: Deps,
 ): void {
   const open = new Map<string, number>();
-  const screens = new Hono<SessionEnv>();
+  const screens = new Hono<
+    SessionEnv & { Variables: { computerId: string } }
+  >();
   screens.use("*", requireUser(deps.auth));
-  screens.get(
-    "/agents/:id/screen",
-    async (context, next) => {
-      const agent = agentOf(
-        deps.db,
-        context.var.userId,
-        context.req.param("id"),
-      );
-      const { header } = await readAgentFile(agent.filePath);
-      if (header.computer !== true) {
-        throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
-      }
-      context.set("userId", agent.memberId);
-      await next();
-    },
-    upgrade((context) => {
-      const memberId = context.var.userId;
-      let sessionId = "";
-      return {
-        async onOpen(_event, socket) {
-          open.set(memberId, (open.get(memberId) ?? 0) + 1);
-          sessionId = deps.relay.open(screenEnd(socket));
-          try {
-            const computerId = await deps.computers.computerOf(memberId);
-            await deps.link.request({
-              type: "screen.open",
-              computerId,
-              sessionId,
-            });
-          } catch (error) {
-            deps.logger.warn({ err: error, memberId }, "Screen not opened");
-            deps.relay.end(sessionId);
-          }
-        },
-        onMessage(event) {
-          const bytes = bytesOf(event.data);
-          if (bytes) deps.relay.fromBrowser(sessionId, bytes);
-        },
-        onClose() {
+  const handler = upgrade((context) => {
+    const computerId = context.var.computerId;
+    let sessionId = "";
+    return {
+      async onOpen(_event, socket) {
+        open.set(computerId, (open.get(computerId) ?? 0) + 1);
+        sessionId = deps.relay.open(screenEnd(socket));
+        try {
+          await deps.computers.control(computerId, "start");
+          await deps.link.request({
+            type: "screen.open",
+            computerId,
+            sessionId,
+          });
+        } catch (error) {
+          deps.logger.warn({ err: error, computerId }, "Screen not opened");
           deps.relay.end(sessionId);
-          const left = (open.get(memberId) ?? 1) - 1;
-          open.set(memberId, left);
-          if (left === 0) deps.computers.takeOver(memberId, false);
-        },
-      };
-    }),
-  );
+        }
+      },
+      onMessage(event) {
+        const bytes = bytesOf(event.data);
+        if (bytes) deps.relay.fromBrowser(sessionId, bytes);
+      },
+      onClose() {
+        deps.relay.end(sessionId);
+        const left = (open.get(computerId) ?? 1) - 1;
+        open.set(computerId, left);
+        if (left === 0) deps.computers.takeOver(computerId, false);
+      },
+    };
+  });
+  for (const path of ["/agents/:id/screen", "/computers/:id/screen"]) {
+    screens.get(
+      path,
+      async (context, next) => {
+        const id = context.req.param("id") ?? "";
+        const computerId = await target(deps, context.var.userId, path, id);
+        context.set("computerId", computerId);
+        await next();
+      },
+      handler,
+    );
+  }
   app.route("/api", screens);
 }

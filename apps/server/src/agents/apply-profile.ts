@@ -7,6 +7,7 @@ import type {
 } from "@chagent/shared";
 import { and, eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -31,6 +32,13 @@ function memberIdOf(db: Database, agentId: string): string {
   const row = db
     .select({ id: member.id })
     .from(member)
+    .innerJoin(
+      agent,
+      and(
+        eq(agent.id, member.agentId),
+        eq(agent.workspaceId, member.workspaceId),
+      ),
+    )
     .where(eq(member.agentId, agentId))
     .get();
   if (!row) {
@@ -103,7 +111,7 @@ function silentThreads(db: Database, agentId: string): string[] {
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(
       and(
-        eq(channel.kind, "room"),
+        isRoom(),
         eq(channel.principalAgentMemberId, memberIdOf(db, agentId)),
       ),
     )

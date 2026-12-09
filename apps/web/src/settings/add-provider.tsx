@@ -29,14 +29,17 @@ function Codex({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm">{t("addProvider.codex.hint")}</p>
-      <Button
-        onClick={() => connect.mutate(undefined, { onSuccess: onDone })}
-        disabled={connect.isPending}
-      >
-        {connect.isPending
-          ? t("addProvider.codex.connecting")
-          : t("addProvider.codex.connect")}
-      </Button>
+      <div>
+        <Button
+          variant="accent"
+          onClick={() => connect.mutate(undefined, { onSuccess: onDone })}
+          disabled={connect.isPending}
+        >
+          {connect.isPending
+            ? t("addProvider.codex.connecting")
+            : t("addProvider.codex.connect")}
+        </Button>
+      </div>
       {connect.error === null ? null : (
         <p role="alert" className="text-sm text-danger">
           {errorText(connect.error)}
@@ -62,10 +65,10 @@ export function AddProvider({
     providers.some((entry) => entry.preset === preset);
   const open = kinds.filter((entry) => entry.id === "key" || !has(entry.id));
   return (
-    <section className="flex flex-col gap-4 rounded-sm border border-accent bg-surface p-4">
+    <section className="card card-pad flex flex-col gap-4">
       <header className="flex items-center justify-between">
-        <h3 className="font-semibold">{t("addProvider.title")}</h3>
-        <Button variant="ghost" onClick={onClose}>
+        <h3 className="h2">{t("addProvider.title")}</h3>
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t("addProvider.close")}
         </Button>
       </header>
@@ -77,17 +80,15 @@ export function AddProvider({
             aria-pressed={kind === entry.id}
             onClick={() => setKind(entry.id)}
             className={cn(
-              "flex flex-col items-start gap-1 rounded-sm border p-3 text-left",
-              kind === entry.id
-                ? "border-accent bg-accent-soft"
-                : "border-line hover:bg-sunken",
+              "row flex-col items-start gap-1 p-3 text-left",
+              kind === entry.id && "on",
             )}
           >
-            <span className="flex items-center gap-2 font-semibold">
+            <span className="flex items-center gap-2 font-medium">
               {entry.brand === null ? null : <BrandLogo brand={entry.brand} />}
               {t(`addProvider.kinds.${entry.id}.title`)}
             </span>
-            <span className="text-xs text-muted">
+            <span className="t3 text-xs">
               {t(`addProvider.kinds.${entry.id}.hint`)}
             </span>
           </button>
@@ -97,7 +98,7 @@ export function AddProvider({
         <Link
           to="/welcome/$workspaceId/providers"
           params={{ workspaceId }}
-          className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          className="text-sm font-medium text-accent underline-offset-4 hover:underline"
         >
           {t("addProvider.addKey")}
         </Link>

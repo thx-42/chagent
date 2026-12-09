@@ -1,16 +1,25 @@
 import type { AgentDetail } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ChangeEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CatStudio } from "../avatar/cat-studio.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { Button } from "../ui/button.tsx";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AgentIdentity } from "./agent-identity.tsx";
 import { TabPanel } from "./agent-tab-panels.tsx";
 import { type AgentTab, AgentTabStrip } from "./agent-tabs.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
-import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
+import {
+  parseUpdate,
+  useAgent,
+  useAgentBanner,
+  useAgents,
+  useUpdateAgent,
+} from "./queries.ts";
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
@@ -61,6 +70,58 @@ function useSendDm(
   return { sendDm, sending: openDm.isPending };
 }
 
+function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
+  const { t } = useTranslation("agents");
+  const agent = useAgents().data?.agents.find((entry) => entry.id === agentId);
+  const { upload, remove } = useAgentBanner(agentId);
+  const busy = upload.isPending || remove.isPending;
+  const error = upload.isError
+    ? failureText(upload.error)
+    : remove.isError
+      ? failureText(remove.error)
+      : undefined;
+  return (
+    <div className="relative">
+      <ProfileBanner
+        url={agent?.bannerUrl ?? null}
+        hue={hue}
+        className="h-52 rounded-md border-0"
+      />
+      <div className="absolute right-4 top-4 flex flex-wrap items-center gap-2">
+        <label className="btn btn-sm cursor-pointer">
+          {t("banner.choose")}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={busy}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              const file = event.target.files?.[0];
+              if (file) upload.mutate(file);
+              event.target.value = "";
+            }}
+          />
+        </label>
+        {agent?.bannerUrl == null ? null : (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => remove.mutate()}
+          >
+            {t("banner.remove")}
+          </Button>
+        )}
+      </div>
+      {error === undefined ? null : (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function AgentEditForm({
   detail,
   tab,
@@ -96,12 +157,17 @@ function AgentEditForm({
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 lg:p-10">
-      <AgentIdentity
-        detail={detail}
-        onSendDm={() => void sendDm()}
-        sending={sending}
-      />
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-7 p-4 lg:p-8">
+      <div className="flex flex-col">
+        <AgentBanner agentId={detail.id} hue={form.appearance.hue} />
+        <div className="-mt-14">
+          <AgentIdentity
+            detail={detail}
+            onSendDm={() => void sendDm()}
+            sending={sending}
+          />
+        </div>
+      </div>
       <AgentTabStrip agentId={detail.id} tab={tab} />
       {tab === "appearance" ? (
         <CatStudio
@@ -140,7 +206,7 @@ export function AgentEditPage({
 }) {
   const query = useAgent(agentId);
   if (query.isPending) {
-    return <p className="p-6 text-center text-sm text-muted">Chargement…</p>;
+    return <p className="t3 p-6 text-center text-sm">Chargement…</p>;
   }
   if (query.isError) {
     return (

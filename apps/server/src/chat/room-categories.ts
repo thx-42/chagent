@@ -5,6 +5,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, roomCategory } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { isRoom } from "./room-kind.ts";
 import { reordered } from "./room-order.ts";
 import { appendToGroup, nextPosition } from "./rooms.ts";
 
@@ -60,7 +61,7 @@ export function createRoomCategory(
       .where(
         and(
           eq(channel.workspaceId, workspaceId),
-          eq(channel.kind, "room"),
+          isRoom(),
           inArray(channel.id, input.roomIds),
         ),
       )

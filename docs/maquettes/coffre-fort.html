@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chagent · maquette tranche 7 · coffre-fort</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.4 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, h4, p { margin: 0; } h4 { font-size: var(--text-sm); }
+  .muted, time, small { color: var(--muted); font-size: var(--text-xs); }
+  .pixel, code { font-family: var(--font-pixel); font-size: var(--text-xs); }
+  button { font: 700 var(--text-sm) var(--font-text); color: inherit; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); }
+  button.danger { color: var(--danger); }
+  button.small { min-height: 28px; font-size: var(--text-xs); }
+  input, select { font: var(--text-sm) var(--font-text); min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); width: 100%; }
+  label { display: grid; gap: var(--s-1); font-size: var(--text-sm); font-weight: 600; }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1240px; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 520px; }
+  .sidebar { background: var(--sunken); border-right: 1px solid var(--line); padding: var(--s-3); display: grid; gap: var(--s-1); align-content: start; }
+  .sidebar a { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2); border: 1px solid transparent; border-radius: var(--r-sm); font-size: var(--text-sm); font-weight: 600; text-decoration: none; color: inherit; }
+  .sidebar a[aria-current] { background: var(--accent-soft); border-color: var(--accent); }
+  .sidebar small { padding: var(--s-2) var(--s-2) 0; text-transform: uppercase; letter-spacing: .06em; }
+  .main { display: grid; min-width: 0; background: var(--bg); }
+  .center { display: grid; place-items: center; padding: var(--s-8); }
+  .panel { width: min(420px, 100%); display: grid; gap: var(--s-4); padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .steps { display: flex; gap: var(--s-2); }
+  .steps span { flex: 1; height: 6px; background: var(--line); }
+  .steps span.done { background: var(--accent); }
+  .code { font: 400 28px/1 var(--font-pixel); letter-spacing: .3em; padding: var(--s-3); border: 2px dashed var(--accent); border-radius: var(--r-sm); text-align: center; background: var(--sunken); }
+  .qr { width: 132px; height: 132px; background: var(--ink); mask: var(--dither-50) 0 0 / 12px 12px; margin: 0 auto; }
+  .note { border-left: 4px solid var(--human); padding: var(--s-2) var(--s-3); background: var(--surface); font-size: var(--text-sm); }
+  .warn-note { border-left-color: var(--warn); }
+  .vault { display: grid; grid-template-columns: 230px minmax(0, 1fr) 400px; min-height: 560px; }
+  .col { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); min-width: 0; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .lock { display: flex; align-items: center; gap: var(--s-2); }
+  .lock i { width: 10px; height: 10px; background: var(--ok); border-radius: var(--r-full); }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 36px; padding: 0 var(--s-2); border: 1px solid transparent; border-radius: var(--r-sm); font-size: var(--text-sm); }
+  .opt.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .item { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--s-2); align-items: center; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .item.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ico { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); font: 400 var(--text-sm) var(--font-pixel); }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; white-space: nowrap; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger-t { color: var(--danger); } .human { color: var(--human); }
+  .field { display: grid; gap: 2px; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .field > div { display: flex; align-items: center; gap: var(--s-2); }
+  .field > div > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .totp { font: 400 var(--text-lg) var(--font-pixel); letter-spacing: .15em; }
+  .field > div > .ring { flex: none; }
+  .ring { width: 18px; height: 18px; border-radius: var(--r-full); background: conic-gradient(var(--accent) 0 62%, var(--line) 0); }
+  .log { display: grid; gap: var(--s-1); font-size: var(--text-xs); }
+  .log li { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .row { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); padding: var(--s-4); }
+  .card { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: var(--s-3); display: grid; gap: var(--s-2); align-content: start; }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); padding: var(--s-4); }
+  .stop { border: 1px solid var(--line); border-left: 4px solid var(--danger); border-radius: var(--r-sm); padding: var(--s-3); display: grid; gap: var(--s-2); background: var(--bg); font-size: var(--text-sm); }
+  .phone { width: 340px; border: 1px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--bg); }
+  .two { display: flex; gap: var(--s-6); flex-wrap: wrap; align-items: start; }
+  @media (max-width: 1000px) { .app, .vault, .grid4 { grid-template-columns: 1fr; } .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<h1>Tranche 7 · Coffre-fort</h1>
+<p class="muted">Un espace à part, à côté de la Bibliothèque. Il remplace ⚙ › Coffre. Les données sont fictives.</p>
+
+<h2>1. Le coffre verrouillé</h2>
+<p class="muted">À chaque ouverture : se reconnecter (passkey ou mot de passe), puis le code A2F.</p>
+<div class="frame"><div class="app">
+  <nav class="sidebar" aria-label="Espaces">
+    <small>Espaces</small>
+    <a href="#">Workflows</a><a href="#">Entre agents</a><a href="#">Organigramme</a><a href="#">Agenda</a>
+    <a href="#">Bibliothèque</a><a href="#" aria-current="page">Coffre-fort</a>
+  </nav>
+  <div class="main"><div class="center"><div class="panel">
+    <div class="steps"><span class="done"></span><span></span></div>
+    <h3>Coffre-fort verrouillé</h3>
+    <p class="muted">Confirmez que c’est bien vous. Étape 1 sur 2.</p>
+    <button class="primary">Utiliser ma passkey</button>
+    <details><summary class="muted">Utiliser mon mot de passe</summary><label>Mot de passe <input type="password"></label></details>
+  </div></div></div>
+</div></div>
+
+<div class="frame"><div class="app">
+  <nav class="sidebar" aria-label="Espaces"><small>Espaces</small><a href="#">Bibliothèque</a><a href="#" aria-current="page">Coffre-fort</a></nav>
+  <div class="main"><div class="center"><div class="panel">
+    <div class="steps"><span class="done"></span><span class="done"></span></div>
+    <h3>Code de l’application d’authentification</h3>
+    <p class="muted">Étape 2 sur 2. Le code à 6 chiffres affiché par votre application.</p>
+    <div class="code">482 913</div>
+    <button class="primary">Ouvrir le coffre</button>
+    <a class="muted" href="#">Utiliser un code de secours</a>
+  </div></div></div>
+</div></div>
+
+<h2>2. Première ouverture, compte sans A2F</h2>
+<p class="muted">Un compte créé avec une passkey seule doit d’abord activer l’A2F. Une seule fois.</p>
+<div class="frame"><div class="app">
+  <nav class="sidebar" aria-label="Espaces"><small>Espaces</small><a href="#">Bibliothèque</a><a href="#" aria-current="page">Coffre-fort</a></nav>
+  <div class="main"><div class="center"><div class="panel">
+    <h3>Activez l’A2F pour ouvrir le coffre</h3>
+    <p class="muted">Le coffre demande un code à chaque ouverture. Scannez ce QR code avec une application d’authentification (Bitwarden Authenticator, Google Authenticator, 1Password…).</p>
+    <div class="qr" role="img" aria-label="QR code"></div>
+    <details><summary class="muted">Saisir la clé à la main</summary><code>JBSW Y3DP EHPK 3PXP</code></details>
+    <label>Code affiché <input inputmode="numeric" placeholder="123 456"></label>
+    <button class="primary">Activer</button>
+  </div></div></div>
+</div></div>
+<div class="frame"><div class="center"><div class="panel">
+  <h3>Codes de secours</h3>
+  <p class="muted">Chacun ouvre le coffre une fois si vous perdez votre téléphone. Gardez-les ailleurs que dans chagent.</p>
+  <code>7KD2-91QX · M4PZ-0T8E · 2WNA-LL5C · Q9RE-6YHB · B3FU-8JKS</code>
+  <div class="row"><button>Copier</button><button>Télécharger</button><button class="primary">Je les ai gardés</button></div>
+</div></div></div>
+
+<h2>3. Le coffre ouvert</h2>
+<p class="muted">Se reverrouille après 5 minutes sans activité, en quittant l’espace ou en fermant l’onglet. Afficher ou copier ne redemande rien tant qu’il est ouvert.</p>
+<div class="frame">
+  <div class="bar">
+    <strong>Coffre-fort</strong>
+    <div class="lock"><i></i><span class="muted">Ouvert · se verrouille dans 4:12</span><button class="small">Verrouiller</button></div>
+  </div>
+  <div class="vault">
+    <div class="col">
+      <input type="search" placeholder="Rechercher">
+      <small>Coffres</small>
+      <div class="opt">Tous les éléments <span class="muted">23</span></div>
+      <div class="opt on">Personnel <span class="muted">9</span></div>
+      <div class="opt">Maison · partagé <span class="muted">14</span></div>
+      <small>Types</small>
+      <div class="opt">Identifiants <span class="muted">12</span></div>
+      <div class="opt">Passkeys <span class="muted">3</span></div>
+      <div class="opt">Secrets et notes <span class="muted">6</span></div>
+      <div class="opt">Cartes bancaires <span class="muted">2</span></div>
+      <small>Garde</small>
+      <div class="opt">Bloqués récemment <span class="badge danger-t">1</span></div>
+    </div>
+    <div class="col">
+      <div class="row" style="justify-content: space-between"><h4>Personnel</h4><button class="primary small">+ Nouveau</button></div>
+      <div class="item on"><span class="ico">ID</span><div><strong>TDAC</strong><br><small>teo@exemple.fr · tdac.immigration.go.th</small></div><span class="badge human">2 agents</span></div>
+      <div class="item"><span class="ico">ID</span><div><strong>Free Mobile</strong><br><small>0612…</small></div><span class="badge muted">aucun agent</span></div>
+      <div class="item"><span class="ico">PK</span><div><strong>Airbnb</strong><br><small>Passkey créée par Pixel · airbnb.fr</small></div><span class="badge human">Pixel</span></div>
+      <div class="item"><span class="ico">{ }</span><div><strong>Clé API Mistral</strong><br><small>Secret</small></div><span class="badge human">tous</span></div>
+      <div class="item"><span class="ico">¶</span><div><strong>Code du portail</strong><br><small>Note sécurisée</small></div><span class="badge muted">aucun agent</span></div>
+      <div class="item"><span class="ico">CB</span><div><strong>Visa perso</strong><br><small>•••• 4242 · exp. 09/28</small></div><span class="badge warn">demande à chaque fois</span></div>
+    </div>
+    <div class="col">
+      <div class="row"><span class="ico">ID</span><h3 style="flex:1">TDAC</h3><button class="small">Modifier</button></div>
+      <div class="field"><small>Nom d’utilisateur</small><div><span>teo@exemple.fr</span><button class="small">Copier</button></div></div>
+      <div class="field"><small>Mot de passe</small><div><span class="pixel">••••••••••••</span><button class="small">Afficher</button><button class="small">Copier</button></div></div>
+      <div class="field"><small>Code A2F du site</small><div><span class="totp">731 064</span><span class="ring" title="19 s"></span><button class="small">Copier</button></div></div>
+      <div class="field"><small>Sites</small><div><span>tdac.immigration.go.th</span></div></div>
+      <div class="field"><small>Agents qui peuvent s’en servir</small><div><span>Pixel, Archiviste</span><button class="small">Changer</button></div>
+        <small>L’agent ne voit jamais la valeur : le garde vérifie chaque usage, puis chagent la tape pour lui.</small></div>
+      <h4>Utilisations par les agents</h4>
+      <ul class="log">
+        <li><span class="ok">✓</span><span>Pixel · aujourd’hui 10:42 · « Remplis ma TDAC » (Teo, dans #voyages). <a href="#">Voir</a></span></li>
+        <li><span class="danger-t">✕</span><span>Archiviste · hier 22:10 · bloqué par le garde : une page lue demandait ce mot de passe pour un autre site. <a href="#">Voir</a></span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2>4. Nouvel élément</h2>
+<p class="muted">Quatre types. Le coffre est choisi à la création (Personnel ou un coffre du workspace) et peut changer ensuite.</p>
+<div class="frame"><div class="grid4">
+  <div class="card"><h4>Identifiant</h4>
+    <label>Nom <input value="TDAC"></label><label>Nom d’utilisateur <input></label>
+    <label>Mot de passe <input type="password"></label><button class="small">Générer</button>
+    <label>Clé A2F du site <input placeholder="facultatif"></label><label>Sites <input placeholder="tdac.immigration.go.th"></label></div>
+  <div class="card"><h4>Passkey</h4>
+    <p class="muted">Créées par les agents dans leur navigateur, quand un site leur en propose une. Elles restent dans le coffre et ne s’exportent pas.</p>
+    <div class="field"><small>Site</small><div><span>airbnb.fr</span></div></div>
+    <div class="field"><small>Compte</small><div><span>teo@exemple.fr</span></div></div>
+    <div class="field"><small>Créée par</small><div><span>Pixel, le 3 décembre</span></div></div>
+    <button class="danger small">Supprimer</button></div>
+  <div class="card"><h4>Secret ou note</h4>
+    <label>Nom <input value="Clé API Mistral"></label>
+    <label>Genre <select><option>Clé d’API ou jeton</option><option>Clé SSH</option><option>Note sécurisée</option></select></label>
+    <label>Valeur <input type="password"></label><label>Sites ou serveurs <input placeholder="api.mistral.ai"></label></div>
+  <div class="card"><h4>Carte bancaire</h4>
+    <label>Titulaire <input></label><label>Numéro <input inputmode="numeric"></label>
+    <div class="row"><label style="flex:1">Expiration <input placeholder="MM/AA"></label><label style="flex:1">CVC <input type="password"></label></div>
+    <p class="note warn-note">Un agent ne paie jamais sans que vous l’approuviez, chaque fois.</p></div>
+</div></div>
+
+<h2>5. Coffres du workspace</h2>
+<p class="muted">Comme les organisations de Bitwarden : Personnel n’est vu que par vous ; un coffre partagé est vu par les membres que vous choisissez.</p>
+<div class="frame"><div class="grid4" style="grid-template-columns: 1fr 1fr">
+  <div class="card"><div class="row" style="justify-content: space-between"><h4>Maison · partagé</h4><button class="small">Gérer</button></div>
+    <div class="field"><small>Membres</small><div><span>Teo (propriétaire), Léa (lecture et modification)</span></div></div>
+    <div class="field"><small>Agents par défaut</small><div><span>Aucun : chaque élément choisit les siens</span></div></div></div>
+  <div class="card"><div class="row" style="justify-content: space-between"><h4>+ Nouveau coffre partagé</h4></div>
+    <label>Nom <input placeholder="Travail"></label><button class="primary small">Créer</button></div>
+</div></div>
+
+<h2>6. Dans le chat, quand le garde bloque</h2>
+<div class="two">
+  <div class="frame" style="flex: 1; min-width: 320px; margin-top: var(--s-3)">
+    <div class="msg"><span class="ico">Px</span><div><strong class="human">Pixel</strong>
+      <div class="stop"><strong class="danger-t">Identifiant refusé par le garde</strong>
+        <span>« TDAC » pour taper dans un champ de <code>tdac-verif.net</code>, qui n’est pas un site de l’élément.</span>
+        <div class="row"><a href="#">Voir dans le coffre</a></div></div></div></div>
+  </div>
+  <div class="phone" style="margin-top: var(--s-3)"><div class="msg"><span class="ico">!</span><div><strong>chagent</strong><br>
+    <small>Le garde a bloqué l’usage de « TDAC » par Pixel : une page demandait ce mot de passe pour un autre site.</small></div></div></div>
+</div>
+</body>
+</html>

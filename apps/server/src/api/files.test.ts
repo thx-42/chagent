@@ -6,6 +6,7 @@ import {
   workspaceSchema,
 } from "@chagent/shared";
 import { afterEach, expect, test } from "vitest";
+import { createArtifact } from "../artifacts/artifact-store.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { sequenceModel } from "../runs/testing.ts";
@@ -103,6 +104,27 @@ test("a file named by # and a skill forced by $ reach the agent", async () => {
   );
 });
 
+test("a library note named in the message reaches the agent, and a missing one says so", async () => {
+  const { ws, threadId, script } = await setUp();
+  await server.browser.get(
+    `/api/workspaces/${ws}/library/note?path=${encodeURIComponent("Charte kumo.md")}`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ body: "Vert profond, jamais de noir pur." }),
+    },
+  );
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Applique la charte.",
+    mentions: { notes: ["Charte kumo.md", "Absente.md"] },
+  });
+  await server.runs.idle();
+  const prompt = script.prompts.at(-1) ?? "";
+  expect(prompt).toContain("Vert profond, jamais de noir pur.");
+  expect(prompt).toContain("Absente.md");
+  expect(prompt).toContain("introuvable");
+});
+
 test("a binary is recognised by its bytes, and an unknown file is refused", async () => {
   const { threadId } = await setUp();
   const png = Buffer.from(
@@ -127,4 +149,37 @@ test("a binary is recognised by its bytes, and an unknown file is refused", asyn
     },
   );
   expect(refused.status).toBe(422);
+});
+
+test("an artifact named by # reaches the agent with its slug and files", async () => {
+  const { ws, threadId, script } = await setUp();
+  const shown = createArtifact(server.db, {
+    workspaceId: ws,
+    kind: "app",
+    title: "Accueil",
+    visibility: "workspace",
+    authorMemberId: null,
+    threadId: null,
+    ownerUserId: null,
+    files: [
+      {
+        path: "index.html",
+        content:
+          "<!DOCTYPE html><html><head><title>Accueil</title></head><body><h1>Bienvenue chez Moka</h1></body></html>",
+      },
+    ],
+  });
+  const refused = await server.browser.post(
+    `/api/threads/${threadId}/messages`,
+    { bodyMd: "Vois #Autre", mentions: { artifacts: ["missing"] } },
+  );
+  expect(refused.status).toBe(422);
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Change le titre de #Accueil",
+    mentions: { artifacts: [shown.id] },
+  });
+  await server.runs.idle();
+  const prompt = script.prompts.at(-1) ?? "";
+  expect(prompt).toContain(shown.slug);
+  expect(prompt).toContain("Bienvenue chez Moka");
 });

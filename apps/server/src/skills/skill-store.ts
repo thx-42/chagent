@@ -6,6 +6,7 @@ import {
   readFile,
   rename,
   rm,
+  stat,
   writeFile,
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
@@ -51,6 +52,24 @@ export function skillFilePath(
 
 function isNotFound(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+/** Whether the skill's file is already there, without parsing it. */
+export async function skillExists(
+  dataDir: string,
+  workspaceId: string,
+  name: string,
+): Promise<boolean> {
+  try {
+    await stat(skillFilePath(dataDir, workspaceId, name));
+    return true;
+  } catch (cause) {
+    if (isNotFound(cause)) return false;
+    throw new AppError("SKILL_FILE_IO", "skills:errors.readFailed", {
+      cause,
+      params: { filePath: skillFilePath(dataDir, workspaceId, name) },
+    });
+  }
 }
 
 async function readFileContent(

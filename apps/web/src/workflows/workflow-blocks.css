@@ -1,0 +1,211 @@
+/* Family colours, icons, the block library and the if node's two ways out. */
+.flow-family-trigger {
+  --family: var(--human);
+}
+.flow-family-ai {
+  --family: var(--accent);
+}
+.flow-family-action {
+  --family: var(--warn);
+}
+.flow-family-logic {
+  --family: var(--ink);
+}
+.flow-family-output {
+  --family: var(--ok);
+}
+
+.flow-glyph {
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.flow-icon-tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--family);
+  background: color-mix(in srgb, var(--family) 14%, var(--surface));
+  border-radius: var(--r-sm);
+}
+
+.workflow-card-header .flow-icon-tile {
+  width: 24px;
+  height: 24px;
+}
+
+.workflow-card-header .flow-glyph {
+  font-size: 16px;
+}
+
+.workflow-card-header .workflow-card-family {
+  margin-right: auto;
+}
+
+.flow-library {
+  position: absolute;
+  z-index: 7;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  width: 300px;
+  max-height: calc(100% - 2 * var(--s-3));
+  padding: var(--s-2);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-pop);
+}
+
+.flow-library-floating {
+  right: auto;
+  max-height: 420px;
+}
+
+.flow-library-search {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--s-2));
+  display: flex;
+  gap: var(--s-1);
+  align-items: center;
+  margin: calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) 0;
+  padding: var(--s-2);
+  color: var(--ink-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.flow-library-search input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+}
+
+.flow-library-family {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: var(--s-1) 0 2px;
+  color: var(--family);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.flow-library-family .flow-glyph {
+  font-size: 16px;
+}
+
+.flow-library ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-library li button {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+  cursor: grab;
+}
+
+.flow-library li button:hover,
+.flow-library li button:focus-visible {
+  background: var(--hover);
+}
+
+.flow-library-text {
+  display: grid;
+  min-width: 0;
+}
+
+.flow-library small,
+.flow-library-empty {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.flow-library-empty {
+  margin: 0;
+  padding: 0 var(--s-1);
+}
+
+.workflow-handle-yes {
+  top: 38%;
+}
+
+.workflow-handle-no {
+  top: 72%;
+}
+
+.workflow-canvas-editing .workflow-handle.workflow-handle-yes {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.workflow-canvas-editing .workflow-handle.workflow-handle-no {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.workflow-branch-label {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.workflow-handle-yes .workflow-branch-label {
+  color: var(--ok);
+}
+
+.workflow-handle-no .workflow-branch-label {
+  color: var(--danger);
+}
+
+.workflow-canvas .workflow-edge-yes .react-flow__edge-path {
+  stroke: var(--ok);
+}
+
+.workflow-canvas .workflow-edge-no .react-flow__edge-path {
+  stroke: var(--danger);
+}
+
+.workflow-canvas .workflow-edge-yes .react-flow__edge-text {
+  fill: var(--ok);
+}
+
+.workflow-canvas .workflow-edge-no .react-flow__edge-text {
+  fill: var(--danger);
+}
+
+.workflow-card .workflow-card-family {
+  color: var(--family);
+}

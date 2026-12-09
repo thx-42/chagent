@@ -1,23 +1,34 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { MemberStatus, SidebarMember } from "@chagent/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { type MenuEntry, RightClickMenu } from "./menu.tsx";
 
 type Props = {
   member: SidebarMember;
+  status: MemberStatus | undefined;
   workspaceId: string | undefined;
   onSelect: (member: SidebarMember) => void;
+  /** The chief of its group: a crown after its name (D-131). */
+  chief?: boolean | undefined;
 };
 
 const rowClass =
-  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
-function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
+function RowButton({
+  member,
+  status,
+  onSelect,
+  chief,
+  ...props
+}: Omit<Props, "workspaceId">) {
   const { t } = useTranslation("rooms");
+  const label = useStatusLabel();
   return (
     <button
       type="button"
@@ -25,13 +36,27 @@ function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
       onClick={() => onSelect(member)}
       className={rowClass}
     >
-      <MemberAvatar member={member} size={28} />
-      <span className="min-w-0 flex-1 truncate text-sm">
-        {member.displayName}
+      <WithStatus status={status}>
+        <MemberAvatar member={member} size={32} />
+      </WithStatus>
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm">{member.displayName}</span>
+          {chief ? (
+            <span className="text-xs text-ink-3" title={t("membersList.chief")}>
+              ♛
+            </span>
+          ) : null}
+          {member.kind === "agent" ? (
+            <Badge variant="agent" size="tag">
+              {t("badge.agent")}
+            </Badge>
+          ) : null}
+        </span>
+        {status === undefined ? null : (
+          <span className="truncate text-xs text-ink-3">{label(status)}</span>
+        )}
       </span>
-      {member.kind === "agent" ? (
-        <Badge variant="agent">{t("badge.agent")}</Badge>
-      ) : null}
     </button>
   );
 }
@@ -39,11 +64,12 @@ function RowButton({ member, onSelect, ...props }: Omit<Props, "workspaceId">) {
 /** An agent's row: a right click reaches it without opening its profile. */
 function AgentRow(props: Props & { agentId: string }) {
   const { t } = useTranslation("rooms");
-  const { member, agentId, workspaceId, onSelect } = props;
-  const computer = useComputer(agentId).data;
+  const { member, status, agentId, workspaceId, onSelect, chief } = props;
+  // Someone else's agent opens its card, and nothing more.
+  const computer = useComputer(member.theirs ? undefined : agentId).data;
   const navigate = useNavigate();
   const { error, sendDm } = useDmSender(workspaceId, () => undefined);
-  const entries: MenuEntry[] = [
+  const all: MenuEntry[] = [
     { label: t("memberRow.dm"), onSelect: () => void sendDm(agentId) },
     {
       label: t("memberRow.screen"),
@@ -57,11 +83,21 @@ function AgentRow(props: Props & { agentId: string }) {
         void navigate({ to: "/agents/$agentId", params: { agentId } }),
     },
   ];
+  const card = all.filter((entry) => entry.label === t("memberRow.profile"));
+  const here = member.away
+    ? all.filter((entry) => entry.label !== t("memberRow.screen"))
+    : all;
+  const entries = member.theirs ? card : here;
   return (
     <li>
       <RightClickMenu entries={entries}>
         <div>
-          <RowButton member={member} onSelect={onSelect} />
+          <RowButton
+            member={member}
+            status={status}
+            onSelect={onSelect}
+            chief={chief}
+          />
         </div>
       </RightClickMenu>
       {error === undefined ? null : (
@@ -78,7 +114,11 @@ export function MemberRow(props: Props) {
   if (agentId !== undefined) return <AgentRow {...props} agentId={agentId} />;
   return (
     <li>
-      <RowButton member={props.member} onSelect={props.onSelect} />
+      <RowButton
+        member={props.member}
+        status={props.status}
+        onSelect={props.onSelect}
+      />
     </li>
   );
 }

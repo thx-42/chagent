@@ -1,0 +1,404 @@
+{
+  "title": "Projets",
+  "new": "Nouveau projet",
+  "empty": "Aucun projet ici pour l’instant.",
+  "filters": {
+    "all": "Tous",
+    "running": "Allumés",
+    "archived": "Archivés"
+  },
+  "state": {
+    "stopped": "Éteint",
+    "starting": "Démarrage",
+    "running": "Allumé",
+    "stopping": "Arrêt",
+    "archived": "Archivé",
+    "error": "Erreur"
+  },
+  "source": {
+    "empty": "Vide",
+    "clone": "Cloné"
+  },
+  "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} Go",
+  "machine": {
+    "local": "Ce serveur",
+    "kind": {
+      "local": "Local",
+      "ssh": "SSH",
+      "device": "Ordinateur",
+      "boat": "boat.dev · une VM pour ce projet"
+    }
+  },
+  "form": {
+    "title": "Nouveau projet",
+    "create": "Créer",
+    "name": "Nom",
+    "namePlaceholder": "kumo-web",
+    "nameHint": "Minuscules, chiffres et tirets.",
+    "source": "Source",
+    "sources": {
+      "empty": "Vide",
+      "clone": "Cloner"
+    },
+    "url": "URL du dépôt",
+    "credential": "Clé du coffre",
+    "machine": "Machine",
+    "resources": "Ressources",
+    "sizes": {
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand",
+      "custom": "Sur mesure"
+    },
+    "idle": "Extinction après inactivité",
+    "idles": {
+      "15": "15 min",
+      "60": "1 h",
+      "240": "4 h",
+      "never": "Jamais"
+    },
+    "vmKey": "Clé SSH du coffre",
+    "boatDisk": "boat ne garantit le disque d’un projet éteint que 14 jours : au-delà, il peut être effacé.",
+    "custom": {
+      "cpus": "Processeur",
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "invalid": "De 0,25 à 32 CPU par quarts, 256 Mo à 64 Go de mémoire, 1 à 500 Go de disque."
+    },
+    "starter": {
+      "label": "Langage",
+      "none": "Vide : un dépôt Git, rien d’autre",
+      "web": "Web : Vite, TypeScript",
+      "python": "Python",
+      "rust": "Rust : Cargo",
+      "c": "C / C++ : CMake, clang",
+      "go": "Go"
+    }
+  },
+  "power": {
+    "start": "Allumer",
+    "stop": "Éteindre"
+  },
+  "menu": {
+    "label": "Actions du projet",
+    "settings": "Réglages",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "delete": "Supprimer"
+  },
+  "settings": {
+    "title": "Réglages du projet",
+    "save": "Enregistrer",
+    "general": "Général",
+    "resources": "Ressources",
+    "network": "Réseau",
+    "localNetwork": "Réseau local",
+    "blocked": "{{ranges}} bloqués",
+    "stopFirst": "Éteins le projet pour changer son accès au réseau local.",
+    "variables": "Variables",
+    "visible": "Visibles par les agents du projet",
+    "variableName": "Nom de la variable",
+    "variableReference": "Référence du coffre",
+    "add": "Ajouter",
+    "remove": "Retirer {{name}}",
+    "git": "Git",
+    "access": "Accès",
+    "keyUse": "Accordée par un clic à chaque envoi.",
+    "runCommand": "Commande de lancement",
+    "runCommandExample": "npm run dev",
+    "checkCommand": "Vérification",
+    "checkCommandDetected": "Script typecheck, lint ou check de package.json",
+    "agents": "Agents",
+    "rights": {
+      "none": "Aucun",
+      "read": "Lecture",
+      "edit": "Modification"
+    },
+    "lead": "Chef de projet",
+    "leadNone": "Personne",
+    "leadHelp": "Il répond dans la conversation du projet sans qu’on le mentionne.",
+    "noAgents": "Aucun agent dans ce workspace.",
+    "vaultValue": "coffre · {{name}}"
+  },
+  "open": "Ouvrir",
+  "ide": {
+    "activity": "Activité",
+    "views": {
+      "files": "Fichiers",
+      "search": "Rechercher",
+      "git": "Git",
+      "agents": "Agents",
+      "settings": "Réglages du projet"
+    },
+    "refresh": "Actualiser",
+    "truncated": "Liste incomplète : le reste se trouve par la recherche.",
+    "unsaved": "Modifications non enregistrées",
+    "close": "Fermer {{name}}",
+    "stopped": "Le projet est éteint.",
+    "conflict": "Conflit avec une autre modification",
+    "saveFailed": "Enregistrement impossible : {{reason}}",
+    "terminal": {
+      "title": "Terminal",
+      "problems": "Problèmes",
+      "ports": "Ports",
+      "new": "Nouveau terminal",
+      "name": "Terminal {{n}}",
+      "close": "Fermer le terminal {{n}}",
+      "collapse": "Replier",
+      "expand": "Déplier",
+      "reconnect": "Session terminée : rouvrir",
+      "dev": "dev"
+    },
+    "search": {
+      "placeholder": "Rechercher",
+      "case": "Respecter la casse",
+      "regex": "Expression régulière",
+      "results_one": "{{count}} résultat",
+      "results_other": "{{count}} résultats",
+      "files": "{{count}} fichiers",
+      "none": "Aucun résultat.",
+      "truncated": "Résultats incomplets : précise le motif."
+    },
+    "git": {
+      "branch": "Changer de branche",
+      "detached": "HEAD détachée",
+      "sync": "↑{{ahead}} ↓{{behind}}",
+      "syncTitle": "{{ahead}} à pousser, {{behind}} à récupérer",
+      "message": "Message du commit",
+      "commit": "Valider",
+      "commitFiles_one": "Valider {{count}} fichier",
+      "commitFiles_many": "Valider {{count}} fichiers",
+      "commitFiles_other": "Valider {{count}} fichiers",
+      "changes": "Modifications",
+      "stage": "Indexer {{name}}",
+      "stageAll": "Tout indexer",
+      "clean": "Aucune modification.",
+      "history": "Historique",
+      "noCommits": "Aucun commit.",
+      "historyTruncated": "Seuls les 200 derniers commits sont affichés.",
+      "letters": {
+        "M": "Modifié",
+        "A": "Ajouté",
+        "D": "Supprimé",
+        "R": "Renommé",
+        "C": "Copié",
+        "U": "En conflit",
+        "?": "Non suivi"
+      },
+      "before": "Avant · {{side}}",
+      "after": "Après · {{side}}",
+      "head": "HEAD",
+      "index": "index",
+      "worktree": "copie de travail",
+      "binary": "Fichier binaire : pas de diff affichable.",
+      "noChanges": "Aucune modification.",
+      "earlierLines": "Charger les lignes précédentes",
+      "moreLines": "Charger {{page}} lignes de plus ({{shown}} sur {{total}})",
+      "branches": {
+        "search": "Chercher ou créer une branche",
+        "local": "Locales",
+        "remote": "Distantes",
+        "current": "Branche courante",
+        "create": "Créer la branche {{name}}",
+        "none": "Aucune branche.",
+        "ahead": "↑{{ahead}}",
+        "aheadTitle_one": "{{count}} commit à pousser",
+        "aheadTitle_many": "{{count}} commits à pousser",
+        "aheadTitle_other": "{{count}} commits à pousser",
+        "newFrom": "Nouvelle branche depuis <mono>{{name}}</mono>",
+        "newName": "Nom de la nouvelle branche"
+      },
+      "diffTab": "{{name}} · diff",
+      "stageFile": "Indexer ce fichier",
+      "unstageFile": "Retirer de l’index",
+      "position": "{{index}} sur {{count}}",
+      "previous": "Modification précédente",
+      "next": "Modification suivante",
+      "fetch": "Récupérer",
+      "fetchBusy": "Récupération…",
+      "push": "Pousser",
+      "pushBusy": "Envoi…",
+      "pull": "Tirer",
+      "pullBusy": "Tirage en cours…",
+      "moreActions": "Autres actions Git",
+      "access": {
+        "title": "Accès à {{host}}",
+        "refuse": "Refuser",
+        "allow": "Autoriser une fois",
+        "key": "Clé : <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
+        "settings": "Réglages du projet"
+      }
+    },
+    "ports": {
+      "none": "Aucun port en écoute.",
+      "listening": "en écoute"
+    },
+    "browser": {
+      "title": "Navigateur",
+      "open": "Navigateur",
+      "back": "Précédent",
+      "forward": "Suivant",
+      "reload": "Actualiser",
+      "address": "Adresse",
+      "port": "Port",
+      "desktop": "Bureau",
+      "phone": "Téléphone",
+      "frameTitle": "Aperçu du projet",
+      "pick": "Pointer un élément",
+      "picking": "Clique sur un élément de la page — Échap pour annuler",
+      "openTab": "Ouvrir dans un onglet",
+      "elementNote": "Élément pointé dans l’aperçu ({{path}}) : `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
+    },
+    "readBackFailed": "Relecture du fichier impossible : {{reason}}",
+    "agents": {
+      "none": "Aucun agent n’a accès à ce projet.",
+      "noWrites": "Pas encore d’écriture.",
+      "lines": "L{{start}}–{{end}}"
+    },
+    "side": {
+      "conversation": "Conversation",
+      "close": "Fermer le panneau"
+    },
+    "problems": {
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "notRun": "Lance la vérification pour voir les erreurs du projet.",
+      "none": "Aucun problème.",
+      "noCommand": "Aucune commande de vérification : ajoute-en une dans les réglages du projet.",
+      "truncated": "Seuls les 500 premiers problèmes sont affichés.",
+      "timedOut": "La vérification a dépassé 2 minutes : voici ce qu’elle a affiché.",
+      "error": "Erreur",
+      "warning": "Avertissement"
+    }
+  },
+  "archive": {
+    "title": "Archiver {{name}}",
+    "body": "Le projet s’éteint ; ses fichiers sont gardés.",
+    "submit": "Archiver"
+  },
+  "delete": {
+    "title": "Supprimer {{name}}",
+    "confirm": "Tape le nom du projet pour confirmer",
+    "submit": "Supprimer"
+  },
+  "run": {
+    "start": "Lancer",
+    "stop": "Arrêter"
+  },
+  "units": {
+    "mb": "{{value}} Mo",
+    "gb": "{{value}} Go",
+    "mbShort": "Mo",
+    "gbShort": "Go"
+  },
+  "code": {
+    "inbox": "Sessions",
+    "noProject": "Aucun projet. Crée-en un depuis la page Projets.",
+    "newIn": "Nouvelle session dans {{name}}",
+    "newTitle": "Nouvelle session · {{name}}",
+    "start": "Démarrer",
+    "titleLabel": "Titre",
+    "defaultTitle": "Nouvelle session",
+    "agentLabel": "Qui travaille",
+    "noEditor": "Aucun agent n’a le droit de modifier ce projet : donne-lui ce droit dans les réglages du projet.",
+    "ownBranch": "Dans sa propre branche",
+    "ownBranchHint": "Ses changements ne touchent pas ceux des autres sessions ; tu les fusionnes quand ils te vont.",
+    "pick": "Choisis une session à gauche, ou ouvres-en une avec +.",
+    "openAsChat": "Ouvrir comme conversation",
+    "stopped": "Le projet est éteint : allume-le depuis la page Projets pour voir sa page et son terminal.",
+    "state": {
+      "merged": "fusionnée",
+      "closed": "close",
+      "waiting": "t’attend"
+    },
+    "panels": {
+      "diff": "Diff",
+      "preview": "Aperçu",
+      "terminal": "Terminal",
+      "editor": "VS Code"
+    },
+    "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
+    "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
+    "manage": "Gérer les projets",
+    "diff": {
+      "binary": "Fichier binaire : pas de lignes à montrer.",
+      "over": "La session est finie : son dossier n’existe plus.",
+      "empty": "Rien à relire ici.",
+      "restore": "Revenir au tour {{n}}",
+      "scope": {
+        "turn": "Dernier tour",
+        "uncommitted": "Non validé",
+        "commits": "Commits",
+        "branch": "Branche"
+      },
+      "commentLabel": "Commenter {{path}}, ligne {{line}}",
+      "attach": "Joindre au prochain message",
+      "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}"
+    },
+    "who": {
+      "title": "Qui répond",
+      "agent": "L’agent",
+      "model": "Un modèle seul",
+      "apply": "Appliquer",
+      "effort": "Effort",
+      "effortNone": "Par défaut",
+      "effortLevels": {
+        "low": "Bas",
+        "medium": "Moyen",
+        "high": "Haut",
+        "xhigh": "Max"
+      },
+      "hint": "Un modèle seul travaille sans la personnalité de l’agent, avec les mêmes droits.",
+      "as": "Répond : {{name}}"
+    },
+    "mode": {
+      "label": "Mode",
+      "supervised": "Supervisé",
+      "edits": "Modifications acceptées",
+      "auto": "Auto",
+      "full": "Accès complet",
+      "hints": {
+        "supervised": "Te demande avant chaque modification et chaque commande.",
+        "edits": "Modifie les fichiers seule ; te demande avant une commande.",
+        "auto": "Fichiers et commandes libres ; te demande avant de pousser.",
+        "full": "Ne demande rien."
+      }
+    },
+    "git": {
+      "commit": "Valider",
+      "commitTitle": "Valider le travail de la session",
+      "message": "Message",
+      "push": "Pousser",
+      "pr": "Pull request",
+      "merge": "Fusionner",
+      "mergeTitle": "Fusionner « {{title}} »",
+      "mergeInto": "{{branch}} → {{base}}",
+      "files": "{{count}} fichiers · {{commits}} commits",
+      "noConflict": "Aucun conflit avec {{base}}.",
+      "conflicts": "Conflits avec {{base}} : {{files}}. Résous-les dans la session, puis recommence.",
+      "dropBranch": "Supprimer la branche et clore la session après la fusion",
+      "pushed": "Poussé.",
+      "working": "…",
+      "cancel": "Annuler"
+    },
+    "editor": {
+      "starting": "VS Code démarre…",
+      "frameTitle": "VS Code"
+    },
+    "card": {
+      "title": "Sessions de code",
+      "project": "Projet",
+      "launch": "Lancer une session",
+      "linked": "Carte liée à cette session"
+    },
+    "actions": "Actions du projet",
+    "phone": {
+      "sessions": "Sessions",
+      "chat": "Conversation",
+      "review": "Revue"
+    },
+    "projectChat": "Conversation du projet"
+  }
+}

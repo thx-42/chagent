@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { squareCrop } from "./crop.ts";
+import { squareCrop, toCropRect } from "./crop.ts";
 
 describe("squareCrop", () => {
   it("keeps a square source whole", () => {
@@ -12,5 +12,13 @@ describe("squareCrop", () => {
 
   it("crops the top and bottom of a portrait source", () => {
     expect(squareCrop(400, 1000)).toEqual({ sx: 0, sy: 300, size: 400 });
+  });
+});
+
+describe("toCropRect", () => {
+  it("turns the framed pixels into a square crop", () => {
+    expect(
+      toCropRect({ x: 120.4, y: 40.6, width: 200.2, height: 199.8 }),
+    ).toEqual({ sx: 120, sy: 41, size: 200 });
   });
 });

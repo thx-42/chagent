@@ -1,0 +1,1 @@
+ALTER TABLE `thread` ADD `hidden` integer DEFAULT false NOT NULL;

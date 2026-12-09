@@ -1,0 +1,94 @@
+import { execFile } from "node:child_process";
+import { createWriteStream, existsSync } from "node:fs";
+import { mkdir, readdir, rename, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { promisify } from "node:util";
+import { signedByUs } from "./update/verify.ts";
+
+/** Where a release keeps chagent's server for this Mac, and our key to check it. */
+export type RuntimeSource = {
+  archiveUrl: string;
+  signatureUrl: string;
+  publicKey: string;
+};
+
+export class RuntimeError extends Error {}
+
+const headers = { "user-agent": "chagent-desktop" };
+
+/** The server's entry, inside an unpacked runtime. */
+export const serverEntry = (root: string) =>
+  join(root, "apps", "server", "src", "main.ts");
+
+async function download(
+  url: string,
+  file: string,
+  onBytes: (done: number, total: number) => void,
+): Promise<void> {
+  const response = await fetch(url, { headers });
+  if (!response.ok || response.body === null) {
+    throw new RuntimeError(`HTTP ${response.status} for ${url}`);
+  }
+  const total = Number(response.headers.get("content-length") ?? 0);
+  let done = 0;
+  const count = new Transform({
+    transform(chunk: Buffer, _encoding, next) {
+      done += chunk.length;
+      onBytes(done, total);
+      next(null, chunk);
+    },
+  });
+  await pipeline(
+    Readable.fromWeb(response.body),
+    count,
+    createWriteStream(file),
+  );
+}
+
+/**
+ * chagent's server for this version of the app, fetched the first time chagent
+ * runs on this Mac (D-202): checked against our key before it is unpacked, and
+ * the only version kept.
+ */
+export async function installRuntime(
+  dir: string,
+  version: string,
+  source: RuntimeSource,
+  onBytes: (done: number, total: number) => void,
+): Promise<string> {
+  const root = join(dir, version);
+  if (existsSync(serverEntry(root))) return root;
+  await mkdir(dir, { recursive: true });
+  const archive = join(dir, `${version}.tar.gz`);
+  const unpacking = join(dir, `${version}.unpacking`);
+  await rm(unpacking, { recursive: true, force: true });
+  try {
+    await download(source.archiveUrl, archive, onBytes);
+    const signature = await fetch(source.signatureUrl, { headers });
+    if (!signature.ok) {
+      throw new RuntimeError(`HTTP ${signature.status} for the signature`);
+    }
+    if (
+      !(await signedByUs(archive, await signature.text(), source.publicKey))
+    ) {
+      throw new RuntimeError("the server archive is not signed by chagent");
+    }
+    await mkdir(unpacking);
+    await promisify(execFile)("tar", ["-xzf", archive, "-C", unpacking]);
+    if (!existsSync(serverEntry(unpacking))) {
+      throw new RuntimeError("the server archive has no server inside");
+    }
+    await rename(unpacking, root);
+  } finally {
+    await rm(archive, { force: true });
+    await rm(unpacking, { recursive: true, force: true });
+  }
+  for (const entry of await readdir(dir)) {
+    if (entry !== version) {
+      await rm(join(dir, entry), { recursive: true, force: true });
+    }
+  }
+  return root;
+}

@@ -4,22 +4,31 @@ import {
   type SidebarRoom,
   z,
 } from "@chagent/shared";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
+import { MemberStack } from "./member-stack.tsx";
 import { presentIn } from "./present.ts";
-import { useSidebar } from "./queries.ts";
+import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
 
 type ScreenAgent = { id: string; name: string };
 
-/** `screen`: the agent whose screen opens with the thread. */
+/**
+ * `screen`: the agent whose screen opens with the thread; `artifact`: the
+ * artifact open beside it.
+ */
 export const threadSearchSchema = z.object({
   screen: z.string().optional().catch(undefined),
+  artifact: z.string().optional().catch(undefined),
+  /** The artifact over the whole screen, at an address of its own. */
+  full: z.boolean().optional().catch(undefined),
 });
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
@@ -39,10 +48,14 @@ function screenAgents(
 function AgentConversation({
   agents,
   screen,
+  artifact,
+  full,
   ...props
 }: {
   agents: ScreenAgent[];
   screen: string | undefined;
+  artifact: string | undefined;
+  full: boolean;
   workspaceId: string;
   threadId: string;
   title: string;
@@ -50,6 +63,7 @@ function AgentConversation({
   members: SidebarMember[];
   present: SidebarMember[];
   temporary: boolean;
+  actions?: ReactNode;
 }) {
   const navigate = useNavigate();
   const open = agents.find((agent) => agent.id === screen);
@@ -59,6 +73,35 @@ function AgentConversation({
       params: { workspaceId: props.workspaceId, threadId: props.threadId },
       search: {},
     });
+  if (artifact !== undefined) {
+    return (
+      <>
+        <div className="flex-1 bg-bg" />
+        <Conversation
+          {...props}
+          around={(column) => (
+            <ArtifactPanel
+              key={artifact}
+              artifactId={artifact}
+              conversation={column}
+              full={full}
+              onFull={() =>
+                void navigate({
+                  to: "/w/$workspaceId/t/$threadId",
+                  params: {
+                    workspaceId: props.workspaceId,
+                    threadId: props.threadId,
+                  },
+                  search: { artifact, ...(full ? {} : { full: true }) },
+                })
+              }
+              onClose={close}
+            />
+          )}
+        />
+      </>
+    );
+  }
   return (
     <Conversation
       {...props}
@@ -101,6 +144,66 @@ function heading(
       };
 }
 
+/** Back from a conversation, on a phone. */
+function BackLink({ workspaceId, dm }: { workspaceId: string; dm: boolean }) {
+  const { t } = useTranslation("rooms");
+  const className = "text-sm font-semibold text-accent";
+  return dm ? (
+    <Link to="/messages" className={className}>
+      {t("thread.messages")}
+    </Link>
+  ) : (
+    <Link to="/w/$workspaceId" params={{ workspaceId }} className={className}>
+      {t("thread.rooms")}
+    </Link>
+  );
+}
+
+/**
+ * A thread outside the sidebar: a project's conversation opens in the code
+ * space (D-160, D-185); any other is not found.
+ */
+function ThreadElsewhere({
+  workspaceId,
+  threadId,
+}: {
+  workspaceId: string;
+  threadId: string;
+}) {
+  const { t } = useTranslation("rooms");
+  const owner = useThreadProject(threadId);
+  const projectId = owner.data?.projectId;
+  if (projectId) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/code"
+        params={{ workspaceId }}
+        search={{ project: projectId }}
+        replace
+      />
+    );
+  }
+  if (owner.isPending) {
+    return (
+      <p className="px-4 py-8 text-center text-sm text-ink-2">
+        {t("thread.loading")}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <p className="text-sm text-ink-2">{t("thread.notFound")}</p>
+      <Link
+        to="/w/$workspaceId"
+        params={{ workspaceId }}
+        className="text-sm font-semibold text-accent"
+      >
+        {t("thread.backToRooms")}
+      </Link>
+    </div>
+  );
+}
+
 export function ThreadView({
   workspaceId,
   threadId,
@@ -127,7 +230,7 @@ export function ThreadView({
   );
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
   const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
-  const { screen } = useSearch({ strict: false });
+  const { screen, artifact, full } = useSearch({ strict: false });
   const temporary =
     (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
   useTemporaryThread(workspaceId, threadId, temporary);
@@ -135,39 +238,24 @@ export function ThreadView({
   const loaded = data !== undefined && dms.data !== undefined;
 
   if (loaded && room === undefined && dm === undefined) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-muted">{t("thread.notFound")}</p>
-        <Link
-          to="/w/$workspaceId"
-          params={{ workspaceId }}
-          className="text-sm font-semibold text-accent"
-        >
-          {t("thread.backToRooms")}
-        </Link>
-      </div>
-    );
+    return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b border-line px-4 py-2 md:hidden">
-        <Link
-          to="/w/$workspaceId"
-          params={{ workspaceId }}
-          className="text-sm font-semibold text-accent"
-        >
-          {t("thread.rooms")}
-        </Link>
+        <BackLink workspaceId={workspaceId} dm={dm !== undefined} />
       </div>
       {loaded === false || (room === undefined && dm === undefined) ? (
-        <p className="px-4 py-8 text-center text-sm text-muted">
+        <p className="px-4 py-8 text-center text-sm text-ink-2">
           {t("thread.loading")}
         </p>
       ) : (
         <AgentConversation
           key={threadId}
           screen={screen}
+          artifact={artifact}
+          full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
           present={present}
@@ -176,6 +264,13 @@ export function ThreadView({
           threadId={threadId}
           title={title}
           members={data?.members ?? []}
+          {...(room === undefined
+            ? {}
+            : {
+                actions: (
+                  <MemberStack members={present} workspaceId={workspaceId} />
+                ),
+              })}
         />
       )}
     </div>

@@ -24,7 +24,7 @@ export function McpCardFields({
         <label
           key={field.key}
           htmlFor={`${id}-${field.key}`}
-          className="flex flex-col gap-1 text-sm font-semibold"
+          className="field label"
         >
           {field.label}
           <Input
@@ -38,7 +38,7 @@ export function McpCardFields({
           />
         </label>
       ))}
-      <p className="text-xs text-muted sm:col-span-2">{t("card.secretNote")}</p>
+      <p className="t3 text-xs sm:col-span-2">{t("card.secretNote")}</p>
     </div>
   );
 }

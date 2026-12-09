@@ -91,7 +91,7 @@ async function privateRoom() {
 const say = (threadId: string, bodyMd: string, members: string[] = []) =>
   server.browser.post(`/api/threads/${threadId}/messages`, {
     bodyMd,
-    mentions: { members, files: [], skills: [] },
+    mentions: { members, files: [], artifacts: [], skills: [] },
   });
 
 test("a private room holds only who was chosen, and its author", async () => {

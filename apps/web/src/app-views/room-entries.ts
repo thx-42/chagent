@@ -1,7 +1,7 @@
 import type { RoomCategory, Sidebar, SidebarRoom } from "@chagent/shared";
 import { i18n } from "../i18n/i18n.ts";
 import type { MenuEntry } from "./menu.tsx";
-import { moveCategory, moveRoom, type Target } from "./room-api.ts";
+import { moveCategory, moveRoom, setMuted, type Target } from "./room-api.ts";
 import type { RoomDialogRequest } from "./room-dialog.tsx";
 
 export type Actions = {
@@ -72,6 +72,10 @@ export function roomEntries(
     ...sidebar.categories,
   ];
   return [
+    {
+      label: i18n.t(room.muted ? "rooms:entries.unmute" : "rooms:entries.mute"),
+      onSelect: () => actions.change(() => setMuted(id, !room.muted)),
+    },
     {
       label: i18n.t("rooms:entries.temporaryThread"),
       onSelect: () => actions.temporary(room.mainThreadId),

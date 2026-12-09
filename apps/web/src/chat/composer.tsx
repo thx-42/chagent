@@ -1,20 +1,22 @@
-import type { ChoicesCard, Upload } from "@chagent/shared";
+import type { ChoicesCard, Message, Upload } from "@chagent/shared";
 import {
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { Attachments } from "./attachments.tsx";
-import { ChoicePicker } from "./choice-picker.tsx";
+import { useDictation } from "../voice/use-dictation.ts";
+import { ComposerAbove } from "./composer-above.tsx";
+import { ComposerActions, DictationError } from "./composer-actions.tsx";
+import { useComposerInbox } from "./composer-inbox.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
-import { type Send, useDraft } from "./use-draft.ts";
+import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
+import { useDraft } from "./use-draft.ts";
 
 function placeholder(
   label: string,
@@ -32,6 +34,8 @@ export function Composer({
   choices,
   approval,
   onSend,
+  reply,
+  onReply = () => undefined,
   onAttach,
   onSkip,
   suggest,
@@ -44,7 +48,10 @@ export function Composer({
   choices?: ChoicesCard | undefined;
   /** A request waiting for a decision; a message then explains a refusal. */
   approval?: ReactNode;
-  onSend: Send;
+  onSend: SendWith;
+  /** The message being answered, picked by a right click. */
+  reply?: Reply | undefined;
+  onReply?: (message: Message | undefined) => void;
   /** Sends a file in the thread; absent where files are not offered. */
   onAttach?: ((file: File) => Promise<Upload>) | undefined;
   /** Passes the open question (× or Escape); absent when it must be answered. */
@@ -59,32 +66,30 @@ export function Composer({
   onTemporary?: (() => Promise<void>) | undefined;
 }) {
   const { t } = useTranslation("chat");
-  const draft = useDraft(choices, onSend);
+  const flow = useSendFlow({ onSend, reply, onReply });
+  const draft = useDraft(choices, flow.send);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
     onNewThread,
     onTemporary,
   });
+  const dictation = useDictation((spoken) => {
+    void draft.submitDictation(spoken);
+  });
+  useComposerInbox(draft.setText, field, draft.addChip);
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
       void draft.files.attach(files, onAttach, draft.setError);
     }
   };
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-    if (mention.onKeyDown(event)) return;
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
-      event.preventDefault();
-      submit();
-    }
-  }
-
+  const onKeyDown = keyHandler({
+    menu: mention.onKeyDown,
+    submit,
+    ...(reply && { dropReply: () => onReply(undefined) }),
+  });
   return (
     <form
-      className="flex flex-none flex-col gap-1 border-t border-line bg-surface px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3"
+      className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-1"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -97,24 +102,15 @@ export function Composer({
         attach([...event.dataTransfer.files]);
       }}
     >
-      {draft.error === undefined ? null : (
-        <p role="alert" className="text-xs text-danger">
-          {draft.error}
-        </p>
-      )}
-      {approval}
-      {onSkip === undefined || approval ? null : <SkipHint onSkip={onSkip} />}
-      {choices === undefined || approval ? null : (
-        <ChoicePicker
-          card={choices}
-          picked={draft.picked}
-          onPick={draft.setTicked}
-        />
-      )}
-      <Attachments files={draft.files.attached} onRemove={draft.files.remove} />
-      <div className="relative flex items-end gap-2">
+      <ComposerAbove
+        draft={draft}
+        approval={approval}
+        choices={choices}
+        skip={onSkip}
+        panel={flow.panel}
+      />
+      <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
-        {onAttach ? <AttachButton onPick={attach} /> : null}
         <textarea
           rows={1}
           value={draft.text}
@@ -128,19 +124,18 @@ export function Composer({
           onPaste={(event) => attach([...event.clipboardData.files])}
           aria-label={label}
           placeholder={placeholder(label, choices, approval !== undefined)}
-          className="min-h-[var(--touch)] w-full resize-none rounded-md border border-line bg-sunken px-3 py-2 text-md text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="block max-h-60 min-h-[26px] w-full resize-none bg-transparent px-1.5 pb-2 text-[14.5px] leading-normal text-ink outline-none placeholder:text-ink-3"
         />
-        <Button
-          type="submit"
-          size="icon"
-          aria-label={t("composer.send")}
-          disabled={!draft.ready}
-        >
-          ↑
-        </Button>
+        <ComposerActions
+          attach={attach}
+          onAttach={onAttach}
+          dictation={dictation}
+          ready={draft.ready}
+        />
       </div>
+      <DictationError message={dictation.error} />
       {draft.files.uploading > 0 ? (
-        <output className="text-xs text-muted">
+        <output className="text-xs text-ink-3">
           {t("composer.uploading")}
         </output>
       ) : null}
@@ -148,60 +143,28 @@ export function Composer({
   );
 }
 
-function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
-  const { t } = useTranslation("chat");
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        hidden
-        onChange={(event) => {
-          onPick([...(event.target.files ?? [])]);
-          event.target.value = "";
-        }}
-      />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("composer.attach")}
-        title={t("composer.attachTitle")}
-        onClick={() => input.current?.click()}
-      >
-        +
-      </Button>
-    </>
-  );
-}
-
-/** A question waits: × or Escape passes it, and the agent is told. */
-function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
-  const { t } = useTranslation("chat");
-  useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) void onSkip();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onSkip]);
-  return (
-    <div className="flex items-center justify-between gap-2 text-xs text-muted">
-      <span>{t("composer.skipHint")}</span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("composer.skip")}
-        title={t("composer.skipTitle")}
-        onClick={() => void onSkip()}
-      >
-        ×
-      </Button>
-    </div>
-  );
+/** Enter sends, Escape gives up the reply; the / @ # $ menu comes first. */
+function keyHandler(input: {
+  menu: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
+  submit: () => void;
+  dropReply?: () => void;
+}) {
+  return (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (input.menu(event)) return;
+    if (event.key === "Escape" && input.dropReply) {
+      event.preventDefault();
+      input.dropReply();
+      return;
+    }
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      input.submit();
+    }
+  };
 }
 
 /** The text field's caret, its / @ # $ menu and what Enter does. */
@@ -219,6 +182,7 @@ function useInput(
 ) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState(0);
+  const pendingCaret = useRef<number | null>(null);
   const mention = useMentionMenu({
     source: suggest,
     text: draft.text,
@@ -227,10 +191,16 @@ function useInput(
       draft.setText(next.text);
       if (pick) draft.addPick(pick);
       setCaret(next.caret);
-      requestAnimationFrame(() =>
-        field.current?.setSelectionRange(next.caret, next.caret),
-      );
+      pendingCaret.current = next.caret;
     },
+  });
+  // Placed right after the new text renders, before any further key: a later
+  // frame would pull back the caret past what was typed meanwhile.
+  useLayoutEffect(() => {
+    const at = pendingCaret.current;
+    if (at === null) return;
+    pendingCaret.current = null;
+    field.current?.setSelectionRange(at, at);
   });
   /** The typed command stays until the thread exists. */
   async function open(create: () => Promise<void>): Promise<void> {

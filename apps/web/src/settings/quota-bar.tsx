@@ -59,19 +59,16 @@ export function QuotaBar({ window }: { window: QuotaWindow }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-between gap-2 text-sm">
-        <span>{quotaLabel(window)}</span>
-        <span className="font-mono">
+        <span className="t2">{quotaLabel(window)}</span>
+        <span className="num">
           {i18n.t("settings:quotaBar.percent", { value: window.usedPercent })}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-sm border border-line bg-sunken">
-        <div
-          className={cn("h-full", tint)}
-          style={{ width: `${window.usedPercent}%` }}
-        />
+      <div className="bar">
+        <i className={tint} style={{ width: `${window.usedPercent}%` }} />
       </div>
       {window.resetsAt === null ? null : (
-        <p className={cn("text-xs", high ? "text-warn" : "text-muted")}>
+        <p className={cn("text-xs", high ? "text-warn" : "t3")}>
           {resetText(window.resetsAt)}
         </p>
       )}

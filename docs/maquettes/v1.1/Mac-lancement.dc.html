@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>App Mac · lancement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/chagent-ds.css">
+<link rel="stylesheet" href="ds/mac.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.steps{display:flex;gap:6px;align-items:stretch}
+.step{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink-3);transition:color .3s}
+.step>i{display:block;height:3px;border-radius:999px;background:#26262b;transition:background .3s}
+.step.on{color:var(--ink)}
+.step.on>i{background:var(--accent)}
+.step.done>i{background:#4a4f6a}
+</style>
+</helmet>
+<div class="desk">
+  <div class="fade fade-radial o-10" style="left:480px;top:120px"></div>
+  <div class="desk-grain"></div>
+  <div class="mbar"><svg width="14" height="16" viewBox="0 0 17 20" fill="#f2f2f5" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.6c1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><b>chagent</b><span class="m">Fichier</span><span class="m">Édition</span><span class="m">Présentation</span><span class="m">Fenêtre</span><span class="m">Aide</span><span class="sp"></span><span class="m">mar. 9 déc. 10:42</span></div>
+
+  <div class="win" style="left:220px;top:74px;width:1000px;height:640px;background:#08090d">
+    <canvas ref="{{ cv }}" width="1000" height="640" style="position:absolute;inset:0;width:1000px;height:640px;display:block"></canvas>
+    <div class="titlebar" style="position:absolute;inset:0 0 auto 0;z-index:2"><span class="tl idle"><i></i><i></i><i></i></span></div>
+  </div>
+
+  <div style="position:absolute;left:220px;top:738px;width:1000px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="seg"><button type="button" class="{{ firstCls }}" onClick="{{ showFirst }}">Premier lancement</button><button type="button" class="{{ nextCls }}" onClick="{{ showNext }}">Lancements suivants</button></div>
+      <button type="button" class="btn btn-sm btn-ghost" onClick="{{ replay }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Rejouer</button>
+      <span style="flex:1"></span>
+      <span class="t3" style="font-size:12.5px">{{ length }}</span>
+    </div>
+    <div class="steps">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5"><div class="{{ s.cls }}"><i></i><span>{{ s.label }}</span></div></sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'first', phase: 0, run: 0 };
+    this.el = null;
+    // The avatar cat, unit by unit (16 x 12): b body, p pink, l belly, d dark, w white.
+    const rects = [
+      ['b', 2, 0, 1, 1], ['b', 2, 1, 2, 1], ['b', 2, 2, 3, 1], ['p', 3, 2, 1, 1],
+      ['b', 13, 0, 1, 1], ['b', 12, 1, 2, 1], ['b', 11, 2, 3, 1], ['b', 2, 3, 12, 5],
+      ['b', 1, 8, 14, 1], ['b', 2, 9, 12, 1], ['b', 4, 10, 8, 1],
+      ['p', 3, 3, 2, 1], ['p', 12, 2, 1, 1], ['p', 11, 3, 2, 1], ['l', 5, 8, 6, 4],
+      ['d', 4, 6, 2, 2], ['w', 4, 6, 1, 1], ['d', 10, 6, 2, 2], ['w', 10, 6, 1, 1], ['p', 7, 8, 2, 1]
+    ];
+    this.cells = [];
+    const grid = {};
+    rects.forEach(([c, x, y, w, h]) => { for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) grid[i + ',' + j] = c; });
+    Object.keys(grid).forEach((k) => { const [x, y] = k.split(',').map(Number); this.cells.push({ x, y, c: grid[k] }); });
+    this.colors = { b: 'oklch(0.72 0.14 275)', p: 'oklch(0.74 0.12 15)', l: 'oklch(0.86 0.084 275)', d: 'oklch(0.24 0.04 275)', w: '#ffffff' };
+    this.bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+    this.word = [];
+    this.wordImg = null;
+  }
+
+  renderVals() {
+    const first = this.state.mode === 'first';
+    const labels = first
+      ? ['Un pixel s’allume', 'L’onde dessine le chat', 'Le nom apparaît', 'Connexion à ton instance', 'Le chat prend sa place']
+      : ['Le chat est déjà là', 'Reconnexion', 'Le chat prend sa place'];
+    return {
+      cv: (el) => { this.el = el; },
+      firstCls: first ? 'on' : '',
+      nextCls: first ? '' : 'on',
+      length: first ? '8 s, une seule fois' : '3,5 s à chaque ouverture',
+      showFirst: () => this.restart('first'),
+      showNext: () => this.restart('next'),
+      replay: () => this.restart(this.state.mode),
+      steps: labels.map((label, i) => ({ label, cls: 'step' + (i === this.state.phase ? ' on' : i < this.state.phase ? ' done' : '') }))
+    };
+  }
+
+  componentDidMount() {
+    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.t0 = performance.now();
+    this.buildWord();
+    if (document.fonts) document.fonts.ready.then(() => this.buildWord());
+    const loop = (now) => { this.frame(now); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+
+  restart(mode) { this.t0 = performance.now(); this.setState({ mode, phase: 0 }); }
+
+  buildWord() {
+    const off = document.createElement('canvas');
+    off.width = 420; off.height = 90;
+    const g = off.getContext('2d');
+    g.fillStyle = '#ededef';
+    g.font = '600 64px Geist, Inter, system-ui, sans-serif';
+    g.textBaseline = 'middle';
+    const text = 'chagent';
+    const width = g.measureText(text).width;
+    const x0 = (420 - width) / 2;
+    g.fillText(text, x0, 46);
+    const edges = [];
+    for (let i = 0; i <= text.length; i++) edges.push(x0 + g.measureText(text.slice(0, i)).width);
+    const data = g.getImageData(0, 0, 420, 90).data;
+    const pts = [];
+    for (let y = 0; y < 90; y += 3) for (let x = 0; x < 420; x += 3) {
+      if (data[(y * 420 + x) * 4 + 3] > 110) {
+        let letter = 0;
+        while (letter < text.length - 1 && x > edges[letter + 1]) letter++;
+        pts.push({ x, y, letter, t: this.bayer[(y / 3 % 4) * 4 + (x / 3 % 4)] });
+      }
+    }
+    this.word = pts;
+    this.wordImg = off;
+  }
+
+  clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  ease(v) { v = this.clamp(v); return 1 - Math.pow(1 - v, 3); }
+
+  frame(now) {
+    if (!this.el) return;
+    const first = this.state.mode === 'first';
+    const period = first ? 8 : 3.5;
+    let t = (now - this.t0) / 1000;
+    if (this.reduced) t = first ? 5.8 : 2.2;
+    if (t > period) { this.t0 = now; t = 0; }
+    const marks = first ? [0, 0.5, 2.0, 3.0, 6.2] : [0, 0.3, 2.4];
+    let phase = 0;
+    marks.forEach((m, i) => { if (t >= m) phase = i; });
+    if (phase !== this.state.phase) this.setState({ phase });
+    const dpr = window.devicePixelRatio || 1;
+    const W = 1000, H = 640;
+    if (this.el.width !== W * dpr) { this.el.width = W * dpr; this.el.height = H * dpr; }
+    const g = this.el.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.draw(g, W, H, t, first);
+  }
+
+  draw(g, W, H, t, first) {
+    const cx = W / 2, cy = H / 2 - 58;
+    g.fillStyle = '#08090d';
+    g.fillRect(0, 0, W, H);
+    const leave = first ? this.ease((t - 6.2) / 0.8) : this.ease((t - 2.4) / 0.7);
+    const R = first ? this.ease((t - 0.5) / 1.9) * 760 : 760;
+    this.field(g, W, H, cx, cy, R, t, leave);
+    if (first && t < 0.6) {
+      const on = Math.floor(t * 8) % 2 === 0;
+      if (on) { g.fillStyle = '#c5cfff'; g.fillRect(cx - 3, cy - 3, 6, 6); }
+      return;
+    }
+    if (leave > 0) this.app(g, W, H, leave);
+    this.cat(g, cx, cy, t, first, leave);
+    const wordIn = first ? (i) => this.ease((t - 2.0 - i * 0.09) / 0.45) : () => 1;
+    const gone = this.clamp(1 - leave * 2.5);
+    this.wordmark(g, cx, cy + 140, wordIn, gone);
+    this.status(g, cx, cy + 212, t, first, gone);
+  }
+
+  field(g, W, H, cx, cy, R, t, leave) {
+    // Navy glow, ordered-dithered, plus the wavefront ring as it sweeps out.
+    for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) {
+      const d = Math.hypot(x - cx, (y - cy) * 1.25);
+      if (R <= 0 || d > R + 30) continue;
+      const glow = Math.max(0, 1 - d / 520) * 0.85;
+      const ring = Math.max(0, 1 - Math.abs(d - R) / 34);
+      const thr = this.bayer[((y / 6 | 0) % 4) * 4 + ((x / 6 | 0) % 4)];
+      if (ring > thr) {
+        g.globalAlpha = (0.25 + ring * 0.6) * (1 - leave);
+        g.fillStyle = '#9fb0ff';
+        g.fillRect(x, y, 2, 2);
+      } else if (glow * (0.55 + 0.45 * Math.sin(t * 1.6 + d / 60)) > thr + 0.25) {
+        g.globalAlpha = 0.22 * (1 - leave);
+        g.fillStyle = '#5b74f0';
+        g.fillRect(x, y, 2, 2);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  cat(g, cx, cy, t, first, leave) {
+    const U = 14;
+    const scale = 1 - leave * 0.84;
+    const ox = cx + (34 - cx) * leave, oy = cy + (74 - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
+    const blink = (first ? [2.2, 5.9] : [1.4]).some((b) => t > b && t < b + 0.14);
+    const ear = first && t > 2.9 && t < 3.08;
+    const glint = first ? (t - 1.75) / 0.55 : -1;
+    this.cells.forEach((cell) => {
+      const dx = (cell.x + 0.5 - 8) * U, dy = (cell.y + 0.5 - 6) * U;
+      const d = Math.hypot(dx, dy) / 150;
+      let c = this.colors[cell.c];
+      if (blink && cell.y === 6 && (cell.c === 'd' || cell.c === 'w')) c = this.colors.b;
+      if (blink && cell.y === 7 && cell.c === 'd') c = this.colors.d;
+      const lift = ear && cell.x <= 4 && cell.y <= 2 ? -U : 0;
+      const band = glint - (cell.x + cell.y) / 26;
+      const bright = band > 0 && band < 0.07 && (cell.c === 'b' || cell.c === 'l');
+      const p = first ? this.clamp((t - 0.7 - d * 0.6) / 0.5) : 1;
+      const x = ox + (dx - U / 2) * scale, y = oy + (dy - U / 2 + lift) * scale, s = U * scale;
+      g.fillStyle = bright ? '#dfe5ff' : c;
+      if (p >= 1) { g.fillRect(x, y, s + 0.5, s + 0.5); return; }
+      const q = s / 3;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+        if (p > this.bayer[(j % 4) * 4 + ((i + cell.x) % 4)]) g.fillRect(x + i * q, y + j * q, q, q);
+      }
+    });
+  }
+
+  wordmark(g, cx, y, progress, alpha) {
+    if (!this.wordImg || alpha <= 0) return;
+    const x0 = cx - 210, y0 = y - 45;
+    let all = 1;
+    for (let i = 0; i < 7; i++) all = Math.min(all, progress(i));
+    g.globalAlpha = alpha;
+    if (all >= 1) { g.drawImage(this.wordImg, x0, y0); g.globalAlpha = 1; return; }
+    g.fillStyle = '#ededef';
+    this.word.forEach((p) => {
+      const q = progress(p.letter);
+      if (q > p.t) g.fillRect(x0 + p.x, y0 + p.y - (1 - q) * 8, 3, 3);
+    });
+    g.globalAlpha = 1;
+  }
+
+  status(g, cx, y, t, first, alpha) {
+    if (alpha <= 0) return;
+    const from = first ? 3.0 : 0.3, to = first ? 5.8 : 2.2;
+    const k = this.clamp((t - from) / (to - from));
+    if (k <= 0) return;
+    const lines = first ? ['Ouverture de chagent.teo.dev', 'Connexion sécurisée', 'Synchronisation de tes espaces'] : ['Reconnexion à chagent.teo.dev'];
+    const line = k >= 1 ? 'Prêt' : lines[Math.min(lines.length - 1, Math.floor(k * lines.length))];
+    g.globalAlpha = alpha * this.ease((t - from) / 0.3);
+    g.font = '500 12.5px "Geist Mono", ui-monospace, monospace';
+    g.textAlign = 'center';
+    g.fillStyle = '#85858e';
+    g.fillText(line, cx, y);
+    const w = 220, fill = w * (k < 1 ? 0.06 + 0.94 * (k + Math.sin(k * 9) * 0.03) : 1);
+    g.fillStyle = '#26262b';
+    this.round(g, cx - w / 2, y + 16, w, 4);
+    g.fillStyle = k >= 1 ? '#4ade80' : '#7b93ff';
+    this.round(g, cx - w / 2, y + 16, Math.min(w, fill), 4);
+    g.textAlign = 'start';
+    g.globalAlpha = 1;
+  }
+
+  app(g, W, H, k) {
+    // The app arriving behind the cat: rail, sidebar and a conversation, as grey shapes.
+    g.globalAlpha = k;
+    g.fillStyle = '#111113'; g.fillRect(0, 0, 68, H); g.fillRect(68, 0, 240, H);
+    g.fillStyle = '#25252a'; g.fillRect(68, 0, 1, H); g.fillRect(308, 0, 1, H);
+    g.fillStyle = '#1d1d20';
+    for (let i = 0; i < 4; i++) this.round(g, 14, 120 + i * 52, 40, 40, 12);
+    for (let i = 0; i < 9; i++) this.round(g, 84, 70 + i * 40, 150 + (i * 37) % 60, 12, 6);
+    for (let i = 0; i < 5; i++) {
+      this.round(g, 340, 90 + i * 92, 36, 36, 10);
+      this.round(g, 390, 92 + i * 92, 120, 10, 5);
+      this.round(g, 390, 112 + i * 92, 300 + (i * 83) % 260, 10, 5);
+    }
+    g.fillStyle = '#161618'; this.round(g, 330, H - 96, W - 360, 64, 12);
+    g.globalAlpha = 1;
+  }
+
+  round(g, x, y, w, h, r) {
+    r = r === undefined ? h / 2 : r;
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
+  }
+}
+</script>
+</body>
+</html>

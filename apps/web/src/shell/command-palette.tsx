@@ -13,7 +13,7 @@ import { useTabs } from "./use-tabs.tsx";
 const kinds: readonly SearchKind[] = ["rooms", "agents", "features"];
 
 const groupClass =
-  "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted";
+  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3";
 
 /** One entry per open tab, in the tabs' order. */
 function openEntries(
@@ -29,28 +29,23 @@ function openEntries(
 function PaletteHelp() {
   const { t } = useTranslation("shell");
   return (
-    <footer className="flex gap-4 border-t border-line bg-bg px-4 py-2 text-xs text-muted">
+    <footer className="flex gap-4 border-t border-line px-4 py-2.5 text-xs text-ink-3">
       <span>
-        <kbd>↑</kbd> <kbd>↓</kbd> {t("search.choose")}
+        <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd>{" "}
+        {t("search.choose")}
       </span>
       <span>
-        <kbd>↵</kbd> {t("search.openHere")}
+        <kbd className="kbd">↵</kbd> {t("search.openHere")}
       </span>
       <span>
-        <kbd>{shortcutLabel("↵")}</kbd> {t("search.openNew")}
+        <kbd className="kbd">{shortcutLabel("↵")}</kbd> {t("search.openNew")}
       </span>
     </footer>
   );
 }
 
 /** The search itself; mounted while the palette is open, so it starts empty. */
-function PaletteSearch({
-  inNewTab,
-  onClose,
-}: {
-  inNewTab: boolean;
-  onClose: () => void;
-}) {
+function PaletteSearch({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
   const commandKey = useRef(false);
   const [query, setQuery] = useState("");
@@ -60,7 +55,7 @@ function PaletteSearch({
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const openHrefs = tabs.state.tabs.map((tab) => tab.href);
   const choose = (entry: SearchEntry) => {
-    tabs.open(entry.href, inNewTab || commandKey.current);
+    tabs.open(entry.href, commandKey.current);
     onClose();
   };
   const item = (entry: SearchEntry) => (
@@ -97,18 +92,18 @@ function PaletteSearch({
         commandKey.current = commandHeld(event);
       }}
     >
-      <div className="flex items-center gap-3 border-b border-line px-4 py-3 focus-within:shadow-[inset_0_-2px_0_var(--accent)]">
+      <div className="flex h-14 items-center gap-3 border-b border-line px-[18px] text-ink-2">
         <Glyph name="search" />
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder={t("search.placeholder")}
-          className="min-w-0 flex-1 bg-transparent py-1 text-lg outline-none"
+          className="min-w-0 flex-1 border-0 bg-transparent py-1 text-base text-ink outline-none"
         />
-        <kbd>{t("search.escape")}</kbd>
+        <kbd className="kbd">{t("search.escape")}</kbd>
       </div>
       <Command.List className="max-h-[400px] overflow-y-auto p-2">
-        <Command.Empty className="p-6 text-center text-muted">
+        <Command.Empty className="p-6 text-center text-ink-3">
           {t("search.empty", { query })}
         </Command.Empty>
         {groups.map(([group, found]) => (
@@ -132,12 +127,10 @@ function PaletteSearch({
  */
 export function CommandPalette({
   open,
-  inNewTab,
   onClose,
 }: {
   open: boolean;
   /** Opened from "+": the choice always goes to a new tab. */
-  inNewTab: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation("shell");
@@ -157,9 +150,9 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="mx-auto mt-[12vh] w-[min(620px,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-sunken/70"
+      className="pop mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-lg p-0 text-ink backdrop:bg-bg/70"
     >
-      {open ? <PaletteSearch inNewTab={inNewTab} onClose={onClose} /> : null}
+      {open ? <PaletteSearch onClose={onClose} /> : null}
     </dialog>
   );
 }

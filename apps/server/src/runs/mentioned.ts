@@ -1,13 +1,19 @@
 import { readFile } from "node:fs/promises";
 import type { Mentions } from "@chagent/shared";
+import { artifactsText } from "../artifacts/artifact-mention.ts";
+import { cardsText } from "../board/card-mention.ts";
 import { contextMessages } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
+import { projectsText } from "../chat/project-thread.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { readNote } from "../library/library-store.ts";
+import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
+import { isModelImage } from "./images.ts";
 
 /** Beyond this, a text file is cut before the agent reads it. */
 const textMax = 100_000;
@@ -18,6 +24,8 @@ type Where = {
   db: Database;
   dataDir?: string | undefined;
   workspaceId: string;
+  /** The agent the message is for; an imposed skill counts as its use. */
+  agentMemberId: string;
 };
 
 function size(
@@ -40,6 +48,10 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
       mediaType: row.mediaType,
       size: size(row.size, locale),
     });
+    if (isModelImage(row)) {
+      parts.push(translate(locale, "runs:model.fileImage", { head }));
+      continue;
+    }
     if (!textual.test(row.mediaType)) {
       parts.push(translate(locale, "runs:model.fileNotReadable", { head }));
       continue;
@@ -55,12 +67,25 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
   return parts;
 }
 
-async function skillsText(where: Where & { dataDir: string }, names: string[]) {
+async function skillsText(
+  where: Where & { dataDir: string },
+  names: string[],
+  /** Set for the thread's last message only: a use is counted once. */
+  threadId: string | undefined,
+) {
   const parts: string[] = [];
   const locale = workspaceLocale(where.db, where.workspaceId);
   for (const name of names) {
     try {
       const skill = await readSkill(where.dataDir, where.workspaceId, name);
+      if (threadId !== undefined) {
+        recordUse(where.db, {
+          workspaceId: where.workspaceId,
+          name: skill.name,
+          agentMemberId: where.agentMemberId,
+          threadId,
+        });
+      }
       parts.push(
         translate(locale, "runs:model.skillImposed", {
           name,
@@ -80,21 +105,54 @@ async function skillsText(where: Where & { dataDir: string }, names: string[]) {
   return parts;
 }
 
-/** What a message's # files and $ skills give the agent to read. */
+/** A note's text is cut here: it is a reference for the turn, not the whole library. */
+const noteMax = 20_000;
+
+async function notesText(where: Where & { dataDir: string }, paths: string[]) {
+  const parts: string[] = [];
+  const locale = workspaceLocale(where.db, where.workspaceId);
+  for (const path of paths) {
+    try {
+      const note = await readNote(where.dataDir, where.workspaceId, path);
+      parts.push(
+        translate(locale, "runs:model.noteGiven", {
+          path,
+          body: note.body.slice(0, noteMax),
+        }),
+      );
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      parts.push(
+        translate(locale, "runs:model.noteMissing", {
+          path,
+          error: error.messageIn(locale),
+        }),
+      );
+    }
+  }
+  return parts;
+}
+
+/** What a message's # files, artifacts and cards and $ skills give the agent to read. */
 async function extraFor(
   where: Where & { dataDir: string },
   mentions: Mentions,
+  threadId: string | undefined,
 ) {
   const parts = [
     ...(await filesText(where, mentions.files)),
-    ...(await skillsText(where, mentions.skills)),
+    ...artifactsText(where, mentions.artifacts),
+    ...cardsText(where, mentions.cards),
+    ...projectsText(where, mentions.projects ?? []),
+    ...(await notesText(where, mentions.notes ?? [])),
+    ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
 }
 
 /**
  * The text each message of the thread brings besides its body: contents of
- * the files and skills it names (T11, D-049), by message id.
+ * the files, artifacts and skills it names (T11, D-049), by message id.
  */
 export async function mentionedExtras(
   where: Where,
@@ -106,8 +164,22 @@ export async function mentionedExtras(
   const rows = contextMessages(where.db, threadId);
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
-    if (mentions.files.length + mentions.skills.length === 0) continue;
-    extras.set(row.id, await extraFor({ ...where, dataDir }, mentions));
+    const named =
+      mentions.files.length +
+      mentions.artifacts.length +
+      mentions.cards.length +
+      (mentions.projects?.length ?? 0) +
+      (mentions.notes?.length ?? 0) +
+      mentions.skills.length;
+    if (named === 0) continue;
+    extras.set(
+      row.id,
+      await extraFor(
+        { ...where, dataDir },
+        mentions,
+        row === rows.at(-1) ? threadId : undefined,
+      ),
+    );
   }
   return extras;
 }

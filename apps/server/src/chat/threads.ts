@@ -36,6 +36,8 @@ function toMessage(row: typeof message.$inferSelect): Message {
     card: readCard(row.card),
     ...(row.hidden && { hidden: true }),
     mentions: readMentions(row.mentions),
+    ...(row.replyToId && { replyToId: row.replyToId }),
+    ...(row.delivery && !row.deliveredAt && { pending: row.delivery }),
     createdAt: row.createdAt.toISOString(),
   };
 }

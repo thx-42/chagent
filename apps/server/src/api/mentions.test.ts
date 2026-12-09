@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { agent, member, provider } from "../db/schema.ts";
+import { agentChainLimit } from "../runs/agent-mentions.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -18,6 +19,11 @@ async function setUp() {
   server = await createSignedInApp({
     modelFactory: ({ modelId }) => scriptedModel([`Ici ${modelId}.`]),
   });
+  return agentsIn();
+}
+
+/** Moka and pixel, in moka's first thread. */
+async function agentsIn() {
   const ws = workspaceSchema.parse(
     await (
       await server.browser.post("/api/workspaces", {
@@ -116,4 +122,39 @@ test("a member from elsewhere is refused", async () => {
     mentions: { members: ["inconnu"] },
   });
   expect(response.status).toBe(422);
+});
+
+test("an agent naming @pixel in its answer makes pixel answer after it", async () => {
+  server = await createSignedInApp({
+    modelFactory: ({ modelId }) =>
+      scriptedModel([
+        modelId === "moka" ? "Je demande à @pixel." : "Ici pixel.",
+      ]),
+  });
+  const { threadId } = await agentsIn();
+  await say(threadId, { bodyMd: "Une idée ?" });
+  expect(await lastBodies(threadId, 3)).toEqual([
+    "Une idée ?",
+    "Je demande à @pixel.",
+    "Ici pixel.",
+  ]);
+});
+
+test("agents naming each other stop after a few turns without a human", async () => {
+  server = await createSignedInApp({
+    modelFactory: ({ modelId }) =>
+      scriptedModel([modelId === "moka" ? "À toi @pixel." : "À toi @moka."]),
+  });
+  const { threadId } = await agentsIn();
+  await say(threadId, { bodyMd: "Discutez." });
+  const { messages } = threadStateSchema.parse(
+    await (
+      await server.browser.get(`/api/threads/${threadId}/messages`)
+    ).json(),
+  );
+  const afterHuman =
+    messages.length -
+    1 -
+    messages.findLastIndex((m) => m.bodyMd === "Discutez.");
+  expect(afterHuman).toBe(agentChainLimit);
 });

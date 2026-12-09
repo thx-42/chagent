@@ -2,9 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
 import type { CustomFormState } from "./custom-form.ts";
 
-const labelClass = "flex flex-col gap-1 text-sm font-semibold";
-const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const labelClass = "field label";
+const selectClass = "input";
 
 type Change = (change: Partial<CustomFormState>) => void;
 
@@ -41,10 +40,10 @@ function OAuthFields({
           className="font-normal"
         />
       </label>
-      <p className="text-sm text-muted sm:col-span-2">
+      <p className="text-sm text-ink-3 sm:col-span-2">
         {t("custom.auth.oauthHelp")}
       </p>
-      <p className="font-mono text-xs break-all text-muted sm:col-span-2">
+      <p className="mono text-xs break-all text-ink-3 sm:col-span-2">
         {t("custom.auth.callback")} {callback}
       </p>
     </div>
@@ -86,7 +85,7 @@ function HeaderFields({
           className="font-normal"
         />
       </label>
-      <p className="text-sm text-muted sm:col-span-2">
+      <p className="text-sm text-ink-3 sm:col-span-2">
         {t("custom.auth.headerHelp")}
       </p>
     </div>

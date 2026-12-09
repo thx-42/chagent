@@ -5,6 +5,8 @@ import {
   button,
   conversation,
   gone,
+  openAgentPage,
+  openAgentsSpace,
   saveChanges,
   sees,
   shot,
@@ -56,14 +58,18 @@ async function onMessage(page: Page, text: string, item: string) {
 }
 
 const room = (page: Page) =>
-  page.getByRole("link", { name: "# général", exact: true });
+  page.getByRole("link", { name: "général", exact: true });
 
 /** A temporary thread is never listed and is gone once left. */
 async function leavesNothingBehind(world: World): Promise<void> {
   const { page, fake } = world;
-  // The first « Entrée » takes the menu's suggestion, the second sends it.
-  await write(page, "/temp");
-  await page.getByRole("textbox", { name: /^Écrire à / }).press("Enter");
+  // The first « Entrée » takes the menu's suggestion, the second sends it:
+  // the suggestion must be on screen before the first one.
+  const composer = page.getByRole("textbox", { name: /^Écrire à / });
+  await composer.fill("/temp");
+  await page.getByRole("option", { name: /temp/ }).first().waitFor();
+  await composer.press("Enter");
+  await composer.press("Enter");
   await page.getByRole("heading", { name: "Fil temporaire" }).waitFor();
   const address = new URL(page.url()).pathname.split("/").at(-1);
   fake.queue({ chunks: ["Entre nous."] });
@@ -82,6 +88,12 @@ async function leavesNothingBehind(world: World): Promise<void> {
   expect(await page.getByRole("link", { name: /Fil temporaire/ }).count()).toBe(
     0,
   );
+}
+
+/** A command typed next must land in the room, not in the thread being left. */
+async function backToRoom(page: Page): Promise<void> {
+  await room(page).click();
+  await page.getByRole("heading", { name: "# général" }).waitFor();
 }
 
 export async function keepsThreadsApart(world: World): Promise<void> {
@@ -114,11 +126,11 @@ export async function keepsThreadsApart(world: World): Promise<void> {
     .waitFor();
   await shot(page, "05-ter-thread");
 
-  await room(page).click();
+  await backToRoom(page);
   await write(page, "/new Courses de <samedi>");
   await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
 
-  await room(page).click();
+  await backToRoom(page);
   await leavesNothingBehind(world);
 
   await onMessage(page, "Prépare le Japon.", "Supprimer");
@@ -128,11 +140,14 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
 export async function opensPrivateThreads(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
+  await openAgentsSpace(page);
   await page.getByLabel("Rechercher un agent").fill("min");
   await shot(page, "06-agents");
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);
+  // Private messages: no room, no member list, the agent's profile beside.
+  await page.getByRole("complementary", { name: "Profil" }).waitFor();
+  await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");
@@ -156,8 +171,7 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
 
 export async function editsTheAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await page.locator("#agent-edit-name").fill("Minou Chef");
   await page.locator("#agent-edit-description").fill("Cheffe des voyages");
   // The tabs keep what was typed: one save covers them all.
@@ -192,4 +206,39 @@ export async function recoversFromARestart(world: World): Promise<void> {
   fake.queue({ chunks: ["Cette fois c’est fini."] });
   await button(page, "Relancer un tour").click();
   await answered(page, "Cette fois c’est fini.");
+}
+
+/** Written while Minou works, a message waits; its button hurries it. A right click answers. */
+export async function writesWhileWorkingAndReplies(
+  world: World,
+): Promise<void> {
+  const { page, fake } = world;
+  fake.queue(
+    { chunks: ["Première partie ", "puis la fin."], blockAfter: 1 },
+    { chunks: ["Bien reçu, j’ajoute un titre."] },
+  );
+  await write(page, "Raconte une histoire.");
+  await answered(page, "Première partie");
+  await write(page, "Et ajoute un titre.");
+  await sees(page, "En attente : il le lira à la fin de sa tâche.");
+  await shot(page, "07-pending-message");
+  await button(page, "Envoyer maintenant").click();
+  await sees(page, "Pas encore lu : il le lira à sa prochaine étape.");
+  fake.release();
+  await answered(page, "Bien reçu, j’ajoute un titre.");
+  await gone(
+    page.getByText("Pas encore lu : il le lira à sa prochaine étape."),
+  );
+  fake.queue({ chunks: ["Plus court, promis."] });
+  await conversation(page)
+    .getByText("Bien reçu, j’ajoute un titre.")
+    .click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Répondre" }).click();
+  await sees(page, "Réponse à Minou");
+  await write(page, "Plus court ?");
+  await answered(page, "Plus court, promis.");
+  await page
+    .getByRole("button", { name: "Aller au message de Minou" })
+    .waitFor();
+  await shot(page, "07-reply");
 }

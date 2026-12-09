@@ -1,0 +1,61 @@
+import type { SafeView, SidebarMember } from "@chagent/shared";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { SafesManager } from "./safes-manager.tsx";
+
+export function SafesDialog(props: {
+  workspaceId: string;
+  safes: SafeView[];
+  members: SidebarMember[];
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("safe");
+  const { onClose } = props;
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="absolute inset-0 z-30 grid place-items-center bg-bg/70 p-4">
+      <section
+        role="dialog"
+        aria-label={t("safes.title")}
+        className="pop flex max-h-full w-[min(560px,100%)] flex-col overflow-hidden"
+      >
+        <header className="flex h-[52px] flex-none items-center border-b border-line pl-5 pr-3">
+          <h2 className="h2 flex-1">{t("safes.title")}</h2>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("form.cancel")}
+            onClick={onClose}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-auto p-5">
+          <SafesManager
+            workspaceId={props.workspaceId}
+            safes={props.safes}
+            members={props.members}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}

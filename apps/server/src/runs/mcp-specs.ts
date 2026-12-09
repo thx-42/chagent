@@ -16,12 +16,18 @@ export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 /** The command of the browser server shipped in the computer image. */
 const browserCommand = "chagent-browser-mcp";
 
+/** The browser of the agent's own computer: what its screen shows. */
+function isBrowser({ server }: McpRunTool): boolean {
+  return (
+    server.config.kind === "local" && server.config.command === browserCommand
+  );
+}
+
 function description(found: McpRunTool, locale: Locale): string {
-  const { config, title } = found.server;
-  const browser =
-    config.kind === "local" && config.command === browserCommand
-      ? translate(locale, "runs:tools.browserHint")
-      : "";
+  const { title } = found.server;
+  const browser = isBrowser(found)
+    ? translate(locale, "runs:tools.browserHint")
+    : "";
   return [
     translate(locale, "runs:tools.mcpFrom", { server: title }),
     found.tool.description,
@@ -64,12 +70,10 @@ function searchSpecs(
   };
 }
 
-/** The model's tool list for an agent's server tools. */
-export function mcpSpecs(
+function listed(
   offered: McpRunTool[],
   locale: Locale,
 ): Record<string, McpSpec> {
-  if (offered.length > searchAbove) return searchSpecs(offered, locale);
   return Object.fromEntries(
     offered.map((found) => [
       found.name,
@@ -79,6 +83,22 @@ export function mcpSpecs(
       },
     ]),
   );
+}
+
+/**
+ * The model's tool list for an agent's server tools. The browser is always
+ * listed: an agent whose browser hid behind a search said it had no computer.
+ */
+export function mcpSpecs(
+  offered: McpRunTool[],
+  locale: Locale,
+): Record<string, McpSpec> {
+  const others = offered.filter((found) => !isBrowser(found));
+  if (others.length <= searchAbove) return listed(offered, locale);
+  return {
+    ...listed(offered.filter(isBrowser), locale),
+    ...searchSpecs(others, locale),
+  };
 }
 
 const queryInput = z.object({ query: z.string().max(500) });
@@ -138,7 +158,7 @@ function propertyType(property: Property): z.ZodType {
     return z.fromJSONSchema(property);
   } catch {
     // A construct zod cannot read: the server still validates the value.
-    const text = property["description"];
+    const text = property.description;
     return typeof text === "string" ? z.unknown().describe(text) : z.unknown();
   }
 }

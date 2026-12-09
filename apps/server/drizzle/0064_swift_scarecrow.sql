@@ -1,0 +1,1 @@
+ALTER TABLE `project_session` ADD `card_id` text REFERENCES board_card(id) ON DELETE set null;

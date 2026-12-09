@@ -1,0 +1,261 @@
+import type {
+  ArtifactBegun,
+  ArtifactShown,
+  ArtifactSummary,
+  ArtifactVisibility,
+  Locale,
+} from "@chagent/shared";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { z } from "zod";
+import { postMessage } from "../chat/post-message.ts";
+import type { Database } from "../db/database.ts";
+import { channel, member, message, thread, toolCall } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { authorize } from "../permissions/authorize.ts";
+import { runText } from "../runs/journal.ts";
+import { agentReaches } from "./access.ts";
+import { artifactSpecs } from "./artifact-specs.ts";
+import {
+  createArtifact,
+  getArtifact,
+  getArtifactBySlug,
+  listArtifacts,
+  readFiles,
+} from "./artifact-store.ts";
+import { checkPages } from "./page-check.ts";
+import { publishVersion } from "./publish.ts";
+
+export const artifactToolNames = [
+  "begin_artifact",
+  "create_artifact",
+  "edit_artifact",
+  "read_artifact",
+  "list_artifacts",
+];
+
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId: string;
+  runId: string;
+};
+type Ready = Where & { locale: Locale };
+/** `display`: what the conversation shows instead of the text. */
+type Answer = { text: string; failed: boolean; display?: string };
+
+const ok = (text: string): Answer => ({ text, failed: false });
+
+/** What a private conversation's artifact is for: its human alone (D-121). */
+function birthplace(
+  db: Database,
+  threadId: string,
+): { visibility: ArtifactVisibility; ownerUserId: string | null } {
+  const kind = db
+    .select({ kind: channel.kind })
+    .from(thread)
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .where(eq(thread.id, threadId))
+    .get()?.kind;
+  const human = db
+    .select({ userId: member.userId })
+    .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
+    .where(and(eq(message.threadId, threadId), isNotNull(member.userId)))
+    .orderBy(desc(message.id))
+    .get()?.userId;
+  return {
+    visibility: kind === "dm" ? "private" : "workspace",
+    ownerUserId: human ?? null,
+  };
+}
+
+function line(found: ArtifactSummary): string {
+  return `- ${found.slug} · ${found.title} · ${found.kind} · v${found.version} · ${found.visibility}`;
+}
+
+/** The artifact an agent names, by slug or id, if it may reach it. */
+function reached(where: Ready, name: string): ArtifactSummary {
+  const found =
+    getArtifactBySlug(where.db, name) ?? getArtifact(where.db, name);
+  if (!found || !agentReaches(found, where)) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
+  }
+  return found;
+}
+
+function published(where: Ready, found: ArtifactSummary): Answer {
+  const shown: ArtifactShown = {
+    artifactId: found.id,
+    slug: found.slug,
+    title: found.title,
+    kind: found.kind,
+    version: found.version,
+  };
+  return {
+    text: translate(where.locale, "artifacts:model.published", {
+      title: found.title,
+      slug: found.slug,
+      version: found.version,
+      visibility: found.visibility,
+    }),
+    failed: false,
+    display: JSON.stringify(shown),
+  };
+}
+
+/**
+ * Creation mode (D-125, D-130): the human hears what the agent will make (its
+ * own words, or the announcement it gives here), sees the plan, and the agent
+ * gets the rules of a good page. Never refused: a refusal ends many turns.
+ */
+function begin(where: Ready, raw: unknown): Answer {
+  const input =
+    artifactSpecs[where.locale].begin_artifact.inputSchema.parse(raw);
+  const silent = runText(where.db, where.runId).trim() === "";
+  if (silent && input.announce !== undefined) {
+    postMessage(where.db, {
+      threadId: where.threadId,
+      authorMemberId: where.agentMemberId,
+      bodyMd: input.announce,
+      runId: where.runId,
+    });
+  }
+  const shown: ArtifactBegun = {
+    title: input.title,
+    kind: input.kind,
+    plan: input.plan,
+  };
+  const guide = translate(where.locale, "artifacts:model.guide");
+  return {
+    text:
+      input.kind === "design"
+        ? `${guide}\n\n${translate(where.locale, "artifacts:model.designGuide")}`
+        : guide,
+    failed: false,
+    display: JSON.stringify(shown),
+  };
+}
+
+/** Whether creation mode was entered in this conversation, any turn. */
+function begun(where: Ready): boolean {
+  const call = where.db
+    .select({ id: toolCall.id })
+    .from(toolCall)
+    .where(
+      and(
+        eq(toolCall.threadId, where.threadId),
+        eq(toolCall.toolName, "begin_artifact"),
+        eq(toolCall.status, "done"),
+      ),
+    )
+    .get();
+  return call !== undefined;
+}
+
+function create(where: Ready, raw: unknown): Answer {
+  if (!begun(where)) {
+    throw new AppError("ARTIFACT_BEGIN_FIRST", "artifacts:errors.beginFirst");
+  }
+  const input =
+    artifactSpecs[where.locale].create_artifact.inputSchema.parse(raw);
+  checkPages(input.files);
+  const found = createArtifact(where.db, {
+    workspaceId: where.workspaceId,
+    kind: input.kind,
+    title: input.title,
+    authorMemberId: where.agentMemberId,
+    threadId: where.threadId,
+    files: input.files,
+    ...birthplace(where.db, where.threadId),
+  });
+  return published(where, found);
+}
+
+function edit(where: Ready, raw: unknown): Answer {
+  const input =
+    artifactSpecs[where.locale].edit_artifact.inputSchema.parse(raw);
+  const found = reached(where, input.artifact);
+  const next = publishVersion(where.db, found.id, {
+    baseVersion: input.base_version,
+    authorMemberId: where.agentMemberId,
+    files: input.files,
+    remove: input.remove,
+    edits: input.edits?.map((change) => ({
+      path: change.path,
+      oldText: change.old_text,
+      newText: change.new_text,
+    })),
+    title: input.title,
+    check: checkPages,
+  });
+  return published(where, next);
+}
+
+/** Everything a model needs to change it next: version, files, contents. */
+function read(where: Ready, raw: unknown): Answer {
+  const input =
+    artifactSpecs[where.locale].read_artifact.inputSchema.parse(raw);
+  const found = reached(where, input.artifact);
+  const files = readFiles(where.db, found.id, found.version).filter(
+    (file) => input.path === undefined || file.path === input.path,
+  );
+  const body = files.map(
+    (file) => `=== ${file.path} ===\n${file.content.slice(0, 200_000)}`,
+  );
+  return ok([line(found), ...body].join("\n\n"));
+}
+
+function list(where: Ready): Answer {
+  const found = listArtifacts(where.db, where.workspaceId).filter((each) =>
+    agentReaches(each, where),
+  );
+  return ok(
+    found.length > 0
+      ? found.map(line).join("\n")
+      : translate(where.locale, "artifacts:model.none"),
+  );
+}
+
+const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
+  begin_artifact: begin,
+  create_artifact: create,
+  edit_artifact: edit,
+  read_artifact: read,
+  list_artifacts: (where) => list(where),
+};
+
+const writing = ["create_artifact", "edit_artifact"];
+
+/** The artifact tools; each call shows in the conversation (D-121, D-125). */
+export function artifactTool(
+  where: Where,
+  name: string,
+  input: unknown,
+): Answer {
+  const locale = workspaceLocale(where.db, where.workspaceId);
+  const handler = handlers[name];
+  const verdict = authorize({
+    actorMemberId: where.agentMemberId,
+    targetMemberId: where.agentMemberId,
+    action: writing.includes(name) ? "artifact.write" : "artifact.read",
+  });
+  if (verdict !== "allow" || !handler) {
+    return {
+      text: translate(locale, "runs:model.refusedByRule"),
+      failed: true,
+    };
+  }
+  try {
+    return handler({ ...where, locale }, input);
+  } catch (error) {
+    // A malformed call or a refused change goes back to the model to fix.
+    if (error instanceof z.ZodError) {
+      return { text: z.prettifyError(error).slice(0, 2000), failed: true };
+    }
+    if (!(error instanceof AppError)) throw error;
+    return { text: error.messageIn(locale), failed: true };
+  }
+}

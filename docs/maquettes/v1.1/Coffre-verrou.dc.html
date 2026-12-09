@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Coffre verrouillé</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/chagent-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; display: flex; background: var(--bg); color: var(--ink); font-family: var(--font)">
+  <dc-import name="Rail" hint-size="68px,900px"></dc-import>
+  <dc-import name="Sidebar" active="safe" hint-size="256px,900px"></dc-import>
+  <main style="flex: 1; min-width: 0; position: relative; overflow: hidden; display:flex; align-items:center; justify-content:center; background: var(--bg)">
+    <span class="fade fade-radial o-15" style="--fade:#7b93ff;left:calc(50% - 240px);top:calc(50% - 330px)"></span>
+    <span style="position:absolute;left:calc(50% - 260px);top:calc(50% - 350px);width:520px;height:520px;background:radial-gradient(closest-side, rgb(91 116 240 / 0.12), transparent);pointer-events:none"></span>
+    <a href="Coffre-verrou-1.dc.html" class="btn btn-ghost btn-sm" style="position:absolute;top:20px;left:20px;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 6l-6 6 6 6"></path></svg>Retour</a>
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;width:420px">
+      <span style="width:96px;height:96px;border-radius:28px;background:linear-gradient(180deg,#1a2038,#12141f);border:1px solid rgb(123 147 255 / 0.25);box-shadow:0 20px 50px -20px rgb(60 90 255 / 0.5);display:flex;align-items:center;justify-content:center;color:#b7c4ff"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"></path></svg></span>
+      <h1 class="h1" style="margin-top:28px">Code à 6 chiffres</h1>
+      <div class="t3" style="margin-top:6px;font-size:13px">Dans ton application d’authentification</div>
+      <div style="display:flex;gap:10px;margin-top:30px" role="group" aria-label="Code à 6 chiffres"><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">4</span><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">8</span><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">2</span><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">9</span><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">1</span><span class="num" style="width:50px;height:60px;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px">7</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:28px"><span class="pix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="shimmer" style="font-size:13px;font-weight:500">Vérification</span></div>
+      <div style="display:flex;gap:6px;margin-top:40px"><span style="width:6px;height:6px;border-radius:999px;background:var(--ink-3)"></span><span style="width:18px;height:6px;border-radius:999px;background:var(--accent)"></span></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:14px;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 4a7 7 0 0 0-7 7v2M12 8a3 3 0 0 0-3 3v3a8 8 0 0 1-1 4M12 12v3a11 11 0 0 1-1.5 5M16 11a4 4 0 0 0-1-2.6M19 12v1a13 13 0 0 1-1.2 5.5M16 14.5c0 2-.4 3.6-1 5"></path></svg>Utiliser ma passkey</button>
+      <button class="btn btn-ghost btn-sm t3" style="margin-top:2px">Mot de passe</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

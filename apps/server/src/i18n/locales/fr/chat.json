@@ -3,6 +3,7 @@
     "fileNoName": "Le fichier n’a pas de nom. Renomme-le puis envoie-le de nouveau.",
     "temporaryThreadFile": "Un fil temporaire ne prend pas de fichier.",
     "fileNotFound": "Fichier introuvable.",
+    "artifactMentionInvalid": "Un artefact mentionné n’existe pas ou ne t’est pas accessible. Choisis-le dans la liste proposée par #.",
     "fileMentionInvalid": "Un fichier mentionné n’existe pas dans ce workspace. Choisis-le dans la liste proposée par #.",
     "memberMentionInvalid": "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
     "memberNotFound": "Membre introuvable.",
@@ -10,6 +11,7 @@
     "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par chagent.send(texte).",
     "noInterface": "Ce message n’a pas d’interface. Recharge le fil.",
     "messageNotFound": "Message introuvable.",
+    "channelNotFound": "Conversation introuvable.",
     "threadNotFound": "Fil introuvable.",
     "messageNotInThread": "Message introuvable dans ce fil. Rafraîchissez la conversation.",
     "categoryNotFound": "Catégorie introuvable.",
@@ -21,7 +23,10 @@
     "dmAgentInvalid": "Un message privé n'a pas d'agent valide. Vérifiez la base de données.",
     "roomNotFound": "Salon introuvable.",
     "agentNotFound": "Agent introuvable.",
-    "noProposal": "Cette proposition n’existe plus."
+    "noProposal": "Cette proposition n’existe plus.",
+    "groupMentionInvalid": "Ce groupe n’existe plus dans ce workspace : retirez la mention et choisissez-en un dans la liste.",
+    "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retirez-la du message et renvoyez.",
+    "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retirez-le du message et renvoyez."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",
@@ -38,6 +43,12 @@
       "connected_one": "prêt, {{count}} outil lu",
       "connected_many": "prêt, {{count}} outils lus",
       "connected_other": "prêt, {{count}} outils lus"
+    },
+    "project": {
+      "created": "Le projet « {{name}} » est créé et allumé ({{cpus}} CPU, {{memory}}). Tu y as le droit de modifier : travaille-y avec les outils project_*.",
+      "startFailed": "Le projet « {{name}} » est créé, mais il n’a pas pu s’allumer : {{error}} Tu y as le droit de modifier : aide-moi à l’allumer, puis travaille-y avec les outils project_*.",
+      "memoryMb": "{{size}} Mo",
+      "memoryGb": "{{size}} Go"
     }
   },
   "threads": {

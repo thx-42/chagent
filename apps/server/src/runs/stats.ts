@@ -26,7 +26,8 @@ type RunRow = Pick<
   "usageJson" | "startedAt" | "endedAt"
 >;
 
-function totals(rows: RunRow[]): TokenTotals {
+/** The tokens of a set of runs, as their usage recorded them. */
+export function totals(rows: Pick<RunRow, "usageJson">[]): TokenTotals {
   const sum = { runs: rows.length, inputTokens: 0, outputTokens: 0 };
   for (const row of rows) {
     const usage = runUsageSchema.safeParse(row.usageJson ?? {});

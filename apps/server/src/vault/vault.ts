@@ -18,6 +18,39 @@ function associatedData(workspaceId: string, name: string): Buffer {
   return Buffer.from(JSON.stringify([workspaceId, name]));
 }
 
+export type Sealed = { ciphertext: Buffer; iv: Buffer; tag: Buffer };
+
+function seal(key: Buffer, aad: Buffer, value: string): Sealed {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(aad);
+  const ciphertext = Buffer.concat([
+    cipher.update(value, "utf8"),
+    cipher.final(),
+  ]);
+  return { ciphertext, iv, tag: cipher.getAuthTag() };
+}
+
+function open(key: Buffer, aad: Buffer, sealed: Sealed): string {
+  try {
+    const decipher = createDecipheriv("aes-256-gcm", key, sealed.iv, {
+      authTagLength: 16,
+    });
+    decipher.setAAD(aad);
+    decipher.setAuthTag(sealed.tag);
+    return Buffer.concat([
+      decipher.update(sealed.ciphertext),
+      decipher.final(),
+    ]).toString("utf8");
+  } catch (cause) {
+    throw new AppError(
+      "SECRET_UNREADABLE",
+      "common:errors.vault.secretUnreadable",
+      { cause },
+    );
+  }
+}
+
 export function createVault({
   db,
   key,
@@ -30,14 +63,7 @@ export function createVault({
   return {
     set(workspaceId: string, name: string, value: string): string {
       const ref = formatVaultRef(name);
-      const iv = randomBytes(12);
-      const cipher = createCipheriv("aes-256-gcm", key, iv);
-      cipher.setAAD(associatedData(workspaceId, name));
-      const ciphertext = Buffer.concat([
-        cipher.update(value, "utf8"),
-        cipher.final(),
-      ]);
-      const encrypted = { ciphertext, iv, tag: cipher.getAuthTag() };
+      const encrypted = seal(key, associatedData(workspaceId, name), value);
 
       db.insert(vaultSecret)
         .values({
@@ -68,25 +94,22 @@ export function createVault({
           "common:errors.vault.secretNotFound",
         );
       }
-      let value: string;
-      try {
-        const decipher = createDecipheriv("aes-256-gcm", key, row.iv, {
-          authTagLength: 16,
-        });
-        decipher.setAAD(associatedData(workspaceId, name));
-        decipher.setAuthTag(row.tag);
-        value = Buffer.concat([
-          decipher.update(row.ciphertext),
-          decipher.final(),
-        ]).toString("utf8");
-      } catch (cause) {
-        throw new AppError(
-          "SECRET_UNREADABLE",
-          "common:errors.vault.secretUnreadable",
-          { cause },
-        );
-      }
+      const value = open(key, associatedData(workspaceId, name), row);
       registry.add(value);
+      return value;
+    },
+    /** Encrypts a value kept elsewhere, bound to `place` (D-097). */
+    seal(place: string[], value: string): Sealed {
+      return seal(key, Buffer.from(JSON.stringify(place)), value);
+    },
+    /** Decrypts it; `secrets` are masked wherever they would show. */
+    open(
+      place: string[],
+      sealed: Sealed,
+      secrets: (value: string) => string[],
+    ) {
+      const value = open(key, Buffer.from(JSON.stringify(place)), sealed);
+      for (const secret of secrets(value)) registry.add(secret);
       return value;
     },
     remove(workspaceId: string, name: string): void {

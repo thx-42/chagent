@@ -14,15 +14,20 @@
     "nameMismatch": "Fichier de skill invalide « {{filePath}} » : le champ name « {{skillName}} » ne correspond pas au dossier « {{name}} ». Alignez-les.",
     "listFailed": "Impossible de lister les skills du dossier « {{directory}} ». Vérifiez les droits de lecture.",
     "writeFailed": "Impossible d'écrire le fichier de skill « {{filePath}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.",
-    "deleteFailed": "Impossible de supprimer la skill « {{name}} ». Vérifiez les droits d'écriture du dossier."
+    "deleteFailed": "Impossible de supprimer la skill « {{name}} ». Vérifiez les droits d'écriture du dossier.",
+    "revisionNotFound": "La version « {{revisionId}} » de la skill « {{name}} » est introuvable. Rechargez l'historique et choisissez une autre version."
   },
   "model": {
     "nameDescription": "Le nom de la skill, tel que listé",
+    "writeDescription": "Ce que fait la skill, en une phrase",
+    "writeBody": "Le corps Markdown : les instructions que l'agent suivra.",
     "catalogIntro": "Skills du workspace : avant une tâche qui correspond à l’une d’elles, charge-la avec `use_skill` et suis-la.",
     "catalogItem": "- {{name}} : {{description}}",
     "unavailable": "Les skills ne sont pas disponibles ici.",
     "empty": "Le workspace n’a aucune skill.",
     "malformedCall": "Appel mal formé : donne le `name` d’une skill.",
+    "malformedWrite": "Appel mal formé : donne le `name`, la `description` et le `body` d’une skill.",
+    "written": "Skill « {{name}} » enregistrée.",
     "body": "Skill « {{name}} » :\n\n{{body}}"
   }
 }

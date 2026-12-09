@@ -1,0 +1,129 @@
+{
+  "kinds": {
+    "login": "Login",
+    "passkey": "Passkey",
+    "secret": "Secret or note",
+    "card": "Payment card"
+  },
+  "genres": {
+    "token": "API key or token",
+    "ssh": "SSH key",
+    "note": "Secure note"
+  },
+  "unlock": {
+    "title": "Vault locked",
+    "passkey": "Use my passkey",
+    "passkeyFailed": "The passkey did not go through: try again.",
+    "usePassword": "Use my password",
+    "password": "Password",
+    "next": "Continue",
+    "codeTitle": "Authenticator app code",
+    "codeHint": "Step 2 of 2. The 6-digit code your app shows.",
+    "backupTitle": "Backup code",
+    "backupHint": "Step 2 of 2. One of your backup codes; each works once.",
+    "open": "Open the vault",
+    "useBackup": "Use a backup code",
+    "useCode": "Use the app's code",
+    "back": "Back to step 1"
+  },
+  "enroll": {
+    "title": "Turn on 2FA to open the vault",
+    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside chagent.",
+    "start": "Turn on 2FA",
+    "failed": "2FA could not be turned on: sign in again, then retry."
+  },
+  "open": {
+    "locksIn": "Open · locks in {{clock}}",
+    "lock": "Lock",
+    "search": "Search",
+    "filters": "Vault filters",
+    "all": "All items",
+    "safes": "Vaults",
+    "manage": "Manage shared vaults",
+    "kinds": "Types",
+    "guard": "Guard",
+    "blocked": "Recently blocked",
+    "blockedBadge_one": "{{count}} block",
+    "blockedBadge_other": "{{count}} blocks",
+    "allAgents": "all agents",
+    "agents_zero": "no agent",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "new": "+ {{kind}}",
+    "empty": "No item here.",
+    "pick": "Pick an item, or create one."
+  },
+  "fields": {
+    "username": "Username",
+    "password": "Password",
+    "totp": "Site's 2FA key",
+    "totpNow": "Site's 2FA code · {{seconds}} s left",
+    "sites": "Sites",
+    "genre": "Kind",
+    "value": "Value",
+    "holder": "Cardholder",
+    "number": "Number",
+    "expiry": "Expiry",
+    "cvc": "CVC",
+    "site": "Site",
+    "account": "Account"
+  },
+  "item": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete “{{name}}”? Agents will no longer be able to use it.",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "badTotp": "This item's 2FA key cannot be read: edit it.",
+    "agents": "Agents that may use it",
+    "allAgents": "All agents",
+    "noAgent": "None",
+    "uses": "Uses by agents",
+    "noUse": "None yet.",
+    "used": "{{agent}} · {{at}}",
+    "blocked": "{{agent}} · {{at}} · blocked by the guard: {{reason}}",
+    "see": "See"
+  },
+  "form": {
+    "newTitle": "New item: {{kind}}",
+    "editTitle": "Edit “{{name}}”",
+    "safe": "Vault",
+    "name": "Name",
+    "nameHint": "Agents write it {{ref}}: lowercase, digits, - or _.",
+    "description": "What it is for (read by agents and the guard)",
+    "optional": "optional",
+    "generate": "Generate a password",
+    "cardNote": "An agent never pays without your approval, each time.",
+    "agents": "Agents that may use it",
+    "allAgents": "All agents",
+    "agentsHint": "An item of your personal vault only serves work you asked for yourself.",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "safes": {
+    "personal": "Personal",
+    "workspace": "Workspace shared",
+    "title": "Shared vaults",
+    "roleOf": "Access of {{name}}",
+    "roles": {
+      "none": "No access",
+      "read": "Read",
+      "edit": "Read and edit"
+    },
+    "delete": "Delete",
+    "confirmDelete": "Delete the vault “{{name}}” and all its items?",
+    "newName": "New shared vault",
+    "newPlaceholder": "Work",
+    "create": "Create"
+  },
+  "picker": {
+    "choose": "Choose a vault key",
+    "chosen": "Vault key: <0>{{name}}</0>",
+    "empty": "No item of your vaults fits.",
+    "none": "No key",
+    "type": "Type a reference",
+    "list": "Choose from the vault"
+  }
+}

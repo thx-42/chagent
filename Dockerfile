@@ -15,6 +15,8 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
  && pnpm rebuild esbuild
 COPY . .
 RUN pnpm --filter @chagent/web exec vite build
+# chagent-node is one file, installed over SSH on a user's server (D-136).
+RUN pnpm --filter @chagent/spawner bundle
 
 FROM build AS deps
 WORKDIR /prod
@@ -23,12 +25,13 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY apps/spawner/package.json apps/spawner/
-# Optional peers of Better Auth (build tools, React) and the SQLite sources are
-# never loaded by the server.
+# Optional peers of Better Auth (build tools, React), the SQLite sources and
+# Codex's voice host are never loaded by the server.
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/server..." --filter "@chagent/spawner..." \
  && cd node_modules/.pnpm \
  && rm -rf esbuild@* @esbuild* drizzle-kit@* @types+* react@* react-dom@* \
-      better-sqlite3@*/node_modules/better-sqlite3/deps
+      better-sqlite3@*/node_modules/better-sqlite3/deps \
+ && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 
 FROM node:26-slim AS runtime
 WORKDIR /app
@@ -50,6 +53,7 @@ COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
 COPY apps/spawner/src apps/spawner/src
+COPY --from=build /app/apps/spawner/dist/chagent-node.mjs /app/chagent-node.mjs
 COPY --from=build /app/apps/web/dist apps/web/dist
 USER chagent
 EXPOSE 8787

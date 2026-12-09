@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { AgentFile, Locale } from "@chagent/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
@@ -8,6 +9,7 @@ import type { CliTurn } from "./bridge.ts";
 import { cliBase } from "./cli-base.ts";
 import { cliPrompt } from "./cli-prompt.ts";
 import { saveSession, sessionOf } from "./cli-session.ts";
+import { cliToolSpecs } from "./cli-specs.ts";
 import type { CodexTurnError } from "./codex-turn.ts";
 import { journalHooks, runCodexTurn } from "./codex-turn.ts";
 import { effortFor } from "./effort.ts";
@@ -18,8 +20,9 @@ import {
   startRun,
 } from "./execute.ts";
 import type { LoopEnd } from "./loop.ts";
+import { projectsOfRun } from "./project-actions.ts";
 import { threadContext } from "./prompt.ts";
-import { cliToolSpecs } from "./tools.ts";
+import { toolsOffIn } from "./tools-off.ts";
 
 export const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
 
@@ -28,6 +31,16 @@ type Opened = {
   toolsKey: string;
   prompt: ReturnType<typeof cliPrompt>;
 };
+
+/**
+ * A Codex thread keeps what it was opened with: any change of a tool, a new
+ * server behind the search included, needs another thread. "direct" replaces
+ * those opened while Codex's own tools were still offered (D-055).
+ */
+export function codexToolsKey(tools: readonly unknown[]): string {
+  const digest = createHash("sha256").update(JSON.stringify(tools));
+  return `direct:${digest.digest("hex")}`;
+}
 
 /**
  * Resumes the agent's Codex thread for this conversation, or starts one with
@@ -50,10 +63,12 @@ async function openThread(
     computersOnline: deps.computers !== undefined,
     locale: workspaceLocale(deps.db, job.workspaceId),
     mcp: mcp.offered,
+    toolsOff: toolsOffIn(deps.db, job.threadId),
+    projects: projectsOfRun(deps, job).length > 0,
+    spawner: deps.projects !== undefined,
+    mac: deps.mac?.available(),
   });
-  // A thread keeps what it was opened with: "direct" replaces the sessions
-  // opened while Codex's own tools were still offered (D-055).
-  const toolsKey = ["direct", ...tools.map((tool) => tool.name)].join(",");
+  const toolsKey = codexToolsKey(tools);
   const base = await cliBase(deps, job, { file, answer, mcp });
   const settings = {
     model: file.header.model,
@@ -176,7 +191,12 @@ export async function runCodex(
     const usage = await runCodexTurn(
       journalHooks(deps, turn),
       link,
-      { threadId: opened.threadId, text, effort },
+      {
+        threadId: opened.threadId,
+        text,
+        effort,
+        images: opened.prompt.images.map((image) => image.path),
+      },
       turnFailure(
         pool,
         source.id,

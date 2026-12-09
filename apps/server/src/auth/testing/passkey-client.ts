@@ -10,7 +10,12 @@ type Server = {
 type Authenticator = ReturnType<typeof createSoftwareAuthenticator>;
 
 /** A browser stand-in: keeps cookies and sends the origin header. */
-export function createBrowser(server: Server, origin: string) {
+export function createBrowser(
+  server: Server,
+  origin: string,
+  /** Sent with every request, such as the address a proxy forwards. */
+  fixed: Record<string, string> = {},
+) {
   const cookies = new Map<string, string>();
 
   function store(setCookies: string[]): void {
@@ -27,6 +32,7 @@ export function createBrowser(server: Server, origin: string) {
 
   async function get(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
+    for (const [name, value] of Object.entries(fixed)) headers.set(name, value);
     headers.set("origin", origin);
     if (cookies.size > 0) {
       headers.set(
@@ -47,7 +53,12 @@ export function createBrowser(server: Server, origin: string) {
     });
   }
 
-  return { get, post };
+  /** The cookie header a real WebSocket handshake would carry. */
+  function cookie(): string {
+    return [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+  }
+
+  return { get, post, cookie };
 }
 
 export type Browser = ReturnType<typeof createBrowser>;

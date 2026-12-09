@@ -8,14 +8,15 @@ import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { authError, securityStateKey } from "./password-security.tsx";
+import { Section } from "./section.tsx";
 
-type Enrollment = { totpURI: string; backupCodes: string[] };
+export type Enrollment = { totpURI: string; backupCodes: string[] };
 
 function qrDataUrl(uri: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(uri))}`;
 }
 
-function Enroll({
+export function Enroll({
   enrollment,
   onDone,
 }: {
@@ -53,7 +54,7 @@ function Enroll({
         alt={t("twoFactor.enroll.qrAlt")}
         className="size-44 self-center rounded-sm bg-white p-2"
       />
-      <p className="text-xs text-muted">
+      <p className="t3 text-xs">
         <Trans
           t={t}
           i18nKey="twoFactor.enroll.secretHint"
@@ -62,25 +63,24 @@ function Enroll({
         />
       </p>
       <p>{t("twoFactor.enroll.stepBackup")}</p>
-      <ul className="grid grid-cols-2 gap-1 rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
+      <ul className="grid grid-cols-2 gap-1 rounded-sm border border-line bg-raised p-2 font-mono text-xs">
         {enrollment.backupCodes.map((backup) => (
           <li key={backup}>{backup}</li>
         ))}
       </ul>
-      <label
-        htmlFor="totp-confirm"
-        className="flex flex-col gap-1 font-semibold"
-      >
-        {t("twoFactor.enroll.stepCode")}
+      <div className="field">
+        <label htmlFor="totp-confirm" className="label">
+          {t("twoFactor.enroll.stepCode")}
+        </label>
         <Input
           id="totp-confirm"
           value={code}
           onChange={(event) => setCode(event.target.value)}
           inputMode="numeric"
           autoComplete="one-time-code"
-          className="font-mono font-normal tracking-widest"
+          className="mono"
         />
-      </label>
+      </div>
       {error === undefined ? null : (
         <p role="alert" className="text-danger">
           {error}
@@ -171,35 +171,39 @@ export function TwoFactorSettings({
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">
-        {t("twoFactor.title")}{" "}
-        {enabled ? (
-          <span className="text-xs text-ok">{t("twoFactor.enabled")}</span>
+    <Section
+      title={t("twoFactor.title")}
+      action={
+        enabled ? (
+          <span className="chip accent">
+            <i className="dot size-1.5" />
+            {t("twoFactor.enabled")}
+          </span>
+        ) : null
+      }
+    >
+      <div className="card card-pad flex flex-col gap-3">
+        {hasPassword ? null : (
+          <p className="t3 text-sm">{t("twoFactor.hint.needsPassword")}</p>
+        )}
+        {hasPassword && enabled ? (
+          <PasswordGate
+            action="disable"
+            label={t("twoFactor.disable")}
+            onPassed={refresh}
+          />
         ) : null}
-      </h3>
-      <p className="text-xs text-muted">
-        {hasPassword
-          ? t("twoFactor.hint.existing")
-          : t("twoFactor.hint.needsPassword")}
-      </p>
-      {hasPassword && enabled ? (
-        <PasswordGate
-          action="disable"
-          label={t("twoFactor.disable")}
-          onPassed={refresh}
-        />
-      ) : null}
-      {hasPassword && !enabled && enrollment === undefined ? (
-        <PasswordGate
-          action="enable"
-          label={t("twoFactor.enable")}
-          onPassed={setEnrollment}
-        />
-      ) : null}
-      {enrollment === undefined ? null : (
-        <Enroll enrollment={enrollment} onDone={refresh} />
-      )}
-    </div>
+        {hasPassword && !enabled && enrollment === undefined ? (
+          <PasswordGate
+            action="enable"
+            label={t("twoFactor.enable")}
+            onPassed={setEnrollment}
+          />
+        ) : null}
+        {enrollment === undefined ? null : (
+          <Enroll enrollment={enrollment} onDone={refresh} />
+        )}
+      </div>
+    </Section>
   );
 }

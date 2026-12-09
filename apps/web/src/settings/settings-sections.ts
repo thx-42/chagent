@@ -1,21 +1,47 @@
 import { z } from "zod";
 
-/** The settings' sections, grouped and ordered as in the mockup (vision.html). */
+/** The settings' pages in the menu, grouped as in the v1.1 mockup (D-143). */
 export const settingsSections = [
   { id: "profile", group: "account" },
   { id: "security", group: "account" },
-  { id: "appearance", group: "account" },
-  { id: "chat", group: "account" },
+  { id: "preferences", group: "account" },
   { id: "providers", group: "workspace" },
-  { id: "skills", group: "workspace" },
+  { id: "computers", group: "workspace" },
   { id: "mcp", group: "workspace" },
+  { id: "sensors", group: "workspace" },
+  { id: "resources", group: "workspace" },
+  { id: "machines", group: "instance" },
+  { id: "mac", group: "app" },
+  { id: "voice", group: "app" },
+  { id: "about", group: "app" },
 ] as const;
 
-export type SettingsSection = (typeof settingsSections)[number]["id"];
+/** Reached from a page rather than the menu: the cat from the profile, and the parts of
+ *  the preferences, which older links still name. */
+const innerSections = [
+  "chat",
+  "appearance",
+  "notifications",
+  "messages",
+] as const;
 
-export const settingsSectionSchema = z.enum(
-  settingsSections.map((entry) => entry.id),
-);
+export type SettingsSection =
+  | (typeof settingsSections)[number]["id"]
+  | (typeof innerSections)[number];
+
+export const settingsSectionSchema = z.enum([
+  ...settingsSections.map((entry) => entry.id),
+  ...innerSections,
+]);
+
+/** The page of the menu a section belongs to. */
+export function menuSection(section: SettingsSection): SettingsSection {
+  if (section === "chat") return "profile";
+  if (section === "appearance" || section === "notifications") {
+    return "preferences";
+  }
+  return section === "messages" ? "preferences" : section;
+}
 
 /** The page's search: which section to show. */
 export const meSearchSchema = z.object({
@@ -26,18 +52,40 @@ export const meSearchSchema = z.object({
     .optional()
     .catch(undefined),
   server: z.string().max(64).optional().catch(undefined),
+  /** How connecting Google Calendar ended. */
+  google: z
+    .enum(["connected", "refused", "expired"])
+    .optional()
+    .catch(undefined),
 });
 
-/** Which page a section lives on: account, cat, providers, skills or MCP. */
-export function settingsPage(
-  search: unknown,
-): "account" | "chat" | "providers" | "skills" | "mcp" {
+export type SettingsPage =
+  | "account"
+  | "chat"
+  | "providers"
+  | "computers"
+  | "mcp"
+  | "sensors"
+  | "resources"
+  | "machines"
+  | "mac"
+  | "voice"
+  | "about";
+
+/** Which page a section lives on: account, cat, providers, MCP… */
+export function settingsPage(search: unknown): SettingsPage {
   const section = meSearchSchema.parse(search ?? {}).section ?? "profile";
   if (
     section === "chat" ||
     section === "providers" ||
-    section === "skills" ||
-    section === "mcp"
+    section === "computers" ||
+    section === "mcp" ||
+    section === "sensors" ||
+    section === "resources" ||
+    section === "machines" ||
+    section === "mac" ||
+    section === "voice" ||
+    section === "about"
   ) {
     return section;
   }

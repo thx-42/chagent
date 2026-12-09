@@ -1,7 +1,7 @@
 import type RFB from "@novnc/novnc";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { screenUrl } from "./queries.ts";
+import { TouchKeyboard } from "./touch-keyboard.tsx";
 
 type Link = "connecting" | "live" | "closed";
 
@@ -10,7 +10,7 @@ type Link = "connecting" | "live" | "closed";
  * the computer (`control`).
  */
 export function Screen(props: {
-  agentId: string;
+  url: string;
   control: boolean;
   className?: string;
 }) {
@@ -26,12 +26,12 @@ export function Screen(props: {
 }
 
 function ScreenView({
-  agentId,
+  url,
   control,
   className = "",
   onReconnect,
 }: {
-  agentId: string;
+  url: string;
   control: boolean;
   className?: string;
   onReconnect: () => void;
@@ -40,6 +40,11 @@ function ScreenView({
   const target = useRef<HTMLDivElement>(null);
   const rfb = useRef<RFB | undefined>(undefined);
   const [link, setLink] = useState<Link>("connecting");
+  const [coarse] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
   const controlRef = useRef(control);
 
   useEffect(() => {
@@ -50,7 +55,7 @@ function ScreenView({
     import("@novnc/novnc")
       .then(({ default: Client }) => {
         if (closed) return;
-        const client = new Client(node, screenUrl(agentId));
+        const client = new Client(node, url);
         client.scaleViewport = true;
         client.viewOnly = !controlRef.current;
         client.addEventListener("connect", () => setLink("live"));
@@ -63,7 +68,7 @@ function ScreenView({
       rfb.current?.disconnect();
       rfb.current = undefined;
     };
-  }, [agentId]);
+  }, [url]);
 
   useEffect(() => {
     controlRef.current = control;
@@ -71,10 +76,10 @@ function ScreenView({
   }, [control]);
 
   return (
-    <div className={`relative bg-[#28333a] ${className}`}>
+    <div className={`relative bg-bg ${className}`}>
       <div ref={target} className="absolute inset-0" />
       {link === "live" ? null : (
-        <div className="absolute inset-0 grid place-items-center text-sm text-[#dfe6e9]">
+        <div className="absolute inset-0 grid place-items-center text-ink-2 text-sm">
           {link === "connecting" ? (
             t("screen.connecting")
           ) : (
@@ -84,6 +89,7 @@ function ScreenView({
           )}
         </div>
       )}
+      {control && coarse ? <TouchKeyboard rfb={rfb} /> : null}
     </div>
   );
 }

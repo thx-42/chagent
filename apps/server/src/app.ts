@@ -3,16 +3,22 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
 import { type ApiDeps, apiRoutes } from "./api/api.ts";
+import { artifactFileRoutes } from "./api/artifact-files.ts";
 import { errorHandler } from "./api/errors.ts";
+import { hookRoutes } from "./api/hooks.ts";
+import { publicArtifactRoutes } from "./api/public-artifacts.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
+import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
 import type { TrustProxy } from "./env.ts";
 import { withClientIp } from "./http/client-ip.ts";
+import { macInstallRoutes } from "./http/mac-install.ts";
 import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
 import { detectLocale } from "./i18n/request-locale.ts";
+import { createUnlocks } from "./safe/unlocks.ts";
 
 function remoteAddress(context: Context): string | undefined {
   // No socket when the app is called in process, without the Node server.
@@ -41,10 +47,12 @@ export function createApp({
   const app = new Hono();
   app.onError(errorHandler(logger));
   app.use(detectLocale);
-  app.use(securityHeaders);
+  const frameSource = api?.preview?.frameSource();
+  app.use(securityHeaders(frameSource === undefined ? [] : [frameSource]));
   app.get("/api/health", (context) =>
     context.json({ status: "ok", name: "chagent" } satisfies Health),
   );
+  app.route("/", macInstallRoutes());
   const toAuth: ToAuth = (context, request) =>
     auth.handler(withClientIp(request, trustProxy, remoteAddress(context)));
   // Only /api/sign-in/password reaches it, with the e-mail of a handle.
@@ -55,8 +63,29 @@ export function createApp({
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
   mount?.(app);
-  // Mounted last: its session check applies to every remaining /api route.
-  if (api) app.route("/api", apiRoutes(api));
+  if (api) {
+    const unlocks = createUnlocks();
+    app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
+    // Public: a webhook's bearer secret is its only credential.
+    app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
+    // Public: a token, or the artifact's own visibility, decides (D-120).
+    app.route("/", artifactFileRoutes(api.db, api.artifactKey, api.origin));
+    app.route(
+      "/",
+      publicArtifactRoutes({
+        db: api.db,
+        auth,
+        key: api.artifactKey,
+        origin: api.origin,
+        models: api,
+      }),
+    );
+    // Mounted last: its session check applies to every remaining /api route.
+    app.route(
+      "/api",
+      apiRoutes({ ...api, unlocks, ...(logger && { logger }) }),
+    );
+  }
   if (webDir) app.route("/", webRoutes(webDir));
   app.notFound((context) =>
     context.req.path.startsWith("/api/")

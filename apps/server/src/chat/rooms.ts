@@ -14,6 +14,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { inChannel } from "./access.ts";
+import { isRoom } from "./room-kind.ts";
 import { roomMemberIds, setRoomMembers } from "./room-members.ts";
 import { reordered } from "./room-order.ts";
 
@@ -24,7 +25,7 @@ function roomFor(db: Database, userId: string, id: string): Row {
   const row = db
     .select()
     .from(channel)
-    .where(and(eq(channel.id, id), eq(channel.kind, "room")))
+    .where(and(eq(channel.id, id), isRoom()))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.roomNotFound");
   const reader = requireMember(db, userId, row.workspaceId);
@@ -46,7 +47,7 @@ function groupIds(
     .where(
       and(
         eq(channel.workspaceId, workspaceId),
-        eq(channel.kind, "room"),
+        isRoom(),
         categoryId === null
           ? isNull(channel.categoryId)
           : eq(channel.categoryId, categoryId),

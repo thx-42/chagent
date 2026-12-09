@@ -21,9 +21,9 @@ function memoryStorage(initial?: string) {
 }
 
 describe("readThemeChoice", () => {
-  it("defaults to system", () => {
-    expect(readThemeChoice(memoryStorage())).toBe("system");
-    expect(readThemeChoice(memoryStorage("sepia"))).toBe("system");
+  it("defaults to dark", () => {
+    expect(readThemeChoice(memoryStorage())).toBe("dark");
+    expect(readThemeChoice(memoryStorage("sepia"))).toBe("dark");
   });
 
   it("reads a stored choice", () => {
@@ -42,13 +42,14 @@ describe("applyThemeChoice", () => {
     expect(storage.getItem(THEME_STORAGE_KEY)).toBe("light");
   });
 
-  it("clears the theme for system", () => {
+  it("follows the device for system, and remembers it", () => {
     const storage = memoryStorage("dark");
     const root = { dataset: { theme: "dark" } as DOMStringMap };
 
     applyThemeChoice("system", root, storage);
 
     expect(root.dataset.theme).toBeUndefined();
-    expect(storage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe("system");
+    expect(readThemeChoice(storage)).toBe("system");
   });
 });

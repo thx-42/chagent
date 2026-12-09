@@ -1,0 +1,211 @@
+{
+  "kind": {
+    "app": "App",
+    "design": "Design"
+  },
+  "card": {
+    "open": "Open",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · changed"
+  },
+  "panel": {
+    "closeLabel": "Close",
+    "label": "Artifact “{{title}}”",
+    "preview": "Preview",
+    "code": "Code",
+    "share": "Share",
+    "fullscreen": "Open alone in a tab",
+    "more": "More",
+    "close": "Close",
+    "version": "v{{version}}",
+    "versionOf": "Version {{version}} · {{date}}",
+    "latest": "latest",
+    "olderNote": "Version {{version}}, read-only.",
+    "restore": "Go back to this version",
+    "rename": "Rename",
+    "renamePrompt": "New title",
+    "download": "Download the files",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{{title}}” and all its versions? The public link will stop working.",
+    "conversation": "Conversation",
+    "loading": "Loading the artifact…",
+    "notFound": "This artifact cannot be found.",
+    "back": "Back"
+  },
+  "share": {
+    "title": "Who can open it?",
+    "private": "Only me",
+    "workspace": "The workspace's members",
+    "public": "Anyone with the link",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "visibility": {
+    "private": "Only me",
+    "workspace": "Members",
+    "public": "Public"
+  },
+  "list": {
+    "title": "Artifacts",
+    "all": "All",
+    "apps": "Apps",
+    "designs": "Designs",
+    "empty": "No artifact yet. Ask an agent for an app or a design: it will show up here.",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "private message"
+  },
+  "public": {
+    "signIn": "This artifact is for the members of its workspace.",
+    "signInAction": "Sign in",
+    "notFound": "This artifact cannot be found, or it is not shared with you."
+  },
+  "bridge": {
+    "signIn": "Sign in to chagent to save this data.",
+    "failed": "Saving failed."
+  },
+  "design": {
+    "select": "Select",
+    "comment": "Comment",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "back": "Back to the canvas",
+    "broken": "This design's canvas cannot be read: ask the agent to fix “canvas.json”.",
+    "on": "On “{{board}}”",
+    "sentTo": "Sent to the agent in the conversation it was born in.",
+    "cancel": "Cancel",
+    "send": "Send",
+    "prototype": "Prototype ▶",
+    "boards": "Boards",
+    "comments": "Comments",
+    "noComments": "No comments yet. Click an element, “Comment on the board”, or pick “Comment” for a point.",
+    "settled": "settled by a later version",
+    "open": "open · made on v{{version}}",
+    "note": "Note",
+    "hand": "Hand",
+    "text": "Text",
+    "rectangle": "Rectangle",
+    "frame": "Frame",
+    "pencil": "Pencil",
+    "ask": "Ask the agent",
+    "undo": "Undo",
+    "redo": "Redo",
+    "grid": "Grid",
+    "single": "Single board",
+    "pages": "Pages",
+    "nothingSelected": "Nothing selected.",
+    "empty": "Nothing yet.",
+    "tab": {
+      "properties": "Properties",
+      "settings": "Settings",
+      "code": "Code"
+    },
+    "section": {
+      "text": "Text",
+      "size": "Size",
+      "layout": "Layout",
+      "appearance": "Appearance"
+    },
+    "layers": {
+      "title": "Layers",
+      "board": "Board",
+      "empty": "This board has no elements.",
+      "hide": "Hide",
+      "show": "Show",
+      "more": "More actions",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "remove": "Delete",
+      "name": "Layer name"
+    },
+    "tweaks": {
+      "empty": "This design exposes no settings.",
+      "color": "Colors",
+      "length": "Lengths",
+      "font": "Fonts",
+      "number": "Numbers"
+    },
+    "codePanel": {
+      "whole": "Whole board",
+      "element": "Selected element",
+      "copy": "Copy",
+      "copied": "Copied",
+      "none": "No code to show.",
+      "export": "Export",
+      "exportBoard": "This board as HTML",
+      "exportAll": "The whole design as HTML (.zip)",
+      "exportPng": "This board as PNG ({{scale}}×)",
+      "exportAllPng": "The whole design as HTML and PNG (.zip)"
+    },
+    "failed": "The change failed: {{detail}}",
+    "agent": "the agent",
+    "askField": "Ask {{agent}}…",
+    "askSent": "Sent to the agent",
+    "mixed": "Mixed",
+    "picked_one": "{{count}} element",
+    "picked_other": "{{count}} elements",
+    "askIdeas": {
+      "airy": "More airy",
+      "variants": "Variants",
+      "dark": "Dark version"
+    },
+    "png": {
+      "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
+    },
+    "drawing": "Drawing"
+  },
+  "begin": {
+    "label": "Artifact creation mode",
+    "working": "Writing the page…",
+    "done": "Done: the card below opens the result."
+  },
+  "problems": {
+    "title_one": "The page hit {{count}} error.",
+    "title_other": "The page hit {{count}} errors.",
+    "show": "See the details",
+    "fix": "Ask the agent to fix it",
+    "sent": "Sent to the agent in the conversation.",
+    "error": "Error: {{detail}}",
+    "load": "Not loaded: {{detail}}",
+    "policy": "Blocked by the page's security: {{detail}}"
+  },
+  "window": {
+    "close": "Close the artifact",
+    "full": "Open full page",
+    "leaveFull": "Shrink"
+  },
+  "editor": {
+    "commentBoard": "Comment on the board",
+    "onBoard": "On the whole board “{{board}}”",
+    "properties": "Element properties",
+    "unpick": "Deselect",
+    "group": "Style “{{group}}” · {{count}} elements, dashed",
+    "rewrite": "Double-click the text to rewrite it.",
+    "commentFor": "Comment for the agent",
+    "scope": "Comment scope",
+    "all": "The {{count}} elements of this style",
+    "one": "This one only",
+    "saving": "Saving…",
+    "note": "Note",
+    "notePlaceholder": "Write a note…",
+    "removeNote": "Remove the note",
+    "property": {
+      "font-size": "Text size",
+      "font-weight": "Weight",
+      "color": "Text color",
+      "text-align": "Alignment",
+      "background-color": "Fill",
+      "border-radius": "Radius",
+      "padding": "Padding",
+      "margin": "Margin",
+      "width": "Width",
+      "height": "Height",
+      "gap": "Gap",
+      "opacity": "Opacity"
+    },
+    "wholeBoard": "whole board",
+    "point": "a point",
+    "onStyle": "style “{{group}}”",
+    "onElement": "one element"
+  }
+}

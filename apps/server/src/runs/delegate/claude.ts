@@ -1,5 +1,6 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { noteClaudeLimit } from "../../providers/claude/quotas.ts";
+import { recordProviderUsage } from "../../providers/token-cap.ts";
 import { claudeOptions } from "../claude-options.ts";
 import { followClaude } from "../claude-stream.ts";
 import { claudeServer } from "../claude-tools.ts";
@@ -24,7 +25,7 @@ export async function runClaudeSubAgent(sub: SubAgent): Promise<string> {
       controller,
       locale,
     });
-    await followClaude(
+    const usage = await followClaude(
       query({
         prompt: sub.task,
         options: { ...settings, persistSession: false },
@@ -42,6 +43,7 @@ export async function runClaudeSubAgent(sub: SubAgent): Promise<string> {
       threadContext(deps.db, job.threadId).workspace.timezone,
       locale,
     );
+    recordProviderUsage(deps.db, source.id, usage);
     return said.trim();
   } finally {
     signal.removeEventListener("abort", stop);

@@ -1,0 +1,1043 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "at": "2026-12-07T15:37:23Z",
+  "v": 1
+ },
+ "title": "chagent — inventaire complet des écrans",
+ "launch": {
+  "view": "canvas",
+  "page": "mac"
+ },
+ "pages": [
+  {
+   "id": "fondations",
+   "name": "Fondations"
+  },
+  {
+   "id": "chat",
+   "name": "Conversation"
+  },
+  {
+   "id": "equipe",
+   "name": "Agents et équipe"
+  },
+  {
+   "id": "espaces",
+   "name": "Espaces"
+  },
+  {
+   "id": "parametres",
+   "name": "Paramètres"
+  },
+  {
+   "id": "acces",
+   "name": "Accès et premiers pas"
+  },
+  {
+   "id": "mobile",
+   "name": "Téléphone"
+  },
+  {
+   "id": "editeur",
+   "name": "Éditeur de design"
+  },
+  {
+   "id": "code",
+   "name": "Mode code"
+  },
+  {
+   "id": "code2",
+   "name": "Mode code v2"
+  },
+  {
+   "id": "code3",
+   "name": "Code tout-en-un"
+  },
+  {
+   "id": "mac",
+   "name": "App Mac"
+  }
+ ],
+ "boards": {
+  "Fondations.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2000,
+   "page": "fondations",
+   "title": "Fondations"
+  },
+  "Rail.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 68,
+   "h": 900,
+   "page": "fondations",
+   "title": "Rail"
+  },
+  "Sidebar.dc.html": {
+   "x": 1668,
+   "y": 0,
+   "w": 256,
+   "h": 900,
+   "page": "fondations",
+   "title": "Barre latérale"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Salon #général"
+  },
+  "Fil-agent.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Fil d’un agent au travail"
+  },
+  "Composeur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Composeur"
+  },
+  "Cartes-chat.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Cartes riches dans un fil"
+  },
+  "Messages.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Messages privés"
+  },
+  "Palette.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Recherche"
+  },
+  "Ordinateur.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Ordinateur de Milo"
+  },
+  "Artefact-panneau.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "chat",
+   "title": "Artefact : panneau"
+  },
+  "Agents.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "equipe",
+   "title": "Agents"
+  },
+  "Agent-fiche.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "equipe",
+   "title": "Fiche d'Ada"
+  },
+  "Equipe.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "equipe",
+   "title": "Équipe"
+  },
+  "Equipe-echanges.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "equipe",
+   "title": "Équipe · Échanges"
+  },
+  "Taches.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Tâches"
+  },
+  "Taches-carte.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Tâches · carte"
+  },
+  "Agenda.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Agenda · semaine"
+  },
+  "Agenda-mois.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Agenda · mois"
+  },
+  "Agenda-jour.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Agenda · jour"
+  },
+  "Bibliotheque.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Bibliothèque · notes"
+  },
+  "Memoire.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Bibliothèque · mémoire"
+  },
+  "Skills.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Bibliothèque · skills"
+  },
+  "Workflows.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Workflows"
+  },
+  "Workflows-executions.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Workflows : exécutions"
+  },
+  "Coffre-verrou-1.dc.html": {
+   "x": 1520,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Coffre verrouillé, étape 1"
+  },
+  "Coffre-verrou.dc.html": {
+   "x": 3040,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Coffre verrouillé"
+  },
+  "Coffre.dc.html": {
+   "x": 0,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Coffre-fort"
+  },
+  "Coffre-partages.dc.html": {
+   "x": 1520,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Coffres partagés"
+  },
+  "Artefacts.dc.html": {
+   "x": 3040,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "espaces",
+   "title": "Artefacts"
+  },
+  "Reglages-profil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Profil"
+  },
+  "Reglages-securite.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Sécurité"
+  },
+  "Reglages-fournisseurs.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Fournisseurs"
+  },
+  "Reglages-ordinateurs.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Ordinateurs"
+  },
+  "Reglages-mcp.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Outils (MCP)"
+  },
+  "Reglages-capteurs.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Capteurs"
+  },
+  "Reglages-preferences.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "parametres",
+   "title": "Réglages · Préférences"
+  },
+  "Installation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Installation"
+  },
+  "Installation-http.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Installation, HTTP"
+  },
+  "Connexion.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Connexion"
+  },
+  "Onboarding-workspace.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Onboarding workspace"
+  },
+  "Onboarding-fournisseur.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Onboarding fournisseur"
+  },
+  "Onboarding-agent.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Onboarding agent"
+  },
+  "Naissance.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "acces",
+   "title": "Naissance"
+  },
+  "Mobile-salons.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Salons (téléphone)"
+  },
+  "Mobile-fil.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Fil #général (téléphone)"
+  },
+  "Mobile-messages.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Messages (téléphone)"
+  },
+  "Mobile-moi.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Moi (téléphone)"
+  },
+  "Design-editeur.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · vue d’ensemble"
+  },
+  "Design-texte.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · texte"
+  },
+  "Design-bloc.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · bloc"
+  },
+  "Design-calques.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · calques"
+  },
+  "Design-demander.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur · Demander à Ada"
+  },
+  "Design-variantes.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur · Variantes"
+  },
+  "Design-reglages.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur · Réglages"
+  },
+  "Design-code-export.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur · Code et export"
+  },
+  "Projets.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Projets"
+  },
+  "Projet-nouveau.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Nouveau projet"
+  },
+  "Code-editeur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · éditeur"
+  },
+  "Code-navigateur.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · navigateur"
+  },
+  "Code-agent.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · agent au travail"
+  },
+  "Code-recherche-palette.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · palette et recherche"
+  },
+  "Code-git.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Code · Git"
+  },
+  "Code-branches.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Code · Branches"
+  },
+  "Reglages-ws-ressources.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Réglages · Projets et ressources"
+  },
+  "Reglages-ws-fournisseurs.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Réglages · Fournisseurs du workspace"
+  },
+  "Reglages-instance-machines.dc.html": {
+   "x": 1520,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Réglages · Serveur et machines"
+  },
+  "Machine-ssh-ajout.dc.html": {
+   "x": 3040,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Ajouter une machine SSH"
+  },
+  "Design-style.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · style partagé"
+  },
+  "Design-multi.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "page": "editeur",
+   "title": "Éditeur de design · sélection multiple"
+  },
+  "Projet-reglages.dc.html": {
+   "x": 0,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Projet · réglages"
+  },
+  "Code-acces-git.dc.html": {
+   "x": 1520,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · accès Git"
+  },
+  "Code-demarrage.dc.html": {
+   "x": 3040,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "page": "code",
+   "title": "Mode code · démarrage"
+  },
+  "Code-v2-conversation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · conversation et aperçu"
+  },
+  "Code-v2-element.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · élément joint"
+  },
+  "Code-v2-editeur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · éditeur (VS Code)"
+  },
+  "Code-v2-session.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · nouvelle session"
+  },
+  "Code-v2-fusion.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code2",
+   "title": "Mode code v2 · fusionner une session"
+  },
+  "Code-tout-espace.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Espace Code"
+  },
+  "Code-tout-qui.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Agent ou modèle seul, mode"
+  },
+  "Code-tout-revue.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Revue : diff, points de retour, Git"
+  },
+  "Code-tout-chagent.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Tout chagent dans la session"
+  },
+  "Code-tout-session.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Nouvelle session"
+  },
+  "Code-tout-carte.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Carte et session"
+  },
+  "Code-tout-telephone.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Téléphone et notifications"
+  },
+  "Code-tout-ordinateur.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Ajouter cet ordinateur"
+  },
+  "Code-tout-projet.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "code3",
+   "title": "Nouveau projet et modèles"
+  },
+  "Mac-lancement.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Lancement : le chat apparaît",
+   "is_interactive": true
+  },
+  "Mac-adresse.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Premier lancement : ton instance"
+  },
+  "Mac-connexion.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Connexion : un code, ton navigateur"
+  },
+  "Mac-fenetre.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "La fenêtre, le menu de la barre"
+  },
+  "Mac-voix.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Voix : dicter et écouter"
+  },
+  "Mac-ce-mac.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Réglages › Ce Mac"
+  },
+  "Mac-ecran-accord.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Écran du Mac : l’accord"
+  },
+  "Mac-ecran.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Écran du Mac : l’agent au travail"
+  },
+  "Mac-installer.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "page": "mac",
+   "title": "Installer, mettre à jour"
+  }
+ },
+ "order": [
+  "Fondations.dc.html",
+  "Rail.dc.html",
+  "Sidebar.dc.html",
+  "Main.dc.html",
+  "Fil-agent.dc.html",
+  "Composeur.dc.html",
+  "Cartes-chat.dc.html",
+  "Messages.dc.html",
+  "Palette.dc.html",
+  "Ordinateur.dc.html",
+  "Artefact-panneau.dc.html",
+  "Agents.dc.html",
+  "Agent-fiche.dc.html",
+  "Equipe.dc.html",
+  "Equipe-echanges.dc.html",
+  "Taches.dc.html",
+  "Taches-carte.dc.html",
+  "Agenda.dc.html",
+  "Agenda-mois.dc.html",
+  "Agenda-jour.dc.html",
+  "Bibliotheque.dc.html",
+  "Memoire.dc.html",
+  "Skills.dc.html",
+  "Workflows.dc.html",
+  "Workflows-executions.dc.html",
+  "Coffre-verrou-1.dc.html",
+  "Coffre-verrou.dc.html",
+  "Coffre.dc.html",
+  "Coffre-partages.dc.html",
+  "Artefacts.dc.html",
+  "Reglages-profil.dc.html",
+  "Reglages-securite.dc.html",
+  "Reglages-fournisseurs.dc.html",
+  "Reglages-ordinateurs.dc.html",
+  "Reglages-mcp.dc.html",
+  "Reglages-capteurs.dc.html",
+  "Reglages-preferences.dc.html",
+  "Installation.dc.html",
+  "Installation-http.dc.html",
+  "Connexion.dc.html",
+  "Onboarding-workspace.dc.html",
+  "Onboarding-fournisseur.dc.html",
+  "Onboarding-agent.dc.html",
+  "Naissance.dc.html",
+  "Mobile-salons.dc.html",
+  "Mobile-fil.dc.html",
+  "Mobile-messages.dc.html",
+  "Mobile-moi.dc.html",
+  "Design-editeur.dc.html",
+  "Design-texte.dc.html",
+  "Design-bloc.dc.html",
+  "Design-calques.dc.html",
+  "Design-demander.dc.html",
+  "Design-variantes.dc.html",
+  "Design-reglages.dc.html",
+  "Design-code-export.dc.html",
+  "Projets.dc.html",
+  "Projet-nouveau.dc.html",
+  "Code-editeur.dc.html",
+  "Code-navigateur.dc.html",
+  "Code-agent.dc.html",
+  "Code-recherche-palette.dc.html",
+  "Code-git.dc.html",
+  "Code-branches.dc.html",
+  "Reglages-ws-ressources.dc.html",
+  "Reglages-ws-fournisseurs.dc.html",
+  "Reglages-instance-machines.dc.html",
+  "Machine-ssh-ajout.dc.html",
+  "Design-style.dc.html",
+  "Design-multi.dc.html",
+  "Projet-reglages.dc.html",
+  "Code-acces-git.dc.html",
+  "Code-demarrage.dc.html",
+  "Code-v2-conversation.dc.html",
+  "Code-v2-element.dc.html",
+  "Code-v2-editeur.dc.html",
+  "Code-v2-session.dc.html",
+  "Code-v2-fusion.dc.html",
+  "Code-tout-espace.dc.html",
+  "Code-tout-qui.dc.html",
+  "Code-tout-revue.dc.html",
+  "Code-tout-chagent.dc.html",
+  "Code-tout-session.dc.html",
+  "Code-tout-carte.dc.html",
+  "Code-tout-telephone.dc.html",
+  "Code-tout-ordinateur.dc.html",
+  "Code-tout-projet.dc.html",
+  "Mac-lancement.dc.html",
+  "Mac-adresse.dc.html",
+  "Mac-connexion.dc.html",
+  "Mac-fenetre.dc.html",
+  "Mac-voix.dc.html",
+  "Mac-ce-mac.dc.html",
+  "Mac-ecran-accord.dc.html",
+  "Mac-ecran.dc.html",
+  "Mac-installer.dc.html"
+ ],
+ "notes": {
+  "t_fondations": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "fondations",
+   "text": "Fondations",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_chat": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "chat",
+   "text": "Conversation",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_equipe": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "equipe",
+   "text": "Agents et équipe",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_espaces": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "espaces",
+   "text": "Espaces",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_parametres": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "parametres",
+   "text": "Paramètres",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_acces": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "acces",
+   "text": "Accès et premiers pas",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_mobile": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "mobile",
+   "text": "Téléphone",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_editeur": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "editeur",
+   "text": "Éditeur de design",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_code": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "code",
+   "text": "Mode code",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t_code2": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "code2",
+   "text": "Mode code v2 (tranche 16)",
+   "w": 480,
+   "x": 0,
+   "y": -300
+  },
+  "t_code3": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "code3",
+   "text": "Code tout-en-un (tranche 17)",
+   "w": 480,
+   "x": 0,
+   "y": -300
+  },
+  "t_mac": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "mac",
+   "text": "App Mac",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  }
+ },
+ "designSystems": [],
+ "attachments": {}
+}

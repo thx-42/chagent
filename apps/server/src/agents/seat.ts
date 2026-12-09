@@ -1,0 +1,150 @@
+import type { AgentFile, AgentHeader } from "@chagent/shared";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { agent, channel, member, thread } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { readAgentFile } from "./agent-store.ts";
+
+/**
+ * An agent in one workspace. A personal agent is seated in each workspace of
+ * its human; anywhere but at home it is a visitor (D-112).
+ */
+export function seatOf(db: Database, memberId: string) {
+  const row = db
+    .select({
+      agentId: agent.id,
+      filePath: agent.filePath,
+      workspaceId: member.workspaceId,
+      homeWorkspaceId: agent.workspaceId,
+      ownerUserId: agent.ownerUserId,
+    })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.id, memberId))
+    .get();
+  if (!row) return undefined;
+  return { ...row, away: row.workspaceId !== row.homeWorkspaceId };
+}
+
+function existingSeat(db: Database, memberId: string) {
+  const seat = seatOf(db, memberId);
+  if (!seat) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
+  return seat;
+}
+
+/** What a visitor keeps: who it is and what thinks for it, no power. */
+export function visitorHeader(header: AgentHeader): AgentHeader {
+  const {
+    computer: _computer,
+    computers: _computers,
+    access: _access,
+    mcp: _mcp,
+    delegates: _delegates,
+    heartbeat: _heartbeat,
+    reportsTo: _reportsTo,
+    directLine: _directLine,
+    manageReports: _manageReports,
+    ...rest
+  } = header;
+  return rest;
+}
+
+/** The agent's file as it applies where the member is. */
+export async function readSeatFile(
+  db: Database,
+  memberId: string,
+): Promise<AgentFile> {
+  const seat = existingSeat(db, memberId);
+  const file = await readAgentFile(seat.filePath);
+  return seat.away ? { ...file, header: visitorHeader(file.header) } : file;
+}
+
+/** Where the agent's providers and their keys are: at home. */
+export function homeOf(db: Database, memberId: string): string {
+  return existingSeat(db, memberId).homeWorkspaceId;
+}
+
+/** A personal agent's member at home. */
+export function homeMemberOf(db: Database, memberId: string) {
+  const seat = seatOf(db, memberId);
+  if (!seat?.ownerUserId) return undefined;
+  return db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(
+        eq(member.agentId, seat.agentId),
+        eq(member.workspaceId, seat.homeWorkspaceId),
+      ),
+    )
+    .get()?.id;
+}
+
+/**
+ * The private conversation between a personal agent and its human: it belongs
+ * to no workspace's knowledge, so what is learned there may travel.
+ */
+export function isOwnPrivateThread(db: Database, threadId: string): boolean {
+  const row = db
+    .select({ id: thread.id })
+    .from(thread)
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .innerJoin(member, eq(member.id, channel.principalAgentMemberId))
+    .innerJoin(
+      agent,
+      and(
+        eq(agent.id, member.agentId),
+        eq(agent.workspaceId, channel.workspaceId),
+      ),
+    )
+    .where(
+      and(
+        eq(thread.id, threadId),
+        eq(channel.kind, "dm"),
+        isNotNull(agent.ownerUserId),
+        // A workflow brings the workspace's data along with it.
+        isNull(thread.workflowRunId),
+      ),
+    )
+    .get();
+  return row !== undefined;
+}
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export function insertSeat(
+  tx: Transaction,
+  workspaceId: string,
+  agentId: string,
+): string {
+  const id = newId();
+  tx.insert(member)
+    .values({ id, workspaceId, agentId, role: "agent", joinedAt: new Date() })
+    .run();
+  return id;
+}
+
+/** Seats the human's personal agents in a workspace they just joined. */
+export function seatPersonalAgents(
+  tx: Transaction,
+  userId: string,
+  workspaceId: string,
+): void {
+  const owned = tx
+    .select({ id: agent.id })
+    .from(agent)
+    .where(and(eq(agent.ownerUserId, userId), isNull(agent.retiredAt)))
+    .all();
+  for (const { id } of owned) insertSeat(tx, workspaceId, id);
+}
+
+/** Every workspace the human is in. */
+export function workspacesOf(tx: Transaction, userId: string): string[] {
+  return tx
+    .select({ id: member.workspaceId })
+    .from(member)
+    .where(eq(member.userId, userId))
+    .all()
+    .map((row) => row.id);
+}

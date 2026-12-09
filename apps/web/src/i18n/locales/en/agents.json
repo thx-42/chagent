@@ -3,6 +3,10 @@
     "sendDm": "Send a message",
     "opening": "Opening…"
   },
+  "banner": {
+    "choose": "Change banner",
+    "remove": "Remove banner"
+  },
   "profile": {
     "name": "Name",
     "title": "Title (its role)",
@@ -21,9 +25,7 @@
       "medium": "Medium",
       "high": "High",
       "xhigh": "Very high"
-    },
-    "autoHint": "Auto: light reasoning for a simple question or after an action, deeper for an analysis or a long request, never above the cap.",
-    "hint": "More effort: more thoughtful answers, but slower and more expensive. Some models ignore this setting."
+    }
   },
   "edit": {
     "saveFailed": "Saving failed. Try again in a moment.",
@@ -38,7 +40,29 @@
     "dmError": "The private message could not be opened.",
     "loadError": "The agent list could not be loaded.",
     "empty": "No agents yet.",
-    "noMatch": "No agent matches."
+    "noMatch": "No agent matches.",
+    "filterLabel": "Filter by availability",
+    "filters": {
+      "all": "All",
+      "available": "Available",
+      "busy": "Busy"
+    },
+    "available": "Available",
+    "busy": "Busy",
+    "personal": "Personal · all your workspaces",
+    "count_one": "{{count}} agent",
+    "count_other": "{{count}} agents",
+    "online_one": "{{count}} agent online",
+    "online_other": "{{count}} agents online"
+  },
+  "profilePanel": {
+    "label": "Agent profile",
+    "noDescription": "No description yet.",
+    "model": "Model",
+    "workspace": "Workspace",
+    "memberSince": "Member since",
+    "open": "View profile",
+    "close": "Close the profile"
   },
   "tabs": {
     "label": "Tabs",
@@ -46,28 +70,22 @@
     "settings": "Settings",
     "agentFallback": "Agent",
     "profile": {
-      "label": "Profile",
-      "hint": "Name, role, description"
+      "label": "Profile"
     },
     "model": {
-      "label": "Model",
-      "hint": "Provider, model, effort"
+      "label": "Model"
     },
     "instructions": {
-      "label": "Instructions",
-      "hint": "Its .md file"
+      "label": "Instructions"
     },
     "appearance": {
-      "label": "Appearance",
-      "hint": "Its cat, full size"
+      "label": "Appearance"
     },
     "computer": {
-      "label": "Computer",
-      "hint": "Screen and permissions"
+      "label": "Computer"
     },
     "tools": {
-      "label": "Tools",
-      "hint": "MCP servers and permissions"
+      "label": "Tools"
     }
   },
   "model": {
@@ -87,5 +105,9 @@
     "needsComputer": "Give this agent a computer first.",
     "model": "Model for {{provider}}",
     "none": "No provider connected."
+  },
+  "activity": {
+    "title": "Right now",
+    "quiet": "All quiet"
   }
 }

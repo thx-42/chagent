@@ -12,9 +12,24 @@
     "skipTitle": "Skip the question (Escape)",
     "createFailed": "The thread could not be created. Try again."
   },
+  "dictation": {
+    "start": "Dictate",
+    "send": "Send the dictation",
+    "hint": "⌥ Space or the mic to send · Escape cancels",
+    "transcribing": "Transcribing…",
+    "micDenied": "The microphone could not open. Allow chagent in your Mac settings.",
+    "notInstalled": "Dictation’s model is not installed. Install it in Settings › Voice.",
+    "failed": "Dictation failed. Try again."
+  },
   "mention": {
     "suggestions": "Suggestions",
-    "agentHint": "{{name}} · agent"
+    "agentHint": "{{name}} · agent",
+    "groupHint": "group · reaches its chief, {{chief}}",
+    "artifactApp": "App",
+    "artifactDesign": "Design",
+    "cardHint": "Card · {{board}} › {{column}}",
+    "projectHint": "Project",
+    "noteHint": "Library note"
   },
   "attachments": {
     "label": "Attached files",
@@ -63,10 +78,12 @@
     "menuLabel": "Message actions",
     "deleteTitle": "Delete this message?",
     "deleteConfirm": "Delete",
-    "deleteBody": "It is permanently erased. Threads opened from this message remain."
+    "deleteBody": "It is permanently erased. Threads opened from this message remain.",
+    "reply": "Reply"
   },
   "activity": {
     "unknownAgent": "An agent",
+    "waitingComputer": "is waiting for a free computer",
     "thinking": "is thinking",
     "writing": "is writing",
     "showUi": "is polishing an interface",
@@ -175,7 +192,24 @@
     "editFile": "File edit",
     "python": "Python",
     "lsp": "Code analysis",
-    "delegate": "Delegating to {{target}}"
+    "delegate": "Delegating to {{target}}",
+    "memory": {
+      "added": "Memory added: {{text}}",
+      "updated": "Memory changed: {{text}}",
+      "forgotten": "Memory forgotten: {{text}}",
+      "searched": "Searches memory: {{text}}"
+    },
+    "library": {
+      "searched": "Searches the library: {{text}}",
+      "read": "Reads the note: {{text}}",
+      "written": "Note written: {{text}}",
+      "deleted": "Note moved to the trash: {{text}}"
+    },
+    "listSecrets": "Checks the agents' vault",
+    "skillWritten": "Skill written: {{text}}",
+    "selfEdited": "Edits its own profile",
+    "talkingWith": "Talking with",
+    "openTalk": "Open the conversation"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
@@ -206,11 +240,60 @@
     "sendFailed": "Sending failed. Try again in a moment.",
     "pageTitle": "Agent page"
   },
+  "handover": {
+    "label": "Taking over the computer",
+    "title": "{{name}} hands over to you",
+    "url": "Open page: {{url}}",
+    "take": "Take over",
+    "done": "Done",
+    "failed": "I cannot do it"
+  },
   "commands": {
     "new": "A new thread here; its name can follow",
     "temp": "A temporary thread, deleted when you leave it",
     "plan": "A plan first: the agent only acts once started",
     "usage": "The agent’s quotas and tokens (seen by you only)",
     "stats": "This thread’s figures (seen by you only)"
+  },
+  "workflowCard": {
+    "label": "Proposed workflow",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "preview": "Preview",
+    "accept": "Accept",
+    "accepting": "Turning on…",
+    "acceptedBy": "Accepted by {{name}} on {{when}}: the workflow is on.",
+    "declinedBy": "Declined by {{name}} on {{when}}.",
+    "someone": "someone",
+    "close": "Close",
+    "previewTitle": "Preview of “{{name}}”"
+  },
+  "reply": {
+    "to": "Replying to {{name}}",
+    "cancel": "Stop replying",
+    "cancelTitle": "Stop replying (Esc)",
+    "jump": "Go to {{name}}’s message",
+    "gone": "Original message deleted"
+  },
+  "pending": {
+    "now": "Not read yet: it will read it at its next step.",
+    "later": "Waiting: it will read it when its task is done.",
+    "sendNow": "Send now",
+    "sendNowTitle": "It will read it at its next step"
+  },
+  "projectCard": {
+    "title": "Proposed project: {{name}}",
+    "create": "Create and start",
+    "creating": "Creating…",
+    "created": "Project created.",
+    "open": "Open the project"
+  },
+  "chips": {
+    "remove": "Remove “{{label}}”"
+  },
+  "readAloud": {
+    "read": "Read aloud",
+    "stop": "Stop reading",
+    "failed": "Could not read this aloud. Check the voice chosen in Settings › Voice."
   }
 }

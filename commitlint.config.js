@@ -33,6 +33,7 @@ export default {
         "docker",
         "docs",
         "tooling",
+        "desktop",
       ],
     ],
     "subject-case": [0],

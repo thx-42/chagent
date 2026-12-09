@@ -24,6 +24,7 @@ export async function giveBirth(
     workspaceId: string;
     provider: string;
     model: string;
+    personal?: boolean | undefined;
   },
 ): Promise<BirthResponse> {
   const locale = workspaceLocale(db, input.workspaceId);
@@ -42,6 +43,7 @@ export async function giveBirth(
     model: input.model,
     body: translate(locale, "agents:birth.body"),
     nascent: true,
+    ...(input.personal && { ownerUserId: input.userId }),
   });
   const { threadId } = openDm(db, input.userId, created.id);
   return { agentId: created.id, threadId };

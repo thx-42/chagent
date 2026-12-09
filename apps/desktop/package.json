@@ -1,0 +1,28 @@
+{
+  "name": "@chagent/desktop",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "chagent pour Mac : un client de ton instance",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "start": "node scripts/build.ts && electron .",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
+    "package": "node scripts/build.ts && node scripts/stage.ts && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@jitsi/robotjs": "0.6.24",
+    "@lydell/node-pty": "1.2.0-beta.18",
+    "sherpa-onnx-node": "2.0.3"
+  },
+  "devDependencies": {
+    "@chagent/shared": "workspace:*",
+    "electron": "^45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.12",
+    "i18next": "^27.2.10",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  }
+}

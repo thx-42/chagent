@@ -3,6 +3,7 @@
     "fileNoName": "The file has no name. Rename it and send it again.",
     "temporaryThreadFile": "A temporary thread does not take files.",
     "fileNotFound": "File not found.",
+    "artifactMentionInvalid": "A mentioned artifact does not exist or is not available to you. Choose it from the list offered by #.",
     "fileMentionInvalid": "A mentioned file does not exist in this workspace. Choose it from the list offered by #.",
     "memberMentionInvalid": "A mentioned member is not in this workspace. Choose them from the list offered by @.",
     "memberNotFound": "Member not found.",
@@ -10,6 +11,7 @@
     "pageSendLength": "A page sends a text of 1 to {{max}} characters through chagent.send(text).",
     "noInterface": "This message has no interface. Reload the thread.",
     "messageNotFound": "Message not found.",
+    "channelNotFound": "Conversation not found.",
     "threadNotFound": "Thread not found.",
     "messageNotInThread": "Message not found in this thread. Refresh the conversation.",
     "categoryNotFound": "Category not found.",
@@ -21,7 +23,10 @@
     "dmAgentInvalid": "A direct message has no valid agent. Check the database.",
     "roomNotFound": "Room not found.",
     "agentNotFound": "Agent not found.",
-    "noProposal": "This proposal no longer exists."
+    "noProposal": "This proposal no longer exists.",
+    "groupMentionInvalid": "This group no longer exists in this workspace: remove the mention and pick one from the list.",
+    "cardMentionInvalid": "This card no longer exists in this workspace: remove it from the message and send again.",
+    "projectMentionInvalid": "This project no longer exists in this workspace: remove it from the message and send again."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -37,6 +42,12 @@
       "connect": "waiting for me to sign in on the service’s page",
       "error": "does not answer or refuses the credentials",
       "unchecked": "added, tools not read yet (a local server needs an agent with a computer)"
+    },
+    "project": {
+      "created": "The project “{{name}}” is created and started ({{cpus}} CPU, {{memory}}). You may change it: work in it with the project_* tools.",
+      "startFailed": "The project “{{name}}” is created, but it could not start: {{error}} You may change it: help me start it, then work in it with the project_* tools.",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
     }
   },
   "threads": {

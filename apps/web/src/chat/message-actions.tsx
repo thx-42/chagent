@@ -21,6 +21,8 @@ import {
   RightClickMenu,
 } from "../app-views/menu.tsx";
 import { Button } from "../ui/button.tsx";
+import { SpeakButton } from "../voice/speak-button.tsx";
+import { ReplyContext } from "./reply.tsx";
 
 /** Where the messages are read; without it they have no menu. */
 export const MessageActionsContext = createContext<
@@ -30,7 +32,7 @@ export const MessageActionsContext = createContext<
 type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
 
 const dotsClass =
-  "grid size-[var(--touch)] place-items-center rounded-sm text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
 
 function keepNativeMenu(event: MouseEvent): void {
   const [target] = event.nativeEvent.composedPath();
@@ -76,9 +78,9 @@ function Editor({
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        className="w-full rounded-md border border-line bg-sunken p-2 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="textarea min-h-0"
       />
-      <p className="text-xs text-muted">{t("messageActions.editHint")}</p>
+      <p className="text-xs text-ink-3">{t("messageActions.editHint")}</p>
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
           {t("messageActions.cancel")}
@@ -131,7 +133,16 @@ function Menu({
       onSelect: () => branch.mutate(() => forkMessage(message.id)),
     },
   ];
+  const replying = useContext(ReplyContext);
   const entries: MenuEntry[] = [
+    ...(replying
+      ? [
+          {
+            label: t("messageActions.reply"),
+            onSelect: () => replying.onReply(message),
+          },
+        ]
+      : []),
     ...(own ? mine : []),
     thread,
     {
@@ -155,7 +166,10 @@ function Menu({
           {/* Fields, links and selected text keep the browser's own menu. */}
           {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
           <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
-          <div className="absolute -top-1 right-0">
+          <div className="absolute -top-1 right-0 flex">
+            {own ? null : (
+              <SpeakButton markdown={message.bodyMd} className={dotsClass} />
+            )}
             <ButtonMenu
               label={t("messageActions.menuLabel")}
               entries={entries}
@@ -180,7 +194,7 @@ function Menu({
           onClose={() => setDeleting(false)}
           onSubmit={() => removal.mutate(message.id)}
         >
-          <p className="text-sm text-muted">{t("messageActions.deleteBody")}</p>
+          <p className="text-sm text-ink-2">{t("messageActions.deleteBody")}</p>
         </FormDialog>
       ) : null}
     </>

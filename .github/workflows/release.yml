@@ -1,0 +1,130 @@
+name: Release
+
+# On a version tag (v1.2.0), packs chagent-node for macOS and Linux, builds the
+# Mac app, and attaches everything to a GitHub release. The Docker images of the same tag are built
+# by docker.yml. Runners are free for a public repository.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      # The official Node build: it runs on its own, which the archive relies on.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild esbuild
+      - run: pnpm --filter @chagent/spawner bundle
+      - env:
+          LABEL: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: node scripts/package-node.ts "$LABEL" dist/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chagent-node-${{ matrix.os }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  # The Mac app (D-199): a .dmg to install, a .zip and its signature for updates.
+  mac-app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    env:
+      # Without the secrets (a fork, or before scripts/mac-release-keys.sh), the app is
+      # built unsigned and without updates.
+      HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild esbuild
+      # The self-signed "chagent" certificate, the same for every version (D-194).
+      - name: Import the signing certificate
+        if: env.HAS_CERT == 'true'
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/chagent.keychain-db"
+          password="$(openssl rand -hex 16)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/chagent.p12"
+          security import "$RUNNER_TEMP/chagent.p12" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/chagent.p12"
+          echo "CHAGENT_SIGN_IDENTITY=chagent" >> "$GITHUB_ENV"
+      - name: Build the app
+        env:
+          CHAGENT_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+        working-directory: apps/desktop
+        run: |
+          export CHAGENT_VERSION="${VERSION#v}"
+          if [ -n "$CHAGENT_UPDATE_PRIVATE_KEY" ]; then
+            export CHAGENT_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
+          fi
+          node scripts/build.ts
+          node scripts/stage.ts
+          pnpm exec electron-builder --mac --${{ matrix.arch }} --publish never
+          # chagent's server, fetched by the app only to run chagent on the Mac (D-202).
+          pnpm --filter @chagent/web exec vite build
+          node scripts/stage-server.ts
+          tar -czf release/chagent-server-mac-${{ matrix.arch }}.tar.gz -C .stage-server .
+          if [ -n "$CHAGENT_UPDATE_PRIVATE_KEY" ]; then
+            node scripts/sign-update.ts release/chagent-mac-${{ matrix.arch }}.zip \
+              release/chagent-server-mac-${{ matrix.arch }}.tar.gz
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chagent-mac-${{ matrix.arch }}
+          path: |
+            apps/desktop/release/chagent-mac-*.dmg
+            apps/desktop/release/chagent-mac-*.zip
+            apps/desktop/release/chagent-mac-*.zip.sig
+            apps/desktop/release/chagent-server-mac-*.tar.gz*
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [pack, mac-app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/release
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/release/* \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes

@@ -1,14 +1,20 @@
-import { subscriptionPresetSchema } from "@chagent/shared";
+import { delegateToolName, subscriptionPresetSchema } from "@chagent/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { answerWaiting, decide, skipQuestion } from "./decisions.ts";
+import {
+  answerHandover,
+  answerWaiting,
+  decide,
+  skipQuestion,
+} from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
+import type { Peers } from "./peers.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
 import {
@@ -79,7 +85,8 @@ function assertStillThere(
 
 /**
  * At startup: runs left running by a stopped server are interrupted, and so
- * are the calls they were running. Waiting runs keep waiting.
+ * are the calls they were running. Waiting runs keep waiting. A run cut while
+ * it delegated goes on: the delegation reads as cut (tranche 8).
  */
 function recover(deps: RunServiceDeps, queue: Queue): void {
   const orphans = deps.db
@@ -91,6 +98,10 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
   for (const { id, status, preset } of orphans) {
     const job = jobOf(deps.db, id);
     if (queue.runningIn(job.threadId) === id) continue;
+    // A delegation cut by the restart: the agent goes on and may hand it again.
+    const delegating = runCalls(deps.db, id).some(
+      (call) => call.toolName === delegateToolName && call.status === "running",
+    );
     interruptCalls(deps.db, id);
     const dropped = dropDelegatedCalls(deps.db, id);
     // A CLI turn died with the server: the human's answer opens a new one.
@@ -99,6 +110,16 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
       !dropped &&
       subscriptionPresetSchema.safeParse(preset).success
     ) {
+      continue;
+    }
+    if (status === "running" && delegating) {
+      // Goes on from its saved steps, through the path of a waiting run.
+      deps.db
+        .update(run)
+        .set({ status: "waiting" })
+        .where(eq(run.id, id))
+        .run();
+      queue.resume(id);
       continue;
     }
     if (status === "waiting") {
@@ -116,7 +137,19 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
   }
 }
 
-export function createRunService(deps: RunServiceDeps) {
+/** A turn that ends also ends its agent's screen session (D-198). */
+function endingScreen(deps: RunServiceDeps): RunServiceDeps {
+  return {
+    ...deps,
+    onRunEnded: (agentMemberId) => {
+      deps.onRunEnded?.(agentMemberId);
+      deps.mac?.turnEnded(agentMemberId);
+    },
+  };
+}
+
+export function createRunService(given: RunServiceDeps) {
+  const deps = endingScreen(given);
   const signals = createSignals();
   const execution: ExecuteDeps = {
     ...deps,
@@ -124,6 +157,15 @@ export function createRunService(deps: RunServiceDeps) {
     notify: signals.notify,
   };
   const queue = createRunQueue(deps, execution);
+  const peers: Peers = {
+    async work(threadId, agentMemberId) {
+      const runId = queue.start(threadId, agentMemberId);
+      await queue.stopped(threadId);
+      return runId;
+    },
+    busy: (threadId) => queue.runningIn(threadId) !== undefined,
+  };
+  execution.peers = peers;
 
   return {
     signals,
@@ -139,12 +181,23 @@ export function createRunService(deps: RunServiceDeps) {
         answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
       if (!answered) queue.respond(threadId, agents);
     },
+    /** A message the working agent reads now: only the others it names wait. */
+    steer(threadId: string, agents: string[]): void {
+      if (agents.length > 0) queue.respond(threadId, agents);
+    },
+    /** The run at work in the thread, if any. */
+    runningIn: queue.runningIn,
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
     async skip(input: { threadId: string; userId: string }): Promise<void> {
       signals.notify(await skipQuestion(deps.db, input, queue.resume));
     },
+    handover(input: Parameters<typeof answerHandover>[1]): void {
+      signals.notify(answerHandover(deps.db, input, queue.resume));
+    },
     idle: queue.idle,
+    /** A workflow's agent node: the run, once it stopped (D-081). */
+    work: peers.work,
     stopThread: (threadId: string) =>
       stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),

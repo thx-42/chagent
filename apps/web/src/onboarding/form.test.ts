@@ -22,6 +22,7 @@ describe("buildWorkspaceBody", () => {
       icon: "M",
       locale: "fr",
       timezone: "Europe/Paris",
+      color: "#7b93ff",
     });
   });
 

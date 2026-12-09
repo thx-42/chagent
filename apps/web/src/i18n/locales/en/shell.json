@@ -2,7 +2,12 @@
   "members": "Members",
   "rail": {
     "workspaces": "Workspaces",
+    "messages": "Private messages",
     "agents": "Agents"
+  },
+  "newWorkspace": {
+    "title": "New workspace",
+    "submit": "Create"
   },
   "tabs": {
     "label": "Main navigation",
@@ -16,10 +21,12 @@
   },
   "tabStrip": {
     "label": "Open tabs",
-    "new": "New tab",
+    "new": "Duplicate tab",
     "close": "Close tab",
     "unread": "Unread",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "name": "Tab name",
+    "rename": "Double-click to rename"
   },
   "search": {
     "open": "Search",
@@ -42,6 +49,32 @@
       "agents": "Agents",
       "messages": "Messages",
       "settings": "Settings"
+    },
+    "keywords": {
+      "projects": "repositories code environments",
+      "tasks": "board kanban cards todo",
+      "agenda": "calendar events",
+      "library": "notes pages documents",
+      "safe": "passwords credentials secrets",
+      "workflows": "automations",
+      "agentTalks": "conversations between agents",
+      "org": "hierarchy team"
+    }
+  },
+  "status": {
+    "change": "Change my status",
+    "online": "Online",
+    "idle": "Idle",
+    "dnd": "Do not disturb",
+    "offline": "Offline",
+    "working": "Working",
+    "computing": "Computing",
+    "waiting": "Waiting",
+    "choice": {
+      "online": "Online",
+      "idle": "Idle",
+      "dnd": "Do not disturb (silences notifications)",
+      "invisible": "Invisible"
     }
   }
 }

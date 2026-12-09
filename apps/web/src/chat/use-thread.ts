@@ -1,4 +1,5 @@
 import {
+  type HandoverOutcome,
   type Mentions,
   messageSchema,
   runStartedSchema,
@@ -12,6 +13,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";
+import type { SendOptions } from "./send-flow.tsx";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
@@ -45,6 +47,9 @@ function useWorkspaceEvents(
       if (event.data.type === "computer.updated") {
         void queryClient.invalidateQueries({ queryKey: ["computer"] });
       }
+      if (event.data.type === "message.created") {
+        void queryClient.invalidateQueries({ queryKey: ["agent-talks"] });
+      }
       const current = queryClient.getQueryData<ThreadState>(key);
       if (current === undefined) return;
       const result = applyEvent(current, threadId, event.data);
@@ -70,12 +75,33 @@ function useMarkRead(lastMessageId: string | undefined, threadId: string) {
     api(`/api/threads/${encoded(threadId)}/read`, okSchema, {
       body: { messageId: lastMessageId },
     })
-      .then(() => queryClient.invalidateQueries({ queryKey: ["dms"] }))
+      .then(() =>
+        Promise.all(
+          ["dms", "sidebar", "room-unread"].map((name) =>
+            queryClient.invalidateQueries({ queryKey: [name] }),
+          ),
+        ),
+      )
       .catch(() => {
         // A failed marker is retried on the next message or reload.
         lastReadRef.current = undefined;
       });
   }, [lastMessageId, threadId, queryClient]);
+}
+
+/** What a human answers a waiting agent with a button, not a message. */
+function useQuestion(threadId: string) {
+  const queryClient = useQueryClient();
+  async function send(path: string, body: object): Promise<void> {
+    await api(`/api/threads/${encoded(threadId)}/${path}`, okSchema, { body });
+    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
+  }
+  return {
+    /** Passes the open question; the agent is told (D-046). */
+    skip: () => send("skip-question", {}),
+    /** Says how a hand-over went (D-102). */
+    handover: (outcome: HandoverOutcome) => send("handover", { outcome }),
+  };
 }
 
 /**
@@ -108,9 +134,13 @@ export function useThread(workspaceId: string, threadId: string) {
   );
   useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 
-  async function post(bodyMd: string, mentions?: Mentions): Promise<void> {
+  async function post(
+    bodyMd: string,
+    mentions?: Mentions,
+    options: SendOptions = {},
+  ): Promise<void> {
     await api(`/api/threads/${encoded(threadId)}/messages`, messageSchema, {
-      body: { bodyMd, ...(mentions && { mentions }) },
+      body: { bodyMd, ...(mentions && { mentions }), ...options },
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
@@ -121,14 +151,6 @@ export function useThread(workspaceId: string, threadId: string) {
   ): Promise<void> {
     await api(`/api/tool-calls/${encoded(toolCallId)}/decision`, okSchema, {
       body: { decision },
-    });
-    await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
-  }
-
-  /** Passes the open question; the agent is told (D-046). */
-  async function skip(): Promise<void> {
-    await api(`/api/threads/${encoded(threadId)}/skip-question`, okSchema, {
-      body: {},
     });
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
@@ -153,6 +175,6 @@ export function useThread(workspaceId: string, threadId: string) {
     cancel,
     retry,
     decide,
-    skip,
+    ...useQuestion(threadId),
   };
 }

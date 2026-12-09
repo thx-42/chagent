@@ -10,10 +10,12 @@ import {
   type SettingsSection,
   settingsSections,
 } from "../settings/settings-sections.ts";
+import { useSpace } from "../space/queries.ts";
 import {
   type SearchEntry,
   type SearchLabels,
   searchEntries,
+  searchSpaces,
 } from "./search-entries.ts";
 
 function useSearchLabels(): SearchLabels {
@@ -30,6 +32,17 @@ function useSearchLabels(): SearchLabels {
     agents: t("search.crumbs.agents"),
     messages: t("search.crumbs.messages"),
     settings: t("search.crumbs.settings"),
+    spaces: Object.fromEntries(
+      searchSpaces.map((space) => [
+        space,
+        {
+          name: t(`rooms:spaces.${space}`),
+          keywords: t(`search.keywords.${space}`),
+        },
+      ]),
+    ) as SearchLabels["spaces"],
+    memory: t("rooms:library.tabs.memory"),
+    skills: t("rooms:library.tabs.skills"),
     settingsSections: settings,
     agentTabs: tabs,
   };
@@ -39,6 +52,7 @@ function useSearchLabels(): SearchLabels {
 export function useSearchEntries(enabled: boolean): SearchEntry[] {
   const labels = useSearchLabels();
   const workspaces = useMe().data?.workspaces ?? [];
+  const own = useSpace();
   const dms = useDms().data?.dms;
   const agents = useAgents().data?.agents;
   const sidebars = useQueries({
@@ -53,7 +67,13 @@ export function useSearchEntries(enabled: boolean): SearchEntry[] {
     byWorkspace[workspace.id] = sidebars[index];
   });
   return searchEntries(
-    { workspaces, sidebars: byWorkspace, dms: dms ?? [], agents: agents ?? [] },
+    {
+      workspaces,
+      own,
+      sidebars: byWorkspace,
+      dms: dms ?? [],
+      agents: agents ?? [],
+    },
     labels,
   );
 }

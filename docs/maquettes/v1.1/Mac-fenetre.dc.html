@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>App Mac · fenêtre et barre des menus</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/chagent-ds.css">
+<link rel="stylesheet" href="ds/mac.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.drag{height:30px;display:flex;align-items:center;padding:0 12px;background:#111113;border-bottom:1px solid #1b1b1f}
+</style>
+</helmet>
+<div class="desk">
+  <div class="desk-grain"></div>
+  <div class="mbar"><svg width="14" height="16" viewBox="0 0 17 20" fill="#f2f2f5" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.6c1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><b>chagent</b><span class="m">Fichier</span><span class="m">Édition</span><span class="m">Présentation</span><span class="m">Fenêtre</span><span class="m">Aide</span><span class="sp"></span><span class="ic on"><svg class="cat" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 275)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 275)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 275)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 275)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 275)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 275)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg></span><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15v8H3zM21 11v2M6 11h6v2H6z"/></svg></span><span class="m">mar. 9 déc. 10:42</span></div>
+  <div class="win" style="left:40px;top:48px;width:1180px;height:768px">
+    <div class="drag"><span class="tl"><i></i><i></i><i></i></span><span style="flex:1"></span><span class="t3" style="font-size:12px;display:flex;align-items:center;gap:6px"><span class="dot" style="width:6px;height:6px"></span>chagent.teo.dev</span></div>
+    <div style="width:1440px;height:900px;transform:scale(.8194);transform-origin:0 0">
+      <dc-import name="Main" hint-size="1440px,900px"></dc-import>
+    </div>
+  </div>
+
+  <div class="nmenu" style="left:1060px;top:30px">
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px 10px">
+      <span style="width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(80% 70% at 50% 30%,#22306a 0%,#111633 55%,#090a10 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12),0 2px 6px rgb(0 0 0 / .5);flex:none"><svg class="cat" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 275)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 275)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 275)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 275)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 275)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 275)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span>
+      <div style="flex:1;min-width:0"><div style="font-weight:600;color:#fff">chagent.teo.dev</div><div style="font-size:12px;color:rgb(236 236 240 / .55);display:flex;align-items:center;gap:6px"><span class="dot" style="width:6px;height:6px"></span>Connecté · 2 agents au travail</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="it on">Ouvrir chagent<span class="k">⌘0</span></div>
+    <div class="it">Nouvelle conversation<span class="k">⌘N</span></div>
+    <div class="it"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter<span class="k">⌥ Espace</span></div>
+    <div class="sep"></div>
+    <div class="hd">Ce Mac</div>
+    <div class="it"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>2 dossiers ouverts</div>
+    <div class="it"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Voix prête</div>
+    <div class="it"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>Écran : aucun agent</div>
+    <div class="it"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>Mettre les agents en pause ici</div>
+    <div class="sep"></div>
+    <div class="it">Changer d’instance…</div>
+    <div class="it">Réglages…<span class="k">⌘,</span></div>
+    <div class="it">Quitter chagent<span class="k">⌘Q</span></div>
+  </div>
+
+  <div style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end;padding:7px 9px 9px;border-radius:18px;background:rgb(40 40 46 / .55);backdrop-filter:blur(24px);border:1px solid rgb(255 255 255 / .1);z-index:15"><span style="width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#5aa9ff,color-mix(in srgb,#5aa9ff 60%,#000));box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)"></span><span style="width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#3d8bfd,color-mix(in srgb,#3d8bfd 60%,#000));box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)"></span><span style="width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#4aa3ff,color-mix(in srgb,#4aa3ff 60%,#000));box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)"></span><span style="width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#2fbf71,color-mix(in srgb,#2fbf71 60%,#000));box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)"></span><span style="width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#2a2a2e,color-mix(in srgb,#2a2a2e 60%,#000));box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)"></span><span style="position:relative"><span style="width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(80% 70% at 50% 30%,#22306a 0%,#111633 55%,#090a10 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12),0 3px 8px rgb(0 0 0 / .5);flex:none"><svg class="cat" xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 275)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 275)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 275)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 275)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 275)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 275)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg></span><i style="position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:9px;background:#d8d8de"></i></span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

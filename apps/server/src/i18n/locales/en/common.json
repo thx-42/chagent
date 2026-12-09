@@ -1,6 +1,21 @@
 {
   "errors": {
     "internal": "Server error. Check its log.",
+    "noteNotFound": "The note \"{{path}}\" was not found. Check its path or create it.",
+    "noteExists": "A note already exists at \"{{path}}\". Choose another path or edit the existing note.",
+    "noteInvalidWorkspace": "The workspace id \"{{path}}\" is not a valid UUID. Use the id chagent provides.",
+    "noteInvalidPath": "The note path \"{{path}}\" is invalid. Use a relative path without \".md\", with 1 to 8 folders, without the reserved characters \\ : * ? \" < > | # ^ [ ].",
+    "noteInvalidAuthor": "The author of the note \"{{path}}\" is invalid. Provide a name of 1 to 200 characters.",
+    "noteUnreadable": "Cannot read the note \"{{path}}\". Check that it exists and that chagent can read it.",
+    "noteWriteFailed": "Cannot write the note \"{{path}}\". Check the folder write permissions and the free disk space.",
+    "noteUnclosedHeader": "The YAML header of the note \"{{path}}\" is not closed. Add a \"---\" line after the header or remove it.",
+    "noteInvalidYaml": "The YAML header of the note \"{{path}}\" is invalid: {{detail}}. Fix the syntax between the \"---\" lines.",
+    "noteInvalidHeader": "The YAML header of the note \"{{path}}\" must be an object of keys and values. Fix it between the \"---\" lines.",
+    "noteTooLarge": "The content of the note \"{{path}}\" is over 200,000 characters. Shorten it.",
+    "noteOutsideLibrary": "The path \"{{path}}\" leaves the library or goes through an outgoing symbolic link. Use a path inside the library.",
+    "noteListFailed": "Cannot list the notes of the folder \"{{directory}}\". Check the read permissions.",
+    "noteDeleteFailed": "Cannot delete the note \"{{path}}\". Check the folder write permissions.",
+    "invalidCron": "Invalid schedule: five fields expected, for example \"0 8 * * *\".",
     "unauthenticated": "Sign in to continue.",
     "database": {
       "openFailed": "Cannot open the database at \"{{filePath}}\". Check that the folder exists and is writable."
@@ -10,6 +25,11 @@
       "handleTaken": "@{{handle}} is already taken. Choose another one.",
       "notFound": "Profile picture not found."
     },
+    "imapUnreachable": "Could not reach the mailbox on {{host}}: check the server, the port and the app password.",
+    "gmailUnreachable": "Could not read Gmail: sign the account in again from ⚙ › Sensors, or retry in a moment.",
+    "imapNoMailbox": "The folder {{mailbox}} does not exist in this mailbox.",
+    "caldavUnreachable": "Could not reach the calendar at {{url}}: check the address, the user name and the app password.",
+    "caldavNoCalendar": "No calendar matches “{{calendar}}”: check its name or the CalDAV account.",
     "vault": {
       "secretNotFound": "Check the reference or store the secret in this workspace.",
       "secretUnreadable": "Restore the vault key or store the secret again.",
@@ -21,7 +41,9 @@
     },
     "invalidEnv": "Invalid configuration. {{details}}",
     "envVariable": "Set {{name}} {{help}}.",
-    "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup."
+    "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup.",
+    "vapidFileUnreadable": "The Web Push key file \"{{path}}\" cannot be read. Restore it from a backup, or delete it to generate a new one.",
+    "vapidKeyFailed": "The Web Push keys cannot be prepared. Check that Node provides WebCrypto."
   },
   "env": {
     "CHAGENT_CODEX_COMMAND": "as JSON, an array of strings (reserved for tests; leave it empty)",
@@ -31,8 +53,12 @@
     "CHAGENT_VAULT_KEY": "to 32 bytes in base64 (openssl rand -base64 32), or remove it",
     "CHAGENT_TRUST_PROXY": "to none, cloudflare or x-forwarded-for:<n> (n from 1 to 9 trusted proxies)",
     "CHAGENT_WEB_DIR": "to the built front folder (apps/web/dist), or remove it",
+    "CHAGENT_NODE_BUNDLE": "to the chagent-node.mjs file installed on SSH servers (/app/chagent-node.mjs by default)",
     "CHAGENT_SPAWNER_TOKEN_FILE": "to the path of the token shared with the spawner, or remove it",
     "CHAGENT_MCP_REGISTRY_URL": "to the MCP registry URL (https://registry.modelcontextprotocol.io by default), or an empty string to disable the sync",
-    "unknown": "to a valid value"
+    "unknown": "to a valid value",
+    "CHAGENT_PREVIEW_DOMAIN": "with a lower-case domain name (e.g. preview.example.com) whose every subdomain leads to chagent, or remove it",
+    "CHAGENT_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it",
+    "CHAGENT_SETUP_TOKEN_FILE": "with the path where the setup token is written, or remove it"
   }
 }

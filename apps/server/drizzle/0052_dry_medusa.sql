@@ -1,0 +1,1 @@
+ALTER TABLE `project` ADD `run_command` text;

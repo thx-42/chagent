@@ -1,13 +1,18 @@
 import { eq } from "drizzle-orm";
+import { tryOn } from "../agents/try-on.ts";
 import { allowedIn } from "../chat/access.ts";
-import { channel, thread } from "../db/schema.ts";
+import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { sessionOfThread } from "../projects/project-sessions.ts";
+import { keepSessionTurn } from "../projects/session-checkpoint.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
+import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
+import { releaseHeld } from "./held.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
 import { resumeRun } from "./pause.ts";
 
@@ -19,6 +24,10 @@ function failure(
   locale: ReturnType<typeof workspaceLocale>,
 ): string {
   if (error instanceof AppError) return error.messageIn(locale);
+  // The SDK aborts a step whose provider went silent (modelTimeout).
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return translate(locale, "runs:errors.modelSilent");
+  }
   const detail = error instanceof Error ? error.message : String(error);
   return translate(locale, "runs:errors.modelFailed", {
     detail: registry.mask(detail.slice(0, 500)),
@@ -31,14 +40,18 @@ async function drive(
   job: Job,
   signal: AbortSignal,
   answer: string | undefined,
-): Promise<void> {
+): Promise<string[]> {
   let outcome: Outcome;
   try {
     const end = await runAgent(execution, job, signal, answer);
     if (end.status === "waiting") {
+      // What waited for the run's end gets its own answer.
+      const held = releaseHeld(deps.db, job.runId);
       execution.notify(job.workspaceId);
-      return;
+      deps.onTurn?.(job, "waiting");
+      return held ? [job.agentMemberId] : [];
     }
+    await tryOn(execution.db, job.agentMemberId, end.card);
     outcome = end;
   } catch (error) {
     if (signal.aborted) {
@@ -56,17 +69,57 @@ async function drive(
     }
   }
   finishRun(deps.db, job, outcome);
+  const missed = releaseHeld(deps.db, job.runId);
   execution.notify(job.workspaceId);
+  if (outcome.status !== "done") return [];
+  await keepTurn(deps, job);
+  deps.onTurn?.(job, "done");
+  // The agents its message names by @handle answer after it; a message sent
+  // meanwhile and left unread gets its own answer.
+  const named = agentsNamedBy(deps.db, job);
+  return missed ? [job.agentMemberId, ...named] : named;
+}
+
+/** What a finished turn leaves to keep; a failure is logged, never the turn's. */
+async function keepTurn(deps: RunServiceDeps, job: Job): Promise<void> {
+  try {
+    if (deps.projects) {
+      await keepSessionTurn({ db: deps.db, linkOf: deps.projects.linkOf }, job);
+    }
+  } catch (error) {
+    deps.logger?.warn({ err: error, runId: job.runId }, "Turn not kept");
+  }
 }
 
 function principal(db: RunServiceDeps["db"], threadId: string): string[] {
+  // A session of a project is its agent's to answer (D-172).
+  const session = sessionOfThread(db, threadId);
+  if (session?.state === "active") return [session.agentMemberId];
   const row = db
-    .select({ agent: channel.principalAgentMemberId })
+    .select({
+      agent: channel.principalAgentMemberId,
+      chief: agentGroup.chiefMemberId,
+      group: channel.principalGroupId,
+    })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
+    .leftJoin(agentGroup, eq(agentGroup.id, channel.principalGroupId))
     .where(eq(thread.id, threadId))
     .get();
-  return row?.agent ? [row.agent] : [];
+  // A group is answered by its chief as of now (D-168).
+  const lead = row?.group ? row.chief : row?.agent;
+  return lead ? [lead] : [];
+}
+
+/** A retired agent keeps its messages and answers no more (D-085). */
+function retired(db: RunServiceDeps["db"], memberId: string): boolean {
+  const row = db
+    .select({ at: agent.retiredAt })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.id, memberId))
+    .get();
+  return row?.at != null;
 }
 
 /** Those named, else the principal, among those in the channel. */
@@ -74,9 +127,12 @@ function answering(
   db: RunServiceDeps["db"],
   threadId: string,
   named: string[],
+  /** Without names, the channel's principal agent answers. */
+  principalByDefault = true,
 ): string[] {
-  const wanted = named.length > 0 ? named : principal(db, threadId);
-  return allowedIn(db, threadId, wanted);
+  const wanted =
+    named.length > 0 || !principalByDefault ? named : principal(db, threadId);
+  return allowedIn(db, threadId, wanted).filter((id) => !retired(db, id));
 }
 
 /** Agents already waiting keep their place; others go after them. */
@@ -89,6 +145,27 @@ async function stop(current: Active | undefined): Promise<void> {
   await current?.done;
 }
 
+/** Resolves once nothing is running. */
+async function allStopped(active: Map<string, Active>): Promise<void> {
+  while (active.size > 0) {
+    await Promise.all([...active.values()].map((entry) => entry.done));
+  }
+}
+
+/** The run, driven to its end: the agents its message names, if any. */
+function runToEnd(
+  deps: RunServiceDeps,
+  execution: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+  answer: string | undefined,
+): Promise<string[]> {
+  return drive(deps, execution, job, signal, answer).catch((error: unknown) => {
+    deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
+    return [];
+  });
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
@@ -96,9 +173,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const followUps = new Map<string, string[]>();
 
   function start(threadId: string, agentMemberId: string): string {
-    const job = createJob(deps.db, threadId, agentMemberId);
-    launch(job, undefined);
-    return job.runId;
+    return launch(createJob(deps.db, threadId, agentMemberId), undefined);
   }
 
   /** Starts the next agent waiting its turn in the thread. */
@@ -109,19 +184,18 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     if (agent !== undefined) start(threadId, agent);
   }
 
-  function launch(job: Job, answer: string | undefined): void {
+  function launch(job: Job, answer: string | undefined): string {
     const { threadId } = job;
     const controller = new AbortController();
-    const done = Promise.resolve()
-      .then(() => drive(deps, execution, job, controller.signal, answer))
-      .catch((error: unknown) => {
-        deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
-      })
+    const done = runToEnd(deps, execution, job, controller.signal, answer)
+      .then((named) => enqueue(threadId, named, false))
       .finally(() => {
         active.delete(threadId);
+        deps.onRunEnded?.(job.agentMemberId);
         next(threadId);
       });
     active.set(threadId, { job, controller, done });
+    return job.runId;
   }
 
   /** Continues a waiting run, with the answer to its question if any. */
@@ -139,10 +213,14 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     launch(job, answer);
   }
 
+  function enqueue(threadId: string, named: string[], byDefault = true) {
+    const agents = answering(deps.db, threadId, named, byDefault);
+    followUps.set(threadId, joined(followUps.get(threadId) ?? [], agents));
+  }
+
   /** The named agents answer one after the other, else the principal (D-048). */
   function respond(threadId: string, named: string[] = []): void {
-    const agents = answering(deps.db, threadId, named);
-    followUps.set(threadId, joined(followUps.get(threadId) ?? [], agents));
+    enqueue(threadId, named);
     if (!active.has(threadId)) next(threadId);
   }
 
@@ -151,16 +229,13 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     respond,
     resume,
     runningIn: (threadId: string) => active.get(threadId)?.job.runId,
+    /** Resolves once the thread's current run stopped. */
+    stopped: async (threadId: string) => active.get(threadId)?.done,
     async cancel(threadId: string, runId: string): Promise<void> {
       if (active.get(threadId)?.job.runId !== runId) return;
       followUps.delete(threadId);
       await stop(active.get(threadId));
     },
-    /** Resolves once nothing is running. */
-    async idle(): Promise<void> {
-      while (active.size > 0) {
-        await Promise.all([...active.values()].map((entry) => entry.done));
-      }
-    },
+    idle: () => allStopped(active),
   };
 }

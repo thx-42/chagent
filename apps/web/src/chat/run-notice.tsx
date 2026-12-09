@@ -39,7 +39,7 @@ export function RunNotice({
   if (["running", "waiting", "done"].includes(run.status)) return null;
   const quota = run.status === "error" ? quotaBrand(run.error) : null;
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-2 border-l-2 border-warn bg-bg px-2 py-1 text-sm">
+    <div className="mt-1 flex flex-wrap items-center gap-2 rounded-sm border border-line bg-raised px-3 py-1.5 text-[13px]">
       {quota === null ? null : <BrandLogo brand={quota} />}
       <span>{interruption(run)}</span>
       {quota !== null && agentId !== undefined ? (

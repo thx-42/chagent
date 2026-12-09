@@ -11,6 +11,8 @@ import { agentAppearanceSchema } from "./appearance.ts";
 import { lineSchema } from "./text.ts";
 
 export const createAgentSchema = z.strictObject({
+  /** The creator's own agent, in every workspace of theirs. */
+  personal: z.boolean().optional(),
   handle: handleSchema,
   name: z.string().trim().min(1).max(64),
   title: agentTitleSchema.optional(),
@@ -36,6 +38,10 @@ export const updateAgentSchema = z.strictObject({
 });
 
 export const agentSummarySchema = z.object({
+  /** One human's own agent, present in each of their workspaces. */
+  personal: z.boolean().optional(),
+  /** Still working out who it is: its creation can be given up. */
+  nascent: z.boolean().optional(),
   id: z.string(),
   workspaceId: z.string(),
   handle: z.string(),
@@ -43,8 +49,14 @@ export const agentSummarySchema = z.object({
   title: z.string(),
   description: z.string(),
   appearance: agentAppearanceSchema,
+  /** Wide image above the profile card, when one was chosen. */
+  bannerUrl: z.string().nullable().optional(),
   provider: z.string(),
   model: z.string(),
+  /** A run of the agent is going on now. */
+  busy: z.boolean(),
+  /** ISO date the agent joined its workspace, when known. */
+  memberSince: z.string().optional(),
 });
 
 export const agentsSchema = z.object({ agents: z.array(agentSummarySchema) });
@@ -53,6 +65,11 @@ export const agentDetailSchema = z.object({
   id: z.string(),
   workspaceId: z.string(),
   file: agentFileSchema,
+});
+
+/** The wide image above an agent's profile card. */
+export const agentBannerSchema = z.object({
+  bannerUrl: z.string().nullable(),
 });
 
 export const createAgentResponseSchema = z.object({
@@ -66,6 +83,10 @@ export const sidebarThreadSchema = z.object({
   title: z.string(),
   /** Never listed; erased once its reader leaves it. */
   temporary: z.boolean().optional(),
+  /** Messages and finished runs not read yet (D-130). */
+  unread: z.number().int().nonnegative(),
+  /** Agents (member ids) writing or thinking in it right now. */
+  working: z.array(z.string()),
 });
 
 export const roomCategorySchema = z.object({
@@ -90,6 +111,12 @@ export const sidebarRoomSchema = z.object({
   principalAgentMemberId: z.string().nullable(),
   /** The category the room sits in; none when it is at the top of the list. */
   categoryId: z.string().nullable(),
+  /** The reader silenced it: no badge, no notification. */
+  muted: z.boolean(),
+  /** Unread of the room's own conversation. */
+  unread: z.number().int().nonnegative(),
+  /** Agents working in the room or any of its threads. */
+  working: z.array(z.string()),
   /** Threads opened under a message, oldest first. */
   threads: z.array(sidebarThreadSchema),
 });
@@ -100,11 +127,28 @@ export const sidebarMemberSchema = z.object({
   handle: z.string(),
   displayName: z.string(),
   avatarUrl: z.string().nullable().optional(),
+  /** Wide image above the profile card, when one was chosen. */
+  bannerUrl: z.string().nullable().optional(),
   agentId: z.string().optional(),
   appearance: agentAppearanceSchema.optional(),
   title: z.string().optional(),
   description: z.string().optional(),
   nascent: z.boolean().optional(),
+  /** An agent that is one human's own, wherever they are. */
+  personal: z.literal(true).optional(),
+  /** A personal agent outside its home: no power of its own here. */
+  away: z.literal(true).optional(),
+  /** Someone else's personal agent: met in rooms, nowhere else. */
+  theirs: z.literal(true).optional(),
+  /** ISO date the member joined the workspace, when known. */
+  memberSince: z.string().optional(),
+});
+
+export const muteSchema = z.strictObject({ muted: z.boolean() });
+
+/** What each workspace has unread in its rooms, silenced ones left out. */
+export const roomUnreadSchema = z.object({
+  workspaces: z.record(z.string(), z.number().int().nonnegative()),
 });
 
 export const sidebarSchema = z.object({
@@ -118,6 +162,7 @@ export type UpdateAgent = z.infer<typeof updateAgentSchema>;
 export type AgentSummary = z.infer<typeof agentSummarySchema>;
 export type AgentDetail = z.infer<typeof agentDetailSchema>;
 export type CreateAgentResponse = z.infer<typeof createAgentResponseSchema>;
+export type RoomUnread = z.infer<typeof roomUnreadSchema>;
 export type Sidebar = z.infer<typeof sidebarSchema>;
 export type RoomCategory = z.infer<typeof roomCategorySchema>;
 export type CreateRoomCategory = z.infer<typeof createRoomCategorySchema>;

@@ -1,0 +1,1 @@
+ALTER TABLE `thread` ADD `tools_off` integer DEFAULT false NOT NULL;

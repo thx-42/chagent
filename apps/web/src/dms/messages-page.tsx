@@ -1,7 +1,9 @@
 import type { AgentSummary } from "@chagent/shared";
+import { Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { MySpace } from "../space/my-space.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
@@ -23,19 +25,26 @@ export function MessagesPage() {
     ]),
   );
 
+  // On a computer the column already lists the conversations: the home
+  // behind the logo is the agents'.
+  if (window.matchMedia("(min-width: 768px)").matches) {
+    return <Navigate to="/agents" replace />;
+  }
+
   return (
-    <section className="flex flex-1 flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">{t("page.title")}</h1>
+    <section className="flex flex-1 flex-col gap-4 px-3 py-4">
+      <MySpace />
+      <h1 className="h1 px-2">{t("page.title")}</h1>
       {dms.isPending ? (
-        <p className="text-sm text-muted">{t("common:loading")}</p>
+        <p className="t3 px-2 text-sm">{t("common:loading")}</p>
       ) : dms.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="px-2 text-sm text-danger">
           {t("page.loadError")}
         </p>
       ) : dms.data.dms.length === 0 ? (
-        <p className="text-sm text-muted">{t("page.empty")}</p>
+        <p className="t3 px-2 text-sm">{t("page.empty")}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-0.5">
           {dms.data.dms.map((dm) => {
             const workspaceLabel = workspaceName.get(dm.workspaceId);
             return (

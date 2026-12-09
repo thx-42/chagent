@@ -2,13 +2,14 @@ import type { Sidebar, SidebarRoom } from "@chagent/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentSelect } from "../picker/agent-select.tsx";
 import {
   type Access,
   AccessFields,
   agentsWithin,
   memberIdsOf,
 } from "./access-fields.tsx";
-import { FormDialog, fieldClass, NameField } from "./form-dialog.tsx";
+import { FormDialog, NameField } from "./form-dialog.tsx";
 import {
   editRoom,
   remove,
@@ -16,7 +17,6 @@ import {
   type Target,
   useSidebarMutation,
 } from "./room-api.ts";
-import { SelectField } from "./room-fields.tsx";
 
 type Props = { workspaceId: string; target: Target; onClose: () => void };
 
@@ -88,13 +88,14 @@ export function EditRoomDialog({
         onChange={(event) => setDescription(event.target.value)}
         maxLength={300}
         rows={3}
-        className={`${fieldClass} py-2`}
+        className="textarea"
       />
-      <SelectField
+      <AgentSelect
         label={t("editRoom.agent")}
         value={agent}
         onChange={setAgent}
-        options={agents.map((m) => ({ value: m.id, label: m.displayName }))}
+        options={agents}
+        placeholder={t("editRoom.agent")}
       />
       <AccessFields members={members} access={access} onChange={setAccess} />
     </FormDialog>
@@ -135,7 +136,7 @@ export function DeleteDialog(props: Props & { sidebar: Sidebar }) {
       onClose={onClose}
       onSubmit={() => mutation.mutate(() => remove(target))}
     >
-      <p className="text-sm text-muted">{t(`delete.warning.${target.type}`)}</p>
+      <p className="text-sm text-ink-2">{t(`delete.warning.${target.type}`)}</p>
     </FormDialog>
   );
 }

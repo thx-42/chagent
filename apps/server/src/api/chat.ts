@@ -1,48 +1,98 @@
 import {
+  handoverAnswerSchema,
   type Message,
   markReadSchema,
   type PostMessage,
   postMessageSchema,
+  threadProjectSchema,
   toolDecisionSchema,
 } from "@chagent/shared";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { checkArtifacts } from "../artifacts/artifact-mention.ts";
+import { checkCards } from "../board/card-mention.ts";
 import { allowedIn } from "../chat/access.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
+import { checkProjects, threadProject } from "../chat/project-thread.ts";
 import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
+import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { sendNow, workingRun } from "../runs/held.ts";
+import { jobOf } from "../runs/job.ts";
 import type { RunService } from "../runs/service.ts";
 import { threadState } from "../runs/state.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
+/** The agent whose message is answered wakes up, as a mention would. */
+function repliedAgent(
+  db: Database,
+  threadId: string,
+  replyToId: string | undefined,
+): string[] {
+  if (replyToId === undefined) return [];
+  const answered = db
+    .select({ author: message.authorMemberId, agentId: member.agentId })
+    .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
+    .where(and(eq(message.id, replyToId), eq(message.threadId, threadId)))
+    .get();
+  if (!answered) {
+    throw new AppError("NOT_FOUND", "api:errors.replyNotFound");
+  }
+  return answered.agentId ? allowedIn(db, threadId, [answered.author]) : [];
+}
+
 /** A human writes: the agents it names answer, or the principal (D-048). */
-function postHumanMessage(
+export function postHumanMessage(
   db: Database,
   runs: RunService,
   input: PostMessage & { userId: string; threadId: string },
 ): Message {
-  const { userId, threadId, bodyMd, mentions } = input;
+  const { userId, threadId, bodyMd, mentions, replyToId } = input;
   const author = threadMember(db, userId, threadId);
-  const agents = mentions
+  const named = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
-  if (mentions) checkUploads(db, author, mentions.files);
-  if (allowedIn(db, threadId, agents).length !== agents.length) {
+  if (mentions) {
+    checkUploads(db, author, mentions.files);
+    checkArtifacts(db, { ...author, userId }, mentions.artifacts);
+    checkCards(db, author, mentions.cards);
+    checkProjects(db, author, mentions.projects ?? []);
+  }
+  if (allowedIn(db, threadId, named).length !== named.length) {
     throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");
   }
+  const agents = [
+    ...new Set([...repliedAgent(db, threadId, replyToId), ...named]),
+  ];
+  // While an agent works, the message waits for it: at its next step, or once
+  // its task is done. Only the other agents it names queue up.
+  const runId = workingRun(db, runs.runningIn(threadId));
+  const delivery = input.delivery ?? "later";
   const posted = postMessage(db, {
     threadId,
     authorMemberId: author.id,
     bodyMd,
+    replyToId,
     ...(mentions && { mentions }),
+    ...(runId && { during: { runId, delivery } }),
   });
   runs.signals.notify(author.workspaceId);
-  runs.respond(threadId, { messageId: posted.id, bodyMd, userId }, agents);
+  if (runId) {
+    const working = jobOf(db, runId).agentMemberId;
+    runs.steer(
+      threadId,
+      agents.filter((agent) => agent !== working),
+    );
+  } else {
+    runs.respond(threadId, { messageId: posted.id, bodyMd, userId }, agents);
+  }
   return posted;
 }
 
@@ -60,6 +110,23 @@ export function chatRoutes(db: Database, runs: RunService) {
         ...context.req.valid("json"),
       });
       return context.json(posted, 201);
+    })
+    .post("/messages/:id/now", (context) => {
+      const messageId = context.req.param("id");
+      const threadId = db
+        .select({ threadId: message.threadId })
+        .from(message)
+        .where(eq(message.id, messageId))
+        .get()?.threadId;
+      if (threadId === undefined) {
+        throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
+      }
+      const author = threadMember(db, context.var.userId, threadId);
+      if (!sendNow(db, { messageId, authorMemberId: author.id })) {
+        throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
+      }
+      runs.signals.notify(author.workspaceId);
+      return context.json({ ok: true });
     })
     .post(
       "/tool-calls/:id/decision",
@@ -95,16 +162,36 @@ export function chatRoutes(db: Database, runs: RunService) {
     );
 }
 
-/** Passing a question: the agent is told (D-046). */
+/** A project's conversation has no room in the sidebar: its address leads to the IDE (D-160). */
+export function threadProjectRoutes(db: Database) {
+  return new Hono<SessionEnv>().get("/threads/:id/project", (context) => {
+    const threadId = context.req.param("id");
+    threadMember(db, context.var.userId, threadId);
+    const projectId = threadProject(db, threadId)?.id ?? null;
+    return context.json(threadProjectSchema.parse({ projectId }));
+  });
+}
+
+/** Passing a question (D-046), or saying how a hand-over went (D-102). */
 export function questionRoutes(runs: RunService) {
-  return new Hono<SessionEnv>().post(
-    "/threads/:id/skip-question",
-    async (context) => {
+  return new Hono<SessionEnv>()
+    .post("/threads/:id/skip-question", async (context) => {
       await runs.skip({
         threadId: context.req.param("id"),
         userId: context.var.userId,
       });
       return context.json({ ok: true });
-    },
-  );
+    })
+    .post(
+      "/threads/:id/handover",
+      jsonBody(handoverAnswerSchema),
+      (context) => {
+        runs.handover({
+          threadId: context.req.param("id"),
+          userId: context.var.userId,
+          outcome: context.req.valid("json").outcome,
+        });
+        return context.json({ ok: true });
+      },
+    );
 }

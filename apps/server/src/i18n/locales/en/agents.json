@@ -5,6 +5,7 @@
     "handleTaken": "The handle \"{{handle}}\" is already taken. Choose another one.",
     "createFailed": "The agent could not be saved. Try again; if the problem persists, check the server log.",
     "createFailedCleanup": "The agent could not be saved and its file could not be deleted. Check the permissions of the data folder.",
+    "alreadyBorn": "This agent already has an identity: retire it from its page instead of cancelling its creation.",
     "profileProposalGone": "This proposal no longer exists or has already been applied. Ask for a new one.",
     "agentFile": {
       "missingHeader": "The YAML header is missing: the agent file must start with a \"---\" line. Add the header or regenerate the file.",
@@ -31,7 +32,9 @@
       "fileNotFound": "The agent file \"{{filePath}}\" was not found. Check the workspace and handle, or recreate the agent.",
       "fileReadFailed": "Cannot read the agent file \"{{filePath}}\". Check that it exists and that chagent has read permission.",
       "fileWriteFailed": "Cannot write the agent file \"{{filePath}}\". Check the folder's write permissions and the available disk space."
-    }
+    },
+    "changeAgentGone": "This agent no longer exists: the change cannot apply.",
+    "changeNotFound": "This change does not exist or was already handled. Reload the org chart."
   },
   "defaults": {
     "description": "Workspace agent",
@@ -48,5 +51,8 @@
   "minou": {
     "description": "General assistant of the workspace",
     "body": "You are Minou, the general assistant of this workspace. You speak informally to the user, you answer in English and you get straight to the point. You suggest concrete next steps when useful, and you ask a single question at a time when you are missing information.\n"
+  },
+  "space": {
+    "name": "My space"
   }
 }

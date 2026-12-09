@@ -15,7 +15,7 @@ function Outcome() {
     <p
       role="status"
       className={cn(
-        "rounded-sm border border-line p-3 text-sm",
+        "card p-3 text-sm",
         result === "connected" ? "text-ok" : "text-danger",
       )}
     >
@@ -30,7 +30,7 @@ export function McpPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <Outcome />
       {me.isError ? (
         <p role="alert" className="text-sm text-danger">
@@ -38,17 +38,16 @@ export function McpPage() {
         </p>
       ) : null}
       {workspaces.map((workspace) => (
-        <section key={workspace.id} className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold">
+        <div key={workspace.id} className="flex flex-col gap-7">
+          <h2 className="h1 px-1">
             {workspaces.length > 1
               ? t("page.titleNamed", { name: workspace.name })
               : t("page.title")}
           </h2>
           <ConnectedServers workspaceId={workspace.id} />
           <AddServer workspaceId={workspace.id} />
-        </section>
+        </div>
       ))}
-      <p className="text-sm text-muted">{t("page.notice")}</p>
     </div>
   );
 }

@@ -10,7 +10,7 @@ export function TemporaryNote() {
   return (
     <p
       role="note"
-      className="flex-none border-b border-dashed border-line bg-sunken px-4 py-2 text-sm text-muted"
+      className="flex-none border-b border-line bg-raised px-4 py-2 text-sm text-ink-3"
     >
       {t("temporaryNote.body")}
     </p>
@@ -27,4 +27,23 @@ export function useOpening(workspaceId: string, threadId: string) {
       enter((await newThread(threadId, name)).id),
     onTemporary: async () => enter((await temporaryThread(threadId)).id),
   };
+}
+
+/**
+ * What `/new` and `/temp` do here: a code session replaces `/new` with its
+ * own (another session, same settings) and has no temporary thread (D-184).
+ */
+export function useOpeningFor(
+  workspaceId: string,
+  threadId: string,
+  override: {
+    skippable: boolean;
+    onNewSession: (() => Promise<void>) | undefined;
+  },
+) {
+  const opening = useOpening(workspaceId, threadId);
+  if (override.onNewSession !== undefined) {
+    return { onNewThread: override.onNewSession, onTemporary: undefined };
+  }
+  return override.skippable ? opening : noOpening;
 }

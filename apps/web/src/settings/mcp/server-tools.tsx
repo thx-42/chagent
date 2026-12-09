@@ -22,7 +22,7 @@ export function ServerTools({
     holders.find((entry) => entry.memberId === chosen) ?? holders[0];
   if (!agent) {
     return (
-      <p className="font-mono text-xs break-words">
+      <p className="mono text-xs break-words">
         {server.tools.map((tool) => tool.name).join(" · ")}
       </p>
     );

@@ -1,3 +1,5 @@
+import { z } from "@chagent/shared";
+import { type AnyRoute, createRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
@@ -6,13 +8,33 @@ import { Button } from "../ui/button.tsx";
 import { setupStatus, signInWithPasskey } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
+import { safeRedirect } from "./safe-redirect.ts";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   return i18n.t("auth:errors.generic");
 }
 
-export function LoginPage() {
+function PasskeyIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+    </svg>
+  );
+}
+
+export function LoginPage({ redirect }: { redirect: string | undefined }) {
   const { t } = useTranslation("auth");
   const [installed, setInstalled] = useState<boolean>();
   const [checkFailed, setCheckFailed] = useState(false);
@@ -39,7 +61,7 @@ export function LoginPage() {
     setError(undefined);
     try {
       await signInWithPasskey();
-      window.location.assign("/");
+      window.location.assign(safeRedirect(redirect));
     } catch (failure) {
       setError(errorText(failure));
       setBusy(false);
@@ -49,29 +71,27 @@ export function LoginPage() {
   if (needsCode) {
     return (
       <AuthLayout title={t("secondFactor.title")}>
-        <p className="text-sm text-muted">{t("secondFactor.intro")}</p>
-        <SecondFactorStep onBack={() => setNeedsCode(false)} />
+        <SecondFactorStep
+          onBack={() => setNeedsCode(false)}
+          redirect={redirect}
+        />
       </AuthLayout>
     );
   }
 
   return (
     <AuthLayout title={t("login.title")}>
-      <p className="text-sm text-muted">{t("login.intro")}</p>
       {installed === false ? (
-        <aside
-          role="alert"
-          className="flex flex-col gap-2 rounded-sm border border-warn p-3 text-sm text-warn"
-        >
-          <p>{t("login.noAccount")}</p>
-          <p className="text-muted">{t("login.installLinkHint")}</p>
-          <code className="overflow-x-auto rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
+        <aside role="alert" className="flex flex-col gap-2 text-sm">
+          <p className="text-warn">{t("login.noAccount")}</p>
+          <p className="t3">{t("login.installLinkHint")}</p>
+          <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
             docker compose logs chagent
           </code>
         </aside>
       ) : null}
       {installed === undefined && !checkFailed ? (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="t3 text-sm">
           {t("login.checking")}
         </p>
       ) : null}
@@ -81,7 +101,8 @@ export function LoginPage() {
         </p>
       ) : null}
       {installed === false ? null : (
-        <Button onClick={signIn} disabled={busy}>
+        <Button size="lg" className="w-full" onClick={signIn} disabled={busy}>
+          <PasskeyIcon />
           {busy ? t("login.signingIn") : t("login.passkeyButton")}
         </Button>
       )}
@@ -92,11 +113,38 @@ export function LoginPage() {
       )}
       {installed === false ? null : (
         <>
-          <p className="text-center text-xs text-muted">{t("login.or")}</p>
-          <PasswordSignIn onCode={() => setNeedsCode(true)} />
+          <div className="t3 flex items-center gap-3 text-xs">
+            <hr className="divider flex-1" />
+            <span>{t("login.or")}</span>
+            <hr className="divider flex-1" />
+          </div>
+          <PasswordSignIn
+            onCode={() => setNeedsCode(true)}
+            redirect={redirect}
+          />
         </>
       )}
-      <p className="text-xs text-muted">{t("login.lostAccess")}</p>
     </AuthLayout>
   );
+}
+
+const loginSearchSchema = z.object({
+  redirect: z.string().optional(),
+});
+
+function LoginRoute() {
+  const { redirect: target } = loginSearchSchema.parse(
+    useSearch({ strict: false }),
+  );
+  return <LoginPage redirect={target} />;
+}
+
+/** The sign-in page, remembering where to go back to afterwards. */
+export function loginRoute<Parent extends AnyRoute>(parent: Parent) {
+  return createRoute({
+    getParentRoute: () => parent,
+    path: "/login",
+    validateSearch: (search) => loginSearchSchema.parse(search),
+    component: LoginRoute,
+  });
 }

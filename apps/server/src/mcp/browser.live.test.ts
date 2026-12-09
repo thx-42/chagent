@@ -46,7 +46,13 @@ async function startPlant(
 ): Promise<{ server: ServerType; child: ChildProcess }> {
   await writeFile(join(dir, "token"), "t0ken\n");
   const app = new Hono();
-  const sockets = mountSpawner(app, { token: "t0ken", link, processes });
+  const sockets = mountSpawner(app, {
+    links: {
+      of: () => link,
+      machineOfToken: (token) => (token === "t0ken" ? "local" : undefined),
+    },
+    processes,
+  });
   const server = serve({ fetch: app.fetch, port: 0 });
   sockets.injectWebSocket(server);
   await new Promise((done) => server.once("listening", done));

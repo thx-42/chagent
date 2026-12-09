@@ -13,7 +13,7 @@ export function SelectField({
   options: readonly { value: string; label: string }[];
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm text-muted">
+    <label className="field label">
       {label}
       <select
         value={value}
@@ -43,9 +43,7 @@ export function RoomPicker({
   const { t } = useTranslation("rooms");
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm text-muted">
-        {t("roomPicker.title")}
-      </legend>
+      <legend className="label mb-1">{t("roomPicker.title")}</legend>
       {rooms.map((room) => (
         <label key={room.id} className="flex items-center gap-2 text-sm">
           <input

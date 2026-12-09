@@ -1,31 +1,67 @@
 import { Link, useRouter, useSearch } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { type CSSProperties, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { AboutPage } from "./about-page.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
+import { ComputersPage } from "./computers-page.tsx";
+import { MachinesPage } from "./machines-page.tsx";
+import { useMachineList } from "./machines-queries.ts";
 import { McpPage } from "./mcp/mcp-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
+import { ResourcesPage } from "./resources-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
-import { type SettingsSection, settingsSections } from "./settings-sections.ts";
-import { SkillsPage } from "./skills-page.tsx";
+import { SensorsPage } from "./sensors-page.tsx";
+import {
+  menuSection,
+  type SettingsSection,
+  settingsSections,
+} from "./settings-sections.ts";
+import { ThisMacPage } from "./this-mac-page.tsx";
+import { VoicePage } from "./voice-page.tsx";
 
-const groups = [...new Set(settingsSections.map((entry) => entry.group))];
+/** The sections that need the Mac app itself; Voice works in a browser too. */
+const desktopOnly = new Set<SettingsSection>(["mac", "about"]);
 
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
+  const workspace = useMe().data?.workspaces[0];
+  const page = menuSection(current);
+  // The instance group is for administrators: hidden when the server refuses.
+  const isAdmin = useMachineList().data !== null;
+  // The Mac app sets the bridge; the rest of the app group shows in a browser too.
+  const inDesktop = desktopBridge() !== undefined;
+  const sections = settingsSections.filter(
+    (entry) =>
+      (entry.group !== "instance" || isAdmin) &&
+      (inDesktop || !desktopOnly.has(entry.id)),
+  );
+  const groups = [...new Set(sections.map((entry) => entry.group))];
   return (
     <nav
       aria-label={t("screen.navLabel")}
-      className="flex gap-1 overflow-x-auto border-b border-line bg-bg p-2 md:flex-col md:overflow-y-auto md:border-r md:border-b-0 md:p-4"
+      className="flex gap-1 overflow-x-auto border-b border-line bg-panel p-2 md:flex-col md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3.5 md:py-7"
     >
       {groups.map((group) => (
-        <div key={group} className="flex gap-1 md:mb-3 md:flex-col">
-          <h2 className="hidden px-2 pb-1 text-xs font-semibold uppercase text-muted md:block">
-            {t(`groups.${group}`)}
+        <div key={group} className="flex gap-0.5 md:flex-col">
+          <h2 className="eyebrow hidden items-center gap-2 px-2.5 pb-2 md:flex">
+            {group === "workspace" && workspace ? (
+              <>
+                <i
+                  aria-hidden="true"
+                  className="size-2 rounded-[3px] bg-[var(--ws)]"
+                  style={{ "--ws": workspace.color } as CSSProperties}
+                />
+                {t("groups.workspaceNamed", { name: workspace.name })}
+              </>
+            ) : (
+              t(`groups.${group}`)
+            )}
           </h2>
-          {settingsSections
+          {sections
             .filter((entry) => entry.group === group)
             .map((entry) => (
               <Link
@@ -34,12 +70,10 @@ function SettingsNav({ current }: { current: SettingsSection }) {
                 search={{ section: entry.id }}
                 // Sections do not stack in history: closing goes back out.
                 replace
-                aria-current={entry.id === current ? "page" : undefined}
+                aria-current={entry.id === page ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-sm border px-2 py-1 text-sm font-semibold",
-                  entry.id === current
-                    ? "border-accent bg-accent-soft"
-                    : "border-transparent hover:bg-sunken",
+                  "nav-item whitespace-nowrap max-md:min-h-[var(--touch)]",
+                  entry.id === page && "on",
                 )}
               >
                 {t(`sections.${entry.id}`)}
@@ -55,7 +89,6 @@ function SettingsNav({ current }: { current: SettingsSection }) {
 export function SettingsScreen() {
   const { t } = useTranslation("settings");
   const { section = "profile" } = useSearch({ from: "/app/settings" });
-  const me = useMe();
   const router = useRouter();
   // History is not trusted: a refused leave can leave it pointing here.
   const close = () => router.history.push(pageBeforeSettings());
@@ -69,45 +102,50 @@ export function SettingsScreen() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  const group = settingsSections.find((entry) => entry.id === section)?.group;
-  const workspace = me.data?.workspaces[0]?.name;
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <SettingsNav current={section} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
-        <header className="relative isolate flex min-h-[84px] flex-none items-center justify-between gap-3 overflow-hidden border-b border-line bg-accent-soft px-6 py-4 before:absolute before:inset-0 before:-z-10 before:bg-accent before:opacity-25 before:content-[''] before:[mask:var(--dither-25)_0_0/8px_8px]">
-          <div>
-            <small className="text-xs">
-              {group === "workspace"
-                ? (workspace ?? t("groups.workspace"))
-                : t("groups.account")}
-            </small>
-            <h1 className="text-2xl font-semibold">{t("screen.title")}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            {me.data ? (
-              <span className="rounded-sm border border-line bg-surface px-2 py-0.5 text-xs">
-                {me.data.user.displayName}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={close}
-              aria-label={t("screen.closeLabel")}
-              title={t("screen.closeTitle")}
-              className="grid size-[var(--touch)] place-items-center rounded-sm text-xl hover:bg-surface"
-            >
-              ×
-            </button>
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col p-6 lg:p-10">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <h1 className="sr-only">{t("screen.title")}</h1>
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t("screen.closeLabel")}
+          title={t("screen.closeTitle")}
+          className="icon-btn absolute right-6 top-5 z-10 w-auto gap-2 px-2 max-md:min-h-[var(--touch)] max-md:min-w-[var(--touch)]"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+          <span className="kbd">Esc</span>
+        </button>
+        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14">
           {section === "providers" ? (
             <ProvidersPage />
-          ) : section === "skills" ? (
-            <SkillsPage />
+          ) : section === "computers" ? (
+            <ComputersPage />
           ) : section === "mcp" ? (
             <McpPage />
+          ) : section === "sensors" ? (
+            <SensorsPage />
+          ) : section === "resources" ? (
+            <ResourcesPage />
+          ) : section === "machines" ? (
+            <MachinesPage />
+          ) : section === "mac" ? (
+            <ThisMacPage />
+          ) : section === "voice" ? (
+            <VoicePage />
+          ) : section === "about" ? (
+            <AboutPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

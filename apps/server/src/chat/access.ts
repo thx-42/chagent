@@ -1,18 +1,66 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { channel, channelMember, thread, type upload } from "../db/schema.ts";
+import {
+  channel,
+  channelMember,
+  member,
+  projectAgentRight,
+  thread,
+  type upload,
+} from "../db/schema.ts";
 
 type Channel = typeof channel.$inferSelect;
 type Thread = typeof thread.$inferSelect;
 
-/** Whether a member, human or agent, may be in this channel (D-061). */
+function isHuman(db: Database, workspaceId: string, memberId: string) {
+  const row = db
+    .select({ userId: member.userId })
+    .from(member)
+    .where(and(eq(member.id, memberId), eq(member.workspaceId, workspaceId)))
+    .get();
+  return row?.userId != null;
+}
+
+/** A private conversation of two agents: every human may read and step in (D-082). */
+export function betweenAgents(db: Database, room: Channel): boolean {
+  if (room.kind !== "dm" || !room.dmMemberId) return false;
+  const row = db
+    .select({ agentId: member.agentId })
+    .from(member)
+    .where(eq(member.id, room.dmMemberId))
+    .get();
+  return row?.agentId != null;
+}
+
+/** A project's conversation: every human, and the agents given the project (D-141). */
+function inProject(db: Database, projectId: string, memberId: string) {
+  const row = db
+    .select({ userId: member.userId, right: projectAgentRight.right })
+    .from(member)
+    .leftJoin(
+      projectAgentRight,
+      and(
+        eq(projectAgentRight.agentId, member.agentId),
+        eq(projectAgentRight.projectId, projectId),
+      ),
+    )
+    .where(eq(member.id, memberId))
+    .get();
+  return row !== undefined && (row.userId !== null || row.right !== null);
+}
+
+/** Whether a member, human or agent, may be in this channel (D-061, D-082). */
 export function inChannel(
   db: Database,
   room: Channel,
   memberId: string,
 ): boolean {
+  if (room.projectId !== null) return inProject(db, room.projectId, memberId);
   if (room.kind === "dm") {
-    return [room.dmMemberId, room.principalAgentMemberId].includes(memberId);
+    if ([room.dmMemberId, room.principalAgentMemberId].includes(memberId)) {
+      return true;
+    }
+    return betweenAgents(db, room) && isHuman(db, room.workspaceId, memberId);
   }
   if (!room.restricted) return true;
   const row = db

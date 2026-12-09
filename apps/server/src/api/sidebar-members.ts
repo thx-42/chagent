@@ -1,0 +1,101 @@
+import type { SidebarMember } from "@chagent/shared";
+import { asc, eq } from "drizzle-orm";
+import { readAgentFile } from "../agents/agent-store.ts";
+import type { Database } from "../db/database.ts";
+import { agent, member, user } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { toAppearance, toAvatarUrl } from "../profile/avatar.ts";
+
+export function sinceOf(joinedAt: Date | null) {
+  return joinedAt ? { memberSince: joinedAt.toISOString() } : {};
+}
+
+/** The members of a workspace as its sidebar shows them. */
+export async function memberRows(
+  db: Database,
+  workspaceId: string,
+  reader: string,
+): Promise<SidebarMember[]> {
+  const rows = db
+    .select({
+      id: member.id,
+      userId: member.userId,
+      agentId: member.agentId,
+      userHandle: user.handle,
+      userDisplayName: user.name,
+      userImage: user.image,
+      userBanner: user.banner,
+      userAppearance: user.appearance,
+      agentFilePath: agent.filePath,
+      agentBanner: agent.banner,
+      homeWorkspaceId: agent.workspaceId,
+      ownerUserId: agent.ownerUserId,
+      joinedAt: member.joinedAt,
+    })
+    .from(member)
+    .leftJoin(user, eq(user.id, member.userId))
+    .leftJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.workspaceId, workspaceId))
+    .orderBy(asc(member.id))
+    .all();
+  const readerUserId = rows.find((row) => row.id === reader)?.userId;
+  return Promise.all(
+    rows.map(async (row) => ({
+      ...(await toSidebarMember(row)),
+      ...(row.ownerUserId && { personal: true as const }),
+      ...(row.ownerUserId &&
+        row.homeWorkspaceId !== workspaceId && { away: true as const }),
+      ...(row.ownerUserId &&
+        row.ownerUserId !== readerUserId && { theirs: true as const }),
+    })),
+  );
+}
+
+function appearanceOf(stored: unknown) {
+  const appearance = toAppearance(stored);
+  return appearance ? { appearance } : {};
+}
+
+async function toSidebarMember(row: {
+  id: string;
+  userId: string | null;
+  agentId: string | null;
+  userHandle: string | null;
+  userDisplayName: string | null;
+  userImage: string | null;
+  userBanner: string | null;
+  userAppearance: unknown;
+  agentFilePath: string | null;
+  agentBanner: string | null;
+  joinedAt: Date | null;
+}): Promise<SidebarMember> {
+  if (row.userId && row.userHandle && row.userDisplayName) {
+    return {
+      id: row.id,
+      kind: "human",
+      handle: row.userHandle,
+      displayName: row.userDisplayName,
+      avatarUrl: toAvatarUrl(row.userImage),
+      bannerUrl: toAvatarUrl(row.userBanner),
+      ...appearanceOf(row.userAppearance),
+      ...sinceOf(row.joinedAt),
+    };
+  }
+  if (row.agentId && row.agentFilePath) {
+    const { header } = await readAgentFile(row.agentFilePath);
+    return {
+      id: row.id,
+      kind: "agent",
+      handle: header.handle,
+      displayName: header.name,
+      agentId: row.agentId,
+      appearance: header.appearance,
+      bannerUrl: toAvatarUrl(row.agentBanner),
+      ...(header.title ? { title: header.title } : {}),
+      description: header.description,
+      ...(header.nascent && { nascent: true }),
+      ...sinceOf(row.joinedAt),
+    };
+  }
+  throw new AppError("MEMBER_INVALID", "api:errors.memberWithoutIdentity");
+}

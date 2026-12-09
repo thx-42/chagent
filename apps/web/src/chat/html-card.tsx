@@ -18,9 +18,13 @@ const themeTokens = [
   "--bg",
   "--surface",
   "--sunken",
+  "--raised",
   "--ink",
+  "--ink-2",
+  "--ink-3",
   "--muted",
   "--line",
+  "--line-2",
   "--accent",
   "--accent-ink",
   "--accent-soft",
@@ -112,7 +116,7 @@ export function HtmlCardView({
   return (
     <section className="mt-1 flex flex-col gap-1">
       {card.title === undefined ? null : (
-        <p className="font-bold">{card.title}</p>
+        <p className="text-sm font-semibold">{card.title}</p>
       )}
       <iframe
         ref={frame}
@@ -121,7 +125,7 @@ export function HtmlCardView({
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
         style={{ height }}
-        className="w-full max-w-3xl rounded-sm border border-line bg-surface"
+        className="w-full max-w-3xl rounded-md border border-line bg-surface"
         onLoad={() =>
           frame.current?.contentWindow?.postMessage(
             { chagent: "theme", vars: themeVars() },
@@ -130,7 +134,7 @@ export function HtmlCardView({
         }
       />
       {status === undefined ? null : (
-        <p role="status" className="text-xs text-muted">
+        <p role="status" className="t3 text-xs">
           {status}
         </p>
       )}

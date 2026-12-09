@@ -3,12 +3,14 @@ import {
   delegateToolName,
   isMcpToolName,
 } from "@chagent/shared";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readSeatFile } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
+import { gateSecrets } from "../secrets/secret-gate.ts";
 import {
   computerToolActions,
   isComputerTool,
@@ -18,38 +20,29 @@ import {
 } from "./computer-tools.ts";
 import { runDelegation } from "./delegate/run.ts";
 import { delegateInput } from "./delegate/spec.ts";
-import {
-  agentFileOf,
-  type ExecuteDeps,
-  type Job,
-  type ToolRequest,
-} from "./execute.ts";
-import { appendEvent } from "./journal.ts";
+import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
+import { performProjectCall, planProjectCall } from "./project-actions.ts";
+import { isProjectTool } from "./project-inputs.ts";
 import {
   awaitConfirmation,
   completeCall,
   failCall,
   recordCall,
 } from "./tool-calls.ts";
+import { toolTouched } from "./touched.ts";
 
 /** Calls that act: on the agent's computer, or through an MCP server. */
 export function runsAction(name: string): boolean {
   return (
-    isComputerTool(name) || isMcpToolName(name) || name === delegateToolName
+    isComputerTool(name) ||
+    isProjectTool(name) ||
+    isMacTool(name) ||
+    isMcpToolName(name) ||
+    name === delegateToolName
   );
-}
-
-/** Tells the browsers a tool line changed. */
-export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
-  appendEvent(deps.db, job.workspaceId, "tool.updated", {
-    runId: job.runId,
-    threadId: job.threadId,
-    toolCallId,
-  });
-  deps.notify(job.workspaceId);
 }
 
 type Planned = {
@@ -93,6 +86,24 @@ function plan(
     });
     return { toolName, input, summary: summarize(toolName, input), verdict };
   }
+  if (isMacTool(toolName)) {
+    const verdict = authorize({
+      actorMemberId: job.agentMemberId,
+      targetMemberId: job.agentMemberId,
+      action: "computer.host",
+      powers: deps.mac ? header : undefined,
+      planning: isPlanning,
+    });
+    return { toolName, input, summary: toolName, verdict };
+  }
+  if (isProjectTool(toolName)) {
+    const planned = planProjectCall(deps, job, {
+      header,
+      call: { toolName, input },
+      planning: isPlanning,
+    });
+    return planned && { toolName, input, ...planned };
+  }
   const resolved = resolveMcpCall(deps.db, { ...job, header }, call);
   if (!resolved) return undefined;
   const { found, args } = resolved;
@@ -127,15 +138,18 @@ export async function actOnCall(
   if (!runsAction(call.toolName)) return undefined;
   const planned = plan(deps, job, header, call);
   if (!planned) return undefined;
+  // A call that names a login first passes the guard (D-096).
+  const guarded = await gateSecrets(deps, job, planned);
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
     callId: call.toolCallId,
     parentId: within.parentId,
     ...planned,
+    ...guarded,
   });
   toolTouched(deps, job, row.id);
-  if (planned.verdict === "allow") {
+  if (guarded.verdict === "allow") {
     const { signal } = within;
     await execute(deps, job, row.id, { ...planned, signal });
   }
@@ -155,9 +169,7 @@ async function perform(
     return runDelegation(deps, job, { id: callRowId, input, signal });
   }
   if (isMcpToolName(toolName)) {
-    const { header } = await readAgentFile(
-      agentFileOf(deps.db, job.agentMemberId),
-    );
+    const { header } = await readSeatFile(deps.db, job.agentMemberId);
     const { images, ...outcome } = await runMcpTool(deps, job, {
       header,
       call,
@@ -165,6 +177,19 @@ async function perform(
     });
     deps.mcp?.keepImages(callRowId, images);
     return outcome;
+  }
+  if (isMacTool(toolName) && deps.mac) {
+    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { images, ...outcome } = await runMacTool(
+      { db: deps.db, mac: deps.mac },
+      { ...job, toolName, input, agentName: header.name },
+      locale,
+    );
+    deps.mcp?.keepImages(callRowId, images);
+    return outcome;
+  }
+  if (isProjectTool(toolName)) {
+    return performProjectCall(deps, job, { toolName, input }, locale);
   }
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");

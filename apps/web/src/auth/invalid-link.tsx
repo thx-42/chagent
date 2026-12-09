@@ -15,10 +15,10 @@ export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
         <p>
           {isSetup ? t("invalidLink.setupText") : t("invalidLink.recoveryText")}
         </p>
-        <p className="text-muted">
+        <p className="t3">
           {isSetup ? t("invalidLink.setupHint") : t("invalidLink.recoveryHint")}
         </p>
-        <code className="overflow-x-auto rounded-sm border border-line bg-sunken p-2 font-mono text-xs">
+        <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
           {isSetup
             ? "docker compose restart chagent && docker compose logs chagent"
             : "docker compose exec chagent pnpm admin:recovery-link"}

@@ -3,6 +3,10 @@
     "sendDm": "Envoyer un message",
     "opening": "Ouverture…"
   },
+  "banner": {
+    "choose": "Changer la bannière",
+    "remove": "Retirer la bannière"
+  },
   "profile": {
     "name": "Nom",
     "title": "Titre (son rôle)",
@@ -21,9 +25,7 @@
       "medium": "Moyen",
       "high": "Élevé",
       "xhigh": "Très élevé"
-    },
-    "autoHint": "Auto : réflexion légère pour une question simple ou après une action, plus poussée pour une analyse ou une longue demande, sans dépasser le plafond.",
-    "hint": "Plus d’effort : des réponses plus réfléchies, mais plus lentes et plus chères. Certains modèles ignorent ce réglage."
+    }
   },
   "edit": {
     "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
@@ -38,7 +40,29 @@
     "dmError": "Le message privé n’a pas pu être ouvert.",
     "loadError": "La liste des agents n’a pas pu être chargée.",
     "empty": "Aucun agent pour l’instant.",
-    "noMatch": "Aucun agent ne correspond."
+    "noMatch": "Aucun agent ne correspond.",
+    "filterLabel": "Filtrer par disponibilité",
+    "filters": {
+      "all": "Tous",
+      "available": "Disponibles",
+      "busy": "Occupés"
+    },
+    "available": "Disponible",
+    "busy": "Occupé",
+    "personal": "Personnel · tous tes workspaces",
+    "count_one": "{{count}} agent",
+    "count_other": "{{count}} agents",
+    "online_one": "{{count}} agent en ligne",
+    "online_other": "{{count}} agents en ligne"
+  },
+  "profilePanel": {
+    "label": "Profil de l’agent",
+    "noDescription": "Aucune description pour l’instant.",
+    "model": "Modèle",
+    "workspace": "Workspace",
+    "memberSince": "Membre depuis",
+    "open": "Voir la fiche",
+    "close": "Fermer le profil"
   },
   "tabs": {
     "label": "Onglets",
@@ -46,28 +70,22 @@
     "settings": "Paramètres",
     "agentFallback": "Agent",
     "profile": {
-      "label": "Profil",
-      "hint": "Nom, rôle, description"
+      "label": "Profil"
     },
     "model": {
-      "label": "Modèle",
-      "hint": "Fournisseur, modèle, effort"
+      "label": "Modèle"
     },
     "instructions": {
-      "label": "Instructions",
-      "hint": "Son fichier .md"
+      "label": "Instructions"
     },
     "appearance": {
-      "label": "Apparence",
-      "hint": "Son chat, en grand"
+      "label": "Apparence"
     },
     "computer": {
-      "label": "Ordinateur",
-      "hint": "Écran et permissions"
+      "label": "Ordinateur"
     },
     "tools": {
-      "label": "Outils",
-      "hint": "Serveurs MCP et permissions"
+      "label": "Outils"
     }
   },
   "model": {
@@ -87,5 +105,9 @@
     "needsComputer": "Donne d’abord un ordinateur à cet agent.",
     "model": "Modèle pour {{provider}}",
     "none": "Aucun fournisseur connecté."
+  },
+  "activity": {
+    "title": "En ce moment",
+    "quiet": "Tout est calme"
   }
 }

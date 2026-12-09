@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import {
-  blob,
   check,
   index,
   integer,
@@ -14,6 +13,7 @@ import { channel } from "./room-schema.ts";
 
 export {
   account,
+  deviceCode,
   passkey,
   session,
   setupToken,
@@ -22,6 +22,7 @@ export {
   verification,
 } from "./auth-schema.ts";
 export { cliSession } from "./cli-schema.ts";
+export { presenceChoice } from "./presence-schema.ts";
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();
@@ -45,8 +46,13 @@ export const workspace = sqliteTable("workspace", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   icon: text("icon").notNull(),
+  color: text("color").notNull().default("#7b93ff"),
   locale: text("locale").notNull(),
   timezone: text("timezone").notNull(),
+  /** Set on a human's own space: theirs alone, listed with no workspace (D-118). */
+  ownerUserId: text("owner_user_id")
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
 
@@ -61,6 +67,17 @@ export const agent = sqliteTable(
       .notNull()
       .references(() => handle.handle),
     filePath: text("file_path").notNull(),
+    /**
+     * Set for a personal agent: its human's, in each of their workspaces.
+     * `workspaceId` is then its home, where its file and powers are (D-112).
+     */
+    ownerUserId: text("owner_user_id").references(() => user.id, {
+      onDelete: "cascade",
+    }),
+    /** Set while the agent is retired: it keeps its messages, nothing else (D-085). */
+    retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
+    /** Wide image above the profile card, as on Discord. */
+    banner: text("banner_path"),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -75,6 +92,8 @@ export const member = sqliteTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     agentId: text("agent_id"),
     role: text("role").notNull(),
+    /** Shown as « member since » on profile cards. */
+    joinedAt: integer("joined_at", { mode: "timestamp_ms" }),
   },
   (t) => [
     check(
@@ -104,6 +123,12 @@ export const thread = sqliteTable("thread", {
   temporary: integer("temporary", { mode: "boolean" }).notNull().default(false),
   /** When the reader of a temporary thread last said they were there. */
   seenAt: integer("seen_at", { mode: "timestamp_ms" }),
+  /** Set on the hidden thread where an agent node of a workflow works. */
+  workflowRunId: text("workflow_run_id"),
+  /** An agent's own hidden thread, where its heartbeat runs (D-087). */
+  hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+  /** A workflow's agent node unticked « with its tools »: it only answers. */
+  toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -142,14 +167,17 @@ export const run = sqliteTable(
   ],
 );
 
-/** An agent's computer; its state lives in Docker, seen through the spawner. */
+/**
+ * A computer of the workspace; its state lives in Docker, seen through the
+ * spawner. Agents take turns on it (tranche 8).
+ */
 export const computer = sqliteTable("computer", {
   id: text("id").primaryKey(),
-  agentMemberId: text("agent_member_id")
+  workspaceId: text("workspace_id")
     .notNull()
-    .unique()
-    .references(() => member.id, { onDelete: "cascade" }),
-  workspaceId: text("workspace_id").notNull(),
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  /** Given by a human; null shows « Computer <n> ». */
+  name: text("name"),
   lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
   createdAt: createdAt(),
 });
@@ -180,6 +208,7 @@ export const toolCall = sqliteTable(
     displayText: text("display_text"),
     /** An MCP server's own confirmation, while a human has to answer it. */
     confirmation: text("confirmation_json", { mode: "json" }).$type<unknown>(),
+    guardReason: text("guard_reason"), // Why the guard doubted it (D-094).
     exitCode: integer("exit_code"),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),
@@ -188,26 +217,6 @@ export const toolCall = sqliteTable(
     index("tool_call_thread_index").on(t.threadId, t.id),
     index("tool_call_run_index").on(t.runId),
   ],
-);
-
-export const message = sqliteTable(
-  "message",
-  {
-    id: text("id").primaryKey(),
-    threadId: text("thread_id")
-      .notNull()
-      .references(() => thread.id, { onDelete: "cascade" }),
-    authorMemberId: text("author_member_id").notNull(),
-    bodyMd: text("body_md").notNull(),
-    runId: text("run_id"),
-    /** Read by the agent, not shown: what an interface sent (D-060). */
-    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
-    card: text("card_json", { mode: "json" }).$type<unknown>(),
-    /** Members, files and skills the message names (D-048). */
-    mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
-    createdAt: createdAt(),
-  },
-  (t) => [index("message_thread_id_index").on(t.threadId, t.id)],
 );
 
 export const readMarker = sqliteTable(
@@ -261,40 +270,23 @@ export const event = sqliteTable(
   ],
 );
 
-export const vaultSecret = sqliteTable(
-  "vault_secret",
-  {
-    id: text("id").primaryKey(),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
-    name: text("name").notNull(),
-    ciphertext: blob("ciphertext", { mode: "buffer" }).notNull(),
-    iv: blob("iv", { mode: "buffer" }).notNull(),
-    tag: blob("tag", { mode: "buffer" }).notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    uniqueIndex("vault_secret_workspace_name_unique").on(t.workspaceId, t.name),
-  ],
-);
-
-export const provider = sqliteTable("provider", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspace.id, { onDelete: "cascade" }),
-  preset: text("preset").notNull(),
-  name: text("name").notNull(),
-  baseUrl: text("base_url").notNull(),
-  // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
-  apiKeyRef: text("api_key_ref"),
-});
-
+export * from "./agent-change-schema.ts";
+export * from "./artifact-schema.ts";
+export * from "./board-schema.ts";
+export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./limit-schema.ts";
+export * from "./machine-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
-export {
-  channel,
-  channelMember,
-  roomCategory,
-} from "./room-schema.ts";
+export * from "./memory-schema.ts";
+export { message } from "./message-schema.ts";
+export * from "./org-schema.ts";
+export * from "./proactive-schema.ts";
+export * from "./project-schema.ts";
+export { provider, providerSideUsage } from "./provider-schema.ts";
+export * from "./push-schema.ts";
+export * from "./room-schema.ts";
+export * from "./safe-schema.ts";
+export * from "./skill-schema.ts";
 export { upload } from "./upload-schema.ts";
+export * from "./vault-schema.ts";
+export * from "./workflow-schema.ts";

@@ -1,0 +1,1 @@
+ALTER TABLE `project` ADD `last_active_at` integer;

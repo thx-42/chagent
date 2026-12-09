@@ -66,6 +66,10 @@ async function birth() {
   return born;
 }
 
+function discard(path: string) {
+  return server.browser.get(path, { method: "DELETE" });
+}
+
 async function messages(threadId: string) {
   const response = await server.browser.get(
     `/api/threads/${threadId}/messages`,
@@ -111,6 +115,24 @@ test("shows the choices a newborn agent offers", async () => {
   });
   const agent = (await members()).members.find((m) => m.kind === "agent");
   expect(agent).toMatchObject({ nascent: true, displayName: "Nouvel agent" });
+});
+
+test("wears at once the look a newborn asks about", async () => {
+  next = () =>
+    toolModel(
+      "ask_choices",
+      {
+        question: "Ce style ?",
+        options: ["Oui", "Non"],
+        multiple: false,
+        appearance: { head: "crown" },
+      },
+      "Regarde.",
+    );
+  await birth();
+  const { header } = await fileOf("nouveau1");
+  expect(header).toMatchObject({ nascent: true, name: "Nouvel agent" });
+  expect(header.appearance.head).toBe("crown");
 });
 
 test("changes nothing until the human applies the proposal", async () => {
@@ -180,4 +202,35 @@ test("fails the run when the proposal is malformed and says nothing", async () =
   expect(state.messages).toEqual([]);
   expect(state.runs[0]).toMatchObject({ status: "error" });
   expect(state.runs[0]?.error).toContain("mal formé");
+});
+
+test("leaves no trace of a birth that is given up", async () => {
+  next = () => scriptedModel(["Salut !"]);
+  const before = await members();
+  const born = await birth();
+  const gone = await discard(`/api/agents/${born.agentId}/birth`);
+  expect(gone.status).toBe(204);
+  expect((await members()).members).toEqual(before.members);
+  const thread = await server.browser.get(
+    `/api/threads/${born.threadId}/messages`,
+  );
+  expect(thread.status).toBe(404);
+  // Its placeholder handle is free again for the next one.
+  const again = await birth();
+  expect((await members()).members.map((m) => m.handle)).toContain("nouveau1");
+  expect(again.agentId).not.toBe(born.agentId);
+});
+
+test("refuses to erase an agent that has its identity", async () => {
+  const born = await proposed();
+  await apply(born.agentId, {
+    name: "Moka",
+    handle: "moka",
+    appearance: born.card.appearance,
+    messageId: born.messageId,
+  });
+  await server.runs.idle();
+  const kept = await discard(`/api/agents/${born.agentId}/birth`);
+  expect(kept.status).toBe(409);
+  expect((await members()).members.map((m) => m.handle)).toContain("moka");
 });

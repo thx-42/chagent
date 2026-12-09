@@ -4,7 +4,7 @@ import { button, gone, shot } from "./actions.ts";
 import type { World } from "./world.ts";
 
 const link = (page: Page, name: string) =>
-  page.getByRole("link", { name: `# ${name}`, exact: true });
+  page.getByRole("link", { name, exact: true });
 
 async function choose(page: Page, menu: string, item: string): Promise<void> {
   await button(page, menu).click();
@@ -27,11 +27,13 @@ async function opensRightClickMenus(page: Page): Promise<void> {
   await page.getByRole("menuitem", { name: "Nouveau salon" }).waitFor();
   await shot(page, "20-bis-empty-menu");
   await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Membres", exact: true }).click();
   await page
     .getByRole("button", { name: /Minou.*AGENT/ })
     .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
   await shot(page, "20-ter-agent-menu");
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 }
 
@@ -42,7 +44,7 @@ export async function managesRooms(world: World): Promise<void> {
   await link(page, "général").waitFor();
   const voyages = page.getByRole("region", { name: "Voyages", exact: true });
   const inside = (room: string) =>
-    voyages.getByRole("link", { name: `# ${room}`, exact: true });
+    voyages.getByRole("link", { name: room, exact: true });
 
   await choose(page, "Créer", "Nouvelle catégorie de salon");
   await name(page, "Nom de la catégorie", "Voyages", "Créer la catégorie");

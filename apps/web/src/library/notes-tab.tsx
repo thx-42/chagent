@@ -1,0 +1,282 @@
+import type { Note } from "@chagent/shared";
+import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { errorText } from "../settings/errors.ts";
+import { NoteAside } from "./note-aside.tsx";
+import { MissingNotePrompt } from "./note-create.tsx";
+import { NoteShelf } from "./note-shelf.tsx";
+import { NoteView } from "./note-view.tsx";
+import { useNote, useNoteSearch, useNotes, useSaveNote } from "./queries.ts";
+
+type Detail = ReturnType<typeof useNote>;
+
+function Centered({
+  children,
+  danger = false,
+}: {
+  children: string;
+  danger?: boolean;
+}) {
+  return (
+    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
+      <p
+        role={danger ? "alert" : undefined}
+        className={danger ? "text-danger" : "t2"}
+      >
+        {children}
+      </p>
+    </div>
+  );
+}
+
+function EmptyState({ count }: { count: number | undefined }) {
+  const { t } = useTranslation(["rooms", "common"]);
+  if (count === undefined) {
+    return <Centered>{t("common:loading")}</Centered>;
+  }
+  if (count > 0) {
+    return <Centered>{t("notes.pick")}</Centered>;
+  }
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+      <h2 className="text-lg font-semibold">{t("notes.emptyTitle")}</h2>
+      <p className="t2 max-w-md text-sm">{t("notes.emptyBody")}</p>
+    </div>
+  );
+}
+
+function Centre({
+  workspaceId,
+  path,
+  count,
+  notesError,
+  detail,
+  onOpen,
+  onCreate,
+  onRemoved,
+}: {
+  workspaceId: string;
+  path: string | undefined;
+  count: number | undefined;
+  notesError: unknown;
+  detail: Detail;
+  onOpen: (path: string) => void;
+  onCreate: (target: string) => void;
+  onRemoved: () => void;
+}) {
+  const { t } = useTranslation(["rooms", "common"]);
+  if (path === undefined) {
+    return notesError ? (
+      <Centered danger>{errorText(notesError)}</Centered>
+    ) : (
+      <EmptyState count={count} />
+    );
+  }
+  if (detail.isError) {
+    return <Centered danger>{errorText(detail.error)}</Centered>;
+  }
+  if (detail.data === undefined) {
+    return <Centered>{t("common:loading")}</Centered>;
+  }
+  return (
+    <NoteView
+      key={detail.data.path}
+      workspaceId={workspaceId}
+      note={detail.data}
+      onOpen={onOpen}
+      onCreate={onCreate}
+      onRemoved={onRemoved}
+    />
+  );
+}
+
+function SearchField({
+  query,
+  error,
+  onChange,
+}: {
+  query: string;
+  error: unknown;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div className="relative min-w-0 flex-1">
+      <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
+        </svg>
+      </span>
+      <input
+        type="search"
+        className="input h-9 pl-[34px]"
+        aria-label={t("notes.searchLabel")}
+        placeholder={t("notes.searchPlaceholder")}
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {error ? (
+        <p role="alert" className="absolute top-10 text-xs text-danger">
+          {errorText(error)}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function AsideSlot({
+  workspaceId,
+  note,
+  onOpen,
+  onCreate,
+}: {
+  workspaceId: string;
+  note: Note | undefined;
+  onOpen: (path: string) => void;
+  onCreate: (target: string) => void;
+}) {
+  if (note === undefined) return null;
+  return (
+    <NoteAside
+      workspaceId={workspaceId}
+      note={note}
+      onOpen={onOpen}
+      onCreate={onCreate}
+    />
+  );
+}
+
+function CreateBanner({
+  target,
+  busy,
+  error,
+  onCreate,
+  onCancel,
+}: {
+  target: string | null;
+  busy: boolean;
+  error: unknown;
+  onCreate: (target: string) => void;
+  onCancel: () => void;
+}) {
+  if (target === null) return null;
+  return (
+    <MissingNotePrompt
+      target={target}
+      busy={busy}
+      error={error}
+      onConfirm={() => onCreate(target)}
+      onCancel={onCancel}
+    />
+  );
+}
+
+function useNoteActions(workspaceId: string) {
+  const navigate = useNavigate();
+  const save = useSaveNote(workspaceId);
+  const [query, setQuery] = useState("");
+  const [pendingCreate, setPendingCreate] = useState<string | null>(null);
+  const go = (target: string | undefined) => {
+    setQuery("");
+    setPendingCreate(null);
+    save.reset();
+    void navigate({
+      to: "/w/$workspaceId/library",
+      params: { workspaceId },
+      search:
+        target === undefined
+          ? { tab: "notes" }
+          : { tab: "notes", note: target },
+    });
+  };
+  const create = async (path: string): Promise<boolean> => {
+    save.reset();
+    try {
+      await save.mutateAsync({ path, body: "" });
+      go(path);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  return { save, query, setQuery, pendingCreate, setPendingCreate, go, create };
+}
+
+/** The Notes tab: search, tree, rendered note, backlinks and link graph. */
+export function NotesTab({
+  workspaceId,
+  note,
+}: {
+  workspaceId: string;
+  note: string | undefined;
+}) {
+  const notes = useNotes(workspaceId);
+  const detail = useNote(workspaceId, note);
+  const { save, query, setQuery, pendingCreate, setPendingCreate, go, create } =
+    useNoteActions(workspaceId);
+  const search = useNoteSearch(workspaceId, query);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1">
+        <NoteShelf
+          notes={notes.data?.notes}
+          hits={search.data?.hits}
+          searching={query.trim() !== ""}
+          currentPath={note}
+          createBusy={save.isPending}
+          createError={save.error}
+          search={
+            <SearchField
+              query={query}
+              error={search.error}
+              onChange={setQuery}
+            />
+          }
+          onOpen={go}
+          onCreate={create}
+        />
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <CreateBanner
+            target={pendingCreate}
+            busy={save.isPending}
+            error={save.error}
+            onCreate={(target) => {
+              void create(target);
+            }}
+            onCancel={() => {
+              save.reset();
+              setPendingCreate(null);
+            }}
+          />
+          <Centre
+            workspaceId={workspaceId}
+            path={note}
+            count={notes.data?.notes.length}
+            notesError={notes.error}
+            detail={detail}
+            onOpen={go}
+            onCreate={setPendingCreate}
+            onRemoved={() => go(undefined)}
+          />
+        </div>
+        <AsideSlot
+          workspaceId={workspaceId}
+          note={detail.data}
+          onOpen={go}
+          onCreate={setPendingCreate}
+        />
+      </div>
+    </div>
+  );
+}

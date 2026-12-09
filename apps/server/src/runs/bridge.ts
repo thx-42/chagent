@@ -2,8 +2,11 @@ import type { AgentHeader, Card } from "@chagent/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
+import { projectProposalRefusal } from "../projects/project-proposal.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { handoverAsk, handoverToolName } from "./handover.ts";
+import { takeSteers } from "./held.ts";
 import { reportActivity } from "./journal.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -57,6 +60,16 @@ async function askUser(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
   return answer ?? translate(locale, "runs:model.noAnswer");
 }
 
+/** The agent waits, its turn open, while the human uses its computer. */
+async function handOver(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
+  const locale = workspaceLocale(deps.db, turn.job.workspaceId);
+  const handed = handoverAsk(turn.job.agentMemberId, input);
+  if (!handed) return translate(locale, "runs:model.handoverMalformed");
+  pauseRun(deps.db, turn.job, handed);
+  const answer = await waitForHuman(deps, turn);
+  return answer ?? translate(locale, "runs:model.noAnswer");
+}
+
 async function act(deps: ExecuteDeps, turn: CliTurn, call: CliToolCall) {
   const locale = workspaceLocale(deps.db, turn.job.workspaceId);
   const unknown = translate(locale, "runs:model.unknownTool", {
@@ -103,11 +116,20 @@ export async function runCliTool(
   turn.signal.throwIfAborted();
   reportActivity(deps, turn.job, call.toolName);
   try {
-    if (runsAction(call.toolName)) return await act(deps, turn, call);
-    return { text: await dispatch(deps, turn, call) };
+    const result = runsAction(call.toolName)
+      ? await act(deps, turn, call)
+      : { text: await dispatch(deps, turn, call) };
+    return withSteers(deps, turn.job, result);
   } finally {
     reportActivity(deps, turn.job, null);
   }
+}
+
+/** A CLI reads what a human sent meanwhile with the result of its call. */
+function withSteers(deps: ExecuteDeps, job: Job, result: CliResult): CliResult {
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const steer = takeSteers(deps.db, { ...job, locale });
+  return steer ? { ...result, text: `${result.text}\n\n${steer}` } : result;
 }
 
 async function dispatch(
@@ -116,6 +138,9 @@ async function dispatch(
   call: CliToolCall,
 ): Promise<string> {
   if (call.toolName === "ask_user") return askUser(deps, turn, call.input);
+  if (call.toolName === handoverToolName) {
+    return handOver(deps, turn, call.input);
+  }
   if (isLookup(call.toolName)) {
     const where = { deps, job: turn.job, offered: turn.mcp ?? [] };
     return runLookup(where, {
@@ -137,6 +162,10 @@ async function dispatch(
     }
     if (!card && call.toolName === "propose_mcp_server") {
       const refusal = proposalRefusal(call.input, locale);
+      if (refusal) return refusal;
+    }
+    if (!card && call.toolName === "propose_project") {
+      const refusal = projectProposalRefusal(call.input, locale);
       if (refusal) return refusal;
     }
     if (!card) return translate(locale, "runs:model.cardRefusedBridge");

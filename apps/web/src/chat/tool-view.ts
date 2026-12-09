@@ -12,6 +12,8 @@ export type ToolView = {
   name: string;
   /** The name is the whole sentence: no "using" before it. */
   sentence?: true;
+  /** The agent this call talks with: shown as a mention. */
+  talksWith?: string;
   /** Only for the tool of an MCP server. */
   provider?: { server: string; title: string };
 };
@@ -57,6 +59,8 @@ function ownName(call: Call): string {
       return i18n.t("chat:tool.listSkills");
     case "find_tools":
       return i18n.t("chat:tool.findTools");
+    case "list_secrets":
+      return i18n.t("chat:tool.listSecrets");
     default:
       return humanize(call.toolName);
   }
@@ -72,7 +76,36 @@ function target(call: Call): string {
   return subscription ? label : title;
 }
 
+/** What the agent did to its memory, said in one line (D-092). */
+const memoryLines = {
+  remember: "chat:tool.memory.added",
+  update_memory: "chat:tool.memory.updated",
+  forget_memory: "chat:tool.memory.forgotten",
+  search_memory: "chat:tool.memory.searched",
+  search_library: "chat:tool.library.searched",
+  read_note: "chat:tool.library.read",
+  write_note: "chat:tool.library.written",
+  delete_note: "chat:tool.library.deleted",
+  write_skill: "chat:tool.skillWritten",
+  edit_self: "chat:tool.selfEdited",
+} as const;
+
+const isMemory = (name: string): name is keyof typeof memoryLines =>
+  Object.hasOwn(memoryLines, name);
+
 export function toolView(call: Call): ToolView {
+  if (isMemory(call.toolName)) {
+    const name = i18n.t(memoryLines[call.toolName], { text: call.summary });
+    return { name, sentence: true };
+  }
+  if (call.toolName === "message_agent") {
+    const to = call.input?.to;
+    return {
+      name: i18n.t("chat:tool.talkingWith"),
+      sentence: true,
+      ...(typeof to === "string" && { talksWith: to }),
+    };
+  }
   if (call.toolName === delegateToolName) {
     const name = i18n.t("chat:tool.delegate", { target: target(call) });
     return { name, sentence: true };

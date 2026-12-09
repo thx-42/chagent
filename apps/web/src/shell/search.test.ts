@@ -1,6 +1,7 @@
 import type { AgentSummary, Dm, Sidebar } from "@chagent/shared";
 import { agentAppearanceSchema } from "@chagent/shared";
 import { describe, expect, it } from "vitest";
+import { settingsSections } from "../settings/settings-sections.ts";
 import {
   type SearchEntry,
   type SearchLabels,
@@ -8,6 +9,7 @@ import {
 } from "./search-entries.ts";
 import { fold, highlightRanges, matchScore } from "./search-match.ts";
 
+const quiet = { muted: false, unread: 0, working: [] as string[] };
 const appearance = agentAppearanceSchema.parse({ hue: 40, pattern: "solid" });
 
 const agents: AgentSummary[] = [
@@ -21,6 +23,7 @@ const agents: AgentSummary[] = [
     appearance,
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
   {
     id: "a2",
@@ -32,6 +35,7 @@ const agents: AgentSummary[] = [
     appearance,
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
 ];
 
@@ -46,6 +50,7 @@ const sidebar: Sidebar = {
       mainThreadId: "main-voyages",
       principalAgentMemberId: "m1",
       categoryId: null,
+      ...quiet,
       threads: [],
     },
     {
@@ -56,6 +61,7 @@ const sidebar: Sidebar = {
       mainThreadId: "main-salon-2",
       principalAgentMemberId: null,
       categoryId: null,
+      ...quiet,
       threads: [],
     },
     {
@@ -66,6 +72,7 @@ const sidebar: Sidebar = {
       mainThreadId: "main-secret",
       principalAgentMemberId: "m1",
       categoryId: null,
+      ...quiet,
       threads: [],
     },
   ],
@@ -94,6 +101,7 @@ const dms: Dm[] = [
     workspaceId: "maison",
     agentId: "a1",
     unread: 0,
+    muted: false,
     threads: [
       { id: "dm-archiviste", title: "Conversation", main: true, unread: 0 },
     ],
@@ -106,15 +114,29 @@ const labels: SearchLabels = {
   agents: "Agents",
   messages: "Messages",
   settings: "Paramètres",
+  spaces: {
+    projects: { name: "Projets", keywords: "" },
+    tasks: { name: "Tâches", keywords: "tableau" },
+    agenda: { name: "Agenda", keywords: "calendrier" },
+    library: { name: "Bibliothèque", keywords: "notes" },
+    safe: { name: "Coffre-fort", keywords: "secrets" },
+    workflows: { name: "Workflows", keywords: "automatisations" },
+    agentTalks: { name: "Entre agents", keywords: "" },
+    org: { name: "Organigramme", keywords: "hiérarchie" },
+  },
+  memory: "Mémoire",
+  skills: "Skills",
   settingsSections: {
+    ...Object.fromEntries(settingsSections.map(({ id }) => [id, id])),
     profile: "Profil",
     security: "Sécurité",
     appearance: "Apparence",
+    notifications: "Notifications",
+    messages: "Messages",
     chat: "Discussion",
-    providers: "Fournisseurs",
-    skills: "Compétences",
+    preferences: "Préférences",
     mcp: "MCP",
-  },
+  } as SearchLabels["settingsSections"],
   agentTabs: {
     profile: "Profil",
     model: "Modèle",
@@ -207,6 +229,12 @@ describe("searchEntries features", () => {
       href: "/settings?section=mcp",
       icon: "settings",
     });
+    expect(entry("skills:maison")).toMatchObject({
+      crumbs: ["Maison", "Bibliothèque", "Skills"],
+      href: "/w/maison/library?tab=skills",
+      icon: "library",
+    });
+    expect(entries.some((item) => item.id === "settings:skills")).toBe(false);
   });
 
   it("keeps workspaces, rooms, room agents, DMs, agents then features", () => {

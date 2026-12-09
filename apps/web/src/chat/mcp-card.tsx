@@ -52,7 +52,7 @@ function Destination({ card }: { card: McpCard }) {
             command: [config.command, ...config.args].join(" "),
           })
         : t("card.official");
-  return <p className="text-sm break-all text-muted">{text}</p>;
+  return <p className="t3 text-sm break-all">{text}</p>;
 }
 
 function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
@@ -78,7 +78,7 @@ function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
       {fields.some((field) => field.key === "clientId") ? (
         <CallbackUrl />
       ) : null}
-      <p className="text-sm font-semibold">{t("card.agents")}</p>
+      <p className="label">{t("card.agents")}</p>
       <AgentChips
         server={card.title}
         agents={agents.data ?? []}
@@ -97,7 +97,12 @@ function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
           {errorText(accept.error)}
         </p>
       ) : null}
-      <Button type="submit" disabled={accept.isPending || missing}>
+      <Button
+        type="submit"
+        variant="accent"
+        className="self-start"
+        disabled={accept.isPending || missing}
+      >
         {accept.isPending ? t("card.adding") : t("card.accept")}
       </Button>
     </form>
@@ -109,13 +114,15 @@ export function McpCardView(props: Props) {
   const { t } = useTranslation("mcp");
   const { card } = props;
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-3">
+    <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
       <div className="flex items-center gap-3">
         <ServiceLogo
           name={card.official ?? card.server?.name ?? ""}
           title={card.title}
         />
-        <CardTitle>{t("card.title", { title: card.title })}</CardTitle>
+        <CardTitle className="text-sm font-semibold">
+          {t("card.title", { title: card.title })}
+        </CardTitle>
       </div>
       {card.reason ? <p className="text-sm">{card.reason}</p> : null}
       <Destination card={card} />

@@ -104,7 +104,9 @@ test("a thread opened under a message follows it and is not the room", async () 
   expect(response.status).toBe(201);
   const opened = threadSchema.parse(await response.json());
 
-  expect((await room()).threads).toEqual([{ id: opened.id, title: "Deux" }]);
+  expect((await room()).threads).toEqual([
+    { id: opened.id, title: "Deux", unread: 0, working: [] },
+  ]);
   const read = await state(opened.id);
   expect(read.messages).toEqual([]);
   expect(read.origin?.id).toBe(second.id);

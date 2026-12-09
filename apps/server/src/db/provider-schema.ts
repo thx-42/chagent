@@ -1,0 +1,34 @@
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+// Only read inside references(): the cycle with schema.ts is harmless.
+import { workspace } from "./schema.ts";
+
+export const provider = sqliteTable("provider", {
+  id: text("id").primaryKey(),
+  workspaceId: text("workspace_id")
+    .notNull()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  preset: text("preset").notNull(),
+  name: text("name").notNull(),
+  baseUrl: text("base_url").notNull(),
+  // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
+  apiKeyRef: text("api_key_ref"),
+  /** Tokens a calendar month may use; null means no cap (D-138). */
+  monthlyTokenCap: integer("monthly_token_cap"),
+  /** Dollars per million tokens, for an estimate only; null when unknown. */
+  inputPricePerMillion: real("input_price_per_million"),
+  outputPricePerMillion: real("output_price_per_million"),
+});
+
+/**
+ * Tokens a provider used outside a run of its own: delegations to a
+ * sub-agent and calls without tools. They count in the monthly cap (D-159).
+ */
+export const providerSideUsage = sqliteTable("provider_usage", {
+  id: text("id").primaryKey(),
+  providerId: text("provider_id")
+    .notNull()
+    .references(() => provider.id, { onDelete: "cascade" }),
+  inputTokens: integer("input_tokens").notNull(),
+  outputTokens: integer("output_tokens").notNull(),
+  at: integer("at", { mode: "timestamp_ms" }).notNull(),
+});

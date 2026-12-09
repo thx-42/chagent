@@ -1,69 +1,27 @@
 import type { AgentSummary } from "@chagent/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
-import { useOpenDm } from "../dms/queries.ts";
+import { useNewAgent } from "../birth/new-agent.tsx";
+import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
-import { ModelLabel } from "../models/model-label.tsx";
 import { useMe } from "../onboarding/queries.ts";
+import { useAgentStatuses } from "../presence/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { filterAgents } from "./filter.ts";
+import { sideHeadingClass } from "../ui/woven.ts";
+import { ActivityPanel } from "./activity-panel.tsx";
+import { AgentCard, type CardProps } from "./agent-card.tsx";
+import { AgentProfilePanel } from "./agent-profile-panel.tsx";
+import { type Availability, filterAgents } from "./filter.ts";
 import { useAgents } from "./queries.ts";
 
-function AgentCard({
-  agent,
-  workspaceName,
-  onSendDm,
-  pending,
-}: {
-  agent: AgentSummary;
-  workspaceName: string;
-  onSendDm: (agent: AgentSummary) => void;
-  pending: boolean;
-}) {
-  const { t } = useTranslation("agents");
-  return (
-    <li>
-      <div className="flex h-full items-center gap-3 rounded-md border border-line bg-surface p-4">
-        <Link
-          to="/agents/$agentId"
-          params={{ agentId: agent.id }}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-sm hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          <CatAvatar
-            seed={agent.handle}
-            kind="agent"
-            appearance={agent.appearance}
-            size={48}
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">{agent.name}</span>
-            <span className="block truncate font-mono text-xs text-muted">
-              @{agent.handle}
-            </span>
-            <span className="mt-1 block truncate text-xs text-muted">
-              {workspaceName}
-            </span>
-          </span>
-          <ModelLabel
-            model={agent.model}
-            className="flex-none text-xs text-muted"
-          />
-        </Link>
-        <Button
-          variant="secondary"
-          disabled={pending}
-          onClick={() => onSendDm(agent)}
-        >
-          {t("list.dm")}
-        </Button>
-      </div>
-    </li>
-  );
-}
+const availabilityOptions = [
+  { value: "all", label: "list.filters.all" },
+  { value: "available", label: "list.filters.available" },
+  { value: "busy", label: "list.filters.busy" },
+] as const;
 
 function NewAgentLinks({
   workspaces,
@@ -71,35 +29,48 @@ function NewAgentLinks({
   workspaces: { id: string; name: string }[];
 }) {
   const { t } = useTranslation("agents");
+  const newAgent = useNewAgent();
   return workspaces.map((workspace) => (
-    <Link
-      key={workspace.id}
-      to="/welcome/$workspaceId/agent"
-      params={{ workspaceId: workspace.id }}
-      className="inline-flex min-h-[var(--touch)] items-center rounded-md border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken"
-    >
+    <Button key={workspace.id} onClick={() => newAgent(workspace.id)}>
       {workspaces.length > 1
         ? t("list.newIn", { workspace: workspace.name })
         : t("list.new")}
-    </Link>
+    </Button>
   ));
 }
 
-export function AgentsPage() {
-  const { t } = useTranslation(["agents", "common"]);
-  const agents = useAgents();
-  const me = useMe();
-  const [query, setQuery] = useState("");
+function AvailabilityFilters({
+  value,
+  onChange,
+}: {
+  value: Availability;
+  onChange: (value: Availability) => void;
+}) {
+  const { t } = useTranslation("agents");
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: these filter buttons are not a form fieldset.
+    <div role="group" aria-label={t("list.filterLabel")} className="seg">
+      {availabilityOptions.map((option) => (
+        <button
+          type="button"
+          key={option.value}
+          aria-pressed={value === option.value}
+          className={value === option.value ? "on" : undefined}
+          onClick={() => onChange(option.value)}
+        >
+          {t(option.label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function useSendAgentDm() {
+  const { t } = useTranslation("agents");
   const [error, setError] = useState<string>();
   const openDm = useOpenDm();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const workspaceName = new Map(
-    (me.data?.workspaces ?? []).map((workspace) => [
-      workspace.id,
-      workspace.name,
-    ]),
-  );
 
   async function sendDm(agent: AgentSummary) {
     setError(undefined);
@@ -117,51 +88,142 @@ export function AgentsPage() {
     }
   }
 
-  const visible = filterAgents(agents.data?.agents ?? [], query);
+  return { error, pending: openDm.isPending, sendDm };
+}
 
+type Results = {
+  pending: boolean;
+  failed: boolean;
+  total: number;
+  visible: AgentSummary[];
+  card: (agent: AgentSummary) => Omit<CardProps, "agent">;
+};
+
+function AgentResults({ pending, failed, total, visible, card }: Results) {
+  const { t } = useTranslation(["agents", "common"]);
+  if (pending) {
+    return <p className="t3 text-sm">{t("common:loading")}</p>;
+  }
+  if (failed) {
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {t("list.loadError")}
+      </p>
+    );
+  }
+  if (total === 0) {
+    return <p className="t3 text-sm">{t("list.empty")}</p>;
+  }
+  if (visible.length === 0) {
+    return <p className="t3 text-sm">{t("list.noMatch")}</p>;
+  }
   return (
-    <section className="flex flex-1 flex-col gap-4 p-4">
-      <header className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-xl font-bold">{t("list.title")}</h1>
-        <NewAgentLinks workspaces={me.data?.workspaces ?? []} />
-      </header>
-      <Input
-        type="search"
-        value={query}
-        placeholder={t("list.search")}
-        aria-label={t("list.search")}
-        onChange={(event) => setQuery(event.target.value)}
+    <section className="flex flex-col gap-3">
+      <h2 className={sideHeadingClass}>
+        {t("list.count", { count: visible.length })}
+      </h2>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-5">
+        {visible.map((agent) => (
+          <AgentCard key={agent.id} agent={agent} {...card(agent)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The top of the home: how many are here, and how to add one. */
+function Banner({ online }: { online: number }) {
+  const { t } = useTranslation("agents");
+  const workspaces = useMe().data?.workspaces ?? [];
+  return (
+    <header className="flex flex-none flex-wrap items-center gap-3 px-6 pt-7">
+      <h1 className="h1">{t("list.title")}</h1>
+      <p className="t3 mr-auto text-[13px]">
+        {t("list.online", { count: online })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <NewAgentLinks workspaces={workspaces} />
+      </div>
+    </header>
+  );
+}
+
+/** The home behind the logo: every agent, and what is going on among them. */
+export function AgentsPage() {
+  const { t } = useTranslation("agents");
+  const agents = useAgents();
+  const dms = useDms().data?.dms ?? [];
+  const statuses = useAgentStatuses();
+  const workspaces = useMe().data?.workspaces ?? [];
+  const [query, setQuery] = useState("");
+  const [availability, setAvailability] = useState<Availability>("all");
+  const [selectedId, setSelectedId] = useState<string>();
+  const { error, pending, sendDm } = useSendAgentDm();
+  const nameOf = (id: string) =>
+    workspaces.find((workspace) => workspace.id === id)?.name ?? "";
+  const all = agents.data?.agents ?? [];
+  const selected = all.find((agent) => agent.id === selectedId);
+  const send = (agent: AgentSummary) => void sendDm(agent);
+  return (
+    <section className="flex min-h-0 flex-1 flex-col">
+      <Banner
+        online={all.filter((a) => statuses?.[a.id] !== "offline").length}
       />
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {agents.isPending ? (
-        <p className="text-sm text-muted">{t("common:loading")}</p>
-      ) : agents.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {t("list.loadError")}
-        </p>
-      ) : agents.data.agents.length === 0 ? (
-        <p className="text-sm text-muted">{t("list.empty")}</p>
-      ) : visible.length === 0 ? (
-        <p className="text-sm text-muted">{t("list.noMatch")}</p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {visible.map((agent) => (
-            <AgentCard
-              key={agent.id}
-              agent={agent}
-              workspaceName={
-                workspaceName.get(agent.workspaceId) ?? agent.workspaceId
-              }
-              onSendDm={(selected) => void sendDm(selected)}
-              pending={openDm.isPending}
+      <div className="min-h-0 flex-1 overflow-auto md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:overflow-hidden">
+        <div className="flex min-w-0 flex-col gap-4 p-4 md:overflow-auto md:p-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              type="search"
+              value={query}
+              placeholder={t("list.search")}
+              aria-label={t("list.search")}
+              onChange={(event) => setQuery(event.target.value)}
+              className="min-w-48 flex-1 md:max-w-60"
             />
-          ))}
-        </ul>
-      )}
+            <AvailabilityFilters
+              value={availability}
+              onChange={setAvailability}
+            />
+          </div>
+          {error === undefined ? null : (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          )}
+          <AgentResults
+            pending={agents.isPending}
+            failed={agents.isError}
+            total={all.length}
+            visible={filterAgents(all, query, availability)}
+            card={(agent) => ({
+              status: statuses?.[agent.id],
+              workspaceName: nameOf(agent.workspaceId),
+              selected: agent.id === selectedId,
+              onSelect: (chosen) => setSelectedId(chosen.id),
+              onSendDm: send,
+              pending,
+            })}
+          />
+        </div>
+        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 md:flex">
+          {selected === undefined ? (
+            <ActivityPanel
+              agents={all}
+              dms={dms}
+              statuses={statuses}
+              onSendDm={send}
+            />
+          ) : (
+            <AgentProfilePanel
+              agent={selected}
+              workspaceName={nameOf(selected.workspaceId)}
+              pending={pending}
+              onSendDm={send}
+              onClose={() => setSelectedId(undefined)}
+            />
+          )}
+        </aside>
+      </div>
     </section>
   );
 }

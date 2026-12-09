@@ -6,11 +6,17 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "themeHint": "“System” follows the device’s light or dark setting.",
     "language": "Language"
   },
+  "notifications": {
+    "title": "Notifications",
+    "messages": "Private messages and approval requests",
+    "unsupported": "This browser cannot receive notifications. On iPhone, first add chagent to the Home Screen (Share › Add to Home Screen), then open it from there.",
+    "blocked": "Notifications are blocked for chagent in the browser settings.",
+    "refused": "Notifications were not allowed."
+  },
   "account": {
-    "title": "My account"
+    "chatLink": "My cat"
   },
   "profile": {
     "title": "Profile",
@@ -21,6 +27,8 @@
     "avatarAlt": "{{name}}’s avatar",
     "choosePhoto": "Choose a photo",
     "removePhoto": "Remove photo",
+    "chooseBanner": "Change banner",
+    "removeBanner": "Remove banner",
     "hints": {
       "unchanged": "Your handle for @mentions.",
       "invalid": "Lowercase letters, digits or underscores, starting with a letter (2 to 32).",
@@ -44,14 +52,26 @@
     "profile": "Profile",
     "security": "Security",
     "appearance": "Appearance",
+    "notifications": "Notifications",
     "chat": "My cat",
     "providers": "Providers",
-    "skills": "Skills",
-    "mcp": "MCP"
+    "computers": "Computers",
+    "mcp": "Tools (MCP)",
+    "sensors": "Sensors",
+    "resources": "Projects and resources",
+    "machines": "Server and machines",
+    "mac": "This Mac",
+    "voice": "Voice",
+    "about": "About",
+    "messages": "Messages",
+    "preferences": "Preferences"
   },
   "groups": {
     "account": "My account",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "instance": "Instance",
+    "app": "This app",
+    "workspaceNamed": "{{name}} workspace"
   },
   "screen": {
     "navLabel": "Settings",
@@ -61,7 +81,11 @@
   },
   "avatar": {
     "cropFailed": "Cropping the image failed.",
-    "prepareFailed": "The browser could not prepare the image."
+    "prepareFailed": "The browser could not prepare the image.",
+    "cropTitle": "Frame the photo",
+    "zoom": "Zoom",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "security": {
     "title": "Security",
@@ -88,10 +112,6 @@
   },
   "password": {
     "title": "Password",
-    "hint": {
-      "existing": "You can sign in with your @handle and this password.",
-      "optional": "Optional: your passkey is enough. A password helps on a device without a passkey."
-    },
     "current": "Current password",
     "changed": "Password changed. Other sessions are closed.",
     "added": "Password added.",
@@ -105,7 +125,6 @@
     "title": "Two-factor authentication (TOTP)",
     "enabled": "enabled",
     "hint": {
-      "existing": "After your password, a six-digit code from your phone. Passkeys do not need one.",
       "needsPassword": "It protects password sign-in: add a password first."
     },
     "disable": "Disable two-factor authentication",
@@ -163,9 +182,6 @@
     "connectedWithPlan": "Connected · {{plan}}",
     "pending": "Pending",
     "disconnected": "Disconnected",
-    "viaCli": "Subscription through the official CLI {{cli}}",
-    "viaCliEmail": "Subscription through the official CLI {{cli}} · {{email}}",
-    "quotasLater": "Usage bars will appear after the first turn.",
     "connect": "Sign in",
     "refresh": "Refresh",
     "logout": "Sign out",
@@ -177,13 +193,17 @@
     "test": "Test",
     "testing": "Testing…",
     "modelsAvailable_one": "{{count}} model available.",
-    "modelsAvailable_other": "{{count}} models available."
+    "modelsAvailable_other": "{{count}} models available.",
+    "actions": "{{name}} actions",
+    "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
     "title": "Providers",
     "titleNamed": "Providers · {{name}}",
     "add": "+ Add",
-    "empty": "No provider yet: use “+ Add” to start."
+    "empty": "No provider yet: use “+ Add” to start.",
+    "cap": "Cap",
+    "usage": "This month"
   },
   "quotaBar": {
     "session": "5-hour session",
@@ -217,27 +237,432 @@
     "noChatgptToRestart": "No ChatGPT subscription to restart.",
     "noChatgptToLogout": "No ChatGPT subscription to sign out of."
   },
-  "skillEditor": {
-    "nameHint": "Lowercase letters, digits and hyphens; start with a letter.",
+  "sensors": {
+    "title": "Sensors",
+    "titleIn": "Sensors of {{name}}",
+    "empty": "No sensor yet.",
+    "new": "Add a sensor",
+    "kind": "Type",
+    "kinds": {
+      "gmail": "Gmail inbox (no IMAP)",
+      "imap": "Mailbox (IMAP)",
+      "caldav": "Calendar (CalDAV)",
+      "webhook": "Webhook"
+    },
     "name": "Name",
-    "namePlaceholder": "meeting-summary",
-    "description": "Description",
-    "descriptionPlaceholder": "What the skill teaches agents",
-    "body": "Body",
-    "bodyPlaceholder": "The skill’s Markdown",
-    "new": "New skill",
-    "edit": "Edit “{{name}}”",
-    "save": "Save",
-    "saving": "Saving…",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "invalid": "Check the name and description before saving.",
-    "deleteConfirm": "Delete the skill “{{name}}”?"
+    "host": "IMAP server",
+    "url": "CalDAV address",
+    "calendar": "Calendar name (empty: all)",
+    "user": "Username",
+    "password": "Password",
+    "passwordHint": {
+      "imap": "For Gmail: an app password (Google Account › Security).",
+      "caldav": "Your CalDAV server’s password. For Google Calendar, pick “Google Calendar” above."
+    },
+    "calendarSource": "Calendar source",
+    "sources": {
+      "caldav": "CalDAV server",
+      "google": "Google Calendar"
+    },
+    "gmail": "Gmail address",
+    "clientId": "OAuth client ID",
+    "clientSecret": "OAuth client secret",
+    "connectGoogle": "Connect with Google",
+    "googleHelp": {
+      "create": {
+        "calendar": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Google Calendar API enabled.",
+        "gmail": "Create an OAuth client of type “Web application” in the Google Cloud Console with the Gmail API enabled (the one used for Google Calendar works: just enable the Gmail API too)."
+      },
+      "redirect": "Add this authorized redirect URI:",
+      "finish": "Then sign in."
+    },
+    "google": {
+      "connected": "Google is connected.",
+      "refused": "Google did not grant access: check the client ID, secret and redirect URI.",
+      "expired": "The Google connection expired: start again."
+    },
+    "add": "Add",
+    "test": "Test",
+    "remove": "Delete",
+    "checked": "Checked on {{at}}",
+    "never": "Not checked yet",
+    "failed": "Last check failed ({{code}}). Check the address and password, then « Test ».",
+    "messages_one": "Connected: {{count}} message in the mailbox.",
+    "messages_other": "Connected: {{count}} messages in the mailbox.",
+    "calendars": "Connected: {{names}}.",
+    "hookUrl": "Address: {{url}}",
+    "hookOnce": "Copy it now: the secret will not be shown again."
   },
-  "skillsPage": {
-    "title": "Skills",
-    "titleNamed": "Skills · {{name}}",
-    "new": "+ New skill",
-    "empty": "No skills yet. A skill teaches every agent in the workspace one way of doing things; you invoke it in a message with $name."
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "While an agent works, it reads your new messages",
+    "now": "At its next step",
+    "later": "When its task is done"
+  },
+  "resources": {
+    "projects": "Projects",
+    "empty": "No projects in this workspace.",
+    "gb": "{{value}} GB",
+    "cores_one": "{{count}} core",
+    "cores_other": "{{count}} cores",
+    "custom": "Custom",
+    "tiles": {
+      "projects": "Projects on",
+      "cpus": "Processors",
+      "memory": "Memory",
+      "disk": "Disk",
+      "vmHours": "VM hours this month"
+    },
+    "columns": {
+      "project": "Project",
+      "machine": "Machine",
+      "size": "Size",
+      "state": "State",
+      "resources": "Resources"
+    },
+    "limits": {
+      "title": "Limits",
+      "edit": "Edit",
+      "none": "None",
+      "cpusField": "Processors (cores)",
+      "memoryField": "Memory (GB)",
+      "invalid": "Enter a positive number, or leave empty for no limit.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "vmHoursField": "VM hours per month",
+      "vmHoursValue": "{{value}} h / month"
+    },
+    "hours": "{{value}} h"
+  },
+  "machines": {
+    "list": "Machines",
+    "add": "Add a machine",
+    "wizard": {
+      "title": "Add a machine",
+      "name": "Name",
+      "host": "Address",
+      "port": "Port",
+      "username": "User",
+      "workspace": "Vault workspace",
+      "keyRef": "Key reference in the vault",
+      "keyNote": "The private key stays in the vault.",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "back": "Back",
+      "confirm": "It is the right one, add it",
+      "stepSsh": "SSH connection",
+      "stepSystem": "System: {{os}} {{arch}}",
+      "stepDocker": "Docker {{version}} found",
+      "stepNoDocker": "Docker is required on this server",
+      "fingerprint": "Server fingerprint",
+      "fingerprintCheck": "Check that this is your server's fingerprint (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
+    },
+    "install": {
+      "title": "Install chagent-node on {{name}}",
+      "running": "Installing chagent-node…",
+      "steps": {
+        "system": "System",
+        "linger": "Lasting session",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "Service",
+        "create": "Creating the server",
+        "boot": "Booting"
+      },
+      "state": {
+        "pending": "Waiting",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "command": "Run this command on the server, then retry:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "retry": "Retry",
+      "finish": "Finish",
+      "close": "Close",
+      "done": "chagent-node is installed; the machine will be online in a few seconds.",
+      "install": "Install",
+      "reinstall": "Reinstall",
+      "failedAt": "The installation stopped at the “{{step}}” step."
+    },
+    "forbidden": "Only an administrator sees the machines.",
+    "noMeasure": "No measure yet: the machine has not answered.",
+    "kind": {
+      "local": "This server",
+      "ssh": "SSH",
+      "device": "Computer"
+    },
+    "state": {
+      "online": "Online",
+      "offline": "Offline",
+      "asleep": "Asleep"
+    },
+    "system": "{{os}} {{arch}} · {{cpus}} cores · Docker {{docker}}",
+    "reserved": "Reserved to chagent · {{memory}}",
+    "lanOpen": "local network not isolated",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "disk": "Disk",
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "Machine type",
+      "device": "This computer",
+      "ssh": "SSH server",
+      "boat": "boat.dev",
+      "provider": "Other provider"
+    },
+    "boat": {
+      "newProject": "Create a project",
+      "perProject": "With boat.dev, each project has its own VM: created with the project, started with it and billed only while it runs.",
+      "howTo": "Add a boat.dev account in Settings › Providers, then choose it as the machine when creating a project.",
+      "group": "boat.dev project VMs",
+      "groupNote": "Each belongs to a single project, which starts and stops it.",
+      "count_one": "{{count}} VM",
+      "count_other": "{{count}} VMs"
+    },
+    "delete": "Delete",
+    "remove": {
+      "title": "Delete {{name}}",
+      "confirm": "Type the machine’s name to confirm",
+      "provider": "The server and its image will be destroyed at the provider.",
+      "submit": "Delete"
+    },
+    "device": {
+      "done": "Done",
+      "close": "Close",
+      "intro": "Paste this command in a terminal of the computer (Mac or Linux). It connects to chagent by itself: no port to open, nothing to configure.",
+      "making": "Making the code…",
+      "copy": "Copy",
+      "copied": "Copied",
+      "valid": "The code works for 10 minutes, once.",
+      "joined": "{{name}} is connected. It shows in the list of machines.",
+      "modes": "With Docker, projects run isolated there. Without Docker they act directly in a folder of the computer (not isolated): each session starts in Supervised mode."
+    }
+  },
+  "mac": {
+    "appVersion": "chagent for Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "node": {
+      "running": "Online",
+      "starting": "Starting…",
+      "failed": "Stopped, retrying…",
+      "off": "Not linked"
+    },
+    "link": {
+      "explanation": "Linking this Mac lets agents work in its folders.",
+      "button": "Link this Mac",
+      "linking": "Linking…",
+      "notAdmin": "Only an instance administrator can link a Mac.",
+      "failed": "This Mac could not be linked. Try again in a moment."
+    },
+    "folders": {
+      "title": "Folders",
+      "intro": "Your folders run directly on this Mac, with no isolated box. The agent asks for your approval before acting (Supervised mode).",
+      "open": "Open a folder",
+      "drop": "Drop a folder here to entrust it to your agents",
+      "notIsolated": "not isolated",
+      "openCode": "Open",
+      "showInFinder": "Show in Finder",
+      "remove": "Remove",
+      "removeConfirm": "Remove “{{name}}” from chagent? The folder and its files stay on this Mac.",
+      "empty": "No folder entrusted yet.",
+      "pickFailed": "The folder could not be picked. Try again in a moment.",
+      "attachFailed": "The folder was picked, but it could not be entrusted to chagent.",
+      "showFailed": "The Finder could not be opened.",
+      "removeFailed": "The folder could not be removed."
+    },
+    "permissions": {
+      "title": "macOS permissions",
+      "microphone": "Microphone",
+      "microphoneHint": "To dictate",
+      "screen": "Screen Recording",
+      "screenHint": "So the agent can see the screen",
+      "accessibility": "Accessibility",
+      "accessibilityHint": "To click and type",
+      "granted": "Granted",
+      "restricted": "Blocked by your organization",
+      "allow": "Allow",
+      "openFailed": "System Settings could not be opened."
+    },
+    "screen": {
+      "title": "This Mac’s screen",
+      "consent": "Consent at every session",
+      "consentHint": "Visible banner · stop with ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · whole screen",
+      "today": "Today at {{time}}",
+      "yesterday": "Yesterday at {{time}}",
+      "date": "{{date}} at {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} min",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Ended",
+        "stopped": "Stopped",
+        "refused": "Refused"
+      },
+      "empty": "No agent has used the screen yet."
+    },
+    "login": {
+      "title": "Open chagent at login",
+      "hint": "The app stays in the menu bar: your agents keep working.",
+      "failed": "The setting could not change. Try again in a moment."
+    }
+  },
+  "voice": {
+    "withSize": "{{line}} · {{size}} MB",
+    "byApi": "Through the API, with the key from Providers",
+    "modelLabel": "Model",
+    "noProvider": "To use ElevenLabs or OpenAI, add them in",
+    "providersLink": "Providers",
+    "model": {
+      "installed": "Installed",
+      "install": "Install",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "retry": "Try again",
+      "actionFailed": "That did not work. Try again in a moment.",
+      "failed": {
+        "download": "The download failed. Check your connection.",
+        "checksum": "The file received was not the right one: it was deleted.",
+        "extract": "The model could not be unpacked."
+      }
+    },
+    "dictate": {
+      "title": "Dictate",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "Most accurate · English and 24 other languages",
+        "canary-180m": "Lightest · English, French, German, Spanish",
+        "whisper-turbo": "99 languages"
+      },
+      "shortcut": "Shortcut, even with the app in the background",
+      "shortcutKey": "⌥ Space",
+      "sendHint": "A second {{key}} sends"
+    },
+    "listen": {
+      "title": "Listen",
+      "mac": "Mac voices",
+      "macLine": "The voices installed on this Mac",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Natural voices · 31 languages · OpenRAIL-M license",
+      "numbered": "Voice {{n}}",
+      "voiceLabel": "Voice",
+      "systemVoice": "System voice",
+      "sample": "Play a sample",
+      "sampleText": "Hello, this is a sample of reading aloud.",
+      "auto": "Read each reply aloud",
+      "speed": "Speed",
+      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
+    },
+    "privacy": "Your voice and the texts read stay on this Mac.",
+    "privacySent": "What you dictate or have read aloud is sent to {{names}}."
+  },
+  "about": {
+    "update": {
+      "readyTitle": "chagent {{version}} is ready",
+      "readyText": "Downloaded and verified. Your work picks up where it left off.",
+      "restart": "Restart",
+      "downloadingTitle": "Downloading chagent {{version}}…",
+      "failedText": "The update {{version}} could not be verified: it was not installed."
+    },
+    "notesTitle": "What’s new in {{version}}",
+    "app": {
+      "name": "chagent for Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "Signed by chagent",
+      "signedHint": "Every update is verified before it is installed",
+      "development": "Development version: no automatic updates"
+    },
+    "auto": {
+      "title": "Install updates on its own",
+      "hint": "At the app’s next restart"
+    },
+    "install": {
+      "title": "Install on another Mac",
+      "appleSilicon": "Download for Apple silicon Mac",
+      "intel": "Download for Intel Mac",
+      "firstOpen": "Open the file and drag chagent to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
+    },
+    "links": {
+      "releases": "All versions",
+      "source": "Source code"
+    },
+    "actionFailed": "That did not go through. Try again in a moment."
+  },
+  "providerUsage": {
+    "cap": "{{value}} tokens / month",
+    "used": "{{tokens}} tokens",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Cap",
+    "capField": "Cap (tokens per month)",
+    "inputPrice": "Input ($ per million tokens)",
+    "outputPrice": "Output ($ per million tokens)",
+    "none": "None",
+    "invalid": "Enter a positive number (a whole number of tokens), or leave empty.",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "vm": {
+    "title": "Machines",
+    "titleNamed": "Machines · {{name}}",
+    "add": "Add an account",
+    "empty": "No provider account: add Hetzner Cloud, DigitalOcean or boat.dev to rent machines.",
+    "delete": "Delete",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "Account name",
+    "apiKey": "API key from the vault",
+    "addTitle": "Add a provider account",
+    "addSubmit": "Add",
+    "defaultsTitle": "Default region and size · {{name}}",
+    "later": "Later",
+    "save": "Save",
+    "region": "Region",
+    "size": "Size",
+    "sizeLine": "{{id}} · {{cores}} cores · {{memory}} GB · {{disk}} GB — {{monthly}} / month ({{hourly}} / h)",
+    "arm": "ARM",
+    "loadingSizes": "Reading the provider's sizes…",
+    "priceNote": {
+      "vatIncluded": "Prices include VAT.",
+      "taxExcluded": "Prices exclude taxes.",
+      "fromDocs": "Prices from boat.dev's documentation, billed by the second."
+    },
+    "account": "Account",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "No Hetzner Cloud or DigitalOcean account in this workspace: add one in Settings › Providers.",
+    "sshKey": "SSH key from the vault",
+    "create": "Create the machine",
+    "creating": "Creating the server…",
+    "failedAt": "The server stopped at the “{{step}}” step. It is kept offline: reinstall it from its card, or delete it at the provider.",
+    "sleepAfter": "Sleep after (h)",
+    "hours": {
+      "title": "This month",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · no cap",
+      "cap": "Cap",
+      "capValue": "{{hours}} h / month",
+      "capField": "Cap (hours per month)",
+      "none": "None",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Type a whole number of hours, or leave it empty for no cap.",
+      "value": "{{hours}} h",
+      "noPrice": "Unknown price",
+      "gone": "Deleted",
+      "asleep": "Asleep · after {{hours}} h with no project on",
+      "total": "Total",
+      "empty": "No machine hours this month."
+    }
   }
 }

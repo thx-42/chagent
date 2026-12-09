@@ -1,0 +1,1 @@
+ALTER TABLE `workspace` ADD `color` text DEFAULT '#7b93ff' NOT NULL;

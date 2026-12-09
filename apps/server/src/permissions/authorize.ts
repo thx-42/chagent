@@ -1,17 +1,49 @@
-import type { AgentHeader, ToolPermission } from "@chagent/shared";
+import type { AgentHeader, SessionMode, ToolPermission } from "@chagent/shared";
 
 export type AgentAction =
   | "choices.ask"
   | "profile.propose"
   | "mcp.propose"
+  | "project.propose"
   | "ui.show"
   | "user.ask"
   | "skill.read"
+  | "skill.write"
+  | "self.edit"
   | "computer.read"
   | "computer.write"
   | "computer.exec"
+  /** The Mac's screen; the person consents at the Mac, per session (D-198). */
+  | "computer.host"
   | "mcp.call"
-  | "task.delegate";
+  | "task.delegate"
+  | "workflow.read"
+  | "workflow.draft"
+  | "workflow.propose"
+  | "message.post"
+  | "workflow.move"
+  | "wakeup.schedule"
+  | "event.read"
+  | "event.create"
+  | "event.delete"
+  | "memory.read"
+  | "memory.write"
+  | "library.read"
+  | "library.write"
+  | "board.read"
+  | "board.write"
+  | "board.assign"
+  | "artifact.read"
+  | "artifact.write"
+  | "agent.create"
+  | "agent.update"
+  | "agent.retire"
+  | "agent.message"
+  | "secret.list"
+  | "project.read"
+  | "project.write"
+  | "project.exec"
+  | "project.push";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -22,14 +54,39 @@ export type PermissionRequest = {
   targetMemberId: string;
   /** The power zone of the acting agent, as its file says. */
   powers?:
-    | Pick<AgentHeader, "computer" | "access" | "mcp" | "delegates">
+    | Pick<
+        AgentHeader,
+        "computer" | "access" | "mcp" | "delegates" | "manageReports"
+      >
     | undefined;
   /** The server's tool an `mcp.call` is about. */
   mcp?: { server: string; tool: string; readOnly: boolean } | undefined;
   /** The provider a `task.delegate` hands the task to. */
   delegate?: string | undefined;
+  /**
+   * For a chief's action on a report: the members the report answers to, from
+   * its own chief upward. Empty for an agent the chief would create.
+   */
+  chain?: string[] | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
+  /**
+   * A human spoke last in the conversation, and not a workflow, a heartbeat or
+   * another agent: what only a human's word may start (D-086).
+   */
+  humanAsked?: boolean | undefined;
+  /**
+   * For `agent.message`: whom the agent may reach by the org chart, or null
+   * when it has no place there and is free (D-131).
+   */
+  reach?: readonly string[] | null | undefined;
+  /** For `project.*`: what a human gave the agent on that project (D-141). */
+  projectRight?: "none" | "read" | "edit" | undefined;
+  /**
+   * For `project.*` in a session: what its human let it do without asking,
+   * instead of the agent's own access (D-176). Only a human sets it.
+   */
+  mode?: SessionMode | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -37,10 +94,25 @@ const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
   "mcp.propose",
+  "project.propose",
   "ui.show",
   "user.ask",
   "skill.read",
   "computer.read",
+  "workflow.read",
+  "workflow.draft",
+  "workflow.propose",
+  "wakeup.schedule",
+  "event.read",
+  "event.create",
+  "event.delete",
+  "memory.read",
+  "library.read",
+  "board.read",
+  "artifact.read",
+  "message.post",
+  // Names, uses and sites of the logins, never a value (D-096).
+  "secret.list",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */
@@ -54,9 +126,17 @@ const changing: readonly string[] = [
  * wins; otherwise a tool its server marks read-only runs, and the others follow
  * the agent's access. A plan only lets read-only tools run (D-050).
  */
+/**
+ * Tools no agent gets, whoever ticks them: running code inside the server's
+ * process would read what it guards (the browser's sessions, other servers'
+ * secrets), out of the agent's reach otherwise.
+ */
+const neverAllowedTools: readonly string[] = ["browser_run_code_unsafe"];
+
 function mcpVerdict({ powers, mcp, planning }: PermissionRequest): Verdict {
   const grant = powers?.mcp?.find((entry) => entry.server === mcp?.server);
   if (!grant || !mcp) return "deny";
+  if (neverAllowedTools.includes(mcp.tool)) return "deny";
   const chosen: ToolPermission | undefined = Object.hasOwn(
     grant.tools ?? {},
     mcp.tool,
@@ -84,6 +164,76 @@ function delegateVerdict({
   return ticked ? "allow" : "deny";
 }
 
+/** What each mode does with the three kinds of change; reading is always open. */
+const modeVerdicts = {
+  supervised: {
+    "project.write": "ask",
+    "project.exec": "ask",
+    "project.push": "ask",
+  },
+  edits: {
+    "project.write": "allow",
+    "project.exec": "ask",
+    "project.push": "ask",
+  },
+  auto: {
+    "project.write": "allow",
+    "project.exec": "allow",
+    "project.push": "ask",
+  },
+  full: {
+    "project.write": "allow",
+    "project.exec": "allow",
+    "project.push": "allow",
+  },
+} as const satisfies Record<SessionMode, Record<string, Verdict>>;
+
+const changes = ["project.write", "project.exec", "project.push"] as const;
+
+/**
+ * A project a human opened to the agent: reading needs `read`, any change
+ * (writing, a command, a branch, a push) needs `edit` and waits for a human
+ * when the agent is set to "ask", or as the session's mode says. A plan only
+ * reads, whatever the mode.
+ */
+function projectVerdict({
+  action,
+  projectRight,
+  powers,
+  planning,
+  mode,
+}: PermissionRequest): Verdict {
+  if (projectRight !== "read" && projectRight !== "edit") return "deny";
+  if (action === "project.read") return "allow";
+  const change = changes.find((known) => known === action);
+  if (change === undefined) return "deny";
+  if (projectRight !== "edit" || planning === true) return "deny";
+  if (mode !== undefined) return modeVerdicts[mode][change];
+  return powers?.access === "ask" ? "ask" : "allow";
+}
+
+const managing = {
+  "agent.create": "create",
+  "agent.update": "update",
+  "agent.retire": "retire",
+} as const;
+
+/**
+ * A chief acts on an agent whose chain leads to it, never on itself (D-015,
+ * D-085). Each kind of change asks a human first unless told otherwise.
+ */
+function managerVerdict(request: PermissionRequest): Verdict {
+  const { powers, chain, actorMemberId, targetMemberId, planning } = request;
+  const kind = managing[request.action as keyof typeof managing];
+  if (!powers?.manageReports || planning === true) return "deny";
+  const creating = kind === "create" && targetMemberId === actorMemberId;
+  if (!creating && !chain?.includes(actorMemberId)) return "deny";
+  if (!creating && targetMemberId === actorMemberId) return "deny";
+  const approve = powers.manageReports.approve;
+  const asks = kind === "retire" ? approve.delete : approve[kind];
+  return asks ? "ask" : "allow";
+}
+
 /**
  * The single permission check: every action of an agent goes through here.
  * An agent acts only on itself. Its computer, if it has one, is open to it in
@@ -91,11 +241,47 @@ function delegateVerdict({
  * rest is refused.
  */
 export function authorize(request: PermissionRequest): Verdict {
+  if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
+  // Exchanges follow the org chart: its chief, its reports, its group (D-131).
+  if (request.action === "agent.message") {
+    const { reach, targetMemberId, actorMemberId } = request;
+    if (targetMemberId === actorMemberId) return "deny";
+    return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
+  }
+  // Assigning a card to an agent follows the same reach; oneself is always open.
+  if (request.action === "board.assign") {
+    const { reach, targetMemberId, actorMemberId } = request;
+    if (targetMemberId === actorMemberId) return "allow";
+    return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
+  }
   if (request.actorMemberId !== request.targetMemberId) return "deny";
+  // Only the agent's own message, on a human's word (D-086).
+  if (request.action === "workflow.move") {
+    return request.humanAsked === true ? "allow" : "deny";
+  }
   const { action, powers } = request;
+  // Proposing a project needs no right on one: it is harmless, below.
+  if (action.startsWith("project.") && action !== "project.propose") {
+    return projectVerdict(request);
+  }
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
+  // Never granted by a mode: the person says yes at the Mac itself (D-198).
+  if (action === "computer.host") {
+    return request.planning === true ? "deny" : "allow";
+  }
   if (action === "mcp.call") return mcpVerdict(request);
+  // Remembering, writing notes, the board or skills changes what agents read: not while planning.
+  if (
+    action === "memory.write" ||
+    action === "library.write" ||
+    action === "board.write" ||
+    action === "artifact.write" ||
+    action === "skill.write" ||
+    action === "self.edit"
+  ) {
+    return request.planning === true ? "deny" : "allow";
+  }
   if (action === "task.delegate") return delegateVerdict(request);
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";

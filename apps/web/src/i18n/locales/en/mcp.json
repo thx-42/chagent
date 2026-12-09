@@ -2,7 +2,6 @@
   "page": {
     "title": "MCP",
     "titleNamed": "MCP · {{name}}",
-    "notice": "Tool search: when an agent has many tools, it searches them instead of loading them all.",
     "connected": "“{{server}}” is connected.",
     "failed": "Connecting to “{{server}}” failed. Check the client ID and secret, then try again.",
     "expired": "This connection request has expired. Click “Connect” again."
@@ -20,7 +19,6 @@
     "reconnect": "Reconnect",
     "remove": "Remove",
     "removeConfirm": "Remove “{{server}}”? Its agents will no longer be able to use it.",
-    "help": "Tick the agents that may use each server. You can also ask an agent to add one: it prepares it, you accept in the conversation.",
     "refresh": "Read tools again",
     "reading": "Reading…",
     "toolCount_one": "{{count}} tool",

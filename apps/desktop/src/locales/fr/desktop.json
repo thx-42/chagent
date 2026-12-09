@@ -1,0 +1,116 @@
+{
+  "launch": {
+    "opening": "Ouverture de {{host}}",
+    "secure": "Connexion sécurisée",
+    "syncing": "Synchronisation de tes espaces",
+    "reconnecting": "Reconnexion à {{host}}",
+    "ready": "Prêt",
+    "startingLocal": "Démarrage de chagent sur ce Mac",
+    "account": "Préparation de ton compte",
+    "downloading": "Téléchargement de chagent · {{done}} sur {{total}} Mo",
+    "downloadingNoSize": "Téléchargement de chagent · {{done}} Mo"
+  },
+  "address": {
+    "tagline": "Tes agents, ton instance, sur ce Mac.",
+    "title": "Connecte ton instance",
+    "hint": "L’adresse où tu ouvres chagent dans ton navigateur.",
+    "label": "Adresse",
+    "placeholder": "chagent.exemple.fr",
+    "found": "chagent trouvé",
+    "checking": "Vérification…",
+    "continue": "Continuer",
+    "recent": "Déjà utilisées sur ce Mac",
+    "signedIn": "Connectée",
+    "signedOut": "À reconnecter",
+    "noInstance": "Pas encore d’instance ?",
+    "install": "Installer chagent sur un serveur",
+    "or": "ou",
+    "local": "Utiliser chagent sur ce Mac",
+    "localHint": "Sans serveur : l’app fait tourner chagent elle-même.",
+    "localName": "Ce Mac"
+  },
+  "code": {
+    "title": "Approuve dans ton navigateur",
+    "hint": "Il s’est ouvert sur {{host}}. Vérifie que ce code s’y affiche.",
+    "waiting": "En attente de ton accord",
+    "reopen": "Rouvrir la page",
+    "cancel": "Annuler",
+    "expires": "Le code expire dans {{time}}."
+  },
+  "screen": {
+    "consent": {
+      "title": "{{agent}} veut utiliser ton écran",
+      "session": "Session « {{title}} » · {{workspace}}",
+      "see": "Il verra ce qui est affiché",
+      "move": "Il déplacera la souris et cliquera",
+      "type": "Il tapera au clavier",
+      "where": "Où",
+      "appOnly": "{{app}} seulement",
+      "wholeScreen": "Tout l’écran",
+      "refuse": "Refuser",
+      "grant": "Autoriser pour cette session",
+      "stopHint": "Tu peux tout arrêter à tout moment avec"
+    },
+    "banner": {
+      "usesApp": "{{agent}} utilise {{app}}",
+      "usesScreen": "{{agent}} utilise ton écran",
+      "stop": "Arrêter"
+    }
+  },
+  "errors": {
+    "empty": "Écris l’adresse de ton instance.",
+    "invalid": "Cette adresse ne ressemble pas à une adresse web.",
+    "insecure": "Utilise https : l’app ne se connecte en http qu’à ce Mac ou au réseau local.",
+    "unreachable": "Impossible de joindre cette adresse. Vérifie qu’elle est juste et que l’instance tourne.",
+    "not-chagent": "Aucune instance chagent ne répond à cette adresse.",
+    "denied": "La connexion a été refusée dans le navigateur.",
+    "expired": "Le code a expiré. Recommence la connexion.",
+    "cancelled": "Connexion annulée.",
+    "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi.",
+    "local": "chagent n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
+  },
+  "titlebar": {
+    "online": "Connecté",
+    "offline": "Hors ligne"
+  },
+  "tray": {
+    "tooltip": "chagent",
+    "connected": "Connecté à {{host}}",
+    "open": "Ouvrir chagent",
+    "switchInstance": "Changer d’instance…",
+    "settings": "Réglages…",
+    "quit": "Quitter chagent"
+  },
+  "menu": {
+    "file": "Fichier",
+    "edit": "Édition",
+    "view": "Présentation",
+    "window": "Fenêtre",
+    "help": "Aide",
+    "about": "À propos de chagent",
+    "hide": "Masquer chagent",
+    "hideOthers": "Masquer les autres",
+    "showAll": "Tout afficher",
+    "quit": "Quitter chagent",
+    "switchInstance": "Changer d’instance…",
+    "signOut": "Se déconnecter de cette instance",
+    "settings": "Réglages…",
+    "close": "Fermer la fenêtre",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "selectAll": "Tout sélectionner",
+    "reload": "Recharger",
+    "actualSize": "Taille réelle",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "fullScreen": "Plein écran",
+    "minimize": "Réduire dans le Dock",
+    "zoom": "Zoom",
+    "front": "Tout ramener au premier plan",
+    "docs": "Documentation de chagent",
+    "openFolder": "Ouvrir un dossier…"
+  }
+}

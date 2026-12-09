@@ -1,0 +1,237 @@
+import {
+  type Locale,
+  memoryConfidenceSchema,
+  memoryTextSchema,
+  memoryTypeSchema,
+  type SaveMemory,
+} from "@chagent/shared";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { z } from "zod";
+import { isOwnPrivateThread } from "../agents/seat.ts";
+import type { Database } from "../db/database.ts";
+import { member, message } from "../db/schema.ts";
+import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { authorize } from "../permissions/authorize.ts";
+import { line } from "./memory-block.ts";
+import {
+  addMemory,
+  broughtMemories,
+  findMemory,
+  forgetMemory,
+  keepHome,
+  type MemoryRow,
+  memoryIn,
+  searchMemories,
+  updateMemory,
+} from "./memory-store.ts";
+
+export const memoryToolNames = [
+  "remember",
+  "update_memory",
+  "forget_memory",
+  "search_memory",
+];
+
+const scope = z.enum(["shared", "own"]);
+const days = z.int().min(1).max(730);
+
+const memorySpecs = perLocale((locale: Locale) => {
+  const say = (key: TextKey) => translate(locale, key);
+  const fields = {
+    type: memoryTypeSchema.describe(say("runs:tools.memoryType")),
+    confidence: memoryConfidenceSchema
+      .optional()
+      .describe(say("runs:tools.memoryConfidence")),
+    expiresInDays: days.optional().describe(say("runs:tools.memoryDays")),
+    pinned: z.boolean().optional().describe(say("runs:tools.memoryPinned")),
+  };
+  return {
+    remember: {
+      description: say("runs:tools.remember"),
+      inputSchema: z.object({
+        text: memoryTextSchema.describe(say("runs:tools.memoryText")),
+        scope: scope.describe(say("runs:tools.memoryScope")),
+        ...fields,
+      }),
+    },
+    update_memory: {
+      description: say("runs:tools.updateMemory"),
+      inputSchema: z.object({
+        id: z.string().min(1).max(64),
+        text: memoryTextSchema.optional(),
+        type: fields.type.optional(),
+        confidence: fields.confidence,
+        expiresInDays: fields.expiresInDays,
+        pinned: fields.pinned,
+      }),
+    },
+    forget_memory: {
+      description: say("runs:tools.forgetMemory"),
+      inputSchema: z.object({ id: z.string().min(1).max(64) }),
+    },
+    search_memory: {
+      description: say("runs:tools.searchMemory"),
+      inputSchema: z.object({ query: z.string().trim().min(1).max(200) }),
+    },
+  };
+});
+
+export function memoryToolSpecs(locale: Locale) {
+  return memorySpecs[locale];
+}
+
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId: string;
+};
+type Answer = { text: string; failed: boolean };
+
+const say = (
+  locale: Locale,
+  key: TextKey,
+  params: Record<string, string> = {},
+  failed = false,
+): Answer => ({ text: translate(locale, key, params), failed });
+
+const allowed = (where: Where, action: "memory.read" | "memory.write") =>
+  authorize({
+    actorMemberId: where.agentMemberId,
+    targetMemberId: where.agentMemberId,
+    action,
+  }) === "allow";
+
+/** An agent touches the shared memory and its own, never another's. */
+function reachable(where: Where, row: MemoryRow): boolean {
+  return (
+    row.ownerMemberId === null || row.ownerMemberId === where.agentMemberId
+  );
+}
+
+/** The last words a human said here: where the memory comes from. */
+function source(db: Database, threadId: string) {
+  return db
+    .select({ id: message.id })
+    .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
+    .where(and(eq(message.threadId, threadId), isNotNull(member.userId)))
+    .orderBy(desc(message.createdAt), desc(message.id))
+    .get()?.id;
+}
+
+const inDays = (count: number) =>
+  new Date(Date.now() + count * 86_400_000).toISOString();
+
+function remember(where: Where, locale: Locale, raw: unknown): Answer {
+  const input = memorySpecs[locale].remember.inputSchema.parse(raw);
+  if (input.type === "temporary" && !input.expiresInDays) {
+    return say(locale, "runs:model.memory.needsDays", {}, true);
+  }
+  // A private conversation has no shared memory: what is kept there is own.
+  const kept =
+    input.scope === "shared" && isOwnPrivateThread(where.db, where.threadId);
+  const own = kept || input.scope === "own";
+  const data: SaveMemory = {
+    ownerMemberId: own ? where.agentMemberId : null,
+    type: input.type,
+    confidence: input.confidence ?? null,
+    pinned: input.pinned ?? false,
+    text: input.text,
+    expiresAt: input.expiresInDays ? inDays(input.expiresInDays) : null,
+  };
+  const row = addMemory(
+    where.db,
+    {
+      workspaceId: where.workspaceId,
+      authorMemberId: where.agentMemberId,
+      sourceThreadId: where.threadId,
+      sourceMessageId: source(where.db, where.threadId),
+    },
+    data,
+  );
+  const key = kept ? "runs:model.memory.addedOwn" : "runs:model.memory.added";
+  return say(locale, key, { id: row.id, text: row.text });
+}
+
+function changed(where: Where, locale: Locale, raw: unknown): Answer {
+  const input = memorySpecs[locale].update_memory.inputSchema.parse(raw);
+  const row = memoryIn(where.db, where.workspaceId, input.id);
+  if (!reachable(where, row)) {
+    return say(locale, "runs:model.memory.notYours", {}, true);
+  }
+  const type = input.type ?? row.type;
+  const expiresAt = input.expiresInDays
+    ? inDays(input.expiresInDays)
+    : (row.expiresAt?.toISOString() ?? null);
+  if (type === "temporary" && !expiresAt) {
+    return say(locale, "runs:model.memory.needsDays", {}, true);
+  }
+  const next = updateMemory(where.db, where.workspaceId, row.id, {
+    ownerMemberId: row.ownerMemberId,
+    type,
+    confidence: input.confidence ?? row.confidence,
+    pinned: input.pinned ?? row.pinned,
+    text: input.text ?? row.text,
+    expiresAt: type === "temporary" ? expiresAt : null,
+  });
+  if (!isOwnPrivateThread(where.db, where.threadId)) keepHome(where.db, row.id);
+  return say(locale, "runs:model.memory.updated", {
+    before: row.text,
+    after: next.text,
+  });
+}
+
+function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
+  const { id } = memorySpecs[locale].forget_memory.inputSchema.parse(raw);
+  const row = memoryIn(where.db, where.workspaceId, id);
+  if (!reachable(where, row)) {
+    return say(locale, "runs:model.memory.notYours", {}, true);
+  }
+  forgetMemory(where.db, where.workspaceId, id);
+  return say(locale, "runs:model.memory.forgotten", { text: row.text });
+}
+
+function found(where: Where, locale: Locale, raw: unknown): Answer {
+  const { query } = memorySpecs[locale].search_memory.inputSchema.parse(raw);
+  const outside = isOwnPrivateThread(where.db, where.threadId);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = [
+    ...searchMemories(where.db, { ...where, query }),
+    ...broughtMemories(where.db, where.agentMemberId).filter((row) =>
+      words.every((word) => row.text.toLowerCase().includes(word)),
+    ),
+  ].filter((row) => !(outside && row.ownerMemberId === null));
+  return rows.length === 0
+    ? say(locale, "runs:model.memory.nothing", { query })
+    : { text: rows.map((row) => line(row, locale)).join("\n"), failed: false };
+}
+
+/** What a memory call's line shows: the memory itself, not its id. */
+export function memorySummary(where: Where, input: unknown): string {
+  const parsed = z
+    .object({
+      text: z.string().optional(),
+      id: z.string().optional(),
+      query: z.string().optional(),
+    })
+    .safeParse(input);
+  const { text, id, query } = parsed.data ?? {};
+  if (text ?? query) return (text ?? query ?? "").slice(0, 200);
+  const row = id ? findMemory(where.db, where.workspaceId, id) : undefined;
+  return row?.text.slice(0, 200) ?? "";
+}
+
+/** The four memory tools: each call shows in the conversation (D-092). */
+export function memoryTool(where: Where, name: string, input: unknown): Answer {
+  const locale = workspaceLocale(where.db, where.workspaceId);
+  const reading = name === "search_memory";
+  if (!allowed(where, reading ? "memory.read" : "memory.write")) {
+    return say(locale, "runs:model.refusedByRule", {}, true);
+  }
+  if (reading) return found(where, locale, input);
+  if (name === "remember") return remember(where, locale, input);
+  if (name === "update_memory") return changed(where, locale, input);
+  return forgotten(where, locale, input);
+}

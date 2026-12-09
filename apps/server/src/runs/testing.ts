@@ -1,4 +1,7 @@
-import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import type {
+  LanguageModelV4CallOptions,
+  LanguageModelV4StreamPart,
+} from "@ai-sdk/provider";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
@@ -99,12 +102,33 @@ export type ScriptedStep = {
  * A model answering each call with the next step of the script, and keeping
  * the prompts it received so tests can check what the agent was told.
  */
-export function sequenceModel(steps: ScriptedStep[]) {
+export function sequenceModel(
+  steps: ScriptedStep[],
+  /** What the hidden guard answers, when it reads (D-094). */
+  guard: unknown = {
+    source: "",
+    why: "",
+    how: "",
+    verdict: "allow",
+    reason: "",
+  },
+) {
   let index = 0;
   const prompts: string[] = [];
   /** The reasoning effort each call asked for. */
   const efforts: (string | undefined)[] = [];
+  /** What the guard was given to read, one entry per check. */
+  const guardPrompts: string[] = [];
   const model = new MockLanguageModelV4({
+    doGenerate: async ({ prompt }) => {
+      guardPrompts.push(JSON.stringify(prompt));
+      return {
+        content: [{ type: "text", text: JSON.stringify(guard) }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage,
+        warnings: [],
+      };
+    },
     doStream: async ({ prompt, reasoning }) => {
       prompts.push(JSON.stringify(prompt));
       efforts.push(reasoning);
@@ -141,5 +165,30 @@ export function sequenceModel(steps: ScriptedStep[]) {
       return { stream: simulateReadableStream({ chunks: parts }) };
     },
   });
-  return { model, prompts, efforts };
+  return { model, prompts, efforts, guardPrompts };
+}
+
+/** A remote model that answers `reply` as JSON, and keeps what it was sent. */
+export function jsonModel(reply: unknown) {
+  const calls: LanguageModelV4CallOptions[] = [];
+  const model = new MockLanguageModelV4({
+    doGenerate: async (options) => {
+      calls.push(options);
+      return {
+        content: [{ type: "text", text: JSON.stringify(reply) }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage: {
+          inputTokens: {
+            total: 1,
+            noCache: 1,
+            cacheRead: undefined,
+            cacheWrite: undefined,
+          },
+          outputTokens: { total: 1, text: 1, reasoning: undefined },
+        },
+        warnings: [],
+      };
+    },
+  });
+  return { model, calls };
 }

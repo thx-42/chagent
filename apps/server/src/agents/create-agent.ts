@@ -6,7 +6,8 @@ import type {
   CreateAgentResponse,
   UpdateAgent,
 } from "@chagent/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -22,8 +23,13 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
+import { insertSeat, workspacesOf } from "./seat.ts";
 
-type NewAgent = CreateAgent & { nascent?: true };
+type NewAgent = CreateAgent & {
+  nascent?: true;
+  /** Makes it this user's personal agent. */
+  ownerUserId?: string | undefined;
+};
 
 type AgentRow = {
   id: string;
@@ -64,7 +70,13 @@ export function loadAgentForUser(
       member,
       and(eq(member.workspaceId, agent.workspaceId), eq(member.userId, userId)),
     )
-    .where(eq(agent.id, agentId))
+    .where(
+      and(
+        eq(agent.id, agentId),
+        // A personal agent is its human's alone.
+        or(isNull(agent.ownerUserId), eq(agent.ownerUserId, userId)),
+      ),
+    )
     .get();
   if (!row) {
     throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
@@ -144,20 +156,25 @@ async function writeAndInsert(
 
   try {
     return db.transaction((tx) => {
-      const memberId = newId();
       tx.insert(handle).values({ handle: input.handle, agentId: id }).run();
+      const { ownerUserId } = input;
       tx.insert(agent)
-        .values({ id, workspaceId, handle: input.handle, filePath })
+        .values({
+          id,
+          workspaceId,
+          handle: input.handle,
+          filePath,
+          ownerUserId,
+        })
         .run();
-      tx.insert(member)
-        .values({ id: memberId, workspaceId, agentId: id, role: "agent" })
-        .run();
+      const memberId = insertSeat(tx, workspaceId, id);
+      for (const other of ownerUserId ? workspacesOf(tx, ownerUserId) : []) {
+        if (other !== workspaceId) insertSeat(tx, other, id);
+      }
       const hasRoom = tx
         .select({ id: channel.id })
         .from(channel)
-        .where(
-          and(eq(channel.workspaceId, workspaceId), eq(channel.kind, "room")),
-        )
+        .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
         .get();
       if (hasRoom) return { id };
       return { id, ...createWorkspaceRoom(tx, workspaceId, memberId) };

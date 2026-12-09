@@ -10,6 +10,10 @@ type Script = {
   blockAfter?: number;
   /** A tool call sent after the text, as a model with tools would. */
   tool?: { name: string; input: unknown };
+  /** The same, built from the request: to reuse what a tool just answered. */
+  toolFrom?: (body: string) => { name: string; input: unknown };
+  /** Only for a request whose body says this: a background run passes it by. */
+  for?: string;
 };
 
 export type ProviderCall = {
@@ -52,10 +56,13 @@ function deltaChunk(content: string): string {
   });
 }
 
-function toolChunk(tool: NonNullable<Script["tool"]>): string {
+let toolCalls = 0;
+
+function toolChunk(tool: { name: string; input: unknown }): string {
   const call = {
     index: 0,
-    id: "call-e2e",
+    // Unique, as a real provider's: a repeated id reads as a resumed call.
+    id: `call-e2e-${++toolCalls}`,
     type: "function",
     function: { name: tool.name, arguments: JSON.stringify(tool.input) },
   };
@@ -100,6 +107,7 @@ async function streamScript(
   response: ServerResponse,
   script: Script,
   control: Control,
+  body: string,
 ): Promise<void> {
   response.writeHead(200, {
     "content-type": "text/event-stream",
@@ -119,8 +127,9 @@ async function streamScript(
   for (const content of script.chunks.slice(cut)) {
     write(response, deltaChunk(content));
   }
-  if (script.tool) write(response, toolChunk(script.tool));
-  write(response, endChunk(script.tool ? "tool_calls" : "stop"));
+  const tool = script.toolFrom?.(body) ?? script.tool;
+  if (tool) write(response, toolChunk(tool));
+  write(response, endChunk(tool ? "tool_calls" : "stop"));
   write(response, "data: [DONE]\n\n");
   if (!response.destroyed) response.end();
 }
@@ -147,9 +156,13 @@ async function handleRequest(
   }
   if (request.method === "POST" && path.endsWith("/chat/completions")) {
     call.body = await readBody(request);
-    const script = control.scripts.shift();
+    const body = call.body;
+    const at = control.scripts.findIndex(
+      (entry) => entry.for === undefined || body.includes(entry.for),
+    );
+    const [script] = at < 0 ? [] : control.scripts.splice(at, 1);
     if (!script) throw new Error(`Aucun scénario prévu pour ${path}.`);
-    await streamScript(response, script, control);
+    await streamScript(response, script, control, call.body);
     return;
   }
   request.resume();

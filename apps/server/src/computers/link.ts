@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type ComputerState,
+  type GitCredentialAsk,
   type SpawnerRequest,
   type SpawnerResult,
   spawnerMessageSchema,
@@ -33,6 +34,12 @@ type LinkOptions = {
   /** Extra time on top of a command's own limit. */
   marginMs?: number;
   onStates?(states: { computerId: string; state: ComputerState }[]): void;
+  /** Git in a project's container asks for a credential (D-154). */
+  onGitAsk?(ask: GitCredentialAsk): void;
+  /** A spawner just connected: what it has can be asked right away. */
+  onConnect?(): void;
+  /** The spawner said hello; `host` when it runs inside the Mac app (D-198). */
+  onHello?(host: boolean): void;
 };
 
 function receive(
@@ -54,7 +61,9 @@ function receive(
   }
   const data = message.data;
   if ("type" in data) {
-    options.onStates?.(data.type === "hello" ? data.computers : [data]);
+    if (data.type === "hello") options.onHello?.(data.host === true);
+    if (data.type === "git.credential.ask") options.onGitAsk?.(data);
+    else options.onStates?.(data.type === "hello" ? data.computers : [data]);
     return;
   }
   const waiter = waiting.get(data.id);
@@ -77,11 +86,20 @@ function receive(
     );
 }
 
-/** The one link to the spawner: requests out, replies and states back. */
+/** A link to one machine's spawner: requests out, replies and states back. */
 export function createSpawnerLink(options: LinkOptions) {
   let socket: SpawnerSocket | undefined;
   const waiting = new Map<string, Waiter>();
   const margin = options.marginMs ?? 30_000;
+  /** Its hello said it runs inside the Mac app (D-198). */
+  let host = false;
+  const heard: LinkOptions = {
+    ...options,
+    onHello: (canHost) => {
+      host = canHost;
+      options.onHello?.(canHost);
+    },
+  };
 
   function failAll(error: Error): void {
     for (const [id, waiter] of waiting) {
@@ -93,17 +111,21 @@ export function createSpawnerLink(options: LinkOptions) {
 
   return {
     connected: () => socket !== undefined,
+    /** Connected, and able to share the Mac's screen. */
+    host: () => socket !== undefined && host,
     /** A spawner connected: it replaces any previous one. */
     attach(next: SpawnerSocket) {
       socket?.close();
       failAll(offline());
       socket = next;
       options.logger?.info("Spawner connected");
+      options.onConnect?.();
       return {
-        message: (raw: string) => receive(waiting, options, raw),
+        message: (raw: string) => receive(waiting, heard, raw),
         close() {
           if (socket !== next) return;
           socket = undefined;
+          host = false;
           failAll(offline());
           options.logger?.warn("Spawner disconnected");
         },

@@ -13,7 +13,7 @@ function message(
     authorMemberId,
     bodyMd,
     card,
-    mentions: { members: [], files: [], skills: [] },
+    mentions: { members: [], files: [], artifacts: [], cards: [], skills: [] },
     runId: null,
     createdAt: "",
   };

@@ -4,7 +4,6 @@ import type {
   Container,
   ContainerCreateOptions,
   ContainerInfo,
-  ContainerInspectInfo,
 } from "dockerode";
 import {
   execInComputer,
@@ -13,11 +12,17 @@ import {
 } from "./docker-files.ts";
 import {
   DriverError,
+  ensureVolume,
   failed,
   HOME,
   notFound,
+  removeVolume,
+  stateFromInspect,
+  stateFromStatus,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import type { LanGuard } from "./lan-guard.ts";
+import { describeMachine, machineUsage } from "./machine.ts";
 import {
   assertComputerId,
   COMPUTER_LABEL,
@@ -28,7 +33,10 @@ import {
   volumeName,
 } from "./names.ts";
 import { removeIfOutdated } from "./outdated.ts";
+import { openPortTunnel } from "./port-tunnel.ts";
 import { openProcess } from "./process.ts";
+import { createProjectDriver } from "./project-driver.ts";
+import { openTerminal, resizeTerminal } from "./terminal.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
@@ -49,24 +57,6 @@ type RemoveResult = Promise<SpawnerResult<"computer.remove">>;
 type InspectResult = Promise<SpawnerResult<"computer.inspect">>;
 
 const SHM_SIZE = 1024 * 1024 * 1024;
-
-function stateFromStatus(status: string): ComputerState {
-  switch (status) {
-    case "running":
-      return "running";
-    case "created":
-    case "exited":
-    case "paused":
-      return "stopped";
-    default:
-      return "error";
-  }
-}
-
-function stateFromInspect(info: ContainerInspectInfo): ComputerState {
-  if (info.State.Running) return "running";
-  return stateFromStatus(info.State.Status);
-}
 
 function containerConfig(
   computerId: string,
@@ -90,33 +80,6 @@ function containerConfig(
       RestartPolicy: { Name: "no" },
     },
   };
-}
-
-async function ensureVolume(
-  docker: Docker,
-  computerId: string,
-  name: string,
-): Promise<void> {
-  try {
-    await docker.createVolume({
-      Name: name,
-      Labels: computerLabels(computerId),
-    });
-  } catch (error) {
-    if (statusCodeOf(error) !== 409) {
-      throw failed("creating the volume", error);
-    }
-  }
-}
-
-async function removeVolume(docker: Docker, name: string): Promise<void> {
-  try {
-    await docker.getVolume(name).remove({ force: true });
-  } catch (error) {
-    if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du volume", error);
-    }
-  }
 }
 
 async function ensureContainer(
@@ -167,9 +130,10 @@ async function startComputer(
   computerId: string,
 ): StartResult {
   assertComputerId(computerId);
+  const labels = computerLabels(computerId);
   await Promise.all([
-    ensureVolume(context.docker, computerId, volumeName(computerId)),
-    ensureVolume(context.docker, computerId, mcpVolumeName(computerId)),
+    ensureVolume(context.docker, volumeName(computerId), labels),
+    ensureVolume(context.docker, mcpVolumeName(computerId), labels),
   ]);
   const container = await ensureContainer(
     context.docker,
@@ -242,10 +206,17 @@ async function inspectComputer(
   }
 }
 
-export function createDockerDriver(docker: Docker, options: DriverOptions) {
+export function createDockerDriver(
+  docker: Docker,
+  options: DriverOptions,
+  lan: LanGuard,
+) {
   const context: Context = { docker, options };
   return {
+    projects: createProjectDriver(docker, lan),
     list: () => listComputers(context.docker),
+    describe: () => describeMachine(context.docker, lan),
+    usage: () => machineUsage(context.docker),
     start: (computerId: string) => startComputer(context, computerId),
     stop: (computerId: string) => stopComputer(context.docker, computerId),
     remove: (computerId: string, keepFiles: boolean) =>
@@ -260,6 +231,11 @@ export function createDockerDriver(docker: Docker, options: DriverOptions) {
       writeComputerFile(context.docker, input),
     openProcess: (input: Parameters<typeof openProcess>[1]) =>
       openProcess(context.docker, input),
+    openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
+      openTerminal(context.docker, input),
+    openPortTunnel: (input: Parameters<typeof openPortTunnel>[1]) =>
+      openPortTunnel(context.docker, input),
+    resizeTerminal,
   };
 }
 

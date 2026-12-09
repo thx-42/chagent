@@ -1,28 +1,35 @@
 import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { useOrg } from "../org/org-queries.ts";
+import { useProjects } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
-import { FilesContext } from "./attachments.tsx";
 import { Composer } from "./composer.tsx";
+import { HandoverPanel } from "./handover-panel.tsx";
 import {
   type Insight,
   InsightsPanel,
   threadAgents,
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
-import { MessageActionsContext } from "./message-actions.tsx";
+import { MentionsProvider } from "./mentions.tsx";
 import {
   type CardActions,
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
+import { asking, openChoices, openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
-import { noOpening, TemporaryNote, useOpening } from "./thread-opening.tsx";
-import { useUploadFile, useWorkspaceFiles } from "./uploads.ts";
+import { useReplying } from "./reply.tsx";
+import { ThreadContexts } from "./thread-contexts.tsx";
+import { TemporaryNote, useOpeningFor } from "./thread-opening.tsx";
+import { useUploadFile } from "./uploads.ts";
+import { useSuggestSource } from "./use-suggest-source.ts";
 import { useThread } from "./use-thread.ts";
 
 function failureText(failure: unknown): string {
@@ -32,7 +39,6 @@ function failureText(failure: unknown): string {
 
 function useActionError() {
   const [actionError, setActionError] = useState<string | undefined>(undefined);
-
   async function runAction(action: () => Promise<void>): Promise<void> {
     setActionError(undefined);
     try {
@@ -43,19 +49,6 @@ function useActionError() {
   }
 
   return { actionError, runAction };
-}
-
-/** Only the latest message can still be waiting for an answer. */
-function openChoices(state: ThreadState) {
-  const card = state.messages.at(-1)?.card;
-  return card?.kind === "choices" && !card.dismissed ? card : undefined;
-}
-
-/** A question waits: a card to tick, or a run that asked in words. */
-function asking(state: ThreadState): boolean {
-  if (openChoices(state)) return true;
-  const waiting = state.runs.some((run) => run.status === "waiting");
-  return waiting && !state.toolCalls.some((call) => call.status === "pending");
 }
 
 /** The activity line and the input, with what the agent waits for docked on it. */
@@ -71,7 +64,9 @@ function ComposerArea({
   threadId,
   onNewThread,
   onTemporary,
+  replying,
 }: {
+  replying: ReturnType<typeof useReplying>;
   onTemporary: (() => Promise<void>) | undefined;
   onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
   state: ThreadState;
@@ -89,6 +84,8 @@ function ComposerArea({
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
+  const handover = openHandover(state);
+  const author = members.find(({ id }) => id === handover?.authorMemberId);
   return (
     <>
       <ActivityLine
@@ -113,7 +110,18 @@ function ComposerArea({
             : undefined
         }
         approval={
-          pending === undefined ? undefined : (
+          pending === undefined ? (
+            handover === undefined ? undefined : (
+              <HandoverPanel
+                card={handover.card}
+                agentId={author?.agentId}
+                agentName={
+                  author?.displayName ?? t("conversation.agentFallback")
+                }
+                onAnswer={thread.handover}
+              />
+            )
+          ) : (
             <Approval
               call={pending}
               agentName={agent?.displayName ?? t("conversation.agentFallback")}
@@ -124,6 +132,7 @@ function ComposerArea({
           )
         }
         onSend={thread.post}
+        {...replying}
         onAttach={onAttach}
         suggest={suggest}
         onCommand={setInsight}
@@ -169,7 +178,7 @@ function ThreadBody({
   }
   if (error === null) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-muted">
+      <p className="px-4 py-8 text-center text-sm text-ink-3">
         {t("conversation.loading")}
       </p>
     );
@@ -184,7 +193,19 @@ function ThreadBody({
   );
 }
 
-export function Conversation({
+export function Conversation(props: ComponentProps<typeof ConversationBody>) {
+  const { workspaceId, members } = props;
+  const groups = useOrg(workspaceId).data?.groups;
+  const cards = useCardIndex(workspaceId).data?.cards;
+  const projects = useProjects(workspaceId).data?.projects;
+  return (
+    <MentionsProvider value={{ members, workspaceId, groups, cards, projects }}>
+      <ConversationBody {...props} />
+    </MentionsProvider>
+  );
+}
+
+function ConversationBody({
   workspaceId,
   threadId,
   title,
@@ -193,9 +214,12 @@ export function Conversation({
   present = members,
   temporary = false,
   aside,
+  around,
   actions,
   onApplied = () => undefined,
   skippable = true,
+  headless = false,
+  onNewSession,
 }: {
   workspaceId: string;
   threadId: string;
@@ -209,32 +233,41 @@ export function Conversation({
   temporary?: boolean;
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
+  /** What holds the messages instead of the page: a window over the app. */
+  around?: (column: ReactNode) => ReactNode;
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
   /** Whether a question may be passed; never during an agent's birth. */
   skippable?: boolean;
+  /** No title bar: the column it sits in already names it. */
+  headless?: boolean;
+  /** `/new` opens this instead of a thread, as in a code session (D-184). */
+  onNewSession?: () => Promise<void>;
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
   // Files are not offered during an agent's birth, which cannot be skipped.
   const upload = useUploadFile(workspaceId, threadId);
-  const files = useWorkspaceFiles(workspaceId).data;
-  const filesById = useMemo(
-    () => new Map((files ?? []).map((file) => [file.id, file])),
-    [files],
-  );
+  const { files, source } = useSuggestSource(workspaceId, present);
   const state = thread.state;
-  const opening = useOpening(workspaceId, threadId);
+  const opening = useOpeningFor(workspaceId, threadId, {
+    skippable,
+    onNewSession,
+  });
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
+  const replying = useReplying(members);
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-      <header className="flex flex-none items-center gap-2 border-b border-line px-4 py-3">
-        <div className="mr-auto min-w-0">
-          <h1 className="truncate text-lg font-semibold">{title}</h1>
+      <header
+        hidden={headless}
+        className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5"
+      >
+        <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
+          <h1 className="truncate text-sm font-semibold">{title}</h1>
           {subtitle === "" ? null : (
-            <p className="truncate text-sm text-muted">{subtitle}</p>
+            <p className="truncate text-[13px] text-ink-3">{subtitle}</p>
           )}
         </div>
         {actions}
@@ -247,24 +280,24 @@ export function Conversation({
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <div ref={contentRef}>
-          <FilesContext.Provider value={filesById}>
-            <MessageActionsContext.Provider
-              value={
-                skippable && !temporary && state !== undefined
-                  ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
-                  : undefined
-              }
-            >
-              <ThreadBody
-                state={state}
-                error={thread.error}
-                members={members}
-                onRetry={(runId) => runAction(() => thread.retry(runId))}
-                onRefetch={() => void thread.refetch()}
-                cards={{ onApplied, workspaceId }}
-              />
-            </MessageActionsContext.Provider>
-          </FilesContext.Provider>
+          <ThreadContexts
+            files={files}
+            state={state}
+            workspaceId={workspaceId}
+            threadId={threadId}
+            members={members}
+            menus={{ actions: skippable && !temporary, reply: skippable }}
+            onReply={replying.onReply}
+          >
+            <ThreadBody
+              state={state}
+              error={thread.error}
+              members={members}
+              onRetry={(runId) => runAction(() => thread.retry(runId))}
+              onRefetch={() => void thread.refetch()}
+              cards={{ onApplied, workspaceId }}
+            />
+          </ThreadContexts>
         </div>
       </section>
       {actionError === undefined ? null : (
@@ -281,13 +314,15 @@ export function Conversation({
           runAction={runAction}
           skippable={skippable}
           onAttach={skippable && !temporary ? upload : undefined}
-          suggest={{ workspaceId, members: present, files: files ?? [] }}
+          suggest={source}
           threadId={threadId}
-          {...(skippable ? opening : noOpening)}
+          replying={replying}
+          {...opening}
         />
       )}
     </section>
   );
+  if (around !== undefined) return around(column);
   if (aside === undefined) return column;
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">

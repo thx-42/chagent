@@ -1,0 +1,103 @@
+// Bundles the app for Electron: the main process, the preloads and the pages' scripts.
+// Usage: node scripts/build.ts   (then `electron .` from apps/desktop)
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type BuildOptions, build } from "esbuild";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const source = (path: string) => join(root, "src", path);
+const out = (name: string) => join(root, "dist", name);
+const node: BuildOptions = {
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  target: "node22",
+  external: ["electron", "@jitsi/robotjs"],
+  minify: true,
+  // The main process finds its pages next to dist/.
+  define: { "import.meta.dirname": "__dirname" },
+  logLevel: "warning",
+};
+const page: BuildOptions = {
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  target: "chrome140",
+  minify: true,
+  logLevel: "warning",
+};
+
+await Promise.all([
+  build({
+    ...node,
+    entryPoints: [source("main/main.ts")],
+    outfile: out("main.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/launcher.ts")],
+    outfile: out("launcher.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/consent.ts")],
+    outfile: out("consent.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/banner.ts")],
+    outfile: out("banner.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/strip.ts")],
+    outfile: out("strip.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/instance.ts")],
+    outfile: out("instance.cjs"),
+  }),
+  // Dictation's process; sherpa-onnx is native, loaded from node_modules (D-197).
+  build({
+    ...node,
+    entryPoints: [source("voice/worker.ts")],
+    outfile: out("voice-worker.cjs"),
+    external: ["electron", "sherpa-onnx-node"],
+  }),
+  // chagent-node, run by the app for the chosen folders (D-196).
+  build({
+    ...node,
+    entryPoints: [join(root, "..", "spawner", "src", "main.ts")],
+    outfile: out("chagent-node.mjs"),
+    format: "esm",
+    external: ["cpu-features", "@lydell/node-pty"],
+    define: {
+      __dirname: "import.meta.dirname",
+      __filename: "import.meta.filename",
+    },
+    banner: {
+      js: "import{createRequire}from'module';const require=createRequire(import.meta.url);",
+    },
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/launcher.ts")],
+    outfile: out("launcher-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/consent.ts")],
+    outfile: out("consent-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/banner.ts")],
+    outfile: out("banner-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/strip.ts")],
+    outfile: out("strip-page.js"),
+  }),
+]);

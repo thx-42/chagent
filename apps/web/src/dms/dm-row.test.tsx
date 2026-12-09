@@ -15,6 +15,7 @@ const dm: Dm = {
   workspaceId: "maison",
   agentId: "agent-1",
   unread: 4,
+  muted: false,
   threads: [{ id: "thread-1", title: "Conversation", main: true, unread: 4 }],
 };
 
@@ -28,6 +29,7 @@ const agent: AgentSummary = {
   appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
   provider: "deepseek",
   model: "deepseek-chat",
+  busy: false,
 };
 
 test("renders a private conversation row with its agent and unread badge", async () => {

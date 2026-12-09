@@ -14,6 +14,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 40, pattern: "solid" }),
     provider: "anthropic",
     model: "claude",
+    busy: false,
   },
   {
     id: "a2",
@@ -25,6 +26,19 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "spots" }),
     provider: "openai",
     model: "gpt",
+    busy: false,
+  },
+  {
+    id: "a3",
+    workspaceId: "w1",
+    handle: "ombre",
+    name: "Pixel sombre",
+    title: "",
+    description: "",
+    appearance: agentAppearanceSchema.parse({ hue: 160, pattern: "patch" }),
+    provider: "openai",
+    model: "gpt",
+    busy: true,
   },
 ];
 
@@ -36,7 +50,17 @@ describe("filterAgents", () => {
   it("matches names case-insensitively", () => {
     expect(filterAgents(agents, "PIXEL").map((agent) => agent.id)).toEqual([
       "a2",
+      "a3",
     ]);
+  });
+
+  it("keeps only available or only busy agents, combined with the query", () => {
+    expect(
+      filterAgents(agents, "pixel", "available").map((agent) => agent.id),
+    ).toEqual(["a2"]);
+    expect(
+      filterAgents(agents, "pixel", "busy").map((agent) => agent.id),
+    ).toEqual(["a3"]);
   });
 
   it("matches handles and ignores surrounding spaces", () => {

@@ -4,31 +4,22 @@ import { commandHeld } from "./shortcut.ts";
 import { TabStrip } from "./tab-strip.tsx";
 import { TabsProvider } from "./use-tabs.tsx";
 
-type Palette = "closed" | "here" | "newTab";
-
 function Framed({ children }: { children: ReactNode }) {
-  const [palette, setPalette] = useState<Palette>("closed");
+  const [searching, setSearching] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!commandHeld(event) || event.key.toLowerCase() !== "k") return;
       event.preventDefault();
-      setPalette((current) => (current === "closed" ? "here" : "closed"));
+      setSearching((open) => !open);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
     <div className="flex h-dvh flex-col bg-bg text-ink">
-      <TabStrip
-        onSearch={() => setPalette("here")}
-        onNewTab={() => setPalette("newTab")}
-      />
+      <TabStrip onSearch={() => setSearching(true)} />
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-      <CommandPalette
-        open={palette !== "closed"}
-        inNewTab={palette === "newTab"}
-        onClose={() => setPalette("closed")}
-      />
+      <CommandPalette open={searching} onClose={() => setSearching(false)} />
     </div>
   );
 }

@@ -1,14 +1,23 @@
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
+import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
+import { codeSteps } from "./code.steps.ts";
+import * as design from "./design.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
+import * as memory from "./memory.steps.ts";
 import type { Device } from "./passkey.ts";
+import { personalSteps } from "./personal.steps.ts";
+import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
+import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
+import * as tasks from "./tasks.steps.ts";
+import { addsABlockByRightClick } from "./workflow-editing.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
 /** Tranche 3 additions: commands, mentions, skills, generated interfaces. */
@@ -38,6 +47,78 @@ function mcpSteps(world: () => World): void {
     mcp.acceptsAProposedServer(world()));
 }
 
+/** Tranche 6: memory the agents write, the library's notes. */
+function memorySteps(world: () => World): void {
+  test("slice 6, 1-3. remembered, shown in chat and in the Memory tab", () =>
+    memory.remembers(world()));
+  test("slice 6, 5. a linked note written by the agent", () =>
+    memory.keepsNotes(world()));
+  test("slice 7, 1-3. the vault: 2FA, a login, locked again", () =>
+    safe.keepsALogin(world()));
+  test("artifacts, 1-5. an app made, used, shared by link", () =>
+    artifacts.makesAndSharesAnApp(world()));
+  test("artifacts, 6. a design edited by hand, commented by style", () =>
+    design.editsADesign(world()));
+  test("artifacts: a page broken at run time handed back to fix", () =>
+    artifacts.handsBackABrokenPage(world()));
+}
+
+/** A failed step leaves its screen behind, for a human look; with CHAGENT_SHOTS_EVERY, every
+ *  step does, to compare the screens with their boards (D-148). */
+function keepFailedScreens(world: () => World): void {
+  let step = 0;
+  afterEach(async (context) => {
+    const folder = process.env.CHAGENT_SHOTS;
+    step += 1;
+    const failed = context.task.result?.state === "fail";
+    if (!folder || (!failed && !process.env.CHAGENT_SHOTS_EVERY)) return;
+    const name = context.task.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60);
+    const prefix = failed ? "failed" : String(step).padStart(2, "0");
+    await world().page.screenshot({ path: `${folder}/${prefix}-${name}.png` });
+  });
+}
+
+/** Tranche 5: workflows built by an agent, the org chart, sensors, agenda. */
+function proactiveSteps(world: () => World): void {
+  test("slice 5, 8. Minou builds a workflow, previewed then accepted", () =>
+    proactive.acceptsAWorkflow(world()));
+  test("slice 5, 1. launched by hand, each step in the runs", () =>
+    proactive.launchesTheWorkflow(world()));
+  test("slice 9. right click adds a block, the if leads yes or no", () =>
+    addsABlockByRightClick(world()));
+  test("slice 5, 7, 4. org chart, heartbeat, between agents, agenda", () =>
+    proactive.organizesTheAgents(world()));
+  test("slice 12. a card for a group, ticked, commented, moved", () =>
+    tasks.managesACard(world()));
+  test("slice 12. a second board for another project", () =>
+    tasks.addsABoard(world()));
+  test("slice 12. a space hidden then pinned back", () =>
+    tasks.hidesASpace(world()));
+  test("slice 12. a card named with # in a conversation", () =>
+    tasks.mentionsACard(world()));
+  test("slice 5, 3. a webhook sensor and the notifications", () =>
+    proactive.addsASensor(world()));
+}
+
+/** Nothing went wrong unseen, and no secret reached a log. */
+function checksTheLogs(world: World): void {
+  // Only the free page's refused request and the broken artifact are expected.
+  expect(
+    world.problems.filter(
+      (text) =>
+        !text.includes(interfaces.pageProbe) &&
+        !text.includes(artifacts.brokenProbe),
+    ),
+  ).toEqual([]);
+  const logs = [...world.logs, world.server.logs()].join("");
+  for (const secret of [API_KEY, "secret-1", "secret-agenda"]) {
+    expect(logs).not.toContain(secret);
+  }
+  for (const call of world.fake.calls) {
+    expect(call.userAgent).toMatch(/^chagent/);
+  }
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -49,6 +130,7 @@ describe("slice 1 in a real browser", () => {
   afterAll(async () => {
     await world?.close();
   });
+  keepFailedScreens(() => world);
 
   test("2. warning when the address is not HTTPS", () =>
     install.warnsWithoutHttps(world));
@@ -62,6 +144,8 @@ describe("slice 1 in a real browser", () => {
   test("8. Markdown answer", () => chat.streamsMarkdown(world));
   test("8. stopping an answer", () => chat.stopsAnAnswer(world));
   test("9. reload during an answer", () => chat.survivesAReload(world));
+  test("9 bis. writing while it works, then replying", () =>
+    chat.writesWhileWorkingAndReplies(world));
   test("10. second thread, separate context", () =>
     chat.keepsThreadsApart(world));
   test("10 bis. Agents space and private threads", () =>
@@ -89,17 +173,9 @@ describe("slice 1 in a real browser", () => {
   test("rooms and categories: create, rename, move, delete", () =>
     rooms.managesRooms(world));
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
-  test("no console error, no key in the logs", () => {
-    // Only the free page's refused request is expected (interfaces.steps.ts).
-    expect(
-      world.problems.filter((text) => !text.includes(interfaces.pageProbe)),
-    ).toEqual([]);
-    const logs = [...world.logs, world.server.logs()].join("");
-    for (const secret of [API_KEY, "secret-1", "secret-agenda"]) {
-      expect(logs).not.toContain(secret);
-    }
-    for (const call of world.fake.calls) {
-      expect(call.userAgent).toMatch(/^chagent/);
-    }
-  });
+  proactiveSteps(() => world);
+  memorySteps(() => world);
+  personalSteps(() => world);
+  codeSteps(() => world);
+  test("no console error, no key in the logs", () => checksTheLogs(world));
 });

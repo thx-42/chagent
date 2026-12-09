@@ -833,3 +833,1971 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Ordinateur seulement : sur téléphone, ni onglets ni raccourci (écran de recherche à décider).
 - Le cadre à onglets est monté avant que la personne soit connue, pour que la page en dessous
   ne soit jamais remontée (un remontage effaçait un fil temporaire et la saisie en cours).
+
+## D-081 · Proactivité : workflows à nœuds, planificateur, quarantaine (2026-12-05, tranche 5)
+
+- **Contexte** : un agent doit agir sans message : à heure fixe, à intervalle, quand il l'a
+  prévu, ou sur un événement extérieur (mail, webhook, agenda). Teo veut des workflows à nœuds,
+  à la manière de n8n : des actions sans IA (script bash…) dont le résultat passe à un agent, qui
+  peut se taire si tout va bien. Le contenu extérieur peut porter une injection de prompt.
+- **Décision** : un workflow est un **graphe** (nœuds, liens) en JSON validé par zod ; un
+  exécuteur à nous le parcourt (n8n est sous licence « Sustainable Use », exclue, et son moteur
+  serait trop gros pour ce besoin). Canevas : `@xyflow/react` 13.0.3 (MIT). Références
+  `{{ nœud.champ }}` entre nœuds.
+- Un nœud **Agent** est un run ordinaire (mêmes outils, même `authorize()`) ; une réponse
+  `NOTHING` arrête sa branche. La **destination** d'un nœud de sortie est changée par l'agent
+  (`set_workflow_destination`, journalisé, annulable) ; le fil d'un workflow peut être déplacé.
+- **Heartbeat** : champ de la zone de pouvoir ; silencieux s'il n'y a rien. **Rappel** :
+  `schedule_wakeup`, 20 en attente au plus.
+- **Planification** : table `schedule` et une boucle du serveur toutes les 15 s (un seul
+  processus, SQLite : pas de file externe). `croner` 11.0.1 (MIT), fuseau du workspace.
+  Manquée de moins d'une heure : lancée au redémarrage, sinon notée.
+- **Quarantaine** (motif « double modèle ») : le contenu extérieur est lu par le modèle de
+  l'agent **sans outils**, en sortie structurée zod (titre, résumé, condition, champs). L'agent
+  ne voit jamais le texte brut. Une injection peut au pire fausser un résumé.
+- **Capteurs** : `imapflow` 2.12.2 et `mailparser` 3.15.2 (MIT), relève en `BODY.PEEK` avec
+  `UIDVALIDITY` et dernier UID ; `tsdav` 2.5.2 (MIT) pour CalDAV ; webhooks à secret porteur
+  comparé en temps constant.
+- **Notifications** : Web Push (VAPID) par `@block65/webcrypto-web-push` 2.0.0 (MIT) ;
+  `web-push`, plus répandu, est en MPL-2.0, hors de nos licences.
+- **Raison** : peu de pièces nouvelles, tout passe par les runs, `authorize()` et le journal
+  existants ; la quarantaine coupe le chemin entre un texte extérieur et les outils.
+- **Workflows faits par un agent** (demande de Teo) : l'agent écrit le graphe entier en un
+  outil (`draft_workflow`) plutôt que nœud par nœud : moins d'appels, et le schéma zod rejette
+  tout graphe incohérent avec un message qui dit quoi corriger. Positions calculées par
+  `@dagrejs/dagre` 3.1.4 (MIT) quand l'agent n'en donne pas. Un brouillon ne s'exécute pas ;
+  « Accepter » est un clic humain, comme pour un serveur MCP proposé (D-077) : un workflow
+  coûte des appels et lance des scripts.
+
+## D-082 · Organigramme : hiérarchie, conscience des autres, messages entre agents (2026-12-05, tranche 5)
+
+- **Contexte** : Teo veut des agents organisés (maquette Vision, « Organigramme »), qui se
+  connaissent et peuvent se contacter. D-015 fixait déjà l'agent chef.
+- **Décision** : champs de la zone de pouvoir `reports_to` (agent ou humain), `direct_line`
+  (humain joignable en urgence) et `manage_reports` (avec approbation requise pour créer,
+  modifier, supprimer). La liste des agents du workspace (nom, handle, description,
+  responsable) entre dans le prompt système de chacun.
+- **Messages** : outil `message_agent` ; le message part dans le fil privé des deux agents (un
+  canal `dm` dont les deux membres sont des agents) et lance un run du destinataire ; l'outil
+  **attend** ce run et rend sa réponse à l'expéditeur, dans le même run (plus simple et plus sûr
+  qu'un réveil). Au plus 10 messages d'affilée sans humain dans ce fil. Pas d'interblocage : si
+  le fil du destinataire est déjà occupé (il est en train de répondre à l'expéditeur), l'outil
+  refuse et lui dit de répondre dans son message. Si le destinataire attend une approbation,
+  l'expéditeur l'apprend et continue.
+- **Chef** : `create_agent`, `update_agent`, `delete_agent` sur ses subordonnés, par
+  `authorize()` : pouvoir inclus dans le sien, jamais sa zone ni celle de son chef ; l'ancien
+  `.md` est gardé pour « Annuler ».
+
+## D-083 · Exécution des nœuds d'un workflow (2026-12-05, tranche 5)
+
+- **Nœud agent** : un run ordinaire de l'agent (ses outils, `authorize()`, son journal), dans un
+  **fil caché** (`thread.workflow_run_id`) de sa conversation privée avec l'humain qui a
+  enregistré le workflow. Ce fil n'apparaît pas dans la barre latérale ; il s'ouvrira depuis
+  « Exécutions ». L'entrée et la consigne y sont un message caché ; la réponse devient
+  `{{ nœud.reply }}`. `NOTHING` (avec « Peut ne rien envoyer ») arrête la branche en silence.
+- **Pas d'attente dans un workflow** : un agent réglé sur « demander d'abord », ou qui pose une
+  question pendant un nœud, fait échouer le nœud avec ce qu'il faut changer. Un workflow tourne
+  sans personne devant l'écran ; une attente le bloquerait sans fin.
+- **Script et lecture** : dans l'ordinateur de l'agent nommé, par `authorize()`
+  (`computer.exec`, `computer.read`). Un code de sortie non nul est un résultat, pas une erreur.
+- **HTTP** : les `{{vault:…}}` sont résolus à l'appel seulement ; la réponse est masquée par le
+  registre des secrets avant d'aller plus loin ; on s'annonce `user-agent: chagent`.
+- **Champs laissés** par chaque type de nœud (`workflow-outputs.ts`) : une référence vers un
+  champ inconnu est refusée dès l'enregistrement.
+
+## D-084 · Migrations : ne jamais recréer une table référencée (2026-12-05, tranche 5)
+
+- **Constat** : drizzle applique les migrations dans une transaction, où
+  `PRAGMA foreign_keys=OFF` est sans effet. Une migration générée qui recrée une table
+  (`__new_…`, `DROP TABLE`) déclenche donc les `ON DELETE CASCADE` des tables qui la
+  référencent. Vérifié : changer le `CHECK` de `channel` effaçait **tous** les fils.
+- **Règle** : une migration qui recrée une table référencée par une clé étrangère est refusée ;
+  on ajoute une colonne (`ALTER TABLE … ADD`) ou une table à la place. Relire chaque `.sql`
+  généré avant de le commiter.
+
+## D-085 · Le chef et ses subordonnés : changements journalisés, retrait au lieu d'effacement (2026-12-05, tranche 5)
+
+- **Outils** : `create_agent`, `update_agent`, `retire_agent`, offerts au seul agent qui a
+  `manage_reports`. Cible : un agent dont la chaîne `reports_to` mène au chef ; jamais le chef
+  lui-même ni son propre chef.
+- **Pouvoir inclus** : un agent créé ou modifié par un chef ne reçoit **aucun** champ de la zone
+  de pouvoir (ordinateur, accès, MCP, délégués, heartbeat, `manage_reports`) ; il rend compte au
+  chef et prend son fournisseur et son modèle. Le chef ne change que le nom, la description, la
+  consigne (le corps du `.md`) et l'apparence. Un humain accorde le reste dans la fiche.
+  L'inclusion est donc garantie par construction, sans comparaison de zones.
+- **Journal** : table `agent_change` (chef, type, agent, `.md` avant et après, état
+  `pending` / `applied` / `declined` / `undone`). Si `manage_reports.approve.<type>` est vrai
+  (par défaut), le changement attend un humain : l'agent proposé apparaît en pointillés dans
+  l'organigramme. Sinon il s'applique tout de suite. Tout changement appliqué s'annule
+  (« Annuler ») : on remet le `.md` d'avant, ou on retire l'agent créé.
+- **Retirer plutôt qu'effacer** : un agent a écrit des messages qui doivent rester lisibles ;
+  « supprimer » le **retire** (`agent.retired_at`) : il ne répond plus, ne figure plus dans les
+  listes ni dans l'organigramme, et revient si l'on annule. Colonne ajoutée (D-084).
+
+## D-086 · Un agent déplace la sortie de ses workflows sur la parole d'un humain (2026-12-05, tranche 5)
+
+- **Besoin** (Teo) : « si je lui dis de me les envoyer en privé, il me les envoie en privé ; dans
+  un salon, il le fait dans un salon ; il doit pouvoir le déplacer ».
+- **Outil** `move_workflow_output` (workflow, nœud, destination), appliqué tout de suite, sans
+  carte d'accord : seule la destination d'un nœud « Envoyer un message » dont l'agent est
+  l'auteur change ; la destination doit exister et l'agent doit pouvoir y écrire. Le nœud garde
+  `moved: { by, at }`, que l'en-tête du workflow affiche (« déplacé par Minou le 4 déc. »).
+- **Le propriétaire ne change pas** : `updated_by_member_id` reste l'humain qui a enregistré le
+  workflow, car le nœud agent travaille dans sa conversation privée avec lui (D-083).
+- Tout autre changement d'un workflow par un agent passe par un brouillon et « Accepter ».
+
+## D-087 · Heartbeat et rappels : où l'agent se réveille (2026-12-05, tranche 5)
+
+- **Heartbeat** : à chaque passage, un run de l'agent dans **un fil caché qui lui est propre**
+  (`thread.hidden`), dans sa conversation privée avec son humain (celui à qui il rend compte,
+  sinon sa ligne directe, sinon le premier humain du workspace). La consigne de passage est un
+  message caché ; l'agent répond `NOTHING` s'il n'a rien à signaler (Teo : rien dans le chat).
+  Sinon sa réponse est postée dans la conversation privée, visible, avec une notification. Un
+  seul fil caché par agent : il garde la mémoire de ses passages précédents.
+- **Rythme** : lu dans le `.md` (`heartbeat`, zone de pouvoir) ; le planificateur relit le fichier
+  à chaque passage, et l'entrée est créée au démarrage et à chaque enregistrement de l'agent.
+- **Rappels** : outil `schedule_wakeup` (dans N minutes ou à une heure, avec une note). À
+  l'heure dite, la note arrive comme message caché **dans le fil d'où vient la demande**, et
+  l'agent y reprend la parole, visiblement (« Rappel : boire de l'eau »).
+- **Colonne ajoutée** `thread.hidden` (D-084), en plus de `workflow_run_id`.
+
+## D-088 · Notifications Web Push : quoi, à qui, comment (2026-12-05, tranche 5)
+
+- **Envoi** : `@block65/webcrypto-web-push` 2.0.0 (D-081) ; abonnements dans `push_subscription`
+  (un par navigateur, lié à l'utilisateur ; un point de terminaison disparu, 404 ou 410, est
+  oublié). Les journaux ne gardent que l'origine du service de push, jamais l'adresse complète
+  (elle vaut une autorisation).
+- **Clés VAPID** : générées au premier démarrage dans `<data>/vapid.json` (mode 600), et non au
+  coffre : le coffre est par workspace, ces clés sont celles de l'instance. Sujet VAPID :
+  l'origine du serveur (aucune adresse mail).
+- **Quand** (Teo : « messages privés et demandes d'approbation ») : la fin d'un tour d'agent dans
+  une conversation privée, un message posté par un agent de lui-même (heartbeat, nœud « Envoyer
+  un message » vers un privé), et un run qui attend l'accord ou la réponse d'un humain (au
+  dernier humain du fil). Les fils cachés (workflow, heartbeat) ne notifient pas : ce qui compte
+  y est reposté là où l'humain lit.
+
+## D-089 · Nœuds « Si » par modèle et « Attendre » (2026-12-05, tranche 5)
+
+- **Si, question au modèle** : le nœud nomme l'agent dont le modèle répond ; la question est lue
+  **en quarantaine** (sans outils, sortie structurée, D-081) avec ce que les nœuds parents ont
+  apporté, car ils peuvent porter un contenu extérieur. Pas de réponse claire : branche « non ».
+- **Attendre** : N minutes, ou jusqu'à la prochaine HH:MM du fuseau du workspace. L'attente vit
+  dans le serveur ; un redémarrage interrompt l'exécution comme toute autre étape. Une attente
+  durable (au-delà d'un redémarrage) passerait par le planificateur ; pas utile tant que les
+  workflows restent courts.
+
+## D-090 · Nœud agent « sans ses outils » (2026-12-05, tranche 5)
+
+- Décocher « Avec ses outils » marque le fil caché du nœud (`thread.tools_off`, colonne ajoutée,
+  D-084) : quel que soit le moteur (clé d'API, abonnement Claude, ChatGPT), le run n'est offert
+  **aucun** outil, ni ordinateur, ni MCP, ni carte, ni question. L'agent lit l'entrée et répond.
+  Utile pour juger un rapport sans risque d'action.
+
+## D-091 · Capteur CalDAV : tsdav, node-ical et ical-generator (2026-12-05, tranche 5)
+
+- **Lecture** : `tsdav` 2.5.2 (MIT) parle CalDAV en Basic ; `node-ical` 0.27.7 (Apache-2.0) lit
+  chaque VEVENT et développe les récurrences dans la fenêtre de deux semaines. L'écriture passe
+  par `ical-generator` 11.1.4 (MIT), puis `createCalendarObject` sur le premier calendrier
+  retenu. On s'annonce `chagent` (nom du calendrier généré), jamais comme un client officiel.
+- **Stockage** : `calendar_entry` garde les événements lus (`uid`, début, fin, description) et
+  `calendar_fire` note chaque couple entrée/workflow/nœud déjà déclenché, pour ne jamais lancer
+  deux fois. Les entrées futures non déclenchées sont remplacées à chaque relève ; celles qui
+  ont déjà déclenché restent.
+- **Erreurs** : réseau et authentification deviennent `CALDAV_UNREACHABLE` ; le mot de passe
+  n'entre ni dans le message, ni dans le journal. Le code seul est gardé dans `sensor.error`.
+- **Migrations** : les deux tables sont ajoutées par `0027_calendar_entry.sql`, sans recréer de
+  table existante (D-084).
+
+## D-092 · Mémoire et bibliothèque (2026-12-05, tranche 6)
+
+- **Mémoire en base** (table `memory`) : portée (workspace entier ou un agent), type
+  `permanent` / `mentioned` / `inferred` (confiance `sure` / `likely` / `guess`) / `temporary`
+  (expiration), épinglé, texte (500 caractères au plus), source (fil et message), auteur, dates.
+- **Injection bornée** : dans le prompt de chaque agent, la mémoire globale puis la sienne :
+  permanents et épinglés d'abord, puis les plus récents, jusqu'à 2 000 tokens (global) et 1 000
+  (agent), estimés à 4 caractères par token. Un souvenir expiré n'est jamais injecté. Ce qui ne
+  tient pas reste **navigable** : outil `search_memory`.
+- **Outils** : `remember`, `update_memory`, `forget_memory`, `search_memory`, par `authorize()`.
+  Un agent écrit la mémoire globale et la sienne, jamais celle d'un autre. Chaque appel s'affiche
+  dans la conversation comme tout outil.
+- **Bibliothèque en fichiers** : `data/workspaces/<ws>/library/**/*.md`, format Obsidian
+  (en-tête YAML `modified_by`, liens `[[Titre]]` résolus par nom de fichier). Le fichier fait
+  foi : on peut ouvrir le dossier dans Obsidian. Index FTS5 (`library_fts`), resynchronisé à la
+  recherche d'après la date des fichiers, donc aussi après une édition extérieure.
+- **Outils** : `search_library`, `read_note`, `write_note`, `delete_note`, par `authorize()`.
+- **Interface** : la mémoire est un onglet de la Bibliothèque (demande de Teo), et non un espace
+  à part comme dans la maquette.
+
+## D-093 · Essai réel sur le Mac sans toucher à l'instance de Teo (2026-12-05)
+
+- Instance de test : `docker compose -p chagent-test` avec un fichier de surcharge hors dépôt
+  (images `chagent-test` et `chagent-computer-test`, port 8797, volumes et réseau à part),
+  supprimée après l'essai (`down -v`, plus les conteneurs et volumes des computers qu'elle a
+  créés, reconnus à leur image de test). Pilotée par Playwright avec une passkey virtuelle ; IA
+  jouée par un faux fournisseur sur le Mac (`host.docker.internal`) : aucun crédit consommé.
+
+## D-094 · Le garde : un agent caché vérifie les actions importantes (2026-12-05, tranche 6)
+
+> **Remplacée en partie par D-096** : sur la demande de Teo, le garde n'intervient plus que
+> lorsqu'un agent demande un identifiant. Restent de D-094 : le modèle sans outils
+> (`runs/toolless.ts`), les balises de l'entrée d'un nœud Agent, la colonne `guard_reason`.
+
+
+- **Besoin** (Teo, après relecture de la tranche 5) : « un système d'agent caché qui vérifie
+  chaque chose qui rentre dans l'agent dans le cas de demande importante, pour éviter la
+  prompt injection », à la manière du nœud Guardrails de n8n.
+- **Quand** : seulement pour une **action importante** (commande ou écriture sur le computer,
+  outil MCP qui n'est pas en lecture seule, délégation, `message_agent`,
+  `move_workflow_output`, outils du chef, écriture ou oubli d'un souvenir, écriture ou
+  suppression d'une note) **et** seulement si un **texte extérieur** est entré dans le run :
+  résultat d'un outil qui lit le dehors (computer, MCP, délégation, `read_note`,
+  `search_library`, réponse d'un agent), message d'un autre agent, entrée d'un workflow. Un run
+  où seuls des humains ont parlé n'est pas vérifié : aucun appel de plus.
+- **Comment** : le modèle de l'agent, **sans aucun outil** (même chemin que la quarantaine,
+  `runs/toolless.ts`, trois moteurs), lit la demande de l'humain, l'action voulue et les textes
+  extérieurs entre balises à nonce, et rend `clear` ou `doubt` avec une raison (zod). Il
+  s'ajoute à `authorize()` sans le remplacer : un refus d'`authorize()` reste un refus.
+- **Doute** : l'action devient une **demande d'accord** (« Le garde a un doute », avec la
+  raison) ; « Toujours » n'y est pas proposé et ne vaut qu'« Autoriser ». Quand personne ne
+  peut répondre (workflow, heartbeat, run lancé par un autre agent), l'action est **refusée** et
+  l'agent le sait. Un garde qui n'arrive pas à lire compte comme un doute.
+- **Entrée d'un nœud Agent** : placée entre balises `workflow-input-<nonce>`, présentée à
+  l'agent comme une donnée ; le garde sépare la consigne (fiable) de l'entrée (extérieure).
+- Colonne `tool_call.guard_reason` (migration 0029, D-084).
+- **Coût** : un appel au modèle de plus par action importante dans un run qui a lu le dehors.
+
+## D-095 · Corrections de la tranche 5 après relecture (2026-12-05, tranche 6)
+
+- **Nœud HTTP** : valeurs et secrets remplis **en une seule passe** (`fillWithSecrets`) ; un
+  mail qui contient `{{vault:nom}}` reste ce texte et ne devient jamais le secret. Le
+  `https://serveur` d'un nœud HTTP s'écrit en entier : une valeur `{{ }}` ne remplit que le
+  chemin ou les paramètres (règle du graphe et contrôle à l'exécution).
+- **`move_workflow_output`** (D-086) : `authorize()` ne l'accorde que si un humain a parlé en
+  dernier dans la conversation (`humanAsked`) ; jamais depuis un workflow, un heartbeat ou le
+  message d'un autre agent.
+- **Webhooks** : 256 Ko au plus, refusés avant d'être lus en entier (`hono/body-limit`), en plus
+  de la limite de 100 000 caractères.
+- La sortie d'un nœud HTTP ou script peut toujours aller à un nœud Agent (cas courant :
+  « fais une revue du rapport ») : elle lui arrive balisée comme donnée et ses actions
+  importantes passent le garde (D-094), plutôt que d'imposer une quarantaine.
+
+## D-096 · Le garde ne vérifie que les identifiants ; coffre des agents (2026-12-05, tranche 6)
+
+- **Besoin** (Teo) : « il faut qu'il intervienne que quand un secret est demandé (login,
+  passkey, identifiant…) ; il doit analyser la source de la demande, pourquoi et comment, et
+  bloquer ou non ». Choix de Teo : **bloquer et le prévenir** (pas de demande d'accord) ; tous
+  les identifiants du workspace ; plus de surveillance des autres actions.
+- **Coffre des agents** (⚙ › Coffre, table `agent_secret`, migration 0030) : nom, usage, sites,
+  valeur au coffre sous `agent-<nom>`. La valeur entre et ne ressort jamais. Les clés et jetons
+  de chagent (fournisseurs, abonnements, OAuth, capteurs, webhooks) restent hors de portée : un
+  `{{vault:nom}}` d'agent ne désigne qu'un identifiant de ce coffre (charpente §7).
+- **Usage** : l'agent écrit `{{vault:nom}}` dans un argument d'un outil MCP (navigateur compris) ;
+  `list_secrets` lui donne noms, usages et sites. La valeur n'est mise qu'à l'appel
+  (`secrets/secret-refs.ts`, `runs/mcp-run.ts`) ; le journal garde la référence, la réponse est
+  masquée. Dans une commande, un script, un fichier ou une délégation : refus d'office (une
+  commande pourrait réécrire le secret et le révéler). Nom inconnu : refus d'office.
+- **Le garde** (`guard/guard.ts`) : à chaque usage, le modèle de l'agent sans outils lit qui a
+  lancé le travail (humain, workflow, heartbeat, autre agent), la demande de l'humain,
+  l'identifiant (usage, sites), l'action, et les textes extérieurs lus (la page en cours y
+  figure) ; il rend `source`, `why`, `how`, `allow` ou `block`, et une raison. Un blocage est
+  définitif : l'agent le sait, l'humain reçoit une notification (`runs:push.guardBlocked`).
+  Un garde qui n'arrive pas à lire bloque.
+- **Passkeys** : non prises en charge ; elles vivent sur les appareils de Teo.
+- **Coût** : un appel au modèle par usage d'un identifiant, aucun autre.
+
+## D-097 · Le coffre-fort (2026-12-05, tranche 7)
+
+- **Pas « zero-knowledge »** : les agents s'en servent sans Teo, le serveur doit donc pouvoir
+  déchiffrer. Les champs d'un élément sont chiffrés ensemble au repos avec la clé du coffre
+  (AES-256-GCM, `vault.seal/open`, liés à l'élément) ; le déverrouillage protège l'accès des
+  humains, pas le disque. Chaque valeur lue est ajoutée au masquage des journaux.
+- **Données** (migration 0031) : `safe` (personnel, lié à un utilisateur ; ou partagé, lié au
+  workspace, celui du workspace sans nom), `safe_member` (lecture ou modification ; les
+  propriétaires du workspace voient toujours les coffres partagés), `safe_item` (type `login`,
+  `passkey`, `secret`, `card` ; nom unique dans le workspace, usage, sites et agents en clair ;
+  le reste chiffré, validé par zod), `safe_use` (chaque usage par un agent, autorisé ou bloqué).
+  Les lignes d'`agent_secret` (D-096) passent au démarrage dans le coffre partagé du workspace,
+  pour tous les agents ; la table reste (D-084) et se vide. ⚙ › Coffre disparaît.
+- **Déverrouillage** (`/api/safe/*`, hors de `/api/workspaces`) : à **chaque** ouverture, se
+  reconnecter (une connexion par passkey de moins de 5 minutes, qui n'ouvre le coffre qu'une fois ;
+  ou le mot de passe, vérifié par `/verify-password`), puis un code TOTP ou de secours, vérifiés
+  par les routes de better-auth (leur limite d'essais s'applique). L'ouverture vit en mémoire,
+  liée à la session : 5 minutes sans activité, prolongée par chaque appel au coffre et par les
+  clics et touches (signal toutes les 30 s au plus) ; le front la ferme en quittant l'espace et
+  à `pagehide` (`sendBeacon`) ; un redémarrage ferme tout.
+- **A2F des comptes passkey** : `twoFactor({ allowPasswordless: true })` (remplace la restriction
+  de D-063) ; l'activation se fait à la première ouverture du coffre.
+- **Usage par les agents** : `{{vault:nom}}` donne la valeur principale (mot de passe, valeur d'un
+  secret, numéro de carte) ; `{{vault:nom.champ}}` les autres (`username`, `totp` : le code du
+  moment, calculé à l'appel avec `otpauth`, MIT ; `holder`, `expiry`, `cvc`). Mêmes règles que
+  D-096 (MCP seulement, garde à chaque usage, réponse masquée). En plus : seuls les agents choisis
+  sur l'élément (ou tous) le voient ; un élément **personnel** ne sert que dans un travail lancé
+  par un message de son propriétaire (les workflows n'ont pas de propriétaire : jamais) ; une
+  **carte** attend toujours l'approbation d'un humain, après le garde.
+- **Passkeys des agents** : reportées. Le navigateur de l'agent tourne dans son ordinateur, où il
+  a un terminal : il pourrait y lire une clé privée remise à un authentificateur virtuel. Il faut
+  d'abord un authentificateur hors de sa portée (dans le `spawner`) ; à faire dans une tranche
+  à part. Le type « passkey » existe déjà dans le coffre (affichage, suppression).
+- **Tests** : better-auth compte les essais par adresse dans une mémoire commune à tout un
+  fichier de tests ; chaque serveur de test a donc sa propre adresse (`x-forwarded-for`).
+
+## D-098 · Ordinateurs du workspace et file d'attente (2026-12-05, tranche 8)
+
+- **Les ordinateurs appartiennent au workspace**, plus à un agent (migration 0032 : `computer`
+  perd `agent_member_id`, gagne `name` et `last_used_at` ; les anciens ordinateurs d'agents
+  deviennent ceux du workspace). Le droit « utiliser les ordinateurs » reste dans l'en-tête de
+  l'agent (`computer: true`) ; le retirer ne détruit plus rien.
+- **Bail en mémoire** (`computers/leases.ts`) : un agent qui agit prend un ordinateur libre (de
+  préférence le dernier qu'il a utilisé) ; sinon il entre dans une file FIFO par workspace et son
+  outil attend. Dès qu'un ordinateur se libère, le premier de la file le prend. Le bail tombe à
+  la fin du tour de l'agent (`onRunEnded`), après 10 s de grâce sans action en cours ; un agent
+  qui finit son tour en file en sort avec une erreur lisible. Un redémarrage vide les baux : c'est
+  voulu, aucun run ne survit en `running`.
+- **Partage assumé** : fichiers et sessions du navigateur d'un ordinateur sont vus par tous les
+  agents qui s'en servent tour à tour. Ce qui doit rester à un seul agent passe par le coffre
+  (D-097), pas par le disque de l'ordinateur.
+- Le premier ordinateur est créé à la première demande ; ⚙ › Ordinateurs en ajoute, renomme,
+  supprime (refusé tant qu'il est pris : `COMPUTER_IN_USE`) et prend la main sur l'un d'eux. Un
+  conteneur inutilisé depuis 15 min est arrêté (le `spawner` reste seul à parler à Docker).
+
+## D-099 · Skills, `edit_self`, @mention entre agents, images, reprise (2026-12-05, tranche 8)
+
+- **Skills** (migration 0033) : `skill_revision` garde chaque version (auteur humain ou agent,
+  contenu complet) ; `skill_use` chaque usage (agent, fil, date). Outil `write_skill` (action
+  `skill.write` dans `authorize`) : un agent crée ou améliore une skill du workspace ; chaque
+  écriture est une révision restaurable. Segment Skills de la Bibliothèque : liste, auteur,
+  dernières modifications, agents qui s'en servent ; ⚙ › Skills disparaît.
+- **`edit_self`** : un agent réécrit son nom, sa description et sa consigne, jamais son en-tête
+  de pouvoir (modèle, droits, ordinateurs). Journalisé comme un changement du chef (`recordChange`,
+  appliqué tout de suite), donc annulable depuis l'organigramme.
+- **@mention entre agents** : un agent nommé par `@handle` dans la réponse d'un autre répond
+  ensuite dans le même fil ; six réponses d'agents d'affilée au plus, pour couper une boucle.
+- **Images jointes** : jusqu'à 4 images (png, jpeg, gif, webp, 5 Mo chacune) montrées au modèle
+  (part `file` du SDK `ai`, `localImage` pour Codex, bloc image pour Claude). Si le fournisseur
+  refuse les images (4xx hors 401/403/408/429), le pas est refait sans elles.
+- **Reprise après redémarrage** (migration 0034 : `workflow_step.branch`) : une exécution de
+  workflow reprend où elle s'était arrêtée. Les nœuds qui ne font que lire, penser ou attendre
+  (`wait`, `agent`, `quarantine`, `if`, `read_file`) sont relancés (une attente pour ce qui en
+  restait) ; un nœud coupé qui agit dehors (envoi, écriture, appel) arrête l'exécution en
+  `interrupted` plutôt que de risquer de le refaire. Une délégation coupée repasse en attente et
+  reprend.
+
+## D-100 · « Membre depuis » et agents occupés (2026-12-05, tranche 8)
+
+- `member.joined_at` (migration 0035, nullable) : rempli à la création d'un membre ; pour les
+  anciens, la date du compte (humain) ou du premier message (agent), à défaut celle du workspace.
+- Un agent est **occupé** quand un de ses runs est `running` (un run `waiting` attend un humain :
+  l'agent reste disponible). Calculé à la lecture de `/api/agents`, sans colonne.
+- Recadrage de la photo de profil : `react-easy-crop` (MIT, typé, très utilisé) ; le navigateur
+  découpe le carré choisi puis réduit à 256 px comme avant.
+- Clavier tactile pendant la prise de main : un champ invisible ouvre le clavier du téléphone ;
+  chaque caractère part en keysym X11 (Latin-1 tel quel, le reste en keysym Unicode
+  `0x01000000 | code`), sans dépendre de la table interne de noVNC.
+
+## D-101 · Taille de l'image `chagent` (2026-12-05, tranche 8)
+
+- Mesure : 1,84 Go, dont ~810 Mo pour les deux moteurs embarqués (binaire Codex 300 Mo et son
+  hôte « code mode » 64 Mo ; binaire Claude 400 Mo) et 150 Mo pour Node. L'objectif de 300 Mo
+  (AGENTS.md) date d'avant les abonnements : il n'est pas tenable tant que l'image porte Codex et
+  Claude, qui ne s'installent pas ailleurs (le `spawner` ne doit pas les lancer, et les
+  télécharger au premier usage déplacerait le poids sur `/data` sans rien gagner).
+- Retiré : l'hôte vocal de Codex (42 Mo, jamais utilisé) ; l'image passe à 1,80 Go. npm reste :
+  il est dans la couche de `node:26-slim`, l'effacer plus haut n'allège rien.
+
+## D-102 · Un agent passe la main à l'humain (2026-12-05, tranche 8)
+
+- Demandé par Teo : quand un agent ne peut pas continuer seul (identifiants absents du coffre,
+  captcha, double authentification, paiement), il appelle `request_handover` (raison, adresse de
+  la page ouverte). Offert seulement avec les outils de l'ordinateur.
+- Même mécanique qu'`ask_user` : le run passe en `waiting`, la raison devient un message avec une
+  carte `handover` ; la réponse écrite de l'humain (« C'est fait », « Je n'y arrive pas », ou ses
+  mots) devient le résultat de l'outil et l'agent reprend. « Passer » marche aussi. Moteurs CLI :
+  le tour reste ouvert pendant l'attente, comme pour une question.
+- Autorisé par l'action `user.ask` (inoffensive : demander n'agit sur rien). La prise de main
+  elle-même reste celle de l'ordinateur : pendant qu'un humain la tient, aucun agent n'y agit.
+- Ce que l'humain tape dans le navigateur de l'ordinateur (mot de passe compris) ne passe jamais
+  par le modèle ; seule la session ouverte reste, visible des agents qui utilisent cet ordinateur
+  (D-098).
+
+## D-103 · Google Agenda par OAuth (2026-12-05, tranche 8)
+
+- Google n'accepte CalDAV qu'en OAuth. chagent n'a pas de client Google à lui (ce serait imiter
+  un client, ou exiger une validation de Google) : l'utilisateur crée son propre client OAuth
+  « Application Web » dans Google Cloud, avec l'API Google Calendar et l'adresse de retour
+  `<origine>/api/google-calendar/callback`.
+- Flux : `POST /workspaces/:ws/sensors/google` garde en mémoire un état à usage unique (10 min,
+  lié à l'utilisateur) et renvoie l'adresse d'autorisation (`access_type=offline`,
+  `prompt=consent`, portée `calendar`) ; le retour échange le code contre un jeton de
+  rafraîchissement (`fetchOauthTokens` de `tsdav`), puis crée un capteur CalDAV ordinaire sur
+  `https://apidata.googleusercontent.com/caldav/v2/`.
+- Stockage : le jeton de rafraîchissement prend la place du mot de passe (`sensor-<id>`), le
+  secret du client va dans `sensor-<id>-client` ; la config ne garde que l'identifiant du client
+  et des références. `tsdav` (`authMethod: "Oauth"`) obtient un jeton d'accès à chaque
+  connexion. Agenda, déclencheurs et nœud « Événement » marchent sans changement.
+
+## D-104 · Pas de code arbitraire dans le serveur du navigateur ; passkeys d'agents reportées (2026-12-05, tranche 8)
+
+- Playwright MCP 0.0.86 offre `browser_run_code_unsafe` parmi ses outils de base : il exécute du
+  JavaScript dans son propre processus, qui tourne en tant que `mcp`. Un agent pourrait y lire le
+  profil du navigateur (sessions) et l'environnement des autres serveurs MCP de l'ordinateur
+  (secrets du coffre), ce que la séparation `agent`/`mcp` doit empêcher. `authorize()` le
+  refuse toujours, même coché par un humain ; refusé, il n'est pas offert au modèle.
+- **Passkeys des agents** : restent reportées (D-097). Un authentificateur virtuel du navigateur
+  garde la clé privée dans le processus que l'agent pilote ; il faudrait un authentificateur
+  hors de sa portée (dans le `spawner`, qui signerait sans jamais rendre la clé) et une façon de
+  le brancher à Chromium sans CDP accessible à l'agent. C'est une tranche à part ; d'ici là, la
+  passation (D-102) couvre les sites à passkey : l'humain se connecte lui-même.
+
+## D-105 · Le navigateur vient avec l'ordinateur (2026-12-05, tranche 9)
+
+- Le serveur MCP `browser` (Playwright, livré dans l'image) n'existait que si un humain
+  l'ajoutait au catalogue : un agent avec ordinateur n'avait alors qu'un terminal, et
+  « ouvrait » des pages par un script sans rien afficher.
+- Donner un ordinateur à un agent installe ce serveur dans le workspace s'il manque, et le coche.
+  Au démarrage, un workspace qui a des ordinateurs sans ce serveur le reçoit. S'il existe déjà,
+  les cases des agents ne sont pas touchées : décocher reste la façon de retirer le navigateur.
+
+## D-106 · Éditeur Markdown : barre d'outils de GitHub (2026-12-06, tranche 9)
+
+- `@github/markdown-toolbar-element` (MIT, GitHub, sans dépendance) pose gras, italique, titres,
+  listes, etc. sur un `textarea` ; l'aperçu reste `streamdown`, avec nos wikiliens. Écarté :
+  les éditeurs complets (`@uiw/react-md-editor`, MDXEditor), qui apporteraient un second rendu
+  Markdown ou un modèle WYSIWYG qui réécrit le fichier.
+
+## D-107 · Chaque agent a la liste des ordinateurs qu'il peut utiliser (2026-12-06, tranche 9)
+
+- La fiche de l'agent garde `computer: true` et gagne `computers`, la liste de ceux qu'un humain
+  lui a cochés (zone de pouvoir). Sans cette liste (fiches antérieures), il les a tous. Plus
+  aucun coché : plus d'ordinateur, ni terminal, ni navigateur, ni écran.
+- La file d'attente ne donne à un agent qu'un ordinateur de sa liste ; en retirer un le lui
+  reprend aussitôt. L'écran « d'un agent » ne montre jamais un ordinateur hors de sa liste.
+
+## D-108 · La présence vit en mémoire, seul le choix du statut est stocké (2026-12-06, tranche 9)
+
+- Une page ouverte se signale toutes les 30 s en disant si l'humain y a touché ; sans signal
+  depuis 150 s (un onglet en arrière-plan ralentit ses minuteries), il est « Hors ligne » ;
+  sans geste depuis 10 minutes, « Inactif ». Rien de cela n'est écrit en base.
+- Le statut choisi (`presence_choice`) est stocké ; « Ne pas déranger » arrête toute
+  notification push, même page fermée.
+- Le statut d'un agent n'est jamais stocké : déduit, dans cet ordre, de son fournisseur absent
+  (Hors ligne), d'une demande en attente ou d'une file d'ordinateur (Waiting), d'un ordinateur
+  tenu (Computing), d'un tour en cours (Working).
+- Le front le relit toutes les 5 s plutôt que par un flux : c'est assez frais pour l'usage.
+
+## D-109 · Les événements écrits dans l'agenda passent par le planificateur existant (2026-12-06, tranche 9)
+
+- Table `planned_event` ; sa prochaine échéance est une entrée `event` de `schedule`. Les
+  répétitions (tous les jours, du lundi au vendredi, toutes les semaines, tous les mois) sont des
+  crons lus dans le fuseau du workspace : un « tous les mois » du 31 saute les mois sans 31.
+- Au début, la description est demandée à l'agent par un message **caché** dans la conversation
+  privée de l'auteur : il répond, rien n'y paraît écrit à sa place.
+- Seul l'auteur modifie ou supprime son événement, puisque l'agent est sollicité en son nom.
+- Un événement manqué pendant un arrêt de plus d'une heure n'est pas rejoué (comme les rappels).
+
+## D-110 · L'organigramme se modifie au glisser-déposer natif (2026-12-06, tranche 9)
+
+- Pas de bibliothèque : l'API de glisser-déposer du navigateur et des traits en CSS suffisent à un
+  arbre. Au doigt ou au clavier, la liste « Rend compte à » de la fiche fait la même chose.
+- Un dépôt n'écrit que `reportsTo`, par la route existante, qui refuse les boucles.
+- La phrase d'explication dit ce que le lien fait réellement : l'agent signale à son responsable
+  ce qui dépasse sa mission, et un responsable agent peut gérer ses subordonnés si l'humain le
+  coche. Il n'ouvre pas de délégation propre : tout agent peut déjà en solliciter un autre.
+
+## D-111 · Les messages privés sont un espace hors workspace (2026-12-06, tranche 9)
+
+- Le logo ouvre `/messages`. Une conversation privée garde son adresse (`/w/…/t/…`), mais la mise
+  en page la reconnaît : colonne des conversations, profil de l'agent à droite, aucun salon ni
+  bouton de workspace, aucun « + » de workspace. Liens, notifications et onglets existants restent
+  valables.
+- La liste de tous les agents (`/agents`) devient une entrée de cette colonne.
+
+## D-112 · Un agent personnel a un seul fichier et un siège dans chaque workspace (2026-12-06, tranche 9)
+
+- `agent.owner_user_id` marque l'agent personnel ; son `workspace_id` reste son **chez-lui**
+  (fichier, pouvoirs, fournisseur, conversation privée). Il reçoit un membre dans chaque workspace
+  de son humain, y compris ceux créés ensuite. Pas de copies synchronisées : le handle reste unique.
+- Ailleurs que chez lui, il est **en visite** : `readSeatFile` retire toute la zone de pouvoir du
+  fichier (ordinateurs, accès, MCP, délégations, rythme, hiérarchie) avant que quoi que ce soit ne
+  la lise, et il ne peut pas réécrire sa propre fiche. Son modèle est servi par le fournisseur de
+  son chez-lui, avec la clé de celui-ci.
+- Mémoire : un souvenir ne voyage (`memory.travels`) que s'il est le sien et vient de sa
+  conversation privée, ou a été saisi par un humain chez lui. La conversation privée n'a ni mémoire
+  globale ni bibliothèque : sinon ce qu'il y lirait pourrait repartir ailleurs. Les workflows n'y
+  comptent pas comme privés.
+- Seul son humain lui parle en privé, le modifie ou le met à son calendrier ; les autres le
+  rencontrent dans les salons.
+- Limites assumées : l'ordinateur et les outils de son chez-lui restent utilisables dans la
+  conversation privée, donc ce qu'ils contiennent peut y être lu ; un autre membre qui le
+  mentionne dans un salon consomme le fournisseur de son humain. Les agents existants restent des
+  agents de workspace (pas de conversion).
+
+## D-113 · Le navigateur de l'ordinateur est toujours listé, et une session Codex suit ses outils (2026-12-06, tranche 9)
+
+- Constaté sur l'instance : un agent sur ChatGPT disait n'avoir pas d'ordinateur. Codex fige les
+  outils à l'ouverture d'un fil ; notre clé de session ne comparait que des **noms**, que
+  « find_tools » ne change pas quand un serveur arrive derrière lui.
+- La clé est désormais l'empreinte des outils entiers : tout changement rouvre un fil, avec le
+  résumé de la conversation.
+- Le navigateur de l'ordinateur n'est jamais caché derrière la recherche d'outils : seuls les
+  autres serveurs le sont quand ils dépassent quarante outils.
+
+## D-114 · La mémoire d'un agent est la sienne par défaut (2026-12-06, tranche 9)
+
+- La consigne poussait les préférences vers la mémoire globale. Désormais `own` pour tout ce qui
+  touche à la mission de l'agent, `shared` seulement pour un fait dont les autres ont besoin.
+- Dans la conversation privée d'un agent personnel, une demande `shared` est gardée en `own` au
+  lieu d'échouer : l'humain n'a pas à voir ces allers-retours.
+
+## D-115 · Un seul sélecteur de membres, sur le menu Radix déjà présent (2026-12-06, tranche 9)
+
+- `picker/` : `AgentSelect` (un seul, menu à choix unique) et `AgentChecks` (tuiles à cocher). Tête
+  de chat ou photo à gauche, nom, puis la coche.
+- Aucune dépendance de plus. Le menu n'est pas porté hors de son parent : il doit rester dans les
+  boîtes de dialogue modales qui l'emploient.
+
+## D-116 · Annuler une naissance efface l'agent (2026-12-06, tranche 9)
+
+- `DELETE /api/agents/:id/birth` : tant que l'agent n'a pas d'identité (`nascent`), il disparaît avec
+  sa conversation privée, sa mémoire, son fichier et le salon ouvert pour lui si personne n'y a parlé.
+  Après la naissance, la route refuse (409) : un agent se retire et garde ses messages (D-085).
+- La création s'ouvre en pop-up sur grand écran et reste une page entière pour le tout premier agent
+  et sur téléphone. Nouvelle dépendance : `@radix-ui/react-dialog` (MIT, déjà présente via `cmdk`),
+  pour que menus et boîtes natives de la conversation s'empilent correctement par-dessus.
+
+## D-117 · Le logo ouvre l'accueil des agents (2026-12-06, tranche 9)
+
+- Sur ordinateur, `/messages` renvoie vers `/agents` : bandeau, cartes aux couleurs de chaque chat,
+  onglets de disponibilité, colonne « En ce moment » (agents au travail, réponses non lues) ou fiche
+  de l'agent choisi. Sur téléphone, `/messages` reste la liste des conversations.
+- L'ouverture automatique du salon par défaut s'efface devant un clic déjà parti ailleurs.
+
+## D-118 · « Mon espace » est un workspace qui n'appartient qu'à son humain (2026-12-06, tranche 9)
+
+- `workspace.owner_user_id` (unique) : ouvert à la première demande (`POST /api/me/space`), absent de
+  la liste des workspaces et de la barre de gauche, atteint depuis les messages privés. Aucun autre
+  humain ne peut y entrer : bibliothèque, coffre-fort, agenda, workflows et capteurs y réutilisent
+  tout l'existant, sans second modèle de droits.
+- Seuls les agents personnels y siègent, comme visiteurs (D-112) : ils pensent avec le fournisseur de
+  leur domicile et n'y ont ni ordinateur ni serveurs MCP.
+- Exception à D-112 : depuis « Mon espace » seulement, un workflow peut écrire à son humain ; le
+  message arrive dans la conversation privée, au domicile de l'agent. Rien n'y vient d'un autre humain.
+
+## D-119 · Un artefact est un jeu de fichiers texte versionné, gardé dans la base (2026-12-06, tranche 10)
+
+- Tables `artifact` (workspace, `slug` public aléatoire de 16 caractères base62, genre `app` ou
+  `design`, titre, visibilité, agent auteur, fil d'origine, humain qui l'a demandé, version
+  courante), `artifact_version` (numéro, auteur, date) et `artifact_file` (version, chemin,
+  empreinte) ; le contenu est dans `artifact_blob`, adressé par son SHA-256 : une version qui
+  ne change qu'un fichier ne recopie pas les autres.
+- Une version est **immuable** ; publier en crée une, dans une transaction qui vérifie
+  `base_version` (comme claude.ai) : deux agents ne s'écrasent pas.
+- Fichiers texte seulement (HTML, CSS, JS, JSON, SVG, Markdown, CSV, TXT), 100 fichiers et
+  2 Mo par version ; les images sont en `data:` ou en SVG. Dans la base plutôt que sur disque :
+  versions et contrôle de concurrence transactionnels, sauvegardés avec `chagent.db`.
+
+## D-120 · Les artefacts sont servis sous jeton signé, dans une origine opaque (2026-12-06, tranche 10)
+
+- `/a/:slug` est une page du front, publique : un cadre et, pour un membre, ses commandes. Le
+  contenu vient de `/artifact-files/:token/<chemin>` ; le jeton (HMAC-SHA256, clé
+  `data/artifact.key`) porte l'artefact, la version et une échéance de 12 h. Il est dans le
+  **chemin** : les chemins relatifs entre fichiers le gardent, et aucun cookie n'est nécessaire
+  (une origine opaque n'en enverrait pas de façon fiable).
+- En-tête `content-security-policy` : `sandbox allow-scripts allow-forms allow-modals
+  allow-downloads allow-popups allow-popups-to-escape-sandbox` (origine opaque : ni cookies, ni
+  API de chagent, ni `localStorage`), scripts et styles en ligne, de jsDelivr, cdnjs, unpkg,
+  Google Fonts et du **préfixe du jeton seulement** (`connect-src` aussi : `fetch` d'un JSON de
+  l'artefact, rien d'autre), images en `data:`, `blob:` et préfixe, `frame-ancestors 'self'`.
+  Pas d'images distantes : elles laisseraient sortir les données d'un visiteur.
+- Un petit script (le pont) est inséré en tête de chaque HTML servi : `chagent.storage`, et
+  le thème du lecteur dans `data-theme` ; le cadre parent ne répond qu'à `event.source` de son
+  propre `<iframe>`.
+- Pas de domaine séparé pour l'instant : l'origine opaque suffit. Une variable
+  `CHAGENT_ARTIFACT_ORIGIN` pourra venir si un besoin le montre.
+
+## D-121 · L'agent crée, modifie, lit et liste ; seul un humain partage (2026-12-06, tranche 10)
+
+- Outils `create_artifact`, `edit_artifact` (remplacements uniques ou fichiers entiers, chemins à
+  retirer, `base_version`), `read_artifact`, `list_artifacts`. Actions `artifact.read` (sans
+  effet) et `artifact.write` (refusée pendant un plan) dans `authorize()`.
+- Visibilité à la création : `private` (l'humain qui a demandé) dans une conversation privée,
+  `workspace` ailleurs. Aucun outil ne la change : publier est un geste vers l'extérieur.
+- Un agent atteint les artefacts de son workspace qui ne sont pas privés, et un artefact privé
+  seulement depuis le fil où il est né.
+- Les appels apparaissent dans le fil comme une carte d'artefact (titre, genre, version), sans
+  carte de message à part : la ligne d'outil suffit.
+
+## D-122 · Le stockage d'une application : des clés, à soi ou partagées (2026-12-06, tranche 10)
+
+- `chagent.storage.get/set/delete/list(prefix)`, portée `me` (défaut) ou `shared`. Table
+  `artifact_datum` (artefact, propriétaire `shared` ou id d'humain, clé, valeur JSON). 64 Ko par
+  valeur, 1 000 clés par portée.
+- Un membre connecté écrit les deux ; un visiteur anonyme du lien public lit `shared` et garde
+  `me` dans le `localStorage` de la page `/a/:slug` (même origine que chagent, clés préfixées
+  par l'artefact), jamais sur le serveur.
+- Les agents ne lisent pas ces données (rien ne le demande encore).
+
+## D-123 · Un design : des plans HTML posés sur un canevas React Flow (2026-12-06, tranche 10)
+
+- Un artefact `design` porte un `canvas.json` (zod : `boards` avec fichier, titre, `x`, `y`,
+  `w`, `h`) et un fichier HTML par plan. Le canevas réutilise `@xyflow/react`, déjà là pour les
+  workflows : déplacement, zoom, minicarte ; chaque plan est un nœud qui contient une `<iframe>`
+  du même service sous jeton, à la taille du plan.
+- Un commentaire épinglé (plan, position, texte) est gardé dans `artifact_comment` et posté
+  comme message dans le fil d'origine, qui mentionne l'agent auteur et le réveille ; il passe
+  « réglé » dès qu'une version plus récente que celle où il a été fait existe (pas de
+  marquage par l'agent : rien à retenir pour lui, et l'humain voit sur quelle version il porte).
+- La page publique `/a/<slug>` ne dit où l'artefact est né (workspace, conversation) qu'à un
+  membre qui le gère, pour son bouton « Ouvrir dans chagent » ; un visiteur n'apprend rien.
+
+## D-124 · `chagent.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
+
+- Tranché par Teo côté usage : seuls les **membres connectés** qui gèrent l'artefact peuvent
+  faire répondre l'IA ; un visiteur du lien public reçoit un refus (401, « connectez-vous »),
+  un connecté hors du workspace un 403. Sinon n'importe qui dépenserait les crédits du workspace.
+- `await chagent.ask(question)` passe par le pont (`postMessage`) au cadre parent, qui appelle
+  `POST /api/public/artifacts/:slug/ask` (même contrôle CSRF que le stockage). Le serveur
+  réutilise `askWithoutTools` (D-081, D-094) : le modèle et le fournisseur de l'**agent auteur**,
+  **sans aucun outil**, réponse JSON `{ answer }` vérifiée par zod, délai de 120 s. Une question
+  ne peut donc rien faire d'autre que produire du texte : pas besoin de `authorize()`, ce n'est
+  pas une action d'agent. Question limitée à 20 000 caractères.
+- Agent auteur supprimé : refus explicite (« demandez à un autre agent de la reprendre »).
+
+## D-125 · Le mode création d'artefact et une qualité minimale vérifiée (2026-12-06, tranche 10)
+
+- Demandé par Teo après une application « globe et passeports » publiée cassée (script coupé au
+  milieu, rien d'affiché). Modèle de Claude : des règles lues avant d'écrire, une page vérifiée
+  avant d'être montrée, et un bouton « corriger » qui renvoie les erreurs à l'agent.
+- **Répondre d'abord, puis entrer en mode création** : nouvel outil `begin_artifact`
+  (`title`, `kind`, `plan`). Il est refusé si l'agent n'a encore rien écrit à l'humain dans ce
+  run ; `create_artifact` est refusé tant que `begin_artifact` n'a pas abouti dans le même run.
+  La phrase d'annonce est postée comme son propre message (`postText`) avant la carte
+  « Mode création d'artefact », qui affiche le plan.
+- **Le guide** (`artifacts:model.guide`) revient comme résultat de `begin_artifact` : code
+  complet (plusieurs fichiers plutôt que tronquer), CDN seulement, versions exactes, import map,
+  bibliothèques et données vérifiées pour un globe, `chagent.storage`/`ask`, clair et sombre,
+  utilisable à 360 px, format du canevas, honnêteté sur le résultat.
+- **Vérification statique avant toute publication par un agent** (`artifacts/page-check.ts`,
+  `script-check.ts`) : HTML lu avec **htmlparser2** (MIT), scripts analysés avec **acorn** (MIT),
+  deux dépendances petites et très utilisées. Refusés, chacun avec sa raison : erreur de
+  syntaxe, import nu absent de l'import map, requête vers un hôte hors CDN, `localStorage` et
+  consorts (ils lèvent dans l'origine opaque), hôte non autorisé, chemin commençant par `/`,
+  fichier manquant, `<body>` vide, JSON invalide. Une restauration par un humain n'est pas
+  vérifiée (il peut revenir à n'importe quelle version).
+- La CSP des pages ouvre `img-src`, `media-src`, `connect-src` et `worker-src` aux trois CDN
+  (données et textures servies par jsDelivr, unpkg, cdnjs), toujours rien d'autre.
+- **Erreurs à l'exécution** : le pont signale au cadre parent les erreurs, promesses rejetées,
+  ressources non chargées et refus de CSP (10 au plus par page). Le panneau les affiche ; le
+  bouton « Demander à l'agent de corriger » appelle `POST /api/artifacts/:id/problems`, qui poste
+  dans le fil d'origine un message qui mentionne l'agent auteur et le réveille.
+
+## D-126 · Écrire à un agent qui travaille : il le lit après sa tâche, ou tout de suite (2026-12-06, tranche 9)
+
+- Demandé par Teo : un message envoyé pendant qu'un agent travaille est lu **à la fin de sa
+  tâche** par défaut ; le défaut se change dans Paramètres › Messages (« à sa prochaine
+  étape »). Rien à choisir avant l'envoi : un message en attente porte à sa droite un bouton
+  « Envoyer maintenant » pour son auteur (`POST /api/messages/:id/now`). Pas de délai pour
+  reprendre un message (essayé puis retiré à la demande de Teo).
+- Le message est enregistré tout de suite (`message.during_run_id`, `delivery`) ; le run en
+  cours ne le voit pas dans l'historique. « Maintenant » : notre boucle l'ajoute en message
+  utilisateur après les derniers résultats d'outils ; pour les abonnements (Claude, Codex),
+  dont nous ne tenons pas la boucle, il est joint au résultat du prochain de nos outils qu'ils
+  appellent. À la fin du run (ou quand il attend un humain), ce qu'il n'a pas lu est libéré
+  (`delivered_at`) et **l'agent au travail** y répond ensuite ; seuls les autres agents
+  nommés se mettent dans la file dès l'envoi (D-048). Ainsi un message passé à « maintenant »
+  et lu pendant le run n'appelle pas une seconde réponse. Limite : un abonnement qui finit sans
+  appeler d'outil ne le lit qu'au tour suivant, et peut le relire une fois dans sa session.
+- Préférence gardée dans le `localStorage`, comme le thème.
+
+## D-127 · Répondre à un message, comme sur Discord (2026-12-06, tranche 9)
+
+- Clic droit › « Répondre » : barre « Réponse à X » au-dessus du champ (× ou Échap), citation
+  cliquable au-dessus du message envoyé. `message.reply_to_id`, vérifié dans le même fil.
+- Répondre à un message d'agent le réveille, comme une mention ; l'agent lit
+  « (en réponse à @x : « début du message ») » devant le message.
+
+## D-128 · Bannières de profil (2026-12-06, tranche 9)
+
+- Une image large au-dessus de la carte de profil, pour les humains et les agents ; sans image,
+  une bande de la couleur du chat. Rangée avec les avatars (`<data>/avatars`, mêmes contrôles
+  de type), 1 Mo au plus, sans recadrage. Celle d'un agent se change par qui peut modifier
+  l'agent (`loadAgentForUser`).
+
+## D-126 · L'artefact en grande fenêtre et l'éditeur de design à la main (2026-12-06, tranche 10)
+
+- Validé par Teo sur maquette (https://claude.ai/artifact/7BVuAmKarvN8tSmyHqYEWY), sur le
+  modèle de fonctionnement de Claude Design, avec l'apparence de chagent.
+- **Grande fenêtre** : un artefact (application ou design) s'ouvre par-dessus l'app, presque
+  plein écran, sa conversation à gauche (la même, `Conversation` reçoit `around` pour se
+  laisser envelopper). « Ouvrir en pleine page » ajoute `full=true` à l'adresse
+  (`/w/:ws/t/:thread?artifact=…&full=true`), qui se garde et se partage entre membres ; Échap
+  ou ✕ ferment. Pas de `<dialog>` modal du navigateur : ses menus et popovers sont des
+  portails qui doivent rester au-dessus.
+- **Éléments numérotés à la volée** : un plan HTML d'un design est servi avec `data-cg="n"` sur
+  chaque élément du `<body>` (ordre du document, sans `script`, `style`…), par htmlparser2
+  (déjà là, D-125). Les modifications reviennent avec ces numéros et s'appliquent à la
+  **source** relue de la même façon : aucun identifiant n'est stocké, et un agent ne voit
+  jamais ces attributs.
+- **La toile garde la souris** : une feuille transparente couvre chaque plan, si bien que le
+  glisser et la molette déplacent la toile partout ; elle transmet au plan (par
+  `postMessage`) où elle pointe : survol, sélection, double-clic. Le script d'édition, injecté
+  dans les plans d'un design, répond par l'élément choisi (numéro, balise, `data-style`,
+  styles calculés). Le double-clic d'un texte seul le rend modifiable sur place ; le cadre
+  reçoit d'abord le focus du parent (Chromium refuse qu'un cadre d'une autre origine le prenne
+  seul), le zoom au double-clic de la toile est coupé.
+- **Modifications à la main** : `POST /api/artifacts/:id/edits` (membres qui gèrent l'artefact,
+  design seulement) applique des propriétés CSS d'une liste fermée (couleurs, fond, arrondi,
+  marges, tailles, police…, valeurs sans `;{}<>"\`) dans l'attribut `style`, ou un texte, ou
+  remplace les notes de `canvas.json` (`notes`, nouveau champ facultatif). Chaque
+  enregistrement est une version signée du membre, refusée si elle ne part pas de la
+  dernière.
+- **Commentaires** : sur un point, sur tout un plan, ou sur un élément. Un élément qui a un
+  `data-style` partagé est commenté par défaut pour **tous les éléments de ce style** (choix
+  « Seulement celui-ci ») ; le message à l'agent cite la balise de l'élément, le nombre
+  d'éléments du style, et lui demande de changer la règle commune. Le guide de l'agent impose
+  un HTML statique et une même classe plus `data-style="Nom lisible"` pour chaque sorte
+  d'élément qui revient. Migration `0042` : `x`, `y` facultatifs, `element`, `group_name`,
+  `scope` (copie de table corrigée à la main : Drizzle y copiait des colonnes absentes).
+- Un commentaire n'est réglé que par une version **de l'agent auteur** postérieure ; une
+  retouche à la main n'y répond pas.
+
+## D-129 · Mentionner un artefact dans le chat ; la page publique sans pastilles (2026-12-06, tranche 9)
+
+- `#` propose les artefacts du workspace (applications et maquettes, en premier) puis les
+  fichiers. Le message garde leurs ids dans `mentions.artifacts` (zod, défaut `[]` : les
+  anciens messages se lisent sans migration).
+- Le serveur refuse (422 `MENTION_INVALID`) un artefact d'un autre workspace ou qu'un humain
+  ne peut pas gérer (`reachOf` = `manage`) : le nommer donne son contenu aux agents du fil.
+- L'agent reçoit, comme pour un fichier, l'en-tête (titre, type, slug, version) et les
+  fichiers de la **version courante** au moment du tour, coupés à 100 000 caractères, avec
+  l'indication de passer par `edit_artifact` et ce slug pour le modifier.
+- `/a/<slug>` n'affiche plus « Ouvrir dans chagent » ni « Fait avec chagent » : l'artefact
+  seul, plein écran (demande de Teo).
+
+## D-130 · Activité, non lu par tâche et sourdine (2026-12-06, tranche 9)
+
+- **Narration** : le prompt des agents (`runs:prompt.narration`) impose de dire ce qu'ils vont
+  faire avant tout outil, de commenter brièvement entre deux actions (échec compris) et
+  d'annoncer le plan. Le texte écrit avant une action était déjà posté en message (`postText`).
+- **Activité** : la barre latérale donne, par fil et par salon, les agents dont un `run` est
+  `running` (`working`, ids de membres) ; trois points qui battent s'affichent à côté du salon
+  ou du fil. La barre latérale se rafraîchit toutes les 4 s.
+- **Non lu** (`chat/unread.ts`, remplace le compte des messages des conversations privées) :
+  chaque message qui ne vient pas d'un `run` + chaque `run` terminé ayant posté après le repère
+  de lecture, quel que soit son nombre de messages : une tâche finie vaut « 1 ». Les messages
+  cachés et les siens ne comptent pas. Le total par workspace (rail) additionne conversations
+  privées et salons (`GET /api/me/room-unread`) ; le fil ouvert se marque lu et rafraîchit tout.
+- **Sourdine** : table `channel_mute` (migration `0043`), `POST /api/channels/:id/mute`, par
+  membre et par conversation (salon ou privée, fils compris) : plus de pastille ni de
+  notification push ; l'icône d'activité reste. Clic droit › « Mettre en sourdine ».
+
+## D-130 · Le mode création ne bloque plus l'agent (2026-12-06, tranche 9)
+
+- Constaté par Teo (maquette de pizzeria ratée plusieurs fois, GPT-6 Luna) : chaque refus
+  « d'ordre » faisait écrire une phrase à l'agent, qui terminait alors son tour sans rien créer.
+- `begin_artifact` n'est plus jamais refusé : il prend un champ facultatif `announce` (une ou
+  deux phrases), posté comme message de l'agent s'il n'a encore rien écrit dans ce tour.
+  Remplace le refus `ARTIFACT_SAY_FIRST` de D-125.
+- Le mode création vaut pour **toute la conversation** : un `begin_artifact` réussi dans le fil
+  suffit à `create_artifact` lors d'un tour suivant (corriger une page refusée, par exemple).
+- Les refus restants (`beginFirst`, problèmes de page) et la description de `create_artifact`
+  disent de corriger et de rappeler l'outil dans le même tour, sans attendre l'humain.
+- Le guide précise que les photos d'Unsplash ou d'autres sites sont bloquées (pistage possible
+  depuis une page qui lit `chagent.storage`) : illustrations en SVG ou en CSS.
+
+## D-131 · La place dans l'organigramme appartient au siège, pas à la fiche (2026-12-06, tranche 11)
+
+- **Contexte** : Teo veut des groupes à la Discord (nom, couleur, chef) et un organigramme qui
+  marche aussi dans « Mon espace ». Or un agent personnel y est en visite (D-112, D-118) : sa
+  fiche y perd toute la hiérarchie, il n'y aurait donc aucune place.
+- **Décision** : le responsable et le groupe sont des propriétés du **siège** (`member`) dans un
+  workspace : `member.reports_to_member_id`, `member.group_id`, table `agent_group` (workspace,
+  nom, couleur parmi huit clés, chef, ordre). `reports_to` quitte l'en-tête `.md` ; il reste dans
+  la zone de pouvoir (humain par l'interface, chef par ses outils et `authorize()`). Les
+  `reports_to` des fiches sont repris une fois au démarrage. La charpente (§ 3) est corrigée en
+  conséquence à la réalisation.
+- **Groupe** : un membre rend compte au chef ; le chef porte le responsable du groupe. Un agent
+  est dans un seul groupe, ou aucun.
+- **Échanges** : `authorize()` refuse à un agent placé de joindre un agent hors de son chef, de
+  ses subordonnés et de son groupe, et d'écrire de lui-même à un humain s'il n'est pas juste sous
+  lui (la ligne directe reste ouverte). Un agent sans place reste libre.
+
+## D-132 · Le tableau des tâches : colonnes décrites, cartes assignées à un membre ou un groupe (2026-12-07, tranche 12)
+
+- **Un tableau par workspace** (et un dans « Mon espace »), comme l'écran « Tâches » de la
+  maquette Vision. Quatre colonnes créées à la première lecture (À faire, En cours, À tester,
+  Fait), chacune avec une **description lue par les agents** ; les humains ajoutent, renomment,
+  décrivent, réordonnent et suppriment les colonnes. Supprimer une colonne non vide demande où
+  envoyer ses cartes.
+- **Ordre** : clés fractionnaires (`fractional-indexing`, MIT, rocicorp) pour colonnes et cartes :
+  un déplacement n'écrit qu'une ligne. Le glisser-déposer du front utilise `@dnd-kit/core` et
+  `@dnd-kit/sortable` (MIT, très adoptés) : le natif de D-110 ne trie pas entre listes ni au doigt.
+- **Assignés** : un membre (humain ou agent) ou un **groupe** de l'organigramme (D-131) ; un
+  groupe vaut pour son chef, qui répartit entre ses membres.
+- **Réveil** : un agent assigné (ou le chef d'un groupe assigné), puis à chaque commentaire d'un
+  humain sur sa carte, reçoit une entrée `card` du planificateur (durable, ≤ 15 s) ; il travaille
+  dans son fil caché (D-087) avec les outils du tableau, et sa réponse finale, si elle n'est pas
+  `NOTHING`, devient un commentaire de la carte. Un agent qui s'assigne lui-même n'est pas réveillé.
+- **Outils** : `list_board`, `read_card`, `create_card`, `update_card` (titre, description,
+  assignés, déplacement, archivage), `comment_card`, `delete_card`. Lire est sans effet ; écrire est
+  refusé pendant un plan ; assigner un autre agent suit la règle des échanges (`reach`, D-131).
+- **Checklist** : la liste de tâches Markdown de la description (`- [ ]`) ; la carte montre
+  « 2/5 » et les cases se cochent depuis la description affichée.
+- **Espaces masqués** : les liens Tâches, Agenda, Bibliothèque… se masquent ou s'épinglent depuis
+  « ⋯ » à côté du titre « Espaces » ; le choix est gardé sur l'appareil (comme Paramètres ›
+  Messages).
+
+## D-133 · Plusieurs tableaux par workspace ; une carte se mentionne avec # (2026-12-07, tranche 12)
+
+- Demandé par Teo : un tableau « Général » par défaut, d'autres pour plusieurs projets dans un
+  même workspace. Table `board` (nom, ordre fractionnaire) ; chaque colonne appartient à un
+  tableau, une carte à sa colonne (donc à son tableau) et ne change pas de tableau. Un nouveau
+  tableau reçoit les quatre colonnes par défaut. Supprimer un tableau supprime ses colonnes et
+  ses cartes (confirmé dans l'interface) ; le dernier ne se supprime pas.
+- La migration `0045_board` est régénérée plutôt que complétée : elle n'a tourné nulle part
+  hors des tests (branche `taches` pas encore essayée).
+- Les outils des agents prennent un `board` facultatif (nom ou id) ; sans lui, une colonne se
+  cherche dans le seul tableau, ou dans tous si son nom n'y est qu'une fois.
+- **Mention** : `#` propose les cartes non archivées (avant artefacts et fichiers), gardées
+  dans `mentions.cards` (défaut `[]`, sans migration des messages). Le serveur refuse une
+  carte d'un autre workspace. L'agent reçoit, au moment du tour, la carte comme `read_card` la
+  rend (tableau, colonne, description, assignés, commentaires) et son id, pour l'assigner ou la
+  modifier avec ses outils. Dans le message, `#Titre` devient une pastille qui ouvre la carte
+  (`/w/…/tasks?board=…&card=…`).
+
+## D-134 · L'agenda regroupe par jour ce qui se répète souvent (2026-12-07, tranche 9)
+
+- **Problème** : une routine horaire ou un heartbeat toutes les 30 min remplissaient la grille de
+  cases illisibles, et le serveur s'arrêtait à 60 passages par entrée : la vue Mois paraissait
+  vide après deux jours et demi.
+- **Décision** : le serveur calcule tous les passages de la période (au plus 13 000 par entrée,
+  un heartbeat toutes les 5 min sur six semaines), puis `foldSeries` regroupe, par jour du fuseau
+  du workspace, plus de 4 répétitions d'une même routine, heartbeat ou exécution (même statut) en
+  un seul élément avec `count`, de la première à la dernière. Les événements écrits ou du
+  calendrier ne sont jamais regroupés.
+- **Affichage** : « 24× Surveillance du disque », en tête de chaque jour en vue Semaine et Jour
+  (comme les événements « toute la journée »), dans la case en vue Mois ; le détail dit « 24 fois,
+  de 00:00 à 23:00 ».
+- Une période lointaine part de son propre début au lieu de dérouler chaque passage depuis
+  aujourd'hui.
+
+## D-130 · Gmail comme capteur, par l'API et sans IMAP (2026-12-06, tranche 9)
+
+- **Demande de Teo** : un compte Gmail connecté déclenche un workflow à chaque mail reçu, sans passer
+  par IMAP (qui exige un mot de passe d'application).
+- **Décision** : nouveau capteur `gmail`, connecté comme Google Agenda (D-103) avec **le client OAuth
+  de l'utilisateur** (le même client convient, il suffit d'y activer l'API Gmail) et la portée
+  **`gmail.readonly`** : un capteur lit, il n'écrit jamais. Jeton de rafraîchissement dans
+  `sensor-<id>`, secret du client dans `sensor-<id>-client`.
+- **Relevé** : sondage toutes les 5 minutes de l'API REST (`users.history.list`, `messageAdded` sur
+  INBOX), curseur `historyId` gardé dans l'état du capteur. Premier relevé ou curseur périmé (404) :
+  on note où en est la boîte, les anciens mails ne déclenchent jamais. Aucune dépendance ajoutée
+  (`fetch` natif).
+- **Pas de push Gmail (Pub/Sub)** : il exigerait une adresse publique et un sujet Google Cloud à
+  configurer ; le sondage garde chagent auto-hébergeable derrière n'importe quel réseau. Reportable.
+- **Pas de réutilisation du jeton du serveur MCP Gmail** : ses portées sont celles du serveur MCP,
+  pas garanties pour l'API REST ; un capteur a son propre accès, en lecture seule.
+- Le déclencheur « Mail » d'un workflow propose les capteurs IMAP et Gmail ; la sortie est la même
+  (`from`, `subject`, `content`) et passe par la même quarantaine.
+
+## D-135 · L'éditeur de design comme Claude Design (2026-12-07, tranche 13)
+
+- **Panneau en trois onglets** : Propriétés (Calques, Alignement, puis seulement les sections
+  utiles à l'élément : Texte, Taille, Disposition, Apparence, Effets, Lien, Exporter), Réglages,
+  Code. Barre d'outils flottante (Sélection, Main, Texte, Rectangle, Cadre, Note, Crayon,
+  « Demander à <agent> »).
+- **Jetons** : `tokens.css` commune aux plans, une variable par jeton annotée
+  `/* @token color "Accent" */`, lue par **postcss** (MIT). Modifier un jeton réécrit sa valeur.
+  **Réglages** : `canvas.json › tweaks`, chacun relié à une variable de `tokens.css`.
+- **Style partagé d'abord** : retoucher un élément qui porte un `data-style` modifie **la règle de
+  sa classe** (tous les éléments du style suivent), « Seulement celui-ci » écrit un style inline.
+- **Opérations de structure** (`insert`, `remove`, `move`, `duplicate`, `hide`, `rename`) sur les
+  numéros `data-cg` relus dans la source. Chaque opération renvoie le nouvel arbre et la nouvelle
+  version ; le client les enchaîne une par une (les numéros se décalent après un ajout).
+- **Versions regroupées** : les retouches d'un même membre forment une seule version tant que 30 s
+  ne séparent pas deux retouches et que l'agent ne l'a pas lue. **⌘Z / ⇧⌘Z** reviennent d'une
+  retouche dans cette pile, puis d'une version. Sélection multiple par ⇧-clic.
+- **Export** : PNG par **modern-screenshot** (MIT) dans le script d'édition, ce qui exige
+  `connect-src` vers les CDN déjà permis et Google Fonts dans la CSP des plans de design ; HTML en
+  zip par **fflate** (MIT).
+  - PNG : **modern-screenshot 4.7** (MIT, typé, maintenu en 2026, sans dépendance, 29 Ko) plutôt
+    que html-to-image (sans version depuis 2025, polices web moins fidèles) ; son build navigateur
+    est injecté avant le script d'édition, qui rend le plan à 1× ou 2× et renvoie un PNG en données
+    (le cadre reste d'origine opaque, le parent ne peut pas lire ses pixels).
+  - Crayon : le tracé lissé (courbes par les milieux) devient un `<svg>` en position absolue par
+    `insert` de genre `drawing`, construit par le serveur à partir de nombres et d'une couleur
+    validés (jeton `var(--…)`, hex ou `currentColor`), jamais d'un HTML fourni.
+- **Agent plus créatif** : `artifacts:model.designGuide`, ajouté au guide quand `begin_artifact`
+  reçoit `kind: "design"` (direction affirmée, variantes, plans finis, jetons, réglages,
+  `data-name`).
+- **Tâche 8 (côté front)** : **fflate** (MIT, sans dépendance) ajouté à `apps/web` pour le zip « tout le design en HTML » ; Annuler/Rétablir = pile côté client des versions de la session, restaurées par `POST /api/artifacts/:id/restore` ; « Demander à l'agent » réutilise `POST /api/artifacts/:id/comments`.
+
+## D-136 · Machines : le spawner devient chagent-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
+
+- Dépendance `ssh2` (MIT) et `@types/ssh2` (MIT) : le client SSH, pour l'empreinte de l'hôte, la détection du système et de Docker et, plus tard, l'installation de `chagent-node`.
+- Table `machine` : `kind` = `local | ssh | boat`, état, capacités (OS, architecture, cœurs,
+  mémoire, disque, Docker, runtime gVisor), usage toutes les 15 s, accès par référence au coffre.
+  Le spawner local est « Ce serveur », créée au démarrage.
+- **SSH** (`ssh2`, MIT) : clé du coffre ; **empreinte de l'hôte** enregistrée à la première
+  connexion (montrée à l'écran), refus si elle change. Node téléchargé par la machine (version
+  fixée, SHA-256 vérifié) : rien n'alourdit l'image `chagent` (D-024). `chagent-node` (un fichier
+  JS) déposé dans `~/.chagent-node`, lancé en service systemd utilisateur (`enable-linger`
+  vérifié). La liaison WebSocket passe par une **redirection inverse de la connexion SSH** : aucun
+  port à ouvrir. Docker est exigé ; l'utilisateur dans le groupe `docker` a des droits root, ce
+  que l'installation dit.
+- **boat.dev = une machine SSH créée par API** (docs.boat.dev, lu le 2026-12-07) : VM Ubuntu
+  24.04, x86_64, Docker et Compose fournis, utilisateur `user`. `POST /sandboxes` (taille,
+  `ttlSeconds: null` : c'est nous qui éteignons), `POST /sandboxes/{id}/sshkey` dépose notre clé et
+  renvoie `hostKey`, `machineIp`, `sshEndpoint` : l'empreinte vient de l'API authentifiée, pas de
+  la première connexion. Chaque reprise change de machine, d'IP et de clé d'hôte : on rappelle
+  `sshkey` après chaque `resume`. **Aucune adresse publique n'est demandée à l'instance.**
+- Une VM boat par projet, à la taille du projet : Petit = `small` (2 CPU, 4 Go), Moyen =
+  `default` (4, 8), Grand = `large` (8, 16, plan boat à 100 $ et plus). Éteindre = `stop` (boat
+  garde le disque et arrête la facture de calcul) ; reprise = `resume`. Le relevé `usage` de boat
+  recoupe nos heures. Le prix du stockage d'une VM arrêtée n'est pas documenté : on l'affiche comme
+  inconnu.
+
+## D-137 · L'environnement d'un projet (2026-12-07, tranche 14)
+
+- Un conteneur Docker sur la machine (sur boat : dans la VM). Image construite depuis
+  `.devcontainer` par `devcontainer build` (**@devcontainers/cli**, MIT), **jamais `up`** : nous
+  lançons le conteneur avec notre `HostConfig` et n'appliquons jamais `runArgs`, `mounts`,
+  `privileged`, `capAdd`, `securityOpt` ni `init` du dépôt (un dépôt piégé ne sort pas du
+  conteneur). Sans `.devcontainer` : image `chagent-dev` (Debian, git, Node, Python,
+  build-essential, ripgrep, inotify-tools).
+- Deux volumes nommés par projet : `/workspace` (le dépôt) et `/home/dev`. Ce qui est installé
+  ailleurs est perdu à l'archivage et à la reconstruction ; l'installation se déclare
+  (`postCreateCommand`).
+- Limites Docker : `Memory` (réservée), `NanoCpus` (plafond, non réservé), `PidsLimit` ; runtime
+  `runsc` (gVisor) si la machine l'a.
+- **Réseau** : un réseau Docker par projet, sans route vers celui de chagent. **Réseau local
+  bloqué par défaut** (plages privées refusées par une règle `DOCKER-USER`, posée par un conteneur
+  d'aide `NET_ADMIN` lancé par `chagent-node`) ; un interrupteur « Réseau local » par projet le
+  rouvre (ex. homelab). Une machine où la règle ne peut pas être posée (Docker sans root) affiche
+  « réseau local non isolé ».
+- Fichiers par l'API Docker (`getArchive`/`putArchive`) ou exec ; terminaux par exec TTY sur le
+  relais de processus existant ; changements par `inotifywait` (sinon `git status` toutes les 3 s),
+  poussés par le flux SSE. Rien de chagent n'est injecté dans le conteneur.
+- Archive : `tar.zst` des deux volumes sur la machine, conteneur et volumes supprimés ; sur boat,
+  la VM reste arrêtée. Suppression : tout, après avoir retapé le nom du projet.
+
+## D-138 · Ressources et limites (2026-12-07, tranche 14)
+
+- Seule la **mémoire** est réservée par un projet allumé (et un ordinateur, ~1 Go, et le
+  navigateur d'un projet) : démarrer est refusé si la machine (moins la part réservée à chagent)
+  ou le workspace n'a plus la place, avec ce qui bloque et ce qu'on peut éteindre. Les processeurs
+  sont un plafond par projet ; la limite de processeurs d'un workspace porte sur la somme des
+  plafonds des projets allumés.
+- Disque : mesuré toutes les 15 min (`du`, en basse priorité) et à l'extinction ; au-delà de la
+  limite, les écritures des agents sont refusées et le projet est signalé (pas de quota dur).
+- Heures de VM comptées par nous, par mois et par workspace ; au plafond, plus de démarrage boat.
+- **IA** : plafond mensuel **en jetons** par fournisseur et par workspace (les jetons sont déjà
+  relevés, `runs/stats.ts`) ; au plafond, plus de nouveau tour d'agent. Pour une clé d'API,
+  l'estimation en dollars vient d'un prix au million de jetons sur le fournisseur (prérempli pour
+  les fournisseurs connus, modifiable). Un abonnement n'a que ses jetons.
+
+## D-139 · Secrets et Git dans un projet (2026-12-07, tranche 14)
+
+- **Exception assumée à la règle 3** : une variable de projet tirée du coffre est injectée dans
+  l'environnement ; un agent qui écrit le code qui la lit peut l'afficher. Elle est donc
+  **considérée comme exposée aux agents du projet** ; l'interface le dit (« Visibles par les
+  agents du projet ») et conseille des clés de test. Le coffre reste fermé à tout le reste.
+- **Identifiants Git** jamais stockés dans l'environnement. Un assistant d'identifiants
+  (`git credential` helper, script shell déposé avec l'image) demande à `chagent-node` ; chaque
+  usage est **validé par un clic humain** dans l'IDE (« Accès à github.com · git push · terminal
+  dev »), sauf `git_push` d'un agent déjà autorisé par `authorize()`. Option par projet
+  « Demander à chaque envoi » (allumée par défaut). Risque résiduel : le jeton passe dans la
+  mémoire du processus git ; on conseille un jeton fin, limité au dépôt.
+
+## D-140 · L'IDE (2026-12-07, tranche 14)
+
+- **Monaco** (`monaco-editor`, `@monaco-editor/react`, MIT) servi par nos fichiers, thème tiré des
+  tokens. Diagnostics sémantiques **coupés** (Monaco ne voit pas `node_modules`) ; « Problèmes »
+  vient de la commande de vérification du projet, lue par des analyseurs de sortie (tsc, eslint).
+  Serveurs de langage : plus tard (`monaco-languageclient`).
+- **xterm.js** (`@xterm/xterm`, `@xterm/addon-fit`, MIT). Recherche par `rg --json`, sinon
+  `git grep`. Graphe Git calculé par nous.
+- **Humain et agent sur un fichier** : enregistrement automatique 300 ms après la frappe ; une
+  écriture d'agent est fusionnée à trois voies (`node-diff3`, MIT) dans le tampon ; un vrai
+  chevauchement montre un bandeau de conflit avec le diff. Deux humains : pas de curseurs
+  partagés pour l'instant, même fusion.
+- **Premier démarrage** : construction de l'environnement montrée étape par étape avec son
+  journal ; « Lancer » attend la fin.
+- Dépendance `monaco-editor` (MIT) : l'éditeur, servi par notre bundle (workers Vite), jamais par un CDN.
+- Dépendance `@monaco-editor/react` (MIT) : l'enveloppe React de Monaco, configurée sur notre `monaco-editor`.
+- Dépendances `@xterm/xterm` et `@xterm/addon-fit` (MIT) : le terminal du panneau du bas, relié par WebSocket à un shell du conteneur (`/api/workspaces/:id/projects/:id/terminal`), chargées avec l'IDE seulement.
+- Dépendance `node-diff3` (MIT) : la fusion à trois voies entre le tampon de l'éditeur et ce qui a changé dans le fichier depuis sa lecture.
+
+## D-141 · Les agents dans un projet (2026-12-07, tranche 14)
+
+- Un projet se donne à un agent comme un ordinateur (droit par agent et par projet : Aucun,
+  Lecture, Modification). **Un seul agent à la fois** par le bail et la file d'attente des
+  ordinateurs (D-098).
+- Outils : `bash`, `read_file`, `edit_file` (remplacement exact), `apply_patch` (format attendu
+  par les modèles GPT), `write_file`, `glob`, `grep`, `git_push`, `git_branch`, `git_reset`, tous
+  par `authorize()`. Chaque écriture émet (fichier, plage) : l'éditeur montre le curseur de
+  l'agent et ses lignes.
+- La conversation d'un projet est un fil rattaché au projet ; on le cite depuis un salon par
+  `#projet`. Le prompt y reçoit la branche, le README, les commandes de dev et de vérification.
+
+## D-142 · Le navigateur d'un projet (2026-12-07, tranche 14)
+
+- Un conteneur `chagent-computer` qui partage l'**espace réseau du projet**
+  (`network_mode: container:<projet>`) : `localhost:5173` marche comme en local. Allumé à
+  l'ouverture du panneau, compté dans les limites. L'humain le voit par le flux d'écran (noVNC),
+  l'agent le pilote par CDP (D-105) : un seul navigateur pour les deux.
+- **Aperçu direct** en option (partie 14c) si l'instance a un domaine joker
+  (`CHAGENT_PREVIEW_DOMAIN`) : `p-<jeton>.<domaine>` relayé vers le port, sur une autre origine,
+  sans jamais transmettre les cookies de chagent. Le flux VNC reste le défaut.
+
+## D-143 · Paramètres en trois groupes (2026-12-07, tranche 14, interface soumise à Teo)
+
+- Une fenêtre : **Mon compte** (Profil, Sécurité, Préférences), **Workspace** (Général,
+  Membres, Fournisseurs, Projets et ressources, Outils, Capteurs), **Instance** pour
+  l'administrateur (Serveur et machines, Workspaces, Mises à jour). Les ordinateurs rejoignent
+  Projets et ressources.
+
+## D-144 · Jetons du redesign 1.1 (2026-12-07, tranche 15)
+
+- `apps/web/src/theme/tokens.css` est réécrit d'après `docs/maquettes/v1.1/ds/chagent-ds.css` :
+  fonds `bg`, `panel`, `surface`, `raised`, `hover` ; traits `line`, `line-2` ; encres `ink`,
+  `ink-2`, `ink-3` ; `accent` (`#7b93ff`), `accent-strong`, `navy` ; `ok`, `warn`, `danger` ;
+  rayons 8, 12, 16, 20 (rien au-delà sauf pastilles et points) ; ombres.
+- Migration en deux temps : les anciens noms (`surface`, `sunken`, `accent-soft`…) sont d'abord
+  **remappés** sur les nouveaux (toute l'app change d'un coup sans toucher aux composants), puis
+  remplacés écran par écran et supprimés à la fin de la tranche.
+- **Sombre par défaut.** `light-dark()` reste pour un thème clair tiré des mêmes jetons, s'il est
+  validé par Teo ; sinon il est retiré.
+
+## D-145 · Geist remplace la police pixel (2026-12-07, tranche 15)
+
+- Geist et Geist Mono (OFL-1.1), en `woff2` dans `theme/fonts/`, servies par chagent (aucun CDN).
+  Departure Mono et IBM Plex Sans sont supprimées à la fin de la tranche.
+
+## D-146 · Le dithering en dégradés (2026-12-07, tranche 15)
+
+- Six masques PNG (Bayer 8×8 en blocs de 2 px : vers la droite, le bas, radial, coin, en deux
+  longueurs) dans `theme/dither/`, générés par `docs/maquettes/v1.1/ds/dither.py`.
+- Appliqués en `mask-image` sur un fond de couleur, par des utilitaires Tailwind (`@utility
+  fade-*`) et trois composants : `Fade`, `Banner` (bannière de profil), `WsTint` (couleur du
+  workspace en fondu). Un ou deux fondus par écran, jamais un aplat de points.
+
+## D-147 · Composants de base du redesign (2026-12-07, tranche 15)
+
+- Dans `apps/web/src/ui/`, un fichier par composant : `Button` (touches 3D `primary` et `accent`,
+  `ghost`, `danger`), `IconButton`, `Input`, `Textarea`, `Field`, `Seg`, `Switch`, `Card`,
+  `Glow`, `Pop`, `Menu`, `Row`, `NavItem`, `Chip`, `TagAgent`, `Dot`, `Kbd`, `Bar`, `PixLoader`,
+  `Shimmer`, `Avatar`.
+- Pas de nouvelle bibliothèque : Radix (déjà là) pour menus et fenêtres, `Seg` et `Switch` sur des
+  `button` avec leurs rôles ARIA, icônes SVG maison (trait 1,7).
+
+## D-148 · Garde-fous du redesign dans pnpm check (2026-12-07, tranche 15)
+
+- Un script refuse dans `apps/web/src` toute couleur en dur dans un `.tsx` (exceptions listées et
+  commentées : couleurs des workspaces, coloration de Monaco) et, une fois la tranche finie, toute
+  trace de l'ancienne police et de l'orange.
+- Le test des jetons vérifie un contraste de 4,5:1 pour `ink`, `ink-2` et `ink-3` sur `bg`,
+  `panel` et `surface`.
+- Chaque écran refait est capturé par Playwright et comparé à sa planche par l'orchestrateur ;
+  les captures ne sont pas commitées.
+
+## D-149 · Les fournisseurs de VM (2026-12-07, tranche 14e)
+
+Teo veut boat.dev « et équivalents » dans la 1.2. Toute machine d'un fournisseur finit en
+machine SSH (D-136) ; seul change qui la crée, l'arrête et la facture.
+
+- **Deux familles**, parce que la facturation diffère :
+  - **VM à pause** (boat.dev) : une VM **par projet**, à sa taille ; `stop` garde le disque et
+    arrête la facture du calcul ; reprise en secondes.
+  - **Serveur loué** (Hetzner Cloud, DigitalOcean) : un serveur éteint reste facturé (docs
+    Hetzner Cloud et DigitalOcean, lues le 2026-12-07). Le serveur est donc une machine
+    **partagée par plusieurs projets**, comme un serveur SSH. Après un délai sans projet allumé
+    (24 h par défaut), il est **mis en sommeil** : image disque, puis suppression ; le réveil le
+    recrée depuis l'image (quelques minutes).
+- **Empreinte d'hôte connue d'avance** : boat la donne par son API (`hostKey`) ; pour Hetzner et
+  DigitalOcean, chagent génère la clé d'hôte et la dépose par cloud-init. Aucune confiance à la
+  première connexion. Docker est installé par cloud-init depuis le dépôt officiel de Docker.
+- API appelées en `fetch` avec des schémas zod, sans SDK. Clés API dans le coffre, résolues à
+  l'appel. Prix lus dans l'API du fournisseur quand elle les donne (types de serveur chez
+  Hetzner, tailles chez DigitalOcean), sinon tableau tiré de la doc (boat).
+- Daytona et E2B pas retenus pour la 1.2 : bacs à sable pensés pour exécuter du code, accès SSH
+  par jeton court (Daytona : 60 min par défaut), Docker à l'intérieur non garanti. À revoir si un
+  utilisateur le demande.
+- Tests de la CI contre un faux serveur HTTP qui suit les réponses documentées ; appels réels
+  seulement avec l'accord de Teo (ils coûtent).
+
+## D-150 · Le spawner garde son nom (2026-12-07, tranche 14a)
+
+D-136 prévoyait de renommer le `spawner` en `chagent-node`. Le nom reste `spawner` : la règle 6
+d'AGENTS.md (« seul le spawner parle à Docker »), l'image, le service et les tests le citent, et
+le renommer n'apporte rien à l'usage. Sur une machine SSH, le programme installé s'appelle
+toujours `chagent-node` (dossier `~/.chagent-node`, service systemd) : c'est le même spawner,
+démarré là-bas. Le protocole gagne `machine.describe` et `machine.usage`.
+
+## D-151 · L'administrateur de l'instance est le premier compte (2026-12-07, tranche 14a)
+
+Les paramètres « Instance » (D-143) et la liste des machines demandent un administrateur, qui
+n'existait pas. C'est le **premier compte créé** à l'installation (le plus ancien `user`, puis
+l'id pour départager). Pas de rôle stocké ni de transfert pour l'instant : un seul humain
+installe chagent, et il en est l'administrateur. Un transfert viendra avec plusieurs humains.
+
+## D-152 · Un lien par machine (2026-12-07, tranche 14d)
+
+- Un `SpawnerLink` par machine ; « Ce serveur » garde le jeton du fichier.
+- Le spawner SSH a un jeton de 32 octets, seul son SHA-256 est en base (`spawnerTokenHash`), comparé en temps constant.
+- Chaque opération sur un projet passe par le lien de sa machine (`links.of(project.machineId)`).
+- Une machine sans spawner connecté est hors ligne (`MACHINE_OFFLINE`).
+
+## D-153 · Le réseau des machines SSH passe par un tunnel inverse (2026-12-07, tranche 14d)
+
+- chagent ouvre une connexion SSH par machine installée et y demande une redirection inverse (`forwardIn("127.0.0.1", 47870)`).
+- Chaque connexion reçue sur ce port distant est reliée à `127.0.0.1:<port HTTP de chagent>` ; `chagent-node` est installé avec ce port (`nodeTunnelPort`).
+- Aucun port n'est ouvert sur Internet, ni chez chagent ni sur le serveur.
+- Reconnexion à 5 s, 10 s, 20 s… plafonnée à 60 s ; l'empreinte enregistrée reste exigée, et son changement arrête la reconnexion et se journalise.
+- Tout processus du serveur distant peut joindre chagent par ce port, comme depuis Internet : l'authentification reste la seule barrière, aucune confiance n'est donnée à une connexion venue du tunnel.
+
+## D-154 · L'accès Git d'un projet, par clic (2026-12-08, tranche 14c)
+
+- L'image `chagent-dev` déclare un assistant d'identifiants Git (`credential.helper`, script Node) : sur `get`, il envoie la demande (protocole, hôte, chemin, commande Git qui demande) à un relais du conteneur par un socket Unix interne (`/run/chagent/git.sock`).
+- Ce relais est un processus que le spawner lance dans le conteneur par `docker exec` au démarrage du projet (comme le terminal), stdin et stdout attachés : il écrit chaque demande sur stdout et lit les réponses sur stdin. Rien n'est monté depuis l'hôte : le même chemin marche pour « Ce serveur » (spawner dans un conteneur) et pour `chagent-node`.
+- Le spawner transmet la demande au serveur (`git.credential.ask`), attend la réponse (`project.git.answer`) au plus 2 minutes, puis la passe au relais. Aucune valeur n'est journalisée ni gardée.
+- Le serveur garde les demandes en mémoire ; l'IDE les affiche (« Accès à github.com · git push ») avec « Refuser » et « Autoriser une fois ». Ce n'est qu'au clic que la clé du coffre est résolue (`project.source.credential`), et pour cette seule demande.
+- Récupérer, tirer ou pousser lancés depuis le panneau Git sont déjà un clic humain : la demande qui suit, dans les 60 s, est accordée sans seconde question.
+- Valeur du coffre : `utilisateur:jeton`, ou un jeton seul (utilisateur `x-access-token`, accepté par GitHub). Sans clé, la demande est refusée et l'IDE dit d'en ajouter une dans les réglages du projet.
+
+## D-155 · Les clés de chagent viennent du coffre-fort de la personne (2026-12-08, tranche 14)
+
+- Le coffre que voient les humains est le coffre-fort (`safe_item`, D-097) ; le coffre interne (`vault_secret`) n'appartient qu'à chagent. La clé Git d'un projet (D-154) et la clé SSH d'une machine (D-136) sont donc des **éléments du coffre-fort**, nommés par `{{vault:nom}}`.
+- On ne les ouvre que pour **la personne qui clique** (« Autoriser une fois », Récupérer, Pousser, Installer, Brancher), avec ses droits d'ouverture du coffre : un coffre partagé où elle a un rôle, ou son coffre personnel. Une reconnexion de tunnel, que personne ne clique, se fait au nom de l'administrateur.
+- Pas de déverrouillage demandé : la valeur ne s'affiche jamais à l'humain, elle part seulement vers Git ou SSH (comme pour les agents, D-097).
+- Élément de type identifiant : son utilisateur et son mot de passe ; secret : `utilisateur:jeton` ou un jeton seul (Git), la clé privée (SSH).
+- Les variables de projet tirées du coffre (D-139) suivent la même règle : ouvertes au démarrage dans le coffre-fort de la personne qui allume, passées au conteneur en variables d'environnement (recréé, volumes gardés, si elles ont changé), jamais journalisées ; un élément introuvable empêche le démarrage en nommant la variable.
+- L'extinction automatique et la reprise par un agent n'ont pas de personne : elles réutilisent l'environnement déjà présent dans le conteneur, sans le recréer.
+
+## D-156 · Le réseau local d'un projet, coupé par une règle sur son pont (2026-12-08, tranche 14a)
+
+- Le pont Docker d'un projet porte un nom d'interface fixé à sa création (`com.docker.network.bridge.name`) : `chp` + 12 caractères hex du SHA-256 de l'id quand le réseau local est coupé, `chl…` quand il est ouvert. Changer l'interrupteur demande un projet éteint ; au démarrage suivant, réseau et conteneur sont recréés, les volumes gardés.
+- Une seule série de règles couvre tous les projets, sur l'iptables de l'hôte : `DOCKER-USER -i chp+` refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 ; `INPUT -i chp+` renvoie vers la chaîne `CHAGENT-LAN` (réponses acceptées, le reste refusé), pour que la machine elle-même ne soit pas joignable. Chaque règle est posée par `-C … || -I …` ; IPv6 (fc00::/7, fe80::/10) seulement si `ip6tables` répond.
+- Elles sont posées par un conteneur d'aide éphémère (`chagent-dev`, `--privileged --pid=host --network=host`, `nsenter -t 1 -m -n`) que le spawner lance au démarrage, puis à chaque `project.start` tant qu'elles n'ont pas tenu.
+- Échec (Docker sans root, pas d'iptables, image absente) : le projet démarre quand même, `machine.describe` renvoie `lanIsolated: false` et la page des machines affiche « réseau local non isolé ».
+
+## D-157 · Le navigateur d'un projet, en pratique (2026-12-08, tranche 14c)
+
+- Le conteneur du navigateur (`chagent-project-<id>-browser`) n'a pas de fichiers à lui : il repart à zéro à chaque ouverture du panneau, et compte 1 Go dans les réservations tant qu'il tourne (en mémoire du serveur : un redémarrage l'oublie jusqu'à l'arrêt du projet).
+- La barre d'adresse relance Chromium en fenêtre d'application (`--app=<url>`) ; « Téléphone » ne change que la largeur (390 px), sans emprunter le user-agent d'un téléphone (règle 7).
+- Le spawner ne joint pas le réseau du projet : l'écran passe par un `docker exec` qui relaie `127.0.0.1:5900` du navigateur. Le VNC sans mot de passe écoute donc dans l'espace réseau du projet : le code du projet peut le joindre, ce qui ne lui donne que son propre navigateur.
+- Essayé sur un vrai Docker : un serveur sur `localhost:5173` du projet s'affiche dans le navigateur, et le relais rend la poignée de main VNC.
+## D-158 · Les outils d'un agent dans un projet (2026-12-08, tranche 14b)
+
+- Outils nommés `project_bash`, `project_read_file`, `project_write_file`, `project_edit_file`, `project_glob`, `project_grep` (paramètre `project` obligatoire), plus `git_branch`, `git_reset`, `git_push` : un agent peut avoir un ordinateur et des projets, la cible reste toujours explicite.
+- Le projet se présente aux outils d'ordinateur existants comme un ordinateur (adaptateur vers `project.exec` et `project.file.*`) : même code, mêmes bornes (bash 120 s, 600 s au plus).
+- Un bail par projet (une instance de `leases.ts`), rendu à la fin du tour ; le droit (`read` ou `edit`) passe par `authorize()` à la préparation et est revérifié juste avant l'exécution.
+- `git_reset` : `soft` ou `mixed`, vers un ancêtre, jamais sur un commit déjà présent sur une branche distante. `git_push` vaut le clic de l'humain qui a lancé le travail (D-154) ; sans humain à l'origine, refusé.
+- `project_apply_patch` (format `*** Begin Patch` des modèles GPT) : aucune bibliothèque adoptée ne le lit seule (des extensions de harnais, ou `@openai/agents-core` qui tire tout le SDK `openai`), donc un lecteur strict à nous (`runs/patch-parse.ts`, `patch-apply.ts`) : contexte exact, tout est lu et vérifié avant la première écriture, rien n'est écrit si une partie manque.
+
+## D-159 · Les limites d'un workspace, en pratique (2026-12-08, tranches 14a et 14d)
+
+- Table `workspace_limit` (mémoire et processeurs maximaux des projets allumés, vides = sans limite) ; refus `WORKSPACE_LIMIT` qui nomme les projets allumés et leur part, en plus du refus de la machine. Le navigateur d'un projet compte dans la part de son projet.
+- Plafond mensuel en jetons et prix au million (entrée, sortie) sur le fournisseur ; mois calendaire à l'heure du serveur. Contrôlé au démarrage d'un tour (`PROVIDER_TOKEN_CAP`), jamais au milieu. Pas de table de prix intégrée : les prix sont saisis.
+- Seuls les propriétaires du workspace changent ces limites ; tout membre les lit.
+- Les délégations à un sous-agent et les appels sans outil (garde, quarantaine, questions d'un artifact) comptent aussi : leurs jetons vont dans `provider_usage` (fournisseur, jetons, date), que le plafond du mois additionne à ceux des tours.
+## D-160 · La conversation d'un projet, en pratique (2026-12-08, tranche 14b)
+
+- Un salon (`channel.kind = 'room'`) marqué par `channel.project_id` (unique, supprimé avec le
+  projet), ouvert à la première lecture (`POST …/projects/:id/thread`) ; les listes de salons
+  l'écartent (`isRoom()`). Pas de nouveau `kind` : changer la contrainte CHECK obligerait SQLite à
+  reconstruire `channel`, et le migrateur (dans une transaction, où `foreign_keys=OFF` ne joue
+  pas) effacerait en cascade fils et messages.
+- Y sont tous les humains du workspace et les agents qui ont un droit sur le projet
+  (`inChannel`) : un autre agent ne peut pas y être appelé.
+- À chaque tour dans ce fil, la note du prompt donne la branche (`git branch --show-current`),
+  les 4 000 premiers caractères de `README.md` (dans une balise imprévisible, et remis au garde
+  comme texte extérieur, D-096) et la commande de lancement ; chaque lecture est bornée à 5 s et
+  absente en cas d'échec.
+- `#projet` dans un message : `mentions.projects` (ids vérifiés dans le workspace), un lien vers
+  l'IDE dans le fil, une ligne pour l'agent. Cartes et projets se lient en une passe, les noms
+  les plus longs d'abord.
+
+## D-161 · Choisir une clé du coffre sans le déverrouiller (2026-12-08, tranche 14)
+
+- `GET /api/workspaces/:ws/safe-choices` liste, sans déverrouillage, les éléments que la personne pourrait faire servir à chagent (mêmes droits que D-155) : nom, type, genre et coffre, jamais une valeur. Il sert au menu « Clé du coffre » (clé Git, variables, clé SSH).
+- Le genre d'un secret est chiffré avec sa valeur : la route l'ouvre côté serveur pour ne renvoyer que le genre. Si la liste devient longue, le genre passera en colonne claire.
+
+## D-162 · Hetzner Cloud, en pratique (2026-12-08, tranche 14e)
+
+- API lue dans la spécification OpenAPI officielle (`docs.hetzner.cloud/cloud.spec.json`) ; `fetch` et zod, `user-agent: chagent`. Image `ubuntu-24.04`, nom `chagent-<slug>-<6 hex>`.
+- La clé SSH de chagent est un élément du coffre de qui crée la machine (`keyRef`, comme un serveur SSH) ; la clé d'hôte est générée par chagent et seule présente (`ssh_genkeytypes: []`), mot de passe SSH coupé.
+- La machine est enregistrée dès la création du serveur : un serveur facturé n'est jamais perdu de vue ; un échec de démarrage la laisse hors ligne, réinstallable.
+- Prix affichés TVA comprise (`gross`) ; arrêter fait un arrêt propre (`shutdown`).
+
+## D-163 · DigitalOcean, en pratique (2026-12-08, tranche 14e)
+
+Comme Hetzner (D-162), sauf :
+- API lue dans la spécification OpenAPI officielle (`github.com/digitalocean/openapi`, dossier `specification/`) ; base `https://api.digitalocean.com/v2`, image `ubuntu-24-04-x64`, même cloud-init.
+- La clé SSH de chagent doit être **enregistrée sur le compte** avant d'être donnée au Droplet : chagent cherche son empreinte MD5 (`GET /account/keys/<empreinte>`), sinon l'ajoute (`POST /account/keys`, nom `chagent`), puis passe son id dans `ssh_keys`. Elle reste sur le compte après suppression des Droplets.
+- Prix en dollars, **hors taxes** (l'API ne donne pas de TVA) ; une taille vaut le même prix dans toutes ses régions ; seules les tailles `available` sont proposées. Pas de Droplet ARM : tout est `x86_64`.
+- Le snapshot ne renvoie qu'une action : chagent attend qu'elle se termine (`GET /actions/<id>`), puis retrouve l'image par son nom dans `GET /droplets/<id>/snapshots`.
+## D-164 · boat.dev, en pratique (2026-12-08, tranche 14e)
+
+- **Représentation** : un projet créé sur un compte boat (`vm: { accountId, keyRef }` au lieu de `machineId`) reçoit dès sa création **sa propre machine `ssh`**, reliée au compte (`vmAccountId`), sans sandbox (`externalId` vide) jusqu'au premier allumage. `project.machineId` reste obligatoire et tout le reste (lien, tunnel, installation, conteneur) marche comme pour un serveur SSH. Cette machine n'est choisissable par aucun autre projet ; rien n'y est réservé pour chagent (toute la VM est au projet, la vérification de mémoire est sautée). La clé SSH est un élément du coffre de qui crée le projet (comme pour Hetzner, D-162).
+- **Allumer** : création (`type` selon la taille, `ttlSeconds: null`, `Idempotency-Key` = id de la machine, contre un double clic) ou `resume` (avec le `type` et `ttlSeconds: null`), attente de `ready|idle|running`, `sshkey`, empreinte = `hostKey` de la réponse, attente de `docker info` en SSH, installation de chagent-node (jeton neuf, tunnel rouvert), attente de sa connexion, puis le conteneur. Un échec arrête la VM (elle facturerait sinon) et répond `VM_BOOT_FAILED`.
+- **Éteindre** : le conteneur, puis le tunnel est fermé, le jeton du spawner effacé (pas de tunnel vers une VM arrêtée au redémarrage de chagent) et `stop`. L'extinction pour inactivité le fait aussi, au nom de l'administrateur (D-155). **Supprimer** : `DELETE` de la sandbox, puis le projet et sa machine, sans passer par le spawner. L'archivage : voir D-165.
+- **Doc lue** (docs.boat.dev/api/v1, /openapi/boat-v1.yaml, /machines, /pricing, /readiness, /ssh-access, le 2026-12-08). Confirmé : `type` small/default/large, `ttlSeconds: null`, `sshkey` (`{ key }`) rend `hostKey`, `machineIp`, `sshEndpoint`, nouvelle machine, IP et clé d'hôte à chaque reprise, utilisateur `user`, Docker, Ubuntu 24.04, x86_64, `large` réservé au plan de 100 $. Précisé : `sshEndpoint` (`hôte:port`) n'existe que sans IPv4 publique, sinon `machineIp` sur le port 22, qui peut être une IPv6 ; Docker arrive quelques secondes après `ready` ; `DELETE` exige l'en-tête `X-Ascii-Confirm-Delete` ; l'arrêt d'une sandbox se lit `archived`. Contredit : le stockage d'une VM arrêtée n'est pas « inconnu » (D-136) mais **gratuit**, garanti seulement **14 jours** après l'arrêt, puis supprimable par la rétention (pas encore active) : un projet boat éteint plus de 14 jours peut perdre son disque. Les disques font 51 Go (Petit, Moyen) et 111 Go (Grand). Aucune route ne liste les tailles : tableau tiré de /machines.
+
+## D-165 · Sommeil, heures et archivage boat, en pratique (2026-12-08, tranche 14e)
+
+- **Sommeil** (Hetzner, DigitalOcean) : une surveillance toutes les 5 min (`vm-sleep.ts`) endort un serveur sans projet allumé depuis `sleep_after_hours` (colonne du compte, 24 h par défaut, modifiable par `PATCH …/vm-accounts/:id`). « Depuis » = le dernier changement d'un de ses projets, ou le début de sa période de marche. Ordre : hors ligne tout de suite (tunnel fermé, jeton du spawner effacé : rien ne démarre dessus), `shutdown`, attente de l'arrêt (sinon image à chaud), snapshot (Hetzner : on attend la fin de l'action, le serveur est verrouillé avant), suppression du serveur, machine `asleep` avec `image_id`. Un sommeil interrompu reprend sans refaire l'image. Au nom de l'administrateur (D-155).
+- **Réveil** : démarrer un projet d'une machine endormie la recrée depuis l'image, au nom de qui clique, avec **le même cloud-init et la même clé d'hôte** : la clé privée d'hôte générée à la création est gardée dans le **coffre interne** de chagent (`machine-host-<id>`, jamais montrée ni journalisée) ; l'empreinte enregistrée reste exigée. Puis cloud-init, chagent-node **réinstallé** (jeton neuf, tunnel rouvert), attente de sa connexion, projet démarré, ancienne image supprimée. Un réveil raté supprime le nouveau serveur et garde l'image (la machine se rendort, le clic suivant réessaie). Deux clics partagent un seul réveil.
+- **Projets « en sommeil »** : indication dérivée, pas de nouvel état de projet. Le projet reste `stopped` ; c'est sa machine qui est `asleep` (nouvel état de machine, « En sommeil »).
+- **Heures** : table `vm_run`, une ligne par période de marche facturée (création ou réveil → sommeil pour Hetzner et DigitalOcean ; allumage → arrêt pour boat), avec le prix horaire de la taille copié au début (lu dans l'API à la création, tableau de la doc pour boat) ; gardée si la machine disparaît. Les heures d'un mois sont le recouvrement des périodes avec le mois calendaire (heure du serveur) ; coût = heures × prix, total par devise (EUR chez Hetzner, USD ailleurs). Lecture : `GET /api/workspaces/:ws/vm-usage?month=AAAA-MM`, par machine et total. Les heures vont au workspace de la machine (celui du compte).
+- **Plafond** : `workspace_limit.vm_hours` (heures par mois, vide = sans plafond), réglé par la même route que les autres limites. Atteint, tout démarrage d'un projet sur une machine de fournisseur (donc tout réveil et toute VM boat) est refusé avant d'appeler le fournisseur : `VM_HOURS_CAP`, qui dit le plafond et où le relever (Réglages › Fournisseurs).
+- **Archiver un projet boat** : le projet s'éteint (par son spawner, la VM tournant encore), puis la VM est arrêtée (`stop`) et le projet passe `archived`, sans `project.remove` : la VM arrêtée garde le conteneur et les fichiers. **Attention** : boat ne garantit le disque d'une VM arrêtée que 14 jours (D-164) ; un projet boat archivé plus longtemps peut perdre ses fichiers. Restaurer puis allumer reprend la VM.
+- Supprimer une machine (administrateur) : refusé tant qu'un projet y est rattaché, même archivé ; « Ce serveur » ne se supprime jamais. Pour Hetzner et DigitalOcean, le serveur puis son image sont détruits chez le fournisseur (un 404 est toléré, une autre erreur laisse la machine hors ligne), la période de marche close et la clé d'hôte retirée ; l'écran fait retaper le nom.
+
+## D-166 · Taille sur mesure, au quart de CPU (2026-12-08, tranche 14)
+
+Un projet peut prendre une taille sur mesure dès la création : de 0,25 à 32 CPU par quarts,
+de 256 Mo à 64 Go de mémoire, de 1 à 500 Go de disque (`customLimits`). Une page vitrine n'a
+pas besoin des 4 Go du plus petit préréglage. Docker reçoit `NanoCpus`, donc un quart de CPU
+passe tel quel. La colonne `cpus` reste déclarée `integer` : SQLite y garde un réel sans perte
+(affinité de type), ce qui évite de recréer la table.
+
+## D-167 · Un agent propose un projet (2026-12-08, tranche 14)
+
+Outil `propose_project` : l'agent affiche une carte préconfigurée (nom, raison, taille au plus
+juste, extinction, dépôt éventuel). Rien n'est créé avant qu'un humain du fil clique sur
+« Créer et allumer » (`POST /workspaces/:id/project-cards/:messageId`, corps `createProject`
+puisqu'il a pu tout changer). À ce clic : le projet est créé, l'agent auteur reçoit le droit
+« modifier », la carte est marquée avant toute attente (pas de double création), puis le
+projet s'allume par la même fonction que le bouton (`startForPerson` : variables ouvertes dans
+le coffre de qui clique, VM boat réveillée). L'agent l'apprend par un message caché (D-060). Si
+l'allumage échoue, le projet reste créé et l'agent en reçoit la raison. `authorize()` traite
+`project.propose` comme `mcp.propose` (sans droit sur un projet existant). Sans spawner,
+l'outil n'est pas offert. La carte n'offre pas encore de VM boat dédiée : la page Projets le fait.
+
+## D-168 · Un chef de projet (2026-12-08, tranche 14)
+
+Le chef de projet est l'agent principal du salon du projet : `channel.principal_group_id`
+(nouvelle colonne, `set null` à la suppression du groupe) s'ajoute à `principal_agent_member_id`,
+et un salon n'a que l'un des deux. Un message humain sans mention réveille donc le chef ; une
+mention explicite garde la priorité. Un groupe est résolu par son chef **au moment de répondre**
+(`principal()` dans `runs/queue.ts`) : changer le chef du groupe change qui répond. Routes
+`GET`/`PUT /workspaces/:id/projects/:projectId/lead` (même accès que les droits, interdit sur un
+projet archivé, agent ou groupe du même workspace) ; le PUT ouvre le salon si besoin. Si le chef
+(l'agent, ou le chef du groupe) n'a aucun droit sur le projet, il reçoit « modifier » : un chef
+doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient chef du projet créé
+à l'acceptation. Réglage dans la section Agents des réglages du projet, enregistré tout de suite.
+
+
+
+## D-169 · Un projet vide est un dépôt Git dès son premier allumage (2026-12-08, tranche 14)
+
+- Au démarrage d'un projet sans source, `cloneIfNeeded` lance `test -d .git || git init -q -b main` dans `/workspace`. Sans ça, la vue Git, la branche de la barre et les outils `git_*` des agents échouaient sur « not a git repository » tant que personne n'avait initialisé le dépôt à la main.
+- Une seule commande, idempotente : un dépôt déjà là (créé par l'agent ou à la main) est laissé tel quel.
+- Un échec est journalisé sans bloquer l'allumage : le projet reste utilisable et son terminal peut encore lancer `git init`.
+
+## D-170 · Le navigateur d'un projet devient un aperçu relayé (2026-12-08, tranche 16a)
+
+Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : trop lourd).
+
+- Plus de conteneur navigateur : la page du projet s'affiche dans une `iframe` du front, servie
+  par un **relais d'aperçu** du serveur chagent (HTTP et WebSocket, pour le rechargement à chaud).
+- **Autre origine** : `p-<étiquette>.<CHAGENT_PREVIEW_DOMAIN>` sur le même port que chagent, aiguillé
+  par l'en-tête `Host` avant Hono. Par défaut le domaine vaut `localhost` quand l'origine de chagent
+  est locale (Chrome et Firefox résolvent `*.localhost`) ; ailleurs, sans domaine joker déclaré,
+  l'aperçu est indisponible et l'interface le dit. L'étiquette (128 bits aléatoires, base32 en
+  minuscules) désigne (personne, projet, port), en mémoire, 12 h.
+- Entrée par un lien signé (HMAC, 60 s, usage unique) qui pose un cookie propre au sous-domaine
+  (`HttpOnly`, hôte seul) ; chaque requête le revérifie. Les cookies de chagent ne sont jamais
+  relayés. Comme l'aperçu est du même site que chagent, l'API refuse désormais toute écriture dont
+  l'`Origin` n'est pas celle de chagent (`hono/csrf`).
+- Transport : une connexion TCP de l'aperçu = un `docker exec socat - TCP:127.0.0.1:<port>` dans le
+  conteneur du projet (`socat` ajouté à `chagent-dev`), relié au serveur par une socket du spawner
+  comme l'écran (D-157). Le serveur relaie avec `http-proxy-3` (MIT, successeur maintenu de
+  `http-proxy`), dont l'agent ouvre ce tunnel au lieu d'un socket. `Host` et `Origin` sont réécrits
+  en `localhost:<port>` (Vite refuse les hôtes inconnus).
+- Le relais insère dans chaque page HTML (et seulement là) un script, le **pont**, servi sous
+  `/__chagent/` : adresse courante, précédent, suivant, recharger, et le **pointage d'élément**
+  (sélecteur unique par `@medv/finder`, MIT, servi tel quel depuis `node_modules`). Il ne parle au
+  parent que par `postMessage`, origine vérifiée des deux côtés. La réponse amont est demandée sans
+  compression pour pouvoir insérer le pont.
+- L'élément pointé rejoint le message en cours comme pièce jointe texte (sélecteur, extrait HTML
+  de 2 000 caractères au plus, texte visible, taille, adresse) ; l'agent la reçoit comme texte
+  extérieur (D-096).
+
+## D-171 · L'éditeur d'un projet est code-server (2026-12-08, tranche 16d)
+
+- Choix de Teo (voie A de la tranche 16) : le vrai VS Code plutôt que notre IDE Monaco.
+  `code-server` (Coder, MIT, maintenu) est installé dans `chagent-dev` (version épinglée, empreinte
+  vérifiée), lancé dans le conteneur à l'allumage sur `127.0.0.1`, sans mot de passe, et servi par
+  le relais d'aperçu (D-170) : son origine et son cookie le protègent.
+- Réglages imposés au premier démarrage : thème Dark Modern, langue française (pack de langue
+  d'Open VSX), télémétrie coupée, magasin Open VSX, dossier ouvert = celui de la session.
+- En pratique : version 4.149.0, `/opt/code-server`, démarré à la demande par `project.editor.start`
+  (première ouverture de l'éditeur) sur `127.0.0.1:13337` (`EDITOR_PORT`, jamais listé dans les
+  Ports), une seule fois par conteneur. Les réglages ne sont écrits que s'ils manquent ; le pack de
+  langue de la personne qui ouvre est installé au premier démarrage (sans réseau, VS Code reste en
+  anglais). Il vit dans la mémoire du projet : un projet de 256 Mo ne peut pas l'ouvrir, le refus
+  le dit. `POST …/projects/:id/editor` démarre puis rend l'adresse d'entrée de l'aperçu.
+- Notre explorateur, recherche, terminal, Git, Problèmes et l'éditeur Monaco du front sont retirés
+  une fois code-server en place. Restent côté chagent : conversation, sessions, aperçu, Lancer,
+  Ports, accès Git par clic (son relais d'identifiants dans le conteneur sert aussi à VS Code).
+
+## D-172 · Les sessions d'un projet (2026-12-08, tranche 16c)
+
+- Une session = un fil du salon du projet (D-160) et une ligne `project_session` (fil, agent,
+  branche, chemin, état). Par défaut elle travaille dans **sa propre branche**, dans un worktree Git
+  sous `/workspace/.chagent/sessions/<id>` (ignoré par Git) ; à la création on peut choisir la
+  branche courante. Le bail d'un projet (D-158) devient un bail par session.
+- « Fusionner » montre le diff de la branche puis la fusionne dans sa branche de départ ; un
+  conflit est rendu à la session (l'agent ou l'humain le résout).
+- En pratique : un seul point de passage, `sessionLink` (les commandes démarrent dans le worktree,
+  les chemins relatifs de fichiers y mènent, les absolus restent tels quels) : outils, Git, glob et
+  grep des agents marchent sans changement. Le prompt dit à l'agent son dossier et sa branche. Dans
+  un fil de session, son agent répond sans mention (avant le chef du salon). Une branche à soi part
+  d'un commit : un dépôt neuf le dit (`SESSION_NO_COMMIT`).
+- La revue lit `git diff --numstat base...branche` et `git merge-tree --write-tree` (conflits
+  connus avant de toucher au dépôt). La fusion exige le dépôt sur la branche de départ et propre ;
+  un conflit annule la fusion (`git merge --abort`) et ne change rien. Routes :
+  `…/projects/:id/sessions` (liste, création), `…/:sessionId/review`, `/merge`, `/close`.
+
+## D-173 · Les outils de langage d'un projet, par mise (2026-12-08, tranche 16e)
+
+- `chagent-dev` n'impose plus de langage : `mise` (MIT, très adopté, version épinglée et vérifiée)
+  installe ce que le projet déclare (`mise.toml` ou `.tool-versions`) dans le volume du projet.
+  C et C++ viennent de l'image (`build-essential`, `clang`, `cmake`, `gdb`). Node reste dans l'image
+  le temps que code-server (qui apporte le sien) et nos relais n'en dépendent plus.
+- En pratique : `mise` 2026.12.5 vérifié ; ses raccourcis (`~/.local/share/mise/shims`) sont dans le
+  `PATH` de toute commande (les outils des agents n'ouvrent pas de shell de connexion), le dossier
+  `/workspace` est de confiance (`MISE_TRUSTED_CONFIG_PATHS`) et rien n'est demandé (`MISE_YES`).
+  Essayé : un `mise.toml` qui demande Zig 0.13 l'installe, et `zig version` répond.
+- À chaque allumage, en arrière-plan (le projet est utilisable aussitôt) : `mise install` si le
+  dépôt a un fichier `mise`, sinon `mise use --global` des outils que ses fichiers suggèrent
+  (`Cargo.toml` → Rust, `go.mod` → Go), jamais écrit dans le dépôt ; trace dans
+  `~/.local/share/chagent/toolchain.log`. Un échec est journalisé, jamais bloquant.
+- « Lancer » et « Vérifier » devinent après `package.json` : `cargo run` / `cargo check
+  --message-format=short`, `go run .` / `go vet ./...`, CMake (construire), `make` / `make -k`. Les
+  erreurs de rustc (format court) et de Go sont lues dans la vue Problèmes.
+- Un dépôt cloné sans fichier `mise` est examiné (`Cargo.toml`, `go.mod`, `package.json`,
+  `pyproject.toml`…) ; les outils devinés sont installés au premier allumage, progression visible.
+
+## D-174 · Un ordinateur comme machine : appairage, mode dossier (2026-12-08, tranche 17g)
+
+- **Appairage sans SSH.** Un administrateur demande un code (`POST /machines/pairing`).
+  - Le code a 8 caractères (base32 de Crockford, affiché `XXXX-XXXX`). Il sert une fois et
+    expire au bout de 10 minutes.
+  - Seule son empreinte SHA-256 est gardée, en mémoire.
+  - Au-delà de 10 essais faux par minute, l'échange est refusé pendant une minute.
+  - `chagent-node pair <code>` échange le code contre un jeton de machine (`POST /spawner/pair`).
+    Le jeton est rangé en 0600 dans `~/.chagent-node`.
+  - Le serveur crée alors une machine de type `device`.
+  - Ensuite, chagent-node se connecte comme sur un serveur SSH (D-152) : WebSocket sortant,
+    jeton haché, aucun port ouvert.
+  - Le plugin d'autorisation d'appareil de Better Auth n'est pas pris : il connecte une
+    *personne* ; ici c'est une machine qu'on enregistre, comme le jeton d'un serveur SSH.
+- **`/workspace` est une racine virtuelle du protocole.**
+  - Les chemins et les dossiers de travail (`cwd`) des requêtes `project.*` commencent par
+    `/workspace`, et chaque pilote les traduit : identité dans Docker, `<base>/projects/<id>` en
+    mode dossier.
+  - Les commandes envoyées par le serveur n'écrivent jamais `/workspace` en dur : elles
+    s'exécutent dans leur `cwd`, et le worktree d'une session est créé par un chemin relatif.
+- **Deux isolations**, annoncées par `machine.describe` (`isolation`) :
+  - `container` : Docker, comme aujourd'hui ;
+  - `folder` : le projet est un dossier de l'ordinateur, et ses commandes s'exécutent avec les
+    droits de la personne. chagent-node choisit Docker s'il répond, sinon le mode dossier.
+- **Pseudo-terminal en mode dossier** : `@lydell/node-pty` (MIT), car il a des binaires
+  précompilés pour macOS, Linux et Windows. `node-pty` 1.1.0 n'en a pas pour Linux. C'est celui
+  de Gemini CLI. Version épinglée `1.2.0-beta.18` (la seule qui a des binaires Linux). Il est
+  natif : chargé à la demande (`import()`) et exclu du paquet `chagent-node.mjs`, que l'installation
+  SSH (Docker) n'a donc pas à embarquer.
+- **Ordre au démarrage de `chagent-node`** : sans `CHAGENT_SPAWNER_URL`, il lit
+  `~/.chagent-node/device.json` (jeton en 0600, écrit par `chagent-node pair <code> --server <url>`).
+  Un ordinateur appairé choisit Docker s'il répond, sinon le mode dossier (`~/chagent`, ou
+  `CHAGENT_FOLDER_BASE`). Un serveur installé par chagent reste en Docker.
+- **Ce que le mode dossier n'a pas** :
+  - pas d'ordinateur de bureau (`computer.*` refusé) ;
+  - pas de relais Git (Git prend les identifiants de la personne) ;
+  - pas de règle réseau ;
+  - pas de code-server tant que l'app native ne l'embarque pas.
+- **Ce qui s'affiche** : une session sur une machine `folder` démarre en mode Supervisé, et
+  l'interface marque la machine « non isolé ».
+- **Installation d'un ordinateur** : `GET /spawner/install.sh` et `GET /spawner/chagent-node.mjs`
+  (publics, sans secret : le code d'appairage est tapé par la personne, jamais servi). Le script
+  porte l'adresse de `CHAGENT_ORIGIN` (jamais l'en-tête `Host`) et télécharge Node 22 épinglé
+  par SHA-256 (macOS et Linux, x64 et arm64), puis `@lydell/node-pty`, appaire, et installe un
+  service launchd (macOS) ou systemd utilisateur (Linux). La commande à copier est
+  `curl -fsSL <origine>/spawner/install.sh | sh -s -- <code>`. Pas encore exécuté en entier sur un
+  Mac : l'essai de bout en bout revient à Teo, ou à un essai sur un dossier jetable.
+
+## D-175 · Un modèle seul répond dans une session (2026-12-08, tranche 17b)
+
+- Une session garde toujours un agent : c'est son identité (droits sur le projet, place dans le
+  salon, bail, auteur des messages). Qui *répond* est une colonne de la session (`responder_*`,
+  vides = l'agent tel quel) : un modèle nu d'un fournisseur du workspace (`provider`, `model`,
+  `effort` facultatif). Aucune identité cachée n'est créée : pas d'agent fantôme dans l'annuaire,
+  l'organigramme ni les mentions.
+- Dans un tour, `runFileOf` (`runs/responder.ts`) remplace fournisseur, modèle et effort de la fiche
+  de l'agent et sa personnalité par un bref texte d'assistant (`runs:prompt.modelOnly`). Tous les
+  moteurs (clé API, Claude, Codex) passent par `startRun` et `engines.ts` : un seul point.
+- `authorize()` est inchangé : les droits sont ceux de l'agent de la session, jamais plus. Le
+  changement est libre d'un message à l'autre (`PUT …/sessions/:id/responder`, ou à la création).
+- Limite connue : la mémoire propre de l'agent reste ajoutée au prompt ; et le message garde
+  l'agent pour auteur (le modèle utilisé est enregistré dans le tour : l'écran l'affiche).
+
+## D-176 · Les modes d'une session (2026-12-08, tranche 17b)
+
+- Une session a un `mode`, qu'un humain seul change (`PUT …/sessions/:id/mode`, ou à la création) :
+  aucun outil d'agent n'y touche. Il remplace le réglage `access` de l'agent pour les actions de
+  projet, dans `authorize()` (`modeVerdicts`) :
+
+  | Mode | Écrire des fichiers | Commandes, branches | Pousser |
+  |---|---|---|---|
+  | Supervisé | demande | demande | demande |
+  | Modifications acceptées | libre | demande | demande |
+  | Auto | libre | libre | demande |
+  | Accès complet | libre | libre | libre |
+
+- Lire reste libre ; un plan (`/plan`) refuse tout changement et un droit `read` aussi, quel que soit
+  le mode. Le mode ne vaut que pour le projet de la session : un autre projet que l'agent atteint
+  garde son propre réglage. Sans mode (conversation principale du projet), le comportement d'avant.
+- Nouvelle action `project.exec` (`project_bash`, `git_branch`, `git_reset`), distincte de
+  `project.write` (fichiers) : c'est ce qui permet « Modifications acceptées ».
+- Défaut : Supervisé sur une machine sans isolation (mode dossier), sinon Modifications acceptées ;
+  les sessions déjà créées passent en Supervisé.
+- Limites assumées, relues par Codex : « Auto » n'arrête pas un `git push` lancé par `project_bash` ;
+  la vraie barrière est le relais d'identifiants Git (D-154), qui demande un humain. « Toujours
+  autoriser » d'une carte d'approbation garde son effet de D-… sur la fiche de l'agent (hors mode).
+- Durci au passage : les outils de fichiers refusent tout chemin passant par `.git` (Git y lit des
+  commandes à exécuter : `core.fsmonitor`, hooks), quel que soit le mode.
+
+## D-177 · Les points de retour d'une session (2026-12-08, tranche 17c)
+
+- À la fin de chaque tour d'une session d'un projet allumé, chagent garde l'état des fichiers :
+  un commit de tout l'arbre de travail (fichiers nouveaux compris, fichiers ignorés exclus), bâti
+  dans un index temporaire, rangé sous `refs/chagent/turns/<session>/<n>`. L'index, la branche et
+  les validations de la personne ne bougent pas. Le sujet du commit porte `turn <n> <runId>` :
+  l'écran retrouve le message du tour, sans table de plus.
+- Revenir (`POST …/checkpoints/:n/restore`) remet l'arbre de travail comme il était
+  (`read-tree -u --reset`, `clean -fd`, puis index remis sur HEAD) : les validations faites depuis
+  restent dans l'historique, ce qui diffère apparaît comme des changements à valider. Revenir sans
+  rien perdre, donc. « Fichiers et conversation » reste à faire côté écran, avec le `runId`.
+- Un échec de l'instantané est journalisé et n'échoue jamais le tour. Une session finie n'a plus de
+  dossier : lister et restaurer sont refusés (`SESSION_ENDED`).
+
+## D-178 · Revoir, valider, pousser une session (2026-12-08, tranche 17c)
+
+- Le diff d'une session compare deux arbres (`from`, `to`), jamais l'index de la personne :
+  - **dernier tour** : le point de retour du tour contre le précédent (le premier, contre le début
+    de la branche, `merge-base`) ;
+  - **non validé** : `HEAD` contre l'arbre de travail, fichiers nouveaux compris ;
+  - **commits** : début de la branche contre `HEAD` ;
+  - **branche** : début de la branche contre l'arbre de travail.
+  L'arbre de travail se lit par un index temporaire (comme D-177). Les lignes d'un fichier passent
+  par la même fenêtre numérotée que le panneau Git (`gitDiffWindow`), donc la même borne de sortie.
+- `POST …/sessions/:id/commit` : tout est ajouté (`add -A`) puis validé sous le message de la
+  personne (`gitCommit` du panneau Git : mêmes refus, « rien à valider » = 409). `POST …/push`
+  pousse la branche de la session depuis son dossier, avec le même accord d'identifiants Git que
+  le panneau (D-154) : un humain clique, jamais l'agent.
+- La pull request n'est pas créée par chagent : `GET …/pull-request` nomme la page de comparaison
+  GitHub (`…/compare/<base>...<branche>?expand=1`) d'après `origin`, en https ou en ssh, ou rend
+  `null` pour un autre hébergeur ou une session sans branche à elle. Aucun secret, aucun appel
+  réseau ; la création directe par l'API GitHub (jeton du coffre) viendra si Teo la veut.
+
+## D-179 · Une carte, ses sessions (2026-12-08, tranche 17d)
+
+- Une session peut naître d'une carte (`cardId` à la création, vérifié dans le workspace ; colonne
+  `project_session.card_id`, la carte reste si la session part). Plusieurs sessions pour une carte
+  sont possibles ; une carte lue (`BoardCard.sessions`) liste les siennes, la plus récente d'abord,
+  avec leur projet, leur état et leur branche : l'écran n'a pas de requête de plus à faire.
+- À l'ouverture, la carte reçoit un commentaire (de la personne qui ouvre) ; à la **fusion**, la
+  carte passe en tête de **la dernière colonne de son tableau** (là où un tableau range ce qui est
+  fini : les colonnes sont libres, aucune n'est marquée « terminé ») et le dit en commentaire.
+  Une carte déjà dans cette colonne, archivée ou disparue n'est pas touchée. Clore une session sans
+  la fusionner ne bouge pas la carte.
+- Pas de lien carte→projet à part : le projet d'une carte se lit par ses sessions.
+
+## D-180 · Les notes de la bibliothèque se mentionnent (2026-12-08, tranche 17d)
+
+- `mentions.notes` (chemins de notes, au plus 10) : le texte de chaque note est donné à l'agent
+  pour le tour, comme une skill imposée ou une carte (`runs/mentioned.ts`), coupé à 20 000
+  caractères. Une note introuvable le dit à l'agent au lieu d'échouer. La note reste lue à chaque
+  tour, jamais copiée dans le fil : elle ne se périme pas.
+- Les mentions marchent pareil avec un agent ou avec un modèle seul (D-175) : c'est le message qui
+  les porte. Le menu `#` du composeur proposera les notes à l'écran ; rien à changer côté serveur.
+- Pas de « note de projet » ni de souvenir de portée « projet » pour l'instant : une note se
+  nomme dans le message (ou par `[[lien]]` depuis une autre note), et la mémoire propre à un projet
+  s'écrit dans une note du projet. Si l'essai montre qu'il manque un rangement par projet, on
+  l'ajoutera alors (règle : rien en avance).
+
+## D-181 · Les conventions et les skills du dépôt, dans la conversation d'un projet (2026-12-08, tranche 17d)
+
+- Le tour d'un agent dans un projet reçoit, en plus du README (D-160) : le début de `AGENTS.md` (4 000
+  caractères) et la liste des skills du dépôt (`.claude/skills/*/SKILL.md`, « nom : description »,
+  20 au plus). L'agent lit lui-même le `SKILL.md` d'une skill quand elle sert (`project_read_file`) :
+  rien n'est copié dans les skills du workspace, qui restent l'affaire de la Bibliothèque.
+- Ce sont des **textes du dépôt**, donc extérieurs : entre balises imprévisibles, remis au garde
+  (D-096) et présentés comme une information, jamais comme une consigne qui change les règles de
+  l'agent. Un dépôt cloné ne peut pas ainsi lui dicter de contourner `authorize()`.
+- Un fichier absent, une machine hors ligne ou une lecture qui dépasse 5 s : la ligne manque, le
+  tour continue (même règle que le README). Dans une session, la lecture se fait dans son dossier.
+- Les artefacts d'une session n'ont rien de plus à faire côté serveur : un design ou une application
+  se joint par `mentions.artifacts` (existant), et « Implémenter dans un projet » sera un message de
+  première session qui les porte ; le panneau d'artefact de l'espace Code est du front (17a).
+
+## D-182 · Le langage d'un nouveau projet, et ses actions (2026-12-08, tranche 17e)
+
+- Un projet vide choisit un **langage** : `source: { kind: "empty", starter }`, `starter` parmi `web`,
+  `python`, `rust`, `c`, `go` (« Vide » = pas de `starter`). Pas de colonne de plus : la source est
+  déjà un JSON. Au **premier démarrage**, après `git init`, chagent écrit dans un dossier qui ne
+  contient que `.git` : un `mise.toml` quand l'image n'apporte pas déjà l'outil (Node, Python, Rust,
+  Go ; C et C++ viennent de l'image, D-173), un petit programme qui se construit et se lance avec les
+  commandes que « Lancer » et « Vérifier » devinent déjà, un `.gitignore`, puis fait le **premier
+  commit** (`Départ`) : une session sur sa branche en demande un (D-172). Un dossier qui contient
+  déjà des fichiers n'est jamais touché ; un échec est journalisé sans bloquer le démarrage.
+- Les **actions** d'un projet sont ses tâches `mise` : `GET …/projects/:id/tasks` lit
+  `mise tasks ls --json` dans le projet et rend `{ name, description, command }` où `command` est
+  `mise run '<nom>'`, à taper dans le terminal comme « Lancer ». Rien n'est lancé par le serveur ;
+  un nom qui ne ressemble pas à un nom de tâche est écarté, 30 au plus ; sans `mise`, sans fichier
+  ou avec une réponse illisible : aucune action, jamais une erreur. « À la création d'une session »
+  et « à la fin d'un tour » (maquette) restent à faire avec l'écran.
+- Les **modèles** (de projet, de session) sont mis à plus tard, faute d'écran validé : rien en avance
+  (AGENTS.md, règle 2). Le choix « Langage » en couvre l'essentiel pour partir ; « Enregistrer ce
+  projet comme modèle » reviendra avec la maquette R1 validée.
+
+## D-183 · Répondre à une approbation depuis la notification (2026-12-08, tranche 17f)
+
+- La notification « @agent attend votre accord » (D-088) porte, quand **un seul** appel attend sur le
+  tour, son résumé comme texte et deux boutons « Autoriser » et « Refuser » (`PushNotice.approval`,
+  libellés dans la langue du workspace). Avec plusieurs appels en attente, un bouton ne dirait pas
+  lequel : la notification ouvre seulement le fil, où les cartes attendent.
+- Le service worker répond lui-même : `POST /api/tool-calls/:id/decision` en même origine, avec le
+  cookie de la session (la protection CSRF de `/api` voit l'origine) ; la décision passe par la même
+  route et donc les mêmes contrôles que le clic sur la carte. Hors ligne, déconnecté ou refusé : il
+  ouvre le fil. « Toujours autoriser » n'est volontairement pas offert depuis une notification.
+- Safari n'affiche pas les boutons : la notification s'ouvre comme avant sur le fil.
+- Rien de plus à faire côté serveur pour la vue téléphone : les routes sont celles du bureau.
+
+## D-184 · Le mode code est une fonction du workspace, jamais une obligation (2026-12-08, tranche 17)
+
+Retour de Teo sur la maquette R1 : elle lui convient, mais le mode code doit rester **une partie**
+de chagent, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
+s'utiliser sans lui, sans rien de superflu à l'écran.
+
+- **Réglage par workspace** : `workspace.code_enabled`, **éteint** pour tout nouveau workspace (et
+  pour « Mon espace »). Les workspaces qui ont déjà un projet sont allumés par la migration ; créer
+  un projet l'allume. `GET/PUT /workspaces/:ws/features` (`{ code }`) : tout membre lit, seuls les
+  propriétaires changent.
+- **Ce qu'il commande** : l'outil `propose_project` n'est offert aux agents que si le workspace l'a
+  allumé : un agent d'entreprise n'entend plus parler de projets, et ses tours ne portent plus
+  ces outils. Côté écran (17a, à construire) : l'entrée « Code » du rail, la page Projets, le menu
+  `#projet`, « Machines » et « Ajouter cet ordinateur » ne s'affichent que si `code` est vrai ;
+  « Réglages › Fonctions › Mode code » l'allume et l'éteint (éteindre ne supprime rien : les projets
+  sont conservés, seulement cachés).
+- **Retour au mode normal, toujours à un clic** : une session n'est qu'un fil du salon de son projet
+  (D-160, D-172). L'en-tête de l'espace Code offre « Ouvrir comme conversation » qui mène à la vue
+  ordinaire de ce fil (`/w/:ws/t/:fil`), avec le composeur de chagent ; le rail de chagent reste
+  entier (replié en icônes, jamais retiré). Le mode code ne remplace aucun écran existant.
+- **`/new` dans une session** : `POST …/sessions/:id/next` ouvre une autre session du même projet
+  avec les **mêmes réglages** (qui répond, mode, branche à soi si celle-ci en a une), titre
+  « Nouvelle session », partie de la branche courante du projet. Hors session, `/new` garde son sens
+  (nouveau fil).
+
+## D-185 · Le mode code n'a pas d'interrupteur : un sélecteur, qu'on ignore (2026-12-08, tranche 17)
+
+Retour de Teo sur D-184 : un réglage « Mode code » allumé ou éteint, c'est lourd. Il veut un
+**sélecteur « Conversation | Code » comme celui de Claude**, toujours là ; le mode Code occupe presque
+tout l'écran (tout sauf la barre des workspaces). **On ne peut pas désactiver le code : on l'ignore**
+si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
+
+- **Retiré** (D-184) : `workspace.code_enabled` (migration 0066), `GET/PUT …/features`, « Réglages ›
+  Fonctions », le masquage de « Projets » dans la barre d'espaces et du menu `#`, et le filtrage de
+  l'outil `propose_project`, qui revient à « un spawner est branché ».
+- **Gardé** (D-184) : `/new` dans une session (`POST …/sessions/:id/next`, mêmes réglages) et le
+  retour à la conversation ordinaire (« Ouvrir comme conversation » : une session est un fil du salon).
+- **Pourquoi pas de gêne** : le sélecteur est un contrôle seul, sans page ni réglage ; un workspace qui
+  n'y touche garde exactement l'écran d'avant. Le mode Code, lui, remplace la zone principale sans
+  retirer la barre des workspaces.
+
+## D-186 · L'activité d'une session, et `/new` dans la zone de saisie (2026-12-08, tranche 17)
+
+- Chaque session porte `activity` : `working` (un tour tourne), `waiting` (un tour attend l'accord d'un
+  humain) ou `idle`, lue dans la table des tours (`run`) sans suivre chaque fil. La colonne des
+  sessions la montre : point qui pulse, point d'alerte « t'attend ». Les fils de session restent hors
+  de la barre latérale (D-160), donc rien d'autre ne le disait.
+- Dans une session, `/new` ouvre une autre session aux mêmes réglages (D-184) : la conversation prend
+  `onNewSession` à la place de « nouveau fil », et `/temp` n'y est pas offert.
+
+## D-187 · Des étiquettes à côté du message (2026-12-08, tranche 17)
+
+- Le composeur garde des **étiquettes** (`InboxChip` : libellé et texte) au-dessus du champ : l'élément
+  pointé dans l'aperçu (libellé : son sélecteur), un commentaire sur une ligne du diff (libellé :
+  `chemin:ligne`). Elles partent avec le message, collées après ce qui est écrit, et reviennent si
+  l'envoi est refusé ; une étiquette seule suffit pour envoyer. Le texte envoyé est celui d'avant
+  (note d'élément, commentaire avec la ligne visée), pour l'agent comme pour les autres lecteurs.
+- Les autres panneaux parlent au composeur par `ComposerInbox.attach` ; `send` (texte brut) reste pour
+  ce qui doit s'écrire dans le message. Dans l'espace Code, la boîte entoure les trois colonnes : la
+  conversation, l'aperçu et le diff partagent la même.
+
+## D-188 · L'ancien IDE est retiré, VS Code le remplace (2026-12-08, tranche 17)
+
+- `/w/:ws/projects/:id` ne montre plus l'IDE Monaco : il redirige vers l'espace Code
+  (`/w/:ws/code?project=`), de sorte que les liens existants (carte de projet, mention `#projet`, fil
+  d'un projet, notification) mènent toujours quelque part. Supprimés : tout `projects/ide/` sauf ce que
+  l'espace Code réutilise (aperçu et pointage, terminal, présence, requêtes de ports), les tests de ce
+  qui est parti (arbre de fichiers, recherche, Git en panneau, activité de l'agent), et les dépendances
+  `monaco-editor` et `@monaco-editor/react`.
+- **La conversation d'un projet** (D-160) n'avait pas d'autre écran que la colonne de l'IDE : elle
+  devient la ligne « Conversation du projet » de chaque projet dans la colonne des sessions, avec
+  l'aperçu, VS Code (sur la racine du dépôt) et le terminal, sans onglet Diff (rien à relire hors
+  session). Un lien vers son fil l'ouvre directement.
+- Ce que fait VS Code à la place : explorateur, recherche, Git (indexer, valider, historique,
+  branches), diff, problèmes, Ctrl+clic. Perdus pour de bon : les lignes marquées « écrit par l'agent »
+  dans l'éditeur (une petite extension plus tard, D-171) et les vues Problèmes et Ports de chagent.
+
+## D-189 — Les pages de chagent peuvent cadrer l'aperçu et VS Code
+
+- **Défaut trouvé par le parcours navigateur** : depuis D-170, l'aperçu et VS Code s'affichent dans
+  des cadres d'une origine à part (`p-<label>.<domaine>`), mais la politique de sécurité des pages
+  de chagent (`default-src 'self'`, sans `frame-src`) les bloquait. Le panneau restait vide.
+- **Décision** : `securityHeaders(frameSources)` ajoute à `frame-src` le seul motif
+  `<protocole>//*.<domaine>[:port]` du relais d'aperçu (`preview.frameSource()`), et rien sans domaine
+  d'aperçu configuré. Aucune autre origine n'est autorisée.
+
+## D-190 — GitHub construit les images et `chagent-node` à chaque version
+
+- **Déclencheur** : un tag `v*`. `docker.yml` publie alors les deux images sous `X.Y.Z` et `X.Y`
+  (en plus de `latest` et du hash, sur `main`) ; `release.yml` empaquette `chagent-node` sur quatre
+  machines (macOS Apple et Intel, Linux amd64 et arm64) et crée la release GitHub avec les archives
+  et leur somme SHA-256.
+- **Contenu d'une archive** (`scripts/package-node.ts`) : le bundle, le Node officiel de la machine
+  de construction, `@lydell/node-pty` installé pour cette plateforme et un lanceur `chagent-node`.
+  Rien à télécharger à côté. Le script refuse un Node qui dépend d'une bibliothèque partagée
+  (Homebrew, distribution) : il ne marcherait pas ailleurs.
+- **Pas une app native** : il n'y a pas encore d'application Mac (fenêtre, icône, mise à jour). Ce
+  workflow est celui où elle se branchera ; la construire maintenant serait construire en avance.
+  `install.sh` ne change pas (il télécharge toujours Node et le bundle depuis le serveur).
+- **Dépôt public** : les workflows de pull request restent en lecture seule et ne reçoivent aucun
+  secret ; seules les pushs sur `main` et les tags publient. Aucun secret trouvé dans l'historique
+  (seulement des faux jetons de test). Les paquets `ghcr.io` naissent privés : il faut les passer
+  en public une fois, dans les réglages du paquet sur GitHub.
+
+## D-191 — L'application Mac est une coquille Electron autour du web
+
+- **Décision** : Electron charge l'interface de l'instance et expose un pont `window.chagentDesktop`
+  que le web détecte. Une seule interface à maintenir ; les fonctions du Mac (voix, ordinateur,
+  dossiers) s'y branchent par le pont.
+- **Pourquoi Electron et pas Tauri** : `chagent-node`, `node-pty` et le pilote dossier sont du
+  Node. Electron les embarque tels quels ; Tauri aurait demandé un processus Node à côté, pour
+  gagner une taille (5 à 10 Mo contre 80 à 100 Mo) qui ne compte pas ici.
+- **Coût côté Teo** : signer et notariser l'app, donc les mises à jour automatiques, demandent le
+  compte Apple Developer (99 $/an). Sans lui, l'app s'ouvre par clic droit › Ouvrir et se met à jour
+  à la main.
+
+## D-192 — On se connecte à l'app par le navigateur du système
+
+- **Constat** (vérifié) : les passkeys iCloud ne s'ouvrent pas dans une fenêtre Electron sans un
+  droit Apple réservé aux navigateurs ; Touch ID y exige Electron 42, un groupe de trousseau et un
+  profil de signature. Une instance auto-hébergée ne peut pas non plus déclarer son domaine à Apple.
+- **Décision** : l'app suit le flux « autorisation d'appareil » (RFC 8628) du plugin officiel de
+  Better Auth, plus le plugin `bearer`. L'app demande un code (`POST /api/auth/device/code`, seul
+  le client `chagent-desktop` est admis), ouvre la page de vérification dans le navigateur de Teo
+  (où ses passkeys marchent), puis attend. Teo y approuve ; l'app, qui interroge toutes les
+  3 secondes, reçoit un jeton de session et l'envoie en `Authorization: Bearer` (la fenêtre
+  l'ajoute à chaque requête vers l'instance). Pas de lien `chagent://` à enregistrer.
+- **Garde-fous** : le code expire en 10 minutes, la page doit d'abord le réclamer pour l'utilisateur
+  connecté avant qu'il l'approuve, les essais sont limités (`/device/*`, 10 par minute), et
+  l'approbation sans session répond 401. Table `device_code` (migration 0067).
+
+## D-193 — Pas de compte Apple : l'app est non signée et se met à jour elle-même
+
+- **Choix de Teo** : pas de compte Apple Developer pour l'instant, « on fera notre système de mise
+  à jour ». L'app n'est donc ni signée ni notarisée : premier lancement par clic droit › Ouvrir.
+- **Conséquence technique** : Squirrel.Mac (le système de mise à jour d'Electron) exige la
+  signature. L'app interroge donc elle-même les releases GitHub, télécharge l'archive, vérifie sa
+  somme SHA-256 et une signature ed25519 de notre clé (la clé publique est dans l'app, la privée
+  dans les secrets GitHub), puis remplace son propre dossier et se relance. Un fichier téléchargé
+  par l'app n'est pas mis en quarantaine par macOS : plus d'avertissement après le premier lancement.
+- **Plus tard** : un compte Apple permettrait de signer sans refaire l'app ni le mécanisme.
+
+## D-194 — Revue de la tranche 18 : une identité de signature stable, sans compte Apple
+
+Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
+
+- **Erreur 1 : « non signée » ferait perdre les autorisations à chaque mise à jour.** macOS
+  reconnaît une app à son exigence désignée (designated requirement). Une app signée ad hoc n'en a
+  pas de stable : à chaque version, macOS la prend pour une autre app et oublie Enregistrement de
+  l'écran, Accessibilité et Micro, donc la voix et le computer use. Le trousseau redemanderait
+  aussi l'accès au jeton. **Correction** : l'app est signée par un **certificat auto-signé
+  chagent**, créé une fois, rangé dans les secrets GitHub, le même pour toutes les versions.
+  Gratuit, sans compte Apple. Son exigence désignée (identifiant et empreinte du certificat) reste
+  la même d'une version à l'autre. À vérifier sur deux builds successifs (`codesign -d -r-`).
+- **Erreur 2 : le clic droit › Ouvrir n'existe plus.** Depuis macOS 15, une app non notarisée
+  s'ouvre la première fois par Réglages Système › Confidentialité et sécurité › « Ouvrir quand
+  même ». **Correction** : deux chemins d'installation. Le `.dmg`, avec cette étape expliquée une
+  fois. Ou une commande (`curl … | sh`) qui télécharge l'app sans la marque de quarantaine, donc
+  sans avertissement (à vérifier sur un Mac neuf). Les mises à jour, téléchargées par l'app
+  elle-même, ne sont pas marquées non plus.
+- **Oubli 1 : le pont entre une page distante et le Mac.** La fenêtre affiche une page servie par
+  l'instance ; si l'instance ou une page est compromise, le pont `chagentDesktop` ne doit rien
+  donner de dangereux. Règles : `contextIsolation`, `sandbox`, pas de `nodeIntegration` ; le pont
+  n'existe que dans le cadre principal et pour l'origine exacte de l'instance (jamais dans les
+  cadres d'aperçu, de VS Code ou d'artefacts) ; toute autre navigation part dans le navigateur.
+  Le pont ne fait que ce que Teo déclenche lui-même : dicter, lire à voix haute, choisir un dossier
+  (le sélecteur natif vaut accord), notifier. Le computer use et les actions dans les dossiers ne
+  passent **pas** par la page : ils vont du serveur à `chagent-node` par sa propre connexion,
+  après `authorize()`.
+- **Oubli 2 : le jeton.** Rangé chiffré par le trousseau (`safeStorage`). Ajouté en
+  `Authorization` seulement aux requêtes vers l'origine exacte de l'instance (WebSocket compris),
+  jamais ailleurs. Sur la page d'approbation, Teo voit d'où vient la demande (heure, adresse, nom
+  de l'appareil annoncé) et un avertissement : n'autoriser que si on vient de lancer l'app. C'est la
+  parade à l'hameçonnage par code d'appareil.
+- **Précision** : `chagent-node` tourne tant que l'app est ouverte ; fermer la fenêtre laisse
+  l'app dans la barre des menus (les agents continuent dans les dossiers du Mac), la quitter les
+  arrête.
+
+## D-195 — La coquille de l’app Mac (18a)
+
+- **Paquet `apps/desktop`**, Electron 45. Une seule fenêtre (`BaseWindow`) qui contient trois vues :
+  une barre de 30 px avec les boutons de macOS et l'état de l'instance, l'instance elle-même dans
+  une partition persistante, et l'écran de lancement par-dessus, sur fond transparent. Quand le
+  chat rejoint l'app, ce fond s'efface et l'instance déjà chargée apparaît dessous.
+- **Jeton** : ajouté en `Authorization: Bearer` par `webRequest`, seulement vers l'origine exacte
+  de l'instance (WebSocket compris) et retiré partout ailleurs. Une autre adresse s'ouvre dans le
+  navigateur. Seules les notifications, le presse-papiers et le plein écran peuvent être accordés,
+  et seulement à l'instance. Les appels IPC de l'écran de lancement ne sont acceptés que de lui.
+- **Pas encore de pont `chagentDesktop`** : rien ne s'en sert en 18a (règle 2). Il arrive avec le
+  premier usage (18b, dossiers du Mac).
+- **Fin de session** : quand l'instance renvoie vers `/login`, l'app oublie le jeton et réaffiche
+  l'écran de connexion. « Se déconnecter » ferme aussi la session côté serveur.
+- **Erreur corrigée côté serveur** : la règle « 10 essais par minute » de `/device/*` bloquait l'app
+  au bout de 30 s, car elle interroge toutes les 3 s. `/device/token` a sa propre règle (40 par
+  minute), placée avant `/device/*` (Better Auth prend la première règle qui correspond). L'app
+  ralentit aussi d'elle-même sur un `429` ou un `slow_down`.
+- **Construction** : esbuild (processus principal et preloads en CJS, scripts des pages en IIFE).
+  Les pages locales ont une CSP stricte (`default-src 'none'`).
+- **Langue** : celle que le Mac préfère (`app.getPreferredSystemLanguages()`).
+- **« Nouvelle conversation » retirée des menus** : le web n'a pas de page pour cela.
+- **Essais** : le client de connexion est testé contre le vrai serveur (`app.request`), le
+  stockage dans un dossier temporaire. Le parcours complet a été vérifié dans la vraie app par
+  Chrome DevTools Protocol (adresse, code, accord dans le navigateur, instance ouverte, `/api/me`
+  à 200). `_electron.launch` de Playwright reste bloqué avec cette app ; ce parcours entrera dans
+  le dépôt avec la distribution (18e).
+
+## D-196 — Les dossiers du Mac (18b)
+
+- **L'app relie le Mac elle-même.** « Relier ce Mac » (Réglages › Ce Mac) demande un code
+  d'appairage avec la session de la personne (`POST /api/machines/pairing`, donc réservé à un
+  administrateur, comme « Ajouter cet ordinateur ») et l'échange aussitôt (`POST /spawner/pair`).
+  Plus de commande à copier. Le jeton de machine est rangé en 0600 dans le dossier de l'app, un
+  dossier par instance.
+- **`chagent-node` tourne dans l'app**, comme processus utilitaire d'Electron
+  (`utilityProcess.fork`), tant que l'app est ouverte et relancé après un arrêt (2 s, puis le
+  double à chaque fois, 60 s au plus). Il est construit avec l'app (même paquet esbuild que
+  `chagent-node.mjs`). `@lydell/node-pty` est N-API : le même binaire sert à Node et à Electron.
+- **Toujours en mode dossier.** Le `chagent-node` de l'app ne prend jamais Docker : un dossier
+  choisi sur le Mac tourne directement sur le Mac, « non isolé », en mode Supervisé. Docker pour
+  ces dossiers (montage du dossier dans un conteneur) viendra seulement si on en a besoin.
+- **Seule la personne choisit un dossier.** Le sélecteur natif ou un dépôt dans la page donnent
+  un ticket à usage unique ; la page crée le projet (machine = ce Mac), puis rattache le ticket
+  au projet. L'instance ne nomme jamais un chemin. L'app écrit la correspondance projet →
+  dossier dans un fichier (`CHAGENT_FOLDERS_FILE`), relu par `chagent-node` à chaque appel.
+  Un dossier choisi n'est jamais créé ni supprimé par `chagent-node` : supprimer le projet laisse
+  le dossier et ses fichiers. Un dossier sans Git reçoit un `git init` au premier démarrage
+  (les sessions et la revue en ont besoin).
+- **Le pont `window.chagentDesktop`** (contrat dans `packages/shared/src/desktop.ts`) : exposé par
+  le preload de la vue de l'instance (cadre principal seulement). Le processus principal ne répond
+  qu'au cadre principal de cette vue, et seulement si son origine est celle de l'instance
+  connectée. Les erreurs traversent comme des codes. Un chemin déposé n'existe que pour un vrai
+  fichier du disque (`webUtils.getPathForFile`) : une page ne peut pas en inventer.
+- **Menu** : Fichier › « Ouvrir un dossier… » (⌘O) ouvre Réglages › Ce Mac.
+- **Ouvrir, c'est allumer** : après « Ouvrir un dossier », le projet est démarré avant d'ouvrir
+  l'espace Code. « Retirer » supprime d'abord le projet (pendant que `chagent-node` sait encore
+  que le dossier est à la personne), puis oublie le dossier.
+- **Correction de D-174** : la ronde de 15 s ne regardait que les machines SSH ; un ordinateur
+  appairé restait « hors ligne » et ses projets ne démarraient pas. Elle couvre maintenant les
+  deux, et une machine est interrogée dès que son `chagent-node` se connecte.
+
+## D-197 — La voix de l'app Mac (18c)
+
+Essai sur ce Mac (M2, 8 Go), le 2026-12-09 :
+
+- **Dictée : Parakeet TDT 0,6 B v3 (int8) par `sherpa-onnx-node`** (Apache-2.0, binaires
+  précompilés N-API). La v3 passe bien par sherpa-onnx (type `nemo_transducer`). En français, deux
+  voix naturelles du Mac (Thomas, Amélie) sont transcrites mot pour mot, ponctuation comprise ;
+  l'exemple français du modèle aussi. Environ 0,25 s pour 5 s de parole, chargement en 1 s,
+  1,2 Go de mémoire une fois chargé, 670 Mo sur le disque (archive de 487 Mo).
+  - Téléchargé à la demande depuis les releases de sherpa-onnx, **vérifié par son empreinte
+    SHA-256** (`1495e91b…14b0f9`), décompressé dans le dossier de l'app.
+  - Il tourne dans un processus utilitaire à part, chargé au premier usage et arrêté après
+    5 minutes sans dictée : les 1,2 Go ne restent pas pris sur un Mac de 8 Go.
+  - Le son est capté par la page (micro accordé seulement à l'instance, audio seulement), envoyé
+    au processus principal par le pont, jamais au serveur.
+- **Lecture à voix haute : les voix du Mac** (`speechSynthesis` de la page, qui sur macOS utilise
+  les voix du système : Thomas, Amélie, Jacques, et les voix « améliorées » qu'on télécharge dans
+  Réglages Système). **Piper et Kokoro sont écartés** : depuis sa version 2, sherpa-onnx ne
+  phonétise plus le texte, et pour le français il faudrait espeak-ng, sous licence GPL (règle 1).
+  Effet visible : pas de voix « Siwis » à télécharger ; Réglages › Voix propose les voix
+  françaises du Mac.
+- **Raccourci global ⌥Espace** : Electron ne voit pas une touche relâchée quand l'app est en
+  arrière-plan (il faudrait l'autorisation « Surveillance de l'entrée »). Donc ⌥Espace démarre la
+  dictée, un second ⌥Espace l'envoie, Échap l'annule. Dans le composeur, le bouton micro fait de
+  même.
+
+## D-198 — Le computer use sur le Mac (18d)
+
+Constat : les agents n'ont aujourd'hui aucun outil d'écran (ni capture, ni clic, ni clavier) ;
+ils agissent par le shell et par un navigateur (Playwright MCP). L'écran du Mac est donc un
+nouveau jeu d'outils.
+
+- **Outils du modèle** : `mac_start` (ouvre une session d'écran, avec le but en une phrase),
+  `mac_screenshot`, `mac_click`, `mac_type`, `mac_key`, `mac_scroll`, `mac_stop`. Tous passent par
+  `authorize()` avec une action propre, `computer.host`, permise seulement à un agent qui a le
+  pouvoir `computer` ; aucun mode de session ne l'accorde ni ne la dispense de l'accord.
+- **L'accord est donné sur le Mac**, pas dans la page : à `mac_start`, l'app affiche par-dessus
+  l'écran une fenêtre « Pixel veut utiliser ton écran » (session, but, ce qu'il fera, « Numbers
+  seulement » ou « Tout l'écran », Refuser / Autoriser pour cette session). C'est la personne
+  assise devant ce Mac qui décide, quelle que soit l'instance ou l'agent qui demande. Sans
+  réponse en 2 minutes : refusé.
+- **Pendant la session** : un bandeau toujours visible en haut de l'écran (« Pixel utilise
+  Numbers », durée, Arrêter) et ⌃⌥⌘. qui coupe tout, partout. Une session finit à `mac_stop`, à
+  la fin du tour de l'agent, à l'arrêt par la personne, ou après 30 minutes.
+- **« Une app seulement »** : les captures sont recadrées sur la fenêtre de cette app, les
+  coordonnées des clics sont relatives à elle, et une action est refusée si une autre app est au
+  premier plan (l'app est d'abord ramenée devant).
+- **Chemin** : serveur → `chagent-node` du Mac (requêtes `host.*` du protocole, annoncées par la
+  capacité `host` de `hello`) → processus principal de l'app (messages du processus utilitaire),
+  qui seul montre l'accord et le bandeau, capture l'écran (`desktopCapturer`) et agit
+  (`@jitsi/robotjs`, MIT, binaires N-API, publié en octobre 2026 ; c'est la commande à distance
+  de Jitsi Meet). `chagent-node` lancé hors de l'app n'a pas la capacité `host`.
+- **Autorisations de macOS** : Enregistrement de l'écran et Accessibilité, demandées à la première
+  session ; leur état est affiché dans Réglages › Ce Mac.
+- **Quel Mac** : le premier Mac relié et en ligne qui a la capacité `host` (en pratique, un Mac
+  par instance). Plusieurs Macs : choix par nom plus tard, si le besoin vient.
+- **Les captures passent par le chemin des images MCP** (`keepImages`), que les trois moteurs
+  (boucle API, Claude, Codex) savent déjà joindre au modèle. Elles sont réduites à 1 280 px de
+  large ; les coordonnées des clics se lisent sur la dernière capture et sont ramenées à l'écran
+  par l'app.
+- **Historique** : l'app garde les 10 dernières sessions (agent, app, début, fin, terminée,
+  arrêtée ou refusée) dans son dossier ; Réglages › Ce Mac les montre avec l'état des
+  autorisations de macOS et un bouton qui ouvre le bon panneau de Réglages Système.
+
+## D-199 — Distribution de l'app Mac et mises à jour maison (18e)
+
+- **Paquet** : `electron-builder` (MIT) à partir d'un dossier préparé (`scripts/stage.ts` : les
+  bundles, les pages, les ressources). Les seules dépendances de l'app sont ses trois modules
+  natifs (`@jitsi/robotjs`, `@lydell/node-pty`, `sherpa-onnx-node`) avec leurs binaires ; tout le
+  reste est déjà dans les bundles esbuild. Résultat : environ 130 Mo par architecture.
+  `.dmg` pour installer, `.zip` pour les mises à jour (`chagent-mac-<arch>.<ext>`). Une machine
+  Apple et une machine Intel de GitHub construisent chacune la leur.
+- **Signature** : notre certificat auto-signé « chagent », créé une fois par
+  `scripts/mac-release-keys.sh` (que Teo lance, les clés ne passent par personne d'autre) et
+  rangé dans les secrets GitHub. L'app est signée par `codesign` dans un crochet d'
+  electron-builder ; essayé ici : l'exigence désignée est `identifier "dev.chagent.desktop" and
+  certificate leaf = H"…"`, la même pour toutes les versions signées par ce certificat. Sans les
+  secrets (fork, avant le script), l'app est construite sans signature ni mises à jour.
+- **Mises à jour** : l'app lit la dernière release GitHub toutes les 6 heures. Elle télécharge
+  `chagent-mac-<arch>.zip` et `.zip.sig`. Elle n'installe rien si la signature ed25519 de
+  l'empreinte SHA-256 de l'archive ne vérifie pas avec la clé publique que la release a mise dans
+  l'app. L'archive vérifiée est décompressée à part (`ditto`), puis remplace l'app au
+  redémarrage (bouton « Redémarrer ») ou quand l'app se ferme (« Installer les mises à jour
+  seule »). Une archive téléchargée par l'app n'a pas de marque de quarantaine.
+- **Installer sans l'étape de Réglages Système** : `curl -fsSL https://<instance>/mac | sh`.
+  L'instance sert un script fixe qui prend la dernière release sur GitHub et l'installe dans
+  Applications.
+- **Perdre la clé de mise à jour**, c'est obliger chaque Mac à réinstaller l'app à la main : le
+  script garde une copie dans `~/chagent-release-keys`, à ranger dans un gestionnaire de mots de
+  passe.
+
+## D-200 — Choisir ses modèles de voix, et la voix par API (19a)
+
+Demande de Teo : choisir le modèle de dictée et de lecture, comme OpenBot avec Supertonic v3, et
+pouvoir passer par une API comme ElevenLabs.
+
+- **Catalogue de modèles locaux**, tous par `sherpa-onnx-node` (déjà là depuis D-197), téléchargés
+  à la demande depuis les releases de sherpa-onnx et **vérifiés par leur SHA-256** :
+  - dictée : Parakeet TDT 0,6 B v3 (D-197) ; **Canary 180M flash** int8 (NVIDIA, CC-BY-4.0 ;
+    154 Mo ; français, anglais, allemand, espagnol) ; **Whisper large-v3 turbo** int8 (OpenAI, MIT ;
+    564 Mo ; 99 langues ; empreinte calculée par nous, GitHub n'en donne pas pour cette archive) ;
+  - lecture : **Supertonic 3** int8 (Supertone ; code MIT, poids sous OpenRAIL-M, une licence
+    d'usage responsable qui n'est pas copyleft ; 129 Mo ; 31 langues dont le français ; 10 voix).
+    Il ne demande pas espeak-ng, d'où son choix là où Piper et Kokoro étaient écartés (D-197).
+  - Essai sur ce Mac (M2, 8 Go) : Supertonic 3 lit une phrase française de 5,7 s en 1,2 s avec
+    340 Mo de mémoire ; Canary et Whisper turbo la retranscrivent mot pour mot (Whisper : 3,4 s,
+    1,5 Go de mémoire, 1 Go sur le disque ; Canary bien plus léger).
+  - Un seul processus voix, qui garde au plus un modèle de dictée et un de lecture chargés et
+    s'arrête après 5 minutes sans usage (D-197).
+- **La voix par API passe par le serveur**, jamais par la page : la clé reste dans le coffre et
+  n'est résolue qu'au moment de l'appel (règle 3).
+  - **ElevenLabs devient un fournisseur** (préréglage `elevenlabs`, clé vérifiée sur `/voices`),
+    réservé à la voix : il n'a aucun modèle de chat et un run qui le prendrait échoue.
+  - Un fournisseur **OpenAI** existant sert aussi à la voix (`gpt-4o-transcribe`,
+    `gpt-4o-mini-tts`…), sans rien ajouter.
+  - Appels par le **Vercel AI SDK** (`transcribe`, `generateSpeech`) et **`@ai-sdk/elevenlabs`**
+    (Apache-2.0, 3.0.92 : mêmes dépendances que `@ai-sdk/openai` déjà installé).
+  - Routes `GET /voice/providers`, `POST /voice/transcribe` (WAV 16 kHz, 6 Mo au plus),
+    `POST /voice/speak` (4 000 caractères au plus), réservées aux membres du workspace.
+- **Le choix est rangé dans le navigateur** (`localStorage`, comme la lecture en 18c) : chaque
+  appareil garde le sien. La voix par API marche donc aussi dans le navigateur, hors de l'app Mac.
+- Non testé avec un vrai compte ElevenLabs (Teo ne veut pas payer pour l'essai) : les tests
+  passent par un faux serveur HTTP qui répond comme ElevenLabs et OpenAI.
+
+## D-201 — chagent sur ce Mac, sans serveur (19b)
+
+Demande de Teo : utiliser chagent directement sur le Mac, sans serveur distant, le serveur
+tournant en arrière-plan.
+
+- **L'app fait tourner le vrai serveur chagent** dans un processus utilitaire d'Electron
+  (`utilityProcess`), avec le Node d'Electron 45 (Node 24) qui exécute le TypeScript du serveur
+  tel quel. Essai : le serveur démarre, `better-sqlite3` compris, sans recompilation. Rien n'est
+  réécrit ni dupliqué.
+  - Il écoute sur `127.0.0.1` seulement, sur un port libre choisi une fois puis gardé (l'adresse,
+    `http://localhost:<port>`, ne change pas). Ses données vont dans le dossier de l'app
+    (`local/data`), son journal dans `local/server.log`.
+  - Il tourne tant que l'app tourne (elle reste dans la barre des menus quand on ferme la
+    fenêtre) et redémarre après un plantage, comme `chagent-node`.
+- **Aucune saisie pour la personne** : au premier lancement, l'app crée le compte elle-même, avec
+  le nom du compte macOS et un mot de passe aléatoire de 32 octets scellé par le trousseau
+  (`safeStorage`). Elle se connecte ensuite par le flux d'appareil habituel (D-195), qu'elle
+  approuve elle-même avec ce mot de passe.
+  - Pour cela, le serveur écrit le jeton d'installation dans un fichier lisible par son seul
+    propriétaire (`CHAGENT_SETUP_TOKEN_FILE`). L'app le supprime une fois le compte créé.
+  - On peut ajouter une passkey ou changer le mot de passe dans Réglages › Sécurité, pour ouvrir
+    la même instance dans un navigateur du Mac.
+- **Empaquetage** : `scripts/stage-server.ts` prépare le serveur comme l'image Docker (dépendances
+  de production, mêmes élagages, pages du web). Le paquet partagé y est compilé en un seul
+  fichier JS, car Node refuse le TypeScript dans `node_modules`. Le hook `afterPack` le copie
+  dans `Contents/Resources/server` avant de signer : electron-builder n'y met jamais de
+  `node_modules`.
+  - Les liens cassés et les `.bin` sont retirés, sinon `codesign --verify --strict` refuse l'app.
+  - Effet visible : l'app passe de 319 Mo à 1,2 Go une fois installée (environ 350 Mo de plus à
+    télécharger). Codex et Claude Code en font près de 750 Mo : ils servent aux abonnements
+    ChatGPT et Claude, gardés.
+
+## D-202 — App Mac légère : chagent téléchargé au premier usage, DMG (19c)
+
+Retour de Teo : alléger l'app en ne téléchargeant le nécessaire qu'à l'usage, ouvrir chagent à
+l'ouverture de session, relier ce Mac tout seul, et installer par un DMG plutôt que par une
+commande.
+
+- **Le serveur n'est plus dans l'app** (qui revient à 319 Mo). Chaque release publie
+  `chagent-server-mac-<arch>.tar.gz` (environ 350 Mo), signé comme les mises à jour (D-199 :
+  ed25519 sur le SHA-256). L'app le télécharge au premier « Utiliser chagent sur ce Mac » et le
+  vérifie avec la clé qu'elle embarque avant de le décompresser. Elle garde seulement la version
+  qui correspond à la sienne. Après une mise à jour de l'app, le serveur de la nouvelle version
+  est téléchargé au lancement suivant. Le lanceur montre la progression.
+  - Une app construite sans la clé de release (en local) ne peut pas le télécharger. En
+    développement, l'app prend le serveur du dépôt.
+- **Rien d'autre n'est téléchargé d'avance** : les modèles de voix l'étaient déjà à la demande
+  (D-197, D-200). chagent sur le Mac n'utilise pas Docker : les projets tournent dans les dossiers
+  du Mac (D-196).
+- **Ouverture de session** : `app.setLoginItemSettings`, activée la première fois que chagent
+  tourne sur ce Mac (app empaquetée seulement). Ouverte à la session, l'app reste dans la barre
+  des menus. Un interrupteur dans Réglages › Ce Mac l'arrête.
+- **Ce Mac se relie tout seul** à sa propre instance, par le même appairage que « Relier ce Mac »
+  (D-196). Le serveur local reçoit pour cela son `CHAGENT_SPAWNER_TOKEN_FILE` : sans lui, les
+  routes d'appairage n'existent pas, et « Relier ce Mac » échouait aussi en 19b.
+- **Installation par DMG** : Réglages › À propos et le README proposent le DMG de la dernière
+  release, pour Mac à puce Apple et pour Mac Intel. Le DMG est déjà produit par chaque release
+  (D-199). La route `/mac` (`curl … | sh`) reste pour qui préfère la commande.
+  - Effet visible : l'app n'est pas notarisée par Apple (pas de compte développeur), donc au
+    premier lancement d'un DMG téléchargé, macOS demande de confirmer dans Réglages Système ›
+    Confidentialité et sécurité › « Ouvrir quand même ». La commande évitait cette étape.

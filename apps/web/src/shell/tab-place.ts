@@ -3,11 +3,18 @@ import {
   type SettingsSection,
   settingsSectionSchema,
 } from "../settings/settings-sections.ts";
+import { type SearchSpace, searchSpaces, spacePath } from "./search-entries.ts";
 
 /** What a tab shows, read from its address. */
 export type TabPlace =
   | { type: "thread"; workspaceId: string; threadId: string }
   | { type: "workspace"; workspaceId: string }
+  | {
+      type: "space";
+      workspaceId: string;
+      space: SearchSpace;
+      view: "memory" | "skills" | undefined;
+    }
   | { type: "agent"; agentId: string; tab: AgentTab | undefined }
   | { type: "agents" }
   | { type: "messages" }
@@ -22,7 +29,16 @@ export function tabPlace(href: string): TabPlace {
     if (third === "t" && fourth !== undefined) {
       return { type: "thread", workspaceId: second, threadId: fourth };
     }
-    return { type: "workspace", workspaceId: second };
+    const space = searchSpaces.find((entry) => spacePath[entry] === third);
+    if (space === undefined) {
+      return { type: "workspace", workspaceId: second };
+    }
+    const tab = url.searchParams.get("tab");
+    const view =
+      space === "library" && (tab === "memory" || tab === "skills")
+        ? tab
+        : undefined;
+    return { type: "space", workspaceId: second, space, view };
   }
   if (first === "agents") {
     if (second === undefined) return { type: "agents" };
@@ -37,4 +53,24 @@ export function tabPlace(href: string): TabPlace {
     return { type: "settings", section: section ?? "profile" };
   }
   return { type: "other" };
+}
+
+/**
+ * Where a new tab starts: the home of the workspace the page belongs to, or
+ * the agents home when it is private; any other page is shown again.
+ */
+export function newTabHref(href: string): string {
+  const place = tabPlace(href);
+  switch (place.type) {
+    case "thread":
+    case "workspace":
+    case "space":
+      return `/w/${encodeURIComponent(place.workspaceId)}`;
+    case "agent":
+    case "agents":
+    case "messages":
+      return "/agents";
+    default:
+      return href;
+  }
 }

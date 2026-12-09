@@ -11,6 +11,10 @@ import { threadContext } from "./prompt.ts";
 export type RunServiceDeps = Omit<ExecuteDeps, "notify" | "wakeups"> & {
   registry: SecretRegistry;
   logger?: Logger;
+  /** An agent's turn ended: it answered, or it waits for a human (push, D-088). */
+  onTurn?: ((job: Job, status: "done" | "waiting") => void) | undefined;
+  /** A run stopped or waits for a human: its agent's computer may go. */
+  onRunEnded?: ((agentMemberId: string) => void) | undefined;
 };
 
 export function createJob(db: Database, threadId: string, agent: string): Job {

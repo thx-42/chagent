@@ -6,16 +6,16 @@ import { UnreadBadge } from "../dms/unread-badge.tsx";
 function RoomsIcon() {
   return (
     <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      fill="currentColor"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="size-6"
       aria-hidden="true"
     >
-      <path
-        d="M5 2h2v3h3V2h2v3h3v2h-3v3h3v2h-3v3h-2v-3H7v3H5v-3H2v-2h3V7H2V5h3Zm2 5v3h3V7Z"
-        fillRule="evenodd"
-      />
+      <path d="M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16" />
     </svg>
   );
 }
@@ -23,16 +23,16 @@ function RoomsIcon() {
 function MessagesIcon() {
   return (
     <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      fill="currentColor"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="size-6"
       aria-hidden="true"
     >
-      <path
-        d="M2 3h12v1h1v7h-1v1H7v1H5v1H3v-2H2v-1H1V4h1Zm1 2v5h2v1h1v-1h7V5Zm2 2h2v1H5Zm4 0h2v1H9Z"
-        fillRule="evenodd"
-      />
+      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z" />
     </svg>
   );
 }
@@ -40,16 +40,16 @@ function MessagesIcon() {
 function MeIcon() {
   return (
     <svg
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      fill="currentColor"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="size-6"
       aria-hidden="true"
     >
-      <path
-        d="M6 2h4v1h1v4h-1v1H6V7H5V3h1Zm0 2v2h1v1h2V6h1V4H9V3H7v1ZM5 9h6v1h2v1h1v3H2v-3h1v-1h2Zm0 2v1H4v1h8v-1h-1v-1Z"
-        fillRule="evenodd"
-      />
+      <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20a7.5 7.5 0 0 1 15 0" />
     </svg>
   );
 }
@@ -69,15 +69,15 @@ export function TabBar({ messagesUnread = 0 }: { messagesUnread?: number }) {
   return (
     <nav
       aria-label={t("tabs.label")}
-      className="grid grid-cols-3 border-t border-line bg-surface"
+      className="grid grid-cols-3 border-t border-line bg-panel"
     >
       {TABS.map((tab) => (
         <Link
           key={tab.to}
           to={tab.to}
-          className="relative flex h-14 flex-col items-center justify-center gap-1 text-xs font-bold text-muted transition-colors hover:text-ink"
+          className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 transition-colors hover:text-ink"
           activeProps={{
-            className: "text-accent",
+            className: "text-ink",
             "aria-current": "page",
           }}
         >

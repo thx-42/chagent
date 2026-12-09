@@ -38,7 +38,8 @@ export type World = {
   logs: string[];
   /** Test servers a step started, closed with the world. */
   cleanups: (() => Promise<void>)[];
-  restart(whileDown?: () => void): Promise<void>;
+  /** `env` is added for this start and the next ones. */
+  restart(whileDown?: () => void, env?: Record<string, string>): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -98,7 +99,8 @@ export async function createWorld(): Promise<World> {
     problems,
     logs: [],
     cleanups: [mcpRegistry.close],
-    restart: async (whileDown) => {
+    restart: async (whileDown, more) => {
+      Object.assign(env, more);
       world.logs.push(world.server.logs());
       const { port } = world.server;
       await world.server.stop();

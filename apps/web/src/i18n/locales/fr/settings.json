@@ -6,11 +6,17 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "themeHint": "« Système » suit le réglage clair ou sombre de l’appareil.",
     "language": "Langue"
   },
+  "notifications": {
+    "title": "Notifications",
+    "messages": "Messages privés et demandes d’approbation",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d’abord chagent à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-le depuis là.",
+    "blocked": "Les notifications sont bloquées pour chagent dans les réglages du navigateur.",
+    "refused": "Les notifications n’ont pas été autorisées."
+  },
   "account": {
-    "title": "Mon compte"
+    "chatLink": "Mon chat"
   },
   "profile": {
     "title": "Profil",
@@ -21,6 +27,8 @@
     "avatarAlt": "Avatar de {{name}}",
     "choosePhoto": "Choisir une photo",
     "removePhoto": "Retirer la photo",
+    "chooseBanner": "Changer la bannière",
+    "removeBanner": "Retirer la bannière",
     "hints": {
       "unchanged": "Ton identifiant pour les @mentions.",
       "invalid": "Minuscules, chiffres ou tirets bas, commence par une lettre (2 à 32).",
@@ -44,14 +52,26 @@
     "profile": "Profil",
     "security": "Sécurité",
     "appearance": "Apparence",
+    "notifications": "Notifications",
     "chat": "Mon chat",
     "providers": "Fournisseurs",
-    "skills": "Skills",
-    "mcp": "MCP"
+    "computers": "Ordinateurs",
+    "mcp": "Outils (MCP)",
+    "sensors": "Capteurs",
+    "resources": "Projets et ressources",
+    "machines": "Serveur et machines",
+    "mac": "Ce Mac",
+    "voice": "Voix",
+    "about": "À propos",
+    "messages": "Messages",
+    "preferences": "Préférences"
   },
   "groups": {
     "account": "Mon compte",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "instance": "Instance",
+    "app": "Cette app",
+    "workspaceNamed": "Workspace {{name}}"
   },
   "screen": {
     "navLabel": "Paramètres",
@@ -61,7 +81,11 @@
   },
   "avatar": {
     "cropFailed": "Le recadrage de l’image a échoué.",
-    "prepareFailed": "Le navigateur n’a pas pu préparer l’image."
+    "prepareFailed": "Le navigateur n’a pas pu préparer l’image.",
+    "cropTitle": "Cadrer la photo",
+    "zoom": "Zoom",
+    "confirm": "Valider",
+    "cancel": "Annuler"
   },
   "security": {
     "title": "Sécurité",
@@ -88,10 +112,6 @@
   },
   "password": {
     "title": "Mot de passe",
-    "hint": {
-      "existing": "Vous pouvez vous connecter avec votre @handle et ce mot de passe.",
-      "optional": "Facultatif : la passkey suffit. Un mot de passe sert sur un appareil sans passkey."
-    },
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "added": "Mot de passe ajouté.",
@@ -105,7 +125,6 @@
     "title": "Double authentification (TOTP)",
     "enabled": "activée",
     "hint": {
-      "existing": "Après le mot de passe, un code à six chiffres de votre téléphone. Les passkeys n’en ont pas besoin.",
       "needsPassword": "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."
     },
     "disable": "Désactiver la double authentification",
@@ -163,9 +182,6 @@
     "connectedWithPlan": "Connecté · {{plan}}",
     "pending": "En attente",
     "disconnected": "Déconnecté",
-    "viaCli": "Abonnement via le CLI officiel {{cli}}",
-    "viaCliEmail": "Abonnement via le CLI officiel {{cli}} · {{email}}",
-    "quotasLater": "Les jauges apparaîtront après le premier tour.",
     "connect": "Se connecter",
     "refresh": "Actualiser",
     "logout": "Se déconnecter",
@@ -178,13 +194,17 @@
     "testing": "Test…",
     "modelsAvailable_one": "{{count}} modèle disponible.",
     "modelsAvailable_many": "{{count}} modèles disponibles.",
-    "modelsAvailable_other": "{{count}} modèles disponibles."
+    "modelsAvailable_other": "{{count}} modèles disponibles.",
+    "actions": "Actions de {{name}}",
+    "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
     "title": "Fournisseurs",
     "titleNamed": "Fournisseurs · {{name}}",
     "add": "+ Ajouter",
-    "empty": "Aucun fournisseur : « + Ajouter » pour commencer."
+    "empty": "Aucun fournisseur : « + Ajouter » pour commencer.",
+    "cap": "Plafond",
+    "usage": "Consommation du mois"
   },
   "quotaBar": {
     "session": "Session 5 h",
@@ -218,27 +238,433 @@
     "noChatgptToRestart": "Aucun abonnement ChatGPT à relancer.",
     "noChatgptToLogout": "Aucun abonnement ChatGPT à déconnecter."
   },
-  "skillEditor": {
-    "nameHint": "Minuscules, chiffres et tirets ; commence par une lettre.",
+  "sensors": {
+    "title": "Capteurs",
+    "titleIn": "Capteurs de {{name}}",
+    "empty": "Aucun capteur pour l’instant.",
+    "new": "Ajouter un capteur",
+    "kind": "Type",
+    "kinds": {
+      "gmail": "Boîte Gmail (sans IMAP)",
+      "imap": "Boîte mail (IMAP)",
+      "caldav": "Calendrier (CalDAV)",
+      "webhook": "Webhook"
+    },
     "name": "Nom",
-    "namePlaceholder": "resume-reunion",
-    "description": "Description",
-    "descriptionPlaceholder": "Ce que la skill apprend aux agents",
-    "body": "Corps",
-    "bodyPlaceholder": "Le Markdown de la skill",
-    "new": "Nouvelle skill",
-    "edit": "Modifier « {{name}} »",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "cancel": "Annuler",
-    "delete": "Supprimer",
-    "invalid": "Vérifie le nom et la description avant d’enregistrer.",
-    "deleteConfirm": "Supprimer la skill « {{name}} » ?"
+    "host": "Serveur IMAP",
+    "url": "Adresse CalDAV",
+    "calendar": "Nom du calendrier (vide : tous)",
+    "user": "Identifiant",
+    "password": "Mot de passe",
+    "passwordHint": {
+      "imap": "Pour Gmail : un mot de passe d’application (Compte Google › Sécurité).",
+      "caldav": "Le mot de passe de ton serveur CalDAV. Pour Google Agenda, choisis « Google Agenda » ci-dessus."
+    },
+    "calendarSource": "Source du calendrier",
+    "sources": {
+      "caldav": "Serveur CalDAV",
+      "google": "Google Agenda"
+    },
+    "gmail": "Adresse Gmail",
+    "clientId": "Identifiant du client OAuth",
+    "clientSecret": "Secret du client OAuth",
+    "connectGoogle": "Se connecter avec Google",
+    "googleHelp": {
+      "create": {
+        "calendar": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Google Calendar activée.",
+        "gmail": "Crée dans Google Cloud Console un client OAuth de type « Application Web » avec l’API Gmail activée (le même client que pour Google Agenda convient : active simplement l’API Gmail en plus)."
+      },
+      "redirect": "Ajoute-y cette adresse de redirection autorisée :",
+      "finish": "Puis connecte-toi."
+    },
+    "google": {
+      "connected": "Google est connecté.",
+      "refused": "Google n’a pas donné l’accès : vérifie l’identifiant, le secret et l’adresse de redirection du client OAuth.",
+      "expired": "La connexion à Google a expiré : recommence."
+    },
+    "add": "Ajouter",
+    "test": "Tester",
+    "remove": "Supprimer",
+    "checked": "Relevé le {{at}}",
+    "never": "Pas encore relevé",
+    "failed": "Dernier relevé en échec ({{code}}). Vérifiez l’adresse et le mot de passe, puis « Tester ».",
+    "messages_one": "Connexion réussie : {{count}} message dans la boîte.",
+    "messages_other": "Connexion réussie : {{count}} messages dans la boîte.",
+    "calendars": "Connexion réussie : {{names}}.",
+    "hookUrl": "Adresse : {{url}}",
+    "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
   },
-  "skillsPage": {
-    "title": "Skills",
-    "titleNamed": "Skills · {{name}}",
-    "new": "+ Nouvelle skill",
-    "empty": "Aucune skill. Une skill apprend une façon de faire à tous les agents du workspace ; on l’impose dans un message avec $nom."
+  "messages": {
+    "title": "Messages",
+    "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
+    "now": "À sa prochaine étape",
+    "later": "À la fin de sa tâche"
+  },
+  "resources": {
+    "projects": "Projets",
+    "empty": "Aucun projet dans ce workspace.",
+    "gb": "{{value}} Go",
+    "cores_one": "{{count}} cœur",
+    "cores_other": "{{count}} cœurs",
+    "custom": "Sur mesure",
+    "tiles": {
+      "projects": "Projets allumés",
+      "cpus": "Processeurs",
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "vmHours": "Heures de VM ce mois"
+    },
+    "columns": {
+      "project": "Projet",
+      "machine": "Machine",
+      "size": "Taille",
+      "state": "État",
+      "resources": "Ressources"
+    },
+    "limits": {
+      "title": "Limites",
+      "edit": "Modifier",
+      "none": "Aucune",
+      "cpusField": "Processeurs (cœurs)",
+      "memoryField": "Mémoire (Go)",
+      "invalid": "Saisis un nombre positif, ou laisse vide pour ne pas limiter.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "vmHoursField": "Heures de VM par mois",
+      "vmHoursValue": "{{value}} h / mois"
+    },
+    "hours": "{{value}} h"
+  },
+  "machines": {
+    "list": "Machines",
+    "add": "Ajouter une machine",
+    "wizard": {
+      "title": "Ajouter une machine",
+      "name": "Nom",
+      "host": "Adresse",
+      "port": "Port",
+      "username": "Utilisateur",
+      "workspace": "Workspace du coffre",
+      "keyRef": "Référence de la clé dans le coffre",
+      "keyNote": "La clé privée reste dans le coffre.",
+      "connect": "Se connecter",
+      "connecting": "Connexion…",
+      "back": "Retour",
+      "confirm": "C’est bien lui, ajouter",
+      "stepSsh": "Connexion SSH",
+      "stepSystem": "Système : {{os}} {{arch}}",
+      "stepDocker": "Docker {{version}} trouvé",
+      "stepNoDocker": "Docker est requis sur ce serveur",
+      "fingerprint": "Empreinte du serveur",
+      "fingerprintCheck": "Vérifie que c’est bien l’empreinte de ton serveur (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
+    },
+    "install": {
+      "title": "Installer chagent-node sur {{name}}",
+      "running": "Installation de chagent-node…",
+      "steps": {
+        "system": "Système",
+        "linger": "Session permanente",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "chagent-node",
+        "service": "Service",
+        "create": "Création du serveur",
+        "boot": "Démarrage"
+      },
+      "state": {
+        "pending": "En attente",
+        "done": "Faite",
+        "failed": "Échec"
+      },
+      "command": "Lance cette commande sur le serveur, puis réessaie :",
+      "copy": "Copier",
+      "copied": "Copié",
+      "retry": "Réessayer",
+      "finish": "Terminer",
+      "close": "Fermer",
+      "done": "chagent-node est installé ; la machine sera en ligne dans quelques secondes.",
+      "install": "Installer",
+      "reinstall": "Réinstaller",
+      "failedAt": "L’installation s’est arrêtée à l’étape « {{step}} »."
+    },
+    "forbidden": "Seul un administrateur voit les machines.",
+    "noMeasure": "Pas encore de mesure : la machine n’a pas répondu.",
+    "kind": {
+      "local": "Ce serveur",
+      "ssh": "SSH",
+      "device": "Ordinateur"
+    },
+    "state": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "asleep": "En sommeil"
+    },
+    "system": "{{os}} {{arch}} · {{cpus}} cœurs · Docker {{docker}}",
+    "reserved": "Réservé à chagent · {{memory}}",
+    "lanOpen": "réseau local non isolé",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "Type de machine",
+      "device": "Cet ordinateur",
+      "ssh": "Serveur SSH",
+      "boat": "boat.dev",
+      "provider": "Autre fournisseur"
+    },
+    "boat": {
+      "newProject": "Créer un projet",
+      "perProject": "Avec boat.dev, chaque projet a sa propre VM : elle est créée avec le projet, allumée avec lui et facturée seulement quand elle tourne.",
+      "howTo": "Ajoute un compte boat.dev dans Paramètres › Fournisseurs, puis choisis-le comme machine en créant un projet.",
+      "group": "VM des projets boat.dev",
+      "groupNote": "Chacune appartient à un seul projet, qui l’allume et l’éteint.",
+      "count_one": "{{count}} VM",
+      "count_many": "{{count}} VM",
+      "count_other": "{{count}} VM"
+    },
+    "delete": "Supprimer",
+    "remove": {
+      "title": "Supprimer {{name}}",
+      "confirm": "Tape le nom de la machine pour confirmer",
+      "provider": "Le serveur et son image seront détruits chez le fournisseur.",
+      "submit": "Supprimer"
+    },
+    "device": {
+      "done": "Terminer",
+      "close": "Fermer",
+      "intro": "Colle cette commande dans un terminal de l’ordinateur (Mac ou Linux). Il se connecte à chagent tout seul : aucun port à ouvrir, rien à configurer.",
+      "making": "Création du code…",
+      "copy": "Copier",
+      "copied": "Copié",
+      "valid": "Code valable 10 minutes, utilisable une seule fois.",
+      "joined": "{{name}} est connecté. Il apparaît dans la liste des machines.",
+      "modes": "Avec Docker, les projets y tournent isolés. Sans Docker, ils agissent directement dans un dossier de l’ordinateur (non isolé) : chaque session y démarre en mode Supervisé."
+    }
+  },
+  "mac": {
+    "appVersion": "chagent pour Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} Go",
+    "node": {
+      "running": "En ligne",
+      "starting": "Démarrage…",
+      "failed": "Arrêté, nouvel essai…",
+      "off": "Non relié"
+    },
+    "link": {
+      "explanation": "Relier ce Mac permet aux agents de travailler dans ses dossiers.",
+      "button": "Relier ce Mac",
+      "linking": "Liaison…",
+      "notAdmin": "Seul un administrateur de l’instance peut relier un Mac.",
+      "failed": "Ce Mac n’a pas pu être relié. Réessaie dans un instant."
+    },
+    "folders": {
+      "title": "Dossiers",
+      "intro": "Tes dossiers tournent directement sur ce Mac, sans boîte isolée. L’agent demande ton accord avant d’agir (mode Supervisé).",
+      "open": "Ouvrir un dossier",
+      "drop": "Glisse un dossier ici pour le confier à tes agents",
+      "notIsolated": "non isolé",
+      "openCode": "Ouvrir",
+      "showInFinder": "Afficher dans le Finder",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer « {{name}} » de chagent ? Le dossier et ses fichiers restent sur ce Mac.",
+      "empty": "Aucun dossier confié pour l’instant.",
+      "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
+      "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à chagent.",
+      "showFailed": "Le Finder n’a pas pu être ouvert.",
+      "removeFailed": "Le dossier n’a pas pu être retiré."
+    },
+    "permissions": {
+      "title": "Autorisations de macOS",
+      "microphone": "Micro",
+      "microphoneHint": "Pour dicter",
+      "screen": "Enregistrement de l’écran",
+      "screenHint": "Pour que l’agent voie l’écran",
+      "accessibility": "Accessibilité",
+      "accessibilityHint": "Pour cliquer et taper",
+      "granted": "Accordé",
+      "restricted": "Bloqué par ton organisation",
+      "allow": "Autoriser",
+      "openFailed": "Les Réglages Système n’ont pas pu être ouverts."
+    },
+    "screen": {
+      "title": "Écran de ce Mac",
+      "consent": "Accord à chaque session",
+      "consentHint": "Bandeau visible · arrêt par ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · tout l’écran",
+      "today": "Aujourd’hui à {{time}}",
+      "yesterday": "Hier à {{time}}",
+      "date": "{{date}} à {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} min",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Terminée",
+        "stopped": "Arrêtée",
+        "refused": "Refusée"
+      },
+      "empty": "Aucun agent n’a encore utilisé l’écran."
+    },
+    "login": {
+      "title": "Ouvrir chagent à l’ouverture de session",
+      "hint": "L’app reste dans la barre des menus : tes agents continuent de travailler.",
+      "failed": "Le réglage n’a pas pu changer. Réessaie dans un instant."
+    }
+  },
+  "voice": {
+    "withSize": "{{line}} · {{size}} Mo",
+    "byApi": "Par API, avec la clé de Fournisseurs",
+    "modelLabel": "Modèle",
+    "noProvider": "Pour passer par ElevenLabs ou OpenAI, ajoute-les dans",
+    "providersLink": "Fournisseurs",
+    "model": {
+      "installed": "Installé",
+      "install": "Installer",
+      "cancel": "Annuler",
+      "remove": "Retirer",
+      "retry": "Réessayer",
+      "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant.",
+      "failed": {
+        "download": "Le téléchargement a échoué. Vérifie ta connexion.",
+        "checksum": "Le fichier reçu n’est pas le bon : il a été supprimé.",
+        "extract": "Le modèle n’a pas pu être décompressé."
+      }
+    },
+    "dictate": {
+      "title": "Dicter",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "Le plus précis · français et 24 autres langues",
+        "canary-180m": "Le plus léger · français, anglais, allemand, espagnol",
+        "whisper-turbo": "99 langues"
+      },
+      "shortcut": "Raccourci, même app en arrière-plan",
+      "shortcutKey": "⌥ Espace",
+      "sendHint": "Un second {{key}} envoie"
+    },
+    "listen": {
+      "title": "Écouter",
+      "mac": "Voix du Mac",
+      "macLine": "Les voix installées sur ce Mac",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Voix naturelles · 31 langues · licence OpenRAIL-M",
+      "numbered": "Voix {{n}}",
+      "voiceLabel": "Voix",
+      "systemVoice": "Voix du système",
+      "sample": "Écouter un exemple",
+      "sampleText": "Bonjour, voici un exemple de lecture à voix haute.",
+      "auto": "Lire chaque réponse à voix haute",
+      "speed": "Vitesse",
+      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
+    },
+    "privacy": "Ta voix et les textes lus restent sur ce Mac.",
+    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
+  },
+  "about": {
+    "update": {
+      "readyTitle": "chagent {{version}} est prête",
+      "readyText": "Téléchargée et vérifiée. Ton travail reprend où il était.",
+      "restart": "Redémarrer",
+      "downloadingTitle": "Téléchargement de chagent {{version}}…",
+      "failedText": "La mise à jour {{version}} n’a pas pu être vérifiée : elle n’a pas été installée."
+    },
+    "notesTitle": "Nouveautés de la {{version}}",
+    "app": {
+      "name": "chagent pour Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "Signée par chagent",
+      "signedHint": "Chaque mise à jour est vérifiée avant d’être installée",
+      "development": "Version de développement : pas de mise à jour automatique"
+    },
+    "auto": {
+      "title": "Installer les mises à jour seule",
+      "hint": "Au prochain redémarrage de l’app"
+    },
+    "install": {
+      "title": "Installer sur un autre Mac",
+      "appleSilicon": "Télécharger pour Mac à puce Apple",
+      "intel": "Télécharger pour Mac Intel",
+      "firstOpen": "Ouvre le fichier, glisse chagent dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même."
+    },
+    "links": {
+      "releases": "Toutes les versions",
+      "source": "Code source"
+    },
+    "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant."
+  },
+  "providerUsage": {
+    "cap": "{{value}} jetons / mois",
+    "used": "{{tokens}} jetons",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Plafond",
+    "capField": "Plafond (jetons par mois)",
+    "inputPrice": "Entrée ($ par million de jetons)",
+    "outputPrice": "Sortie ($ par million de jetons)",
+    "none": "Aucun",
+    "invalid": "Saisis un nombre positif (un nombre entier de jetons), ou laisse vide.",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "vm": {
+    "title": "Machines",
+    "titleNamed": "Machines · {{name}}",
+    "add": "Ajouter un compte",
+    "empty": "Aucun compte de fournisseur : ajoute Hetzner Cloud, DigitalOcean ou boat.dev pour louer des machines.",
+    "delete": "Supprimer",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "Nom du compte",
+    "apiKey": "Clé API du coffre",
+    "addTitle": "Ajouter un compte de fournisseur",
+    "addSubmit": "Ajouter",
+    "defaultsTitle": "Région et taille par défaut · {{name}}",
+    "later": "Plus tard",
+    "save": "Enregistrer",
+    "region": "Région",
+    "size": "Taille",
+    "sizeLine": "{{id}} · {{cores}} cœurs · {{memory}} Go · {{disk}} Go — {{monthly}} / mois ({{hourly}} / h)",
+    "arm": "ARM",
+    "loadingSizes": "Lecture des tailles chez le fournisseur…",
+    "priceNote": {
+      "vatIncluded": "Prix TVA comprise.",
+      "taxExcluded": "Prix hors taxes.",
+      "fromDocs": "Prix tirés de la documentation de boat.dev, facturés à la seconde."
+    },
+    "account": "Compte",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "Aucun compte Hetzner Cloud ou DigitalOcean dans ce workspace : ajoute-en un dans Paramètres › Fournisseurs.",
+    "sshKey": "Clé SSH du coffre",
+    "create": "Créer la machine",
+    "creating": "Création du serveur…",
+    "failedAt": "Le serveur s’est arrêté à l’étape « {{step}} ». Il est gardé hors ligne : réinstalle-le depuis sa carte, ou supprime-le chez le fournisseur.",
+    "sleepAfter": "Sommeil après (h)",
+    "hours": {
+      "title": "Ce mois",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · sans plafond",
+      "cap": "Plafond",
+      "capValue": "{{hours}} h / mois",
+      "capField": "Plafond (heures par mois)",
+      "none": "Aucun",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "invalid": "Saisis un nombre d’heures entier, ou laisse vide pour ne pas plafonner.",
+      "value": "{{hours}} h",
+      "noPrice": "Prix inconnu",
+      "gone": "Supprimée",
+      "asleep": "En sommeil · après {{hours}} h sans projet allumé",
+      "total": "Total",
+      "empty": "Aucune heure de machine ce mois-ci."
+    }
   }
 }

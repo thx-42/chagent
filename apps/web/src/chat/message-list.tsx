@@ -2,10 +2,21 @@ import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
+import { useAutoRead } from "../voice/use-auto-read.ts";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
+import {
+  linkMentions,
+  MarkdownLink,
+  useCards,
+  useGroups,
+  useMembers,
+  useProjects,
+} from "./mentions.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
+import { PendingNote } from "./pending-note.tsx";
+import { messageAnchor, ReplyQuote } from "./reply.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
@@ -28,12 +39,12 @@ function MarkdownImage({ src, alt }: ComponentProps<"img">) {
       src={src}
       alt={alt ?? ""}
       onError={() => setBroken(true)}
-      className="max-h-96 max-w-full rounded-sm"
+      className="max-h-96 max-w-full rounded-md border border-line"
     />
   );
 }
 
-const markdownComponents = { img: MarkdownImage };
+const markdownComponents = { img: MarkdownImage, a: MarkdownLink };
 
 export function Markdown({
   text,
@@ -42,15 +53,19 @@ export function Markdown({
   text: string;
   streaming?: boolean;
 }) {
+  const members = useMembers();
+  const groups = useGroups();
+  const cards = useCards();
+  const projects = useProjects();
   return (
-    <div className="streamdown min-w-0 text-md leading-relaxed">
+    <div className="streamdown min-w-0 text-[14.5px] leading-[1.6]">
       <Streamdown
         mode={streaming ? "streaming" : "static"}
         skipHtml
         components={markdownComponents}
         {...(streaming ? { caret: "block" as const } : {})}
       >
-        {text}
+        {linkMentions(text, members, groups, cards, projects)}
       </Streamdown>
     </div>
   );
@@ -126,9 +141,22 @@ function MessageRow({
           at={message.createdAt}
           continued={continued}
           title={runTitle(run)}
+          anchor={messageAnchor(message.id)}
+          above={
+            message.replyToId === undefined ? undefined : (
+              <ReplyQuote replyToId={message.replyToId} />
+            )
+          }
         >
           {editor ??
             (message.bodyMd ? <Markdown text={message.bodyMd} /> : null)}
+          {message.pending === undefined ? null : (
+            <PendingNote
+              messageId={message.id}
+              authorMemberId={message.authorMemberId}
+              pending={message.pending}
+            />
+          )}
           <MessageFiles ids={message.mentions.files} />
           {message.card ? (
             <CardView
@@ -168,7 +196,7 @@ export function ThreadOrigin({
   return (
     <aside
       aria-label={t("threadOrigin.label")}
-      className="mx-4 mt-4 border-l-2 border-line pl-3"
+      className="mx-auto mt-4 w-full max-w-[760px] border-l-2 border-line-2 pl-3"
     >
       <Byline
         member={members.find((entry) => entry.id === message.authorMemberId)}
@@ -199,7 +227,8 @@ function threadItems(
   );
   return [
     ...messages.map((message) => ({
-      at: message.createdAt,
+      // Not read yet: it waits under what the agent is writing.
+      at: message.pending === undefined ? message.createdAt : "99999",
       key: `message-${message.id}`,
       runId: message.runId,
       render: (continued: boolean) => (
@@ -263,6 +292,7 @@ export function MessageList({
 }) {
   const { t } = useTranslation("chat");
   const membersById = new Map(members.map((member) => [member.id, member]));
+  useAutoRead(messages);
   const shown = messages.filter((message) => !message.hidden);
   const items = threadItems(
     shown,
@@ -274,14 +304,14 @@ export function MessageList({
   );
   if (items.length === 0) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-muted">
+      <p className="px-4 py-8 text-center text-sm text-ink-3">
         {t("messageList.empty")}
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4">
+    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-6 py-4">
       {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );

@@ -1,14 +1,23 @@
 import type { ChoicesCard, Mentions, Upload } from "@chagent/shared";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
+import type { InboxChip } from "./composer-inbox.ts";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {
-  kind: "member" | "file" | "skill";
+  kind:
+    | "member"
+    | "group"
+    | "file"
+    | "artifact"
+    | "card"
+    | "project"
+    | "note"
+    | "skill";
   id: string;
-  /** What stands for it in the text: @handle, #name, $name. */
+  /** What stands for it in the text: @handle, @Group, #name, #title, $name. */
   token: string;
 };
 
@@ -28,10 +37,18 @@ export function mentionsOf(
   const kept = picks.filter((pick) => text.includes(pick.token));
   const ids = (kind: Pick["kind"]) =>
     kept.filter((pick) => pick.kind === kind).map((pick) => pick.id);
+  const groups = [...new Set(ids("group"))];
+  const projects = [...new Set(ids("project"))];
+  const notes = [...new Set(ids("note"))];
   return {
     members: [...new Set(ids("member"))],
     files: [...new Set([...attached.map((file) => file.id), ...ids("file")])],
+    artifacts: [...new Set(ids("artifact"))],
+    cards: [...new Set(ids("card"))],
     skills: [...new Set(ids("skill"))],
+    ...(groups.length > 0 && { groups }),
+    ...(projects.length > 0 && { projects }),
+    ...(notes.length > 0 && { notes }),
   };
 }
 
@@ -60,34 +77,93 @@ function useAttachments() {
   return { attached, setAttached, uploading, attach, remove };
 }
 
-export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
-  const [text, setText] = useState("");
-  const [ticked, setTicked] = useState<string[]>([]);
-  const [picks, setPicks] = useState<Pick[]>([]);
+/** What leaves: the ticked answers, the text, the files, then the notes. */
+function bodyOf(
+  picked: string[],
+  text: string,
+  attached: Upload[],
+  chips: InboxChip[],
+): string {
+  const written = replyBody(picked, text);
+  const lead = written || attached.map((file) => `#${file.name}`).join(" ");
+  // Labelled notes travel with the message, after what was written.
+  return [lead, ...chips.map((chip) => chip.text)]
+    .filter((part) => part !== "")
+    .join("\n\n");
+}
+
+type Sending = {
+  body: string;
+  mentions: Mentions;
+  uploading: number;
+  clear: () => void;
+  restore: () => void;
+};
+
+/** Sends one draft: the field empties at once, a refused message comes back. */
+function useDraftSender(onSend: Send) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
-  const files = useAttachments();
-  // Ticks only count for the question they were made on.
-  const picked = ticked.filter((item) => choices?.options.includes(item));
-  const written = replyBody(picked, text);
-  const bodyMd =
-    written || files.attached.map((file) => `#${file.name}`).join(" ");
-
-  async function submit(): Promise<void> {
-    if (bodyMd.length === 0 || sending || files.uploading > 0) return;
+  async function run(input: Sending): Promise<void> {
+    if (input.body.length === 0 || sending || input.uploading > 0) return;
     setSending(true);
     setError(undefined);
+    input.clear();
     try {
-      await onSend(bodyMd, mentionsOf(text, picks, files.attached));
-      setText("");
-      setTicked([]);
-      setPicks([]);
-      files.setAttached([]);
+      await onSend(input.body, input.mentions);
     } catch (failure) {
+      input.restore();
       setError(errorMessage(failure));
     } finally {
       setSending(false);
     }
+  }
+  return { sending, error, setError, run };
+}
+
+export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
+  const [text, setText] = useState("");
+  const [ticked, setTicked] = useState<string[]>([]);
+  const [picks, setPicks] = useState<Pick[]>([]);
+  const files = useAttachments();
+  const [chips, setChips] = useState<InboxChip[]>([]);
+  const { sending, error, setError, run } = useDraftSender(onSend);
+  // Ticks only count for the question they were made on.
+  const picked = ticked.filter((item) => choices?.options.includes(item));
+  const bodyMd = bodyOf(picked, text, files.attached, chips);
+
+  function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
+    setText(draft.text);
+    setTicked(draft.ticked);
+    setPicks(draft.picks);
+  }
+
+  function send(written: string, body: string): Promise<void> {
+    return run({
+      body,
+      mentions: mentionsOf(written, picks, files.attached),
+      uploading: files.uploading,
+      clear: () => {
+        fill({ text: "", ticked: [], picks: [] });
+        files.setAttached([]);
+        setChips([]);
+      },
+      restore: () => {
+        fill({ text: written, ticked, picks });
+        files.setAttached(files.attached);
+        setChips(chips);
+      },
+    });
+  }
+
+  function submit(): Promise<void> {
+    return send(text, bodyMd);
+  }
+
+  /** Sends what was dictated, after what is already written. */
+  function submitDictation(spoken: string): Promise<void> {
+    const joined = text.trim() === "" ? spoken : `${text.trimEnd()} ${spoken}`;
+    return send(joined, bodyOf(picked, joined, files.attached, chips));
   }
 
   const ready = !sending && files.uploading === 0 && bodyMd.length > 0;
@@ -98,9 +174,17 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     setTicked,
     addPick: (pick: Pick) => setPicks((list) => [...list, pick]),
     files,
+    chips,
+    addChip: useCallback(
+      (chip: InboxChip) => setChips((list) => [...list, chip]),
+      [],
+    ),
+    removeChip: (index: number) =>
+      setChips((list) => list.filter((_, at) => at !== index)),
     error,
     setError,
     ready,
     submit,
+    submitDictation,
   };
 }
