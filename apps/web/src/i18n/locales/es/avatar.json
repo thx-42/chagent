@@ -56,10 +56,14 @@
       "values": {
         "neutral": "Neutral",
         "happy": "Feliz",
-        "asleep": "Dormido",
-        "surprised": "Sorprendido",
+        "laughing": "Risueño",
         "wink": "Guiño",
-        "grumpy": "Gruñón"
+        "sad": "Triste",
+        "puzzled": "Perplejo",
+        "focused": "Concentrado",
+        "grumpy": "Gruñón",
+        "surprised": "Sorprendido",
+        "asleep": "Dormido"
       }
     },
     "head": {

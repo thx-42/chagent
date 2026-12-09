@@ -1,6 +1,10 @@
 {
   "random": "Random",
-  "groups": { "coat": "Coat", "face": "Face", "accessories": "Accessories" },
+  "groups": {
+    "coat": "Coat",
+    "face": "Face",
+    "accessories": "Accessories"
+  },
   "coatColor": "Colour",
   "accessoryColor": "Accessory colour",
   "colors": {
@@ -52,10 +56,14 @@
       "values": {
         "neutral": "Neutral",
         "happy": "Happy",
-        "asleep": "Asleep",
-        "surprised": "Surprised",
+        "laughing": "Laughing",
         "wink": "Wink",
-        "grumpy": "Grumpy"
+        "sad": "Sad",
+        "puzzled": "Puzzled",
+        "focused": "Focused",
+        "grumpy": "Grumpy",
+        "surprised": "Surprised",
+        "asleep": "Asleep"
       }
     },
     "head": {
@@ -80,7 +88,11 @@
     },
     "neck": {
       "label": "Around the neck",
-      "values": { "none": "Nothing", "bowtie": "Bow tie", "collar": "Collar" }
+      "values": {
+        "none": "Nothing",
+        "bowtie": "Bow tie",
+        "collar": "Collar"
+      }
     }
   }
 }

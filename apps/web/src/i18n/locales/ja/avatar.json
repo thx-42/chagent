@@ -56,10 +56,14 @@
       "values": {
         "neutral": "ふつう",
         "happy": "うれしい",
-        "asleep": "ねむり",
-        "surprised": "おどろき",
+        "laughing": "大笑い",
         "wink": "ウインク",
-        "grumpy": "ふきげん"
+        "sad": "悲しい",
+        "puzzled": "きょとん",
+        "focused": "集中",
+        "grumpy": "ふきげん",
+        "surprised": "おどろき",
+        "asleep": "ねむり"
       }
     },
     "head": {

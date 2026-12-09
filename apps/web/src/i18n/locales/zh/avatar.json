@@ -56,10 +56,14 @@
       "values": {
         "neutral": "平静",
         "happy": "开心",
-        "asleep": "睡着",
-        "surprised": "惊讶",
+        "laughing": "大笑",
         "wink": "眨眼",
-        "grumpy": "不高兴"
+        "sad": "难过",
+        "puzzled": "疑惑",
+        "focused": "专注",
+        "grumpy": "不高兴",
+        "surprised": "惊讶",
+        "asleep": "睡着"
       }
     },
     "head": {

@@ -47,8 +47,9 @@ describe("the v1.1 design holds (D-148)", () => {
     expect(components.filter((file) => colour.test(read(file)))).toEqual([]);
   });
 
-  it("keeps the orange out", () => {
+  it("keeps the orange out, except on the black cat of the logo", () => {
     const orange = /#(c4501a|ff7a33)/i;
-    expect(files.filter((file) => orange.test(read(file)))).toEqual([]);
+    const interface_ = files.filter((file) => !ownColours.has(file));
+    expect(interface_.filter((file) => orange.test(read(file)))).toEqual([]);
   });
 });
