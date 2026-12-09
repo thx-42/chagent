@@ -120,8 +120,8 @@ Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/felis
 propre Node, à décompresser puis `./felis-node pair <code> --server <url>`.
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
-docker compose -f compose.release.yaml up -d
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
+docker compose up -d
 ```
 
 Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par passkey.
@@ -133,13 +133,13 @@ Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par 
 | `FELIS_TAG`         | `latest`, ou un commit (`sha-abc1234`) pour figer une version | `latest`                |
 | `FELIS_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
 
-Mettre à jour : `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+Mettre à jour : `docker compose pull && docker compose up -d`.
 
 #### Construire soi-même
 
 ```sh
 git clone https://github.com/thx-42/felis.git && cd felis
-docker compose up --build
+docker compose -f compose.build.yaml up --build
 ```
 
 ### Utiliser son instance

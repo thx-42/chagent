@@ -44,8 +44,8 @@ Descarga la app: [Mac Apple silicon](https://github.com/thx-42/felis/releases/la
 Requisito: Docker con Compose. Las imágenes publicadas en `ghcr.io` (`felis` y `felis-computer`, amd64 y arm64) se construyen con cada actualización de `main` y cada versión. Cada versión publica además `felis-node` (macOS y Linux) en las [releases](https://github.com/thx-42/felis/releases): `./felis-node pair <código> --server <url>`.
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
-docker compose -f compose.release.yaml up -d
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
+docker compose up -d
 ```
 
 Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una passkey.
@@ -57,13 +57,13 @@ Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una
 | `FELIS_TAG` | `latest`, o un commit (`sha-abc1234`) para fijar una versión | `latest` |
 | `FELIS_OWNER` | Cuenta de GitHub que publica las imágenes | `thx-42` |
 
-Actualizar: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+Actualizar: `docker compose pull && docker compose up -d`.
 
 #### Compilar uno mismo
 
 ```sh
 git clone https://github.com/thx-42/felis.git && cd felis
-docker compose up --build
+docker compose -f compose.build.yaml up --build
 ```
 
 ### Usar tu instancia

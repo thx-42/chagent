@@ -44,8 +44,8 @@
 前提: Compose 付きの Docker。`ghcr.io` で公開されるイメージ（`felis` と `felis-computer`、amd64 と arm64）は、`main` の更新とリリースのたびに GitHub がビルドします。各リリースは [releases](https://github.com/thx-42/felis/releases) で `felis-node`（macOS と Linux）も公開します: `./felis-node pair <コード> --server <URL>`。
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
-docker compose -f compose.release.yaml up -d
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
+docker compose up -d
 ```
 
 <http://localhost:8787> を開くと、セットアップ画面でパスキーによるアカウントが作成されます。
@@ -57,13 +57,13 @@ docker compose -f compose.release.yaml up -d
 | `FELIS_TAG` | `latest`、またはバージョンを固定するコミット（`sha-abc1234`） | `latest` |
 | `FELIS_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
 
-更新: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`。
+更新: `docker compose pull && docker compose up -d`。
 
 #### 自分でビルドする
 
 ```sh
 git clone https://github.com/thx-42/felis.git && cd felis
-docker compose up --build
+docker compose -f compose.build.yaml up --build
 ```
 
 ### インスタンスを使う

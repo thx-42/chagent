@@ -1,7 +1,21 @@
+# felis from the images published by GitHub (no build on your machine):
+#
+#   docker compose up -d
+#
+# Variables (shell or a .env file next to this one):
+#   FELIS_OWNER   GitHub account that publishes the images (default: thx-42)
+#   FELIS_TAG     image tag: latest, or a commit as sha-abc1234 (default: latest)
+#   FELIS_ORIGIN  public URL, no path (default: http://localhost:8787)
+#   FELIS_TRUST_PROXY  none | cloudflare | x-forwarded-for:<n> (see docs/exposer.md)
+name: felis
+
+x-images:
+  server: &server-image ghcr.io/${FELIS_OWNER:-thx-42}/felis:${FELIS_TAG:-latest}
+  computer: &computer-image ghcr.io/${FELIS_OWNER:-thx-42}/felis-computer:${FELIS_TAG:-latest}
+
 services:
   felis:
-    image: felis
-    build: .
+    image: *server-image
     restart: unless-stopped
     ports:
       - "127.0.0.1:8787:8787"
@@ -15,7 +29,7 @@ services:
 
   # The only process that talks to Docker: it creates the agents' computers.
   spawner:
-    image: felis
+    image: *server-image
     restart: unless-stopped
     command: ["node", "apps/spawner/src/main.ts"]
     # The Docker socket is root's: whoever holds it controls the host's Docker.
@@ -29,7 +43,7 @@ services:
     environment:
       FELIS_SPAWNER_URL: ws://felis:8787/spawner
       FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
-      FELIS_COMPUTER_IMAGE: felis-computer
+      FELIS_COMPUTER_IMAGE: *computer-image
       FELIS_COMPUTER_NETWORK: felis-computers
     healthcheck:
       disable: true
@@ -38,10 +52,10 @@ services:
       - default
       - computers
 
-  # Builds the computers' image; the service itself exits at once.
+  # Pulls the computers' image so the spawner finds it locally; the service
+  # itself exits at once.
   computer-image:
-    image: felis-computer
-    build: docker/computer
+    image: *computer-image
     entrypoint: ["true"]
     restart: "no"
     healthcheck:

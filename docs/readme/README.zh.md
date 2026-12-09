@@ -44,8 +44,8 @@
 前提：带 Compose 的 Docker。`ghcr.io` 上发布的镜像（`felis` 和 `felis-computer`，amd64 和 arm64）会在 `main` 每次更新和每次发版时由 GitHub 构建。每个版本还会在 [releases](https://github.com/thx-42/felis/releases) 中发布 `felis-node`（macOS 和 Linux）：`./felis-node pair <代码> --server <URL>`。
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
-docker compose -f compose.release.yaml up -d
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
+docker compose up -d
 ```
 
 打开 <http://localhost:8787>：安装界面会用通行密钥创建你的账号。
@@ -57,13 +57,13 @@ docker compose -f compose.release.yaml up -d
 | `FELIS_TAG` | `latest`，或用于固定版本的提交（`sha-abc1234`） | `latest` |
 | `FELIS_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
 
-更新：`docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`。
+更新：`docker compose pull && docker compose up -d`。
 
 #### 自行构建
 
 ```sh
 git clone https://github.com/thx-42/felis.git && cd felis
-docker compose up --build
+docker compose -f compose.build.yaml up --build
 ```
 
 ### 使用你的实例

@@ -118,8 +118,8 @@ for macOS (Apple and Intel) and Linux (amd64 and arm64): an archive bundling its
 unpack it, then run `./felis-node pair <code> --server <url>`.
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
-docker compose -f compose.release.yaml up -d
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
+docker compose up -d
 ```
 
 Open <http://localhost:8787>: the setup screen creates your account with a passkey.
@@ -131,13 +131,13 @@ Open <http://localhost:8787>: the setup screen creates your account with a passk
 | `FELIS_TAG`         | `latest`, or a commit (`sha-abc1234`) to pin a version | `latest`                |
 | `FELIS_OWNER`       | GitHub account that publishes the images               | `thx-42`                |
 
-Update: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+Update: `docker compose pull && docker compose up -d`.
 
 #### Build it yourself
 
 ```sh
 git clone https://github.com/thx-42/felis.git && cd felis
-docker compose up --build
+docker compose -f compose.build.yaml up --build
 ```
 
 ### Using your instance

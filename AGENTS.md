@@ -64,7 +64,7 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 | `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
 | `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
 | `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @felis/server exec playwright install chromium` |
-| `docker compose up --build` | L'instance complète |
+| `docker compose -f compose.build.yaml up --build` | L'instance complète, construite localement (`docker compose up` tire les images publiées) |
 | `pnpm test:live` | Vraie IA sur OpenCode Go, avec `FELIS_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
 | `pnpm clean` | Supprime tout ce qui se régénère (builds, caches, worktrees orphelins) |
 | `pnpm disk` | Affiche la place prise par le projet |
