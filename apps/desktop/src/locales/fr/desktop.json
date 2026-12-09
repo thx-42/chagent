@@ -81,6 +81,7 @@
     "minimize": "Réduire dans le Dock",
     "zoom": "Zoom",
     "front": "Tout ramener au premier plan",
-    "docs": "Documentation de chagent"
+    "docs": "Documentation de chagent",
+    "openFolder": "Ouvrir un dossier…"
   }
 }

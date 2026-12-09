@@ -11,6 +11,7 @@ export const settingsSections = [
   { id: "sensors", group: "workspace" },
   { id: "resources", group: "workspace" },
   { id: "machines", group: "instance" },
+  { id: "mac", group: "app" },
 ] as const;
 
 /** Reached from a page rather than the menu: the cat from the profile, and the parts of
@@ -64,7 +65,8 @@ export type SettingsPage =
   | "mcp"
   | "sensors"
   | "resources"
-  | "machines";
+  | "machines"
+  | "mac";
 
 /** Which page a section lives on: account, cat, providers, MCP… */
 export function settingsPage(search: unknown): SettingsPage {
@@ -76,7 +78,8 @@ export function settingsPage(search: unknown): SettingsPage {
     section === "mcp" ||
     section === "sensors" ||
     section === "resources" ||
-    section === "machines"
+    section === "machines" ||
+    section === "mac"
   ) {
     return section;
   }

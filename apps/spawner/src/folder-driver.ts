@@ -3,6 +3,7 @@ import { arch, cpus, freemem, loadavg, release, totalmem, type } from "node:os";
 import type { DockerDriver } from "./docker-driver.ts";
 import { DriverError } from "./docker-runtime.ts";
 import { createFolderProjects } from "./folder-projects.ts";
+import type { FolderRoots } from "./folder-roots.ts";
 import { openFolderTerminal, resizeFolderTerminal } from "./folder-terminal.ts";
 import { openFolderTunnel } from "./folder-tunnel.ts";
 import { usageFrom } from "./machine.ts";
@@ -38,8 +39,11 @@ async function needDocker(): Promise<never> {
 }
 
 /** A driver for a computer without Docker: its projects are folders of this machine. */
-export function createFolderDriver(base: string): DockerDriver {
-  const projects = createFolderProjects(base);
+export function createFolderDriver(
+  base: string,
+  roots: FolderRoots,
+): DockerDriver {
+  const projects = createFolderProjects(base, roots);
   return {
     projects,
     list: async () => [],

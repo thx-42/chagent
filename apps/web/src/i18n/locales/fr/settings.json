@@ -60,6 +60,7 @@
     "sensors": "Capteurs",
     "resources": "Projets et ressources",
     "machines": "Serveur et machines",
+    "mac": "Ce Mac",
     "messages": "Messages",
     "preferences": "Préférences"
   },
@@ -67,6 +68,7 @@
     "account": "Mon compte",
     "workspace": "Workspace",
     "instance": "Instance",
+    "app": "Cette app",
     "workspaceNamed": "Workspace {{name}}"
   },
   "screen": {
@@ -436,6 +438,39 @@
       "valid": "Code valable 10 minutes, utilisable une seule fois.",
       "joined": "{{name}} est connecté. Il apparaît dans la liste des machines.",
       "modes": "Avec Docker, les projets y tournent isolés. Sans Docker, ils agissent directement dans un dossier de l’ordinateur (non isolé) : chaque session y démarre en mode Supervisé."
+    }
+  },
+  "mac": {
+    "appVersion": "chagent pour Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} Go",
+    "node": {
+      "running": "En ligne",
+      "starting": "Démarrage…",
+      "failed": "Arrêté, nouvel essai…",
+      "off": "Non relié"
+    },
+    "link": {
+      "explanation": "Relier ce Mac permet aux agents de travailler dans ses dossiers.",
+      "button": "Relier ce Mac",
+      "linking": "Liaison…",
+      "notAdmin": "Seul un administrateur de l’instance peut relier un Mac.",
+      "failed": "Ce Mac n’a pas pu être relié. Réessaie dans un instant."
+    },
+    "folders": {
+      "title": "Dossiers",
+      "intro": "Tes dossiers tournent directement sur ce Mac, sans boîte isolée. L’agent demande ton accord avant d’agir (mode Supervisé).",
+      "open": "Ouvrir un dossier",
+      "drop": "Glisse un dossier ici pour le confier à tes agents",
+      "notIsolated": "non isolé",
+      "openCode": "Ouvrir",
+      "showInFinder": "Afficher dans le Finder",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer « {{name}} » de chagent ? Le dossier et ses fichiers restent sur ce Mac.",
+      "empty": "Aucun dossier confié pour l’instant.",
+      "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
+      "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à chagent.",
+      "showFailed": "Le Finder n’a pas pu être ouvert.",
+      "removeFailed": "Le dossier n’a pas pu être retiré."
     }
   },
   "providerUsage": {

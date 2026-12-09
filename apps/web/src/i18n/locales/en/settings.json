@@ -60,6 +60,7 @@
     "sensors": "Sensors",
     "resources": "Projects and resources",
     "machines": "Server and machines",
+    "mac": "This Mac",
     "messages": "Messages",
     "preferences": "Preferences"
   },
@@ -67,6 +68,7 @@
     "account": "My account",
     "workspace": "Workspace",
     "instance": "Instance",
+    "app": "This app",
     "workspaceNamed": "{{name}} workspace"
   },
   "screen": {
@@ -434,6 +436,39 @@
       "valid": "The code works for 10 minutes, once.",
       "joined": "{{name}} is connected. It shows in the list of machines.",
       "modes": "With Docker, projects run isolated there. Without Docker they act directly in a folder of the computer (not isolated): each session starts in Supervised mode."
+    }
+  },
+  "mac": {
+    "appVersion": "chagent for Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "node": {
+      "running": "Online",
+      "starting": "Starting…",
+      "failed": "Stopped, retrying…",
+      "off": "Not linked"
+    },
+    "link": {
+      "explanation": "Linking this Mac lets agents work in its folders.",
+      "button": "Link this Mac",
+      "linking": "Linking…",
+      "notAdmin": "Only an instance administrator can link a Mac.",
+      "failed": "This Mac could not be linked. Try again in a moment."
+    },
+    "folders": {
+      "title": "Folders",
+      "intro": "Your folders run directly on this Mac, with no isolated box. The agent asks for your approval before acting (Supervised mode).",
+      "open": "Open a folder",
+      "drop": "Drop a folder here to entrust it to your agents",
+      "notIsolated": "not isolated",
+      "openCode": "Open",
+      "showInFinder": "Show in Finder",
+      "remove": "Remove",
+      "removeConfirm": "Remove “{{name}}” from chagent? The folder and its files stay on this Mac.",
+      "empty": "No folder entrusted yet.",
+      "pickFailed": "The folder could not be picked. Try again in a moment.",
+      "attachFailed": "The folder was picked, but it could not be entrusted to chagent.",
+      "showFailed": "The Finder could not be opened.",
+      "removeFailed": "The folder could not be removed."
     }
   },
   "providerUsage": {

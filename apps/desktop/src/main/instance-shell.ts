@@ -46,6 +46,16 @@ export class InstanceShell {
     contents.on("did-navigate", (_event, url) => void this.#checkSession(url));
   }
 
+  /** The signed-in instance, for Ce Mac's calls. */
+  get signed(): { origin: string; token: string } | undefined {
+    if (this.#origin === undefined || this.#token === undefined)
+      return undefined;
+    return { origin: this.#origin, token: this.#token };
+  }
+
+  /** Signing in or out of an instance. */
+  onInstance: (origin: string | undefined) => void = () => {};
+
   get host(): string | undefined {
     return this.#origin === undefined ? undefined : new URL(this.#origin).host;
   }
@@ -55,6 +65,7 @@ export class InstanceShell {
     this.#token = token;
     this.loaded = false;
     useInstance({ origin, token });
+    this.onInstance(origin);
     this.#status(false);
     await this.#view.instance.webContents
       .loadURL(origin)
@@ -95,6 +106,7 @@ export class InstanceShell {
     await this.#store.signOut(origin);
     useInstance(undefined);
     this.#token = undefined;
+    this.onInstance(undefined);
     this.#status(false);
     this.onSignedOut(new URL(origin).host);
   }

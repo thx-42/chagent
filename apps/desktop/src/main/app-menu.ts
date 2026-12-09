@@ -28,6 +28,12 @@ export function installAppMenu(actions: Actions): void {
     {
       label: t("menu.file"),
       submenu: [
+        {
+          label: t("menu.openFolder"),
+          accelerator: "CommandOrControl+O",
+          click: () => actions.go("/settings?section=mac"),
+        },
+        { type: "separator" },
         { label: t("menu.switchInstance"), click: actions.switchInstance },
         { label: t("menu.signOut"), click: actions.signOut },
         { type: "separator" },

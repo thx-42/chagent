@@ -1,6 +1,7 @@
 import { Link, useRouter, useSearch } from "@tanstack/react-router";
 import { type CSSProperties, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { AccountPage } from "./account-page.tsx";
@@ -18,6 +19,7 @@ import {
   type SettingsSection,
   settingsSections,
 } from "./settings-sections.ts";
+import { ThisMacPage } from "./this-mac-page.tsx";
 
 const allGroups = [...new Set(settingsSections.map((entry) => entry.group))];
 
@@ -27,7 +29,12 @@ function SettingsNav({ current }: { current: SettingsSection }) {
   const page = menuSection(current);
   // The instance group is for administrators: hidden when the server refuses.
   const isAdmin = useMachineList().data !== null;
-  const groups = allGroups.filter((group) => group !== "instance" || isAdmin);
+  // The app group only exists inside the Mac app, which sets the bridge.
+  const inDesktop = desktopBridge() !== undefined;
+  const groups = allGroups.filter(
+    (group) =>
+      (group !== "instance" || isAdmin) && (group !== "app" || inDesktop),
+  );
   return (
     <nav
       aria-label={t("screen.navLabel")}
@@ -128,6 +135,8 @@ export function SettingsScreen() {
             <ResourcesPage />
           ) : section === "machines" ? (
             <MachinesPage />
+          ) : section === "mac" ? (
+            <ThisMacPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

@@ -5,8 +5,11 @@ import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
-import { localMachineId } from "../machines/local-machine.ts";
-import { createMachineLinks } from "../machines/machine-links.ts";
+import { localMachineId, refreshMachine } from "../machines/local-machine.ts";
+import {
+  createMachineLinks,
+  type MachineStates,
+} from "../machines/machine-links.ts";
 import { createPreview } from "../preview/preview.ts";
 import { previewDomainOf } from "../preview/preview-host.ts";
 import { createProcessRelay } from "./process-relay.ts";
@@ -27,6 +30,38 @@ function installOf(input: {
   return {
     install: { origin: input.preview.origin, bundlePath: input.nodeBundle },
   };
+}
+
+/** Each machine's link; a remote machine is asked what it has as soon as it connects. */
+function linksOf(
+  input: {
+    db: Database;
+    logger: Logger;
+    onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
+  },
+  localToken: string,
+  onLocalStates: (states: MachineStates) => void,
+) {
+  const links = createMachineLinks({
+    db: input.db,
+    localToken,
+    logger: input.logger,
+    onGitAsk: (machineId, ask) => input.onGitAsk?.(machineId, ask),
+    // Online as soon as it connects, not at the next 15 s round.
+    onConnect: (machineId) => {
+      if (machineId === localMachineId) return;
+      void refreshMachine(
+        input.db,
+        links.of(machineId),
+        machineId,
+        input.logger,
+      );
+    },
+    onStates: (machineId, states) => {
+      if (machineId === localMachineId) onLocalStates(states);
+    },
+  });
+  return links;
 }
 
 /**
@@ -51,15 +86,7 @@ export async function startComputers(input: {
 }) {
   // The spawner sends the file's text as is: base64, like the file.
   const token = (await loadOrCreateKeyFile(input.tokenFile)).toString("base64");
-  const links = createMachineLinks({
-    db: input.db,
-    localToken: token,
-    logger: input.logger,
-    onGitAsk: (machineId, ask) => input.onGitAsk?.(machineId, ask),
-    onStates: (machineId, states) => {
-      if (machineId === localMachineId) computers.onStates(states);
-    },
-  });
+  const links = linksOf(input, token, (states) => computers.onStates(states));
   const pairing = createDevicePairing({ db: input.db, links });
   const computers = createComputers({
     ...input,

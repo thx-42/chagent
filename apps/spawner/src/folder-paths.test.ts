@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { DriverError } from "./docker-runtime.ts";
-import { hostPath, projectFolder } from "./folder-paths.ts";
+import { hostPath } from "./folder-paths.ts";
+import { folderRoots } from "./folder-roots.ts";
 
 const projectId = "proj-1";
 
@@ -27,41 +28,33 @@ function errorOf(run: () => unknown): DriverError {
   throw new Error("expected a DriverError");
 }
 
-describe("projectFolder", () => {
-  test("puts a project under base/projects", () => {
-    expect(projectFolder(base, projectId)).toBe(
-      join(base, "projects", projectId),
-    );
-  });
-
-  test("refuses an id Docker could not name safely", () => {
-    expect(() => projectFolder(base, "Bad_ID")).toThrow(/Invalid project/);
-  });
-});
-
 describe("hostPath", () => {
   test("translates /workspace, /workspace/src/a.ts and src/a.ts", () => {
-    const folder = projectFolder(base, projectId);
-    expect(hostPath(base, projectId, "/workspace")).toBe(folder);
-    expect(hostPath(base, projectId, "/workspace/src/a.ts")).toBe(
+    const roots = folderRoots(base);
+    const folder = roots.rootOf(projectId);
+    expect(hostPath(roots, projectId, "/workspace")).toBe(folder);
+    expect(hostPath(roots, projectId, "/workspace/src/a.ts")).toBe(
       join(folder, "src/a.ts"),
     );
-    expect(hostPath(base, projectId, "src/a.ts")).toBe(
+    expect(hostPath(roots, projectId, "src/a.ts")).toBe(
       join(folder, "src/a.ts"),
     );
   });
 
   test("refuses another absolute root", () => {
-    const error = errorOf(() => hostPath(base, projectId, "/etc/passwd"));
+    const error = errorOf(() =>
+      hostPath(folderRoots(base), projectId, "/etc/passwd"),
+    );
     expect(error.code).toBe("BAD_REQUEST");
   });
 
   test("refuses a path that leaves the project folder", () => {
-    expect(errorOf(() => hostPath(base, projectId, "../x")).code).toBe(
+    const roots = folderRoots(base);
+    expect(errorOf(() => hostPath(roots, projectId, "../x")).code).toBe(
       "BAD_REQUEST",
     );
     expect(
-      errorOf(() => hostPath(base, projectId, "/workspace/../../x")).code,
+      errorOf(() => hostPath(roots, projectId, "/workspace/../../x")).code,
     ).toBe("BAD_REQUEST");
   });
 });

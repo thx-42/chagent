@@ -27,6 +27,8 @@ export function createMachineLinks(input: {
   onStates?(machineId: string, states: MachineStates): void;
   /** Git in a project's container asks for a credential (D-154). */
   onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
+  /** A machine's spawner just connected. */
+  onConnect?(machineId: string): void;
 }): MachineLinks {
   const links = new Map<string, SpawnerLink>();
   const localHash = hashOf(input.localToken);
@@ -38,6 +40,7 @@ export function createMachineLinks(input: {
       logger: input.logger,
       onStates: (states) => input.onStates?.(machineId, states),
       onGitAsk: (ask) => input.onGitAsk?.(machineId, ask),
+      onConnect: () => input.onConnect?.(machineId),
     });
     links.set(machineId, link);
     return link;

@@ -17,6 +17,7 @@ let links: MachineLinks;
 let http: ServerType;
 let port = 0;
 let tokenB = "";
+let connects: string[] = [];
 
 beforeEach(async () => {
   database = await createTestDatabase();
@@ -36,7 +37,9 @@ beforeEach(async () => {
     db: database.db,
     localToken: "local-token",
     logger: pino({ level: "silent" }),
+    onConnect: (machineId) => connects.push(machineId),
   });
+  connects = [];
   tokenB = links.issueToken("B");
   const app = new Hono();
   const sockets = mountSpawner(app, { links });
@@ -66,6 +69,8 @@ test("attaches a spawner to the link of its own machine", async () => {
 
   await expect.poll(() => links.of("B").connected()).toBe(true);
   expect(links.of("local").connected()).toBe(false);
+  // The server asks it what it has at once, not at the next round.
+  expect(connects).toEqual(["B"]);
   socket.close();
 });
 

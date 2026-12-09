@@ -8,6 +8,7 @@ import { InstanceShell } from "./instance-shell.ts";
 import { InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
 import { logger } from "./log.ts";
+import { ThisMacController } from "./this-mac.ts";
 import { installTray } from "./tray.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
@@ -33,6 +34,21 @@ async function start(): Promise<void> {
     signedIn: (origin, token) => shell.open(origin, token),
     left: () => view.hideLauncher(),
   });
+  const thisMac = new ThisMacController(
+    view.instance.webContents,
+    () => shell.signed,
+  );
+  thisMac.install();
+  shell.onInstance = (origin) => {
+    if (origin === undefined) thisMac.close();
+    else
+      void thisMac
+        .open(origin)
+        .catch((error: unknown) =>
+          logger.error({ err: error }, "Ce Mac could not start"),
+        );
+  };
+  app.on("will-quit", () => thisMac.close());
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();

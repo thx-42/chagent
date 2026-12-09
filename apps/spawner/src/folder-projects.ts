@@ -1,10 +1,18 @@
 import type { ChildProcess } from "node:child_process";
-import { type FileHandle, mkdir, open, rm, writeFile } from "node:fs/promises";
+import {
+  type FileHandle,
+  mkdir,
+  open,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { dirname } from "node:path";
 import type { SpawnerResult } from "@chagent/shared";
 import { DriverError } from "./docker-runtime.ts";
 import { type ExecInput, killGroup, runCommand } from "./folder-exec.ts";
-import { hostPath, projectFolder } from "./folder-paths.ts";
+import { hostPath } from "./folder-paths.ts";
+import type { FolderRoots } from "./folder-roots.ts";
 import {
   createStateStore,
   errorCodeOf,
@@ -18,7 +26,7 @@ type ReadInput = { projectId: string; path: string; maxBytes: number };
 type WriteInput = { projectId: string; path: string; content: string };
 
 type FolderContext = {
-  base: string;
+  roots: FolderRoots;
   states: StateStore;
   envs: Map<string, Record<string, string>>;
   running: Map<string, Set<ChildProcess>>;
@@ -39,14 +47,34 @@ function killProject(context: FolderContext, projectId: string): void {
   context.running.delete(projectId);
 }
 
+function chosenFolderGone(folder: string): DriverError {
+  return new DriverError(
+    "NOT_FOUND",
+    `The folder ${folder} chosen for this project no longer exists: open it again from the Mac app.`,
+  );
+}
+
+/** A chosen folder belongs to the person: it is used as is, never created. */
+async function requireChosenFolder(folder: string): Promise<void> {
+  try {
+    if ((await stat(folder)).isDirectory()) return;
+  } catch {
+    throw chosenFolderGone(folder);
+  }
+  throw chosenFolderGone(folder);
+}
+
 async function startProject(
   context: FolderContext,
   request: ProjectStart,
 ): Promise<SpawnerResult<"project.start">> {
   assertProjectId(request.projectId);
-  await mkdir(projectFolder(context.base, request.projectId), {
-    recursive: true,
-  });
+  const folder = context.roots.rootOf(request.projectId);
+  if (context.roots.chosen(request.projectId)) {
+    await requireChosenFolder(folder);
+  } else {
+    await mkdir(folder, { recursive: true });
+  }
   if (request.env !== undefined) {
     context.envs.set(request.projectId, request.env);
   }
@@ -81,10 +109,11 @@ async function removeProject(
   keepFiles: boolean,
 ): Promise<SpawnerResult<"project.remove">> {
   assertProjectId(projectId);
+  const chosen = context.roots.chosen(projectId);
   killProject(context, projectId);
   await context.states.change(projectId, undefined);
-  if (!keepFiles) {
-    await rm(projectFolder(context.base, projectId), {
+  if (!keepFiles && !chosen) {
+    await rm(context.roots.rootOf(projectId), {
       recursive: true,
       force: true,
     });
@@ -102,7 +131,7 @@ async function execInFolder(
   context.running.set(input.projectId, children);
   return runCommand({
     ...input,
-    base: context.base,
+    roots: context.roots,
     env,
     children,
   });
@@ -118,7 +147,7 @@ async function launchOf(
   const states = await context.states.read();
   if (states[projectId] !== "running") throw projectNotFound(projectId);
   return {
-    folder: projectFolder(context.base, projectId),
+    folder: context.roots.rootOf(projectId),
     env: { ...process.env, ...(context.envs.get(projectId) ?? {}) },
   };
 }
@@ -144,7 +173,7 @@ async function readProjectFile(
   context: FolderContext,
   input: ReadInput,
 ): Promise<SpawnerResult<"project.file.read">> {
-  const target = hostPath(context.base, input.projectId, input.path);
+  const target = hostPath(context.roots, input.projectId, input.path);
   const handle = await openForRead(target, input.path);
   try {
     const buffer = Buffer.alloc(input.maxBytes + 1);
@@ -164,7 +193,7 @@ async function writeProjectFile(
   context: FolderContext,
   input: WriteInput,
 ): Promise<SpawnerResult<"project.file.write">> {
-  const target = hostPath(context.base, input.projectId, input.path);
+  const target = hostPath(context.roots, input.projectId, input.path);
   try {
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, input.content, "utf8");
@@ -185,9 +214,9 @@ async function refuseEditor(): Promise<never> {
 }
 
 /** A project as a folder of this computer, with the same shape as the Docker one. */
-export function createFolderProjects(base: string) {
+export function createFolderProjects(base: string, roots: FolderRoots) {
   const context: FolderContext = {
-    base,
+    roots,
     states: createStateStore(base),
     envs: new Map(),
     running: new Map(),

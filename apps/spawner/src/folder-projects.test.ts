@@ -1,23 +1,48 @@
-import { access, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { MAX_OUTPUT_BYTES } from "./docker-runtime.ts";
-import { projectFolder } from "./folder-paths.ts";
 import { createFolderProjects } from "./folder-projects.ts";
+import { folderRoots } from "./folder-roots.ts";
 import type { ProjectStart } from "./project-driver.ts";
 
 const projectId = "test-project";
 
 let base: string;
+let chosenFile: string;
 
 beforeEach(async () => {
   base = await mkdtemp(join(tmpdir(), "chagent-folder-projects-"));
+  chosenFile = join(base, "folders.json");
 });
 
 afterEach(async () => {
   await rm(base, { recursive: true, force: true });
 });
+
+function folderProjects() {
+  return createFolderProjects(base, folderRoots(base));
+}
+
+function chosenProjects() {
+  return createFolderProjects(base, folderRoots(base, chosenFile));
+}
+
+async function chooseFolder(folder: string): Promise<void> {
+  await writeFile(
+    chosenFile,
+    JSON.stringify({ folders: { [projectId]: folder } }),
+    "utf8",
+  );
+}
 
 function startRequest(overrides: Partial<ProjectStart> = {}): ProjectStart {
   return {
@@ -43,18 +68,17 @@ async function exists(path: string): Promise<boolean> {
 
 describe("folder project state", () => {
   test("starts a project and another driver reads its state", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     expect(await driver.start(startRequest())).toEqual({ state: "running" });
-    expect(await exists(projectFolder(base, projectId))).toBe(true);
+    expect(await exists(join(base, "projects", projectId))).toBe(true);
     expect(await driver.inspect(projectId)).toEqual({ state: "running" });
 
-    const second = createFolderProjects(base);
+    const second = folderProjects();
     expect(await second.inspect(projectId)).toEqual({ state: "running" });
   });
 
   test("refuses an unknown project", async () => {
-    const driver = createFolderProjects(base);
-    await expect(driver.inspect("unknown")).rejects.toMatchObject({
+    await expect(folderProjects().inspect("unknown")).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });
@@ -62,9 +86,9 @@ describe("folder project state", () => {
 
 describe("folder project commands", () => {
   test("runs a command from the project folder and from a subfolder", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
-    const folder = await realpath(projectFolder(base, projectId));
+    const folder = await realpath(join(base, "projects", projectId));
 
     const here = await driver.exec({
       projectId,
@@ -85,7 +109,7 @@ describe("folder project commands", () => {
   });
 
   test("gives the commands the variables of project.start", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest({ env: { FOO: "bar" } }));
     const result = await driver.exec({
       projectId,
@@ -96,7 +120,7 @@ describe("folder project commands", () => {
   });
 
   test("stops a command at its timeout", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
     const startedAt = performance.now();
     const result = await driver.exec({
@@ -109,7 +133,7 @@ describe("folder project commands", () => {
   });
 
   test("bounds a huge output", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
     const result = await driver.exec({
       projectId,
@@ -123,7 +147,7 @@ describe("folder project commands", () => {
 
 describe("folder project files", () => {
   test("writes and reads files, cutting at maxBytes", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
     expect(
       await driver.writeFile({
@@ -149,7 +173,7 @@ describe("folder project files", () => {
   });
 
   test("refuses to read a missing file", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
     await expect(
       driver.readFile({ projectId, path: "missing.txt", maxBytes: 10 }),
@@ -159,7 +183,7 @@ describe("folder project files", () => {
 
 describe("folder project lifecycle", () => {
   test("refuses exec on a stopped project", async () => {
-    const driver = createFolderProjects(base);
+    const driver = folderProjects();
     await driver.start(startRequest());
     expect(await driver.stop(projectId)).toEqual({ state: "stopped" });
     expect((await driver.inspect(projectId)).state).toBe("stopped");
@@ -169,8 +193,8 @@ describe("folder project lifecycle", () => {
   });
 
   test("removes the folder unless keepFiles", async () => {
-    const driver = createFolderProjects(base);
-    const folder = projectFolder(base, projectId);
+    const driver = folderProjects();
+    const folder = join(base, "projects", projectId);
     await driver.start(startRequest());
 
     expect(await driver.remove(projectId, true)).toEqual({ state: "absent" });
@@ -179,6 +203,41 @@ describe("folder project lifecycle", () => {
     expect(await driver.remove(projectId, false)).toEqual({ state: "absent" });
     expect(await exists(folder)).toBe(false);
     await expect(driver.inspect(projectId)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+});
+
+describe("folder project chosen folders", () => {
+  test("uses a chosen folder as is and never removes it", async () => {
+    const folder = join(base, "my-code");
+    await mkdir(folder);
+    await writeFile(join(folder, "x"), "hello", "utf8");
+    await chooseFolder(folder);
+    const driver = chosenProjects();
+
+    expect(await driver.start(startRequest())).toEqual({ state: "running" });
+    expect(
+      await driver.readFile({ projectId, path: "/workspace/x", maxBytes: 100 }),
+    ).toEqual({ content: "hello", truncated: false });
+
+    expect(await driver.remove(projectId, false)).toEqual({ state: "absent" });
+    expect(await exists(join(folder, "x"))).toBe(true);
+  });
+
+  test("refuses a chosen folder that is gone and creates nothing", async () => {
+    const folder = join(base, "gone");
+    await chooseFolder(folder);
+    const driver = chosenProjects();
+
+    await expect(driver.start(startRequest())).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(await exists(folder)).toBe(false);
+    expect(await exists(join(base, "projects", projectId))).toBe(false);
+
+    await writeFile(folder, "", "utf8");
+    await expect(driver.start(startRequest())).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });

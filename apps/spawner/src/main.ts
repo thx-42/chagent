@@ -10,6 +10,7 @@ import { loadDeviceConfig } from "./device-config.ts";
 import { createDockerDriver, type DockerDriver } from "./docker-driver.ts";
 import { createFolderDriver } from "./folder-driver.ts";
 import { noGitBridges } from "./folder-git.ts";
+import { folderRoots } from "./folder-roots.ts";
 import {
   createGitBridges,
   dockerRelay,
@@ -25,6 +26,8 @@ const envSchema = z.object({
   CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
   /** Where folder-mode projects live; defaults to ~/chagent (D-174). */
   CHAGENT_FOLDER_BASE: z.string().min(1).optional(),
+  /** Which project lives in which folder; written by the Mac app (D-196). */
+  CHAGENT_FOLDERS_FILE: z.string().min(1).optional(),
   CHAGENT_COMPUTER_IMAGE: z.string().default("chagent-computer"),
   CHAGENT_COMPUTER_NETWORK: z.string().default("chagent-computers"),
   CHAGENT_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
@@ -147,15 +150,24 @@ async function run(): Promise<void> {
   const config = env.data;
   const link = await linkOf(config);
   const docker = new Docker();
+  const base = config.CHAGENT_FOLDER_BASE ?? join(homedir(), "chagent");
+  // A chosen-folders file means the Mac app drives this node: always folder mode.
   const folderMode =
-    config.CHAGENT_SPAWNER_URL === undefined && !(await dockerAnswers(docker));
+    config.CHAGENT_FOLDERS_FILE !== undefined ||
+    (config.CHAGENT_SPAWNER_URL === undefined &&
+      !(await dockerAnswers(docker)));
   if (folderMode) {
-    log("Docker is not available: projects run as folders of this computer.");
+    log(
+      config.CHAGENT_FOLDERS_FILE === undefined
+        ? "Docker is not available: projects run as folders of this computer."
+        : "The Mac app chose folders: projects run as folders of this computer.",
+    );
   }
   const { driver, git } = folderMode
     ? {
         driver: createFolderDriver(
-          config.CHAGENT_FOLDER_BASE ?? join(homedir(), "chagent"),
+          base,
+          folderRoots(base, config.CHAGENT_FOLDERS_FILE),
         ),
         git: noGitBridges,
       }

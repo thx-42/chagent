@@ -1,6 +1,6 @@
 import { isAbsolute, join, normalize, relative, sep } from "node:path";
 import { DriverError } from "./docker-runtime.ts";
-import { assertProjectId } from "./project-names.ts";
+import type { FolderRoots } from "./folder-roots.ts";
 
 /** The virtual root of the protocol, translated to the project's folder (D-174). */
 const WORKSPACE = "/workspace";
@@ -10,12 +10,6 @@ function badPath(path: string, reason: string): DriverError {
     "BAD_REQUEST",
     `Invalid project path "${path}": ${reason}. Use "/workspace" or a relative path inside the project.`,
   );
-}
-
-/** The folder a project owns on this computer: `<base>/projects/<projectId>`. */
-export function projectFolder(base: string, projectId: string): string {
-  assertProjectId(projectId);
-  return join(base, "projects", projectId);
 }
 
 /** The part of an absolute path under /workspace, or undefined for another root. */
@@ -40,11 +34,11 @@ function contained(folder: string, rest: string, given: string): string {
  * `/workspace/x` and `x` both are `x` inside it. Anything else is refused.
  */
 export function hostPath(
-  base: string,
+  roots: FolderRoots,
   projectId: string,
   path: string,
 ): string {
-  const folder = projectFolder(base, projectId);
+  const folder = roots.rootOf(projectId);
   if (isAbsolute(path)) {
     const rest = workspaceRest(path);
     if (rest === undefined) {

@@ -40,7 +40,12 @@ export class AppWindow {
       },
     });
     this.instance = new WebContentsView({
-      webPreferences: { sandbox: true, contextIsolation: true, partition },
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+        partition,
+        preload: preload("instance"),
+      },
     });
     this.instance.setBackgroundColor("#0b0b0d");
     guardNavigation(this.instance.webContents);

@@ -81,6 +81,7 @@
     "minimize": "Minimize",
     "zoom": "Zoom",
     "front": "Bring All to Front",
-    "docs": "chagent Documentation"
+    "docs": "chagent Documentation",
+    "openFolder": "Open a folder…"
   }
 }

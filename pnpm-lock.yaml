@@ -212,6 +212,9 @@ importers:
       '@chagent/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@lydell/node-pty':
+        specifier: 1.2.0-beta.18
+        version: 1.2.0-beta.18
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)

@@ -36,6 +36,8 @@ type LinkOptions = {
   onStates?(states: { computerId: string; state: ComputerState }[]): void;
   /** Git in a project's container asks for a credential (D-154). */
   onGitAsk?(ask: GitCredentialAsk): void;
+  /** A spawner just connected: what it has can be asked right away. */
+  onConnect?(): void;
 };
 
 function receive(
@@ -103,6 +105,7 @@ export function createSpawnerLink(options: LinkOptions) {
       failAll(offline());
       socket = next;
       options.logger?.info("Spawner connected");
+      options.onConnect?.();
       return {
         message: (raw: string) => receive(waiting, options, raw),
         close() {

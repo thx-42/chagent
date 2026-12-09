@@ -3,6 +3,7 @@ import { constants } from "node:os";
 import type { SpawnerResult } from "@chagent/shared";
 import { DriverError, MAX_OUTPUT_BYTES } from "./docker-runtime.ts";
 import { hostPath } from "./folder-paths.ts";
+import type { FolderRoots } from "./folder-roots.ts";
 
 const WORKSPACE = "/workspace";
 const KILL_DELAY_MS = 2000;
@@ -93,14 +94,14 @@ function waitForExit(child: ChildProcess, timeoutMs: number): Promise<Exit> {
 /** Runs bash as a process group from the translated cwd, output bounded per stream. */
 export async function runCommand(
   input: ExecInput & {
-    base: string;
+    roots: FolderRoots;
     env: NodeJS.ProcessEnv;
     children: Set<ChildProcess>;
   },
 ): Promise<SpawnerResult<"project.exec">> {
   const startedAt = performance.now();
   const child = spawn("bash", ["-lc", input.command], {
-    cwd: hostPath(input.base, input.projectId, input.cwd ?? WORKSPACE),
+    cwd: hostPath(input.roots, input.projectId, input.cwd ?? WORKSPACE),
     env: input.env,
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],

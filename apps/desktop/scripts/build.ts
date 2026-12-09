@@ -44,6 +44,26 @@ await Promise.all([
     outfile: out("strip.cjs"),
   }),
   build({
+    ...node,
+    entryPoints: [source("preload/instance.ts")],
+    outfile: out("instance.cjs"),
+  }),
+  // chagent-node, run by the app for the chosen folders (D-196).
+  build({
+    ...node,
+    entryPoints: [join(root, "..", "spawner", "src", "main.ts")],
+    outfile: out("chagent-node.mjs"),
+    format: "esm",
+    external: ["cpu-features", "@lydell/node-pty"],
+    define: {
+      __dirname: "import.meta.dirname",
+      __filename: "import.meta.filename",
+    },
+    banner: {
+      js: "import{createRequire}from'module';const require=createRequire(import.meta.url);",
+    },
+  }),
+  build({
     ...page,
     entryPoints: [source("renderer/launcher.ts")],
     outfile: out("launcher-page.js"),

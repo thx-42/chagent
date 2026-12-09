@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { DriverError } from "./docker-runtime.ts";
 import { createFolderDriver } from "./folder-driver.ts";
+import { folderRoots } from "./folder-roots.ts";
 
 let base: string;
 
@@ -15,9 +16,13 @@ afterEach(async () => {
   await rm(base, { recursive: true, force: true });
 });
 
+function folderDriver() {
+  return createFolderDriver(base, folderRoots(base));
+}
+
 describe("folder driver", () => {
   test("describes a folder machine", async () => {
-    const driver = createFolderDriver(base);
+    const driver = folderDriver();
     const description = await driver.describe();
     expect(description).toMatchObject({
       isolation: "folder",
@@ -30,14 +35,14 @@ describe("folder driver", () => {
   });
 
   test("reports what the machine uses", async () => {
-    const usage = await createFolderDriver(base).usage();
+    const usage = await folderDriver().usage();
     expect(usage.cpuPercent).toBeGreaterThanOrEqual(0);
     expect(usage.memoryUsedBytes).toBeGreaterThanOrEqual(0);
     expect(usage.diskUsedBytes).toBeGreaterThanOrEqual(0);
   });
 
   test("refuses a desktop computer", async () => {
-    const driver = createFolderDriver(base);
+    const driver = folderDriver();
     await expect(driver.start("desk-1")).rejects.toBeInstanceOf(DriverError);
     await expect(driver.start("desk-1")).rejects.toMatchObject({
       code: "BAD_REQUEST",

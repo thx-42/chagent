@@ -2581,3 +2581,37 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
   Chrome DevTools Protocol (adresse, code, accord dans le navigateur, instance ouverte, `/api/me`
   à 200). `_electron.launch` de Playwright reste bloqué avec cette app ; ce parcours entrera dans
   le dépôt avec la distribution (18e).
+
+## D-196 — Les dossiers du Mac (18b)
+
+- **L'app relie le Mac elle-même.** « Relier ce Mac » (Réglages › Ce Mac) demande un code
+  d'appairage avec la session de la personne (`POST /api/machines/pairing`, donc réservé à un
+  administrateur, comme « Ajouter cet ordinateur ») et l'échange aussitôt (`POST /spawner/pair`).
+  Plus de commande à copier. Le jeton de machine est rangé en 0600 dans le dossier de l'app, un
+  dossier par instance.
+- **`chagent-node` tourne dans l'app**, comme processus utilitaire d'Electron
+  (`utilityProcess.fork`), tant que l'app est ouverte et relancé après un arrêt (2 s, puis le
+  double à chaque fois, 60 s au plus). Il est construit avec l'app (même paquet esbuild que
+  `chagent-node.mjs`). `@lydell/node-pty` est N-API : le même binaire sert à Node et à Electron.
+- **Toujours en mode dossier.** Le `chagent-node` de l'app ne prend jamais Docker : un dossier
+  choisi sur le Mac tourne directement sur le Mac, « non isolé », en mode Supervisé. Docker pour
+  ces dossiers (montage du dossier dans un conteneur) viendra seulement si on en a besoin.
+- **Seule la personne choisit un dossier.** Le sélecteur natif ou un dépôt dans la page donnent
+  un ticket à usage unique ; la page crée le projet (machine = ce Mac), puis rattache le ticket
+  au projet. L'instance ne nomme jamais un chemin. L'app écrit la correspondance projet →
+  dossier dans un fichier (`CHAGENT_FOLDERS_FILE`), relu par `chagent-node` à chaque appel.
+  Un dossier choisi n'est jamais créé ni supprimé par `chagent-node` : supprimer le projet laisse
+  le dossier et ses fichiers. Un dossier sans Git reçoit un `git init` au premier démarrage
+  (les sessions et la revue en ont besoin).
+- **Le pont `window.chagentDesktop`** (contrat dans `packages/shared/src/desktop.ts`) : exposé par
+  le preload de la vue de l'instance (cadre principal seulement). Le processus principal ne répond
+  qu'au cadre principal de cette vue, et seulement si son origine est celle de l'instance
+  connectée. Les erreurs traversent comme des codes. Un chemin déposé n'existe que pour un vrai
+  fichier du disque (`webUtils.getPathForFile`) : une page ne peut pas en inventer.
+- **Menu** : Fichier › « Ouvrir un dossier… » (⌘O) ouvre Réglages › Ce Mac.
+- **Ouvrir, c'est allumer** : après « Ouvrir un dossier », le projet est démarré avant d'ouvrir
+  l'espace Code. « Retirer » supprime d'abord le projet (pendant que `chagent-node` sait encore
+  que le dossier est à la personne), puis oublie le dossier.
+- **Correction de D-174** : la ronde de 15 s ne regardait que les machines SSH ; un ordinateur
+  appairé restait « hors ligne » et ses projets ne démarraient pas. Elle couvre maintenant les
+  deux, et une machine est interrogée dès que son `chagent-node` se connecte.

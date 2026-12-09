@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
@@ -86,7 +86,7 @@ export function watchLocalMachine(
   return () => clearInterval(timer);
 }
 
-/** Every SSH machine's spawner says what it has; a missing link means offline. */
+/** Every SSH machine's or paired computer's spawner says what it has; a missing link means offline. */
 export function watchRemoteMachines(
   db: Database,
   links: Pick<MachineLinks, "of">,
@@ -96,7 +96,7 @@ export function watchRemoteMachines(
     const remotes = db
       .select({ id: machine.id })
       .from(machine)
-      .where(eq(machine.kind, "ssh"))
+      .where(inArray(machine.kind, ["ssh", "device"]))
       .all();
     for (const remote of remotes) {
       void refreshMachine(db, links.of(remote.id), remote.id, logger);
