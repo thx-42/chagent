@@ -47,6 +47,11 @@ const gitEnv = {
   HOME: tmpdir(),
   GIT_CONFIG_GLOBAL: "/dev/null",
   GIT_CONFIG_NOSYSTEM: "1",
+  // No identity to guess from the host: a CI runner has none, a laptop does.
+  GIT_AUTHOR_NAME: "felis test",
+  GIT_AUTHOR_EMAIL: "test@felis.local",
+  GIT_COMMITTER_NAME: "felis test",
+  GIT_COMMITTER_EMAIL: "test@felis.local",
   LANG: "C",
 };
 

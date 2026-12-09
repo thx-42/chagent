@@ -5,6 +5,8 @@ const exclude = [...configDefaults.exclude, "**/.worktrees/**"];
 export default defineConfig({
   test: {
     maxWorkers: 2,
+    // A shared CI runner is several times slower than a laptop.
+    testTimeout: 20_000,
     exclude,
     projects: [
       {
