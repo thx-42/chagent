@@ -21,6 +21,7 @@ import {
 } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
+import { ThisMacScreen } from "./this-mac-screen.tsx";
 
 const thisMacKey = ["desktop", "thisMac"] as const;
 const gibibyte = 1024 ** 3;
@@ -141,16 +142,19 @@ function ThisMacContent({
       {machineId === null ? (
         <LinkCard linking={linking} error={linkError} onLink={link} />
       ) : (
-        <ThisMacFolders
-          mac={{ ...mac, machineId }}
-          workspaceId={workspaceId}
-          bridge={bridge}
-          createProject={createProject}
-          deleteProject={deleteProject}
-          startProject={startProject}
-          onChanged={onChanged}
-          onOpenProject={onOpenProject}
-        />
+        <>
+          <ThisMacFolders
+            mac={{ ...mac, machineId }}
+            workspaceId={workspaceId}
+            bridge={bridge}
+            createProject={createProject}
+            deleteProject={deleteProject}
+            startProject={startProject}
+            onChanged={onChanged}
+            onOpenProject={onOpenProject}
+          />
+          <ThisMacScreen mac={mac} bridge={bridge} />
+        </>
       )}
     </div>
   );

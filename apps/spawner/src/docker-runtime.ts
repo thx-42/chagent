@@ -7,7 +7,8 @@ export type DriverErrorCode =
   | "BAD_REQUEST"
   | "NOT_FOUND"
   | "DOCKER_FAILED"
-  | "TIMEOUT";
+  | "TIMEOUT"
+  | "REFUSED";
 
 export class DriverError extends Error {
   readonly code: DriverErrorCode;

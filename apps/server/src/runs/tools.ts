@@ -23,6 +23,7 @@ import {
   libraryToolNames,
   libraryToolSpecs,
 } from "../library/library-tools.ts";
+import { macToolSpecs } from "../mac/mac-tools.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -175,6 +176,7 @@ export type ToolsOf = {
   projects?: boolean | undefined;
   /** Projects can run here (a spawner): the agent may propose one. */
   spawner?: boolean | undefined;
+  mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -186,6 +188,7 @@ export function toolsFor({
   toolsOff,
   projects,
   spawner,
+  mac,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -194,6 +197,7 @@ export function toolsFor({
     ...(withComputer ? computerToolsByLocale[locale] : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
+    ...(header.computer === true && mac ? macToolSpecs(locale) : {}),
     ...(projects ? projectToolSpecs(locale) : {}),
     ...(spawner ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),

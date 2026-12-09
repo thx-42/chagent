@@ -2641,3 +2641,41 @@ Essai sur ce Mac (M2, 8 Go), le 2026-12-09 :
   arrière-plan (il faudrait l'autorisation « Surveillance de l'entrée »). Donc ⌥Espace démarre la
   dictée, un second ⌥Espace l'envoie, Échap l'annule. Dans le composeur, le bouton micro fait de
   même.
+
+## D-198 — Le computer use sur le Mac (18d)
+
+Constat : les agents n'ont aujourd'hui aucun outil d'écran (ni capture, ni clic, ni clavier) ;
+ils agissent par le shell et par un navigateur (Playwright MCP). L'écran du Mac est donc un
+nouveau jeu d'outils.
+
+- **Outils du modèle** : `mac_start` (ouvre une session d'écran, avec le but en une phrase),
+  `mac_screenshot`, `mac_click`, `mac_type`, `mac_key`, `mac_scroll`, `mac_stop`. Tous passent par
+  `authorize()` avec une action propre, `computer.host`, permise seulement à un agent qui a le
+  pouvoir `computer` ; aucun mode de session ne l'accorde ni ne la dispense de l'accord.
+- **L'accord est donné sur le Mac**, pas dans la page : à `mac_start`, l'app affiche par-dessus
+  l'écran une fenêtre « Pixel veut utiliser ton écran » (session, but, ce qu'il fera, « Numbers
+  seulement » ou « Tout l'écran », Refuser / Autoriser pour cette session). C'est la personne
+  assise devant ce Mac qui décide, quelle que soit l'instance ou l'agent qui demande. Sans
+  réponse en 2 minutes : refusé.
+- **Pendant la session** : un bandeau toujours visible en haut de l'écran (« Pixel utilise
+  Numbers », durée, Arrêter) et ⌃⌥⌘. qui coupe tout, partout. Une session finit à `mac_stop`, à
+  la fin du tour de l'agent, à l'arrêt par la personne, ou après 30 minutes.
+- **« Une app seulement »** : les captures sont recadrées sur la fenêtre de cette app, les
+  coordonnées des clics sont relatives à elle, et une action est refusée si une autre app est au
+  premier plan (l'app est d'abord ramenée devant).
+- **Chemin** : serveur → `chagent-node` du Mac (requêtes `host.*` du protocole, annoncées par la
+  capacité `host` de `hello`) → processus principal de l'app (messages du processus utilitaire),
+  qui seul montre l'accord et le bandeau, capture l'écran (`desktopCapturer`) et agit
+  (`@jitsi/robotjs`, MIT, binaires N-API, publié en octobre 2026 ; c'est la commande à distance
+  de Jitsi Meet). `chagent-node` lancé hors de l'app n'a pas la capacité `host`.
+- **Autorisations de macOS** : Enregistrement de l'écran et Accessibilité, demandées à la première
+  session ; leur état est affiché dans Réglages › Ce Mac.
+- **Quel Mac** : le premier Mac relié et en ligne qui a la capacité `host` (en pratique, un Mac
+  par instance). Plusieurs Macs : choix par nom plus tard, si le besoin vient.
+- **Les captures passent par le chemin des images MCP** (`keepImages`), que les trois moteurs
+  (boucle API, Claude, Codex) savent déjà joindre au modèle. Elles sont réduites à 1 280 px de
+  large ; les coordonnées des clics se lisent sur la dernière capture et sont ramenées à l'écran
+  par l'app.
+- **Historique** : l'app garde les 10 dernières sessions (agent, app, début, fin, terminée,
+  arrêtée ou refusée) dans son dossier ; Réglages › Ce Mac les montre avec l'état des
+  autorisations de macOS et un bouton qui ouvre le bon panneau de Réglages Système.

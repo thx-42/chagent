@@ -180,7 +180,7 @@ try {
     registry,
     logger,
     modelFactory: apiKeyModel,
-    computers: spawner?.computers.access,
+    ...spawner?.forRuns,
     projects: projectAgents,
     codex,
     dataDir,

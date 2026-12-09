@@ -5,6 +5,7 @@ import type {
 } from "@chagent/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
+import { type HostBridge, isHostRequest } from "./host-bridge.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
 type ScreenRequest = Extract<SpawnerRequest, { type: "screen.open" }>;
@@ -29,6 +30,8 @@ export type Handlers = {
   driver: DockerDriver;
   openers: Openers;
   git: GitBridges;
+  /** The Mac app's screen, when this chagent-node runs inside the app. */
+  host?: HostBridge | undefined;
 };
 
 type SessionRequest = Extract<
@@ -118,7 +121,14 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
     case "file.write":
       return driver.writeFile(request);
     default:
-      return performSession(handlers, request);
+      if (!isHostRequest(request)) return performSession(handlers, request);
+      if (handlers.host === undefined) {
+        throw new DriverError(
+          "BAD_REQUEST",
+          "This chagent-node does not run inside the Mac app: it has no screen to share.",
+        );
+      }
+      return handlers.host.request(request);
   }
 }
 

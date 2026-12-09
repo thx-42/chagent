@@ -14,6 +14,7 @@ import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
@@ -42,6 +43,8 @@ export type ExecuteDeps = {
   /** Both absent without a spawner: agents then have no computer, no project. */
   computers?: ComputerAccess | undefined;
   projects?: ProjectAgents | undefined;
+  /** The linked Mac's screen; absent without a spawner (D-198). */
+  mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
   /** Absent in most tests: agents then have no MCP server. */
   mcp?: McpAccess | undefined;
@@ -261,6 +264,7 @@ export async function streamStep(
       toolsOff: toolsOffIn(deps.db, job.threadId),
       projects: projectsOfRun(deps, job).length > 0,
       spawner: deps.projects !== undefined,
+      mac: deps.mac?.available(),
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(

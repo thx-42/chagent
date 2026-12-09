@@ -29,6 +29,26 @@
     "cancel": "Cancel",
     "expires": "The code expires in {{time}}."
   },
+  "screen": {
+    "consent": {
+      "title": "{{agent}} wants to use your screen",
+      "session": "Session “{{title}}” · {{workspace}}",
+      "see": "It will see what is on screen",
+      "move": "It will move the mouse and click",
+      "type": "It will type on the keyboard",
+      "where": "Where",
+      "appOnly": "{{app}} only",
+      "wholeScreen": "The whole screen",
+      "refuse": "Refuse",
+      "grant": "Allow for this session",
+      "stopHint": "You can stop everything at any time with"
+    },
+    "banner": {
+      "usesApp": "{{agent}} is using {{app}}",
+      "usesScreen": "{{agent}} is using your screen",
+      "stop": "Stop"
+    }
+  },
   "errors": {
     "empty": "Type your instance’s address.",
     "invalid": "This doesn’t look like a web address.",

@@ -11,6 +11,25 @@ export const chosenFolderSchema = z.object({
   name: z.string(),
 });
 
+/** What macOS lets chagent do (D-198), as System Settings shows it. */
+export const macPermissionSchema = z.enum([
+  "granted",
+  "denied",
+  "not-determined",
+  "restricted",
+  "unknown",
+]);
+
+/** One past screen session, newest first in Ce Mac. */
+export const screenSessionSchema = z.object({
+  agent: z.string(),
+  /** The one app it had, or null for the whole screen. */
+  app: z.string().nullable(),
+  startedAt: z.number(),
+  endedAt: z.number(),
+  outcome: z.enum(["ended", "stopped", "refused"]),
+});
+
 export const thisMacSchema = z.object({
   appVersion: z.string(),
   computerName: z.string(),
@@ -25,6 +44,12 @@ export const thisMacSchema = z.object({
   /** chagent-node, which runs the projects of the chosen folders. */
   node: z.enum(["off", "starting", "running", "failed"]),
   folders: z.array(chosenFolderSchema),
+  permissions: z.object({
+    microphone: macPermissionSchema,
+    screen: macPermissionSchema,
+    accessibility: macPermissionSchema,
+  }),
+  screenSessions: z.array(screenSessionSchema),
 });
 
 /** A folder the person just picked: `ticket` attaches it to the project made for it. */
@@ -65,6 +90,8 @@ export const voiceStateSchema = z.discriminatedUnion("state", [
 ]);
 
 export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
+export type MacPermission = z.infer<typeof macPermissionSchema>;
+export type ScreenSession = z.infer<typeof screenSessionSchema>;
 export type VoiceState = z.infer<typeof voiceStateSchema>;
 export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
@@ -83,6 +110,10 @@ export type ChagentDesktop = {
   attachFolder(ticket: string, projectId: string): Promise<ThisMac>;
   /** The project no longer runs in the folder; the folder is left as it is. */
   forgetFolder(projectId: string): Promise<ThisMac>;
+  /** Opens System Settings at that permission, where the person grants it. */
+  openPermission(
+    kind: "microphone" | "screen" | "accessibility",
+  ): Promise<void>;
   /** Shows the folder in the Finder. */
   showFolder(projectId: string): Promise<void>;
   onChange(listener: (mac: ThisMac) => void): () => void;

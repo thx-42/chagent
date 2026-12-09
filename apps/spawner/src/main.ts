@@ -17,6 +17,7 @@ import {
   type GitBridges,
   runningProjects,
 } from "./git-bridge.ts";
+import { appHostBridge } from "./host-bridge.ts";
 import { dockerLanGuard } from "./lan-guard.ts";
 import { pairDevice } from "./pair-command.ts";
 
@@ -181,6 +182,7 @@ async function run(): Promise<void> {
     driver,
     git,
     log,
+    host: appHostBridge(),
     signal: stopping.signal,
   });
 }

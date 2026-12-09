@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hostInputSchema, hostSessionId } from "./host-screen.ts";
 import { localeSchema } from "./locale.ts";
 
 /** Where a computer stands, as Docker sees it. */
@@ -147,6 +148,22 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
    * Starts a process as the `mcp` user; the spawner opens a socket to the server
    * for its standard input and output.
    */
+  /**
+   * The Mac app's screen (D-198): the person at the Mac grants it per session,
+   * for one app or the whole screen. Only a chagent-node run by the app has it.
+   */
+  requestOf("host.session.open", {
+    sessionId: hostSessionId,
+    agent: z.string().min(1).max(100),
+    workspace: z.string().min(1).max(100),
+    title: z.string().max(200),
+    goal: z.string().min(1).max(500),
+    /** The person has two minutes to answer at the Mac. */
+    timeoutMs: z.number().int().positive(),
+  }),
+  requestOf("host.session.close", { sessionId: hostSessionId }),
+  requestOf("host.screenshot", { sessionId: hostSessionId }),
+  requestOf("host.input", { sessionId: hostSessionId, input: hostInputSchema }),
   requestOf("process.open", {
     computerId,
     sessionId: z.string().min(1),
@@ -224,6 +241,18 @@ export const spawnerResultSchemas = {
   "screen.open": z.object({}),
   "project.port.open": z.object({}),
   "process.open": z.object({}),
+  "host.session.open": z.object({
+    granted: z.boolean(),
+    /** The app the person allowed, or null for the whole screen. */
+    app: z.string().nullable(),
+  }),
+  "host.session.close": z.object({}),
+  "host.screenshot": z.object({
+    png: z.string(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  }),
+  "host.input": z.object({}),
 } satisfies Record<SpawnerRequest["type"], z.ZodType>;
 
 export const spawnerErrorCodeSchema = z.enum([
@@ -231,6 +260,8 @@ export const spawnerErrorCodeSchema = z.enum([
   "NOT_FOUND",
   "DOCKER_FAILED",
   "TIMEOUT",
+  /** The person refused or stopped the screen session (D-198). */
+  "REFUSED",
 ]);
 
 /** What the spawner sends: replies to requests, and events of its own. */
@@ -248,6 +279,8 @@ export const spawnerMessageSchema = z.union([
     type: z.literal("hello"),
     version: z.literal(1),
     computers: z.array(z.object({ computerId, state: computerStateSchema })),
+    /** This chagent-node runs inside the Mac app and can reach its screen (D-198). */
+    host: z.boolean().optional(),
   }),
   /** Git in a project's container needs a credential: a human must allow it (D-154). */
   z.strictObject({

@@ -15,14 +15,20 @@ const longestDelayMs = 60_000;
  */
 export class NodeService {
   readonly #onState: (state: NodeState) => void;
+  /** The Mac's screen, answering chagent-node's `host.*` requests (D-198). */
+  readonly #onMessage: (message: unknown) => Promise<unknown>;
   #child: UtilityProcess | undefined;
   #timer: NodeJS.Timeout | undefined;
   #delayMs = firstDelayMs;
   #wanted: { origin: string; dir: string } | undefined;
   state: NodeState = "off";
 
-  constructor(onState: (state: NodeState) => void) {
+  constructor(
+    onState: (state: NodeState) => void,
+    onMessage: (message: unknown) => Promise<unknown>,
+  ) {
     this.#onState = onState;
+    this.#onMessage = onMessage;
   }
 
   start(origin: string, dir: string): void {
@@ -62,6 +68,13 @@ export class NodeService {
     this.#child = child;
     this.#set("starting");
     child.on("spawn", () => this.#set("running"));
+    child.on("message", (message: unknown) => {
+      void this.#onMessage(message).then((reply) => {
+        if (reply !== undefined && this.#child === child) {
+          child.postMessage(reply);
+        }
+      });
+    });
     // Read both pipes: a full pipe would stall chagent-node.
     child.stdout?.on("data", (chunk: Buffer) =>
       logger.info({ node: chunk.toString().trim() }, "chagent-node"),

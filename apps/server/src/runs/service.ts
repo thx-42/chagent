@@ -137,7 +137,19 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
   }
 }
 
-export function createRunService(deps: RunServiceDeps) {
+/** A turn that ends also ends its agent's screen session (D-198). */
+function endingScreen(deps: RunServiceDeps): RunServiceDeps {
+  return {
+    ...deps,
+    onRunEnded: (agentMemberId) => {
+      deps.onRunEnded?.(agentMemberId);
+      deps.mac?.turnEnded(agentMemberId);
+    },
+  };
+}
+
+export function createRunService(given: RunServiceDeps) {
+  const deps = endingScreen(given);
   const signals = createSignals();
   const execution: ExecuteDeps = {
     ...deps,

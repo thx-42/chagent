@@ -20,6 +20,7 @@ export function claudeTurnTools(deps: ExecuteDeps, turn: CliTurn) {
     toolsOff: toolsOffIn(deps.db, turn.job.threadId),
     projects: projectsOfRun(deps, turn.job).length > 0,
     spawner: deps.projects !== undefined,
+    mac: deps.mac?.available(),
   });
 }
 

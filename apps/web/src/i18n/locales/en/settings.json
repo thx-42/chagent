@@ -470,6 +470,37 @@
       "attachFailed": "The folder was picked, but it could not be entrusted to chagent.",
       "showFailed": "The Finder could not be opened.",
       "removeFailed": "The folder could not be removed."
+    },
+    "permissions": {
+      "title": "macOS permissions",
+      "microphone": "Microphone",
+      "microphoneHint": "To dictate",
+      "screen": "Screen Recording",
+      "screenHint": "So the agent can see the screen",
+      "accessibility": "Accessibility",
+      "accessibilityHint": "To click and type",
+      "granted": "Granted",
+      "restricted": "Blocked by your organization",
+      "allow": "Allow",
+      "openFailed": "System Settings could not be opened."
+    },
+    "screen": {
+      "title": "This Mac’s screen",
+      "consent": "Consent at every session",
+      "consentHint": "Visible banner · stop with ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · whole screen",
+      "today": "Today at {{time}}",
+      "yesterday": "Yesterday at {{time}}",
+      "date": "{{date}} at {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} min",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Ended",
+        "stopped": "Stopped",
+        "refused": "Refused"
+      },
+      "empty": "No agent has used the screen yet."
     }
   },
   "voice": {

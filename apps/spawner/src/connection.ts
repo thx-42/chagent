@@ -3,6 +3,7 @@ import WebSocket from "ws";
 import { dispatch, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
+import type { HostBridge } from "./host-bridge.ts";
 import { openScreen } from "./screen.ts";
 
 export type Log = (message: string, detail?: unknown) => void;
@@ -47,10 +48,16 @@ function send(socket: WebSocket, message: SpawnerMessage): boolean {
   return true;
 }
 
-async function hello(socket: WebSocket, driver: DockerDriver, log: Log) {
+async function hello(socket: WebSocket, link: Link) {
+  const { driver, log } = link;
   try {
     const computers = await driver.list();
-    send(socket, { type: "hello", version: 1, computers });
+    send(socket, {
+      type: "hello",
+      version: 1,
+      computers,
+      ...(link.host === undefined ? {} : { host: true }),
+    });
   } catch (error) {
     log("Docker does not answer: check the mounted socket.", error);
     socket.close(1011, "docker");
@@ -63,6 +70,7 @@ type Link = {
   driver: DockerDriver;
   git: GitBridges;
   log: Log;
+  host?: HostBridge | undefined;
 };
 
 function onMessage(socket: WebSocket, link: Link) {
@@ -115,9 +123,10 @@ function onMessage(socket: WebSocket, link: Link) {
       log("Invalid request from the server, ignored.", request.error.issues);
       return;
     }
-    void dispatch({ driver, openers, git: link.git }, request.data).then(
-      (reply) => send(socket, reply),
-    );
+    void dispatch(
+      { driver, openers, git: link.git, host: link.host },
+      request.data,
+    ).then((reply) => send(socket, reply));
   };
 }
 
@@ -131,6 +140,7 @@ export function connect(input: {
   driver: DockerDriver;
   git: GitBridges;
   log: Log;
+  host?: HostBridge | undefined;
   signal: AbortSignal;
   patienceMs?: number;
 }): void {
@@ -150,7 +160,7 @@ export function connect(input: {
       delay = 1000;
       waiting.connected();
       input.git.attach((ask) => send(socket, ask));
-      void hello(socket, input.driver, input.log);
+      void hello(socket, input);
     });
     socket.on("message", onMessage(socket, input));
     socket.on("error", waiting.failed);

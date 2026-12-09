@@ -42,6 +42,7 @@ function fakeBridge(initial: VoiceState) {
     forgetFolder: async () => {
       throw new Error("unused");
     },
+    openPermission: async () => undefined,
     showFolder: async () => undefined,
     onChange: () => () => undefined,
     voice: async () => initial,

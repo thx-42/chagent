@@ -1,14 +1,32 @@
 import { arch, hostname, totalmem } from "node:os";
 import type { PickedFolder, ThisMac } from "@chagent/shared";
-import { app, dialog, shell, type WebContents } from "electron";
+import {
+  app,
+  dialog,
+  shell,
+  systemPreferences,
+  type WebContents,
+} from "electron";
 import { z } from "zod";
 import { bridgeChannels } from "../bridge-api.ts";
 import { handleBridge, type Signed } from "./bridge-handler.ts";
 import { ChosenFolders } from "./chosen-folders.ts";
+import { hostReplyTo } from "./host/host-requests.ts";
+import type { HostScreen } from "./host/host-screen.ts";
 import { LinkError, linkMac, loadLink, macDir, macFiles } from "./mac-link.ts";
 import { NodeService } from "./node-service.ts";
 
 const idSchema = z.string().min(1).max(100);
+const permissionSchema = z.enum(["microphone", "screen", "accessibility"]);
+/** Where System Settings grants each permission. */
+const settingsPane = {
+  microphone:
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+  screen:
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+  accessibility:
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+} as const;
 
 /**
  * Réglages › Ce Mac, on the Mac's side (D-196): the page asks, this answers
@@ -17,13 +35,24 @@ const idSchema = z.string().min(1).max(100);
 export class ThisMacController {
   readonly #page: WebContents;
   readonly #signed: () => Signed | undefined;
-  readonly #node = new NodeService(() => void this.#changed());
+  readonly #node: NodeService;
+  readonly #screen: HostScreen;
   #folders: ChosenFolders | undefined;
   #machineId: string | null = null;
 
-  constructor(page: WebContents, signed: () => Signed | undefined) {
+  constructor(
+    page: WebContents,
+    signed: () => Signed | undefined,
+    screen: HostScreen,
+  ) {
     this.#page = page;
     this.#signed = signed;
+    this.#screen = screen;
+    this.#node = new NodeService(
+      () => void this.#changed(),
+      (message) => hostReplyTo(screen, message),
+    );
+    screen.onChange = () => void this.#changed();
   }
 
   /** On sign-in: the Mac's link to this instance, and chagent-node if linked. */
@@ -59,6 +88,9 @@ export class ThisMacController {
     this.#handle(bridgeChannels.forget, async (projectId) => {
       await this.#need().forget(idSchema.parse(projectId));
       return this.#changed();
+    });
+    this.#handle(bridgeChannels.permission, async (kind) => {
+      await shell.openExternal(settingsPane[permissionSchema.parse(kind)]);
     });
     this.#handle(bridgeChannels.show, async (projectId) => {
       const path = await this.#need().pathOf(idSchema.parse(projectId));
@@ -114,6 +146,14 @@ export class ThisMacController {
       machineId: this.#machineId,
       node: this.#node.state,
       folders: (await this.#folders?.list()) ?? [],
+      permissions: {
+        microphone: systemPreferences.getMediaAccessStatus("microphone"),
+        screen: systemPreferences.getMediaAccessStatus("screen"),
+        accessibility: systemPreferences.isTrustedAccessibilityClient(false)
+          ? "granted"
+          : "denied",
+      },
+      screenSessions: this.#screen.history(),
     };
   }
 

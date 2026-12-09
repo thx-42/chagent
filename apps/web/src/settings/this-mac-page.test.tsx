@@ -8,7 +8,7 @@ import type {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { ThisMacPanel } from "./this-mac-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -28,6 +28,12 @@ function mac(overrides: Partial<ThisMac> = {}): ThisMac {
     machineId: null,
     node: "off",
     folders: [],
+    permissions: {
+      microphone: "granted",
+      screen: "granted",
+      accessibility: "granted",
+    },
+    screenSessions: [],
     ...overrides,
   };
 }
@@ -36,10 +42,17 @@ function folder(projectId: string, name: string, path: string): ChosenFolder {
   return { projectId, name, path };
 }
 
+function permissions(screen: ThisMac["permissions"]["screen"]) {
+  return { microphone: "granted", screen, accessibility: "granted" } as const;
+}
+
 function fakeBridge(initial: ThisMac) {
   let current = initial;
   const listeners = new Set<(mac: ThisMac) => void>();
   const forgotten: string[] = [];
+  const openPermission = vi.fn(
+    async (_kind: Parameters<ChagentDesktop["openPermission"]>[0]) => undefined,
+  );
   let links = 0;
   const publish = (next: ThisMac) => {
     current = next;
@@ -74,6 +87,7 @@ function fakeBridge(initial: ThisMac) {
       });
       return current;
     },
+    openPermission,
     showFolder: async () => undefined,
     onChange: (listener) => {
       listeners.add(listener);
@@ -88,7 +102,7 @@ function fakeBridge(initial: ThisMac) {
     onVoice: () => () => undefined,
     onDictate: () => () => undefined,
   };
-  return { bridge, forgotten, linked: () => links };
+  return { bridge, forgotten, openPermission, linked: () => links };
 }
 
 const unusableProject = async (): Promise<Project> => {
@@ -117,6 +131,18 @@ async function show(node: ReactNode): Promise<HTMLElement> {
 function buttons(root: HTMLElement, label: string): HTMLButtonElement[] {
   return [...root.querySelectorAll("button")].filter(
     (button) => button.textContent === label,
+  );
+}
+
+function panel(): ReactNode {
+  return (
+    <ThisMacPanel
+      workspaceId="w1"
+      createProject={unusableProject}
+      deleteProject={async () => undefined}
+      startProject={async () => undefined}
+      onOpenProject={() => undefined}
+    />
   );
 }
 
@@ -216,4 +242,58 @@ test("removing a folder deletes its project, then forgets the folder", async () 
   } finally {
     window.confirm = confirmed;
   }
+});
+
+test("a denied screen permission offers Autoriser, which opens Settings", async () => {
+  const fake = fakeBridge(
+    mac({
+      machineId: "m1",
+      node: "running",
+      permissions: permissions("denied"),
+    }),
+  );
+  window.chagentDesktop = fake.bridge;
+  const root = await show(panel());
+  await waitFor(
+    () => root.textContent?.includes("Enregistrement de l’écran") ?? false,
+  );
+  const row = [...root.querySelectorAll("span")].find(
+    (span) => span.textContent === "Enregistrement de l’écran",
+  )?.parentElement?.parentElement;
+  expect(row?.textContent).toContain("Autoriser");
+  await act(async () => {
+    row?.querySelector("button")?.click();
+  });
+  expect(fake.openPermission).toHaveBeenCalledWith("screen");
+});
+
+test("screen sessions show their outcome and length", async () => {
+  const now = Date.now();
+  const fake = fakeBridge(
+    mac({
+      machineId: "m1",
+      node: "running",
+      screenSessions: [
+        {
+          agent: "Minou",
+          app: "Formulaire CAF",
+          startedAt: now - 60_000,
+          endedAt: now,
+          outcome: "refused",
+        },
+        {
+          agent: "Pixel",
+          app: "Factures",
+          startedAt: now - 240_000,
+          endedAt: now,
+          outcome: "ended",
+        },
+      ],
+    }),
+  );
+  window.chagentDesktop = fake.bridge;
+  const root = await show(panel());
+  await waitFor(() => root.textContent?.includes("4 min") ?? false);
+  expect(root.textContent).toContain("Refusée");
+  expect(root.textContent).toContain("Terminée");
 });

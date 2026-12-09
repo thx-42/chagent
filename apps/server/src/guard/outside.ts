@@ -1,4 +1,5 @@
 import { delegateToolName, isMcpToolName } from "@chagent/shared";
+import { isMacTool } from "../mac/mac-tools.ts";
 import { isComputerTool } from "../runs/computer-inputs.ts";
 import { isProjectTool } from "../runs/project-inputs.ts";
 
@@ -12,6 +13,7 @@ export function readsOutside(name: string): boolean {
   return (
     isComputerTool(name) ||
     isProjectTool(name) ||
+    isMacTool(name) ||
     isMcpToolName(name) ||
     name === delegateToolName ||
     ["message_agent", "read_note", "search_library"].includes(name)

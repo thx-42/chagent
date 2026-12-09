@@ -1,0 +1,115 @@
+import { join } from "node:path";
+import { BrowserWindow, ipcMain, screen } from "electron";
+import {
+  type BannerState,
+  type ConsentChoice,
+  type ConsentRequest,
+  consentChoiceSchema,
+  hostChannels,
+} from "../../host-api.ts";
+
+/** Without an answer in two minutes, the screen stays closed (D-198). */
+const consentMs = 2 * 60_000;
+
+const page = (name: string) =>
+  join(import.meta.dirname, "..", "src", "renderer", `${name}.html`);
+const preload = (name: string) => join(import.meta.dirname, `${name}.cjs`);
+
+function floating(
+  name: string,
+  size: { width: number; height: number },
+): BrowserWindow {
+  const window = new BrowserWindow({
+    ...size,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    show: false,
+    hasShadow: name === "consent",
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      preload: preload(name),
+    },
+  });
+  // Above every app, full-screen ones included: the person must see it.
+  window.setAlwaysOnTop(true, "screen-saver");
+  window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  void window.loadFile(page(name));
+  return window;
+}
+
+/** Asks the person at the Mac; refused when the window closes or time runs out. */
+export function askConsent(request: ConsentRequest): Promise<ConsentChoice> {
+  const window = floating("consent", { width: 460, height: 520 });
+  const contents = window.webContents;
+  return new Promise((done) => {
+    let answered = false;
+    const finish = (choice: ConsentChoice) => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(timer);
+      ipcMain.removeHandler(hostChannels.consentRequest);
+      ipcMain.removeListener(hostChannels.consentAnswer, onAnswer);
+      if (!window.isDestroyed()) window.close();
+      done(choice);
+    };
+    const onAnswer = (event: Electron.IpcMainEvent, value: unknown) => {
+      if (event.sender !== contents) return;
+      const choice = consentChoiceSchema.safeParse(value);
+      finish(choice.success ? choice.data : { granted: false });
+    };
+    const timer = setTimeout(() => finish({ granted: false }), consentMs);
+    ipcMain.handle(hostChannels.consentRequest, (event) =>
+      event.sender === contents ? request : undefined,
+    );
+    ipcMain.on(hostChannels.consentAnswer, onAnswer);
+    window.on("closed", () => finish({ granted: false }));
+    window.once("ready-to-show", () => {
+      window.center();
+      window.show();
+      window.focus();
+    });
+  });
+}
+
+/** The banner at the top of the screen while an agent has it. */
+export class Banner {
+  #window: BrowserWindow | undefined;
+  readonly #onStop: () => void;
+
+  constructor(onStop: () => void) {
+    this.#onStop = onStop;
+    ipcMain.on(hostChannels.bannerStop, (event) => {
+      if (event.sender === this.#window?.webContents) this.#onStop();
+    });
+  }
+
+  show(state: BannerState): void {
+    this.hide();
+    const { workArea } = screen.getPrimaryDisplay();
+    const width = 520;
+    const window = floating("banner", { width, height: 56 });
+    window.setPosition(
+      Math.round(workArea.x + (workArea.width - width) / 2),
+      workArea.y + 8,
+    );
+    window.webContents.once("did-finish-load", () =>
+      window.webContents.send(hostChannels.bannerState, state),
+    );
+    window.once("ready-to-show", () => window.showInactive());
+    this.#window = window;
+  }
+
+  hide(): void {
+    if (this.#window !== undefined && !this.#window.isDestroyed()) {
+      this.#window.close();
+    }
+    this.#window = undefined;
+  }
+}

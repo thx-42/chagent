@@ -4,6 +4,7 @@ import { setUpI18n } from "../i18n.ts";
 import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
 import { AppWindow } from "./app-window.ts";
+import { HostScreen } from "./host/host-screen.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
@@ -20,7 +21,11 @@ let quitting = false;
 /** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
 function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
   const page = view.instance.webContents;
-  const thisMac = new ThisMacController(page, () => shell.signed);
+  const screen = new HostScreen(
+    () => app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
+    join(app.getPath("userData"), "screen-sessions.json"),
+  );
+  const thisMac = new ThisMacController(page, () => shell.signed, screen);
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
   voice.install(() => view.show());
@@ -36,6 +41,7 @@ function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
   app.on("will-quit", () => {
     thisMac.close();
     voice.stop();
+    screen.stop("stopped");
   });
 }
 

@@ -38,6 +38,8 @@ type LinkOptions = {
   onGitAsk?(ask: GitCredentialAsk): void;
   /** A spawner just connected: what it has can be asked right away. */
   onConnect?(): void;
+  /** The spawner said hello; `host` when it runs inside the Mac app (D-198). */
+  onHello?(host: boolean): void;
 };
 
 function receive(
@@ -59,6 +61,7 @@ function receive(
   }
   const data = message.data;
   if ("type" in data) {
+    if (data.type === "hello") options.onHello?.(data.host === true);
     if (data.type === "git.credential.ask") options.onGitAsk?.(data);
     else options.onStates?.(data.type === "hello" ? data.computers : [data]);
     return;
@@ -88,6 +91,15 @@ export function createSpawnerLink(options: LinkOptions) {
   let socket: SpawnerSocket | undefined;
   const waiting = new Map<string, Waiter>();
   const margin = options.marginMs ?? 30_000;
+  /** Its hello said it runs inside the Mac app (D-198). */
+  let host = false;
+  const heard: LinkOptions = {
+    ...options,
+    onHello: (canHost) => {
+      host = canHost;
+      options.onHello?.(canHost);
+    },
+  };
 
   function failAll(error: Error): void {
     for (const [id, waiter] of waiting) {
@@ -99,6 +111,8 @@ export function createSpawnerLink(options: LinkOptions) {
 
   return {
     connected: () => socket !== undefined,
+    /** Connected, and able to share the Mac's screen. */
+    host: () => socket !== undefined && host,
     /** A spawner connected: it replaces any previous one. */
     attach(next: SpawnerSocket) {
       socket?.close();
@@ -107,10 +121,11 @@ export function createSpawnerLink(options: LinkOptions) {
       options.logger?.info("Spawner connected");
       options.onConnect?.();
       return {
-        message: (raw: string) => receive(waiting, options, raw),
+        message: (raw: string) => receive(waiting, heard, raw),
         close() {
           if (socket !== next) return;
           socket = undefined;
+          host = false;
           failAll(offline());
           options.logger?.warn("Spawner disconnected");
         },

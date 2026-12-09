@@ -13,6 +13,8 @@ export type AgentAction =
   | "computer.read"
   | "computer.write"
   | "computer.exec"
+  /** The Mac's screen; the person consents at the Mac, per session (D-198). */
+  | "computer.host"
   | "mcp.call"
   | "task.delegate"
   | "workflow.read"
@@ -264,6 +266,10 @@ export function authorize(request: PermissionRequest): Verdict {
   }
   const computerAction = action.startsWith("computer.");
   if (computerAction && powers?.computer !== true) return "deny";
+  // Never granted by a mode: the person says yes at the Mac itself (D-198).
+  if (action === "computer.host") {
+    return request.planning === true ? "deny" : "allow";
+  }
   if (action === "mcp.call") return mcpVerdict(request);
   // Remembering, writing notes, the board or skills changes what agents read: not while planning.
   if (

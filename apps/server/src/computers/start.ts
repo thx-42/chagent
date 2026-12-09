@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { loadOrCreateKeyFile } from "../key-file.ts";
+import { createMacScreen } from "../mac/mac-screen.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
 import { localMachineId, refreshMachine } from "../machines/local-machine.ts";
 import {
@@ -111,6 +112,11 @@ export async function startComputers(input: {
     links,
     /** Codes a computer exchanges for its machine token (D-174). */
     pairing,
+    /** What agents' turns reach: their computers and the linked Mac's screen (D-198). */
+    forRuns: {
+      computers: computers.access,
+      mac: createMacScreen({ db: input.db, links, logger: input.logger }),
+    },
     /** Projects' pages, each on its own origin. */
     preview,
     mount(app: Hono): void {

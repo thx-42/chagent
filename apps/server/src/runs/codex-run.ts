@@ -66,6 +66,7 @@ async function openThread(
     toolsOff: toolsOffIn(deps.db, job.threadId),
     projects: projectsOfRun(deps, job).length > 0,
     spawner: deps.projects !== undefined,
+    mac: deps.mac?.available(),
   });
   const toolsKey = codexToolsKey(tools);
   const base = await cliBase(deps, job, { file, answer, mcp });

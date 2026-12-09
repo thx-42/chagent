@@ -472,6 +472,37 @@
       "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à chagent.",
       "showFailed": "Le Finder n’a pas pu être ouvert.",
       "removeFailed": "Le dossier n’a pas pu être retiré."
+    },
+    "permissions": {
+      "title": "Autorisations de macOS",
+      "microphone": "Micro",
+      "microphoneHint": "Pour dicter",
+      "screen": "Enregistrement de l’écran",
+      "screenHint": "Pour que l’agent voie l’écran",
+      "accessibility": "Accessibilité",
+      "accessibilityHint": "Pour cliquer et taper",
+      "granted": "Accordé",
+      "restricted": "Bloqué par ton organisation",
+      "allow": "Autoriser",
+      "openFailed": "Les Réglages Système n’ont pas pu être ouverts."
+    },
+    "screen": {
+      "title": "Écran de ce Mac",
+      "consent": "Accord à chaque session",
+      "consentHint": "Bandeau visible · arrêt par ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · tout l’écran",
+      "today": "Aujourd’hui à {{time}}",
+      "yesterday": "Hier à {{time}}",
+      "date": "{{date}} à {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} min",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Terminée",
+        "stopped": "Arrêtée",
+        "refused": "Refusée"
+      },
+      "empty": "Aucun agent n’a encore utilisé l’écran."
     }
   },
   "voice": {

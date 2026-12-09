@@ -12,7 +12,7 @@ const node: BuildOptions = {
   platform: "node",
   format: "cjs",
   target: "node22",
-  external: ["electron"],
+  external: ["electron", "@jitsi/robotjs"],
   minify: true,
   // The main process finds its pages next to dist/.
   define: { "import.meta.dirname": "__dirname" },
@@ -37,6 +37,16 @@ await Promise.all([
     ...node,
     entryPoints: [source("preload/launcher.ts")],
     outfile: out("launcher.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/consent.ts")],
+    outfile: out("consent.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/banner.ts")],
+    outfile: out("banner.cjs"),
   }),
   build({
     ...node,
@@ -74,6 +84,16 @@ await Promise.all([
     ...page,
     entryPoints: [source("renderer/launcher.ts")],
     outfile: out("launcher-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/consent.ts")],
+    outfile: out("consent-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/banner.ts")],
+    outfile: out("banner-page.js"),
   }),
   build({
     ...page,

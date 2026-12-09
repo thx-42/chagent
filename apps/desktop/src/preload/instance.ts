@@ -36,6 +36,13 @@ const bridge: ChagentDesktop = {
     call(thisMacSchema, bridgeChannels.attach, ticket, projectId),
   forgetFolder: (projectId) =>
     call(thisMacSchema, bridgeChannels.forget, projectId),
+  openPermission: async (kind) => {
+    const result = (await ipcRenderer.invoke(
+      bridgeChannels.permission,
+      kind,
+    )) as BridgeResult;
+    if (!result.ok) throw new Error(result.code);
+  },
   showFolder: async (projectId) => {
     const result = (await ipcRenderer.invoke(
       bridgeChannels.show,

@@ -7,6 +7,7 @@ import { readSeatFile } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
 import { gateSecrets } from "../secrets/secret-gate.ts";
@@ -38,6 +39,7 @@ export function runsAction(name: string): boolean {
   return (
     isComputerTool(name) ||
     isProjectTool(name) ||
+    isMacTool(name) ||
     isMcpToolName(name) ||
     name === delegateToolName
   );
@@ -83,6 +85,16 @@ function plan(
       planning: isPlanning,
     });
     return { toolName, input, summary: summarize(toolName, input), verdict };
+  }
+  if (isMacTool(toolName)) {
+    const verdict = authorize({
+      actorMemberId: job.agentMemberId,
+      targetMemberId: job.agentMemberId,
+      action: "computer.host",
+      powers: deps.mac ? header : undefined,
+      planning: isPlanning,
+    });
+    return { toolName, input, summary: toolName, verdict };
   }
   if (isProjectTool(toolName)) {
     const planned = planProjectCall(deps, job, {
@@ -163,6 +175,16 @@ async function perform(
       call,
       locale,
     });
+    deps.mcp?.keepImages(callRowId, images);
+    return outcome;
+  }
+  if (isMacTool(toolName) && deps.mac) {
+    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { images, ...outcome } = await runMacTool(
+      { db: deps.db, mac: deps.mac },
+      { ...job, toolName, input, agentName: header.name },
+      locale,
+    );
     deps.mcp?.keepImages(callRowId, images);
     return outcome;
   }

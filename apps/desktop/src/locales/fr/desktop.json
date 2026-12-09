@@ -29,6 +29,26 @@
     "cancel": "Annuler",
     "expires": "Le code expire dans {{time}}."
   },
+  "screen": {
+    "consent": {
+      "title": "{{agent}} veut utiliser ton écran",
+      "session": "Session « {{title}} » · {{workspace}}",
+      "see": "Il verra ce qui est affiché",
+      "move": "Il déplacera la souris et cliquera",
+      "type": "Il tapera au clavier",
+      "where": "Où",
+      "appOnly": "{{app}} seulement",
+      "wholeScreen": "Tout l’écran",
+      "refuse": "Refuser",
+      "grant": "Autoriser pour cette session",
+      "stopHint": "Tu peux tout arrêter à tout moment avec"
+    },
+    "banner": {
+      "usesApp": "{{agent}} utilise {{app}}",
+      "usesScreen": "{{agent}} utilise ton écran",
+      "stop": "Arrêter"
+    }
+  },
   "errors": {
     "empty": "Écris l’adresse de ton instance.",
     "invalid": "Cette adresse ne ressemble pas à une adresse web.",

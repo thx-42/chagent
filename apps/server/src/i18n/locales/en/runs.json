@@ -543,5 +543,26 @@
     "applyPatch": "Applies a patch in the *** Begin Patch / *** End Patch format in the named project: adds (*** Add File:), deletes (*** Delete File:), updates (*** Update File:, @@ parts with \" \", \"-\", \"+\" lines) and renames (*** Move to:) files. The context must match exactly; if a part is missing, nothing is written.",
     "patch": "The whole patch, from *** Begin Patch to *** End Patch",
     "patched": "Patch applied:"
+  },
+  "mac": {
+    "tools": {
+      "mac_start": "Asks to use the person's Mac screen (desktop apps: Numbers, Pages, Finder…). The person accepts or refuses on their Mac, for one app or the whole screen. Call it once before the other mac_ tools.",
+      "mac_screenshot": "Captures the Mac's screen (or the allowed app's window). The other mac_ tools' coordinates are read on the last screenshot.",
+      "mac_click": "Clicks a point of the last screenshot (x, y in the screenshot's pixels).",
+      "mac_type": "Types text on the keyboard, where the cursor is.",
+      "mac_key": "Presses a key combination, such as [\"command\", \"s\"] or [\"enter\"].",
+      "mac_scroll": "Scrolls at a point of the last screenshot; negative dy goes up.",
+      "mac_stop": "Gives the screen back to the person: the session ends.",
+      "goal": "What you will do on screen, in one sentence the person reads before accepting.",
+      "keys": "Modifiers first (command, control, alt, shift), then one key."
+    },
+    "noSession": "No screen session is open: call mac_start first.",
+    "offline": "No linked Mac can share its screen: the chagent Mac app must be open and linked.",
+    "refused": "The person refused access to their screen. Do not ask again unless they offer.",
+    "grantedScreen": "Access granted to the whole screen for this session. Take a screenshot before acting.",
+    "grantedApp": "Access granted to {{app}} only for this session. Screenshots show its window; take one before acting.",
+    "stopped": "Screen session ended.",
+    "shot": "Screenshot of {{width}} × {{height}} pixels.",
+    "acted": "Done. Take a screenshot to check the result."
   }
 }

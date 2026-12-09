@@ -544,5 +544,26 @@
     "applyPatch": "Applique un correctif au format *** Begin Patch / *** End Patch dans le projet nommé : ajoute (*** Add File:), supprime (*** Delete File:), modifie (*** Update File:, parties @@ avec lignes « », « - », « + ») et renomme (*** Move to:) des fichiers. Le contexte doit correspondre exactement ; si une partie manque, rien n’est écrit.",
     "patch": "Le correctif entier, de *** Begin Patch à *** End Patch",
     "patched": "Correctif appliqué :"
+  },
+  "mac": {
+    "tools": {
+      "mac_start": "Demande à utiliser l’écran du Mac de la personne (applications de bureau : Numbers, Pages, Finder…). La personne accepte ou refuse sur son Mac, pour une app ou tout l’écran. À appeler une fois avant les autres outils mac_.",
+      "mac_screenshot": "Capture l’écran du Mac (ou la fenêtre de l’app permise). Les coordonnées des autres outils mac_ se lisent sur la dernière capture.",
+      "mac_click": "Clique à un point de la dernière capture (x, y en pixels de la capture).",
+      "mac_type": "Tape du texte au clavier, là où se trouve le curseur.",
+      "mac_key": "Appuie sur une combinaison de touches, par exemple [\"command\", \"s\"] ou [\"enter\"].",
+      "mac_scroll": "Fait défiler à un point de la dernière capture ; dy négatif vers le haut.",
+      "mac_stop": "Rend l’écran à la personne : la session se termine.",
+      "goal": "Ce que tu vas faire à l’écran, en une phrase que la personne lira avant d’accepter.",
+      "keys": "Les modificateurs d’abord (command, control, alt, shift), puis une touche."
+    },
+    "noSession": "Aucune session d’écran ouverte : appelle d’abord mac_start.",
+    "offline": "Aucun Mac relié ne peut partager son écran : l’app chagent pour Mac doit être ouverte et reliée.",
+    "refused": "La personne a refusé l’accès à son écran. Ne redemande pas sans qu’elle le propose.",
+    "grantedScreen": "Accès accordé à tout l’écran pour cette session. Prends une capture avant d’agir.",
+    "grantedApp": "Accès accordé à {{app}} seulement pour cette session. Les captures montrent sa fenêtre ; prends-en une avant d’agir.",
+    "stopped": "Session d’écran terminée.",
+    "shot": "Capture de {{width}} × {{height}} pixels.",
+    "acted": "Fait. Prends une capture pour vérifier le résultat."
   }
 }

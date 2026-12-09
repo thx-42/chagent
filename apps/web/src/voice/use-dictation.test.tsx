@@ -34,6 +34,7 @@ function fakeBridge(overrides: Partial<ChagentDesktop> = {}): ChagentDesktop {
     forgetFolder: async () => {
       throw new Error("unused");
     },
+    openPermission: async () => undefined,
     showFolder: async () => undefined,
     onChange: () => () => undefined,
     voice: async () => ({ state: "installed", bytes: 1 }),

@@ -9,6 +9,7 @@ export const bridgeChannels = {
   attach: "desktop:attach",
   forget: "desktop:forget",
   show: "desktop:show",
+  permission: "desktop:permission",
   changed: "desktop:changed",
   voice: "desktop:voice",
   installVoice: "desktop:install-voice",
