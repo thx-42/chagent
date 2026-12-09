@@ -1,180 +1,180 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Le chat pixel de chagent" width="120" height="120">
+<img src="docs/assets/logo.svg" alt="The chagent pixel cat" width="120" height="120">
 
 # chagent
 
-**Une équipe d'agents IA proactifs, chez vous.**
+**A team of proactive AI agents, at home.**
 
-Des agents qui ont un nom, un rôle, une mémoire, un ordinateur à eux, et qui n'attendent pas
-qu'on leur parle pour travailler. Auto-hébergé, sur vos clés ou vos abonnements.
+Agents with a name, a role, a memory and a computer of their own, who don't wait to be spoken
+to before they work. Self-hosted, on your own keys or subscriptions.
 
-[Démarrer](#démarrer) · [Fonctionnalités](#fonctionnalités) · [Exposer l'instance](docs/exposer.md) · [Développer](#développer)
+[🇬🇧 English](README.md) · [🇫🇷 Français](docs/readme/README.fr.md) · [🇪🇸 Español](docs/readme/README.es.md) · [🇩🇪 Deutsch](docs/readme/README.de.md) · [🇯🇵 日本語](docs/readme/README.ja.md) · [🇨🇳 中文](docs/readme/README.zh.md)
+
+[Get started](#get-started) · [Features](#features) · [Expose your instance](docs/exposer.md) · [Develop](#develop)
 
 </div>
 
 ---
 
-## Pourquoi chagent
+## Why chagent
 
-La plupart des assistants attendent un message, répondent, puis oublient. chagent part de l'idée
-inverse : vos agents sont des **collègues**. Ils vivent dans un espace de discussion à la
-Discord, se réveillent seuls (courrier reçu, horaire, événement), travaillent sur leur propre
-ordinateur, se souviennent, et vous demandent votre accord avant ce qui compte.
+Most assistants wait for a message, answer, then forget. chagent starts from the opposite idea:
+your agents are **colleagues**. They live in a Discord-like chat space, wake up on their own
+(incoming mail, a schedule, an event), work on their own computer, remember things, and ask for
+your approval before anything that matters.
 
-Tout reste chez vous : un conteneur, un fichier SQLite, des secrets chiffrés au repos.
+Everything stays with you: one container, one SQLite file, secrets encrypted at rest.
 
-## Fonctionnalités
+## Features
 
-### Discuter avec ses agents
+### Talk to your agents
 
-- **Un chat façon Discord** : workspaces, salons, fils, messages privés, `@mentions`, `#artefacts`,
-  réponses en streaming reprises après une coupure réseau, indicateur d'activité et sourdine.
-- **Des agents qui sont des fichiers** : chaque agent est un `.md` (en-tête YAML + consignes).
-  Vous le lisez, le versionnez, le modifiez. Né dans une conversation, habillé au studio
-  (nom, avatar, personnalité, modèle).
-- **Un organigramme** : un agent chef peut créer et gérer ses subordonnés, dans les limites
-  de son propre pouvoir.
+- **A Discord-style chat**: workspaces, channels, threads, direct messages, `@mentions`,
+  `#artifacts`, streamed replies that resume after a network drop, activity indicator and mute.
+- **Agents are files**: each agent is a `.md` (YAML front matter + instructions). You read it,
+  version it, edit it. Born in a conversation, dressed up in the studio (name, avatar,
+  personality, model).
+- **An org chart**: a lead agent can create and manage its subordinates, within the limits of
+  its own power.
 
-### Choisir son modèle
+### Pick your model
 
-- **Par clé API** : OpenCode Go, DeepSeek, OpenAI, Anthropic, OpenRouter, Inception.
-- **Par abonnement** : Claude (Claude Agent SDK) et Codex (`codex app-server`), lancés par le
-  serveur avec leur propre connexion. Quotas visibles.
-- Effort de réflexion réglable par agent.
+- **By API key**: OpenCode Go, DeepSeek, OpenAI, Anthropic, OpenRouter, Inception.
+- **By subscription**: Claude (Claude Agent SDK) and Codex (`codex app-server`), launched by the
+  server with their own login. Quotas are visible.
+- Thinking effort adjustable per agent.
 
-### Un ordinateur pour chaque agent
+### A computer for each agent
 
-- Un **vrai bureau Linux** dans un conteneur (shell, fichiers, Chromium), que l'agent pilote.
-- **L'écran en direct** dans le navigateur, avec **prise de main** : vous cliquez, l'agent reprend.
-- Ordinateurs **partagés** avec file d'attente, passation à l'humain (connexion, captcha).
-- Seul le `spawner` parle à Docker ; l'ordinateur est un outil, jamais le cerveau.
+- A **real Linux desktop** in a container (shell, files, Chromium) that the agent drives.
+- **The live screen** in your browser, with **take-over**: you click, the agent resumes.
+- **Shared** computers with a queue, and hand-over to a human (login, captcha).
+- Only the `spawner` talks to Docker; the computer is a tool, never the brain.
 
-### Proactif
+### Proactive
 
-- **Déclencheurs**, **heartbeat** et **workflows** : un agent agit sans qu'on le sollicite.
-- **Capteurs** : boîtes mail IMAP lues en quarantaine, **Google Agenda** par OAuth,
-  calendrier intégré.
-- **Notifications push** quand un agent a fini ou a besoin de vous.
+- **Triggers**, **heartbeat** and **workflows**: an agent acts without being asked.
+- **Sensors**: IMAP mailboxes read in quarantine, **Google Calendar** over OAuth, built-in
+  calendar.
+- **Push notifications** when an agent is done or needs you.
 
-### Mémoire et bibliothèque
+### Memory and library
 
-- **Mémoire** typée (permanente, mentionnée, déduite avec confiance, temporaire), globale ou par
-  agent, injectée dans le prompt avec un budget. Vous voyez, corrigez et effacez tout.
-- **Bibliothèque** : un second cerveau en Markdown avec `[[wikiliens]]`, au format d'un coffre
-  **Obsidian**, indexé en plein texte. Les agents la consultent par outils.
-- **Skills** réutilisables, commandes `/`, mentions `@ # $`.
+- Typed **memory** (permanent, mentioned, inferred with confidence, temporary), global or
+  per agent, injected into the prompt within a budget. You can see, fix and erase everything.
+- **Library**: a Markdown second brain with `[[wikilinks]]`, in the format of an **Obsidian**
+  vault, full-text indexed. Agents query it through tools.
+- Reusable **skills**, `/` commands, `@ # $` mentions.
 
-### Outils
+### Tools
 
-- **MCP** : client complet (stdio, HTTP, OAuth) et navigateur Playwright dans l'ordinateur.
-- Outils de code (serveurs de langage), **sous-agents**, ⌘K.
-- **Interfaces générées** (A2UI, HTML isolé) et **fichiers** dans la conversation.
+- **MCP**: full client (stdio, HTTP, OAuth) and a Playwright browser in the computer.
+- Code tools (language servers), **sub-agents**, ⌘K.
+- **Generated interfaces** (A2UI, sandboxed HTML) and **files** in the conversation.
 
-### Artefacts et designs
+### Artifacts and designs
 
-- Un agent crée une **application web** ou un **design** sur un canevas : versionné, ouvert à
-  côté du chat, **publiable par lien** sans compte.
+- An agent builds a **web app** or a **design** on a canvas: versioned, opened next to the
+  chat, **publishable by link** without an account.
 
-### Sécurité d'abord
+### Security first
 
-- **Un seul point de contrôle** : toute action d'un agent passe par `authorize()` (autoriser,
-  refuser, demander). Vos règles décident de tout, y compris « tout accepter ».
-- **Cartes d'approbation** dans la conversation pour ce qui demande votre accord.
-- **Coffre-fort** AES-256-GCM : les agents manipulent des références `{{vault:nom}}`, jamais la
-  valeur. Un secret n'entre ni dans le contexte d'un modèle ni dans les journaux.
-- **Zone de pouvoir** : un agent ne modifie jamais ses propres permissions, son modèle ni son
-  budget. Seul un humain le peut.
-- Connexion par **passkey** (ou mot de passe + TOTP), lien de récupération à usage unique.
+- **A single checkpoint**: every agent action goes through `authorize()` (allow, deny, ask).
+  Your rules decide everything, including "accept all".
+- **Approval cards** in the conversation for anything that needs your consent.
+- **AES-256-GCM vault**: agents handle `{{vault:name}}` references, never the value. A secret
+  enters neither a model's context nor the logs.
+- **Power zone**: an agent never changes its own permissions, model or budget. Only a human can.
+- **Passkey** sign-in (or password + TOTP), one-time recovery link.
 
-### Soigné
+### Polished
 
-- Interface en **français et en anglais**, thème clair et sombre, application installable (PWA).
-- Une identité propre : papier chaud, encre, accent roux, touches pixel.
+- Interface in **French and English**, light and dark themes, installable app (PWA).
+- A distinct identity: warm paper, ink, russet accent, pixel touches.
 
-## Démarrer
+## Get started
 
-### Sur un Mac, sans serveur
+### On a Mac, no server
 
-Téléchargez l'app : [Mac à puce Apple](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg)
-ou [Mac Intel](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg).
-Glissez chagent dans Applications ; au premier lancement, confirmez dans Réglages Système ›
-Confidentialité et sécurité › Ouvrir quand même. Puis « Utiliser chagent sur ce Mac » : l'app
-télécharge chagent et le fait tourner elle-même. Elle se connecte aussi à une instance hébergée
-ailleurs.
+Download the app: [Apple silicon Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg)
+or [Intel Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg).
+Drag chagent into Applications; on first launch, confirm in System Settings › Privacy &
+Security › Open Anyway. Then "Use chagent on this Mac": the app downloads chagent and runs it
+itself. It can also connect to an instance hosted elsewhere.
 
-### Sur un serveur
+### On a server
 
-Prérequis : Docker avec Compose.
+Prerequisite: Docker with Compose.
 
-#### Avec les images publiées (recommandé)
+#### With the published images (recommended)
 
-Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
-(`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`chagent` et `chagent-computer`,
-pour amd64 et arm64).
+Images are built by GitHub on every update of `main` and every release (`v1.2.0`, also
+published as `1.2.0` and `1.2`), on `ghcr.io` (`chagent` and `chagent-computer`, for amd64
+and arm64).
 
-Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/chagent/releases),
-`chagent-node` pour macOS (Apple et Intel) et Linux (amd64 et arm64) : une archive avec son
-propre Node, à décompresser puis `./chagent-node pair <code> --server <url>`.
+Each release also publishes `chagent-node` in its [releases](https://github.com/thx-42/chagent/releases)
+for macOS (Apple and Intel) and Linux (amd64 and arm64): an archive bundling its own Node;
+unpack it, then run `./chagent-node pair <code> --server <url>`.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml
 docker compose -f compose.release.yaml up -d
 ```
 
-Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par passkey.
+Open <http://localhost:8787>: the setup screen creates your account with a passkey.
 
-| Variable              | Rôle                                                          | Défaut                  |
-| --------------------- | ------------------------------------------------------------- | ----------------------- |
-| `CHAGENT_ORIGIN`      | URL publique, sans chemin (identifiant des passkeys)          | `http://localhost:8787` |
-| `CHAGENT_TRUST_PROXY` | `none`, `cloudflare` ou `x-forwarded-for:<n>`                 | `none`                  |
-| `CHAGENT_TAG`         | `latest`, ou un commit (`sha-abc1234`) pour figer une version | `latest`                |
-| `CHAGENT_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
+| Variable              | Purpose                                                | Default                 |
+| --------------------- | ------------------------------------------------------ | ----------------------- |
+| `CHAGENT_ORIGIN`      | Public URL, no path (passkey identifier)               | `http://localhost:8787` |
+| `CHAGENT_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>`          | `none`                  |
+| `CHAGENT_TAG`         | `latest`, or a commit (`sha-abc1234`) to pin a version | `latest`                |
+| `CHAGENT_OWNER`       | GitHub account that publishes the images               | `thx-42`                |
 
-Mettre à jour : `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+Update: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
 
-#### Construire soi-même
+#### Build it yourself
 
 ```sh
 git clone https://github.com/thx-42/chagent.git && cd chagent
 docker compose up --build
 ```
 
-### Utiliser son instance
+### Using your instance
 
-- **Dehors de chez vous** : chagent ne fournit ni tunnel ni proxy ; les passkeys exigent HTTPS.
-  Exemples Cloudflare Tunnel et Caddy : [docs/exposer.md](docs/exposer.md).
-- **Passkey perdue** : `docker compose exec chagent pnpm admin:recovery-link`.
-- **Sauvegarde** : tout l'état vit dans le volume `chagent-data` (voir [docs/exposer.md](docs/exposer.md)).
-- Le serveur n'écoute que sur `127.0.0.1` par défaut. Le conteneur `spawner` monte le socket
-  Docker : c'est ce qui lui permet de créer les ordinateurs, et pourquoi lui seul le fait.
+- **Away from home**: chagent ships no tunnel or proxy; passkeys require HTTPS. Cloudflare
+  Tunnel and Caddy examples: [docs/exposer.md](docs/exposer.md) (in French).
+- **Lost passkey**: `docker compose exec chagent pnpm admin:recovery-link`.
+- **Backup**: all state lives in the `chagent-data` volume (see [docs/exposer.md](docs/exposer.md)).
+- The server listens on `127.0.0.1` only by default. The `spawner` container mounts the Docker
+  socket: that is what lets it create the computers, and why it alone does so.
 
 ## Architecture
 
 ```
-apps/server      Hono : API, auth, runs, sert aussi le front compilé
-apps/web         React, Vite, TanStack Router et Query, Tailwind
-apps/spawner     le seul processus qui parle à Docker
-packages/shared  schémas zod et types partagés
-docker/computer  l'image du bureau des agents
-data/            volume : chagent.db, agents/, vault.key (jamais commité)
+apps/server      Hono: API, auth, runs, also serves the built front end
+apps/web         React, Vite, TanStack Router and Query, Tailwind
+apps/spawner     the only process that talks to Docker
+packages/shared  shared zod schemas and types
+docker/computer  the agents' desktop image
+data/            volume: chagent.db, agents/, vault.key (never committed)
 ```
 
-TypeScript partout (Node 26 exécute le `.ts` directement), SQLite par Drizzle, Better Auth,
-Vercel AI SDK, zod à chaque frontière. Les décisions de fond sont dans
-[docs/charpente.md](docs/charpente.md), leurs raisons dans [docs/decisions.md](docs/decisions.md),
-l'avancement dans [docs/feuille-de-route.md](docs/feuille-de-route.md).
+TypeScript everywhere (Node 26 runs `.ts` directly), SQLite via Drizzle, Better Auth,
+Vercel AI SDK, zod at every boundary. The core decisions are in
+[docs/charpente.md](docs/charpente.md), their reasons in [docs/decisions.md](docs/decisions.md),
+progress in [docs/feuille-de-route.md](docs/feuille-de-route.md) (these docs are in French).
 
-## Développer
+## Develop
 
-Prérequis : Node ≥ 26, pnpm.
+Prerequisites: Node ≥ 26, pnpm.
 
 ```sh
 pnpm install
-pnpm dev          # serveur et front
-pnpm check        # format, lint, types, taille des fichiers, tests
-pnpm test:browser # parcours complet dans Chromium
+pnpm dev          # server and front end
+pnpm check        # format, lint, types, file sizes, tests
+pnpm test:browser # full walkthrough in Chromium
 ```
 
-Les règles du dépôt (réutiliser avant d'écrire, tailles de fichiers, tests sur du comportement
-réel, commits conventionnels en français) sont dans [AGENTS.md](AGENTS.md).
+Repository rules (reuse before writing, file sizes, tests on real behavior, conventional
+commits in French) are in [AGENTS.md](AGENTS.md).

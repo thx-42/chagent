@@ -1,0 +1,182 @@
+<div align="center">
+
+<img src="../assets/logo.svg" alt="Le chat pixel de chagent" width="120" height="120">
+
+# chagent
+
+**Une équipe d'agents IA proactifs, chez vous.**
+
+Des agents qui ont un nom, un rôle, une mémoire, un ordinateur à eux, et qui n'attendent pas
+qu'on leur parle pour travailler. Auto-hébergé, sur vos clés ou vos abonnements.
+
+[🇬🇧 English](../../README.md) · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · [🇩🇪 Deutsch](README.de.md) · [🇯🇵 日本語](README.ja.md) · [🇨🇳 中文](README.zh.md)
+
+[Démarrer](#démarrer) · [Fonctionnalités](#fonctionnalités) · [Exposer l'instance](../exposer.md) · [Développer](#développer)
+
+</div>
+
+---
+
+## Pourquoi chagent
+
+La plupart des assistants attendent un message, répondent, puis oublient. chagent part de l'idée
+inverse : vos agents sont des **collègues**. Ils vivent dans un espace de discussion à la
+Discord, se réveillent seuls (courrier reçu, horaire, événement), travaillent sur leur propre
+ordinateur, se souviennent, et vous demandent votre accord avant ce qui compte.
+
+Tout reste chez vous : un conteneur, un fichier SQLite, des secrets chiffrés au repos.
+
+## Fonctionnalités
+
+### Discuter avec ses agents
+
+- **Un chat façon Discord** : workspaces, salons, fils, messages privés, `@mentions`, `#artefacts`,
+  réponses en streaming reprises après une coupure réseau, indicateur d'activité et sourdine.
+- **Des agents qui sont des fichiers** : chaque agent est un `.md` (en-tête YAML + consignes).
+  Vous le lisez, le versionnez, le modifiez. Né dans une conversation, habillé au studio
+  (nom, avatar, personnalité, modèle).
+- **Un organigramme** : un agent chef peut créer et gérer ses subordonnés, dans les limites
+  de son propre pouvoir.
+
+### Choisir son modèle
+
+- **Par clé API** : OpenCode Go, DeepSeek, OpenAI, Anthropic, OpenRouter, Inception.
+- **Par abonnement** : Claude (Claude Agent SDK) et Codex (`codex app-server`), lancés par le
+  serveur avec leur propre connexion. Quotas visibles.
+- Effort de réflexion réglable par agent.
+
+### Un ordinateur pour chaque agent
+
+- Un **vrai bureau Linux** dans un conteneur (shell, fichiers, Chromium), que l'agent pilote.
+- **L'écran en direct** dans le navigateur, avec **prise de main** : vous cliquez, l'agent reprend.
+- Ordinateurs **partagés** avec file d'attente, passation à l'humain (connexion, captcha).
+- Seul le `spawner` parle à Docker ; l'ordinateur est un outil, jamais le cerveau.
+
+### Proactif
+
+- **Déclencheurs**, **heartbeat** et **workflows** : un agent agit sans qu'on le sollicite.
+- **Capteurs** : boîtes mail IMAP lues en quarantaine, **Google Agenda** par OAuth,
+  calendrier intégré.
+- **Notifications push** quand un agent a fini ou a besoin de vous.
+
+### Mémoire et bibliothèque
+
+- **Mémoire** typée (permanente, mentionnée, déduite avec confiance, temporaire), globale ou par
+  agent, injectée dans le prompt avec un budget. Vous voyez, corrigez et effacez tout.
+- **Bibliothèque** : un second cerveau en Markdown avec `[[wikiliens]]`, au format d'un coffre
+  **Obsidian**, indexé en plein texte. Les agents la consultent par outils.
+- **Skills** réutilisables, commandes `/`, mentions `@ # $`.
+
+### Outils
+
+- **MCP** : client complet (stdio, HTTP, OAuth) et navigateur Playwright dans l'ordinateur.
+- Outils de code (serveurs de langage), **sous-agents**, ⌘K.
+- **Interfaces générées** (A2UI, HTML isolé) et **fichiers** dans la conversation.
+
+### Artefacts et designs
+
+- Un agent crée une **application web** ou un **design** sur un canevas : versionné, ouvert à
+  côté du chat, **publiable par lien** sans compte.
+
+### Sécurité d'abord
+
+- **Un seul point de contrôle** : toute action d'un agent passe par `authorize()` (autoriser,
+  refuser, demander). Vos règles décident de tout, y compris « tout accepter ».
+- **Cartes d'approbation** dans la conversation pour ce qui demande votre accord.
+- **Coffre-fort** AES-256-GCM : les agents manipulent des références `{{vault:nom}}`, jamais la
+  valeur. Un secret n'entre ni dans le contexte d'un modèle ni dans les journaux.
+- **Zone de pouvoir** : un agent ne modifie jamais ses propres permissions, son modèle ni son
+  budget. Seul un humain le peut.
+- Connexion par **passkey** (ou mot de passe + TOTP), lien de récupération à usage unique.
+
+### Soigné
+
+- Interface en **français et en anglais**, thème clair et sombre, application installable (PWA).
+- Une identité propre : papier chaud, encre, accent roux, touches pixel.
+
+## Démarrer
+
+### Sur un Mac, sans serveur
+
+Téléchargez l'app : [Mac à puce Apple](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg)
+ou [Mac Intel](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg).
+Glissez chagent dans Applications ; au premier lancement, confirmez dans Réglages Système ›
+Confidentialité et sécurité › Ouvrir quand même. Puis « Utiliser chagent sur ce Mac » : l'app
+télécharge chagent et le fait tourner elle-même. Elle se connecte aussi à une instance hébergée
+ailleurs.
+
+### Sur un serveur
+
+Prérequis : Docker avec Compose.
+
+#### Avec les images publiées (recommandé)
+
+Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
+(`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`chagent` et `chagent-computer`,
+pour amd64 et arm64).
+
+Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/chagent/releases),
+`chagent-node` pour macOS (Apple et Intel) et Linux (amd64 et arm64) : une archive avec son
+propre Node, à décompresser puis `./chagent-node pair <code> --server <url>`.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml
+docker compose -f compose.release.yaml up -d
+```
+
+Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par passkey.
+
+| Variable              | Rôle                                                          | Défaut                  |
+| --------------------- | ------------------------------------------------------------- | ----------------------- |
+| `CHAGENT_ORIGIN`      | URL publique, sans chemin (identifiant des passkeys)          | `http://localhost:8787` |
+| `CHAGENT_TRUST_PROXY` | `none`, `cloudflare` ou `x-forwarded-for:<n>`                 | `none`                  |
+| `CHAGENT_TAG`         | `latest`, ou un commit (`sha-abc1234`) pour figer une version | `latest`                |
+| `CHAGENT_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
+
+Mettre à jour : `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+
+#### Construire soi-même
+
+```sh
+git clone https://github.com/thx-42/chagent.git && cd chagent
+docker compose up --build
+```
+
+### Utiliser son instance
+
+- **Dehors de chez vous** : chagent ne fournit ni tunnel ni proxy ; les passkeys exigent HTTPS.
+  Exemples Cloudflare Tunnel et Caddy : [docs/exposer.md](../exposer.md).
+- **Passkey perdue** : `docker compose exec chagent pnpm admin:recovery-link`.
+- **Sauvegarde** : tout l'état vit dans le volume `chagent-data` (voir [docs/exposer.md](../exposer.md)).
+- Le serveur n'écoute que sur `127.0.0.1` par défaut. Le conteneur `spawner` monte le socket
+  Docker : c'est ce qui lui permet de créer les ordinateurs, et pourquoi lui seul le fait.
+
+## Architecture
+
+```
+apps/server      Hono : API, auth, runs, sert aussi le front compilé
+apps/web         React, Vite, TanStack Router et Query, Tailwind
+apps/spawner     le seul processus qui parle à Docker
+packages/shared  schémas zod et types partagés
+docker/computer  l'image du bureau des agents
+data/            volume : chagent.db, agents/, vault.key (jamais commité)
+```
+
+TypeScript partout (Node 26 exécute le `.ts` directement), SQLite par Drizzle, Better Auth,
+Vercel AI SDK, zod à chaque frontière. Les décisions de fond sont dans
+[docs/charpente.md](../charpente.md), leurs raisons dans [docs/decisions.md](../decisions.md),
+l'avancement dans [docs/feuille-de-route.md](../feuille-de-route.md).
+
+## Développer
+
+Prérequis : Node ≥ 26, pnpm.
+
+```sh
+pnpm install
+pnpm dev          # serveur et front
+pnpm check        # format, lint, types, taille des fichiers, tests
+pnpm test:browser # parcours complet dans Chromium
+```
+
+Les règles du dépôt (réutiliser avant d'écrire, tailles de fichiers, tests sur du comportement
+réel, commits conventionnels en français) sont dans [AGENTS.md](../../AGENTS.md).
