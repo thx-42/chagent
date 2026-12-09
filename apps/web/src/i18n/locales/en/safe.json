@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Vault locked",
-    "passkey": "Use my passkey",
-    "passkeyFailed": "The passkey did not go through: try again.",
-    "usePassword": "Use my password",
     "password": "Password",
     "next": "Continue",
     "codeTitle": "Authenticator app code",

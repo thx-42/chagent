@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { passkeyCreationError } from "../auth/actions.ts";
 import { authClient } from "../auth/client.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
@@ -52,7 +53,7 @@ export function Passkeys() {
         name: t("security.passkeys.name", { date: formatDate(new Date()) }),
       });
       if (result.error) {
-        throw authFailure(result.error, t("security.passkeys.createFailed"));
+        throw new Error(passkeyCreationError(result.error));
       }
     },
     onSuccess: refresh,
@@ -96,6 +97,7 @@ export function Passkeys() {
         </Button>
       }
     >
+      <p className="t3 text-sm">{t("security.passkeys.hint")}</p>
       {query.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(query.error)}

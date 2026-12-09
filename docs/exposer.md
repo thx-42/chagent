@@ -71,7 +71,7 @@ Sans ce réglage, l'aperçu reste indisponible hors de la machine locale et l'in
 
 ## Récupération et sauvegarde
 
-Passkey perdue : `docker compose exec felis pnpm admin:recovery-link` imprime un lien à usage
+Mot de passe ou second facteur perdu : `docker compose exec felis pnpm admin:recovery-link` imprime un lien à usage
 unique pour en enregistrer une nouvelle. Aucune autre voie de récupération n'existe.
 
 Tout l'état (base SQLite et clés) vit dans le volume `felis-data`. Pour le sauvegarder, arrêtez

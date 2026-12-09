@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "保管库已锁定",
-    "passkey": "使用我的 passkey",
-    "passkeyFailed": "passkey 验证未通过：请重试。",
-    "usePassword": "使用我的密码",
     "password": "密码",
     "next": "继续",
     "codeTitle": "身份验证器应用验证码",

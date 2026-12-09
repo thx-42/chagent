@@ -92,15 +92,15 @@
     "signOut": "Sign out",
     "signOutFailed": "Signing out failed.",
     "passkeys": {
-      "title": "Passkeys",
+      "title": "Passkeys (second factor)",
       "loadFailed": "Could not load your passkeys.",
-      "createFailed": "Creating the passkey failed. Try again.",
       "deleteFailed": "Could not delete the passkey.",
       "defaultName": "Passkey",
       "name": "Passkey {{date}}",
       "remove": "Delete",
       "creating": "Creating…",
-      "add": "Add a passkey"
+      "add": "Add a passkey",
+      "hint": "Optional: a passkey confirms your sign-in after the password."
     },
     "sessions": {
       "title": "Open sessions",
@@ -114,19 +114,13 @@
     "title": "Password",
     "current": "Current password",
     "changed": "Password changed. Other sessions are closed.",
-    "added": "Password added.",
     "change": "Change password",
-    "add": "Add a password",
     "accountLoadFailed": "Could not load the account state.",
-    "saveFailed": "The password was not saved.",
     "changeFailed": "The password was not changed."
   },
   "twoFactor": {
     "title": "Two-factor authentication (TOTP)",
     "enabled": "enabled",
-    "hint": {
-      "needsPassword": "It protects password sign-in: add a password first."
-    },
     "disable": "Disable two-factor authentication",
     "enable": "Set up two-factor authentication",
     "enroll": {

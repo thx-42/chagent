@@ -92,15 +92,15 @@
     "signOut": "Se déconnecter",
     "signOutFailed": "La déconnexion a échoué.",
     "passkeys": {
-      "title": "Passkeys",
+      "title": "Passkeys (second facteur)",
       "loadFailed": "Les passkeys n’ont pas pu être chargées.",
-      "createFailed": "La création de la passkey a échoué. Réessayez.",
       "deleteFailed": "La passkey n’a pas pu être supprimée.",
       "defaultName": "Passkey",
       "name": "Passkey {{date}}",
       "remove": "Supprimer",
       "creating": "Création…",
-      "add": "Ajouter une passkey"
+      "add": "Ajouter une passkey",
+      "hint": "Facultative : une passkey confirme votre connexion après le mot de passe."
     },
     "sessions": {
       "title": "Sessions ouvertes",
@@ -114,19 +114,13 @@
     "title": "Mot de passe",
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
-    "added": "Mot de passe ajouté.",
     "change": "Changer le mot de passe",
-    "add": "Ajouter un mot de passe",
     "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
-    "saveFailed": "Le mot de passe n’a pas été enregistré.",
     "changeFailed": "Le mot de passe n’a pas été changé."
   },
   "twoFactor": {
     "title": "Double authentification (TOTP)",
     "enabled": "activée",
-    "hint": {
-      "needsPassword": "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."
-    },
     "disable": "Désactiver la double authentification",
     "enable": "Configurer la double authentification",
     "enroll": {

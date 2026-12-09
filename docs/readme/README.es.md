@@ -30,7 +30,7 @@ La mayoría de los asistentes esperan un mensaje, responden y luego olvidan. fel
 - **Memoria y biblioteca**: memoria tipada (permanente, mencionada, inferida, temporal) que puedes ver, corregir y borrar; biblioteca en Markdown con `[[wikilinks]]`, compatible con **Obsidian**; skills reutilizables.
 - **Herramientas**: cliente MCP completo (stdio, HTTP, OAuth), navegador Playwright, servidores de lenguaje, subagentes, ⌘K, interfaces generadas (A2UI) y archivos en la conversación.
 - **Artefactos y diseños**: un agente crea una **aplicación web** o un **diseño**, versionado y **publicable por enlace** sin cuenta.
-- **Seguridad ante todo**: un único punto de control, `authorize()`, para toda acción de un agente; tarjetas de aprobación; **bóveda** AES-256-GCM (los agentes solo manejan referencias `{{vault:nombre}}`, nunca el valor); un agente nunca modifica sus propios permisos, modelo ni presupuesto; acceso por **passkey** (o contraseña + TOTP).
+- **Seguridad ante todo**: un único punto de control, `authorize()`, para toda acción de un agente; tarjetas de aprobación; **bóveda** AES-256-GCM (los agentes solo manejan referencias `{{vault:nombre}}`, nunca el valor); un agente nunca modifica sus propios permisos, modelo ni presupuesto; acceso por contraseña, con una **passkey** o TOTP como segundo factor opcional.
 - **Cuidado**: interfaz en francés e inglés, tema claro y oscuro, app instalable (PWA).
 
 ## Empezar
@@ -48,7 +48,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una passkey.
+Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una contraseña. Añade una passkey como segundo factor más tarde, en Ajustes › Seguridad.
 
 | Variable | Función | Por defecto |
 | --- | --- | --- |

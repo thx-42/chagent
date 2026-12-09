@@ -92,15 +92,15 @@
     "signOut": "Abmelden",
     "signOutFailed": "Abmelden fehlgeschlagen.",
     "passkeys": {
-      "title": "Passkeys",
+      "title": "Passkeys (zweiter Faktor)",
       "loadFailed": "Deine Passkeys konnten nicht geladen werden.",
-      "createFailed": "Der Passkey konnte nicht erstellt werden. Versuche es erneut.",
       "deleteFailed": "Der Passkey konnte nicht gelöscht werden.",
       "defaultName": "Passkey",
       "name": "Passkey {{date}}",
       "remove": "Löschen",
       "creating": "Wird erstellt…",
-      "add": "Passkey hinzufügen"
+      "add": "Passkey hinzufügen",
+      "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort."
     },
     "sessions": {
       "title": "Offene Sitzungen",
@@ -114,19 +114,13 @@
     "title": "Passwort",
     "current": "Aktuelles Passwort",
     "changed": "Passwort geändert. Andere Sitzungen wurden geschlossen.",
-    "added": "Passwort hinzugefügt.",
     "change": "Passwort ändern",
-    "add": "Passwort hinzufügen",
     "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
-    "saveFailed": "Das Passwort wurde nicht gespeichert.",
     "changeFailed": "Das Passwort wurde nicht geändert."
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Authentifizierung (TOTP)",
     "enabled": "aktiviert",
-    "hint": {
-      "needsPassword": "Es schützt die Anmeldung mit Passwort: Füge zuerst ein Passwort hinzu."
-    },
     "disable": "Zwei-Faktor-Authentifizierung deaktivieren",
     "enable": "Zwei-Faktor-Authentifizierung einrichten",
     "enroll": {

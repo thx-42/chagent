@@ -9,13 +9,7 @@ import { Enroll, type Enrollment } from "../settings/two-factor-settings.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { useUnlock } from "./queries.ts";
-import {
-  CodeCells,
-  LockIcon,
-  Panel,
-  PasskeyIcon,
-  Steps,
-} from "./unlock-parts.tsx";
+import { CodeCells, LockIcon, Panel, Steps } from "./unlock-parts.tsx";
 
 function Failure({ error }: { error: string | undefined }) {
   if (error === undefined) return null;
@@ -26,29 +20,10 @@ function Failure({ error }: { error: string | undefined }) {
   );
 }
 
-/** Step 1: a passkey sign-in now (or, step 2, the password with the code). */
-function SignInAgain({
-  hasPassword,
-  onPassed,
-}: {
-  hasPassword: boolean;
-  /** The password, or undefined after a passkey sign-in. */
-  onPassed: (password: string | undefined) => void;
-}) {
+/** Step 1: the password, asked again each time. */
+function Password({ onPassed }: { onPassed: (password: string) => void }) {
   const { t } = useTranslation("safe");
-  const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string>();
-  async function passkey() {
-    setError(undefined);
-    const result = await authClient.signIn.passkey();
-    if (result?.error) {
-      setError(result.error.message ?? t("unlock.passkeyFailed"));
-      return;
-    }
-    await queryClient.invalidateQueries({ queryKey: ["safe-state"] });
-    onPassed(undefined);
-  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onPassed(password);
@@ -58,61 +33,36 @@ function SignInAgain({
       <LockIcon />
       <h1 className="h1">{t("unlock.title")}</h1>
       <Steps step={1} />
-      <Button
-        variant="accent"
-        size="lg"
-        className="gap-2"
-        onClick={() => void passkey()}
-      >
-        <PasskeyIcon />
-        {t("unlock.passkey")}
-      </Button>
-      <Failure error={error} />
-      {hasPassword ? (
-        <details className="w-full text-center">
-          <summary className="btn btn-ghost btn-sm t3 mx-auto w-fit cursor-pointer list-none">
-            {t("unlock.usePassword")}
-          </summary>
-          <form
-            onSubmit={submit}
-            className="mt-3 flex flex-col gap-2 text-left"
-          >
-            <PasswordInput
-              id="safe-password"
-              label={t("unlock.password")}
-              value={password}
-              onChange={setPassword}
-              autoComplete="current-password"
-            />
-            <Button type="submit" variant="primary" disabled={password === ""}>
-              {t("unlock.next")}
-            </Button>
-          </form>
-        </details>
-      ) : null}
+      <form onSubmit={submit} className="flex w-full flex-col gap-3 text-left">
+        <PasswordInput
+          id="safe-password"
+          label={t("unlock.password")}
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+        />
+        <Button
+          type="submit"
+          variant="accent"
+          size="lg"
+          disabled={password === ""}
+        >
+          {t("unlock.next")}
+        </Button>
+      </form>
     </Panel>
   );
 }
 
 /** Step 2: the code of the authenticator app, or a backup code. */
-function Code({
-  password,
-  onBack,
-}: {
-  password: string | undefined;
-  onBack: () => void;
-}) {
+function Code({ password, onBack }: { password: string; onBack: () => void }) {
   const { t } = useTranslation("safe");
   const unlock = useUnlock();
   const [code, setCode] = useState("");
   const [backup, setBackup] = useState(false);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    unlock.mutate({
-      code,
-      backup,
-      ...(password === undefined ? {} : { password }),
-    });
+    unlock.mutate({ code, backup, password });
   }
   return (
     <Panel onBack={onBack}>
@@ -157,17 +107,15 @@ function Code({
   );
 }
 
-/** A passkey account turns two-factor on, once, before the first opening. */
-function TurnOnTwoFactor({ password }: { password: string | undefined }) {
+/** The authenticator app is set up once, before the first opening. */
+function TurnOnTwoFactor({ password }: { password: string }) {
   const { t } = useTranslation("safe");
   const queryClient = useQueryClient();
   const [enrollment, setEnrollment] = useState<Enrollment>();
   const [error, setError] = useState<string>();
   async function start() {
     setError(undefined);
-    const result = await authClient.twoFactor.enable(
-      password === undefined ? {} : { password },
-    );
+    const result = await authClient.twoFactor.enable({ password });
     if (result.error || !("totpURI" in result.data)) {
       setError(result.error?.message ?? t("enroll.failed"));
       return;
@@ -194,21 +142,12 @@ function TurnOnTwoFactor({ password }: { password: string | undefined }) {
 }
 
 /**
- * What the locked vault asks for, step by step (D-097): signing in again,
- * every time; turning 2FA on once; then the code.
+ * What the locked vault asks for, step by step (D-097): the password, every
+ * time; the authenticator app set up once; then its code.
  */
 export function Unlock({ state }: { state: SafeState }) {
-  const [passed, setPassed] = useState<{ password: string | undefined }>();
-  if (passed === undefined) {
-    return (
-      <SignInAgain
-        hasPassword={state.hasPassword}
-        onPassed={(password) => setPassed({ password })}
-      />
-    );
-  }
-  if (!state.twoFactor) return <TurnOnTwoFactor password={passed.password} />;
-  return (
-    <Code password={passed.password} onBack={() => setPassed(undefined)} />
-  );
+  const [password, setPassword] = useState<string>();
+  if (password === undefined) return <Password onPassed={setPassword} />;
+  if (!state.twoFactor) return <TurnOnTwoFactor password={password} />;
+  return <Code password={password} onBack={() => setPassword(undefined)} />;
 }

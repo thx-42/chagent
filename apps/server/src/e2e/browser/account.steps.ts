@@ -11,13 +11,8 @@ import {
   shot,
   write,
 } from "./actions.ts";
-import {
-  addDevice,
-  type Device,
-  replaceDevice,
-  syncPasskeys,
-} from "./passkey.ts";
-import { type World, watch } from "./world.ts";
+import { addDevice, replaceDevice } from "./passkey.ts";
+import { PASSWORD, type World, watch } from "./world.ts";
 
 export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
@@ -70,20 +65,24 @@ export async function dressesOwnCat(world: World): Promise<void> {
   await page.getByRole("link", { name: "Sécurité", exact: true }).click();
 }
 
-async function signIn(world: World, page: Page): Promise<void> {
+/** The password, then the passkey when the account has one. */
+async function signIn(
+  world: World,
+  page: Page,
+  withPasskey = false,
+): Promise<void> {
   await page.goto(`${world.server.origin}/login`);
-  await button(page, "Se connecter avec une passkey").click();
+  await page.locator("#login-handle").fill("theo");
+  await page.locator("#login-password").fill(PASSWORD);
+  await button(page, "Se connecter").click();
+  if (withPasskey) await button(page, "Confirmer avec ma passkey").click();
   await page.waitForURL(/\/w\//);
 }
 
-export async function revokesASession(
-  world: World,
-  device: Device,
-): Promise<void> {
+export async function revokesASession(world: World): Promise<void> {
   const context = await world.browser.newContext({ locale: "fr-FR" });
   try {
     const other = await watch(context, world.problems);
-    await syncPasskeys(device, await addDevice(other));
     await signIn(world, other);
     await world.page.goto(`${world.server.origin}/settings?section=security`);
     const security = world.page.locator("#security");
@@ -100,16 +99,13 @@ export async function revokesASession(
   }
 }
 
-export async function managesPasskeys(
-  world: World,
-  device: Device,
-): Promise<void> {
+export async function managesPasskeys(world: World): Promise<void> {
   const { page } = world;
+  const device = await addDevice(page);
   const security = page.locator("#security");
   const remove = security.getByRole("button", { name: "Supprimer" });
-  await remove.first().click();
-  await security.getByRole("alert").waitFor();
-  expect(await remove.count()).toBe(1);
+  await button(page, "Ajouter une passkey").click();
+  await remove.first().waitFor();
   await replaceDevice(device);
   await button(page, "Ajouter une passkey").click();
   await remove.nth(1).waitFor();
@@ -118,23 +114,26 @@ export async function managesPasskeys(
   await remove.nth(1).waitFor({ state: "hidden" });
   await button(page, "Se déconnecter").click();
   await page.waitForURL(/\/login/);
-  await signIn(world, page);
+  await signIn(world, page, true);
 }
 
-export async function recoversALostPasskey(world: World): Promise<void> {
+export async function recoversALostPassword(world: World): Promise<void> {
   const { origin } = world.server;
   const token = await runRecoveryLink({ dataDir: world.dataDir, origin });
   const context = await world.browser.newContext({ locale: "fr-FR" });
   try {
     const page = await watch(context, world.problems);
-    await addDevice(page);
     await page.goto(`${origin}/recovery#${token}`);
-    await button(page, "Enregistrer une nouvelle passkey").click();
+    await page.locator("#recovery-password").fill(`${PASSWORD} again`);
+    await page.locator("#recovery-confirmation").fill(`${PASSWORD} again`);
+    await button(page, "Enregistrer le nouveau mot de passe").click();
     await page.waitForURL(/\/w\//);
     await context.clearCookies();
     await page.goto(`${origin}/recovery#${token}`);
     await page.reload();
-    await button(page, "Enregistrer une nouvelle passkey").click();
+    await page.locator("#recovery-password").fill(`${PASSWORD} again`);
+    await page.locator("#recovery-confirmation").fill(`${PASSWORD} again`);
+    await button(page, "Enregistrer le nouveau mot de passe").click();
     await page.getByRole("alert").waitFor();
   } finally {
     await context.close();

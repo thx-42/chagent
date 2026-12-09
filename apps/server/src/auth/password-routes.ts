@@ -1,5 +1,4 @@
 import {
-  newPasswordSchema,
   passwordRegistrationSchema,
   passwordSignInSchema,
 } from "@felis/shared";
@@ -97,12 +96,5 @@ export function passwordRoutes(options: {
         const email = accountEmail(registrant.userId);
         return toAuth(c, signInRequest(c, { email, password }));
       },
-    )
-    .post("/api/account/password", jsonBody(newPasswordSchema), (c) =>
-      auth.api.setPassword({
-        body: { newPassword: c.req.valid("json").password },
-        headers: c.req.raw.headers,
-        asResponse: true,
-      }),
     );
 }

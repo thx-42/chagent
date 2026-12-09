@@ -92,15 +92,15 @@
     "signOut": "退出登录",
     "signOutFailed": "退出登录失败。",
     "passkeys": {
-      "title": "Passkey",
+      "title": "passkey（第二重验证）",
       "loadFailed": "无法加载你的 passkey。",
-      "createFailed": "创建 passkey 失败。请重试。",
       "deleteFailed": "无法删除 passkey。",
       "defaultName": "Passkey",
       "name": "Passkey {{date}}",
       "remove": "删除",
       "creating": "正在创建…",
-      "add": "添加 passkey"
+      "add": "添加 passkey",
+      "hint": "可选：输入密码后，用 passkey 确认登录。"
     },
     "sessions": {
       "title": "已打开的会话",
@@ -114,19 +114,13 @@
     "title": "密码",
     "current": "当前密码",
     "changed": "密码已更改。其他会话已关闭。",
-    "added": "密码已添加。",
     "change": "更改密码",
-    "add": "添加密码",
     "accountLoadFailed": "无法加载账户状态。",
-    "saveFailed": "密码未保存。",
     "changeFailed": "密码未更改。"
   },
   "twoFactor": {
     "title": "双重验证（TOTP）",
     "enabled": "已启用",
-    "hint": {
-      "needsPassword": "它用于保护密码登录：请先添加密码。"
-    },
     "disable": "关闭双重验证",
     "enable": "设置双重验证",
     "enroll": {

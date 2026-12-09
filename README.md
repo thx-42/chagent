@@ -86,7 +86,7 @@ Everything stays with you: one container, one SQLite file, secrets encrypted at 
 - **AES-256-GCM vault**: agents handle `{{vault:name}}` references, never the value. A secret
   enters neither a model's context nor the logs.
 - **Power zone**: an agent never changes its own permissions, model or budget. Only a human can.
-- **Passkey** sign-in (or password + TOTP), one-time recovery link.
+- Password sign-in, with a **passkey** or an authenticator app (TOTP) as second factor if you want one; one-time recovery link.
 
 ### Polished
 
@@ -122,7 +122,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Open <http://localhost:8787>: the setup screen creates your account with a passkey.
+Open <http://localhost:8787>: the setup screen creates your account with a password. Add a passkey as a second factor later, in Settings › Security.
 
 | Variable            | Purpose                                                | Default                 |
 | ------------------- | ------------------------------------------------------ | ----------------------- |
@@ -144,7 +144,7 @@ docker compose -f compose.build.yaml up --build
 
 - **Away from home**: felis ships no tunnel or proxy; passkeys require HTTPS. Cloudflare
   Tunnel and Caddy examples: [docs/exposer.md](docs/exposer.md) (in French).
-- **Lost passkey**: `docker compose exec felis pnpm admin:recovery-link`.
+- **Lost password or second factor**: `docker compose exec felis pnpm admin:recovery-link`.
 - **Backup**: all state lives in the `felis-data` volume (see [docs/exposer.md](docs/exposer.md)).
 - The server listens on `127.0.0.1` only by default. The `spawner` container mounts the Docker
   socket: that is what lets it create the computers, and why it alone does so.

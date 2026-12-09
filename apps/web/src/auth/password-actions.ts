@@ -6,7 +6,15 @@ import { authClient } from "./client.ts";
 
 const signInResultSchema = z.object({
   twoFactorRedirect: z.boolean().optional(),
+  twoFactorMethods: z.array(z.string()).optional(),
 });
+
+/** What can finish a sign-in after the password. */
+export type SecondFactorMethod = "passkey" | "totp";
+
+function isMethod(value: string): value is SecondFactorMethod {
+  return value === "passkey" || value === "totp";
+}
 
 function failed(error: ApiError, fallback: string): ApiError {
   const message = authMessage(error, fallback);
@@ -22,11 +30,11 @@ async function call<T>(run: () => Promise<T>, fallback: string): Promise<T> {
   }
 }
 
-/** Resolves to true when a code from the authenticator app is still needed. */
+/** Resolves to what is still needed to sign in, or to nothing when signed in. */
 export async function signInWithPassword(
   handle: string,
   password: string,
-): Promise<boolean> {
+): Promise<SecondFactorMethod[] | undefined> {
   const result = await call(
     () =>
       api("/api/sign-in/password", signInResultSchema, {
@@ -34,10 +42,11 @@ export async function signInWithPassword(
       }),
     i18n.t("auth:errors.signInFailed"),
   );
-  return result.twoFactorRedirect === true;
+  if (result.twoFactorRedirect !== true) return undefined;
+  return (result.twoFactorMethods ?? []).filter(isMethod);
 }
 
-/** Ends an installation or a recovery with a password instead of a passkey. */
+/** Ends an installation or a recovery with the account's password. */
 export async function finishWithPassword(
   context: string,
   password: string,

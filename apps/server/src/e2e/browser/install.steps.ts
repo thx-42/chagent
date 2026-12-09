@@ -1,7 +1,6 @@
 import { expect } from "vitest";
 import { answered, button, photo, sees, shot, write } from "./actions.ts";
-import { addDevice, type Device } from "./passkey.ts";
-import { API_KEY, INSECURE_HOST, type World } from "./world.ts";
+import { API_KEY, INSECURE_HOST, PASSWORD, type World } from "./world.ts";
 
 export async function warnsWithoutHttps(world: World): Promise<void> {
   const context = await world.browser.newContext({ locale: "fr-FR" });
@@ -15,11 +14,10 @@ export async function warnsWithoutHttps(world: World): Promise<void> {
   }
 }
 
-export async function createAccount(world: World): Promise<Device> {
+export async function createAccount(world: World): Promise<void> {
   const { page } = world;
   const link = world.server.setupLink();
   if (!link) throw new Error("Aucun lien d’installation dans le journal.");
-  const device = await addDevice(page);
   await page.goto(link);
   await sees(page, "✓ sécurisée");
   await shot(page, "01-welcome");
@@ -29,9 +27,10 @@ export async function createAccount(world: World): Promise<Device> {
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
   // The photo is framed before it is kept.
   await button(page, "Valider").click();
-  await button(page, "Créer ma passkey").click();
+  await page.locator("#install-password").fill(PASSWORD);
+  await page.locator("#install-confirmation").fill(PASSWORD);
+  await button(page, "Créer mon compte").click();
   await page.waitForURL(/\/welcome$/);
-  return device;
 }
 
 export async function createWorkspaceAndProvider(world: World): Promise<void> {

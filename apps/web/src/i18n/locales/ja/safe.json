@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "保管庫はロックされています",
-    "passkey": "Passkey を使う",
-    "passkeyFailed": "Passkey を確認できませんでした。もう一度お試しください。",
-    "usePassword": "パスワードを使う",
     "password": "パスワード",
     "next": "次へ",
     "codeTitle": "認証アプリのコード",

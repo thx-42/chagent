@@ -155,13 +155,7 @@ function PasswordGate({
   );
 }
 
-export function TwoFactorSettings({
-  hasPassword,
-  enabled,
-}: {
-  hasPassword: boolean;
-  enabled: boolean;
-}) {
+export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [enrollment, setEnrollment] = useState<Enrollment>();
@@ -183,17 +177,14 @@ export function TwoFactorSettings({
       }
     >
       <div className="card card-pad flex flex-col gap-3">
-        {hasPassword ? null : (
-          <p className="t3 text-sm">{t("twoFactor.hint.needsPassword")}</p>
-        )}
-        {hasPassword && enabled ? (
+        {enabled ? (
           <PasswordGate
             action="disable"
             label={t("twoFactor.disable")}
             onPassed={refresh}
           />
         ) : null}
-        {hasPassword && !enabled && enrollment === undefined ? (
+        {!enabled && enrollment === undefined ? (
           <PasswordGate
             action="enable"
             label={t("twoFactor.enable")}

@@ -1,4 +1,4 @@
-import { z } from "@felis/shared";
+import { safeStateSchema } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import {
   PasswordInput,
 } from "../auth/password-fields.tsx";
 import { i18n } from "../i18n/i18n.ts";
-import { ApiError, api } from "../lib/api.ts";
+import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { Section } from "./section.tsx";
@@ -21,21 +21,10 @@ export function authError(failure: AuthFailure, fallback: string): Error {
   return new Error(authMessage(failure, fallback));
 }
 
+/** Whether an authenticator app is set up (a passkey also sets the flag Better Auth reads). */
 async function loadSecurityState() {
-  const [accounts, current] = await Promise.all([
-    authClient.listAccounts(),
-    authClient.getSession(),
-  ]);
-  if (accounts.error) {
-    throw authError(
-      accounts.error,
-      i18n.t("settings:password.accountLoadFailed"),
-    );
-  }
-  return {
-    hasPassword: accounts.data.some((item) => item.providerId === "credential"),
-    twoFactor: current.data?.user.twoFactorEnabled === true,
-  };
+  const { twoFactor } = await api("/api/safe/state", safeStateSchema);
+  return { twoFactor };
 }
 
 export function useSecurityState() {
@@ -43,22 +32,9 @@ export function useSecurityState() {
 }
 
 async function savePassword(input: {
-  current: string | undefined;
+  current: string;
   password: string;
 }): Promise<void> {
-  if (input.current === undefined) {
-    try {
-      await api("/api/account/password", z.unknown(), {
-        body: { password: input.password },
-      });
-      return;
-    } catch (error) {
-      if (error instanceof ApiError) {
-        throw authError(error, i18n.t("settings:password.saveFailed"));
-      }
-      throw error;
-    }
-  }
   const result = await authClient.changePassword({
     currentPassword: input.current,
     newPassword: input.password,
@@ -69,7 +45,7 @@ async function savePassword(input: {
   }
 }
 
-export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
+export function PasswordSettings() {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [current, setCurrent] = useState("");
@@ -88,15 +64,11 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     if (invalid !== undefined) return setMessage({ ok: false, text: invalid });
     setMessage(undefined);
     try {
-      await save.mutateAsync({
-        current: hasPassword ? current : undefined,
-        password,
-      });
+      await save.mutateAsync({ current, password });
       setCurrent("");
       setPassword("");
       setConfirmation("");
-      const text = hasPassword ? t("password.changed") : t("password.added");
-      setMessage({ ok: true, text });
+      setMessage({ ok: true, text: t("password.changed") });
     } catch (failure) {
       setMessage({ ok: false, text: errorText(failure) });
     }
@@ -105,15 +77,13 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
   return (
     <Section title={t("password.title")}>
       <form onSubmit={submit} className="card card-pad flex flex-col gap-3">
-        {hasPassword ? (
-          <PasswordInput
-            id="settings-current-password"
-            label={t("password.current")}
-            value={current}
-            onChange={setCurrent}
-            autoComplete="current-password"
-          />
-        ) : null}
+        <PasswordInput
+          id="settings-current-password"
+          label={t("password.current")}
+          value={current}
+          onChange={setCurrent}
+          autoComplete="current-password"
+        />
         <NewPasswordFields
           idPrefix="settings-new"
           password={password}
@@ -131,7 +101,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
         )}
         <div>
           <Button type="submit" variant="secondary" disabled={save.isPending}>
-            {hasPassword ? t("password.change") : t("password.add")}
+            {t("password.change")}
           </Button>
         </div>
       </form>

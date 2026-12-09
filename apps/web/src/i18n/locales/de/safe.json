@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Tresor gesperrt",
-    "passkey": "Meinen Passkey verwenden",
-    "passkeyFailed": "Der Passkey hat nicht funktioniert: Versuche es erneut.",
-    "usePassword": "Mein Passwort verwenden",
     "password": "Passwort",
     "next": "Weiter",
     "codeTitle": "Code der Authenticator-App",

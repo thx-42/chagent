@@ -92,15 +92,15 @@
     "signOut": "サインアウト",
     "signOutFailed": "サインアウトに失敗しました。",
     "passkeys": {
-      "title": "passkey",
+      "title": "passkey（第2要素）",
       "loadFailed": "passkeyを読み込めませんでした。",
-      "createFailed": "passkeyの作成に失敗しました。もう一度お試しください。",
       "deleteFailed": "passkeyを削除できませんでした。",
       "defaultName": "passkey",
       "name": "passkey {{date}}",
       "remove": "削除",
       "creating": "作成中…",
-      "add": "passkeyを追加"
+      "add": "passkeyを追加",
+      "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。"
     },
     "sessions": {
       "title": "開いているセッション",
@@ -114,19 +114,13 @@
     "title": "パスワード",
     "current": "現在のパスワード",
     "changed": "パスワードを変更しました。他のセッションは閉じられました。",
-    "added": "パスワードを追加しました。",
     "change": "パスワードを変更",
-    "add": "パスワードを追加",
     "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
-    "saveFailed": "パスワードは保存されませんでした。",
     "changeFailed": "パスワードは変更されませんでした。"
   },
   "twoFactor": {
     "title": "二要素認証（TOTP）",
     "enabled": "有効",
-    "hint": {
-      "needsPassword": "パスワードでのサインインを保護します。先にパスワードを追加してください。"
-    },
     "disable": "二要素認証を無効にする",
     "enable": "二要素認証を設定する",
     "enroll": {

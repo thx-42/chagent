@@ -31,13 +31,9 @@ export const passwordSignInSchema = z.strictObject({
   rememberMe: z.boolean().optional(),
 });
 
-/** For an account that has no password yet. */
-export const newPasswordSchema = z.strictObject({ password: passwordSchema });
-
 export type SetupStatus = z.infer<typeof setupStatusSchema>;
 export type SetupRequest = z.infer<typeof setupRequestSchema>;
 export type RecoveryRequest = z.infer<typeof recoveryRequestSchema>;
 export type RegistrationContext = z.infer<typeof registrationContextSchema>;
 export type PasswordRegistration = z.infer<typeof passwordRegistrationSchema>;
 export type PasswordSignIn = z.infer<typeof passwordSignInSchema>;
-export type NewPassword = z.infer<typeof newPasswordSchema>;

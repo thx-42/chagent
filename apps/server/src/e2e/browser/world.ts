@@ -25,6 +25,7 @@ const fakeCodex = createRequire(import.meta.url).resolve(
 export const INSECURE_HOST = "felis.test";
 
 export const API_KEY = "sk-browser-never-logged";
+export const PASSWORD = "correct horse battery";
 
 export type World = {
   dataDir: string;

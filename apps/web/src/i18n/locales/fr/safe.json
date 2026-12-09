@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Coffre-fort verrouillé",
-    "passkey": "Utiliser ma passkey",
-    "passkeyFailed": "La passkey n’a pas abouti : réessayez.",
-    "usePassword": "Utiliser mon mot de passe",
     "password": "Mot de passe",
     "next": "Continuer",
     "codeTitle": "Code de l’application d’authentification",

@@ -1,5 +1,4 @@
 import { handleSchema } from "@felis/shared";
-import type { TFunction } from "i18next";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
@@ -12,29 +11,13 @@ import { Input } from "../ui/input.tsx";
 import { AccountPhoto } from "./account-photo.tsx";
 import { createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
-import {
-  CredentialFields,
-  credentialError,
-  finishRegistration,
-  useCredential,
-} from "./credential.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
-import type { SignInMethod } from "./sign-in-method.tsx";
+import { finishWithPassword } from "./password-actions.ts";
+import { checkNewPassword, NewPasswordFields } from "./password-fields.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   return i18n.t("auth:errors.generic");
-}
-
-function submitLabel(
-  method: SignInMethod,
-  busy: boolean,
-  t: TFunction<"auth">,
-): string {
-  if (method === "password") {
-    return busy ? t("install.passwordSubmitBusy") : t("install.passwordSubmit");
-  }
-  return busy ? t("install.passkeySubmitBusy") : t("install.passkeySubmit");
 }
 
 function Welcome({ onStart }: { onStart: () => void }) {
@@ -201,12 +184,41 @@ function IdentityFields({
   );
 }
 
+function SubmitRow({
+  error,
+  busy,
+}: {
+  error: string | undefined;
+  busy: boolean;
+}) {
+  const { t } = useTranslation("auth");
+  return (
+    <>
+      {error === undefined ? null : (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <Button
+        type="submit"
+        variant="accent"
+        size="lg"
+        className="w-full"
+        disabled={busy}
+      >
+        {busy ? t("install.passwordSubmitBusy") : t("install.passwordSubmit")}
+      </Button>
+    </>
+  );
+}
+
 function AccountStep({ token }: { token: string }) {
   const { t } = useTranslation("auth");
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
   const [photo, setPhoto] = useState<{ file: File; area: CropRect }>();
-  const [credential, setCredential] = useCredential();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [created, setCreated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -222,7 +234,7 @@ function AccountStep({ token }: { token: string }) {
       setError(t("install.handleHint"));
       return;
     }
-    const invalid = credentialError(credential);
+    const invalid = checkNewPassword(password, confirmation);
     if (invalid !== undefined) return setError(invalid);
     setBusy(true);
     setError(undefined);
@@ -232,7 +244,7 @@ function AccountStep({ token }: { token: string }) {
         handle,
         displayName: name,
       });
-      await finishRegistration(context, credential, t("install.passkeyName"));
+      await finishWithPassword(context, password);
       setCreated(true);
       if (photo !== undefined) await uploadAvatar(photo.file, photo.area);
       window.location.assign("/welcome");
@@ -254,25 +266,14 @@ function AccountStep({ token }: { token: string }) {
         onHandle={setHandle}
         onPhoto={setPhoto}
       />
-      <CredentialFields
+      <NewPasswordFields
         idPrefix="install"
-        credential={credential}
-        onChange={setCredential}
+        password={password}
+        confirmation={confirmation}
+        onPassword={setPassword}
+        onConfirmation={setConfirmation}
       />
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
-        disabled={busy}
-      >
-        {submitLabel(credential.method, busy, t)}
-      </Button>
+      <SubmitRow error={error} busy={busy} />
     </form>
   );
 }

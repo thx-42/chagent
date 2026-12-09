@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Bóveda bloqueada",
-    "passkey": "Usar mi passkey",
-    "passkeyFailed": "El passkey no funcionó: inténtalo de nuevo.",
-    "usePassword": "Usar mi contraseña",
     "password": "Contraseña",
     "next": "Continuar",
     "codeTitle": "Código de la app de autenticación",
