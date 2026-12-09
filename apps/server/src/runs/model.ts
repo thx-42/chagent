@@ -3,6 +3,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { ApiKeyPreset } from "@chagent/shared";
 import type { LanguageModel } from "ai";
+import { AppError } from "../errors.ts";
 
 /**
  * A provider that stops sending would hold the run, and its computer, for
@@ -24,7 +25,7 @@ export type ModelFactory = (input: {
  * We announce ourselves as chagent. Set on the request itself: the SDK's own
  * per-call user agent would otherwise replace the provider's header.
  */
-const asChagent: typeof fetch = (url, init) => {
+export const asChagent: typeof fetch = (url, init) => {
   const headers = new Headers(init?.headers);
   headers.set("user-agent", "chagent");
   return fetch(url, { ...init, headers });
@@ -36,6 +37,9 @@ const asChagent: typeof fetch = (url, init) => {
  */
 export const apiKeyModel: ModelFactory = (input) => {
   const { preset, baseUrl: baseURL, apiKey, modelId } = input;
+  if (preset === "elevenlabs") {
+    throw new AppError("VOICE_ONLY_PROVIDER", "providers:errors.voiceOnly");
+  }
   const common = {
     baseURL,
     apiKey,

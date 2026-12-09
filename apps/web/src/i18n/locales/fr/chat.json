@@ -295,6 +295,7 @@
   },
   "readAloud": {
     "read": "Lire à voix haute",
-    "stop": "Arrêter la lecture"
+    "stop": "Arrêter la lecture",
+    "failed": "La lecture n’a pas pu se faire. Vérifie la voix choisie dans Réglages › Voix."
   }
 }

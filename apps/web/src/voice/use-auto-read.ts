@@ -1,11 +1,12 @@
 import type { Message } from "@chagent/shared";
 import { useContext, useEffect, useRef } from "react";
 import { MessageActionsContext } from "../chat/message-actions.tsx";
-import { desktopBridge } from "../desktop/bridge.ts";
-import { loadReadAloud, plainText, speak } from "./read-aloud.ts";
+import { plainText } from "./read-aloud.ts";
+import { canReadAloud, speak } from "./speaker.ts";
+import { loadVoiceSettings } from "./voice-settings.ts";
 
 /**
- * In the Mac app, with « Lire chaque réponse à voix haute » on: each new
+ * With « Lire chaque réponse à voix haute » on: each new
  * message from someone else is read once it arrives (D-197). Messages there
  * when the thread opened are never read.
  */
@@ -19,9 +20,8 @@ export function useAutoRead(messages: readonly Message[]): void {
     }
     const fresh = messages.filter((message) => !seen.current?.has(message.id));
     for (const message of fresh) seen.current.add(message.id);
-    if (desktopBridge() === undefined) return;
-    const settings = loadReadAloud();
-    if (!settings.auto) return;
+    const settings = loadVoiceSettings();
+    if (!settings.auto || !canReadAloud(settings)) return;
     const reply = fresh.findLast(
       (message) =>
         message.authorMemberId !== self &&

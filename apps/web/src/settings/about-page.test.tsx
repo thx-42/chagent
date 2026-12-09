@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import type { ChagentDesktop, UpdateState } from "@chagent/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
+import { quietBridge } from "../desktop/testing.ts";
 import { AboutPage } from "./about-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -38,28 +40,7 @@ function fakeBridge(initial: UpdateState) {
     return current;
   });
   const bridge: ChagentDesktop = {
-    thisMac: async () => {
-      throw new Error("unused");
-    },
-    link: async () => {
-      throw new Error("unused");
-    },
-    pickFolder: async () => null,
-    folderOfDrop: async () => null,
-    attachFolder: async () => {
-      throw new Error("unused");
-    },
-    forgetFolder: async () => {
-      throw new Error("unused");
-    },
-    openPermission: async () => undefined,
-    showFolder: async () => undefined,
-    onChange: () => () => undefined,
-    voice: async () => ({ state: "absent", bytes: 0 }),
-    installVoice: async () => ({ state: "absent", bytes: 0 }),
-    removeVoice: async () => ({ state: "absent", bytes: 0 }),
-    transcribe: async () => "",
-    onVoice: () => () => undefined,
+    ...quietBridge(),
     update: async () => current,
     restartToUpdate,
     setAutoUpdate,
@@ -69,7 +50,6 @@ function fakeBridge(initial: UpdateState) {
         listener = null;
       };
     },
-    onDictate: () => () => undefined,
   };
   return {
     bridge,

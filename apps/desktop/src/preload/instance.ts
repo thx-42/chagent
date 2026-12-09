@@ -1,10 +1,11 @@
 import {
   type ChagentDesktop,
   pickedFolderSchema,
+  spokenAudioSchema,
   type ThisMac,
   thisMacSchema,
   updateStateSchema,
-  voiceStateSchema,
+  voiceModelsSchema,
 } from "@chagent/shared";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { z } from "zod";
@@ -57,13 +58,18 @@ const bridge: ChagentDesktop = {
     ipcRenderer.on(bridgeChannels.changed, relay);
     return () => ipcRenderer.removeListener(bridgeChannels.changed, relay);
   },
-  voice: () => call(voiceStateSchema, bridgeChannels.voice),
-  installVoice: () => call(voiceStateSchema, bridgeChannels.installVoice),
-  removeVoice: () => call(voiceStateSchema, bridgeChannels.removeVoice),
-  transcribe: (samples) => call(z.string(), bridgeChannels.transcribe, samples),
+  voice: () => call(voiceModelsSchema, bridgeChannels.voice),
+  installVoice: (model) =>
+    call(voiceModelsSchema, bridgeChannels.installVoice, model),
+  removeVoice: (model) =>
+    call(voiceModelsSchema, bridgeChannels.removeVoice, model),
+  transcribe: (samples, model, language) =>
+    call(z.string(), bridgeChannels.transcribe, samples, model, language),
+  speak: (text, options) =>
+    call(spokenAudioSchema, bridgeChannels.speak, text, options),
   onVoice: (listener) => {
     const relay = (_event: unknown, value: unknown) =>
-      listener(voiceStateSchema.parse(value));
+      listener(voiceModelsSchema.parse(value));
     ipcRenderer.on(bridgeChannels.voiceChanged, relay);
     return () => ipcRenderer.removeListener(bridgeChannels.voiceChanged, relay);
   },

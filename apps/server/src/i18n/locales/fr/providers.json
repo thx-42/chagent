@@ -13,6 +13,9 @@
     "providerRejected": "La clé API a été refusée par le fournisseur. Vérifiez-la puis réessayez.",
     "baseUrlRequired": "Indiquez l’adresse de base du fournisseur puis réessayez.",
     "notApiKeyProvider": "Ce fournisseur passe par un abonnement : il n’a pas de clé API.",
+    "notVoiceProvider": "Ce fournisseur ne fait pas de voix. Choisissez un fournisseur OpenAI ou ElevenLabs.",
+    "voiceOnly": "Ce fournisseur ne fait que la voix : il ne peut pas tenir une conversation.",
+    "audioTooLarge": "L’enregistrement dépasse 6 Mo. Enregistrez un extrait plus court puis réessayez.",
     "loginRefused": "Connexion refusée"
   },
   "prompts": {

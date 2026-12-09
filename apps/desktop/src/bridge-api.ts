@@ -15,6 +15,7 @@ export const bridgeChannels = {
   installVoice: "desktop:install-voice",
   removeVoice: "desktop:remove-voice",
   transcribe: "desktop:transcribe",
+  speak: "desktop:speak",
   voiceChanged: "desktop:voice-changed",
   dictate: "desktop:dictate",
   update: "desktop:update",

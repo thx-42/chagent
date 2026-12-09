@@ -2706,3 +2706,36 @@ nouveau jeu d'outils.
 - **Perdre la clé de mise à jour**, c'est obliger chaque Mac à réinstaller l'app à la main : le
   script garde une copie dans `~/chagent-release-keys`, à ranger dans un gestionnaire de mots de
   passe.
+
+## D-200 — Choisir ses modèles de voix, et la voix par API (19a)
+
+Demande de Teo : choisir le modèle de dictée et de lecture, comme OpenBot avec Supertonic v3, et
+pouvoir passer par une API comme ElevenLabs.
+
+- **Catalogue de modèles locaux**, tous par `sherpa-onnx-node` (déjà là depuis D-197), téléchargés
+  à la demande depuis les releases de sherpa-onnx et **vérifiés par leur SHA-256** :
+  - dictée : Parakeet TDT 0,6 B v3 (D-197) ; **Canary 180M flash** int8 (NVIDIA, CC-BY-4.0 ;
+    154 Mo ; français, anglais, allemand, espagnol) ; **Whisper large-v3 turbo** int8 (OpenAI, MIT ;
+    564 Mo ; 99 langues ; empreinte calculée par nous, GitHub n'en donne pas pour cette archive) ;
+  - lecture : **Supertonic 3** int8 (Supertone ; code MIT, poids sous OpenRAIL-M, une licence
+    d'usage responsable qui n'est pas copyleft ; 129 Mo ; 31 langues dont le français ; 10 voix).
+    Il ne demande pas espeak-ng, d'où son choix là où Piper et Kokoro étaient écartés (D-197).
+  - Essai sur ce Mac (M2, 8 Go) : Supertonic 3 lit une phrase française de 5,7 s en 1,2 s avec
+    340 Mo de mémoire ; Canary et Whisper turbo la retranscrivent mot pour mot (Whisper : 3,4 s,
+    1,5 Go de mémoire, 1 Go sur le disque ; Canary bien plus léger).
+  - Un seul processus voix, qui garde au plus un modèle de dictée et un de lecture chargés et
+    s'arrête après 5 minutes sans usage (D-197).
+- **La voix par API passe par le serveur**, jamais par la page : la clé reste dans le coffre et
+  n'est résolue qu'au moment de l'appel (règle 3).
+  - **ElevenLabs devient un fournisseur** (préréglage `elevenlabs`, clé vérifiée sur `/voices`),
+    réservé à la voix : il n'a aucun modèle de chat et un run qui le prendrait échoue.
+  - Un fournisseur **OpenAI** existant sert aussi à la voix (`gpt-4o-transcribe`,
+    `gpt-4o-mini-tts`…), sans rien ajouter.
+  - Appels par le **Vercel AI SDK** (`transcribe`, `generateSpeech`) et **`@ai-sdk/elevenlabs`**
+    (Apache-2.0, 3.0.92 : mêmes dépendances que `@ai-sdk/openai` déjà installé).
+  - Routes `GET /voice/providers`, `POST /voice/transcribe` (WAV 16 kHz, 6 Mo au plus),
+    `POST /voice/speak` (4 000 caractères au plus), réservées aux membres du workspace.
+- **Le choix est rangé dans le navigateur** (`localStorage`, comme la lecture en 18c) : chaque
+  appareil garde le sien. La voix par API marche donc aussi dans le navigateur, hors de l'app Mac.
+- Non testé avec un vrai compte ElevenLabs (Teo ne veut pas payer pour l'essai) : les tests
+  passent par un faux serveur HTTP qui répond comme ElevenLabs et OpenAI.

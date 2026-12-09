@@ -4,8 +4,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { MessageActionsContext } from "../chat/message-actions.tsx";
-import { saveReadAloud } from "./read-aloud.ts";
 import { useAutoRead } from "./use-auto-read.ts";
+import { saveVoiceSettings } from "./voice-settings.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -75,7 +75,12 @@ const mine = message("m2", "me", "Qu'est-ce que j'ai demain ?");
 const answer = message("m3", "pixel", "Demain : **dentiste** à 9 h.");
 
 test("a new reply is read once it arrives, never the old ones nor mine", () => {
-  saveReadAloud({ voiceURI: null, rate: 1, auto: true });
+  saveVoiceSettings({
+    dictation: { kind: "local", model: "parakeet-v3" },
+    reading: { kind: "mac", voiceURI: null },
+    rate: 1,
+    auto: true,
+  });
   show([old]);
   show([old, mine]);
   expect(spoken).toEqual([]);

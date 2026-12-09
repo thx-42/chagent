@@ -505,37 +505,57 @@
     }
   },
   "voice": {
-    "dictate": {
-      "title": "Dictate",
-      "name": "Parakeet",
-      "languages": "French and 24 other languages · {{size}} MB",
-      "languagesNoSize": "French and 24 other languages",
+    "withSize": "{{line}} · {{size}} MB",
+    "byApi": "Through the API, with the key from Providers",
+    "modelLabel": "Model",
+    "noProvider": "To use ElevenLabs or OpenAI, add them in",
+    "providersLink": "Providers",
+    "model": {
       "installed": "Installed",
       "install": "Install",
       "cancel": "Cancel",
       "remove": "Remove",
       "retry": "Try again",
-      "shortcut": "Shortcut, even behind another app",
-      "shortcutKey": "⌥ Space",
-      "sendHint": "A second {{key}} sends",
-      "actionFailed": "That did not go through. Try again in a moment.",
+      "actionFailed": "That did not work. Try again in a moment.",
       "failed": {
         "download": "The download failed. Check your connection.",
-        "checksum": "The file received is not the right one: it was deleted.",
+        "checksum": "The file received was not the right one: it was deleted.",
         "extract": "The model could not be unpacked."
       }
     },
+    "dictate": {
+      "title": "Dictate",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "Most accurate · English and 24 other languages",
+        "canary-180m": "Lightest · English, French, German, Spanish",
+        "whisper-turbo": "99 languages"
+      },
+      "shortcut": "Shortcut, even with the app in the background",
+      "shortcutKey": "⌥ Space",
+      "sendHint": "A second {{key}} sends"
+    },
     "listen": {
       "title": "Listen",
+      "mac": "Mac voices",
+      "macLine": "The voices installed on this Mac",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Natural voices · 31 languages · OpenRAIL-M license",
+      "numbered": "Voice {{n}}",
       "voiceLabel": "Voice",
       "systemVoice": "System voice",
       "sample": "Play a sample",
-      "sampleText": "Hello, this is a sample of reading out loud.",
-      "auto": "Read every answer out loud",
+      "sampleText": "Hello, this is a sample of reading aloud.",
+      "auto": "Read each reply aloud",
       "speed": "Speed",
       "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
     },
-    "privacy": "Your voice and the texts read stay on this Mac."
+    "privacy": "Your voice and the texts read stay on this Mac.",
+    "privacySent": "What you dictate or have read aloud is sent to {{names}}."
   },
   "about": {
     "update": {

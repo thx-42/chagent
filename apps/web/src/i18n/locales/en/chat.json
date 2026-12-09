@@ -293,6 +293,7 @@
   },
   "readAloud": {
     "read": "Read aloud",
-    "stop": "Stop reading"
+    "stop": "Stop reading",
+    "failed": "Could not read this aloud. Check the voice chosen in Settings › Voice."
   }
 }

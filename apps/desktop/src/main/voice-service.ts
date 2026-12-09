@@ -1,18 +1,29 @@
 import { join } from "node:path";
-import type { VoiceState } from "@chagent/shared";
+import {
+  type LocalDictationModel,
+  type LocalVoiceModel,
+  localVoiceModelSchema,
+  type SpokenAudio,
+  type VoiceModels,
+  type VoiceState,
+} from "@chagent/shared";
 import { type UtilityProcess, utilityProcess } from "electron";
-import { transcribeReplySchema } from "../voice/worker-api.ts";
+import {
+  type VoiceReply,
+  type VoiceRequest,
+  voiceReplySchema,
+} from "../voice/worker-api.ts";
 import { logger } from "./log.ts";
 import {
   installModel,
   modelDir,
   modelInstalled,
-  parakeet,
   removeModel,
   VoiceInstallError,
+  voiceModels,
 } from "./voice-model.ts";
 
-/** The 1.2 GB model leaves memory after this long without dictation (D-197). */
+/** The models leave memory after this long without use (D-197). */
 const idleMs = 5 * 60_000;
 
 export class VoiceError extends Error {
@@ -24,94 +35,155 @@ export class VoiceError extends Error {
   }
 }
 
-type Waiting = { done: (text: string) => void; fail: (error: Error) => void };
+type Waiting = {
+  done: (reply: VoiceReply & { ok: true }) => void;
+  fail: (error: Error) => void;
+};
+type Request =
+  | Omit<Extract<VoiceRequest, { kind: "transcribe" }>, "id">
+  | Omit<Extract<VoiceRequest, { kind: "speak" }>, "id">;
 
-/** Dictation on this Mac: its model, and the process that runs it. */
+/** The voice models of this Mac, and the process that runs them. */
 export class VoiceService {
   readonly #dir: string;
-  readonly #onState: (state: VoiceState) => void;
-  #state: VoiceState | undefined;
-  #installing: AbortController | undefined;
+  readonly #onState: (models: VoiceModels) => void;
+  /** Installs under way, or failed: the disk says the rest. */
+  readonly #states = new Map<LocalVoiceModel, VoiceState>();
+  readonly #installing = new Map<LocalVoiceModel, AbortController>();
   #worker: UtilityProcess | undefined;
   #idle: NodeJS.Timeout | undefined;
   #nextId = 0;
   readonly #waiting = new Map<number, Waiting>();
 
-  constructor(dir: string, onState: (state: VoiceState) => void) {
+  constructor(dir: string, onState: (models: VoiceModels) => void) {
     this.#dir = dir;
     this.#onState = onState;
   }
 
-  async state(): Promise<VoiceState> {
-    if (this.#state !== undefined) return this.#state;
-    return (await modelInstalled(this.#dir))
-      ? { state: "installed", bytes: parakeet.bytes }
-      : { state: "absent", bytes: parakeet.bytes };
+  async models(): Promise<VoiceModels> {
+    const entries = await Promise.all(
+      localVoiceModelSchema.options.map(
+        async (model) => [model, await this.#stateOf(model)] as const,
+      ),
+    );
+    return Object.fromEntries(entries) as VoiceModels;
   }
 
   /** Starts the download; its progress and its end come through onState. */
-  async install(): Promise<VoiceState> {
-    if (this.#installing === undefined) {
+  async install(model: LocalVoiceModel): Promise<VoiceModels> {
+    if (!this.#installing.has(model)) {
       const abort = new AbortController();
-      this.#installing = abort;
-      void this.#install(abort.signal);
+      this.#installing.set(model, abort);
+      void this.#install(model, abort.signal);
     }
-    return this.state();
+    return this.models();
   }
 
-  async remove(): Promise<VoiceState> {
-    this.#installing?.abort();
+  async remove(model: LocalVoiceModel): Promise<VoiceModels> {
+    this.#installing.get(model)?.abort();
     this.#stopWorker();
-    await removeModel(this.#dir);
-    this.#set(undefined);
-    return this.state();
+    await removeModel(this.#dir, model);
+    this.#set(model, undefined);
+    return this.models();
   }
 
-  async transcribe(samples: Float32Array): Promise<string> {
-    if (!(await modelInstalled(this.#dir))) throw new VoiceError("no-voice");
-    const worker = this.#workerNow();
-    const id = this.#nextId++;
-    const text = new Promise<string>((done, fail) =>
-      this.#waiting.set(id, { done, fail }),
-    );
-    worker.postMessage({ id, modelDir: modelDir(this.#dir), samples });
-    return text;
+  async transcribe(
+    model: LocalDictationModel,
+    samples: Float32Array<ArrayBuffer>,
+    language: string,
+  ): Promise<string> {
+    await this.#require(model);
+    const dir = modelDir(this.#dir, model);
+    const reply = await this.#ask({
+      kind: "transcribe",
+      model,
+      modelDir: dir,
+      language,
+      samples,
+    });
+    return "text" in reply ? reply.text : "";
+  }
+
+  async speak(
+    text: string,
+    options: { speaker: number; speed: number; language: string },
+  ): Promise<SpokenAudio> {
+    await this.#require("supertonic-3");
+    const dir = modelDir(this.#dir, "supertonic-3");
+    const reply = await this.#ask({
+      kind: "speak",
+      modelDir: dir,
+      text,
+      ...options,
+    });
+    if (!("samples" in reply)) throw new VoiceError("failed");
+    return { samples: reply.samples, sampleRate: reply.sampleRate };
   }
 
   stop(): void {
-    this.#installing?.abort();
+    for (const abort of this.#installing.values()) abort.abort();
     this.#stopWorker();
   }
 
-  async #install(signal: AbortSignal): Promise<void> {
-    const total = parakeet.archiveBytes;
+  async #stateOf(model: LocalVoiceModel): Promise<VoiceState> {
+    const known = this.#states.get(model);
+    if (known !== undefined) return known;
+    const { bytes } = voiceModels[model];
+    return (await modelInstalled(this.#dir, model))
+      ? { state: "installed", bytes }
+      : { state: "absent", bytes };
+  }
+
+  async #require(model: LocalVoiceModel): Promise<void> {
+    if (!(await modelInstalled(this.#dir, model))) {
+      throw new VoiceError("no-voice");
+    }
+  }
+
+  async #install(model: LocalVoiceModel, signal: AbortSignal): Promise<void> {
+    const total = voiceModels[model].archiveBytes;
     let shown = 0;
-    this.#set({ state: "installing", done: 0, total });
+    this.#set(model, { state: "installing", done: 0, total });
     try {
       await installModel(
         this.#dir,
+        model,
         (done) => {
           // About every percent: enough for a progress bar.
           if (done - shown < total / 100) return;
           shown = done;
-          this.#set({ state: "installing", done, total });
+          this.#set(model, { state: "installing", done, total });
         },
         signal,
       );
-      this.#set(undefined);
+      this.#set(model, undefined);
     } catch (error) {
-      logger.warn({ err: error }, "dictation model install failed");
+      logger.warn({ err: error, model }, "voice model install failed");
       const reason =
         error instanceof VoiceInstallError ? error.reason : "download";
-      this.#set(signal.aborted ? undefined : { state: "failed", reason });
+      this.#set(
+        model,
+        signal.aborted ? undefined : { state: "failed", reason },
+      );
     } finally {
-      this.#installing = undefined;
+      this.#installing.delete(model);
     }
   }
 
-  #set(state: VoiceState | undefined): void {
-    this.#state = state;
-    void this.state().then(this.#onState);
+  #set(model: LocalVoiceModel, state: VoiceState | undefined): void {
+    if (state === undefined) this.#states.delete(model);
+    else this.#states.set(model, state);
+    void this.models().then(this.#onState);
+  }
+
+  #ask(request: Request): Promise<VoiceReply & { ok: true }> {
+    const worker = this.#workerNow();
+    const id = this.#nextId++;
+    const reply = new Promise<VoiceReply & { ok: true }>((done, fail) =>
+      this.#waiting.set(id, { done, fail }),
+    );
+    worker.postMessage({ ...request, id });
+    return reply;
   }
 
   #workerNow(): UtilityProcess {
@@ -124,13 +196,13 @@ export class VoiceService {
       { serviceName: "chagent-voice" },
     );
     worker.on("message", (message: unknown) => {
-      const reply = transcribeReplySchema.safeParse(message);
+      const reply = voiceReplySchema.safeParse(message);
       if (!reply.success) return;
       const waiting = this.#waiting.get(reply.data.id);
       this.#waiting.delete(reply.data.id);
-      if (reply.data.ok) waiting?.done(reply.data.text);
+      if (reply.data.ok) waiting?.done(reply.data);
       else {
-        logger.warn({ error: reply.data.error }, "dictation failed");
+        logger.warn({ error: reply.data.error }, "voice model failed");
         waiting?.fail(new VoiceError("failed"));
       }
     });

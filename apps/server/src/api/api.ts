@@ -69,6 +69,7 @@ import {
   vmMachineRoutes,
   vmUsageRoutes,
 } from "./vm-accounts.ts";
+import { voiceRoutes } from "./voice.ts";
 import { workflowRoutes } from "./workflows.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
@@ -109,7 +110,7 @@ export type ApiDeps = {
 /** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
 function mountProviders(
   routes: Hono<SessionEnv>,
-  deps: ApiDeps,
+  deps: ApiDeps & { logger?: Logger | undefined },
   claude: ClaudeAccess,
 ) {
   routes
@@ -117,6 +118,7 @@ function mountProviders(
       "/",
       providerRoutes(deps.db, deps.vault, deps.dataDir, claude, deps.codex),
     )
+    .route("/", voiceRoutes(deps.db, deps.vault, deps.logger))
     .route("/", chatgptRoutes(deps.db, deps.codex))
     .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
 }

@@ -1,8 +1,17 @@
 // @vitest-environment happy-dom
-import type { ChagentDesktop, VoiceState } from "@chagent/shared";
-import { act } from "react";
+import type { ChagentDesktop, Me, VoiceModels } from "@chagent/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
+import { quietBridge, voiceModelsIn } from "../desktop/testing.ts";
+import { loadVoiceSettings } from "../voice/voice-settings.ts";
 import { VoicePage } from "./voice-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -16,88 +25,114 @@ afterEach(() => {
   document.body.replaceChildren();
   delete window.chagentDesktop;
   localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
-function fakeBridge(initial: VoiceState) {
-  let listener: ((state: VoiceState) => void) | null = null;
-  const installVoice = vi.fn(async () => initial);
-  const removeVoice = vi.fn(async (): Promise<VoiceState> => {
-    return {
-      state: "absent",
-      bytes: initial.state === "absent" ? initial.bytes : 0,
-    };
+const me: Me = {
+  user: {
+    id: "u1",
+    handle: "teo",
+    displayName: "Teo",
+    description: null,
+    avatarUrl: null,
+    bannerUrl: null,
+    appearance: null,
+  },
+  workspaces: [
+    {
+      id: "ws1",
+      name: "Maison",
+      icon: "🏠",
+      color: "#7b93ff",
+      locale: "fr",
+      timezone: "Europe/Paris",
+    },
+  ],
+};
+
+const elevenLabs = {
+  providerId: "el",
+  name: "ElevenLabs",
+  preset: "elevenlabs",
+  dictationModels: ["scribe_v2", "scribe_v1"],
+  readingModels: ["eleven_multilingual_v2", "eleven_flash_v2_5"],
+  voices: [
+    { id: "alice", name: "Alice" },
+    { id: "bob", name: "Bob" },
+  ],
+};
+
+function json(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "content-type": "application/json" },
   });
-  const bridge: ChagentDesktop = {
-    thisMac: async () => {
-      throw new Error("unused");
-    },
-    link: async () => {
-      throw new Error("unused");
-    },
-    pickFolder: async () => null,
-    folderOfDrop: async () => null,
-    attachFolder: async () => {
-      throw new Error("unused");
-    },
-    forgetFolder: async () => {
-      throw new Error("unused");
-    },
-    openPermission: async () => undefined,
-    showFolder: async () => undefined,
-    onChange: () => () => undefined,
-    voice: async () => initial,
-    installVoice,
-    removeVoice,
-    transcribe: async () => "",
-    onVoice: (next) => {
-      listener = next;
-      return () => {
-        listener = null;
-      };
-    },
-    update: async () => ({
-      current: "1.4.0",
-      arch: "arm64",
-      updatable: true,
-      auto: true,
-      next: null,
-    }),
-    restartToUpdate: async () => undefined,
-    setAutoUpdate: async () => ({
-      current: "1.4.0",
-      arch: "arm64",
-      updatable: true,
-      auto: true,
-      next: null,
-    }),
-    onUpdate: () => () => undefined,
-    onDictate: () => () => undefined,
-  };
-  return {
-    bridge,
-    installVoice,
-    removeVoice,
-    emit(state: VoiceState) {
-      act(() => listener?.(state));
-    },
-  };
 }
 
-async function show(): Promise<HTMLElement> {
+function stubFetch(providers: unknown[]): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) => {
+      if (path === "/api/me") return json(me);
+      if (path === "/api/workspaces/ws1/voice/providers") {
+        return json(providers);
+      }
+      throw new Error(`unexpected fetch: ${path}`);
+    }),
+  );
+}
+
+function bridgeWith(models: VoiceModels) {
+  const installVoice = vi.fn(async () => models);
+  const bridge: ChagentDesktop = {
+    ...quietBridge(),
+    voice: async () => models,
+    installVoice,
+  };
+  return { bridge, installVoice };
+}
+
+async function show(node: ReactNode): Promise<HTMLElement> {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routeTree: createRootRoute({
+      component: () => (
+        <QueryClientProvider client={client}>{node}</QueryClientProvider>
+      ),
+    }),
+  });
+  await router.load();
   const root = document.createElement("div");
   document.body.append(root);
   await act(async () => {
     const instance = createRoot(root);
     roots.push(instance);
-    instance.render(<VoicePage />);
+    instance.render(<RouterProvider router={router} />);
   });
   return root;
 }
 
-function buttons(root: HTMLElement, label: string): HTMLButtonElement[] {
-  return [...root.querySelectorAll("button")].filter(
-    (button) => button.textContent === label,
+/** The card of a section, found by its title. */
+function card(root: HTMLElement, title: string): HTMLElement {
+  const heading = [...root.querySelectorAll("h2")].find(
+    (entry) => entry.textContent === title,
   );
+  const section = heading?.closest("section");
+  if (section === null || section === undefined) {
+    throw new Error(`no card titled ${title}`);
+  }
+  return section;
+}
+
+/** The row whose name and description a label holds. */
+function modelRow(root: HTMLElement, name: string): HTMLElement | null {
+  const label = [...root.querySelectorAll("label")].find((entry) =>
+    entry.textContent?.includes(name),
+  );
+  return label?.parentElement?.parentElement ?? null;
 }
 
 async function waitFor(check: () => boolean): Promise<void> {
@@ -110,50 +145,111 @@ async function waitFor(check: () => boolean): Promise<void> {
   throw new Error("timed out");
 }
 
-test("an absent model installs when Installer is clicked", async () => {
-  const fake = fakeBridge({ state: "absent", bytes: 670_000_000 });
-  window.chagentDesktop = fake.bridge;
-  const root = await show();
-  await waitFor(() => buttons(root, "Installer").length === 1);
+test("the Mac app lists the three models and installs Canary", async () => {
+  const { bridge, installVoice } = bridgeWith(
+    voiceModelsIn({ state: "absent", bytes: 0 }),
+  );
+  window.chagentDesktop = bridge;
+  stubFetch([]);
+  const root = await show(<VoicePage />);
+  const dictation = card(root, "Dicter");
+  await waitFor(
+    () => modelRow(dictation, "Canary 180M")?.querySelector("button") != null,
+  );
+  expect(dictation.textContent).toContain("Parakeet v3");
+  expect(dictation.textContent).toContain("Whisper turbo");
   await act(async () => {
-    buttons(root, "Installer")[0]?.click();
+    modelRow(dictation, "Canary 180M")?.querySelector("button")?.click();
   });
-  expect(fake.installVoice).toHaveBeenCalledTimes(1);
+  expect(installVoice).toHaveBeenCalledWith("canary-180m");
 });
 
-test("download progress shows the percentage", async () => {
-  const fake = fakeBridge({ state: "absent", bytes: 670_000_000 });
-  window.chagentDesktop = fake.bridge;
-  const root = await show();
-  await waitFor(() => buttons(root, "Installer").length === 1);
-  fake.emit({ state: "installing", done: 50, total: 100 });
-  await waitFor(() => root.querySelector('[role="progressbar"]') !== null);
-  expect(
-    root.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow"),
-  ).toBe("50");
-  expect(root.textContent).toContain("50 %");
-});
-
-test("an installed model is removed when Retirer is clicked", async () => {
-  const fake = fakeBridge({ state: "installed", bytes: 670_000_000 });
-  window.chagentDesktop = fake.bridge;
-  const root = await show();
-  await waitFor(() => buttons(root, "Retirer").length === 1);
+test("Canary installed and chosen is remembered", async () => {
+  const { bridge } = bridgeWith(
+    voiceModelsIn(
+      { state: "absent", bytes: 0 },
+      { "canary-180m": { state: "installed", bytes: 400_000_000 } },
+    ),
+  );
+  window.chagentDesktop = bridge;
+  stubFetch([]);
+  const root = await show(<VoicePage />);
+  const dictation = card(root, "Dicter");
+  await waitFor(() => {
+    const input = modelRow(
+      dictation,
+      "Canary 180M",
+    )?.querySelector<HTMLInputElement>("input");
+    return input != null && !input.disabled;
+  });
   await act(async () => {
-    buttons(root, "Retirer")[0]?.click();
+    modelRow(dictation, "Canary 180M")
+      ?.querySelector<HTMLInputElement>("input")
+      ?.click();
   });
-  expect(fake.removeVoice).toHaveBeenCalledTimes(1);
+  expect(loadVoiceSettings().dictation).toEqual({
+    kind: "local",
+    model: "canary-180m",
+  });
 });
 
-test("a failed install with a bad checksum says so", async () => {
-  const fake = fakeBridge({ state: "failed", reason: "checksum" });
-  window.chagentDesktop = fake.bridge;
-  const root = await show();
+test("a browser dictates through a provider", async () => {
+  stubFetch([elevenLabs]);
+  const root = await show(<VoicePage />);
+  const dictation = card(root, "Dicter");
+  await waitFor(() => dictation.textContent?.includes("Par API") ?? false);
+  expect(dictation.textContent).not.toContain("Parakeet v3");
+  expect(dictation.textContent).not.toContain("⌥ Espace");
+  await act(async () => {
+    modelRow(dictation, "ElevenLabs")
+      ?.querySelector<HTMLInputElement>("input")
+      ?.click();
+  });
+  expect(loadVoiceSettings().dictation).toEqual({
+    kind: "api",
+    workspaceId: "ws1",
+    providerId: "el",
+    model: "scribe_v2",
+  });
+});
+
+test("without a provider, the browser points to Providers", async () => {
+  stubFetch([]);
+  const root = await show(<VoicePage />);
   await waitFor(
     () =>
       root.textContent?.includes(
-        "Le fichier reçu n’est pas le bon : il a été supprimé.",
+        "Pour passer par ElevenLabs ou OpenAI, ajoute-les dans Fournisseurs",
       ) ?? false,
   );
-  expect(buttons(root, "Réessayer")).toHaveLength(1);
+  expect(root.querySelector('a[href*="section=providers"]')).not.toBeNull();
+  // Nothing can read aloud there yet, and nothing stays "on this Mac".
+  expect(root.textContent).not.toContain("Écouter un exemple");
+  expect(root.textContent).not.toContain("restent sur ce Mac");
+});
+
+test("an ElevenLabs voice is remembered for reading", async () => {
+  stubFetch([elevenLabs]);
+  const root = await show(<VoicePage />);
+  const listen = card(root, "Écouter");
+  await waitFor(() => listen.textContent?.includes("Par API") ?? false);
+  await act(async () => {
+    modelRow(listen, "ElevenLabs")
+      ?.querySelector<HTMLInputElement>("input")
+      ?.click();
+  });
+  const voice = modelRow(listen, "ElevenLabs")?.querySelectorAll("select")[1];
+  await act(async () => {
+    if (voice instanceof HTMLSelectElement) {
+      voice.value = "bob";
+      voice.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  expect(loadVoiceSettings().reading).toEqual({
+    kind: "api",
+    workspaceId: "ws1",
+    providerId: "el",
+    model: "eleven_multilingual_v2",
+    voice: "bob",
+  });
 });

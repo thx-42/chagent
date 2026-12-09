@@ -1,8 +1,10 @@
 import type { ChagentDesktop } from "@chagent/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { desktopBridge } from "../desktop/bridge.ts";
-import { i18n } from "../i18n/i18n.ts";
+import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { type Recording, startRecording } from "./record.ts";
+import { transcribeByApi } from "./voice-api.ts";
+import { type DictationEngine, useVoiceSettings } from "./voice-settings.ts";
 
 export type DictationState = "idle" | "listening" | "transcribing";
 
@@ -30,33 +32,54 @@ function messageOf(failure: unknown): string {
   return i18n.t("chat:dictation.failed");
 }
 
-function useDictationAvailability(bridge: ChagentDesktop | undefined): boolean {
-  const [available, setAvailable] = useState(false);
+/** An API listens anywhere; a model of the Mac, once it is installed there. */
+function useDictationAvailability(
+  bridge: ChagentDesktop | undefined,
+  engine: DictationEngine,
+): boolean {
+  const [installed, setInstalled] = useState(false);
+  const model = engine.kind === "local" ? engine.model : undefined;
   useEffect(() => {
-    if (bridge === undefined) return;
+    setInstalled(false);
+    if (bridge === undefined || model === undefined) return;
     let live = true;
     bridge.voice().then(
-      (voice) => {
-        if (live) setAvailable(voice.state === "installed");
+      (models) => {
+        if (live) setInstalled(models[model]?.state === "installed");
       },
       () => {
         // The bridge is there but cannot answer: the mic stays hidden.
-        if (live) setAvailable(false);
+        if (live) setInstalled(false);
       },
     );
-    const off = bridge.onVoice((voice) =>
-      setAvailable(voice.state === "installed"),
+    const off = bridge.onVoice((models) =>
+      setInstalled(models[model]?.state === "installed"),
     );
     return () => {
       live = false;
       off();
     };
-  }, [bridge]);
-  return available;
+  }, [bridge, model]);
+  return engine.kind === "api" || installed;
+}
+
+/** What was said, as text, by the chosen engine. */
+async function transcribeWith(
+  engine: DictationEngine,
+  bridge: ChagentDesktop | undefined,
+  samples: Float32Array,
+): Promise<string | undefined> {
+  if (engine.kind === "api") return transcribeByApi(engine, samples);
+  return bridge?.transcribe(
+    new Float32Array(samples),
+    engine.model,
+    currentLocale(),
+  );
 }
 
 type DictationOptions = {
   bridge: () => ChagentDesktop | undefined;
+  engine: () => DictationEngine;
   start: () => Promise<Recording>;
   limitMs: number;
   available: () => boolean;
@@ -142,8 +165,13 @@ class Dictation {
       return;
     }
     try {
-      const bridge = this.#options.bridge();
-      const text = (await bridge?.transcribe(await open.stop()))?.trim();
+      const text = (
+        await transcribeWith(
+          this.#options.engine(),
+          this.#options.bridge(),
+          await open.stop(),
+        )
+      )?.trim();
       if (!this.#disposed && text !== undefined && text !== "") {
         this.#options.onText(text);
       }
@@ -167,7 +195,7 @@ class Dictation {
   }
 }
 
-/** The mic and its shortcuts: recorded in the page, transcribed by the Mac. */
+/** The mic and its shortcuts: recorded in the page, transcribed by the chosen engine. */
 export function useDictation(
   onText: (text: string) => void,
   deps: DictationDeps = {},
@@ -175,7 +203,10 @@ export function useDictation(
   const bridge = (deps.bridge ?? desktopBridge)();
   const start = deps.startRecording ?? startRecording;
   const limitMs = deps.limitMs ?? defaultLimitMs;
-  const available = useDictationAvailability(bridge);
+  const [settings] = useVoiceSettings();
+  const available = useDictationAvailability(bridge, settings.dictation);
+  const engineRef = useRef(settings.dictation);
+  engineRef.current = settings.dictation;
   const [state, setState] = useState<DictationState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -194,6 +225,7 @@ export function useDictation(
   useEffect(() => {
     dictation.current = new Dictation({
       bridge: () => bridgeRef.current,
+      engine: () => engineRef.current,
       start: () => startRef.current(),
       limitMs: limitRef.current,
       available: () => availableRef.current,

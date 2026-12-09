@@ -507,19 +507,17 @@
     }
   },
   "voice": {
-    "dictate": {
-      "title": "Dicter",
-      "name": "Parakeet",
-      "languages": "Français et 24 autres langues · {{size}} Mo",
-      "languagesNoSize": "Français et 24 autres langues",
+    "withSize": "{{line}} · {{size}} Mo",
+    "byApi": "Par API, avec la clé de Fournisseurs",
+    "modelLabel": "Modèle",
+    "noProvider": "Pour passer par ElevenLabs ou OpenAI, ajoute-les dans",
+    "providersLink": "Fournisseurs",
+    "model": {
       "installed": "Installé",
       "install": "Installer",
       "cancel": "Annuler",
       "remove": "Retirer",
       "retry": "Réessayer",
-      "shortcut": "Raccourci, même app en arrière-plan",
-      "shortcutKey": "⌥ Espace",
-      "sendHint": "Un second {{key}} envoie",
       "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant.",
       "failed": {
         "download": "Le téléchargement a échoué. Vérifie ta connexion.",
@@ -527,8 +525,29 @@
         "extract": "Le modèle n’a pas pu être décompressé."
       }
     },
+    "dictate": {
+      "title": "Dicter",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "Le plus précis · français et 24 autres langues",
+        "canary-180m": "Le plus léger · français, anglais, allemand, espagnol",
+        "whisper-turbo": "99 langues"
+      },
+      "shortcut": "Raccourci, même app en arrière-plan",
+      "shortcutKey": "⌥ Espace",
+      "sendHint": "Un second {{key}} envoie"
+    },
     "listen": {
       "title": "Écouter",
+      "mac": "Voix du Mac",
+      "macLine": "Les voix installées sur ce Mac",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Voix naturelles · 31 langues · licence OpenRAIL-M",
+      "numbered": "Voix {{n}}",
       "voiceLabel": "Voix",
       "systemVoice": "Voix du système",
       "sample": "Écouter un exemple",
@@ -537,7 +556,8 @@
       "speed": "Vitesse",
       "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
     },
-    "privacy": "Ta voix et les textes lus restent sur ce Mac."
+    "privacy": "Ta voix et les textes lus restent sur ce Mac.",
+    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
   },
   "about": {
     "update": {

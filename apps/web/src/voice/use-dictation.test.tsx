@@ -3,6 +3,7 @@ import type { ChagentDesktop } from "@chagent/shared";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
+import { quietBridge, voiceModelsIn } from "../desktop/testing.ts";
 import type { Recording } from "./record.ts";
 import { useDictation } from "./use-dictation.ts";
 
@@ -20,45 +21,8 @@ afterEach(() => {
 
 function fakeBridge(overrides: Partial<ChagentDesktop> = {}): ChagentDesktop {
   return {
-    thisMac: async () => {
-      throw new Error("unused");
-    },
-    link: async () => {
-      throw new Error("unused");
-    },
-    pickFolder: async () => null,
-    folderOfDrop: async () => null,
-    attachFolder: async () => {
-      throw new Error("unused");
-    },
-    forgetFolder: async () => {
-      throw new Error("unused");
-    },
-    openPermission: async () => undefined,
-    showFolder: async () => undefined,
-    onChange: () => () => undefined,
-    voice: async () => ({ state: "installed", bytes: 1 }),
-    installVoice: async () => ({ state: "installed", bytes: 1 }),
-    removeVoice: async () => ({ state: "absent", bytes: 1 }),
-    transcribe: async () => "",
-    onVoice: () => () => undefined,
-    update: async () => ({
-      current: "1.4.0",
-      arch: "arm64",
-      updatable: true,
-      auto: true,
-      next: null,
-    }),
-    restartToUpdate: async () => undefined,
-    setAutoUpdate: async () => ({
-      current: "1.4.0",
-      arch: "arm64",
-      updatable: true,
-      auto: true,
-      next: null,
-    }),
-    onUpdate: () => () => undefined,
-    onDictate: () => () => undefined,
+    ...quietBridge(),
+    voice: async () => voiceModelsIn({ state: "installed", bytes: 1 }),
     ...overrides,
   };
 }
@@ -110,7 +74,7 @@ async function flush(): Promise<void> {
 
 test("keeps the mic hidden when the Mac has no dictation model", async () => {
   window.chagentDesktop = fakeBridge({
-    voice: async () => ({ state: "absent", bytes: 0 }),
+    voice: async () => voiceModelsIn({ state: "absent", bytes: 0 }),
   });
   const root = mount(() => undefined, fakeRecording());
   await flush();

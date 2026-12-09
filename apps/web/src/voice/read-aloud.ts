@@ -1,43 +1,3 @@
-import { z } from "zod";
-
-/** Where the reading preferences live in this browser. */
-export const READ_ALOUD_STORAGE_KEY = "chagent.readAloud";
-
-export const readAloudRates = [1, 1.25, 1.5] as const;
-
-export const readAloudSchema = z.object({
-  /** The Mac voice's URI; null reads with the system's default voice. */
-  voiceURI: z.string().nullable(),
-  rate: z.union([z.literal(1), z.literal(1.25), z.literal(1.5)]),
-  auto: z.boolean(),
-});
-
-export type ReadAloudSettings = z.infer<typeof readAloudSchema>;
-
-export const defaultReadAloud: ReadAloudSettings = {
-  voiceURI: null,
-  rate: 1,
-  auto: false,
-};
-
-/** The reading preferences; anything missing or unreadable means the defaults. */
-export function loadReadAloud(): ReadAloudSettings {
-  if (typeof localStorage === "undefined") return { ...defaultReadAloud };
-  try {
-    const stored = localStorage.getItem(READ_ALOUD_STORAGE_KEY);
-    if (stored === null) return { ...defaultReadAloud };
-    const parsed = readAloudSchema.safeParse(JSON.parse(stored));
-    return parsed.success ? parsed.data : { ...defaultReadAloud };
-  } catch {
-    // Stored preferences are not worth failing over: start from the defaults.
-    return { ...defaultReadAloud };
-  }
-}
-
-export function saveReadAloud(settings: ReadAloudSettings): void {
-  localStorage.setItem(READ_ALOUD_STORAGE_KEY, JSON.stringify(settings));
-}
-
 function synthesis(): SpeechSynthesis | undefined {
   if (typeof window === "undefined") return undefined;
   return window.speechSynthesis ?? undefined;
@@ -77,32 +37,32 @@ export function whenVoicesReady(): Promise<void> {
   });
 }
 
-/** Reads a text aloud, replacing whatever was being read. */
-export function speak(
+/** Reads a text with one of the Mac's voices, replacing whatever was being read. */
+export function speakWithMac(
   text: string,
-  settings: ReadAloudSettings,
-  onEnd?: () => void,
+  voiceURI: string | null,
+  rate: number,
+  onEnd: () => void,
 ): void {
   const synth = synthesis();
   if (synth === undefined || typeof SpeechSynthesisUtterance === "undefined") {
-    onEnd?.();
+    onEnd();
     return;
   }
   synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   const voice =
-    settings.voiceURI === null
+    voiceURI === null
       ? undefined
-      : synth
-          .getVoices()
-          .find((candidate) => candidate.voiceURI === settings.voiceURI);
+      : synth.getVoices().find((candidate) => candidate.voiceURI === voiceURI);
   if (voice !== undefined) utterance.voice = voice;
-  utterance.rate = settings.rate;
-  if (onEnd !== undefined) utterance.addEventListener("end", onEnd);
+  utterance.rate = rate;
+  utterance.addEventListener("end", onEnd);
+  utterance.addEventListener("error", onEnd);
   synth.speak(utterance);
 }
 
-export function stopSpeaking(): void {
+export function stopMacVoice(): void {
   synthesis()?.cancel();
 }
 

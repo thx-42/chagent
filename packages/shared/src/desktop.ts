@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  type LocalDictationModel,
+  type LocalVoiceModel,
+  localVoiceModelSchema,
+} from "./voice.ts";
 
 /**
  * What the Mac app tells the instance's page about this Mac (D-196). Only the
@@ -74,7 +79,7 @@ export const desktopErrorCodeSchema = z.enum([
   "failed",
 ]);
 
-/** Dictation's model on this Mac (D-197): downloaded on demand. */
+/** A voice model on this Mac (D-197, D-200): downloaded on demand. */
 export const voiceStateSchema = z.discriminatedUnion("state", [
   z.object({ state: z.literal("absent"), bytes: z.number() }),
   z.object({
@@ -88,6 +93,18 @@ export const voiceStateSchema = z.discriminatedUnion("state", [
     reason: z.enum(["download", "checksum", "extract"]),
   }),
 ]);
+
+/** Every model of the catalog, and where each one stands. */
+export const voiceModelsSchema = z.record(
+  localVoiceModelSchema,
+  voiceStateSchema,
+);
+
+/** What Supertonic read: mono samples, played by the page. */
+export const spokenAudioSchema = z.object({
+  samples: z.instanceof(Float32Array),
+  sampleRate: z.number(),
+});
 
 /** The app's version and its next one (D-199), for Réglages › À propos. */
 export const updateStateSchema = z.object({
@@ -111,6 +128,8 @@ export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
 export type MacPermission = z.infer<typeof macPermissionSchema>;
 export type ScreenSession = z.infer<typeof screenSessionSchema>;
 export type VoiceState = z.infer<typeof voiceStateSchema>;
+export type VoiceModels = z.infer<typeof voiceModelsSchema>;
+export type SpokenAudio = z.infer<typeof spokenAudioSchema>;
 export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
 export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
@@ -135,13 +154,22 @@ export type ChagentDesktop = {
   /** Shows the folder in the Finder. */
   showFolder(projectId: string): Promise<void>;
   onChange(listener: (mac: ThisMac) => void): () => void;
-  voice(): Promise<VoiceState>;
-  /** Downloads dictation's model; progress comes through onVoice. */
-  installVoice(): Promise<VoiceState>;
-  removeVoice(): Promise<VoiceState>;
-  /** Mono samples at 16 kHz, from the page's microphone. */
-  transcribe(samples: Float32Array): Promise<string>;
-  onVoice(listener: (state: VoiceState) => void): () => void;
+  voice(): Promise<VoiceModels>;
+  /** Downloads a model; progress comes through onVoice. */
+  installVoice(model: LocalVoiceModel): Promise<VoiceModels>;
+  removeVoice(model: LocalVoiceModel): Promise<VoiceModels>;
+  /** Mono samples at 16 kHz, from the page's microphone; language as `fr`. */
+  transcribe(
+    samples: Float32Array,
+    model: LocalDictationModel,
+    language: string,
+  ): Promise<string>;
+  /** Reads a text with Supertonic 3, voice 0 to 9. */
+  speak(
+    text: string,
+    options: { speaker: number; speed: number; language: string },
+  ): Promise<SpokenAudio>;
+  onVoice(listener: (models: VoiceModels) => void): () => void;
   update(): Promise<UpdateState>;
   /** Installs the ready update and restarts the app. */
   restartToUpdate(): Promise<void>;

@@ -1,215 +1,180 @@
-import type { ChagentDesktop, VoiceState } from "@chagent/shared";
-import { useEffect, useState } from "react";
+import {
+  type DictationEngine,
+  type LocalDictationModel,
+  localDictationModelSchema,
+} from "@chagent/shared";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
+import type { VoiceSource } from "../voice/voice-api.ts";
 import { Section } from "./section.tsx";
+import type { VoiceModelsControl } from "./use-voice-models.ts";
+import {
+  EngineRow,
+  EngineSelect,
+  ModelControls,
+  megabytes,
+} from "./voice-model-row.tsx";
 
-const mebibyte = 1024 ** 2;
+type Choose = (engine: DictationEngine) => void;
 
-/** Sizes as macOS shows them: 670 000 000 bytes read as "639 Mo". */
-function megabytes(bytes: number): number {
-  return Math.round(bytes / mebibyte);
-}
-
-function percentOf(done: number, total: number): number {
-  if (total <= 0) return 0;
-  return Math.min(100, Math.max(0, Math.round((done / total) * 100)));
-}
-
-function Progress({ done, total }: { done: number; total: number }) {
-  const percent = percentOf(done, total);
-  return (
-    <div className="flex flex-1 flex-col gap-1.5">
-      <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="bar accent"
-      >
-        <i style={{ width: `${percent}%` }} />
-      </div>
-      <span className="mono text-ink-2 text-xs">{percent} %</span>
-    </div>
-  );
-}
-
-function StateControls({
-  state,
-  busy,
-  onInstall,
-  onRemove,
+function LocalRow({
+  model,
+  control,
+  engine,
+  choose,
 }: {
-  state: VoiceState | null;
-  busy: boolean;
-  onInstall: () => void;
-  onRemove: () => void;
+  model: LocalDictationModel;
+  control: VoiceModelsControl;
+  engine: DictationEngine;
+  choose: Choose;
 }) {
   const { t } = useTranslation("settings");
-  if (state === null) return null;
-  if (state.state === "installing") {
-    return (
-      <div className="flex items-center gap-3">
-        <Progress done={state.done} total={state.total} />
-        <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
-          {t("voice.dictate.cancel")}
-        </Button>
-      </div>
-    );
-  }
-  if (state.state === "installed") {
-    return (
-      <div className="flex items-center gap-2">
-        <span className="chip text-ok">{t("voice.dictate.installed")}</span>
-        <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
-          {t("voice.dictate.remove")}
-        </Button>
-      </div>
-    );
-  }
-  if (state.state === "failed") {
-    return (
-      <div className="flex flex-col items-start gap-2">
-        <p role="alert" className="text-danger text-sm">
-          {t(`voice.dictate.failed.${state.reason}`)}
-        </p>
-        <Button size="sm" onClick={onInstall} disabled={busy}>
-          {t("voice.dictate.retry")}
-        </Button>
-      </div>
-    );
-  }
+  const state = control.models?.[model];
+  const size = state !== undefined && "bytes" in state ? state.bytes : null;
+  const line = t(`voice.dictate.lines.${model}`);
   return (
-    <div className="flex items-center gap-2">
-      <Button size="sm" onClick={onInstall} disabled={busy}>
-        {t("voice.dictate.install")}
-      </Button>
-    </div>
+    <EngineRow
+      group="dictation"
+      name={t(`voice.dictate.names.${model}`)}
+      description={
+        size === null
+          ? line
+          : t("voice.withSize", { line, size: megabytes(size) })
+      }
+      chosen={engine.kind === "local" && engine.model === model}
+      disabled={state?.state !== "installed"}
+      onChoose={() => choose({ kind: "local", model })}
+      aside={
+        <ModelControls
+          state={state}
+          busy={control.busy}
+          onInstall={() => control.install(model)}
+          onRemove={() => control.remove(model)}
+        />
+      }
+    />
   );
 }
 
-/** The model's name and the room it takes, from the size the bridge reports. */
-function DictationHeader({ languages }: { languages: string }) {
+function ApiRow({
+  source,
+  engine,
+  choose,
+}: {
+  source: VoiceSource;
+  engine: DictationEngine;
+  choose: Choose;
+}) {
   const { t } = useTranslation("settings");
+  const chosen =
+    engine.kind === "api" && engine.providerId === source.providerId;
+  const model = chosen ? engine.model : (source.dictationModels[0] ?? "");
+  const pick = (next: string) =>
+    choose({
+      kind: "api",
+      workspaceId: source.workspaceId,
+      providerId: source.providerId,
+      model: next,
+    });
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="flex size-[34px] flex-none items-center justify-center rounded-[9px] bg-accent-soft text-accent">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="size-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.7}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" />
-        </svg>
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="font-semibold text-sm">{t("voice.dictate.name")}</h3>
-        <p className="t3 text-sm">{languages}</p>
-      </div>
-    </div>
+    <EngineRow
+      group="dictation"
+      name={source.name}
+      description={t("voice.byApi")}
+      chosen={chosen}
+      disabled={model === ""}
+      onChoose={() => pick(model)}
+    >
+      {chosen ? (
+        <EngineSelect
+          label={t("voice.modelLabel")}
+          value={model}
+          options={source.dictationModels.map((id) => ({
+            value: id,
+            label: id,
+          }))}
+          onChange={pick}
+        />
+      ) : null}
+    </EngineRow>
   );
 }
 
-function ShortcutRow({ shortcutKey }: { shortcutKey: string }) {
+function ShortcutRow() {
   const { t } = useTranslation("settings");
+  const key = t("voice.dictate.shortcutKey");
   return (
     <div className="flex flex-col gap-1 border-line border-t pt-3">
       <div className="flex items-center gap-3 text-sm">
         <span className="flex-1">{t("voice.dictate.shortcut")}</span>
-        <span className="kbd">{shortcutKey}</span>
+        <span className="kbd">{key}</span>
       </div>
-      <p className="t3 text-sm">
-        {t("voice.dictate.sendHint", { key: shortcutKey })}
-      </p>
+      <p className="t3 text-sm">{t("voice.dictate.sendHint", { key })}</p>
     </div>
   );
 }
 
-/** Listens to the bridge: what the model is doing, and whether the call failed. */
-function useVoiceState(bridge: ChagentDesktop) {
-  const [state, setState] = useState<VoiceState | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let live = true;
-    const off = bridge.onVoice((next) => setState(next));
-    bridge.voice().then(
-      (next) => {
-        if (live) setState(next);
-      },
-      () => {
-        if (live) setFailed(true);
-      },
-    );
-    return () => {
-      live = false;
-      off();
-    };
-  }, [bridge]);
-  return { state, failed, setState };
-}
-
-/** Runs an install or remove, with its busy state and the message on failure. */
-function useVoiceAction(
-  setState: (state: VoiceState) => void,
-  failedMessage: string,
-) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = async (action: () => Promise<VoiceState>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      setState(await action());
-    } catch {
-      setError(failedMessage);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, error, run };
-}
-
-/** Dictation on this Mac: its model, its download, its shortcut (D-197). */
-export function DictationCard({ bridge }: { bridge: ChagentDesktop }) {
+/** A link to Réglages › Fournisseurs, where ElevenLabs and OpenAI are added. */
+export function AddProviderHint() {
   const { t } = useTranslation("settings");
-  const { state, failed, setState } = useVoiceState(bridge);
-  const [bytes, setBytes] = useState<number | null>(null);
-  const { busy, error, run } = useVoiceAction(
-    setState,
-    t("voice.dictate.actionFailed"),
+  return (
+    <p className="t3 text-sm">
+      {t("voice.noProvider")}{" "}
+      <Link
+        to="/settings"
+        search={{ section: "providers" }}
+        replace
+        className="text-accent underline"
+      >
+        {t("voice.providersLink")}
+      </Link>
+    </p>
   );
+}
 
-  useEffect(() => {
-    if (state !== null && "bytes" in state) setBytes(state.bytes);
-  }, [state]);
-
-  const key = t("voice.dictate.shortcutKey");
-  const languages =
-    bytes === null
-      ? t("voice.dictate.languagesNoSize")
-      : t("voice.dictate.languages", { size: megabytes(bytes) });
-  const problem = error ?? (failed ? t("voice.dictate.actionFailed") : null);
+/** Dictation: a model of this Mac, or a provider's API (D-197, D-200). */
+export function DictationCard({
+  control,
+  sources,
+  engine,
+  choose,
+}: {
+  /** Undefined outside the Mac app: no model of this Mac then. */
+  control: VoiceModelsControl | undefined;
+  sources: VoiceSource[];
+  engine: DictationEngine;
+  choose: Choose;
+}) {
+  const { t } = useTranslation("settings");
   return (
     <Section title={t("voice.dictate.title")}>
-      <div className="card flex flex-col gap-3 px-[22px] py-5">
-        <DictationHeader languages={languages} />
-        <StateControls
-          state={state}
-          busy={busy}
-          onInstall={() => void run(() => bridge.installVoice())}
-          onRemove={() => void run(() => bridge.removeVoice())}
-        />
-        {problem === null ? null : (
+      <div className="card flex flex-col gap-2.5 px-[22px] py-5">
+        {control === undefined
+          ? null
+          : localDictationModelSchema.options.map((model) => (
+              <LocalRow
+                key={model}
+                model={model}
+                control={control}
+                engine={engine}
+                choose={choose}
+              />
+            ))}
+        {sources.map((source) => (
+          <ApiRow
+            key={source.providerId}
+            source={source}
+            engine={engine}
+            choose={choose}
+          />
+        ))}
+        {sources.length === 0 ? <AddProviderHint /> : null}
+        {control?.error ? (
           <p role="alert" className="text-danger text-sm">
-            {problem}
+            {control.error}
           </p>
-        )}
-        <ShortcutRow shortcutKey={key} />
+        ) : null}
+        {control === undefined ? null : <ShortcutRow />}
       </div>
     </Section>
   );

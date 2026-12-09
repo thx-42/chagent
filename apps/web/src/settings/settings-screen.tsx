@@ -23,7 +23,8 @@ import {
 import { ThisMacPage } from "./this-mac-page.tsx";
 import { VoicePage } from "./voice-page.tsx";
 
-const allGroups = [...new Set(settingsSections.map((entry) => entry.group))];
+/** The sections that need the Mac app itself; Voice works in a browser too. */
+const desktopOnly = new Set<SettingsSection>(["mac", "about"]);
 
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
@@ -31,12 +32,14 @@ function SettingsNav({ current }: { current: SettingsSection }) {
   const page = menuSection(current);
   // The instance group is for administrators: hidden when the server refuses.
   const isAdmin = useMachineList().data !== null;
-  // The app group only exists inside the Mac app, which sets the bridge.
+  // The Mac app sets the bridge; the rest of the app group shows in a browser too.
   const inDesktop = desktopBridge() !== undefined;
-  const groups = allGroups.filter(
-    (group) =>
-      (group !== "instance" || isAdmin) && (group !== "app" || inDesktop),
+  const sections = settingsSections.filter(
+    (entry) =>
+      (entry.group !== "instance" || isAdmin) &&
+      (inDesktop || !desktopOnly.has(entry.id)),
   );
+  const groups = [...new Set(sections.map((entry) => entry.group))];
   return (
     <nav
       aria-label={t("screen.navLabel")}
@@ -58,7 +61,7 @@ function SettingsNav({ current }: { current: SettingsSection }) {
               t(`groups.${group}`)
             )}
           </h2>
-          {settingsSections
+          {sections
             .filter((entry) => entry.group === group)
             .map((entry) => (
               <Link

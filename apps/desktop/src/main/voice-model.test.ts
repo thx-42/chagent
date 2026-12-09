@@ -52,33 +52,33 @@ test("the model is unpacked only when its fingerprint matches", async () => {
   const seen: number[] = [];
   await installModel(
     voice,
+    "canary-180m",
     (done) => seen.push(done),
     new AbortController().signal,
-    {
-      url,
-      sha256,
-      folder,
-    },
+    { url, sha256, folder, marker: "tokens.txt" },
   );
-  expect(await modelInstalled(voice)).toBe(true);
-  expect(await readdir(modelDir(voice))).toEqual(["tokens.txt"]);
+  expect(await modelInstalled(voice, "canary-180m")).toBe(true);
+  expect(await modelInstalled(voice, "parakeet-v3")).toBe(false);
+  expect(await readdir(modelDir(voice, "canary-180m"))).toEqual(["tokens.txt"]);
   expect(seen.at(-1)).toBeGreaterThan(0);
   // Nothing left of the download.
-  expect(await readdir(voice)).toEqual(["parakeet-v3"]);
+  expect(await readdir(voice)).toEqual(["canary-180m"]);
 
-  await removeModel(voice);
-  expect(await modelInstalled(voice)).toBe(false);
+  await removeModel(voice, "canary-180m");
+  expect(await modelInstalled(voice, "canary-180m")).toBe(false);
 });
 
 test("another archive is refused and nothing is installed", async () => {
   const voice = join(dir, "voice");
   await expect(
-    installModel(voice, () => undefined, new AbortController().signal, {
-      url,
-      sha256: "0".repeat(64),
-      folder,
-    }),
+    installModel(
+      voice,
+      "supertonic-3",
+      () => undefined,
+      new AbortController().signal,
+      { url, sha256: "0".repeat(64), folder, marker: "tokens.txt" },
+    ),
   ).rejects.toMatchObject({ reason: "checksum" });
-  expect(await modelInstalled(voice)).toBe(false);
+  expect(await modelInstalled(voice, "supertonic-3", "tokens.txt")).toBe(false);
   expect(await readdir(voice)).toEqual([]);
 });

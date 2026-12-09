@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { desktopBridge } from "../desktop/bridge.ts";
-import { loadReadAloud, plainText, speak, stopSpeaking } from "./read-aloud.ts";
+import { plainText } from "./read-aloud.ts";
+import { canReadAloud, speak, stopSpeaking } from "./speaker.ts";
+import { loadVoiceSettings } from "./voice-settings.ts";
 
-/** The speaker on a reply, in the Mac app only: reads it, or stops (D-197). */
+/** The speaker on a reply: reads it with the chosen reader, or stops (D-197, D-200). */
 export function SpeakButton({
   markdown,
   className,
@@ -13,9 +14,16 @@ export function SpeakButton({
 }) {
   const { t } = useTranslation("chat");
   const [reading, setReading] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => () => (reading ? stopSpeaking() : undefined), [reading]);
-  if (desktopBridge() === undefined || markdown.trim() === "") return null;
-  const label = reading ? t("readAloud.stop") : t("readAloud.read");
+  if (!canReadAloud(loadVoiceSettings()) || markdown.trim() === "") {
+    return null;
+  }
+  const label = reading
+    ? t("readAloud.stop")
+    : failed
+      ? t("readAloud.failed")
+      : t("readAloud.read");
   return (
     <button
       type="button"
@@ -30,7 +38,11 @@ export function SpeakButton({
           return;
         }
         setReading(true);
-        speak(plainText(markdown), loadReadAloud(), () => setReading(false));
+        setFailed(false);
+        speak(plainText(markdown), loadVoiceSettings(), (failure) => {
+          setReading(false);
+          setFailed(failure);
+        });
       }}
     >
       <svg
