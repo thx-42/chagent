@@ -118,6 +118,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The whole history, for the patch notes (scripts/release-notes.ts).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
       - uses: actions/download-artifact@v4
         with:
           path: dist/release
@@ -126,5 +133,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || git rev-list --max-parents=0 "$TAG")"
+          node scripts/release-notes.ts "$previous" "$TAG" > notes.md
           gh release create "$TAG" dist/release/* \
-            --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md

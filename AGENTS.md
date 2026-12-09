@@ -78,20 +78,39 @@ temporaires, images Docker).
 ## Git
 
 **Branches**
-- `main` : uniquement des tranches validées par Teo. **On ne pousse pas et on ne fusionne pas dans
-  `main` sans son accord explicite.**
-- `tranche-<n>` : branche d'intégration de la tranche en cours, créée depuis `main`.
+- `main` : toujours livrable. **Personne n'y commite directement** : tout y entre par une
+  pull request, et seulement avec l'accord de Teo.
+- **Travail hors tranche** (correction, petite fonctionnalité, doc, outillage) : une branche
+  `<type>/<description-courte>` créée depuis `main` (ex. `fix/login-redirect`,
+  `feat/chat-noir`), le `type` étant celui des commits. Une PR par branche, fusionnée en
+  **squash** : le titre de la PR devient le commit sur `main`.
+- `tranche-<n>` : branche d'intégration de la tranche en cours, créée depuis `main`. Elle entre
+  dans `main` par **une PR**, fusionnée en **merge commit** (pour garder un commit par tâche).
 - `tache-<n>/<tâche>` : une branche par tâche (ex. `tache-1/t2-coffre`), créée depuis
   `tranche-<n>`, dans un **worktree** `.worktrees/<tâche>` (ignoré par git).
-- Fusion d'une tâche : `git merge --squash` dans `tranche-<n>`, **un commit par tâche**. Fusion
-  d'une tranche validée : `git merge --no-ff tranche-<n>` dans `main`.
+- Fusion d'une tâche : `git merge --squash` dans `tranche-<n>`, **un commit par tâche**.
 - Après fusion : `git worktree remove .worktrees/<tâche>` puis `git branch -D tache-<n>/<tâche>`.
-  Après fusion d'une tranche dans `main` : supprimer `tranche-<n>`, localement et sur GitHub.
+  Après fusion d'une PR dans `main` : supprimer la branche, localement et sur GitHub.
+
+**Pull requests** (modèle : `.github/pull_request_template.md`)
+- **Titre** : au format d'un commit (`type(portée): description en français`), vérifié par la CI.
+  C'est lui qui apparaît dans les notes de version : il décrit ce que l'utilisateur gagne ou
+  corrige, pas le détail du code.
+- **Description** : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
+  « Notes de version » si une migration ou une rupture est à signaler. Une PR sans description
+  n'est pas prête.
+- Une PR = un sujet. Au-delà de quelques centaines de lignes de changement hors tranche, on
+  découpe.
+- Ouverte en brouillon tant que `pnpm check` n'est pas passé ; la CI doit être verte pour
+  fusionner. Teo fusionne (ou donne son accord explicite).
+
+**Versions et notes de version** : règles dans `docs/releases.md` (SemVer, tag `vX.Y.Z`, notes
+générées depuis les commits).
 
 **Pousser souvent** (dépôt `origin` sur GitHub) : le travail ne reste pas seulement sur la machine.
-- `tranche-<n>` est poussée (`git push -u origin tranche-<n>`) dès sa création, puis **après chaque
+- Toute branche de PR (`tranche-<n>` comprise) est poussée (`git push -u origin <branche>`) dès sa création, puis **après chaque
   commit qui y entre** : tâche fusionnée, correction, retour de Teo, mise à jour de l'« État ».
-- `main` est poussée juste après la fusion d'une tranche validée, avec l'accord de Teo.
+- `main` ne reçoit que la fusion d'une PR, avec l'accord de Teo.
 - Les branches de tâche ne sont pas poussées (elles vivent le temps d'une délégation).
 - Avant chaque push, `pnpm check` est passé ; aucun secret dans ce qui part.
 
