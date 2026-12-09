@@ -2615,3 +2615,29 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
 - **Correction de D-174** : la ronde de 15 s ne regardait que les machines SSH ; un ordinateur
   appairé restait « hors ligne » et ses projets ne démarraient pas. Elle couvre maintenant les
   deux, et une machine est interrogée dès que son `chagent-node` se connecte.
+
+## D-197 — La voix de l'app Mac (18c)
+
+Essai sur ce Mac (M2, 8 Go), le 2026-12-09 :
+
+- **Dictée : Parakeet TDT 0,6 B v3 (int8) par `sherpa-onnx-node`** (Apache-2.0, binaires
+  précompilés N-API). La v3 passe bien par sherpa-onnx (type `nemo_transducer`). En français, deux
+  voix naturelles du Mac (Thomas, Amélie) sont transcrites mot pour mot, ponctuation comprise ;
+  l'exemple français du modèle aussi. Environ 0,25 s pour 5 s de parole, chargement en 1 s,
+  1,2 Go de mémoire une fois chargé, 670 Mo sur le disque (archive de 487 Mo).
+  - Téléchargé à la demande depuis les releases de sherpa-onnx, **vérifié par son empreinte
+    SHA-256** (`1495e91b…14b0f9`), décompressé dans le dossier de l'app.
+  - Il tourne dans un processus utilitaire à part, chargé au premier usage et arrêté après
+    5 minutes sans dictée : les 1,2 Go ne restent pas pris sur un Mac de 8 Go.
+  - Le son est capté par la page (micro accordé seulement à l'instance, audio seulement), envoyé
+    au processus principal par le pont, jamais au serveur.
+- **Lecture à voix haute : les voix du Mac** (`speechSynthesis` de la page, qui sur macOS utilise
+  les voix du système : Thomas, Amélie, Jacques, et les voix « améliorées » qu'on télécharge dans
+  Réglages Système). **Piper et Kokoro sont écartés** : depuis sa version 2, sherpa-onnx ne
+  phonétise plus le texte, et pour le français il faudrait espeak-ng, sous licence GPL (règle 1).
+  Effet visible : pas de voix « Siwis » à télécharger ; Réglages › Voix propose les voix
+  françaises du Mac.
+- **Raccourci global ⌥Espace** : Electron ne voit pas une touche relâchée quand l'app est en
+  arrière-plan (il faudrait l'autorisation « Surveillance de l'entrée »). Donc ⌥Espace démarre la
+  dictée, un second ⌥Espace l'envoie, Échap l'annule. Dans le composeur, le bouton micro fait de
+  même.

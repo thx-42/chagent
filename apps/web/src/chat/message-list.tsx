@@ -2,6 +2,7 @@ import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
 import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
+import { useAutoRead } from "../voice/use-auto-read.ts";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
 import {
@@ -291,6 +292,7 @@ export function MessageList({
 }) {
   const { t } = useTranslation("chat");
   const membersById = new Map(members.map((member) => [member.id, member]));
+  useAutoRead(messages);
   const shown = messages.filter((message) => !message.hidden);
   const items = threadItems(
     shown,

@@ -48,6 +48,13 @@ await Promise.all([
     entryPoints: [source("preload/instance.ts")],
     outfile: out("instance.cjs"),
   }),
+  // Dictation's process; sherpa-onnx is native, loaded from node_modules (D-197).
+  build({
+    ...node,
+    entryPoints: [source("voice/worker.ts")],
+    outfile: out("voice-worker.cjs"),
+    external: ["electron", "sherpa-onnx-node"],
+  }),
   // chagent-node, run by the app for the chosen folders (D-196).
   build({
     ...node,

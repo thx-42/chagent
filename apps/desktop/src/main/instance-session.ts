@@ -44,12 +44,24 @@ export function prepareSession(session: Session): void {
     "clipboard-sanitized-write",
     "fullscreen",
   ]);
-  session.setPermissionRequestHandler((contents, permission, callback) => {
-    callback(allowed.has(permission) && isInstanceUrl(contents.getURL()));
-  });
+  // The microphone, for dictation only: never the camera (D-197).
+  session.setPermissionRequestHandler(
+    (contents, permission, callback, details) => {
+      const audioOnly =
+        permission === "media" &&
+        "mediaTypes" in details &&
+        (details.mediaTypes ?? []).every((type) => type === "audio");
+      callback(
+        (allowed.has(permission) || audioOnly) &&
+          isInstanceUrl(contents.getURL()),
+      );
+    },
+  );
   session.setPermissionCheckHandler(
-    (_contents, permission, origin) =>
-      allowed.has(permission) && isInstanceUrl(origin),
+    (_contents, permission, origin, details) =>
+      (allowed.has(permission) ||
+        (permission === "media" && details.mediaType === "audio")) &&
+      isInstanceUrl(origin),
   );
 }
 

@@ -12,6 +12,15 @@
     "skipTitle": "Skip the question (Escape)",
     "createFailed": "The thread could not be created. Try again."
   },
+  "dictation": {
+    "start": "Dictate",
+    "send": "Send the dictation",
+    "hint": "⌥ Space or the mic to send · Escape cancels",
+    "transcribing": "Transcribing…",
+    "micDenied": "The microphone could not open. Allow chagent in your Mac settings.",
+    "notInstalled": "Dictation’s model is not installed. Install it in Settings › Voice.",
+    "failed": "Dictation failed. Try again."
+  },
   "mention": {
     "suggestions": "Suggestions",
     "agentHint": "{{name}} · agent",
@@ -281,5 +290,9 @@
   },
   "chips": {
     "remove": "Remove “{{label}}”"
+  },
+  "readAloud": {
+    "read": "Read aloud",
+    "stop": "Stop reading"
   }
 }

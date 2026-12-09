@@ -77,23 +77,60 @@ function useAttachments() {
   return { attached, setAttached, uploading, attach, remove };
 }
 
+/** What leaves: the ticked answers, the text, the files, then the notes. */
+function bodyOf(
+  picked: string[],
+  text: string,
+  attached: Upload[],
+  chips: InboxChip[],
+): string {
+  const written = replyBody(picked, text);
+  const lead = written || attached.map((file) => `#${file.name}`).join(" ");
+  // Labelled notes travel with the message, after what was written.
+  return [lead, ...chips.map((chip) => chip.text)]
+    .filter((part) => part !== "")
+    .join("\n\n");
+}
+
+type Sending = {
+  body: string;
+  mentions: Mentions;
+  uploading: number;
+  clear: () => void;
+  restore: () => void;
+};
+
+/** Sends one draft: the field empties at once, a refused message comes back. */
+function useDraftSender(onSend: Send) {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | undefined>(undefined);
+  async function run(input: Sending): Promise<void> {
+    if (input.body.length === 0 || sending || input.uploading > 0) return;
+    setSending(true);
+    setError(undefined);
+    input.clear();
+    try {
+      await onSend(input.body, input.mentions);
+    } catch (failure) {
+      input.restore();
+      setError(errorMessage(failure));
+    } finally {
+      setSending(false);
+    }
+  }
+  return { sending, error, setError, run };
+}
+
 export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
   const [text, setText] = useState("");
   const [ticked, setTicked] = useState<string[]>([]);
   const [picks, setPicks] = useState<Pick[]>([]);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | undefined>(undefined);
   const files = useAttachments();
   const [chips, setChips] = useState<InboxChip[]>([]);
+  const { sending, error, setError, run } = useDraftSender(onSend);
   // Ticks only count for the question they were made on.
   const picked = ticked.filter((item) => choices?.options.includes(item));
-  const written = replyBody(picked, text);
-  const lead =
-    written || files.attached.map((file) => `#${file.name}`).join(" ");
-  // Labelled notes travel with the message, after what was written.
-  const bodyMd = [lead, ...chips.map((chip) => chip.text)]
-    .filter((part) => part !== "")
-    .join("\n\n");
+  const bodyMd = bodyOf(picked, text, files.attached, chips);
 
   function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
     setText(draft.text);
@@ -101,25 +138,32 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     setPicks(draft.picks);
   }
 
-  /** The field empties at once; a refused message comes back. */
-  async function submit(): Promise<void> {
-    if (bodyMd.length === 0 || sending || files.uploading > 0) return;
-    const kept = { text, ticked, picks, attached: files.attached, chips };
-    setSending(true);
-    setError(undefined);
-    fill({ text: "", ticked: [], picks: [] });
-    files.setAttached([]);
-    setChips([]);
-    try {
-      await onSend(bodyMd, mentionsOf(text, picks, files.attached));
-    } catch (failure) {
-      fill(kept);
-      files.setAttached(kept.attached);
-      setChips(kept.chips);
-      setError(errorMessage(failure));
-    } finally {
-      setSending(false);
-    }
+  function send(written: string, body: string): Promise<void> {
+    return run({
+      body,
+      mentions: mentionsOf(written, picks, files.attached),
+      uploading: files.uploading,
+      clear: () => {
+        fill({ text: "", ticked: [], picks: [] });
+        files.setAttached([]);
+        setChips([]);
+      },
+      restore: () => {
+        fill({ text: written, ticked, picks });
+        files.setAttached(files.attached);
+        setChips(chips);
+      },
+    });
+  }
+
+  function submit(): Promise<void> {
+    return send(text, bodyMd);
+  }
+
+  /** Sends what was dictated, after what is already written. */
+  function submitDictation(spoken: string): Promise<void> {
+    const joined = text.trim() === "" ? spoken : `${text.trimEnd()} ${spoken}`;
+    return send(joined, bodyOf(picked, joined, files.attached, chips));
   }
 
   const ready = !sending && files.uploading === 0 && bodyMd.length > 0;
@@ -141,5 +185,6 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     setError,
     ready,
     submit,
+    submitDictation,
   };
 }

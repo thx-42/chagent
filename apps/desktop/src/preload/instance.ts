@@ -3,9 +3,10 @@ import {
   pickedFolderSchema,
   type ThisMac,
   thisMacSchema,
+  voiceStateSchema,
 } from "@chagent/shared";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
-import type { z } from "zod";
+import { z } from "zod";
 import { type BridgeResult, bridgeChannels } from "../bridge-api.ts";
 
 async function call<T>(
@@ -47,6 +48,21 @@ const bridge: ChagentDesktop = {
       listener(thisMacSchema.parse(value) as ThisMac);
     ipcRenderer.on(bridgeChannels.changed, relay);
     return () => ipcRenderer.removeListener(bridgeChannels.changed, relay);
+  },
+  voice: () => call(voiceStateSchema, bridgeChannels.voice),
+  installVoice: () => call(voiceStateSchema, bridgeChannels.installVoice),
+  removeVoice: () => call(voiceStateSchema, bridgeChannels.removeVoice),
+  transcribe: (samples) => call(z.string(), bridgeChannels.transcribe, samples),
+  onVoice: (listener) => {
+    const relay = (_event: unknown, value: unknown) =>
+      listener(voiceStateSchema.parse(value));
+    ipcRenderer.on(bridgeChannels.voiceChanged, relay);
+    return () => ipcRenderer.removeListener(bridgeChannels.voiceChanged, relay);
+  },
+  onDictate: (listener) => {
+    const relay = () => listener();
+    ipcRenderer.on(bridgeChannels.dictate, relay);
+    return () => ipcRenderer.removeListener(bridgeChannels.dictate, relay);
   },
 };
 

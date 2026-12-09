@@ -2,7 +2,6 @@ import type { ChoicesCard, Message, Upload } from "@chagent/shared";
 import {
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,15 +9,13 @@ import {
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { Attachments } from "./attachments.tsx";
-import { ChoicePicker } from "./choice-picker.tsx";
-import { ComposerChips } from "./composer-chips.tsx";
+import { useDictation } from "../voice/use-dictation.ts";
+import { ComposerAbove } from "./composer-above.tsx";
+import { ComposerActions, DictationError } from "./composer-actions.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
-import { SkipHint } from "./skip-hint.tsx";
 import { useDraft } from "./use-draft.ts";
 
 function placeholder(
@@ -76,6 +73,9 @@ export function Composer({
     onNewThread,
     onTemporary,
   });
+  const dictation = useDictation((spoken) => {
+    void draft.submitDictation(spoken);
+  });
   useComposerInbox(draft.setText, field, draft.addChip);
   const attach = (files: File[]) => {
     if (onAttach && files.length > 0) {
@@ -102,23 +102,13 @@ export function Composer({
         attach([...event.dataTransfer.files]);
       }}
     >
-      {draft.error === undefined ? null : (
-        <p role="alert" className="text-xs text-danger">
-          {draft.error}
-        </p>
-      )}
-      {approval}
-      {onSkip === undefined || approval ? null : <SkipHint onSkip={onSkip} />}
-      {choices === undefined || approval ? null : (
-        <ChoicePicker
-          card={choices}
-          picked={draft.picked}
-          onPick={draft.setTicked}
-        />
-      )}
-      <ComposerChips chips={draft.chips} onRemove={draft.removeChip} />
-      <Attachments files={draft.files.attached} onRemove={draft.files.remove} />
-      {flow.panel}
+      <ComposerAbove
+        draft={draft}
+        approval={approval}
+        choices={choices}
+        skip={onSkip}
+        panel={flow.panel}
+      />
       <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
         <textarea
@@ -136,45 +126,20 @@ export function Composer({
           placeholder={placeholder(label, choices, approval !== undefined)}
           className="block max-h-60 min-h-[26px] w-full resize-none bg-transparent px-1.5 pb-2 text-[14.5px] leading-normal text-ink outline-none placeholder:text-ink-3"
         />
-        <div className="flex items-center gap-1.5">
-          {onAttach ? <AttachButton onPick={attach} /> : null}
-          <span className="flex-1" />
-          <SendButton ready={draft.ready} />
-        </div>
+        <ComposerActions
+          attach={attach}
+          onAttach={onAttach}
+          dictation={dictation}
+          ready={draft.ready}
+        />
       </div>
+      <DictationError message={dictation.error} />
       {draft.files.uploading > 0 ? (
         <output className="text-xs text-ink-3">
           {t("composer.uploading")}
         </output>
       ) : null}
     </form>
-  );
-}
-
-/** The arrow that sends, a light key. */
-function SendButton({ ready }: { ready: boolean }) {
-  const { t } = useTranslation("chat");
-  return (
-    <Button
-      type="submit"
-      size="icon"
-      aria-label={t("composer.send")}
-      disabled={!ready}
-      className="rounded-[10px] md:size-9"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 19V5M6 11l6-6 6 6" />
-      </svg>
-    </Button>
   );
 }
 
@@ -200,46 +165,6 @@ function keyHandler(input: {
       input.submit();
     }
   };
-}
-
-function AttachButton({ onPick }: { onPick: (files: File[]) => void }) {
-  const { t } = useTranslation("chat");
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        hidden
-        onChange={(event) => {
-          onPick([...(event.target.files ?? [])]);
-          event.target.value = "";
-        }}
-      />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("composer.attach")}
-        title={t("composer.attachTitle")}
-        onClick={() => input.current?.click()}
-        className="text-ink-2"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.7}
-          strokeLinecap="round"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </Button>
-    </>
-  );
 }
 
 /** The text field's caret, its / @ # $ menu and what Enter does. */

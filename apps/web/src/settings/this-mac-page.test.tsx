@@ -81,6 +81,12 @@ function fakeBridge(initial: ThisMac) {
         listeners.delete(listener);
       };
     },
+    voice: async () => ({ state: "absent", bytes: 0 }),
+    installVoice: async () => ({ state: "absent", bytes: 0 }),
+    removeVoice: async () => ({ state: "absent", bytes: 0 }),
+    transcribe: async () => "",
+    onVoice: () => () => undefined,
+    onDictate: () => () => undefined,
   };
   return { bridge, forgotten, linked: () => links };
 }

@@ -63,3 +63,12 @@ test("a note alone is enough to send, and a refused send brings it back", async 
   expect(draft().chips.map((chip) => chip.label)).toEqual(["a.ts:3"]);
   expect(draft().error).toBeDefined();
 });
+
+test("what was dictated joins the written text before leaving", async () => {
+  const sent: string[] = [];
+  const draft = mount(async (body) => void sent.push(body));
+  act(() => draft().setText("Et aussi"));
+  await act(async () => draft().submitDictation("le train de 7 h 52"));
+  expect(sent).toEqual(["Et aussi le train de 7 h 52"]);
+  expect(draft().text).toBe("");
+});

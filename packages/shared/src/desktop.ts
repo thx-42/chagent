@@ -42,12 +42,30 @@ export const desktopErrorCodeSchema = z.enum([
   /** The ticket is unknown or used: pick the folder again. */
   "ticket",
   "not-folder",
+  /** Dictation's model is not installed. */
+  "no-voice",
   /** The call did not come from the instance's own page. */
   "denied",
   "failed",
 ]);
 
+/** Dictation's model on this Mac (D-197): downloaded on demand. */
+export const voiceStateSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("absent"), bytes: z.number() }),
+  z.object({
+    state: z.literal("installing"),
+    done: z.number(),
+    total: z.number(),
+  }),
+  z.object({ state: z.literal("installed"), bytes: z.number() }),
+  z.object({
+    state: z.literal("failed"),
+    reason: z.enum(["download", "checksum", "extract"]),
+  }),
+]);
+
 export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
+export type VoiceState = z.infer<typeof voiceStateSchema>;
 export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
 export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
@@ -68,4 +86,13 @@ export type ChagentDesktop = {
   /** Shows the folder in the Finder. */
   showFolder(projectId: string): Promise<void>;
   onChange(listener: (mac: ThisMac) => void): () => void;
+  voice(): Promise<VoiceState>;
+  /** Downloads dictation's model; progress comes through onVoice. */
+  installVoice(): Promise<VoiceState>;
+  removeVoice(): Promise<VoiceState>;
+  /** Mono samples at 16 kHz, from the page's microphone. */
+  transcribe(samples: Float32Array): Promise<string>;
+  onVoice(listener: (state: VoiceState) => void): () => void;
+  /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
+  onDictate(listener: () => void): () => void;
 };

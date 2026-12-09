@@ -20,6 +20,7 @@ import {
   settingsSections,
 } from "./settings-sections.ts";
 import { ThisMacPage } from "./this-mac-page.tsx";
+import { VoicePage } from "./voice-page.tsx";
 
 const allGroups = [...new Set(settingsSections.map((entry) => entry.group))];
 
@@ -137,6 +138,8 @@ export function SettingsScreen() {
             <MachinesPage />
           ) : section === "mac" ? (
             <ThisMacPage />
+          ) : section === "voice" ? (
+            <VoicePage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

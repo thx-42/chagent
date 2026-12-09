@@ -61,6 +61,7 @@
     "resources": "Projects and resources",
     "machines": "Server and machines",
     "mac": "This Mac",
+    "voice": "Voice",
     "messages": "Messages",
     "preferences": "Preferences"
   },
@@ -470,6 +471,39 @@
       "showFailed": "The Finder could not be opened.",
       "removeFailed": "The folder could not be removed."
     }
+  },
+  "voice": {
+    "dictate": {
+      "title": "Dictate",
+      "name": "Parakeet",
+      "languages": "French and 24 other languages · {{size}} MB",
+      "languagesNoSize": "French and 24 other languages",
+      "installed": "Installed",
+      "install": "Install",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "retry": "Try again",
+      "shortcut": "Shortcut, even behind another app",
+      "shortcutKey": "⌥ Space",
+      "sendHint": "A second {{key}} sends",
+      "actionFailed": "That did not go through. Try again in a moment.",
+      "failed": {
+        "download": "The download failed. Check your connection.",
+        "checksum": "The file received is not the right one: it was deleted.",
+        "extract": "The model could not be unpacked."
+      }
+    },
+    "listen": {
+      "title": "Listen",
+      "voiceLabel": "Voice",
+      "systemVoice": "System voice",
+      "sample": "Play a sample",
+      "sampleText": "Hello, this is a sample of reading out loud.",
+      "auto": "Read every answer out loud",
+      "speed": "Speed",
+      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
+    },
+    "privacy": "Your voice and the texts read stay on this Mac."
   },
   "providerUsage": {
     "cap": "{{value}} tokens / month",

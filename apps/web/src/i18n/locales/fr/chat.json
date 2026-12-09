@@ -12,6 +12,15 @@
     "skipTitle": "Passer la question (Échap)",
     "createFailed": "Le fil n’a pas pu être créé. Réessayez."
   },
+  "dictation": {
+    "start": "Dicter",
+    "send": "Envoyer la dictée",
+    "hint": "⌥ Espace ou micro pour envoyer · Échap annule",
+    "transcribing": "Transcription…",
+    "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise chagent dans les réglages de ton Mac.",
+    "notInstalled": "Le modèle de dictée n’est pas installé. Installe-le dans Réglages › Voix.",
+    "failed": "La dictée a échoué. Réessaie."
+  },
   "mention": {
     "suggestions": "Suggestions",
     "agentHint": "{{name}} · agent",
@@ -283,5 +292,9 @@
   },
   "chips": {
     "remove": "Retirer « {{label}} »"
+  },
+  "readAloud": {
+    "read": "Lire à voix haute",
+    "stop": "Arrêter la lecture"
   }
 }

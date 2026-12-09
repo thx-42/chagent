@@ -1,21 +1,12 @@
 import { arch, hostname, totalmem } from "node:os";
 import type { PickedFolder, ThisMac } from "@chagent/shared";
-import {
-  app,
-  dialog,
-  type IpcMainInvokeEvent,
-  ipcMain,
-  shell,
-  type WebContents,
-} from "electron";
+import { app, dialog, shell, type WebContents } from "electron";
 import { z } from "zod";
-import { type BridgeResult, bridgeChannels } from "../bridge-api.ts";
-import { ChosenFolders, FolderError } from "./chosen-folders.ts";
-import { logger } from "./log.ts";
+import { bridgeChannels } from "../bridge-api.ts";
+import { handleBridge, type Signed } from "./bridge-handler.ts";
+import { ChosenFolders } from "./chosen-folders.ts";
 import { LinkError, linkMac, loadLink, macDir, macFiles } from "./mac-link.ts";
 import { NodeService } from "./node-service.ts";
-
-export type Signed = { origin: string; token: string };
 
 const idSchema = z.string().min(1).max(100);
 
@@ -79,34 +70,7 @@ export class ThisMacController {
     channel: string,
     run: (...args: unknown[]) => Promise<unknown>,
   ): void {
-    ipcMain.handle(
-      channel,
-      async (event, ...args: unknown[]): Promise<BridgeResult> => {
-        if (!this.#fromInstance(event)) return { ok: false, code: "denied" };
-        try {
-          return { ok: true, value: await run(...args) };
-        } catch (error) {
-          if (error instanceof FolderError || error instanceof LinkError) {
-            return { ok: false, code: error.code };
-          }
-          logger.error({ err: error, channel }, "a Ce Mac call failed");
-          return { ok: false, code: "failed" };
-        }
-      },
-    );
-  }
-
-  /** Only the instance's top page: never a frame inside it, never another site. */
-  #fromInstance(event: IpcMainInvokeEvent): boolean {
-    const signed = this.#signed();
-    const frame = event.senderFrame;
-    return (
-      signed !== undefined &&
-      event.sender === this.#page &&
-      frame !== null &&
-      frame === this.#page.mainFrame &&
-      new URL(frame.url).origin === signed.origin
-    );
+    handleBridge(this.#page, this.#signed, channel, run);
   }
 
   #need(): ChosenFolders {

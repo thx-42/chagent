@@ -21,6 +21,7 @@ import {
   RightClickMenu,
 } from "../app-views/menu.tsx";
 import { Button } from "../ui/button.tsx";
+import { SpeakButton } from "../voice/speak-button.tsx";
 import { ReplyContext } from "./reply.tsx";
 
 /** Where the messages are read; without it they have no menu. */
@@ -165,7 +166,10 @@ function Menu({
           {/* Fields, links and selected text keep the browser's own menu. */}
           {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
           <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
-          <div className="absolute -top-1 right-0">
+          <div className="absolute -top-1 right-0 flex">
+            {own ? null : (
+              <SpeakButton markdown={message.bodyMd} className={dotsClass} />
+            )}
             <ButtonMenu
               label={t("messageActions.menuLabel")}
               entries={entries}

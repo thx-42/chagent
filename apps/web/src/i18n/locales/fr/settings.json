@@ -61,6 +61,7 @@
     "resources": "Projets et ressources",
     "machines": "Serveur et machines",
     "mac": "Ce Mac",
+    "voice": "Voix",
     "messages": "Messages",
     "preferences": "Préférences"
   },
@@ -472,6 +473,39 @@
       "showFailed": "Le Finder n’a pas pu être ouvert.",
       "removeFailed": "Le dossier n’a pas pu être retiré."
     }
+  },
+  "voice": {
+    "dictate": {
+      "title": "Dicter",
+      "name": "Parakeet",
+      "languages": "Français et 24 autres langues · {{size}} Mo",
+      "languagesNoSize": "Français et 24 autres langues",
+      "installed": "Installé",
+      "install": "Installer",
+      "cancel": "Annuler",
+      "remove": "Retirer",
+      "retry": "Réessayer",
+      "shortcut": "Raccourci, même app en arrière-plan",
+      "shortcutKey": "⌥ Espace",
+      "sendHint": "Un second {{key}} envoie",
+      "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant.",
+      "failed": {
+        "download": "Le téléchargement a échoué. Vérifie ta connexion.",
+        "checksum": "Le fichier reçu n’est pas le bon : il a été supprimé.",
+        "extract": "Le modèle n’a pas pu être décompressé."
+      }
+    },
+    "listen": {
+      "title": "Écouter",
+      "voiceLabel": "Voix",
+      "systemVoice": "Voix du système",
+      "sample": "Écouter un exemple",
+      "sampleText": "Bonjour, voici un exemple de lecture à voix haute.",
+      "auto": "Lire chaque réponse à voix haute",
+      "speed": "Vitesse",
+      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
+    },
+    "privacy": "Ta voix et les textes lus restent sur ce Mac."
   },
   "providerUsage": {
     "cap": "{{value}} jetons / mois",

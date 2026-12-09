@@ -10,11 +10,34 @@ import { LauncherController } from "./launcher-controller.ts";
 import { logger } from "./log.ts";
 import { ThisMacController } from "./this-mac.ts";
 import { installTray } from "./tray.ts";
+import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let quitting = false;
+
+/** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
+function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
+  const page = view.instance.webContents;
+  const thisMac = new ThisMacController(page, () => shell.signed);
+  thisMac.install();
+  const voice = new VoiceController(page, () => shell.signed);
+  voice.install(() => view.show());
+  shell.onInstance = (origin) => {
+    if (origin === undefined) thisMac.close();
+    else
+      void thisMac
+        .open(origin)
+        .catch((error: unknown) =>
+          logger.error({ err: error }, "Ce Mac could not start"),
+        );
+  };
+  app.on("will-quit", () => {
+    thisMac.close();
+    voice.stop();
+  });
+}
 
 async function start(): Promise<void> {
   await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
@@ -34,21 +57,7 @@ async function start(): Promise<void> {
     signedIn: (origin, token) => shell.open(origin, token),
     left: () => view.hideLauncher(),
   });
-  const thisMac = new ThisMacController(
-    view.instance.webContents,
-    () => shell.signed,
-  );
-  thisMac.install();
-  shell.onInstance = (origin) => {
-    if (origin === undefined) thisMac.close();
-    else
-      void thisMac
-        .open(origin)
-        .catch((error: unknown) =>
-          logger.error({ err: error }, "Ce Mac could not start"),
-        );
-  };
-  app.on("will-quit", () => thisMac.close());
+  installMacFeatures(view, shell);
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();
