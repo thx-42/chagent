@@ -10,6 +10,7 @@ import {
   verifySecondFactor,
 } from "./password-actions.ts";
 import { PasswordInput } from "./password-fields.tsx";
+import { safeRedirect } from "./safe-redirect.ts";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -25,15 +26,15 @@ function Alert({ text }: { text: string | undefined }) {
   );
 }
 
-/** Runs a form action, showing its error; navigates home when it succeeds. */
-function useAction() {
+/** Runs a form action, showing its error; navigates when it succeeds. */
+function useAction(redirect: string | undefined) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   async function run(action: () => Promise<boolean>) {
     setBusy(true);
     setError(undefined);
     try {
-      if (await action()) window.location.assign("/");
+      if (await action()) window.location.assign(safeRedirect(redirect));
       else setBusy(false);
     } catch (failure) {
       setError(errorText(failure));
@@ -43,11 +44,17 @@ function useAction() {
   return { busy, error, run };
 }
 
-export function PasswordSignIn({ onCode }: { onCode: () => void }) {
+export function PasswordSignIn({
+  onCode,
+  redirect,
+}: {
+  onCode: () => void;
+  redirect: string | undefined;
+}) {
   const { t } = useTranslation("auth");
   const [handle, setHandle] = useState("");
   const [password, setPassword] = useState("");
-  const { busy, error, run } = useAction();
+  const { busy, error, run } = useAction(redirect);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,12 +98,18 @@ export function PasswordSignIn({ onCode }: { onCode: () => void }) {
   );
 }
 
-export function SecondFactorStep({ onBack }: { onBack: () => void }) {
+export function SecondFactorStep({
+  onBack,
+  redirect,
+}: {
+  onBack: () => void;
+  redirect: string | undefined;
+}) {
   const { t } = useTranslation("auth");
   const [kind, setKind] = useState<SecondFactor>("totp");
   const [code, setCode] = useState("");
   const [trust, setTrust] = useState(false);
-  const { busy, error, run } = useAction();
+  const { busy, error, run } = useAction(redirect);
 
   const field =
     kind === "totp"

@@ -20,9 +20,10 @@ import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
 import { artifactsRoute, publicArtifactRoute } from "./artifacts/routes.tsx";
 import { authClient } from "./auth/client.ts";
+import { deviceRoute } from "./auth/device-page.tsx";
 import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
-import { LoginPage } from "./auth/login-page.tsx";
+import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BirthPage } from "./birth/birth-page.tsx";
 import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
@@ -123,9 +124,11 @@ const rootRoute = createRootRoute({ component: () => <Outlet /> });
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const session = await authClient.getSession();
-    if (!session.data) throw redirect({ to: "/login" });
+    if (!session.data) {
+      throw redirect({ to: "/login", search: { redirect: location.href } });
+    }
   },
   component: AppLayout,
 });
@@ -248,12 +251,6 @@ const recoveryRoute = createRoute({
   component: () => <RecoveryPage token={tokenFromHash(window.location.hash)} />,
 });
 
-const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/login",
-  component: LoginPage,
-});
-
 const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     indexRoute,
@@ -273,6 +270,7 @@ const routeTree = rootRoute.addChildren([
     agentsListRoute(appRoute),
     agentDetailRoute,
     settingsRoute,
+    deviceRoute(appRoute),
   ]),
   onboardingRoute.addChildren([
     workspaceOnboardingRoute,
@@ -283,7 +281,7 @@ const routeTree = rootRoute.addChildren([
   publicArtifactRoute(rootRoute),
   installationRoute,
   recoveryRoute,
-  loginRoute,
+  loginRoute(rootRoute),
 ]);
 
 export const router = createRouter({ routeTree });

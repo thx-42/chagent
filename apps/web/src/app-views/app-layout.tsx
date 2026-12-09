@@ -78,8 +78,8 @@ export function AppLayout() {
   return (
     <NewAgentProvider>
       <DesktopFrame userId={me.data?.user.id}>
-        {/* The settings take the whole screen under the tabs, as in the mockup. */}
-        {pathname === "/settings" ? (
+        {/* The settings and the device approval take the whole screen. */}
+        {pathname === "/settings" || pathname === "/device" ? (
           <Outlet />
         ) : (
           <LayoutShell pathname={pathname} />
