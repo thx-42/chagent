@@ -166,26 +166,25 @@ function TrustAndAuto({
   );
 }
 
-function InstallRow({ origin }: { origin: string }) {
+/** The latest release's disk image for each kind of Mac (D-202). */
+const dmgUrl = (arch: "arm64" | "x64") =>
+  `https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-${arch}.dmg`;
+
+function InstallRow() {
   const { t } = useTranslation("settings");
-  const [copied, setCopied] = useState(false);
-  const command = `curl -fsSL ${origin}/mac | sh`;
   return (
     <div className="flex flex-col gap-2">
       <h3 className="eyebrow">{t("about.install.title")}</h3>
-      <div className="card flex items-center gap-3 px-3.5 py-2.5">
-        <code className="mono grow break-all text-sm">{command}</code>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            void navigator.clipboard
-              ?.writeText(command)
-              .then(() => setCopied(true));
-          }}
-        >
-          {copied ? t("about.install.copied") : t("about.install.copy")}
-        </Button>
+      <div className="card flex flex-col gap-3 px-3.5 py-3">
+        <div className="flex flex-wrap gap-2">
+          <a className="btn" href={dmgUrl("arm64")}>
+            {t("about.install.appleSilicon")}
+          </a>
+          <a className="btn" href={dmgUrl("x64")}>
+            {t("about.install.intel")}
+          </a>
+        </div>
+        <p className="t3 text-sm">{t("about.install.firstOpen")}</p>
       </div>
     </div>
   );
@@ -261,7 +260,7 @@ function AboutContent({
       )}
       <AppIdentity state={state} />
       <TrustAndAuto state={state} onAutoChange={toggleAuto} />
-      <InstallRow origin={window.location.origin} />
+      <InstallRow />
       {failed ? (
         <p role="alert" className="text-danger text-sm">
           {t("about.actionFailed")}

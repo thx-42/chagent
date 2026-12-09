@@ -27,6 +27,7 @@ const pickedOrNull = pickedFolderSchema.nullable();
 const bridge: ChagentDesktop = {
   thisMac: () => call(thisMacSchema, bridgeChannels.thisMac),
   link: () => call(thisMacSchema, bridgeChannels.link),
+  setOpenAtLogin: (on) => call(thisMacSchema, bridgeChannels.openAtLogin, on),
   pickFolder: () => call(pickedOrNull, bridgeChannels.pick),
   folderOfDrop: async (file) => {
     // Only a file really dropped from the disk has a path: a page cannot make one up.

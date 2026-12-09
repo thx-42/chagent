@@ -55,14 +55,18 @@ export class ThisMacController {
     screen.onChange = () => void this.#changed();
   }
 
-  /** On sign-in: the Mac's link to this instance, and chagent-node if linked. */
-  async open(origin: string): Promise<void> {
+  /**
+   * On sign-in: the Mac's link to this instance, and chagent-node if linked.
+   * This Mac's own instance links itself: there is nothing to choose (D-202).
+   */
+  async open(origin: string, linkItself = false): Promise<void> {
     this.#node.stop();
     const dir = macDir(app.getPath("userData"), origin);
     this.#folders = new ChosenFolders(macFiles(dir).folders);
     const link = await loadLink(dir);
     this.#machineId = link?.machineId ?? null;
     if (link !== undefined) this.#node.start(origin, dir);
+    else if (linkItself) await this.#link();
   }
 
   close(): void {
@@ -75,6 +79,10 @@ export class ThisMacController {
     this.#handle(bridgeChannels.thisMac, () => this.#state());
     this.#handle(bridgeChannels.link, () => this.#link());
     this.#handle(bridgeChannels.pick, () => this.#pick());
+    this.#handle(bridgeChannels.openAtLogin, async (on) => {
+      app.setLoginItemSettings({ openAtLogin: z.boolean().parse(on) });
+      return this.#changed();
+    });
     this.#handle(bridgeChannels.drop, (path) =>
       this.#need().pick(z.string().min(1).parse(path)),
     );
@@ -144,6 +152,7 @@ export class ThisMacController {
         memoryBytes: totalmem(),
       },
       machineId: this.#machineId,
+      openAtLogin: app.getLoginItemSettings().openAtLogin,
       node: this.#node.state,
       folders: (await this.#folders?.list()) ?? [],
       permissions: {

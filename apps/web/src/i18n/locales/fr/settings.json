@@ -504,6 +504,11 @@
         "refused": "Refusée"
       },
       "empty": "Aucun agent n’a encore utilisé l’écran."
+    },
+    "login": {
+      "title": "Ouvrir chagent à l’ouverture de session",
+      "hint": "L’app reste dans la barre des menus : tes agents continuent de travailler.",
+      "failed": "Le réglage n’a pas pu changer. Réessaie dans un instant."
     }
   },
   "voice": {
@@ -583,8 +588,9 @@
     },
     "install": {
       "title": "Installer sur un autre Mac",
-      "copy": "Copier",
-      "copied": "Copié"
+      "appleSilicon": "Télécharger pour Mac à puce Apple",
+      "intel": "Télécharger pour Mac Intel",
+      "firstOpen": "Ouvre le fichier, glisse chagent dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même."
     },
     "links": {
       "releases": "Toutes les versions",

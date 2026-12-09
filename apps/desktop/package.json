@@ -9,7 +9,7 @@
     "build": "node scripts/build.ts",
     "start": "node scripts/build.ts && electron .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
-    "package": "node scripts/build.ts && node scripts/stage.ts && node scripts/stage-server.ts && electron-builder --mac --publish never"
+    "package": "node scripts/build.ts && node scripts/stage.ts && electron-builder --mac --publish never"
   },
   "dependencies": {
     "@jitsi/robotjs": "0.6.24",

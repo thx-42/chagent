@@ -37,7 +37,9 @@ type Hooks = {
   /** This Mac's own instance, if the app has made one. */
   localOrigin(): Promise<string | undefined>;
   /** Starts this Mac's instance and signs in to it; resolves with its origin and token. */
-  startLocal(): Promise<{ origin: string; token: string }>;
+  startLocal(
+    onBytes: (done: number, total: number) => void,
+  ): Promise<{ origin: string; token: string }>;
   /** The cat reached the app: remove the launcher. */
   left(): void;
 };
@@ -124,7 +126,13 @@ export class LauncherController {
   /** chagent on this Mac: no address, no code to approve (D-201). */
   async #useLocal(): Promise<void> {
     this.#hooks.send(channels.connecting, "");
-    const { origin, token } = await this.#hooks.startLocal();
+    // About every percent: enough for the progress line.
+    let shown = 0;
+    const { origin, token } = await this.#hooks.startLocal((done, total) => {
+      if (total > 0 && done - shown < total / 100 && done < total) return;
+      shown = done;
+      this.#hooks.send(channels.download, { done, total });
+    });
     await this.#store.signIn(origin, token);
     await this.#hooks.signedIn(origin, token);
   }

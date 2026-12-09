@@ -502,6 +502,11 @@
         "refused": "Refused"
       },
       "empty": "No agent has used the screen yet."
+    },
+    "login": {
+      "title": "Open chagent at login",
+      "hint": "The app stays in the menu bar: your agents keep working.",
+      "failed": "The setting could not change. Try again in a moment."
     }
   },
   "voice": {
@@ -581,8 +586,9 @@
     },
     "install": {
       "title": "Install on another Mac",
-      "copy": "Copy",
-      "copied": "Copied"
+      "appleSilicon": "Download for Apple silicon Mac",
+      "intel": "Download for Intel Mac",
+      "firstOpen": "Open the file and drag chagent to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
     },
     "links": {
       "releases": "All versions",

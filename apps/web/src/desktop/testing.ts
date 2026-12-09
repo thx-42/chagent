@@ -26,6 +26,7 @@ export function quietBridge(): ChagentDesktop {
   return {
     thisMac: never,
     link: never,
+    setOpenAtLogin: never,
     pickFolder: async () => null,
     folderOfDrop: async () => null,
     attachFolder: never,

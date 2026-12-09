@@ -23,7 +23,11 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let quitting = false;
 
 /** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
-function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
+function installMacFeatures(
+  view: AppWindow,
+  shell: InstanceShell,
+  isLocal: (origin: string) => Promise<boolean>,
+): void {
   const page = view.instance.webContents;
   const screen = new HostScreen(
     () => app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
@@ -37,8 +41,8 @@ function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
   shell.onInstance = (origin) => {
     if (origin === undefined) thisMac.close();
     else
-      void thisMac
-        .open(origin)
+      void isLocal(origin)
+        .then((local) => thisMac.open(origin, local))
         .catch((error: unknown) =>
           logger.error({ err: error }, "Ce Mac could not start"),
         );
@@ -48,6 +52,41 @@ function installMacFeatures(view: AppWindow, shell: InstanceShell): void {
     voice.stop();
     screen.stop("stopped");
   });
+}
+
+type Resume = {
+  store: InstanceStore;
+  launcher: LauncherController;
+  view: AppWindow;
+  shell: InstanceShell;
+  local: LocalServer;
+  localOrigin: () => Promise<string | undefined>;
+};
+
+/** Back to the last instance, if any; this Mac's own one is started first. */
+async function resume({
+  store,
+  launcher,
+  view,
+  shell,
+  local,
+  localOrigin,
+}: Resume): Promise<void> {
+  const current = await store.current();
+  if (current === undefined) {
+    const known = (await store.list()).length > 0;
+    launcher.prepare(known ? "signin" : "first");
+  } else {
+    launcher.prepare("next", new URL(current.origin).host);
+  }
+  view.showLauncher();
+  // Opened at login: chagent stays in the menu bar until the person opens it.
+  const atLogin = app.getLoginItemSettings().wasOpenedAtLogin;
+  if (current === undefined || !atLogin) view.show();
+  if (current === undefined) return;
+  // This Mac's own instance runs only while the app does: start it first.
+  if (current.origin === (await localOrigin())) await local.start();
+  await shell.open(current.origin, current.token);
 }
 
 async function start(): Promise<void> {
@@ -72,13 +111,22 @@ async function start(): Promise<void> {
     isReady: () => shell.loaded,
     signedIn: (origin, token) => shell.open(origin, token),
     localOrigin,
-    startLocal: async () => {
-      const origin = await local.start();
+    startLocal: async (onBytes) => {
+      // The first time, chagent opens at login: its agents keep working (D-202).
+      const first = (await localOrigin()) === undefined;
+      const origin = await local.start(onBytes);
+      if (first && app.isPackaged) {
+        app.setLoginItemSettings({ openAtLogin: true });
+      }
       return { origin, token: await localSession(origin, local.files, cipher) };
     },
     left: () => view.hideLauncher(),
   });
-  installMacFeatures(view, shell);
+  installMacFeatures(
+    view,
+    shell,
+    async (origin) => origin === (await localOrigin()),
+  );
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();
@@ -105,19 +153,7 @@ async function start(): Promise<void> {
   app.on("activate", () => view.show());
   app.on("second-instance", () => view.show());
 
-  const current = await store.current();
-  if (current === undefined) {
-    const known = (await store.list()).length > 0;
-    launcher.prepare(known ? "signin" : "first");
-  } else {
-    launcher.prepare("next", new URL(current.origin).host);
-  }
-  view.showLauncher();
-  view.show();
-  if (current === undefined) return;
-  // This Mac's own instance runs only while the app does: start it first.
-  if (current.origin === (await localOrigin())) await local.start();
-  await shell.open(current.origin, current.token);
+  await resume({ store, launcher, view, shell, local, localOrigin });
 }
 
 app.on("before-quit", () => {

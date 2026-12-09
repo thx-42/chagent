@@ -4,6 +4,7 @@ import type { DesktopErrorCode } from "@chagent/shared";
 export const bridgeChannels = {
   thisMac: "desktop:this-mac",
   link: "desktop:link",
+  openAtLogin: "desktop:open-at-login",
   pick: "desktop:pick",
   drop: "desktop:drop",
   attach: "desktop:attach",

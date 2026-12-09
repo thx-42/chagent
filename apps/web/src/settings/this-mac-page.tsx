@@ -21,6 +21,7 @@ import {
 } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
+import { OpenAtLoginRow } from "./this-mac-login.tsx";
 import { ThisMacScreen } from "./this-mac-screen.tsx";
 
 const thisMacKey = ["desktop", "thisMac"] as const;
@@ -139,6 +140,7 @@ function ThisMacContent({
         <p className="t3 text-sm">{t("mac.folders.intro")}</p>
       </div>
       <MacCard mac={mac} />
+      <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
       {machineId === null ? (
         <LinkCard linking={linking} error={linkError} onLink={link} />
       ) : (

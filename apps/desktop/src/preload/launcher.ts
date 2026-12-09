@@ -22,6 +22,8 @@ const api: LauncherApi = {
   onCode: (listener) => on<DeviceCodeShown>(channels.code, listener),
   onFailed: (listener) => on<Failure>(channels.failed, listener),
   onConnecting: (listener) => on<string>(channels.connecting, listener),
+  onDownload: (listener) =>
+    on<{ done: number; total: number }>(channels.download, listener),
   onReady: (listener) => on<undefined>(channels.ready, () => listener()),
 };
 

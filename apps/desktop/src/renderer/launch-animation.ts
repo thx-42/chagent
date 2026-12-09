@@ -53,6 +53,11 @@ export class LaunchAnimation {
     this.#statusAt = Math.max(this.#time(performance.now()), this.introLength);
   }
 
+  /** Replaces the lines with one that changes, such as a download's progress. */
+  say(line: string): void {
+    this.#lines = [line];
+  }
+
   /** The instance is loaded: "Ready", then the cat leaves for the app. */
   ready(onLeft: () => void): void {
     this.#readyAt = this.#time(performance.now());

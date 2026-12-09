@@ -7,6 +7,7 @@ import type { UpdateState } from "@chagent/shared";
 import { app } from "electron";
 import { z } from "zod";
 import { logger } from "../log.ts";
+import { updateKey } from "./key.ts";
 import { releasesUrl, type Update, updateIn } from "./release.ts";
 import { signedByUs } from "./verify.ts";
 
@@ -14,12 +15,6 @@ const run = promisify(execFile);
 const firstCheckMs = 30_000;
 const everyMs = 6 * 60 * 60_000;
 const settingsSchema = z.object({ auto: z.boolean() });
-
-/** Our ed25519 key, written into the app by the release; absent in development. */
-function publicKey(): string | undefined {
-  const path = join(import.meta.dirname, "update-key.pem");
-  return existsSync(path) ? readFileSync(path, "utf8") : undefined;
-}
 
 async function download(url: string, path: string): Promise<void> {
   const response = await fetch(url, {
@@ -32,7 +27,7 @@ async function download(url: string, path: string): Promise<void> {
 /** Updates from our GitHub releases, checked before anything is installed (D-199). */
 export class Updater {
   readonly #dir: string;
-  readonly #key = publicKey();
+  readonly #key = updateKey();
   readonly #onChange: (state: UpdateState) => void;
   #auto = true;
   #next: (Update & { state: "downloading" | "ready" | "failed" }) | undefined;

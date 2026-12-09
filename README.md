@@ -94,9 +94,20 @@ Tout reste chez vous : un conteneur, un fichier SQLite, des secrets chiffrés au
 
 ## Démarrer
 
+### Sur un Mac, sans serveur
+
+Téléchargez l'app : [Mac à puce Apple](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg)
+ou [Mac Intel](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg).
+Glissez chagent dans Applications ; au premier lancement, confirmez dans Réglages Système ›
+Confidentialité et sécurité › Ouvrir quand même. Puis « Utiliser chagent sur ce Mac » : l'app
+télécharge chagent et le fait tourner elle-même. Elle se connecte aussi à une instance hébergée
+ailleurs.
+
+### Sur un serveur
+
 Prérequis : Docker avec Compose.
 
-### Avec les images publiées (recommandé)
+#### Avec les images publiées (recommandé)
 
 Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
 (`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`chagent` et `chagent-computer`,
@@ -122,7 +133,7 @@ Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par 
 
 Mettre à jour : `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
 
-### Construire soi-même
+#### Construire soi-même
 
 ```sh
 git clone https://github.com/thx-42/chagent.git && cd chagent

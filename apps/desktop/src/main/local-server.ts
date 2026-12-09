@@ -5,7 +5,12 @@ import { join } from "node:path";
 import { app, type UtilityProcess, utilityProcess } from "electron";
 import { z } from "zod";
 import { probeInstance } from "./device-login.ts";
+import { installRuntime, serverEntry } from "./local-runtime.ts";
 import { logger } from "./log.ts";
+import { updateKey } from "./update/key.ts";
+
+/** Where each release keeps its files, the server for this Mac among them. */
+const releaseDownloads = "https://github.com/thx-42/chagent/releases/download";
 
 const settingsSchema = z.object({ port: z.number().int().min(1024) });
 const firstDelayMs = 2_000;
@@ -18,19 +23,40 @@ export function localFiles(dir: string) {
     dir,
     data: join(dir, "data"),
     settings: join(dir, "local.json"),
+    runtimes: join(dir, "runtime"),
     setupToken: join(dir, "setup.token"),
     account: join(dir, "account.json"),
     log: join(dir, "server.log"),
   };
 }
 
-/** The server's code and pages: in the app's resources once packaged, in the repository otherwise. */
-function serverPaths() {
-  const root = app.isPackaged
-    ? join(process.resourcesPath, "server")
-    : join(import.meta.dirname, "..", "..", "..");
+export type Progress = (done: number, total: number) => void;
+
+/**
+ * The server's code and pages: fetched from this version's release the first
+ * time (D-202), straight from the repository in development.
+ */
+async function serverRoot(dir: string, onBytes: Progress): Promise<string> {
+  if (!app.isPackaged) return join(import.meta.dirname, "..", "..", "..");
+  const publicKey = updateKey();
+  if (publicKey === undefined) {
+    throw new Error(
+      "this build has no release key: it cannot fetch the server",
+    );
+  }
+  const version = app.getVersion();
+  const archiveUrl = `${releaseDownloads}/v${version}/chagent-server-mac-${process.arch}.tar.gz`;
+  return installRuntime(
+    dir,
+    version,
+    { archiveUrl, signatureUrl: `${archiveUrl}.sig`, publicKey },
+    onBytes,
+  );
+}
+
+function serverPaths(root: string) {
   return {
-    entry: join(root, "apps", "server", "src", "main.ts"),
+    entry: serverEntry(root),
     web: join(root, "apps", "web", "dist"),
     nodeBundle: join(import.meta.dirname, "chagent-node.mjs"),
   };
@@ -89,14 +115,15 @@ export class LocalServer {
     return this.#origin;
   }
 
-  /** Starts it if needed, and resolves once it answers. */
-  async start(): Promise<string> {
+  /** Starts it if needed (fetching it the first time), and resolves once it answers. */
+  async start(onBytes: Progress = () => undefined): Promise<string> {
     await mkdir(this.#files.data, { recursive: true });
     const origin = await this.origin();
     if (!this.#wanted) {
+      const root = await serverRoot(this.#files.runtimes, onBytes);
       this.#wanted = true;
       this.#delayMs = firstDelayMs;
-      this.#spawn(origin);
+      this.#spawn(origin, root);
     }
     await this.#ready(origin);
     return origin;
@@ -122,9 +149,9 @@ export class LocalServer {
     }
   }
 
-  #spawn(origin: string): void {
+  #spawn(origin: string, root: string): void {
     if (!this.#wanted) return;
-    const paths = serverPaths();
+    const paths = serverPaths(root);
     const port = new URL(origin).port;
     const child = utilityProcess.fork(paths.entry, [], {
       serviceName: "chagent-server",
@@ -138,6 +165,8 @@ export class LocalServer {
         CHAGENT_WEB_DIR: paths.web,
         CHAGENT_NODE_BUNDLE: paths.nodeBundle,
         CHAGENT_SETUP_TOKEN_FILE: this.#files.setupToken,
+        // Machines and their pairing: this Mac links itself through them (D-202).
+        CHAGENT_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
       },
     });
     this.#child = child;
@@ -150,7 +179,7 @@ export class LocalServer {
       if (this.#child !== child) return;
       this.#child = undefined;
       logger.warn({ code }, "the local chagent server stopped");
-      this.#timer = setTimeout(() => this.#spawn(origin), this.#delayMs);
+      this.#timer = setTimeout(() => this.#spawn(origin, root), this.#delayMs);
       this.#delayMs = Math.min(this.#delayMs * 2, longestDelayMs);
     });
   }

@@ -6,7 +6,9 @@
     "reconnecting": "Reconnexion à {{host}}",
     "ready": "Prêt",
     "startingLocal": "Démarrage de chagent sur ce Mac",
-    "account": "Préparation de ton compte"
+    "account": "Préparation de ton compte",
+    "downloading": "Téléchargement de chagent · {{done}} sur {{total}} Mo",
+    "downloadingNoSize": "Téléchargement de chagent · {{done}} Mo"
   },
   "address": {
     "tagline": "Tes agents, ton instance, sur ce Mac.",

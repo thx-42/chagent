@@ -46,6 +46,8 @@ export const thisMacSchema = z.object({
   }),
   /** The machine this Mac is on the instance, or null before it is linked. */
   machineId: z.string().nullable(),
+  /** The app opens, in the menu bar, when the person logs in (D-202). */
+  openAtLogin: z.boolean(),
   /** chagent-node, which runs the projects of the chosen folders. */
   node: z.enum(["off", "starting", "running", "failed"]),
   folders: z.array(chosenFolderSchema),
@@ -139,6 +141,8 @@ export type ChagentDesktop = {
   thisMac(): Promise<ThisMac>;
   /** Makes this Mac a machine of the instance and starts chagent-node. */
   link(): Promise<ThisMac>;
+  /** Opens the app, in the menu bar, at each login; or no longer. */
+  setOpenAtLogin(on: boolean): Promise<ThisMac>;
   /** The native folder picker; null when the person cancels. */
   pickFolder(): Promise<PickedFolder | null>;
   /** A folder dropped on the page; null when what was dropped is not a folder. */

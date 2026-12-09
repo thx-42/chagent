@@ -2771,3 +2771,33 @@ tournant en arrière-plan.
   - Effet visible : l'app passe de 319 Mo à 1,2 Go une fois installée (environ 350 Mo de plus à
     télécharger). Codex et Claude Code en font près de 750 Mo : ils servent aux abonnements
     ChatGPT et Claude, gardés.
+
+## D-202 — App Mac légère : chagent téléchargé au premier usage, DMG (19c)
+
+Retour de Teo : alléger l'app en ne téléchargeant le nécessaire qu'à l'usage, ouvrir chagent à
+l'ouverture de session, relier ce Mac tout seul, et installer par un DMG plutôt que par une
+commande.
+
+- **Le serveur n'est plus dans l'app** (qui revient à 319 Mo). Chaque release publie
+  `chagent-server-mac-<arch>.tar.gz` (environ 350 Mo), signé comme les mises à jour (D-199 :
+  ed25519 sur le SHA-256). L'app le télécharge au premier « Utiliser chagent sur ce Mac » et le
+  vérifie avec la clé qu'elle embarque avant de le décompresser. Elle garde seulement la version
+  qui correspond à la sienne. Après une mise à jour de l'app, le serveur de la nouvelle version
+  est téléchargé au lancement suivant. Le lanceur montre la progression.
+  - Une app construite sans la clé de release (en local) ne peut pas le télécharger. En
+    développement, l'app prend le serveur du dépôt.
+- **Rien d'autre n'est téléchargé d'avance** : les modèles de voix l'étaient déjà à la demande
+  (D-197, D-200). chagent sur le Mac n'utilise pas Docker : les projets tournent dans les dossiers
+  du Mac (D-196).
+- **Ouverture de session** : `app.setLoginItemSettings`, activée la première fois que chagent
+  tourne sur ce Mac (app empaquetée seulement). Ouverte à la session, l'app reste dans la barre
+  des menus. Un interrupteur dans Réglages › Ce Mac l'arrête.
+- **Ce Mac se relie tout seul** à sa propre instance, par le même appairage que « Relier ce Mac »
+  (D-196). Le serveur local reçoit pour cela son `CHAGENT_SPAWNER_TOKEN_FILE` : sans lui, les
+  routes d'appairage n'existent pas, et « Relier ce Mac » échouait aussi en 19b.
+- **Installation par DMG** : Réglages › À propos et le README proposent le DMG de la dernière
+  release, pour Mac à puce Apple et pour Mac Intel. Le DMG est déjà produit par chaque release
+  (D-199). La route `/mac` (`curl … | sh`) reste pour qui préfère la commande.
+  - Effet visible : l'app n'est pas notarisée par Apple (pas de compte développeur), donc au
+    premier lancement d'un DMG téléchargé, macOS demande de confirmer dans Réglages Système ›
+    Confidentialité et sécurité › « Ouvrir quand même ». La commande évitait cette étape.

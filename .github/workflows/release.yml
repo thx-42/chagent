@@ -92,11 +92,14 @@ jobs:
           fi
           node scripts/build.ts
           node scripts/stage.ts
+          pnpm exec electron-builder --mac --${{ matrix.arch }} --publish never
+          # chagent's server, fetched by the app only to run chagent on the Mac (D-202).
           pnpm --filter @chagent/web exec vite build
           node scripts/stage-server.ts
-          pnpm exec electron-builder --mac --${{ matrix.arch }} --publish never
+          tar -czf release/chagent-server-mac-${{ matrix.arch }}.tar.gz -C .stage-server .
           if [ -n "$CHAGENT_UPDATE_PRIVATE_KEY" ]; then
-            node scripts/sign-update.ts release/chagent-mac-${{ matrix.arch }}.zip
+            node scripts/sign-update.ts release/chagent-mac-${{ matrix.arch }}.zip \
+              release/chagent-server-mac-${{ matrix.arch }}.tar.gz
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -105,6 +108,7 @@ jobs:
             apps/desktop/release/chagent-mac-*.dmg
             apps/desktop/release/chagent-mac-*.zip
             apps/desktop/release/chagent-mac-*.zip.sig
+            apps/desktop/release/chagent-server-mac-*.tar.gz*
           if-no-files-found: error
 
   publish:

@@ -27,6 +27,7 @@ function mac(overrides: Partial<ThisMac> = {}): ThisMac {
     computerName: "MacBook Air de Teo",
     system: { version: "27.2", arch: "arm64", memoryBytes: 8 * gibibyte },
     machineId: null,
+    openAtLogin: true,
     node: "off",
     folders: [],
     permissions: {

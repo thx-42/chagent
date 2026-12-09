@@ -125,6 +125,14 @@ function wire(): void {
       false,
     );
   });
+  api.onDownload(({ done, total }) => {
+    const mb = (bytes: number) => Math.round(bytes / 1024 ** 2);
+    animation?.say(
+      total > 0
+        ? i18next.t("launch.downloading", { done: mb(done), total: mb(total) })
+        : i18next.t("launch.downloadingNoSize", { done: mb(done) }),
+    );
+  });
   api.onReady(() => {
     if (connecting) leave();
   });

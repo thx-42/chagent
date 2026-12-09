@@ -60,6 +60,10 @@ export type LauncherApi = {
   onCode(listener: (code: DeviceCodeShown) => void): void;
   onFailed(listener: (failure: Failure) => void): void;
   onConnecting(listener: (host: string) => void): void;
+  /** chagent being fetched for this Mac, the first time (D-202). */
+  onDownload(
+    listener: (progress: { done: number; total: number }) => void,
+  ): void;
   onReady(listener: () => void): void;
 };
 
@@ -75,5 +79,6 @@ export const channels = {
   code: "launcher:code",
   failed: "launcher:failed",
   connecting: "launcher:connecting",
+  download: "launcher:download",
   ready: "launcher:ready",
 } as const;
