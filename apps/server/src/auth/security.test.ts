@@ -2,18 +2,13 @@ import { randomBytes } from "node:crypto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";
 import { createApp } from "../app.ts";
-import { passkey } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import type { TrustProxy } from "../env.ts";
 import { createAuth } from "./auth.ts";
 import { createSetup } from "./setup.ts";
 import { issueToken } from "./setup-token.ts";
-import {
-  createBrowser,
-  registerPasskey,
-  signInWithPasskey,
-} from "./testing/passkey-client.ts";
-import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
+import { installWithPassword, signInWithPassword } from "./testing/account.ts";
+import { createBrowser } from "./testing/passkey-client.ts";
 
 const origin = "https://felis.example.test";
 const limited = "/api/auth/passkey/generate-authenticate-options";
@@ -33,25 +28,18 @@ function createServer(trustProxy?: TrustProxy) {
     db: testDb.db,
     origin,
     secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
   });
   return createApp({ auth, setup, ...(trustProxy && { trustProxy }) });
 }
 
 async function install(app: ReturnType<typeof createServer>) {
   const browser = createBrowser(app, origin);
-  const response = await browser.post("/api/setup", {
-    token: issueToken(testDb.db, "setup"),
-    handle: "teo",
-    displayName: "Teo",
-  });
-  const { context } = z
-    .object({ context: z.string() })
-    .parse(await response.json());
-  const authenticator = createSoftwareAuthenticator(origin);
-  const registered = await registerPasskey(browser, authenticator, context);
-  expect(registered.status).toBe(200);
-  return { browser, authenticator, registered };
+  const installed = await installWithPassword(
+    browser,
+    issueToken(testDb.db, "setup"),
+  );
+  expect(installed.status).toBe(200);
+  return { browser, installed };
 }
 
 /** Calls a rate-limited route until it is refused, from a given socket. */
@@ -83,8 +71,8 @@ test("sends strict security headers", async () => {
 });
 
 test("sets a Secure, HttpOnly, SameSite=Lax session cookie", async () => {
-  const { registered } = await install(createServer());
-  const cookie = registered.headers
+  const { installed } = await install(createServer());
+  const cookie = installed.headers
     .getSetCookie()
     .find((value) => value.includes("session_token"));
   expect(cookie).toMatch(/; Secure/);
@@ -119,9 +107,9 @@ test("separates clients behind a trusted proxy", async () => {
 
 test("lists signed-in devices and revokes one", async () => {
   const app = createServer();
-  const { browser, authenticator } = await install(app);
+  const { browser } = await install(app);
   const phone = createBrowser(app, origin);
-  expect((await signInWithPasskey(phone, authenticator)).status).toBe(200);
+  expect((await signInWithPassword(phone)).status).toBe(200);
   const current = z
     .object({ session: z.object({ token: z.string() }) })
     .parse(await (await phone.get("/api/auth/get-session")).json());
@@ -135,22 +123,4 @@ test("lists signed-in devices and revokes one", async () => {
   });
   expect(revoked.status).toBe(200);
   expect(await (await phone.get("/api/auth/get-session")).json()).toBeNull();
-});
-
-test("keeps the last passkey", async () => {
-  const { browser } = await install(createServer());
-  const id = testDb.db.select().from(passkey).get()?.id;
-  const response = await browser.post("/api/auth/passkey/delete-passkey", {
-    id,
-  });
-  expect(response.status).toBe(409);
-  expect(testDb.db.select().from(passkey).all()).toHaveLength(1);
-
-  const second = createSoftwareAuthenticator(origin);
-  expect((await registerPasskey(browser, second, "")).status).toBe(200);
-  const allowed = await browser.post("/api/auth/passkey/delete-passkey", {
-    id,
-  });
-  expect(allowed.status).toBe(200);
-  expect(testDb.db.select().from(passkey).all()).toHaveLength(1);
 });

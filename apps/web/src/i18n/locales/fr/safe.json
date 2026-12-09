@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Coffre-fort verrouillé",
-    "passkey": "Utiliser ma passkey",
-    "passkeyFailed": "La passkey n’a pas abouti : réessayez.",
-    "usePassword": "Utiliser mon mot de passe",
     "password": "Mot de passe",
     "next": "Continuer",
     "codeTitle": "Code de l’application d’authentification",
@@ -28,7 +25,7 @@
   },
   "enroll": {
     "title": "Activez l’A2F pour ouvrir le coffre",
-    "why": "Une seule fois : scannez le QR code avec une application d’authentification, puis saisissez le code. Gardez vos codes de secours hors de felis.",
+    "why": "Une seule fois : scannez le QR code avec une application d’authentification, puis saisissez le code. Gardez vos codes de secours hors de Felis.",
     "start": "Activer l’A2F",
     "failed": "L’A2F n’a pas pu être activée : reconnectez-vous, puis réessayez."
   },

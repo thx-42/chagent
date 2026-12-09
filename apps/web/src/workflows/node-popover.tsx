@@ -1,4 +1,4 @@
-import type { WorkflowGraph, WorkflowNode } from "@chagent/shared";
+import type { WorkflowGraph, WorkflowNode } from "@felis/shared";
 import type { Node } from "@xyflow/react";
 import { type JSX, useEffect } from "react";
 import { useTranslation } from "react-i18next";

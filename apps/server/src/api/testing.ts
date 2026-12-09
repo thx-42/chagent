@@ -8,11 +8,8 @@ import { createApp } from "../app.ts";
 import { type Auth, createAuth } from "../auth/auth.ts";
 import { createSetup } from "../auth/setup.ts";
 import { issueToken } from "../auth/setup-token.ts";
-import {
-  createBrowser,
-  registerPasskey,
-} from "../auth/testing/passkey-client.ts";
-import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
+import { installWithPassword } from "../auth/testing/account.ts";
+import { createBrowser } from "../auth/testing/passkey-client.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
@@ -44,22 +41,15 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
-/** The first account, signed in with a passkey. */
+/** The first account, installed with a password and signed in. */
 async function signIn(app: ReturnType<typeof createApp>, token: string) {
   // Each server gets its own address: Better Auth counts tries per address,
   // in memory shared by every server of a test file.
   const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join(".")}`;
   const browser = createBrowser(app, testOrigin, { "x-forwarded-for": ip });
-  const started = await browser.post("/api/setup", {
-    token,
-    handle: "teo",
-    displayName: "Teo",
-  });
-  const { context } = (await started.json()) as { context: string };
-  const authenticator = createSoftwareAuthenticator(testOrigin);
-  const registered = await registerPasskey(browser, authenticator, context);
-  if (!registered.ok) {
-    throw new Error(`Passkey registration failed: ${registered.status}`);
+  const installed = await installWithPassword(browser, token);
+  if (!installed.ok) {
+    throw new Error(`Installation failed: ${installed.status}`);
   }
   return browser;
 }
@@ -151,7 +141,6 @@ function testAuth(db: Database) {
     db,
     origin: testOrigin,
     secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
   });
   return { setup, auth };
 }

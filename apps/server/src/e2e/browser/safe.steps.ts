@@ -1,7 +1,7 @@
 import { totpNow } from "@felis/shared";
 import type { Page } from "playwright";
 import { button, sees, shot } from "./actions.ts";
-import type { World } from "./world.ts";
+import { PASSWORD, type World } from "./world.ts";
 
 const field = (page: Page, label: string) =>
   page.getByLabel(label, { exact: true });
@@ -13,13 +13,14 @@ async function shownKey(page: Page): Promise<string> {
   return key;
 }
 
-/** Tranche 7, 1: a passkey account turns 2FA on, then opens the vault. */
+/** Tranche 7, 1: the account turns 2FA on, then opens the vault. */
 export async function opensTheVault(world: World): Promise<string> {
   const { page } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Coffre-fort", exact: true }).click();
   await sees(page, "Coffre-fort verrouillé");
-  await button(page, "Utiliser ma passkey").click();
+  await page.locator("#safe-password").fill(PASSWORD);
+  await button(page, "Continuer").click();
   await sees(page, "Activez l’A2F pour ouvrir le coffre");
   await shot(page, "70-vault-locked");
   await button(page, "Activer l’A2F").click();

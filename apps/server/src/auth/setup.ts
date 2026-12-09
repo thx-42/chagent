@@ -3,20 +3,16 @@ import type { RecoveryRequest, SetupRequest } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { passkey, setupToken, user, workspace } from "../db/schema.ts";
+import { setupToken, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import {
-  hasPassword,
-  resetSecondFactor,
-  storePassword,
-} from "./password-account.ts";
+import { resetSecondFactor, storePassword } from "./password-account.ts";
 import {
   createRegistrant,
   type Registrant,
-  type RegistrationGate,
   rejectRegistration,
   type Transaction,
 } from "./registration.ts";
+import { hasPasskey } from "./second-factor.ts";
 import {
   assertTokenUsable,
   consumeToken,
@@ -33,17 +29,9 @@ type Pending = {
   expiresAt: number;
 };
 
-/**
- * The instance is installed once an account owns a passkey or a password. A
- * workspace proves it too, so that losing every passkey can never reopen the
- * installation.
- */
+/** The instance is installed once an account exists. */
 export function isInstalled(db: Database | Transaction): boolean {
-  return (
-    db.select({ id: passkey.id }).from(passkey).get() !== undefined ||
-    hasPassword(db) ||
-    db.select({ id: workspace.id }).from(workspace).get() !== undefined
-  );
+  return db.select({ id: user.id }).from(user).get() !== undefined;
 }
 
 function assertNotInstalled(db: Database | Transaction): void {
@@ -62,20 +50,6 @@ function soleAccount(db: Database): Registrant {
   };
 }
 
-function commitPending(db: Database, pending: Pending): void {
-  const { purpose, tokenHash, registrant } = pending;
-  if (purpose === "recovery") {
-    consumeToken(db, tokenHash, purpose);
-    return;
-  }
-  createRegistrant(db, registrant, (tx) => {
-    assertNotInstalled(tx);
-    assertTokenUsable(tx, tokenHash, purpose);
-    // Accounts left without a passkey by a failed attempt are replaced.
-    tx.delete(user).run();
-  });
-}
-
 function commitPassword(
   db: Database,
   pending: Pending,
@@ -89,7 +63,6 @@ function commitPassword(
       (tx) => {
         assertNotInstalled(tx);
         assertTokenUsable(tx, tokenHash, purpose);
-        tx.delete(user).run();
       },
       (tx) => storePassword(tx, registrant.userId, passwordHash),
     );
@@ -132,19 +105,10 @@ export function createSetup(db: Database) {
     return pending;
   }
 
-  const gate: RegistrationGate = {
-    async resolve(context) {
-      return find(context).registrant;
-    },
-    commit(context) {
-      commitPending(db, find(context));
-      if (context) pendings.delete(context);
-    },
-  };
-
   return {
-    gate,
     isInstalled: () => isInstalled(db),
+    /** Whether the account has a passkey, to offer it as a second factor. */
+    hasPasskey: (userId: string) => hasPasskey(db, userId),
     /** The account signing in by password, if this handle is a person's. */
     userIdOf(name: string): string | undefined {
       return db
@@ -160,7 +124,7 @@ export function createSetup(db: Database) {
       const registrant = { userId: newId(), handle, displayName };
       return open({ purpose: "setup", tokenHash, registrant });
     },
-    /** Ends the registration with a password instead of a passkey. */
+    /** Ends the installation, or the recovery, with the new password. */
     registerPassword(context: string, passwordHash: string): Registrant {
       const pending = find(context);
       commitPassword(db, pending, passwordHash);

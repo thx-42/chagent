@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Bóveda bloqueada",
-    "passkey": "Usar mi passkey",
-    "passkeyFailed": "El passkey no funcionó: inténtalo de nuevo.",
-    "usePassword": "Usar mi contraseña",
     "password": "Contraseña",
     "next": "Continuar",
     "codeTitle": "Código de la app de autenticación",
@@ -28,7 +25,7 @@
   },
   "enroll": {
     "title": "Activa el 2FA para abrir la bóveda",
-    "why": "Solo una vez: escanea el código QR con una app de autenticación y luego escribe el código. Guarda tus códigos de respaldo fuera de felis.",
+    "why": "Solo una vez: escanea el código QR con una app de autenticación y luego escribe el código. Guarda tus códigos de respaldo fuera de Felis.",
     "start": "Activar 2FA",
     "failed": "No se pudo activar el 2FA: vuelve a iniciar sesión y reinténtalo."
   },

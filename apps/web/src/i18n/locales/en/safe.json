@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "Vault locked",
-    "passkey": "Use my passkey",
-    "passkeyFailed": "The passkey did not go through: try again.",
-    "usePassword": "Use my password",
     "password": "Password",
     "next": "Continue",
     "codeTitle": "Authenticator app code",
@@ -28,7 +25,7 @@
   },
   "enroll": {
     "title": "Turn on 2FA to open the vault",
-    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside felis.",
+    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside Felis.",
     "start": "Turn on 2FA",
     "failed": "2FA could not be turned on: sign in again, then retry."
   },

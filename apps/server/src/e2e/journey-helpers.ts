@@ -11,12 +11,10 @@ import {
 } from "@felis/shared";
 import { expect } from "vitest";
 import {
-  type Browser,
-  createBrowser,
-  registerPasskey,
-  signInWithPasskey,
-} from "../auth/testing/passkey-client.ts";
-import { createSoftwareAuthenticator } from "../auth/testing/software-authenticator.ts";
+  installWithPassword,
+  signInWithPassword,
+} from "../auth/testing/account.ts";
+import { type Browser, createBrowser } from "../auth/testing/passkey-client.ts";
 import {
   fetchServer,
   type RunningServer,
@@ -80,20 +78,10 @@ export async function install(server: RunningServer): Promise<Browser> {
     throw new Error("Le lien d’installation est absent du journal du serveur.");
   }
   const browser = createBrowser(fetchServer(server.baseUrl), server.origin);
-  const started = await ok(
-    browser.post("/api/setup", {
-      token,
-      handle: "teo",
-      displayName: "Teo",
-    }),
-    "démarrage de l’installation",
-  );
-  const { context } = registrationContextSchema.parse(await started.json());
-  const authenticator = createSoftwareAuthenticator(server.origin);
-  const registered = await registerPasskey(browser, authenticator, context);
-  if (!registered.ok) {
+  const installed = await installWithPassword(browser, token);
+  if (!installed.ok) {
     throw new Error(
-      `Inscription refusée (${registered.status}) : ${await registered.text()}`,
+      `Installation refusée (${installed.status}) : ${await installed.text()}`,
     );
   }
   return browser;
@@ -217,23 +205,25 @@ export async function waitPartial(browser: Browser, threadId: string) {
   }, "le début de la réponse bloquée");
 }
 
-export async function recoverPasskey(
+export async function recoverPassword(
   server: RunningServer,
   dataDir: string,
 ): Promise<void> {
   const token = await runRecoveryLink({ dataDir, origin: server.origin });
   const browser = createBrowser(fetchServer(server.baseUrl), server.origin);
-  const authenticator = createSoftwareAuthenticator(server.origin);
   const recovery = await ok(
     browser.post("/api/recovery", { token }),
     "ouverture du lien de récupération",
   );
   const { context } = registrationContextSchema.parse(await recovery.json());
-  const registered = await registerPasskey(browser, authenticator, context);
-  expect(registered.ok).toBe(true);
+  const password = "a new long password";
+  await ok(
+    browser.post("/api/setup/password", { context, password }),
+    "nouveau mot de passe",
+  );
   await ok(browser.post("/api/auth/sign-out", {}), "déconnexion");
   expect((await browser.get("/api/me")).status).toBe(401);
-  const signedIn = await signInWithPasskey(browser, authenticator);
+  const signedIn = await signInWithPassword(browser, "teo", password);
   expect(signedIn.ok).toBe(true);
   const me = meSchema.parse(
     await (await ok(browser.get("/api/me"), "reconnexion")).json(),

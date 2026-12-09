@@ -12,9 +12,6 @@
   },
   "unlock": {
     "title": "保管库已锁定",
-    "passkey": "使用我的 passkey",
-    "passkeyFailed": "passkey 验证未通过：请重试。",
-    "usePassword": "使用我的密码",
     "password": "密码",
     "next": "继续",
     "codeTitle": "身份验证器应用验证码",
@@ -28,7 +25,7 @@
   },
   "enroll": {
     "title": "开启 2FA 以打开保管库",
-    "why": "仅需一次：用身份验证器应用扫描二维码，然后输入验证码。请将备份码保存在 felis 之外。",
+    "why": "仅需一次：用身份验证器应用扫描二维码，然后输入验证码。请将备份码保存在 Felis 之外。",
     "start": "开启 2FA",
     "failed": "无法开启 2FA：请重新登录后重试。"
   },

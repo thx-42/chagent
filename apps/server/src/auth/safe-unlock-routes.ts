@@ -10,11 +10,8 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
 import type { Auth } from "./auth.ts";
-import { hasPassword } from "./password-account.ts";
 import type { ToAuth } from "./password-routes.ts";
-
-/** A passkey sign-in this recent stands for "it is really you" (D-097). */
-export const freshMs = 5 * 60_000;
+import { hasTotp } from "./second-factor.ts";
 
 type Deps = {
   auth: Auth;
@@ -55,8 +52,8 @@ async function authAccepts(
 }
 
 /**
- * Opening the vault space: signed in again (a recent passkey sign-in, or
- * the password now), then a two-factor code, each time (D-097).
+ * Opening the vault space: the password again, then an authenticator code,
+ * each time (D-097). A passkey protects the sign-in, not the vault (D-205).
  */
 export function safeUnlockRoutes(deps: Deps) {
   const { auth, db, unlocks } = deps;
@@ -66,11 +63,7 @@ export function safeUnlockRoutes(deps: Deps) {
     return safeStateSchema.parse({
       unlocked: remaining !== undefined,
       remainingMs: remaining ?? null,
-      twoFactor: user.twoFactorEnabled === true,
-      hasPassword: hasPassword(db, user.id),
-      fresh:
-        Date.now() - session.createdAt.getTime() < freshMs &&
-        !unlocks.claimed(session.id),
+      twoFactor: hasTotp(db, user.id),
     });
   }
   return new Hono()
@@ -81,23 +74,17 @@ export function safeUnlockRoutes(deps: Deps) {
     .post("/api/safe/unlock", jsonBody(safeUnlockSchema), async (context) => {
       const input = context.req.valid("json");
       const { session, user } = await sessionOf(auth, context);
-      if (user.twoFactorEnabled !== true) {
+      if (!hasTotp(db, user.id)) {
         throw new AppError(
           "SAFE_TWO_FACTOR_REQUIRED",
           "api:errors.safeTwoFactorRequired",
         );
       }
-      if (input.password !== undefined) {
-        const ok = await authAccepts(deps, context, "/verify-password", {
-          password: input.password,
-        });
-        if (!ok)
-          throw new AppError("SAFE_BAD_PASSWORD", "api:errors.safeBadPassword");
-      } else if (
-        Date.now() - session.createdAt.getTime() >= freshMs ||
-        unlocks.claimed(session.id)
-      ) {
-        throw new AppError("SAFE_REAUTH", "api:errors.safeReauth");
+      const verified = await authAccepts(deps, context, "/verify-password", {
+        password: input.password,
+      });
+      if (!verified) {
+        throw new AppError("SAFE_BAD_PASSWORD", "api:errors.safeBadPassword");
       }
       const code = input.code.replace(/\s/g, "");
       const path = input.backup
@@ -106,7 +93,6 @@ export function safeUnlockRoutes(deps: Deps) {
       if (!(await authAccepts(deps, context, path, { code }))) {
         throw new AppError("SAFE_BAD_CODE", "api:errors.safeBadCode");
       }
-      if (input.password === undefined) unlocks.claim(session.id);
       unlocks.open(session.id);
       return context.json(await state(context));
     })

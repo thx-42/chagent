@@ -9,7 +9,6 @@ import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
-import type { Device } from "./passkey.ts";
 import { personalSteps } from "./personal.steps.ts";
 import * as proactive from "./proactive.steps.ts";
 import * as rooms from "./rooms.steps.ts";
@@ -122,7 +121,6 @@ function checksTheLogs(world: World): void {
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
-  let device: Device;
 
   beforeAll(async () => {
     world = await createWorld();
@@ -134,8 +132,8 @@ describe("slice 1 in a real browser", () => {
 
   test("2. warning when the address is not HTTPS", () =>
     install.warnsWithoutHttps(world));
-  test("1, 3. setup link, account, photo and passkey", async () => {
-    device = await install.createAccount(world);
+  test("1, 3. setup link, account, photo and password", async () => {
+    await install.createAccount(world);
   });
   test("4, 5. workspace and tested provider, key in the vault", () =>
     install.createWorkspaceAndProvider(world));
@@ -156,12 +154,12 @@ describe("slice 1 in a real browser", () => {
   test("12. restart during an answer", () => chat.recoversFromARestart(world));
   test("14. nickname, photo and theme", () => account.editsTheProfile(world));
   test("14 bis. dressing up your cat", () => account.dressesOwnCat(world));
-  test("15. revoking a session", () => account.revokesASession(world, device));
-  test("15. passkeys: add, delete, last one protected", () =>
-    account.managesPasskeys(world, device));
+  test("15. revoking a session", () => account.revokesASession(world));
+  test("15. passkey as a second factor: add, delete, sign in", () =>
+    account.managesPasskeys(world));
   test("13. phone size, by touch", () => account.worksOnAPhone(world));
   test("16. single-use recovery link", () =>
-    account.recoversALostPasskey(world));
+    account.recoversALostPassword(world));
 
   additionSteps(() => world);
   mcpSteps(() => world);

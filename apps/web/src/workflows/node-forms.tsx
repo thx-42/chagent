@@ -1,4 +1,4 @@
-import type { WorkflowNode, WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowNode, WorkflowNodeType } from "@felis/shared";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import {

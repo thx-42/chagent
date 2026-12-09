@@ -30,7 +30,7 @@ Die meisten Assistenten warten auf eine Nachricht, antworten und vergessen. feli
 - **Gedächtnis und Bibliothek**: getyptes Gedächtnis (dauerhaft, erwähnt, erschlossen, temporär), das Sie einsehen, korrigieren und löschen können; Markdown-Bibliothek mit `[[Wikilinks]]`, kompatibel mit **Obsidian**; wiederverwendbare Skills.
 - **Werkzeuge**: vollständiger MCP-Client (stdio, HTTP, OAuth), Playwright-Browser, Language Server, Subagenten, ⌘K, generierte Oberflächen (A2UI) und Dateien im Gespräch.
 - **Artefakte und Designs**: Ein Agent erstellt eine **Web-App** oder ein **Design**, versioniert und **per Link ohne Konto veröffentlichbar**.
-- **Sicherheit zuerst**: ein einziger Kontrollpunkt, `authorize()`, für jede Agentenaktion; Freigabekarten; **Tresor** mit AES-256-GCM (Agenten kennen nur Referenzen `{{vault:name}}`, nie den Wert); ein Agent ändert nie seine eigenen Rechte, sein Modell oder sein Budget; Anmeldung per **Passkey** (oder Passwort + TOTP).
+- **Sicherheit zuerst**: ein einziger Kontrollpunkt, `authorize()`, für jede Agentenaktion; Freigabekarten; **Tresor** mit AES-256-GCM (Agenten kennen nur Referenzen `{{vault:name}}`, nie den Wert); ein Agent ändert nie seine eigenen Rechte, sein Modell oder sein Budget; Anmeldung per Passwort, optional mit **Passkey** oder TOTP als zweitem Faktor.
 - **Durchdacht**: Oberfläche auf Französisch und Englisch, helles und dunkles Theme, installierbare App (PWA).
 
 ## Loslegen
@@ -48,7 +48,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Öffnen Sie <http://localhost:8787>: Der Einrichtungsbildschirm legt Ihr Konto per Passkey an.
+Öffnen Sie <http://localhost:8787>: Der Einrichtungsbildschirm legt Ihr Konto mit einem Passwort an. Fügen Sie später unter Einstellungen › Sicherheit einen Passkey als zweiten Faktor hinzu.
 
 | Variable | Zweck | Standard |
 | --- | --- | --- |

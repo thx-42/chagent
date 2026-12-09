@@ -4,8 +4,10 @@ import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { signInWithPasskey } from "./actions.ts";
 import {
   type SecondFactor,
+  type SecondFactorMethod,
   signInWithPassword,
   verifySecondFactor,
 } from "./password-actions.ts";
@@ -45,10 +47,10 @@ function useAction(redirect: string | undefined) {
 }
 
 export function PasswordSignIn({
-  onCode,
+  onSecondFactor,
   redirect,
 }: {
-  onCode: () => void;
+  onSecondFactor: (methods: SecondFactorMethod[]) => void;
   redirect: string | undefined;
 }) {
   const { t } = useTranslation("auth");
@@ -59,9 +61,9 @@ export function PasswordSignIn({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void run(async () => {
-      const needsCode = await signInWithPassword(handle.trim(), password);
-      if (needsCode) onCode();
-      return !needsCode;
+      const methods = await signInWithPassword(handle.trim(), password);
+      if (methods !== undefined) onSecondFactor(methods);
+      return methods === undefined;
     });
   }
 
@@ -88,7 +90,8 @@ export function PasswordSignIn({
       <Alert text={error} />
       <Button
         type="submit"
-        variant="ghost"
+        variant="accent"
+        size="lg"
         className="w-full"
         disabled={busy || handle.trim() === "" || password === ""}
       >
@@ -98,7 +101,7 @@ export function PasswordSignIn({
   );
 }
 
-export function SecondFactorStep({
+function CodeForm({
   onBack,
   redirect,
 }: {
@@ -178,5 +181,78 @@ export function SecondFactorStep({
         </Button>
       </div>
     </form>
+  );
+}
+
+function PasskeyIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+    </svg>
+  );
+}
+
+/** The second step: the passkey, the code of the authenticator app, or both. */
+export function SecondFactorStep({
+  methods,
+  onBack,
+  redirect,
+}: {
+  methods: SecondFactorMethod[];
+  onBack: () => void;
+  redirect: string | undefined;
+}) {
+  const { t } = useTranslation("auth");
+  const { busy, error, run } = useAction(redirect);
+  const passkey = methods.includes("passkey");
+  const code = methods.includes("totp");
+  return (
+    <div className="flex flex-col gap-4">
+      {passkey ? (
+        <>
+          <p className="t3 text-sm">{t("secondFactor.passkeyHint")}</p>
+          <Button
+            size="lg"
+            variant="accent"
+            className="w-full"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await signInWithPasskey();
+                return true;
+              })
+            }
+          >
+            <PasskeyIcon />
+            {busy ? t("secondFactor.verifying") : t("secondFactor.passkey")}
+          </Button>
+          <Alert text={error} />
+        </>
+      ) : null}
+      {passkey && code ? (
+        <div className="t3 flex items-center gap-3 text-xs">
+          <hr className="divider flex-1" />
+          <span>{t("login.or")}</span>
+          <hr className="divider flex-1" />
+        </div>
+      ) : null}
+      {code ? <CodeForm onBack={onBack} redirect={redirect} /> : null}
+      {code ? null : (
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          {t("secondFactor.back")}
+        </Button>
+      )}
+    </div>
   );
 }

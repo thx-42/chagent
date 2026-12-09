@@ -71,10 +71,11 @@ async function seedsTheFolder(dir: string): Promise<void> {
   await writeFile(join(dir, "README.md"), "# kumo-web\n\nLe site de Kumo.\n");
   await writeFile(join(dir, "src/app.ts"), "export const greeting = 1;\n");
   // The server runs its own `git init` as the project starts: the two may meet
-  // on Git's lock, so the repository is made again until one of them holds.
+  // while Git copies its templates, so the repository is made again until one
+  // of them holds. A failed try is noise; the repository is what is checked.
   const made = await sh(
     dir,
-    `for try in 1 2 3 4 5 6 7 8; do (${initRepository}) && break; sleep 0.5; done`,
+    `for try in 1 2 3 4 5 6 7 8; do (${initRepository}) 2>/dev/null && break; sleep 0.5; done; git rev-parse --git-dir`,
   );
   expect(made.stderr).toBe("");
   expect(made.exitCode).toBe(0);

@@ -17,7 +17,7 @@
     "send": "Enviar el dictado",
     "hint": "⌥ Espacio o el micrófono para enviar · Escape cancela",
     "transcribing": "Transcribiendo…",
-    "micDenied": "No se pudo abrir el micrófono. Permite felis en los ajustes de tu Mac.",
+    "micDenied": "No se pudo abrir el micrófono. Permite Felis en los ajustes de tu Mac.",
     "notInstalled": "El modelo de dictado no está instalado. Instálalo en Ajustes › Voz.",
     "failed": "El dictado falló. Inténtalo de nuevo."
   },

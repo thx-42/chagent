@@ -43,24 +43,6 @@ export function LockIcon() {
   );
 }
 
-export function PasskeyIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 4a7 7 0 0 0-7 7v2M12 8a3 3 0 0 0-3 3v3a8 8 0 0 1-1 4M12 12v3a11 11 0 0 1-1.5 5M16 11a4 4 0 0 0-1-2.6M19 12v1a13 13 0 0 1-1.2 5.5M16.5 14.5c0 2-.4 3.6-1 5" />
-    </svg>
-  );
-}
-
 /** A centred, quiet screen with one discreet radial fade behind it. */
 export function Panel({
   children,

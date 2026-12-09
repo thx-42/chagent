@@ -117,11 +117,8 @@ function SignInSecrets() {
   if (state.data === undefined) return null;
   return (
     <>
-      <PasswordSettings hasPassword={state.data.hasPassword} />
-      <TwoFactorSettings
-        hasPassword={state.data.hasPassword}
-        enabled={state.data.twoFactor}
-      />
+      <PasswordSettings />
+      <TwoFactorSettings enabled={state.data.twoFactor} />
     </>
   );
 }

@@ -11,11 +11,11 @@
     "unauthorized": "El servidor MCP «{{name}}» rechazó la autenticación. Revisa el token o la cabecera de autorización en la bóveda y vuelve a guardar el servidor.",
     "toolGone": "La herramienta «{{name}}» ya no está disponible para este agente. Revisa su acceso MCP y pídele que lo intente de nuevo.",
     "noOauth": "El servidor «{{name}}» no usa OAuth: no hay nada que conectar.",
-    "oauthNeedsClient": "«{{name}}» no aceptó registrar felis por sí mismo. Crea una app OAuth en ese servicio y añade el servidor con su client ID y su secreto.",
+    "oauthNeedsClient": "«{{name}}» no aceptó registrar Felis por sí mismo. Crea una app OAuth en ese servicio y añade el servidor con su client ID y su secreto.",
     "oauthFailed": "No se pudo conectar con «{{name}}». Revisa el client ID y el secreto y vuelve a hacer clic en «Conectar».",
     "oauthExpired": "Esta solicitud de conexión ha caducado. Vuelve a hacer clic en «Conectar».",
     "noHolder": "Para leer las herramientas de «{{name}}», primero asígnalo a un agente que tenga un ordenador.",
-    "unsupportedQuestion": "El servidor hace una pregunta que felis no puede responder: realiza esta acción en el propio servicio.",
+    "unsupportedQuestion": "El servidor hace una pregunta que Felis no puede responder: realiza esta acción en el propio servicio.",
     "cardApplied": "Esta propuesta ya se ha añadido."
   },
   "fields": {

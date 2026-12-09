@@ -29,7 +29,7 @@
     "vmHoursCap": "Ce workspace a atteint son plafond de {{limit}} heures de machines de fournisseur ce mois-ci ({{used}} h déjà comptées) : aucun projet ne peut démarrer ni réveiller une machine d’un fournisseur avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs.",
     "leadGroupNotFound": "Ce groupe n’existe pas dans ce workspace. Choisis un groupe de la liste.",
     "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets.",
-    "previewUnavailable": "L’aperçu n’est pas disponible : felis n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare FELIS_PREVIEW_DOMAIN (voir docs/exposer.md).",
+    "previewUnavailable": "L’aperçu n’est pas disponible : Felis n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare FELIS_PREVIEW_DOMAIN (voir docs/exposer.md).",
     "sessionEnded": "Cette session est déjà terminée : ouvre-en une nouvelle.",
     "sessionAgentNoRight": "Cet agent ne peut pas modifier le projet. Donne-lui le droit de modifier dans les réglages du projet, puis recommence.",
     "sessionNoBranch": "Cette session travaille sur la branche courante : il n’y a rien à fusionner.",
@@ -43,7 +43,7 @@
     "diffScope": "La portée du diff est inconnue : choisis « turn », « uncommitted », « commits » ou « branch », et un numéro de tour entier à partir de 1."
   },
   "preview": {
-    "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans felis.",
+    "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans Felis.",
     "unreachable": "Rien ne répond sur ce port du projet. Lance le serveur de développement (bouton Lancer ou terminal), puis recharge."
   },
   "cards": {

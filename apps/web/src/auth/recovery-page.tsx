@@ -5,13 +5,9 @@ import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { startRecovery } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
-import {
-  CredentialFields,
-  credentialError,
-  finishRegistration,
-  useCredential,
-} from "./credential.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
+import { finishWithPassword } from "./password-actions.ts";
+import { checkNewPassword, NewPasswordFields } from "./password-fields.tsx";
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -20,19 +16,20 @@ function errorText(error: unknown): string {
 
 function RecoveryForm({ token }: { token: string }) {
   const { t } = useTranslation("auth");
-  const [credential, setCredential] = useCredential();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const invalid = credentialError(credential);
+    const invalid = checkNewPassword(password, confirmation);
     if (invalid !== undefined) return setError(invalid);
     setBusy(true);
     setError(undefined);
     try {
       const { context } = await startRecovery(token);
-      await finishRegistration(context, credential, t("recovery.passkeyName"));
+      await finishWithPassword(context, password);
       window.location.assign("/");
     } catch (failure) {
       setError(errorText(failure));
@@ -42,14 +39,14 @@ function RecoveryForm({ token }: { token: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <CredentialFields
+      <NewPasswordFields
         idPrefix="recovery"
-        credential={credential}
-        onChange={setCredential}
+        password={password}
+        confirmation={confirmation}
+        onPassword={setPassword}
+        onConfirmation={setConfirmation}
       />
-      {credential.method === "password" ? (
-        <p className="t3 text-xs">{t("recovery.passwordHint")}</p>
-      ) : null}
+      <p className="t3 text-xs">{t("recovery.passwordHint")}</p>
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -62,11 +59,7 @@ function RecoveryForm({ token }: { token: string }) {
         className="w-full"
         disabled={busy}
       >
-        {busy
-          ? t("recovery.busy")
-          : credential.method === "passkey"
-            ? t("recovery.savePasskey")
-            : t("recovery.savePassword")}
+        {busy ? t("recovery.busy") : t("recovery.savePassword")}
       </Button>
     </form>
   );

@@ -87,7 +87,7 @@ Tout reste chez vous : un conteneur, un fichier SQLite, des secrets chiffrés au
   valeur. Un secret n'entre ni dans le contexte d'un modèle ni dans les journaux.
 - **Zone de pouvoir** : un agent ne modifie jamais ses propres permissions, son modèle ni son
   budget. Seul un humain le peut.
-- Connexion par **passkey** (ou mot de passe + TOTP), lien de récupération à usage unique.
+- Connexion par mot de passe, avec une **passkey** ou une application d'authentification (TOTP) en second facteur si vous le voulez ; lien de récupération à usage unique.
 
 ### Soigné
 
@@ -124,7 +124,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte par passkey.
+Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec un mot de passe. Ajoutez une passkey en second facteur plus tard, dans Réglages › Sécurité.
 
 | Variable              | Rôle                                                          | Défaut                  |
 | --------------------- | ------------------------------------------------------------- | ----------------------- |
@@ -146,7 +146,7 @@ docker compose -f compose.build.yaml up --build
 
 - **Dehors de chez vous** : felis ne fournit ni tunnel ni proxy ; les passkeys exigent HTTPS.
   Exemples Cloudflare Tunnel et Caddy : [docs/exposer.md](../exposer.md).
-- **Passkey perdue** : `docker compose exec felis pnpm admin:recovery-link`.
+- **Mot de passe ou second facteur perdu** : `docker compose exec felis pnpm admin:recovery-link`.
 - **Sauvegarde** : tout l'état vit dans le volume `felis-data` (voir [docs/exposer.md](../exposer.md)).
 - Le serveur n'écoute que sur `127.0.0.1` par défaut. Le conteneur `spawner` monte le socket
   Docker : c'est ce qui lui permet de créer les ordinateurs, et pourquoi lui seul le fait.

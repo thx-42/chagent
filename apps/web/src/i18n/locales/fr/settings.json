@@ -11,8 +11,8 @@
   "notifications": {
     "title": "Notifications",
     "messages": "Messages privés et demandes d’approbation",
-    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d’abord felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-le depuis là.",
-    "blocked": "Les notifications sont bloquées pour felis dans les réglages du navigateur.",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d’abord Felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-le depuis là.",
+    "blocked": "Les notifications sont bloquées pour Felis dans les réglages du navigateur.",
     "refused": "Les notifications n’ont pas été autorisées."
   },
   "account": {
@@ -46,7 +46,7 @@
     "title": "Prochaines étapes",
     "photo": "<link>Ajouter une photo de profil</link> pour être reconnu dans les conversations.",
     "passkey": "<link>Ajouter une passkey</link> sur un autre appareil : si vous perdez un appareil ou votre mot de passe, vous pourrez toujours vous connecter.",
-    "install": "<bold>Installer sur l’écran d’accueil de l’iPhone :</bold> ouvrez felis dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre alors en plein écran, comme une application native."
+    "install": "<bold>Installer sur l’écran d’accueil de l’iPhone :</bold> ouvrez Felis dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre alors en plein écran, comme une application native."
   },
   "sections": {
     "profile": "Profil",
@@ -92,15 +92,15 @@
     "signOut": "Se déconnecter",
     "signOutFailed": "La déconnexion a échoué.",
     "passkeys": {
-      "title": "Passkeys",
+      "title": "Passkeys (second facteur)",
       "loadFailed": "Les passkeys n’ont pas pu être chargées.",
-      "createFailed": "La création de la passkey a échoué. Réessayez.",
       "deleteFailed": "La passkey n’a pas pu être supprimée.",
       "defaultName": "Passkey",
       "name": "Passkey {{date}}",
       "remove": "Supprimer",
       "creating": "Création…",
-      "add": "Ajouter une passkey"
+      "add": "Ajouter une passkey",
+      "hint": "Facultative : une passkey confirme votre connexion après le mot de passe."
     },
     "sessions": {
       "title": "Sessions ouvertes",
@@ -114,19 +114,13 @@
     "title": "Mot de passe",
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
-    "added": "Mot de passe ajouté.",
     "change": "Changer le mot de passe",
-    "add": "Ajouter un mot de passe",
     "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
-    "saveFailed": "Le mot de passe n’a pas été enregistré.",
     "changeFailed": "Le mot de passe n’a pas été changé."
   },
   "twoFactor": {
     "title": "Double authentification (TOTP)",
     "enabled": "activée",
-    "hint": {
-      "needsPassword": "Elle protège la connexion par mot de passe : ajoutez d’abord un mot de passe."
-    },
     "disable": "Désactiver la double authentification",
     "enable": "Configurer la double authentification",
     "enroll": {
@@ -171,7 +165,7 @@
       }
     },
     "codex": {
-      "hint": "felis te donne un code à saisir chez OpenAI ; sa carte apparaît ensuite ici.",
+      "hint": "Felis te donne un code à saisir chez OpenAI ; sa carte apparaît ensuite ici.",
       "connecting": "Connexion…",
       "connect": "Se connecter"
     }
@@ -222,7 +216,7 @@
     "copy": "Copier le code",
     "openPage": "Ouvrir la page",
     "waiting": "En attente de ta connexion chez OpenAI…",
-    "privacy": "felis ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire."
+    "privacy": "Felis ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire."
   },
   "claudeSetup": {
     "warningTitle": "À savoir",
@@ -400,7 +394,7 @@
       "asleep": "En sommeil"
     },
     "system": "{{os}} {{arch}} · {{cpus}} cœurs · Docker {{docker}}",
-    "reserved": "Réservé à felis · {{memory}}",
+    "reserved": "Réservé à Felis · {{memory}}",
     "lanOpen": "réseau local non isolé",
     "cpu": "Processeur",
     "memory": "Mémoire",
@@ -433,7 +427,7 @@
     "device": {
       "done": "Terminer",
       "close": "Fermer",
-      "intro": "Colle cette commande dans un terminal de l’ordinateur (Mac ou Linux). Il se connecte à felis tout seul : aucun port à ouvrir, rien à configurer.",
+      "intro": "Colle cette commande dans un terminal de l’ordinateur (Mac ou Linux). Il se connecte à Felis tout seul : aucun port à ouvrir, rien à configurer.",
       "making": "Création du code…",
       "copy": "Copier",
       "copied": "Copié",
@@ -443,7 +437,7 @@
     }
   },
   "mac": {
-    "appVersion": "felis pour Mac {{version}}",
+    "appVersion": "Felis pour Mac {{version}}",
     "system": "macOS {{version}} · {{arch}} · {{memory}} Go",
     "node": {
       "running": "En ligne",
@@ -467,10 +461,10 @@
       "openCode": "Ouvrir",
       "showInFinder": "Afficher dans le Finder",
       "remove": "Retirer",
-      "removeConfirm": "Retirer « {{name}} » de felis ? Le dossier et ses fichiers restent sur ce Mac.",
+      "removeConfirm": "Retirer « {{name}} » de Felis ? Le dossier et ses fichiers restent sur ce Mac.",
       "empty": "Aucun dossier confié pour l’instant.",
       "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
-      "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à felis.",
+      "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à Felis.",
       "showFailed": "Le Finder n’a pas pu être ouvert.",
       "removeFailed": "Le dossier n’a pas pu être retiré."
     },
@@ -506,7 +500,7 @@
       "empty": "Aucun agent n’a encore utilisé l’écran."
     },
     "login": {
-      "title": "Ouvrir felis à l’ouverture de session",
+      "title": "Ouvrir Felis à l’ouverture de session",
       "hint": "L’app reste dans la barre des menus : tes agents continuent de travailler.",
       "failed": "Le réglage n’a pas pu changer. Réessaie dans un instant."
     }
@@ -566,19 +560,19 @@
   },
   "about": {
     "update": {
-      "readyTitle": "felis {{version}} est prête",
+      "readyTitle": "Felis {{version}} est prête",
       "readyText": "Téléchargée et vérifiée. Ton travail reprend où il était.",
       "restart": "Redémarrer",
-      "downloadingTitle": "Téléchargement de felis {{version}}…",
+      "downloadingTitle": "Téléchargement de Felis {{version}}…",
       "failedText": "La mise à jour {{version}} n’a pas pu être vérifiée : elle n’a pas été installée."
     },
     "notesTitle": "Nouveautés de la {{version}}",
     "app": {
-      "name": "felis pour Mac",
+      "name": "Felis pour Mac",
       "version": "{{version}} · {{arch}}",
       "appleSilicon": "Apple Silicon",
       "intel": "Intel",
-      "signed": "Signée par felis",
+      "signed": "Signée par Felis",
       "signedHint": "Chaque mise à jour est vérifiée avant d’être installée",
       "development": "Version de développement : pas de mise à jour automatique"
     },
@@ -590,7 +584,7 @@
       "title": "Installer sur un autre Mac",
       "appleSilicon": "Télécharger pour Mac à puce Apple",
       "intel": "Télécharger pour Mac Intel",
-      "firstOpen": "Ouvre le fichier, glisse felis dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même."
+      "firstOpen": "Ouvre le fichier, glisse Felis dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même."
     },
     "links": {
       "releases": "Toutes les versions",

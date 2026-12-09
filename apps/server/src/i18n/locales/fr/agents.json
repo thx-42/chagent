@@ -27,10 +27,10 @@
       "invalidFieldHeader": "Fichier d'agent invalide : le champ « en-tête » est invalide ; corrigez ce champ."
     },
     "agentStore": {
-      "invalidWorkspaceId": "L'identifiant de workspace « {{workspaceId}} » n'est pas un UUID valide. Utilisez l'identifiant fourni par felis.",
+      "invalidWorkspaceId": "L'identifiant de workspace « {{workspaceId}} » n'est pas un UUID valide. Utilisez l'identifiant fourni par Felis.",
       "invalidHandle": "Le handle d'agent « {{handle}} » est invalide. Utilisez 2 à 32 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets bas.",
       "fileNotFound": "Le fichier d'agent « {{filePath}} » est introuvable. Vérifiez le workspace et le handle, ou recréez l'agent.",
-      "fileReadFailed": "Impossible de lire le fichier d'agent « {{filePath}} ». Vérifiez qu'il existe et que felis a les droits de lecture.",
+      "fileReadFailed": "Impossible de lire le fichier d'agent « {{filePath}} ». Vérifiez qu'il existe et que Felis a les droits de lecture.",
       "fileWriteFailed": "Impossible d'écrire le fichier d'agent « {{filePath}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible."
     },
     "changeAgentGone": "Cet agent n’existe plus : le changement ne peut pas s’appliquer.",

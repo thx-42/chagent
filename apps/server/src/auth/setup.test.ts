@@ -2,18 +2,16 @@ import { randomBytes } from "node:crypto";
 import { registrationContextSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createApp } from "../app.ts";
-import { newId } from "../db/id.ts";
 import { handle, passkey, setupToken, user } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createAuth } from "./auth.ts";
-import { createRegistrant } from "./registration.ts";
 import { createSetup } from "./setup.ts";
 import { issueToken } from "./setup-token.ts";
+import { signInWithPassword, testPassword } from "./testing/account.ts";
 import {
+  addPasskey,
   type Browser,
   createBrowser,
-  registerPasskey,
-  signInWithPasskey,
 } from "./testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
 
@@ -29,7 +27,6 @@ beforeEach(async () => {
     db: testDb.db,
     origin,
     secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
   });
   app = createApp({ auth, setup });
 });
@@ -48,10 +45,12 @@ async function install(browser: Browser) {
   const context = await contextFrom(
     await browser.post("/api/setup", { token, ...account }),
   );
-  const authenticator = createSoftwareAuthenticator(origin);
-  const response = await registerPasskey(browser, authenticator, context);
+  const response = await browser.post("/api/setup/password", {
+    context,
+    password: testPassword,
+  });
   expect(response.status).toBe(200);
-  return { token, context, authenticator };
+  return { token, context };
 }
 
 test("installs the first account once, then closes registration", async () => {
@@ -59,7 +58,7 @@ test("installs the first account once, then closes registration", async () => {
   expect(await (await browser.get("/api/setup")).json()).toEqual({
     installed: false,
   });
-  const { token, context, authenticator } = await install(browser);
+  const { token, context } = await install(browser);
 
   expect(await (await browser.get("/api/setup")).json()).toEqual({
     installed: true,
@@ -74,7 +73,10 @@ test("installs the first account once, then closes registration", async () => {
   });
   expect(again.status).toBe(403);
   const stranger = createBrowser(app, origin);
-  const reused = await registerPasskey(stranger, authenticator, context);
+  const reused = await stranger.post("/api/setup/password", {
+    context,
+    password: "an intruder password",
+  });
   expect(reused.status).toBe(403);
 });
 
@@ -108,16 +110,29 @@ test("rejects an invalid handle", async () => {
   expect(response.status).toBe(400);
 });
 
-test("replaces an account left without a passkey", async () => {
-  createRegistrant(testDb.db, { userId: newId(), ...account });
-  await install(createBrowser(app, origin));
-  expect(testDb.db.select().from(user).all()).toHaveLength(1);
-  expect(testDb.db.select().from(handle).all()).toHaveLength(1);
-  expect(testDb.db.select().from(passkey).all()).toHaveLength(1);
+test("rejects a password that is too short", async () => {
+  const browser = createBrowser(app, origin);
+  const context = await contextFrom(
+    await browser.post("/api/setup", {
+      token: issueToken(testDb.db, "setup"),
+      ...account,
+    }),
+  );
+  const response = await browser.post("/api/setup/password", {
+    context,
+    password: "short",
+  });
+  expect(response.status).toBe(400);
+  expect(testDb.db.select().from(user).all()).toHaveLength(0);
+  expect(testDb.db.select().from(handle).all()).toHaveLength(0);
 });
 
-test("recovers the account with a single-use link", async () => {
-  await install(createBrowser(app, origin));
+test("recovers the account with a single-use link and drops its passkeys", async () => {
+  const owner = createBrowser(app, origin);
+  await install(owner);
+  const authenticator = createSoftwareAuthenticator(origin);
+  expect((await addPasskey(owner, authenticator)).status).toBe(200);
+
   const token = issueToken(testDb.db, "recovery");
   const first = createBrowser(app, origin);
   const second = createBrowser(app, origin);
@@ -128,17 +143,23 @@ test("recovers the account with a single-use link", async () => {
     await second.post("/api/recovery", { token }),
   );
 
-  const replacement = createSoftwareAuthenticator(origin);
-  expect((await registerPasskey(first, replacement, context)).status).toBe(200);
-  const late = createSoftwareAuthenticator(origin);
-  expect((await registerPasskey(second, late, rival)).status).toBe(403);
+  const replacement = "a replacement password";
+  const done = await first.post("/api/setup/password", {
+    context,
+    password: replacement,
+  });
+  expect(done.status).toBe(200);
+  const late = await second.post("/api/setup/password", {
+    context: rival,
+    password: "a rival password",
+  });
+  expect(late.status).toBe(403);
 
   expect(testDb.db.select().from(user).all()).toHaveLength(1);
-  expect(testDb.db.select().from(passkey).all()).toHaveLength(2);
-  expect(await (await first.get("/api/auth/get-session")).json()).toMatchObject(
-    { user: { handle: "teo" } },
-  );
+  expect(testDb.db.select().from(passkey).all()).toHaveLength(0);
   const later = createBrowser(app, origin);
-  expect((await signInWithPasskey(later, replacement)).status).toBe(200);
+  expect((await signInWithPassword(later, "teo", replacement)).status).toBe(
+    200,
+  );
   expect((await later.post("/api/recovery", { token })).status).toBe(403);
 });

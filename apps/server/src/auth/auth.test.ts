@@ -9,15 +9,10 @@ import { handle } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
 import { createAuth } from "./auth.ts";
-import {
-  closedRegistration,
-  createRegistrant,
-  type RegistrationGate,
-} from "./registration.ts";
+import { createRegistrant } from "./registration.ts";
 import { createSetup } from "./setup.ts";
 
 const origin = "https://felis.example.test:8787";
-const registerOptions = "/api/auth/passkey/generate-register-options";
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 
 beforeEach(async () => {
@@ -28,20 +23,16 @@ afterEach(async () => {
   await testDb.cleanup();
 });
 
-function authWith(registration: RegistrationGate = closedRegistration) {
+function authWith() {
   return createAuth({
     db: testDb.db,
     origin,
     secret: randomBytes(32).toString("base64"),
-    registration,
   });
 }
 
-function appWith(registration?: RegistrationGate) {
-  return createApp({
-    auth: authWith(registration),
-    setup: createSetup(testDb.db),
-  });
+function appWith() {
+  return createApp({ auth: authWith(), setup: createSetup(testDb.db) });
 }
 
 test("returns a null session without a cookie", async () => {
@@ -50,30 +41,11 @@ test("returns a null session without a cookie", async () => {
   expect(await response.json()).toBeNull();
 });
 
-test("rejects closed registration without creating a user", async () => {
-  const { db } = testDb;
-  const response = await appWith().request(registerOptions);
-  expect(response.status).toBe(403);
-  expect(await response.json()).toMatchObject({ code: "REGISTRATION_CLOSED" });
-  expect(db.select().from(authSchema.user).all()).toHaveLength(0);
-});
-
-test("returns registration options for the configured RP without a session", async () => {
-  const registration: RegistrationGate = {
-    async resolve(context) {
-      expect(context).toBe("setup");
-      return { userId: newId(), handle: "minou", displayName: "Minou" };
-    },
-    commit: closedRegistration.commit,
-  };
-  const response = await appWith(registration).request(
-    `${registerOptions}?context=setup`,
+test("offers no passkey registration without a session", async () => {
+  const response = await appWith().request(
+    "/api/auth/passkey/generate-register-options",
   );
-  expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({
-    rp: { id: "felis.example.test", name: "felis" },
-    user: { name: "minou", displayName: "Minou" },
-  });
+  expect(response.status).toBe(401);
   expect(testDb.db.select().from(authSchema.user).all()).toHaveLength(0);
 });
 

@@ -1,4 +1,4 @@
-import type { WorkflowNode, WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowNode, WorkflowNodeType } from "@felis/shared";
 import type { FocusEventHandler, JSX } from "react";
 import { useRef } from "react";
 

@@ -2831,3 +2831,34 @@ plus simple.
   IBM Plex Sans retirées), fond d'écran et icônes redessinés (chat bleu, dégradé en dithering).
 - Impact pour l'usage : les instances existantes doivent renommer leurs variables
   d'environnement (`CHAGENT_*` → `FELIS_*`), volumes et images ; le dépôt GitHub doit être renommé.
+
+## D-204 — Le nom affiché est « Felis » (« Felis Agent » dans les en-têtes)
+
+- **Demande de Teo** : « felis » fait trop court dans l'en-tête des écrans de connexion ; écrire
+  Felis avec une majuscule.
+- **Décision** : tout texte vu par une personne ou un modèle écrit **Felis** (catalogues web,
+  serveur et Mac, émetteur du code TOTP, nom de la passkey, manifeste). L'en-tête des écrans
+  d'authentification, le titre de la page et le nom de l'application web installée disent
+  **Felis Agent** (clé `common:brand`). Les identifiants, paquets, commandes et variables restent
+  en minuscules (`felis-node`, `FELIS_*`, `felis.send`).
+
+## D-205 — Le mot de passe est obligatoire, la passkey est un second facteur (tranche 20)
+
+- **Demande de Teo** : plus de compte « soit mot de passe, soit passkey » ; toujours un mot de
+  passe, et une passkey si on le veut ensuite, comme second facteur. Remplace D-020 (inscription
+  par passkey) et la partie « passkey ou mot de passe » de D-063.
+- **Décision** : installation et récupération créent ou remplacent un mot de passe, rien d'autre.
+  Une passkey s'ajoute connecté (Réglages › Sécurité) et active `twoFactorEnabled` ; à la
+  connexion, Better Auth ne crée alors pas de session et pose son cookie `two_factor` (le
+  mécanisme du TOTP). `@better-auth/passkey` termine la connexion seulement si ce cookie existe
+  et désigne le propriétaire de la passkey (`authentication.afterVerification`) : aucune
+  connexion sans mot de passe. L'indicateur reste vrai tant qu'il reste une passkey ou un TOTP.
+- **Récupération** : le lien supprime le mot de passe précédent, les passkeys et le TOTP, et ferme
+  les sessions (il prouve l'accès au serveur, pas aux seconds facteurs).
+- **Coffre-fort** : inchangé dans son principe (mot de passe puis code TOTP) ; la passkey ne
+  l'ouvre plus, et il demande un TOTP actif (plus l'indicateur `twoFactorEnabled`, qui peut venir
+  d'une passkey).
+- **Simplifications** : plus de `RegistrationGate` ni d'inscription par passkey sans session ;
+  « installée » veut dire « un compte existe ».
+- **Instances existantes** : un compte créé avec une passkey seule n'a pas de mot de passe et ne
+  peut plus se connecter ; son lien de récupération (`pnpm admin:recovery-link`) en crée un.

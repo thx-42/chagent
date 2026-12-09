@@ -27,10 +27,10 @@
       "invalidFieldHeader": "Archivo de agente inválido: el campo \"header\" no es válido; corrige este campo."
     },
     "agentStore": {
-      "invalidWorkspaceId": "El id de workspace \"{{workspaceId}}\" no es un UUID válido. Usa el id que proporciona felis.",
+      "invalidWorkspaceId": "El id de workspace \"{{workspaceId}}\" no es un UUID válido. Usa el id que proporciona Felis.",
       "invalidHandle": "El identificador del agente \"{{handle}}\" no es válido. Usa de 2 a 32 caracteres: una letra minúscula y después letras minúsculas, dígitos o guiones bajos.",
       "fileNotFound": "No se encontró el archivo del agente \"{{filePath}}\". Comprueba el workspace y el identificador, o vuelve a crear el agente.",
-      "fileReadFailed": "No se puede leer el archivo del agente \"{{filePath}}\". Comprueba que existe y que felis tiene permiso de lectura.",
+      "fileReadFailed": "No se puede leer el archivo del agente \"{{filePath}}\". Comprueba que existe y que Felis tiene permiso de lectura.",
       "fileWriteFailed": "No se puede escribir el archivo del agente \"{{filePath}}\". Comprueba los permisos de escritura de la carpeta y el espacio en disco disponible."
     },
     "changeAgentGone": "Este agente ya no existe: el cambio no se puede aplicar.",

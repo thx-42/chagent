@@ -1,40 +1,19 @@
-import { toLocale } from "@felis/shared";
-import {
-  APIError,
-  createAuthMiddleware,
-  getSessionFromCtx,
-} from "better-auth/api";
-import { eq } from "drizzle-orm";
+import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { Database } from "../db/database.ts";
-import { passkey } from "../db/schema.ts";
-import { translate } from "../i18n/i18n.ts";
-import { hasPassword } from "./password-account.ts";
+import { syncSecondFactor } from "./second-factor.ts";
 
-export function passkeyHooks(db: Database) {
+/** Paths after which the account's second factors may have changed. */
+const changing = new Set([
+  "/passkey/verify-registration",
+  "/passkey/delete-passkey",
+  "/two-factor/disable",
+]);
+
+/** Keeps `twoFactorEnabled` true while a passkey or an authenticator remains. */
+export function secondFactorHook(db: Database) {
   return createAuthMiddleware(async (ctx) => {
-    if (ctx.path === "/passkey/verify-registration") {
-      // Sign in the new account, without stacking sessions when a
-      // signed-in user adds a passkey.
-      const session = await getSessionFromCtx(ctx);
-      return { context: { body: { createSession: !session } } };
-    }
-    if (ctx.path === "/passkey/delete-passkey") {
-      const session = await getSessionFromCtx(ctx);
-      if (!session) return;
-      const owned = db
-        .select({ id: passkey.id })
-        .from(passkey)
-        .where(eq(passkey.userId, session.user.id))
-        .all();
-      if (owned.length <= 1 && !hasPassword(db, session.user.id)) {
-        throw APIError.from("CONFLICT", {
-          code: "LAST_PASSKEY",
-          message: translate(
-            toLocale(ctx.headers?.get("accept-language")),
-            "auth:errors.lastPasskey",
-          ),
-        });
-      }
-    }
+    if (!changing.has(ctx.path)) return;
+    const session = await getSessionFromCtx(ctx);
+    if (session) syncSecondFactor(db, session.user.id);
   });
 }

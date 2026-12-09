@@ -9,13 +9,14 @@ import { ApiError, api } from "../lib/api.ts";
 import { authClient } from "./client.ts";
 
 /** A better-auth error is a plain object, not an Error instance. */
-type PasskeyError = {
+export type PasskeyError = {
   code?: string | undefined;
   message?: string | undefined;
   status: number;
 };
 
-function passkeyMessage(error: PasskeyError): string {
+/** Why a passkey could not be added, in words the person can act on. */
+export function passkeyCreationError(error: PasskeyError): string {
   if (error.code === "ERROR_CEREMONY_ABORTED") {
     return i18n.t("auth:passkeyErrors.creationCancelled");
   }
@@ -38,18 +39,6 @@ function signInMessage(error: PasskeyError): string {
   return i18n.t("auth:passkeyErrors.signInNotRecognized");
 }
 
-async function registerPasskey(context: string, name: string): Promise<void> {
-  const result = await authClient.passkey.addPasskey({ context, name });
-  if (result.error) {
-    const code = "code" in result.error ? result.error.code : "PASSKEY_FAILED";
-    throw new ApiError(
-      code ?? "PASSKEY_FAILED",
-      passkeyMessage(result.error),
-      result.error.status,
-    );
-  }
-}
-
 export function setupStatus(): Promise<SetupStatus> {
   return api("/api/setup", setupStatusSchema);
 }
@@ -66,13 +55,7 @@ export function startRecovery(token: string): Promise<RegistrationContext> {
   return api("/api/recovery", registrationContextSchema, { body: { token } });
 }
 
-export function addThisDevicePasskey(
-  context: string,
-  name: string,
-): Promise<void> {
-  return registerPasskey(context, name);
-}
-
+/** The second step of a sign-in: the password came first. */
 export async function signInWithPasskey(): Promise<void> {
   const result = await authClient.signIn.passkey();
   if (result.error) {

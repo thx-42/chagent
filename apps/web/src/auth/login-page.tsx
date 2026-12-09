@@ -2,45 +2,17 @@ import { z } from "@felis/shared";
 import { type AnyRoute, createRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { i18n } from "../i18n/i18n.ts";
-import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { setupStatus, signInWithPasskey } from "./actions.ts";
+import { setupStatus } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import type { SecondFactorMethod } from "./password-actions.ts";
 import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
 import { safeRedirect } from "./safe-redirect.ts";
-
-function errorText(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return i18n.t("auth:errors.generic");
-}
-
-function PasskeyIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="8" cy="15" r="4" />
-      <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
-    </svg>
-  );
-}
 
 export function LoginPage({ redirect }: { redirect: string | undefined }) {
   const { t } = useTranslation("auth");
   const [installed, setInstalled] = useState<boolean>();
   const [checkFailed, setCheckFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const [needsCode, setNeedsCode] = useState(false);
+  const [methods, setMethods] = useState<SecondFactorMethod[]>();
 
   useEffect(() => {
     let active = true;
@@ -56,23 +28,12 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
     };
   }, []);
 
-  async function signIn() {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await signInWithPasskey();
-      window.location.assign(safeRedirect(redirect));
-    } catch (failure) {
-      setError(errorText(failure));
-      setBusy(false);
-    }
-  }
-
-  if (needsCode) {
+  if (methods !== undefined) {
     return (
       <AuthLayout title={t("secondFactor.title")}>
         <SecondFactorStep
-          onBack={() => setNeedsCode(false)}
+          methods={methods}
+          onBack={() => setMethods(undefined)}
           redirect={redirect}
         />
       </AuthLayout>
@@ -101,28 +62,7 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
         </p>
       ) : null}
       {installed === false ? null : (
-        <Button size="lg" className="w-full" onClick={signIn} disabled={busy}>
-          <PasskeyIcon />
-          {busy ? t("login.signingIn") : t("login.passkeyButton")}
-        </Button>
-      )}
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {installed === false ? null : (
-        <>
-          <div className="t3 flex items-center gap-3 text-xs">
-            <hr className="divider flex-1" />
-            <span>{t("login.or")}</span>
-            <hr className="divider flex-1" />
-          </div>
-          <PasswordSignIn
-            onCode={() => setNeedsCode(true)}
-            redirect={redirect}
-          />
-        </>
+        <PasswordSignIn onSecondFactor={setMethods} redirect={redirect} />
       )}
     </AuthLayout>
   );

@@ -7,8 +7,6 @@ export const unlockIdleMs = 5 * 60_000;
  */
 export function createUnlocks(now: () => number = Date.now) {
   const until = new Map<string, number>();
-  /** Sessions whose sign-in already opened the vault once. */
-  const claimed = new Set<string>();
   function remaining(sessionId: string): number | undefined {
     const deadline = until.get(sessionId);
     if (deadline === undefined) return undefined;
@@ -25,13 +23,6 @@ export function createUnlocks(now: () => number = Date.now) {
       until.delete(sessionId);
     },
     remaining,
-    /** A sign-in opens the vault once: the next opening asks for another. */
-    claim(sessionId: string): boolean {
-      if (claimed.has(sessionId)) return false;
-      claimed.add(sessionId);
-      return true;
-    },
-    claimed: (sessionId: string) => claimed.has(sessionId),
     /** True, and the deadline pushed back, when the vault is open. */
     touch(sessionId: string): boolean {
       if (remaining(sessionId) === undefined) return false;
