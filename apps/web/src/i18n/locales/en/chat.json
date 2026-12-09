@@ -17,7 +17,7 @@
     "send": "Send the dictation",
     "hint": "⌥ Space or the mic to send · Escape cancels",
     "transcribing": "Transcribing…",
-    "micDenied": "The microphone could not open. Allow felis in your Mac settings.",
+    "micDenied": "The microphone could not open. Allow Felis in your Mac settings.",
     "notInstalled": "Dictation’s model is not installed. Install it in Settings › Voice.",
     "failed": "Dictation failed. Try again."
   },

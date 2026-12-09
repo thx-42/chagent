@@ -19,13 +19,13 @@
     "vmAccountNotFound": "Esta cuenta de proveedor no existe en este workspace.",
     "vmAccountOwnersOnly": "Solo los propietarios del workspace gestionan cuentas de proveedor.",
     "vmAccountInUse": "Aún hay máquinas usando esta cuenta: elimínalas primero.",
-    "vmProviderUnsupported": "felis todavía no puede crear máquinas en este proveedor.",
+    "vmProviderUnsupported": "Felis todavía no puede crear máquinas en este proveedor.",
     "vmProviderRefused": "El proveedor rechaza la clave de API: comprueba el elemento de la bóveda y sus permisos (lectura y escritura).",
     "vmProviderFailed": "El proveedor respondió con un error ({{status}}): {{detail}}",
     "vmProviderUnreachable": "El proveedor no responde: inténtalo de nuevo en un momento.",
     "vmBootFailed": "La VM del proyecto no arrancó: {{detail}}. Se detuvo; vuelve a intentar iniciar el proyecto.",
     "vmSizeTooBig": "Ningún tamaño de VM de este proveedor admite este proyecto: elige menos procesadores o menos memoria.",
     "machineInUse": "Aún hay proyectos usando esta máquina ({{projects}}): elimínalos primero.",
-    "localMachine": "Este servidor no se puede eliminar: felis se ejecuta en él."
+    "localMachine": "Este servidor no se puede eliminar: Felis se ejecuta en él."
   }
 }

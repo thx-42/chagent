@@ -11,8 +11,8 @@
   "notifications": {
     "title": "通知",
     "messages": "プライベートメッセージと承認リクエスト",
-    "unsupported": "このブラウザは通知を受け取れません。iPhoneの場合は、まずfelisをホーム画面に追加し（共有 › ホーム画面に追加）、そこから開いてください。",
-    "blocked": "ブラウザの設定でfelisの通知がブロックされています。",
+    "unsupported": "このブラウザは通知を受け取れません。iPhoneの場合は、まずFelisをホーム画面に追加し（共有 › ホーム画面に追加）、そこから開いてください。",
+    "blocked": "ブラウザの設定でFelisの通知がブロックされています。",
     "refused": "通知が許可されませんでした。"
   },
   "account": {
@@ -46,7 +46,7 @@
     "title": "次のステップ",
     "photo": "<link>プロフィール写真を追加</link>すると、会話の中で認識されやすくなります。",
     "passkey": "別のデバイスで<link>passkeyを追加</link>しておけば、デバイスやパスワードを失ってもサインインできます。",
-    "install": "<bold>iPhoneのホーム画面にインストール：</bold>Safariでfelisを開き、共有ボタンをタップして「ホーム画面に追加」を選んでください。アプリはネイティブアプリのように全画面で開きます。"
+    "install": "<bold>iPhoneのホーム画面にインストール：</bold>SafariでFelisを開き、共有ボタンをタップして「ホーム画面に追加」を選んでください。アプリはネイティブアプリのように全画面で開きます。"
   },
   "sections": {
     "profile": "プロフィール",
@@ -171,7 +171,7 @@
       }
     },
     "codex": {
-      "hint": "felisがOpenAIで入力するためのコードを発行します。その後、ここにカードが表示されます。",
+      "hint": "FelisがOpenAIで入力するためのコードを発行します。その後、ここにカードが表示されます。",
       "connecting": "接続中…",
       "connect": "サインイン"
     }
@@ -221,7 +221,7 @@
     "copy": "コードをコピー",
     "openPage": "ページを開く",
     "waiting": "OpenAIでのサインインを待っています…",
-    "privacy": "felisはパスワードを一切参照しません。接続情報はサーバーのボリューム内に保持され、エージェントもコンピューターも読み取ることはできません。"
+    "privacy": "Felisはパスワードを一切参照しません。接続情報はサーバーのボリューム内に保持され、エージェントもコンピューターも読み取ることはできません。"
   },
   "claudeSetup": {
     "warningTitle": "ご注意",
@@ -399,7 +399,7 @@
       "asleep": "スリープ中"
     },
     "system": "{{os}} {{arch}} · {{cpus}} コア · Docker {{docker}}",
-    "reserved": "felis 専用 · {{memory}}",
+    "reserved": "Felis 専用 · {{memory}}",
     "lanOpen": "ローカルネットワークが分離されていません",
     "cpu": "プロセッサー",
     "memory": "メモリ",
@@ -431,7 +431,7 @@
     "device": {
       "done": "完了",
       "close": "閉じる",
-      "intro": "コンピューター（Mac または Linux）のターミナルにこのコマンドを貼り付けてください。自動的に felis に接続します。開放するポートも、設定する項目もありません。",
+      "intro": "コンピューター（Mac または Linux）のターミナルにこのコマンドを貼り付けてください。自動的に Felis に接続します。開放するポートも、設定する項目もありません。",
       "making": "コードを生成しています…",
       "copy": "コピー",
       "copied": "コピーしました",
@@ -441,7 +441,7 @@
     }
   },
   "mac": {
-    "appVersion": "Mac 版 felis {{version}}",
+    "appVersion": "Mac 版 Felis {{version}}",
     "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "オンライン",
@@ -465,10 +465,10 @@
       "openCode": "開く",
       "showInFinder": "Finderで表示",
       "remove": "削除",
-      "removeConfirm": "「{{name}}」をfelisから削除しますか？フォルダとそのファイルはこのMacに残ります。",
+      "removeConfirm": "「{{name}}」をFelisから削除しますか？フォルダとそのファイルはこのMacに残ります。",
       "empty": "まだ預けられたフォルダはありません。",
       "pickFailed": "フォルダを選択できませんでした。しばらくしてからもう一度お試しください。",
-      "attachFailed": "フォルダは選択されましたが、felisに預けることができませんでした。",
+      "attachFailed": "フォルダは選択されましたが、Felisに預けることができませんでした。",
       "showFailed": "Finderを開けませんでした。",
       "removeFailed": "フォルダを削除できませんでした。"
     },
@@ -504,7 +504,7 @@
       "empty": "まだどのエージェントも画面を使用していません。"
     },
     "login": {
-      "title": "ログイン時にfelisを開く",
+      "title": "ログイン時にFelisを開く",
       "hint": "アプリはメニューバーに常駐し、エージェントは動き続けます。",
       "failed": "設定を変更できませんでした。しばらくしてからもう一度お試しください。"
     }
@@ -564,19 +564,19 @@
   },
   "about": {
     "update": {
-      "readyTitle": "felis {{version}} の準備ができました",
+      "readyTitle": "Felis {{version}} の準備ができました",
       "readyText": "ダウンロードと検証が完了しました。作業は中断したところから再開できます。",
       "restart": "再起動",
-      "downloadingTitle": "felis {{version}} をダウンロード中…",
+      "downloadingTitle": "Felis {{version}} をダウンロード中…",
       "failedText": "アップデート {{version}} を検証できませんでした。インストールされていません。"
     },
     "notesTitle": "{{version}} の新機能",
     "app": {
-      "name": "felis for Mac",
+      "name": "Felis for Mac",
       "version": "{{version}} · {{arch}}",
       "appleSilicon": "Apple Silicon",
       "intel": "Intel",
-      "signed": "felis による署名済み",
+      "signed": "Felis による署名済み",
       "signedHint": "各アップデートはインストール前に検証されます",
       "development": "開発バージョン: 自動アップデートはありません"
     },
@@ -588,7 +588,7 @@
       "title": "別の Mac にインストール",
       "appleSilicon": "Apple Silicon Mac 用をダウンロード",
       "intel": "Intel Mac 用をダウンロード",
-      "firstOpen": "ファイルを開いて felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"
+      "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"
     },
     "links": {
       "releases": "すべてのバージョン",

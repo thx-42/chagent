@@ -11,8 +11,8 @@
   "notifications": {
     "title": "Notifications",
     "messages": "Private messages and approval requests",
-    "unsupported": "This browser cannot receive notifications. On iPhone, first add felis to the Home Screen (Share › Add to Home Screen), then open it from there.",
-    "blocked": "Notifications are blocked for felis in the browser settings.",
+    "unsupported": "This browser cannot receive notifications. On iPhone, first add Felis to the Home Screen (Share › Add to Home Screen), then open it from there.",
+    "blocked": "Notifications are blocked for Felis in the browser settings.",
     "refused": "Notifications were not allowed."
   },
   "account": {
@@ -46,7 +46,7 @@
     "title": "Next steps",
     "photo": "<link>Add a profile photo</link> so you are recognised in conversations.",
     "passkey": "<link>Add a passkey</link> on another device: if you lose a device or your password, you can still sign in.",
-    "install": "<bold>Install on your iPhone’s Home Screen:</bold> open felis in Safari, tap the Share button, then “Add to Home Screen”. The app then opens full screen, like a native app."
+    "install": "<bold>Install on your iPhone’s Home Screen:</bold> open Felis in Safari, tap the Share button, then “Add to Home Screen”. The app then opens full screen, like a native app."
   },
   "sections": {
     "profile": "Profile",
@@ -171,7 +171,7 @@
       }
     },
     "codex": {
-      "hint": "felis gives you a code to enter at OpenAI; its card then appears here.",
+      "hint": "Felis gives you a code to enter at OpenAI; its card then appears here.",
       "connecting": "Connecting…",
       "connect": "Sign in"
     }
@@ -221,7 +221,7 @@
     "copy": "Copy the code",
     "openPage": "Open the page",
     "waiting": "Waiting for you to sign in at OpenAI…",
-    "privacy": "felis never sees your password. The connection stays in the server’s volume: no agent or computer can read it."
+    "privacy": "Felis never sees your password. The connection stays in the server’s volume: no agent or computer can read it."
   },
   "claudeSetup": {
     "warningTitle": "Heads-up",
@@ -399,7 +399,7 @@
       "asleep": "Asleep"
     },
     "system": "{{os}} {{arch}} · {{cpus}} cores · Docker {{docker}}",
-    "reserved": "Reserved to felis · {{memory}}",
+    "reserved": "Reserved to Felis · {{memory}}",
     "lanOpen": "local network not isolated",
     "cpu": "Processor",
     "memory": "Memory",
@@ -431,7 +431,7 @@
     "device": {
       "done": "Done",
       "close": "Close",
-      "intro": "Paste this command in a terminal of the computer (Mac or Linux). It connects to felis by itself: no port to open, nothing to configure.",
+      "intro": "Paste this command in a terminal of the computer (Mac or Linux). It connects to Felis by itself: no port to open, nothing to configure.",
       "making": "Making the code…",
       "copy": "Copy",
       "copied": "Copied",
@@ -441,7 +441,7 @@
     }
   },
   "mac": {
-    "appVersion": "felis for Mac {{version}}",
+    "appVersion": "Felis for Mac {{version}}",
     "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "Online",
@@ -465,10 +465,10 @@
       "openCode": "Open",
       "showInFinder": "Show in Finder",
       "remove": "Remove",
-      "removeConfirm": "Remove “{{name}}” from felis? The folder and its files stay on this Mac.",
+      "removeConfirm": "Remove “{{name}}” from Felis? The folder and its files stay on this Mac.",
       "empty": "No folder entrusted yet.",
       "pickFailed": "The folder could not be picked. Try again in a moment.",
-      "attachFailed": "The folder was picked, but it could not be entrusted to felis.",
+      "attachFailed": "The folder was picked, but it could not be entrusted to Felis.",
       "showFailed": "The Finder could not be opened.",
       "removeFailed": "The folder could not be removed."
     },
@@ -504,7 +504,7 @@
       "empty": "No agent has used the screen yet."
     },
     "login": {
-      "title": "Open felis at login",
+      "title": "Open Felis at login",
       "hint": "The app stays in the menu bar: your agents keep working.",
       "failed": "The setting could not change. Try again in a moment."
     }
@@ -564,19 +564,19 @@
   },
   "about": {
     "update": {
-      "readyTitle": "felis {{version}} is ready",
+      "readyTitle": "Felis {{version}} is ready",
       "readyText": "Downloaded and verified. Your work picks up where it left off.",
       "restart": "Restart",
-      "downloadingTitle": "Downloading felis {{version}}…",
+      "downloadingTitle": "Downloading Felis {{version}}…",
       "failedText": "The update {{version}} could not be verified: it was not installed."
     },
     "notesTitle": "What’s new in {{version}}",
     "app": {
-      "name": "felis for Mac",
+      "name": "Felis for Mac",
       "version": "{{version}} · {{arch}}",
       "appleSilicon": "Apple Silicon",
       "intel": "Intel",
-      "signed": "Signed by felis",
+      "signed": "Signed by Felis",
       "signedHint": "Every update is verified before it is installed",
       "development": "Development version: no automatic updates"
     },
@@ -588,7 +588,7 @@
       "title": "Install on another Mac",
       "appleSilicon": "Download for Apple silicon Mac",
       "intel": "Download for Intel Mac",
-      "firstOpen": "Open the file and drag felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
+      "firstOpen": "Open the file and drag Felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
     },
     "links": {
       "releases": "All versions",

@@ -14,7 +14,7 @@
     "codexUnavailable": "Codex no está disponible en este servidor.",
     "chatgptExists": "Ya existe una suscripción de ChatGPT. Vuelve a conectarla desde su tarjeta.",
     "notASubscription": "Este proveedor no es una suscripción.",
-    "noSpawner": "No hay ningún spawner configurado: ejecuta felis con docker compose para que los agentes tengan computadoras.",
+    "noSpawner": "No hay ningún spawner configurado: ejecuta Felis con docker compose para que los agentes tengan computadoras.",
     "providerNotFound": "Proveedor no encontrado.",
     "providerExists": "Ya hay un proveedor con este nombre. Elige otro.",
     "runNotFound": "Respuesta no encontrada.",

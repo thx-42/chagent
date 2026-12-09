@@ -29,7 +29,7 @@
     "vmHoursCap": "This workspace has reached its cap of {{limit}} provider machine hours this month ({{used}} h already counted): no project can start or wake a provider's machine until next month. Raise the cap in Settings › Providers.",
     "leadGroupNotFound": "This group does not exist in this workspace. Pick a group from the list.",
     "cardApplied": "This project was already created from this card. Open it from the project list.",
-    "previewUnavailable": "The preview is not available: felis is not served from this machine and no preview domain is set. Set FELIS_PREVIEW_DOMAIN (see docs/exposer.md).",
+    "previewUnavailable": "The preview is not available: Felis is not served from this machine and no preview domain is set. Set FELIS_PREVIEW_DOMAIN (see docs/exposer.md).",
     "sessionEnded": "This session has already ended: start a new one.",
     "sessionAgentNoRight": "This agent may not edit the project. Give it the edit right in the project’s settings, then try again.",
     "sessionNoBranch": "This session works on the current branch: there is nothing to merge.",
@@ -43,7 +43,7 @@
     "diffScope": "Unknown diff scope: choose “turn”, “uncommitted”, “commits” or “branch”, and a whole turn number from 1."
   },
   "preview": {
-    "expired": "This preview has expired. Open it again from the project’s browser in felis.",
+    "expired": "This preview has expired. Open it again from the project’s browser in Felis.",
     "unreachable": "Nothing answers on this port of the project. Start the dev server (Run button or terminal), then reload."
   },
   "cards": {

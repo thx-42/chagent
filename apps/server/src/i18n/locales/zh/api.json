@@ -14,7 +14,7 @@
     "codexUnavailable": "此服务器上无法使用 Codex。",
     "chatgptExists": "已存在 ChatGPT 订阅。请从其卡片重新连接。",
     "notASubscription": "此提供商不是订阅。",
-    "noSpawner": "未配置 spawner：请使用 docker compose 运行 felis，以便为代理提供计算机。",
+    "noSpawner": "未配置 spawner：请使用 docker compose 运行 Felis，以便为代理提供计算机。",
     "providerNotFound": "未找到提供商。",
     "providerExists": "已有提供商使用此名称。请选择其他名称。",
     "runNotFound": "未找到回答。",

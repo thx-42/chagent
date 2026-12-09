@@ -19,13 +19,13 @@
     "vmAccountNotFound": "This provider account does not exist in this workspace.",
     "vmAccountOwnersOnly": "Only the workspace’s owners manage provider accounts.",
     "vmAccountInUse": "Machines still use this account: delete them first.",
-    "vmProviderUnsupported": "felis cannot create machines at this provider yet.",
+    "vmProviderUnsupported": "Felis cannot create machines at this provider yet.",
     "vmProviderRefused": "The provider refuses the API key: check the vault item and its rights (read and write).",
     "vmProviderFailed": "The provider answered with an error ({{status}}): {{detail}}",
     "vmProviderUnreachable": "The provider does not answer: try again in a moment.",
     "vmBootFailed": "The project’s VM did not start: {{detail}}. It was stopped; try starting the project again.",
     "vmSizeTooBig": "No VM size at this provider holds this project: choose fewer processors or less memory.",
     "machineInUse": "Projects still use this machine ({{projects}}): delete them first.",
-    "localMachine": "This server cannot be deleted: felis runs on it."
+    "localMachine": "This server cannot be deleted: Felis runs on it."
   }
 }

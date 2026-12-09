@@ -11,8 +11,8 @@
   "notifications": {
     "title": "通知",
     "messages": "私信和审批请求",
-    "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
-    "blocked": "浏览器设置中已阻止 felis 的通知。",
+    "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 Felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
+    "blocked": "浏览器设置中已阻止 Felis 的通知。",
     "refused": "未允许通知。"
   },
   "account": {
@@ -46,7 +46,7 @@
     "title": "后续步骤",
     "photo": "<link>添加个人资料照片</link>，让对话中的人更容易认出你。",
     "passkey": "<link>在另一台设备上添加 passkey</link>：即使设备丢失或忘记密码，你仍可登录。",
-    "install": "<bold>安装到 iPhone 主屏幕：</bold>在 Safari 中打开 felis，点按“分享”按钮，然后选择“添加到主屏幕”。之后应用会像原生应用一样全屏打开。"
+    "install": "<bold>安装到 iPhone 主屏幕：</bold>在 Safari 中打开 Felis，点按“分享”按钮，然后选择“添加到主屏幕”。之后应用会像原生应用一样全屏打开。"
   },
   "sections": {
     "profile": "个人资料",
@@ -171,7 +171,7 @@
       }
     },
     "codex": {
-      "hint": "felis 会生成一个码供你在 OpenAI 输入；随后其卡片会显示在这里。",
+      "hint": "Felis 会生成一个码供你在 OpenAI 输入；随后其卡片会显示在这里。",
       "connecting": "正在连接…",
       "connect": "登录"
     }
@@ -221,7 +221,7 @@
     "copy": "复制码",
     "openPage": "打开页面",
     "waiting": "正在等待你在 OpenAI 登录…",
-    "privacy": "felis 永远不会看到你的密码。连接保留在服务器的卷中：任何智能体或电脑都无法读取。"
+    "privacy": "Felis 永远不会看到你的密码。连接保留在服务器的卷中：任何智能体或电脑都无法读取。"
   },
   "claudeSetup": {
     "warningTitle": "注意",
@@ -399,7 +399,7 @@
       "asleep": "休眠"
     },
     "system": "{{os}} {{arch}} · {{cpus}} 核 · Docker {{docker}}",
-    "reserved": "为 felis 预留 · {{memory}}",
+    "reserved": "为 Felis 预留 · {{memory}}",
     "lanOpen": "本地网络未隔离",
     "cpu": "处理器",
     "memory": "内存",
@@ -431,7 +431,7 @@
     "device": {
       "done": "完成",
       "close": "关闭",
-      "intro": "将此命令粘贴到电脑（Mac 或 Linux）的终端中。它会自行连接到 felis：无需开放端口，也无需任何配置。",
+      "intro": "将此命令粘贴到电脑（Mac 或 Linux）的终端中。它会自行连接到 Felis：无需开放端口，也无需任何配置。",
       "making": "正在生成代码…",
       "copy": "复制",
       "copied": "已复制",
@@ -441,7 +441,7 @@
     }
   },
   "mac": {
-    "appVersion": "Mac 版 felis {{version}}",
+    "appVersion": "Mac 版 Felis {{version}}",
     "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "在线",
@@ -465,10 +465,10 @@
       "openCode": "打开",
       "showInFinder": "在 Finder 中显示",
       "remove": "移除",
-      "removeConfirm": "从 felis 中移除“{{name}}”？该文件夹及其文件仍保留在这台 Mac 上。",
+      "removeConfirm": "从 Felis 中移除“{{name}}”？该文件夹及其文件仍保留在这台 Mac 上。",
       "empty": "尚未委托任何文件夹。",
       "pickFailed": "无法选取该文件夹。请稍后重试。",
-      "attachFailed": "已选取该文件夹，但无法将其委托给 felis。",
+      "attachFailed": "已选取该文件夹，但无法将其委托给 Felis。",
       "showFailed": "无法打开 Finder。",
       "removeFailed": "无法移除该文件夹。"
     },
@@ -504,7 +504,7 @@
       "empty": "尚无智能体使用过屏幕。"
     },
     "login": {
-      "title": "登录时打开 felis",
+      "title": "登录时打开 Felis",
       "hint": "应用会驻留在菜单栏：你的智能体继续工作。",
       "failed": "无法更改该设置。请稍后重试。"
     }
@@ -564,19 +564,19 @@
   },
   "about": {
     "update": {
-      "readyTitle": "felis {{version}} 已就绪",
+      "readyTitle": "Felis {{version}} 已就绪",
       "readyText": "已下载并验证。你的工作将从上次中断处继续。",
       "restart": "重启",
-      "downloadingTitle": "正在下载 felis {{version}}…",
+      "downloadingTitle": "正在下载 Felis {{version}}…",
       "failedText": "无法验证更新 {{version}}：未安装。"
     },
     "notesTitle": "{{version}} 的新功能",
     "app": {
-      "name": "felis for Mac",
+      "name": "Felis for Mac",
       "version": "{{version}} · {{arch}}",
       "appleSilicon": "Apple Silicon",
       "intel": "Intel",
-      "signed": "由 felis 签名",
+      "signed": "由 Felis 签名",
       "signedHint": "每次更新在安装前都会经过验证",
       "development": "开发版：不会自动更新"
     },
@@ -588,7 +588,7 @@
       "title": "安装到另一台 Mac",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
       "intel": "下载适用于 Intel Mac 的版本",
-      "firstOpen": "打开文件，把 felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。"
+      "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。"
     },
     "links": {
       "releases": "所有版本",

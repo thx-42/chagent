@@ -5,28 +5,28 @@
     "syncing": "Synchronisation de tes espaces",
     "reconnecting": "Reconnexion à {{host}}",
     "ready": "Prêt",
-    "startingLocal": "Démarrage de felis sur ce Mac",
+    "startingLocal": "Démarrage de Felis sur ce Mac",
     "account": "Préparation de ton compte",
-    "downloading": "Téléchargement de felis · {{done}} sur {{total}} Mo",
-    "downloadingNoSize": "Téléchargement de felis · {{done}} Mo"
+    "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
+    "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo"
   },
   "address": {
     "tagline": "Tes agents, ton instance, sur ce Mac.",
     "title": "Connecte ton instance",
-    "hint": "L’adresse où tu ouvres felis dans ton navigateur.",
+    "hint": "L’adresse où tu ouvres Felis dans ton navigateur.",
     "label": "Adresse",
     "placeholder": "felis.exemple.fr",
-    "found": "felis trouvé",
+    "found": "Felis trouvé",
     "checking": "Vérification…",
     "continue": "Continuer",
     "recent": "Déjà utilisées sur ce Mac",
     "signedIn": "Connectée",
     "signedOut": "À reconnecter",
     "noInstance": "Pas encore d’instance ?",
-    "install": "Installer felis sur un serveur",
+    "install": "Installer Felis sur un serveur",
     "or": "ou",
-    "local": "Utiliser felis sur ce Mac",
-    "localHint": "Sans serveur : l’app fait tourner felis elle-même.",
+    "local": "Utiliser Felis sur ce Mac",
+    "localHint": "Sans serveur : l’app fait tourner Felis elle-même.",
     "localName": "Ce Mac"
   },
   "code": {
@@ -62,24 +62,24 @@
     "invalid": "Cette adresse ne ressemble pas à une adresse web.",
     "insecure": "Utilise https : l’app ne se connecte en http qu’à ce Mac ou au réseau local.",
     "unreachable": "Impossible de joindre cette adresse. Vérifie qu’elle est juste et que l’instance tourne.",
-    "not-felis": "Aucune instance felis ne répond à cette adresse.",
+    "not-felis": "Aucune instance Felis ne répond à cette adresse.",
     "denied": "La connexion a été refusée dans le navigateur.",
     "expired": "Le code a expiré. Recommence la connexion.",
     "cancelled": "Connexion annulée.",
     "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi.",
-    "local": "felis n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
+    "local": "Felis n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
   },
   "titlebar": {
     "online": "Connecté",
     "offline": "Hors ligne"
   },
   "tray": {
-    "tooltip": "felis",
+    "tooltip": "Felis",
     "connected": "Connecté à {{host}}",
-    "open": "Ouvrir felis",
+    "open": "Ouvrir Felis",
     "switchInstance": "Changer d’instance…",
     "settings": "Réglages…",
-    "quit": "Quitter felis"
+    "quit": "Quitter Felis"
   },
   "menu": {
     "file": "Fichier",
@@ -87,11 +87,11 @@
     "view": "Présentation",
     "window": "Fenêtre",
     "help": "Aide",
-    "about": "À propos de felis",
-    "hide": "Masquer felis",
+    "about": "À propos de Felis",
+    "hide": "Masquer Felis",
     "hideOthers": "Masquer les autres",
     "showAll": "Tout afficher",
-    "quit": "Quitter felis",
+    "quit": "Quitter Felis",
     "switchInstance": "Changer d’instance…",
     "signOut": "Se déconnecter de cette instance",
     "settings": "Réglages…",
@@ -110,7 +110,7 @@
     "minimize": "Réduire dans le Dock",
     "zoom": "Zoom",
     "front": "Tout ramener au premier plan",
-    "docs": "Documentation de felis",
+    "docs": "Documentation de Felis",
     "openFolder": "Ouvrir un dossier…"
   }
 }

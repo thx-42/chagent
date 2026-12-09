@@ -107,7 +107,7 @@ test("a ready update shows its version and restarts when asked", async () => {
   window.felisDesktop = fake.bridge;
   const root = await show();
   await waitFor(
-    () => root.textContent?.includes("felis 1.4.1 est prête") ?? false,
+    () => root.textContent?.includes("Felis 1.4.1 est prête") ?? false,
   );
   expect(root.textContent).toContain(
     "Téléchargée et vérifiée. Ton travail reprend où il était.",

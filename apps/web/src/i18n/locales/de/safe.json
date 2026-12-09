@@ -28,7 +28,7 @@
   },
   "enroll": {
     "title": "2FA aktivieren, um den Tresor zu öffnen",
-    "why": "Nur einmal: Scanne den QR-Code mit einer Authenticator-App und gib dann den Code ein. Bewahre deine Backup-Codes außerhalb von felis auf.",
+    "why": "Nur einmal: Scanne den QR-Code mit einer Authenticator-App und gib dann den Code ein. Bewahre deine Backup-Codes außerhalb von Felis auf.",
     "start": "2FA aktivieren",
     "failed": "2FA konnte nicht aktiviert werden: Melde dich erneut an und versuche es noch einmal."
   },

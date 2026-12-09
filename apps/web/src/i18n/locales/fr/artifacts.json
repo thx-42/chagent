@@ -60,7 +60,7 @@
     "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec vous."
   },
   "bridge": {
-    "signIn": "Connectez-vous à felis pour enregistrer ces données.",
+    "signIn": "Connectez-vous à Felis pour enregistrer ces données.",
     "failed": "L'enregistrement a échoué."
   },
   "design": {

@@ -1,6 +1,6 @@
 {
-  "name": "felis",
-  "short_name": "felis",
+  "name": "Felis Agent",
+  "short_name": "Felis",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",

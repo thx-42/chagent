@@ -3,10 +3,10 @@
     "internal": "Serverfehler. Prüfe das Log.",
     "noteNotFound": "Die Notiz „{{path}}“ wurde nicht gefunden. Prüfe ihren Pfad oder erstelle sie.",
     "noteExists": "Unter „{{path}}“ existiert bereits eine Notiz. Wähle einen anderen Pfad oder bearbeite die vorhandene Notiz.",
-    "noteInvalidWorkspace": "Die Workspace-ID „{{path}}“ ist keine gültige UUID. Verwende die ID, die felis bereitstellt.",
+    "noteInvalidWorkspace": "Die Workspace-ID „{{path}}“ ist keine gültige UUID. Verwende die ID, die Felis bereitstellt.",
     "noteInvalidPath": "Der Notizpfad „{{path}}“ ist ungültig. Verwende einen relativen Pfad ohne „.md“, mit 1 bis 8 Ordnern und ohne die reservierten Zeichen \\ : * ? \" < > | # ^ [ ].",
     "noteInvalidAuthor": "Der Autor der Notiz „{{path}}“ ist ungültig. Gib einen Namen mit 1 bis 200 Zeichen an.",
-    "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob felis sie lesen kann.",
+    "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob Felis sie lesen kann.",
     "noteWriteFailed": "Die Notiz „{{path}}“ kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
     "noteUnclosedHeader": "Der YAML-Header der Notiz „{{path}}“ ist nicht geschlossen. Füge nach dem Header eine Zeile „---“ hinzu oder entferne ihn.",
     "noteInvalidYaml": "Der YAML-Header der Notiz „{{path}}“ ist ungültig: {{detail}}. Korrigiere die Syntax zwischen den Zeilen „---“.",
@@ -36,7 +36,7 @@
       "invalidRef": "Verwende eine Referenz {{example}} mit einem Namen von 1 bis 64 Zeichen. Beginne mit einem kleingeschriebenen ASCII-Buchstaben oder einer Ziffer und verwende danach nur kleingeschriebene ASCII-Buchstaben, Ziffern, Bindestriche oder Unterstriche."
     },
     "recovery": {
-      "notInstalled": "Kein Konto zum Wiederherstellen. Starte felis neu und verwende den Installationslink aus dem Log.",
+      "notInstalled": "Kein Konto zum Wiederherstellen. Starte Felis neu und verwende den Installationslink aus dem Log.",
       "link": "Wiederherstellungslink (einmalig verwendbar, 30 Minuten):\n{{link}}\n"
     },
     "invalidEnv": "Ungültige Konfiguration. {{details}}",
@@ -57,7 +57,7 @@
     "FELIS_SPAWNER_TOKEN_FILE": "auf den Pfad des mit dem Spawner geteilten Tokens oder entferne ihn",
     "FELIS_MCP_REGISTRY_URL": "auf die MCP-Registry-URL (standardmäßig https://registry.modelcontextprotocol.io) oder auf einen leeren String, um die Synchronisierung zu deaktivieren",
     "unknown": "auf einen gültigen Wert",
-    "FELIS_PREVIEW_DOMAIN": "mit einem Domainnamen in Kleinbuchstaben (z. B. preview.example.com), dessen jede Subdomain zu felis führt, oder entferne ihn",
+    "FELIS_PREVIEW_DOMAIN": "mit einem Domainnamen in Kleinbuchstaben (z. B. preview.example.com), dessen jede Subdomain zu Felis führt, oder entferne ihn",
     "FELIS_PREVIEW_PORT": "mit einer Portnummer zwischen 1 und 65535 oder entferne ihn",
     "FELIS_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn"
   }

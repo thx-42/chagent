@@ -171,7 +171,7 @@
   },
   "card": {
     "title": "¿Añadir {{title}}?",
-    "official": "Del catálogo de felis.",
+    "official": "Del catálogo de Felis.",
     "remote": "Servidor remoto: {{url}}",
     "local": "Comando que se ejecuta en un equipo: {{command}}",
     "agents": "Quién puede usarlo",

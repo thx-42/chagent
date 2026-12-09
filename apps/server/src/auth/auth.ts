@@ -35,7 +35,7 @@ async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
 function registrationPasskey(origin: string, registration: RegistrationGate) {
   return passkey({
     rpID: new URL(origin).hostname,
-    rpName: "felis",
+    rpName: "Felis",
     origin,
     registration: {
       requireSession: false,
@@ -75,7 +75,7 @@ export function createAuth(options: {
 }) {
   const { db, origin, secret, registration } = options;
   return betterAuth({
-    appName: "felis",
+    appName: "Felis",
     baseURL: origin,
     trustedOrigins: [origin],
     secret,
@@ -130,7 +130,7 @@ export function createAuth(options: {
     plugins: [
       registrationPasskey(origin, registration),
       // A passkey account turns two-factor on to open the vault (D-097).
-      twoFactor({ issuer: "felis", allowPasswordless: true }),
+      twoFactor({ issuer: "Felis", allowPasswordless: true }),
       // The Mac app signs in through the browser, where passkeys live (D-193).
       bearer(),
       deviceAuthorization({
