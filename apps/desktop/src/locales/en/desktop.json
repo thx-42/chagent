@@ -1,0 +1,86 @@
+{
+  "launch": {
+    "opening": "Opening {{host}}",
+    "secure": "Secure connection",
+    "syncing": "Syncing your spaces",
+    "reconnecting": "Reconnecting to {{host}}",
+    "ready": "Ready"
+  },
+  "address": {
+    "tagline": "Your agents, your instance, on this Mac.",
+    "title": "Connect your instance",
+    "hint": "The address where you open chagent in your browser.",
+    "label": "Address",
+    "placeholder": "chagent.example.com",
+    "found": "chagent found",
+    "checking": "Checking…",
+    "continue": "Continue",
+    "recent": "Already used on this Mac",
+    "signedIn": "Signed in",
+    "signedOut": "Sign in again",
+    "noInstance": "No instance yet?",
+    "install": "Install chagent on a server"
+  },
+  "code": {
+    "title": "Approve in your browser",
+    "hint": "It opened on {{host}}. Check that this code shows there.",
+    "waiting": "Waiting for your approval",
+    "reopen": "Open the page again",
+    "cancel": "Cancel",
+    "expires": "The code expires in {{time}}."
+  },
+  "errors": {
+    "empty": "Type your instance’s address.",
+    "invalid": "This doesn’t look like a web address.",
+    "insecure": "Use https: the app only connects over http to this Mac or the local network.",
+    "unreachable": "This address can’t be reached. Check that it’s right and that the instance is running.",
+    "not-chagent": "No chagent instance answers at this address.",
+    "denied": "The connection was refused in the browser.",
+    "expired": "The code expired. Start the connection again.",
+    "cancelled": "Connection cancelled.",
+    "signedOut": "Your session on {{host}} ended. Sign in again."
+  },
+  "titlebar": {
+    "online": "Connected",
+    "offline": "Offline"
+  },
+  "tray": {
+    "tooltip": "chagent",
+    "connected": "Connected to {{host}}",
+    "open": "Open chagent",
+    "switchInstance": "Switch instance…",
+    "settings": "Settings…",
+    "quit": "Quit chagent"
+  },
+  "menu": {
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "window": "Window",
+    "help": "Help",
+    "about": "About chagent",
+    "hide": "Hide chagent",
+    "hideOthers": "Hide Others",
+    "showAll": "Show All",
+    "quit": "Quit chagent",
+    "switchInstance": "Switch Instance…",
+    "signOut": "Sign Out of This Instance",
+    "settings": "Settings…",
+    "close": "Close Window",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All",
+    "reload": "Reload",
+    "actualSize": "Actual Size",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "fullScreen": "Toggle Full Screen",
+    "minimize": "Minimize",
+    "zoom": "Zoom",
+    "front": "Bring All to Front",
+    "docs": "chagent Documentation"
+  }
+}

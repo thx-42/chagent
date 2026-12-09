@@ -101,7 +101,7 @@ commitlint au `commit-msg`.
   à l'impératif, sans majuscule ni point final. Ex. : `feat(vault): chiffre les secrets au repos`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
-  `docker`, `docs`, `tooling` (on en ajoute quand une tranche en crée le besoin).
+  `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
 - Corps facultatif : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
 - Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
   `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.

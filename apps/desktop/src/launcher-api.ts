@@ -1,0 +1,68 @@
+import { z } from "zod";
+
+/** Where installing chagent on a server is explained. */
+export const installGuideUrl =
+  "https://github.com/thx-42/chagent#d%C3%A9marrer";
+
+export const failureSchema = z.enum([
+  "empty",
+  "invalid",
+  "insecure",
+  "unreachable",
+  "not-chagent",
+  "denied",
+  "expired",
+  "cancelled",
+  "signedOut",
+]);
+export type Failure = z.infer<typeof failureSchema>;
+
+/**
+ * first: nothing known yet, the intro then the address.
+ * next: signed in, the short reconnection while the instance loads.
+ * signin: back to the address, after a sign-out or to switch instance.
+ */
+export type LauncherState = {
+  mode: "first" | "next" | "signin";
+  locale: string;
+  host?: string;
+  recent: { origin: string; host: string; signedIn: boolean }[];
+  failure?: Failure;
+  /** The instance has already loaded behind the launcher. */
+  ready: boolean;
+};
+
+export type DeviceCodeShown = {
+  userCode: string;
+  host: string;
+  expiresAt: number;
+};
+
+/** What the launcher page may ask of the app, through its preload. */
+export type LauncherApi = {
+  state(): Promise<LauncherState>;
+  probe(input: string): Promise<{ origin: string } | { failure: Failure }>;
+  signIn(origin: string): Promise<void>;
+  reopen(): Promise<void>;
+  cancel(): Promise<void>;
+  openInstallGuide(): Promise<void>;
+  left(): Promise<void>;
+  onCode(listener: (code: DeviceCodeShown) => void): void;
+  onFailed(listener: (failure: Failure) => void): void;
+  onConnecting(listener: (host: string) => void): void;
+  onReady(listener: () => void): void;
+};
+
+export const channels = {
+  state: "launcher:state",
+  probe: "launcher:probe",
+  signIn: "launcher:sign-in",
+  reopen: "launcher:reopen",
+  cancel: "launcher:cancel",
+  openInstallGuide: "launcher:install-guide",
+  left: "launcher:left",
+  code: "launcher:code",
+  failed: "launcher:failed",
+  connecting: "launcher:connecting",
+  ready: "launcher:ready",
+} as const;

@@ -4,6 +4,7 @@ packages:
   - docker/computer/lsp
 allowBuilds:
   esbuild: true
+  electron: true
   lefthook: true
   # dockerode natives, unused with a local Docker socket
   cpu-features: false

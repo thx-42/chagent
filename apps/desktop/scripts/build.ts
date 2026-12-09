@@ -1,0 +1,56 @@
+// Bundles the app for Electron: the main process, the preloads and the pages' scripts.
+// Usage: node scripts/build.ts   (then `electron .` from apps/desktop)
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type BuildOptions, build } from "esbuild";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const source = (path: string) => join(root, "src", path);
+const out = (name: string) => join(root, "dist", name);
+const node: BuildOptions = {
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  target: "node22",
+  external: ["electron"],
+  minify: true,
+  // The main process finds its pages next to dist/.
+  define: { "import.meta.dirname": "__dirname" },
+  logLevel: "warning",
+};
+const page: BuildOptions = {
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  target: "chrome140",
+  minify: true,
+  logLevel: "warning",
+};
+
+await Promise.all([
+  build({
+    ...node,
+    entryPoints: [source("main/main.ts")],
+    outfile: out("main.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/launcher.ts")],
+    outfile: out("launcher.cjs"),
+  }),
+  build({
+    ...node,
+    entryPoints: [source("preload/strip.ts")],
+    outfile: out("strip.cjs"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/launcher.ts")],
+    outfile: out("launcher-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/strip.ts")],
+    outfile: out("strip-page.js"),
+  }),
+]);

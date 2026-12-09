@@ -1,0 +1,84 @@
+import { join } from "node:path";
+import { app, safeStorage } from "electron";
+import { setUpI18n } from "../i18n.ts";
+import type { Actions } from "./actions.ts";
+import { installAppMenu } from "./app-menu.ts";
+import { AppWindow } from "./app-window.ts";
+import { InstanceShell } from "./instance-shell.ts";
+import { InstanceStore } from "./instances.ts";
+import { LauncherController } from "./launcher-controller.ts";
+import { logger } from "./log.ts";
+import { installTray } from "./tray.ts";
+
+/** One app at a time: a second launch brings the first one forward. */
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let quitting = false;
+
+async function start(): Promise<void> {
+  await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+  const store = new InstanceStore(
+    join(app.getPath("userData"), "instances.json"),
+    {
+      encrypt: (plain) => safeStorage.encryptString(plain),
+      decrypt: (sealed) => safeStorage.decryptString(sealed),
+    },
+  );
+  const view = new AppWindow();
+  const shell = new InstanceShell(view, store);
+  const launcher = new LauncherController(store, {
+    send: (channel, value) => view.launcher?.webContents.send(channel, value),
+    isLauncher: (sender) => view.launcher?.webContents === sender,
+    isReady: () => shell.loaded,
+    signedIn: (origin, token) => shell.open(origin, token),
+    left: () => view.hideLauncher(),
+  });
+  shell.onSignedOut = (host) => {
+    launcher.prepare("signin", host, "signedOut");
+    view.showLauncher();
+  };
+  const actions: Actions = {
+    open: () => view.show(),
+    go: (path: string) => shell.go(path),
+    switchInstance: () => {
+      launcher.prepare("signin");
+      view.showLauncher();
+      view.show();
+    },
+    signOut: () => void shell.signOut(),
+  };
+  installAppMenu(actions);
+  installTray(actions, () => shell.host);
+
+  // Closing the window keeps chagent in the menu bar: the agents keep working.
+  view.window.on("close", (event) => {
+    if (quitting) return;
+    event.preventDefault();
+    view.window.hide();
+  });
+  app.on("activate", () => view.show());
+  app.on("second-instance", () => view.show());
+
+  const current = await store.current();
+  if (current === undefined) {
+    const known = (await store.list()).length > 0;
+    launcher.prepare(known ? "signin" : "first");
+  } else {
+    launcher.prepare("next", new URL(current.origin).host);
+  }
+  view.showLauncher();
+  view.show();
+  if (current !== undefined) await shell.open(current.origin, current.token);
+}
+
+app.on("before-quit", () => {
+  quitting = true;
+});
+
+app
+  .whenReady()
+  .then(start)
+  .catch((error: unknown) => {
+    logger.fatal({ err: error }, "the app could not start");
+    app.exit(1);
+  });

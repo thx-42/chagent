@@ -1,0 +1,40 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0b0b0d;
+  color: #ededef;
+  font:
+    500 12.5px -apple-system,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+.strip {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 1px solid #1d1d21;
+  box-sizing: border-box;
+}
+#host {
+  font-weight: 600;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #85858e;
+}
+#dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #85858e;
+}
+#dot.on {
+  background: #4ade80;
+}

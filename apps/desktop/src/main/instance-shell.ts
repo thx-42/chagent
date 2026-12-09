@@ -1,0 +1,108 @@
+import { t } from "../i18n.ts";
+import { channels } from "../launcher-api.ts";
+import type { AppWindow } from "./app-window.ts";
+import { useInstance } from "./instance-session.ts";
+import type { InstanceStore } from "./instances.ts";
+import { logger } from "./log.ts";
+import { type StripStatus, stripChannel } from "./strip-status.ts";
+
+/** Loads the signed-in instance in the window and notices when its session ends. */
+export class InstanceShell {
+  readonly #view: AppWindow;
+  readonly #store: InstanceStore;
+  #origin: string | undefined;
+  #token: string | undefined;
+  #online = false;
+  /** The instance page has finished loading since it was opened. */
+  loaded = false;
+  /** The instance refused the token: the launcher asks to sign in again. */
+  onSignedOut: (host: string) => void = () => {};
+
+  constructor(view: AppWindow, store: InstanceStore) {
+    this.#view = view;
+    this.#store = store;
+    view.strip.webContents.on("did-finish-load", () =>
+      this.#status(this.#online),
+    );
+    const contents = view.instance.webContents;
+    contents.on("did-finish-load", () => {
+      this.loaded = true;
+      this.#status(true);
+      view.launcher?.webContents.send(channels.ready);
+    });
+    contents.on(
+      "did-fail-load",
+      (_event, code, description, url, mainFrame) => {
+        if (!mainFrame || code === -3) return;
+        logger.warn({ code, description, url }, "the instance did not load");
+        this.#status(false);
+      },
+    );
+    // The web app sends people to /login when the session is gone.
+    contents.on(
+      "did-navigate-in-page",
+      (_event, url) => void this.#checkSession(url),
+    );
+    contents.on("did-navigate", (_event, url) => void this.#checkSession(url));
+  }
+
+  get host(): string | undefined {
+    return this.#origin === undefined ? undefined : new URL(this.#origin).host;
+  }
+
+  async open(origin: string, token: string): Promise<void> {
+    this.#origin = origin;
+    this.#token = token;
+    this.loaded = false;
+    useInstance({ origin, token });
+    this.#status(false);
+    await this.#view.instance.webContents
+      .loadURL(origin)
+      .catch((error: unknown) => {
+        logger.warn({ err: error, origin }, "loading the instance failed");
+      });
+  }
+
+  /** Opens a page of the instance, such as /settings. */
+  go(path: string): void {
+    if (this.#origin === undefined) return;
+    void this.#view.instance.webContents.loadURL(
+      new URL(path, this.#origin).href,
+    );
+    this.#view.show();
+  }
+
+  /** Ends the session on the server too, then forgets the token. */
+  async signOut(): Promise<void> {
+    const origin = this.#origin;
+    if (origin === undefined) return;
+    await fetch(`${origin}/api/auth/sign-out`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${this.#token}`, origin },
+    }).catch((error: unknown) =>
+      logger.warn({ err: error }, "server sign-out failed"),
+    );
+    await this.#forget(origin);
+  }
+
+  async #checkSession(url: string): Promise<void> {
+    const origin = this.#origin;
+    if (origin === undefined || !url.startsWith(`${origin}/login`)) return;
+    await this.#forget(origin);
+  }
+
+  async #forget(origin: string): Promise<void> {
+    await this.#store.signOut(origin);
+    useInstance(undefined);
+    this.#token = undefined;
+    this.#status(false);
+    this.onSignedOut(new URL(origin).host);
+  }
+
+  #status(online: boolean): void {
+    this.#online = online;
+    const label = t(online ? "titlebar.online" : "titlebar.offline");
+    const status: StripStatus = { host: this.host ?? "", online, label };
+    this.#view.strip.webContents.send(stripChannel, status);
+  }
+}

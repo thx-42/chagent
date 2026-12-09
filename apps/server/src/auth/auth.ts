@@ -115,6 +115,9 @@ export function createAuth(options: {
         "/change-password": guessLimit,
         "/verify-password": guessLimit,
         "/two-factor/*": guessLimit,
+        // First match wins: the app polls every few seconds while the owner
+        // approves (RFC 8628), so polling is not limited like code guesses.
+        "/device/token": { window: 60, max: 40 },
         "/device/*": guessLimit,
       },
     },

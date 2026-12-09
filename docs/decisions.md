@@ -2553,3 +2553,31 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
 - **Précision** : `chagent-node` tourne tant que l'app est ouverte ; fermer la fenêtre laisse
   l'app dans la barre des menus (les agents continuent dans les dossiers du Mac), la quitter les
   arrête.
+
+## D-195 — La coquille de l’app Mac (18a)
+
+- **Paquet `apps/desktop`**, Electron 45. Une seule fenêtre (`BaseWindow`) qui contient trois vues :
+  une barre de 30 px avec les boutons de macOS et l'état de l'instance, l'instance elle-même dans
+  une partition persistante, et l'écran de lancement par-dessus, sur fond transparent. Quand le
+  chat rejoint l'app, ce fond s'efface et l'instance déjà chargée apparaît dessous.
+- **Jeton** : ajouté en `Authorization: Bearer` par `webRequest`, seulement vers l'origine exacte
+  de l'instance (WebSocket compris) et retiré partout ailleurs. Une autre adresse s'ouvre dans le
+  navigateur. Seules les notifications, le presse-papiers et le plein écran peuvent être accordés,
+  et seulement à l'instance. Les appels IPC de l'écran de lancement ne sont acceptés que de lui.
+- **Pas encore de pont `chagentDesktop`** : rien ne s'en sert en 18a (règle 2). Il arrive avec le
+  premier usage (18b, dossiers du Mac).
+- **Fin de session** : quand l'instance renvoie vers `/login`, l'app oublie le jeton et réaffiche
+  l'écran de connexion. « Se déconnecter » ferme aussi la session côté serveur.
+- **Erreur corrigée côté serveur** : la règle « 10 essais par minute » de `/device/*` bloquait l'app
+  au bout de 30 s, car elle interroge toutes les 3 s. `/device/token` a sa propre règle (40 par
+  minute), placée avant `/device/*` (Better Auth prend la première règle qui correspond). L'app
+  ralentit aussi d'elle-même sur un `429` ou un `slow_down`.
+- **Construction** : esbuild (processus principal et preloads en CJS, scripts des pages en IIFE).
+  Les pages locales ont une CSP stricte (`default-src 'none'`).
+- **Langue** : celle que le Mac préfère (`app.getPreferredSystemLanguages()`).
+- **« Nouvelle conversation » retirée des menus** : le web n'a pas de page pour cela.
+- **Essais** : le client de connexion est testé contre le vrai serveur (`app.request`), le
+  stockage dans un dossier temporaire. Le parcours complet a été vérifié dans la vraie app par
+  Chrome DevTools Protocol (adresse, code, accord dans le navigateur, instance ouverte, `/api/me`
+  à 200). `_electron.launch` de Playwright reste bloqué avec cette app ; ce parcours entrera dans
+  le dépôt avec la distribution (18e).
