@@ -9,12 +9,7 @@ import { createTestDatabase } from "../db/testing.ts";
 import { createAuth } from "./auth.ts";
 import { createSetup } from "./setup.ts";
 import { issueToken } from "./setup-token.ts";
-import {
-  type Browser,
-  createBrowser,
-  registerPasskey,
-} from "./testing/passkey-client.ts";
-import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
+import { type Browser, createBrowser } from "./testing/passkey-client.ts";
 
 const origin = "https://felis.example.test";
 const password = "correct horse battery";
@@ -28,7 +23,6 @@ beforeEach(async () => {
     db: testDb.db,
     origin,
     secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
   });
   app = createApp({ auth, setup });
 });
@@ -144,34 +138,4 @@ test("recovery sets a new password and turns the second factor off", async () =>
     password,
   });
   expect(reused.status).toBe(403);
-});
-
-test("a passkey account adds a password, then may drop its passkey", async () => {
-  const owner = browser();
-  const context = await contextFor(owner, "/api/setup", {
-    token: issueToken(testDb.db, "setup"),
-    handle: "teo",
-    displayName: "Teo",
-  });
-  const authenticator = createSoftwareAuthenticator(origin);
-  await registerPasskey(owner, authenticator, context);
-  const passkeys = z
-    .array(z.object({ id: z.string() }))
-    .parse(
-      await (await owner.get("/api/auth/passkey/list-user-passkeys")).json(),
-    );
-  const id = passkeys[0]?.id;
-  const refused = await owner.post("/api/auth/passkey/delete-passkey", { id });
-  expect(refused.status).toBe(409);
-
-  const added = await owner.post("/api/account/password", { password });
-  expect(added.status).toBe(200);
-  const again = await owner.post("/api/account/password", { password });
-  expect(again.status).toBe(400);
-  const removed = await owner.post("/api/auth/passkey/delete-passkey", { id });
-  expect(removed.status).toBe(200);
-
-  const other = browser();
-  await other.post("/api/sign-in/password", { handle: "teo", password });
-  expect(await signedInHandle(other)).toBe("teo");
 });

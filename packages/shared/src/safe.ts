@@ -175,15 +175,13 @@ export const safeStateSchema = z.object({
   unlocked: z.boolean(),
   /** Milliseconds before it locks itself, when unlocked. */
   remainingMs: z.number().int().nullable(),
+  /** An authenticator app is set up: the vault needs its code. */
   twoFactor: z.boolean(),
-  hasPassword: z.boolean(),
-  /** Signed in recently enough to open it with a passkey. */
-  fresh: z.boolean(),
 });
 export type SafeState = z.infer<typeof safeStateSchema>;
 
 export const safeUnlockSchema = z.strictObject({
-  password: z.string().min(1).max(128).optional(),
+  password: z.string().min(1).max(128),
   code: z.string().trim().min(1).max(64),
   backup: z.boolean().default(false),
 });

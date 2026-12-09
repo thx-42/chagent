@@ -1,11 +1,14 @@
 import { totpNow } from "@felis/shared";
+import { testPassword } from "../auth/testing/account.ts";
 import type { Browser } from "../auth/testing/passkey-client.ts";
 
-/** A passkey account turns two-factor on, as the vault asks the first time. */
+/** The signed-in account sets up its authenticator, as the vault asks. */
 export async function enableTwoFactor(
   browser: Browser,
 ): Promise<{ totpURI: string; backupCodes: string[] }> {
-  const enabled = await browser.post("/api/auth/two-factor/enable", {});
+  const enabled = await browser.post("/api/auth/two-factor/enable", {
+    password: testPassword,
+  });
   if (!enabled.ok) throw new Error(`2FA enable failed: ${enabled.status}`);
   const enrollment = (await enabled.json()) as {
     totpURI: string;
@@ -18,10 +21,11 @@ export async function enableTwoFactor(
   return enrollment;
 }
 
-/** Opens the vault of a freshly signed-in passkey account. */
+/** Opens the vault of the signed-in account. */
 export async function openSafe(browser: Browser): Promise<string> {
   const { totpURI } = await enableTwoFactor(browser);
   const unlocked = await browser.post("/api/safe/unlock", {
+    password: testPassword,
     code: totpNow(totpURI).code,
   });
   if (!unlocked.ok) throw new Error(`Unlock failed: ${unlocked.status}`);

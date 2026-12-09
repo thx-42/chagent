@@ -1,4 +1,4 @@
-// The vault space (D-097): opened by signing in again and a 2FA code.
+// The vault space (D-097): opened by the password again and a 2FA code.
 import {
   safeContentsSchema,
   safeItemDetailSchema,
@@ -7,6 +7,7 @@ import {
 } from "@felis/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
+import { testPassword } from "../auth/testing/account.ts";
 import { enableTwoFactor, openSafe } from "./testing.ts";
 import { createUnlocks, unlockIdleMs } from "./unlocks.ts";
 
@@ -41,15 +42,17 @@ const tdac = (safeId: string) => ({
 });
 
 describe("opening the vault", () => {
-  it("asks a passkey account to turn two-factor on first", async () => {
+  it("asks for an authenticator app first", async () => {
     const { browser } = server;
     const state = await (await browser.get("/api/safe/state")).json();
     expect(state).toMatchObject({
       unlocked: false,
       twoFactor: false,
-      fresh: true,
     });
-    const refused = await browser.post("/api/safe/unlock", { code: "123456" });
+    const refused = await browser.post("/api/safe/unlock", {
+      password: testPassword,
+      code: "123456",
+    });
     expect(refused.status).toBe(409);
     expect((await browser.get(base())).status).toBe(403);
   });
@@ -57,9 +60,20 @@ describe("opening the vault", () => {
   it("opens with a right code, refuses a wrong one, and locks on demand", async () => {
     const { browser } = server;
     const { totpURI } = await enableTwoFactor(browser);
-    const wrong = await browser.post("/api/safe/unlock", { code: "000000" });
+    const wrong = await browser.post("/api/safe/unlock", {
+      password: testPassword,
+      code: "000000",
+    });
     expect(wrong.status).toBe(403);
+    const wrongPassword = await browser.post("/api/safe/unlock", {
+      password: "not the password",
+      code: totpNow(totpURI).code,
+    });
+    expect(await wrongPassword.json()).toMatchObject({
+      code: "SAFE_BAD_PASSWORD",
+    });
     const right = await browser.post("/api/safe/unlock", {
+      password: testPassword,
       code: totpNow(totpURI).code,
     });
     expect(await right.json()).toMatchObject({ unlocked: true });
@@ -73,6 +87,7 @@ describe("opening the vault", () => {
     const { backupCodes } = await enableTwoFactor(browser);
     const code = backupCodes[0] ?? "";
     const first = await browser.post("/api/safe/unlock", {
+      password: testPassword,
       code,
       backup: true,
     });
@@ -86,19 +101,18 @@ describe("opening the vault", () => {
     expect(again.ok).toBe(false);
   });
 
-  it("asks for a new sign-in at each opening", async () => {
+  it("asks for the password again at each opening", async () => {
     const { browser } = server;
     const totpURI = await openSafe(browser);
     await browser.post("/api/safe/lock", {});
-    const state = await (await browser.get("/api/safe/state")).json();
-    expect(state).toMatchObject({ unlocked: false, fresh: false });
     const reopened = await browser.post("/api/safe/unlock", {
       code: totpNow(totpURI).code,
     });
-    expect(reopened.status).toBe(403);
-    expect(await reopened.json()).toMatchObject({ code: "SAFE_REAUTH" });
+    expect(reopened.status).toBe(400);
   });
+});
 
+describe("the idle timeout", () => {
   it("locks itself after five idle minutes, and each use pushes that back", () => {
     let now = 0;
     const unlocks = createUnlocks(() => now);

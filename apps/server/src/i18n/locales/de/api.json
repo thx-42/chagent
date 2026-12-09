@@ -45,7 +45,6 @@
     "safeTooManyTries": "Zu viele Versuche: Warte eine Minute und versuche es dann erneut.",
     "safeTwoFactorRequired": "Der Tresor benötigt Zwei-Faktor-Authentifizierung: Aktiviere sie zuerst beim Öffnen des Tresors.",
     "safeBadPassword": "Falsches Passwort: Prüfe es und versuche es dann erneut.",
-    "safeReauth": "Melde dich zuerst erneut an, mit deinem Passkey oder deinem Passwort.",
     "safeBadCode": "Code abgelehnt: Gib den Code ein, den deine App jetzt anzeigt, oder einen Backup-Code.",
     "safeBadTotp": "Der 2FA-Schlüssel dieses Eintrags kann nicht gelesen werden: Korrigiere ihn im Tresor.",
     "safeFieldsRequired": "Ein neuer Eintrag braucht seine Felder: Fülle sie aus und speichere dann.",

@@ -1,14 +1,12 @@
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
 import { bearer, deviceAuthorization, twoFactor } from "better-auth/plugins";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { AppError } from "../errors.ts";
 import { clientIpHeader } from "../http/client-ip.ts";
-import { passkeyHooks } from "./passkey-hooks.ts";
-import type { RegistrationGate } from "./registration.ts";
+import { secondFactorHook } from "./passkey-hooks.ts";
+import { acceptPasskeyAsSecondFactor } from "./second-factor.ts";
 
 /** The only client that may ask for a device code: the Mac app (D-193). */
 export const desktopClientId = "felis-desktop";
@@ -17,52 +15,16 @@ const passkeyLimit = { window: 60, max: 20 };
 const guessLimit = { window: 60, max: 10 };
 export const passwordLength = { min: 10, max: 128 };
 
-async function registrationRequest<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (error) {
-    if (!(error instanceof AppError)) throw error;
-    throw APIError.from(
-      error.code === "HANDLE_TAKEN" ? "CONFLICT" : "FORBIDDEN",
-      {
-        code: error.code,
-        message: error.message,
-      },
-    );
-  }
-}
-
-function registrationPasskey(origin: string, registration: RegistrationGate) {
+function secondFactorPasskey(origin: string) {
   return passkey({
     rpID: new URL(origin).hostname,
     rpName: "Felis",
     origin,
-    registration: {
-      requireSession: false,
-      resolveUser: ({ context = null }) =>
-        registrationRequest(async () => {
-          const registrant = await registration.resolve(context);
-          return {
-            id: registrant.userId,
-            name: registrant.handle,
-            displayName: registrant.displayName,
-          };
-        }),
-      afterVerification: ({ ctx, user, context = null }) =>
-        registrationRequest(async () => {
-          if (ctx.context.session?.user.id === user.id) return;
-          const registrant = await registration.resolve(context);
-          if (
-            registrant.userId !== user.id ||
-            registrant.handle !== user.name
-          ) {
-            throw new AppError(
-              "REGISTRATION_CHANGED",
-              "api:errors.registrationChanged",
-            );
-          }
-          registration.commit(context, registrant);
-        }),
+    // Adding a passkey needs a signed-in account; signing in with one only
+    // finishes a password sign-in (D-205).
+    authentication: {
+      afterVerification: ({ ctx, clientData }) =>
+        acceptPasskeyAsSecondFactor(ctx, clientData.id),
     },
   });
 }
@@ -71,9 +33,8 @@ export function createAuth(options: {
   db: Database;
   origin: string;
   secret: string;
-  registration: RegistrationGate;
 }) {
-  const { db, origin, secret, registration } = options;
+  const { db, origin, secret } = options;
   return betterAuth({
     appName: "Felis",
     baseURL: origin,
@@ -126,12 +87,12 @@ export function createAuth(options: {
         handle: { type: "string", unique: true, input: false },
       },
     },
-    hooks: { before: passkeyHooks(db) },
+    hooks: { after: secondFactorHook(db) },
     plugins: [
-      registrationPasskey(origin, registration),
-      // A passkey account turns two-factor on to open the vault (D-097).
-      twoFactor({ issuer: "Felis", allowPasswordless: true }),
-      // The Mac app signs in through the browser, where passkeys live (D-193).
+      secondFactorPasskey(origin),
+      // A passkey or an authenticator app is the second step of a sign-in.
+      twoFactor({ issuer: "Felis" }),
+      // The Mac app signs in through the browser (D-193).
       bearer(),
       deviceAuthorization({
         expiresIn: "10m",

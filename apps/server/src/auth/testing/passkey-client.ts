@@ -63,13 +63,13 @@ export function createBrowser(
 
 export type Browser = ReturnType<typeof createBrowser>;
 
-export async function registerPasskey(
+/** Adds a passkey to the signed-in account: its second factor. */
+export async function addPasskey(
   browser: Browser,
   authenticator: Authenticator,
-  context: string,
 ): Promise<Response> {
   const options = await browser.get(
-    `/api/auth/passkey/generate-register-options?context=${context}`,
+    "/api/auth/passkey/generate-register-options",
   );
   if (!options.ok) return options;
   const json = (await options.json()) as PublicKeyCredentialCreationOptionsJSON;
@@ -78,6 +78,7 @@ export async function registerPasskey(
   });
 }
 
+/** The second step of a sign-in the password started. */
 export async function signInWithPasskey(
   browser: Browser,
   authenticator: Authenticator,

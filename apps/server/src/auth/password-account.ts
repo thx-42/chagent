@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { account, session, twoFactor, user } from "../db/schema.ts";
+import { account, passkey, session, twoFactor, user } from "../db/schema.ts";
 import type { Transaction } from "./registration.ts";
 
 const credential = "credential";
@@ -47,11 +47,13 @@ export function storePassword(
 }
 
 /**
- * A recovery proves access to the server, not to the lost second factor:
- * it turns two-factor authentication off and closes every open session.
+ * A recovery proves access to the server, not to the lost second factors:
+ * it removes the passkeys and the authenticator app, and closes every open
+ * session.
  */
 export function resetSecondFactor(tx: Transaction, userId: string): void {
   tx.delete(twoFactor).where(eq(twoFactor.userId, userId)).run();
+  tx.delete(passkey).where(eq(passkey.userId, userId)).run();
   tx.update(user)
     .set({ twoFactorEnabled: false, updatedAt: new Date() })
     .where(eq(user.id, userId))

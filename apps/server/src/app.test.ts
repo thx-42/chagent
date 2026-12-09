@@ -16,7 +16,6 @@ beforeEach(async () => {
     db: testDb.db,
     origin: "http://localhost:8787",
     secret: randomBytes(32).toString("base64"),
-    registration: setup.gate,
   });
   app = createApp({ auth, setup });
 });

@@ -8,7 +8,7 @@ import {
   dmJourney,
   install,
   ok,
-  recoverPasskey,
+  recoverPassword,
   say,
   setUpWorkspace,
   state,
@@ -64,7 +64,7 @@ test("full journey on a real server, restart included", {
       )?.status,
     ).toBe("done");
 
-    await recoverPasskey(server, dataDir);
+    await recoverPassword(server, dataDir);
     expect(logsBeforeRestart).not.toContain(apiKey);
     expect(server.logs()).not.toContain(apiKey);
     expect(fake.calls.length).toBeGreaterThan(0);

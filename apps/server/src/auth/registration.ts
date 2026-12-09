@@ -9,23 +9,9 @@ export type Registrant = {
   displayName: string;
 };
 
-export type RegistrationGate = {
-  /** Who may register a passkey in this context. Throws when nobody may. */
-  resolve(context: string | null): Promise<Registrant>;
-  /** Called once the passkey is verified, just before it is saved. */
-  commit(context: string | null, registrant: Registrant): void;
-};
-
 export function rejectRegistration(): never {
   throw new AppError("REGISTRATION_CLOSED", "api:errors.registrationClosed");
 }
-
-export const closedRegistration: RegistrationGate = {
-  async resolve() {
-    return rejectRegistration();
-  },
-  commit: rejectRegistration,
-};
 
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 

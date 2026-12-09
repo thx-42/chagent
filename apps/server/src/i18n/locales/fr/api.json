@@ -45,7 +45,6 @@
     "safeTooManyTries": "Trop d’essais : attendez une minute, puis réessayez.",
     "safeTwoFactorRequired": "Le coffre-fort demande l’A2F : activez-la d’abord, à l’ouverture du coffre.",
     "safeBadPassword": "Mot de passe incorrect : vérifiez-le, puis réessayez.",
-    "safeReauth": "Reconnectez-vous d’abord avec votre passkey ou votre mot de passe.",
     "safeBadCode": "Code refusé : saisissez le code affiché maintenant par votre application, ou un code de secours.",
     "safeBadTotp": "La clé A2F de cet élément est illisible : corrigez-la dans le coffre-fort.",
     "safeFieldsRequired": "Un nouvel élément a besoin de ses champs : remplissez-les, puis enregistrez.",

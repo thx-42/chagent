@@ -79,7 +79,7 @@ try {
   importAgentSecrets(db, vault);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret, registration: setup.gate });
+  const auth = createAuth({ db, origin, secret });
   const vapid = await loadVapid(dataDir, origin);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
   // Set right after the spawner starts, before any spawner can connect.

@@ -4,6 +4,7 @@ import {
   passwordSignInSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
+import { z } from "zod";
 import { jsonBody } from "../api/validate.ts";
 import type { Auth } from "./auth.ts";
 import { accountEmail } from "./registration.ts";
@@ -30,6 +31,33 @@ function signInRequest(
   });
 }
 
+const signInResultSchema = z.looseObject({
+  twoFactorRedirect: z.boolean().optional(),
+  twoFactorMethods: z.array(z.string()).optional(),
+});
+
+/**
+ * Better Auth lists the second factors it knows; the passkey is one of them
+ * for an account that has one, so the page can offer it.
+ */
+async function withPasskeyMethod(
+  response: Response,
+  offerPasskey: boolean,
+): Promise<Response> {
+  if (!response.ok || !offerPasskey) return response;
+  const result = signInResultSchema.safeParse(await response.clone().json());
+  if (!result.success || result.data.twoFactorRedirect !== true) {
+    return response;
+  }
+  const methods = [...(result.data.twoFactorMethods ?? []), "passkey"];
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(
+    JSON.stringify({ ...result.data, twoFactorMethods: methods }),
+    { status: response.status, headers },
+  );
+}
+
 /**
  * Passwords are checked by Better Auth, through its own route, so that its
  * rate limit and the two-factor step apply. Accounts are known here by
@@ -42,13 +70,21 @@ export function passwordRoutes(options: {
 }) {
   const { auth, setup, toAuth } = options;
   return new Hono()
-    .post("/api/sign-in/password", jsonBody(passwordSignInSchema), (c) => {
-      const { handle, password, rememberMe } = c.req.valid("json");
-      const userId = setup.userIdOf(handle);
-      const email = userId ? accountEmail(userId) : nobody;
-      const body = { email, password, ...(rememberMe ? { rememberMe } : {}) };
-      return toAuth(c, signInRequest(c, body));
-    })
+    .post(
+      "/api/sign-in/password",
+      jsonBody(passwordSignInSchema),
+      async (c) => {
+        const { handle, password, rememberMe } = c.req.valid("json");
+        const userId = setup.userIdOf(handle);
+        const email = userId ? accountEmail(userId) : nobody;
+        const body = { email, password, ...(rememberMe ? { rememberMe } : {}) };
+        const response = await toAuth(c, signInRequest(c, body));
+        return withPasskeyMethod(
+          response,
+          userId !== undefined && setup.hasPasskey(userId),
+        );
+      },
+    )
     .post(
       "/api/setup/password",
       jsonBody(passwordRegistrationSchema),
