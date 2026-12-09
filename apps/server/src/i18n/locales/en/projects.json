@@ -1,0 +1,56 @@
+{
+  "errors": {
+    "noMachine": "This machine does not exist or has been deleted. Pick a machine from the list.",
+    "nameTaken": "A project already has this name in this workspace. Choose another name.",
+    "archived": "This project is archived: it can no longer be changed. Restore it first to change it.",
+    "machineOffline": "The project's machine is offline: start it or wait for it to come back.",
+    "noRoom": "The machine has {{free}} GB left and this project needs {{needed}}: stop another project or choose a smaller size.",
+    "badUrl": "Only https:// repositories can be cloned. Check the repository address.",
+    "privateClone": "Cloning a private repository comes with Git access: clone this public repository, or wait for that step.",
+    "cloneFailed": "Cloning the repository failed: {{detail}}",
+    "confirm": "Type the project's name to confirm the deletion.",
+    "notRunning": "Start the project to see and change its files.",
+    "invalidPath": "Invalid file path: it must stay inside the project.",
+    "treeFailed": "The project's file list could not be read: {{detail}}",
+    "searchFailed": "The search did not complete: check the pattern.",
+    "gitNoRepository": "This project is not a Git repository: initialize it from the terminal with git init.",
+    "gitNothingToCommit": "Nothing is staged: stage the files to commit first.",
+    "gitFailed": "Git refused the operation: {{detail}}",
+    "diffStart": "Invalid position in the diff: reload the file.",
+    "gitNoRemote": "This repository has no remote: add one from the terminal with git remote add origin <url>.",
+    "gitNoCredential": "This project has no Git key: add one in the project's settings, then run the command again.",
+    "variableMissing": "The variable {{name}} points to a vault item that does not exist or that you cannot use: fix it in the project's settings, then start it again.",
+    "gitAskGone": "This access request has expired: run the Git command again.",
+    "running": "Stop the project before changing its access to the local network.",
+    "limitMemory": "This workspace is limited to {{limit}} GB of memory for its running projects: {{free}} GB are left and {{needed}} are needed. Stop one of these projects (its share in GB): {{projects}}, or raise the limit in Settings › Projects and resources.",
+    "limitMemoryAlone": "This workspace is limited to {{limit}} GB of memory for its running projects ({{free}} GB free) and {{needed}} are needed: choose a smaller size or raise the limit in Settings › Projects and resources.",
+    "limitCpus": "This workspace is limited to {{limit}} processors for its running projects: {{free}} are left and {{needed}} are needed. Stop one of these projects (its share in processors): {{projects}}, or raise the limit in Settings › Projects and resources.",
+    "limitCpusAlone": "This workspace is limited to {{limit}} processors for its running projects ({{free}} free) and {{needed}} are needed: choose a smaller size or raise the limit in Settings › Projects and resources.",
+    "vmHoursCap": "This workspace has reached its cap of {{limit}} provider machine hours this month ({{used}} h already counted): no project can start or wake a provider's machine until next month. Raise the cap in Settings › Providers.",
+    "leadGroupNotFound": "This group does not exist in this workspace. Pick a group from the list.",
+    "cardApplied": "This project was already created from this card. Open it from the project list.",
+    "previewUnavailable": "The preview is not available: felis is not served from this machine and no preview domain is set. Set FELIS_PREVIEW_DOMAIN (see docs/exposer.md).",
+    "sessionEnded": "This session has already ended: start a new one.",
+    "sessionAgentNoRight": "This agent may not edit the project. Give it the edit right in the project’s settings, then try again.",
+    "sessionNoBranch": "This session works on the current branch: there is nothing to merge.",
+    "sessionNotOnBase": "The repository is no longer on {{base}}. Switch back to {{base}} (Git bar or terminal), then merge.",
+    "sessionBaseChanged": "Changes on {{base}} are not committed. Commit or stash them, then merge.",
+    "sessionConflict": "Merging into {{base}} conflicts: nothing was changed. Ask the session’s agent to take in {{base}} and resolve the conflict, then try again.",
+    "sessionNoCommit": "The branch {{base}} has no commit yet: make a first commit (Git bar or terminal), or open the session on the current branch.",
+    "sessionProviderUnknown": "This provider does not exist in the workspace: “{{name}}”. Add it in the provider settings, or pick another.",
+    "pathRefused": "Files under .git (configuration, hooks) cannot be edited with this tool: Git reads commands to run from them. Use git commands for what must change.",
+    "checkpointUnknown": "Checkpoint {{n}} does not exist: pick one from the session's list of turns.",
+    "diffScope": "Unknown diff scope: choose “turn”, “uncommitted”, “commits” or “branch”, and a whole turn number from 1."
+  },
+  "preview": {
+    "expired": "This preview has expired. Open it again from the project’s browser in felis.",
+    "unreachable": "Nothing answers on this port of the project. Start the dev server (Run button or terminal), then reload."
+  },
+  "cards": {
+    "sessionOpened": "Session opened for this card: {{title}}.",
+    "sessionMerged": "Session merged: {{title}}. The card moves to the board's last column."
+  },
+  "sessions": {
+    "newTitle": "New session"
+  }
+}

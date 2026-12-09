@@ -1,0 +1,64 @@
+{
+  "errors": {
+    "internal": "Serverfehler. Prüfe das Log.",
+    "noteNotFound": "Die Notiz „{{path}}“ wurde nicht gefunden. Prüfe ihren Pfad oder erstelle sie.",
+    "noteExists": "Unter „{{path}}“ existiert bereits eine Notiz. Wähle einen anderen Pfad oder bearbeite die vorhandene Notiz.",
+    "noteInvalidWorkspace": "Die Workspace-ID „{{path}}“ ist keine gültige UUID. Verwende die ID, die felis bereitstellt.",
+    "noteInvalidPath": "Der Notizpfad „{{path}}“ ist ungültig. Verwende einen relativen Pfad ohne „.md“, mit 1 bis 8 Ordnern und ohne die reservierten Zeichen \\ : * ? \" < > | # ^ [ ].",
+    "noteInvalidAuthor": "Der Autor der Notiz „{{path}}“ ist ungültig. Gib einen Namen mit 1 bis 200 Zeichen an.",
+    "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob felis sie lesen kann.",
+    "noteWriteFailed": "Die Notiz „{{path}}“ kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
+    "noteUnclosedHeader": "Der YAML-Header der Notiz „{{path}}“ ist nicht geschlossen. Füge nach dem Header eine Zeile „---“ hinzu oder entferne ihn.",
+    "noteInvalidYaml": "Der YAML-Header der Notiz „{{path}}“ ist ungültig: {{detail}}. Korrigiere die Syntax zwischen den Zeilen „---“.",
+    "noteInvalidHeader": "Der YAML-Header der Notiz „{{path}}“ muss ein Objekt aus Schlüsseln und Werten sein. Korrigiere ihn zwischen den Zeilen „---“.",
+    "noteTooLarge": "Der Inhalt der Notiz „{{path}}“ überschreitet 200.000 Zeichen. Kürze ihn.",
+    "noteOutsideLibrary": "Der Pfad „{{path}}“ verlässt die Bibliothek oder führt über einen ausgehenden symbolischen Link. Verwende einen Pfad innerhalb der Bibliothek.",
+    "noteListFailed": "Die Notizen im Ordner „{{directory}}“ können nicht aufgelistet werden. Prüfe die Leserechte.",
+    "noteDeleteFailed": "Die Notiz „{{path}}“ kann nicht gelöscht werden. Prüfe die Schreibrechte des Ordners.",
+    "invalidCron": "Ungültiger Zeitplan: fünf Felder erwartet, zum Beispiel „0 8 * * *“.",
+    "unauthenticated": "Melde dich an, um fortzufahren.",
+    "database": {
+      "openFailed": "Die Datenbank unter „{{filePath}}“ kann nicht geöffnet werden. Prüfe, ob der Ordner existiert und beschreibbar ist."
+    },
+    "avatar": {
+      "invalidImage": "Das Bild ist ungültig. Wähle eine PNG-, JPEG- oder WebP-Datei.",
+      "handleTaken": "@{{handle}} ist bereits vergeben. Wähle einen anderen Namen.",
+      "notFound": "Profilbild nicht gefunden."
+    },
+    "imapUnreachable": "Das Postfach auf {{host}} war nicht erreichbar: Prüfe den Server, den Port und das App-Passwort.",
+    "gmailUnreachable": "Gmail konnte nicht gelesen werden: Melde das Konto erneut über ⚙ › Sensoren an oder versuche es gleich noch einmal.",
+    "imapNoMailbox": "Der Ordner {{mailbox}} existiert in diesem Postfach nicht.",
+    "caldavUnreachable": "Der Kalender unter {{url}} war nicht erreichbar: Prüfe die Adresse, den Benutzernamen und das App-Passwort.",
+    "caldavNoCalendar": "Kein Kalender passt zu „{{calendar}}“: Prüfe den Namen oder das CalDAV-Konto.",
+    "vault": {
+      "secretNotFound": "Prüfe die Referenz oder speichere das Secret in diesem Workspace.",
+      "secretUnreadable": "Stelle den Vault-Schlüssel wieder her oder speichere das Secret erneut.",
+      "invalidRef": "Verwende eine Referenz {{example}} mit einem Namen von 1 bis 64 Zeichen. Beginne mit einem kleingeschriebenen ASCII-Buchstaben oder einer Ziffer und verwende danach nur kleingeschriebene ASCII-Buchstaben, Ziffern, Bindestriche oder Unterstriche."
+    },
+    "recovery": {
+      "notInstalled": "Kein Konto zum Wiederherstellen. Starte felis neu und verwende den Installationslink aus dem Log.",
+      "link": "Wiederherstellungslink (einmalig verwendbar, 30 Minuten):\n{{link}}\n"
+    },
+    "invalidEnv": "Ungültige Konfiguration. {{details}}",
+    "envVariable": "Setze {{name}} {{help}}.",
+    "keyFileUnreadable": "Die Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her.",
+    "vapidFileUnreadable": "Die Web-Push-Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her oder lösche sie, um einen neuen Schlüssel zu erzeugen.",
+    "vapidKeyFailed": "Die Web-Push-Schlüssel können nicht vorbereitet werden. Prüfe, ob Node WebCrypto bereitstellt."
+  },
+  "env": {
+    "FELIS_CODEX_COMMAND": "als JSON, ein Array von Strings (nur für Tests reserviert; lass es leer)",
+    "FELIS_LISTEN": "auf host:port (zum Beispiel 127.0.0.1:8787), mit einem Port von 1 bis 65535",
+    "FELIS_DATA_DIR": "auf den Pfad des Datenordners",
+    "FELIS_ORIGIN": "auf die öffentliche URL, ohne Pfad (zum Beispiel https://felis.example.com)",
+    "FELIS_VAULT_KEY": "auf 32 Bytes in base64 (openssl rand -base64 32), oder entferne sie",
+    "FELIS_TRUST_PROXY": "auf none, cloudflare oder x-forwarded-for:<n> (n von 1 bis 9 vertrauenswürdigen Proxys)",
+    "FELIS_WEB_DIR": "auf den gebauten Frontend-Ordner (apps/web/dist) oder entferne sie",
+    "FELIS_NODE_BUNDLE": "auf die auf SSH-Servern installierte Datei felis-node.mjs (standardmäßig /app/felis-node.mjs)",
+    "FELIS_SPAWNER_TOKEN_FILE": "auf den Pfad des mit dem Spawner geteilten Tokens oder entferne ihn",
+    "FELIS_MCP_REGISTRY_URL": "auf die MCP-Registry-URL (standardmäßig https://registry.modelcontextprotocol.io) oder auf einen leeren String, um die Synchronisierung zu deaktivieren",
+    "unknown": "auf einen gültigen Wert",
+    "FELIS_PREVIEW_DOMAIN": "mit einem Domainnamen in Kleinbuchstaben (z. B. preview.example.com), dessen jede Subdomain zu felis führt, oder entferne ihn",
+    "FELIS_PREVIEW_PORT": "mit einer Portnummer zwischen 1 und 65535 oder entferne ihn",
+    "FELIS_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn"
+  }
+}

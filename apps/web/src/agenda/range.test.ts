@@ -1,0 +1,64 @@
+import type { AgendaItem } from "@felis/shared";
+import { expect, test } from "vitest";
+import { itemsByDay, layoutDay, rangeOf, shiftCursor } from "./range.ts";
+
+const at = (date: Date, title: string, minutes?: number): AgendaItem => ({
+  kind: "routine",
+  title,
+  start: date.toISOString(),
+  end:
+    minutes === undefined
+      ? null
+      : new Date(date.getTime() + minutes * 60_000).toISOString(),
+  ref: null,
+  status: null,
+  count: 1,
+});
+
+test("a week runs Monday to Sunday and a month fills whole weeks", () => {
+  const friday = new Date(2026, 11, 11, 15);
+  const week = rangeOf("week", friday);
+  expect(week.days.map((day) => day.getDate())).toEqual([
+    7, 8, 9, 10, 11, 12, 13,
+  ]);
+  const month = rangeOf("month", friday);
+  expect(month.days).toHaveLength(35);
+  expect([month.start.getMonth(), month.start.getDate()]).toEqual([10, 30]);
+  expect(rangeOf("day", friday).days).toHaveLength(1);
+});
+
+test("moving the cursor steps by a month, a week or a day", () => {
+  const cursor = new Date(2026, 11, 31);
+  expect(shiftCursor("month", cursor, 1).getMonth()).toBe(0);
+  expect(shiftCursor("week", cursor, -1).getDate()).toBe(24);
+  expect(shiftCursor("day", cursor, 1).getFullYear()).toBe(2027);
+});
+
+test("items fall in their day, sorted", () => {
+  const { days } = rangeOf("week", new Date(2026, 11, 11));
+  const result = itemsByDay(days, [
+    at(new Date(2026, 11, 11, 9), "b"),
+    at(new Date(2026, 11, 11, 8), "a"),
+    at(new Date(2026, 11, 13, 23, 59), "sunday"),
+    at(new Date(2026, 11, 14, 0, 1), "next week"),
+  ]);
+  expect(result[4]?.items.map((item) => item.title)).toEqual(["a", "b"]);
+  expect(
+    result.flatMap((entry) => entry.items.map((item) => item.title)),
+  ).not.toContain("next week");
+});
+
+test("overlapping items share the width, others keep it whole", () => {
+  const day = new Date(2026, 11, 11);
+  const placed = layoutDay(day, [
+    at(new Date(2026, 11, 11, 9), "a", 60),
+    at(new Date(2026, 11, 11, 9, 30), "b", 60),
+    at(new Date(2026, 11, 11, 12), "c"),
+  ]);
+  expect(placed.map(({ lane, lanes }) => [lane, lanes])).toEqual([
+    [0, 2],
+    [1, 2],
+    [0, 1],
+  ]);
+  expect(placed[2]).toMatchObject({ top: 720, height: 30 });
+});

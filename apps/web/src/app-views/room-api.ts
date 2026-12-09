@@ -12,7 +12,7 @@ import {
   renameSchema,
   roomCategorySchema,
   threadTitleSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 
@@ -95,3 +95,10 @@ export function useSidebarMutation<T>(
     },
   });
 }
+
+/** Silences a conversation (room or private) or gives it its sound back. */
+export const setMuted = (channelId: string, muted: boolean) =>
+  apiVoid(`/api/channels/${encoded(channelId)}/mute`, {
+    method: "POST",
+    body: { muted },
+  });

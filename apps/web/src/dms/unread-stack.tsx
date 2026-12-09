@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
@@ -19,7 +19,7 @@ export function unreadAgentStack(
   const byId = new Map(agents.map((agent) => [agent.id, agent]));
   const entries = new Map<string, UnreadAgentEntry>();
   for (const dm of dms) {
-    if (dm.unread <= 0) continue;
+    if (dm.unread <= 0 || dm.muted) continue;
     const agent = byId.get(dm.agentId);
     if (agent === undefined) continue;
     const thread = dm.threads.find((candidate) => candidate.unread > 0);

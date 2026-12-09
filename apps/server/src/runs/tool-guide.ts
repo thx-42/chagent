@@ -1,10 +1,11 @@
-import type {
-  AgentFile,
-  Card,
-  HtmlCard,
-  Locale,
-  UiCard,
-} from "@chagent/shared";
+import {
+  type AgentFile,
+  type Card,
+  type HtmlCard,
+  type Locale,
+  type UiCard,
+  workflowNodeOutputs,
+} from "@felis/shared";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 
 const tools: TextKey[] = [
@@ -22,10 +23,18 @@ const tools: TextKey[] = [
 
 const birth: TextKey[] = ["runs:guide.birth.steps", "runs:guide.birth.answers"];
 
+/** `bash.output/exit_code, agent.reply, …`: what `{{ node.field }}` may read. */
+const outputs = Object.entries(workflowNodeOutputs)
+  .filter(([, fields]) => fields.length > 0)
+  .map(([type, fields]) => `${type}.${fields.join("/")}`)
+  .join(", ");
+
 export function toolGuide(file: AgentFile, locale: Locale): string {
-  return [...tools, ...(file.header.nascent ? birth : [])]
-    .map((key) => translate(locale, key))
-    .join("\n");
+  return [
+    ...tools.map((key) => translate(locale, key)),
+    translate(locale, "runs:guide.workflows", { outputs }),
+    ...(file.header.nascent ? birth : []).map((key) => translate(locale, key)),
+  ].join("\n");
 }
 
 export function openingLine(file: AgentFile, locale: Locale): string {
@@ -49,10 +58,29 @@ export function cardAsText(card: Card, locale: Locale): string {
       : asked;
   }
   if (card.kind === "ui") return uiAsText(card, locale);
+  if (card.kind === "workflow") {
+    return translate(locale, "runs:guide.card.workflow", {
+      id: card.proposalId,
+    });
+  }
   if (card.kind === "html") return htmlAsText(card, locale);
+  if (card.kind === "handover") {
+    return translate(locale, "runs:guide.card.handover", {
+      reason: card.reason,
+    });
+  }
   if (card.kind === "mcp") {
     return translate(locale, "runs:guide.card.mcp", {
       title: card.title,
+      state: translate(
+        locale,
+        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
+  if (card.kind === "project") {
+    return translate(locale, "runs:guide.card.project", {
+      name: card.name,
       state: translate(
         locale,
         card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",

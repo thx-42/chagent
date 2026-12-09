@@ -6,7 +6,7 @@ import {
   mcpTestResultSchema,
   previewMcpImportSchema,
   type TestMcp,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../../lib/api.ts";
 import { mcpPath, useReloadMcp } from "./queries.ts";

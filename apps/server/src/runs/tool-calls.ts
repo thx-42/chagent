@@ -1,5 +1,5 @@
-import type { ToolCall } from "@chagent/shared";
-import { defaultLocale, delegateToolName } from "@chagent/shared";
+import type { ToolCall } from "@felis/shared";
+import { defaultLocale, delegateToolName } from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -45,9 +45,16 @@ export function recordCall(
     summary: string;
     verdict: Verdict;
     parentId?: string | undefined;
+    /** What a refusal tells the agent, when it is not the rule's own. */
+    refusal?: string | undefined;
+    /** Why the hidden guard blocked the call (D-096). */
+    guard?: string | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
+  const refusal =
+    input.refusal ??
+    translate(localeOf(db, input.threadId), "runs:model.refusedByRule");
   const row = {
     id: newId(),
     runId: input.runId,
@@ -60,11 +67,10 @@ export function recordCall(
     verdict: input.verdict,
     status: statusOf[input.verdict],
     decidedBy: null,
-    resultText: denied
-      ? translate(localeOf(db, input.threadId), "runs:model.refusedByRule")
-      : null,
-    displayText: null,
+    resultText: denied ? refusal : null,
+    displayText: denied && input.refusal !== undefined ? refusal : null,
     confirmation: null,
+    guardReason: input.guard ?? null,
     exitCode: null,
     startedAt: new Date(),
     endedAt: denied ? new Date() : null,

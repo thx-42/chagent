@@ -1,0 +1,60 @@
+{
+  "errors": {
+    "fileNoName": "Die Datei hat keinen Namen. Benenne sie um und sende sie erneut.",
+    "temporaryThreadFile": "Ein temporärer Thread nimmt keine Dateien an.",
+    "fileNotFound": "Datei nicht gefunden.",
+    "artifactMentionInvalid": "Ein erwähntes Artefakt existiert nicht oder ist für dich nicht verfügbar. Wähle es aus der Liste, die # anbietet.",
+    "fileMentionInvalid": "Eine erwähnte Datei existiert nicht in diesem Workspace. Wähle sie aus der Liste, die # anbietet.",
+    "memberMentionInvalid": "Ein erwähntes Mitglied ist nicht in diesem Workspace. Wähle es aus der Liste, die @ anbietet.",
+    "memberNotFound": "Mitglied nicht gefunden.",
+    "answeringAgentNotInRoom": "Der Agent, der antwortet, muss Zugriff auf den Raum haben.",
+    "pageSendLength": "Eine Seite sendet einen Text von 1 bis {{max}} Zeichen über felis.send(text).",
+    "noInterface": "Diese Nachricht hat keine Oberfläche. Lade den Thread neu.",
+    "messageNotFound": "Nachricht nicht gefunden.",
+    "channelNotFound": "Unterhaltung nicht gefunden.",
+    "threadNotFound": "Thread nicht gefunden.",
+    "messageNotInThread": "Nachricht nicht in diesem Thread gefunden. Aktualisiere die Unterhaltung.",
+    "categoryNotFound": "Kategorie nicht gefunden.",
+    "roomNotInWorkspace": "Einer der gewählten Räume existiert nicht in diesem Workspace. Lade die Seite neu und versuche es erneut.",
+    "noPage": "Diese Nachricht hat keine Seite.",
+    "temporaryThreadFork": "Ein temporärer Thread kann nicht erweitert werden: Er verschwindet, wenn du ihn verlässt.",
+    "ownMessagesOnly": "Nur deine eigenen Nachrichten kannst du bearbeiten oder forken.",
+    "dmThreadNotFound": "Die Unterhaltung dieser Direktnachricht wurde nicht gefunden.",
+    "dmAgentInvalid": "Eine Direktnachricht hat keinen gültigen Agenten. Prüfe die Datenbank.",
+    "roomNotFound": "Raum nicht gefunden.",
+    "agentNotFound": "Agent nicht gefunden.",
+    "noProposal": "Dieser Vorschlag existiert nicht mehr.",
+    "groupMentionInvalid": "Diese Gruppe existiert nicht mehr in diesem Workspace: Entferne die Erwähnung und wähle eine aus der Liste.",
+    "cardMentionInvalid": "Diese Karte existiert nicht mehr in diesem Workspace: Entferne sie aus der Nachricht und sende erneut.",
+    "projectMentionInvalid": "Dieses Projekt existiert nicht mehr in diesem Workspace: Entferne es aus der Nachricht und sende erneut."
+  },
+  "cards": {
+    "actionLine": "- {{key}}: {{value}}",
+    "defaultInterface": "Oberfläche",
+    "defaultPage": "Seite",
+    "mcp": {
+      "added": "Ich habe deinen Vorschlag „{{title}}“ angenommen. Stand:",
+      "signInFailed": "Die Anmeldung bei „{{title}}“ ist fehlgeschlagen. Hilf mir, die Ursache zu finden. Stand:",
+      "line": "- {{server}}: {{state}}",
+      "lineNotYours": "- {{server}}: {{state}} (nicht dir zugewiesen)",
+      "connected_one": "bereit, {{count}} Tool gelesen",
+      "connected_other": "bereit, {{count}} Tools gelesen",
+      "connect": "wartet darauf, dass ich mich auf der Seite des Dienstes anmelde",
+      "error": "antwortet nicht oder lehnt die Zugangsdaten ab",
+      "unchecked": "hinzugefügt, Tools noch nicht gelesen (ein lokaler Server braucht einen Agenten mit Computer)"
+    },
+    "project": {
+      "created": "Das Projekt „{{name}}“ wurde erstellt und gestartet ({{cpus}} CPU, {{memory}}). Du kannst es ändern: Arbeite darin mit den project_* Tools.",
+      "startFailed": "Das Projekt „{{name}}“ wurde erstellt, konnte aber nicht starten: {{error}} Du kannst es ändern: Hilf mir, es zu starten, und arbeite dann darin mit den project_* Tools.",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
+    }
+  },
+  "threads": {
+    "untitled": "Thread",
+    "newThreadTitle": "Neuer Thread {{number}}",
+    "temporaryTitle": "Temporärer Thread",
+    "dmTitle": "Unterhaltung",
+    "roomTitle": "Diskussion"
+  }
+}

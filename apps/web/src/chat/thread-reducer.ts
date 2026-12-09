@@ -1,4 +1,4 @@
-import type { Run, ThreadState, WorkspaceEvent } from "@chagent/shared";
+import type { Run, ThreadState, WorkspaceEvent } from "@felis/shared";
 
 export type ApplyEventResult = { state: ThreadState; stale: boolean };
 

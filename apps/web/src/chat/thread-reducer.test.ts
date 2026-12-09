@@ -1,4 +1,4 @@
-import type { ThreadState, WorkspaceEvent } from "@chagent/shared";
+import type { ThreadState, WorkspaceEvent } from "@felis/shared";
 import { expect, test } from "vitest";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 

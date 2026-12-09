@@ -1,0 +1,231 @@
+{
+  "families": {
+    "trigger": "DÉCLENCHEUR",
+    "action": "ACTION",
+    "logic": "LOGIQUE",
+    "ai": "IA",
+    "output": "SORTIE"
+  },
+  "titles": {
+    "schedule": "Horaire",
+    "mail": "Nouveau mail",
+    "webhook": "Webhook",
+    "calendar": "Agenda",
+    "manual": "Manuel",
+    "bash": "Script bash",
+    "http": "Requête HTTP",
+    "mcp": "Outil MCP",
+    "read_file": "Lire un fichier",
+    "if": "Si",
+    "wait": "Attendre",
+    "agent": "Agent",
+    "quarantine": "Quarantaine",
+    "message": "Envoyer un message",
+    "notify": "Notification",
+    "calendar_event": "Ajouter à l’agenda"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "capteur {{sensor}}",
+    "manual": "À la main",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} « {{expected}} »",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} min",
+    "waitUntil": "jusqu’à {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · titre, résumé",
+    "quarantineFields": "@{{agent}} · titre, résumé, champs",
+    "messageDm": "@{{agent}} → MP @{{human}}",
+    "messageRoom": "@{{agent}} → salon",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "déplacé par @{{handle}} le {{date}}"
+  },
+  "operators": {
+    "equals": "égal à",
+    "contains": "contient",
+    "matches": "correspond à",
+    "gt": "supérieur à",
+    "lt": "inférieur à"
+  },
+  "states": {
+    "done": "✓",
+    "running": "en cours",
+    "skipped": "ignoré",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "sans outils"
+  },
+  "branches": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "comment": {
+    "anonymous": "Commentaire",
+    "meta": "{{author}} · commentaire",
+    "placeholder": "Écrire un commentaire…"
+  },
+  "group": {
+    "defaultLabel": "Groupe",
+    "nameLabel": "Nom du groupe",
+    "create": "Créer le groupe",
+    "cancel": "Annuler",
+    "rename": "Renommer le groupe"
+  },
+  "drawing": {
+    "select": "Sélectionner le dessin"
+  },
+  "tools": {
+    "label": "Outils du canevas",
+    "select": "Sélectionner et déplacer (Maj + clic : plusieurs)",
+    "comment": "Commentaire",
+    "draw": "Dessiner",
+    "group": "Grouper la sélection",
+    "add": "Ajouter un bloc"
+  },
+  "library": {
+    "title": "Ajouter un bloc",
+    "search": "Chercher un bloc…",
+    "none": "Aucun bloc ne correspond.",
+    "families": {
+      "trigger": "Démarrer quand…",
+      "ai": "Confier à l’IA",
+      "action": "Agir",
+      "logic": "Décider ou attendre",
+      "output": "Prévenir et envoyer"
+    },
+    "hints": {
+      "schedule": "Toutes les heures, chaque lundi à 8:00…",
+      "mail": "Une boîte IMAP de ⚙ › Capteurs",
+      "webhook": "Une adresse à appeler, avec secret",
+      "calendar": "CalDAV · avant ou au début",
+      "manual": "Bouton ▶, ou demandé à un agent",
+      "bash": "Dans un computer ; sortie et code",
+      "http": "Secrets du coffre en en-têtes",
+      "mcp": "Un outil d’un serveur connecté",
+      "read_file": "Dans un computer",
+      "if": "Une règle, ou une question à un modèle",
+      "wait": "Un délai ou une heure",
+      "agent": "Un agent, une entrée, une consigne",
+      "quarantine": "Contenu externe, modèle sans outils",
+      "message": "Message privé ou salon",
+      "notify": "Téléphone et ordinateur",
+      "calendar_event": "Un événement CalDAV"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} autre",
+    "more_many": "+ {{count}} autres",
+    "more_other": "+ {{count}} autres"
+  },
+  "forms": {
+    "close": "Fermer",
+    "delete": "Supprimer le bloc",
+    "label": "Nom affiché",
+    "incoming": "Ce qui arrive · cliquer pour insérer",
+    "choose": "Choisir…",
+    "sensor": "Identifiant du capteur",
+    "computer": "Computer",
+    "script": "Script",
+    "timeout": "Délai maximal (secondes)",
+    "method": "Méthode",
+    "url": "Adresse",
+    "body": "Corps",
+    "server": "Serveur",
+    "tool": "Outil",
+    "path": "Chemin",
+    "schedule": {
+      "cron": "Expression cron"
+    },
+    "calendar": {
+      "minutesBefore": "Minutes avant le début"
+    },
+    "manual": {
+      "note": "Ce déclencheur n’a pas de réglage."
+    },
+    "if": {
+      "mode": "Condition",
+      "rule": "Règle sur un champ",
+      "model": "Question à un modèle",
+      "value": "Champ ou texte",
+      "operator": "Opérateur",
+      "expected": "Valeur attendue",
+      "question": "Question",
+      "agent": "Agent dont le modèle répond (sans outils)"
+    },
+    "wait": {
+      "mode": "Attente",
+      "delay": "Un délai",
+      "time": "Une heure",
+      "minutes": "Minutes",
+      "until": "Heure (HH:MM)"
+    },
+    "agent": {
+      "agent": "Agent qui prend le relais",
+      "input": "Entrée",
+      "instructions": "Consigne",
+      "maySkip": "Peut ne rien envoyer",
+      "maySkipHint": "S’il juge que tout va bien, l’agent se tait et la branche s’arrête.",
+      "withTools": "Avec ses outils",
+      "withToolsHint": "Ceux de sa fiche (computer, MCP), avec ses permissions."
+    },
+    "quarantine": {
+      "agent": "Modèle",
+      "fields": "Champs à extraire (séparés par des virgules)"
+    },
+    "message": {
+      "agent": "Agent qui écrit",
+      "destination": "Destination",
+      "dm": "Message privé",
+      "room": "Salon",
+      "human": "Humain",
+      "roomChoice": "Salon d’arrivée",
+      "text": "Message"
+    },
+    "notify": {
+      "human": "Destinataire",
+      "title": "Titre",
+      "body": "Corps"
+    },
+    "calendarEvent": {
+      "title": "Titre",
+      "start": "Début",
+      "duration": "Durée (minutes)"
+    }
+  },
+  "page": {
+    "empty": "Aucun workflow. Demandez à un agent d’en construire un, ou créez-en un."
+  },
+  "bar": {
+    "label": "Workflows",
+    "runs": "Exécutions",
+    "launch": "▶ Lancer",
+    "launching": "Lancement…",
+    "active": "Actif"
+  },
+  "runStatus": {
+    "running": "en cours",
+    "waiting": "en attente",
+    "done": "terminé",
+    "silent": "silence",
+    "failed": "échec",
+    "interrupted": "interrompu"
+  },
+  "runs": {
+    "title": "Dernières exécutions",
+    "close": "Fermer",
+    "time": "Heure",
+    "empty": "Aucune exécution pour l’instant."
+  },
+  "create": {
+    "open": "+ Nouveau workflow",
+    "title": "Nouveau workflow",
+    "name": "Nom du workflow",
+    "submit": "Créer"
+  }
+}

@@ -1,7 +1,10 @@
-import type { Card, RunUsage } from "@chagent/shared";
+import type { Card, Locale, RunUsage } from "@felis/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
+import { rosterNote } from "../agents/roster.ts";
+import { isOwnPrivateThread } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import {
@@ -9,13 +12,17 @@ import {
   type Job,
   prepare,
   type Step,
-  streamStep,
   type ToolRequest,
 } from "./execute.ts";
-import { appendEvent } from "./journal.ts";
+import { asksHuman, handoverAsk, handoverToolName } from "./handover.ts";
+import { takeSteers } from "./held.ts";
+import { stepWithImages } from "./image-step.ts";
+import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
 import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
+import { projectsNote, projectsOfRun } from "./project-actions.ts";
+import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId } from "./tool-calls.ts";
@@ -42,16 +49,6 @@ function addUsage(
     ...(input !== undefined && { inputTokens: input }),
     ...(output !== undefined && { outputTokens: output }),
   };
-}
-
-/** Tells the browsers a tool line changed. */
-export function toolTouched(deps: ExecuteDeps, job: Job, toolCallId: string) {
-  appendEvent(deps.db, job.workspaceId, "tool.updated", {
-    runId: job.runId,
-    threadId: job.threadId,
-    toolCallId,
-  });
-  deps.notify(job.workspaceId);
 }
 
 /** Records, authorizes and runs the calls of a step that act. */
@@ -99,10 +96,9 @@ async function settle(
   const content: ToolResultPart[] = [];
   for (const call of open) {
     const row = rows.find((candidate) => candidate.callId === call.toolCallId);
-    const value =
-      call.toolName === "ask_user"
-        ? answer
-        : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
+    const value = asksHuman(call.toolName)
+      ? answer
+      : (own.get(call.toolCallId) ?? row?.resultText ?? undefined);
     if (value === undefined) return undefined;
     content.push({
       type: "tool-result",
@@ -114,8 +110,29 @@ async function settle(
   return { role: "tool", content };
 }
 
+/** What a human sent meanwhile to be read now, after the last results. */
+function steered(
+  deps: ExecuteDeps,
+  input: Job & { locale: Locale },
+  steps: ModelMessage[],
+): ModelMessage[] {
+  const steer = takeSteers(deps.db, input);
+  if (!steer) return steps;
+  const next: ModelMessage[] = [...steps, { role: "user", content: steer }];
+  saveSteps(deps.db, input.runId, next);
+  return next;
+}
+
 /** Pauses on the first question asked, or on a call that needs a decision. */
 function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
+  const handover = step.calls.find(
+    (call) => call.toolName === handoverToolName,
+  );
+  const handed = handover && handoverAsk(job.agentMemberId, handover.input);
+  if (handed) {
+    pauseRun(deps.db, job, handed);
+    return { status: "waiting" };
+  }
   const asked = step.calls.find((call) => call.toolName === "ask_user");
   const question = askUserInput.safeParse(asked?.input);
   if (!question.success) {
@@ -137,6 +154,31 @@ function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
   return { status: "waiting" };
 }
 
+/** What every step of the run reads: tools, skills, notes, joined files. */
+async function runContext(deps: ExecuteDeps, job: Job) {
+  const prepared = await prepare(deps, job);
+  const skills = await workspaceSkills({ ...deps, ...job });
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const roster = await rosterNote(deps.db, job, locale);
+  const memories = memoryBlock(
+    deps.db,
+    { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },
+    locale,
+  );
+  const note = [
+    unreachableNote(prepared.mcp.unreachable, locale),
+    roster,
+    projectsNote(projectsOfRun(deps, job), locale),
+    await projectThreadNote(deps, job, locale),
+    memories,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
+  const images = { current: await joinedImages(deps, job.threadId) };
+  return { prepared, skills, locale, note, extras, images };
+}
+
 /**
  * Runs or resumes a run: model steps, tool calls and their results, until the
  * agent answers, asks, or a call waits for a human. `answer` replies to the
@@ -148,9 +190,10 @@ export async function runLoop(
   signal: AbortSignal,
   answer?: string,
 ): Promise<LoopEnd> {
-  const prepared = await prepare(deps, job);
-  const skills = await workspaceSkills({ ...deps, ...job });
-  const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
+  const { prepared, skills, locale, note, extras, images } = await runContext(
+    deps,
+    job,
+  );
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   // An interface shown beside other calls still ends up under the message.
@@ -170,18 +213,23 @@ export async function runLoop(
       steps = [...steps, results];
       saveSteps(deps.db, job.runId, steps);
     }
-    const prompt = buildPrompt(deps.db, {
-      ...job,
-      file: prepared.file,
-      steps,
-      skills,
-      extras,
-      note: unreachableNote(
-        prepared.mcp.unreachable,
-        workspaceLocale(deps.db, job.workspaceId),
-      ),
+    steps = steered(deps, { ...job, locale }, steps);
+    const build = (shown: typeof images.current) =>
+      buildPrompt(deps.db, {
+        ...job,
+        file: prepared.file,
+        steps,
+        skills,
+        extras,
+        images: shown,
+        note,
+      });
+    const step = await stepWithImages(deps, job, {
+      prepared,
+      signal,
+      images,
+      build,
     });
-    const step = await streamStep(deps, job, { prepared, prompt, signal });
     usage = addUsage(usage, step.usage);
     card ??= step.card;
     if (step.calls.length === 0) return { status: "done", usage, card };

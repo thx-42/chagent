@@ -1,4 +1,4 @@
-import type { RegistryDraft, RegistryEntry } from "@chagent/shared";
+import type { RegistryDraft, RegistryEntry } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
 import { errorText } from "../errors.ts";
@@ -37,14 +37,14 @@ function RegistryRow({
   const { t } = useTranslation("mcp");
   return (
     <tr className="border-t border-line">
-      <th scope="row" className="p-2 text-left font-semibold">
+      <th scope="row" className="p-2 text-left font-medium">
         <span className="flex flex-wrap items-center gap-2">
           {entry.title}
           <span className="rounded-sm border border-warn px-2 py-0.5 text-xs font-normal text-warn">
             {t("catalog.unverified")}
           </span>
         </span>
-        <small className="block font-normal text-muted">
+        <small className="block font-normal text-ink-3">
           {entry.description}
         </small>
       </th>
@@ -77,10 +77,10 @@ export function RegistrySection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="font-sans text-lg font-semibold">
+        <h4 className="font-sans text-lg font-medium">
           {t("catalog.registry")}
         </h4>
-        <small className="text-muted">
+        <small className="text-ink-3">
           <a
             className="underline"
             href="https://registry.modelcontextprotocol.io/"
@@ -103,7 +103,7 @@ export function RegistrySection({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-muted">
+            <tr className="text-left text-ink-3">
               <th className="p-2">{t("catalog.columns.name")}</th>
               <th className="p-2">{t("catalog.columns.publisher")}</th>
               <th className="p-2">{t("catalog.columns.install")}</th>
@@ -125,9 +125,9 @@ export function RegistrySection({
         </table>
       </div>
       {registry.data && registry.data.entries.length === 0 ? (
-        <p className="text-sm text-muted">{t("catalog.empty")}</p>
+        <p className="text-sm text-ink-3">{t("catalog.empty")}</p>
       ) : null}
-      <p className="text-sm text-muted">{t("catalog.unverifiedNote")}</p>
+      <p className="text-sm text-ink-3">{t("catalog.unverifiedNote")}</p>
     </section>
   );
 }

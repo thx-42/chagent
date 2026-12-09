@@ -1,7 +1,7 @@
 import { isIPv6 } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "./errors.ts";
 import { type TextKey, translate } from "./i18n/i18n.ts";
@@ -97,45 +97,67 @@ const registryUrlSchema = z
     return value.replace(/\/+$/, "");
   });
 
+/** A host name under which each preview gets its own label (D-170). */
+const previewDomainSchema = z
+  .string()
+  .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/)
+  .optional();
+
 const envSchema = z
   .object({
-    CHAGENT_LISTEN: listenSchema,
-    CHAGENT_DATA_DIR: z.string().min(1).default(defaultDataDir),
-    CHAGENT_ORIGIN: originSchema,
-    CHAGENT_VAULT_KEY: vaultKeySchema,
-    CHAGENT_TRUST_PROXY: trustProxySchema,
-    CHAGENT_WEB_DIR: z.string().min(1).optional(),
-    CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
-    CHAGENT_CODEX_COMMAND: codexCommandSchema,
-    CHAGENT_MCP_REGISTRY_URL: registryUrlSchema,
+    FELIS_LISTEN: listenSchema,
+    FELIS_DATA_DIR: z.string().min(1).default(defaultDataDir),
+    FELIS_ORIGIN: originSchema,
+    FELIS_VAULT_KEY: vaultKeySchema,
+    FELIS_TRUST_PROXY: trustProxySchema,
+    FELIS_WEB_DIR: z.string().min(1).optional(),
+    FELIS_NODE_BUNDLE: z.string().min(1).default("/app/felis-node.mjs"),
+    FELIS_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
+    FELIS_SETUP_TOKEN_FILE: z.string().min(1).optional(),
+    FELIS_CODEX_COMMAND: codexCommandSchema,
+    FELIS_MCP_REGISTRY_URL: registryUrlSchema,
+    FELIS_PREVIEW_DOMAIN: previewDomainSchema,
+    FELIS_PREVIEW_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
   })
   .transform((env) => ({
-    listen: env.CHAGENT_LISTEN,
-    dataDir: resolve(env.CHAGENT_DATA_DIR),
-    origin: env.CHAGENT_ORIGIN,
-    vaultKey: env.CHAGENT_VAULT_KEY,
-    trustProxy: env.CHAGENT_TRUST_PROXY,
-    webDir: env.CHAGENT_WEB_DIR ? resolve(env.CHAGENT_WEB_DIR) : undefined,
+    listen: env.FELIS_LISTEN,
+    dataDir: resolve(env.FELIS_DATA_DIR),
+    origin: env.FELIS_ORIGIN,
+    vaultKey: env.FELIS_VAULT_KEY,
+    trustProxy: env.FELIS_TRUST_PROXY,
+    webDir: env.FELIS_WEB_DIR ? resolve(env.FELIS_WEB_DIR) : undefined,
+    /** The single-file spawner installed on SSH machines. */
+    nodeBundle: resolve(env.FELIS_NODE_BUNDLE),
     /** Shared with the spawner; without it, agents get no computer. */
-    spawnerTokenFile: env.CHAGENT_SPAWNER_TOKEN_FILE,
+    spawnerTokenFile: env.FELIS_SPAWNER_TOKEN_FILE,
+    /** The Mac app reads the setup token here to install its own instance (D-201). */
+    setupTokenFile: env.FELIS_SETUP_TOKEN_FILE,
     /** For tests only: another app-server than Codex. */
-    codexCommand: env.CHAGENT_CODEX_COMMAND,
+    codexCommand: env.FELIS_CODEX_COMMAND,
     /** The official MCP registry; undefined disables the daily sync. */
-    mcpRegistryUrl: env.CHAGENT_MCP_REGISTRY_URL,
+    mcpRegistryUrl: env.FELIS_MCP_REGISTRY_URL,
+    /** Projects' previews; undefined: `localhost` for a local origin, else none. */
+    previewDomain: env.FELIS_PREVIEW_DOMAIN,
+    /** Previews' port when felis's own is another server's (dev: Vite). */
+    previewPort: env.FELIS_PREVIEW_PORT,
   }));
 
 export type Env = z.infer<typeof envSchema>;
 
 const help: Record<string, TextKey> = {
-  CHAGENT_CODEX_COMMAND: "common:env.CHAGENT_CODEX_COMMAND",
-  CHAGENT_LISTEN: "common:env.CHAGENT_LISTEN",
-  CHAGENT_DATA_DIR: "common:env.CHAGENT_DATA_DIR",
-  CHAGENT_ORIGIN: "common:env.CHAGENT_ORIGIN",
-  CHAGENT_VAULT_KEY: "common:env.CHAGENT_VAULT_KEY",
-  CHAGENT_TRUST_PROXY: "common:env.CHAGENT_TRUST_PROXY",
-  CHAGENT_WEB_DIR: "common:env.CHAGENT_WEB_DIR",
-  CHAGENT_SPAWNER_TOKEN_FILE: "common:env.CHAGENT_SPAWNER_TOKEN_FILE",
-  CHAGENT_MCP_REGISTRY_URL: "common:env.CHAGENT_MCP_REGISTRY_URL",
+  FELIS_CODEX_COMMAND: "common:env.FELIS_CODEX_COMMAND",
+  FELIS_LISTEN: "common:env.FELIS_LISTEN",
+  FELIS_DATA_DIR: "common:env.FELIS_DATA_DIR",
+  FELIS_ORIGIN: "common:env.FELIS_ORIGIN",
+  FELIS_VAULT_KEY: "common:env.FELIS_VAULT_KEY",
+  FELIS_TRUST_PROXY: "common:env.FELIS_TRUST_PROXY",
+  FELIS_WEB_DIR: "common:env.FELIS_WEB_DIR",
+  FELIS_NODE_BUNDLE: "common:env.FELIS_NODE_BUNDLE",
+  FELIS_SPAWNER_TOKEN_FILE: "common:env.FELIS_SPAWNER_TOKEN_FILE",
+  FELIS_SETUP_TOKEN_FILE: "common:env.FELIS_SETUP_TOKEN_FILE",
+  FELIS_MCP_REGISTRY_URL: "common:env.FELIS_MCP_REGISTRY_URL",
+  FELIS_PREVIEW_DOMAIN: "common:env.FELIS_PREVIEW_DOMAIN",
+  FELIS_PREVIEW_PORT: "common:env.FELIS_PREVIEW_PORT",
 };
 
 /** Startup errors are read by the operator, in the default language. */

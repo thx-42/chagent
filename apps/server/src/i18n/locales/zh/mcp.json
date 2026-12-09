@@ -1,0 +1,26 @@
+{
+  "errors": {
+    "invalidJson": "粘贴的 MCP 块不是有效的 JSON。请检查大括号、引号和逗号，然后重试。",
+    "unknownFormat": "无法识别的 MCP 格式：请粘贴 \"mcpServers\" 块（Claude Desktop、Cursor），或 \"servers\" / \"mcp.servers\" 块（VS Code）。",
+    "noServer": "粘贴的块中没有任何 MCP 服务器。请确认 \"mcpServers\" 或 \"servers\" 下至少有一项。",
+    "invalidEntry": "MCP 条目 \"{{name}}\" 无效：远程服务器请提供 \"url\"（或 \"serverUrl\"），本地服务器请提供 \"command\" 及其 \"args\" 和 \"env\"。",
+    "editorVariable": "在 MCP 条目 “{{name}}” 中，“{{variable}}” 包含编辑器变量（${input:…} 或 ${env:…}）：请将其替换为实际值，然后重新导入。",
+    "officialInput": "官方服务器 “{{name}}” 需要客户端 ID 和密钥，或一个令牌。请填写后重试。",
+    "serverExists": "已存在名为 “{{name}}” 的 MCP 服务器。请换一个名称。",
+    "unreachable": "MCP 服务器 “{{name}}” 无响应。请检查其地址或命令，确认它正在运行，然后重试。",
+    "unauthorized": "MCP 服务器 “{{name}}” 拒绝了身份验证。请检查保险库中的令牌或授权标头，然后重新保存该服务器。",
+    "toolGone": "工具 “{{name}}” 已不再对该代理可用。请检查它的 MCP 访问权限，然后让它重试。",
+    "noOauth": "服务器 “{{name}}” 不使用 OAuth：无需连接。",
+    "oauthNeedsClient": "“{{name}}” 未接受自行注册 felis。请在该服务上创建 OAuth 应用，然后使用其客户端 ID 和密钥添加服务器。",
+    "oauthFailed": "连接 “{{name}}” 失败。请检查客户端 ID 和密钥，然后再次点击 “Connect”。",
+    "oauthExpired": "此连接请求已过期。请再次点击 “Connect”。",
+    "noHolder": "要读取 “{{name}}” 的工具，请先将其交给有电脑的代理。",
+    "unsupportedQuestion": "服务器提出了 felis 无法回答的问题：请在该服务中自行执行此操作。",
+    "cardApplied": "此提案已添加。"
+  },
+  "fields": {
+    "token": "个人访问令牌",
+    "clientId": "客户端 ID",
+    "clientSecret": "客户端密钥"
+  }
+}

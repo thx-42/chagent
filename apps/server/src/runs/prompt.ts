@@ -3,7 +3,7 @@ import {
   type Locale,
   type SkillSummary,
   toLocale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
@@ -21,6 +21,7 @@ import {
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
+import type { JoinedImage } from "./images.ts";
 import { isPlanRequest, planNote } from "./plan.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
@@ -74,10 +75,13 @@ export function instructions(
     .map(({ handle, kind }) => `@${handle} (${kind})`)
     .join(", ");
   const locale = toLocale(space.locale);
+  const name = room.name ?? "";
   const place =
     room.kind === "dm"
       ? translate(locale, "runs:prompt.dm")
-      : translate(locale, "runs:prompt.room", { name: room.name ?? "" });
+      : room.projectId !== null
+        ? translate(locale, "runs:prompt.projectPlace", { name })
+        : translate(locale, "runs:prompt.room", { name });
   return [
     file.body.trim(),
     "---",
@@ -95,6 +99,7 @@ export function instructions(
       members,
     }),
     translate(locale, "runs:prompt.handles"),
+    translate(locale, "runs:prompt.narration"),
     toolGuide(file, locale),
     skillCatalog(skills, locale),
     note,
@@ -103,10 +108,18 @@ export function instructions(
     .join("\n");
 }
 
+/** The start of a message, on one line, as a reply quotes it. */
+function excerpt(body: string): string {
+  const line = body.replace(/\s+/g, " ").trim();
+  return line.length > 200 ? `${line.slice(0, 200)}…` : line;
+}
+
 export type TranscriptLine = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** Images the message joined, for the models that read them. */
+  images?: JoinedImage[] | undefined;
 };
 
 /** The thread as the agent sees it, without the messages of this run. */
@@ -118,13 +131,20 @@ export function transcript(
     runId: string;
     /** What a message's # files and $ skills bring, by message id. */
     extras?: Map<string, string> | undefined;
+    images?: Map<string, JoinedImage[]> | undefined;
   },
   handles: Handles,
   locale: Locale,
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
-  return contextMessages(db, threadId)
-    .filter((row) => row.runId !== runId)
+  const rows = contextMessages(db, threadId);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const authorOf = (memberId: string) =>
+    handles.get(memberId)?.handle ??
+    translate(locale, "runs:prompt.unknownAuthor");
+  // What came during this run reaches it through its steps, or after it.
+  return rows
+    .filter((row) => row.runId !== runId && row.duringRunId !== runId)
     .map((row) => {
       if (row.authorMemberId === agentMemberId) {
         const card = readCard(row.card);
@@ -136,34 +156,51 @@ export function transcript(
           .join("\n\n");
         return { id: row.id, role: "assistant", content };
       }
-      const author =
-        handles.get(row.authorMemberId)?.handle ??
-        translate(locale, "runs:prompt.unknownAuthor");
       const note = isPlanRequest(row.bodyMd) ? planNote(locale) : undefined;
       const said = translate(locale, "runs:prompt.message", {
-        author,
+        author: authorOf(row.authorMemberId),
         body: row.bodyMd,
       });
+      const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
+      const reply =
+        answered &&
+        translate(locale, "runs:prompt.replyTo", {
+          author: authorOf(answered.authorMemberId),
+          excerpt: excerpt(answered.bodyMd),
+        });
       return {
         id: row.id,
         role: "user",
-        content: [said, input.extras?.get(row.id), note]
+        content: [reply, said, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
+        images: input.images?.get(row.id),
       };
     });
 }
 
 function history(
   db: Database,
-  input: { threadId: string; agentMemberId: string; runId: string },
+  input: Parameters<typeof transcript>[1],
   handles: Handles,
   locale: Locale,
 ): ModelMessage[] {
-  return transcript(db, input, handles, locale).map(({ role, content }) => ({
-    role,
-    content,
-  }));
+  return transcript(db, input, handles, locale).map(
+    ({ role, content, images }): ModelMessage =>
+      role === "user" && images && images.length > 0
+        ? {
+            role,
+            content: [
+              { type: "text", text: content },
+              ...images.map((image) => ({
+                type: "file" as const,
+                data: image.data,
+                mediaType: image.mediaType,
+              })),
+            ],
+          }
+        : { role, content },
+  );
 }
 
 /**
@@ -181,6 +218,7 @@ export function buildPrompt(
     steps: ModelMessage[];
     skills?: SkillSummary[];
     extras?: Map<string, string>;
+    images?: Map<string, JoinedImage[]> | undefined;
     note?: string | undefined;
   },
 ): { instructions: string; messages: ModelMessage[] } {

@@ -1,4 +1,4 @@
-import type { McpTool } from "@chagent/shared";
+import type { McpTool } from "@felis/shared";
 import {
   type Client,
   isInputRequiredResult,

@@ -6,7 +6,7 @@ import {
   createAgentResponseSchema,
   sidebarSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { agentFilePath } from "../agents/agent-store.ts";
@@ -150,6 +150,7 @@ test("lists every agent of the user and reads one back", async () => {
   const created = createAgentResponseSchema.parse(
     await (await createAgent(minou)).json(),
   );
+  await server.runs.idle();
   const list = agentsSchema.parse(
     await (await server.browser.get("/api/agents")).json(),
   );
@@ -162,8 +163,11 @@ test("lists every agent of the user and reads one back", async () => {
       title: "",
       description: "Assistant généraliste",
       appearance,
+      bannerUrl: null,
       provider: "openrouter",
       model: "deepseek-v4.1-flash",
+      busy: false,
+      memberSince: expect.any(String),
     },
   ]);
   const detail = agentDetailSchema.parse(

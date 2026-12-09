@@ -3,13 +3,15 @@ import {
   type AgentHeader,
   isMcpToolName,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
+import { projectProposalRefusal } from "../projects/project-proposal.ts";
 import { runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
+import { handoverAsk, handoverToolName } from "./handover.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import { type McpRunTool, resolveMcpCall } from "./mcp-catalog.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
@@ -67,6 +69,10 @@ function cardResult(
     const refusal = proposalRefusal(call.input, locale);
     if (refusal) return refusal;
   }
+  if (call.toolName === "propose_project") {
+    const refusal = projectProposalRefusal(call.input, locale);
+    if (refusal) return refusal;
+  }
   if (call.toolName !== "show_ui")
     return translate(locale, "runs:model.cardRefused");
   const shown = shownUi(call.input);
@@ -76,7 +82,7 @@ function cardResult(
 }
 
 /**
- * The results chagent gives itself, with no computer and no human: skills,
+ * The results felis gives itself, with no computer and no human: skills,
  * cards, and calls of tools it does not have. Only the computer and `ask_user`
  * are left open, so that no run waits for something nobody can give.
  */
@@ -91,6 +97,14 @@ export async function ownResults(
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName } = call;
     if (toolName === "ask_user") continue;
+    if (toolName === handoverToolName) {
+      if (handoverAsk(job.agentMemberId, call.input)) continue;
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.handoverMalformed"),
+      );
+      continue;
+    }
     // An action gets its result from its journal line; a tool nobody has
     // never reaches the journal.
     if (

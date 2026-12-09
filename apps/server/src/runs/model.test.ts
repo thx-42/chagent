@@ -6,7 +6,19 @@ import { apiKeyModel } from "./model.ts";
 
 const chunk = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`;
 
-test("calls a compatible API as chagent and streams its answer", async () => {
+test("refuses ElevenLabs for a chat run", () => {
+  expect(() =>
+    apiKeyModel({
+      preset: "elevenlabs",
+      providerName: "voice",
+      baseUrl: "https://api.elevenlabs.io/v1",
+      apiKey: "key",
+      modelId: "scribe_v2",
+    }),
+  ).toThrow(expect.objectContaining({ code: "VOICE_ONLY_PROVIDER" }));
+});
+
+test("calls a compatible API as felis and streams its answer", async () => {
   let headers: IncomingHttpHeaders = {};
   let url = "";
   const server = createServer((request, response) => {
@@ -36,7 +48,7 @@ test("calls a compatible API as chagent and streams its answer", async () => {
     expect(url).toBe("/v1/chat/completions");
     expect(headers.authorization).toBe("Bearer sk-test");
     expect(headers["x-opencode-session"]).toBe("thread-a");
-    expect(headers["user-agent"]).toMatch(/^chagent\b/);
+    expect(headers["user-agent"]).toMatch(/^felis\b/);
   } finally {
     server.close();
   }

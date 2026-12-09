@@ -1,5 +1,6 @@
-import type { McpServer } from "@chagent/shared";
+import type { McpServer } from "@felis/shared";
 import { expect, test } from "vitest";
+import { codexToolsKey } from "./codex-run.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findTools, mcpSpecs, searchAbove, zodShape } from "./mcp-specs.ts";
 
@@ -40,6 +41,38 @@ test("above the limit, gives a search instead of every tool", () => {
   );
 });
 
+test("always lists the browser of the computer, whatever hides", () => {
+  const browser: McpRunTool = {
+    ...tool("browser_navigate", "Opens a page."),
+    name: "browser__browser_navigate",
+    server: {
+      ...server,
+      name: "browser",
+      title: "Navigateur",
+      config: {
+        kind: "local",
+        command: "felis-browser-mcp",
+        args: [],
+        env: {},
+      },
+    },
+  };
+  const specs = mcpSpecs([browser, ...many], "fr");
+  expect(Object.keys(specs)).toEqual([
+    "browser__browser_navigate",
+    "find_tools",
+    "call_found_tool",
+  ]);
+  // A server added behind the search changes what a CLI session was given.
+  const mail = {
+    ...tool("search_mail", "x"),
+    server: { ...server, title: "Mail" },
+  };
+  const key = (offered: McpRunTool[]) =>
+    codexToolsKey([mcpSpecs(offered, "fr").find_tools?.description]);
+  expect(key([...many, mail])).not.toBe(key(many));
+});
+
 test("finds a tool by words, with its arguments", () => {
   const answer = findTools(many, { query: "open issues" }, "fr");
   expect(JSON.parse(answer)).toMatchObject([
@@ -54,7 +87,7 @@ test("gives the Claude SDK each argument, optional unless required", () => {
     properties: { owner: { type: "string" }, limit: { type: "integer" } },
     required: ["owner"],
   });
-  expect(shape["owner"]?.safeParse(undefined).success).toBe(false);
-  expect(shape["limit"]?.safeParse(undefined).success).toBe(true);
-  expect(shape["limit"]?.safeParse("ten").success).toBe(false);
+  expect(shape.owner?.safeParse(undefined).success).toBe(false);
+  expect(shape.limit?.safeParse(undefined).success).toBe(true);
+  expect(shape.limit?.safeParse("ten").success).toBe(false);
 });

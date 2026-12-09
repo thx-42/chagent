@@ -5,7 +5,7 @@ import {
   providerModelsSchema,
   providerSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { provider, vaultSecret } from "../db/schema.ts";
 import { AppError } from "../errors.ts";

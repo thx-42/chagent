@@ -1,0 +1,116 @@
+{
+  "launch": {
+    "opening": "{{host}} wird geöffnet",
+    "secure": "Sichere Verbindung",
+    "syncing": "Deine Spaces werden synchronisiert",
+    "reconnecting": "Verbindung zu {{host}} wird wiederhergestellt",
+    "ready": "Bereit",
+    "startingLocal": "felis wird auf diesem Mac gestartet",
+    "account": "Dein Konto wird vorbereitet",
+    "downloading": "felis wird heruntergeladen · {{done}} von {{total}} MB",
+    "downloadingNoSize": "felis wird heruntergeladen · {{done}} MB"
+  },
+  "address": {
+    "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",
+    "title": "Verbinde deine Instanz",
+    "hint": "Die Adresse, unter der du felis im Browser öffnest.",
+    "label": "Adresse",
+    "placeholder": "felis.example.com",
+    "found": "felis gefunden",
+    "checking": "Wird geprüft…",
+    "continue": "Weiter",
+    "recent": "Auf diesem Mac bereits verwendet",
+    "signedIn": "Angemeldet",
+    "signedOut": "Erneut anmelden",
+    "noInstance": "Noch keine Instanz?",
+    "install": "felis auf einem Server installieren",
+    "or": "oder",
+    "local": "felis auf diesem Mac verwenden",
+    "localHint": "Kein Server: Die App führt felis selbst aus.",
+    "localName": "Dieser Mac"
+  },
+  "code": {
+    "title": "Im Browser bestätigen",
+    "hint": "Es wurde auf {{host}} geöffnet. Prüfe, ob dort dieser Code angezeigt wird.",
+    "waiting": "Warten auf deine Bestätigung",
+    "reopen": "Seite erneut öffnen",
+    "cancel": "Abbrechen",
+    "expires": "Der Code läuft in {{time}} ab."
+  },
+  "screen": {
+    "consent": {
+      "title": "{{agent}} möchte deinen Bildschirm verwenden",
+      "session": "Sitzung „{{title}}“ · {{workspace}}",
+      "see": "Sieht, was auf dem Bildschirm ist",
+      "move": "Bewegt die Maus und klickt",
+      "type": "Tippt auf der Tastatur",
+      "where": "Wo",
+      "appOnly": "Nur {{app}}",
+      "wholeScreen": "Der gesamte Bildschirm",
+      "refuse": "Ablehnen",
+      "grant": "Für diese Sitzung erlauben",
+      "stopHint": "Du kannst alles jederzeit beenden mit"
+    },
+    "banner": {
+      "usesApp": "{{agent}} verwendet {{app}}",
+      "usesScreen": "{{agent}} verwendet deinen Bildschirm",
+      "stop": "Beenden"
+    }
+  },
+  "errors": {
+    "empty": "Gib die Adresse deiner Instanz ein.",
+    "invalid": "Das sieht nicht wie eine Webadresse aus.",
+    "insecure": "Verwende https: Die App verbindet sich nur mit diesem Mac oder dem lokalen Netzwerk über http.",
+    "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe, ob sie stimmt und die Instanz läuft.",
+    "not-felis": "Unter dieser Adresse antwortet keine felis-Instanz.",
+    "denied": "Die Verbindung wurde im Browser abgelehnt.",
+    "expired": "Der Code ist abgelaufen. Starte die Verbindung erneut.",
+    "cancelled": "Verbindung abgebrochen.",
+    "signedOut": "Deine Sitzung auf {{host}} ist beendet. Melde dich erneut an.",
+    "local": "felis konnte auf diesem Mac nicht gestartet werden. Versuche es gleich noch einmal."
+  },
+  "titlebar": {
+    "online": "Verbunden",
+    "offline": "Offline"
+  },
+  "tray": {
+    "tooltip": "felis",
+    "connected": "Verbunden mit {{host}}",
+    "open": "felis öffnen",
+    "switchInstance": "Instanz wechseln…",
+    "settings": "Einstellungen…",
+    "quit": "felis beenden"
+  },
+  "menu": {
+    "file": "Datei",
+    "edit": "Bearbeiten",
+    "view": "Ansicht",
+    "window": "Fenster",
+    "help": "Hilfe",
+    "about": "Über felis",
+    "hide": "felis ausblenden",
+    "hideOthers": "Andere ausblenden",
+    "showAll": "Alle einblenden",
+    "quit": "felis beenden",
+    "switchInstance": "Instanz wechseln…",
+    "signOut": "Von dieser Instanz abmelden",
+    "settings": "Einstellungen…",
+    "close": "Fenster schließen",
+    "undo": "Widerrufen",
+    "redo": "Wiederholen",
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einsetzen",
+    "selectAll": "Alles auswählen",
+    "reload": "Neu laden",
+    "actualSize": "Originalgröße",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fullScreen": "Vollbild ein/aus",
+    "minimize": "Minimieren",
+    "zoom": "Zoomen",
+    "front": "Alle nach vorne bringen",
+    "docs": "felis-Dokumentation",
+    "openFolder": "Ordner öffnen…"
+  }
+}

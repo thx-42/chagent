@@ -1,9 +1,5 @@
 import { createRequire } from "node:module";
-import type {
-  McpLocalConfig,
-  McpRemoteConfig,
-  McpServer,
-} from "@chagent/shared";
+import type { McpLocalConfig, McpRemoteConfig, McpServer } from "@felis/shared";
 import {
   Client,
   type ClientOptions,
@@ -61,7 +57,7 @@ function createClient(negotiate: boolean): Client {
     inputRequired: { autoFulfill: false },
     ...(negotiate && { versionNegotiation: { mode: "auto" } }),
   };
-  const client = new Client({ name: "chagent", version }, options);
+  const client = new Client({ name: "felis", version }, options);
   // An older server asks while the call is open: nobody can answer there.
   client.setRequestHandler("elicitation/create", () => ({
     action: "decline",

@@ -66,3 +66,199 @@ test("an MCP tool needs the server to be given, and follows the human's word", (
   expect(authorize({ ...planning, mcp: write })).toBe("deny");
   expect(authorize({ ...planning, mcp: read })).toBe("allow");
 });
+
+test("running code in the browser server's process is never allowed", () => {
+  const unsafe = {
+    server: "browser",
+    tool: "browser_run_code_unsafe",
+    readOnly: false,
+  };
+  const ticked = {
+    mcp: [
+      {
+        server: "browser",
+        tools: { browser_run_code_unsafe: "allow" as const },
+      },
+    ],
+  };
+  expect(
+    authorize({ ...self, action: "mcp.call", mcp: unsafe, powers: ticked }),
+  ).toBe("deny");
+});
+
+test("a chief manages only the agents whose chain leads to it (D-085)", () => {
+  const manageReports = {
+    approve: { create: true, update: false, delete: true },
+  };
+  const powers = { manageReports };
+  const chief = { actorMemberId: "minou", powers };
+  // Creating: an agent placed under itself, asking a human first.
+  expect(
+    authorize({ ...chief, action: "agent.create", targetMemberId: "minou" }),
+  ).toBe("ask");
+  // Updating a report of a report: allowed without asking here.
+  expect(
+    authorize({
+      ...chief,
+      action: "agent.update",
+      targetMemberId: "pixel",
+      chain: ["archi", "minou", "teo"],
+    }),
+  ).toBe("allow");
+  // Its own chief, an agent outside its chain, itself: never.
+  for (const [target, chain] of [
+    ["boss", ["teo"]],
+    ["pixel", ["moka"]],
+    ["minou", ["teo"]],
+  ] as const) {
+    expect(
+      authorize({
+        ...chief,
+        action: "agent.retire",
+        targetMemberId: target,
+        chain: [...chain],
+      }),
+    ).toBe("deny");
+  }
+  // Without the power, or while planning, nothing.
+  expect(
+    authorize({
+      actorMemberId: "minou",
+      action: "agent.update",
+      targetMemberId: "pixel",
+      chain: ["minou"],
+    }),
+  ).toBe("deny");
+  expect(
+    authorize({
+      ...chief,
+      action: "agent.create",
+      targetMemberId: "minou",
+      planning: true,
+    }),
+  ).toBe("deny");
+});
+
+test("an agent moves a workflow's output only on a human's word (D-086)", () => {
+  const move = { ...self, action: "workflow.move" };
+  expect(authorize({ ...move, humanAsked: true })).toBe("allow");
+  expect(authorize(move)).toBe("deny");
+  expect(authorize({ ...move, humanAsked: false })).toBe("deny");
+});
+
+test("lets an agent write to those the org chart puts in its reach (D-131)", () => {
+  const to = (target: string, reach: string[] | null) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: target,
+      action: "agent.message",
+      reach,
+    });
+  expect(to("chief", ["chief", "mate"])).toBe("allow");
+  expect(to("stranger", ["chief", "mate"])).toBe("deny");
+  expect(to("stranger", null)).toBe("allow");
+  expect(to("a", null)).toBe("deny");
+});
+
+test("an assignment follows the reach, and assigning oneself is open", () => {
+  const assign = (target: string, reach: string[] | null) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: target,
+      action: "board.assign",
+      reach,
+    });
+  expect(assign("other", null)).toBe("allow");
+  expect(assign("report", ["chief", "report"])).toBe("allow");
+  expect(assign("stranger", ["chief", "report"])).toBe("deny");
+  expect(assign("a", [])).toBe("allow");
+});
+
+test("the board is read at any time, but written only outside a plan", () => {
+  expect(authorize({ ...self, action: "board.read" })).toBe("allow");
+  expect(authorize({ ...self, action: "board.read", planning: true })).toBe(
+    "allow",
+  );
+  expect(authorize({ ...self, action: "board.write" })).toBe("allow");
+  expect(authorize({ ...self, action: "board.write", planning: true })).toBe(
+    "deny",
+  );
+});
+
+test("a project is read with `read`, changed only with `edit` and outside a plan", () => {
+  const on = (action: string, projectRight?: "none" | "read" | "edit") =>
+    authorize({ ...self, action, projectRight });
+  expect(on("project.read")).toBe("deny");
+  expect(on("project.read", "none")).toBe("deny");
+  expect(on("project.read", "read")).toBe("allow");
+  expect(on("project.write", "read")).toBe("deny");
+  expect(on("project.push", "read")).toBe("deny");
+  expect(on("project.write", "edit")).toBe("allow");
+  expect(on("project.push", "edit")).toBe("allow");
+  expect(on("project.unknown", "edit")).toBe("deny");
+  expect(
+    authorize({
+      ...self,
+      action: "project.write",
+      projectRight: "edit",
+      planning: true,
+    }),
+  ).toBe("deny");
+  expect(
+    authorize({
+      ...self,
+      action: "project.write",
+      projectRight: "edit",
+      powers: { access: "ask" },
+    }),
+  ).toBe("ask");
+  expect(
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "b",
+      action: "project.read",
+      projectRight: "edit",
+    }),
+  ).toBe("deny");
+});
+
+test("a session's mode decides what a project edit, command and push ask, never beyond the right or a plan", () => {
+  const ask = { computer: true, access: "ask" } as const;
+  const on = (
+    action: string,
+    mode: "supervised" | "edits" | "auto" | "full",
+    extra: Partial<Parameters<typeof authorize>[0]> = {},
+  ) =>
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "a",
+      action,
+      powers: ask,
+      projectRight: "edit",
+      mode,
+      ...extra,
+    });
+  const rows = (mode: "supervised" | "edits" | "auto" | "full") =>
+    ["project.write", "project.exec", "project.push"].map((a) => on(a, mode));
+  expect(rows("supervised")).toEqual(["ask", "ask", "ask"]);
+  expect(rows("edits")).toEqual(["allow", "ask", "ask"]);
+  expect(rows("auto")).toEqual(["allow", "allow", "ask"]);
+  // A human's explicit "full access" for the session outweighs the agent's "ask".
+  expect(rows("full")).toEqual(["allow", "allow", "allow"]);
+  expect(on("project.read", "supervised", { projectRight: "read" })).toBe(
+    "allow",
+  );
+  expect(on("project.exec", "full", { projectRight: "read" })).toBe("deny");
+  expect(on("project.exec", "full", { planning: true })).toBe("deny");
+  expect(on("project.exec", "full", { projectRight: "none" })).toBe("deny");
+  // Without a mode, the agent's own access still decides.
+  expect(
+    authorize({
+      actorMemberId: "a",
+      targetMemberId: "a",
+      action: "project.exec",
+      powers: ask,
+      projectRight: "edit",
+    }),
+  ).toBe("ask");
+});

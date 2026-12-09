@@ -1,0 +1,299 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "またはご自身の言葉で回答…",
+    "refusalPlaceholder": "または拒否する理由を説明…",
+    "send": "送信",
+    "uploading": "ファイルをアップロード中…",
+    "attach": "ファイルを添付",
+    "attachTitle": "ファイルを添付（最大20 MB）",
+    "skipHint": "質問が届いています。Escapeキーでスキップできます。エージェントに伝わります。",
+    "skip": "質問をスキップ",
+    "skipTitle": "質問をスキップ（Escape）",
+    "createFailed": "スレッドを作成できませんでした。もう一度お試しください。"
+  },
+  "dictation": {
+    "start": "音声入力",
+    "send": "音声入力を送信",
+    "hint": "⌥ Space またはマイクで送信 · Escapeでキャンセル",
+    "transcribing": "文字起こし中…",
+    "micDenied": "マイクを開けませんでした。Macの設定でfelisを許可してください。",
+    "notInstalled": "音声入力のモデルがインストールされていません。設定 › 音声 でインストールしてください。",
+    "failed": "音声入力に失敗しました。もう一度お試しください。"
+  },
+  "mention": {
+    "suggestions": "候補",
+    "agentHint": "{{name}} · エージェント",
+    "groupHint": "グループ · 責任者{{chief}}に届きます",
+    "artifactApp": "アプリ",
+    "artifactDesign": "デザイン",
+    "cardHint": "カード · {{board}} › {{column}}",
+    "projectHint": "プロジェクト",
+    "noteHint": "ライブラリのノート"
+  },
+  "attachments": {
+    "label": "添付ファイル",
+    "remove": "{{name}}を削除"
+  },
+  "uploads": {
+    "bytes": "{{size}} B",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "draft": {
+    "sendFailed": "送信に失敗しました。接続を確認して、もう一度お試しください。"
+  },
+  "insights": {
+    "calculating": "計算中…",
+    "tokens": "{{input}}トークン読み取り、{{output}}書き込み、{{runs}}ターン",
+    "durationSeconds": "{{value}}秒",
+    "durationMinutes": "{{value}}分",
+    "durationHours": "{{hours}}時間{{minutes}}分",
+    "statsTitle": "スレッドの統計",
+    "usageTitle": "使用状況",
+    "seenByYou": "あなただけに表示",
+    "close": "閉じる",
+    "stats": {
+      "messages": "メッセージ",
+      "messageCount": "{{messages}}（人間から{{humans}}、エージェントから{{agents}}）",
+      "models": "モデル",
+      "tools": "ツール",
+      "toolCalls": "{{calls}}回の呼び出し",
+      "work": "作業"
+    },
+    "quotasMissing": "このサブスクリプションはクォータを報告しません。",
+    "today": "今日：{{tokens}}",
+    "week": "7日間：{{tokens}}",
+    "noAgent": "まだここで作業したエージェントはありません。"
+  },
+  "messageActions": {
+    "editLabel": "メッセージを編集",
+    "editHint": "編集版は新しいスレッドに入ります。このメッセージは残ります。",
+    "cancel": "キャンセル",
+    "sendInThread": "スレッドで送信",
+    "createThread": "スレッドを作成",
+    "edit": "編集",
+    "fork": "フォーク",
+    "delete": "削除",
+    "menuLabel": "メッセージの操作",
+    "deleteTitle": "このメッセージを削除しますか？",
+    "deleteConfirm": "削除",
+    "deleteBody": "完全に削除されます。このメッセージから開いたスレッドは残ります。",
+    "reply": "返信"
+  },
+  "activity": {
+    "unknownAgent": "エージェント",
+    "waitingComputer": "空いているコンピュータを待っています",
+    "thinking": "考えています",
+    "writing": "書いています",
+    "showUi": "インターフェースを仕上げています",
+    "showHtml": "ページを作成しています",
+    "askUser": "質問を準備しています",
+    "askChoices": "質問を準備しています",
+    "proposeProfile": "提案を準備しています",
+    "otherTool": "{{tool}}ツールを使用しています",
+    "others_one": "{{first}}、{{second}}、ほか{{count}}人が活動中…",
+    "others_other": "{{first}}、{{second}}、ほか{{count}}人が活動中…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}}があなたの回答を待っています",
+    "waiting_other": "{{names}}があなたの回答を待っています",
+    "stopTask": "タスクを停止",
+    "stop": "停止",
+    "mcpTool": "{{tool}}を使用しています",
+    "bash": "コマンドを実行しています",
+    "readFile": "ファイルを読み取っています",
+    "writeFile": "ファイルを書き込んでいます",
+    "skill": "スキルを読み込んでいます",
+    "findTools": "ツールを検索しています",
+    "proposeMcp": "アクセスを準備しています",
+    "editFile": "ファイルを編集しています",
+    "python": "Pythonを実行しています",
+    "lsp": "コードを解析しています",
+    "delegate": "サブエージェントを待っています"
+  },
+  "approval": {
+    "label": "承認リクエスト",
+    "ask": {
+      "bash": "{{name}}がコマンドの実行を求めています",
+      "read_file": "{{name}}がファイルの読み取りを求めています",
+      "write_file": "{{name}}がファイルの書き込みを求めています",
+      "mcp": "{{name}}がツールの使用を求めています",
+      "edit_file": "{{name}}がファイルの編集を求めています",
+      "python": "{{name}}がPythonの実行を求めています",
+      "lsp": "{{name}}がコードの分析を求めています"
+    },
+    "allow": "許可",
+    "always": "フルアクセスに切り替える",
+    "deny": "拒否",
+    "alwaysTool": "このツールを常に許可",
+    "serverAsks": "サービスからも次の確認を求められています:"
+  },
+  "conversation": {
+    "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
+    "composerLabel": "{{title}}に書き込む",
+    "agentFallback": "エージェント",
+    "loading": "メッセージを読み込み中…",
+    "retry": "もう一度試す",
+    "messagesLabel": "{{title}}からのメッセージ"
+  },
+  "markdown": {
+    "imageFallback": "画像",
+    "imageBroken": "{{alt}}（画像が見つかりません）"
+  },
+  "messageFrame": {
+    "runTokens": " · 入力{{input}}トークン、出力{{output}}",
+    "unknownMember": "不明なメンバー",
+    "agentBadge": "AGENT"
+  },
+  "messageList": {
+    "empty": "まだメッセージはありません。最初のメッセージを書いてみましょう。"
+  },
+  "runNotice": {
+    "cancelled": "回答を停止しました。",
+    "interrupted": "再起動により回答が中断されました。",
+    "failed": "回答に失敗しました。",
+    "changeModel": "モデルを変更",
+    "retry": "もう一度実行"
+  },
+  "threadOrigin": {
+    "label": "元のメッセージ"
+  },
+  "temporaryNote": {
+    "body": "一時スレッド: 離れるとすぐに消去されます。エージェントがそのコンピューター上で行ったことは残ります。"
+  },
+  "tool": {
+    "using": "使用中",
+    "from": "から",
+    "terminal": "ターミナル",
+    "readFile": "ファイルを読み取り",
+    "writeFile": "ファイルを書き込み",
+    "skill": "{{name}}スキル",
+    "listSkills": "スキル一覧",
+    "findTools": "ツール検索",
+    "result": "結果",
+    "exitCode": "終了コード{{code}}",
+    "status": {
+      "pending": {
+        "label": "承認待ち"
+      },
+      "running": {
+        "label": "実行中"
+      },
+      "done": {
+        "label": "完了"
+      },
+      "error": {
+        "label": "失敗"
+      },
+      "denied": {
+        "label": "拒否済み"
+      }
+    },
+    "editFile": "ファイル編集",
+    "python": "Python",
+    "lsp": "コード分析",
+    "delegate": "{{target}}に委任中",
+    "memory": {
+      "added": "メモリを追加しました: {{text}}",
+      "updated": "メモリを変更しました: {{text}}",
+      "forgotten": "メモリを削除しました: {{text}}",
+      "searched": "メモリを検索: {{text}}"
+    },
+    "library": {
+      "searched": "ライブラリを検索: {{text}}",
+      "read": "ノートを読み取り: {{text}}",
+      "written": "ノートを書き込みました: {{text}}",
+      "deleted": "ノートをゴミ箱に移動しました: {{text}}"
+    },
+    "listSecrets": "エージェントの保管庫を確認",
+    "skillWritten": "スキルを書き込みました: {{text}}",
+    "selfEdited": "自身のプロフィールを編集",
+    "talkingWith": "会話中",
+    "openTalk": "会話を開く"
+  },
+  "cardView": {
+    "applied": "プロフィールを適用しました: {{name}}（@{{handle}}）。"
+  },
+  "proposalForm": {
+    "label": "提案されたプロフィール",
+    "name": "ニックネーム",
+    "handle": "@handle",
+    "handleHint": "小文字、数字、アンダースコア",
+    "handleStatus": {
+      "available": "使用可能",
+      "taken": "すでに使用されています"
+    },
+    "saveFailed": "保存に失敗しました。しばらくしてからもう一度お試しください。",
+    "apply": "適用",
+    "applying": "適用中…",
+    "openStudio": "スタジオを開く",
+    "closeStudio": "スタジオを閉じる"
+  },
+  "uiCard": {
+    "sendFailed": "送信に失敗しました。しばらくしてからもう一度お試しください。",
+    "renderFailed": "このインターフェースを表示できませんでした。",
+    "sent": "✓ 返信を送信しました"
+  },
+  "htmlCard": {
+    "tooLong": "ページが{{max}}文字を超える送信を試みたため、拒否しました。",
+    "sent": "エージェントに送信しました。",
+    "sendFailed": "送信に失敗しました。しばらくしてからもう一度お試しください。",
+    "pageTitle": "エージェントのページ"
+  },
+  "handover": {
+    "label": "コンピューターを引き継ぎ中",
+    "title": "{{name}}から操作を引き継ぎます",
+    "url": "ページを開く: {{url}}",
+    "take": "引き継ぐ",
+    "done": "完了",
+    "failed": "できません"
+  },
+  "commands": {
+    "new": "ここに新しいスレッド。名前は後から付けられます",
+    "temp": "一時的なスレッド。離れると削除されます",
+    "plan": "まず計画を。エージェントは開始後にのみ行動します",
+    "usage": "エージェントのクォータとトークン（あなただけに表示）",
+    "stats": "このスレッドの数値（あなただけに表示）"
+  },
+  "workflowCard": {
+    "label": "提案されたワークフロー",
+    "steps_one": "{{count}}ステップ",
+    "steps_other": "{{count}} ステップ",
+    "preview": "プレビュー",
+    "accept": "承認",
+    "accepting": "オンにしています…",
+    "acceptedBy": "{{when}}に{{name}}が承認しました。ワークフローはオンになっています。",
+    "declinedBy": "{{when}}に{{name}}が辞退しました。",
+    "someone": "誰か",
+    "close": "閉じる",
+    "previewTitle": "「{{name}}」のプレビュー"
+  },
+  "reply": {
+    "to": "{{name}}に返信中",
+    "cancel": "返信をやめる",
+    "cancelTitle": "返信をやめる（Esc）",
+    "jump": "{{name}}のメッセージへ移動",
+    "gone": "元のメッセージは削除されました"
+  },
+  "pending": {
+    "now": "まだ読まれていません。次のステップで読みます。",
+    "later": "待機中です。タスクが完了したときに読みます。",
+    "sendNow": "今すぐ送信",
+    "sendNowTitle": "次のステップで読みます"
+  },
+  "projectCard": {
+    "title": "提案されたプロジェクト: {{name}}",
+    "create": "作成して開始",
+    "creating": "作成しています…",
+    "created": "プロジェクトを作成しました。",
+    "open": "プロジェクトを開く"
+  },
+  "chips": {
+    "remove": "「{{label}}」を削除"
+  },
+  "readAloud": {
+    "read": "読み上げ",
+    "stop": "読み上げを停止",
+    "failed": "この内容を読み上げできませんでした。設定 › 音声で選択した音声を確認してください。"
+  }
+}

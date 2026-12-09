@@ -22,7 +22,7 @@ const fakeCodex = createRequire(import.meta.url).resolve(
   "../../providers/codex/fake-app-server.ts",
 );
 
-export const INSECURE_HOST = "chagent.test";
+export const INSECURE_HOST = "felis.test";
 
 export const API_KEY = "sk-browser-never-logged";
 
@@ -38,7 +38,8 @@ export type World = {
   logs: string[];
   /** Test servers a step started, closed with the world. */
   cleanups: (() => Promise<void>)[];
-  restart(whileDown?: () => void): Promise<void>;
+  /** `env` is added for this start and the next ones. */
+  restart(whileDown?: () => void, env?: Record<string, string>): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -61,24 +62,24 @@ export async function watch(
 async function buildWeb(outDir: string): Promise<void> {
   await promisify(execFile)(
     "pnpm",
-    ["--filter", "@chagent/web", "exec", "vite", "build", "--outDir", outDir],
+    ["--filter", "@felis/web", "exec", "vite", "build", "--outDir", outDir],
     { cwd: root },
   );
 }
 
 export async function createWorld(): Promise<World> {
-  const base = await mkdtemp(join(tmpdir(), "chagent-browser-"));
+  const base = await mkdtemp(join(tmpdir(), "felis-browser-"));
   const dataDir = join(base, "data");
   const webDir = join(base, "web");
   const env: Record<string, string> = {
-    CHAGENT_WEB_DIR: webDir,
+    FELIS_WEB_DIR: webDir,
     // ChatGPT is played by the fake app-server: no account is used.
-    CHAGENT_CODEX_COMMAND: JSON.stringify([process.execPath, fakeCodex]),
+    FELIS_CODEX_COMMAND: JSON.stringify([process.execPath, fakeCodex]),
   };
   await buildWeb(webDir);
   const mcpRegistry = await startFakeRegistry();
   const fake = await createFakeProvider();
-  env.CHAGENT_MCP_REGISTRY_URL = mcpRegistry.url;
+  env.FELIS_MCP_REGISTRY_URL = mcpRegistry.url;
   const server = await startServer({ dataDir, env, expectLink: true });
   const browser = await chromium.launch({
     args: [`--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`],
@@ -98,7 +99,8 @@ export async function createWorld(): Promise<World> {
     problems,
     logs: [],
     cleanups: [mcpRegistry.close],
-    restart: async (whileDown) => {
+    restart: async (whileDown, more) => {
+      Object.assign(env, more);
       world.logs.push(world.server.logs());
       const { port } = world.server;
       await world.server.stop();

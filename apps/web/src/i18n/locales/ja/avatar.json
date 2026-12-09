@@ -1,0 +1,94 @@
+{
+  "random": "ランダム",
+  "groups": {
+    "coat": "毛色",
+    "face": "顔",
+    "accessories": "アクセサリー"
+  },
+  "coatColor": "色",
+  "accessoryColor": "アクセサリーの色",
+  "colors": {
+    "red": "レッド",
+    "ginger": "ジンジャー",
+    "amber": "アンバー",
+    "yellow": "イエロー",
+    "green": "グリーン",
+    "mint": "ミント",
+    "turquoise": "ターコイズ",
+    "blue": "ブルー",
+    "indigo": "インディゴ",
+    "violet": "バイオレット",
+    "pink": "ピンク"
+  },
+  "traits": {
+    "tone": {
+      "label": "毛色の濃淡",
+      "values": {
+        "bright": "ブライト",
+        "pastel": "パステル",
+        "grey": "グレー",
+        "black": "ブラック",
+        "cream": "クリーム"
+      }
+    },
+    "pattern": {
+      "label": "柄",
+      "values": {
+        "solid": "単色",
+        "stripes": "しま模様",
+        "spots": "斑点",
+        "patch": "マスク"
+      }
+    },
+    "eyes": {
+      "label": "目の色",
+      "values": {
+        "dark": "ダーク",
+        "amber": "アンバー",
+        "green": "グリーン",
+        "blue": "ブルー",
+        "copper": "カッパー",
+        "violet": "バイオレット"
+      }
+    },
+    "mood": {
+      "label": "表情",
+      "values": {
+        "neutral": "ふつう",
+        "happy": "うれしい",
+        "asleep": "ねむり",
+        "surprised": "おどろき",
+        "wink": "ウインク",
+        "grumpy": "ふきげん"
+      }
+    },
+    "head": {
+      "label": "頭につけるもの",
+      "values": {
+        "none": "なし",
+        "hat": "帽子",
+        "top_hat": "シルクハット",
+        "crown": "王冠",
+        "headband": "ヘッドバンド",
+        "flower": "花"
+      }
+    },
+    "face": {
+      "label": "目につけるもの",
+      "values": {
+        "none": "なし",
+        "glasses": "メガネ",
+        "sunglasses": "サングラス",
+        "monocle": "モノクル"
+      }
+    },
+    "neck": {
+      "label": "首につけるもの",
+      "values": {
+        "none": "なし",
+        "bowtie": "蝶ネクタイ",
+        "collar": "首輪"
+      }
+    }
+  }
+}

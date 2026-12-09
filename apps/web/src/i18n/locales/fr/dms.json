@@ -1,4 +1,6 @@
 {
+  "mute": "Mettre en sourdine",
+  "unmute": "Réactiver le son",
   "unread_one": "{{count}} message non lu",
   "unread_many": "{{count}} messages non lus",
   "unread_other": "{{count}} messages non lus",
@@ -12,5 +14,16 @@
     "empty": "Aucun message privé pour l’instant. Ouvrez la fiche d’un agent pour lui écrire."
   },
   "openError": "Le message privé n’a pas pu être ouvert.",
-  "agentFallback": "Agent"
+  "agentFallback": "Agent",
+  "space": {
+    "profile": "Profil",
+    "about": "À propos",
+    "model": "Modèle",
+    "workspace": "Workspace",
+    "screen": "Voir son écran",
+    "settings": "Réglages de l’agent",
+    "personal": "Personnel",
+    "everywhere": "Tous les tiens",
+    "agent": "Agent"
+  }
 }

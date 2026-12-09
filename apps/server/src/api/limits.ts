@@ -1,0 +1,100 @@
+import {
+  providerLimitsSchema,
+  providerUsageListSchema,
+  workspaceLimitsSchema,
+  workspaceLimitsViewSchema,
+} from "@felis/shared";
+import { and, asc, eq } from "drizzle-orm";
+import { type Context, Hono } from "hono";
+import type { Database } from "../db/database.ts";
+import { provider } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import {
+  setWorkspaceLimits,
+  sharesOf,
+  totalOf,
+  workspaceLimitsOf,
+} from "../projects/workspace-limits.ts";
+import { providerUsage, setProviderLimits } from "../providers/token-cap.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+import { jsonBody } from "./validate.ts";
+
+type LimitsContext = Context<SessionEnv>;
+
+/** The reader's membership of the route's workspace, and whether they own it. */
+function membership(db: Database, context: LimitsContext) {
+  const workspaceId = context.req.param("ws");
+  if (!workspaceId) throw new AppError("NOT_FOUND", "api:errors.notFound");
+  const found = requireMember(db, context.var.userId, workspaceId);
+  return { workspaceId, owner: found.role === "owner" };
+}
+
+function requireOwner(db: Database, context: LimitsContext): string {
+  const { workspaceId, owner } = membership(db, context);
+  if (!owner) throw new AppError("FORBIDDEN", "api:errors.limitsOwnersOnly");
+  return workspaceId;
+}
+
+function limitsView(db: Database, workspaceId: string, owner: boolean) {
+  return workspaceLimitsViewSchema.parse({
+    limits: workspaceLimitsOf(db, workspaceId),
+    used: totalOf(sharesOf(db, workspaceId)),
+    canEdit: owner,
+  });
+}
+
+function providerOf(db: Database, workspaceId: string, id: string) {
+  const row = db
+    .select()
+    .from(provider)
+    .where(and(eq(provider.id, id), eq(provider.workspaceId, workspaceId)))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "api:errors.providerNotFound");
+  return row;
+}
+
+function usageList(db: Database, workspaceId: string, owner: boolean) {
+  const now = new Date();
+  const rows = db
+    .select()
+    .from(provider)
+    .where(eq(provider.workspaceId, workspaceId))
+    .orderBy(asc(provider.name))
+    .all();
+  return providerUsageListSchema.parse({
+    providers: rows.map((row) => providerUsage(db, row, now)),
+    canEdit: owner,
+  });
+}
+
+/** A workspace's resource limits and its providers' monthly caps (D-138). */
+export function limitRoutes(db: Database) {
+  return new Hono<SessionEnv>()
+    .get("/workspaces/:ws/limits", (context) => {
+      const { workspaceId, owner } = membership(db, context);
+      return context.json(limitsView(db, workspaceId, owner));
+    })
+    .put(
+      "/workspaces/:ws/limits",
+      jsonBody(workspaceLimitsSchema),
+      (context) => {
+        const workspaceId = requireOwner(db, context);
+        setWorkspaceLimits(db, workspaceId, context.req.valid("json"));
+        return context.json(limitsView(db, workspaceId, true));
+      },
+    )
+    .get("/workspaces/:ws/provider-usage", (context) => {
+      const { workspaceId, owner } = membership(db, context);
+      return context.json(usageList(db, workspaceId, owner));
+    })
+    .put(
+      "/workspaces/:ws/providers/:id/limits",
+      jsonBody(providerLimitsSchema),
+      (context) => {
+        const workspaceId = requireOwner(db, context);
+        const row = providerOf(db, workspaceId, context.req.param("id"));
+        setProviderLimits(db, row.id, context.req.valid("json"));
+        return context.json(usageList(db, workspaceId, true));
+      },
+    );
+}

@@ -1,0 +1,28 @@
+{
+  "mute": "Stummschalten",
+  "unmute": "Stummschaltung aufheben",
+  "unread_one": "{{count}} ungelesene Nachricht",
+  "unread_other": "{{count}} ungelesene Nachrichten",
+  "unreadStack": {
+    "label": "Ungelesene private Nachrichten",
+    "agent": "{{name}} · ungelesene Nachrichten"
+  },
+  "page": {
+    "title": "Private Nachrichten",
+    "loadError": "Die privaten Nachrichten konnten nicht geladen werden.",
+    "empty": "Noch keine privaten Nachrichten. Öffne die Seite eines Agenten, um ihm zu schreiben."
+  },
+  "openError": "Die private Nachricht konnte nicht geöffnet werden.",
+  "agentFallback": "Agent",
+  "space": {
+    "profile": "Profil",
+    "about": "Info",
+    "model": "Modell",
+    "workspace": "Workspace",
+    "screen": "Bildschirm anzeigen",
+    "settings": "Agent-Einstellungen",
+    "personal": "Persönlich",
+    "everywhere": "Alle deine",
+    "agent": "Agent"
+  }
+}

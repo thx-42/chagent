@@ -1,0 +1,668 @@
+{
+  "appearance": {
+    "title": "Darstellung",
+    "theme": {
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "language": "Sprache"
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "messages": "Private Nachrichten und Genehmigungsanfragen",
+    "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Füge felis auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne es dann von dort.",
+    "blocked": "Benachrichtigungen sind für felis in den Browsereinstellungen blockiert.",
+    "refused": "Benachrichtigungen wurden nicht erlaubt."
+  },
+  "account": {
+    "chatLink": "Meine Katze"
+  },
+  "profile": {
+    "title": "Profil",
+    "name": "Nickname",
+    "handle": "Handle",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Eine Zeile über dich, angezeigt in deinem Profil",
+    "avatarAlt": "Avatar von {{name}}",
+    "choosePhoto": "Foto auswählen",
+    "removePhoto": "Foto entfernen",
+    "chooseBanner": "Banner ändern",
+    "removeBanner": "Banner entfernen",
+    "hints": {
+      "unchanged": "Dein Handle für @-Erwähnungen.",
+      "invalid": "Kleinbuchstaben, Ziffern oder Unterstriche, beginnend mit einem Buchstaben (2 bis 32).",
+      "taken": "@{{handle}} ist bereits vergeben.",
+      "changed": "Ältere Nachrichten, die dich erwähnen, behalten das alte @."
+    },
+    "invalid": "Prüfe deinen Nickname und dein Handle, bevor du speicherst."
+  },
+  "cat": {
+    "title": "Meine Katze",
+    "hint": "Deine Katze erscheint überall, wo du auftauchst.",
+    "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
+  },
+  "nextSteps": {
+    "title": "Nächste Schritte",
+    "photo": "<link>Füge ein Profilfoto hinzu</link>, damit man dich in Gesprächen erkennt.",
+    "passkey": "<link>Füge einen Passkey hinzu</link> auf einem anderen Gerät: Wenn du ein Gerät oder dein Passwort verlierst, kannst du dich trotzdem anmelden.",
+    "install": "<bold>Installiere auf dem Home-Bildschirm deines iPhones:</bold> Öffne felis in Safari, tippe auf die Teilen-Taste und dann auf „Zum Home-Bildschirm“. Die App öffnet sich dann im Vollbild, wie eine native App."
+  },
+  "sections": {
+    "profile": "Profil",
+    "security": "Sicherheit",
+    "appearance": "Darstellung",
+    "notifications": "Benachrichtigungen",
+    "chat": "Meine Katze",
+    "providers": "Anbieter",
+    "computers": "Computer",
+    "mcp": "Tools (MCP)",
+    "sensors": "Sensoren",
+    "resources": "Projekte und Ressourcen",
+    "machines": "Server und Maschinen",
+    "mac": "Dieser Mac",
+    "voice": "Sprache",
+    "about": "Über",
+    "messages": "Nachrichten",
+    "preferences": "Einstellungen"
+  },
+  "groups": {
+    "account": "Mein Konto",
+    "workspace": "Workspace",
+    "instance": "Instanz",
+    "app": "Diese App",
+    "workspaceNamed": "{{name}}-Workspace"
+  },
+  "screen": {
+    "navLabel": "Einstellungen",
+    "title": "Einstellungen",
+    "closeLabel": "Einstellungen schließen",
+    "closeTitle": "Schließen (Esc)"
+  },
+  "avatar": {
+    "cropFailed": "Das Bild konnte nicht zugeschnitten werden.",
+    "prepareFailed": "Der Browser konnte das Bild nicht vorbereiten.",
+    "cropTitle": "Foto zuschneiden",
+    "zoom": "Zoom",
+    "confirm": "Bestätigen",
+    "cancel": "Abbrechen"
+  },
+  "security": {
+    "title": "Sicherheit",
+    "signOut": "Abmelden",
+    "signOutFailed": "Abmelden fehlgeschlagen.",
+    "passkeys": {
+      "title": "Passkeys",
+      "loadFailed": "Deine Passkeys konnten nicht geladen werden.",
+      "createFailed": "Der Passkey konnte nicht erstellt werden. Versuche es erneut.",
+      "deleteFailed": "Der Passkey konnte nicht gelöscht werden.",
+      "defaultName": "Passkey",
+      "name": "Passkey {{date}}",
+      "remove": "Löschen",
+      "creating": "Wird erstellt…",
+      "add": "Passkey hinzufügen"
+    },
+    "sessions": {
+      "title": "Offene Sitzungen",
+      "loadFailed": "Deine Sitzungen konnten nicht geladen werden.",
+      "revokeFailed": "Die Sitzung konnte nicht geschlossen werden. Versuche es erneut.",
+      "current": "diese Sitzung",
+      "close": "Schließen"
+    }
+  },
+  "password": {
+    "title": "Passwort",
+    "current": "Aktuelles Passwort",
+    "changed": "Passwort geändert. Andere Sitzungen wurden geschlossen.",
+    "added": "Passwort hinzugefügt.",
+    "change": "Passwort ändern",
+    "add": "Passwort hinzufügen",
+    "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
+    "saveFailed": "Das Passwort wurde nicht gespeichert.",
+    "changeFailed": "Das Passwort wurde nicht geändert."
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Authentifizierung (TOTP)",
+    "enabled": "aktiviert",
+    "hint": {
+      "needsPassword": "Es schützt die Anmeldung mit Passwort: Füge zuerst ein Passwort hinzu."
+    },
+    "disable": "Zwei-Faktor-Authentifizierung deaktivieren",
+    "enable": "Zwei-Faktor-Authentifizierung einrichten",
+    "enroll": {
+      "stepScan": "1. Scanne diesen Code mit deiner Authenticator-App (Aegis, 2FAS, Google Authenticator, 1Password…).",
+      "qrAlt": "QR-Code für die Zwei-Faktor-Authentifizierung",
+      "secretHint": "Ohne Kamera gibst du den Schlüssel ein: <code>{{secret}}</code>",
+      "stepBackup": "2. Bewahre diese Backup-Codes sicher auf: Jeder öffnet eine einzelne Anmeldung, falls du dein Handy verlierst.",
+      "stepCode": "3. Von der App angezeigter Code",
+      "verifying": "Wird geprüft…",
+      "submit": "Aktivieren",
+      "codeRejected": "Code abgelehnt. Versuche es erneut."
+    },
+    "gate": {
+      "password": "Passwort",
+      "enableFailed": "Aktivierung wurde abgelehnt.",
+      "disableFailed": "Deaktivierung wurde abgelehnt."
+    }
+  },
+  "session": {
+    "label": "{{browser}} auf {{device}}",
+    "unknown": "Unbekanntes Gerät"
+  },
+  "error": {
+    "generic": "Etwas ist schiefgelaufen. Versuche es gleich noch einmal."
+  },
+  "addProvider": {
+    "title": "Anbieter hinzufügen",
+    "close": "Schließen",
+    "addKey": "API-Schlüssel hinzufügen",
+    "kinds": {
+      "key": {
+        "title": "API-Schlüssel",
+        "hint": "OpenAI, Anthropic, OpenRouter, DeepSeek…"
+      },
+      "chatgpt": {
+        "title": "Codex",
+        "hint": "Mit deinem ChatGPT-Abo"
+      },
+      "claude": {
+        "title": "Claude",
+        "hint": "Pro oder Max, mit einem Token"
+      }
+    },
+    "codex": {
+      "hint": "felis gibt dir einen Code, den du bei OpenAI eingibst; danach erscheint die Karte hier.",
+      "connecting": "Wird verbunden…",
+      "connect": "Anmelden"
+    }
+  },
+  "providerCard": {
+    "apiKey": "API-Schlüssel",
+    "connected": "Verbunden",
+    "connectedWithPlan": "Verbunden · {{plan}}",
+    "pending": "Ausstehend",
+    "disconnected": "Nicht verbunden",
+    "connect": "Anmelden",
+    "refresh": "Aktualisieren",
+    "logout": "Abmelden",
+    "logoutConfirm": "Von ChatGPT abmelden?",
+    "delete": "Löschen",
+    "removeConfirm": "„{{name}}“ und {{what}} entfernen? Agenten, die darauf zugreifen, antworten dann nicht mehr.",
+    "removeWhatKey": "seinen Schlüssel",
+    "removeWhatConnection": "seine Verbindung",
+    "test": "Testen",
+    "testing": "Wird getestet…",
+    "modelsAvailable_one": "{{count}} Modell verfügbar.",
+    "modelsAvailable_other": "{{count}} Modelle verfügbar.",
+    "actions": "Aktionen für {{name}}",
+    "statusEmail": "{{status}} · {{email}}"
+  },
+  "providersPage": {
+    "title": "Anbieter",
+    "titleNamed": "Anbieter · {{name}}",
+    "add": "+ Hinzufügen",
+    "empty": "Noch kein Anbieter: Klicke auf „+ Hinzufügen“, um zu starten.",
+    "cap": "Limit",
+    "usage": "Dieser Monat"
+  },
+  "quotaBar": {
+    "session": "5-Stunden-Sitzung",
+    "week": "Woche",
+    "resetToday": "Wird heute um {{time}} zurückgesetzt",
+    "resetTomorrow": "Wird morgen um {{time}} zurückgesetzt",
+    "resetWeekday": "Wird am {{weekday}} um {{time}} zurückgesetzt",
+    "resetDate": "Wird am {{date}} um {{time}} zurückgesetzt",
+    "percent": "{{value}}%"
+  },
+  "pendingLogin": {
+    "stepOpen": "1. Öffne <link>{{url}}</link> auf einem beliebigen Gerät.",
+    "stepCode": "2. Melde dich an und gib dann diesen Code ein:",
+    "copied": "Code kopiert.",
+    "copy": "Code kopieren",
+    "openPage": "Seite öffnen",
+    "waiting": "Warte auf deine Anmeldung bei OpenAI…",
+    "privacy": "felis sieht dein Passwort nie. Die Verbindung bleibt im Volume des Servers: Kein Agent und kein Computer kann sie lesen."
+  },
+  "claudeSetup": {
+    "warningTitle": "Achtung",
+    "warningBody": "Anthropic beschränkt das Abo auf die eigenen Anwendungen: Bei Nutzung hier kann dein Konto gesperrt werden. Für Agenten, die du mit anderen teilst, nimm lieber einen API-Schlüssel.",
+    "stepTerminal": "1. Auf deinem Mac in einem Terminal mit installiertem Claude Code:",
+    "stepToken": "2. Melde dich auf der geöffneten Seite an und füge dann den hier angezeigten Token ein (ein Jahr gültig):",
+    "tokenLabel": "Claude-Token",
+    "tokenPlaceholder": "sk-ant-oat01-…",
+    "verifying": "Wird geprüft…",
+    "verify": "Prüfen und speichern"
+  },
+  "subscriptionQueries": {
+    "noChatgptToRestart": "Kein ChatGPT-Abo zum Neustarten.",
+    "noChatgptToLogout": "Kein ChatGPT-Abo zum Abmelden."
+  },
+  "sensors": {
+    "title": "Sensoren",
+    "titleIn": "Sensoren von {{name}}",
+    "empty": "Noch kein Sensor.",
+    "new": "Sensor hinzufügen",
+    "kind": "Typ",
+    "kinds": {
+      "gmail": "Gmail-Posteingang (kein IMAP)",
+      "imap": "Postfach (IMAP)",
+      "caldav": "Kalender (CalDAV)",
+      "webhook": "Webhook"
+    },
+    "name": "Name",
+    "host": "IMAP-Server",
+    "url": "CalDAV-Adresse",
+    "calendar": "Kalendername (leer: alle)",
+    "user": "Benutzername",
+    "password": "Passwort",
+    "passwordHint": {
+      "imap": "Für Gmail: ein App-Passwort (Google-Konto › Sicherheit).",
+      "caldav": "Das Passwort deines CalDAV-Servers. Wähle für Google Calendar oben „Google Calendar“."
+    },
+    "calendarSource": "Kalenderquelle",
+    "sources": {
+      "caldav": "CalDAV-Server",
+      "google": "Google Calendar"
+    },
+    "gmail": "Gmail-Adresse",
+    "clientId": "OAuth-Client-ID",
+    "clientSecret": "OAuth-Client-Secret",
+    "connectGoogle": "Mit Google verbinden",
+    "googleHelp": {
+      "create": {
+        "calendar": "Erstelle in der Google Cloud Console einen OAuth-Client vom Typ „Webanwendung“ mit aktivierter Google Calendar API.",
+        "gmail": "Erstelle in der Google Cloud Console einen OAuth-Client vom Typ „Webanwendung“ mit aktivierter Gmail API (der für Google Calendar verwendete funktioniert: aktiviere einfach zusätzlich die Gmail API)."
+      },
+      "redirect": "Füge diese autorisierte Weiterleitungs-URI hinzu:",
+      "finish": "Melde dich dann an."
+    },
+    "google": {
+      "connected": "Google ist verbunden.",
+      "refused": "Google hat keinen Zugriff gewährt: Prüfe Client-ID, Secret und Weiterleitungs-URI.",
+      "expired": "Die Google-Verbindung ist abgelaufen: Beginne erneut."
+    },
+    "add": "Hinzufügen",
+    "test": "Testen",
+    "remove": "Löschen",
+    "checked": "Geprüft am {{at}}",
+    "never": "Noch nicht geprüft",
+    "failed": "Letzte Prüfung fehlgeschlagen ({{code}}). Prüfe Adresse und Passwort und klicke dann auf „Test“.",
+    "messages_one": "Verbunden: {{count}} Nachricht im Postfach.",
+    "messages_other": "Verbunden: {{count}} Nachrichten im Postfach.",
+    "calendars": "Verbunden: {{names}}.",
+    "hookUrl": "Adresse: {{url}}",
+    "hookOnce": "Kopiere es jetzt: Das Secret wird nicht erneut angezeigt."
+  },
+  "messages": {
+    "title": "Nachrichten",
+    "deliveryLabel": "Während ein Agent arbeitet, liest er deine neuen Nachrichten",
+    "now": "Beim nächsten Schritt",
+    "later": "Wenn seine Aufgabe erledigt ist"
+  },
+  "resources": {
+    "projects": "Projekte",
+    "empty": "Keine Projekte in diesem Workspace.",
+    "gb": "{{value}} GB",
+    "cores_one": "{{count}} Kern",
+    "cores_other": "{{count}} Kerne",
+    "custom": "Benutzerdefiniert",
+    "tiles": {
+      "projects": "Projekte auf",
+      "cpus": "Prozessoren",
+      "memory": "Arbeitsspeicher",
+      "disk": "Festplatte",
+      "vmHours": "VM-Stunden diesen Monat"
+    },
+    "columns": {
+      "project": "Projekt",
+      "machine": "Maschine",
+      "size": "Größe",
+      "state": "Status",
+      "resources": "Ressourcen"
+    },
+    "limits": {
+      "title": "Limits",
+      "edit": "Bearbeiten",
+      "none": "Keine",
+      "cpusField": "Prozessoren (Kerne)",
+      "memoryField": "Arbeitsspeicher (GB)",
+      "invalid": "Gib eine positive Zahl ein oder lasse das Feld leer, um kein Limit festzulegen.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "vmHoursField": "VM-Stunden pro Monat",
+      "vmHoursValue": "{{value}} h / Monat"
+    },
+    "hours": "{{value}} h"
+  },
+  "machines": {
+    "list": "Maschinen",
+    "add": "Maschine hinzufügen",
+    "wizard": {
+      "title": "Maschine hinzufügen",
+      "name": "Name",
+      "host": "Adresse",
+      "port": "Port",
+      "username": "Benutzer",
+      "workspace": "Vault-Workspace",
+      "keyRef": "Schlüsselreferenz im Vault",
+      "keyNote": "Der private Schlüssel bleibt im Vault.",
+      "connect": "Verbinden",
+      "connecting": "Verbinde…",
+      "back": "Zurück",
+      "confirm": "Es ist der richtige, hinzufügen",
+      "stepSsh": "SSH-Verbindung",
+      "stepSystem": "System: {{os}} {{arch}}",
+      "stepDocker": "Docker {{version}} gefunden",
+      "stepNoDocker": "Docker ist auf diesem Server erforderlich",
+      "fingerprint": "Server-Fingerabdruck",
+      "fingerprintCheck": "Prüfe, ob dies der Fingerprint deines Servers ist (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
+    },
+    "install": {
+      "title": "felis-node auf {{name}} installieren",
+      "running": "felis-node wird installiert…",
+      "steps": {
+        "system": "System",
+        "linger": "Dauerhafte Sitzung",
+        "docker": "Docker",
+        "node": "Node.js",
+        "upload": "felis-node",
+        "service": "Dienst",
+        "create": "Server wird erstellt",
+        "boot": "Wird gestartet"
+      },
+      "state": {
+        "pending": "Wartet",
+        "done": "Fertig",
+        "failed": "Fehlgeschlagen"
+      },
+      "command": "Führe diesen Befehl auf dem Server aus und versuche es dann erneut:",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "retry": "Erneut versuchen",
+      "finish": "Abschließen",
+      "close": "Schließen",
+      "done": "felis-node ist installiert; die Maschine ist in wenigen Sekunden online.",
+      "install": "Installieren",
+      "reinstall": "Neu installieren",
+      "failedAt": "Die Installation blieb beim Schritt „{{step}}“ stehen."
+    },
+    "forbidden": "Nur ein Administrator sieht die Maschinen.",
+    "noMeasure": "Noch keine Messung: Die Maschine hat nicht geantwortet.",
+    "kind": {
+      "local": "Dieser Server",
+      "ssh": "SSH",
+      "device": "Computer"
+    },
+    "state": {
+      "online": "Online",
+      "offline": "Offline",
+      "asleep": "Ruhezustand"
+    },
+    "system": "{{os}} {{arch}} · {{cpus}} Kerne · Docker {{docker}}",
+    "reserved": "Für felis reserviert · {{memory}}",
+    "lanOpen": "Lokales Netzwerk nicht isoliert",
+    "cpu": "Prozessor",
+    "memory": "Arbeitsspeicher",
+    "disk": "Datenträger",
+    "usedOf": "{{used}} / {{total}}",
+    "kinds": {
+      "label": "Maschinentyp",
+      "device": "Dieser Computer",
+      "ssh": "SSH-Server",
+      "boat": "boat.dev",
+      "provider": "Anderer Anbieter"
+    },
+    "boat": {
+      "newProject": "Projekt erstellen",
+      "perProject": "Bei boat.dev hat jedes Projekt seine eigene VM: Sie wird mit dem Projekt erstellt, mit ihm gestartet und nur während ihrer Laufzeit abgerechnet.",
+      "howTo": "Füge in den Einstellungen › Anbieter ein boat.dev-Konto hinzu und wähle es beim Erstellen eines Projekts als Maschine aus.",
+      "group": "boat.dev-Projekt-VMs",
+      "groupNote": "Jede gehört zu genau einem Projekt, das sie startet und stoppt.",
+      "count_one": "{{count}} VM",
+      "count_other": "{{count}} VMs"
+    },
+    "delete": "Löschen",
+    "remove": {
+      "title": "{{name}} löschen",
+      "confirm": "Gib zur Bestätigung den Namen der Maschine ein",
+      "provider": "Der Server und sein Image werden beim Anbieter zerstört.",
+      "submit": "Löschen"
+    },
+    "device": {
+      "done": "Fertig",
+      "close": "Schließen",
+      "intro": "Füge diesen Befehl in einem Terminal des Computers ein (Mac oder Linux). Er verbindet sich selbst mit felis: kein Port zu öffnen, nichts zu konfigurieren.",
+      "making": "Code wird erstellt…",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "valid": "Der Code ist einmalig 10 Minuten gültig.",
+      "joined": "{{name}} ist verbunden. Die Maschine erscheint in der Liste der Maschinen.",
+      "modes": "Mit Docker laufen Projekte dort isoliert. Ohne Docker arbeiten sie direkt in einem Ordner des Computers (nicht isoliert): Jede Sitzung startet im überwachten Modus."
+    }
+  },
+  "mac": {
+    "appVersion": "felis für Mac {{version}}",
+    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "node": {
+      "running": "Online",
+      "starting": "Startet…",
+      "failed": "Gestoppt, neuer Versuch…",
+      "off": "Nicht verknüpft"
+    },
+    "link": {
+      "explanation": "Wenn du diesen Mac verknüpfst, können Agenten in seinen Ordnern arbeiten.",
+      "button": "Diesen Mac verknüpfen",
+      "linking": "Wird verknüpft…",
+      "notAdmin": "Nur ein Instanzadministrator kann einen Mac verknüpfen.",
+      "failed": "Dieser Mac konnte nicht verknüpft werden. Versuche es gleich noch einmal."
+    },
+    "folders": {
+      "title": "Ordner",
+      "intro": "Deine Ordner laufen direkt auf diesem Mac, ohne isolierte Umgebung. Der Agent fragt vor jeder Aktion um deine Zustimmung (überwachter Modus).",
+      "open": "Ordner öffnen",
+      "drop": "Ziehe einen Ordner hierher, um ihn deinen Agenten anzuvertrauen",
+      "notIsolated": "nicht isoliert",
+      "openCode": "Öffnen",
+      "showInFinder": "Im Finder zeigen",
+      "remove": "Entfernen",
+      "removeConfirm": "„{{name}}“ aus felis entfernen? Der Ordner und seine Dateien bleiben auf diesem Mac.",
+      "empty": "Noch kein Ordner anvertraut.",
+      "pickFailed": "Der Ordner konnte nicht ausgewählt werden. Versuch es gleich noch einmal.",
+      "attachFailed": "Der Ordner wurde ausgewählt, konnte aber nicht an felis anvertraut werden.",
+      "showFailed": "Der Finder konnte nicht geöffnet werden.",
+      "removeFailed": "Der Ordner konnte nicht entfernt werden."
+    },
+    "permissions": {
+      "title": "macOS-Berechtigungen",
+      "microphone": "Mikrofon",
+      "microphoneHint": "Zum Diktieren",
+      "screen": "Bildschirmaufnahme",
+      "screenHint": "Damit der Agent den Bildschirm sehen kann",
+      "accessibility": "Bedienungshilfen",
+      "accessibilityHint": "Zum Klicken und Tippen",
+      "granted": "Erteilt",
+      "restricted": "Von deiner Organisation blockiert",
+      "allow": "Erlauben",
+      "openFailed": "Die Systemeinstellungen konnten nicht geöffnet werden."
+    },
+    "screen": {
+      "title": "Der Bildschirm dieses Macs",
+      "consent": "Zustimmung bei jeder Sitzung",
+      "consentHint": "Sichtbares Banner · stoppen mit ⌃⌥⌘ .",
+      "withApp": "{{agent}} · {{app}}",
+      "wholeScreen": "{{agent}} · ganzer Bildschirm",
+      "today": "Heute um {{time}}",
+      "yesterday": "Gestern um {{time}}",
+      "date": "{{date}} um {{time}}",
+      "momentWithMinutes": "{{moment}} · {{minutes}} Min.",
+      "momentOnly": "{{moment}}",
+      "status": {
+        "ended": "Beendet",
+        "stopped": "Gestoppt",
+        "refused": "Abgelehnt"
+      },
+      "empty": "Noch kein Agent hat den Bildschirm genutzt."
+    },
+    "login": {
+      "title": "felis bei der Anmeldung öffnen",
+      "hint": "Die App bleibt in der Menüleiste: Deine Agenten arbeiten weiter.",
+      "failed": "Die Einstellung konnte nicht geändert werden. Versuch es gleich noch einmal."
+    }
+  },
+  "voice": {
+    "withSize": "{{line}} · {{size}} MB",
+    "byApi": "Über die API, mit dem Schlüssel aus Anbieter",
+    "modelLabel": "Modell",
+    "noProvider": "Um ElevenLabs oder OpenAI zu nutzen, füge sie hinzu unter",
+    "providersLink": "Anbieter",
+    "model": {
+      "installed": "Installiert",
+      "install": "Installieren",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "retry": "Erneut versuchen",
+      "actionFailed": "Das hat nicht funktioniert. Versuch es gleich noch einmal.",
+      "failed": {
+        "download": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung.",
+        "checksum": "Die empfangene Datei war nicht die richtige: Sie wurde gelöscht.",
+        "extract": "Das Modell konnte nicht entpackt werden."
+      }
+    },
+    "dictate": {
+      "title": "Diktieren",
+      "names": {
+        "parakeet-v3": "Parakeet v3",
+        "canary-180m": "Canary 180M",
+        "whisper-turbo": "Whisper turbo"
+      },
+      "lines": {
+        "parakeet-v3": "Am genauesten · Englisch und 24 weitere Sprachen",
+        "canary-180m": "Am leichtesten · Englisch, Französisch, Deutsch, Spanisch",
+        "whisper-turbo": "99 Sprachen"
+      },
+      "shortcut": "Tastenkürzel, auch wenn die App im Hintergrund ist",
+      "shortcutKey": "⌥ Leertaste",
+      "sendHint": "Ein zweites {{key}} sendet"
+    },
+    "listen": {
+      "title": "Vorlesen",
+      "mac": "Mac-Stimmen",
+      "macLine": "Die auf diesem Mac installierten Stimmen",
+      "supertonic": "Supertonic 3",
+      "supertonicLine": "Natürliche Stimmen · 31 Sprachen · OpenRAIL-M-Lizenz",
+      "numbered": "Stimme {{n}}",
+      "voiceLabel": "Stimme",
+      "systemVoice": "Systemstimme",
+      "sample": "Beispiel abspielen",
+      "sampleText": "Hallo, das ist ein Beispiel fürs Vorlesen.",
+      "auto": "Jede Antwort vorlesen",
+      "speed": "Geschwindigkeit",
+      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte"
+    },
+    "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Mac.",
+    "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
+  },
+  "about": {
+    "update": {
+      "readyTitle": "felis {{version}} ist bereit",
+      "readyText": "Heruntergeladen und geprüft. Deine Arbeit macht dort weiter, wo sie aufgehört hat.",
+      "restart": "Neu starten",
+      "downloadingTitle": "felis {{version}} wird heruntergeladen…",
+      "failedText": "Das Update {{version}} konnte nicht geprüft werden: Es wurde nicht installiert."
+    },
+    "notesTitle": "Neu in {{version}}",
+    "app": {
+      "name": "felis für Mac",
+      "version": "{{version}} · {{arch}}",
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "signed": "Von felis signiert",
+      "signedHint": "Jedes Update wird vor der Installation verifiziert",
+      "development": "Entwicklungsversion: keine automatischen Updates"
+    },
+    "auto": {
+      "title": "Updates selbst installieren",
+      "hint": "Beim nächsten Neustart der App"
+    },
+    "install": {
+      "title": "Auf einem anderen Mac installieren",
+      "appleSilicon": "Download für Mac mit Apple Silicon",
+      "intel": "Download für Intel-Mac",
+      "firstOpen": "Öffne die Datei und ziehe felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."
+    },
+    "links": {
+      "releases": "Alle Versionen",
+      "source": "Quellcode"
+    },
+    "actionFailed": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+  },
+  "providerUsage": {
+    "cap": "{{value}} Tokens / Monat",
+    "used": "{{tokens}} Tokens",
+    "usedCost": "{{tokens}} · ≈ {{cost}}",
+    "edit": "Limit",
+    "capField": "Limit (Tokens pro Monat)",
+    "inputPrice": "Eingabe ($ pro Million Tokens)",
+    "outputPrice": "Ausgabe ($ pro Million Tokens)",
+    "none": "Keins",
+    "invalid": "Gib eine positive ganze Zahl (in Tokens) ein oder lass das Feld leer.",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "vm": {
+    "title": "Maschinen",
+    "titleNamed": "Maschinen · {{name}}",
+    "add": "Konto hinzufügen",
+    "empty": "Kein Anbieterkonto: füge Hetzner Cloud, DigitalOcean oder boat.dev hinzu, um Maschinen zu mieten.",
+    "delete": "Löschen",
+    "kinds": {
+      "hetzner": "Hetzner Cloud",
+      "digitalocean": "DigitalOcean",
+      "boat": "boat.dev"
+    },
+    "name": "Kontoname",
+    "apiKey": "API-Schlüssel aus dem Tresor",
+    "addTitle": "Anbieterkonto hinzufügen",
+    "addSubmit": "Hinzufügen",
+    "defaultsTitle": "Standardregion und -größe · {{name}}",
+    "later": "Später",
+    "save": "Speichern",
+    "region": "Region",
+    "size": "Größe",
+    "sizeLine": "{{id}} · {{cores}} Kerne · {{memory}} GB · {{disk}} GB — {{monthly}} / Monat ({{hourly}} / h)",
+    "arm": "ARM",
+    "loadingSizes": "Größen des Anbieters werden geladen…",
+    "priceNote": {
+      "vatIncluded": "Preise inkl. MwSt.",
+      "taxExcluded": "Preise zzgl. Steuern.",
+      "fromDocs": "Preise aus der Dokumentation von boat.dev, sekundengenau abgerechnet."
+    },
+    "account": "Konto",
+    "accountOption": "{{name}} ({{kind}})",
+    "noServerAccount": "Kein Konto für Hetzner Cloud oder DigitalOcean in diesem Workspace: füge eins unter Einstellungen › Anbieter hinzu.",
+    "sshKey": "SSH-Schlüssel aus dem Tresor",
+    "create": "Maschine erstellen",
+    "creating": "Server wird erstellt…",
+    "failedAt": "Der Server ist beim Schritt „{{step}}“ hängen geblieben. Er bleibt offline: Installiere ihn über seine Karte neu oder lösche ihn beim Anbieter.",
+    "sleepAfter": "Ruhezustand nach (h)",
+    "hours": {
+      "title": "Dieser Monat",
+      "used": "{{used}} h / {{cap}} h",
+      "usedNoCap": "{{used}} h · kein Limit",
+      "cap": "Limit",
+      "capValue": "{{hours}} h / Monat",
+      "capField": "Limit (Stunden pro Monat)",
+      "none": "Keins",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "invalid": "Gib eine ganze Zahl Stunden ein oder lass das Feld leer, um kein Limit festzulegen.",
+      "value": "{{hours}} h",
+      "noPrice": "Preis unbekannt",
+      "gone": "Gelöscht",
+      "asleep": "Im Ruhezustand · nach {{hours}} h ohne aktives Projekt",
+      "total": "Gesamt",
+      "empty": "Keine Maschinenstunden in diesem Monat."
+    }
+  }
+}

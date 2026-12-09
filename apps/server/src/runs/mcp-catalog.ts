@@ -5,7 +5,7 @@ import {
   type McpServer,
   type McpTool,
   mcpServerSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
@@ -15,7 +15,7 @@ import { authorize, type Verdict } from "../permissions/authorize.ts";
 /** A tool of a server given to an agent, under the name the model sees. */
 export type McpRunTool = { name: string; server: McpServer; tool: McpTool };
 
-/** `mcp__chagent__` in front of it must still fit in 64 characters. */
+/** `mcp__felis__` in front of it must still fit in 64 characters. */
 const nameLength = 50;
 
 function modelName(server: string, tool: string, taken: Set<string>): string {

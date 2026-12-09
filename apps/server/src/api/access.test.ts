@@ -4,7 +4,7 @@ import {
   sidebarSchema,
   threadSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { allowedIn } from "../chat/access.ts";
@@ -91,7 +91,7 @@ async function privateRoom() {
 const say = (threadId: string, bodyMd: string, members: string[] = []) =>
   server.browser.post(`/api/threads/${threadId}/messages`, {
     bodyMd,
-    mentions: { members, files: [], skills: [] },
+    mentions: { members, files: [], artifacts: [], skills: [] },
   });
 
 test("a private room holds only who was chosen, and its author", async () => {

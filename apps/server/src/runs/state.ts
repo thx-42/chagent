@@ -1,4 +1,4 @@
-import { type Run, runUsageSchema, type ThreadState } from "@chagent/shared";
+import { type Run, runUsageSchema, type ThreadState } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { listMessages } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";

@@ -15,7 +15,7 @@ import { computerProcess } from "./computer-process.ts";
 import { createMcpPool, type McpTarget } from "./pool.ts";
 
 /** The computer image to try: `docker build -t <name> docker/computer`. */
-const image = process.env.CHAGENT_TEST_COMPUTER_IMAGE;
+const image = process.env.FELIS_TEST_COMPUTER_IMAGE;
 const computerId = `browser-${process.pid}`;
 const spawner = fileURLToPath(
   new URL("../../../spawner/src/main.ts", import.meta.url),
@@ -31,9 +31,9 @@ const target: McpTarget = {
     title: "Playwright",
     config: {
       kind: "local",
-      command: "chagent-browser-mcp",
+      command: "felis-browser-mcp",
       args: [],
-      env: { CHAGENT_PROBE: "probe-secret-value" },
+      env: { FELIS_PROBE: "probe-secret-value" },
     },
   },
 };
@@ -46,7 +46,13 @@ async function startPlant(
 ): Promise<{ server: ServerType; child: ChildProcess }> {
   await writeFile(join(dir, "token"), "t0ken\n");
   const app = new Hono();
-  const sockets = mountSpawner(app, { token: "t0ken", link, processes });
+  const sockets = mountSpawner(app, {
+    links: {
+      of: () => link,
+      machineOfToken: (token) => (token === "t0ken" ? "local" : undefined),
+    },
+    processes,
+  });
   const server = serve({ fetch: app.fetch, port: 0 });
   sockets.injectWebSocket(server);
   await new Promise((done) => server.once("listening", done));
@@ -55,11 +61,11 @@ async function startPlant(
     stdio: "ignore",
     env: {
       ...process.env,
-      CHAGENT_SPAWNER_URL: `ws://127.0.0.1:${port}/spawner`,
-      CHAGENT_SPAWNER_TOKEN_FILE: join(dir, "token"),
-      CHAGENT_COMPUTER_IMAGE: image,
-      CHAGENT_COMPUTER_NETWORK: "bridge",
-      CHAGENT_COMPUTER_MEMORY_MB: "2048",
+      FELIS_SPAWNER_URL: `ws://127.0.0.1:${port}/spawner`,
+      FELIS_SPAWNER_TOKEN_FILE: join(dir, "token"),
+      FELIS_COMPUTER_IMAGE: image,
+      FELIS_COMPUTER_NETWORK: "bridge",
+      FELIS_COMPUTER_MEMORY_MB: "2048",
     },
   });
   for (let tries = 0; tries < 100 && !link.connected(); tries += 1) {
@@ -91,7 +97,7 @@ describe.skipIf(!image)("Playwright MCP in a real computer", () => {
   }
 
   beforeAll(async () => {
-    dir = await mkdtemp(join(tmpdir(), "chagent-browser-live-"));
+    dir = await mkdtemp(join(tmpdir(), "felis-browser-live-"));
     ({ server, child } = await startPlant(dir, link, relay));
     await link.request({ type: "computer.start", computerId });
   }, 120_000);

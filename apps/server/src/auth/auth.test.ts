@@ -16,7 +16,7 @@ import {
 } from "./registration.ts";
 import { createSetup } from "./setup.ts";
 
-const origin = "https://chagent.example.test:8787";
+const origin = "https://felis.example.test:8787";
 const registerOptions = "/api/auth/passkey/generate-register-options";
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 
@@ -71,7 +71,7 @@ test("returns registration options for the configured RP without a session", asy
   );
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({
-    rp: { id: "chagent.example.test", name: "chagent" },
+    rp: { id: "felis.example.test", name: "felis" },
     user: { name: "minou", displayName: "Minou" },
   });
   expect(testDb.db.select().from(authSchema.user).all()).toHaveLength(0);
@@ -93,7 +93,7 @@ test.each(["sign-up", "sign-in"])(
   },
 );
 
-test("leaves profile updates to the chagent API", async () => {
+test("leaves profile updates to the felis API", async () => {
   const response = await appWith().request("/api/auth/update-user", {
     method: "POST",
     headers: { "content-type": "application/json", origin },

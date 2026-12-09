@@ -18,11 +18,15 @@ export function useDmSender(
     setError(undefined);
     try {
       const result = await openDm.mutateAsync(agentId);
-      await dms.refetch();
+      const list = await dms.refetch();
       if (workspaceId === undefined) return;
+      // A personal agent's private conversation is in its home workspace.
+      const home = list.data?.dms.find(
+        (dm) => dm.channelId === result.channelId,
+      )?.workspaceId;
       await navigate({
         to: "/w/$workspaceId/t/$threadId",
-        params: { workspaceId, threadId: result.threadId },
+        params: { workspaceId: home ?? workspaceId, threadId: result.threadId },
         search: screen ? { screen: agentId } : {},
       });
       onOpened();

@@ -1,0 +1,230 @@
+{
+  "families": {
+    "trigger": "TRIGGER",
+    "action": "ACTION",
+    "logic": "LOGIC",
+    "ai": "AI",
+    "output": "OUTPUT"
+  },
+  "titles": {
+    "schedule": "Schedule",
+    "mail": "New mail",
+    "webhook": "Webhook",
+    "calendar": "Calendar",
+    "manual": "Manual",
+    "bash": "Bash script",
+    "http": "HTTP request",
+    "mcp": "MCP tool",
+    "read_file": "Read a file",
+    "if": "If",
+    "wait": "Wait",
+    "agent": "Agent",
+    "quarantine": "Quarantine",
+    "message": "Send a message",
+    "notify": "Notification",
+    "calendar_event": "Add to calendar"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "sensor {{sensor}}",
+    "manual": "By hand",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} “{{expected}}”",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} min",
+    "waitUntil": "until {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · title, summary",
+    "quarantineFields": "@{{agent}} · title, summary, fields",
+    "messageDm": "@{{agent}} → DM @{{human}}",
+    "messageRoom": "@{{agent}} → room",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "moved by @{{handle}} on {{date}}"
+  },
+  "operators": {
+    "equals": "equals",
+    "contains": "contains",
+    "matches": "matches",
+    "gt": "is greater than",
+    "lt": "is less than"
+  },
+  "states": {
+    "done": "✓",
+    "running": "running",
+    "skipped": "skipped",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "no tools"
+  },
+  "branches": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "comment": {
+    "anonymous": "Comment",
+    "meta": "{{author}} · comment",
+    "placeholder": "Write a comment…"
+  },
+  "group": {
+    "defaultLabel": "Group",
+    "nameLabel": "Group name",
+    "create": "Create the group",
+    "cancel": "Cancel",
+    "rename": "Rename the group"
+  },
+  "drawing": {
+    "select": "Select the drawing"
+  },
+  "tools": {
+    "label": "Canvas tools",
+    "select": "Select and move (Shift + click: several)",
+    "comment": "Comment",
+    "draw": "Draw",
+    "group": "Group the selection",
+    "add": "Add a block"
+  },
+  "library": {
+    "title": "Add a block",
+    "search": "Find a block…",
+    "none": "No block matches.",
+    "families": {
+      "trigger": "Start when…",
+      "ai": "Hand to AI",
+      "action": "Do",
+      "logic": "Decide or wait",
+      "output": "Tell and send"
+    },
+    "hints": {
+      "schedule": "Every hour, every Monday at 8:00…",
+      "mail": "An IMAP box from ⚙ › Sensors",
+      "webhook": "An address to call, with a secret",
+      "calendar": "CalDAV · before or at the start",
+      "manual": "A ▶ button, or asked by an agent",
+      "bash": "In a computer; output and exit code",
+      "http": "Vault secrets in headers",
+      "mcp": "A tool from a connected server",
+      "read_file": "In a computer",
+      "if": "A rule, or a question to a model",
+      "wait": "A delay or a time",
+      "agent": "An agent, an input, instructions",
+      "quarantine": "Outside content, model without tools",
+      "message": "Direct message or room",
+      "notify": "Phone and computer",
+      "calendar_event": "A CalDAV event"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} other",
+    "more_other": "+ {{count}} others"
+  },
+  "forms": {
+    "close": "Close",
+    "delete": "Delete block",
+    "label": "Display name",
+    "incoming": "Incoming · click to insert",
+    "choose": "Choose…",
+    "sensor": "Sensor id",
+    "computer": "Computer",
+    "script": "Script",
+    "timeout": "Maximum time (seconds)",
+    "method": "Method",
+    "url": "Address",
+    "body": "Body",
+    "server": "Server",
+    "tool": "Tool",
+    "path": "Path",
+    "schedule": {
+      "cron": "Cron expression"
+    },
+    "calendar": {
+      "minutesBefore": "Minutes before the start"
+    },
+    "manual": {
+      "note": "This trigger has no settings."
+    },
+    "if": {
+      "mode": "Condition",
+      "rule": "Rule on a field",
+      "model": "Question to a model",
+      "value": "Field or text",
+      "operator": "Operator",
+      "expected": "Expected value",
+      "question": "Question",
+      "agent": "Agent whose model answers (without tools)"
+    },
+    "wait": {
+      "mode": "Wait",
+      "delay": "A delay",
+      "time": "A time",
+      "minutes": "Minutes",
+      "until": "Time (HH:MM)"
+    },
+    "agent": {
+      "agent": "Agent taking over",
+      "input": "Input",
+      "instructions": "Instructions",
+      "maySkip": "May send nothing",
+      "maySkipHint": "If it judges all is well, the agent stays silent and the branch stops.",
+      "withTools": "With its tools",
+      "withToolsHint": "Its own (computer, MCP), with its permissions."
+    },
+    "quarantine": {
+      "agent": "Model",
+      "fields": "Fields to extract (comma-separated)"
+    },
+    "message": {
+      "agent": "Agent writing",
+      "destination": "Destination",
+      "dm": "Private message",
+      "room": "Room",
+      "human": "Human",
+      "roomChoice": "Room to send to",
+      "text": "Message"
+    },
+    "notify": {
+      "human": "Recipient",
+      "title": "Title",
+      "body": "Body"
+    },
+    "calendarEvent": {
+      "title": "Title",
+      "start": "Start",
+      "duration": "Duration (minutes)"
+    }
+  },
+  "page": {
+    "empty": "No workflow. Ask an agent to build one, or create one."
+  },
+  "bar": {
+    "label": "Workflows",
+    "runs": "Runs",
+    "launch": "▶ Launch",
+    "launching": "Launching…",
+    "active": "Active"
+  },
+  "runStatus": {
+    "running": "running",
+    "waiting": "waiting",
+    "done": "done",
+    "silent": "silent",
+    "failed": "failed",
+    "interrupted": "interrupted"
+  },
+  "runs": {
+    "title": "Latest runs",
+    "close": "Close",
+    "time": "Time",
+    "empty": "No run yet."
+  },
+  "create": {
+    "open": "+ New workflow",
+    "title": "New workflow",
+    "name": "Workflow name",
+    "submit": "Create"
+  }
+}

@@ -8,27 +8,42 @@ export function AppShell({
   main,
   account,
   members,
+  membersLabel,
   tabBar,
 }: {
   rail: ReactNode;
-  sidebar: ReactNode;
+  /** Without it, the rail stays and the page takes the rest (the IDE). */
+  sidebar?: ReactNode;
   /** Oneself and the settings, pinned under the sidebar. */
   account?: ReactNode;
   main: ReactNode;
   members?: ReactNode;
+  /** What the right column holds, when it is not the member list. */
+  membersLabel?: string;
   tabBar?: ReactNode;
 }) {
   const { t } = useTranslation("shell");
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
-      <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[64px_240px_minmax(0,1fr)] lg:grid-cols-[64px_240px_minmax(0,1fr)_240px]">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col md:grid",
+          sidebar === undefined
+            ? "md:grid-cols-[68px_minmax(0,1fr)]"
+            : "md:grid-cols-[68px_256px_minmax(0,1fr)]",
+          members !== undefined &&
+            "lg:grid-cols-[68px_256px_minmax(0,1fr)_240px]",
+        )}
+      >
         <div className="hidden min-h-0 md:block">{rail}</div>
-        <div className="hidden min-h-0 flex-col border-r border-line md:flex">
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {sidebar}
+        {sidebar === undefined ? null : (
+          <div className="hidden min-h-0 flex-col border-r border-line bg-panel md:flex">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              {sidebar}
+            </div>
+            {account}
           </div>
-          {account}
-        </div>
+        )}
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col overflow-y-auto",
@@ -40,8 +55,8 @@ export function AppShell({
         </div>
         {members === undefined ? null : (
           <aside
-            aria-label={t("members")}
-            className="hidden min-h-0 overflow-y-auto border-l border-line lg:block"
+            aria-label={membersLabel ?? t("members")}
+            className="hidden min-h-0 overflow-y-auto border-l border-line bg-panel lg:block"
           >
             {members}
           </aside>

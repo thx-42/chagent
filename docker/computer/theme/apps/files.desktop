@@ -2,4 +2,4 @@
 Type=Application
 Name=Fichiers
 Exec=pcmanfm
-Icon=/usr/share/chagent/icons/files.png
+Icon=/usr/share/felis/icons/files.png

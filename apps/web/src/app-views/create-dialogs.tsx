@@ -1,7 +1,8 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentSelect } from "../picker/agent-select.tsx";
 import {
   type Access,
   AccessFields,
@@ -63,11 +64,12 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
     >
       <NameField label={t("newRoom.name")} value={name} onChange={setName} />
       <AccessFields members={members} access={access} onChange={setAccess} />
-      <SelectField
+      <AgentSelect
         label={t("newRoom.agent")}
         value={agent}
         onChange={setAgent}
-        options={agents.map((m) => ({ value: m.id, label: m.displayName }))}
+        options={agents}
+        placeholder={t("newRoom.agent")}
       />
       <SelectField
         label={t("newRoom.category")}

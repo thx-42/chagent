@@ -2,7 +2,7 @@ import type {
   McpServerConfig,
   OfficialCategory,
   OfficialNeeds,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { catalog } from "./catalog.ts";
 import type { NewMcpServer } from "./store.ts";
@@ -44,7 +44,7 @@ function remote(
 /** The one local entry: the browser server shipped in the computer image. */
 const browserConfig: McpServerConfig = {
   kind: "local",
-  command: "chagent-browser-mcp",
+  command: "felis-browser-mcp",
   args: [],
   env: {},
 };

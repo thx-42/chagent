@@ -1,5 +1,6 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { AgentChecks } from "../picker/agent-checks.tsx";
 
 /** Who is in a room: everyone, or the ticked members. */
 export type Access = { restricted: boolean; ids: readonly string[] };
@@ -45,7 +46,7 @@ export function AccessFields({
         : [...access.ids, id],
     });
   return (
-    <fieldset className="flex flex-col gap-1">
+    <fieldset className="field">
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -56,27 +57,22 @@ export function AccessFields({
         />
         {t("accessFields.private")}
       </label>
-      {access.restricted
-        ? members.map((member) => (
-            <label
-              key={member.id}
-              className="flex items-center gap-2 pl-6 text-sm"
-            >
-              <input
-                type="checkbox"
-                disabled={member.kind === "human"}
-                checked={
-                  member.kind === "human" || access.ids.includes(member.id)
-                }
-                onChange={() => toggle(member.id)}
-              />
-              {member.displayName}
-              <span className="text-xs text-muted">
-                {t(`accessFields.kind.${member.kind}`)}
-              </span>
-            </label>
-          ))
-        : null}
+      {access.restricted ? (
+        <AgentChecks
+          legend={t("accessFields.who")}
+          hideLegend
+          options={members.map((member) => ({
+            ...member,
+            hint: t(`accessFields.kind.${member.kind}`),
+            // Humans stay in: see memberIdsOf.
+            disabled: member.kind === "human",
+          }))}
+          picked={members
+            .filter((m) => m.kind === "human" || access.ids.includes(m.id))
+            .map((m) => m.id)}
+          onToggle={toggle}
+        />
+      ) : null}
     </fieldset>
   );
 }

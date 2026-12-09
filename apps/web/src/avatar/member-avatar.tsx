@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { CatAvatar } from "./cat-avatar.tsx";
 
 /** A member's photo when they have one, their cat otherwise. */
@@ -7,7 +7,9 @@ export function MemberAvatar({
   size,
   writing = false,
 }: {
-  member: SidebarMember | undefined;
+  member:
+    | Pick<SidebarMember, "handle" | "kind" | "appearance" | "avatarUrl">
+    | undefined;
   size: number;
   writing?: boolean;
 }) {

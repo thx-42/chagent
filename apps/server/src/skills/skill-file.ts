@@ -1,4 +1,4 @@
-import { type Skill, skillSchema, skillSummarySchema } from "@chagent/shared";
+import { type Skill, skillSchema, skillSummarySchema } from "@felis/shared";
 import { parseDocument, stringify } from "yaml";
 import { AppError } from "../errors.ts";
 import type { TextKey, TextParams } from "../i18n/i18n.ts";

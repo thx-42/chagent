@@ -1,0 +1,60 @@
+{
+  "errors": {
+    "fileNoName": "ファイルに名前がありません。名前を変更して、もう一度送信してください。",
+    "temporaryThreadFile": "一時スレッドにはファイルを添付できません。",
+    "fileNotFound": "ファイルが見つかりません。",
+    "artifactMentionInvalid": "メンションされた成果物が存在しないか、利用できません。# で表示される一覧から選択してください。",
+    "fileMentionInvalid": "メンションされたファイルはこのワークスペースに存在しません。# で表示される一覧から選択してください。",
+    "memberMentionInvalid": "メンションされたメンバーはこのワークスペースにいません。@ で表示される一覧から選択してください。",
+    "memberNotFound": "メンバーが見つかりません。",
+    "answeringAgentNotInRoom": "回答するエージェントは、そのルームにアクセスできる必要があります。",
+    "pageSendLength": "ページは felis.send(text) を通じて 1～{{max}} 文字のテキストを送信します。",
+    "noInterface": "このメッセージにはインターフェースがありません。スレッドを再読み込みしてください。",
+    "messageNotFound": "メッセージが見つかりません。",
+    "channelNotFound": "会話が見つかりません。",
+    "threadNotFound": "スレッドが見つかりません。",
+    "messageNotInThread": "このスレッドにメッセージが見つかりません。会話を更新してください。",
+    "categoryNotFound": "カテゴリが見つかりません。",
+    "roomNotInWorkspace": "選択したルームの 1 つがこのワークスペースに存在しません。ページを更新して、もう一度お試しください。",
+    "noPage": "このメッセージにはページがありません。",
+    "temporaryThreadFork": "一時スレッドは拡張できません。離れると消えてしまいます。",
+    "ownMessagesOnly": "編集またはフォークできるのは自分のメッセージだけです。",
+    "dmThreadNotFound": "このダイレクトメッセージの会話が見つかりませんでした。",
+    "dmAgentInvalid": "ダイレクトメッセージに有効なエージェントがありません。データベースを確認してください。",
+    "roomNotFound": "ルームが見つかりません。",
+    "agentNotFound": "エージェントが見つかりません。",
+    "noProposal": "この提案はもう存在しません。",
+    "groupMentionInvalid": "このグループはもうこのワークスペースに存在しません。メンションを削除し、一覧から選択してください。",
+    "cardMentionInvalid": "このカードはもうこのワークスペースに存在しません。メッセージから削除して、もう一度送信してください。",
+    "projectMentionInvalid": "このプロジェクトはもうこのワークスペースに存在しません。メッセージから削除して、もう一度送信してください。"
+  },
+  "cards": {
+    "actionLine": "- {{key}}: {{value}}",
+    "defaultInterface": "インターフェース",
+    "defaultPage": "ページ",
+    "mcp": {
+      "added": "提案「{{title}}」を承認しました。現在の状況は次のとおりです:",
+      "signInFailed": "「{{title}}」へのサインインに失敗しました。原因の調査にご協力ください。現在の状況は次のとおりです:",
+      "line": "- {{server}}: {{state}}",
+      "lineNotYours": "- {{server}}: {{state}}（あなたには付与されていません）",
+      "connected_one": "準備完了、ツールを {{count}} 個読み込み済み",
+      "connected_other": "準備完了、ツールを {{count}} 個読み込み済み",
+      "connect": "サービスのページでサインインするのを待っています",
+      "error": "応答しないか、認証情報を拒否します",
+      "unchecked": "追加済み、ツールはまだ読み込まれていません（ローカルサーバーにはコンピューターを持つエージェントが必要です）"
+    },
+    "project": {
+      "created": "プロジェクト「{{name}}」が作成され、起動しました（CPU {{cpus}}、メモリ {{memory}}）。変更できます: project_* ツールを使って作業してください。",
+      "startFailed": "プロジェクト「{{name}}」は作成されましたが、起動できませんでした: {{error}} 変更できます: 起動を手伝ってください。その後、project_* ツールで作業してください。",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
+    }
+  },
+  "threads": {
+    "untitled": "スレッド",
+    "newThreadTitle": "新しいスレッド {{number}}",
+    "temporaryTitle": "一時スレッド",
+    "dmTitle": "会話",
+    "roomTitle": "ディスカッション"
+  }
+}

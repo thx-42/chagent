@@ -2,7 +2,7 @@ import {
   type AgentAppearance,
   agentAppearanceSchema,
   type Message,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 /** The cat as the conversation has shaped it so far. */
 export function previewAppearance(

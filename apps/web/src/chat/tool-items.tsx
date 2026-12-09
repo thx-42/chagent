@@ -1,5 +1,12 @@
-import type { Run, SidebarMember, ToolCall } from "@chagent/shared";
+import {
+  artifactPublishTools,
+  type Run,
+  type SidebarMember,
+  type ToolCall,
+} from "@felis/shared";
 import type { ReactNode } from "react";
+import { ArtifactCallCard } from "../artifacts/artifact-card.tsx";
+import { ArtifactBeginCard } from "../artifacts/begin-card.tsx";
 import { MessageFrame } from "./message-frame.tsx";
 import { ToolLine } from "./tool-line.tsx";
 
@@ -39,7 +46,13 @@ function toolItem(
         continued={continued}
         tight={afterLine}
       >
-        <ToolLine call={call} steps={steps} />
+        {artifactPublishTools.includes(call.toolName) ? (
+          <ArtifactCallCard call={call} />
+        ) : call.toolName === "begin_artifact" ? (
+          <ArtifactBeginCard call={call} working={run?.status === "running"} />
+        ) : (
+          <ToolLine call={call} steps={steps} from={run?.agentMemberId} />
+        )}
       </MessageFrame>
     ),
   };

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { UiCard } from "@chagent/shared";
+import type { UiCard } from "@felis/shared";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";

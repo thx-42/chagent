@@ -1,6 +1,6 @@
-# chagent : règles pour tout agent qui code ici
+# felis : règles pour tout agent qui code ici
 
-chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
+felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
 `docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
 
 ## Langue
@@ -27,7 +27,7 @@ chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute t�
 5. **Un agent ne modifie jamais sa zone de pouvoir** (voir `docs/charpente.md`).
 6. **Seul le `spawner` parle à Docker.**
 7. **N'imite jamais un client officiel** (en-têtes, user-agent, identifiant OAuth, nom de client,
-   prompt système d'un autre produit). On s'annonce toujours comme `chagent`.
+   prompt système d'un autre produit). On s'annonce toujours comme `felis`.
 
 ## Normes de code (appliquées par l'outillage)
 
@@ -63,9 +63,9 @@ chagent est une plateforme auto-hébergée d'agents IA proactifs. Avant toute t�
 | `pnpm dev` | Serveur et front en mode développement |
 | `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
 | `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
-| `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @chagent/server exec playwright install chromium` |
+| `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @felis/server exec playwright install chromium` |
 | `docker compose up --build` | L'instance complète |
-| `pnpm test:live` | Vraie IA sur OpenCode Go, avec `CHAGENT_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
+| `pnpm test:live` | Vraie IA sur OpenCode Go, avec `FELIS_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
 | `pnpm clean` | Supprime tout ce qui se régénère (builds, caches, worktrees orphelins) |
 | `pnpm disk` | Affiche la place prise par le projet |
 
@@ -101,7 +101,7 @@ commitlint au `commit-msg`.
   à l'impératif, sans majuscule ni point final. Ex. : `feat(vault): chiffre les secrets au repos`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
-  `docker`, `docs`, `tooling` (on en ajoute quand une tranche en crée le besoin).
+  `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
 - Corps facultatif : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
 - Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
   `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.
@@ -122,8 +122,8 @@ Le disque est limité : **chaque agent nettoie ce qu'il crée dès que ça ne se
 - Fichiers temporaires des tests : dossiers créés par `fs.mkdtemp` sous `os.tmpdir()`, supprimés
   dans `afterEach`/`afterAll`. Rien d'écrit dans le dépôt par un test.
 - Worktrees supprimés après fusion ; `git worktree prune` en cas de doute.
-- Docker : deux images. `chagent` (serveur et `spawner`, étapes multiples, base `node:26-slim`,
-  objectif < 300 Mo) et `chagent-computer` (le bureau des agents, Chromium compris).
+- Docker : deux images. `felis` (serveur et `spawner`, étapes multiples, base `node:26-slim`,
+  objectif < 300 Mo) et `felis-computer` (le bureau des agents, Chromium compris).
   Après un build : `docker image prune -f` ; cache de build limité
   (`docker builder prune -f --keep-storage 2gb`).
 - `pnpm clean` supprime tout ce qui se régénère (`dist/`, `coverage/`, caches Vite et Vitest,

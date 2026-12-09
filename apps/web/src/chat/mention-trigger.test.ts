@@ -1,4 +1,4 @@
-import type { Upload } from "@chagent/shared";
+import type { Upload } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   applyToken,
@@ -36,11 +36,13 @@ test("the choice replaces the typed word and puts the caret after it", () => {
 test("only mentions still written are sent, with the attachments", () => {
   const attached = [{ id: "f1", name: "liste.csv" } as Upload];
   const mentions = mentionsOf(
-    "@moka lis #plan.pdf",
+    "@moka lis #plan.pdf et #Suivi des loyers",
     [
       { kind: "member", id: "m1", token: "@moka" },
       { kind: "member", id: "m2", token: "@pixel" },
       { kind: "file", id: "f2", token: "#plan.pdf" },
+      { kind: "artifact", id: "a1", token: "#Suivi des loyers" },
+      { kind: "artifact", id: "a2", token: "#Maquette accueil" },
       { kind: "skill", id: "courses", token: "$courses" },
     ],
     attached,
@@ -48,11 +50,13 @@ test("only mentions still written are sent, with the attachments", () => {
   expect(mentions).toEqual({
     members: ["m1"],
     files: ["f1", "f2"],
+    artifacts: ["a1"],
+    cards: [],
     skills: [],
   });
 });
 
-test("/usage et /stats seuls restent dans chagent", () => {
+test("/usage et /stats seuls restent dans felis", () => {
   expect(localCommand(" /usage ")).toBe("usage");
   expect(localCommand("/stats")).toBe("stats");
   expect(localCommand("/plan range le garage")).toBeUndefined();

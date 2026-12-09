@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Upload } from "@chagent/shared";
+import type { Upload } from "@felis/shared";
 import { and, desc, eq, inArray, like } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { requireMember } from "../api/session.ts";

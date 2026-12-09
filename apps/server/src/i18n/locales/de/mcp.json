@@ -1,0 +1,26 @@
+{
+  "errors": {
+    "invalidJson": "Der eingefügte MCP-Block ist kein gültiges JSON. Prüfe Klammern, Anführungszeichen und Kommas und versuche es dann erneut.",
+    "unknownFormat": "Unbekanntes MCP-Format: Füge einen \"mcpServers\"-Block (Claude Desktop, Cursor) oder einen \"servers\"- / \"mcp.servers\"-Block (VS Code) ein.",
+    "noServer": "Der eingefügte Block enthält keinen MCP-Server. Prüfe, ob unter \"mcpServers\" oder \"servers\" mindestens ein Eintrag steht.",
+    "invalidEntry": "Der MCP-Eintrag \"{{name}}\" ist ungültig: Gib eine \"url\" (oder \"serverUrl\") für einen Remote-Server an, oder einen \"command\" mit \"args\" und \"env\" für einen lokalen Server.",
+    "editorVariable": "Im MCP-Eintrag „{{name}}“ enthält „{{variable}}“ eine Editor-Variable (${input:…} oder ${env:…}): Ersetze sie durch ihren Wert und importiere dann erneut.",
+    "officialInput": "Der offizielle Server „{{name}}“ benötigt eine Client-ID und ein Secret oder ein Token. Trage sie ein und versuche es dann erneut.",
+    "serverExists": "Ein MCP-Server heißt bereits „{{name}}“. Wähle einen anderen Namen.",
+    "unreachable": "Der MCP-Server „{{name}}“ antwortet nicht. Prüfe seine Adresse oder seinen Befehl, stelle sicher, dass er läuft, und versuche es dann erneut.",
+    "unauthorized": "Der MCP-Server „{{name}}“ hat die Authentifizierung abgelehnt. Prüfe das Token oder den Authorization-Header im Vault und speichere den Server dann erneut.",
+    "toolGone": "Das Tool „{{name}}“ ist für diesen Agenten nicht mehr verfügbar. Prüfe seinen MCP-Zugriff und bitte ihn dann, es erneut zu versuchen.",
+    "noOauth": "Der Server „{{name}}“ verwendet kein OAuth: Es gibt nichts zu verbinden.",
+    "oauthNeedsClient": "„{{name}}“ hat nicht zugestimmt, felis selbst zu registrieren. Erstelle eine OAuth-App bei diesem Dienst und füge den Server dann mit Client-ID und Secret hinzu.",
+    "oauthFailed": "Die Verbindung zu „{{name}}“ ist fehlgeschlagen. Prüfe Client-ID und Secret und klicke dann erneut auf „Verbinden“.",
+    "oauthExpired": "Diese Verbindungsanfrage ist abgelaufen. Klicke erneut auf „Verbinden“.",
+    "noHolder": "Um die Tools von „{{name}}“ zu lesen, gib ihn zuerst einem Agenten, der einen Computer hat.",
+    "unsupportedQuestion": "Der Server stellt eine Frage, die felis nicht beantworten kann: Führe diese Aktion direkt im Dienst aus.",
+    "cardApplied": "Dieser Vorschlag wurde bereits hinzugefügt."
+  },
+  "fields": {
+    "token": "Persönliches Zugriffstoken",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Secret"
+  }
+}

@@ -1,4 +1,4 @@
-import type { McpServerConfig, McpTool } from "@chagent/shared";
+import type { McpServerConfig, McpTool } from "@felis/shared";
 import {
   integer,
   sqliteTable,

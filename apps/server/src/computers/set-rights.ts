@@ -1,0 +1,82 @@
+import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
+import { grantBrowser, workspaceAgents } from "../mcp/grants.ts";
+import type { createVault } from "../vault/vault.ts";
+import { allowedComputers, noneAllowed } from "./rights.ts";
+import type { Computers } from "./service.ts";
+
+type Deps = {
+  db: Database;
+  vault: ReturnType<typeof createVault>;
+  computers: Computers | undefined;
+};
+
+/** What each agent of a workspace may use, among `all` its computers. */
+export async function agentRights(
+  db: Database,
+  workspaceId: string,
+  all: readonly string[],
+) {
+  return Promise.all(
+    workspaceAgents(db, workspaceId).map(async (row) => {
+      const { header } = await readAgentFile(row.path);
+      return { agentId: row.agentId, allowed: allowedComputers(header, all) };
+    }),
+  );
+}
+
+/**
+ * A human gives or takes the computers of an agent: its file then names
+ * them. Without any left it has no computer; its first brings the browser.
+ */
+export async function writeComputers(
+  deps: Deps,
+  input: {
+    workspaceId: string;
+    memberId: string;
+    path: string;
+    computers: readonly string[];
+  },
+): Promise<void> {
+  const file = await readAgentFile(input.path);
+  const { computer: had, computers: _previous, ...rest } = file.header;
+  const list = [...input.computers];
+  await writeAgentFile(input.path, {
+    ...file,
+    header: {
+      ...rest,
+      ...(list.length > 0 && { computer: true as const, computers: list }),
+    },
+  });
+  if (had !== true && list.length > 0) {
+    await grantBrowser(deps.db, deps.vault, input.workspaceId, input.path);
+  }
+  deps.computers?.leases.restrict(input.memberId, list, noneAllowed());
+}
+
+export async function setComputerRight(
+  deps: Deps,
+  input: {
+    workspaceId: string;
+    computerId: string;
+    agentId: string;
+    allowed: boolean;
+    all: readonly string[];
+  },
+): Promise<void> {
+  const found = workspaceAgents(deps.db, input.workspaceId).find(
+    (row) => row.agentId === input.agentId,
+  );
+  if (!found) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  const { header } = await readAgentFile(found.path);
+  const others = allowedComputers(header, input.all).filter(
+    (id) => id !== input.computerId,
+  );
+  await writeComputers(deps, {
+    workspaceId: input.workspaceId,
+    memberId: found.memberId,
+    path: found.path,
+    computers: input.allowed ? [...others, input.computerId] : others,
+  });
+}

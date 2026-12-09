@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
@@ -68,7 +68,7 @@ function EntryGraphic({
     );
   }
   const glyph = entry.icon === "agent" ? "agents" : entry.icon;
-  return <Glyph name={glyph} className="size-5" />;
+  return <Glyph name={glyph} className="size-5 text-ink-2" />;
 }
 
 /** A result: its icon and its breadcrumb, "Maison › # voyages › Archiviste". */
@@ -91,12 +91,12 @@ export function PaletteItem({
       value={entry.id}
       aria-label={entry.crumbs.join(" › ")}
       onSelect={() => onChoose(entry)}
-      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border border-transparent px-2 py-1 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft"
+      className="row cursor-pointer data-[selected=true]:bg-hover"
     >
       <span className="grid w-6 flex-none place-items-center">
         <EntryGraphic entry={entry} agent={agent} />
       </span>
-      <span className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted">
+      <span className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-ink-2">
         {entry.crumbs.map((crumb, index) => (
           <span
             key={entry.crumbs.slice(0, index + 1).join(" › ")}
@@ -112,9 +112,7 @@ export function PaletteItem({
         ))}
       </span>
       {isOpen && query !== "" ? (
-        <span className="ml-auto rounded-sm border border-line bg-surface px-2 py-0.5 text-xs">
-          {t("search.opened")}
-        </span>
+        <span className="chip ml-auto">{t("search.opened")}</span>
       ) : null}
     </Command.Item>
   );

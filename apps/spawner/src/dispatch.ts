@@ -2,24 +2,89 @@ import type {
   SpawnerErrorCode,
   SpawnerMessage,
   SpawnerRequest,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
+import type { GitBridges } from "./git-bridge.ts";
+import { type HostBridge, isHostRequest } from "./host-bridge.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
+type ScreenRequest = Extract<SpawnerRequest, { type: "screen.open" }>;
+type TerminalOpenRequest = Extract<
+  SpawnerRequest,
+  { type: "project.terminal.open" }
+>;
+type PortOpenRequest = Extract<SpawnerRequest, { type: "project.port.open" }>;
 
 /** How the spawner joins a live session to the server. */
 export type Openers = {
-  screen(computerId: string, sessionId: string): Promise<void>;
+  /** A computer's screen. */
+  screen(request: ScreenRequest): Promise<void>;
   process(request: ProcessRequest): Promise<void>;
+  terminal(request: TerminalOpenRequest): Promise<void>;
+  /** One connection to a port of a project (D-170). */
+  port(request: PortOpenRequest): Promise<void>;
 };
 
-/** What one request answers with, from the driver. */
-async function perform(
-  driver: DockerDriver,
-  openers: Openers,
-  request: SpawnerRequest,
-) {
+/** What answers a request: Docker, the live sessions, the Git relays. */
+export type Handlers = {
+  driver: DockerDriver;
+  openers: Openers;
+  git: GitBridges;
+  /** The Mac app's screen, when this felis-node runs inside the app. */
+  host?: HostBridge | undefined;
+};
+
+type SessionRequest = Extract<
+  SpawnerRequest,
+  {
+    type:
+      | "screen.open"
+      | "process.open"
+      | "project.terminal.open"
+      | "project.terminal.resize"
+      | "project.port.open"
+      | "project.git.answer";
+  }
+>;
+
+/** The requests that reach a live session rather than Docker itself. */
+async function performSession(handlers: Handlers, request: SessionRequest) {
+  const { openers, git } = handlers;
   switch (request.type) {
+    case "screen.open":
+      await openers.screen(request);
+      break;
+    case "process.open":
+      await openers.process(request);
+      break;
+    case "project.terminal.open":
+      await openers.terminal(request);
+      break;
+    case "project.port.open":
+      await openers.port(request);
+      break;
+    case "project.terminal.resize":
+      await handlers.driver.resizeTerminal(
+        request.sessionId,
+        request.cols,
+        request.rows,
+      );
+      break;
+    case "project.git.answer":
+      git.answer(request.projectId, request.askId, request.credential);
+      break;
+  }
+  return {};
+}
+
+/** What one request answers with, from the driver. */
+async function perform(handlers: Handlers, request: SpawnerRequest) {
+  const { driver, git } = handlers;
+  switch (request.type) {
+    case "machine.describe":
+      return driver.describe();
+    case "machine.usage":
+      return driver.usage();
     case "computer.start":
       return driver.start(request.computerId);
     case "computer.stop":
@@ -28,18 +93,42 @@ async function perform(
       return driver.remove(request.computerId, request.keepFiles);
     case "computer.inspect":
       return driver.inspect(request.computerId);
+    case "project.start": {
+      const result = await driver.projects.start(request);
+      git.start(request.projectId);
+      return result;
+    }
+    case "project.stop":
+      git.stop(request.projectId);
+      return driver.projects.stop(request.projectId);
+    case "project.inspect":
+      return driver.projects.inspect(request.projectId);
+    case "project.remove":
+      git.stop(request.projectId);
+      return driver.projects.remove(request.projectId, request.keepFiles);
+    case "project.editor.start":
+      return driver.projects.startEditor(request);
+    case "project.exec":
+      return driver.projects.exec(request);
+    case "project.file.read":
+      return driver.projects.readFile(request);
+    case "project.file.write":
+      return driver.projects.writeFile(request);
     case "exec":
       return driver.exec(request);
     case "file.read":
       return driver.readFile(request);
     case "file.write":
       return driver.writeFile(request);
-    case "screen.open":
-      await openers.screen(request.computerId, request.sessionId);
-      return {};
-    case "process.open":
-      await openers.process(request);
-      return {};
+    default:
+      if (!isHostRequest(request)) return performSession(handlers, request);
+      if (handlers.host === undefined) {
+        throw new DriverError(
+          "BAD_REQUEST",
+          "This felis-node does not run inside the Mac app: it has no screen to share.",
+        );
+      }
+      return handlers.host.request(request);
   }
 }
 
@@ -56,12 +145,11 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
 
 /** Answers a request; a failure becomes an error reply, never a throw. */
 export async function dispatch(
-  driver: DockerDriver,
-  openers: Openers,
+  handlers: Handlers,
   request: SpawnerRequest,
 ): Promise<SpawnerMessage> {
   try {
-    const result = await perform(driver, openers, request);
+    const result = await perform(handlers, request);
     return { id: request.id, ok: true, result };
   } catch (error) {
     return { id: request.id, ok: false, error: errorOf(error) };

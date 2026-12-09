@@ -1,4 +1,4 @@
-import type { RegistryEntry } from "@chagent/shared";
+import type { RegistryEntry } from "@felis/shared";
 import { asc, count, max, ne, sql } from "drizzle-orm";
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Logger } from "pino";
@@ -104,7 +104,7 @@ async function readPage(
   url: string,
 ): Promise<z.infer<typeof pageSchema>> {
   const response = await request(url, {
-    headers: { "user-agent": "chagent", accept: "application/json" },
+    headers: { "user-agent": "felis", accept: "application/json" },
   });
   if (!response.ok) {
     throw new Error(`MCP registry answered ${response.status} for ${url}`);

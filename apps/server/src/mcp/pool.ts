@@ -1,4 +1,4 @@
-import type { McpServer, McpTool } from "@chagent/shared";
+import type { McpServer, McpTool } from "@felis/shared";
 import type { Client, OAuthClientProvider } from "@modelcontextprotocol/client";
 import type { Logger } from "pino";
 import type { McpAnswer } from "./confirmation.ts";

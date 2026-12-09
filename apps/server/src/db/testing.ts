@@ -8,8 +8,8 @@ export async function createTestDatabase(): Promise<{
   filePath: string;
   cleanup(): Promise<void>;
 }> {
-  const directory = await mkdtemp(join(tmpdir(), "chagent-test-"));
-  const filePath = join(directory, "chagent.db");
+  const directory = await mkdtemp(join(tmpdir(), "felis-test-"));
+  const filePath = join(directory, "felis.db");
   const { db, close } = openDatabase(filePath);
   return {
     db,

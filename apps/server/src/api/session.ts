@@ -5,7 +5,7 @@ import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
-export type SessionEnv = { Variables: { userId: string } };
+export type SessionEnv = { Variables: { userId: string; sessionId: string } };
 
 export function requireUser(auth: Auth) {
   return createMiddleware<SessionEnv>(async (context, next) => {
@@ -16,6 +16,7 @@ export function requireUser(auth: Auth) {
       throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
     }
     context.set("userId", session.user.id);
+    context.set("sessionId", session.session.id);
     await next();
   });
 }

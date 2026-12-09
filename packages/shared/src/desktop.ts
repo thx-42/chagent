@@ -1,0 +1,184 @@
+import { z } from "zod";
+import {
+  type LocalDictationModel,
+  type LocalVoiceModel,
+  localVoiceModelSchema,
+} from "./voice.ts";
+
+/**
+ * What the Mac app tells the instance's page about this Mac (D-196). Only the
+ * Mac app's window has it, as `window.felisDesktop`.
+ */
+export const chosenFolderSchema = z.object({
+  projectId: z.string(),
+  /** Shown with ~ for the home folder, such as `~/Code/kumo-web`. */
+  path: z.string(),
+  name: z.string(),
+});
+
+/** What macOS lets felis do (D-198), as System Settings shows it. */
+export const macPermissionSchema = z.enum([
+  "granted",
+  "denied",
+  "not-determined",
+  "restricted",
+  "unknown",
+]);
+
+/** One past screen session, newest first in Ce Mac. */
+export const screenSessionSchema = z.object({
+  agent: z.string(),
+  /** The one app it had, or null for the whole screen. */
+  app: z.string().nullable(),
+  startedAt: z.number(),
+  endedAt: z.number(),
+  outcome: z.enum(["ended", "stopped", "refused"]),
+});
+
+export const thisMacSchema = z.object({
+  appVersion: z.string(),
+  computerName: z.string(),
+  system: z.object({
+    /** macOS's version, such as `27.2`. */
+    version: z.string(),
+    arch: z.string(),
+    memoryBytes: z.number(),
+  }),
+  /** The machine this Mac is on the instance, or null before it is linked. */
+  machineId: z.string().nullable(),
+  /** The app opens, in the menu bar, when the person logs in (D-202). */
+  openAtLogin: z.boolean(),
+  /** felis-node, which runs the projects of the chosen folders. */
+  node: z.enum(["off", "starting", "running", "failed"]),
+  folders: z.array(chosenFolderSchema),
+  permissions: z.object({
+    microphone: macPermissionSchema,
+    screen: macPermissionSchema,
+    accessibility: macPermissionSchema,
+  }),
+  screenSessions: z.array(screenSessionSchema),
+});
+
+/** A folder the person just picked: `ticket` attaches it to the project made for it. */
+export const pickedFolderSchema = z.object({
+  ticket: z.string(),
+  /** The folder's name, to suggest a project name. */
+  name: z.string(),
+  path: z.string(),
+});
+
+export const desktopErrorCodeSchema = z.enum([
+  /** Linking a Mac makes a machine: only an administrator can. */
+  "not-admin",
+  "unreachable",
+  /** The ticket is unknown or used: pick the folder again. */
+  "ticket",
+  "not-folder",
+  /** Dictation's model is not installed. */
+  "no-voice",
+  /** The call did not come from the instance's own page. */
+  "denied",
+  "failed",
+]);
+
+/** A voice model on this Mac (D-197, D-200): downloaded on demand. */
+export const voiceStateSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("absent"), bytes: z.number() }),
+  z.object({
+    state: z.literal("installing"),
+    done: z.number(),
+    total: z.number(),
+  }),
+  z.object({ state: z.literal("installed"), bytes: z.number() }),
+  z.object({
+    state: z.literal("failed"),
+    reason: z.enum(["download", "checksum", "extract"]),
+  }),
+]);
+
+/** Every model of the catalog, and where each one stands. */
+export const voiceModelsSchema = z.record(
+  localVoiceModelSchema,
+  voiceStateSchema,
+);
+
+/** What Supertonic read: mono samples, played by the page. */
+export const spokenAudioSchema = z.object({
+  samples: z.instanceof(Float32Array),
+  sampleRate: z.number(),
+});
+
+/** The app's version and its next one (D-199), for Réglages › À propos. */
+export const updateStateSchema = z.object({
+  current: z.string(),
+  arch: z.string(),
+  /** Built by the release, with our key inside: it can update itself. */
+  updatable: z.boolean(),
+  /** Install a ready update when the app quits. */
+  auto: z.boolean(),
+  next: z
+    .object({
+      version: z.string(),
+      notes: z.string(),
+      state: z.enum(["downloading", "ready", "failed"]),
+    })
+    .nullable(),
+});
+
+export type UpdateState = z.infer<typeof updateStateSchema>;
+export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
+export type MacPermission = z.infer<typeof macPermissionSchema>;
+export type ScreenSession = z.infer<typeof screenSessionSchema>;
+export type VoiceState = z.infer<typeof voiceStateSchema>;
+export type VoiceModels = z.infer<typeof voiceModelsSchema>;
+export type SpokenAudio = z.infer<typeof spokenAudioSchema>;
+export type ThisMac = z.infer<typeof thisMacSchema>;
+export type PickedFolder = z.infer<typeof pickedFolderSchema>;
+export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
+
+/** `window.felisDesktop`, in the Mac app only. Failures reject with an Error whose message is a DesktopErrorCode. */
+export type FelisDesktop = {
+  thisMac(): Promise<ThisMac>;
+  /** Makes this Mac a machine of the instance and starts felis-node. */
+  link(): Promise<ThisMac>;
+  /** Opens the app, in the menu bar, at each login; or no longer. */
+  setOpenAtLogin(on: boolean): Promise<ThisMac>;
+  /** The native folder picker; null when the person cancels. */
+  pickFolder(): Promise<PickedFolder | null>;
+  /** A folder dropped on the page; null when what was dropped is not a folder. */
+  folderOfDrop(file: File): Promise<PickedFolder | null>;
+  /** The project made for a picked folder now runs in that folder. */
+  attachFolder(ticket: string, projectId: string): Promise<ThisMac>;
+  /** The project no longer runs in the folder; the folder is left as it is. */
+  forgetFolder(projectId: string): Promise<ThisMac>;
+  /** Opens System Settings at that permission, where the person grants it. */
+  openPermission(
+    kind: "microphone" | "screen" | "accessibility",
+  ): Promise<void>;
+  /** Shows the folder in the Finder. */
+  showFolder(projectId: string): Promise<void>;
+  onChange(listener: (mac: ThisMac) => void): () => void;
+  voice(): Promise<VoiceModels>;
+  /** Downloads a model; progress comes through onVoice. */
+  installVoice(model: LocalVoiceModel): Promise<VoiceModels>;
+  removeVoice(model: LocalVoiceModel): Promise<VoiceModels>;
+  /** Mono samples at 16 kHz, from the page's microphone; language as `fr`. */
+  transcribe(
+    samples: Float32Array,
+    model: LocalDictationModel,
+    language: string,
+  ): Promise<string>;
+  /** Reads a text with Supertonic 3, voice 0 to 9. */
+  speak(
+    text: string,
+    options: { speaker: number; speed: number; language: string },
+  ): Promise<SpokenAudio>;
+  onVoice(listener: (models: VoiceModels) => void): () => void;
+  update(): Promise<UpdateState>;
+  /** Installs the ready update and restarts the app. */
+  restartToUpdate(): Promise<void>;
+  setAutoUpdate(auto: boolean): Promise<UpdateState>;
+  onUpdate(listener: (state: UpdateState) => void): () => void;
+  /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
+  onDictate(listener: () => void): () => void;
+};

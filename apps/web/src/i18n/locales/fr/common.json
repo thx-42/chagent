@@ -9,5 +9,6 @@
   },
   "errors": {
     "server": "Erreur du serveur. Réessayez dans un instant."
-  }
+  },
+  "language": "Langue"
 }

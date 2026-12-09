@@ -42,6 +42,14 @@ describe("activityText", () => {
     ).toBe("Minou est en train d’écrire · Pixel est en train de réfléchir…");
   });
 
+  it("says an agent waits for a free computer", () => {
+    expect(
+      activityText([
+        { name: "Minou", doing: "bash", waitingForComputer: true },
+      ]),
+    ).toBe("Minou attend qu’un ordinateur se libère…");
+  });
+
   it("names the tool being used", () => {
     const one = (doing: string) => activityText([{ name: "Minou", doing }]);
     expect(one("bash")).toBe("Minou est en train de lancer une commande…");

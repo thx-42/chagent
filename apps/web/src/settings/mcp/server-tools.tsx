@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@chagent/shared";
+import type { McpServerStatus } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
@@ -22,7 +22,7 @@ export function ServerTools({
     holders.find((entry) => entry.memberId === chosen) ?? holders[0];
   if (!agent) {
     return (
-      <p className="font-mono text-xs break-words">
+      <p className="mono text-xs break-words">
         {server.tools.map((tool) => tool.name).join(" · ")}
       </p>
     );

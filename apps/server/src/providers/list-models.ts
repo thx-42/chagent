@@ -1,4 +1,4 @@
-import type { ApiKeyPreset } from "@chagent/shared";
+import type { ApiKeyPreset } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 
@@ -17,9 +17,11 @@ function unreachable(cause?: unknown): AppError {
 }
 
 function authHeaders({ preset, apiKey }: Access): Record<string, string> {
-  return preset === "anthropic"
-    ? { "x-api-key": apiKey, "anthropic-version": "2023-06-01" }
-    : { authorization: `Bearer ${apiKey}` };
+  if (preset === "anthropic") {
+    return { "x-api-key": apiKey, "anthropic-version": "2023-06-01" };
+  }
+  if (preset === "elevenlabs") return { "xi-api-key": apiKey };
+  return { authorization: `Bearer ${apiKey}` };
 }
 
 /** Calls the provider with the key; throws when it is refused or unreachable. */
@@ -34,7 +36,7 @@ async function call(
     response = await fetch(url, {
       headers: {
         ...authHeaders(access),
-        "user-agent": "chagent",
+        "user-agent": "felis",
         ...(body !== undefined && { "content-type": "application/json" }),
       },
       ...(body !== undefined && {
@@ -58,6 +60,8 @@ async function call(
 
 /** Fetches the model identifiers the provider offers to this key. */
 export async function listModels(access: Access): Promise<string[]> {
+  // ElevenLabs only does voice: it has no chat model to offer.
+  if (access.preset === "elevenlabs") return [];
   // Anthropic pages its list; one page of 1000 holds all of it.
   const path = access.preset === "anthropic" ? "/models?limit=1000" : "/models";
   const response = await call(access, path);
@@ -77,6 +81,11 @@ export async function listModels(access: Access): Promise<string[]> {
  * the key is tried on a call that requires it.
  */
 export async function checkApiKey(access: Access): Promise<void> {
+  // ElevenLabs has no model list; its voices are the call that requires the key.
+  if (access.preset === "elevenlabs") {
+    await call(access, "/voices");
+    return;
+  }
   if (access.preset === "openrouter") await call(access, "/key");
   if (access.preset === "inception") {
     await call(access, "/chat/completions", {

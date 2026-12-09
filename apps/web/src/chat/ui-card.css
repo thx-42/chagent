@@ -1,4 +1,4 @@
-/* A2UI basic catalog theme: every variable maps to a chagent token (docs/charpente.md § 8). */
+/* A2UI basic catalog theme: every variable maps to a felis token (docs/charpente.md § 8). */
 :root {
   --a2ui-color-background: var(--bg);
   --a2ui-color-on-background: var(--ink);
@@ -13,17 +13,17 @@
     var(--ink)
   );
   --a2ui-color-on-primary: var(--accent-ink);
-  --a2ui-color-secondary: var(--sunken);
-  --a2ui-color-secondary-light: var(--sunken);
-  --a2ui-color-secondary-dark: var(--sunken);
+  --a2ui-color-secondary: var(--raised);
+  --a2ui-color-secondary-light: var(--raised);
+  --a2ui-color-secondary-dark: var(--raised);
   --a2ui-color-secondary-hover: color-mix(
     in oklab,
-    var(--sunken) 86%,
+    var(--raised) 86%,
     var(--ink)
   );
   --a2ui-color-on-secondary: var(--ink);
   --a2ui-color-border: var(--line);
-  --a2ui-color-input: var(--sunken);
+  --a2ui-color-input: var(--raised);
   --a2ui-color-on-input: var(--ink);
 
   --a2ui-border: 1px solid var(--line);
@@ -31,7 +31,7 @@
   --a2ui-border-radius: var(--r-sm);
 
   --a2ui-font-family-title: var(--font-text);
-  --a2ui-font-family-monospace: var(--font-pixel);
+  --a2ui-font-family-monospace: var(--font-code);
   --a2ui-font-size: var(--text-md);
   --a2ui-font-size-xs: var(--text-xs);
   --a2ui-font-size-s: var(--text-sm);
@@ -53,19 +53,19 @@
 
   --a2ui-audioplayer-background: var(--surface);
   --a2ui-audioplayer-border-radius: var(--r-sm);
-  --a2ui-audioplayer-description-color: var(--muted);
+  --a2ui-audioplayer-description-color: var(--ink-3);
   --a2ui-audioplayer-padding: 0;
 
-  --a2ui-button-background: var(--surface);
-  --a2ui-button-border: 1px solid var(--line);
+  --a2ui-button-background: var(--raised);
+  --a2ui-button-border: 1px solid var(--line-2);
   --a2ui-button-border-radius: var(--r-sm);
   --a2ui-button-box-shadow: none;
   --a2ui-button-margin: var(--s-2) 0;
   --a2ui-button-padding: var(--s-2) var(--s-3);
 
-  --a2ui-card-background: var(--surface);
+  --a2ui-card-background: var(--raised);
   --a2ui-card-border: 1px solid var(--line);
-  --a2ui-card-border-radius: var(--r-sm);
+  --a2ui-card-border-radius: var(--r);
   --a2ui-card-box-shadow: none;
   --a2ui-card-margin: 0;
   --a2ui-card-padding: var(--s-3);
@@ -80,8 +80,8 @@
   --a2ui-checkbox-size: var(--s-4);
 
   --a2ui-choicepicker-checkbox-size: var(--s-4);
-  --a2ui-choicepicker-chip-background: var(--sunken);
-  --a2ui-choicepicker-chip-background-selected: var(--accent-soft);
+  --a2ui-choicepicker-chip-background: var(--raised);
+  --a2ui-choicepicker-chip-background-selected: var(--hover);
   --a2ui-choicepicker-chip-border: 1px solid var(--line);
   --a2ui-choicepicker-chip-border-radius: var(--r-sm);
   --a2ui-choicepicker-chip-font-size: var(--text-sm);
@@ -94,7 +94,7 @@
 
   --a2ui-column-gap: var(--s-2);
 
-  --a2ui-datetimeinput-background: var(--sunken);
+  --a2ui-datetimeinput-background: var(--raised);
   --a2ui-datetimeinput-border: 1px solid var(--line);
   --a2ui-datetimeinput-border-radius: var(--r-sm);
   --a2ui-datetimeinput-color: var(--ink);
@@ -114,9 +114,9 @@
   --a2ui-list-gap: var(--s-2);
   --a2ui-list-padding: 0;
 
-  --a2ui-modal-backdrop-bg: color-mix(in srgb, var(--sunken) 80%, transparent);
+  --a2ui-modal-backdrop-bg: color-mix(in srgb, var(--bg) 80%, transparent);
   --a2ui-modal-background: var(--surface);
-  --a2ui-modal-border-radius: var(--r-sm);
+  --a2ui-modal-border-radius: var(--r);
   --a2ui-modal-box-shadow: none;
   --a2ui-modal-padding: var(--s-4);
 
@@ -130,13 +130,13 @@
 
   --a2ui-tabs-border: 1px solid var(--line);
   --a2ui-tabs-content-padding: var(--s-3);
-  --a2ui-tabs-header-background: var(--sunken);
-  --a2ui-tabs-header-background-active: var(--accent-soft);
-  --a2ui-tabs-header-color: var(--muted);
-  --a2ui-tabs-header-color-active: var(--accent);
+  --a2ui-tabs-header-background: var(--raised);
+  --a2ui-tabs-header-background-active: var(--hover);
+  --a2ui-tabs-header-color: var(--ink-3);
+  --a2ui-tabs-header-color-active: var(--ink);
 
   --a2ui-text-a-color: var(--accent);
-  --a2ui-text-caption-color: var(--muted);
+  --a2ui-text-caption-color: var(--ink-3);
   --a2ui-text-color: var(--ink);
   --a2ui-text-color-text: var(--ink);
 

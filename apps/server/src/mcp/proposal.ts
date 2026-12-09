@@ -4,7 +4,7 @@ import {
   type McpCard,
   type McpCardField,
   mcpCardSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { serverNameBase } from "./import.ts";

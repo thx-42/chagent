@@ -1,0 +1,129 @@
+{
+  "kinds": {
+    "login": "Anmeldung",
+    "passkey": "Passkey",
+    "secret": "Geheimnis oder Notiz",
+    "card": "Zahlungskarte"
+  },
+  "genres": {
+    "token": "API-Schlüssel oder Token",
+    "ssh": "SSH-Schlüssel",
+    "note": "Sichere Notiz"
+  },
+  "unlock": {
+    "title": "Tresor gesperrt",
+    "passkey": "Meinen Passkey verwenden",
+    "passkeyFailed": "Der Passkey hat nicht funktioniert: Versuche es erneut.",
+    "usePassword": "Mein Passwort verwenden",
+    "password": "Passwort",
+    "next": "Weiter",
+    "codeTitle": "Code der Authenticator-App",
+    "codeHint": "Schritt 2 von 2. Der 6-stellige Code, den deine App anzeigt.",
+    "backupTitle": "Backup-Code",
+    "backupHint": "Schritt 2 von 2. Einer deiner Backup-Codes; jeder funktioniert einmal.",
+    "open": "Tresor öffnen",
+    "useBackup": "Backup-Code verwenden",
+    "useCode": "Code der App verwenden",
+    "back": "Zurück zu Schritt 1"
+  },
+  "enroll": {
+    "title": "2FA aktivieren, um den Tresor zu öffnen",
+    "why": "Nur einmal: Scanne den QR-Code mit einer Authenticator-App und gib dann den Code ein. Bewahre deine Backup-Codes außerhalb von felis auf.",
+    "start": "2FA aktivieren",
+    "failed": "2FA konnte nicht aktiviert werden: Melde dich erneut an und versuche es noch einmal."
+  },
+  "open": {
+    "locksIn": "Offen · sperrt in {{clock}}",
+    "lock": "Sperren",
+    "search": "Suchen",
+    "filters": "Tresor-Filter",
+    "all": "Alle Einträge",
+    "safes": "Tresore",
+    "manage": "Geteilte Tresore verwalten",
+    "kinds": "Typen",
+    "guard": "Wächter",
+    "blocked": "Kürzlich blockiert",
+    "blockedBadge_one": "{{count}} Blockierung",
+    "blockedBadge_other": "{{count}} Blockierungen",
+    "allAgents": "alle Agenten",
+    "agents_zero": "keine Agenten",
+    "agents_one": "{{count}} Agent",
+    "agents_other": "{{count}} Agenten",
+    "new": "+ {{kind}}",
+    "empty": "Kein Eintrag vorhanden.",
+    "pick": "Wähle einen Eintrag aus oder erstelle einen."
+  },
+  "fields": {
+    "username": "Benutzername",
+    "password": "Passwort",
+    "totp": "2FA-Schlüssel der Website",
+    "totpNow": "2FA-Code der Website · noch {{seconds}} s",
+    "sites": "Websites",
+    "genre": "Art",
+    "value": "Wert",
+    "holder": "Karteninhaber",
+    "number": "Nummer",
+    "expiry": "Gültig bis",
+    "cvc": "CVC",
+    "site": "Website",
+    "account": "Konto"
+  },
+  "item": {
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "confirmDelete": "„{{name}}“ löschen? Agenten können den Eintrag dann nicht mehr verwenden.",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "badTotp": "Der 2FA-Schlüssel dieses Eintrags kann nicht gelesen werden: Bearbeite ihn.",
+    "agents": "Agenten, die ihn verwenden dürfen",
+    "allAgents": "Alle Agenten",
+    "noAgent": "Keine",
+    "uses": "Nutzung durch Agenten",
+    "noUse": "Noch keine.",
+    "used": "{{agent}} · {{at}}",
+    "blocked": "{{agent}} · {{at}} · vom Wächter blockiert: {{reason}}",
+    "see": "Ansehen"
+  },
+  "form": {
+    "newTitle": "Neuer Eintrag: {{kind}}",
+    "editTitle": "„{{name}}“ bearbeiten",
+    "safe": "Tresor",
+    "name": "Name",
+    "nameHint": "Agenten schreiben ihn als {{ref}}: Kleinbuchstaben, Ziffern, - oder _.",
+    "description": "Wofür er gedacht ist (wird von Agenten und dem Wächter gelesen)",
+    "optional": "optional",
+    "generate": "Passwort generieren",
+    "cardNote": "Ein Agent zahlt nie ohne deine Zustimmung, jedes einzelne Mal.",
+    "agents": "Agenten, die ihn verwenden dürfen",
+    "allAgents": "Alle Agenten",
+    "agentsHint": "Ein Eintrag deines persönlichen Tresors dient nur Aufgaben, die du selbst angefordert hast.",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "safes": {
+    "personal": "Persönlich",
+    "workspace": "Im Workspace geteilt",
+    "title": "Geteilte Tresore",
+    "roleOf": "Zugriff von {{name}}",
+    "roles": {
+      "none": "Kein Zugriff",
+      "read": "Lesen",
+      "edit": "Lesen und bearbeiten"
+    },
+    "delete": "Löschen",
+    "confirmDelete": "Den Tresor „{{name}}“ und alle seine Einträge löschen?",
+    "newName": "Neuer geteilter Tresor",
+    "newPlaceholder": "Arbeit",
+    "create": "Erstellen"
+  },
+  "picker": {
+    "choose": "Tresorschlüssel wählen",
+    "chosen": "Tresorschlüssel: <0>{{name}}</0>",
+    "empty": "Kein Eintrag aus deinen Tresoren passt.",
+    "none": "Kein Schlüssel",
+    "type": "Referenz eingeben",
+    "list": "Aus dem Tresor wählen"
+  }
+}

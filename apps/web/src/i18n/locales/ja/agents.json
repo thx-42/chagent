@@ -1,0 +1,113 @@
+{
+  "identity": {
+    "sendDm": "メッセージを送信",
+    "opening": "開いています…"
+  },
+  "banner": {
+    "choose": "バナーを変更",
+    "remove": "バナーを削除"
+  },
+  "profile": {
+    "name": "名前",
+    "title": "タイトル（役割）",
+    "description": "説明（1行）"
+  },
+  "instructions": {
+    "label": ".md ファイル：役割、性格、指示"
+  },
+  "effort": {
+    "label": "推論の強さ",
+    "default": "モデルのデフォルト",
+    "auto": "自動",
+    "max": "最大",
+    "levels": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "非常に高い"
+    }
+  },
+  "edit": {
+    "saveFailed": "保存に失敗しました。しばらくしてからもう一度お試しください。",
+    "invalid": "名前、タイトル、説明（120文字、1行）、プロバイダー、モデルを確認してください。"
+  },
+  "list": {
+    "title": "エージェント",
+    "new": "新しいエージェント",
+    "newIn": "{{workspace}} で新しいエージェント",
+    "search": "エージェントを検索",
+    "dm": "プライベートメッセージ",
+    "dmError": "プライベートメッセージを開けませんでした。",
+    "loadError": "エージェント一覧を読み込めませんでした。",
+    "empty": "エージェントはまだいません。",
+    "noMatch": "一致するエージェントはいません。",
+    "filterLabel": "可用性で絞り込み",
+    "filters": {
+      "all": "すべて",
+      "available": "対応可能",
+      "busy": "対応中"
+    },
+    "available": "対応可能",
+    "busy": "対応中",
+    "personal": "個人 · すべてのワークスペース",
+    "count_one": "{{count}} エージェント",
+    "count_other": "{{count}} エージェント",
+    "online_one": "{{count}} エージェントがオンライン",
+    "online_other": "{{count}} エージェントがオンライン"
+  },
+  "profilePanel": {
+    "label": "エージェントプロフィール",
+    "noDescription": "説明はまだありません。",
+    "model": "モデル",
+    "workspace": "ワークスペース",
+    "memberSince": "参加日",
+    "open": "プロフィールを表示",
+    "close": "プロフィールを閉じる"
+  },
+  "tabs": {
+    "label": "タブ",
+    "settingsLabel": "エージェント設定",
+    "settings": "設定",
+    "agentFallback": "エージェント",
+    "profile": {
+      "label": "プロフィール"
+    },
+    "model": {
+      "label": "モデル"
+    },
+    "instructions": {
+      "label": "指示"
+    },
+    "appearance": {
+      "label": "外観"
+    },
+    "computer": {
+      "label": "コンピューター"
+    },
+    "tools": {
+      "label": "ツール"
+    }
+  },
+  "model": {
+    "provider": "プロバイダー",
+    "chooseProvider": "プロバイダーを選択…",
+    "apiKeys": "API キー（トークン単位の課金）",
+    "subscriptions": "サブスクリプション",
+    "providersError": "プロバイダー一覧を読み込めませんでした。",
+    "noProvider": "プロバイダーがありません。前のステップに戻って追加してください。",
+    "model": "モデル",
+    "chooseModel": "モデルを選択…",
+    "modelsError": "このプロバイダーのモデルを読み込めませんでした。"
+  },
+  "delegates": {
+    "title": "サブエージェント",
+    "help": "より深いコーディングのために、{{name}} は一時的なエージェントにタスクを任せ、そのエージェントが自分のコンピューターで作業して結果を報告できます。これは選択したプロバイダーのクォータまたはクレジットを消費します。",
+    "needsComputer": "まず、このエージェントにコンピューターを割り当ててください。",
+    "model": "{{provider}} のモデル",
+    "none": "接続されているプロバイダーはありません。"
+  },
+  "activity": {
+    "title": "現在の状況",
+    "quiet": "静かです"
+  }
+}

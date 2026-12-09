@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
+import { Section } from "./section.tsx";
 
 export const securityStateKey = ["security-state"];
 
@@ -102,40 +103,38 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("password.title")}</h3>
-      <p className="text-xs text-muted">
-        {hasPassword
-          ? t("password.hint.existing")
-          : t("password.hint.optional")}
-      </p>
-      {hasPassword ? (
-        <PasswordInput
-          id="settings-current-password"
-          label={t("password.current")}
-          value={current}
-          onChange={setCurrent}
-          autoComplete="current-password"
+    <Section title={t("password.title")}>
+      <form onSubmit={submit} className="card card-pad flex flex-col gap-3">
+        {hasPassword ? (
+          <PasswordInput
+            id="settings-current-password"
+            label={t("password.current")}
+            value={current}
+            onChange={setCurrent}
+            autoComplete="current-password"
+          />
+        ) : null}
+        <NewPasswordFields
+          idPrefix="settings-new"
+          password={password}
+          confirmation={confirmation}
+          onPassword={setPassword}
+          onConfirmation={setConfirmation}
         />
-      ) : null}
-      <NewPasswordFields
-        idPrefix="settings-new"
-        password={password}
-        confirmation={confirmation}
-        onPassword={setPassword}
-        onConfirmation={setConfirmation}
-      />
-      {message === undefined ? null : (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={message.ok ? "text-sm text-ok" : "text-sm text-danger"}
-        >
-          {message.text}
-        </p>
-      )}
-      <Button type="submit" variant="secondary" disabled={save.isPending}>
-        {hasPassword ? t("password.change") : t("password.add")}
-      </Button>
-    </form>
+        {message === undefined ? null : (
+          <p
+            role={message.ok ? "status" : "alert"}
+            className={message.ok ? "text-sm text-ok" : "text-sm text-danger"}
+          >
+            {message.text}
+          </p>
+        )}
+        <div>
+          <Button type="submit" variant="secondary" disabled={save.isPending}>
+            {hasPassword ? t("password.change") : t("password.add")}
+          </Button>
+        </div>
+      </form>
+    </Section>
   );
 }

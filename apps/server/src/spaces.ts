@@ -1,0 +1,90 @@
+import type { Workspace } from "@felis/shared";
+import { asc, eq, getTableColumns } from "drizzle-orm";
+import { seatPersonalAgents } from "./agents/seat.ts";
+import type { Database } from "./db/database.ts";
+import { newId } from "./db/id.ts";
+import { member, workspace } from "./db/schema.ts";
+import { translate } from "./i18n/i18n.ts";
+import { workspaceLocale } from "./i18n/workspace-locale.ts";
+
+const {
+  createdAt: _,
+  ownerUserId: __,
+  ...columns
+} = getTableColumns(workspace);
+
+/** The workspaces a human is in; their own space is none of them. */
+export function sharedWorkspaces(db: Database, userId: string): Workspace[] {
+  return db
+    .select({ ...columns, ownerUserId: workspace.ownerUserId })
+    .from(workspace)
+    .innerJoin(member, eq(member.workspaceId, workspace.id))
+    .where(eq(member.userId, userId))
+    .orderBy(asc(workspace.id))
+    .all()
+    .flatMap(({ ownerUserId, ...row }) => (ownerUserId ? [] : [row]));
+}
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** A workspace and its first human, with whoever follows them everywhere. */
+export function insertWorkspace(
+  tx: Transaction,
+  created: Workspace,
+  userId: string,
+  ownerUserId?: string,
+): void {
+  tx.insert(workspace)
+    .values({ ...created, ownerUserId, createdAt: new Date() })
+    .run();
+  tx.insert(member)
+    .values({
+      id: newId(),
+      workspaceId: created.id,
+      userId,
+      role: "owner",
+      joinedAt: new Date(),
+    })
+    .run();
+  seatPersonalAgents(tx, userId, created.id);
+}
+
+export function isSpaceOf(
+  db: Database,
+  workspaceId: string,
+  userId: string,
+): boolean {
+  const row = db
+    .select({ owner: workspace.ownerUserId })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId))
+    .get();
+  return row?.owner === userId;
+}
+
+/**
+ * The human's own space, opened on first need: a workspace nobody else can be
+ * in, so its library, safe, agenda and workflows are theirs alone (D-118).
+ */
+export function ensureSpace(db: Database, userId: string): Workspace {
+  return db.transaction((tx) => {
+    const found = tx
+      .select(columns)
+      .from(workspace)
+      .where(eq(workspace.ownerUserId, userId))
+      .get();
+    if (found) return found;
+    const first = sharedWorkspaces(db, userId)[0];
+    const locale = workspaceLocale(db, first?.id ?? "");
+    const created: Workspace = {
+      id: newId(),
+      name: translate(locale, "agents:space.name"),
+      icon: "★",
+      color: "#7b93ff",
+      locale,
+      timezone: first?.timezone ?? "UTC",
+    };
+    insertWorkspace(tx, created, userId, userId);
+    return created;
+  });
+}

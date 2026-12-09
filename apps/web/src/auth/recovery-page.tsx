@@ -1,6 +1,5 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
@@ -42,21 +41,27 @@ function RecoveryForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       <CredentialFields
         idPrefix="recovery"
         credential={credential}
         onChange={setCredential}
       />
       {credential.method === "password" ? (
-        <p className="text-xs text-muted">{t("recovery.passwordHint")}</p>
+        <p className="t3 text-xs">{t("recovery.passwordHint")}</p>
       ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button
+        type="submit"
+        variant="accent"
+        size="lg"
+        className="w-full"
+        disabled={busy}
+      >
         {busy
           ? t("recovery.busy")
           : credential.method === "passkey"
@@ -72,10 +77,7 @@ export function RecoveryPage({ token }: { token: string | null }) {
   if (token === null) return <InvalidLink purpose="recovery" />;
   return (
     <AuthLayout title={t("recovery.title")}>
-      <div className="flex items-center gap-3">
-        <CatAvatar seed="chagent-recovery" kind="human" size={48} />
-        <p className="text-sm text-muted">{t("recovery.intro")}</p>
-      </div>
+      <p className="t3 text-sm">{t("recovery.intro")}</p>
       <RecoveryForm token={token} />
     </AuthLayout>
   );

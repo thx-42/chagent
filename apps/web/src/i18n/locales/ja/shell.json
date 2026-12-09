@@ -1,0 +1,80 @@
+{
+  "members": "メンバー",
+  "rail": {
+    "workspaces": "ワークスペース",
+    "messages": "プライベートメッセージ",
+    "agents": "エージェント"
+  },
+  "newWorkspace": {
+    "title": "新しいワークスペース",
+    "submit": "作成"
+  },
+  "tabs": {
+    "label": "メインナビゲーション",
+    "rooms": "ルーム",
+    "messages": "メッセージ",
+    "me": "マイページ"
+  },
+  "user": {
+    "editProfile": "プロフィールを編集",
+    "settings": "設定"
+  },
+  "tabStrip": {
+    "label": "開いているタブ",
+    "new": "タブを複製",
+    "close": "タブを閉じる",
+    "unread": "未読",
+    "loading": "読み込み中…",
+    "name": "タブ名",
+    "rename": "ダブルクリックで名前を変更"
+  },
+  "search": {
+    "open": "検索",
+    "label": "ルーム、エージェント、機能を検索",
+    "placeholder": "ルーム、エージェント、機能を検索…",
+    "empty": "「{{query}}」に一致するものはありません。",
+    "escape": "Esc",
+    "choose": "選択",
+    "openHere": "開く",
+    "openNew": "新しいタブ",
+    "opened": "開いた項目",
+    "groups": {
+      "open": "開いているタブ",
+      "rooms": "ルーム",
+      "agents": "エージェント",
+      "features": "機能"
+    },
+    "crumbs": {
+      "dms": "ダイレクトメッセージ",
+      "agents": "エージェント",
+      "messages": "メッセージ",
+      "settings": "設定"
+    },
+    "keywords": {
+      "projects": "リポジトリ コード 環境",
+      "tasks": "ボード カンバン カード ToDo",
+      "agenda": "カレンダー イベント",
+      "library": "ノート ページ ドキュメント",
+      "safe": "パスワード 認証情報 シークレット",
+      "workflows": "自動化",
+      "agentTalks": "エージェント同士の会話",
+      "org": "階層 チーム"
+    }
+  },
+  "status": {
+    "change": "ステータスを変更",
+    "online": "オンライン",
+    "idle": "アイドル",
+    "dnd": "取り込み中",
+    "offline": "オフライン",
+    "working": "作業中",
+    "computing": "計算中",
+    "waiting": "待機中",
+    "choice": {
+      "online": "オンライン",
+      "idle": "アイドル",
+      "dnd": "取り込み中（通知をオフにします）",
+      "invisible": "オフライン表示"
+    }
+  }
+}

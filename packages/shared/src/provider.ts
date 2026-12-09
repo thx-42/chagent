@@ -9,6 +9,8 @@ export const apiKeyPresetSchema = z.enum([
   "openrouter",
   "inception",
   "openai-compatible",
+  /** Voice only: dictation and reading aloud (D-200). */
+  "elevenlabs",
 ]);
 
 /** Providers reached through a subscription and its own CLI (D-040, D-041). */

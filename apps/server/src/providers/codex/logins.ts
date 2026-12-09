@@ -1,4 +1,4 @@
-import type { ChatgptLogin } from "@chagent/shared";
+import type { ChatgptLogin } from "@felis/shared";
 import { startDeviceLogin } from "./account.ts";
 import type { RpcConnection } from "./rpc.ts";
 

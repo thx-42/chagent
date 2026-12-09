@@ -1,4 +1,4 @@
-import type { ToolCallStatus } from "@chagent/shared";
+import type { ToolCallStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
@@ -9,7 +9,7 @@ const signs: Record<
   pending: { sign: "?", tone: "text-warn" },
   done: { sign: "✓", tone: "text-ok" },
   error: { sign: "✗", tone: "text-danger" },
-  denied: { sign: "⊘", tone: "text-muted" },
+  denied: { sign: "⊘", tone: "text-ink-3" },
 };
 
 /** A spinner while the call runs, then how it ended. */

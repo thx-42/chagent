@@ -1,4 +1,4 @@
-import type { CreateProvider, CreateWorkspace } from "@chagent/shared";
+import type { CreateProvider, CreateWorkspace } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import {
   buildProviderBody,
@@ -22,6 +22,7 @@ describe("buildWorkspaceBody", () => {
       icon: "M",
       locale: "fr",
       timezone: "Europe/Paris",
+      color: "#7b93ff",
     });
   });
 

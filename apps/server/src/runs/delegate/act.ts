@@ -1,8 +1,7 @@
-import { readAgentFile } from "../../agents/agent-store.ts";
+import { readSeatFile } from "../../agents/seat.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { actOnCall } from "../actions.ts";
 import { isComputerTool } from "../computer-tools.ts";
-import { agentFileOf } from "../execute.ts";
 import { pauseRun } from "../pause.ts";
 import { callOf } from "../tool-calls.ts";
 import type { SubAgent } from "./types.ts";
@@ -23,9 +22,7 @@ export function subActor(
       name: call.toolName,
     });
     if (!isComputerTool(call.toolName)) return { text: unknown };
-    const { header } = await readAgentFile(
-      agentFileOf(deps.db, job.agentMemberId),
-    );
+    const { header } = await readSeatFile(deps.db, job.agentMemberId);
     const row = await actOnCall(
       deps,
       job,

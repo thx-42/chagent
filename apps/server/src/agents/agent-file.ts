@@ -1,4 +1,4 @@
-import { type AgentFile, agentFileSchema } from "@chagent/shared";
+import { type AgentFile, agentFileSchema } from "@felis/shared";
 import { parseDocument, stringify } from "yaml";
 import type { z } from "zod";
 import { AppError } from "../errors.ts";

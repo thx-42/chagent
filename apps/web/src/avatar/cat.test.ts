@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, catHeadwear, catMoods } from "@chagent/shared";
+import { agentAppearanceSchema, catHeadwear, catMoods } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { defaultAppearance, drawCat } from "./cat.ts";
 

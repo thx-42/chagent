@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
@@ -6,7 +6,7 @@ import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
-import { useMe } from "../onboarding/queries.ts";
+import { usePlaces } from "../space/places.ts";
 import { Glyph } from "./glyphs.tsx";
 import { type TabPlace, tabPlace } from "./tab-place.ts";
 
@@ -35,9 +35,9 @@ function useThreadFace(
   dms: readonly Dm[],
   agents: readonly AgentSummary[],
 ): TabFace | undefined {
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "shell"]);
   const sidebar = useSidebar(place?.workspaceId);
-  const me = useMe();
+  const places = usePlaces();
   if (place === undefined) return undefined;
   const dm = dms.find((entry) =>
     entry.threads.some((thread) => thread.id === place.threadId),
@@ -47,20 +47,24 @@ function useThreadFace(
     const thread = dm.threads.find((entry) => entry.id === place.threadId);
     return {
       graphic: agentGraphic(agent),
-      ...(thread?.main === false ? { context: agent?.name ?? "" } : {}),
+      context:
+        thread?.main === false
+          ? `${t("shell:search.crumbs.dms")} › ${agent?.name ?? ""}`
+          : t("shell:search.crumbs.dms"),
       name: thread?.main === false ? thread.title : (agent?.name ?? ""),
       unread: (thread?.unread ?? 0) > 0,
     };
   }
   const room = roomOf(sidebar.data, place.threadId);
-  const workspace = me.data?.workspaces.find(
-    (entry) => entry.id === place.workspaceId,
-  );
+  const workspace = places.find((entry) => entry.id === place.workspaceId);
   const roomName = `# ${room?.name ?? t("unnamed")}`;
   const thread = room?.threads.find((entry) => entry.id === place.threadId);
   return {
     graphic: <Glyph name="room" />,
-    context: thread === undefined ? (workspace?.name ?? "") : roomName,
+    context:
+      thread === undefined
+        ? (workspace?.name ?? "")
+        : `${workspace?.name ?? ""} › ${roomName}`,
     name: thread?.title ?? (room === undefined ? "" : roomName),
     unread: false,
   };
@@ -68,9 +72,9 @@ function useThreadFace(
 
 /** The icon, context and name of the tab showing href. */
 export function useTabFace(href: string): TabFace {
-  const { t } = useTranslation(["shell", "settings", "agents"]);
+  const { t } = useTranslation(["shell", "settings", "agents", "rooms"]);
   const place = tabPlace(href);
-  const me = useMe();
+  const places = usePlaces();
   const dms = useDms().data?.dms ?? [];
   const agents = useAgents().data?.agents ?? [];
   const threadFace = useThreadFace(
@@ -88,8 +92,20 @@ export function useTabFace(href: string): TabFace {
     case "thread":
       return threadFace ?? plain(null, "");
     case "workspace": {
-      const ws = me.data?.workspaces.find((w) => w.id === place.workspaceId);
+      const ws = places.find((w) => w.id === place.workspaceId);
       return plain(<Glyph name="workspace" />, ws?.name ?? "");
+    }
+    case "space": {
+      const ws = places.find((w) => w.id === place.workspaceId);
+      const space = t(`rooms:spaces.${place.space}`);
+      const glyph = <Glyph name="workspace" />;
+      return place.view === undefined
+        ? plain(glyph, space, ws?.name ?? "")
+        : plain(
+            glyph,
+            t(`rooms:library.tabs.${place.view}`),
+            `${ws?.name ?? ""} › ${space}`,
+          );
     }
     case "agent": {
       const agent = agents.find((entry) => entry.id === place.agentId);
@@ -117,6 +133,6 @@ export function useTabFace(href: string): TabFace {
         t("search.crumbs.settings"),
       );
     default:
-      return plain(<Glyph name="workspace" />, "chagent");
+      return plain(<Glyph name="workspace" />, "felis");
   }
 }

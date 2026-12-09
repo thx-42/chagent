@@ -1,4 +1,4 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import type { Run, SidebarMember } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -43,20 +43,22 @@ export function Byline({
   const agent = member?.kind === "agent";
   const time = at === undefined ? undefined : timeOf(at);
   return (
-    <header className="mb-1 flex flex-wrap items-center gap-2">
-      <strong className={agent ? "text-accent" : "text-human"}>
+    <header className="flex min-h-[22px] flex-wrap items-center gap-2">
+      <strong className="text-sm font-semibold text-ink">
         {member?.displayName ?? t("messageFrame.unknownMember")}
       </strong>
       {agent ? (
-        <Badge variant="agent">{t("messageFrame.agentBadge")}</Badge>
+        <Badge variant="agent" size="tag" className="-ml-0.5">
+          {t("messageFrame.agentBadge")}
+        </Badge>
       ) : null}
       {run === undefined ? null : (
-        <span className="text-xs text-muted" title={runTitle(run)}>
+        <span className="text-xs text-ink-3" title={runTitle(run)}>
           <ModelLabel model={run.model} />
         </span>
       )}
       {time === undefined ? null : (
-        <time className="text-xs text-muted" dateTime={at}>
+        <time className="num text-xs font-normal text-ink-3" dateTime={at}>
           {time}
         </time>
       )}
@@ -76,8 +78,14 @@ export function MessageFrame({
   writing = false,
   tight = false,
   title,
+  above,
+  anchor,
   children,
 }: {
+  /** Over the whole message: the one it answers, as on Discord. */
+  above?: ReactNode;
+  /** Its id in the page, so a reply can lead to it. */
+  anchor?: string | undefined;
   member: SidebarMember | undefined;
   run?: Run | undefined;
   at?: string | undefined;
@@ -88,9 +96,10 @@ export function MessageFrame({
   title?: string | undefined;
   children: ReactNode;
 }) {
-  if (continued) {
+  if (continued && above === undefined) {
     return (
       <article
+        id={anchor}
         className={cn(
           "group relative ml-11 min-w-0 pr-12 md:pr-8",
           tight ? "-mt-4" : "-mt-2",
@@ -103,11 +112,13 @@ export function MessageFrame({
   }
   return (
     <article
-      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-3 pr-12 md:pr-8"
+      id={anchor}
+      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-2 pr-12 md:pr-8"
       title={title}
     >
+      {above === undefined ? null : <div className="col-span-2">{above}</div>}
       <MemberAvatar member={member} size={32} writing={writing} />
-      <div className="min-w-0">
+      <div className="min-w-0 [&>header+*]:mt-0.5">
         <Byline member={member} run={run} at={at} />
         {children}
       </div>

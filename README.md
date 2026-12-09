@@ -1,0 +1,180 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="The felis pixel cat" width="120" height="120">
+
+# felis
+
+**A team of proactive AI agents, at home.**
+
+Agents with a name, a role, a memory and a computer of their own, who don't wait to be spoken
+to before they work. Self-hosted, on your own keys or subscriptions.
+
+[🇬🇧 English](README.md) · [🇫🇷 Français](docs/readme/README.fr.md) · [🇪🇸 Español](docs/readme/README.es.md) · [🇩🇪 Deutsch](docs/readme/README.de.md) · [🇯🇵 日本語](docs/readme/README.ja.md) · [🇨🇳 中文](docs/readme/README.zh.md)
+
+[Get started](#get-started) · [Features](#features) · [Expose your instance](docs/exposer.md) · [Develop](#develop)
+
+</div>
+
+---
+
+## Why felis
+
+Most assistants wait for a message, answer, then forget. felis starts from the opposite idea:
+your agents are **colleagues**. They live in a Discord-like chat space, wake up on their own
+(incoming mail, a schedule, an event), work on their own computer, remember things, and ask for
+your approval before anything that matters.
+
+Everything stays with you: one container, one SQLite file, secrets encrypted at rest.
+
+## Features
+
+### Talk to your agents
+
+- **A Discord-style chat**: workspaces, channels, threads, direct messages, `@mentions`,
+  `#artifacts`, streamed replies that resume after a network drop, activity indicator and mute.
+- **Agents are files**: each agent is a `.md` (YAML front matter + instructions). You read it,
+  version it, edit it. Born in a conversation, dressed up in the studio (name, avatar,
+  personality, model).
+- **An org chart**: a lead agent can create and manage its subordinates, within the limits of
+  its own power.
+
+### Pick your model
+
+- **By API key**: OpenCode Go, DeepSeek, OpenAI, Anthropic, OpenRouter, Inception.
+- **By subscription**: Claude (Claude Agent SDK) and Codex (`codex app-server`), launched by the
+  server with their own login. Quotas are visible.
+- Thinking effort adjustable per agent.
+
+### A computer for each agent
+
+- A **real Linux desktop** in a container (shell, files, Chromium) that the agent drives.
+- **The live screen** in your browser, with **take-over**: you click, the agent resumes.
+- **Shared** computers with a queue, and hand-over to a human (login, captcha).
+- Only the `spawner` talks to Docker; the computer is a tool, never the brain.
+
+### Proactive
+
+- **Triggers**, **heartbeat** and **workflows**: an agent acts without being asked.
+- **Sensors**: IMAP mailboxes read in quarantine, **Google Calendar** over OAuth, built-in
+  calendar.
+- **Push notifications** when an agent is done or needs you.
+
+### Memory and library
+
+- Typed **memory** (permanent, mentioned, inferred with confidence, temporary), global or
+  per agent, injected into the prompt within a budget. You can see, fix and erase everything.
+- **Library**: a Markdown second brain with `[[wikilinks]]`, in the format of an **Obsidian**
+  vault, full-text indexed. Agents query it through tools.
+- Reusable **skills**, `/` commands, `@ # $` mentions.
+
+### Tools
+
+- **MCP**: full client (stdio, HTTP, OAuth) and a Playwright browser in the computer.
+- Code tools (language servers), **sub-agents**, ⌘K.
+- **Generated interfaces** (A2UI, sandboxed HTML) and **files** in the conversation.
+
+### Artifacts and designs
+
+- An agent builds a **web app** or a **design** on a canvas: versioned, opened next to the
+  chat, **publishable by link** without an account.
+
+### Security first
+
+- **A single checkpoint**: every agent action goes through `authorize()` (allow, deny, ask).
+  Your rules decide everything, including "accept all".
+- **Approval cards** in the conversation for anything that needs your consent.
+- **AES-256-GCM vault**: agents handle `{{vault:name}}` references, never the value. A secret
+  enters neither a model's context nor the logs.
+- **Power zone**: an agent never changes its own permissions, model or budget. Only a human can.
+- **Passkey** sign-in (or password + TOTP), one-time recovery link.
+
+### Polished
+
+- Interface in **French and English**, light and dark themes, installable app (PWA).
+- A distinct identity: warm paper, ink, russet accent, pixel touches.
+
+## Get started
+
+### On a Mac, no server
+
+Download the app: [Apple silicon Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg)
+or [Intel Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-x64.dmg).
+Drag felis into Applications; on first launch, confirm in System Settings › Privacy &
+Security › Open Anyway. Then "Use felis on this Mac": the app downloads felis and runs it
+itself. It can also connect to an instance hosted elsewhere.
+
+### On a server
+
+Prerequisite: Docker with Compose.
+
+#### With the published images (recommended)
+
+Images are built by GitHub on every update of `main` and every release (`v1.2.0`, also
+published as `1.2.0` and `1.2`), on `ghcr.io` (`felis` and `felis-computer`, for amd64
+and arm64).
+
+Each release also publishes `felis-node` in its [releases](https://github.com/thx-42/felis/releases)
+for macOS (Apple and Intel) and Linux (amd64 and arm64): an archive bundling its own Node;
+unpack it, then run `./felis-node pair <code> --server <url>`.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
+docker compose -f compose.release.yaml up -d
+```
+
+Open <http://localhost:8787>: the setup screen creates your account with a passkey.
+
+| Variable            | Purpose                                                | Default                 |
+| ------------------- | ------------------------------------------------------ | ----------------------- |
+| `FELIS_ORIGIN`      | Public URL, no path (passkey identifier)               | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>`          | `none`                  |
+| `FELIS_TAG`         | `latest`, or a commit (`sha-abc1234`) to pin a version | `latest`                |
+| `FELIS_OWNER`       | GitHub account that publishes the images               | `thx-42`                |
+
+Update: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
+
+#### Build it yourself
+
+```sh
+git clone https://github.com/thx-42/felis.git && cd felis
+docker compose up --build
+```
+
+### Using your instance
+
+- **Away from home**: felis ships no tunnel or proxy; passkeys require HTTPS. Cloudflare
+  Tunnel and Caddy examples: [docs/exposer.md](docs/exposer.md) (in French).
+- **Lost passkey**: `docker compose exec felis pnpm admin:recovery-link`.
+- **Backup**: all state lives in the `felis-data` volume (see [docs/exposer.md](docs/exposer.md)).
+- The server listens on `127.0.0.1` only by default. The `spawner` container mounts the Docker
+  socket: that is what lets it create the computers, and why it alone does so.
+
+## Architecture
+
+```
+apps/server      Hono: API, auth, runs, also serves the built front end
+apps/web         React, Vite, TanStack Router and Query, Tailwind
+apps/spawner     the only process that talks to Docker
+packages/shared  shared zod schemas and types
+docker/computer  the agents' desktop image
+data/            volume: felis.db, agents/, vault.key (never committed)
+```
+
+TypeScript everywhere (Node 26 runs `.ts` directly), SQLite via Drizzle, Better Auth,
+Vercel AI SDK, zod at every boundary. The core decisions are in
+[docs/charpente.md](docs/charpente.md), their reasons in [docs/decisions.md](docs/decisions.md),
+progress in [docs/feuille-de-route.md](docs/feuille-de-route.md) (these docs are in French).
+
+## Develop
+
+Prerequisites: Node ≥ 26, pnpm.
+
+```sh
+pnpm install
+pnpm dev          # server and front end
+pnpm check        # format, lint, types, file sizes, tests
+pnpm test:browser # full walkthrough in Chromium
+```
+
+Repository rules (reuse before writing, file sizes, tests on real behavior, conventional
+commits in French) are in [AGENTS.md](AGENTS.md).

@@ -1,28 +1,34 @@
-import type { FixedEffort } from "@chagent/shared";
 import {
   type AgentAppearance,
   type AgentHeader,
   apiKeyPresetSchema,
   type Card,
+  type FixedEffort,
   type RunUsage,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
+import { requireTurnAllowed } from "../providers/token-cap.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
-import type { ModelFactory } from "./model.ts";
+import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
+import type { Peers } from "./peers.ts";
+import { type ProjectAgents, projectsOfRun } from "./project-actions.ts";
+import { runFileOf } from "./responder.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
+import { toolsOffIn } from "./tools-off.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
@@ -34,8 +40,11 @@ export type Job = {
 
 export type ExecuteDeps = {
   db: Database;
-  /** Absent when no spawner is configured: agents then have no computer. */
+  /** Both absent without a spawner: agents then have no computer, no project. */
   computers?: ComputerAccess | undefined;
+  projects?: ProjectAgents | undefined;
+  /** The linked Mac's screen; absent without a spawner (D-198). */
+  mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
   /** Absent in most tests: agents then have no MCP server. */
   mcp?: McpAccess | undefined;
@@ -47,35 +56,27 @@ export type ExecuteDeps = {
   /** Open CLI turns waiting on a human. */
   wakeups: Wakeups;
   notify(workspaceId: string): void;
+  /** How an agent's message reaches another agent (D-082). */
+  peers?: Peers | undefined;
+  /** Tells a human the guard blocked a login (D-096). */
+  notices?: { guardBlocked(job: Job, reason: string): void } | undefined;
+  /** How long a silent provider may hold a step; tests shorten it. */
+  modelTimeout?: ModelTimeout | undefined;
 };
 
 const flushMs = 80;
 
-export function agentFileOf(db: Database, agentMemberId: string): string {
-  const row = db
-    .select({ filePath: agent.filePath })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, agentMemberId))
-    .get();
-  if (!row) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
-  return row.filePath;
-}
-
-/**
- * Reads the agent file at each run, so edits apply to the next answer, and
- * records which provider and model the run uses.
- */
+/** Reads the agent file at each run (edits apply to the next answer); records its provider and model. */
 export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
-  const file = await readAgentFile(agentFileOf(db, job.agentMemberId));
+  const file = await runFileOf(db, job);
   const { provider: providerName, model: modelId } = file.header;
   const source = db
     .select()
     .from(provider)
     .where(
       and(
-        eq(provider.workspaceId, job.workspaceId),
+        eq(provider.workspaceId, homeOf(db, job.agentMemberId)),
         eq(provider.name, providerName),
       ),
     )
@@ -85,6 +86,7 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
       params: { name: providerName },
     });
   }
+  requireTurnAllowed(db, job.runId, source);
   db.update(run)
     .set({ providerId: source.id, model: modelId })
     .where(eq(run.id, job.runId))
@@ -121,7 +123,7 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
   const model = deps.modelFactory({
     providerName: source.name,
     baseUrl: source.baseUrl,
-    apiKey: deps.vault.resolve(job.workspaceId, apiKeyRefOf(source)),
+    apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
     modelId: file.header.model,
     preset,
     headers: conversationHeaders(preset, job.threadId),
@@ -173,6 +175,7 @@ type Agent = { memberId: string; appearance: AgentAppearance };
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
 function callModel(
+  timeout: ModelTimeout,
   model: Prepared["model"],
   prompt: { instructions: string; messages: ModelMessage[] },
   tools: ToolSet,
@@ -184,6 +187,7 @@ function callModel(
     ...prompt,
     tools,
     abortSignal: signal,
+    timeout,
     ...(reasoning === undefined ? {} : { reasoning }),
     // Errors also come through the stream, where they are rethrown.
     onError: () => undefined,
@@ -257,9 +261,20 @@ export async function streamStep(
       computersOnline: deps.computers !== undefined,
       locale: workspaceLocale(deps.db, job.workspaceId),
       mcp: prepared.mcp.offered,
+      toolsOff: toolsOffIn(deps.db, job.threadId),
+      projects: projectsOfRun(deps, job).length > 0,
+      spawner: deps.projects !== undefined,
+      mac: deps.mac?.available(),
     });
     const reasoning = effortFor(prepared.file.header, prompt.messages);
-    const result = callModel(prepared.model, prompt, tools, signal, reasoning);
+    const result = callModel(
+      deps.modelTimeout ?? modelTimeout,
+      prepared.model,
+      prompt,
+      tools,
+      signal,
+      reasoning,
+    );
     const agent = {
       memberId: job.agentMemberId,
       appearance: prepared.file.header.appearance,

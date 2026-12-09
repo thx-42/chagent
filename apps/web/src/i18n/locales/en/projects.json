@@ -1,0 +1,402 @@
+{
+  "title": "Projects",
+  "new": "New project",
+  "empty": "No projects here yet.",
+  "filters": {
+    "all": "All",
+    "running": "Running",
+    "archived": "Archived"
+  },
+  "state": {
+    "stopped": "Stopped",
+    "starting": "Starting",
+    "running": "Running",
+    "stopping": "Stopping",
+    "archived": "Archived",
+    "error": "Error"
+  },
+  "source": {
+    "empty": "Empty",
+    "clone": "Cloned"
+  },
+  "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
+  "machine": {
+    "local": "This server",
+    "kind": {
+      "local": "Local",
+      "ssh": "SSH",
+      "device": "Computer",
+      "boat": "boat.dev · a VM for this project"
+    }
+  },
+  "form": {
+    "title": "New project",
+    "create": "Create",
+    "name": "Name",
+    "namePlaceholder": "kumo-web",
+    "nameHint": "Lowercase letters, digits and dashes.",
+    "source": "Source",
+    "sources": {
+      "empty": "Empty",
+      "clone": "Clone"
+    },
+    "url": "Repository URL",
+    "credential": "Vault key",
+    "machine": "Machine",
+    "resources": "Resources",
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "custom": "Custom"
+    },
+    "idle": "Stop after inactivity",
+    "idles": {
+      "15": "15 min",
+      "60": "1 h",
+      "240": "4 h",
+      "never": "Never"
+    },
+    "vmKey": "SSH key from the vault",
+    "boatDisk": "boat only guarantees a stopped project's disk for 14 days: after that, it may be erased.",
+    "custom": {
+      "cpus": "Processor",
+      "memory": "Memory",
+      "disk": "Disk",
+      "invalid": "0.25 to 32 CPU in quarters, 256 MB to 64 GB of memory, 1 to 500 GB of disk."
+    },
+    "starter": {
+      "label": "Language",
+      "none": "Empty: a Git repository, nothing else",
+      "web": "Web: Vite, TypeScript",
+      "python": "Python",
+      "rust": "Rust: Cargo",
+      "c": "C / C++: CMake, clang",
+      "go": "Go"
+    }
+  },
+  "power": {
+    "start": "Start",
+    "stop": "Stop"
+  },
+  "menu": {
+    "label": "Project actions",
+    "settings": "Settings",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete"
+  },
+  "settings": {
+    "title": "Project settings",
+    "save": "Save",
+    "general": "General",
+    "resources": "Resources",
+    "network": "Network",
+    "localNetwork": "Local network",
+    "blocked": "{{ranges}} blocked",
+    "stopFirst": "Stop the project to change its access to the local network.",
+    "variables": "Variables",
+    "visible": "Visible to the project's agents",
+    "variableName": "Variable name",
+    "variableReference": "Vault reference",
+    "add": "Add",
+    "remove": "Remove {{name}}",
+    "git": "Git",
+    "access": "Access",
+    "keyUse": "Granted by a click on each send.",
+    "runCommand": "Run command",
+    "runCommandExample": "npm run dev",
+    "checkCommand": "Check",
+    "checkCommandDetected": "typecheck, lint or check script of package.json",
+    "agents": "Agents",
+    "rights": {
+      "none": "None",
+      "read": "Read",
+      "edit": "Edit"
+    },
+    "lead": "Project lead",
+    "leadNone": "Nobody",
+    "leadHelp": "It answers in the project conversation without being mentioned.",
+    "noAgents": "No agent in this workspace.",
+    "vaultValue": "vault · {{name}}"
+  },
+  "open": "Open",
+  "ide": {
+    "activity": "Activity",
+    "views": {
+      "files": "Files",
+      "search": "Search",
+      "git": "Git",
+      "agents": "Agents",
+      "settings": "Project settings"
+    },
+    "refresh": "Refresh",
+    "truncated": "Incomplete list: find the rest by searching.",
+    "unsaved": "Unsaved changes",
+    "close": "Close {{name}}",
+    "stopped": "The project is off.",
+    "conflict": "Conflict with another change",
+    "saveFailed": "Could not save: {{reason}}",
+    "terminal": {
+      "title": "Terminal",
+      "problems": "Problems",
+      "ports": "Ports",
+      "new": "New terminal",
+      "name": "Terminal {{n}}",
+      "close": "Close terminal {{n}}",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "reconnect": "Session ended: reopen",
+      "dev": "dev"
+    },
+    "search": {
+      "placeholder": "Search",
+      "case": "Match case",
+      "regex": "Regular expression",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "files": "{{count}} files",
+      "none": "No results.",
+      "truncated": "Incomplete results: narrow the pattern."
+    },
+    "git": {
+      "branch": "Switch branch",
+      "detached": "Detached HEAD",
+      "sync": "↑{{ahead}} ↓{{behind}}",
+      "syncTitle": "{{ahead}} to push, {{behind}} to pull",
+      "message": "Commit message",
+      "commit": "Commit",
+      "commitFiles_one": "Commit {{count}} file",
+      "commitFiles_other": "Commit {{count}} files",
+      "changes": "Changes",
+      "stage": "Stage {{name}}",
+      "stageAll": "Stage all",
+      "clean": "No changes.",
+      "history": "History",
+      "noCommits": "No commits.",
+      "historyTruncated": "Only the last 200 commits are shown.",
+      "letters": {
+        "M": "Modified",
+        "A": "Added",
+        "D": "Deleted",
+        "R": "Renamed",
+        "C": "Copied",
+        "U": "Conflicted",
+        "?": "Untracked"
+      },
+      "before": "Before · {{side}}",
+      "after": "After · {{side}}",
+      "head": "HEAD",
+      "index": "index",
+      "worktree": "working copy",
+      "binary": "Binary file: no diff to show.",
+      "noChanges": "No changes.",
+      "earlierLines": "Load the previous lines",
+      "moreLines": "Load {{page}} more lines ({{shown}} of {{total}})",
+      "branches": {
+        "search": "Search or create a branch",
+        "local": "Local",
+        "remote": "Remote",
+        "current": "Current branch",
+        "create": "Create branch {{name}}",
+        "none": "No branches.",
+        "ahead": "↑{{ahead}}",
+        "aheadTitle_one": "{{count}} commit to push",
+        "aheadTitle_other": "{{count}} commits to push",
+        "newFrom": "New branch from <mono>{{name}}</mono>",
+        "newName": "Name of the new branch"
+      },
+      "diffTab": "{{name}} · diff",
+      "stageFile": "Stage this file",
+      "unstageFile": "Unstage",
+      "position": "{{index}} of {{count}}",
+      "previous": "Previous change",
+      "next": "Next change",
+      "fetch": "Fetch",
+      "fetchBusy": "Fetching…",
+      "push": "Push",
+      "pushBusy": "Pushing…",
+      "pull": "Pull",
+      "pullBusy": "Pulling…",
+      "moreActions": "More Git actions",
+      "access": {
+        "title": "Access to {{host}}",
+        "refuse": "Refuse",
+        "allow": "Allow once",
+        "key": "Key: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "This project has no Git key: add one in the project’s settings, then run the command again.",
+        "settings": "Project settings"
+      }
+    },
+    "ports": {
+      "none": "No port listening.",
+      "listening": "listening"
+    },
+    "browser": {
+      "title": "Browser",
+      "open": "Browser",
+      "back": "Back",
+      "forward": "Forward",
+      "reload": "Reload",
+      "address": "Address",
+      "port": "Port",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "frameTitle": "Project preview",
+      "pick": "Pick an element",
+      "picking": "Click an element on the page — Escape to cancel",
+      "openTab": "Open in a tab",
+      "elementNote": "Element picked in the preview ({{path}}): `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
+    },
+    "readBackFailed": "Could not read the file back: {{reason}}",
+    "agents": {
+      "none": "No agent has access to this project.",
+      "noWrites": "No writes yet.",
+      "lines": "L{{start}}–{{end}}"
+    },
+    "side": {
+      "conversation": "Conversation",
+      "close": "Close the panel"
+    },
+    "problems": {
+      "check": "Check",
+      "checking": "Checking…",
+      "notRun": "Run the check to see the project's errors.",
+      "none": "No problems.",
+      "noCommand": "No check command: add one in the project's settings.",
+      "truncated": "Only the first 500 problems are shown.",
+      "timedOut": "The check took more than 2 minutes: here is what it printed.",
+      "error": "Error",
+      "warning": "Warning"
+    }
+  },
+  "archive": {
+    "title": "Archive {{name}}",
+    "body": "The project shuts down; its files are kept.",
+    "submit": "Archive"
+  },
+  "delete": {
+    "title": "Delete {{name}}",
+    "confirm": "Type the project name to confirm",
+    "submit": "Delete"
+  },
+  "run": {
+    "start": "Run",
+    "stop": "Stop"
+  },
+  "units": {
+    "mb": "{{value}} MB",
+    "gb": "{{value}} GB",
+    "mbShort": "MB",
+    "gbShort": "GB"
+  },
+  "code": {
+    "inbox": "Sessions",
+    "noProject": "No project yet. Create one from the Projects page.",
+    "newIn": "New session in {{name}}",
+    "newTitle": "New session · {{name}}",
+    "start": "Start",
+    "titleLabel": "Title",
+    "defaultTitle": "New session",
+    "agentLabel": "Who works",
+    "noEditor": "No agent may edit this project: give it that right in the project settings.",
+    "ownBranch": "In its own branch",
+    "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
+    "pick": "Pick a session on the left, or open one with +.",
+    "openAsChat": "Open as a conversation",
+    "stopped": "The project is off: turn it on from the Projects page to see its page and terminal.",
+    "state": {
+      "merged": "merged",
+      "closed": "closed",
+      "waiting": "waiting"
+    },
+    "panels": {
+      "diff": "Diff",
+      "preview": "Preview",
+      "terminal": "Terminal",
+      "editor": "VS Code"
+    },
+    "foldInbox": "Fold or open the sessions (Ctrl+B)",
+    "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
+    "manage": "Manage projects",
+    "diff": {
+      "binary": "Binary file: no lines to show.",
+      "over": "The session is over: its folder is gone.",
+      "empty": "Nothing to review here.",
+      "restore": "Go back to turn {{n}}",
+      "scope": {
+        "turn": "Last turn",
+        "uncommitted": "Uncommitted",
+        "commits": "Commits",
+        "branch": "Branch"
+      },
+      "commentLabel": "Comment on {{path}}, line {{line}}",
+      "attach": "Attach to the next message",
+      "commentNote": "Comment on {{path}}, line {{line}} (“{{code}}”): {{comment}}"
+    },
+    "who": {
+      "title": "Who answers",
+      "agent": "The agent",
+      "model": "A bare model",
+      "apply": "Apply",
+      "effort": "Effort",
+      "effortNone": "Default",
+      "effortLevels": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "xhigh": "Max"
+      },
+      "hint": "A bare model works without the agent's persona, with the same rights.",
+      "as": "Answers: {{name}}"
+    },
+    "mode": {
+      "label": "Mode",
+      "supervised": "Supervised",
+      "edits": "Edits accepted",
+      "auto": "Auto",
+      "full": "Full access",
+      "hints": {
+        "supervised": "Asks before every change and command.",
+        "edits": "Edits files on its own; asks before a command.",
+        "auto": "Files and commands are free; asks before pushing.",
+        "full": "Asks nothing."
+      }
+    },
+    "git": {
+      "commit": "Commit",
+      "commitTitle": "Commit the session's work",
+      "message": "Message",
+      "push": "Push",
+      "pr": "Pull request",
+      "merge": "Merge",
+      "mergeTitle": "Merge “{{title}}”",
+      "mergeInto": "{{branch}} → {{base}}",
+      "files": "{{count}} files · {{commits}} commits",
+      "noConflict": "No conflict with {{base}}.",
+      "conflicts": "Conflicts with {{base}}: {{files}}. Resolve them in the session, then try again.",
+      "dropBranch": "Delete the branch and close the session after merging",
+      "pushed": "Pushed.",
+      "working": "…",
+      "cancel": "Cancel"
+    },
+    "editor": {
+      "starting": "VS Code is starting…",
+      "frameTitle": "VS Code"
+    },
+    "card": {
+      "title": "Code sessions",
+      "project": "Project",
+      "launch": "Start a session",
+      "linked": "Card linked to this session"
+    },
+    "actions": "Project actions",
+    "phone": {
+      "sessions": "Sessions",
+      "chat": "Chat",
+      "review": "Review"
+    },
+    "projectChat": "Project conversation"
+  }
+}

@@ -1,0 +1,195 @@
+import type { SaveMemory } from "@felis/shared";
+import { and, desc, eq, isNull, like, or } from "drizzle-orm";
+import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { member, memory } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+
+export type MemoryRow = typeof memory.$inferSelect;
+
+/** One scope: an agent's own memory, or the shared one (null). */
+export type Scope = { workspaceId: string; ownerMemberId: string | null };
+
+const inScope = ({ workspaceId, ownerMemberId }: Scope) =>
+  and(
+    eq(memory.workspaceId, workspaceId),
+    ownerMemberId === null
+      ? isNull(memory.ownerMemberId)
+      : eq(memory.ownerMemberId, ownerMemberId),
+  );
+
+export function listMemories(db: Database, scope: Scope): MemoryRow[] {
+  return db
+    .select()
+    .from(memory)
+    .where(inScope(scope))
+    .orderBy(desc(memory.updatedAt))
+    .all();
+}
+
+export function findMemory(
+  db: Database,
+  workspaceId: string,
+  id: string,
+): MemoryRow | undefined {
+  return db
+    .select()
+    .from(memory)
+    .where(and(eq(memory.id, id), eq(memory.workspaceId, workspaceId)))
+    .get();
+}
+
+export function memoryIn(
+  db: Database,
+  workspaceId: string,
+  id: string,
+): MemoryRow {
+  const row = findMemory(db, workspaceId, id);
+  if (!row) throw new AppError("MEMORY_NOT_FOUND", "api:errors.memoryNotFound");
+  return row;
+}
+
+/** A temporary memory ends; a deduced one says how sure it is. */
+function checked(db: Database, workspaceId: string, data: SaveMemory) {
+  if (data.type === "temporary" && !data.expiresAt) {
+    throw new AppError("INVALID_REQUEST", "api:errors.memoryNeedsExpiry");
+  }
+  if (data.ownerMemberId !== null) {
+    const owner = db
+      .select({ agentId: member.agentId })
+      .from(member)
+      .where(
+        and(
+          eq(member.id, data.ownerMemberId),
+          eq(member.workspaceId, workspaceId),
+        ),
+      )
+      .get();
+    if (!owner?.agentId) {
+      throw new AppError("INVALID_REQUEST", "api:errors.memoryOwner");
+    }
+  }
+  return {
+    ownerMemberId: data.ownerMemberId,
+    type: data.type,
+    confidence: data.type === "inferred" ? (data.confidence ?? "likely") : null,
+    pinned: data.pinned,
+    text: data.text,
+    expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
+  };
+}
+
+/**
+ * Whether a personal agent takes the memory with it: only its own, kept at
+ * home from its private conversation or written there by a human (D-112).
+ */
+function mayTravel(
+  db: Database,
+  ownerMemberId: string | null,
+  sourceThreadId: string | undefined,
+): boolean {
+  if (ownerMemberId === null) return false;
+  if (homeMemberOf(db, ownerMemberId) !== ownerMemberId) return false;
+  return !sourceThreadId || isOwnPrivateThread(db, sourceThreadId);
+}
+
+/** What a visitor brought from home. */
+export function broughtMemories(
+  db: Database,
+  agentMemberId: string,
+): MemoryRow[] {
+  const home = homeMemberOf(db, agentMemberId);
+  if (!home || home === agentMemberId) return [];
+  return db
+    .select()
+    .from(memory)
+    .where(and(eq(memory.ownerMemberId, home), eq(memory.travels, true)))
+    .orderBy(desc(memory.updatedAt))
+    .all();
+}
+
+/** A memory rewritten outside the private conversation stays where it is. */
+export function keepHome(db: Database, id: string): void {
+  db.update(memory).set({ travels: false }).where(eq(memory.id, id)).run();
+}
+
+export function addMemory(
+  db: Database,
+  input: {
+    workspaceId: string;
+    authorMemberId: string;
+    sourceThreadId?: string | undefined;
+    sourceMessageId?: string | undefined;
+  },
+  data: SaveMemory,
+  now = new Date(),
+): MemoryRow {
+  const row: MemoryRow = {
+    id: newId(),
+    workspaceId: input.workspaceId,
+    ...checked(db, input.workspaceId, data),
+    travels: mayTravel(db, data.ownerMemberId, input.sourceThreadId),
+    authorMemberId: input.authorMemberId,
+    sourceThreadId: input.sourceThreadId ?? null,
+    sourceMessageId: input.sourceMessageId ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  db.insert(memory).values(row).run();
+  return row;
+}
+
+export function updateMemory(
+  db: Database,
+  workspaceId: string,
+  id: string,
+  data: SaveMemory,
+  now = new Date(),
+): MemoryRow {
+  memoryIn(db, workspaceId, id);
+  db.update(memory)
+    .set({ ...checked(db, workspaceId, data), updatedAt: now })
+    .where(eq(memory.id, id))
+    .run();
+  return memoryIn(db, workspaceId, id);
+}
+
+export function forgetMemory(
+  db: Database,
+  workspaceId: string,
+  id: string,
+): MemoryRow {
+  const row = memoryIn(db, workspaceId, id);
+  db.delete(memory).where(eq(memory.id, id)).run();
+  return row;
+}
+
+/** Words of the query, all of them, in the shared memory and one agent's. */
+export function searchMemories(
+  db: Database,
+  input: { workspaceId: string; agentMemberId: string; query: string },
+): MemoryRow[] {
+  const words = input.query
+    .split(/\s+/)
+    .map((word) => word.replace(/[%_\\]/g, ""))
+    .filter(Boolean)
+    .slice(0, 8);
+  if (words.length === 0) return [];
+  return db
+    .select()
+    .from(memory)
+    .where(
+      and(
+        eq(memory.workspaceId, input.workspaceId),
+        or(
+          isNull(memory.ownerMemberId),
+          eq(memory.ownerMemberId, input.agentMemberId),
+        ),
+        ...words.map((word) => like(memory.text, `%${word}%`)),
+      ),
+    )
+    .orderBy(desc(memory.updatedAt))
+    .limit(30)
+    .all();
+}

@@ -1,4 +1,4 @@
-import type { ChoicesCard } from "@chagent/shared";
+import type { ChoicesCard } from "@felis/shared";
 
 function toggled(picked: string[], option: string, multiple: boolean) {
   if (picked.includes(option)) return picked.filter((item) => item !== option);
@@ -21,7 +21,7 @@ export function ChoicePicker({
       {card.options.map((option) => (
         <label
           key={option}
-          className="flex min-h-[var(--touch)] cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-semibold has-checked:border-accent has-checked:bg-accent-soft md:min-h-9"
+          className="flex min-h-[var(--touch)] cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-semibold has-checked:border-line-2 has-checked:bg-hover md:min-h-9"
         >
           <input
             type={card.multiple ? "checkbox" : "radio"}

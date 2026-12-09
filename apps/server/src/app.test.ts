@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { healthSchema } from "@chagent/shared";
+import { healthSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
@@ -30,7 +30,7 @@ test("returns the shared health contract", async () => {
   expect(response.status).toBe(200);
   expect(healthSchema.parse(await response.json())).toEqual({
     status: "ok",
-    name: "chagent",
+    name: "felis",
   });
 });
 

@@ -1,0 +1,230 @@
+{
+  "families": {
+    "trigger": "DISPARADOR",
+    "action": "ACCIÓN",
+    "logic": "LÓGICA",
+    "ai": "IA",
+    "output": "SALIDA"
+  },
+  "titles": {
+    "schedule": "Programación",
+    "mail": "Correo nuevo",
+    "webhook": "Webhook",
+    "calendar": "Calendario",
+    "manual": "Manual",
+    "bash": "Script de Bash",
+    "http": "Petición HTTP",
+    "mcp": "Herramienta MCP",
+    "read_file": "Leer un archivo",
+    "if": "Si",
+    "wait": "Esperar",
+    "agent": "Agente",
+    "quarantine": "Cuarentena",
+    "message": "Enviar un mensaje",
+    "notify": "Notificación",
+    "calendar_event": "Añadir al calendario"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "sensor {{sensor}}",
+    "manual": "A mano",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} “{{expected}}”",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} min",
+    "waitUntil": "hasta {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · título, resumen",
+    "quarantineFields": "@{{agent}} · título, resumen, campos",
+    "messageDm": "@{{agent}} → MD @{{human}}",
+    "messageRoom": "@{{agent}} → sala",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "movido por @{{handle}} el {{date}}"
+  },
+  "operators": {
+    "equals": "es igual a",
+    "contains": "contiene",
+    "matches": "coincide con",
+    "gt": "es mayor que",
+    "lt": "es menor que"
+  },
+  "states": {
+    "done": "✓",
+    "running": "en curso",
+    "skipped": "omitido",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "sin herramientas"
+  },
+  "branches": {
+    "yes": "Sí",
+    "no": "No"
+  },
+  "comment": {
+    "anonymous": "Comentario",
+    "meta": "{{author}} · comentario",
+    "placeholder": "Escribe un comentario…"
+  },
+  "group": {
+    "defaultLabel": "Grupo",
+    "nameLabel": "Nombre del grupo",
+    "create": "Crear el grupo",
+    "cancel": "Cancelar",
+    "rename": "Renombrar el grupo"
+  },
+  "drawing": {
+    "select": "Selecciona el dibujo"
+  },
+  "tools": {
+    "label": "Herramientas del lienzo",
+    "select": "Seleccionar y mover (Mayús + clic: varios)",
+    "comment": "Comentario",
+    "draw": "Dibujar",
+    "group": "Agrupar la selección",
+    "add": "Añadir un bloque"
+  },
+  "library": {
+    "title": "Añadir un bloque",
+    "search": "Buscar un bloque…",
+    "none": "Ningún bloque coincide.",
+    "families": {
+      "trigger": "Empezar cuando…",
+      "ai": "Pasar a la IA",
+      "action": "Hacer",
+      "logic": "Decidir o esperar",
+      "output": "Informar y enviar"
+    },
+    "hints": {
+      "schedule": "Cada hora, cada lunes a las 8:00…",
+      "mail": "Un buzón IMAP de ⚙ › Sensores",
+      "webhook": "Una dirección a la que llamar, con un secreto",
+      "calendar": "CalDAV · antes o al inicio",
+      "manual": "Un botón ▶, o pedido por un agente",
+      "bash": "En un equipo; salida y código de salida",
+      "http": "Secretos del Vault en las cabeceras",
+      "mcp": "Una herramienta de un servidor conectado",
+      "read_file": "En un equipo",
+      "if": "Una regla, o una pregunta a un modelo",
+      "wait": "Un retardo o una hora",
+      "agent": "Un agente, una entrada, instrucciones",
+      "quarantine": "Contenido externo, modelo sin herramientas",
+      "message": "Mensaje directo o sala",
+      "notify": "Teléfono y equipo",
+      "calendar_event": "Un evento de CalDAV"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} otro",
+    "more_other": "+ {{count}} otros"
+  },
+  "forms": {
+    "close": "Cerrar",
+    "delete": "Eliminar bloque",
+    "label": "Nombre visible",
+    "incoming": "Entrante · haz clic para insertar",
+    "choose": "Elegir…",
+    "sensor": "Id del sensor",
+    "computer": "Equipo",
+    "script": "Script",
+    "timeout": "Tiempo máximo (segundos)",
+    "method": "Método",
+    "url": "Dirección",
+    "body": "Cuerpo",
+    "server": "Servidor",
+    "tool": "Herramienta",
+    "path": "Ruta",
+    "schedule": {
+      "cron": "Expresión cron"
+    },
+    "calendar": {
+      "minutesBefore": "Minutos antes del inicio"
+    },
+    "manual": {
+      "note": "Este disparador no tiene ajustes."
+    },
+    "if": {
+      "mode": "Condición",
+      "rule": "Regla sobre un campo",
+      "model": "Pregunta a un modelo",
+      "value": "Campo o texto",
+      "operator": "Operador",
+      "expected": "Valor esperado",
+      "question": "Pregunta",
+      "agent": "Agente cuyo modelo responde (sin herramientas)"
+    },
+    "wait": {
+      "mode": "Espera",
+      "delay": "Un retraso",
+      "time": "Una hora",
+      "minutes": "Minutos",
+      "until": "Hora (HH:MM)"
+    },
+    "agent": {
+      "agent": "Agente que toma el control",
+      "input": "Entrada",
+      "instructions": "Instrucciones",
+      "maySkip": "Puede no enviar nada",
+      "maySkipHint": "Si considera que todo va bien, el agente se queda en silencio y la rama se detiene.",
+      "withTools": "Con sus herramientas",
+      "withToolsHint": "Las suyas (computer, MCP), con sus permisos."
+    },
+    "quarantine": {
+      "agent": "Modelo",
+      "fields": "Campos a extraer (separados por comas)"
+    },
+    "message": {
+      "agent": "Agente que escribe",
+      "destination": "Destino",
+      "dm": "Mensaje privado",
+      "room": "Sala",
+      "human": "Persona",
+      "roomChoice": "Sala de destino",
+      "text": "Mensaje"
+    },
+    "notify": {
+      "human": "Destinatario",
+      "title": "Título",
+      "body": "Cuerpo"
+    },
+    "calendarEvent": {
+      "title": "Título",
+      "start": "Inicio",
+      "duration": "Duración (minutos)"
+    }
+  },
+  "page": {
+    "empty": "No hay ningún flujo de trabajo. Pide a un agente que cree uno o crea uno tú."
+  },
+  "bar": {
+    "label": "Flujos de trabajo",
+    "runs": "Ejecuciones",
+    "launch": "▶ Iniciar",
+    "launching": "Iniciando…",
+    "active": "Activo"
+  },
+  "runStatus": {
+    "running": "en curso",
+    "waiting": "esperando",
+    "done": "finalizado",
+    "silent": "silencioso",
+    "failed": "fallido",
+    "interrupted": "interrumpido"
+  },
+  "runs": {
+    "title": "Últimas ejecuciones",
+    "close": "Cerrar",
+    "time": "Hora",
+    "empty": "Aún no hay ejecuciones."
+  },
+  "create": {
+    "open": "+ Nuevo flujo de trabajo",
+    "title": "Nuevo flujo de trabajo",
+    "name": "Nombre del flujo de trabajo",
+    "submit": "Crear"
+  }
+}

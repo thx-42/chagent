@@ -1,0 +1,402 @@
+{
+  "title": "プロジェクト",
+  "new": "新規プロジェクト",
+  "empty": "ここにはまだプロジェクトがありません。",
+  "filters": {
+    "all": "すべて",
+    "running": "実行中",
+    "archived": "アーカイブ済み"
+  },
+  "state": {
+    "stopped": "停止済み",
+    "starting": "起動中",
+    "running": "実行中",
+    "stopping": "停止中",
+    "archived": "アーカイブ済み",
+    "error": "エラー"
+  },
+  "source": {
+    "empty": "空",
+    "clone": "クローン"
+  },
+  "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
+  "machine": {
+    "local": "このサーバー",
+    "kind": {
+      "local": "ローカル",
+      "ssh": "SSH",
+      "device": "コンピューター",
+      "boat": "boat.dev · このプロジェクト用の VM"
+    }
+  },
+  "form": {
+    "title": "新規プロジェクト",
+    "create": "作成",
+    "name": "名前",
+    "namePlaceholder": "kumo-web",
+    "nameHint": "小文字、数字、ハイフンのみ使用できます。",
+    "source": "ソース",
+    "sources": {
+      "empty": "空",
+      "clone": "クローン"
+    },
+    "url": "リポジトリ URL",
+    "credential": "Vault キー",
+    "machine": "マシン",
+    "resources": "リソース",
+    "sizes": {
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "custom": "カスタム"
+    },
+    "idle": "非アクティブ時に停止",
+    "idles": {
+      "15": "15 分",
+      "60": "1 時間",
+      "240": "4 時間",
+      "never": "停止しない"
+    },
+    "vmKey": "Vault の SSH キー",
+    "boatDisk": "boat は停止中のプロジェクトのディスクを 14 日間だけ保証します。その後は消去される可能性があります。",
+    "custom": {
+      "cpus": "CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "invalid": "CPU は 0.25～32（0.25 刻み）、メモリは 256 MB～64 GB、ディスクは 1～500 GB です。"
+    },
+    "starter": {
+      "label": "言語",
+      "none": "空：Git リポジトリのみ",
+      "web": "Web：Vite、TypeScript",
+      "python": "Python",
+      "rust": "Rust：Cargo",
+      "c": "C / C++：CMake、clang",
+      "go": "Go"
+    }
+  },
+  "power": {
+    "start": "起動",
+    "stop": "停止"
+  },
+  "menu": {
+    "label": "プロジェクトの操作",
+    "settings": "設定",
+    "archive": "アーカイブ",
+    "restore": "復元",
+    "delete": "削除"
+  },
+  "settings": {
+    "title": "プロジェクト設定",
+    "save": "保存",
+    "general": "一般",
+    "resources": "リソース",
+    "network": "ネットワーク",
+    "localNetwork": "ローカルネットワーク",
+    "blocked": "{{ranges}} ブロック済み",
+    "stopFirst": "ローカルネットワークへのアクセスを変更するには、プロジェクトを停止してください。",
+    "variables": "変数",
+    "visible": "プロジェクトのエージェントに表示",
+    "variableName": "変数名",
+    "variableReference": "Vault 参照",
+    "add": "追加",
+    "remove": "{{name}} を削除",
+    "git": "Git",
+    "access": "アクセス",
+    "keyUse": "送信のたびにクリックで許可されます。",
+    "runCommand": "実行コマンド",
+    "runCommandExample": "npm run dev",
+    "checkCommand": "チェック",
+    "checkCommandDetected": "package.json の typecheck、lint、check スクリプト",
+    "agents": "エージェント",
+    "rights": {
+      "none": "なし",
+      "read": "閲覧",
+      "edit": "編集"
+    },
+    "lead": "プロジェクトリード",
+    "leadNone": "なし",
+    "leadHelp": "メンションされなくてもプロジェクトの会話で応答します。",
+    "noAgents": "このワークスペースにはエージェントがいません。",
+    "vaultValue": "vault · {{name}}"
+  },
+  "open": "開く",
+  "ide": {
+    "activity": "アクティビティ",
+    "views": {
+      "files": "ファイル",
+      "search": "検索",
+      "git": "Git",
+      "agents": "エージェント",
+      "settings": "プロジェクト設定"
+    },
+    "refresh": "更新",
+    "truncated": "リストは不完全です。残りは検索で探してください。",
+    "unsaved": "未保存の変更",
+    "close": "{{name}} を閉じる",
+    "stopped": "プロジェクトは停止しています。",
+    "conflict": "別の変更と競合しています",
+    "saveFailed": "保存できませんでした：{{reason}}",
+    "terminal": {
+      "title": "ターミナル",
+      "problems": "問題",
+      "ports": "ポート",
+      "new": "新しいターミナル",
+      "name": "ターミナル {{n}}",
+      "close": "ターミナル {{n}} を閉じる",
+      "collapse": "折りたたむ",
+      "expand": "展開",
+      "reconnect": "セッション終了：再度開く",
+      "dev": "dev"
+    },
+    "search": {
+      "placeholder": "検索",
+      "case": "大文字と小文字を区別",
+      "regex": "正規表現",
+      "results_one": "{{count}} 件の結果",
+      "results_other": "{{count}} 件の結果",
+      "files": "{{count}} ファイル",
+      "none": "結果がありません。",
+      "truncated": "結果が不完全です。パターンを絞り込んでください。"
+    },
+    "git": {
+      "branch": "ブランチを切り替え",
+      "detached": "Detached HEAD",
+      "sync": "↑{{ahead}} ↓{{behind}}",
+      "syncTitle": "プッシュ {{ahead}} 件、プル {{behind}} 件",
+      "message": "コミットメッセージ",
+      "commit": "コミット",
+      "commitFiles_one": "{{count}} 件のファイルをコミット",
+      "commitFiles_other": "{{count}} 件のファイルをコミット",
+      "changes": "変更",
+      "stage": "{{name}} をステージ",
+      "stageAll": "すべてステージ",
+      "clean": "変更はありません。",
+      "history": "履歴",
+      "noCommits": "コミットはありません。",
+      "historyTruncated": "最新の 200 コミットのみ表示しています。",
+      "letters": {
+        "M": "変更あり",
+        "A": "追加",
+        "D": "削除",
+        "R": "名前変更",
+        "C": "コピー",
+        "U": "競合",
+        "?": "未追跡"
+      },
+      "before": "変更前 · {{side}}",
+      "after": "変更後 · {{side}}",
+      "head": "HEAD",
+      "index": "index",
+      "worktree": "作業コピー",
+      "binary": "バイナリファイル: 表示できる差分はありません。",
+      "noChanges": "変更はありません。",
+      "earlierLines": "前の行を読み込む",
+      "moreLines": "さらに {{page}} 行を読み込む ({{total}} 中 {{shown}})",
+      "branches": {
+        "search": "ブランチを検索または作成",
+        "local": "ローカル",
+        "remote": "リモート",
+        "current": "現在のブランチ",
+        "create": "ブランチ {{name}} を作成",
+        "none": "ブランチはありません。",
+        "ahead": "↑{{ahead}}",
+        "aheadTitle_one": "プッシュするコミット {{count}} 件",
+        "aheadTitle_other": "プッシュするコミット {{count}} 件",
+        "newFrom": "<mono>{{name}}</mono> から新しいブランチ",
+        "newName": "新しいブランチの名前"
+      },
+      "diffTab": "{{name}} · 差分",
+      "stageFile": "このファイルをステージ",
+      "unstageFile": "ステージ解除",
+      "position": "{{count}} 中 {{index}}",
+      "previous": "前の変更",
+      "next": "次の変更",
+      "fetch": "フェッチ",
+      "fetchBusy": "フェッチ中…",
+      "push": "プッシュ",
+      "pushBusy": "プッシュ中…",
+      "pull": "プル",
+      "pullBusy": "プル中…",
+      "moreActions": "その他の Git 操作",
+      "access": {
+        "title": "{{host}} へのアクセス",
+        "refuse": "拒否",
+        "allow": "今回のみ許可",
+        "key": "キー: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "このプロジェクトには Git キーがありません。プロジェクトの設定で追加してから、コマンドを再実行してください。",
+        "settings": "プロジェクト設定"
+      }
+    },
+    "ports": {
+      "none": "リッスン中のポートはありません。",
+      "listening": "リッスン中"
+    },
+    "browser": {
+      "title": "ブラウザ",
+      "open": "ブラウザ",
+      "back": "戻る",
+      "forward": "進む",
+      "reload": "再読み込み",
+      "address": "アドレス",
+      "port": "ポート",
+      "desktop": "デスクトップ",
+      "phone": "スマートフォン",
+      "frameTitle": "プロジェクトプレビュー",
+      "pick": "要素を選択",
+      "picking": "ページ上の要素をクリックしてください — キャンセルするには Escape",
+      "openTab": "タブで開く",
+      "elementNote": "プレビューで選択した要素 ({{path}}): `{{selector}}`、{{width}} × {{height}} px\n```html\n{{html}}\n```"
+    },
+    "readBackFailed": "ファイルを読み戻せませんでした: {{reason}}",
+    "agents": {
+      "none": "このプロジェクトにアクセスできるエージェントはありません。",
+      "noWrites": "まだ書き込みはありません。",
+      "lines": "L{{start}}–{{end}}"
+    },
+    "side": {
+      "conversation": "会話",
+      "close": "パネルを閉じる"
+    },
+    "problems": {
+      "check": "チェック",
+      "checking": "チェック中…",
+      "notRun": "チェックを実行すると、プロジェクトのエラーを確認できます。",
+      "none": "問題はありません。",
+      "noCommand": "チェックコマンドがありません。プロジェクトの設定で追加してください。",
+      "truncated": "最初の 500 件の問題のみ表示しています。",
+      "timedOut": "チェックに 2 分以上かかりました。出力内容は次のとおりです。",
+      "error": "エラー",
+      "warning": "警告"
+    }
+  },
+  "archive": {
+    "title": "{{name}} をアーカイブ",
+    "body": "プロジェクトは停止しますが、ファイルは保持されます。",
+    "submit": "アーカイブ"
+  },
+  "delete": {
+    "title": "{{name}} を削除",
+    "confirm": "確認のためプロジェクト名を入力してください",
+    "submit": "削除"
+  },
+  "run": {
+    "start": "実行",
+    "stop": "停止"
+  },
+  "units": {
+    "mb": "{{value}} MB",
+    "gb": "{{value}} GB",
+    "mbShort": "MB",
+    "gbShort": "GB"
+  },
+  "code": {
+    "inbox": "セッション",
+    "noProject": "プロジェクトがまだありません。プロジェクトページから作成してください。",
+    "newIn": "{{name}} で新規セッション",
+    "newTitle": "新規セッション · {{name}}",
+    "start": "開始",
+    "titleLabel": "タイトル",
+    "defaultTitle": "新規セッション",
+    "agentLabel": "作業するエージェント",
+    "noEditor": "このプロジェクトを編集できるエージェントがありません。プロジェクト設定で権限を付与してください。",
+    "ownBranch": "専用ブランチで",
+    "ownBranchHint": "マージするまで、変更は他のセッションと分けて保持されます。",
+    "pick": "左側からセッションを選ぶか、+ で開いてください。",
+    "openAsChat": "会話として開く",
+    "stopped": "プロジェクトは停止しています。プロジェクトページからオンにすると、ページとターミナルを表示できます。",
+    "state": {
+      "merged": "マージ済み",
+      "closed": "クローズ済み",
+      "waiting": "待機中"
+    },
+    "panels": {
+      "diff": "差分",
+      "preview": "プレビュー",
+      "terminal": "ターミナル",
+      "editor": "VS Code"
+    },
+    "foldInbox": "セッションを折りたたむ／開く (Ctrl+B)",
+    "foldSide": "右カラムを折りたたむ／開く (Ctrl+Alt+B)",
+    "manage": "プロジェクトを管理",
+    "diff": {
+      "binary": "バイナリファイル：表示できる行はありません。",
+      "over": "セッションは終了しました。フォルダーは削除されています。",
+      "empty": "ここにレビューするものはありません。",
+      "restore": "ターン {{n}} に戻る",
+      "scope": {
+        "turn": "最後のターン",
+        "uncommitted": "未コミット",
+        "commits": "コミット",
+        "branch": "ブランチ"
+      },
+      "commentLabel": "{{path}} の {{line}} 行目にコメント",
+      "attach": "次のメッセージに添付",
+      "commentNote": "{{path}} の {{line}} 行目（「{{code}}」）へのコメント：{{comment}}"
+    },
+    "who": {
+      "title": "応答する相手",
+      "agent": "エージェント",
+      "model": "モデルのみ",
+      "apply": "適用",
+      "effort": "推論レベル",
+      "effortNone": "デフォルト",
+      "effortLevels": {
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "xhigh": "最大"
+      },
+      "hint": "モデルのみの場合、エージェントのペルソナなしで、同じ権限で動作します。",
+      "as": "応答：{{name}}"
+    },
+    "mode": {
+      "label": "モード",
+      "supervised": "監督",
+      "edits": "編集は承認済み",
+      "auto": "自動",
+      "full": "フルアクセス",
+      "hints": {
+        "supervised": "すべての変更とコマンドの前に確認します。",
+        "edits": "ファイルは自動で編集し、コマンドの前に確認します。",
+        "auto": "ファイルとコマンドは自由に実行し、プッシュの前に確認します。",
+        "full": "何も確認しません。"
+      }
+    },
+    "git": {
+      "commit": "コミット",
+      "commitTitle": "セッションの作業をコミット",
+      "message": "メッセージ",
+      "push": "プッシュ",
+      "pr": "プルリクエスト",
+      "merge": "マージ",
+      "mergeTitle": "「{{title}}」をマージ",
+      "mergeInto": "{{branch}} → {{base}}",
+      "files": "{{count}} ファイル · {{commits}} コミット",
+      "noConflict": "{{base}} との競合はありません。",
+      "conflicts": "{{base}} と競合しています：{{files}}。セッションで解決してから、もう一度試してください。",
+      "dropBranch": "マージ後にブランチを削除してセッションを閉じる",
+      "pushed": "プッシュしました。",
+      "working": "…",
+      "cancel": "キャンセル"
+    },
+    "editor": {
+      "starting": "VS Code を起動しています…",
+      "frameTitle": "VS Code"
+    },
+    "card": {
+      "title": "コードセッション",
+      "project": "プロジェクト",
+      "launch": "セッションを開始",
+      "linked": "このセッションにリンクされたカード"
+    },
+    "actions": "プロジェクトの操作",
+    "phone": {
+      "sessions": "セッション",
+      "chat": "チャット",
+      "review": "レビュー"
+    },
+    "projectChat": "プロジェクトの会話"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "page": {
+    "title": "MCP",
+    "titleNamed": "MCP · {{name}}",
+    "connected": "「{{server}}」に接続しました。",
+    "failed": "「{{server}}」への接続に失敗しました。クライアント ID とシークレットを確認して、もう一度お試しください。",
+    "expired": "この接続リクエストは期限切れです。「接続」をもう一度クリックしてください。"
+  },
+  "servers": {
+    "title": "接続済みのサーバー",
+    "empty": "サーバーはまだありません。エージェントが使えるアクセスを追加してください。",
+    "states": {
+      "connected": "接続済み",
+      "connect": "接続が必要",
+      "error": "応答なし",
+      "unchecked": "ツール未読み込み"
+    },
+    "connect": "接続",
+    "reconnect": "再接続",
+    "remove": "削除",
+    "removeConfirm": "「{{server}}」を削除しますか？このサーバーはエージェントから使えなくなります。",
+    "refresh": "ツールを再読み込み",
+    "reading": "読み込み中…",
+    "toolCount_one": "{{count}} 個のツール",
+    "toolCount_other": "{{count}} 個のツール",
+    "remote": "リモート",
+    "local": "ローカル"
+  },
+  "add": {
+    "title": "サーバーを追加",
+    "tabs": {
+      "catalog": "カタログ",
+      "custom": "カスタム",
+      "import": "インポート"
+    }
+  },
+  "access": {
+    "give": "{{server}} を {{agent}} に付与",
+    "needsComputer": "このサーバーはコンピューター上で動作します。まずこのエージェントにコンピューターを割り当ててください。",
+    "tools": "ツール",
+    "toolsTitle": "{{server}} · {{agent}} のツール",
+    "noTools": "ツールはまだ読み込まれていません。",
+    "permissionOf": "{{tool}} の権限",
+    "permissions": {
+      "allow": "許可",
+      "ask": "確認",
+      "deny": "拒否"
+    }
+  },
+  "catalog": {
+    "search": "MCP サーバーを検索…",
+    "searchLabel": "MCP サーバーを検索",
+    "added": "追加済み",
+    "add": "追加",
+    "cancel": "キャンセル",
+    "install": "インストール",
+    "installing": "インストール中…",
+    "loading": "読み込み中…",
+    "empty": "一致するサーバーがありません。",
+    "registry": "公式 MCP レジストリ",
+    "synced": "{{when}} に同期",
+    "neverSynced": "まだ同期されていません",
+    "unverified": "未確認",
+    "unverifiedNote": "未確認のサードパーティ製サーバーにはフラグが付きます。",
+    "googleServices": "Gmail · Calendar · Drive",
+    "columns": {
+      "name": "名前",
+      "publisher": "提供元",
+      "install": "インストール方法",
+      "action": "操作"
+    },
+    "installTypes": {
+      "remote": "リモート",
+      "npm": "npm",
+      "pypi": "PyPI"
+    },
+    "form": {
+      "title": "{{name}} に接続",
+      "token": "パーソナルアクセストークン",
+      "clientId": "クライアント ID",
+      "clientSecret": "クライアントシークレット",
+      "tokenMethod": "パーソナルアクセストークン",
+      "clientMethod": "OAuth クライアント",
+      "submit": "追加"
+    },
+    "categories": {
+      "work": "仕事とオフィス",
+      "dev": "開発",
+      "business": "ビジネス",
+      "search": "検索とウェブ"
+    },
+    "effort": {
+      "oauth": "ワンクリック",
+      "none": "アカウント不要",
+      "token-or-client": "キーを 1 つ貼り付けるだけ",
+      "client": "簡単な設定（ガイド付き）"
+    },
+    "guide": {
+      "open": "ページを開く",
+      "callback": "コールバックアドレス：",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "github": {
+        "create": "自分の名前で、任意の有効期限を指定してきめ細かいトークンを作成します。",
+        "rights": "リポジトリを選び、次に権限を選びます。少なくとも Contents、Issues、Pull requests が必要です。",
+        "paste": "トークンを生成してコピーし、以下に貼り付けてください。"
+      },
+      "google": {
+        "apis": "プロジェクトを選択または作成し、Gmail、Drive、Calendar の 6 つの API を有効にします。",
+        "audience": "「対象」で、自分のアドレスをテストユーザーとして追加します。",
+        "client": "「ウェブアプリケーション」の OAuth クライアントを作成し、リダイレクト URI に以下のコールバックアドレスを追加します。",
+        "paste": "クライアント ID とシークレットを貼り付けて、Gmail、Drive、Calendar に接続します。"
+      }
+    }
+  },
+  "custom": {
+    "name": "名前",
+    "namePlaceholder": "旅行メモ",
+    "type": "種類",
+    "remote": "リモート",
+    "local": "ローカル",
+    "nameHint": "技術名：{{name}}",
+    "nameProblem": "小文字・数字・ハイフンを使用し、英字で始めてください（2～32 文字）。",
+    "url": "URL",
+    "urlPlaceholder": "https://example.com/mcp",
+    "auth": {
+      "title": "認証",
+      "none": "なし",
+      "oauth": "OAuth",
+      "header": "ヘッダー",
+      "clientId": "クライアント ID（任意）",
+      "clientSecret": "クライアントシークレット（任意）",
+      "oauthHelp": "サービス側で自動登録される場合（Notion、Linear など）は空のままにしてください。",
+      "callback": "コールバック URL:",
+      "headerName": "ヘッダー名",
+      "headerValue": "値",
+      "headerPlaceholder": "{{vault:name}}",
+      "headerHelp": "値、または {{vault:name}} への参照です。"
+    },
+    "command": "コマンド",
+    "args": "引数",
+    "argsHelp": "スペースで区切ります。引用符でまとめることもできます。",
+    "env": "環境変数",
+    "envPlaceholder": "API_TOKEN={{vault:name}}",
+    "envHelp": "1 行に 1 つ、KEY=value の形式で入力してください。",
+    "computer": "使用するエージェントのコンピューター上で実行されます。",
+    "test": "接続をテスト",
+    "found_one": "✓ {{count}} 件のツールが見つかりました",
+    "found_other": "✓ {{count}} 件のツールが見つかりました",
+    "add": "追加",
+    "invalid": "各項目を確認してください。技術名と設定が有効である必要があります。",
+    "required": "必須",
+    "added": "「{{server}}」を追加しました。"
+  },
+  "import": {
+    "label": "JSON 設定",
+    "help": "Claude Desktop、Cursor、VS Code",
+    "analyze": "解析",
+    "submit": "選択項目をインポート",
+    "detected_one": "{{count}} 件のサーバーを検出しました",
+    "detected_other": "{{count}} 件のサーバーを検出しました",
+    "secrets_one": "{{count}} 件のシークレットを Vault に保存します",
+    "secrets_other": "{{count}} 件のシークレットを Vault に保存します",
+    "none": "サーバーが検出されませんでした。",
+    "imported_one": "{{count}} 件のサーバーをインポートしました",
+    "imported_other": "{{count}} 件のサーバーをインポートしました"
+  },
+  "agent": {
+    "help": "このエージェントが使用できるものを設定します。変更はすぐに保存されます。",
+    "manage": "サーバーを管理"
+  },
+  "card": {
+    "title": "{{title}} を追加しますか？",
+    "official": "felis カタログから提供されています。",
+    "remote": "リモートサーバー: {{url}}",
+    "local": "コンピューター上で実行されるコマンド: {{command}}",
+    "agents": "使用できるエージェント",
+    "accept": "追加",
+    "adding": "追加中…",
+    "added": "追加済み",
+    "removed": "このサーバーは削除されました。",
+    "secretNote": "ここに入力した内容は Vault に保存され、エージェントには表示されません。"
+  }
+}

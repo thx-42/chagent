@@ -1,0 +1,230 @@
+{
+  "families": {
+    "trigger": "触发",
+    "action": "动作",
+    "logic": "逻辑",
+    "ai": "AI",
+    "output": "输出"
+  },
+  "titles": {
+    "schedule": "定时",
+    "mail": "新邮件",
+    "webhook": "Webhook",
+    "calendar": "日历",
+    "manual": "手动",
+    "bash": "Bash 脚本",
+    "http": "HTTP 请求",
+    "mcp": "MCP 工具",
+    "read_file": "读取文件",
+    "if": "条件",
+    "wait": "等待",
+    "agent": "智能体",
+    "quarantine": "隔离",
+    "message": "发送消息",
+    "notify": "通知",
+    "calendar_event": "添加到日历"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "传感器 {{sensor}}",
+    "manual": "手动执行",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}}“{{expected}}”",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} 分钟",
+    "waitUntil": "直到 {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · 标题、摘要",
+    "quarantineFields": "@{{agent}} · 标题、摘要、字段",
+    "messageDm": "@{{agent}} → 私信 @{{human}}",
+    "messageRoom": "@{{agent}} → 房间",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "由 @{{handle}} 于 {{date}} 移动"
+  },
+  "operators": {
+    "equals": "等于",
+    "contains": "包含",
+    "matches": "匹配",
+    "gt": "大于",
+    "lt": "小于"
+  },
+  "states": {
+    "done": "✓",
+    "running": "运行中",
+    "skipped": "已跳过",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "无工具"
+  },
+  "branches": {
+    "yes": "是",
+    "no": "否"
+  },
+  "comment": {
+    "anonymous": "评论",
+    "meta": "{{author}} · 评论",
+    "placeholder": "写评论…"
+  },
+  "group": {
+    "defaultLabel": "分组",
+    "nameLabel": "分组名称",
+    "create": "创建分组",
+    "cancel": "取消",
+    "rename": "重命名分组"
+  },
+  "drawing": {
+    "select": "选择绘图"
+  },
+  "tools": {
+    "label": "画布工具",
+    "select": "选择并移动（Shift + 点击：多选）",
+    "comment": "评论",
+    "draw": "绘制",
+    "group": "将所选内容分组",
+    "add": "添加区块"
+  },
+  "library": {
+    "title": "添加区块",
+    "search": "查找区块…",
+    "none": "没有匹配的区块。",
+    "families": {
+      "trigger": "在以下情况启动…",
+      "ai": "交给 AI",
+      "action": "执行",
+      "logic": "判断或等待",
+      "output": "告知与发送"
+    },
+    "hints": {
+      "schedule": "每小时、每周一 8:00…",
+      "mail": "⚙ › 传感器中的 IMAP 邮箱",
+      "webhook": "可调用的地址，带密钥",
+      "calendar": "CalDAV · 开始前或开始时",
+      "manual": "▶ 按钮，或由智能体请求",
+      "bash": "在电脑中；输出与退出码",
+      "http": "请求头中的 Vault 密钥",
+      "mcp": "已连接服务器中的工具",
+      "read_file": "在电脑中",
+      "if": "规则，或向模型提问",
+      "wait": "延迟或某个时间",
+      "agent": "智能体、输入、指令",
+      "quarantine": "外部内容，无工具的模型",
+      "message": "私信或房间",
+      "notify": "手机和电脑",
+      "calendar_event": "一个 CalDAV 事件"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} 个其他项",
+    "more_other": "+ {{count}} 个其他项"
+  },
+  "forms": {
+    "close": "关闭",
+    "delete": "删除区块",
+    "label": "显示名称",
+    "incoming": "传入 · 点击插入",
+    "choose": "选择…",
+    "sensor": "传感器 ID",
+    "computer": "电脑",
+    "script": "脚本",
+    "timeout": "最长时间（秒）",
+    "method": "方法",
+    "url": "地址",
+    "body": "正文",
+    "server": "服务器",
+    "tool": "工具",
+    "path": "路径",
+    "schedule": {
+      "cron": "Cron 表达式"
+    },
+    "calendar": {
+      "minutesBefore": "开始前分钟数"
+    },
+    "manual": {
+      "note": "此触发器没有设置。"
+    },
+    "if": {
+      "mode": "条件",
+      "rule": "对字段的规则",
+      "model": "向模型提问",
+      "value": "字段或文本",
+      "operator": "运算符",
+      "expected": "期望值",
+      "question": "问题",
+      "agent": "负责回答的智能体模型（无工具）"
+    },
+    "wait": {
+      "mode": "等待",
+      "delay": "延迟",
+      "time": "时间",
+      "minutes": "分钟",
+      "until": "时间 (HH:MM)"
+    },
+    "agent": {
+      "agent": "接管的 Agent",
+      "input": "输入",
+      "instructions": "指令",
+      "maySkip": "可不发送任何内容",
+      "maySkipHint": "如果判断一切正常，Agent 将保持沉默，分支随之停止。",
+      "withTools": "使用其工具",
+      "withToolsHint": "自己的工具（computer、MCP），及其权限。"
+    },
+    "quarantine": {
+      "agent": "模型",
+      "fields": "要提取的字段（逗号分隔）"
+    },
+    "message": {
+      "agent": "撰写消息的 Agent",
+      "destination": "目标",
+      "dm": "私信",
+      "room": "房间",
+      "human": "真人",
+      "roomChoice": "发送到的房间",
+      "text": "消息"
+    },
+    "notify": {
+      "human": "接收人",
+      "title": "标题",
+      "body": "正文"
+    },
+    "calendarEvent": {
+      "title": "标题",
+      "start": "开始",
+      "duration": "时长（分钟）"
+    }
+  },
+  "page": {
+    "empty": "暂无工作流。可让 Agent 构建一个，或自行创建。"
+  },
+  "bar": {
+    "label": "工作流",
+    "runs": "运行",
+    "launch": "▶ 启动",
+    "launching": "启动中…",
+    "active": "活跃"
+  },
+  "runStatus": {
+    "running": "运行中",
+    "waiting": "等待中",
+    "done": "已完成",
+    "silent": "静默",
+    "failed": "失败",
+    "interrupted": "已中断"
+  },
+  "runs": {
+    "title": "最近运行",
+    "close": "关闭",
+    "time": "时间",
+    "empty": "尚无运行记录。"
+  },
+  "create": {
+    "open": "+ 新建工作流",
+    "title": "新建工作流",
+    "name": "工作流名称",
+    "submit": "创建"
+  }
+}

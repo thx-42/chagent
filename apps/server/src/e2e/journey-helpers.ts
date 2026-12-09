@@ -8,7 +8,7 @@ import {
   sidebarSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { expect } from "vitest";
 import {
   type Browser,

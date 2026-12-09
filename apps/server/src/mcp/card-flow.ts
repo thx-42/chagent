@@ -1,4 +1,4 @@
-import type { ApplyMcpCard, McpCard, Message } from "@chagent/shared";
+import type { ApplyMcpCard, McpCard, Message } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { postMessage } from "../chat/post-message.ts";

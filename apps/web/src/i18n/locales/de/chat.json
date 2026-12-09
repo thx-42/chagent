@@ -1,0 +1,299 @@
+{
+  "composer": {
+    "placeholder": "{{label}}…",
+    "replyPlaceholder": "Oder antworte in eigenen Worten…",
+    "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
+    "send": "Senden",
+    "uploading": "Datei wird hochgeladen…",
+    "attach": "Datei anhängen",
+    "attachTitle": "Datei anhängen (max. 20 MB)",
+    "skipHint": "Eine Frage wartet. Drücke Escape, um sie zu überspringen: der Agent bekommt das mit.",
+    "skip": "Frage überspringen",
+    "skipTitle": "Frage überspringen (Escape)",
+    "createFailed": "Der Thread konnte nicht erstellt werden. Versuche es erneut."
+  },
+  "dictation": {
+    "start": "Diktieren",
+    "send": "Diktat senden",
+    "hint": "⌥ Leertaste oder das Mikrofon zum Senden · Escape bricht ab",
+    "transcribing": "Wird transkribiert…",
+    "micDenied": "Das Mikrofon konnte nicht geöffnet werden. Erlaube felis in deinen Mac-Einstellungen.",
+    "notInstalled": "Das Diktatmodell ist nicht installiert. Installiere es unter Einstellungen › Stimme.",
+    "failed": "Diktat fehlgeschlagen. Versuche es erneut."
+  },
+  "mention": {
+    "suggestions": "Vorschläge",
+    "agentHint": "{{name}} · Agent",
+    "groupHint": "Gruppe · erreicht ihren Chef, {{chief}}",
+    "artifactApp": "App",
+    "artifactDesign": "Design",
+    "cardHint": "Karte · {{board}} › {{column}}",
+    "projectHint": "Projekt",
+    "noteHint": "Bibliotheksnotiz"
+  },
+  "attachments": {
+    "label": "Angehängte Dateien",
+    "remove": "{{name}} entfernen"
+  },
+  "uploads": {
+    "bytes": "{{size}} B",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "draft": {
+    "sendFailed": "Senden fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "insights": {
+    "calculating": "Wird berechnet…",
+    "tokens": "{{input}} Tokens gelesen, {{output}} geschrieben, {{runs}} Runden",
+    "durationSeconds": "{{value}} s",
+    "durationMinutes": "{{value}} min",
+    "durationHours": "{{hours}} h {{minutes}} min",
+    "statsTitle": "Zahlen zum Thread",
+    "usageTitle": "Nutzung",
+    "seenByYou": "nur für dich sichtbar",
+    "close": "Schließen",
+    "stats": {
+      "messages": "Nachrichten",
+      "messageCount": "{{messages}} ({{humans}} von Menschen, {{agents}} von Agenten)",
+      "models": "Modelle",
+      "tools": "Tools",
+      "toolCalls": "{{calls}} Aufrufe",
+      "work": "Arbeit"
+    },
+    "quotasMissing": "Dieses Abo meldet seine Kontingente nicht.",
+    "today": "Heute: {{tokens}}",
+    "week": "7 Tage: {{tokens}}",
+    "noAgent": "Hier hat noch kein Agent gearbeitet."
+  },
+  "messageActions": {
+    "editLabel": "Nachricht bearbeiten",
+    "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
+    "cancel": "Abbrechen",
+    "sendInThread": "In einem Thread senden",
+    "createThread": "Thread erstellen",
+    "edit": "Bearbeiten",
+    "fork": "Fork",
+    "delete": "Löschen",
+    "menuLabel": "Nachrichtenaktionen",
+    "deleteTitle": "Diese Nachricht löschen?",
+    "deleteConfirm": "Löschen",
+    "deleteBody": "Sie wird endgültig gelöscht. Aus dieser Nachricht geöffnete Threads bleiben bestehen.",
+    "reply": "Antworten"
+  },
+  "activity": {
+    "unknownAgent": "Ein Agent",
+    "waitingComputer": "wartet auf einen freien Computer",
+    "thinking": "denkt nach",
+    "writing": "schreibt",
+    "showUi": "feilt an einer Oberfläche",
+    "showHtml": "baut eine Seite",
+    "askUser": "bereitet eine Frage vor",
+    "askChoices": "bereitet eine Frage vor",
+    "proposeProfile": "bereitet einen Vorschlag vor",
+    "otherTool": "verwendet das Tool {{tool}}",
+    "others_one": "{{first}}, {{second}} und {{count}} weiterer Agent ist aktiv…",
+    "others_other": "{{first}}, {{second}} und {{count}} weitere Agenten sind aktiv…",
+    "line": "{{parts}}…",
+    "waiting_one": "{{names}} wartet auf deine Antwort",
+    "waiting_other": "{{names}} warten auf deine Antwort",
+    "stopTask": "Aufgabe stoppen",
+    "stop": "Stoppen",
+    "mcpTool": "verwendet {{tool}}",
+    "bash": "führt einen Befehl aus",
+    "readFile": "liest eine Datei",
+    "writeFile": "schreibt eine Datei",
+    "skill": "liest einen Skill",
+    "findTools": "sucht ein Tool",
+    "proposeMcp": "bereitet einen Zugang vor",
+    "editFile": "bearbeitet eine Datei",
+    "python": "führt Python aus",
+    "lsp": "analysiert Code",
+    "delegate": "wartet auf seinen Sub-Agenten"
+  },
+  "approval": {
+    "label": "Genehmigungsanfrage",
+    "ask": {
+      "bash": "{{name}} möchte einen Befehl ausführen",
+      "read_file": "{{name}} möchte eine Datei lesen",
+      "write_file": "{{name}} möchte eine Datei schreiben",
+      "mcp": "{{name}} möchte ein Tool verwenden",
+      "edit_file": "{{name}} möchte eine Datei bearbeiten",
+      "python": "{{name}} möchte Python ausführen",
+      "lsp": "{{name}} möchte Code analysieren"
+    },
+    "allow": "Erlauben",
+    "always": "Zu vollem Zugriff wechseln",
+    "deny": "Ablehnen",
+    "alwaysTool": "Dieses Tool immer erlauben",
+    "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:"
+  },
+  "conversation": {
+    "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+    "composerLabel": "An {{title}} schreiben",
+    "agentFallback": "Der Agent",
+    "loading": "Nachrichten werden geladen…",
+    "retry": "Erneut versuchen",
+    "messagesLabel": "Nachrichten von {{title}}"
+  },
+  "markdown": {
+    "imageFallback": "Bild",
+    "imageBroken": "{{alt}} (Bild nicht gefunden)"
+  },
+  "messageFrame": {
+    "runTokens": " · {{input}} Eingabe-Tokens, {{output}} Ausgabe",
+    "unknownMember": "Unbekanntes Mitglied",
+    "agentBadge": "AGENT"
+  },
+  "messageList": {
+    "empty": "Noch keine Nachrichten. Schreib die erste."
+  },
+  "runNotice": {
+    "cancelled": "Antwort gestoppt.",
+    "interrupted": "Antwort durch einen Neustart unterbrochen.",
+    "failed": "Die Antwort ist fehlgeschlagen.",
+    "changeModel": "Modell wechseln",
+    "retry": "Weiteren Durchlauf starten"
+  },
+  "threadOrigin": {
+    "label": "Ursprüngliche Nachricht"
+  },
+  "temporaryNote": {
+    "body": "Temporärer Thread: gelöscht, sobald du ihn verlässt. Was der Agent auf seinem Computer tut, bleibt bestehen."
+  },
+  "tool": {
+    "using": "Verwendet",
+    "from": "aus",
+    "terminal": "Terminal",
+    "readFile": "Datei lesen",
+    "writeFile": "Datei schreiben",
+    "skill": "{{name}}-Skill",
+    "listSkills": "Skill-Liste",
+    "findTools": "Tool-Suche",
+    "result": "Ergebnis",
+    "exitCode": "Exit-Code {{code}}",
+    "status": {
+      "pending": {
+        "label": "wartet auf deine Freigabe"
+      },
+      "running": {
+        "label": "läuft"
+      },
+      "done": {
+        "label": "fertig"
+      },
+      "error": {
+        "label": "fehlgeschlagen"
+      },
+      "denied": {
+        "label": "abgelehnt"
+      }
+    },
+    "editFile": "Dateibearbeitung",
+    "python": "Python",
+    "lsp": "Codeanalyse",
+    "delegate": "Delegiert an {{target}}",
+    "memory": {
+      "added": "Erinnerung hinzugefügt: {{text}}",
+      "updated": "Erinnerung geändert: {{text}}",
+      "forgotten": "Erinnerung vergessen: {{text}}",
+      "searched": "Durchsucht Erinnerungen: {{text}}"
+    },
+    "library": {
+      "searched": "Durchsucht die Bibliothek: {{text}}",
+      "read": "Liest die Notiz: {{text}}",
+      "written": "Notiz geschrieben: {{text}}",
+      "deleted": "Notiz in den Papierkorb verschoben: {{text}}"
+    },
+    "listSecrets": "Prüft den Tresor der Agenten",
+    "skillWritten": "Skill geschrieben: {{text}}",
+    "selfEdited": "Bearbeitet das eigene Profil",
+    "talkingWith": "Im Gespräch mit",
+    "openTalk": "Gespräch öffnen"
+  },
+  "cardView": {
+    "applied": "Profil angewendet: {{name}} (@{{handle}})."
+  },
+  "proposalForm": {
+    "label": "Vorgeschlagenes Profil",
+    "name": "Spitzname",
+    "handle": "@handle",
+    "handleHint": "Kleinbuchstaben, Ziffern oder Unterstriche",
+    "handleStatus": {
+      "available": "verfügbar",
+      "taken": "bereits vergeben"
+    },
+    "saveFailed": "Speichern fehlgeschlagen. Versuch es gleich noch einmal.",
+    "apply": "Anwenden",
+    "applying": "Wird angewendet…",
+    "openStudio": "Studio öffnen",
+    "closeStudio": "Studio schließen"
+  },
+  "uiCard": {
+    "sendFailed": "Senden fehlgeschlagen. Versuch es gleich noch einmal.",
+    "renderFailed": "Diese Oberfläche konnte nicht angezeigt werden.",
+    "sent": "✓ Antwort gesendet"
+  },
+  "htmlCard": {
+    "tooLong": "Die Seite wollte mehr als {{max}} Zeichen senden: abgelehnt.",
+    "sent": "An den Agenten gesendet.",
+    "sendFailed": "Senden fehlgeschlagen. Versuch es gleich noch einmal.",
+    "pageTitle": "Agenten-Seite"
+  },
+  "handover": {
+    "label": "Übernahme des Computers",
+    "title": "{{name}} übergibt an dich",
+    "url": "Seite öffnen: {{url}}",
+    "take": "Übernehmen",
+    "done": "Erledigt",
+    "failed": "Das kann ich nicht"
+  },
+  "commands": {
+    "new": "Ein neuer Thread hier; der Name kann folgen",
+    "temp": "Ein temporärer Thread, gelöscht, wenn du ihn verlässt",
+    "plan": "Erst ein Plan: Der Agent handelt erst, wenn er gestartet ist",
+    "usage": "Die Kontingente und Tokens des Agenten (nur für dich sichtbar)",
+    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)"
+  },
+  "workflowCard": {
+    "label": "Vorgeschlagener Workflow",
+    "steps_one": "{{count}} Schritt",
+    "steps_other": "{{count}} Schritte",
+    "preview": "Vorschau",
+    "accept": "Annehmen",
+    "accepting": "Wird angenommen…",
+    "acceptedBy": "Angenommen von {{name}} am {{when}}: Der Workflow ist aktiv.",
+    "declinedBy": "Abgelehnt von {{name}} am {{when}}.",
+    "someone": "jemand",
+    "close": "Schließen",
+    "previewTitle": "Vorschau von „{{name}}“"
+  },
+  "reply": {
+    "to": "Antwort an {{name}}",
+    "cancel": "Antworten beenden",
+    "cancelTitle": "Antworten beenden (Esc)",
+    "jump": "Zur Nachricht von {{name}} springen",
+    "gone": "Ursprüngliche Nachricht gelöscht"
+  },
+  "pending": {
+    "now": "Noch nicht gelesen: Wird beim nächsten Schritt gelesen.",
+    "later": "Wartet: Wird gelesen, sobald die Aufgabe erledigt ist.",
+    "sendNow": "Jetzt senden",
+    "sendNowTitle": "Wird beim nächsten Schritt gelesen"
+  },
+  "projectCard": {
+    "title": "Vorgeschlagenes Projekt: {{name}}",
+    "create": "Erstellen und starten",
+    "creating": "Wird erstellt…",
+    "created": "Projekt erstellt.",
+    "open": "Projekt öffnen"
+  },
+  "chips": {
+    "remove": "„{{label}}“ entfernen"
+  },
+  "readAloud": {
+    "read": "Vorlesen",
+    "stop": "Vorlesen beenden",
+    "failed": "Vorlesen nicht möglich. Prüfe die Stimmauswahl unter Einstellungen › Stimme."
+  }
+}

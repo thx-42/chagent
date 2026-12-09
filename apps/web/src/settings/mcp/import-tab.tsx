@@ -1,4 +1,4 @@
-import type { PreviewMcpImport } from "@chagent/shared";
+import type { PreviewMcpImport } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
@@ -6,8 +6,7 @@ import { errorText } from "../errors.ts";
 import { useImportMcpServers, usePreviewMcpImport } from "./form-queries.ts";
 import { useAllAgents } from "./queries.ts";
 
-const textClass =
-  "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const textClass = "textarea mono text-sm";
 
 export type ImportPreviewProps = PreviewMcpImport & {
   selected: string[];
@@ -24,18 +23,18 @@ export function ImportPreview({
   const { t } = useTranslation("mcp");
   return (
     <div className="flex flex-col gap-3">
-      <p role="status" className="text-sm font-semibold">
+      <p role="status" className="text-sm font-medium">
         {t("import.detected", { count: servers.length })} ·{" "}
         {t("import.secrets", { count: secrets })}
       </p>
       {servers.length === 0 ? (
-        <p className="text-sm text-muted">{t("import.none")}</p>
+        <p className="text-sm text-ink-3">{t("import.none")}</p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {servers.map((server) => (
             <label
               key={server.name}
-              className="flex items-start gap-2 rounded-sm border border-line bg-sunken p-3 text-sm"
+              className="flex items-start gap-2 rounded-sm border border-line bg-raised p-3 text-sm"
             >
               <input
                 type="checkbox"
@@ -44,11 +43,9 @@ export function ImportPreview({
                 className="mt-1"
               />
               <span className="flex flex-col">
-                <span className="font-semibold">{server.title}</span>
-                <span className="font-mono text-xs text-muted">
-                  {server.name}
-                </span>
-                <span className="text-xs text-muted">
+                <span className="font-medium">{server.title}</span>
+                <span className="mono text-xs text-ink-3">{server.name}</span>
+                <span className="text-xs text-ink-3">
                   {t(`servers.${server.kind}`)}
                 </span>
               </span>
@@ -72,10 +69,10 @@ function ImportSource({
   return (
     <label
       htmlFor="mcp-import-json"
-      className="flex flex-col gap-1 text-sm font-semibold"
+      className="flex flex-col gap-1 text-sm font-medium"
     >
-      {t("import.label")} <code className="font-mono">mcpServers</code>
-      <span className="text-xs font-normal text-muted">{t("import.help")}</span>
+      {t("import.label")} <code className="mono">mcpServers</code>
+      <span className="text-xs font-normal text-ink-3">{t("import.help")}</span>
       <textarea
         id="mcp-import-json"
         rows={9}

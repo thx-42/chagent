@@ -4,7 +4,7 @@ import {
   mcpServerConfigSchema,
   mcpServerNameSchema,
   type RegistryDraft,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type CustomFormState = {
   title: string;

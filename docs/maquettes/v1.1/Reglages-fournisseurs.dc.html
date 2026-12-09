@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages · Fournisseurs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/felis-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0} .sec{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;padding:0 4px} .stack{display:flex;flex-direction:column;gap:2px} .logo{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none} .grow{flex:1;min-width:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; display: flex; position: relative; background: var(--bg); color: var(--ink); font-family: var(--font)">
+  <nav aria-label="Paramètres" style="width: 240px; flex: none; height: 900px; background: var(--panel); border-right: 1px solid var(--line); padding: 28px 14px">
+    <div class="overline" style="padding: 0 10px 8px">Mon compte</div><div style="display: flex; flex-direction: column; gap: 2px"><a href="Reglages-profil.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>Profil</a><a href="Reglages-securite.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Sécurité</a><a href="Reglages-preferences.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Préférences</a></div><div style="position: relative; margin: 22px 0 8px; padding: 0 10px"><span class="overline" style="position: relative; display: inline-flex; align-items: center; gap: 8px"><i style="width: 8px; height: 8px; border-radius: 3px; background: #7b93ff"></i>Workspace Maison</span></div><div style="display: flex; flex-direction: column; gap: 2px"><a href="Reglages-fournisseurs.dc.html" class="nav-item on" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Fournisseurs</a><a href="Reglages-ordinateurs.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Ordinateurs</a><a href="Reglages-mcp.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z"/></svg>Outils (MCP)</a><a href="Reglages-capteurs.dc.html" class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/></svg>Capteurs</a></div>
+  </nav>
+  <main style="flex: 1; min-width: 0; height: 900px; overflow: hidden; display: flex; justify-content: center; position: relative">
+    <button class="icon-btn" aria-label="Fermer (Échap)" style="position: absolute; top: 20px; right: 24px; width: auto; padding: 0 8px; gap: 8px; z-index: 5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="kbd">Échap</span></button>
+    <div style="width: 820px; max-width: 100%; padding: 56px 0 40px; display: flex; flex-direction: column; gap: 28px; position: relative">
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch">
+        <div class="card" style="padding: 16px 12px">
+          <div class="overline" style="padding: 0 10px">Consommation · aujourd’hui</div>
+          <div class="num" style="font-size: 40px; line-height: 1.1; padding: 6px 10px 14px">165,33 $</div>
+          <div class="row" style="min-height: 44px"><span class="logo" style="background: #2a2118; color: #e0906a">A</span><span class="grow" style="font-weight: 500">Anthropic<span class="t3" style="font-weight: 400"> </span></span><span class="num t2">98,40 $</span><i class="dot " style="margin-left: 6px"></i></div>
+          <div class="row" style="min-height: 44px"><span class="logo" style="background: #e9e9ec; color: #0b0b0d">O</span><span class="grow" style="font-weight: 500">OpenAI<span class="t3" style="font-weight: 400"> </span></span><span class="num t2">61,02 $</span><i class="dot " style="margin-left: 6px"></i></div>
+          <div class="row" style="min-height: 44px"><span class="logo" style="background: #18224d; color: #7b93ff">D</span><span class="grow" style="font-weight: 500">DeepSeek<span class="t3" style="font-weight: 400"> </span></span><span class="num t2">5,91 $</span><i class="dot warn" style="margin-left: 6px"></i></div>
+        </div>
+        <div class="card" style="padding: 16px 12px">
+          <div class="overline" style="padding: 0 10px 6px">Quotas</div>
+          <div style="padding: 8px 10px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="t2">Claude · 7 j</span><span class="num">47 %</span></div><div class="bar"><i style="width: 47%"></i></div></div>
+          <div style="padding: 8px 10px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="t2">Codex · 7 j</span><span class="num">44 %</span></div><div class="bar"><i style="width: 44%"></i></div></div>
+          <div style="padding: 8px 10px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="t2">Codex · session 5 h</span><span class="num">62 %</span></div><div class="bar"><i style="width: 62%"></i></div></div>
+        </div>
+      </div>
+      <div class="glow" style="padding: 18px 20px 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; position: relative">
+          <span class="overline" style="color: #a9b6f0">7 derniers jours</span>
+          <span class="num" style="font-size: 22px">52,10 $ <span class="t2" style="font-size: 12px; font-weight: 500">pic de vendredi</span></span>
+        </div>
+        <div style="position: relative; margin-top: 4px"><svg viewBox="0 0 680 124" width="100%" height="124" role="img" aria-label="Consommation sur 7 jours, pic à 52 dollars le vendredi" style="display: block">
+<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b93ff" stop-opacity="0.35"/><stop offset="1" stop-color="#7b93ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="pk"><stop offset="0" stop-color="#9db0ff" stop-opacity="0.8"/><stop offset="1" stop-color="#7b93ff" stop-opacity="0"/></radialGradient></defs>
+<path d="M20 92 C70 92 90 78 130 78 S200 86 240 84 S310 56 350 50 S420 22 460 22 S530 58 570 60 S630 70 660 70 L660 100 L20 100 Z" fill="url(#ar)"/>
+<path d="M20 92 C70 92 90 78 130 78 S200 86 240 84 S310 56 350 50 S420 22 460 22 S530 58 570 60 S630 70 660 70" fill="none" stroke="#7b93ff" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="460" y1="22" x2="460" y2="100" stroke="#7b93ff" stroke-opacity="0.35" stroke-dasharray="3 4"/>
+<circle cx="460" cy="22" r="16" fill="url(#pk)"/><circle cx="460" cy="22" r="4.5" fill="#fff"/>
+<text x="20" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">lun</text><text x="130" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">mar</text><text x="240" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">mer</text><text x="350" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">jeu</text><text x="460" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">ven</text><text x="570" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">sam</text><text x="660" y="116" text-anchor="middle" fill="#85858e" font-size="11" font-family="Geist, sans-serif">dim</text></svg></div>
+      </div>
+      <section>
+        <div class="sec"><span class="overline">Connectés</span><button class="btn btn-primary btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter</button></div>
+        <div class="card" style="padding: 6px">
+          <div class="row" style="min-height: 60px"><span class="logo" style="background: #2a2118; color: #e0906a">A</span><div class="grow"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 500">Anthropic</span><span class="t3" style="font-size: 12px">Abonnement</span></div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="chip">Sonnet</span><span class="chip">Haiku</span><span class="chip">Opus</span></div></div><i class="dot "></i><button class="icon-btn" aria-label="Plus d’actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button></div>
+          <div class="row" style="min-height: 60px"><span class="logo" style="background: #e9e9ec; color: #0b0b0d">O</span><div class="grow"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 500">OpenAI · Codex</span><span class="t3" style="font-size: 12px">Abonnement ChatGPT Plus</span></div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="chip">GPT-5.5</span><span class="chip">GPT-5.5 mini</span></div></div><i class="dot "></i><button class="icon-btn" aria-label="Plus d’actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button></div>
+          <div class="row" style="min-height: 60px"><span class="logo" style="background: #18224d; color: #7b93ff">D</span><div class="grow"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 500">DeepSeek</span><span class="t3" style="font-size: 12px">Clé API</span></div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="chip">V4.1 flash</span><span class="chip">V4.1 pro</span></div></div><i class="dot warn"></i><button class="icon-btn" aria-label="Plus d’actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

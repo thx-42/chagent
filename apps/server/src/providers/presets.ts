@@ -1,4 +1,4 @@
-import type { ApiKeyPreset, ProviderPreset } from "@chagent/shared";
+import type { ApiKeyPreset, ProviderPreset } from "@felis/shared";
 import { AppError } from "../errors.ts";
 
 const presetBaseUrls: Record<ApiKeyPreset, string | null> = {
@@ -8,6 +8,7 @@ const presetBaseUrls: Record<ApiKeyPreset, string | null> = {
   anthropic: "https://api.anthropic.com/v1",
   openrouter: "https://openrouter.ai/api/v1",
   inception: "https://api.inceptionlabs.ai/v1",
+  elevenlabs: "https://api.elevenlabs.io/v1",
   "openai-compatible": null,
 };
 

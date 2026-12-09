@@ -2,7 +2,7 @@ import {
   forkMessageSchema,
   newThreadSchema,
   threadSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { api, apiVoid } from "../lib/api.ts";

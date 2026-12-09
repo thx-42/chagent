@@ -1,4 +1,4 @@
-import type { ChatgptLogin } from "@chagent/shared";
+import type { ChatgptLogin } from "@felis/shared";
 import { type ComponentProps, type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { BrandLogo } from "../models/brand-logo.tsx";
@@ -48,15 +48,16 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         />
       </p>
       <p className="text-sm">{t("pendingLogin.stepCode")}</p>
-      <div className="rounded-sm border-2 border-dashed border-accent bg-surface p-3 text-center font-mono text-2xl tracking-widest whitespace-nowrap">
+      <div className="mono rounded-md border border-line-2 bg-raised p-3 text-center text-2xl tracking-widest whitespace-nowrap">
         {login.userCode}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => void copy()}>
+        <Button variant="secondary" size="sm" onClick={() => void copy()}>
           {t("pendingLogin.copy")}
         </Button>
         <Button
           variant="secondary"
+          size="sm"
           onClick={() =>
             window.open(login.verificationUrl, "_blank", "noopener,noreferrer")
           }
@@ -65,15 +66,13 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         </Button>
       </div>
       {copyMessage === undefined ? null : (
-        <p className="text-xs text-muted">{copyMessage}</p>
+        <p className="t3 text-xs">{copyMessage}</p>
       )}
-      <p className="flex items-center gap-2 text-sm text-muted">
+      <p className="t3 flex items-center gap-2 text-sm">
         <BrandLogo brand="openai" />
         {t("pendingLogin.waiting")}
       </p>
-      <p className="border-l-4 border-human bg-surface px-3 py-2 text-sm">
-        {t("pendingLogin.privacy")}
-      </p>
+      <p className="card px-3 py-2 text-sm">{t("pendingLogin.privacy")}</p>
     </div>
   );
 }
@@ -81,8 +80,8 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
 function AnthropicWarning() {
   const { t } = useTranslation("settings");
   return (
-    <p className="border-l-4 border-warn bg-surface px-3 py-2 text-sm">
-      <span className="font-semibold text-warn">
+    <p className="card px-3 py-2 text-sm">
+      <span className="font-medium text-warn">
         {t("claudeSetup.warningTitle")}
       </span>
       <br />
@@ -102,24 +101,32 @@ function ClaudeForm({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
-      <label htmlFor="claude-token" className="text-sm font-semibold">
-        {t("claudeSetup.tokenLabel")}
-      </label>
-      <Input
-        id="claude-token"
-        type="password"
-        value={token}
-        onChange={(event) => setToken(event.target.value)}
-        placeholder={t("claudeSetup.tokenPlaceholder")}
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <Button type="submit" disabled={connect.isPending || token.trim() === ""}>
-        {connect.isPending
-          ? t("claudeSetup.verifying")
-          : t("claudeSetup.verify")}
-      </Button>
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <div className="field">
+        <label htmlFor="claude-token" className="label">
+          {t("claudeSetup.tokenLabel")}
+        </label>
+        <Input
+          id="claude-token"
+          type="password"
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+          placeholder={t("claudeSetup.tokenPlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+        />
+      </div>
+      <div>
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={connect.isPending || token.trim() === ""}
+        >
+          {connect.isPending
+            ? t("claudeSetup.verifying")
+            : t("claudeSetup.verify")}
+        </Button>
+      </div>
       {connect.error === null ? null : (
         <p role="alert" className="text-sm text-danger">
           {errorText(connect.error)}
@@ -136,7 +143,7 @@ export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
     <div className="flex flex-col gap-3">
       <AnthropicWarning />
       <p className="text-sm">{t("claudeSetup.stepTerminal")}</p>
-      <pre className="overflow-x-auto rounded-sm bg-sunken px-3 py-2 font-mono text-xs">
+      <pre className="overflow-x-auto mono rounded-sm bg-raised px-3 py-2 text-xs">
         claude setup-token
       </pre>
       <p className="text-sm">{t("claudeSetup.stepToken")}</p>

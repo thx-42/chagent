@@ -1,0 +1,1 @@
+ALTER TABLE `machine` ADD `spawner_token_hash` text;

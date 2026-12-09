@@ -1,17 +1,25 @@
-import { isMcpToolName, type Run, type SidebarMember } from "@chagent/shared";
+import { isMcpToolName, type Run, type SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
+import { PixLoader } from "../ui/pix-loader.tsx";
 import { humanize, toolView } from "./tool-view.ts";
+import { useWaitingForComputer } from "./waiting-computer.ts";
 
 export type ActiveAgent = {
   name: string;
   /** "writing", the tool being used, or null when thinking. */
   doing: string | null;
+  /** The agent is queued for a computer instead of working. */
+  waitingForComputer?: boolean;
 };
 
-function phrase(doing: string | null): string {
+function phrase(agent: ActiveAgent): string {
+  if (agent.waitingForComputer === true) {
+    return i18n.t("chat:activity.waitingComputer");
+  }
+  const doing = agent.doing;
   if (doing === null) return i18n.t("chat:activity.thinking");
   if (isMcpToolName(doing)) {
     const { name, provider } = toolView({ toolName: doing, summary: "" });
@@ -69,7 +77,7 @@ export function activityText(agents: readonly ActiveAgent[]): string {
       second: second.name,
     });
   }
-  const parts = agents.map((agent) => `${agent.name} ${phrase(agent.doing)}`);
+  const parts = agents.map((agent) => `${agent.name} ${phrase(agent)}`);
   return i18n.t("chat:activity.line", { parts: parts.join(" · ") });
 }
 
@@ -96,7 +104,7 @@ function WaitingLine({
     ),
   );
   return (
-    <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-warn">
+    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2 px-6 pb-1 text-xs text-warn">
       <span className="min-w-0 truncate">
         {t("activity.waiting", {
           count: runs.length,
@@ -128,20 +136,36 @@ export function ActivityLine({
   const { t } = useTranslation("chat");
   const active = runs.filter((run) => run.status === "running");
   const waiting = runs.filter((run) => run.status === "waiting");
+  const byId = new Map(members.map((member) => [member.id, member]));
+  const agentIds = [
+    ...new Set(
+      active.flatMap((run) => {
+        const agentId = byId.get(run.agentMemberId)?.agentId;
+        return agentId === undefined ? [] : [agentId];
+      }),
+    ),
+  ];
+  const waitingComputers = useWaitingForComputer(agentIds);
   if (active.length === 0) {
     return waiting.length === 0 ? null : (
       <WaitingLine runs={waiting} members={members} onCancel={onCancel} />
     );
   }
 
-  const byId = new Map(members.map((member) => [member.id, member]));
-  const agents: ActiveAgent[] = active.map((run) => ({
-    name: nameOf(byId.get(run.agentMemberId), t("activity.unknownAgent")),
-    doing: run.doing ?? null,
-  }));
+  const agents: ActiveAgent[] = active.map((run) => {
+    const member = byId.get(run.agentMemberId);
+    const agentId = member?.agentId;
+    const waitingForComputer =
+      agentId !== undefined && waitingComputers.has(agentId);
+    return {
+      name: nameOf(member, t("activity.unknownAgent")),
+      doing: run.doing ?? null,
+      ...(waitingForComputer ? { waitingForComputer: true } : {}),
+    };
+  });
 
   return (
-    <div className="flex min-h-6 flex-none items-center gap-2 bg-surface px-4 text-xs text-muted">
+    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2.5 px-6 pb-1 text-[13px]">
       <span className="flex flex-none -space-x-1" aria-hidden="true">
         {active.map((run) => {
           const member = byId.get(run.agentMemberId);
@@ -159,15 +183,16 @@ export function ActivityLine({
           );
         })}
       </span>
-      <span className="min-w-0 truncate">{activityText(agents)}</span>
-      <span className="flex flex-none items-center gap-0.5" aria-hidden="true">
-        <i className="size-[3px] animate-pulse rounded-full bg-muted" />
-        <i className="size-[3px] animate-pulse rounded-full bg-muted [animation-delay:150ms]" />
-        <i className="size-[3px] animate-pulse rounded-full bg-muted [animation-delay:300ms]" />
+      <span className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
+        <PixLoader />
+        <span className="shimmer min-w-0 truncate font-medium">
+          {activityText(agents)}
+        </span>
       </span>
       <Button
         variant="ghost"
-        className="ml-auto min-h-0 px-2 py-0 text-xs text-danger"
+        size="sm"
+        className="ml-auto text-danger"
         onClick={() => {
           for (const run of active) void onCancel(run.id);
         }}

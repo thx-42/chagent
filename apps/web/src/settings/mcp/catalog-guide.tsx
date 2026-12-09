@@ -49,8 +49,8 @@ export function CallbackUrl() {
   const url = `${window.location.origin}/api/mcp/oauth/callback`;
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-muted">{t("catalog.guide.callback")}</span>
-      <code className="font-mono text-xs break-all">{url}</code>
+      <span className="text-ink-3">{t("catalog.guide.callback")}</span>
+      <code className="mono text-xs break-all">{url}</code>
       <Button
         type="button"
         variant="secondary"
@@ -79,7 +79,7 @@ export function CatalogGuide({ official }: { official: string }) {
                 href={step.href}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-accent underline"
+                className="font-medium text-accent underline"
               >
                 {t("catalog.guide.open")}
               </a>

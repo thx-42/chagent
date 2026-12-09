@@ -3,7 +3,7 @@ import {
   recoveryRequestSchema,
   type SetupStatus,
   setupRequestSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Hono } from "hono";
 import { jsonBody } from "../api/validate.ts";
 import type { Setup } from "./setup.ts";

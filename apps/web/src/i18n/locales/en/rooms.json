@@ -4,11 +4,13 @@
     "kind": {
       "agent": "agent",
       "human": "human"
-    }
+    },
+    "who": "Who is in the room"
   },
   "badge": {
     "agent": "AGENT",
-    "human": "HUMAN"
+    "human": "HUMAN",
+    "personal": "Personal"
   },
   "createMenu": {
     "label": "Create",
@@ -73,10 +75,14 @@
     "title": "Members",
     "humans": "Humans",
     "agents": "Agents",
+    "ungrouped": "No group",
+    "chief": "Group chief",
     "empty": "No members yet."
   },
   "profileCard": {
     "label": "{{name}}’s profile",
+    "reportsTo": "Reports to {{name}}",
+    "manages": "manages {{names}}",
     "via": "via",
     "opening": "Opening…",
     "sendMessage": "Send a message",
@@ -86,11 +92,141 @@
     "about": "About",
     "noDescription": "No description yet.",
     "model": "Model",
-    "file": "File"
+    "file": "File",
+    "memberSince": "Member since",
+    "personal": {
+      "home": "Personal agent: it follows you into all your workspaces. Its computers and tools stay in this one.",
+      "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
+      "theirs": "Someone else’s personal agent: you talk to it in rooms."
+    }
   },
   "navLabel": "Rooms and threads",
+  "spaces": {
+    "projects": "Projects",
+    "tasks": "Tasks",
+    "label": "Spaces",
+    "workflows": "Workflows",
+    "agentTalks": "Between agents",
+    "org": "Team",
+    "agenda": "Agenda",
+    "library": "Library",
+    "safe": "Vault",
+    "artifacts": "Artifacts",
+    "workspace": "Workspace",
+    "mine": "My space",
+    "pins": "Show or hide spaces",
+    "pinsHint": "Pinned in the sidebar:",
+    "pinned": "pinned",
+    "hidden": "hidden"
+  },
+  "board": {
+    "title": "Tasks",
+    "cardCount_one": "{{count}} card",
+    "cardCount_many": "{{count}} cards",
+    "cardCount_other": "{{count}} cards",
+    "showArchived": "Archived",
+    "showBoard": "Board",
+    "archivedEmpty": "No archived cards.",
+    "restore": "Restore",
+    "addColumn": "+ Column",
+    "newColumn": "Column name",
+    "addCard": "+ Add a card",
+    "addCardPlaceholder": "Card title",
+    "column": {
+      "actions": "Actions for the column \"{{name}}\"",
+      "drag": "Move the column \"{{name}}\"",
+      "rename": "Rename and describe",
+      "delete": "Delete the column"
+    },
+    "card": {
+      "open": "Open the card \"{{title}}\"",
+      "checklist": "Checklist: {{done}} of {{total}}",
+      "commentCount_one": "{{count}} comment",
+      "commentCount_many": "{{count}} comments",
+      "commentCount_other": "{{count}} comments",
+      "panel": "Card details",
+      "close": "Close the details",
+      "loading": "Opening the card…",
+      "title": "Title",
+      "column": "Column",
+      "assignees": {
+        "title": "Assignees",
+        "empty": "Nobody yet.",
+        "remove": "Remove {{name}}",
+        "assign": "+ Assign",
+        "teams": "Teams",
+        "teamHint": "the chief shares out the work",
+        "members": "Members",
+        "team": "team"
+      },
+      "description": {
+        "title": "Description",
+        "empty": "No description yet. Write what to do, with a checklist if needed:",
+        "example": "- [ ] a step to do\n- [x] a step done",
+        "progress": "{{done}}/{{total}}",
+        "edit": "Edit",
+        "label": "Markdown description",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "activity": {
+        "title": "Activity and comments",
+        "empty": "Nothing yet.",
+        "someone": "someone",
+        "created": "{{name}} created the card",
+        "moved": "{{name}} moved the card from “{{from}}” to “{{to}}”",
+        "assigned": "{{name}} assigned “{{target}}”",
+        "unassigned": "{{name}} removed “{{target}}”",
+        "archived": "{{name}} archived the card",
+        "restored": "{{name}} restored the card"
+      },
+      "comment": {
+        "label": "Comment",
+        "placeholder": "Write a comment (Markdown)",
+        "send": "Send",
+        "hint": "⌘/Ctrl + Enter to send"
+      },
+      "archive": "Archive",
+      "delete": "Delete",
+      "confirmDelete": "Confirm deletion"
+    },
+    "editColumn": {
+      "title": "Rename and describe",
+      "name": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "When to put a card here",
+      "descriptionHelp": "Agents read this description to know when to put a card here.",
+      "submit": "Save"
+    },
+    "deleteColumn": {
+      "title": "Delete the column \"{{name}}\"?",
+      "warning": "Its cards are not deleted: choose the column that receives them.",
+      "emptyWarning": "This column is empty. Deleting it cannot be undone.",
+      "moveTo": "Move the cards to",
+      "submit": "Delete"
+    },
+    "boards": {
+      "switch": "Board shown: {{name}}. Switch board",
+      "new": "+ New board",
+      "newTitle": "New board",
+      "create": "Create the board",
+      "name": "Board name",
+      "renameItem": "Rename “{{name}}”",
+      "renameTitle": "Rename the board",
+      "rename": "Rename",
+      "deleteItem": "Delete “{{name}}”",
+      "lastBoard": "The last board can't be deleted",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteHelp_one": "Its columns and its card will be deleted. This can't be undone.",
+      "deleteHelp_many": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
+      "deleteHelp_other": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
+      "delete": "Delete"
+    }
+  },
   "unnamed": "untitled",
   "entries": {
+    "mute": "Mute",
+    "unmute": "Unmute",
     "up": "Move up",
     "down": "Move down",
     "rename": "Rename",
@@ -100,6 +236,8 @@
     "moveTo": "Move to",
     "newRoomHere": "New room here"
   },
+  "working": "is writing or thinking…",
+  "muted": "Muted",
   "roomPicker": {
     "title": "Rooms to put in it"
   },
@@ -125,10 +263,323 @@
     "notFound": "This thread cannot be found. It may have been deleted.",
     "backToRooms": "‹ Back to rooms",
     "rooms": "Rooms",
-    "loading": "Loading thread…"
+    "loading": "Loading thread…",
+    "messages": "‹ Messages"
   },
   "home": {
     "empty": "No thread yet. Create one in the left column.",
     "opening": "Opening the first thread…"
+  },
+  "talks": {
+    "title": "Between agents",
+    "list": "Exchanges between agents",
+    "empty": "No exchange between agents yet. They show here when an agent asks another one.",
+    "info": "This exchange",
+    "exchanges": "Exchanges in a row:",
+    "count": "{{count}}/{{max}}",
+    "between": "Between {{first}} and {{second}}.",
+    "stop": "Stop the exchange"
+  },
+  "org": {
+    "title": "Org chart",
+    "nobody": "Nobody",
+    "human": "Human",
+    "agent": "Agent",
+    "chief": "Chief",
+    "urgent": "direct line @{{handle}}",
+    "proposedBy": "(proposed by {{name}})",
+    "accept": "Accept",
+    "decline": "Decline",
+    "directLine": "Direct line (emergencies)",
+    "heartbeat": "Heartbeat: checks in regularly for anything to do",
+    "every": "Every (minutes)",
+    "from": "From",
+    "to": "To",
+    "manages": "May manage its reports",
+    "approvals": "Your approval is asked for:",
+    "approve": {
+      "create": "Creating",
+      "update": "Changing",
+      "delete": "Retiring"
+    },
+    "save": "Save",
+    "saved": "Saved",
+    "history": "Change history",
+    "change": {
+      "create": "{{name}} created",
+      "update": "{{name}} changed",
+      "retire": "{{name}} retired"
+    },
+    "status": {
+      "pending": "waiting",
+      "applied": "applied",
+      "declined": "declined",
+      "undone": "undone"
+    },
+    "undo": "Undo",
+    "close": "Close",
+    "addGroup": "+ Group",
+    "newGroup": "New group",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fit": "Fit",
+    "loose": "No place",
+    "sole": "only one writing to you",
+    "group": {
+      "title": "Group",
+      "name": "Name",
+      "color": "Colour",
+      "chief": "Chief",
+      "empty": "Drag agents here. The first one becomes the chief.",
+      "delete": "Delete the group",
+      "makeChief": "♛ Chief"
+    },
+    "colors": {
+      "blue": "Blue",
+      "pink": "Pink",
+      "green": "Green",
+      "gold": "Gold",
+      "violet": "Violet",
+      "red": "Red",
+      "teal": "Teal",
+      "grey": "Grey"
+    }
+  },
+  "agenda": {
+    "week": "From {{from}} to {{to}}",
+    "previous": {
+      "month": "Previous month",
+      "week": "Previous week",
+      "day": "Previous day"
+    },
+    "today": "Today",
+    "next": {
+      "month": "Next month",
+      "week": "Next week",
+      "day": "Next day"
+    },
+    "views": {
+      "label": "View",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "more": "+{{count}} more",
+    "kinds": {
+      "event": "Calendar",
+      "routine": "Routine",
+      "heartbeat": "Heartbeat",
+      "reminder": "Reminder",
+      "run": "Run",
+      "planned": "Event"
+    },
+    "status": {
+      "running": "running",
+      "done": "done",
+      "silent": "silent",
+      "failed": "failed",
+      "interrupted": "interrupted",
+      "waiting": "waiting"
+    },
+    "event": {
+      "add": "+ Event",
+      "addAt": "Add an event on {{day}} at {{hour}}",
+      "addOn": "Add an event on {{day}}",
+      "new": "New event",
+      "edit": "Event",
+      "create": "Create",
+      "save": "Save",
+      "delete": "Delete",
+      "title": "Title",
+      "description": "Description",
+      "descriptionPlaceholder": "What the agent should do at that time",
+      "start": "Start",
+      "end": "End",
+      "repeat": "Repeats",
+      "agent": "Agent",
+      "pickAgent": "Pick an agent",
+      "repeats": {
+        "none": "Once",
+        "daily": "Every day",
+        "weekdays": "Monday to Friday",
+        "weekly": "Every week",
+        "monthly": "Every month"
+      },
+      "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
+      "notMine": "Only its author may change this event."
+    },
+    "series": {
+      "times": "{{count}}×",
+      "span": "{{kind}} · {{count}} times, from {{from}} to {{to}}"
+    },
+    "seriesLabel": "The day's repeats"
+  },
+  "memory": {
+    "scopes": "Memories",
+    "shared": "Shared memory",
+    "agents": "Agents",
+    "of": "{{name}}’s memory",
+    "add": "+ Add a memory",
+    "budget": "In the prompt: {{used}} / {{budget}} tokens",
+    "type": "Type",
+    "allTypes": "All types",
+    "empty": "No memory.",
+    "text": "Memory",
+    "confidence": "Confidence",
+    "expires": "Expires on",
+    "save": "Save",
+    "cancel": "Cancel",
+    "pinned": "Pinned",
+    "injected": "In the prompt",
+    "notInjected": "Searched on demand",
+    "expiresOn": "Expires on {{date}}",
+    "expired": "Expired on {{date}}",
+    "source": "Open the conversation",
+    "manual": "Added by hand",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "edit": "Edit",
+    "forget": "Forget",
+    "types": {
+      "permanent": "Permanent",
+      "mentioned": "Mentioned",
+      "inferred": "Deduced",
+      "temporary": "Temporary"
+    },
+    "confidences": {
+      "sure": "Confidence: sure",
+      "likely": "Confidence: likely",
+      "guess": "Confidence: guess"
+    }
+  },
+  "notes": {
+    "searchLabel": "Full-text search",
+    "searchPlaceholder": "Search every note…",
+    "searchEmpty": "No matching note.",
+    "treeLabel": "Notes tree",
+    "new": "New note",
+    "create": "Create",
+    "cancel": "Cancel",
+    "invalidPath": "Invalid path: folders separated by “/”, without reserved characters.",
+    "missingNote": "The note “{{target}}” does not exist yet.",
+    "createIt": "Create it",
+    "treeEmpty": "No notes.",
+    "emptyTitle": "No notes yet",
+    "emptyBody": "Agents write what they learn here, and you can create a note to get started.",
+    "pick": "Pick a note in the tree.",
+    "modifiedBy": "modified by @{{name}} on {{date}}",
+    "modified": "modified on {{date}}",
+    "edit": "Edit",
+    "save": "Save",
+    "rename": "Rename",
+    "renamePath": "New path",
+    "delete": "Delete",
+    "deleteWarning": "The note goes to the trash.",
+    "bodyLabel": "Note body",
+    "backlinks": "Backlinks",
+    "noBacklinks": "No backlinks yet.",
+    "graph": "Link graph",
+    "graphLabel": "{{title}} and its neighbours",
+    "openNote": "Open {{title}}",
+    "createNote": "Create {{title}}",
+    "newName": "Name",
+    "newNamePlaceholder": "Thailand",
+    "newFolder": "Folder (optional)",
+    "newFolderPlaceholder": "Travel/Asia",
+    "pathPreview": "Path: {{path}}",
+    "editor": {
+      "modes": {
+        "write": "Code",
+        "split": "Side by side",
+        "preview": "Preview"
+      },
+      "tools": {
+        "h1": "Heading 1",
+        "h2": "Heading 2",
+        "h3": "Heading 3",
+        "bold": "Bold",
+        "italic": "Italic",
+        "strike": "Strikethrough",
+        "bullets": "Bulleted list",
+        "numbers": "Numbered list",
+        "tasks": "Task list",
+        "quote": "Quote",
+        "code": "Code",
+        "link": "Link"
+      }
+    }
+  },
+  "library": {
+    "title": "Library",
+    "tabsLabel": "Library content",
+    "tabs": {
+      "notes": "Notes",
+      "memory": "Memory",
+      "skills": "Skills"
+    },
+    "skills": {
+      "listLabel": "Skills list",
+      "searchLabel": "Search skills",
+      "searchPlaceholder": "Search by name or description…",
+      "new": "+ New skill",
+      "empty": "No skills yet. Agents can write one; use “New skill” to start.",
+      "searchEmpty": "No matching skill.",
+      "pick": "Pick a skill in the list.",
+      "by": "by {{name}}",
+      "unknownAuthor": "unknown author",
+      "modified": "modified {{date}}",
+      "uses_one": "{{count}} use",
+      "uses_many": "{{count}} uses",
+      "uses_other": "{{count}} uses",
+      "createdBy": "Created by {{name}} on {{date}}",
+      "createdUnknown": "Creation unknown.",
+      "updatedBy": "Modified by {{name}} on {{date}}",
+      "updatedUnknown": "No modification recorded.",
+      "usedNever": "Never used.",
+      "usedTimes_one": "Used {{count}} time (last use on {{date}}).",
+      "usedTimes_many": "Used {{count}} times (last use on {{date}}).",
+      "usedTimes_other": "Used {{count}} times (last use on {{date}}).",
+      "usedBy": "Who uses it",
+      "usedByEmpty": "No agent uses it yet.",
+      "usesCount_one": "{{count}} use",
+      "usesCount_many": "{{count}} uses",
+      "usesCount_other": "{{count}} uses",
+      "history": "History",
+      "historyEmpty": "No revision.",
+      "historyLine": "by {{name}} on {{date}}",
+      "actions": {
+        "create": "created",
+        "update": "modified",
+        "delete": "deleted",
+        "restore": "restored"
+      },
+      "restore": "Restore this version",
+      "restoreConfirm": "Restore this version of “{{name}}”?",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the skill “{{name}}”?",
+      "editor": {
+        "nameHint": "Lowercase letters, digits and dashes; starts with a letter.",
+        "name": "Name",
+        "namePlaceholder": "meeting-notes",
+        "description": "Description",
+        "descriptionPlaceholder": "What the skill teaches agents",
+        "body": "Body",
+        "bodyPlaceholder": "The skill's Markdown",
+        "new": "New skill",
+        "edit": "Edit “{{name}}”",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "invalid": "Check the name and description before saving.",
+        "deleteConfirm": "Delete the skill “{{name}}”?"
+      }
+    }
+  },
+  "mode": {
+    "label": "Mode",
+    "chat": "Chat",
+    "code": "Code"
   }
 }

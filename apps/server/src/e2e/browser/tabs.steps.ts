@@ -5,7 +5,13 @@ import type { World } from "./world.ts";
 
 /** Tabs change the address without loading a page: poll it. */
 const at = (page: Page, test: (url: URL) => boolean) =>
-  expect.poll(() => test(new URL(page.url()))).toBe(true);
+  // A miss shows the address the page is at, not just « false ».
+  expect
+    .poll(() => {
+      const url = new URL(page.url());
+      return test(url) ? true : url.href;
+    })
+    .toBe(true);
 
 const tabs = (page: Page) =>
   page.getByRole("tablist", { name: "Onglets ouverts" }).getByRole("tab");
@@ -28,7 +34,7 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
 
   // ⌘↵: the MCP settings in a second tab.
   await search(page, "parametres mcp");
-  const mcp = page.getByRole("option", { name: "Paramètres › MCP" });
+  const mcp = page.getByRole("option", { name: "Paramètres › Outils (MCP)" });
   await mcp.waitFor();
   await shot(page, "30-search-settings");
   await page.keyboard.press("ControlOrMeta+Enter");
@@ -46,6 +52,17 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await shot(page, "31-search-agent");
   await page.keyboard.press("Escape");
 
+  // « + » duplicates the current tab, which a double-click renames.
+  await page.getByRole("button", { name: "Dupliquer l’onglet" }).click();
+  await expect.poll(() => tabs(page).count()).toBe(3);
+  await tabs(page).last().dblclick();
+  await page.getByRole("textbox", { name: "Nom de l’onglet" }).fill("Veille");
+  await page.keyboard.press("Enter");
+  await tabs(page).filter({ hasText: "Veille" }).waitFor();
+  await page.getByRole("button", { name: "Fermer l’onglet" }).last().click();
+  await expect.poll(() => tabs(page).count()).toBe(2);
+  await tabs(page).first().click();
+
   // The tabs survive a reload; closing one keeps the other.
   await page.reload();
   await expect.poll(() => tabs(page).count()).toBe(2);
@@ -57,6 +74,8 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   expect(
     await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
   ).toBe(0);
+  // The settings screen listens to Escape once it is drawn again.
+  await page.getByRole("heading", { name: "Paramètres", level: 1 }).waitFor();
   await page.keyboard.press("Escape");
   await at(page, (url) => url.pathname !== "/settings");
 }

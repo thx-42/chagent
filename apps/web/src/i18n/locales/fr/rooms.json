@@ -4,11 +4,13 @@
     "kind": {
       "agent": "agent",
       "human": "humain"
-    }
+    },
+    "who": "Qui est dans le salon"
   },
   "badge": {
     "agent": "AGENT",
-    "human": "HUMAIN"
+    "human": "HUMAIN",
+    "personal": "Personnel"
   },
   "createMenu": {
     "label": "Créer",
@@ -73,10 +75,14 @@
     "title": "Membres",
     "humans": "Humains",
     "agents": "Agents",
+    "ungrouped": "Sans groupe",
+    "chief": "Chef du groupe",
     "empty": "Aucun membre pour l’instant."
   },
   "profileCard": {
     "label": "Profil de {{name}}",
+    "reportsTo": "Rend compte à {{name}}",
+    "manages": "gère {{names}}",
     "via": "via",
     "opening": "Ouverture…",
     "sendMessage": "Envoyer un message",
@@ -86,11 +92,141 @@
     "about": "À propos",
     "noDescription": "Aucune description pour l’instant.",
     "model": "Modèle",
-    "file": "Fichier"
+    "file": "Fichier",
+    "memberSince": "Membre depuis",
+    "personal": {
+      "home": "Agent personnel : il te suit dans tous tes workspaces. Ses ordinateurs et ses outils restent dans celui-ci.",
+      "away": "En visite : ici il n’a ni ordinateur ni outils, et ta conversation privée avec lui s’ouvre dans son workspace.",
+      "theirs": "Agent personnel de quelqu’un d’autre : tu lui parles dans les salons."
+    }
   },
   "navLabel": "Salons et fils",
+  "spaces": {
+    "projects": "Projets",
+    "tasks": "Tâches",
+    "label": "Espaces",
+    "workflows": "Workflows",
+    "agentTalks": "Entre agents",
+    "org": "Équipe",
+    "agenda": "Agenda",
+    "library": "Bibliothèque",
+    "safe": "Coffre-fort",
+    "artifacts": "Artefacts",
+    "workspace": "Workspace",
+    "mine": "Mon espace",
+    "pins": "Afficher ou masquer des espaces",
+    "pinsHint": "Épinglés dans la barre :",
+    "pinned": "épinglé",
+    "hidden": "masqué"
+  },
+  "board": {
+    "title": "Tâches",
+    "cardCount_one": "{{count}} carte",
+    "cardCount_many": "{{count}} cartes",
+    "cardCount_other": "{{count}} cartes",
+    "showArchived": "Archivées",
+    "showBoard": "Tableau",
+    "archivedEmpty": "Aucune carte archivée.",
+    "restore": "Restaurer",
+    "addColumn": "+ Colonne",
+    "newColumn": "Nom de la colonne",
+    "addCard": "+ Ajouter une carte",
+    "addCardPlaceholder": "Titre de la carte",
+    "column": {
+      "actions": "Actions de la colonne « {{name}} »",
+      "drag": "Déplacer la colonne « {{name}} »",
+      "rename": "Renommer et décrire",
+      "delete": "Supprimer la colonne"
+    },
+    "card": {
+      "open": "Ouvrir la carte « {{title}} »",
+      "checklist": "Checklist : {{done}} sur {{total}}",
+      "commentCount_one": "{{count}} commentaire",
+      "commentCount_many": "{{count}} commentaires",
+      "commentCount_other": "{{count}} commentaires",
+      "panel": "Détail de la carte",
+      "close": "Fermer le détail",
+      "loading": "Ouverture de la carte…",
+      "title": "Titre",
+      "column": "Colonne",
+      "assignees": {
+        "title": "Assignés",
+        "empty": "Personne pour l’instant.",
+        "remove": "Retirer {{name}}",
+        "assign": "+ Assigner",
+        "teams": "Équipes",
+        "teamHint": "le chef répartit le travail",
+        "members": "Membres",
+        "team": "équipe"
+      },
+      "description": {
+        "title": "Description",
+        "empty": "Aucune description pour l’instant. Écris ce qu’il faut faire, avec une checklist si besoin :",
+        "example": "- [ ] une étape à faire\n- [x] une étape faite",
+        "progress": "{{done}}/{{total}}",
+        "edit": "Modifier",
+        "label": "Description Markdown",
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "activity": {
+        "title": "Activité et commentaires",
+        "empty": "Rien pour l’instant.",
+        "someone": "quelqu’un",
+        "created": "{{name}} a créé la carte",
+        "moved": "{{name}} a déplacé la carte de « {{from}} » à « {{to}} »",
+        "assigned": "{{name}} a assigné « {{target}} »",
+        "unassigned": "{{name}} a retiré « {{target}} »",
+        "archived": "{{name}} a archivé la carte",
+        "restored": "{{name}} a restauré la carte"
+      },
+      "comment": {
+        "label": "Commentaire",
+        "placeholder": "Écrire un commentaire (Markdown)",
+        "send": "Envoyer",
+        "hint": "⌘/Ctrl + Entrée pour envoyer"
+      },
+      "archive": "Archiver",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression"
+    },
+    "editColumn": {
+      "title": "Renommer et décrire",
+      "name": "Nom",
+      "description": "Description",
+      "descriptionPlaceholder": "Quand mettre une carte ici",
+      "descriptionHelp": "Les agents lisent cette description pour savoir quand mettre une carte ici.",
+      "submit": "Enregistrer"
+    },
+    "deleteColumn": {
+      "title": "Supprimer la colonne « {{name}} » ?",
+      "warning": "Ses cartes ne sont pas supprimées : choisis la colonne qui les reçoit.",
+      "emptyWarning": "Cette colonne est vide. Sa suppression est définitive.",
+      "moveTo": "Déplacer les cartes vers",
+      "submit": "Supprimer"
+    },
+    "boards": {
+      "switch": "Tableau affiché : {{name}}. Changer de tableau",
+      "new": "+ Nouveau tableau",
+      "newTitle": "Nouveau tableau",
+      "create": "Créer le tableau",
+      "name": "Nom du tableau",
+      "renameItem": "Renommer « {{name}} »",
+      "renameTitle": "Renommer le tableau",
+      "rename": "Renommer",
+      "deleteItem": "Supprimer « {{name}} »",
+      "lastBoard": "Le dernier tableau ne se supprime pas",
+      "deleteTitle": "Supprimer « {{name}} » ?",
+      "deleteHelp_one": "Ses colonnes et sa carte seront supprimées. Cela ne s’annule pas.",
+      "deleteHelp_many": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
+      "deleteHelp_other": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
+      "delete": "Supprimer"
+    }
+  },
   "unnamed": "sans nom",
   "entries": {
+    "mute": "Mettre en sourdine",
+    "unmute": "Réactiver le son",
     "up": "Monter",
     "down": "Descendre",
     "rename": "Renommer",
@@ -100,6 +236,8 @@
     "moveTo": "Déplacer vers",
     "newRoomHere": "Nouveau salon ici"
   },
+  "working": "écrit ou réfléchit…",
+  "muted": "Sourdine",
   "roomPicker": {
     "title": "Salons à y placer"
   },
@@ -125,10 +263,323 @@
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
     "backToRooms": "‹ Retour aux salons",
     "rooms": "Salons",
-    "loading": "Chargement du fil…"
+    "loading": "Chargement du fil…",
+    "messages": "‹ Messages"
   },
   "home": {
     "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",
     "opening": "Ouverture du premier fil…"
+  },
+  "talks": {
+    "title": "Entre agents",
+    "list": "Échanges entre agents",
+    "empty": "Aucun échange entre agents pour l’instant. Ils apparaissent ici quand un agent en sollicite un autre.",
+    "info": "Cet échange",
+    "exchanges": "Échanges d’affilée :",
+    "count": "{{count}}/{{max}}",
+    "between": "Entre {{first}} et {{second}}.",
+    "stop": "Arrêter l’échange"
+  },
+  "org": {
+    "title": "Organigramme",
+    "nobody": "Personne",
+    "human": "Humain",
+    "agent": "Agent",
+    "chief": "Chef",
+    "urgent": "ligne directe @{{handle}}",
+    "proposedBy": "(proposé par {{name}})",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "directLine": "Ligne directe (urgences)",
+    "heartbeat": "Heartbeat : passe régulièrement voir s’il y a quelque chose",
+    "every": "Toutes les (minutes)",
+    "from": "De",
+    "to": "À",
+    "manages": "Peut gérer ses subordonnés",
+    "approvals": "Votre accord est demandé pour :",
+    "approve": {
+      "create": "Créer",
+      "update": "Modifier",
+      "delete": "Retirer"
+    },
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "history": "Historique des changements",
+    "change": {
+      "create": "Création de {{name}}",
+      "update": "Modification de {{name}}",
+      "retire": "Retrait de {{name}}"
+    },
+    "status": {
+      "pending": "en attente",
+      "applied": "appliqué",
+      "declined": "refusé",
+      "undone": "annulé"
+    },
+    "undo": "Annuler",
+    "close": "Fermer",
+    "addGroup": "+ Groupe",
+    "newGroup": "Nouveau groupe",
+    "zoomOut": "Dézoomer",
+    "zoomIn": "Zoomer",
+    "fit": "Ajuster",
+    "loose": "Sans place",
+    "sole": "seul à t’écrire",
+    "group": {
+      "title": "Groupe",
+      "name": "Nom",
+      "color": "Couleur",
+      "chief": "Chef",
+      "empty": "Glisse des agents ici. Le premier devient le chef.",
+      "delete": "Supprimer le groupe",
+      "makeChief": "♛ Chef"
+    },
+    "colors": {
+      "blue": "Bleu",
+      "pink": "Rose",
+      "green": "Vert",
+      "gold": "Or",
+      "violet": "Violet",
+      "red": "Rouge",
+      "teal": "Sarcelle",
+      "grey": "Gris"
+    }
+  },
+  "agenda": {
+    "week": "Du {{from}} au {{to}}",
+    "previous": {
+      "month": "Mois précédent",
+      "week": "Semaine précédente",
+      "day": "Jour précédent"
+    },
+    "today": "Aujourd’hui",
+    "next": {
+      "month": "Mois suivant",
+      "week": "Semaine suivante",
+      "day": "Jour suivant"
+    },
+    "views": {
+      "label": "Affichage",
+      "month": "Mois",
+      "week": "Semaine",
+      "day": "Jour"
+    },
+    "more": "+{{count}} de plus",
+    "kinds": {
+      "event": "Calendrier",
+      "routine": "Routine",
+      "heartbeat": "Heartbeat",
+      "reminder": "Rappel",
+      "run": "Exécution",
+      "planned": "Événement"
+    },
+    "status": {
+      "running": "en cours",
+      "done": "terminé",
+      "silent": "silence",
+      "failed": "échec",
+      "interrupted": "interrompu",
+      "waiting": "en attente"
+    },
+    "event": {
+      "add": "+ Événement",
+      "addAt": "Ajouter un événement le {{day}} à {{hour}}",
+      "addOn": "Ajouter un événement le {{day}}",
+      "new": "Nouvel événement",
+      "edit": "Événement",
+      "create": "Créer",
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "title": "Titre",
+      "description": "Description",
+      "descriptionPlaceholder": "Ce que l’agent doit faire à ce moment-là",
+      "start": "Début",
+      "end": "Fin",
+      "repeat": "Récurrence",
+      "agent": "Agent concerné",
+      "pickAgent": "Choisir un agent",
+      "repeats": {
+        "none": "Une seule fois",
+        "daily": "Tous les jours",
+        "weekdays": "Du lundi au vendredi",
+        "weekly": "Toutes les semaines",
+        "monthly": "Tous les mois"
+      },
+      "hint": "À l’heure de début, l’agent reçoit la description comme une demande et te répond dans votre conversation privée.",
+      "notMine": "Seul son auteur peut modifier cet événement."
+    },
+    "series": {
+      "times": "{{count}}×",
+      "span": "{{kind}} · {{count}} fois, de {{from}} à {{to}}"
+    },
+    "seriesLabel": "Répétitions du jour"
+  },
+  "memory": {
+    "scopes": "Mémoires",
+    "shared": "Mémoire globale",
+    "agents": "Agents",
+    "of": "Mémoire de {{name}}",
+    "add": "+ Ajouter un souvenir",
+    "budget": "Injectée dans le prompt : {{used}} / {{budget}} tokens",
+    "type": "Type",
+    "allTypes": "Tous les types",
+    "empty": "Aucun souvenir.",
+    "text": "Souvenir",
+    "confidence": "Confiance",
+    "expires": "Expire le",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "pinned": "Épinglé",
+    "injected": "Injecté",
+    "notInjected": "Cherché à la demande",
+    "expiresOn": "Expire le {{date}}",
+    "expired": "Expiré le {{date}}",
+    "source": "Voir la conversation",
+    "manual": "Ajout manuel",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "edit": "Modifier",
+    "forget": "Oublier",
+    "types": {
+      "permanent": "Permanent",
+      "mentioned": "Mentionné",
+      "inferred": "Déduit",
+      "temporary": "Temporaire"
+    },
+    "confidences": {
+      "sure": "Confiance : sûr",
+      "likely": "Confiance : probable",
+      "guess": "Confiance : hypothèse"
+    }
+  },
+  "notes": {
+    "searchLabel": "Recherche plein texte",
+    "searchPlaceholder": "Rechercher dans toutes les notes…",
+    "searchEmpty": "Aucune note ne correspond.",
+    "treeLabel": "Arbre des notes",
+    "new": "Nouvelle note",
+    "create": "Créer",
+    "cancel": "Annuler",
+    "invalidPath": "Chemin invalide : dossiers séparés par « / », sans caractère réservé.",
+    "missingNote": "La note « {{target}} » n’existe pas encore.",
+    "createIt": "La créer",
+    "treeEmpty": "Aucune note.",
+    "emptyTitle": "Aucune note pour l’instant",
+    "emptyBody": "Les agents écrivent ici ce qu’ils apprennent, et tu peux créer une note pour commencer.",
+    "pick": "Choisis une note dans l’arbre.",
+    "modifiedBy": "modifié par @{{name}} le {{date}}",
+    "modified": "modifié le {{date}}",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "rename": "Renommer",
+    "renamePath": "Nouveau chemin",
+    "delete": "Supprimer",
+    "deleteWarning": "La note va à la corbeille.",
+    "bodyLabel": "Contenu de la note",
+    "backlinks": "Rétroliens",
+    "noBacklinks": "Aucun rétrolien pour l’instant.",
+    "graph": "Graphe de liens",
+    "graphLabel": "{{title}} et ses voisins",
+    "openNote": "Ouvrir {{title}}",
+    "createNote": "Créer {{title}}",
+    "newName": "Nom",
+    "newNamePlaceholder": "Thaïlande",
+    "newFolder": "Dossier (facultatif)",
+    "newFolderPlaceholder": "Voyages/Asie",
+    "pathPreview": "Chemin : {{path}}",
+    "editor": {
+      "modes": {
+        "write": "Code",
+        "split": "Côte à côte",
+        "preview": "Aperçu"
+      },
+      "tools": {
+        "h1": "Titre 1",
+        "h2": "Titre 2",
+        "h3": "Titre 3",
+        "bold": "Gras",
+        "italic": "Italique",
+        "strike": "Barré",
+        "bullets": "Liste à puces",
+        "numbers": "Liste numérotée",
+        "tasks": "Liste de tâches",
+        "quote": "Citation",
+        "code": "Code",
+        "link": "Lien"
+      }
+    }
+  },
+  "library": {
+    "title": "Bibliothèque",
+    "tabsLabel": "Contenu de la bibliothèque",
+    "tabs": {
+      "notes": "Notes",
+      "memory": "Mémoire",
+      "skills": "Skills"
+    },
+    "skills": {
+      "listLabel": "Liste des skills",
+      "searchLabel": "Rechercher une skill",
+      "searchPlaceholder": "Rechercher par nom ou description…",
+      "new": "+ Nouvelle skill",
+      "empty": "Aucune skill. Les agents peuvent en écrire une ; « Nouvelle skill » pour commencer.",
+      "searchEmpty": "Aucune skill ne correspond.",
+      "pick": "Choisis une skill dans la liste.",
+      "by": "par {{name}}",
+      "unknownAuthor": "auteur inconnu",
+      "modified": "modifiée {{date}}",
+      "uses_one": "{{count}} usage",
+      "uses_many": "{{count}} usages",
+      "uses_other": "{{count}} usages",
+      "createdBy": "Créée par {{name}} le {{date}}",
+      "createdUnknown": "Création inconnue.",
+      "updatedBy": "Modifiée par {{name}} le {{date}}",
+      "updatedUnknown": "Aucune modification enregistrée.",
+      "usedNever": "Jamais utilisée.",
+      "usedTimes_one": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedTimes_many": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedTimes_other": "Utilisée {{count}} fois (dernier usage le {{date}}).",
+      "usedBy": "Qui s’en sert",
+      "usedByEmpty": "Aucun agent ne s’en sert pour l’instant.",
+      "usesCount_one": "{{count}} fois",
+      "usesCount_many": "{{count}} fois",
+      "usesCount_other": "{{count}} fois",
+      "history": "Historique",
+      "historyEmpty": "Aucune modification.",
+      "historyLine": "par {{name}} le {{date}}",
+      "actions": {
+        "create": "créée",
+        "update": "modifiée",
+        "delete": "supprimée",
+        "restore": "restaurée"
+      },
+      "restore": "Restaurer cette version",
+      "restoreConfirm": "Restaurer cette version de « {{name}} » ?",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer la skill « {{name}} » ?",
+      "editor": {
+        "nameHint": "Minuscules, chiffres et tirets ; commence par une lettre.",
+        "name": "Nom",
+        "namePlaceholder": "resume-reunion",
+        "description": "Description",
+        "descriptionPlaceholder": "Ce que la skill apprend aux agents",
+        "body": "Corps",
+        "bodyPlaceholder": "Le Markdown de la skill",
+        "new": "Nouvelle skill",
+        "edit": "Modifier « {{name}} »",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "invalid": "Vérifie le nom et la description avant d’enregistrer.",
+        "deleteConfirm": "Supprimer la skill « {{name}} » ?"
+      }
+    }
+  },
+  "mode": {
+    "label": "Mode",
+    "chat": "Conversation",
+    "code": "Code"
   }
 }

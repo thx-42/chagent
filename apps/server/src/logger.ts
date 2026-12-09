@@ -26,7 +26,7 @@ export function createLogger({
 }): pino.Logger {
   return pino(
     {
-      name: "chagent",
+      name: "felis",
       redact: paths,
       hooks: {
         streamWrite(line) {

@@ -25,7 +25,7 @@ export function McpCardServers({
         {t("card.added")}
       </p>
       {shown?.length === 0 ? (
-        <p className="text-sm text-muted">{t("card.removed")}</p>
+        <p className="t3 text-sm">{t("card.removed")}</p>
       ) : null}
       <ul className="flex flex-col gap-2">
         {shown?.map((server) => (
@@ -38,12 +38,14 @@ export function McpCardServers({
               {t(`servers.states.${server.state}`)}
             </span>
             {server.tools.length > 0 ? (
-              <span className="text-muted">
+              <span className="t3">
                 {t("servers.toolCount", { count: server.tools.length })}
               </span>
             ) : null}
             {server.state === "connect" ? (
               <Button
+                variant="accent"
+                size="sm"
                 disabled={connect.isPending}
                 onClick={() => connect.mutate(server.name)}
               >

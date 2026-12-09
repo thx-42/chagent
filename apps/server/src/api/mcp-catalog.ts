@@ -3,7 +3,7 @@ import {
   addOfficialSchema,
   mcpServersSchema,
   officialsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

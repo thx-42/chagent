@@ -1,4 +1,4 @@
-import type { ApplyMcpCard, McpCard, McpServerConfig } from "@chagent/shared";
+import type { ApplyMcpCard, McpCard, McpServerConfig } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { formatVaultRef } from "../vault/refs.ts";
 import {

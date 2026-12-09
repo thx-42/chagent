@@ -7,7 +7,7 @@ import { loadOrCreateKeyFile } from "./key-file.ts";
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "chagent-key-"));
+  directory = await mkdtemp(join(tmpdir(), "felis-key-"));
 });
 
 afterEach(async () => {

@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import { answered, button, closeSettings, sees, shot } from "./actions.ts";
+import {
+  answered,
+  button,
+  openAgentPage,
+  openWorkspace,
+  sees,
+  shot,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 function composer(page: Page) {
@@ -9,13 +16,12 @@ function composer(page: Page) {
 
 async function openDm(page: Page, origin: string): Promise<void> {
   await page.goto(origin);
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await button(page, "Envoyer un message").click();
   await page.waitForURL(/\/t\//);
 }
 
-/** Slice 3, additions: the `/` menu, and `/stats` answered by chagent alone. */
+/** Slice 3, additions: the `/` menu, and `/stats` answered by felis alone. */
 export async function offersCommands(world: World): Promise<void> {
   const { page } = world;
   await openDm(page, world.server.origin);
@@ -35,20 +41,22 @@ export async function offersCommands(world: World): Promise<void> {
   expect(world.fake.calls.length).toBe(calls);
 }
 
-/** A skill written in Settings, forced by $, with an attached file. */
+/** A skill written in the Library, forced by $, with an attached file. */
 export async function sendsAFileAndASkill(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("link", { name: "Paramètres" }).click();
+  const thread = page.url();
+  await openWorkspace(page);
+  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
   await page.getByRole("link", { name: "Skills", exact: true }).click();
   await button(page, "+ Nouvelle skill").click();
   await page.locator("#skill-name").fill("courses");
   await page.locator("#skill-description").fill("Ranger une liste de courses");
-  await page.locator("#skill-body").fill("Toujours trier par rayon.");
+  await page
+    .getByRole("textbox", { name: "Corps" })
+    .fill("Toujours trier par rayon.");
   await button(page, "Enregistrer").click();
   await sees(page, "Ranger une liste de courses");
-  // Closing the settings goes back to the private thread.
-  await closeSettings(page);
-  await page.waitForURL(/\/t\//);
+  await page.goto(thread);
 
   await page.locator('input[type="file"]').setInputFiles({
     name: "liste.csv",

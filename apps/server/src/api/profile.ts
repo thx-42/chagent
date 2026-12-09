@@ -1,4 +1,4 @@
-import { updateAppearanceSchema, updateProfileSchema } from "@chagent/shared";
+import { updateAppearanceSchema, updateProfileSchema } from "@felis/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
@@ -12,6 +12,8 @@ import {
   updateAppearance,
   updateProfile,
 } from "../profile/avatar.ts";
+import { removeUserBanner, saveUserBanner } from "../profile/banner.ts";
+import { bannerLimit } from "./banner-limit.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -57,6 +59,21 @@ export function profileRoutes(db: Database, dataDir: string) {
     })
     .delete("/me/avatar", async (context) =>
       context.json(await removeAvatar(db, dataDir, context.var.userId)),
+    )
+    .put("/me/banner", bannerLimit, async (context) => {
+      const bytes = new Uint8Array(await context.req.arrayBuffer());
+      return context.json(
+        await saveUserBanner(
+          db,
+          dataDir,
+          context.var.userId,
+          context.req.header("content-type") ?? "",
+          bytes,
+        ),
+      );
+    })
+    .delete("/me/banner", async (context) =>
+      context.json(await removeUserBanner(db, dataDir, context.var.userId)),
     )
     .get("/avatars/:file", async (context) => {
       const avatar = await readAvatar(dataDir, context.req.param("file"));

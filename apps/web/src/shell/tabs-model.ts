@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newTabHref } from "./tab-place.ts";
 
 /** A same-origin app path: starts with "/" but not "//", at most 2000 chars. */
 export const tabHrefSchema: z.ZodType<string> = z
@@ -7,10 +8,13 @@ export const tabHrefSchema: z.ZodType<string> = z
   .refine((href) => href.startsWith("/") && !href.startsWith("//"));
 
 export const MAX_TABS = 20;
+export const tabNameLength = 80;
 
 const tabSchema = z.object({
   id: z.string().min(1).max(64),
   href: tabHrefSchema,
+  /** Typed by the person; without it the tab says where it is. */
+  name: z.string().min(1).max(tabNameLength).optional(),
 });
 
 export const tabsStateSchema = z
@@ -20,7 +24,7 @@ export const tabsStateSchema = z
   })
   .refine((state) => state.tabs.some((tab) => tab.id === state.activeId));
 
-export type Tab = { id: string; href: string };
+export type Tab = { id: string; href: string; name?: string | undefined };
 export type TabsState = { tabs: Tab[]; activeId: string };
 
 export function activeTab(state: TabsState): Tab {
@@ -63,6 +67,28 @@ export function openTab(
   if (state.tabs.length >= MAX_TABS) return focusOrReplace(state, href);
   const id = newId();
   return { tabs: [...state.tabs, { id, href }], activeId: id };
+}
+
+/** A second tab, at the start of where the active one is (see newTabHref). */
+export function duplicateTab(state: TabsState, newId: () => string): TabsState {
+  return openTab(state, newTabHref(activeTab(state).href), newId);
+}
+
+/** Names a tab; an empty name gives it back the one of its page. */
+export function renameTab(
+  state: TabsState,
+  id: string,
+  name: string,
+): TabsState {
+  const typed = name.trim().slice(0, tabNameLength);
+  return {
+    ...state,
+    tabs: state.tabs.map((tab) => {
+      if (tab.id !== id) return tab;
+      const { name: _previous, ...rest } = tab;
+      return typed === "" ? rest : { ...rest, name: typed };
+    }),
+  };
 }
 
 /**

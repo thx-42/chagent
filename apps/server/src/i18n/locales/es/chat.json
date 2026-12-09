@@ -1,0 +1,60 @@
+{
+  "errors": {
+    "fileNoName": "El archivo no tiene nombre. Renómbralo y vuelve a enviarlo.",
+    "temporaryThreadFile": "Un hilo temporal no admite archivos.",
+    "fileNotFound": "Archivo no encontrado.",
+    "artifactMentionInvalid": "Un artefacto mencionado no existe o no está disponible para ti. Elígelo de la lista que ofrece #.",
+    "fileMentionInvalid": "Un archivo mencionado no existe en este espacio de trabajo. Elígelo de la lista que ofrece #.",
+    "memberMentionInvalid": "Un miembro mencionado no está en este espacio de trabajo. Elige uno de la lista que ofrece @.",
+    "memberNotFound": "Miembro no encontrado.",
+    "answeringAgentNotInRoom": "El agente que responde debe tener acceso a la sala.",
+    "pageSendLength": "Una página envía un texto de 1 a {{max}} caracteres mediante felis.send(text).",
+    "noInterface": "Este mensaje no tiene interfaz. Recarga el hilo.",
+    "messageNotFound": "Mensaje no encontrado.",
+    "channelNotFound": "Conversación no encontrada.",
+    "threadNotFound": "Hilo no encontrado.",
+    "messageNotInThread": "Mensaje no encontrado en este hilo. Actualiza la conversación.",
+    "categoryNotFound": "Categoría no encontrada.",
+    "roomNotInWorkspace": "Una de las salas elegidas no existe en este espacio de trabajo. Actualiza la página e inténtalo de nuevo.",
+    "noPage": "Este mensaje no tiene página.",
+    "temporaryThreadFork": "No se puede extender un hilo temporal: desaparece cuando lo abandonas.",
+    "ownMessagesOnly": "Solo puedes editar o bifurcar tus propios mensajes.",
+    "dmThreadNotFound": "No se encontró la conversación de este mensaje directo.",
+    "dmAgentInvalid": "Un mensaje directo no tiene un agente válido. Revisa la base de datos.",
+    "roomNotFound": "Sala no encontrada.",
+    "agentNotFound": "Agente no encontrado.",
+    "noProposal": "Esta propuesta ya no existe.",
+    "groupMentionInvalid": "Este grupo ya no existe en este espacio de trabajo: elimina la mención y elige uno de la lista.",
+    "cardMentionInvalid": "Esta tarjeta ya no existe en este espacio de trabajo: quítala del mensaje y vuelve a enviarlo.",
+    "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo."
+  },
+  "cards": {
+    "actionLine": "- {{key}}: {{value}}",
+    "defaultInterface": "Interfaz",
+    "defaultPage": "Página",
+    "mcp": {
+      "added": "Acepté tu propuesta “{{title}}”. Así va:",
+      "signInFailed": "No se pudo iniciar sesión en “{{title}}”. Ayúdame a averiguar por qué. Así va:",
+      "line": "- {{server}}: {{state}}",
+      "lineNotYours": "- {{server}}: {{state}} (no se te ha asignado)",
+      "connected_one": "listo, {{count}} herramienta leída",
+      "connected_other": "listo, {{count}} herramientas leídas",
+      "connect": "esperando a que me autentique en la página del servicio",
+      "error": "no responde o rechaza las credenciales",
+      "unchecked": "añadido, herramientas aún no leídas (un servidor local necesita un agente con computadora)"
+    },
+    "project": {
+      "created": "El proyecto “{{name}}” está creado e iniciado ({{cpus}} CPU, {{memory}}). Puedes modificarlo: trabaja en él con las herramientas project_*.",
+      "startFailed": "El proyecto “{{name}}” está creado, pero no se pudo iniciar: {{error}}. Puedes modificarlo: ayúdame a iniciarlo y luego trabaja en él con las herramientas project_*.",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
+    }
+  },
+  "threads": {
+    "untitled": "Hilo",
+    "newThreadTitle": "Nuevo hilo {{number}}",
+    "temporaryTitle": "Hilo temporal",
+    "dmTitle": "Conversación",
+    "roomTitle": "Discusión"
+  }
+}

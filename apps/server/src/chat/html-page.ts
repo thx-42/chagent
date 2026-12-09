@@ -1,4 +1,4 @@
-import { defaultLocale, type HtmlCard } from "@chagent/shared";
+import { defaultLocale, type HtmlCard } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
@@ -11,7 +11,7 @@ const cdn = "https://cdn.jsdelivr.net";
 
 /**
  * A generated page runs scripts but reaches nothing: no network but the CDN's
- * scripts and styles, an opaque origin, framed by chagent only (D-047).
+ * scripts and styles, an opaque origin, framed by felis only (D-047).
  */
 export const pagePolicy = [
   "sandbox allow-scripts",
@@ -27,16 +27,16 @@ export const pagePolicy = [
   "frame-ancestors 'self'",
 ].join("; ");
 
-// The bridge: `chagent.send(text)`, the page's height, the app's theme.
+// The bridge: `felis.send(text)`, the page's height, the app's theme.
 const bridge = `(() => {
   const post = (data) => parent.postMessage(data, "*");
-  window.chagent = Object.freeze({
-    send: (text) => post({ chagent: "send", text: String(text) }),
+  window.felis = Object.freeze({
+    send: (text) => post({ felis: "send", text: String(text) }),
   });
   const height = () =>
-    post({ chagent: "height", height: document.documentElement.scrollHeight });
+    post({ felis: "height", height: document.documentElement.scrollHeight });
   addEventListener("message", (event) => {
-    if (event.source !== parent || event.data?.chagent !== "theme") return;
+    if (event.source !== parent || event.data?.felis !== "theme") return;
     for (const [name, value] of Object.entries(event.data.vars ?? {})) {
       document.documentElement.style.setProperty(name, String(value));
     }

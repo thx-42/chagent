@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, type Message } from "@chagent/shared";
+import { agentAppearanceSchema, type Message } from "@felis/shared";
 import { expect, test } from "vitest";
 import { givenAnswers, previewAppearance } from "./preview.ts";
 
@@ -13,7 +13,7 @@ function message(
     authorMemberId,
     bodyMd,
     card,
-    mentions: { members: [], files: [], skills: [] },
+    mentions: { members: [], files: [], artifacts: [], cards: [], skills: [] },
     runId: null,
     createdAt: "",
   };

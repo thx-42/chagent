@@ -1,13 +1,14 @@
-import type { Dm, DmResponse, DmThread } from "@chagent/shared";
-import { and, asc, count, eq, gt, ne } from "drizzle-orm";
+import type { Dm, DmResponse, DmThread } from "@felis/shared";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { channel, member, message, readMarker, thread } from "../db/schema.ts";
+import { agent, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { isMuted, unreadCount } from "./unread.ts";
 
 function membership(
   db: Database,
@@ -45,8 +46,11 @@ export function openDm(
   db: Database,
   userId: string,
   agentId: string,
+  /** Another workspace than its home: where a visitor's workflows work. */
+  at?: string,
 ): DmResponse {
-  const agentRow = loadAgentForUser(db, userId, agentId);
+  const found = loadAgentForUser(db, userId, agentId);
+  const agentRow = { ...found, workspaceId: at ?? found.workspaceId };
   const userMember = membership(db, agentRow.workspaceId, { userId });
   const agentMember = membership(db, agentRow.workspaceId, { agentId });
 
@@ -96,63 +100,39 @@ export function openDm(
   return { channelId, threadId };
 }
 
-function unreadCount(
-  db: Database,
-  threadId: string,
-  userMemberId: string,
-): number {
-  const marker = db
-    .select({ lastReadMessageId: readMarker.lastReadMessageId })
-    .from(readMarker)
-    .where(
-      and(
-        eq(readMarker.memberId, userMemberId),
-        eq(readMarker.threadId, threadId),
-      ),
-    )
-    .get();
-  const condition = marker
-    ? and(
-        eq(message.threadId, threadId),
-        ne(message.authorMemberId, userMemberId),
-        gt(message.id, marker.lastReadMessageId),
-      )
-    : and(
-        eq(message.threadId, threadId),
-        ne(message.authorMemberId, userMemberId),
-      );
-  const row = db
-    .select({ value: count() })
-    .from(message)
-    .where(condition)
-    .get();
-  return row?.value ?? 0;
-}
-
 function threadSummaries(
   db: Database,
   channelId: string,
   userMemberId: string,
 ): DmThread[] {
-  return db
-    .select({
-      id: thread.id,
-      title: thread.title,
-      main: thread.isMain,
-      temporary: thread.temporary,
-    })
-    .from(thread)
-    .where(eq(thread.channelId, channelId))
-    .orderBy(asc(thread.createdAt), asc(thread.id))
-    .all()
-    .map((row) => ({
-      id: row.id,
-      title: row.title,
-      main: row.main,
-      ...(row.temporary && { temporary: true }),
-      // A temporary thread never calls anyone back to it.
-      unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
-    }));
+  return (
+    db
+      .select({
+        id: thread.id,
+        title: thread.title,
+        main: thread.isMain,
+        temporary: thread.temporary,
+      })
+      .from(thread)
+      // A workflow's agent works in hidden threads, opened from its runs.
+      .where(
+        and(
+          eq(thread.channelId, channelId),
+          isNull(thread.workflowRunId),
+          eq(thread.hidden, false),
+        ),
+      )
+      .orderBy(asc(thread.createdAt), asc(thread.id))
+      .all()
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        main: row.main,
+        ...(row.temporary && { temporary: true }),
+        // A temporary thread never calls anyone back to it.
+        unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
+      }))
+  );
 }
 
 export function listDms(db: Database, userId: string): Dm[] {
@@ -167,6 +147,14 @@ export function listDms(db: Database, userId: string): Dm[] {
     .from(channel)
     .innerJoin(member, eq(member.id, channel.dmMemberId))
     .innerJoin(agentMember, eq(agentMember.id, channel.principalAgentMemberId))
+    .innerJoin(
+      agent,
+      // Where a visitor's workflows work is not a conversation to list.
+      and(
+        eq(agent.id, agentMember.agentId),
+        eq(agent.workspaceId, channel.workspaceId),
+      ),
+    )
     .where(and(eq(channel.kind, "dm"), eq(member.userId, userId)))
     .orderBy(asc(channel.id))
     .all();
@@ -180,6 +168,7 @@ export function listDms(db: Database, userId: string): Dm[] {
       channelId: row.channelId,
       workspaceId: row.workspaceId,
       agentId: row.agentId,
+      muted: isMuted(db, row.channelId, row.userMemberId),
       unread: threads.reduce((total, entry) => total + entry.unread, 0),
       threads,
     };

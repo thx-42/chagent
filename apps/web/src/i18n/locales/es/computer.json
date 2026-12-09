@@ -1,0 +1,95 @@
+{
+  "title": "Ordenador",
+  "unavailable": "No hay ningún spawner configurado en esta instancia.",
+  "showScreen": "Ver su pantalla",
+  "statusLine": {
+    "using": "Está usando un ordenador ahora mismo",
+    "waiting": "Está esperando a que se libere un ordenador",
+    "idle": "No está usando ningún ordenador ahora mismo"
+  },
+  "actionFailed": "La acción ha fallado. Comprueba tu conexión e inténtalo de nuevo.",
+  "state": {
+    "absent": "Sin iniciar: se inicia con la primera acción del agente",
+    "stopped": "Apagado · sus archivos se conservan",
+    "running": "Encendido",
+    "error": "Ha fallado: reinícialo"
+  },
+  "access": {
+    "title": "Permisos",
+    "hint": "Comandos y archivos de su ordenador",
+    "full": {
+      "label": "Acceso total",
+      "hint": "Acceso total: el agente actúa sin preguntar, incluso con las cuentas abiertas en este ordenador. Siempre lee sin preguntar."
+    },
+    "ask": {
+      "label": "Preguntar",
+      "hint": "Preguntar: cada comando y cada escritura esperan tu aprobación. Lee sin preguntar."
+    }
+  },
+  "power": {
+    "start": "Iniciar",
+    "stop": "Apagar",
+    "reset": "Reiniciar…",
+    "resetConfirm": "¿Reiniciar el ordenador? Se borrarán sus archivos."
+  },
+  "panel": {
+    "title": "{{computer}} · usado por {{name}}",
+    "computerTitle": "Pantalla de {{name}}",
+    "screenLabel": "Pantalla del ordenador",
+    "held": "Tienes el control · {{name}} está en pausa",
+    "heldHint": "Lo que escribes no llega al modelo. Las cuentas que abras seguirán con la sesión iniciada: el agente podrá usarlas.",
+    "state": {
+      "absent": "sin iniciar",
+      "stopped": "apagado",
+      "running": "en directo",
+      "error": "fallido"
+    },
+    "fullscreen": "Pantalla completa",
+    "take": "Tomar el control",
+    "give": "Devolver el control",
+    "close": "Cerrar la pantalla",
+    "idleTitle": "{{computer}} · {{name}} no lo está usando ahora mismo"
+  },
+  "screen": {
+    "connecting": "Conectando con la pantalla…",
+    "reconnect": "Pantalla desconectada · Reconectar",
+    "keyboard": "Teclado",
+    "keyboardLabel": "Escribe con el teclado del ordenador"
+  },
+  "computers": {
+    "title": "Ordenadores",
+    "titleNamed": "Ordenadores · {{name}}",
+    "add": "Añadir un ordenador",
+    "empty": "Aún no hay ningún ordenador.",
+    "number": "Ordenador {{number}}",
+    "free": "Libre",
+    "usedBy": "Usado por {{name}}",
+    "takenOver": "Controlado por una persona",
+    "waiting": "En espera: {{names}}",
+    "states": {
+      "running": "Encendido",
+      "stopped": "Apagado",
+      "absent": "Ausente",
+      "error": "Fallido"
+    },
+    "screen": "Pantalla",
+    "start": "Iniciar",
+    "stop": "Detener",
+    "rename": "Cambiar nombre",
+    "remove": "Eliminar",
+    "removeConfirm": "¿Eliminar “{{name}}”? Se borrarán sus archivos.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "namePlaceholder": "Nombre del ordenador",
+    "allowed": "Agentes permitidos",
+    "allowedLegend": "Agentes que pueden usar {{name}}",
+    "nobody": "Ningún agente puede usarlo."
+  },
+  "agent": {
+    "legend": "Ordenadores que puede usar {{name}}",
+    "hint": "Un ordenador marcado da al agente su terminal, su navegador y su pantalla. Sin ninguno, no tiene nada de eso.",
+    "none": "{{name}} no tiene ningún ordenador: ni terminal, ni navegador, ni pantalla.",
+    "some": "{{name}} puede usar: {{list}}.",
+    "first": "Crea un ordenador y asígnalo"
+  }
+}

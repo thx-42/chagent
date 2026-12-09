@@ -1,9 +1,12 @@
 {
   "title": "Computer",
   "unavailable": "No spawner is configured on this instance.",
-  "offer": "A Linux desktop of its own, with a terminal, files and Chromium.",
-  "give": "Give it a computer",
   "showScreen": "Show its screen",
+  "statusLine": {
+    "using": "Is using a computer right now",
+    "waiting": "Is waiting for a computer to free up",
+    "idle": "Is not using a computer right now"
+  },
   "actionFailed": "The action failed. Check your connection and try again.",
   "state": {
     "absent": "Not started yet: it starts at the agent’s first action",
@@ -27,12 +30,12 @@
     "start": "Start",
     "stop": "Shut down",
     "reset": "Reset…",
-    "resetConfirm": "Reset the computer? Its files will be erased.",
-    "remove": "Remove…",
-    "removeConfirm": "Remove the computer? Its files will be erased."
+    "resetConfirm": "Reset the computer? Its files will be erased."
   },
   "panel": {
-    "title": "{{name}}’s computer",
+    "title": "{{computer}} · used by {{name}}",
+    "computerTitle": "{{name}}’s screen",
+    "screenLabel": "Computer screen",
     "held": "You have control · {{name}} is paused",
     "heldHint": "What you type does not go to the model. Accounts you open stay signed in: the agent will be able to use them.",
     "state": {
@@ -44,10 +47,49 @@
     "fullscreen": "Full screen",
     "take": "Take control",
     "give": "Hand back",
-    "close": "Close the screen"
+    "close": "Close the screen",
+    "idleTitle": "{{computer}} · {{name}} is not on it right now"
   },
   "screen": {
     "connecting": "Connecting to the screen…",
-    "reconnect": "Screen disconnected · Reconnect"
+    "reconnect": "Screen disconnected · Reconnect",
+    "keyboard": "Keyboard",
+    "keyboardLabel": "Type on the computer keyboard"
+  },
+  "computers": {
+    "title": "Computers",
+    "titleNamed": "Computers · {{name}}",
+    "add": "Add a computer",
+    "empty": "No computer yet.",
+    "number": "Computer {{number}}",
+    "free": "Free",
+    "usedBy": "Used by {{name}}",
+    "takenOver": "Taken over by a human",
+    "waiting": "Waiting: {{names}}",
+    "states": {
+      "running": "On",
+      "stopped": "Off",
+      "absent": "Absent",
+      "error": "Failed"
+    },
+    "screen": "Screen",
+    "start": "Start",
+    "stop": "Stop",
+    "rename": "Rename",
+    "remove": "Delete",
+    "removeConfirm": "Delete “{{name}}”? Its files will be erased.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "namePlaceholder": "Computer name",
+    "allowed": "Allowed agents",
+    "allowedLegend": "Agents allowed to use {{name}}",
+    "nobody": "No agent may use it."
+  },
+  "agent": {
+    "legend": "Computers {{name}} may use",
+    "hint": "A ticked computer gives the agent its terminal, browser and screen. Without any, it has none of them.",
+    "none": "{{name}} has no computer: no terminal, no browser, no screen.",
+    "some": "{{name}} may use: {{list}}.",
+    "first": "Create a computer and give it to them"
   }
 }

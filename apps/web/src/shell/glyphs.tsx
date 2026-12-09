@@ -1,16 +1,17 @@
 import { cn } from "../lib/cn.ts";
 
-/** The mockup's 12-pixel glyphs (vision.html), for tabs and search results. */
+/** Line icons for tabs and search results, 24×24 at 1.7 (D-147). */
 const shapes = {
-  room: "M4 1h1v3h3V1h1v3h2v1H9v2h2v1H9v3H8V8H5v3H4V8H1V7h3V5H1V4h3z M5 5v2h3V5z",
-  messages: "M1 2h10v7H5l-3 2V9H1z M3 4v1h6V4z M3 6v1h4V6z",
+  room: "M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16",
+  messages:
+    "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z",
   agents:
-    "M1 1h2v1h1v2h4V2h1V1h2v5h1v3h-1v2H1V9H0V6h1z M3 6v2h2V6z M7 6v2h2V6z",
+    "M5 10V4.5l3.5 3h7L19 4.5V10M5 10a7 7 0 0 0 14 0M9.5 12.5h.01M14.5 12.5h.01",
   settings:
-    "M5 0h2v2h1v1h1V2h2v2h-1v1h2v2h-2v1h1v2H9V9H8v1H7v2H5v-2H4V9H3v1H1V8h1V7H0V5h2V4H1V2h2v1h1V2h1z M5 4v1H4v2h1v1h2V7h1V5H7V4z",
-  search:
-    "M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7H1V3h1V2h1z M3 3v4h4V3z M8 8h1v1h1v1h1v1h-1v-1H9V9H8z",
-  workspace: "M1 5h1V4h1V3h1V2h1V1h2v1h1v1h1v1h1v1h1v6H7V8H5v3H1z",
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8",
+  search: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5",
+  workspace: "M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z",
+  library: "M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.5l3.5-.8 2.5 14.6-3.5.8z",
 } as const;
 
 export type GlyphName = keyof typeof shapes;
@@ -24,12 +25,16 @@ export function Glyph({
 }) {
   return (
     <svg
-      viewBox="0 0 12 12"
-      shapeRendering="crispEdges"
+      viewBox="0 0 24 24"
       aria-hidden="true"
-      className={cn("size-4 flex-none fill-current", className)}
+      className={cn("size-4 flex-none", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path fillRule="evenodd" d={shapes[name]} />
+      <path d={shapes[name]} />
     </svg>
   );
 }

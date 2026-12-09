@@ -10,8 +10,9 @@ import {
   catTones,
   defaultLocale,
   handleSchema,
+  htmlMaxLength,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
 
@@ -77,3 +78,14 @@ export function buildAskUserInput(locale: Locale) {
 
 /** Validation only: the descriptions do not change what is accepted. */
 export const askUserInput = buildAskUserInput(defaultLocale);
+
+export function buildShowHtmlInput(locale: Locale) {
+  return z.object({
+    title: z.string().min(1).max(120).optional(),
+    html: z
+      .string()
+      .min(1)
+      .max(htmlMaxLength)
+      .describe(translate(locale, "runs:tools.showHtmlBody")),
+  });
+}

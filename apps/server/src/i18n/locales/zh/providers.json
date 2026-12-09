@@ -1,0 +1,24 @@
+{
+  "errors": {
+    "tokenRefused": "Claude 拒绝了这个 token。请在你的机器上重新运行 \"claude setup-token\"，然后粘贴新的 token。",
+    "claudeUnavailable": "无法连接到 Claude。请检查连接后重试。",
+    "codexNoModelList": "Codex 未返回模型列表。请确认已安装 @openai/codex，然后重试。",
+    "noTurnAwaiting": "没有正在等待 \"{{method}}\" 的轮次。",
+    "codexNoStdio": "Codex 进程未以其标准流启动。请确认已安装 @openai/codex。",
+    "codexClosed": "与 Codex 的连接已关闭。请重试该操作，或检查 Codex 进程是否正在运行。",
+    "rpcRefused": "Codex 拒绝了 \"{{method}}\"：{{message}}。请修正请求后重试。",
+    "protocol": "Codex 针对 \"{{method}}\" 返回了意外的响应。请检查固定的 @openai/codex 版本。",
+    "codexUnavailable": "此服务器上无法使用 Codex。",
+    "providerUnreachable": "无法连接到提供商。请检查基础 URL 和网络连接，然后重试。",
+    "providerRejected": "提供商拒绝了该 API key。请检查后重试。",
+    "baseUrlRequired": "请输入提供商的基础 URL，然后重试。",
+    "notApiKeyProvider": "此提供商使用订阅方式：没有 API key。",
+    "notVoiceProvider": "此提供商不支持语音。请选择 OpenAI 或 ElevenLabs 提供商。",
+    "voiceOnly": "此提供商仅支持语音：无法进行对话。",
+    "audioTooLarge": "录音超过 6 MB。请录制更短的片段后重试。",
+    "loginRefused": "连接被拒绝"
+  },
+  "prompts": {
+    "replyOk": "仅回复：ok"
+  }
+}

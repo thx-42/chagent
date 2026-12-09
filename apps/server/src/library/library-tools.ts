@@ -1,0 +1,199 @@
+import { type Locale, notePathSchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { isOwnPrivateThread } from "../agents/seat.ts";
+import type { Database } from "../db/database.ts";
+import { agent, member } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { authorize } from "../permissions/authorize.ts";
+import { searchNotes } from "./library-index.ts";
+import { listNotes, readNote, writeNote } from "./library-store.ts";
+import { trashNote } from "./trash.ts";
+
+export const libraryToolNames = [
+  "search_library",
+  "read_note",
+  "write_note",
+  "delete_note",
+];
+
+const librarySpecs = perLocale((locale: Locale) => {
+  const say = (key: TextKey) => translate(locale, key);
+  const path = notePathSchema.describe(say("runs:tools.notePath"));
+  return {
+    search_library: {
+      description: say("runs:tools.searchLibrary"),
+      inputSchema: z.object({
+        query: z.string().max(200).describe(say("runs:tools.libraryQuery")),
+      }),
+    },
+    read_note: {
+      description: say("runs:tools.readNote"),
+      inputSchema: z.object({ path }),
+    },
+    write_note: {
+      description: say("runs:tools.writeNote"),
+      inputSchema: z.object({
+        path,
+        content: z.string().max(100_000),
+        mode: z
+          .enum(["replace", "append"])
+          .default("replace")
+          .describe(say("runs:tools.noteMode")),
+      }),
+    },
+    delete_note: {
+      description: say("runs:tools.deleteNote"),
+      inputSchema: z.object({ path }),
+    },
+  };
+});
+
+export function libraryToolSpecs(locale: Locale) {
+  return librarySpecs[locale];
+}
+
+type Where = {
+  db: Database;
+  dataDir?: string | undefined;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+};
+type Answer = { text: string; failed: boolean };
+type Ready = Where & { dataDir: string; locale: Locale };
+
+const ok = (text: string): Answer => ({ text, failed: false });
+
+const actions: Record<string, "library.read" | "library.write"> = {
+  search_library: "library.read",
+  read_note: "library.read",
+  write_note: "library.write",
+  delete_note: "library.write",
+};
+
+function handleOf(db: Database, memberId: string): string {
+  return (
+    db
+      .select({ handle: agent.handle })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(eq(member.id, memberId))
+      .get()?.handle ?? "agent"
+  );
+}
+
+/** No query lists the notes; a query finds them by their words. */
+async function search(where: Ready, raw: unknown): Promise<Answer> {
+  const { query } =
+    librarySpecs[where.locale].search_library.inputSchema.parse(raw);
+  const found =
+    query.trim() === ""
+      ? (await listNotes(where.dataDir, where.workspaceId)).map(
+          (note) => `- ${note.path}`,
+        )
+      : (
+          await searchNotes(where.db, where.dataDir, where.workspaceId, query)
+        ).map((hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`);
+  return ok(
+    found.length > 0
+      ? found.slice(0, 200).join("\n")
+      : translate(where.locale, "runs:model.library.nothing"),
+  );
+}
+
+async function read(where: Ready, raw: unknown): Promise<Answer> {
+  const { path } = librarySpecs[where.locale].read_note.inputSchema.parse(raw);
+  const note = await readNote(where.dataDir, where.workspaceId, path);
+  const back = note.backlinks.map((entry) => entry.path).join(", ");
+  return ok(
+    [
+      note.body,
+      back && translate(where.locale, "runs:model.library.backlinks", { back }),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+  );
+}
+
+async function previous(where: Ready, path: string): Promise<string> {
+  try {
+    return (await readNote(where.dataDir, where.workspaceId, path)).body;
+  } catch (error) {
+    if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return "";
+    throw error;
+  }
+}
+
+async function write(where: Ready, raw: unknown): Promise<Answer> {
+  const input = librarySpecs[where.locale].write_note.inputSchema.parse(raw);
+  const before =
+    input.mode === "append" ? await previous(where, input.path) : "";
+  const body = before
+    ? `${before.trimEnd()}\n\n${input.content}`
+    : input.content;
+  await writeNote(where.dataDir, where.workspaceId, {
+    path: input.path,
+    body,
+    by: handleOf(where.db, where.agentMemberId),
+  });
+  return ok(
+    translate(where.locale, "runs:model.library.written", { path: input.path }),
+  );
+}
+
+async function remove(where: Ready, raw: unknown): Promise<Answer> {
+  const { path } =
+    librarySpecs[where.locale].delete_note.inputSchema.parse(raw);
+  await trashNote(where.dataDir, where.workspaceId, path);
+  return ok(translate(where.locale, "runs:model.library.deleted", { path }));
+}
+
+const handlers: Record<
+  string,
+  (where: Ready, raw: unknown) => Promise<Answer>
+> = {
+  search_library: search,
+  read_note: read,
+  write_note: write,
+  delete_note: remove,
+};
+
+/** The four library tools: each call shows in the conversation (D-092). */
+export async function libraryTool(
+  where: Where,
+  name: string,
+  input: unknown,
+): Promise<Answer> {
+  const locale = workspaceLocale(where.db, where.workspaceId);
+  const action = actions[name];
+  const handler = handlers[name];
+  const verdict =
+    action &&
+    authorize({
+      actorMemberId: where.agentMemberId,
+      targetMemberId: where.agentMemberId,
+      action,
+    });
+  // A personal agent's private conversation reads no workspace's library.
+  if (where.threadId && isOwnPrivateThread(where.db, where.threadId)) {
+    return {
+      text: translate(locale, "runs:model.library.privateHere"),
+      failed: true,
+    };
+  }
+  if (verdict !== "allow" || !handler || !where.dataDir) {
+    return {
+      text: translate(locale, "runs:model.refusedByRule"),
+      failed: true,
+    };
+  }
+  try {
+    return await handler({ ...where, dataDir: where.dataDir, locale }, input);
+  } catch (error) {
+    if (!(error instanceof AppError)) throw error;
+    return { text: error.messageIn(locale), failed: true };
+  }
+}

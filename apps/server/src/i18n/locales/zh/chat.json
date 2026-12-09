@@ -1,0 +1,60 @@
+{
+  "errors": {
+    "fileNoName": "文件没有名称。请重命名后再发送。",
+    "temporaryThreadFile": "临时线程不接受文件。",
+    "fileNotFound": "未找到文件。",
+    "artifactMentionInvalid": "提及的 artifact 不存在或对你不可用。请从 # 提供的列表中选择。",
+    "fileMentionInvalid": "提及的文件在此工作区中不存在。请从 # 提供的列表中选择。",
+    "memberMentionInvalid": "提及的成员不在此工作区中。请从 @ 提供的列表中选择。",
+    "memberNotFound": "未找到成员。",
+    "answeringAgentNotInRoom": "负责回答的 agent 必须有权访问该房间。",
+    "pageSendLength": "页面通过 felis.send(text) 发送 1 到 {{max}} 个字符的文本。",
+    "noInterface": "此消息没有界面。请重新加载线程。",
+    "messageNotFound": "未找到消息。",
+    "channelNotFound": "未找到会话。",
+    "threadNotFound": "未找到线程。",
+    "messageNotInThread": "此线程中未找到该消息。请刷新会话。",
+    "categoryNotFound": "未找到分类。",
+    "roomNotInWorkspace": "所选房间中有一个不在此工作区中。请刷新页面后重试。",
+    "noPage": "此消息没有页面。",
+    "temporaryThreadFork": "无法扩展临时线程：离开后它就会消失。",
+    "ownMessagesOnly": "只能编辑或分叉你自己的消息。",
+    "dmThreadNotFound": "未找到此私信对应的会话。",
+    "dmAgentInvalid": "私信没有有效的 agent。请检查数据库。",
+    "roomNotFound": "未找到房间。",
+    "agentNotFound": "未找到 agent。",
+    "noProposal": "此提议已不存在。",
+    "groupMentionInvalid": "此群组已不在此工作区中：请移除该提及，并从列表中选择一个。",
+    "cardMentionInvalid": "此卡片已不在此工作区中：请将其从消息中移除后重新发送。",
+    "projectMentionInvalid": "此项目已不在此工作区中：请将其从消息中移除后重新发送。"
+  },
+  "cards": {
+    "actionLine": "- {{key}}: {{value}}",
+    "defaultInterface": "界面",
+    "defaultPage": "页面",
+    "mcp": {
+      "added": "我接受了你的提议“{{title}}”。当前状态：",
+      "signInFailed": "登录“{{title}}”失败。请帮我查明原因。当前状态：",
+      "line": "- {{server}}: {{state}}",
+      "lineNotYours": "- {{server}}: {{state}}（未授予你）",
+      "connected_one": "已就绪，已读取 {{count}} 个工具",
+      "connected_other": "已就绪，已读取 {{count}} 个工具",
+      "connect": "等待我在服务页面上登录",
+      "error": "无响应或拒绝凭据",
+      "unchecked": "已添加，尚未读取工具（本地服务器需要拥有电脑访问权限的 agent）"
+    },
+    "project": {
+      "created": "项目“{{name}}”已创建并启动（{{cpus}} CPU，{{memory}}）。你可以修改它：使用 project_* 工具在其中工作。",
+      "startFailed": "项目“{{name}}”已创建，但无法启动：{{error}} 你可以修改它：帮我启动它，然后使用 project_* 工具在其中工作。",
+      "memoryMb": "{{size}} MB",
+      "memoryGb": "{{size}} GB"
+    }
+  },
+  "threads": {
+    "untitled": "线程",
+    "newThreadTitle": "新线程 {{number}}",
+    "temporaryTitle": "临时线程",
+    "dmTitle": "会话",
+    "roomTitle": "讨论"
+  }
+}

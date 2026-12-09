@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { registrationContextSchema } from "@chagent/shared";
+import { registrationContextSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createApp } from "../app.ts";
 import { newId } from "../db/id.ts";
@@ -17,7 +17,7 @@ import {
 } from "./testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
 
-const origin = "https://chagent.example.test";
+const origin = "https://felis.example.test";
 const account = { handle: "teo", displayName: "Teo" };
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 let app: ReturnType<typeof createApp>;

@@ -31,7 +31,7 @@ export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /** Better Auth needs an e-mail: accounts get one that can never be delivered. */
 export function accountEmail(userId: string): string {
-  return `${userId}@users.chagent.invalid`;
+  return `${userId}@users.felis.invalid`;
 }
 
 /**

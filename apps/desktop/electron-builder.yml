@@ -1,0 +1,35 @@
+# felis for Mac (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
+appId: dev.felis.desktop
+productName: felis
+copyright: felis
+directories:
+  app: .stage
+  output: release
+files:
+  - "**/*"
+# Native modules load from disk, not from the archive.
+asarUnpack:
+  - "node_modules/**"
+afterPack: scripts/sign-app.cjs
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+mac:
+  category: public.app-category.productivity
+  icon: assets/icon.icns
+  target:
+    - dmg
+    - zip
+  # Signed by our own certificate in scripts/sign-app.cjs (D-194), not by electron-builder.
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+  extendInfo:
+    NSMicrophoneUsageDescription: felis écoute ta voix pour la dictée, sur ce Mac seulement.
+    NSAppleEventsUsageDescription: felis ramène devant l'app que tu as confiée à un agent.
+    NSScreenCaptureUsageDescription: felis montre ton écran à un agent quand tu l'autorises.
+  # The update archive keeps a fixed name: the app finds it in each release.
+  artifactName: felis-mac-${arch}.${ext}
+dmg:
+  title: felis

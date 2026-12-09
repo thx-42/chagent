@@ -1,0 +1,15 @@
+{
+  "title": "新的 agent",
+  "arriving": "你的 agent 即将到来…",
+  "preview": "Agent 预览",
+  "proposedName": "{{name}}（提议）",
+  "backToChat": "返回聊天",
+  "fillMyself": "我自己填写",
+  "discard": {
+    "ask": "取消创建",
+    "warning": "该 agent 和此对话将被删除。",
+    "confirm": "删除 agent",
+    "keep": "继续创建",
+    "unfinished": "其创建尚未完成：请回答它，或取消它。"
+  }
+}

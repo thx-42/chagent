@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="consent.css">
+</head>
+<body>
+<main class="card">
+  <header class="who">
+    <span class="avatar"><canvas id="cat" aria-hidden="true"></canvas></span>
+    <div class="who-text">
+      <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
+      <h1 id="title"></h1>
+      <p id="session" class="t3"></p>
+    </div>
+  </header>
+  <p id="goal" class="goal"></p>
+  <ul class="can">
+    <li>
+      <span class="can-icon" aria-hidden="true"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span>
+      <span data-t="screen.consent.see"></span>
+    </li>
+    <li>
+      <span class="can-icon" aria-hidden="true"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 7-6 2-2 6z"/></svg></span>
+      <span data-t="screen.consent.move"></span>
+    </li>
+    <li>
+      <span class="can-icon" aria-hidden="true"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10"/></svg></span>
+      <span data-t="screen.consent.type"></span>
+    </li>
+  </ul>
+  <div class="where">
+    <span id="where-label" class="label" data-t="screen.consent.where"></span>
+    <div class="seg" role="radiogroup" aria-labelledby="where-label">
+      <!-- biome-ignore lint/a11y/noLabelWithoutControl: the text comes from the catalog at load -->
+      <label id="app-option" class="opt">
+        <input type="radio" name="scope" value="app" checked>
+        <span id="app-label"></span>
+      </label>
+      <!-- biome-ignore lint/a11y/noLabelWithoutControl: the text comes from the catalog at load -->
+      <label class="opt">
+        <input id="screen-option" type="radio" name="scope" value="screen">
+        <span data-t="screen.consent.wholeScreen"></span>
+      </label>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="refuse" class="btn" type="button" data-t="screen.consent.refuse"></button>
+    <button id="grant" class="btn btn-accent" type="button" data-t="screen.consent.grant"></button>
+  </div>
+  <p class="foot t3"><span data-t="screen.consent.stopHint"></span><kbd>⌃⌥⌘ .</kbd></p>
+</main>
+<script src="../../dist/consent-page.js"></script>
+</body>
+</html>

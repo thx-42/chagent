@@ -1,9 +1,10 @@
-import type { ComputerStatus } from "@chagent/shared";
+import type { ComputerStatus } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
+import { ComputerRights } from "./agent-computers.tsx";
 import {
   useComputer,
   useComputerControl,
@@ -31,26 +32,23 @@ function AccessChoice({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <b className="text-sm">{t("access.title")}</b>
-          <p className="text-xs text-muted">{t("access.hint")}</p>
+          <p className="t3 text-xs">{t("access.hint")}</p>
         </div>
-        <fieldset
-          className="flex rounded-sm border border-line"
-          aria-label={t("access.title")}
-        >
+        <fieldset className="seg" aria-label={t("access.title")}>
           {options.map((value) => (
-            <Button
+            <button
               key={value}
-              variant={status.access === value ? "primary" : "ghost"}
-              className="min-h-9 rounded-none px-3 shadow-none"
+              type="button"
+              className={status.access === value ? "on" : undefined}
               aria-pressed={status.access === value}
               onClick={() => onChange(value)}
             >
               {t(`access.${value}.label`)}
-            </Button>
+            </button>
           ))}
         </fieldset>
       </div>
-      <p className="text-xs text-muted">{t(`access.${status.access}.hint`)}</p>
+      <p className="t3 text-xs">{t(`access.${status.access}.hint`)}</p>
     </div>
   );
 }
@@ -59,12 +57,10 @@ function PowerButtons({
   status,
   busy,
   onControl,
-  onRemove,
 }: {
   status: ComputerStatus;
   busy: boolean;
   onControl: (action: "start" | "stop" | "reset") => void;
-  onRemove: () => void;
 }) {
   const { t } = useTranslation("computer");
   return (
@@ -77,8 +73,7 @@ function PowerButtons({
         {t(status.state === "running" ? "power.stop" : "power.start")}
       </Button>
       <Button
-        variant="secondary"
-        className="text-danger"
+        variant="danger"
         disabled={busy}
         onClick={() => {
           if (window.confirm(t("power.resetConfirm"))) {
@@ -88,23 +83,23 @@ function PowerButtons({
       >
         {t("power.reset")}
       </Button>
-      <Button
-        variant="secondary"
-        className="text-danger"
-        disabled={busy}
-        onClick={() => {
-          if (window.confirm(t("power.removeConfirm"))) {
-            onRemove();
-          }
-        }}
-      >
-        {t("power.remove")}
-      </Button>
     </div>
   );
 }
 
-/** The computer section of an agent's page: power-zone settings and power. */
+function Heading({ available }: { available: boolean }) {
+  const { t } = useTranslation("computer");
+  return (
+    <div className="grid gap-1">
+      <h2 className="h2">{t("title")}</h2>
+      <p className="t3 text-xs">
+        {t(available ? "agent.hint" : "unavailable")}
+      </p>
+    </div>
+  );
+}
+
+/** The computer section of an agent's page: the right and its use. */
 export function ComputerSettings({
   agentId,
   agentName,
@@ -127,55 +122,50 @@ export function ComputerSettings({
   const busy = settings.isPending || control.isPending;
   const set = (enabled: boolean, access = status.access) =>
     act(() => settings.mutateAsync({ enabled, access }));
+  const stateLine = status.using
+    ? t("statusLine.using")
+    : status.waiting
+      ? t("statusLine.waiting")
+      : t("statusLine.idle");
 
   return (
-    <section
-      aria-label={t("title")}
-      className="grid gap-4 rounded-md border border-line bg-surface p-4"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">{t("title")}</h2>
-          <p className="text-xs text-muted">
-            {!status.available
-              ? t("unavailable")
-              : status.enabled
-                ? t(`state.${status.state}`)
-                : t("offer")}
-          </p>
-        </div>
-        {status.available && !status.enabled ? (
-          <Button disabled={busy} onClick={() => set(true)}>
-            {t("give")}
-          </Button>
-        ) : null}
-        {status.available && status.enabled ? (
+    <section aria-label={t("title")} className="card card-pad grid gap-4">
+      <Heading available={status.available} />
+      {status.available ? (
+        <ComputerRights
+          agentId={agentId}
+          agentName={agentName}
+          status={status}
+          busy={busy}
+          onFirst={() => set(true)}
+        />
+      ) : null}
+      {status.enabled ? <p className="t3 text-xs">{stateLine}</p> : null}
+      {status.available && status.enabled ? (
+        <>
           <PowerButtons
             status={status}
             busy={busy}
             onControl={(action) => act(() => control.mutateAsync({ action }))}
-            onRemove={() => set(false)}
           />
-        ) : null}
-      </div>
-      {status.available && status.enabled ? (
-        screen ? (
-          <ScreenPanel
-            agentId={agentId}
-            agentName={agentName}
-            onClose={() => setScreen(false)}
+          {status.computerId !== null ? (
+            screen ? (
+              <ScreenPanel
+                agentId={agentId}
+                agentName={agentName}
+                onClose={() => setScreen(false)}
+              />
+            ) : (
+              <Button variant="secondary" onClick={() => setScreen(true)}>
+                {t("showScreen")}
+              </Button>
+            )
+          ) : null}
+          <AccessChoice
+            status={status}
+            onChange={(access) => set(true, access)}
           />
-        ) : (
-          <Button variant="secondary" onClick={() => setScreen(true)}>
-            {t("showScreen")}
-          </Button>
-        )
-      ) : null}
-      {status.enabled ? (
-        <AccessChoice
-          status={status}
-          onChange={(access) => set(true, access)}
-        />
+        </>
       ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">

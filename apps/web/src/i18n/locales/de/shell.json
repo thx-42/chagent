@@ -1,0 +1,80 @@
+{
+  "members": "Mitglieder",
+  "rail": {
+    "workspaces": "Workspaces",
+    "messages": "Private Nachrichten",
+    "agents": "Agenten"
+  },
+  "newWorkspace": {
+    "title": "Neuer Workspace",
+    "submit": "Erstellen"
+  },
+  "tabs": {
+    "label": "Hauptnavigation",
+    "rooms": "Räume",
+    "messages": "Nachrichten",
+    "me": "Ich"
+  },
+  "user": {
+    "editProfile": "Profil bearbeiten",
+    "settings": "Einstellungen"
+  },
+  "tabStrip": {
+    "label": "Offene Tabs",
+    "new": "Tab duplizieren",
+    "close": "Tab schließen",
+    "unread": "Ungelesen",
+    "loading": "Lädt…",
+    "name": "Tab-Name",
+    "rename": "Zum Umbenennen doppelklicken"
+  },
+  "search": {
+    "open": "Suchen",
+    "label": "Suche nach einem Raum, einem Agenten oder einer Funktion",
+    "placeholder": "Suche nach einem Raum, einem Agenten, einer Funktion…",
+    "empty": "Nichts passt zu „{{query}}“.",
+    "escape": "Esc",
+    "choose": "auswählen",
+    "openHere": "öffnen",
+    "openNew": "neuer Tab",
+    "opened": "Öffnen",
+    "groups": {
+      "open": "Offene Tabs",
+      "rooms": "Räume",
+      "agents": "Agenten",
+      "features": "Funktionen"
+    },
+    "crumbs": {
+      "dms": "Direktnachrichten",
+      "agents": "Agenten",
+      "messages": "Nachrichten",
+      "settings": "Einstellungen"
+    },
+    "keywords": {
+      "projects": "Repositories Code Umgebungen",
+      "tasks": "Board Kanban Karten Todo",
+      "agenda": "Kalender Termine",
+      "library": "Notizen Seiten Dokumente",
+      "safe": "Passwörter Zugangsdaten Geheimnisse",
+      "workflows": "Automatisierungen",
+      "agentTalks": "Unterhaltungen zwischen Agenten",
+      "org": "Hierarchie Team"
+    }
+  },
+  "status": {
+    "change": "Status ändern",
+    "online": "Online",
+    "idle": "Abwesend",
+    "dnd": "Bitte nicht stören",
+    "offline": "Offline",
+    "working": "Arbeitet",
+    "computing": "Rechnet",
+    "waiting": "Wartet",
+    "choice": {
+      "online": "Online",
+      "idle": "Abwesend",
+      "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
+      "invisible": "Unsichtbar"
+    }
+  }
+}

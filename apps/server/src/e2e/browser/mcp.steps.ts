@@ -6,6 +6,7 @@ import {
   answered,
   button,
   closeSettings,
+  openAgentPage,
   sees,
   shot,
   write,
@@ -115,8 +116,7 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await closeSettings(page);
 
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await button(page, "Envoyer un message").click();
   await page.waitForURL(/\/t\//);
   fake.queue(

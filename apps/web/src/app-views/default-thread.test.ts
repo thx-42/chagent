@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 import { expect, test } from "vitest";
 import { firstThread } from "./default-thread.ts";
 
@@ -11,7 +11,10 @@ function sidebar(ids: string[]): Sidebar {
       mainThreadId: `main-${id}`,
       principalAgentMemberId: null,
       categoryId: null,
-      threads: [{ id: `sub-${id}`, title: "Un fil" }],
+      muted: false,
+      unread: 0,
+      working: [],
+      threads: [{ id: `sub-${id}`, title: "Un fil", unread: 0, working: [] }],
     })),
     categories: [],
     members: [],

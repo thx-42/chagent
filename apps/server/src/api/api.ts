@@ -1,31 +1,77 @@
+import type { VapidKeys } from "@block65/webcrypto-web-push";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
+import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { DevicePairing } from "../machines/device-pairing.ts";
+import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
+import { createPresence } from "../presence/presence.ts";
+import type { Preview } from "../preview/preview.ts";
+import type { WorkflowService } from "../proactive/workflows.ts";
+import type { GitAccess } from "../projects/git-access.ts";
+import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
+import type { Unlocks } from "../safe/unlocks.ts";
 import type { createVault } from "../vault/vault.ts";
+import { agendaRoutes } from "./agenda.ts";
+import { agentBannerRoutes } from "./agent-banner.ts";
+import { agentChangeRoutes } from "./agent-changes.ts";
+import { agentTalkRoutes } from "./agent-talks.ts";
 import { agentRoutes } from "./agents.ts";
+import {
+  artifactCommentRoutes,
+  artifactProblemRoutes,
+} from "./artifact-comments.ts";
+import { artifactEditRoutes } from "./artifact-edits.ts";
+import { artifactRoutes } from "./artifacts.ts";
+import { boardRoutes } from "./board.ts";
 import { branchRoutes } from "./branches.ts";
-import { chatRoutes, questionRoutes } from "./chat.ts";
+import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
+import { computerRightRoutes } from "./computer-rights.ts";
+import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { googleCalendarRoutes } from "./google-calendar.ts";
+import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
+import { libraryRoutes } from "./library.ts";
+import { limitRoutes } from "./limits.ts";
+import { machinePairingRoutes } from "./machine-pairing-routes.ts";
+import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
+import { memoryRoutes } from "./memory.ts";
+import { muteRoutes } from "./mute.ts";
+import { orgRoutes } from "./org.ts";
+import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
+import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
+import { pushRoutes } from "./push.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
+import { safeRoutes } from "./safe.ts";
+import { sensorRoutes } from "./sensors.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
 import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
+import {
+  vmAccountRoutes,
+  vmMachineRoutes,
+  vmUsageRoutes,
+} from "./vm-accounts.ts";
+import { voiceRoutes } from "./voice.ts";
+import { workflowRoutes } from "./workflows.ts";
+import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
 export type ApiDeps = {
@@ -37,34 +83,117 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
+  /** The links of the machines, for a project's power. */
+  links?: Pick<MachineLinks, "of"> | undefined;
+  /** Git credentials asked by projects' containers (D-154). */
+  gitAccess?: GitAccess | undefined;
+  /** Agents at work in projects: their writes, for the IDE (D-141). */
+  projectAgents?: ProjectAgents | undefined;
+  /** Installing felis-node on an SSH machine: token, tunnel and bundle. */
+  machineInstall?: MachineInstallDeps | undefined;
+  /** A computer pairs itself by exchanging an administrator's code (D-174). */
+  pairing?: Pick<DevicePairing, "open"> | undefined;
   claude?: ClaudeAccess | undefined;
   codex?: CodexPool | undefined;
+  workflows: WorkflowService;
+  vapid: VapidKeys;
+  /** Answers an artifact's `felis.ask` (D-124). */
+  modelFactory: ModelFactory;
+  /** Signs the addresses of artifacts' files (D-120). */
+  artifactKey: Buffer;
+  /** Tests answer Google's token endpoint themselves. */
+  googleFetch?: typeof fetch | undefined;
+  /** A project's pages, on their own origin (D-170). */
+  preview?: Preview | undefined;
 };
 
+/** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
+function mountProviders(
+  routes: Hono<SessionEnv>,
+  deps: ApiDeps & { logger?: Logger | undefined },
+  claude: ClaudeAccess,
+) {
+  routes
+    .route(
+      "/",
+      providerRoutes(deps.db, deps.vault, deps.dataDir, claude, deps.codex),
+    )
+    .route("/", voiceRoutes(deps.db, deps.vault, deps.logger))
+    .route("/", chatgptRoutes(deps.db, deps.codex))
+    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
+}
+
+/** The pairing route exists only when a computer can pair (D-174). */
+function withPairing(
+  routes: Hono<SessionEnv>,
+  db: Database,
+  pairing: Pick<DevicePairing, "open"> | undefined,
+) {
+  if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  return routes;
+}
+
 /** Everything under /api that needs a signed-in user. */
-export function apiRoutes(deps: ApiDeps) {
+export function apiRoutes(
+  deps: ApiDeps & { unlocks: Unlocks; logger?: Logger },
+) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
   const claude = deps.claude ?? claudeAccess;
-  return new Hono<SessionEnv>()
+  const routes = new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db))
     .route("/", profileRoutes(db, dataDir))
+    .route("/", pushRoutes(db, deps.vapid))
+    .route("/", presenceRoutes(db, createPresence(db), deps.computers))
     .route("/", agentRoutes(db, dataDir, runs))
+    .route("/", agentBannerRoutes(db, dataDir))
     .route("/", skillRoutes(db, dataDir))
+    .route("/", sensorRoutes(db, vault))
+    .route(
+      "/",
+      googleCalendarRoutes({ db, vault, origin, fetch: deps.googleFetch }),
+    )
+    .route("/", safeRoutes(db, vault, deps.unlocks))
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
+    .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", vmMachineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", vmAccountRoutes(db, vault, deps.machineInstall))
+    .route("/", vmUsageRoutes(db))
+    .route("/", projectRoutes(deps))
     .route("/", chatRoutes(db, runs))
+    .route("/", threadProjectRoutes(db))
     .route("/", branchRoutes(db, runs))
     .route("/", roomRoutes(db, runs))
+    .route(
+      "/",
+      muteRoutes(db, (id) => runs.signals.notify(id)),
+    )
     .route("/", uiActionRoutes(db, runs))
+    .route("/", workflowRoutes(db, deps.workflows))
+    .route("/", agentTalkRoutes(db))
+    .route("/", hierarchyRoutes(db))
+    .route("/", orgRoutes(db))
+    .route("/", boardRoutes(db))
+    .route("/", agendaRoutes(db))
+    .route("/", eventRoutes(db))
+    .route("/", memoryRoutes(db))
+    .route("/", libraryRoutes(db, dataDir))
+    .route("/", artifactRoutes(db, deps.artifactKey))
+    .route("/", artifactCommentRoutes(db, runs))
+    .route("/", artifactProblemRoutes(db, runs))
+    .route("/", artifactEditRoutes(db))
+    .route("/", agentChangeRoutes(db, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
-    .route("/", computerRoutes(db, deps.computers))
+    .route("/", computerRoutes(db, deps.vault, deps.computers))
+    .route("/", workspaceComputerRoutes(db, deps.computers))
+    .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
-    .route("/", providerRoutes(db, vault, dataDir, claude, deps.codex))
-    .route("/", chatgptRoutes(db, deps.codex))
-    .route("/", subscriptionRoutes(db, vault, dataDir, claude));
+    .route("/", limitRoutes(db));
+  mountProviders(routes, deps, claude);
+  return withPairing(routes, db, deps.pairing);
 }

@@ -1,0 +1,15 @@
+{
+  "title": "Ein neuer Agent",
+  "arriving": "Dein Agent ist unterwegs…",
+  "preview": "Agent-Vorschau",
+  "proposedName": "{{name}} (vorgeschlagen)",
+  "backToChat": "Zurück zum Chat",
+  "fillMyself": "Selbst ausfüllen",
+  "discard": {
+    "ask": "Erstellung abbrechen",
+    "warning": "Der Agent und diese Unterhaltung werden gelöscht.",
+    "confirm": "Agent löschen",
+    "keep": "Weiter erstellen",
+    "unfinished": "Die Erstellung ist noch nicht abgeschlossen: Antworte darauf oder brich sie ab."
+  }
+}

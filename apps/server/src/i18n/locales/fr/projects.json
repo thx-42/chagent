@@ -1,0 +1,56 @@
+{
+  "errors": {
+    "noMachine": "Cette machine n’existe pas ou a été supprimée. Choisis une machine dans la liste.",
+    "nameTaken": "Un projet porte déjà ce nom dans ce workspace. Choisis un autre nom.",
+    "archived": "Ce projet est archivé : il ne peut plus être modifié. Restaure-le d’abord pour le modifier.",
+    "machineOffline": "La machine du projet est hors ligne : rallume-la ou attends qu’elle revienne.",
+    "noRoom": "Il reste {{free}} Go sur la machine et ce projet en demande {{needed}} : éteins un autre projet ou choisis une taille plus petite.",
+    "badUrl": "Seuls les dépôts https:// peuvent être clonés. Vérifie l’adresse du dépôt.",
+    "privateClone": "Le clonage d’un dépôt privé arrive avec l’accès Git : clone ce dépôt public, ou attends cette étape.",
+    "cloneFailed": "Le clonage du dépôt a échoué : {{detail}}",
+    "confirm": "Tape le nom du projet pour confirmer la suppression.",
+    "notRunning": "Allume le projet pour voir et modifier ses fichiers.",
+    "invalidPath": "Chemin de fichier invalide : il doit rester dans le projet.",
+    "treeFailed": "La liste des fichiers du projet n’a pas pu être lue : {{detail}}",
+    "searchFailed": "La recherche n’a pas abouti : vérifie le motif.",
+    "gitNoRepository": "Ce projet n’est pas un dépôt Git : initialise-le depuis le terminal avec git init.",
+    "gitNothingToCommit": "Rien n’est indexé : indexe d’abord les fichiers à valider.",
+    "gitFailed": "Git a refusé l’opération : {{detail}}",
+    "diffStart": "Position invalide dans le diff : recharge le fichier.",
+    "gitNoRemote": "Ce dépôt n’a pas de dépôt distant : ajoute-en un depuis le terminal avec git remote add origin <adresse>.",
+    "gitNoCredential": "Ce projet n’a pas de clé Git : ajoute-en une dans les réglages du projet, puis relance la commande.",
+    "variableMissing": "La variable {{name}} renvoie à un élément du coffre-fort introuvable ou que tu ne peux pas utiliser : corrige-la dans les réglages du projet, puis rallume-le.",
+    "gitAskGone": "Cette demande d’accès a expiré : relance la commande Git.",
+    "running": "Éteins le projet avant de changer son accès au réseau local.",
+    "limitMemory": "Ce workspace est limité à {{limit}} Go de mémoire pour ses projets allumés : il en reste {{free}} Go et il en faut {{needed}}. Éteins l’un de ces projets (sa part en Go) : {{projects}}, ou relève la limite dans Réglages › Projets et ressources.",
+    "limitMemoryAlone": "Ce workspace est limité à {{limit}} Go de mémoire pour ses projets allumés ({{free}} Go libres) et il en faut {{needed}} : choisis une taille plus petite ou relève la limite dans Réglages › Projets et ressources.",
+    "limitCpus": "Ce workspace est limité à {{limit}} processeurs pour ses projets allumés : il en reste {{free}} et il en faut {{needed}}. Éteins l’un de ces projets (sa part en processeurs) : {{projects}}, ou relève la limite dans Réglages › Projets et ressources.",
+    "limitCpusAlone": "Ce workspace est limité à {{limit}} processeurs pour ses projets allumés ({{free}} libres) et il en faut {{needed}} : choisis une taille plus petite ou relève la limite dans Réglages › Projets et ressources.",
+    "vmHoursCap": "Ce workspace a atteint son plafond de {{limit}} heures de machines de fournisseur ce mois-ci ({{used}} h déjà comptées) : aucun projet ne peut démarrer ni réveiller une machine d’un fournisseur avant le mois prochain. Relève le plafond dans Réglages › Fournisseurs.",
+    "leadGroupNotFound": "Ce groupe n’existe pas dans ce workspace. Choisis un groupe de la liste.",
+    "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets.",
+    "previewUnavailable": "L’aperçu n’est pas disponible : felis n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare FELIS_PREVIEW_DOMAIN (voir docs/exposer.md).",
+    "sessionEnded": "Cette session est déjà terminée : ouvre-en une nouvelle.",
+    "sessionAgentNoRight": "Cet agent ne peut pas modifier le projet. Donne-lui le droit de modifier dans les réglages du projet, puis recommence.",
+    "sessionNoBranch": "Cette session travaille sur la branche courante : il n’y a rien à fusionner.",
+    "sessionNotOnBase": "Le dépôt n’est plus sur la branche {{base}}. Reviens sur {{base}} (barre Git ou terminal), puis fusionne.",
+    "sessionBaseChanged": "Des changements de {{base}} ne sont pas validés. Valide-les ou mets-les de côté, puis fusionne.",
+    "sessionConflict": "La fusion dans {{base}} entre en conflit : rien n’a été changé. Demande à l’agent de la session de reprendre {{base}} et de résoudre le conflit, puis recommence.",
+    "sessionNoCommit": "La branche {{base}} n’a encore aucun commit : valide un premier commit (barre Git ou terminal), ou ouvre la session sur la branche courante.",
+    "sessionProviderUnknown": "Ce fournisseur n’existe pas dans l’espace de travail : « {{name}} ». Ajoute-le dans les réglages des fournisseurs, ou choisis-en un autre.",
+    "pathRefused": "Les fichiers de .git (configuration, hooks) ne se modifient pas par cet outil : Git y lit des commandes à exécuter. Utilise les commandes git pour ce qui doit changer.",
+    "checkpointUnknown": "Le point de retour {{n}} n’existe pas : choisis-en un dans la liste des tours de la session.",
+    "diffScope": "La portée du diff est inconnue : choisis « turn », « uncommitted », « commits » ou « branch », et un numéro de tour entier à partir de 1."
+  },
+  "preview": {
+    "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans felis.",
+    "unreachable": "Rien ne répond sur ce port du projet. Lance le serveur de développement (bouton Lancer ou terminal), puis recharge."
+  },
+  "cards": {
+    "sessionOpened": "Session ouverte pour cette carte : {{title}}.",
+    "sessionMerged": "Session fusionnée : {{title}}. La carte passe dans la dernière colonne du tableau."
+  },
+  "sessions": {
+    "newTitle": "Nouvelle session"
+  }
+}

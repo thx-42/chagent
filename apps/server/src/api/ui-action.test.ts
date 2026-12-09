@@ -3,7 +3,7 @@ import {
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
@@ -154,7 +154,7 @@ test("an interface without a root is not shown", async () => {
   );
 });
 
-test("a free page sends a bounded text through chagent.send", async () => {
+test("a free page sends a bounded text through felis.send", async () => {
   const { threadId, script } = await setUp([
     {
       tool: {

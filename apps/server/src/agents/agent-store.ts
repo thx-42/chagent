@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { type AgentFile, handleSchema } from "@chagent/shared";
+import { type AgentFile, handleSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";

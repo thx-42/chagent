@@ -1,0 +1,31 @@
+{
+  "local": {
+    "name": "Dieser Server"
+  },
+  "install": {
+    "system": "System",
+    "linger": "Dauerhafte Sitzung",
+    "docker": "Docker",
+    "node": "Node.js",
+    "upload": "felis-node",
+    "service": "Dienst"
+  },
+  "errors": {
+    "adminOnly": "Nur der Administrator der Instanz kann die Maschinen sehen.",
+    "bundleMissing": "felis-node ist nicht gebaut: führe pnpm --filter @felis/spawner bundle aus und verweise FELIS_NODE_BUNDLE dann auf die Datei.",
+    "hostChanged": "Der Fingerabdruck dieses Servers hat sich geändert: stelle sicher, dass es wirklich der richtige ist, bevor du dich erneut verbindest.",
+    "installFailed": "Die Installation auf dem Server ist fehlgeschlagen ({{step}}): {{detail}}",
+    "unreachable": "SSH-Verbindung fehlgeschlagen: prüfe Adresse, Port, Benutzer und Schlüssel.",
+    "vmAccountNotFound": "Dieses Provider-Konto existiert in diesem Workspace nicht.",
+    "vmAccountOwnersOnly": "Nur die Eigentümer des Workspace verwalten Provider-Konten.",
+    "vmAccountInUse": "Maschinen nutzen dieses Konto noch: lösche sie zuerst.",
+    "vmProviderUnsupported": "felis kann bei diesem Provider noch keine Maschinen erstellen.",
+    "vmProviderRefused": "Der Provider lehnt den API-Schlüssel ab: prüfe den Tresor-Eintrag und seine Rechte (Lesen und Schreiben).",
+    "vmProviderFailed": "Der Provider hat mit einem Fehler geantwortet ({{status}}): {{detail}}",
+    "vmProviderUnreachable": "Der Provider antwortet nicht: versuche es gleich noch einmal.",
+    "vmBootFailed": "Die VM des Projekts ist nicht gestartet: {{detail}}. Sie wurde gestoppt; versuche, das Projekt erneut zu starten.",
+    "vmSizeTooBig": "Keine VM-Größe bei diesem Provider bietet Platz für dieses Projekt: wähle weniger Prozessoren oder weniger Arbeitsspeicher.",
+    "machineInUse": "Projekte nutzen diese Maschine noch ({{projects}}): lösche sie zuerst.",
+    "localMachine": "Dieser Server kann nicht gelöscht werden: felis läuft darauf."
+  }
+}

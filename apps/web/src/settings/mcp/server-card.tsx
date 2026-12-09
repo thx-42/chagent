@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@chagent/shared";
+import type { McpServerStatus } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
@@ -20,7 +20,14 @@ export const stateTones: Record<McpServerStatus["state"], string> = {
   connected: "text-ok",
   connect: "text-warn",
   error: "text-danger",
-  unchecked: "text-muted",
+  unchecked: "text-ink-3",
+};
+
+const stateDots: Record<McpServerStatus["state"], string> = {
+  connected: "",
+  connect: "warn",
+  error: "err",
+  unchecked: "off",
 };
 
 type Props = {
@@ -55,7 +62,8 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
       <div className="flex flex-wrap gap-2">
         {oauth ? (
           <Button
-            variant={waiting ? "primary" : "ghost"}
+            variant={waiting ? "accent" : "ghost"}
+            size="sm"
             disabled={connect.isPending}
             onClick={() => connect.mutate(server.name)}
           >
@@ -65,6 +73,7 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
         {waiting ? null : (
           <Button
             variant="ghost"
+            size="sm"
             disabled={check.isPending}
             onClick={() => check.mutate(server.name)}
           >
@@ -73,7 +82,8 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
         )}
         <Button
           variant="ghost"
-          className="text-danger"
+          size="sm"
+          className="btn-danger"
           disabled={remove.isPending}
           onClick={() => window.confirm(question) && remove.mutate(server.name)}
         >
@@ -103,11 +113,15 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
       className="flex min-w-0 flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <strong className="flex items-center gap-2 text-ink">
+        <strong className="flex items-center gap-2 font-medium text-ink">
           <ServiceLogo name={server.name} title={server.title} />
           {server.title}
         </strong>
-        <span className={cn("text-sm", stateTones[server.state])}>
+        <span className="t2 flex items-center gap-2 text-sm">
+          <i
+            aria-hidden="true"
+            className={cn("dot", stateDots[server.state])}
+          />
           {t(`servers.states.${server.state}`)}
         </span>
       </div>
@@ -132,6 +146,8 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
       {server.tools.length > 0 ? (
         <Button
           variant="secondary"
+          size="sm"
+          className="self-start"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

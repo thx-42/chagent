@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import type { ApiKeyPreset } from "@chagent/shared";
+import type { ApiKeyPreset } from "@felis/shared";
 import { generateText } from "ai";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { apiKeyModel } from "../runs/model.ts";
@@ -74,5 +74,5 @@ test("lists Anthropic's models and talks its Messages API", async () => {
     "/v1/models?limit=1000",
     "/v1/messages",
   ]);
-  expect(seen.map((request) => request.agent)).toEqual(["chagent", "chagent"]);
+  expect(seen.map((request) => request.agent)).toEqual(["felis", "felis"]);
 });

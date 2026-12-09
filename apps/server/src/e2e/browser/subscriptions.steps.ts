@@ -5,6 +5,7 @@ import {
   answered,
   button,
   closeSettings,
+  openAgentPage,
   saveChanges,
   sees,
   shot,
@@ -40,8 +41,7 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     join(folder, providerId ?? "", "codex", "fake-script.json"),
     JSON.stringify([{ say: "Codex répond." }]),
   );
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.getByRole("link", { name: /@minou/ }).click();
+  await openAgentPage(page, "minou");
   await page
     .getByRole("link", { name: /^Modèle/ })
     .first()
@@ -54,13 +54,10 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await page.waitForURL(/\/t\//);
   await write(page, "Bonjour Codex");
   await answered(page, "Codex répond.");
-  // Its profile card: the AGENT tag by the name, the provider by the model.
+  // Its profile beside the conversation: the provider by the model.
   await page
-    .getByRole("complementary", { name: "Membres" })
-    .getByText("Minou Chef")
-    .first()
-    .click();
-  await page.getByRole("dialog").getByText("via").waitFor();
+    .getByRole("complementary", { name: "Profil" })
+    .getByText("via")
+    .waitFor();
   await shot(page, "t3-04-agent-profile");
-  await page.keyboard.press("Escape");
 }

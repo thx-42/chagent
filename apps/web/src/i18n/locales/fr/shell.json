@@ -2,7 +2,12 @@
   "members": "Membres",
   "rail": {
     "workspaces": "Workspaces",
+    "messages": "Messages privés",
     "agents": "Agents"
+  },
+  "newWorkspace": {
+    "title": "Nouveau workspace",
+    "submit": "Créer"
   },
   "tabs": {
     "label": "Navigation principale",
@@ -16,10 +21,12 @@
   },
   "tabStrip": {
     "label": "Onglets ouverts",
-    "new": "Nouvel onglet",
+    "new": "Dupliquer l’onglet",
     "close": "Fermer l’onglet",
     "unread": "Non lu",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "name": "Nom de l’onglet",
+    "rename": "Double-clic pour renommer"
   },
   "search": {
     "open": "Rechercher",
@@ -42,6 +49,32 @@
       "agents": "Agents",
       "messages": "Messages",
       "settings": "Paramètres"
+    },
+    "keywords": {
+      "projects": "dépôts code environnements",
+      "tasks": "tableau kanban cartes todo",
+      "agenda": "calendrier événements",
+      "library": "notes fiches documents",
+      "safe": "mots de passe identifiants secrets",
+      "workflows": "automatisations",
+      "agentTalks": "conversations entre agents",
+      "org": "hiérarchie équipe"
+    }
+  },
+  "status": {
+    "change": "Changer mon statut",
+    "online": "En ligne",
+    "idle": "Inactif",
+    "dnd": "Ne pas déranger",
+    "offline": "Hors ligne",
+    "working": "Working",
+    "computing": "Computing",
+    "waiting": "Waiting",
+    "choice": {
+      "online": "En ligne",
+      "idle": "Inactif",
+      "dnd": "Ne pas déranger (coupe les notifications)",
+      "invisible": "Invisible"
     }
   }
 }

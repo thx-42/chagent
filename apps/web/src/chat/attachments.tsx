@@ -1,4 +1,4 @@
-import type { Upload } from "@chagent/shared";
+import type { Upload } from "@felis/shared";
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { fileSize } from "./uploads.ts";
@@ -37,22 +37,22 @@ export function Attachments({
       {files.map((file) => (
         <li
           key={file.id}
-          className="flex items-center gap-2 rounded-sm border border-line bg-sunken px-2 py-1 text-sm"
+          className="flex items-center gap-2 rounded-sm border border-line bg-raised px-2.5 py-1 text-[13px]"
         >
           <a
             href={`/api/files/${encodeURIComponent(file.id)}`}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-ink underline-offset-2 hover:underline"
+            className="text-ink underline-offset-2 hover:underline"
           >
             #{file.name}
           </a>
-          <span className="text-xs text-muted">{fileSize(file.size)}</span>
+          <span className="text-xs text-ink-3">{fileSize(file.size)}</span>
           {onRemove ? (
             <button
               type="button"
               aria-label={t("attachments.remove", { name: file.name })}
-              className="text-muted hover:text-danger"
+              className="text-ink-3 hover:text-danger"
               onClick={() => onRemove(file.id)}
             >
               ×

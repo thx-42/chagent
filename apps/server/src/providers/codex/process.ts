@@ -102,7 +102,7 @@ export async function startAppServer(options: {
   }
 }
 
-/** chagent's version, as Codex sees it in clientInfo; 0.0.0 while unreleased. */
+/** felis's version, as Codex sees it in clientInfo; 0.0.0 while unreleased. */
 function readClientVersion(): string {
   const file = createRequire(import.meta.url)("../../../package.json");
   return packageJsonSchema.parse(file).version ?? "0.0.0";
@@ -110,7 +110,7 @@ function readClientVersion(): string {
 
 function initializeParams(version: string): unknown {
   return {
-    clientInfo: { name: "chagent", title: "chagent", version },
+    clientInfo: { name: "felis", title: "felis", version },
     capabilities: { experimentalApi: true, requestAttestation: false },
   };
 }

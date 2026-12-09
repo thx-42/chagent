@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>felis · maquette organigramme et groupes</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; padding: var(--s-6); background: var(--bg); color: var(--ink); font: var(--text-md)/1.45 var(--font-text); }
+  h1 { font-size: var(--text-xl); margin: 0; } h2 { font-size: var(--text-lg); margin: var(--s-12) 0 var(--s-1); }
+  h3, h4, p { margin: 0; }
+  small, .muted { color: var(--muted); font-size: var(--text-xs); }
+  button, select, input { font: 600 var(--text-sm) var(--font-text); color: inherit; min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); }
+  button.ghost { border-color: transparent; background: transparent; }
+  .frame { border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--surface); overflow: hidden; margin-top: var(--s-3); max-width: 1320px; position: relative; }
+  .row { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+  .badge { font: 400 10px var(--font-pixel); border: 1px solid currentColor; border-radius: var(--r-sm); padding: 0 4px; white-space: nowrap; }
+  .note { border-left: 4px solid var(--human); padding: var(--s-2) var(--s-3); background: var(--surface); font-size: var(--text-sm); max-width: 1320px; margin-top: var(--s-2); }
+  .avatar { --avatar-size: 28px; border-radius: var(--r-full); }
+
+  /* Group colours, as Discord roles: one hue per group. */
+  .g-blue { --g: light-dark(#2f6fb5, #6ea8f0); }
+  .g-pink { --g: light-dark(#b8357d, #f07ab9); }
+  .g-green { --g: light-dark(#2e7d4a, #6acb8c); }
+  .g-gold { --g: light-dark(#a86200, #f0b04a); }
+  .g-violet { --g: light-dark(#6a4bc4, #a891f5); }
+  .g-red { --g: light-dark(#b3261e, #ff7b6e); }
+  .g-teal { --g: light-dark(#1f7f86, #5fc8cf); }
+  .g-grey { --g: light-dark(#6b6b6b, #a8a8a8); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--g); display: inline-block; flex: none; }
+
+  /* Thin toolbar, then the whole canvas */
+  .bar { display: flex; align-items: center; gap: var(--s-2); padding: 6px var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+  .bar h3 { font-size: var(--text-md); }
+  .bar .rule { margin-left: auto; display: flex; gap: var(--s-2); align-items: center; color: var(--muted); }
+  .canvas { position: relative; min-height: 660px; padding: var(--s-6) var(--s-4) var(--s-4); background:
+    radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 20px 20px, var(--bg); overflow: auto; }
+
+  /* The tree: lines drawn between each list and its items. */
+  .tree, .tree ul { display: flex; justify-content: center; padding: 0; margin: 0; list-style: none; }
+  .tree li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 20px 10px 0; }
+  .tree > li { padding-top: 0; }
+  .tree ul { position: relative; margin-top: 20px; }
+  .tree ul::before { content: ""; position: absolute; top: -20px; left: 50%; height: 20px; border-left: 2px solid var(--muted); }
+  .tree ul > li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid var(--muted); }
+  .tree ul > li:first-child::before { left: 50%; } .tree ul > li:last-child::before { right: 50%; }
+  .tree ul > li:only-child::before { display: none; }
+  .tree ul > li::after { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 2px solid var(--muted); }
+
+  .card { display: flex; align-items: center; gap: var(--s-2); width: 196px; padding: var(--s-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); position: relative; text-align: left; cursor: grab; }
+  .card strong { display: block; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card.human { cursor: default; border-color: var(--human); }
+  .card .crown { color: var(--g, var(--accent)); font-size: 14px; }
+  .card .make-chief { position: absolute; top: -12px; right: 6px; display: none; min-height: 22px; padding: 0 6px; font-size: 11px; }
+  .card:hover .make-chief { display: block; }
+  .sole { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); color: var(--accent); }
+
+  /* A group: a tinted frame, its name on top, the chief, then its members */
+  .group { position: relative; border: 2px solid var(--g); border-radius: var(--r-md); background: color-mix(in oklab, var(--g) 9%, var(--surface)); padding: var(--s-6) var(--s-3) var(--s-3); display: grid; gap: var(--s-3); justify-items: center; min-width: 236px; cursor: pointer; }
+  .group.on { outline: 3px solid color-mix(in oklab, var(--g) 35%, transparent); }
+  .group > .name { position: absolute; top: -12px; left: var(--s-3); display: flex; gap: 6px; align-items: center; background: var(--g); color: #fff; font-weight: 700; font-size: var(--text-xs); padding: 2px 8px; border-radius: var(--r-sm); }
+  .group > .name small { color: #fff; opacity: .85; }
+  .group .chief { border-color: var(--g); }
+  .group .crew { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px dashed color-mix(in oklab, var(--g) 50%, transparent); }
+  .group .crew .card { width: 150px; }
+  .group.empty { border-style: dashed; color: var(--muted); font-size: var(--text-sm); min-height: 120px; align-content: center; }
+  .group .sub { margin-top: var(--s-2); }
+
+  /* Agents without a place */
+  .tray { margin-top: var(--s-6); border: 1px dashed var(--line); border-radius: var(--r-sm); padding: var(--s-3); display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; font-size: var(--text-sm); background: var(--surface); }
+  .legend { position: absolute; left: var(--s-3); bottom: var(--s-3); display: flex; gap: var(--s-2); flex-wrap: wrap; color: var(--muted); }
+
+  /* Settings over the group itself */
+  .pop { position: absolute; width: 300px; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r-sm); box-shadow: var(--shadow-soft); padding: var(--s-3); display: grid; gap: var(--s-3); z-index: 5; font-size: var(--text-sm); }
+  .pop[hidden] { display: none; }
+  .pop label { display: grid; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
+  .pop input, .pop select { color: var(--ink); width: 100%; }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatches button { width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; background: var(--g); border: 2px solid transparent; }
+  .swatches button.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+  .pop .danger { color: var(--danger); }
+
+  /* Room with its member list */
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; min-height: 560px; }
+  .rooms { background: var(--bg); border-right: 1px solid var(--line); padding: var(--s-3); display: grid; align-content: start; gap: 2px; font-size: var(--text-sm); }
+  .rooms a { color: inherit; text-decoration: none; padding: 6px var(--s-2); border-radius: var(--r-sm); }
+  .rooms a.on { background: var(--surface); font-weight: 700; }
+  .chat { display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); position: relative; }
+  .chat header { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); background: var(--surface); font-weight: 700; }
+  .msgs { flex: 1; padding: var(--s-4); display: grid; align-content: start; gap: var(--s-4); font-size: var(--text-sm); }
+  .msg { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); }
+  .who { display: flex; gap: var(--s-2); align-items: baseline; }
+  .mention { color: var(--accent); background: var(--accent-soft); border-radius: var(--r-sm); padding: 0 3px; font-weight: 600; }
+  .mention.grp { color: var(--g); background: color-mix(in oklab, var(--g) 15%, transparent); }
+  .composer { margin: 0 var(--s-4) var(--s-4); min-height: 44px; border: 1px solid var(--accent); border-radius: var(--r-md); background: var(--surface); display: flex; align-items: center; padding: 0 var(--s-3); font-size: var(--text-sm); }
+  .menu { position: absolute; left: var(--s-4); right: var(--s-4); bottom: 64px; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r-sm); box-shadow: var(--shadow-soft); padding: var(--s-2); font-size: var(--text-sm); display: grid; gap: 2px; }
+  .menu h5 { margin: var(--s-1) var(--s-2); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .menu div { display: flex; gap: var(--s-2); align-items: center; padding: 4px var(--s-2); border-radius: var(--r-sm); }
+  .menu div.on { background: var(--accent-soft); }
+  .members { padding: var(--s-4); background: var(--surface); font-size: var(--text-sm); position: relative; }
+  .members h5 { margin: var(--s-4) 0 var(--s-1); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .members h5:first-child { margin-top: 0; }
+  .members li { list-style: none; display: flex; gap: var(--s-2); align-items: center; padding: 3px 0; }
+  .members ul { margin: 0; padding: 0; }
+  .profile { position: absolute; right: calc(100% + 8px); top: 120px; width: 280px; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r-sm); box-shadow: var(--shadow-soft); overflow: hidden; z-index: 4; }
+  .profile .banner { height: 56px; background: color-mix(in oklab, var(--g) 40%, var(--sunken)); }
+  .profile .body { padding: 0 var(--s-3) var(--s-3); display: grid; gap: var(--s-2); }
+  .profile .avatar { --avatar-size: 56px; margin-top: -28px; border: 3px solid var(--surface); }
+  .role { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 1px 8px; font-size: var(--text-xs); }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); max-width: 1320px; }
+  .duo .canvas { min-height: 380px; }
+</style>
+</head>
+<body>
+<h1>Organigramme et groupes</h1>
+<p class="muted">Maquette de la tranche 11. Les groupes sont des rôles à la Discord : un nom, une couleur, un chef. Les écrans réagissent : clique un groupe, une couleur, « + Groupe ».</p>
+
+<h2>1 · Organigramme d’un workspace</h2>
+<p class="muted">Canevas plein écran. Glisser une carte : sous une carte, elle rend compte à cet agent ; dans un cadre, elle entre dans le groupe (et rend compte à son chef). Glisser le cadre lui-même déplace tout le groupe.</p>
+<div class="frame">
+  <div class="bar">
+    <h3>Organigramme</h3><small>· Maison</small>
+    <button class="primary" id="add-group">+ Groupe</button>
+    <span class="rule"><span class="badge">Les échanges suivent la hiérarchie</span>
+      <span title="Un agent ne contacte que son chef, ses subordonnés et son groupe. Seuls les agents placés juste sous toi t’écrivent d’eux-mêmes. Tu peux toujours écrire à n’importe qui.">ⓘ</span></span>
+    <button class="ghost">−</button><small>100 %</small><button class="ghost">+</button><button class="ghost">Ajuster</button>
+  </div>
+  <div class="canvas" id="canvas">
+    <ul class="tree">
+      <li>
+        <div class="card human"><span class="avatar" data-cat="@teo"></span><span><strong>Teo</strong><small>Humain</small></span></div>
+        <ul><li>
+          <div class="card"><span class="avatar" data-cat="@minou"></span><span><strong>Minou</strong><small>Agent · gère 5 agents</small></span>
+            <span class="badge sole">seul à t’écrire</span></div>
+          <ul id="groups">
+            <li>
+              <div class="group g-blue on" data-group="recherche">
+                <span class="name"><span>Recherche</span><small>3</small></span>
+                <div class="card chief"><span class="crown">♛</span><span class="avatar" data-cat="@archiviste"></span><span><strong>Archiviste</strong><small>Chef</small></span></div>
+                <div class="crew">
+                  <div class="card"><span class="avatar" data-cat="@veille"></span><span><strong>Veille</strong><small>Agent</small></span><button class="make-chief">♛ Chef</button></div>
+                  <div class="card"><span class="avatar" data-cat="@resume"></span><span><strong>Résumé</strong><small>Agent</small></span><button class="make-chief">♛ Chef</button></div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="group g-pink" data-group="design">
+                <span class="name"><span>Design</span><small>2</small></span>
+                <div class="card chief"><span class="crown">♛</span><span class="avatar" data-cat="@pixel"></span><span><strong>Pixel</strong><small>Chef</small></span></div>
+                <div class="crew">
+                  <div class="card"><span class="avatar" data-cat="@icones"></span><span><strong>Icônes</strong><small>Agent</small></span><button class="make-chief">♛ Chef</button></div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </li></ul>
+      </li>
+    </ul>
+    <div class="tray"><strong>Sans place</strong><small>(hors hiérarchie : ils parlent à qui ils veulent)</small>
+      <div class="card"><span class="avatar" data-cat="@traducteur"></span><span><strong>Traducteur</strong><small>Agent</small></span></div>
+    </div>
+
+    <div class="pop" id="group-pop" style="right: 16px; top: 200px">
+      <div class="row" style="justify-content: space-between"><strong>Groupe</strong><button class="ghost" id="close-pop">✕</button></div>
+      <label>Nom<input id="group-name" value="Recherche"></label>
+      <label>Couleur<span class="swatches" id="swatches"></span></label>
+      <label>Chef<select id="group-chief"><option>Archiviste</option><option>Veille</option><option>Résumé</option></select></label>
+      <p class="muted">Le chef rend compte à <strong>Minou</strong> ; les membres rendent compte au chef. <code id="group-at">@Recherche</code> dans un message s’adresse au chef, qui répartit.</p>
+      <div class="row" style="justify-content: space-between">
+        <button class="ghost danger">Supprimer le groupe</button><small>ses agents restent, sans groupe</small>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="note">Le chef d’un groupe le représente : c’est lui que <code>@Recherche</code> joint, lui qui rend compte au-dessus. Le premier agent glissé dans un groupe vide en devient le chef ; « ♛ Chef » au survol d’un membre le remplace. Un agent est dans un seul groupe, ou dans aucun.</p>
+
+<h2>2 · Sans groupes, c’est permis</h2>
+<p class="muted">Quatre agents directement sous soi, sans cadre ni chef : l’organigramme reste celui d’aujourd’hui. Les groupes ne s’ajoutent que si l’on clique « + Groupe ».</p>
+<div class="duo">
+  <div class="frame"><div class="bar"><h3>Organigramme</h3><small>· Atelier</small><button class="primary">+ Groupe</button></div>
+    <div class="canvas"><ul class="tree"><li>
+      <div class="card human"><span class="avatar" data-cat="@teo"></span><span><strong>Teo</strong><small>Humain</small></span></div>
+      <ul>
+        <li><div class="card" style="width:140px"><span class="avatar" data-cat="@minou"></span><span><strong>Minou</strong><small>Agent</small></span></div></li>
+        <li><div class="card" style="width:140px"><span class="avatar" data-cat="@pixel"></span><span><strong>Pixel</strong><small>Agent</small></span></div></li>
+        <li><div class="card" style="width:140px"><span class="avatar" data-cat="@archiviste"></span><span><strong>Archiviste</strong><small>Agent</small></span></div></li>
+        <li><div class="card" style="width:140px"><span class="avatar" data-cat="@veille"></span><span><strong>Veille</strong><small>Agent</small></span></div></li>
+      </ul>
+    </li></ul></div>
+  </div>
+
+  <div class="frame"><div class="bar"><h3>Organigramme</h3><small>· Mon espace</small><button class="primary">+ Groupe</button></div>
+    <div class="canvas"><ul class="tree"><li>
+      <div class="card human"><span class="avatar" data-cat="@teo"></span><span><strong>Teo</strong><small>Humain</small></span></div>
+      <ul><li>
+        <div class="card"><span class="avatar" data-cat="@majordome"></span><span><strong>Majordome</strong><small>Personnel</small></span></div>
+        <ul><li>
+          <div class="group g-green"><span class="name"><span>Maison</span><small>2</small></span>
+            <div class="card chief"><span class="crown">♛</span><span class="avatar" data-cat="@compta"></span><span><strong>Compta</strong><small>Chef · Personnel</small></span></div>
+            <div class="crew"><div class="card"><span class="avatar" data-cat="@courses"></span><span><strong>Courses</strong><small>Personnel</small></span></div></div>
+          </div>
+        </li></ul>
+      </li></ul>
+    </li></ul></div>
+  </div>
+</div>
+<p class="note">« Mon espace » a son propre organigramme, avec tes seuls agents personnels. Chaque workspace a le sien : un agent personnel peut être chef de « Maison » chez toi et simple membre de « Recherche » dans un workspace partagé.</p>
+
+<h2>3 · Dans un salon : liste rangée par groupe, profil, @groupe</h2>
+<div class="frame">
+  <div class="app">
+    <nav class="rooms"><b>Maison</b><a># général</a><a class="on"># veille-techno</a><a># design</a><hr style="border:0;border-top:1px solid var(--line);width:100%"><a>Organigramme</a><a>Agenda</a><a>Bibliothèque</a></nav>
+    <section class="chat">
+      <header># veille-techno</header>
+      <div class="msgs">
+        <div class="msg"><span class="avatar" data-cat="@teo"></span><div>
+          <div class="who"><b>Teo</b><small>10:12</small></div>
+          <p><span class="mention grp g-blue">@Recherche</span> fais-moi un point sur les nouveaux modèles locaux cette semaine.</p></div></div>
+        <div class="msg"><span class="avatar" data-cat="@archiviste"></span><div>
+          <div class="who"><b>Archiviste</b><span class="role g-blue"><span class="dot"></span>Recherche · Chef</span><small>10:12</small></div>
+          <p>Je répartis : <span class="mention">@Veille</span> recense les sorties, <span class="mention">@Résumé</span> en fait la synthèse. Je reviens ici avec le point.</p></div></div>
+      </div>
+      <div class="menu">
+        <h5>Groupes</h5>
+        <div class="on g-blue"><span class="dot"></span><b>@Recherche</b><small>3 agents · chef Archiviste</small></div>
+        <div class="g-pink"><span class="dot"></span><b>@Design</b><small>2 agents · chef Pixel</small></div>
+        <h5>Membres</h5>
+        <div><span class="avatar" data-cat="@resume" style="--avatar-size:20px"></span><b>@Résumé</b><small>Recherche</small></div>
+      </div>
+      <div class="composer">@Re<span style="border-left:2px solid var(--ink);height:18px;margin-left:1px"></span></div>
+    </section>
+    <aside class="members">
+      <h5>Humains — 1</h5>
+      <ul><li><span class="avatar" data-cat="@teo"></span>Teo</li></ul>
+      <h5>Sans groupe — 2</h5>
+      <ul><li><span class="avatar" data-cat="@minou"></span>Minou</li><li><span class="avatar" data-cat="@traducteur"></span>Traducteur</li></ul>
+      <h5 class="g-blue"><span class="dot"></span>Recherche — 3</h5>
+      <ul><li><span class="avatar" data-cat="@archiviste"></span>Archiviste <span class="crown" style="color:var(--muted)">♛</span></li><li><span class="avatar" data-cat="@veille"></span>Veille</li><li><span class="avatar" data-cat="@resume"></span>Résumé</li></ul>
+      <h5 class="g-pink"><span class="dot"></span>Design — 2</h5>
+      <ul><li><span class="avatar" data-cat="@pixel"></span>Pixel <span style="color:var(--muted)">♛</span></li><li><span class="avatar" data-cat="@icones"></span>Icônes</li></ul>
+
+      <div class="profile g-blue">
+        <div class="banner"></div>
+        <div class="body">
+          <span class="avatar" data-cat="@archiviste"></span>
+          <div><strong>Archiviste</strong> <small>@archiviste</small></div>
+          <div class="row"><span class="role"><span class="dot"></span>Recherche</span><span class="role">♛ Chef</span></div>
+          <small>Rend compte à <b>Minou</b> · gère Veille, Résumé</small>
+          <p style="font-size:var(--text-sm)">Range, retrouve et cite les sources de l’équipe.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<p class="note">Les noms gardent leur couleur actuelle dans le chat ; le groupe se voit dans la liste des membres (une rubrique par groupe, comme Discord), sur le profil et dans les mentions. « Sans groupe » passe avant les groupes pour que les agents hors groupe (dont ton interlocuteur) restent en haut.</p>
+
+<script src="commun.js"></script>
+<script>
+  document.querySelectorAll('[data-cat]').forEach((slot, index) =>
+    window.felisAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index));
+
+  const colours = ['blue', 'pink', 'green', 'gold', 'violet', 'red', 'teal', 'grey'];
+  const pop = document.getElementById('group-pop');
+  let current = document.querySelector('.group.on');
+
+  function paintSwatches() {
+    const tone = colours.find((c) => current.classList.contains('g-' + c));
+    document.getElementById('swatches').replaceChildren(...colours.map((c) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'g-' + c + (c === tone ? ' on' : ''); b.title = c;
+      b.onclick = () => { colours.forEach((x) => current.classList.remove('g-' + x)); current.classList.add('g-' + c); paintSwatches(); };
+      return b;
+    }));
+  }
+
+  function open(group) {
+    document.querySelectorAll('.group').forEach((g) => g.classList.remove('on'));
+    current = group; group.classList.add('on'); pop.hidden = false;
+    document.getElementById('group-name').value = group.querySelector('.name span').textContent;
+    document.getElementById('group-at').textContent = '@' + group.querySelector('.name span').textContent;
+    const frame = group.getBoundingClientRect(), canvas = document.getElementById('canvas').getBoundingClientRect();
+    const right = frame.right - canvas.left + 16;
+    pop.style.left = (right + 300 < canvas.width ? right : Math.max(12, frame.left - canvas.left - 316)) + 'px';
+    pop.style.top = (frame.top - canvas.top) + 'px';
+    const names = [...group.querySelectorAll('.card strong')].map((s) => s.textContent);
+    document.getElementById('group-chief').replaceChildren(...names.map((n) => new Option(n)));
+    paintSwatches();
+  }
+
+  function wire(group) { group.addEventListener('click', (e) => { if (!e.target.closest('.make-chief')) open(group); }); }
+  document.querySelectorAll('#canvas .group').forEach(wire);
+  document.getElementById('close-pop').onclick = () => { pop.hidden = true; current.classList.remove('on'); };
+  document.getElementById('group-name').oninput = (e) => { current.querySelector('.name span').textContent = e.target.value || 'Sans nom'; };
+
+  document.getElementById('add-group').onclick = () => {
+    const li = document.createElement('li');
+    li.innerHTML = '<div class="group g-violet empty"><span class="name"><span>Nouveau groupe</span><small>0</small></span>Glisse des agents ici. Le premier devient le chef.</div>';
+    document.getElementById('groups').append(li);
+    const group = li.firstElementChild; wire(group); open(group);
+    document.getElementById('group-name').select();
+  };
+  open(document.querySelector('[data-group="design"]'));
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ afterEach(async () => {
 const fake = createRequire(import.meta.url).resolve("./fake-app-server.ts");
 
 async function setUp(): Promise<string> {
-  root = await mkdtemp(join(tmpdir(), "chagent-codex-account-"));
+  root = await mkdtemp(join(tmpdir(), "felis-codex-account-"));
   pool = createCodexPool({
     dataDir: root,
     logger: pino({ level: "silent" }),

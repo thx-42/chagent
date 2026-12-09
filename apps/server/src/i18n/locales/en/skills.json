@@ -7,22 +7,27 @@
     "invalidHeader": "Invalid skill header: the field \"{{field}}\" is wrong. It needs \"name\" (lowercase letters, digits, hyphens) and \"description\" (1 to 1024 characters).",
     "invalidFile": "Invalid skill file: the field \"{{field}}\" is wrong. Check the header and the body size (at most 50000 characters).",
     "invalidSkill": "Invalid skill: the field \"{{field}}\" is wrong. Check the name, the description and the body size.",
-    "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id chagent provides.",
+    "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id felis provides.",
     "notFound": "The skill \"{{name}}\" was not found. Check its name or create it.",
-    "readFailed": "Cannot read the skill file \"{{filePath}}\". Check that it exists and that chagent can read it.",
+    "readFailed": "Cannot read the skill file \"{{filePath}}\". Check that it exists and that felis can read it.",
     "invalidStoredFile": "Invalid skill file \"{{filePath}}\": {{detail}}",
     "nameMismatch": "Invalid skill file \"{{filePath}}\": the name field \"{{skillName}}\" does not match the folder \"{{name}}\". Make them match.",
     "listFailed": "Cannot list the skills of the folder \"{{directory}}\". Check the read permissions.",
     "writeFailed": "Cannot write the skill file \"{{filePath}}\". Check the folder write permissions and the free disk space.",
-    "deleteFailed": "Cannot delete the skill \"{{name}}\". Check the folder write permissions."
+    "deleteFailed": "Cannot delete the skill \"{{name}}\". Check the folder write permissions.",
+    "revisionNotFound": "Version \"{{revisionId}}\" of the skill \"{{name}}\" was not found. Reload the history and pick another version."
   },
   "model": {
     "nameDescription": "The skill name, as listed",
+    "writeDescription": "What the skill does, in one sentence",
+    "writeBody": "The Markdown body: the instructions the agent will follow.",
     "catalogIntro": "Workspace skills: before a task that matches one of them, load it with `use_skill` and follow it.",
     "catalogItem": "- {{name}}: {{description}}",
     "unavailable": "Skills are not available here.",
     "empty": "The workspace has no skills.",
     "malformedCall": "Malformed call: provide the `name` of a skill.",
+    "malformedWrite": "Malformed call: provide the `name`, `description` and `body` of a skill.",
+    "written": "Skill \"{{name}}\" saved.",
     "body": "Skill \"{{name}}\":\n\n{{body}}"
   }
 }

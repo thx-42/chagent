@@ -1,0 +1,108 @@
+import {
+  type ArtifactSummary,
+  artifactLimits,
+  artifactVisibilitySchema,
+} from "@felis/shared";
+import { type Context, Hono } from "hono";
+import { z } from "zod";
+import { reachOf } from "../artifacts/access.ts";
+import {
+  deleteArtifact,
+  getArtifact,
+  listArtifacts,
+  listVersions,
+  readFiles,
+  renameArtifact,
+  setVisibility,
+} from "../artifacts/artifact-store.ts";
+import { restoreVersion } from "../artifacts/publish.ts";
+import { signFiles } from "../artifacts/token.ts";
+import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
+import { filesRoot } from "./artifact-files.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
+import { jsonBody } from "./validate.ts";
+
+const changeSchema = z
+  .strictObject({
+    visibility: artifactVisibilitySchema.optional(),
+    title: z.string().trim().min(1).max(artifactLimits.titleLength).optional(),
+  })
+  .refine((change) => change.visibility ?? change.title);
+const restoreSchema = z.strictObject({ version: z.number().int().positive() });
+
+/** The relative address a frame loads a version from, granted for a while. */
+export function contentUrl(
+  key: Buffer,
+  artifact: ArtifactSummary,
+  version = artifact.version,
+): string {
+  const token = signFiles(key, { artifactId: artifact.id, version });
+  return `${filesRoot}/${token}/`;
+}
+
+/** The artifact, for a member who may manage it; others learn nothing. */
+function managed(db: Database, context: Context<SessionEnv>): ArtifactSummary {
+  const found = getArtifact(db, context.req.param("id") ?? "");
+  if (!found || reachOf(db, found, context.var.userId) !== "manage") {
+    throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
+  }
+  return found;
+}
+
+/** The version a query asks for, within the artifact's versions. */
+function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
+  const asked = context.req.query("version");
+  const version = asked === undefined ? found.version : Number(asked);
+  if (!Number.isInteger(version) || version < 1 || version > found.version) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.versionNotFound", {
+      params: { version: String(asked), current: found.version },
+    });
+  }
+  return version;
+}
+
+/** Members' side: the list, a version to show, its code, sharing (D-121). */
+export function artifactRoutes(db: Database, key: Buffer) {
+  return new Hono<SessionEnv>()
+    .get("/workspaces/:ws/artifacts", (context) => {
+      const workspaceId = context.req.param("ws");
+      requireMember(db, context.var.userId, workspaceId);
+      const artifacts = listArtifacts(db, workspaceId).filter(
+        (found) => reachOf(db, found, context.var.userId) === "manage",
+      );
+      return context.json({ artifacts });
+    })
+    .get("/artifacts/:id", (context) => {
+      const found = managed(db, context);
+      const version = versionOf(context, found);
+      return context.json({
+        artifact: found,
+        version,
+        versions: listVersions(db, found.id),
+        contentUrl: contentUrl(key, found, version),
+      });
+    })
+    .get("/artifacts/:id/files", (context) => {
+      const found = managed(db, context);
+      const files = readFiles(db, found.id, versionOf(context, found));
+      return context.json({ files });
+    })
+    .patch("/artifacts/:id", jsonBody(changeSchema), (context) => {
+      const found = managed(db, context);
+      const { visibility, title } = context.req.valid("json");
+      if (visibility) setVisibility(db, found.id, visibility);
+      if (title) renameArtifact(db, found.id, title);
+      return context.json({ artifact: getArtifact(db, found.id) });
+    })
+    .post("/artifacts/:id/restore", jsonBody(restoreSchema), (context) => {
+      const found = managed(db, context);
+      const { version } = context.req.valid("json");
+      const artifact = restoreVersion(db, found.id, version, null);
+      return context.json({ artifact });
+    })
+    .delete("/artifacts/:id", (context) => {
+      deleteArtifact(db, managed(db, context).id);
+      return context.body(null, 204);
+    });
+}

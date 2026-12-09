@@ -104,5 +104,5 @@
   }
   `;
   document.head.append(styles);
-  window.chagentAvatars = { catHead, avatar, handleHash, catHue, paintAvatar };
+  window.felisAvatars = { catHead, avatar, handleHash, catHue, paintAvatar };
 })();

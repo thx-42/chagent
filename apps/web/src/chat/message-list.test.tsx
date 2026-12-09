@@ -1,4 +1,4 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import type { Run, SidebarMember } from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MessageList } from "./message-list.tsx";
@@ -23,7 +23,7 @@ const partial = {
   bodyMd: "Je commence",
   runId: "r1",
   card: null,
-  mentions: { members: [], files: [], skills: [] },
+  mentions: { members: [], files: [], artifacts: [], cards: [], skills: [] },
   createdAt: "2026-12-04T10:00:01.000Z",
 };
 

@@ -11,7 +11,7 @@ const authorized = "Bearer secret-1";
 
 function createTestServer(): McpServer {
   const server = new McpServer({
-    name: "chagent-http-test",
+    name: "felis-http-test",
     version: "0.0.0",
   });
   server.registerTool(

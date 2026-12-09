@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { currentLocale } from "../i18n/i18n.ts";
+import { cn } from "../lib/cn.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
-import { ProviderCard } from "./provider-card.tsx";
+import { useProviderUsage } from "./limits-queries.ts";
+import { ProviderRow } from "./provider-row.tsx";
+import { providerGrid } from "./provider-row-parts.tsx";
+import { providerRows } from "./provider-rows.ts";
+import { Section } from "./section.tsx";
+import { VmAccountsSection } from "./vm-accounts-section.tsx";
 
 function WorkspaceProviders({
   workspaceId,
@@ -17,20 +24,22 @@ function WorkspaceProviders({
 }) {
   const { t } = useTranslation("settings");
   const providers = useProviders(workspaceId);
+  const usage = useProviderUsage(workspaceId).data;
   const [adding, setAdding] = useState(false);
   const list = providers.data ?? [];
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex min-h-[var(--touch)] items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">
-          {titled
-            ? t("providersPage.titleNamed", { name })
-            : t("providersPage.title")}
-        </h2>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
+    <Section
+      title={
+        titled
+          ? t("providersPage.titleNamed", { name })
+          : t("providersPage.title")
+      }
+      action={
+        <Button size="sm" onClick={() => setAdding(true)}>
           {t("providersPage.add")}
         </Button>
-      </div>
+      }
+    >
       {adding ? (
         <AddProvider
           workspaceId={workspaceId}
@@ -44,27 +53,41 @@ function WorkspaceProviders({
         </p>
       ) : null}
       {providers.isSuccess && list.length === 0 ? (
-        <p className="text-sm text-muted">{t("providersPage.empty")}</p>
+        <p className="t3 text-sm">{t("providersPage.empty")}</p>
       ) : null}
-      <div className="grid gap-3 lg:grid-cols-2">
-        {list.map((provider) => (
-          <ProviderCard
-            key={provider.id}
-            workspaceId={workspaceId}
-            provider={provider}
-          />
-        ))}
-      </div>
-    </section>
+      {list.length === 0 ? null : (
+        <div className="card px-1 pt-2 pb-2.5">
+          <div
+            className={cn(
+              providerGrid,
+              "mx-1 min-h-[34px] text-xs font-medium text-ink-3",
+            )}
+          >
+            <span />
+            <span>{t("providersPage.cap")}</span>
+            <span>{t("providersPage.usage")}</span>
+            <span />
+          </div>
+          {providerRows(list, usage, currentLocale()).map((row) => (
+            <ProviderRow
+              key={row.provider.id}
+              workspaceId={workspaceId}
+              row={row}
+              canEdit={usage?.canEdit ?? false}
+            />
+          ))}
+        </div>
+      )}
+    </Section>
   );
 }
 
-/** The mockup's "Providers" page: one card per provider, per workspace. */
+/** The mockup's "Providers" page: a table of the providers, per workspace. */
 export function ProvidersPage() {
   const me = useMe();
   const workspaces = me.data?.workspaces ?? [];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       {me.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(me.error)}
@@ -72,6 +95,14 @@ export function ProvidersPage() {
       ) : null}
       {workspaces.map((workspace) => (
         <WorkspaceProviders
+          key={workspace.id}
+          workspaceId={workspace.id}
+          name={workspace.name}
+          titled={workspaces.length > 1}
+        />
+      ))}
+      {workspaces.map((workspace) => (
+        <VmAccountsSection
           key={workspace.id}
           workspaceId={workspace.id}
           name={workspace.name}

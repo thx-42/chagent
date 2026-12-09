@@ -27,6 +27,8 @@ export async function createAccount(world: World): Promise<Device> {
   await page.locator("#install-display-name").fill("Teo");
   await page.locator("#install-handle").fill("teo");
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  // The photo is framed before it is kept.
+  await button(page, "Valider").click();
   await button(page, "Créer ma passkey").click();
   await page.waitForURL(/\/welcome$/);
   return device;

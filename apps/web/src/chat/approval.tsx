@@ -3,7 +3,7 @@ import {
   isMcpToolName,
   type ToolCall,
   type ToolDecision,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
@@ -34,9 +34,10 @@ export function Approval({
   return (
     <section
       aria-label={t("approval.label")}
-      className="mb-1 grid gap-2 rounded-sm border border-l-4 border-line border-l-warn bg-bg p-3"
+      className="card mb-1 grid gap-3 border-warn/30 p-4"
     >
-      <p className="text-sm font-bold text-warn">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <span className="dot warn" aria-hidden="true" />
         {isComputerToolName(call.toolName)
           ? t(`approval.ask.${call.toolName}`, { name: agentName })
           : t("approval.ask.mcp", { name: agentName })}
@@ -46,17 +47,30 @@ export function Approval({
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
-          <p className="max-h-32 overflow-auto whitespace-pre-wrap text-muted">
+          <p className="t3 max-h-32 overflow-auto whitespace-pre-wrap">
             {call.confirmation}
           </p>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => void decide("allow")}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="accent"
+          disabled={busy}
+          onClick={() => void decide("allow")}
+        >
           {t("approval.allow")}
         </Button>
         <Button
-          variant="secondary"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => void decide("deny")}
+        >
+          {t("approval.deny")}
+        </Button>
+        <span className="flex-1" />
+        <Button
+          variant="ghost"
+          size="sm"
           disabled={busy}
           onClick={() => void decide("always")}
         >
@@ -65,14 +79,6 @@ export function Approval({
               ? "approval.alwaysTool"
               : "approval.always",
           )}
-        </Button>
-        <Button
-          variant="secondary"
-          className="text-danger"
-          disabled={busy}
-          onClick={() => void decide("deny")}
-        >
-          {t("approval.deny")}
         </Button>
       </div>
     </section>

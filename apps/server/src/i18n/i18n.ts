@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale, locales } from "@chagent/shared";
+import { defaultLocale, type Locale, locales } from "@felis/shared";
 import i18next, { type ParseKeys, type TFunction } from "i18next";
 import { type Namespace, namespaces, resources } from "./resources.ts";
 

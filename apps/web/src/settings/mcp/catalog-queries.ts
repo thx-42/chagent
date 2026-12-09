@@ -4,7 +4,7 @@ import {
   officialsSchema,
   registryDraftSchema,
   registrySearchSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api.ts";
 import { mcpPath, useReloadMcp } from "./queries.ts";

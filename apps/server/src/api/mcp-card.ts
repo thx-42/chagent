@@ -1,4 +1,4 @@
-import { applyMcpCardSchema, mcpCardSchema } from "@chagent/shared";
+import { applyMcpCardSchema, mcpCardSchema } from "@felis/shared";
 import { Hono } from "hono";
 import { acceptMcpCard, type CardDeps } from "../mcp/card-flow.ts";
 import type { SessionEnv } from "./session.ts";

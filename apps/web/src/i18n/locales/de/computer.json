@@ -1,0 +1,95 @@
+{
+  "title": "Computer",
+  "unavailable": "Auf dieser Instanz ist kein Spawner konfiguriert.",
+  "showScreen": "Bildschirm anzeigen",
+  "statusLine": {
+    "using": "Verwendet gerade einen Computer",
+    "waiting": "Wartet, bis ein Computer frei wird",
+    "idle": "Verwendet gerade keinen Computer"
+  },
+  "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+  "state": {
+    "absent": "Noch nicht gestartet: startet bei der ersten Aktion des Agents",
+    "stopped": "Aus · Dateien bleiben erhalten",
+    "running": "An",
+    "error": "Fehlgeschlagen: zurücksetzen"
+  },
+  "access": {
+    "title": "Berechtigungen",
+    "hint": "Befehle und Dateien auf seinem Computer",
+    "full": {
+      "label": "Vollzugriff",
+      "hint": "Vollzugriff: Der Agent handelt ohne Nachfrage, auch mit den auf diesem Computer geöffneten Konten. Lesen erfolgt immer ohne Nachfrage."
+    },
+    "ask": {
+      "label": "Nachfragen",
+      "hint": "Nachfragen: Jeder Befehl und jeder Schreibvorgang wartet auf deine Zustimmung. Lesen erfolgt ohne Nachfrage."
+    }
+  },
+  "power": {
+    "start": "Starten",
+    "stop": "Herunterfahren",
+    "reset": "Zurücksetzen…",
+    "resetConfirm": "Computer zurücksetzen? Die Dateien werden gelöscht."
+  },
+  "panel": {
+    "title": "{{computer}} · verwendet von {{name}}",
+    "computerTitle": "Bildschirm von {{name}}",
+    "screenLabel": "Computerbildschirm",
+    "held": "Du hast die Kontrolle · {{name}} ist pausiert",
+    "heldHint": "Was du tippst, geht nicht an das Modell. Konten, die du öffnest, bleiben angemeldet: Der Agent kann sie dann verwenden.",
+    "state": {
+      "absent": "noch nicht gestartet",
+      "stopped": "aus",
+      "running": "live",
+      "error": "fehlgeschlagen"
+    },
+    "fullscreen": "Vollbild",
+    "take": "Kontrolle übernehmen",
+    "give": "Zurückgeben",
+    "close": "Bildschirm schließen",
+    "idleTitle": "{{computer}} · {{name}} ist gerade nicht darauf"
+  },
+  "screen": {
+    "connecting": "Verbindung zum Bildschirm wird hergestellt…",
+    "reconnect": "Bildschirm getrennt · Erneut verbinden",
+    "keyboard": "Tastatur",
+    "keyboardLabel": "Auf der Computer-Tastatur tippen"
+  },
+  "computers": {
+    "title": "Computer",
+    "titleNamed": "Computer · {{name}}",
+    "add": "Computer hinzufügen",
+    "empty": "Noch kein Computer.",
+    "number": "Computer {{number}}",
+    "free": "Frei",
+    "usedBy": "Verwendet von {{name}}",
+    "takenOver": "Von einem Menschen übernommen",
+    "waiting": "Warten: {{names}}",
+    "states": {
+      "running": "An",
+      "stopped": "Aus",
+      "absent": "Nicht vorhanden",
+      "error": "Fehlgeschlagen"
+    },
+    "screen": "Bildschirm",
+    "start": "Starten",
+    "stop": "Stoppen",
+    "rename": "Umbenennen",
+    "remove": "Löschen",
+    "removeConfirm": "„{{name}}“ löschen? Die Dateien werden gelöscht.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "namePlaceholder": "Computername",
+    "allowed": "Erlaubte Agenten",
+    "allowedLegend": "Agenten, die {{name}} verwenden dürfen",
+    "nobody": "Kein Agent darf ihn verwenden."
+  },
+  "agent": {
+    "legend": "Von {{name}} nutzbare Computer",
+    "hint": "Ein angehakter Computer gibt dem Agenten sein Terminal, seinen Browser und seinen Bildschirm. Ohne einen hat er nichts davon.",
+    "none": "{{name}} hat keinen Computer: kein Terminal, kein Browser, kein Bildschirm.",
+    "some": "{{name}} kann nutzen: {{list}}.",
+    "first": "Erstelle einen Computer und weise ihn ihnen zu"
+  }
+}

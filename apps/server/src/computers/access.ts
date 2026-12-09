@@ -1,4 +1,4 @@
-import type { SpawnerResult } from "@chagent/shared";
+import type { SpawnerResult } from "@felis/shared";
 
 /** What the agent loop may do on an agent's computer, started on demand. */
 export type ComputerAccess = {

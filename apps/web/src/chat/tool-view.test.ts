@@ -26,3 +26,13 @@ test("gives a skill a readable name", () => {
     name: "la skill Compte rendu",
   });
 });
+
+test("a memory call reads as one sentence with the memory", () => {
+  const view = toolView({
+    toolName: "forget_memory",
+    summary: "Teo habite à Lyon.",
+    input: { id: "x" },
+  });
+  expect(view.sentence).toBe(true);
+  expect(view.name).toContain("Teo habite à Lyon.");
+});

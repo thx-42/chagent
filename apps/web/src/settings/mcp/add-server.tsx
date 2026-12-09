@@ -1,7 +1,6 @@
-import type { RegistryDraft } from "@chagent/shared";
+import type { RegistryDraft } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../../lib/cn.ts";
 import { Card, CardTitle } from "../../ui/card.tsx";
 import { CatalogTab } from "./catalog-tab.tsx";
 import { CustomTab } from "./custom-tab.tsx";
@@ -19,7 +18,11 @@ export function AddServer({ workspaceId }: { workspaceId: string }) {
   return (
     <Card className="flex flex-col gap-4">
       <CardTitle>{t("add.title")}</CardTitle>
-      <div role="tablist" aria-label={t("add.title")} className="flex gap-1">
+      <div
+        role="tablist"
+        aria-label={t("add.title")}
+        className="seg self-start"
+      >
         {tabs.map((name) => (
           <button
             key={name}
@@ -29,12 +32,7 @@ export function AddServer({ workspaceId }: { workspaceId: string }) {
             aria-controls={id(name)}
             aria-selected={tab === name}
             onClick={() => setTab(name)}
-            className={cn(
-              "min-h-[var(--touch)] rounded-sm border px-3 text-sm font-semibold",
-              tab === name
-                ? "border-accent bg-accent-soft"
-                : "border-line hover:bg-sunken",
-            )}
+            className={tab === name ? "on" : undefined}
           >
             {t(`add.tabs.${name}`)}
           </button>

@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "invalidSkillName": "スキル名「{{name}}」は無効です。2〜64文字で、最初を小文字の英字1文字とし、その後は小文字の英字、数字、ハイフンを使用してください。",
+    "missingHeader": "YAMLヘッダーがありません。SKILL.md は「---」行で始まる必要があります。ヘッダーを追加するか、ファイルを再生成してください。",
+    "unclosedHeader": "YAMLヘッダーが閉じられていません。フィールドの後に「---」行を追加してください。Markdown本文はその行の後に始まります。",
+    "invalidYaml": "YAMLヘッダーが無効です: {{detail}}。2つの「---」行の間の構文を修正してください。",
+    "invalidHeader": "スキルヘッダーが無効です。フィールド「{{field}}」が正しくありません。「name」（小文字の英字、数字、ハイフン）と「description」（1〜1024文字）を指定してください。",
+    "invalidFile": "スキルファイルが無効です。フィールド「{{field}}」が正しくありません。ヘッダーと本文のサイズ（最大50000文字）を確認してください。",
+    "invalidSkill": "スキルが無効です。フィールド「{{field}}」が正しくありません。名前、説明、本文のサイズを確認してください。",
+    "invalidWorkspaceId": "ワークスペースID「{{workspaceId}}」は有効なUUIDではありません。felis が提供するIDを使用してください。",
+    "notFound": "スキル「{{name}}」が見つかりませんでした。名前を確認するか、作成してください。",
+    "readFailed": "スキルファイル「{{filePath}}」を読み取れません。ファイルが存在し、felis が読み取れることを確認してください。",
+    "invalidStoredFile": "スキルファイル「{{filePath}}」が無効です: {{detail}}",
+    "nameMismatch": "スキルファイル「{{filePath}}」が無効です: nameフィールド「{{skillName}}」がフォルダ「{{name}}」と一致しません。一致させてください。",
+    "listFailed": "フォルダ「{{directory}}」のスキルを一覧表示できません。読み取り権限を確認してください。",
+    "writeFailed": "スキルファイル「{{filePath}}」を書き込めません。フォルダの書き込み権限とディスクの空き容量を確認してください。",
+    "deleteFailed": "スキル「{{name}}」を削除できません。フォルダの書き込み権限を確認してください。",
+    "revisionNotFound": "スキル「{{name}}」のバージョン「{{revisionId}}」が見つかりませんでした。履歴を再読み込みして、別のバージョンを選択してください。"
+  },
+  "model": {
+    "nameDescription": "一覧に表示されるスキル名です。",
+    "writeDescription": "スキルの内容を1文で説明します。",
+    "writeBody": "Markdown本文: エージェントが従う指示です。",
+    "catalogIntro": "ワークスペースのスキル: いずれかに該当するタスクの前には、`use_skill` で読み込み、それに従ってください。",
+    "catalogItem": "- {{name}}: {{description}}",
+    "unavailable": "ここではスキルを利用できません。",
+    "empty": "ワークスペースにスキルがありません。",
+    "malformedCall": "呼び出しが不正です: スキルの`name`を指定してください。",
+    "malformedWrite": "呼び出しが不正です: スキルの`name`、`description`、`body`を指定してください。",
+    "written": "スキル「{{name}}」を保存しました。",
+    "body": "スキル「{{name}}」:\n\n{{body}}"
+  }
+}

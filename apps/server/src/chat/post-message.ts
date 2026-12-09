@@ -1,4 +1,4 @@
-import type { Card, Mentions, Message } from "@chagent/shared";
+import type { Card, Delivery, Mentions, Message } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -14,6 +14,9 @@ export type PostMessageInput = {
   card?: Card;
   hidden?: boolean;
   mentions?: Mentions;
+  replyToId?: string | undefined;
+  /** Sent while this run worked: it waits, or steers it (`delivery`). */
+  during?: { runId: string; delivery: Delivery } | undefined;
 };
 
 /**
@@ -47,6 +50,9 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
         card,
         mentions,
         hidden: input.hidden ?? false,
+        replyToId: input.replyToId ?? null,
+        duringRunId: input.during?.runId ?? null,
+        delivery: input.during?.delivery ?? null,
         createdAt,
       })
       .run();
@@ -67,6 +73,8 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       card,
       mentions,
       ...(input.hidden && { hidden: true }),
+      ...(input.replyToId && { replyToId: input.replyToId }),
+      ...(input.during && { pending: input.during.delivery }),
       createdAt: createdAt.toISOString(),
     };
   });

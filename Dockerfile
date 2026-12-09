@@ -14,7 +14,9 @@ COPY apps/spawner/package.json apps/spawner/
 RUN pnpm install --frozen-lockfile --ignore-scripts \
  && pnpm rebuild esbuild
 COPY . .
-RUN pnpm --filter @chagent/web exec vite build
+RUN pnpm --filter @felis/web exec vite build
+# felis-node is one file, installed over SSH on a user's server (D-136).
+RUN pnpm --filter @felis/spawner bundle
 
 FROM build AS deps
 WORKDIR /prod
@@ -23,12 +25,13 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY apps/spawner/package.json apps/spawner/
-# Optional peers of Better Auth (build tools, React) and the SQLite sources are
-# never loaded by the server.
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@chagent/server..." --filter "@chagent/spawner..." \
+# Optional peers of Better Auth (build tools, React), the SQLite sources and
+# Codex's voice host are never loaded by the server.
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@felis/server..." --filter "@felis/spawner..." \
  && cd node_modules/.pnpm \
  && rm -rf esbuild@* @esbuild* drizzle-kit@* @types+* react@* react-dom@* \
-      better-sqlite3@*/node_modules/better-sqlite3/deps
+      better-sqlite3@*/node_modules/better-sqlite3/deps \
+ && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 
 FROM node:26-slim AS runtime
 WORKDIR /app
@@ -36,22 +39,23 @@ WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-RUN groupadd --system --gid 1001 chagent \
- && useradd --system --uid 1001 --gid chagent --home-dir /data chagent \
- && mkdir -p /data /run/chagent-spawner \
- && chown chagent:chagent /data /run/chagent-spawner
+RUN groupadd --system --gid 1001 felis \
+ && useradd --system --uid 1001 --gid felis --home-dir /data felis \
+ && mkdir -p /data /run/felis-spawner \
+ && chown felis:felis /data /run/felis-spawner
 ENV NODE_ENV=production \
-    CHAGENT_LISTEN=0.0.0.0:8787 \
-    CHAGENT_DATA_DIR=/data \
-    CHAGENT_WEB_DIR=/app/apps/web/dist
+    FELIS_LISTEN=0.0.0.0:8787 \
+    FELIS_DATA_DIR=/data \
+    FELIS_WEB_DIR=/app/apps/web/dist
 COPY --from=deps /prod ./
 COPY --chmod=755 scripts/docker-pnpm.sh /usr/local/bin/pnpm
 COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
 COPY apps/spawner/src apps/spawner/src
+COPY --from=build /app/apps/spawner/dist/felis-node.mjs /app/felis-node.mjs
 COPY --from=build /app/apps/web/dist apps/web/dist
-USER chagent
+USER felis
 EXPOSE 8787
 VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

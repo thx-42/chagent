@@ -1,5 +1,5 @@
 {
-  "name": "chagent",
+  "name": "felis",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.25.1",
@@ -16,11 +16,11 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "dev": "pnpm --filter @chagent/server --filter @chagent/web --parallel run dev",
+    "dev": "pnpm --filter @felis/server --filter @felis/web --parallel run dev",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "test:live": "vitest run --config vitest.live.config.ts",
-    "admin:recovery-link": "pnpm --filter @chagent/server --silent run admin:recovery-link",
+    "admin:recovery-link": "pnpm --filter @felis/server --silent run admin:recovery-link",
     "check": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck && vitest run",
     "clean": "node scripts/clean.ts",
     "disk": "node scripts/disk.ts",

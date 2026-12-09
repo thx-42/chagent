@@ -1,0 +1,113 @@
+{
+  "identity": {
+    "sendDm": "Enviar un mensaje",
+    "opening": "Abriendo…"
+  },
+  "banner": {
+    "choose": "Cambiar banner",
+    "remove": "Quitar banner"
+  },
+  "profile": {
+    "name": "Nombre",
+    "title": "Título (su rol)",
+    "description": "Descripción (una línea)"
+  },
+  "instructions": {
+    "label": "Su archivo .md: rol, personalidad, instrucciones"
+  },
+  "effort": {
+    "label": "Esfuerzo de razonamiento",
+    "default": "Predeterminado del modelo",
+    "auto": "Automático",
+    "max": "Como máximo",
+    "levels": {
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Muy alto"
+    }
+  },
+  "edit": {
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo en un momento.",
+    "invalid": "Revisa el nombre, el título, la descripción (120 caracteres, una línea), el proveedor y el modelo."
+  },
+  "list": {
+    "title": "Agentes",
+    "new": "Nuevo agente",
+    "newIn": "Nuevo agente en {{workspace}}",
+    "search": "Buscar un agente",
+    "dm": "Mensaje privado",
+    "dmError": "No se pudo abrir el mensaje privado.",
+    "loadError": "No se pudo cargar la lista de agentes.",
+    "empty": "Aún no hay agentes.",
+    "noMatch": "Ningún agente coincide.",
+    "filterLabel": "Filtrar por disponibilidad",
+    "filters": {
+      "all": "Todos",
+      "available": "Disponibles",
+      "busy": "Ocupados"
+    },
+    "available": "Disponible",
+    "busy": "Ocupado",
+    "personal": "Personal · todos tus espacios de trabajo",
+    "count_one": "{{count}} agente",
+    "count_other": "{{count}} agentes",
+    "online_one": "{{count}} agente en línea",
+    "online_other": "{{count}} agentes en línea"
+  },
+  "profilePanel": {
+    "label": "Perfil del agente",
+    "noDescription": "Aún no hay descripción.",
+    "model": "Modelo",
+    "workspace": "Espacio de trabajo",
+    "memberSince": "Miembro desde",
+    "open": "Ver perfil",
+    "close": "Cerrar el perfil"
+  },
+  "tabs": {
+    "label": "Pestañas",
+    "settingsLabel": "Ajustes del agente",
+    "settings": "Ajustes",
+    "agentFallback": "Agente",
+    "profile": {
+      "label": "Perfil"
+    },
+    "model": {
+      "label": "Modelo"
+    },
+    "instructions": {
+      "label": "Instrucciones"
+    },
+    "appearance": {
+      "label": "Apariencia"
+    },
+    "computer": {
+      "label": "Computadora"
+    },
+    "tools": {
+      "label": "Herramientas"
+    }
+  },
+  "model": {
+    "provider": "Proveedor",
+    "chooseProvider": "Elige un proveedor…",
+    "apiKeys": "Claves de API, pago por token",
+    "subscriptions": "Suscripciones",
+    "providersError": "No se pudo cargar la lista de proveedores.",
+    "noProvider": "No hay proveedor. Vuelve al paso anterior para añadir uno.",
+    "model": "Modelo",
+    "chooseModel": "Elige un modelo…",
+    "modelsError": "No se pudieron cargar los modelos de este proveedor."
+  },
+  "delegates": {
+    "title": "Subagentes",
+    "help": "Para programar con más profundidad, {{name}} puede delegar una tarea a un agente temporal que trabaja en su computadora y le informa al terminar. Esto consume la cuota o los créditos del proveedor elegido.",
+    "needsComputer": "Dale una computadora a este agente primero.",
+    "model": "Modelo para {{provider}}",
+    "none": "No hay ningún proveedor conectado."
+  },
+  "activity": {
+    "title": "Ahora mismo",
+    "quiet": "Todo tranquilo"
+  }
+}

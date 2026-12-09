@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
-import { registrationContextSchema } from "@chagent/shared";
+import { registrationContextSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";
 import { createApp } from "../app.ts";
@@ -16,7 +16,7 @@ import {
 } from "./testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
 
-const origin = "https://chagent.example.test";
+const origin = "https://felis.example.test";
 const password = "correct horse battery";
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 let app: ReturnType<typeof createApp>;

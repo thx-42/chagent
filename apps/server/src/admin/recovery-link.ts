@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale } from "@felis/shared";
 import { tokenLink } from "../auth/links.ts";
 import { isInstalled } from "../auth/setup.ts";
 import { issueToken } from "../auth/setup-token.ts";
@@ -10,7 +10,7 @@ import { translate } from "../i18n/i18n.ts";
 
 try {
   const { dataDir, origin } = parseEnv(process.env);
-  const { db, close } = openDatabase(join(dataDir, "chagent.db"));
+  const { db, close } = openDatabase(join(dataDir, "felis.db"));
   try {
     if (!isInstalled(db)) {
       throw new AppError(

@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runStartedSchema } from "@chagent/shared";
+import { runStartedSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { type RunningServer, startServer } from "./harness.ts";
 import {
@@ -20,7 +20,7 @@ import { createFakeProvider } from "./provider.ts";
 test("full journey on a real server, restart included", {
   timeout: 30_000,
 }, async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "chagent-e2e-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-e2e-"));
   const fake = await createFakeProvider();
   const apiKey = "sk-e2e-never-logged";
   let server: RunningServer | undefined;
@@ -70,7 +70,7 @@ test("full journey on a real server, restart included", {
     expect(fake.calls.length).toBeGreaterThan(0);
     for (const call of fake.calls) {
       expect(call.authorization).toBe(`Bearer ${apiKey}`);
-      expect(call.userAgent?.startsWith("chagent")).toBe(true);
+      expect(call.userAgent?.startsWith("felis")).toBe(true);
     }
   } finally {
     await fake.close().catch(() => undefined);

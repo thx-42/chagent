@@ -6,7 +6,7 @@ import {
   messageSchema,
   messagesSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { postMessage } from "../chat/post-message.ts";
@@ -129,7 +129,8 @@ test("posts a message, lists it and records message.created", async () => {
       await server.browser.get(`/api/threads/${created.id}/messages`)
     ).json(),
   );
-  expect(listed.messages).toEqual([posted]);
+  // Sent while the greeting ran, it no longer waits once that run ended.
+  expect(listed.messages).toEqual([{ ...posted, pending: undefined }]);
 
   const events = server.db
     .select()

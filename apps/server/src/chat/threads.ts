@@ -1,4 +1,4 @@
-import type { Message, ThreadState } from "@chagent/shared";
+import type { Message, ThreadState } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
@@ -36,6 +36,8 @@ function toMessage(row: typeof message.$inferSelect): Message {
     card: readCard(row.card),
     ...(row.hidden && { hidden: true }),
     mentions: readMentions(row.mentions),
+    ...(row.replyToId && { replyToId: row.replyToId }),
+    ...(row.delivery && !row.deliveredAt && { pending: row.delivery }),
     createdAt: row.createdAt.toISOString(),
   };
 }

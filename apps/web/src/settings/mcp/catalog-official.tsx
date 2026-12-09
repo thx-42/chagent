@@ -1,4 +1,4 @@
-import type { AddOfficial, Official } from "@chagent/shared";
+import type { AddOfficial, Official } from "@felis/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
@@ -25,15 +25,15 @@ export function OfficialCard({
             {official.title}
           </strong>
         </div>
-        <small className="text-muted">
+        <small className="text-ink-3">
           {t(`catalog.effort.${official.needs}`)}
         </small>
         {official.id === "google" ? (
-          <small className="text-muted">{t("catalog.googleServices")}</small>
+          <small className="text-ink-3">{t("catalog.googleServices")}</small>
         ) : null}
       </div>
       {official.added ? (
-        <span className="text-sm font-semibold text-ok">
+        <span className="text-sm font-medium text-ok">
           {t("catalog.added")}
         </span>
       ) : (
@@ -172,7 +172,7 @@ export function OfficialForm({
     field === "clientId" ? setClientId(value) : setClientSecret(value);
   return (
     <form
-      className="flex flex-col gap-3 rounded-md border border-line bg-sunken p-4"
+      className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit();

@@ -1,0 +1,94 @@
+{
+  "random": "Zufällig",
+  "groups": {
+    "coat": "Fell",
+    "face": "Gesicht",
+    "accessories": "Accessoires"
+  },
+  "coatColor": "Farbe",
+  "accessoryColor": "Accessoire-Farbe",
+  "colors": {
+    "red": "Rot",
+    "ginger": "Rostrot",
+    "amber": "Bernstein",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "mint": "Minze",
+    "turquoise": "Türkis",
+    "blue": "Blau",
+    "indigo": "Indigo",
+    "violet": "Violett",
+    "pink": "Pink"
+  },
+  "traits": {
+    "tone": {
+      "label": "Fellton",
+      "values": {
+        "bright": "Hell",
+        "pastel": "Pastell",
+        "grey": "Grau",
+        "black": "Schwarz",
+        "cream": "Creme"
+      }
+    },
+    "pattern": {
+      "label": "Muster",
+      "values": {
+        "solid": "Einfarbig",
+        "stripes": "Streifen",
+        "spots": "Punkte",
+        "patch": "Maske"
+      }
+    },
+    "eyes": {
+      "label": "Augenfarbe",
+      "values": {
+        "dark": "Dunkel",
+        "amber": "Bernstein",
+        "green": "Grün",
+        "blue": "Blau",
+        "copper": "Kupfer",
+        "violet": "Violett"
+      }
+    },
+    "mood": {
+      "label": "Ausdruck",
+      "values": {
+        "neutral": "Neutral",
+        "happy": "Fröhlich",
+        "asleep": "Schlafend",
+        "surprised": "Überrascht",
+        "wink": "Zwinkernd",
+        "grumpy": "Mürrisch"
+      }
+    },
+    "head": {
+      "label": "Auf dem Kopf",
+      "values": {
+        "none": "Nichts",
+        "hat": "Hut",
+        "top_hat": "Zylinder",
+        "crown": "Krone",
+        "headband": "Stirnband",
+        "flower": "Blume"
+      }
+    },
+    "face": {
+      "label": "Auf den Augen",
+      "values": {
+        "none": "Nichts",
+        "glasses": "Brille",
+        "sunglasses": "Sonnenbrille",
+        "monocle": "Monokel"
+      }
+    },
+    "neck": {
+      "label": "Um den Hals",
+      "values": {
+        "none": "Nichts",
+        "bowtie": "Fliege",
+        "collar": "Halsband"
+      }
+    }
+  }
+}

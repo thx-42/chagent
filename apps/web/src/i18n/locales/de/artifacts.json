@@ -1,0 +1,211 @@
+{
+  "kind": {
+    "app": "App",
+    "design": "Design"
+  },
+  "card": {
+    "open": "Öffnen",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · geändert"
+  },
+  "panel": {
+    "closeLabel": "Schließen",
+    "label": "Artefakt „{{title}}“",
+    "preview": "Vorschau",
+    "code": "Code",
+    "share": "Teilen",
+    "fullscreen": "Allein in einem Tab öffnen",
+    "more": "Mehr",
+    "close": "Schließen",
+    "version": "v{{version}}",
+    "versionOf": "Version {{version}} · {{date}}",
+    "latest": "neueste",
+    "olderNote": "Version {{version}}, schreibgeschützt.",
+    "restore": "Zu dieser Version zurückkehren",
+    "rename": "Umbenennen",
+    "renamePrompt": "Neuer Titel",
+    "download": "Dateien herunterladen",
+    "delete": "Löschen",
+    "deleteConfirm": "„{{title}}“ und alle Versionen löschen? Der öffentliche Link funktioniert dann nicht mehr.",
+    "conversation": "Unterhaltung",
+    "loading": "Artefakt wird geladen…",
+    "notFound": "Dieses Artefakt wurde nicht gefunden.",
+    "back": "Zurück"
+  },
+  "share": {
+    "title": "Wer kann es öffnen?",
+    "private": "Nur ich",
+    "workspace": "Die Mitglieder des Workspace",
+    "public": "Alle mit dem Link",
+    "copy": "Kopieren",
+    "copied": "Kopiert"
+  },
+  "visibility": {
+    "private": "Nur ich",
+    "workspace": "Mitglieder",
+    "public": "Öffentlich"
+  },
+  "list": {
+    "title": "Artefakte",
+    "all": "Alle",
+    "apps": "Apps",
+    "designs": "Designs",
+    "empty": "Noch kein Artefakt. Bitte einen Agenten um eine App oder ein Design: es erscheint dann hier.",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "private Nachricht"
+  },
+  "public": {
+    "signIn": "Dieses Artefakt ist für die Mitglieder seines Workspace.",
+    "signInAction": "Anmelden",
+    "notFound": "Dieses Artefakt wurde nicht gefunden oder es ist nicht für dich freigegeben."
+  },
+  "bridge": {
+    "signIn": "Melde dich bei felis an, um diese Daten zu speichern.",
+    "failed": "Speichern fehlgeschlagen."
+  },
+  "design": {
+    "select": "Auswählen",
+    "comment": "Kommentieren",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Einpassen",
+    "back": "Zurück zur Canvas",
+    "broken": "Die Canvas dieses Designs kann nicht gelesen werden: bitte den Agenten, „canvas.json“ zu reparieren.",
+    "on": "Auf „{{board}}“",
+    "sentTo": "An den Agenten in der Unterhaltung gesendet, in der es entstanden ist.",
+    "cancel": "Abbrechen",
+    "send": "Senden",
+    "prototype": "Prototyp ▶",
+    "boards": "Boards",
+    "comments": "Kommentare",
+    "noComments": "Noch keine Kommentare. Klicke auf ein Element, auf „Board kommentieren“, oder wähle „Kommentieren“ für einen Punkt.",
+    "settled": "durch eine spätere Version geklärt",
+    "open": "offen · erstellt mit v{{version}}",
+    "note": "Notiz",
+    "hand": "Hand",
+    "text": "Text",
+    "rectangle": "Rechteck",
+    "frame": "Frame",
+    "pencil": "Stift",
+    "ask": "Agenten fragen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "grid": "Raster",
+    "single": "Einzelnes Board",
+    "pages": "Seiten",
+    "nothingSelected": "Nichts ausgewählt.",
+    "empty": "Noch nichts.",
+    "tab": {
+      "properties": "Eigenschaften",
+      "settings": "Einstellungen",
+      "code": "Code"
+    },
+    "section": {
+      "text": "Text",
+      "size": "Größe",
+      "layout": "Layout",
+      "appearance": "Darstellung"
+    },
+    "layers": {
+      "title": "Ebenen",
+      "board": "Board",
+      "empty": "Dieses Board hat keine Elemente.",
+      "hide": "Ausblenden",
+      "show": "Einblenden",
+      "more": "Weitere Aktionen",
+      "rename": "Umbenennen",
+      "duplicate": "Duplizieren",
+      "remove": "Löschen",
+      "name": "Ebenenname"
+    },
+    "tweaks": {
+      "empty": "Dieses Design bietet keine Einstellungen.",
+      "color": "Farben",
+      "length": "Längen",
+      "font": "Schriften",
+      "number": "Zahlen"
+    },
+    "codePanel": {
+      "whole": "Ganzes Board",
+      "element": "Ausgewähltes Element",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "none": "Kein Code zum Anzeigen.",
+      "export": "Exportieren",
+      "exportBoard": "Dieses Board als HTML",
+      "exportAll": "Das ganze Design als HTML (.zip)",
+      "exportPng": "Dieses Board als PNG ({{scale}}×)",
+      "exportAllPng": "Das ganze Design als HTML und PNG (.zip)"
+    },
+    "failed": "Die Änderung ist fehlgeschlagen: {{detail}}",
+    "agent": "der Agent",
+    "askField": "{{agent}} fragen…",
+    "askSent": "An den Agenten gesendet",
+    "mixed": "Gemischt",
+    "picked_one": "{{count}} Element",
+    "picked_other": "{{count}} Elemente",
+    "askIdeas": {
+      "airy": "Luftiger",
+      "variants": "Varianten",
+      "dark": "Dunkle Version"
+    },
+    "png": {
+      "failed": "Das Board {{board}} konnte nicht als PNG exportiert werden: Lade es neu und versuche es erneut."
+    },
+    "drawing": "Zeichnung"
+  },
+  "begin": {
+    "label": "Artefakt-Erstellungsmodus",
+    "working": "Die Seite wird geschrieben…",
+    "done": "Fertig: Die Karte unten öffnet das Ergebnis."
+  },
+  "problems": {
+    "title_one": "Die Seite hat {{count}} Fehler.",
+    "title_other": "Die Seite hat {{count}} Fehler.",
+    "show": "Details ansehen",
+    "fix": "Den Agenten bitten, das zu beheben",
+    "sent": "An den Agenten in der Unterhaltung gesendet.",
+    "error": "Fehler: {{detail}}",
+    "load": "Nicht geladen: {{detail}}",
+    "policy": "Von der Sicherheitsrichtlinie der Seite blockiert: {{detail}}"
+  },
+  "window": {
+    "close": "Artefakt schließen",
+    "full": "Ganze Seite öffnen",
+    "leaveFull": "Verkleinern"
+  },
+  "editor": {
+    "commentBoard": "Board kommentieren",
+    "onBoard": "Zum gesamten Board „{{board}}“",
+    "properties": "Elementeigenschaften",
+    "unpick": "Auswahl aufheben",
+    "group": "Stil „{{group}}“ · {{count}} Elemente, gestrichelt",
+    "rewrite": "Doppelklicke auf den Text, um ihn neu zu schreiben.",
+    "commentFor": "Kommentar für den Agenten",
+    "scope": "Kommentarbereich",
+    "all": "Die {{count}} Elemente dieses Stils",
+    "one": "Nur dieses",
+    "saving": "Speichern…",
+    "note": "Notiz",
+    "notePlaceholder": "Notiz schreiben…",
+    "removeNote": "Notiz entfernen",
+    "property": {
+      "font-size": "Textgröße",
+      "font-weight": "Schriftstärke",
+      "color": "Textfarbe",
+      "text-align": "Ausrichtung",
+      "background-color": "Füllung",
+      "border-radius": "Radius",
+      "padding": "Innenabstand",
+      "margin": "Außenabstand",
+      "width": "Breite",
+      "height": "Höhe",
+      "gap": "Abstand",
+      "opacity": "Deckkraft"
+    },
+    "wholeBoard": "gesamtes Board",
+    "point": "ein Punkt",
+    "onStyle": "Stil „{{group}}“",
+    "onElement": "ein Element"
+  }
+}

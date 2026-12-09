@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>chagent · installation et connexion</title>
+<title>felis · installation et connexion</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
   * { box-sizing: border-box; }
@@ -162,7 +162,7 @@
 <body>
 <header class="masthead">
   <div class="row wrap split">
-    <h1><span class="pixel">chagent</span> · installation et connexion</h1>
+    <h1><span class="pixel">felis</span> · installation et connexion</h1>
     <label class="row small">Thème
       <select id="theme">
         <option value="">Système</option>
@@ -186,13 +186,13 @@
       <h3>A0 · Terminal</h3>
       <template data-frame="terminal">
         <div class="column stack small">
-          <div class="row"><span class="avatar" data-cat="chagent-terminal"></span><h4>Terminal</h4></div>
+          <div class="row"><span class="avatar" data-cat="felis-terminal"></span><h4>Terminal</h4></div>
           <pre>$ docker compose up
 [+] Running 1/1
- ✔ Container chagent Started
-chagent  | Écoute sur 127.0.0.1:8787
-chagent  | Aucun compte sur cette instance.</pre>
-          <p class="output">Lien d'installation (usage unique, expire dans 1 h) : <a href="#bienvenue">https://chagent.exemple.fr/setup?token=…</a></p>
+ ✔ Container felis Started
+felis  | Écoute sur 127.0.0.1:8787
+felis  | Aucun compte sur cette instance.</pre>
+          <p class="output">Lien d'installation (usage unique, expire dans 1 h) : <a href="#bienvenue">https://felis.exemple.fr/setup?token=…</a></p>
         </div>
       </template>
     </section>
@@ -203,15 +203,15 @@ chagent  | Aucun compte sur cette instance.</pre>
         <article class="column card stack">
           <div data-step="1"></div>
           <div class="intro stack">
-            <span class="avatar hero" data-cat="chagent-bienvenue"></span>
-            <h4>Ton instance chagent est prête.</h4>
+            <span class="avatar hero" data-cat="felis-bienvenue"></span>
+            <h4>Ton instance felis est prête.</h4>
           </div>
           <ul class="checklist">
             <li>Tes agents, dans tes salons.</li>
             <li>Tes données restent chez toi.</li>
             <li>Une passkey, aucun mot de passe.</li>
           </ul>
-          <p class="address small">Adresse publique : <strong>https://chagent.exemple.fr</strong> · <strong class="ok">✓ HTTPS</strong></p>
+          <p class="address small">Adresse publique : <strong>https://felis.exemple.fr</strong> · <strong class="ok">✓ HTTPS</strong></p>
           <a class="button primary" href="#compte">Commencer</a>
           <aside class="notice small">
             <p class="meta warn"><strong>Variante HTTP</strong></p>
@@ -250,7 +250,7 @@ chagent  | Aucun compte sur cette instance.</pre>
           </article>
           <aside class="system-sheet card stack compact" aria-label="Feuille système simulée">
             <p class="meta muted">Feuille système simulée</p>
-            <h4>Enregistrer une clé d'accès pour chagent.exemple.fr&nbsp;?</h4>
+            <h4>Enregistrer une clé d'accès pour felis.exemple.fr&nbsp;?</h4>
             <p class="small muted">Trousseau iCloud</p>
             <div class="row wrap">
               <button type="button" data-action="save-passkey">Continuer</button>
@@ -373,7 +373,7 @@ chagent  | Aucun compte sur cette instance.</pre>
               <summary>Prochaines étapes</summary>
               <ul>
                 <li><a href="#autre-appareil">Ajouter une passkey sur ton téléphone</a></li>
-                <li>Installer chagent sur l'écran d'accueil <span class="badge meta muted">bientôt</span></li>
+                <li>Installer felis sur l'écran d'accueil <span class="badge meta muted">bientôt</span></li>
                 <li>Inviter quelqu'un <span class="badge meta muted">bientôt</span></li>
               </ul>
             </details>
@@ -394,8 +394,8 @@ chagent  | Aucun compte sur cette instance.</pre>
       <template data-phone>
         <article class="column card stack">
           <div class="intro stack">
-            <span class="avatar hero" data-cat="chagent-connexion"></span>
-            <h4 class="pixel">chagent</h4>
+            <span class="avatar hero" data-cat="felis-connexion"></span>
+            <h4 class="pixel">felis</h4>
           </div>
           <button type="button" class="primary" data-action="sign-in">Se connecter avec une passkey</button>
           <a class="button small" href="#autre-appareil" data-action="show-qr" aria-expanded="false">Utiliser une passkey d'un autre appareil (QR code)</a>
@@ -414,7 +414,7 @@ chagent  | Aucun compte sur cette instance.</pre>
       <h3>B2 · États d'erreur</h3>
       <template>
         <div class="column stack errors">
-          <span class="avatar cat-large" data-cat="chagent-erreurs"></span>
+          <span class="avatar cat-large" data-cat="felis-erreurs"></span>
           <div class="pair">
             <article class="card stack compact">
               <h4>Connexion annulée</h4>
@@ -430,7 +430,7 @@ chagent  | Aucun compte sur cette instance.</pre>
             <article class="card stack compact">
               <h4>Lien d'installation déjà utilisé ou expiré</h4>
               <p class="small">Génère un nouveau lien sur le serveur.</p>
-              <code class="meta">docker compose exec chagent pnpm admin:setup-link</code>
+              <code class="meta">docker compose exec felis pnpm admin:setup-link</code>
               <p class="meta muted">Commande proposée</p>
             </article>
           </div>
@@ -482,7 +482,7 @@ chagent  | Aucun compte sur cette instance.</pre>
 <script src="commun.js"></script>
 <script src="icones.js"></script>
 <script>
-  const avatars = window.chagentAvatars;
+  const avatars = window.felisAvatars;
   const theme = document.querySelector('#theme');
   theme.addEventListener('change', () => {
     document.documentElement.dataset.theme = theme.value;

@@ -15,7 +15,7 @@ test("builds a clean environment with only its six keys", () => {
   process.env.ANTHROPIC_API_KEY = "sk-ant-api03-must-not-leak";
   process.env.CLAUDE_CODE_OAUTH_TOKEN = "stale-oauth-token";
   try {
-    const configDir = "/tmp/chagent-claude-test";
+    const configDir = "/tmp/felis-claude-test";
     const token = "sk-ant-oat01-new-token";
     const env = claudeEnv({ configDir, token });
     expect(Object.keys(env).sort()).toEqual(

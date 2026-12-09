@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import { readAgentFile } from "../../agents/agent-store.ts";
+import { readSeatFile } from "../../agents/seat.ts";
 import { provider } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
-import { agentFileOf, type ExecuteDeps, type Job } from "../execute.ts";
+import type { ExecuteDeps, Job } from "../execute.ts";
 import { cut, plain, type ToolOutcome } from "../tool-outcome.ts";
 import { subActor } from "./act.ts";
 import { delegateInput } from "./spec.ts";
@@ -20,9 +20,7 @@ async function engineOf(preset: string) {
 }
 
 async function targetOf(deps: ExecuteDeps, job: Job, name: string) {
-  const { header } = await readAgentFile(
-    agentFileOf(deps.db, job.agentMemberId),
-  );
+  const { header } = await readSeatFile(deps.db, job.agentMemberId);
   const delegate = header.delegates?.find((entry) => entry.provider === name);
   const source = deps.db
     .select()

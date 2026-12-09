@@ -22,7 +22,7 @@ import { type World, watch } from "./world.ts";
 export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
   // As on Discord: oneself at the bottom left opens the profile settings.
-  await page.getByRole("link", { name: /@teo/ }).click();
+  await page.getByTitle("Modifier mon profil").click();
   await page.waitForURL(/\/settings\?section=profile/);
   await page.locator("#profile-name").fill("Théo");
   await page.locator("#profile-handle").fill("theo");
@@ -37,15 +37,20 @@ export async function editsTheProfile(world: World): Promise<void> {
   await saveChanges(page);
   await shot(page, "09-profile");
   await closeSettings(page);
-  await page.getByRole("link", { name: /@theo/ }).waitFor();
-  await page.getByRole("link", { name: /@theo/ }).click();
+  const oneself = page.getByTitle("Modifier mon profil");
+  await oneself.filter({ hasText: "Théo" }).click();
   const picture = page.getByRole("img", { name: "Avatar de Théo" });
   await picture.waitFor();
   const before = await picture.getAttribute("src");
-  await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  // The banner has its own field beside it.
+  await page.getByLabel("Choisir une photo").setInputFiles(await photo(page));
+  // The photo is framed before it is kept.
+  await button(page, "Valider").click();
   await page
     .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
     .waitFor();
+  // The theme is with the preferences now (D-143).
+  await page.getByRole("link", { name: "Préférences", exact: true }).click();
   await button(page, "Sombre").click();
   await page.reload();
   await page.locator('html[data-theme="dark"]').waitFor();
@@ -54,6 +59,8 @@ export async function editsTheProfile(world: World): Promise<void> {
 
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
+  // From the profile, where one's cat is edited (D-143).
+  await page.getByRole("link", { name: "Profil", exact: true }).click();
   await page.getByRole("link", { name: "Mon chat", exact: true }).click();
   await button(page, "Couronne").click();
   await shot(page, "09-my-cat");
@@ -78,7 +85,7 @@ export async function revokesASession(
     const other = await watch(context, world.problems);
     await syncPasskeys(device, await addDevice(other));
     await signIn(world, other);
-    await world.page.reload();
+    await world.page.goto(`${world.server.origin}/settings?section=security`);
     const security = world.page.locator("#security");
     const close = security.getByRole("button", { name: "Fermer" });
     await close.first().waitFor();

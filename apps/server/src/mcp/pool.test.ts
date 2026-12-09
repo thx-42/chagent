@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { McpServer } from "@chagent/shared";
+import type { McpServer } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { AppError } from "../errors.ts";
 import { createMcpPool, type McpPoolDeps, type McpTarget } from "./pool.ts";

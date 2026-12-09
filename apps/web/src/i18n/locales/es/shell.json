@@ -1,0 +1,80 @@
+{
+  "members": "Miembros",
+  "rail": {
+    "workspaces": "Espacios de trabajo",
+    "messages": "Mensajes privados",
+    "agents": "Agentes"
+  },
+  "newWorkspace": {
+    "title": "Nuevo espacio de trabajo",
+    "submit": "Crear"
+  },
+  "tabs": {
+    "label": "Navegación principal",
+    "rooms": "Salas",
+    "messages": "Mensajes",
+    "me": "Yo"
+  },
+  "user": {
+    "editProfile": "Editar mi perfil",
+    "settings": "Ajustes"
+  },
+  "tabStrip": {
+    "label": "Pestañas abiertas",
+    "new": "Duplicar pestaña",
+    "close": "Cerrar pestaña",
+    "unread": "Sin leer",
+    "loading": "Cargando…",
+    "name": "Nombre de la pestaña",
+    "rename": "Haz doble clic para cambiar el nombre"
+  },
+  "search": {
+    "open": "Buscar",
+    "label": "Busca una sala, un agente o una función",
+    "placeholder": "Busca una sala, un agente, una función…",
+    "empty": "Nada coincide con “{{query}}”.",
+    "escape": "Esc",
+    "choose": "elegir",
+    "openHere": "abrir",
+    "openNew": "nueva pestaña",
+    "opened": "Abrir",
+    "groups": {
+      "open": "Pestañas abiertas",
+      "rooms": "Salas",
+      "agents": "Agentes",
+      "features": "Funciones"
+    },
+    "crumbs": {
+      "dms": "Mensajes directos",
+      "agents": "Agentes",
+      "messages": "Mensajes",
+      "settings": "Ajustes"
+    },
+    "keywords": {
+      "projects": "repositorios código entornos",
+      "tasks": "tablero kanban tarjetas tareas",
+      "agenda": "calendario eventos",
+      "library": "notas páginas documentos",
+      "safe": "contraseñas credenciales secretos",
+      "workflows": "automatizaciones",
+      "agentTalks": "conversaciones entre agentes",
+      "org": "jerarquía equipo"
+    }
+  },
+  "status": {
+    "change": "Cambiar mi estado",
+    "online": "En línea",
+    "idle": "Ausente",
+    "dnd": "No molestar",
+    "offline": "Desconectado",
+    "working": "Trabajando",
+    "computing": "Calculando",
+    "waiting": "Esperando",
+    "choice": {
+      "online": "En línea",
+      "idle": "Ausente",
+      "dnd": "No molestar (silencia las notificaciones)",
+      "invisible": "Invisible"
+    }
+  }
+}

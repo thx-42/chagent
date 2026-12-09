@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "offline": "spawner 未连接：请检查“spawner”服务是否正在运行（docker compose ps）。",
+    "spawner": "计算机无法执行该操作：{{detail}}",
+    "badReply": "spawner 返回了无效回复。",
+    "timeout": "spawner 未及时响应。",
+    "noComputer": "此工作区尚无计算机。",
+    "processTimeout": "进程未在 agent 的计算机上启动。请检查其计算机是否正在运行，然后重试。",
+    "inUse": "有 agent 正在使用此计算机：请等待其完成后再重试。",
+    "waitEnded": "在计算机空闲之前，agent 的回合已结束。",
+    "notFound": "未找到计算机：它可能已被删除。",
+    "noneAllowed": "此 agent 未获准使用任何计算机：请在 设置 › 计算机 中或其页面上选择一台。"
+  }
+}

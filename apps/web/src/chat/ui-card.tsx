@@ -6,12 +6,13 @@ import {
   messageSchema,
   plainLabel,
   type UiCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
 import { Markdown } from "./message-list.tsx";
 import "@material-symbols/font-400/outlined.css";
+import { CardHeader } from "./card-header.tsx";
 import "./ui-card.css";
 
 // The React package's own prop type avoids the zod 3 / zod 4 type clash.
@@ -85,11 +86,13 @@ export function UiCardView({
 
   if (processor === null) {
     return (
-      <section className="mt-1">
+      <section className="card mt-2 max-w-2xl p-4">
         {card.title === undefined ? null : (
-          <p className="mb-1 font-bold">{plainLabel(card.title)}</p>
+          <div className="mb-2">
+            <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
+          </div>
         )}
-        <p className="text-sm text-muted">{t("uiCard.renderFailed")}</p>
+        <p className="t3 text-sm">{t("uiCard.renderFailed")}</p>
       </section>
     );
   }
@@ -101,9 +104,11 @@ export function UiCardView({
     | undefined;
 
   return (
-    <section aria-busy={busy} className="mt-1">
+    <section aria-busy={busy} className="card mt-2 max-w-2xl p-4">
       {card.title === undefined ? null : (
-        <p className="mb-1 font-bold">{plainLabel(card.title)}</p>
+        <div className="mb-3">
+          <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
+        </div>
       )}
       <MarkdownComponentContext.Provider value={UiMarkdown}>
         {surface === undefined ? null : <A2uiSurface surface={surface} />}
@@ -114,7 +119,7 @@ export function UiCardView({
         </p>
       )}
       {sent === null ? null : (
-        <p className="mt-1 text-xs text-muted">{t("uiCard.sent")}</p>
+        <p className="t3 mt-2 text-xs">{t("uiCard.sent")}</p>
       )}
     </section>
   );

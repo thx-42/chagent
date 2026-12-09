@@ -3,11 +3,12 @@ import {
   type Locale,
   type SkillSummary,
   toLocale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { JoinedImage } from "./images.ts";
 import {
   instructions,
   memberHandles,
@@ -85,10 +86,18 @@ export function cliPrompt(
     skills?: SkillSummary[];
     /** What a message's # files and $ skills bring, by message id. */
     extras?: Map<string, string>;
+    /** Images the messages joined, by message id. */
+    images?: Map<string, JoinedImage[]>;
     /** Said in the instructions, such as servers that cannot be reached. */
     instructionNote?: string | undefined;
   },
-): { instructions: string; text: string; seen: string | null } {
+): {
+  instructions: string;
+  text: string;
+  seen: string | null;
+  /** The images of the messages this turn reads for the first time. */
+  images: JoinedImage[];
+} {
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
   const locale = toLocale(context.workspace.locale);
@@ -128,5 +137,6 @@ export function cliPrompt(
     ),
     text,
     seen: lines.at(-1)?.id ?? seen,
+    images: fresh.flatMap((line) => line.images ?? []),
   };
 }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Installation, HTTP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/felis-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0} .tile{text-align:left;cursor:pointer;border:1px solid var(--line-2);background:var(--raised);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--ink)} .tile:hover{background:var(--hover)} .tile.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)} .radio{width:16px;height:16px;border-radius:999px;border:1.5px solid var(--ink-3);flex:none;display:inline-block} .sel .radio{border:5px solid var(--accent);background:#fff} .seg3{height:3px;border-radius:999px;background:var(--line-2);flex:1} .seg3.on{background:var(--accent)}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); font-family: var(--font)">
+  <div style="position:absolute;inset:0;background:radial-gradient(1000px 700px at 12% -5%, rgb(38 60 150 / 0.30), transparent 70%), radial-gradient(800px 600px at 100% 100%, rgb(30 45 110 / 0.22), transparent 70%)"></div>
+  <span class="fade fade-corner o-25" style="--fade:#1b2a6b;width:1000px;height:1000px;-webkit-mask-size:100% 100%;mask-size:100% 100%"></span>
+  <span class="fade fade-radial o-10" style="--fade:#7b93ff;right:-240px;bottom:-260px;top:auto;left:auto;width:900px;height:900px;-webkit-mask-size:100% 100%;mask-size:100% 100%"></span>
+  <span aria-hidden="true" style="position:absolute;right:70px;bottom:-30px;opacity:0.16;transform:rotate(-6deg)"><svg class="cat" xmlns="http://www.w3.org/2000/svg" style="width:380px;height:380px" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 195)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 195)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 195)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 195)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 195)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 195)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path><path fill="oklch(.83 .16 85)" d="M5.5 0.5h1v1.5h-1zM7.5 0h1v2h-1zM9.5 0.5h1v1.5h-1zM5.5 2h5v1.5h-5z"></path><path fill="oklch(.62 .18 250)" d="M7.5 2.5h1v0.5h-1z"></path></svg></span>
+  <div style="position:relative;width:420px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center"><svg class="cat" xmlns="http://www.w3.org/2000/svg" style="width:30px;height:30px" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 195)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 195)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(0.54 0.14 195)" d="M5 4h1v1h-1zM7.5 4h1v2h-1zM10 4h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 195)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 195)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 195)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 195)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path></svg><span style="font-weight:600;font-size:20px;letter-spacing:-0.02em">felis</span></div>
+    <section class="card" style="padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow-pop)" aria-label="Création du compte">
+      <h1 class="h1">Bienvenue</h1>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <button type="button" aria-label="Ajouter une photo" style="width:64px;height:64px;border-radius:999px;border:1px dashed var(--ink-3);background:var(--raised);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"></path><circle cx="12" cy="13" r="3.2"></circle></svg></button>
+        <div class="field" style="flex:1">
+          <label class="label" for="pseudo">Pseudo</label>
+          <input id="pseudo" class="input" value="Teo" autocomplete="name">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="handle">@handle</label>
+        <div style="position:relative">
+          <input id="handle" class="input mono" value="teo" style="padding-right:110px">
+          <span style="position:absolute;right:12px;top:0;height:38px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)"><span class="dot"></span>disponible</span>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Connexion</span>
+        <div style="display:flex;gap:10px">
+        <button type="button" class="tile" disabled aria-disabled="true" aria-pressed="false" style="flex:1;opacity:0.5;cursor:not-allowed">
+          <span style="display:flex;align-items:center;justify-content:space-between"><span style="color:var(--ink-2);display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M16 7l3 3M14 9l2 2"></path></svg></span><span class="radio"></span></span>
+          <span style="font-weight:600;font-size:14px">Passkey</span>
+          <span class="chip warn-chip" style="align-self:flex-start;margin-top:2px;color:var(--warn)">HTTPS requis</span>
+        </button>
+        <button type="button" class="tile sel" aria-pressed="true" style="flex:1">
+          <span style="display:flex;align-items:center;justify-content:space-between"><span style="color:var(--accent);display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span><span class="radio"></span></span>
+          <span style="font-weight:600;font-size:14px">Mot de passe</span>
+        </button>
+        </div>
+      </div>
+      <div class="field"><label class="label" for="pw">Mot de passe</label><input id="pw" class="input" type="password" value="••••••••••••" autocomplete="new-password"></div>
+      <div class="field"><label class="label" for="pw2">Confirmer</label><input id="pw2" class="input" type="password" value="••••••••••••" autocomplete="new-password"><span class="t3" style="font-size:12px">10 caractères minimum</span></div>
+      <button type="button" class="btn btn-accent btn-lg" style="width:100%">Créer mon compte</button>
+    </section>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--ink-3)">
+      <span class="mono">http://192.168.1.20:3000</span><span class="dot warn"></span><span class="t2">non sécurisée</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

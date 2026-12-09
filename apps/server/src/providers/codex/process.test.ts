@@ -22,7 +22,7 @@ const handlers = {
 };
 
 test("starts the real app-server, answers, and stops its process group", async () => {
-  home = await mkdtemp(join(tmpdir(), "chagent-codex-"));
+  home = await mkdtemp(join(tmpdir(), "felis-codex-"));
   const server = await startAppServer({
     codexHome: home,
     handlers,
@@ -42,7 +42,7 @@ test("starts the real app-server, answers, and stops its process group", async (
 }, 30_000);
 
 test("the written config turns off every tool acting on the server", async () => {
-  home = await mkdtemp(join(tmpdir(), "chagent-codex-"));
+  home = await mkdtemp(join(tmpdir(), "felis-codex-"));
   await writeCodexConfig(home);
   const bin = createRequire(import.meta.url).resolve(
     "@openai/codex/bin/codex.js",

@@ -1,0 +1,129 @@
+{
+  "kinds": {
+    "login": "Identifiant",
+    "passkey": "Passkey",
+    "secret": "Secret ou note",
+    "card": "Carte bancaire"
+  },
+  "genres": {
+    "token": "Clé d’API ou jeton",
+    "ssh": "Clé SSH",
+    "note": "Note sécurisée"
+  },
+  "unlock": {
+    "title": "Coffre-fort verrouillé",
+    "passkey": "Utiliser ma passkey",
+    "passkeyFailed": "La passkey n’a pas abouti : réessayez.",
+    "usePassword": "Utiliser mon mot de passe",
+    "password": "Mot de passe",
+    "next": "Continuer",
+    "codeTitle": "Code de l’application d’authentification",
+    "codeHint": "Étape 2 sur 2. Le code à 6 chiffres affiché par votre application.",
+    "backupTitle": "Code de secours",
+    "backupHint": "Étape 2 sur 2. Un de vos codes de secours ; chacun ne sert qu’une fois.",
+    "open": "Ouvrir le coffre",
+    "useBackup": "Utiliser un code de secours",
+    "useCode": "Utiliser le code de l’application",
+    "back": "Revenir à l’étape 1"
+  },
+  "enroll": {
+    "title": "Activez l’A2F pour ouvrir le coffre",
+    "why": "Une seule fois : scannez le QR code avec une application d’authentification, puis saisissez le code. Gardez vos codes de secours hors de felis.",
+    "start": "Activer l’A2F",
+    "failed": "L’A2F n’a pas pu être activée : reconnectez-vous, puis réessayez."
+  },
+  "open": {
+    "locksIn": "Ouvert · se verrouille dans {{clock}}",
+    "lock": "Verrouiller",
+    "search": "Rechercher",
+    "filters": "Filtres du coffre",
+    "all": "Tous les éléments",
+    "safes": "Coffres",
+    "manage": "Gérer les coffres partagés",
+    "kinds": "Types",
+    "guard": "Garde",
+    "blocked": "Bloqués récemment",
+    "blockedBadge_one": "{{count}} blocage",
+    "blockedBadge_other": "{{count}} blocages",
+    "allAgents": "tous les agents",
+    "agents_zero": "aucun agent",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "new": "+ {{kind}}",
+    "empty": "Aucun élément ici.",
+    "pick": "Choisissez un élément, ou créez-en un."
+  },
+  "fields": {
+    "username": "Nom d’utilisateur",
+    "password": "Mot de passe",
+    "totp": "Clé A2F du site",
+    "totpNow": "Code A2F du site · encore {{seconds}} s",
+    "sites": "Sites",
+    "genre": "Genre",
+    "value": "Valeur",
+    "holder": "Titulaire",
+    "number": "Numéro",
+    "expiry": "Expiration",
+    "cvc": "CVC",
+    "site": "Site",
+    "account": "Compte"
+  },
+  "item": {
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer « {{name}} » ? Les agents ne pourront plus s’en servir.",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "badTotp": "La clé A2F de cet élément est illisible : modifiez-la.",
+    "agents": "Agents qui peuvent s’en servir",
+    "allAgents": "Tous les agents",
+    "noAgent": "Aucun",
+    "uses": "Utilisations par les agents",
+    "noUse": "Aucune pour l’instant.",
+    "used": "{{agent}} · {{at}}",
+    "blocked": "{{agent}} · {{at}} · bloqué par le garde : {{reason}}",
+    "see": "Voir"
+  },
+  "form": {
+    "newTitle": "Nouvel élément : {{kind}}",
+    "editTitle": "Modifier « {{name}} »",
+    "safe": "Coffre",
+    "name": "Nom",
+    "nameHint": "Les agents l’écrivent {{ref}} : minuscules, chiffres, - ou _.",
+    "description": "À quoi il sert (lu par les agents et le garde)",
+    "optional": "facultatif",
+    "generate": "Générer un mot de passe",
+    "cardNote": "Un agent ne paie jamais sans que vous l’approuviez, chaque fois.",
+    "agents": "Agents qui peuvent s’en servir",
+    "allAgents": "Tous les agents",
+    "agentsHint": "Un élément de votre coffre personnel ne sert qu’à un travail que vous avez demandé vous-même.",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "safes": {
+    "personal": "Personnel",
+    "workspace": "Partagé du workspace",
+    "title": "Coffres partagés",
+    "roleOf": "Accès de {{name}}",
+    "roles": {
+      "none": "Aucun accès",
+      "read": "Lecture",
+      "edit": "Lecture et modification"
+    },
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer le coffre « {{name}} » et tous ses éléments ?",
+    "newName": "Nouveau coffre partagé",
+    "newPlaceholder": "Travail",
+    "create": "Créer"
+  },
+  "picker": {
+    "choose": "Choisir une clé du coffre",
+    "chosen": "Clé du coffre : <0>{{name}}</0>",
+    "empty": "Aucun élément de tes coffres ne convient.",
+    "none": "Aucune clé",
+    "type": "Saisir une référence",
+    "list": "Choisir dans le coffre"
+  }
+}

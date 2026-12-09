@@ -10,7 +10,7 @@ let computers: ReturnType<typeof folderComputers>;
 const file = (name: string) => join(root, "moka", name);
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-tools-"));
+  root = await mkdtemp(join(tmpdir(), "felis-tools-"));
   computers = folderComputers(root);
   await computers.writeFile("moka", {
     path: "notes.txt",
@@ -91,7 +91,7 @@ test("python runs the script from the folder asked, then removes it", async () =
   });
   expect(ran.forModel).toContain("42 l'été $HOME");
   expect(ran.exitCode).toBe(0);
-  expect(await readdir(file(".cache/chagent"))).toEqual([]);
+  expect(await readdir(file(".cache/felis"))).toEqual([]);
 });
 
 test("python reports an exception with its exit code", async () => {

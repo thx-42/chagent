@@ -1,7 +1,9 @@
-import type { Card } from "@chagent/shared";
+import type { Card } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
+import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
@@ -27,6 +29,8 @@ export function CardView({
   if (card.kind === "choices") {
     return <p className="mt-1 text-md">{card.question}</p>;
   }
+  // The reason is the message's own text; the hand-over sits on the input.
+  if (card.kind === "handover") return null;
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }
@@ -44,9 +48,23 @@ export function CardView({
       />
     );
   }
+  if (card.kind === "project") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <ProjectCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
+      />
+    );
+  }
+  if (card.kind === "workflow") {
+    if (context.workspaceId === undefined) return null;
+    return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
+  }
   if (card.applied) {
     return (
-      <p role="status" className="mt-1 text-sm text-muted">
+      <p role="status" className="t3 mt-1 text-sm">
         {t("cardView.applied", { name: card.name, handle: card.handle })}
       </p>
     );

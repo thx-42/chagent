@@ -1,0 +1,230 @@
+{
+  "families": {
+    "trigger": "AUSLÖSER",
+    "action": "AKTION",
+    "logic": "LOGIK",
+    "ai": "KI",
+    "output": "AUSGABE"
+  },
+  "titles": {
+    "schedule": "Zeitplan",
+    "mail": "Neue Mail",
+    "webhook": "Webhook",
+    "calendar": "Kalender",
+    "manual": "Manuell",
+    "bash": "Bash-Skript",
+    "http": "HTTP-Anfrage",
+    "mcp": "MCP-Tool",
+    "read_file": "Datei lesen",
+    "if": "Wenn",
+    "wait": "Warten",
+    "agent": "Agent",
+    "quarantine": "Quarantäne",
+    "message": "Nachricht senden",
+    "notify": "Benachrichtigung",
+    "calendar_event": "Zum Kalender hinzufügen"
+  },
+  "summary": {
+    "schedule": "{{cron}}",
+    "sensor": "Sensor {{sensor}}",
+    "manual": "Von Hand",
+    "bash": "{{computer}} · {{script}}",
+    "http": "{{method}} {{url}}",
+    "mcp": "{{server}} › {{tool}}",
+    "readFile": "{{path}}",
+    "ifRule": "{{operator}} „{{expected}}“",
+    "ifQuestion": "{{question}}",
+    "waitMinutes": "{{minutes}} Min.",
+    "waitUntil": "bis {{until}}",
+    "agent": "@{{agent}} · {{instructions}}",
+    "quarantine": "@{{agent}} · Titel, Zusammenfassung",
+    "quarantineFields": "@{{agent}} · Titel, Zusammenfassung, Felder",
+    "messageDm": "@{{agent}} → DM @{{human}}",
+    "messageRoom": "@{{agent}} → Raum",
+    "notify": "@{{human}} · {{title}}",
+    "calendarEvent": "{{title}}",
+    "moved": "verschoben von @{{handle}} am {{date}}"
+  },
+  "operators": {
+    "equals": "ist gleich",
+    "contains": "enthält",
+    "matches": "entspricht",
+    "gt": "ist größer als",
+    "lt": "ist kleiner als"
+  },
+  "states": {
+    "done": "✓",
+    "running": "läuft",
+    "skipped": "übersprungen",
+    "failed": "✕"
+  },
+  "badge": {
+    "noTools": "keine Tools"
+  },
+  "branches": {
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "comment": {
+    "anonymous": "Kommentar",
+    "meta": "{{author}} · Kommentar",
+    "placeholder": "Kommentar schreiben…"
+  },
+  "group": {
+    "defaultLabel": "Gruppe",
+    "nameLabel": "Gruppenname",
+    "create": "Gruppe erstellen",
+    "cancel": "Abbrechen",
+    "rename": "Gruppe umbenennen"
+  },
+  "drawing": {
+    "select": "Zeichnung auswählen"
+  },
+  "tools": {
+    "label": "Canvas-Werkzeuge",
+    "select": "Auswählen und verschieben (Umschalt + Klick: mehrere)",
+    "comment": "Kommentar",
+    "draw": "Zeichnen",
+    "group": "Auswahl gruppieren",
+    "add": "Block hinzufügen"
+  },
+  "library": {
+    "title": "Block hinzufügen",
+    "search": "Block suchen…",
+    "none": "Kein Block passt.",
+    "families": {
+      "trigger": "Starten, wenn…",
+      "ai": "An KI übergeben",
+      "action": "Tun",
+      "logic": "Entscheiden oder warten",
+      "output": "Sagen und senden"
+    },
+    "hints": {
+      "schedule": "Jede Stunde, jeden Montag um 8:00…",
+      "mail": "Ein IMAP-Postfach aus ⚙ › Sensoren",
+      "webhook": "Eine Adresse zum Aufrufen, mit einem Secret",
+      "calendar": "CalDAV · vor oder zum Start",
+      "manual": "Eine ▶-Schaltfläche oder von einem Agenten angefragt",
+      "bash": "In einem Computer; Ausgabe und Exit-Code",
+      "http": "Vault-Secrets in Headern",
+      "mcp": "Ein Tool von einem verbundenen Server",
+      "read_file": "In einem Computer",
+      "if": "Eine Regel oder eine Frage an ein Modell",
+      "wait": "Eine Verzögerung oder eine Uhrzeit",
+      "agent": "Ein Agent, eine Eingabe, Anweisungen",
+      "quarantine": "Externer Inhalt, Modell ohne Tools",
+      "message": "Direktnachricht oder Raum",
+      "notify": "Telefon und Computer",
+      "calendar_event": "Ein CalDAV-Termin"
+    }
+  },
+  "issues": {
+    "more_one": "+ {{count}} weiterer",
+    "more_other": "+ {{count}} weitere"
+  },
+  "forms": {
+    "close": "Schließen",
+    "delete": "Block löschen",
+    "label": "Anzeigename",
+    "incoming": "Eingehend · zum Einfügen klicken",
+    "choose": "Auswählen…",
+    "sensor": "Sensor-ID",
+    "computer": "Computer",
+    "script": "Skript",
+    "timeout": "Maximale Zeit (Sekunden)",
+    "method": "Methode",
+    "url": "Adresse",
+    "body": "Body",
+    "server": "Server",
+    "tool": "Tool",
+    "path": "Pfad",
+    "schedule": {
+      "cron": "Cron-Ausdruck"
+    },
+    "calendar": {
+      "minutesBefore": "Minuten vor dem Start"
+    },
+    "manual": {
+      "note": "Dieser Auslöser hat keine Einstellungen."
+    },
+    "if": {
+      "mode": "Bedingung",
+      "rule": "Regel für ein Feld",
+      "model": "Frage an ein Modell",
+      "value": "Feld oder Text",
+      "operator": "Operator",
+      "expected": "Erwarteter Wert",
+      "question": "Frage",
+      "agent": "Agent, dessen Modell antwortet (ohne Tools)"
+    },
+    "wait": {
+      "mode": "Warten",
+      "delay": "Eine Verzögerung",
+      "time": "Eine Uhrzeit",
+      "minutes": "Minuten",
+      "until": "Uhrzeit (HH:MM)"
+    },
+    "agent": {
+      "agent": "Übernehmender Agent",
+      "input": "Eingabe",
+      "instructions": "Anweisungen",
+      "maySkip": "Darf nichts senden",
+      "maySkipHint": "Wenn alles in Ordnung ist, bleibt der Agent still und der Zweig endet.",
+      "withTools": "Mit seinen Tools",
+      "withToolsHint": "Eigene (Computer, MCP), mit seinen Berechtigungen."
+    },
+    "quarantine": {
+      "agent": "Modell",
+      "fields": "Zu extrahierende Felder (kommagetrennt)"
+    },
+    "message": {
+      "agent": "Schreibender Agent",
+      "destination": "Ziel",
+      "dm": "Private Nachricht",
+      "room": "Raum",
+      "human": "Mensch",
+      "roomChoice": "Zielraum",
+      "text": "Nachricht"
+    },
+    "notify": {
+      "human": "Empfänger",
+      "title": "Titel",
+      "body": "Text"
+    },
+    "calendarEvent": {
+      "title": "Titel",
+      "start": "Beginn",
+      "duration": "Dauer (Minuten)"
+    }
+  },
+  "page": {
+    "empty": "Kein Workflow. Bitte einen Agenten, einen zu erstellen, oder lege selbst einen an."
+  },
+  "bar": {
+    "label": "Workflows",
+    "runs": "Läufe",
+    "launch": "▶ Starten",
+    "launching": "Wird gestartet…",
+    "active": "Aktiv"
+  },
+  "runStatus": {
+    "running": "läuft",
+    "waiting": "wartet",
+    "done": "erledigt",
+    "silent": "still",
+    "failed": "fehlgeschlagen",
+    "interrupted": "unterbrochen"
+  },
+  "runs": {
+    "title": "Letzte Läufe",
+    "close": "Schließen",
+    "time": "Zeit",
+    "empty": "Noch kein Lauf."
+  },
+  "create": {
+    "open": "+ Neuer Workflow",
+    "title": "Neuer Workflow",
+    "name": "Name des Workflows",
+    "submit": "Erstellen"
+  }
+}

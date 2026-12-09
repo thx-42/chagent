@@ -1,11 +1,12 @@
 {
-  "name": "@chagent/shared",
+  "name": "@felis/shared",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "otpauth": "^9.6.0",
     "zod": "^4.6.7"
   },
   "scripts": {

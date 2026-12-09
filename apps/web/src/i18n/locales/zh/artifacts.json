@@ -1,0 +1,211 @@
+{
+  "kind": {
+    "app": "应用",
+    "design": "设计"
+  },
+  "card": {
+    "open": "打开",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · 已更改"
+  },
+  "panel": {
+    "closeLabel": "关闭",
+    "label": "产物“{{title}}”",
+    "preview": "预览",
+    "code": "代码",
+    "share": "分享",
+    "fullscreen": "在新标签页中单独打开",
+    "more": "更多",
+    "close": "关闭",
+    "version": "v{{version}}",
+    "versionOf": "版本 {{version}} · {{date}}",
+    "latest": "最新",
+    "olderNote": "版本 {{version}}，只读。",
+    "restore": "回到此版本",
+    "rename": "重命名",
+    "renamePrompt": "新标题",
+    "download": "下载文件",
+    "delete": "删除",
+    "deleteConfirm": "删除“{{title}}”及其所有版本？公开链接将失效。",
+    "conversation": "对话",
+    "loading": "正在加载产物…",
+    "notFound": "找不到此产物。",
+    "back": "返回"
+  },
+  "share": {
+    "title": "谁可以打开？",
+    "private": "仅我",
+    "workspace": "工作区成员",
+    "public": "拥有链接的任何人",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "visibility": {
+    "private": "仅我",
+    "workspace": "成员",
+    "public": "公开"
+  },
+  "list": {
+    "title": "产物",
+    "all": "全部",
+    "apps": "应用",
+    "designs": "设计",
+    "empty": "还没有产物。让 agent 做一个应用或设计，它就会显示在这里。",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "私信"
+  },
+  "public": {
+    "signIn": "此产物仅对其工作区成员开放。",
+    "signInAction": "登录",
+    "notFound": "找不到此产物，或它未与你共享。"
+  },
+  "bridge": {
+    "signIn": "登录 felis 以保存此数据。",
+    "failed": "保存失败。"
+  },
+  "design": {
+    "select": "选择",
+    "comment": "评论",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fit": "适应",
+    "back": "返回画布",
+    "broken": "无法读取此设计的画布：请让 agent 修复“canvas.json”。",
+    "on": "在“{{board}}”上",
+    "sentTo": "已发送给产生它的对话中的 agent。",
+    "cancel": "取消",
+    "send": "发送",
+    "prototype": "原型 ▶",
+    "boards": "画板",
+    "comments": "评论",
+    "noComments": "还没有评论。点击某个元素、“在画板上评论”，或选择“评论”来添加一个点。",
+    "settled": "已由后续版本解决",
+    "open": "未解决 · 创建于 v{{version}}",
+    "note": "便签",
+    "hand": "抓手",
+    "text": "文本",
+    "rectangle": "矩形",
+    "frame": "框架",
+    "pencil": "铅笔",
+    "ask": "询问 agent",
+    "undo": "撤销",
+    "redo": "重做",
+    "grid": "网格",
+    "single": "单个画板",
+    "pages": "页面",
+    "nothingSelected": "未选中任何内容。",
+    "empty": "还没有内容。",
+    "tab": {
+      "properties": "属性",
+      "settings": "设置",
+      "code": "代码"
+    },
+    "section": {
+      "text": "文本",
+      "size": "尺寸",
+      "layout": "布局",
+      "appearance": "外观"
+    },
+    "layers": {
+      "title": "图层",
+      "board": "画板",
+      "empty": "此画板没有元素。",
+      "hide": "隐藏",
+      "show": "显示",
+      "more": "更多操作",
+      "rename": "重命名",
+      "duplicate": "创建副本",
+      "remove": "删除",
+      "name": "图层名称"
+    },
+    "tweaks": {
+      "empty": "此设计未提供任何设置。",
+      "color": "颜色",
+      "length": "长度",
+      "font": "字体",
+      "number": "数值"
+    },
+    "codePanel": {
+      "whole": "整个画板",
+      "element": "选中的元素",
+      "copy": "复制",
+      "copied": "已复制",
+      "none": "没有可显示的代码。",
+      "export": "导出",
+      "exportBoard": "将此画板导出为 HTML",
+      "exportAll": "将整个设计导出为 HTML（.zip）",
+      "exportPng": "将此画板导出为 PNG（{{scale}}×）",
+      "exportAllPng": "将整个设计导出为 HTML 和 PNG（.zip）"
+    },
+    "failed": "更改失败：{{detail}}",
+    "agent": "agent",
+    "askField": "询问 {{agent}}…",
+    "askSent": "已发送给 agent",
+    "mixed": "混合",
+    "picked_one": "{{count}} 个元素",
+    "picked_other": "{{count}} 个元素",
+    "askIdeas": {
+      "airy": "更通透",
+      "variants": "变体",
+      "dark": "深色版本"
+    },
+    "png": {
+      "failed": "看板 {{board}} 无法导出为 PNG：请重新加载后再试。"
+    },
+    "drawing": "绘制"
+  },
+  "begin": {
+    "label": "作品创建模式",
+    "working": "正在编写页面…",
+    "done": "完成：下方卡片可打开结果。"
+  },
+  "problems": {
+    "title_one": "页面遇到 {{count}} 个错误。",
+    "title_other": "页面遇到 {{count}} 个错误。",
+    "show": "查看详情",
+    "fix": "让 agent 修复",
+    "sent": "已发送给对话中的 agent。",
+    "error": "错误：{{detail}}",
+    "load": "未加载：{{detail}}",
+    "policy": "被页面的安全策略阻止：{{detail}}"
+  },
+  "window": {
+    "close": "关闭作品",
+    "full": "打开完整页面",
+    "leaveFull": "缩小"
+  },
+  "editor": {
+    "commentBoard": "在看板上评论",
+    "onBoard": "关于整个看板“{{board}}”",
+    "properties": "元素属性",
+    "unpick": "取消选择",
+    "group": "样式“{{group}}” · {{count}} 个元素，虚线",
+    "rewrite": "双击文本即可改写。",
+    "commentFor": "给 agent 的评论",
+    "scope": "评论范围",
+    "all": "此样式的 {{count}} 个元素",
+    "one": "仅此元素",
+    "saving": "保存中…",
+    "note": "备注",
+    "notePlaceholder": "写一条备注…",
+    "removeNote": "删除备注",
+    "property": {
+      "font-size": "字号",
+      "font-weight": "字重",
+      "color": "文字颜色",
+      "text-align": "对齐",
+      "background-color": "填充",
+      "border-radius": "圆角",
+      "padding": "内边距",
+      "margin": "外边距",
+      "width": "宽度",
+      "height": "高度",
+      "gap": "间距",
+      "opacity": "不透明度"
+    },
+    "wholeBoard": "整个看板",
+    "point": "一个点",
+    "onStyle": "样式“{{group}}”",
+    "onElement": "一个元素"
+  }
+}

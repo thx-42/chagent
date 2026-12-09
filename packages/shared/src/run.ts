@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { messagesSchema } from "./chat.ts";
-import { computerStateSchema } from "./computer.ts";
 import { toolCallSchema } from "./tool.ts";
 
 export const runStatusSchema = z.enum([
@@ -61,7 +60,8 @@ export const workspaceEventSchema = z.discriminatedUnion("type", [
   eventOf("tool.updated", z.object({ ...runRef, toolCallId: z.string() })),
   eventOf(
     "computer.updated",
-    z.object({ agentId: z.string(), state: computerStateSchema }),
+    // Something changed among the workspace's computers: read them again.
+    z.object({}),
   ),
   eventOf(
     "run.finished",

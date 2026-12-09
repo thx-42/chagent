@@ -2,7 +2,7 @@ import {
   isMcpToolName,
   type McpServerStatus,
   type ToolCall,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { provider } from "../db/schema.ts";

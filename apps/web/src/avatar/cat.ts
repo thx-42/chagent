@@ -2,7 +2,7 @@ import {
   type AgentAppearance,
   agentAppearanceSchema,
   catPalette,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { drawAccessories } from "./cat-accessories.ts";
 import { drawFace } from "./cat-face.ts";
 import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";

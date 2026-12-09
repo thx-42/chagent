@@ -1,0 +1,181 @@
+import {
+  type DictationEngine,
+  type LocalDictationModel,
+  localDictationModelSchema,
+} from "@felis/shared";
+import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import type { VoiceSource } from "../voice/voice-api.ts";
+import { Section } from "./section.tsx";
+import type { VoiceModelsControl } from "./use-voice-models.ts";
+import {
+  EngineRow,
+  EngineSelect,
+  ModelControls,
+  megabytes,
+} from "./voice-model-row.tsx";
+
+type Choose = (engine: DictationEngine) => void;
+
+function LocalRow({
+  model,
+  control,
+  engine,
+  choose,
+}: {
+  model: LocalDictationModel;
+  control: VoiceModelsControl;
+  engine: DictationEngine;
+  choose: Choose;
+}) {
+  const { t } = useTranslation("settings");
+  const state = control.models?.[model];
+  const size = state !== undefined && "bytes" in state ? state.bytes : null;
+  const line = t(`voice.dictate.lines.${model}`);
+  return (
+    <EngineRow
+      group="dictation"
+      name={t(`voice.dictate.names.${model}`)}
+      description={
+        size === null
+          ? line
+          : t("voice.withSize", { line, size: megabytes(size) })
+      }
+      chosen={engine.kind === "local" && engine.model === model}
+      disabled={state?.state !== "installed"}
+      onChoose={() => choose({ kind: "local", model })}
+      aside={
+        <ModelControls
+          state={state}
+          busy={control.busy}
+          onInstall={() => control.install(model)}
+          onRemove={() => control.remove(model)}
+        />
+      }
+    />
+  );
+}
+
+function ApiRow({
+  source,
+  engine,
+  choose,
+}: {
+  source: VoiceSource;
+  engine: DictationEngine;
+  choose: Choose;
+}) {
+  const { t } = useTranslation("settings");
+  const chosen =
+    engine.kind === "api" && engine.providerId === source.providerId;
+  const model = chosen ? engine.model : (source.dictationModels[0] ?? "");
+  const pick = (next: string) =>
+    choose({
+      kind: "api",
+      workspaceId: source.workspaceId,
+      providerId: source.providerId,
+      model: next,
+    });
+  return (
+    <EngineRow
+      group="dictation"
+      name={source.name}
+      description={t("voice.byApi")}
+      chosen={chosen}
+      disabled={model === ""}
+      onChoose={() => pick(model)}
+    >
+      {chosen ? (
+        <EngineSelect
+          label={t("voice.modelLabel")}
+          value={model}
+          options={source.dictationModels.map((id) => ({
+            value: id,
+            label: id,
+          }))}
+          onChange={pick}
+        />
+      ) : null}
+    </EngineRow>
+  );
+}
+
+function ShortcutRow() {
+  const { t } = useTranslation("settings");
+  const key = t("voice.dictate.shortcutKey");
+  return (
+    <div className="flex flex-col gap-1 border-line border-t pt-3">
+      <div className="flex items-center gap-3 text-sm">
+        <span className="flex-1">{t("voice.dictate.shortcut")}</span>
+        <span className="kbd">{key}</span>
+      </div>
+      <p className="t3 text-sm">{t("voice.dictate.sendHint", { key })}</p>
+    </div>
+  );
+}
+
+/** A link to Réglages › Fournisseurs, where ElevenLabs and OpenAI are added. */
+export function AddProviderHint() {
+  const { t } = useTranslation("settings");
+  return (
+    <p className="t3 text-sm">
+      {t("voice.noProvider")}{" "}
+      <Link
+        to="/settings"
+        search={{ section: "providers" }}
+        replace
+        className="text-accent underline"
+      >
+        {t("voice.providersLink")}
+      </Link>
+    </p>
+  );
+}
+
+/** Dictation: a model of this Mac, or a provider's API (D-197, D-200). */
+export function DictationCard({
+  control,
+  sources,
+  engine,
+  choose,
+}: {
+  /** Undefined outside the Mac app: no model of this Mac then. */
+  control: VoiceModelsControl | undefined;
+  sources: VoiceSource[];
+  engine: DictationEngine;
+  choose: Choose;
+}) {
+  const { t } = useTranslation("settings");
+  return (
+    <Section title={t("voice.dictate.title")}>
+      <div className="card flex flex-col gap-2.5 px-[22px] py-5">
+        {control === undefined
+          ? null
+          : localDictationModelSchema.options.map((model) => (
+              <LocalRow
+                key={model}
+                model={model}
+                control={control}
+                engine={engine}
+                choose={choose}
+              />
+            ))}
+        {sources.map((source) => (
+          <ApiRow
+            key={source.providerId}
+            source={source}
+            engine={engine}
+            choose={choose}
+          />
+        ))}
+        {sources.length === 0 ? <AddProviderHint /> : null}
+        {control?.error ? (
+          <p role="alert" className="text-danger text-sm">
+            {control.error}
+          </p>
+        ) : null}
+        {control === undefined ? null : <ShortcutRow />}
+      </div>
+    </Section>
+  );
+}

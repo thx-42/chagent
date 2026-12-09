@@ -1,0 +1,201 @@
+import {
+  type AgentFile,
+  agentAppearanceSchema,
+  catPalette,
+} from "@felis/shared";
+import { and, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { agent, agentChange, member } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
+import { setPlace } from "../org/org-store.ts";
+import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
+import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { createAgent } from "./create-agent.ts";
+
+type Change = typeof agentChange.$inferSelect;
+type Where = { db: Database; dataDir: string; workspaceId: string };
+
+/** A report starts with a coat colour of its own, picked from its handle. */
+export function reportAppearance(handle: string) {
+  const sum = [...handle].reduce(
+    (total, char) => total + char.charCodeAt(0),
+    0,
+  );
+  const coat = catPalette[sum % catPalette.length] ?? catPalette[0];
+  return agentAppearanceSchema.parse({ hue: coat.hue, pattern: "solid" });
+}
+
+function agentRow(db: Database, agentId: string | null) {
+  const row = agentId
+    ? db.select().from(agent).where(eq(agent.id, agentId)).get()
+    : undefined;
+  if (!row) throw new AppError("NOT_FOUND", "agents:errors.changeAgentGone");
+  return row;
+}
+
+async function createFrom(
+  where: Where,
+  md: string,
+  chiefMemberId: string,
+): Promise<string> {
+  const { header, body } = parseAgentFile(md);
+  const created = await createAgent(
+    where.db,
+    where.dataDir,
+    where.workspaceId,
+    {
+      handle: header.handle,
+      name: header.name,
+      description: header.description,
+      appearance: header.appearance,
+      provider: header.provider,
+      model: header.model,
+      body,
+    },
+  );
+  // What the chief wrote, which a human's form would not.
+  const row = agentRow(where.db, created.id);
+  await writeAgentFile(row.filePath, parseAgentFile(md));
+  // The report answers to its chief, in the chief's workspace (D-131).
+  const seat = where.db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(
+        eq(member.agentId, created.id),
+        eq(member.workspaceId, where.workspaceId),
+      ),
+    )
+    .get();
+  if (seat) {
+    setPlace(where.db, where.workspaceId, seat.id, {
+      reportsTo: chiefMemberId,
+      groupId: null,
+    });
+  }
+  return created.id;
+}
+
+function setRetired(db: Database, agentId: string, retired: boolean) {
+  db.update(agent)
+    .set({ retiredAt: retired ? new Date() : null })
+    .where(eq(agent.id, agentId))
+    .run();
+}
+
+/** Makes the change real; returns the agent it is about. */
+async function apply(where: Where, change: Change): Promise<string> {
+  if (change.kind === "create") {
+    return createFrom(where, change.after ?? "", change.chiefMemberId);
+  }
+  const row = agentRow(where.db, change.agentId);
+  if (change.kind === "retire") setRetired(where.db, row.id, true);
+  else await writeAgentFile(row.filePath, parseAgentFile(change.after ?? ""));
+  return row.id;
+}
+
+/** Records what a chief does; applied at once unless a human must say yes. */
+export async function recordChange(
+  where: Where,
+  input: {
+    chiefMemberId: string;
+    kind: Change["kind"];
+    agentId?: string | undefined;
+    before?: AgentFile | undefined;
+    after?: AgentFile | undefined;
+    waits: boolean;
+  },
+): Promise<Change> {
+  const change: Change = {
+    id: newId(),
+    workspaceId: where.workspaceId,
+    chiefMemberId: input.chiefMemberId,
+    kind: input.kind,
+    agentId: input.agentId ?? null,
+    before: input.before ? serializeAgentFile(input.before) : null,
+    after: input.after ? serializeAgentFile(input.after) : null,
+    status: "pending",
+    decidedByMemberId: null,
+    createdAt: new Date(),
+    decidedAt: null,
+  };
+  if (!input.waits) {
+    change.agentId = await apply(where, change);
+    change.status = "applied";
+    change.decidedAt = new Date();
+  }
+  where.db.insert(agentChange).values(change).run();
+  return change;
+}
+
+function changeIn(where: Where, id: string, status: Change["status"]) {
+  const row = where.db
+    .select()
+    .from(agentChange)
+    .where(
+      and(
+        eq(agentChange.id, id),
+        eq(agentChange.workspaceId, where.workspaceId),
+        eq(agentChange.status, status),
+      ),
+    )
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "agents:errors.changeNotFound");
+  return row;
+}
+
+function mark(
+  where: Where,
+  id: string,
+  set: Partial<Pick<Change, "status" | "agentId" | "decidedByMemberId">>,
+) {
+  where.db
+    .update(agentChange)
+    .set({ ...set, decidedAt: new Date() })
+    .where(eq(agentChange.id, id))
+    .run();
+}
+
+/** A human's answer to a change that waited for them. */
+export async function decideChange(
+  where: Where,
+  input: { changeId: string; memberId: string; accepted: boolean },
+): Promise<void> {
+  const change = changeIn(where, input.changeId, "pending");
+  if (!input.accepted) {
+    mark(where, change.id, {
+      status: "declined",
+      decidedByMemberId: input.memberId,
+    });
+    return;
+  }
+  const agentId = await apply(where, change);
+  mark(where, change.id, {
+    status: "applied",
+    agentId,
+    decidedByMemberId: input.memberId,
+  });
+}
+
+/** « Annuler »: the file as it was, the created agent retired, the retired one back. */
+export async function undoChange(
+  where: Where,
+  input: { changeId: string; memberId: string },
+): Promise<void> {
+  const change = changeIn(where, input.changeId, "applied");
+  const row = agentRow(where.db, change.agentId);
+  if (change.kind === "create") setRetired(where.db, row.id, true);
+  if (change.kind === "retire") setRetired(where.db, row.id, false);
+  if (change.kind === "update") {
+    await writeAgentFile(row.filePath, parseAgentFile(change.before ?? ""));
+  }
+  mark(where, change.id, {
+    status: "undone",
+    decidedByMemberId: input.memberId,
+  });
+}
+
+export async function currentFile(db: Database, agentId: string) {
+  return readAgentFile(agentRow(db, agentId).filePath);
+}

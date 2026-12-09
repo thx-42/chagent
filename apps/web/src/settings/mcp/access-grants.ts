@@ -3,7 +3,7 @@ import type {
   McpAccessList,
   McpTool,
   ToolPermission,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type AccessAgent = McpAccessList["agents"][number];
 

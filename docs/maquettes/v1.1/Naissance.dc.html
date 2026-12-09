@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Naissance</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/felis-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0} .tile{text-align:left;cursor:pointer;border:1px solid var(--line-2);background:var(--raised);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--ink)} .tile:hover{background:var(--hover)} .tile.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)} .radio{width:16px;height:16px;border-radius:999px;border:1.5px solid var(--ink-3);flex:none;display:inline-block} .sel .radio{border:5px solid var(--accent);background:#fff} .seg3{height:3px;border-radius:999px;background:var(--line-2);flex:1} .seg3.on{background:var(--accent)}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); font-family: var(--font)">
+  <div style="position:absolute;inset:0;background:var(--bg)"></div>
+  <section style="position:absolute;left:0;top:0;bottom:0;width:900px;display:flex;flex-direction:column;border-right:1px solid var(--line)" aria-label="Conversation">
+    <header style="height:60px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid var(--line)"><span class="pix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="shimmer" style="font-weight:500">Un nouvel agent se présente</span></header>
+    <div style="flex:1;padding:32px 28px;display:flex;flex-direction:column;gap:26px;max-width:720px">
+      <div style="display:flex;gap:12px;align-items:flex-start"><span class="av av-cat "><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 240)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 240)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 240)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 240)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 240)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 240)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path><path fill="oklch(.62 .18 250)" d="M11 0h2v1h-2zM11 3h2v1h-2zM10 1h1v2h-1zM13 1h1v2h-1z"></path><path fill="oklch(.83 .16 85)" d="M11 1h2v2h-2z"></path></svg></span><div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600">Nouvel agent</span><span class="tag-agent">AGENT</span></div><div style="line-height:1.5">Salut ! À quoi dois-je t’aider ?</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span class="av av-human">T</span><div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600">Teo</span></div><div style="line-height:1.5">Voyages, démarches, et mes factures.</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span class="av av-cat "><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 240)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 240)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 240)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 240)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 240)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 240)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path><path fill="oklch(.62 .18 250)" d="M11 0h2v1h-2zM11 3h2v1h-2zM10 1h1v2h-1zM13 1h1v2h-1z"></path><path fill="oklch(.83 .16 85)" d="M11 1h2v2h-2z"></path></svg></span><div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600">Nouvel agent</span><span class="tag-agent">AGENT</span></div><div style="line-height:1.5">Compris. Je te propose un nom et un rôle. Dis-moi si ça te va.</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span class="av av-human">T</span><div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600">Teo</span></div><div style="line-height:1.5">Minou, ça me plaît bien. Plutôt tutoiement.</div></div></div>
+    </div>
+    <div style="padding:16px 28px 24px"><div style="position:relative"><input class="input" aria-label="Écrire à Nouvel agent" placeholder="Répondre…" style="height:46px;padding-right:56px;border-radius:12px"><button type="button" class="btn btn-accent" aria-label="Envoyer" style="position:absolute;right:6px;top:6px;width:34px;height:34px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"></path></svg></button></div></div>
+  </section>
+  <aside style="position:absolute;left:900px;right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:28px;gap:20px;background:var(--panel)" aria-label="Aperçu de l'agent">
+    <div class="card" style="overflow:hidden;box-shadow:var(--shadow-pop)">
+      <div class="banner" style="height:150px"><span class="fade fade-radial o-15" style="--fade:#34d399;top:-200px;left:30px;width:360px;height:360px;-webkit-mask-size:100% 100%;mask-size:100% 100%"></span><span class="fade fade-up"></span></div>
+      <div style="padding:0 24px 24px;margin-top:-44px;position:relative;display:flex;flex-direction:column;gap:14px">
+        <span class="av av-cat av-xl" style="background:var(--surface);box-shadow:0 0 0 4px var(--surface)"><svg class="cat" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2.75 18 18" shape-rendering="crispEdges" aria-hidden="true"><g class="cat-ear"><path fill="oklch(0.72 0.14 240)" d="M2 0h1v1h-1zM2 1h2v1h-2zM2 2h3v1h-3z"></path><path fill="oklch(.74 .12 15)" d="M3 2h1v1h-1z"></path></g><path fill="oklch(0.72 0.14 240)" d="M13 0h1v1h-1zM12 1h2v1h-2zM11 2h3v1h-3zM2 3h12v5h-12zM1 8h14v1h-14zM2 9h12v1h-12zM4 10h8v1h-8z"></path><path fill="oklch(.74 .12 15)" d="M3 3h2v1h-2zM12 2h1v1h-1zM11 3h2v1h-2z"></path><path fill="oklch(0.86 0.084 240)" d="M5 8h6v4h-6z"></path><g class="cat-gaze"><g class="cat-eyes"><path fill="oklch(.24 .04 240)" d="M4 6h2v2h-2z"></path><path fill="#fff" d="M4 6h1v1h-1z"></path><path fill="oklch(.24 .04 240)" d="M10 6h2v2h-2z"></path><path fill="#fff" d="M10 6h1v1h-1z"></path></g></g><path fill="oklch(.74 .12 15)" d="M7 8h2v1h-2z"></path><path fill="oklch(.24 .04 240)" d="M7.5 9h1v0.5h-1zM6.5 9.5h1v0.5h-1zM8.5 9.5h1v0.5h-1z"></path><path fill="oklch(.62 .18 250)" d="M11 0h2v1h-2zM11 3h2v1h-2zM10 1h1v2h-1zM13 1h1v2h-1z"></path><path fill="oklch(.83 .16 85)" d="M11 1h2v2h-2z"></path></svg></span>
+        <div><div style="display:flex;align-items:center;gap:8px"><span class="h1">Minou</span><span class="tag-agent">AGENT</span></div><div class="mono t3" style="font-size:12px;margin-top:4px">@minou</div></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)"><span class="dot"></span>disponible<span class="chip accent" style="margin-left:auto">proposé</span></div>
+        <hr class="divider">
+        <div><div class="overline">Rôle</div><div style="margin-top:4px;line-height:1.45">Voyages, démarches et factures</div></div>
+        <div><div class="overline">Modèle</div><div style="margin-top:6px;display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:9px;background:#e8a07a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;color:#0b0b0d;flex:none">A</span><span style="font-weight:500">Claude Sonnet</span></div></div>
+        <button type="button" class="btn btn-accent btn-lg" style="width:100%;margin-top:6px">Appliquer</button>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <button type="button" class="btn btn-ghost btn-sm" style="align-self:center;color:var(--ink-3)">Annuler la création</button>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

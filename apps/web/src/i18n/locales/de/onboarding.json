@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "step": "Schritt {{step}} von 3"
+  },
+  "workspace": {
+    "title": "Dein Workspace",
+    "localeLabel": "Sprache",
+    "timezoneLabel": "Zeitzone",
+    "iconLabel": "Icon (ein Buchstabe oder ein Emoji)",
+    "nameLabel": "Workspace-Name",
+    "createFailed": "Erstellen fehlgeschlagen.",
+    "creating": "Wird erstellt…",
+    "continue": "Weiter",
+    "colorLabel": "Farbe",
+    "detected": "Erkannt: {{locale}}, {{timezone}}",
+    "change": "Ändern"
+  },
+  "agent": {
+    "title": "Ein neuer Agent",
+    "createFailed": "Das Erstellen des Agenten ist fehlgeschlagen. Versuch es gleich noch einmal.",
+    "creating": "Wird erstellt…",
+    "submit": "Lern ihn kennen",
+    "kind": {
+      "label": "Was für ein Agent?",
+      "workspace": {
+        "title": "Workspace-Agent",
+        "text": "Im Dienst des ganzen Teams"
+      },
+      "personal": {
+        "title": "Persönlich",
+        "text": "Er folgt dir, nur du sprichst mit ihm"
+      }
+    },
+    "steps": {
+      "model": "Wähle das Modell",
+      "talk": "Er stellt sich vor",
+      "accept": "Du stimmst zu"
+    },
+    "cancel": "Abbrechen"
+  },
+  "arrival": {
+    "label": "Nächste Schritte",
+    "text": "<strong>Nächste Schritte:</strong> <link>Füge einen Passkey auf deinem Handy hinzu</link>, damit du den Zugang nie verlierst.",
+    "dismiss": "Schließen"
+  },
+  "providers": {
+    "title": "Anbieter",
+    "titleOwned": "Wer lässt deine Agenten denken?",
+    "legend": "Anbieter",
+    "preset": {
+      "opencode-go": {
+        "label": "OpenCode Go"
+      },
+      "deepseek": {
+        "label": "DeepSeek"
+      },
+      "openai": {
+        "label": "OpenAI"
+      },
+      "anthropic": {
+        "label": "Anthropic"
+      },
+      "openrouter": {
+        "label": "OpenRouter"
+      },
+      "inception": {
+        "label": "Inception"
+      },
+      "openai-compatible": {
+        "label": "OpenAI-kompatibel"
+      }
+    },
+    "baseUrlLabel": "Basis-URL",
+    "baseUrlPlaceholder": "https://api.example.com/v1",
+    "apiKeyLabel": "API-Schlüssel",
+    "testFailed": "Der Schlüssel-Test ist fehlgeschlagen. Prüf ihn und versuch es erneut.",
+    "testing": "Wird getestet…",
+    "submit": "Testen und speichern",
+    "created": {
+      "saved": "✓ {{name}} ist gespeichert.",
+      "savedWithModels_one": "✓ {{name}} ist gespeichert · {{count}} Modell.",
+      "savedWithModels_other": "✓ {{name}} ist gespeichert · {{count}} Modelle.",
+      "keyStored": "Schlüssel im Tresor gespeichert unter"
+    },
+    "missingWorkspace": "Workspace nicht gefunden. Geh zum vorherigen Schritt zurück.",
+    "existing": "Bereits konfiguriert",
+    "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
+    "continue": "Weiter"
+  },
+  "form": {
+    "invalidWorkspace": "Prüf den Namen, das Icon, die Sprache und die Zeitzone und versuch es dann erneut.",
+    "invalidBaseUrl": "Gib eine gültige Basis-URL ein (https…), und versuch es dann erneut.",
+    "invalidApiKey": "Füg einen gültigen API-Schlüssel ein und versuch es dann erneut."
+  }
+}

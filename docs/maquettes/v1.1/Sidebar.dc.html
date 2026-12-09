@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre latérale</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/felis-ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 256px; height: 900px; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid #1c1c20; font-family: var(--font); color: var(--ink); font-size: 14px; --ws: {{wsColor}}">
+  <header style="position: relative; overflow: hidden; height: 76px; padding: 0 14px 0 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1c1c20">
+    <span class="fade fade-right long o-25" style="--fade: {{wsColor}}"></span>
+    <span style="position: absolute; inset: 0; background: linear-gradient(90deg, {{wsTint}}, transparent 70%); pointer-events: none"></span>
+    <div style="position: relative; flex: 1; min-width: 0">
+      <div style="font-weight: 600; font-size: 16px; letter-spacing: -0.01em">{{wsName}}</div>
+      <div class="t3" style="font-size: 12px">{{wsMembers}}</div>
+    </div>
+    <button class="icon-btn" aria-label="Menu du workspace" style="position: relative">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+    </button>
+  </header>
+  <div style="padding: 12px 10px 6px">
+    <a href="Palette.dc.html" class="row" style="height: 36px; min-height: 36px; background: var(--raised); border: 1px solid var(--line); color: var(--ink-3); font-size: 13px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+      <span style="flex: 1">Rechercher</span>
+      <span class="kbd">⌘K</span>
+    </a>
+  </div>
+  <nav aria-label="Espaces" style="padding: 6px 10px; display: flex; flex-direction: column; gap: 1px">
+    <sc-for list="{{spaces}}" as="s" hint-placeholder-count="7">
+      <a href="{{s.href}}" class="nav-item {{s.on}}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.d}}"></path></svg>
+        <span style="flex: 1">{{s.label}}</span>
+        <span class="t3 num" style="font-size: 12px">{{s.count}}</span>
+      </a>
+    </sc-for>
+  </nav>
+  <div style="height: 1px; background: var(--line); margin: 8px 18px"></div>
+  <nav aria-label="Salons" style="padding: 4px 10px; display: flex; flex-direction: column; gap: 1px; flex: 1; overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 6px">
+      <span class="overline">Salons</span>
+      <button class="icon-btn" aria-label="Nouveau salon" style="width: 24px; height: 24px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+    <sc-for list="{{rooms}}" as="r" hint-placeholder-count="5">
+      <a href="Main.dc.html" class="nav-item {{r.on}}" style="font-weight: {{r.weight}}">
+        <span class="t3" style="width: 17px; text-align: center; font-size: 15px">#</span>
+        <span style="flex: 1">{{r.name}}</span>
+        <span class="dot busy" style="display: {{r.live}}; width: 6px; height: 6px"></span>
+        <span class="num" style="font-size: 11px; color: #b7c4ff">{{r.badge}}</span>
+      </a>
+      <sc-for list="{{r.threads}}" as="t" hint-placeholder-count="0">
+        <a href="Main.dc.html" class="nav-item {{t.on}}" style="height: 28px; padding-left: 37px; font-size: 13px; font-weight: 400">{{t.name}}</a>
+      </sc-for>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","default":"salon","options":["salon","tasks","projects","agenda","library","workflows","team","safe","artifacts"]},"ws":{"editor":"enum","default":"maison","options":["maison","studio"]},"$preview":{"width":256,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'salon';
+    const studio = this.props.ws === 'studio';
+    const spaces = [
+      ['tasks', 'Tâches', 'Taches.dc.html', 'M9 6h11M9 12h11M9 18h11M4.5 6l.8.8L7 5M4.5 12l.8.8L7 11M4.5 18l.8.8L7 17', '12'],
+      ['projects', 'Projets', 'Projets.dc.html', 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15', studio ? '2' : ''],
+      ['agenda', 'Agenda', 'Agenda.dc.html', 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3.5v4M16 3.5v4', ''],
+      ['library', 'Bibliothèque', 'Bibliotheque.dc.html', 'M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.5l3.5-.8 2.5 14.6-3.5.8z', ''],
+      ['workflows', 'Workflows', 'Workflows.dc.html', 'M6 4.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 6.5h5a3 3 0 0 1 3 3v6', ''],
+      ['team', 'Équipe', 'Equipe.dc.html', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5a5.5 5.5 0 0 1 3 4.5', '1'],
+      ['safe', 'Coffre-fort', 'Coffre.dc.html', 'M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5V8M7.5 19.5v1.5M16.5 19.5v1.5', ''],
+      ['artifacts', 'Artefacts', 'Artefacts.dc.html', 'M12 3.5l8 4.5-8 4.5L4 8zM4 12l8 4.5 8-4.5M4 16l8 4.5 8-4.5', ''],
+    ].map(([k, label, href, d, count]) => ({ label, href, d, count, on: k === active ? 'on' : '' }));
+    const room = (name, badge, live, threads) => ({ name, badge, live: live ? 'inline-block' : 'none', weight: badge ? '600' : '500', threads: threads || [], on: active === 'salon' && name === 'général' ? 'on' : '' });
+    const rooms = studio ? [room('général', '', false), room('kumo', '2', true), room('factures', '', false)] : [
+      room('général', '', true, [{ name: 'Courses de la semaine', on: '' }, { name: 'Facture EDF', on: '' }]),
+      room('veille-tech', '4', false),
+      room('voyage-japon', '2', false),
+      room('site-perso', '', false),
+      room('compta', '', false),
+    ];
+    const head = studio ? { wsName: 'Studio', wsColor: '#34d399', wsTint: 'rgb(52 211 153 / 0.14)', wsMembers: '1 humain · 3 agents' } : { wsName: 'Maison', wsColor: '#7b93ff', wsTint: 'rgb(123 147 255 / 0.16)', wsMembers: '2 humains · 4 agents' };
+    return { spaces, rooms, ...head };
+  }
+}
+</script>
+</body>
+</html>

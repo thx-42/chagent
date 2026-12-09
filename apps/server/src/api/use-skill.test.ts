@@ -1,5 +1,5 @@
 // An agent sees the workspace's skills and loads one (D-049).
-import { createAgentResponseSchema, workspaceSchema } from "@chagent/shared";
+import { createAgentResponseSchema, workspaceSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";

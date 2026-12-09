@@ -1,18 +1,21 @@
-import type { AgentSummary, SidebarMember } from "@chagent/shared";
+import type { AgentSummary, MemberStatus, SidebarMember } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
-import { BrandLogo } from "../models/brand-logo.tsx";
-import { ModelLabel } from "../models/model-label.tsx";
-import { providerBrand } from "../models/provider-brand.ts";
-import { useMe, useProviders } from "../onboarding/queries.ts";
+import { cn } from "../lib/cn.ts";
+import { formatMemberSince } from "../lib/member-since.ts";
+import { ModelLine } from "../models/model-line.tsx";
+import { useMe } from "../onboarding/queries.ts";
+import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
+import { ProfileGroup } from "./profile-group.tsx";
 
 function InfoSection({
   title,
@@ -23,18 +26,29 @@ function InfoSection({
 }) {
   return (
     <div className="min-w-0 text-left">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
-        {title}
-      </h3>
+      <h3 className="eyebrow">{title}</h3>
       <div className="mt-1 text-sm">{children}</div>
     </div>
   );
 }
 
+const dotClass: Record<MemberStatus, string> = {
+  online: "",
+  idle: "warn",
+  dnd: "err",
+  offline: "off",
+  working: "busy",
+  computing: "busy",
+  waiting: "warn",
+};
+
 type ContentProps = {
   member: SidebarMember;
+  status: MemberStatus | undefined;
   agent: AgentSummary | undefined;
   workspaceName: string | undefined;
+  /** Where the card is opened: its group and place there. */
+  workspaceId: string | undefined;
   canSendDm: boolean;
   pending: boolean;
   error: string | undefined;
@@ -44,44 +58,42 @@ type ContentProps = {
   onClose: () => void;
 };
 
-/** Name with its tag, role and handle beside the avatar, as on Discord. */
-function Identity({ member, workspaceName }: ContentProps) {
+/** What being someone's own agent changes, said where one meets it. */
+function PersonalNote({ member }: { member: SidebarMember }) {
   const { t } = useTranslation("rooms");
+  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
+  return <p className="t3 text-xs">{t(`profileCard.personal.${key}`)}</p>;
+}
+
+/** Name with its tag, role and handle beside the avatar, as on Discord. */
+function Identity({ member, status, workspaceName }: ContentProps) {
+  const { t } = useTranslation("rooms");
+  const label = useStatusLabel();
   const isAgent = member.kind === "agent";
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
-      <h2 className="flex items-center gap-2 text-xl font-semibold">
+      <h2 className="h2 flex items-center gap-2 text-xl">
         {member.displayName}
-        <Badge variant={isAgent ? "agent" : "human"}>
+        <Badge variant={isAgent ? "agent" : "human"} size="tag">
           {isAgent ? t("badge.agent") : t("badge.human")}
         </Badge>
+        {member.personal ? (
+          <Badge size="tag">{t("badge.personal")}</Badge>
+        ) : null}
       </h2>
       {member.title ? (
         <p className="text-sm font-medium text-accent">{member.title}</p>
       ) : null}
-      <p className="text-sm text-muted">
-        <span className="font-mono">@{member.handle}</span>
+      <p className="t2 text-sm">
+        <span className="mono">@{member.handle}</span>
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
-    </div>
-  );
-}
-
-/** The model with its logo, and the provider it goes through. */
-function ModelLine({ agent }: { agent: AgentSummary }) {
-  const { t } = useTranslation("rooms");
-  const provider = useProviders(agent.workspaceId).data?.find(
-    (entry) => entry.name === agent.provider,
-  );
-  const brand = provider ? providerBrand(provider.preset) : undefined;
-  return (
-    <div className="flex flex-col gap-0.5">
-      <ModelLabel model={agent.model} />
-      <span className="inline-flex items-center gap-1 text-xs text-muted">
-        {t("profileCard.via")}{" "}
-        {brand?.brand ? <BrandLogo brand={brand.brand} /> : null}
-        {brand?.label ?? agent.provider}
-      </span>
+      {status === undefined ? null : (
+        <p className="t2 flex items-center gap-2 text-sm">
+          <span aria-hidden="true" className={cn("dot", dotClass[status])} />
+          {label(status)}
+        </p>
+      )}
     </div>
   );
 }
@@ -98,7 +110,7 @@ function Actions({
   return (
     <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:pt-4">
       {canSendDm ? (
-        <Button disabled={pending} onClick={onSendDm}>
+        <Button variant="accent" disabled={pending} onClick={onSendDm}>
           {pending ? t("profileCard.opening") : t("profileCard.sendMessage")}
         </Button>
       ) : null}
@@ -107,11 +119,13 @@ function Actions({
           {t("profileCard.screen")}
         </Button>
       )}
-      {member.kind === "agent" && member.agentId !== undefined ? (
+      {member.kind === "agent" &&
+      member.agentId !== undefined &&
+      !member.theirs ? (
         <Link
           to="/agents/$agentId"
           params={{ agentId: member.agentId }}
-          className="inline-flex min-h-[var(--touch)] items-center justify-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-sunken"
+          className="btn max-md:min-h-[var(--touch)]"
           onClick={onClose}
         >
           {t("profileCard.edit")}
@@ -122,7 +136,7 @@ function Actions({
 }
 
 function ProfileContent(props: ContentProps) {
-  const { t } = useTranslation("rooms");
+  const { t, i18n } = useTranslation("rooms");
   const { member, agent, error, onClose } = props;
   const isAgent = member.kind === "agent";
   return (
@@ -131,18 +145,21 @@ function ProfileContent(props: ContentProps) {
         variant="ghost"
         size="icon"
         aria-label={t("profileCard.close")}
-        className="absolute -top-[4.5rem] right-2 bg-surface"
+        className="absolute -top-[4.5rem] right-2 bg-bg/60"
         onClick={onClose}
       >
         ×
       </Button>
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
-        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-surface">
-          <MemberAvatar member={member} size={64} />
+        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-panel">
+          <WithStatus status={props.status}>
+            <MemberAvatar member={member} size={64} />
+          </WithStatus>
         </span>
         <Identity {...props} />
         <Actions {...props} />
       </div>
+      <ProfileGroup member={member} workspaceId={props.workspaceId} />
       <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <InfoSection title={t("profileCard.about")}>
           {member.description === undefined || member.description === ""
@@ -159,7 +176,13 @@ function ProfileContent(props: ContentProps) {
             >{`${member.handle}.md`}</InfoSection>
           </>
         ) : null}
+        {member.memberSince === undefined ? null : (
+          <InfoSection title={t("profileCard.memberSince")}>
+            {formatMemberSince(member.memberSince, i18n.language)}
+          </InfoSection>
+        )}
       </div>
+      {member.personal ? <PersonalNote member={member} /> : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -171,17 +194,19 @@ function ProfileContent(props: ContentProps) {
 
 export function ProfileCard({
   member,
+  status,
   workspaceId,
   onClose,
 }: {
   member: SidebarMember;
+  status?: MemberStatus | undefined;
   workspaceId?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const agentId = member.agentId;
-  const computer = useComputer(agentId).data;
+  const computer = useComputer(member.theirs ? undefined : agentId).data;
   const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
   const me = useMe();
@@ -190,11 +215,6 @@ export function ProfileCard({
   const workspaceName = me.data?.workspaces.find(
     (workspace) => workspace.id === agent?.workspaceId,
   )?.name;
-  const hue = member.appearance?.hue;
-  const bannerStyle =
-    member.kind === "agent" && hue !== undefined
-      ? { backgroundColor: `hsl(${hue} 70% 86%)` }
-      : undefined;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -206,43 +226,44 @@ export function ProfileCard({
       ref={dialogRef}
       onClose={onClose}
       aria-label={t("profileCard.label", { name: member.displayName })}
-      className={`m-auto ${screen && agentId ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(46rem,calc(100vw-2rem))]"} rounded-md border border-line bg-surface p-0 text-ink shadow-soft backdrop:bg-black/40 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none`}
+      className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
     >
       {screen && agentId !== undefined ? (
         <ScreenPanel
           agentId={agentId}
           agentName={member.displayName}
           onClose={() => setScreen(false)}
-          className="w-full"
         />
-      ) : (
-        <>
-          <div
-            aria-hidden="true"
-            className="h-20 rounded-t-md border-b border-line bg-accent-soft max-md:rounded-none"
-            style={bannerStyle}
-          />
-          <ProfileContent
-            member={member}
-            agent={agent}
-            workspaceName={workspaceName}
-            canSendDm={
-              member.kind === "agent" &&
-              agentId !== undefined &&
-              workspaceId !== undefined
-            }
-            pending={pending}
-            error={error}
-            onSendDm={() => {
-              if (agentId !== undefined) void sendDm(agentId);
-            }}
-            onScreen={
-              computer?.enabled === true ? () => setScreen(true) : undefined
-            }
-            onClose={onClose}
-          />
-        </>
-      )}
+      ) : null}
+      <ProfileBanner
+        url={member.bannerUrl ?? null}
+        hue={member.appearance?.hue}
+        className="rounded-t-xl max-md:rounded-none"
+      />
+      <ProfileContent
+        member={member}
+        status={status}
+        agent={agent}
+        workspaceName={workspaceName}
+        workspaceId={workspaceId}
+        canSendDm={
+          member.kind === "agent" &&
+          agentId !== undefined &&
+          workspaceId !== undefined &&
+          !member.theirs
+        }
+        pending={pending}
+        error={error}
+        onSendDm={() => {
+          if (agentId !== undefined) void sendDm(agentId);
+        }}
+        onScreen={
+          computer?.enabled === true && !member.away
+            ? () => setScreen(true)
+            : undefined
+        }
+        onClose={onClose}
+      />
     </dialog>
   );
 }

@@ -26,7 +26,7 @@ const sentSchema = z.object({
 
 // The real binary talks to a local stand-in for the model: no credits spent.
 test("a GPT model is offered our tools and nothing of Codex's", async () => {
-  const home = await mkdtemp(join(tmpdir(), "chagent-codex-"));
+  const home = await mkdtemp(join(tmpdir(), "felis-codex-"));
   const bodies: string[] = [];
   const model = createServer(async (request, response) => {
     if (request.method !== "POST") return response.writeHead(404).end();
@@ -60,7 +60,7 @@ test("a GPT model is offered our tools and nothing of Codex's", async () => {
       {
         model: "gpt-6-luna",
         cwd: home,
-        developerInstructions: "Instructions de chagent",
+        developerInstructions: "Instructions de felis",
         dynamicTools: [
           {
             type: "function",
@@ -88,7 +88,7 @@ test("a GPT model is offered our tools and nothing of Codex's", async () => {
       .flatMap((item) => toolList.parse(item.tools))
       .flatMap((namespace) => namespace.tools.map((tool) => tool.name));
     expect(offered).toEqual(["show_ui"]);
-    expect(body).toContain("Instructions de chagent");
+    expect(body).toContain("Instructions de felis");
     expect(body).not.toContain("You are Codex");
     expect(body).not.toContain("skills_instructions");
   } finally {

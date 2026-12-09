@@ -3,7 +3,7 @@ import type {
   Effort,
   FixedEffort,
   UpdateAgent,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type AgentForm = {
   name: string;

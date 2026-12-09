@@ -3,7 +3,7 @@ import {
   type Profile,
   profileSchema,
   type UpdateProfile,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -121,7 +121,7 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
         <label htmlFor="profile-handle" className={labelClass}>
           {t("profile.handle")}
           <span className="flex items-center gap-1 font-normal">
-            <span className="text-muted">@</span>
+            <span className="text-ink-3">@</span>
             <Input
               id="profile-handle"
               value={fields.handle}
@@ -130,7 +130,7 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
               autoComplete="username"
             />
           </span>
-          <span className="text-xs font-normal text-muted">{draft.hint}</span>
+          <span className="text-xs font-normal text-ink-3">{draft.hint}</span>
         </label>
       </div>
       <label htmlFor="profile-description" className={labelClass}>

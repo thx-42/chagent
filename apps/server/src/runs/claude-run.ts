@@ -1,4 +1,8 @@
-import { type Options, query } from "@anthropic-ai/claude-agent-sdk";
+import {
+  type Options,
+  query,
+  type SDKUserMessage,
+} from "@anthropic-ai/claude-agent-sdk";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { noteClaudeLimit } from "../providers/claude/quotas.ts";
@@ -16,19 +20,52 @@ import {
   type Job,
   startRun,
 } from "./execute.ts";
+import type { JoinedImage } from "./images.ts";
 import { reportActivity } from "./journal.ts";
 import type { LoopEnd } from "./loop.ts";
 import { threadContext } from "./prompt.ts";
 
+/** The turn's text, with the images it joins as content blocks. */
+async function* withImages(
+  text: string,
+  images: JoinedImage[],
+  /** Input stays open until the turn ended: Claude asks for tools over it. */
+  ended: Promise<void>,
+): AsyncGenerator<SDKUserMessage> {
+  yield {
+    type: "user",
+    parent_tool_use_id: null,
+    message: {
+      role: "user",
+      content: [
+        { type: "text", text },
+        ...images.map((image) => ({
+          type: "image" as const,
+          source: {
+            type: "base64" as const,
+            media_type: image.mediaType as "image/png",
+            data: Buffer.from(image.data).toString("base64"),
+          },
+        })),
+      ],
+    },
+  };
+  await ended;
+}
+
 /** One turn of Claude; a temporary one writes nothing to disk. */
 function ask(
-  prompt: string,
+  prompt: { text: string; images: JoinedImage[] },
+  ended: Promise<void>,
   settings: Options,
   turn: { resume: string | undefined; temporary: boolean },
 ) {
   const { resume, temporary } = turn;
   return query({
-    prompt,
+    prompt:
+      prompt.images.length > 0
+        ? withImages(prompt.text, prompt.images, ended)
+        : prompt.text,
     options: {
       ...settings,
       ...(resume && { resume }),
@@ -64,6 +101,7 @@ export async function runClaude(
       seen: resume ? (session?.seenMessageId ?? null) : null,
     });
     const controller = new AbortController();
+    const turnEnded = Promise.withResolvers<void>();
     const stop = () => controller.abort(signal.reason);
     signal.addEventListener("abort", stop, { once: true });
     const writer = createTextWriter(deps, job);
@@ -79,7 +117,10 @@ export async function runClaude(
         controller,
         locale: workspaceLocale(deps.db, job.workspaceId),
       });
-      const messages = ask(prompt.text, settings, { resume, temporary });
+      const messages = ask(prompt, turnEnded.promise, settings, {
+        resume,
+        temporary,
+      });
       return await followClaude(
         messages,
         {
@@ -95,6 +136,7 @@ export async function runClaude(
         workspaceLocale(deps.db, job.workspaceId),
       );
     } finally {
+      turnEnded.resolve();
       signal.removeEventListener("abort", stop);
       writer.flush();
     }

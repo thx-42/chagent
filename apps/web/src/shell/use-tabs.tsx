@@ -13,11 +13,13 @@ import {
   activeTab,
   closeTab,
   cycleTab,
+  duplicateTab,
   focusOrReplace,
   followNavigation,
   initialTabs,
   loadTabs,
   openTab,
+  renameTab,
   saveTabs,
   type TabsState,
 } from "./tabs-model.ts";
@@ -27,6 +29,8 @@ export type TabsApi = {
   /** In a new tab, or back to the tab that shows it, or in the current tab. */
   open: (href: string, inNewTab: boolean) => void;
   activate: (id: string) => void;
+  duplicate: () => void;
+  rename: (id: string, name: string) => void;
   close: (id: string) => void;
   cycle: (delta: number) => void;
 };
@@ -35,7 +39,7 @@ const TabsContext = createContext<TabsApi | null>(null);
 
 const newId = () => crypto.randomUUID();
 
-const storageKey = (userId: string) => `chagent.tabs.${userId}`;
+const storageKey = (userId: string) => `felis.tabs.${userId}`;
 
 /**
  * The open tabs of one person, kept in step with the router and saved locally.
@@ -93,6 +97,8 @@ export function TabsProvider({
             : focusOrReplace(state, target),
         ),
       activate: (id) => go(activateTab(state, id)),
+      duplicate: () => go(duplicateTab(state, newId)),
+      rename: (id, name) => go(renameTab(state, id, name)),
       close: (id) => go(closeTab(state, id)),
       cycle: (delta) => go(cycleTab(state, delta)),
     };

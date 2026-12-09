@@ -1,4 +1,4 @@
-import { type AgentAppearance, catPalette } from "@chagent/shared";
+import { type AgentAppearance, catPalette } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -18,8 +18,8 @@ const groups = [
 
 const option =
   "flex flex-col items-center gap-1 rounded-sm border p-1.5 text-xs transition-colors";
-const chosen = "border-accent bg-accent-soft font-semibold";
-const other = "border-line bg-surface hover:bg-sunken";
+const chosen = "border-line-2 bg-hover font-semibold";
+const other = "border-line bg-raised hover:bg-hover";
 
 /** One colour per swatch, for the coat or for the accessories. */
 function Swatches({
@@ -111,7 +111,7 @@ export function CatStudio({
   const look = { seed, kind, appearance };
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)]">
-      <div className="flex flex-col items-center gap-4 rounded-sm border border-line bg-sunken p-6 lg:sticky lg:top-4">
+      <div className="flex flex-col items-center gap-4 rounded-lg border border-line bg-raised p-6 lg:sticky lg:top-4">
         <CatAvatar {...look} size={176} />
         <div className="flex items-end gap-4">
           <CatAvatar {...look} size={48} />

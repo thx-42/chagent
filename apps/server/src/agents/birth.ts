@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, type BirthResponse } from "@chagent/shared";
+import { agentAppearanceSchema, type BirthResponse } from "@felis/shared";
 import { openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import type { Database } from "../db/database.ts";
@@ -24,6 +24,7 @@ export async function giveBirth(
     workspaceId: string;
     provider: string;
     model: string;
+    personal?: boolean | undefined;
   },
 ): Promise<BirthResponse> {
   const locale = workspaceLocale(db, input.workspaceId);
@@ -42,6 +43,7 @@ export async function giveBirth(
     model: input.model,
     body: translate(locale, "agents:birth.body"),
     nascent: true,
+    ...(input.personal && { ownerUserId: input.userId }),
   });
   const { threadId } = openDm(db, input.userId, created.id);
   return { agentId: created.id, threadId };

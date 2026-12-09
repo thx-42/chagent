@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 
 export type FirstThread = { roomId: string; threadId: string };
 

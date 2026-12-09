@@ -3,7 +3,7 @@ import {
   type ApplyProfile,
   agentDetailSchema,
   applyProfileSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,7 +57,7 @@ function Field({
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="flex flex-col gap-1 text-sm font-semibold">
+    <label htmlFor={id} className="field label">
       {label}
       <Input
         id={id}
@@ -66,10 +66,10 @@ function Field({
         maxLength={64}
         autoComplete="off"
         spellCheck={false}
-        className="font-normal"
+        className="font-normal text-ink"
       />
       {note ? (
-        <span role="status" className="text-xs font-normal text-muted">
+        <span role="status" className="t3 text-xs font-normal">
           {note}
         </span>
       ) : null}
@@ -132,7 +132,7 @@ export function ProposalForm({
     <form
       onSubmit={submit}
       aria-label={t("proposalForm.label")}
-      className="mt-2 flex max-w-xl flex-col gap-3 rounded-md border border-line bg-surface p-3"
+      className="card mt-2 flex max-w-xl flex-col gap-3 p-4"
     >
       <Field label={t("proposalForm.name")} value={name} onChange={setName} />
       <Field
@@ -157,13 +157,14 @@ export function ProposalForm({
       <div className="flex flex-wrap gap-2">
         <Button
           type="submit"
+          variant="accent"
           disabled={!body.success || status === "taken" || apply.isPending}
         >
           {apply.isPending
             ? t("proposalForm.applying")
             : t("proposalForm.apply")}
         </Button>
-        <Button variant="secondary" onClick={() => setStudio((open) => !open)}>
+        <Button variant="ghost" onClick={() => setStudio((open) => !open)}>
           {studio
             ? t("proposalForm.closeStudio")
             : t("proposalForm.openStudio")}

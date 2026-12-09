@@ -1,10 +1,11 @@
-import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@chagent/shared";
+import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@felis/shared";
 import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";
 import { presentIn } from "../app-views/present.ts";
 import {
   type SettingsSection,
   settingsSections,
 } from "../settings/settings-sections.ts";
+import { ownSpaces } from "../space/own-spaces.ts";
 
 export type SearchKind = "rooms" | "agents" | "features";
 export type SearchIcon =
@@ -13,7 +14,8 @@ export type SearchIcon =
   | "agent"
   | "settings"
   | "messages"
-  | "agents";
+  | "agents"
+  | "library";
 export type SearchEntry = {
   id: string;
   kind: SearchKind;
@@ -24,18 +26,35 @@ export type SearchEntry = {
   agentId?: string;
 };
 export type SearchSources = {
+  /** One's own space: only its private pages are offered. */
+  own?: SearchSources["workspaces"][number] | undefined;
   workspaces: readonly { id: string; name: string }[];
   sidebars: Readonly<Record<string, Sidebar | undefined>>;
   dms: readonly Dm[];
   agents: readonly AgentSummary[];
 };
 /** Already translated texts; the module has no i18n. */
+export const searchSpaces = [
+  "tasks",
+  "projects",
+  "agenda",
+  "library",
+  "safe",
+  "workflows",
+  "agentTalks",
+  "org",
+] as const;
+export type SearchSpace = (typeof searchSpaces)[number];
 export type SearchLabels = {
   unnamedRoom: string;
   dms: string;
   agents: string;
   messages: string;
   settings: string;
+  /** A workspace's spaces, each with the other words that find it. */
+  spaces: Record<SearchSpace, { name: string; keywords: string }>;
+  memory: string;
+  skills: string;
   settingsSections: Record<SettingsSection, string>;
   agentTabs: Record<AgentTab, string>;
 };
@@ -170,6 +189,56 @@ function agentEntries(
   return entries;
 }
 
+export const spacePath: Record<SearchSpace, string> = {
+  tasks: "tasks",
+  projects: "projects",
+  agenda: "agenda",
+  library: "library",
+  safe: "safe",
+  workflows: "workflows",
+  agentTalks: "agent-talks",
+  org: "org",
+};
+
+const ownSearchSpaces = searchSpaces.filter((space) =>
+  (ownSpaces as readonly string[]).includes(space),
+);
+
+function spaceEntries(
+  sources: SearchSources,
+  labels: SearchLabels,
+): SearchEntry[] {
+  const places = [
+    ...sources.workspaces.map((place) => ({ place, keys: searchSpaces })),
+    ...(sources.own ? [{ place: sources.own, keys: ownSearchSpaces }] : []),
+  ];
+  return places.flatMap(({ place: workspace, keys }) => {
+    const base = `/w/${encodeURIComponent(workspace.id)}`;
+    const entry = (
+      id: string,
+      crumbs: string[],
+      path: string,
+      keywords: string[],
+    ): SearchEntry => ({
+      id: `${id}:${workspace.id}`,
+      kind: "features",
+      crumbs: [workspace.name, ...crumbs],
+      href: `${base}/${path}`,
+      keywords,
+      icon: "library",
+    });
+    const library = labels.spaces.library.name;
+    return [
+      ...keys.map((space) => {
+        const { name, keywords } = labels.spaces[space];
+        return entry(space, [name], spacePath[space], [keywords]);
+      }),
+      entry("memory", [library, labels.memory], "library?tab=memory", []),
+      entry("skills", [library, labels.skills], "library?tab=skills", []),
+    ];
+  });
+}
+
 function featureEntries(labels: SearchLabels): SearchEntry[] {
   const entries: SearchEntry[] = [
     {
@@ -212,6 +281,7 @@ export function searchEntries(
     ...roomAgentEntries(sources, labels),
     ...dmEntries(sources, labels),
     ...agentEntries(sources, labels),
+    ...spaceEntries(sources, labels),
     ...featureEntries(labels),
   ];
 }

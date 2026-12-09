@@ -12,7 +12,7 @@ const catalogSchema = z.object({
 /**
  * Codex's catalog makes its models call every tool from inside its own code
  * runtime, next to its sub-agents and shell. Here they call ours directly, and
- * the only instructions are chagent's (D-055).
+ * the only instructions are felis's (D-055).
  */
 const plainModel = {
   tool_mode: "direct",
@@ -32,7 +32,7 @@ export async function writeModelCatalog(options: {
   codexHome: string;
   env: NodeJS.ProcessEnv;
 }): Promise<string> {
-  const path = join(options.codexHome, "chagent-models.json");
+  const path = join(options.codexHome, "felis-models.json");
   try {
     const { stdout } = await promisify(execFile)(
       process.execPath,

@@ -6,7 +6,7 @@ import {
   plainLabel,
   type UiAction,
   type UiCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
@@ -37,7 +37,7 @@ export function actionBody(
   return [head, ...lines].join("\n").slice(0, bodyMax);
 }
 
-/** What a generated page sent by `chagent.send(text)`. */
+/** What a generated page sent by `felis.send(text)`. */
 function pageText(action: UiAction): string {
   const text = action.context.text;
   if (

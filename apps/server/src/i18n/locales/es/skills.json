@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "invalidSkillName": "El nombre de la skill \"{{name}}\" no es válido. Usa de 2 a 64 caracteres: una letra minúscula y después letras minúsculas, números o guiones.",
+    "missingHeader": "Falta el encabezado YAML: SKILL.md debe empezar con una línea \"---\". Añade el encabezado o regenera el archivo.",
+    "unclosedHeader": "El encabezado YAML no está cerrado: añade una línea \"---\" después de los campos. El cuerpo Markdown empieza después de esa línea.",
+    "invalidYaml": "El encabezado YAML no es válido: {{detail}}. Corrige la sintaxis entre las dos líneas \"---\".",
+    "invalidHeader": "Encabezado de skill no válido: el campo \"{{field}}\" es incorrecto. Necesita \"name\" (letras minúsculas, números, guiones) y \"description\" (de 1 a 1024 caracteres).",
+    "invalidFile": "Archivo de skill no válido: el campo \"{{field}}\" es incorrecto. Revisa el encabezado y el tamaño del cuerpo (como máximo 50000 caracteres).",
+    "invalidSkill": "Skill no válida: el campo \"{{field}}\" es incorrecto. Revisa el nombre, la descripción y el tamaño del cuerpo.",
+    "invalidWorkspaceId": "El id de workspace \"{{workspaceId}}\" no es un UUID válido. Usa el id que proporciona felis.",
+    "notFound": "No se encontró la skill \"{{name}}\". Revisa su nombre o créala.",
+    "readFailed": "No se puede leer el archivo de skill \"{{filePath}}\". Comprueba que existe y que felis puede leerlo.",
+    "invalidStoredFile": "Archivo de skill \"{{filePath}}\" no válido: {{detail}}",
+    "nameMismatch": "Archivo de skill \"{{filePath}}\" no válido: el campo name \"{{skillName}}\" no coincide con la carpeta \"{{name}}\". Haz que coincidan.",
+    "listFailed": "No se pueden listar las skills de la carpeta \"{{directory}}\". Comprueba los permisos de lectura.",
+    "writeFailed": "No se puede escribir el archivo de skill \"{{filePath}}\". Comprueba los permisos de escritura de la carpeta y el espacio libre en disco.",
+    "deleteFailed": "No se puede eliminar la skill \"{{name}}\". Comprueba los permisos de escritura de la carpeta.",
+    "revisionNotFound": "No se encontró la versión \"{{revisionId}}\" de la skill \"{{name}}\". Vuelve a cargar el historial y elige otra versión."
+  },
+  "model": {
+    "nameDescription": "El nombre de la skill, tal como aparece en la lista",
+    "writeDescription": "Qué hace la skill, en una frase",
+    "writeBody": "El cuerpo Markdown: las instrucciones que seguirá el agente.",
+    "catalogIntro": "Skills del workspace: antes de una tarea que coincida con alguna, cárgala con `use_skill` y síguela.",
+    "catalogItem": "- {{name}}: {{description}}",
+    "unavailable": "Las skills no están disponibles aquí.",
+    "empty": "El workspace no tiene skills.",
+    "malformedCall": "Llamada con formato incorrecto: proporciona el `name` de una skill.",
+    "malformedWrite": "Llamada con formato incorrecto: proporciona el `name`, la `description` y el `body` de una skill.",
+    "written": "Skill \"{{name}}\" guardada.",
+    "body": "Skill \"{{name}}\":\n\n{{body}}"
+  }
+}

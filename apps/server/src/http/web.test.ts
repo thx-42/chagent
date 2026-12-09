@@ -15,10 +15,10 @@ let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 let app: ReturnType<typeof createApp>;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-web-"));
+  root = await mkdtemp(join(tmpdir(), "felis-web-"));
   webDir = join(root, "dist");
   await mkdir(join(webDir, "assets"), { recursive: true });
-  await writeFile(join(webDir, "index.html"), "<h1>chagent</h1>");
+  await writeFile(join(webDir, "index.html"), "<h1>felis</h1>");
   await writeFile(join(webDir, "assets", "app.js"), "console.log('app')");
   await writeFile(join(root, "secret.txt"), "secret");
   testDb = await createTestDatabase();
@@ -40,7 +40,7 @@ afterEach(async () => {
 test("serves the index with security headers and no cache", async () => {
   const response = await app.request("/");
   expect(response.status).toBe(200);
-  expect(await response.text()).toContain("chagent");
+  expect(await response.text()).toContain("felis");
   expect(response.headers.get("cache-control")).toBe("no-cache");
   expect(response.headers.get("content-security-policy")).toContain(
     "default-src",
@@ -50,7 +50,7 @@ test("serves the index with security headers and no cache", async () => {
 test("falls back to the index for front routes", async () => {
   const response = await app.request("/login");
   expect(response.status).toBe(200);
-  expect(await response.text()).toContain("chagent");
+  expect(await response.text()).toContain("felis");
 });
 
 test("serves assets with an immutable cache", async () => {

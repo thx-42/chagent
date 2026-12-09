@@ -37,26 +37,19 @@ function sink(write: (chunk: Buffer) => void): Writable {
 }
 
 /**
- * Relays one process: its standard output becomes binary frames, its standard
- * error text frames, and binary frames from the socket feed its standard input.
- * The two ends stop each other; no frame or environment is ever logged.
+ * Joins one stream to a socket: `attach` sends what the stream writes, binary
+ * frames from the socket feed its standard input, and the two ends stop each
+ * other. No frame or environment is ever logged.
  */
-export function relayProcess(
+function relayStream(
   stream: Duplex,
   socket: WebSocket,
-  demux: Demux,
+  attach: (send: (data: Buffer | string) => void) => void,
 ): void {
   const send = (data: Buffer | string) => {
     if (socket.readyState === WebSocket.OPEN) socket.send(data);
   };
-  const stdout = sink((chunk) => send(chunk));
-  const stderr = sink((chunk) => {
-    const text = chunk.toString("utf8");
-    for (let start = 0; start < text.length; start += MAX_TEXT_CHARS) {
-      send(text.slice(start, start + MAX_TEXT_CHARS));
-    }
-  });
-  demux(stream, stdout, stderr);
+  attach(send);
 
   socket.on("message", (data, isBinary) => {
     if (!isBinary) return;
@@ -90,6 +83,56 @@ export function relayProcess(
   };
   socket.on("close", stop);
   socket.on("error", stop);
+}
+
+/**
+ * Relays one process: its standard output becomes binary frames, its standard
+ * error text frames, and binary frames from the socket feed its standard input.
+ */
+export function relayProcess(
+  stream: Duplex,
+  socket: WebSocket,
+  demux: Demux,
+): void {
+  relayStream(stream, socket, (send) => {
+    const stdout = sink((chunk) => send(chunk));
+    const stderr = sink((chunk) => {
+      const text = chunk.toString("utf8");
+      for (let start = 0; start < text.length; start += MAX_TEXT_CHARS) {
+        send(text.slice(start, start + MAX_TEXT_CHARS));
+      }
+    });
+    demux(stream, stdout, stderr);
+  });
+}
+
+/**
+ * Relays a raw byte stream, such as a TCP connection (D-170): standard output
+ * becomes binary frames. Standard error is not relayed: a refused connection
+ * ends the stream, which closes the socket and tells the server.
+ */
+export function relayBytes(
+  stream: Duplex,
+  socket: WebSocket,
+  demux: Demux,
+): void {
+  relayStream(stream, socket, (send) => {
+    demux(
+      stream,
+      sink((chunk) => send(chunk)),
+      sink(() => undefined),
+    );
+  });
+}
+
+/**
+ * Relays a terminal: a pseudo-terminal writes stdout and stderr as one stream,
+ * so every chunk is a binary frame and binary frames feed its input.
+ */
+export function relayTty(stream: Duplex, socket: WebSocket): void {
+  relayStream(stream, socket, (send) => {
+    stream.on("data", (chunk: Buffer) => send(chunk));
+  });
 }
 
 async function assertRunning(

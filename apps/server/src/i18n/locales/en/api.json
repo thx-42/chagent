@@ -1,5 +1,7 @@
 {
   "errors": {
+    "messageNotWaiting": "The agent has already read this message: it is no longer waiting.",
+    "replyNotFound": "The message you are replying to is no longer in this thread. Remove the reply and send again.",
     "registrationChanged": "The sign-up details changed. Start the sign-up again.",
     "registrationClosed": "Sign-up is closed. Contact the instance administrator.",
     "handleTaken": "This handle is already taken. Choose another one.",
@@ -12,7 +14,7 @@
     "codexUnavailable": "Codex is not available on this server.",
     "chatgptExists": "A ChatGPT subscription already exists. Reconnect it from its card.",
     "notASubscription": "This provider is not a subscription.",
-    "noSpawner": "No spawner is configured: run chagent with docker compose to give agents computers.",
+    "noSpawner": "No spawner is configured: run felis with docker compose to give agents computers.",
     "providerNotFound": "Provider not found.",
     "providerExists": "A provider already has this name. Choose another one.",
     "runNotFound": "Answer not found.",
@@ -23,6 +25,71 @@
     "invalidSkillName": "The skill name \"{{name}}\" is invalid. Use 2 to 64 characters: a lowercase letter, then lowercase letters, digits or hyphens.",
     "invalidForm": "Check the form fields.",
     "imageTooLarge": "The image is larger than 512 KB. Choose a smaller one.",
-    "fileTooLarge": "The file is larger than 20 MB. Send a smaller one."
+    "bannerTooLarge": "The banner is larger than 1 MB. Choose a smaller image.",
+    "fileTooLarge": "The file is larger than 20 MB. Send a smaller one.",
+    "hierarchyUnknown": "No member @{{handle}} in this workspace: pick a human or an agent who belongs to it.",
+    "hierarchyLoop": "@{{handle}} already reports, directly or not, to this agent: pick another chief to avoid a loop.",
+    "hierarchyNotHuman": "The direct line must lead to a human: @{{handle}} is not one.",
+    "sensorNotFound": "This sensor is gone from this workspace. Reload the page.",
+    "sensorPasswordRequired": "Enter the mailbox or calendar password to save this sensor.",
+    "sensorKindChanged": "A sensor cannot change kind. Delete it, then create a new one.",
+    "sensorNotTestable": "This sensor cannot be tested: only mailbox, Gmail and CalDAV calendar sensors have a connection test.",
+    "webhookUnauthorized": "Access denied.",
+    "webhookTooLarge": "The content sent is too long: 256 KB and 100,000 characters at most. Send something shorter.",
+    "agendaRange": "Pick a valid period: a start before the end, two months at most.",
+    "memoryNotFound": "This memory no longer exists. Reload the page.",
+    "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
+    "memoryOwner": "Pick an agent of this workspace, or the shared memory.",
+    "notePath": "Invalid note path. Example: “Travel/Thailand”.",
+    "safeLocked": "The vault is locked: open it again with your passkey (or password) and your 2FA code.",
+    "safeTooManyTries": "Too many tries: wait a minute, then try again.",
+    "safeTwoFactorRequired": "The vault needs two-factor authentication: turn it on first, when opening the vault.",
+    "safeBadPassword": "Wrong password: check it, then try again.",
+    "safeReauth": "Sign in again first, with your passkey or your password.",
+    "safeBadCode": "Code refused: type the code your app shows now, or a backup code.",
+    "safeBadTotp": "This item's 2FA key cannot be read: fix it in the vault.",
+    "safeFieldsRequired": "A new item needs its fields: fill them in, then save.",
+    "safePasskeyFixed": "A passkey cannot be edited: only its name, use, sites and agents change.",
+    "safeItemExists": "An item is already called “{{name}}” in this workspace: choose another name.",
+    "safeForbidden": "You cannot do this in this vault: ask its owner.",
+    "safeFixed": "This vault cannot be renamed or deleted, and only shared vaults have members.",
+    "googleExpired": "The Google sign-in expired or was not started by you: start again from ⚙ › Sensors.",
+    "gmailSignInRequired": "A Gmail sensor is created by signing in to Google: ⚙ › Sensors › Gmail › Sign in.",
+    "googleRefused": "Google gave no offline access: check the OAuth client's ID and secret, and that the return address is added to it, then try again.",
+    "eventInThePast": "This event starts in the past: pick a date ahead or a repetition.",
+    "orgMemberUnknown": "This member is no longer in this workspace. Reload the org chart.",
+    "orgLoop": "This agent is already above that chief: pick another one to avoid a loop.",
+    "orgGroupUnknown": "This group no longer exists. Reload the org chart.",
+    "orgGroupNameTaken": "A group is already called {{name}}: pick another name.",
+    "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first.",
+    "boardAssigneeUnknown": "This assignee does not belong to this workspace: pick a member or a group that does.",
+    "boardColumnNotEmpty": "This column still has cards: pick another column to move them to, or move them first.",
+    "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
+    "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
+    "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
+    "limitsOwnersOnly": "Only the workspace's owners can change its limits.",
+    "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
+    "pairingLocked": "Too many tries. Wait a minute, then try again."
+  },
+  "board": {
+    "defaultName": "General",
+    "columns": {
+      "todo": {
+        "name": "To do",
+        "description": "Ready to be picked up: nobody has started."
+      },
+      "doing": {
+        "name": "In progress",
+        "description": "Someone is working on it. Move your card here when you start."
+      },
+      "testing": {
+        "name": "To test",
+        "description": "The work is done and waiting to be checked by a human or another agent."
+      },
+      "done": {
+        "name": "Done",
+        "description": "Checked and finished."
+      }
+    }
   }
 }

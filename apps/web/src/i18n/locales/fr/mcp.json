@@ -2,7 +2,6 @@
   "page": {
     "title": "MCP",
     "titleNamed": "MCP · {{name}}",
-    "notice": "Recherche d’outils : quand un agent a beaucoup d’outils, il les cherche au lieu de tous les charger.",
     "connected": "« {{server}} » est connecté.",
     "failed": "La connexion à « {{server}} » a échoué. Vérifie l’ID et le secret client, puis réessaie.",
     "expired": "Cette demande de connexion a expiré. Clique à nouveau sur « Connecter »."
@@ -20,7 +19,6 @@
     "reconnect": "Reconnecter",
     "remove": "Supprimer",
     "removeConfirm": "Supprimer « {{server}} » ? Ses agents ne pourront plus s’en servir.",
-    "help": "Coche les agents qui peuvent se servir de chaque serveur. Tu peux aussi demander à un agent d’en ajouter un : il le prépare, tu valides dans la discussion.",
     "refresh": "Relire les outils",
     "reading": "Lecture…",
     "toolCount_one": "{{count}} outil",
@@ -174,7 +172,7 @@
   },
   "card": {
     "title": "Ajouter {{title}} ?",
-    "official": "Depuis le catalogue chagent.",
+    "official": "Depuis le catalogue felis.",
     "remote": "Serveur distant : {{url}}",
     "local": "Commande lancée dans un computer : {{command}}",
     "agents": "Qui peut s’en servir",

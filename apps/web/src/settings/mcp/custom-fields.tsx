@@ -1,14 +1,12 @@
-import { mcpServerNameSchema, type RegistryDraft } from "@chagent/shared";
+import { mcpServerNameSchema, type RegistryDraft } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
 import { AuthFields } from "./custom-auth.tsx";
 import type { CustomFormState } from "./custom-form.ts";
 
-const labelClass = "flex flex-col gap-1 text-sm font-semibold";
-const selectClass =
-  "min-h-[var(--touch)] w-full rounded-md border border-line bg-sunken px-3 text-md text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
-const textClass =
-  "min-h-[var(--touch)] w-full resize-y rounded-md border border-line bg-sunken px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const labelClass = "field label";
+const selectClass = "input";
+const textClass = "textarea mono text-sm";
 
 export type Change = (change: Partial<CustomFormState>) => void;
 
@@ -39,7 +37,7 @@ export function NameTypeFields({
           <span
             className={
               valid
-                ? "text-xs font-normal text-muted"
+                ? "text-xs font-normal text-ink-3"
                 : "text-xs font-normal text-danger"
             }
           >
@@ -126,7 +124,7 @@ export function LocalFields({
           onChange={(event) => change({ args: event.target.value })}
           className="font-normal"
         />
-        <span className="text-xs font-normal text-muted">
+        <span className="text-xs font-normal text-ink-3">
           {t("custom.argsHelp")}
         </span>
       </label>
@@ -141,11 +139,11 @@ export function LocalFields({
           placeholder={t("custom.envPlaceholder")}
           className={textClass}
         />
-        <span className="text-xs font-normal text-muted">
+        <span className="text-xs font-normal text-ink-3">
           {t("custom.envHelp")}
         </span>
       </label>
-      <p className="text-sm text-muted">{t("custom.computer")}</p>
+      <p className="text-sm text-ink-3">{t("custom.computer")}</p>
     </div>
   );
 }
@@ -179,7 +177,7 @@ export function DraftFields({
             onChange={(event) => change(field.key, event.target.value)}
             className="font-normal"
           />
-          <span className="text-xs font-normal text-muted">
+          <span className="text-xs font-normal text-ink-3">
             {field.description}
           </span>
         </label>

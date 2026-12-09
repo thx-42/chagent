@@ -1,6 +1,6 @@
 import type { Locator, Page } from "playwright";
 
-export function button(page: Page, name: string): Locator {
+export function button(page: Page | Locator, name: string): Locator {
   return page.getByRole("button", { name, exact: true });
 }
 
@@ -27,9 +27,9 @@ export async function answered(page: Page, text: string): Promise<void> {
   await conversation(page).getByText(text).first().waitFor();
 }
 
-/** Saves a screenshot for a human look, only when CHAGENT_SHOTS names a folder. */
+/** Saves a screenshot for a human look, only when FELIS_SHOTS names a folder. */
 export async function shot(page: Page, name: string): Promise<void> {
-  const folder = process.env.CHAGENT_SHOTS;
+  const folder = process.env.FELIS_SHOTS;
   if (folder) await page.screenshot({ path: `${folder}/${name}.png` });
 }
 
@@ -61,4 +61,30 @@ export async function closeSettings(page: Page): Promise<void> {
   }
   if (new URL(page.url()).pathname === "/settings")
     throw new Error("Les paramètres ne se ferment pas.");
+}
+
+/** The logo opens the private messages: on a computer, the agents' home. */
+export async function openAgentsSpace(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("link", { name: "Messages privés", exact: true })
+    .click();
+  await page.waitForURL(/\/agents$/);
+  // The address moves before the page does.
+  await page.getByLabel("Rechercher un agent").waitFor();
+}
+
+/** Back from the private messages into the workspace, by the rail. */
+export async function openWorkspace(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("link", { name: "Maison", exact: true })
+    .click();
+}
+
+/** From the Agents space to an agent's page: the card shows its profile first. */
+export async function openAgentPage(page: Page, handle: string): Promise<void> {
+  await openAgentsSpace(page);
+  await page.getByRole("link", { name: new RegExp(`@${handle}`) }).click();
+  await page.getByRole("link", { name: "Voir la fiche", exact: true }).click();
 }

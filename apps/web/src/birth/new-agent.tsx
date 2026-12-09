@@ -1,0 +1,105 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { useNavigate } from "@tanstack/react-router";
+import { createContext, type ReactNode, useContext, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
+import { AgentSetup } from "../onboarding/agent-setup.tsx";
+import { BirthRoom } from "./birth-room.tsx";
+
+const NewAgentContext = createContext<
+  ((workspaceId: string) => void) | undefined
+>(undefined);
+
+/** Starts the creation of an agent in a workspace. */
+export function useNewAgent() {
+  const open = useContext(NewAgentContext);
+  if (open === undefined) throw new Error("NewAgentProvider is missing");
+  return open;
+}
+
+type Making = { workspaceId: string; threadId?: string };
+
+/** The choice of a model, then the conversation, over what one was doing. */
+function NewAgentDialog({
+  making,
+  onChange,
+}: {
+  making: Making;
+  onChange: (next: Making | undefined) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  const navigate = useNavigate();
+  const { workspaceId, threadId } = making;
+  const close = () => onChange(undefined);
+  function born(id: string) {
+    close();
+    void navigate({
+      to: "/w/$workspaceId/t/$threadId",
+      params: { workspaceId, threadId: id },
+    });
+  }
+  return (
+    <Dialog.Root open onOpenChange={(open) => !open && close()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          // A birth under way is only given up by its own button.
+          onEscapeKeyDown={(event) => threadId && event.preventDefault()}
+          onInteractOutside={(event) => event.preventDefault()}
+          className={cn(
+            "fixed left-1/2 top-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line bg-surface text-ink shadow-[var(--shadow-pop)]",
+            threadId ? "h-[92dvh] w-[min(72rem,95vw)]" : "w-[min(34rem,95vw)]",
+          )}
+        >
+          {threadId === undefined ? (
+            <div className="flex flex-col gap-5 overflow-y-auto p-6">
+              <Dialog.Title className="h1">{t("agent.title")}</Dialog.Title>
+              <AgentSetup
+                workspaceId={workspaceId}
+                onBorn={(id) => onChange({ workspaceId, threadId: id })}
+                onCancel={close}
+              />
+            </div>
+          ) : (
+            <>
+              <Dialog.Title className="sr-only">
+                {t("agent.title")}
+              </Dialog.Title>
+              <BirthRoom
+                workspaceId={workspaceId}
+                threadId={threadId}
+                onBorn={() => born(threadId)}
+                onDiscarded={close}
+              />
+            </>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+/** A pop-up where the screen has room for it, a page of its own otherwise. */
+export function NewAgentProvider({ children }: { children: ReactNode }) {
+  const [making, setMaking] = useState<Making>();
+  const navigate = useNavigate();
+  function open(workspaceId: string) {
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      setMaking({ workspaceId });
+      return;
+    }
+    void navigate({
+      to: "/welcome/$workspaceId/agent",
+      params: { workspaceId },
+    });
+  }
+  return (
+    <NewAgentContext.Provider value={open}>
+      {children}
+      {making === undefined ? null : (
+        <NewAgentDialog making={making} onChange={setMaking} />
+      )}
+    </NewAgentContext.Provider>
+  );
+}

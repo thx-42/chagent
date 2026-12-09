@@ -1,0 +1,14 @@
+{
+  "loading": "Wird geladen…",
+  "unsaved": {
+    "notice": "Du hast nicht gespeicherte Änderungen.",
+    "nudge": "Achtung, es gibt noch nicht gespeicherte Änderungen!",
+    "reset": "Zurücksetzen",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert…"
+  },
+  "errors": {
+    "server": "Serverfehler. Versuche es gleich noch einmal."
+  },
+  "language": "Sprache"
+}

@@ -1,0 +1,95 @@
+{
+  "title": "电脑",
+  "unavailable": "此实例未配置启动器。",
+  "showScreen": "查看其屏幕",
+  "statusLine": {
+    "using": "当前正在使用电脑",
+    "waiting": "正在等待电脑空闲",
+    "idle": "当前未使用电脑"
+  },
+  "actionFailed": "操作失败。请检查网络连接后重试。",
+  "state": {
+    "absent": "尚未启动：智能体首次操作时才会启动",
+    "stopped": "已关闭 · 文件已保留",
+    "running": "已开启",
+    "error": "失败：请重置"
+  },
+  "access": {
+    "title": "权限",
+    "hint": "其电脑上的命令和文件",
+    "full": {
+      "label": "完全访问",
+      "hint": "完全访问：智能体无需询问即可操作，包括使用此电脑上已登录的账号。读取操作始终无需询问。"
+    },
+    "ask": {
+      "label": "询问",
+      "hint": "询问：每条命令和每次写入都需你批准。读取操作无需询问。"
+    }
+  },
+  "power": {
+    "start": "启动",
+    "stop": "关机",
+    "reset": "重置…",
+    "resetConfirm": "重置电脑？其文件将被删除。"
+  },
+  "panel": {
+    "title": "{{computer}} · 使用者：{{name}}",
+    "computerTitle": "{{name}} 的屏幕",
+    "screenLabel": "电脑屏幕",
+    "held": "你已接管 · {{name}} 已暂停",
+    "heldHint": "你的输入不会发送给模型。你登录的账号会保持登录状态：智能体将可以使用它们。",
+    "state": {
+      "absent": "尚未启动",
+      "stopped": "已关闭",
+      "running": "运行中",
+      "error": "失败"
+    },
+    "fullscreen": "全屏",
+    "take": "接管控制",
+    "give": "交还控制",
+    "close": "关闭屏幕",
+    "idleTitle": "{{computer}} · {{name}} 当前不在使用"
+  },
+  "screen": {
+    "connecting": "正在连接屏幕…",
+    "reconnect": "屏幕已断开 · 重新连接",
+    "keyboard": "键盘",
+    "keyboardLabel": "在电脑键盘上输入"
+  },
+  "computers": {
+    "title": "电脑",
+    "titleNamed": "电脑 · {{name}}",
+    "add": "添加电脑",
+    "empty": "暂无电脑。",
+    "number": "电脑 {{number}}",
+    "free": "空闲",
+    "usedBy": "使用者：{{name}}",
+    "takenOver": "已由人工接管",
+    "waiting": "等待中：{{names}}",
+    "states": {
+      "running": "已开启",
+      "stopped": "已关闭",
+      "absent": "不存在",
+      "error": "失败"
+    },
+    "screen": "屏幕",
+    "start": "启动",
+    "stop": "停止",
+    "rename": "重命名",
+    "remove": "删除",
+    "removeConfirm": "删除“{{name}}”？其文件将被删除。",
+    "save": "保存",
+    "cancel": "取消",
+    "namePlaceholder": "电脑名称",
+    "allowed": "允许的智能体",
+    "allowedLegend": "允许使用 {{name}} 的智能体",
+    "nobody": "没有智能体可以使用它。"
+  },
+  "agent": {
+    "legend": "{{name}} 可使用的电脑",
+    "hint": "勾选的电脑会向智能体开放其终端、浏览器和屏幕。若未勾选任何电脑，则智能体无法使用这些功能。",
+    "none": "{{name}} 没有电脑：没有终端、没有浏览器、没有屏幕。",
+    "some": "{{name}} 可使用：{{list}}。",
+    "first": "创建一台电脑并分配给它"
+  }
+}

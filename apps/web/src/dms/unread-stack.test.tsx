@@ -1,5 +1,5 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
-import { agentAppearanceSchema } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -21,6 +21,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
+    busy: false,
   },
   {
     id: "a2",
@@ -32,6 +33,7 @@ const agents: AgentSummary[] = [
     appearance: agentAppearanceSchema.parse({ hue: 200, pattern: "solid" }),
     provider: "deepseek",
     model: "deepseek-chat",
+    busy: false,
   },
 ];
 
@@ -41,6 +43,7 @@ const dms: Dm[] = [
     workspaceId: "maison",
     agentId: "a1",
     unread: 3,
+    muted: false,
     threads: [
       { id: "t1", title: "Conversation", main: true, unread: 0 },
       { id: "t2", title: "Projet", main: true, unread: 3 },
@@ -51,6 +54,7 @@ const dms: Dm[] = [
     workspaceId: "boulot",
     agentId: "a2",
     unread: 0,
+    muted: false,
     threads: [{ id: "t3", title: "Conversation", main: true, unread: 0 }],
   },
 ];

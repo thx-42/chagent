@@ -1,0 +1,211 @@
+{
+  "kind": {
+    "app": "アプリ",
+    "design": "デザイン"
+  },
+  "card": {
+    "open": "開く",
+    "created": "{{kind}} · v{{version}}",
+    "edited": "{{kind}} · v{{version}} · 変更済み"
+  },
+  "panel": {
+    "closeLabel": "閉じる",
+    "label": "成果物「{{title}}」",
+    "preview": "プレビュー",
+    "code": "コード",
+    "share": "共有",
+    "fullscreen": "タブで単独表示",
+    "more": "その他",
+    "close": "閉じる",
+    "version": "v{{version}}",
+    "versionOf": "バージョン {{version}} · {{date}}",
+    "latest": "最新",
+    "olderNote": "バージョン {{version}}（読み取り専用）",
+    "restore": "このバージョンに戻す",
+    "rename": "名前を変更",
+    "renamePrompt": "新しいタイトル",
+    "download": "ファイルをダウンロード",
+    "delete": "削除",
+    "deleteConfirm": "「{{title}}」とすべてのバージョンを削除しますか？公開リンクは使えなくなります。",
+    "conversation": "会話",
+    "loading": "成果物を読み込み中…",
+    "notFound": "この成果物は見つかりません。",
+    "back": "戻る"
+  },
+  "share": {
+    "title": "閲覧できるユーザー",
+    "private": "自分のみ",
+    "workspace": "ワークスペースのメンバー",
+    "public": "リンクを知っている全員",
+    "copy": "コピー",
+    "copied": "コピーしました"
+  },
+  "visibility": {
+    "private": "自分のみ",
+    "workspace": "メンバー",
+    "public": "公開"
+  },
+  "list": {
+    "title": "成果物",
+    "all": "すべて",
+    "apps": "アプリ",
+    "designs": "デザイン",
+    "empty": "成果物はまだありません。エージェントにアプリやデザインを依頼すると、ここに表示されます。",
+    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
+    "private": "非公開メッセージ"
+  },
+  "public": {
+    "signIn": "この成果物はワークスペースのメンバー向けです。",
+    "signInAction": "サインイン",
+    "notFound": "この成果物は見つからないか、あなたとは共有されていません。"
+  },
+  "bridge": {
+    "signIn": "このデータを保存するには felis にサインインしてください。",
+    "failed": "保存に失敗しました。"
+  },
+  "design": {
+    "select": "選択",
+    "comment": "コメント",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "fit": "全体を表示",
+    "back": "キャンバスに戻る",
+    "broken": "このデザインのキャンバスを読み取れません。エージェントに「canvas.json」の修正を依頼してください。",
+    "on": "「{{board}}」にて",
+    "sentTo": "作成元の会話でエージェントに送信しました。",
+    "cancel": "キャンセル",
+    "send": "送信",
+    "prototype": "プロトタイプ ▶",
+    "boards": "ボード",
+    "comments": "コメント",
+    "noComments": "コメントはまだありません。要素をクリックするか、「ボードにコメント」、または「コメント」を選んで位置を指定してください。",
+    "settled": "後のバージョンで解決済み",
+    "open": "未解決 · v{{version}} で作成",
+    "note": "ノート",
+    "hand": "ハンド",
+    "text": "テキスト",
+    "rectangle": "長方形",
+    "frame": "フレーム",
+    "pencil": "鉛筆",
+    "ask": "エージェントに質問",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "grid": "グリッド",
+    "single": "単一ボード",
+    "pages": "ページ",
+    "nothingSelected": "何も選択されていません。",
+    "empty": "まだ何もありません。",
+    "tab": {
+      "properties": "プロパティ",
+      "settings": "設定",
+      "code": "コード"
+    },
+    "section": {
+      "text": "テキスト",
+      "size": "サイズ",
+      "layout": "レイアウト",
+      "appearance": "外観"
+    },
+    "layers": {
+      "title": "レイヤー",
+      "board": "ボード",
+      "empty": "このボードには要素がありません。",
+      "hide": "非表示",
+      "show": "表示",
+      "more": "その他の操作",
+      "rename": "名前を変更",
+      "duplicate": "複製",
+      "remove": "削除",
+      "name": "レイヤー名"
+    },
+    "tweaks": {
+      "empty": "このデザインに設定できる項目はありません。",
+      "color": "色",
+      "length": "長さ",
+      "font": "フォント",
+      "number": "数値"
+    },
+    "codePanel": {
+      "whole": "ボード全体",
+      "element": "選択した要素",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "none": "表示するコードはありません。",
+      "export": "エクスポート",
+      "exportBoard": "このボードを HTML で",
+      "exportAll": "デザイン全体を HTML で（.zip）",
+      "exportPng": "このボードを PNG で（{{scale}}×）",
+      "exportAllPng": "デザイン全体を HTML と PNG で（.zip）"
+    },
+    "failed": "変更に失敗しました: {{detail}}",
+    "agent": "エージェント",
+    "askField": "{{agent}} に質問…",
+    "askSent": "エージェントに送信しました",
+    "mixed": "混在",
+    "picked_one": "{{count}} 個の要素",
+    "picked_other": "{{count}}個の要素",
+    "askIdeas": {
+      "airy": "余白を増やす",
+      "variants": "バリエーション",
+      "dark": "ダークバージョン"
+    },
+    "png": {
+      "failed": "ボード「{{board}}」をPNGとして書き出せませんでした。再読み込みして、もう一度お試しください。"
+    },
+    "drawing": "描画"
+  },
+  "begin": {
+    "label": "アーティファクト作成モード",
+    "working": "ページを作成しています…",
+    "done": "完了しました。下のカードから結果を開けます。"
+  },
+  "problems": {
+    "title_one": "ページで{{count}}件のエラーが発生しました。",
+    "title_other": "ページで{{count}}件のエラーが発生しました。",
+    "show": "詳細を見る",
+    "fix": "エージェントに修正を依頼",
+    "sent": "会話でエージェントに送信しました。",
+    "error": "エラー: {{detail}}",
+    "load": "未読み込み: {{detail}}",
+    "policy": "ページのセキュリティ設定によりブロックされました: {{detail}}"
+  },
+  "window": {
+    "close": "アーティファクトを閉じる",
+    "full": "全画面で開く",
+    "leaveFull": "縮小"
+  },
+  "editor": {
+    "commentBoard": "ボードにコメント",
+    "onBoard": "ボード「{{board}}」全体",
+    "properties": "要素のプロパティ",
+    "unpick": "選択を解除",
+    "group": "スタイル「{{group}}」· {{count}}個の要素（破線）",
+    "rewrite": "テキストをダブルクリックすると書き換えられます。",
+    "commentFor": "エージェントへのコメント",
+    "scope": "コメントの範囲",
+    "all": "このスタイルの{{count}}個の要素",
+    "one": "この要素のみ",
+    "saving": "保存しています…",
+    "note": "メモ",
+    "notePlaceholder": "メモを入力…",
+    "removeNote": "メモを削除",
+    "property": {
+      "font-size": "文字サイズ",
+      "font-weight": "太さ",
+      "color": "文字色",
+      "text-align": "配置",
+      "background-color": "塗り",
+      "border-radius": "角丸",
+      "padding": "パディング",
+      "margin": "マージン",
+      "width": "幅",
+      "height": "高さ",
+      "gap": "間隔",
+      "opacity": "不透明度"
+    },
+    "wholeBoard": "ボード全体",
+    "point": "1点",
+    "onStyle": "スタイル「{{group}}」",
+    "onElement": "1つの要素"
+  }
+}

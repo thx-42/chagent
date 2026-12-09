@@ -1,14 +1,36 @@
-import { type Mentions, mentionsSchema } from "@chagent/shared";
+import { type Mentions, mentionsSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { member } from "../db/schema.ts";
+import { agentGroup, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
-export const noMentions: Mentions = { members: [], files: [], skills: [] };
+export const noMentions: Mentions = {
+  members: [],
+  files: [],
+  artifacts: [],
+  cards: [],
+  skills: [],
+};
 
 /** Reads the mentions column, which only this server writes. */
 export function readMentions(stored: unknown): Mentions {
   return stored === null ? noMentions : mentionsSchema.parse(stored);
+}
+
+/** A named group stands for its chief; an empty group wakes nobody. */
+function groupChiefs(db: Database, workspaceId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  const rows = db
+    .select({ chief: agentGroup.chiefMemberId })
+    .from(agentGroup)
+    .where(
+      and(eq(agentGroup.workspaceId, workspaceId), inArray(agentGroup.id, ids)),
+    )
+    .all();
+  if (rows.length !== new Set(ids).size) {
+    throw new AppError("MENTION_INVALID", "chat:errors.groupMentionInvalid");
+  }
+  return rows.flatMap((row) => (row.chief ? [row.chief] : []));
 }
 
 /**
@@ -20,7 +42,12 @@ export function mentionedAgents(
   workspaceId: string,
   mentions: Mentions,
 ): string[] {
-  const named = [...new Set(mentions.members)];
+  const named = [
+    ...new Set([
+      ...mentions.members,
+      ...groupChiefs(db, workspaceId, mentions.groups ?? []),
+    ]),
+  ];
   if (named.length === 0) return [];
   const rows = db
     .select({ id: member.id, agentId: member.agentId })

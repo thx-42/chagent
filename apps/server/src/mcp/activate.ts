@@ -1,4 +1,4 @@
-import type { McpServer } from "@chagent/shared";
+import type { McpServer } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import type { McpAccess } from "./agent-access.ts";
 import { agentAccess, setGrants } from "./grants.ts";

@@ -7,7 +7,7 @@ import {
   catNeckwear,
   catPatterns,
   catTones,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type Trait = Exclude<keyof AgentAppearance, "hue" | "accent">;
 

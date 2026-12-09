@@ -106,7 +106,7 @@ function sync() {
 
 test("saves installable servers and skips OCI images and unreadable entries", async () => {
   expect(await sync()).toEqual({ saved: 2, removed: 0 });
-  expect(agents).toEqual(["chagent", "chagent"]);
+  expect(agents).toEqual(["felis", "felis"]);
 
   const weather = searchRegistry(database.db, "weath");
   expect(weather).toEqual([

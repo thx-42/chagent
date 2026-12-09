@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
@@ -21,17 +21,17 @@ export function DmRow({
     <Link
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId: dm.workspaceId, threadId: thread.id }}
-      className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="row min-h-[var(--touch)] gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-md:min-h-[60px]"
     >
       <CatAvatar
         seed={agent?.handle ?? name}
         kind="agent"
         {...(agent === undefined ? {} : { appearance: agent.appearance })}
-        size={36}
+        size={38}
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{name}</span>
-        <span className="block truncate font-mono text-xs text-muted">
+        <span className="t3 mono block truncate text-xs">
           {workspaceName === undefined
             ? `@${agent?.handle ?? "agent"}`
             : `${workspaceName} · @${agent?.handle ?? "agent"}`}

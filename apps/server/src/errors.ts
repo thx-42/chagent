@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale } from "@chagent/shared";
+import { defaultLocale, type Locale } from "@felis/shared";
 import { type TextKey, type TextParams, translate } from "./i18n/i18n.ts";
 
 /**

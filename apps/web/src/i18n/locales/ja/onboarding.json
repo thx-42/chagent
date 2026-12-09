@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "step": "ステップ {{step}} / 3"
+  },
+  "workspace": {
+    "title": "あなたのワークスペース",
+    "localeLabel": "言語",
+    "timezoneLabel": "タイムゾーン",
+    "iconLabel": "アイコン（1文字または絵文字）",
+    "nameLabel": "ワークスペース名",
+    "createFailed": "作成に失敗しました。",
+    "creating": "作成中…",
+    "continue": "続ける",
+    "colorLabel": "色",
+    "detected": "検出結果: {{locale}}、{{timezone}}",
+    "change": "変更"
+  },
+  "agent": {
+    "title": "新しいエージェント",
+    "createFailed": "エージェントの作成に失敗しました。しばらくしてからもう一度お試しください。",
+    "creating": "作成中…",
+    "submit": "会ってみる",
+    "kind": {
+      "label": "どんなエージェントにしますか？",
+      "workspace": {
+        "title": "ワークスペースエージェント",
+        "text": "チーム全体のために働きます"
+      },
+      "personal": {
+        "title": "パーソナル",
+        "text": "あなたに寄り添い、話しかけられるのはあなただけです"
+      }
+    },
+    "steps": {
+      "model": "モデルを選択",
+      "talk": "自己紹介をします",
+      "accept": "同意する"
+    },
+    "cancel": "キャンセル"
+  },
+  "arrival": {
+    "label": "次のステップ",
+    "text": "<strong>次のステップ:</strong> アクセスを失わないように、<link>スマートフォンに passkey を追加</link>してください。",
+    "dismiss": "閉じる"
+  },
+  "providers": {
+    "title": "プロバイダー",
+    "titleOwned": "エージェントの頭脳を提供するのは誰ですか？",
+    "legend": "プロバイダー",
+    "preset": {
+      "opencode-go": {
+        "label": "OpenCode Go"
+      },
+      "deepseek": {
+        "label": "DeepSeek"
+      },
+      "openai": {
+        "label": "OpenAI"
+      },
+      "anthropic": {
+        "label": "Anthropic"
+      },
+      "openrouter": {
+        "label": "OpenRouter"
+      },
+      "inception": {
+        "label": "Inception"
+      },
+      "openai-compatible": {
+        "label": "OpenAI 互換"
+      }
+    },
+    "baseUrlLabel": "ベース URL",
+    "baseUrlPlaceholder": "https://api.example.com/v1",
+    "apiKeyLabel": "API キー",
+    "testFailed": "キーのテストに失敗しました。確認してもう一度お試しください。",
+    "testing": "テスト中…",
+    "submit": "テストして保存",
+    "created": {
+      "saved": "✓ {{name}} を保存しました。",
+      "savedWithModels_one": "✓ {{name}} を保存しました · {{count}} 個のモデル",
+      "savedWithModels_other": "✓ {{name}} を保存しました · {{count}} 個のモデル",
+      "keyStored": "キーは保管庫に保存されました:"
+    },
+    "missingWorkspace": "ワークスペースが見つかりません。前のステップに戻ってください。",
+    "existing": "設定済み",
+    "loadFailed": "プロバイダー一覧を読み込めませんでした。",
+    "continue": "続ける"
+  },
+  "form": {
+    "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",
+    "invalidBaseUrl": "有効なベース URL（https…）を入力して、もう一度お試しください。",
+    "invalidApiKey": "有効な API キーを貼り付けて、もう一度お試しください。"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "kinds": {
+    "login": "登录信息",
+    "passkey": "Passkey",
+    "secret": "机密或备注",
+    "card": "支付卡"
+  },
+  "genres": {
+    "token": "API 密钥或令牌",
+    "ssh": "SSH 密钥",
+    "note": "安全备注"
+  },
+  "unlock": {
+    "title": "保管库已锁定",
+    "passkey": "使用我的 passkey",
+    "passkeyFailed": "passkey 验证未通过：请重试。",
+    "usePassword": "使用我的密码",
+    "password": "密码",
+    "next": "继续",
+    "codeTitle": "身份验证器应用验证码",
+    "codeHint": "第 2 步，共 2 步。应用中显示的 6 位验证码。",
+    "backupTitle": "备份码",
+    "backupHint": "第 2 步，共 2 步。使用任一备份码；每个仅可使用一次。",
+    "open": "打开保管库",
+    "useBackup": "使用备份码",
+    "useCode": "使用应用验证码",
+    "back": "返回第 1 步"
+  },
+  "enroll": {
+    "title": "开启 2FA 以打开保管库",
+    "why": "仅需一次：用身份验证器应用扫描二维码，然后输入验证码。请将备份码保存在 felis 之外。",
+    "start": "开启 2FA",
+    "failed": "无法开启 2FA：请重新登录后重试。"
+  },
+  "open": {
+    "locksIn": "已解锁 · {{clock}} 后锁定",
+    "lock": "锁定",
+    "search": "搜索",
+    "filters": "保管库筛选",
+    "all": "所有条目",
+    "safes": "保管库",
+    "manage": "管理共享保管库",
+    "kinds": "类型",
+    "guard": "守卫",
+    "blocked": "最近拦截",
+    "blockedBadge_one": "{{count}} 次拦截",
+    "blockedBadge_other": "{{count}} 次拦截",
+    "allAgents": "所有智能体",
+    "agents_zero": "无智能体",
+    "agents_one": "{{count}} 个智能体",
+    "agents_other": "{{count}} 个智能体",
+    "new": "+ {{kind}}",
+    "empty": "这里没有条目。",
+    "pick": "选择或新建一个条目。"
+  },
+  "fields": {
+    "username": "用户名",
+    "password": "密码",
+    "totp": "网站的 2FA 密钥",
+    "totpNow": "网站的 2FA 验证码 · 剩余 {{seconds}} 秒",
+    "sites": "网站",
+    "genre": "类型",
+    "value": "值",
+    "holder": "持卡人",
+    "number": "卡号",
+    "expiry": "有效期",
+    "cvc": "CVC",
+    "site": "网站",
+    "account": "账户"
+  },
+  "item": {
+    "edit": "编辑",
+    "delete": "删除",
+    "confirmDelete": "删除“{{name}}”？智能体将无法再使用它。",
+    "show": "显示",
+    "hide": "隐藏",
+    "copy": "复制",
+    "copied": "已复制",
+    "badTotp": "无法读取此条目的 2FA 密钥：请编辑它。",
+    "agents": "可使用它的智能体",
+    "allAgents": "所有智能体",
+    "noAgent": "无",
+    "uses": "智能体使用记录",
+    "noUse": "尚无记录。",
+    "used": "{{agent}} · {{at}}",
+    "blocked": "{{agent}} · {{at}} · 被守卫拦截：{{reason}}",
+    "see": "查看"
+  },
+  "form": {
+    "newTitle": "新建条目：{{kind}}",
+    "editTitle": "编辑“{{name}}”",
+    "safe": "保管库",
+    "name": "名称",
+    "nameHint": "智能体会将其写作 {{ref}}：小写字母、数字、- 或 _。",
+    "description": "用途（由智能体和守卫读取）",
+    "optional": "可选",
+    "generate": "生成密码",
+    "cardNote": "智能体每次付款都必须经你批准。",
+    "agents": "可使用它的智能体",
+    "allAgents": "所有智能体",
+    "agentsHint": "个人保管库中的条目仅用于你本人发起的工作。",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "safes": {
+    "personal": "个人",
+    "workspace": "工作区共享",
+    "title": "共享保管库",
+    "roleOf": "{{name}} 的访问权限",
+    "roles": {
+      "none": "无访问权限",
+      "read": "读取",
+      "edit": "读取和编辑"
+    },
+    "delete": "删除",
+    "confirmDelete": "删除保管库“{{name}}”及其所有条目？",
+    "newName": "新建共享保管库",
+    "newPlaceholder": "工作",
+    "create": "创建"
+  },
+  "picker": {
+    "choose": "选择保管库密钥",
+    "chosen": "保管库密钥：<0>{{name}}</0>",
+    "empty": "你的保管库中没有合适的条目。",
+    "none": "无密钥",
+    "type": "输入引用",
+    "list": "从保管库中选择"
+  }
+}
