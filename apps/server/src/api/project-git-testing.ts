@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -41,17 +42,25 @@ const description: MachineDescription = {
   isolation: "container",
 };
 
+/**
+ * A default identity that a repository's own configuration overrides: git guesses none on a CI
+ * runner, where a commit would fail, while a laptop has a user name and a host to guess from.
+ */
+function fallbackIdentity(): string {
+  const file = join(tmpdir(), "felis-test-gitconfig");
+  writeFileSync(
+    file,
+    "[user]\n\tname = felis test\n\temail = test@felis.local\n",
+  );
+  return file;
+}
+
 /** Git as in a fresh container: no global or system configuration of this machine. */
 const gitEnv = {
   PATH: process.env.PATH ?? "",
   HOME: tmpdir(),
-  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_GLOBAL: fallbackIdentity(),
   GIT_CONFIG_NOSYSTEM: "1",
-  // No identity to guess from the host: a CI runner has none, a laptop does.
-  GIT_AUTHOR_NAME: "felis test",
-  GIT_AUTHOR_EMAIL: "test@felis.local",
-  GIT_COMMITTER_NAME: "felis test",
-  GIT_COMMITTER_EMAIL: "test@felis.local",
   LANG: "C",
 };
 
