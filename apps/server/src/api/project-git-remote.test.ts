@@ -1,4 +1,4 @@
-import { gitAccessListSchema } from "@chagent/shared";
+import { gitAccessListSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { project } from "../db/schema.ts";

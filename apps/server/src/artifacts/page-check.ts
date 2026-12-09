@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { ArtifactFile, Locale } from "@chagent/shared";
+import type { ArtifactFile, Locale } from "@felis/shared";
 import { Parser } from "htmlparser2";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";

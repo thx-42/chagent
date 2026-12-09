@@ -6,7 +6,7 @@ import {
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
@@ -36,7 +36,7 @@ const fake = createRequire(import.meta.url).resolve(
 
 /** A ChatGPT agent with a computer, answered by the fake app-server. */
 async function setUp(access?: "ask") {
-  root = await mkdtemp(join(tmpdir(), "chagent-codex-runs-"));
+  root = await mkdtemp(join(tmpdir(), "felis-codex-runs-"));
   server = await createSignedInApp({
     computers: folderComputers(root),
     codexCommand: [process.execPath, fake],
@@ -148,7 +148,7 @@ test("answers through Codex, running our tools on its computer", async () => {
   expect(started).toContain('"name":"bash"');
   expect(started).toContain('"name":"ask_user"');
   expect(started).toContain("Tu es Moka.");
-  expect(JSON.stringify(entries)).toContain('"name":"chagent"');
+  expect(JSON.stringify(entries)).toContain('"name":"felis"');
   expect(JSON.stringify(entries)).toContain("bonjour\\n");
 });
 

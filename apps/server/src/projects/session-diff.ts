@@ -2,7 +2,7 @@ import type {
   GitDiffLines,
   ProjectSession,
   SessionDiffScope,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { shellQuote } from "./project-clone.ts";
 import { gitDiffWindow } from "./project-git-diff.ts";
 import { GIT, type Link, runGitOrFail } from "./project-git-exec.ts";
@@ -30,8 +30,7 @@ export function rangeScript(
   target: DiffTarget,
 ): string {
   const start = `$(${GIT} merge-base ${shellQuote(session.baseBranch)} HEAD)`;
-  const turn = (n: number) =>
-    shellQuote(`refs/chagent/turns/${session.id}/${n}`);
+  const turn = (n: number) => shellQuote(`refs/felis/turns/${session.id}/${n}`);
   const pairs: Record<SessionDiffScope, [string, string]> = {
     uncommitted: ["HEAD", "$(snap)"],
     commits: [start, "HEAD"],

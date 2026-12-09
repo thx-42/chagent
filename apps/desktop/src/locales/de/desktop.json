@@ -5,28 +5,28 @@
     "syncing": "Deine Spaces werden synchronisiert",
     "reconnecting": "Verbindung zu {{host}} wird wiederhergestellt",
     "ready": "Bereit",
-    "startingLocal": "chagent wird auf diesem Mac gestartet",
+    "startingLocal": "felis wird auf diesem Mac gestartet",
     "account": "Dein Konto wird vorbereitet",
-    "downloading": "chagent wird heruntergeladen · {{done}} von {{total}} MB",
-    "downloadingNoSize": "chagent wird heruntergeladen · {{done}} MB"
+    "downloading": "felis wird heruntergeladen · {{done}} von {{total}} MB",
+    "downloadingNoSize": "felis wird heruntergeladen · {{done}} MB"
   },
   "address": {
     "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",
     "title": "Verbinde deine Instanz",
-    "hint": "Die Adresse, unter der du chagent im Browser öffnest.",
+    "hint": "Die Adresse, unter der du felis im Browser öffnest.",
     "label": "Adresse",
-    "placeholder": "chagent.example.com",
-    "found": "chagent gefunden",
+    "placeholder": "felis.example.com",
+    "found": "felis gefunden",
     "checking": "Wird geprüft…",
     "continue": "Weiter",
     "recent": "Auf diesem Mac bereits verwendet",
     "signedIn": "Angemeldet",
     "signedOut": "Erneut anmelden",
     "noInstance": "Noch keine Instanz?",
-    "install": "chagent auf einem Server installieren",
+    "install": "felis auf einem Server installieren",
     "or": "oder",
-    "local": "chagent auf diesem Mac verwenden",
-    "localHint": "Kein Server: Die App führt chagent selbst aus.",
+    "local": "felis auf diesem Mac verwenden",
+    "localHint": "Kein Server: Die App führt felis selbst aus.",
     "localName": "Dieser Mac"
   },
   "code": {
@@ -62,24 +62,24 @@
     "invalid": "Das sieht nicht wie eine Webadresse aus.",
     "insecure": "Verwende https: Die App verbindet sich nur mit diesem Mac oder dem lokalen Netzwerk über http.",
     "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe, ob sie stimmt und die Instanz läuft.",
-    "not-chagent": "Unter dieser Adresse antwortet keine chagent-Instanz.",
+    "not-felis": "Unter dieser Adresse antwortet keine felis-Instanz.",
     "denied": "Die Verbindung wurde im Browser abgelehnt.",
     "expired": "Der Code ist abgelaufen. Starte die Verbindung erneut.",
     "cancelled": "Verbindung abgebrochen.",
     "signedOut": "Deine Sitzung auf {{host}} ist beendet. Melde dich erneut an.",
-    "local": "chagent konnte auf diesem Mac nicht gestartet werden. Versuche es gleich noch einmal."
+    "local": "felis konnte auf diesem Mac nicht gestartet werden. Versuche es gleich noch einmal."
   },
   "titlebar": {
     "online": "Verbunden",
     "offline": "Offline"
   },
   "tray": {
-    "tooltip": "chagent",
+    "tooltip": "felis",
     "connected": "Verbunden mit {{host}}",
-    "open": "chagent öffnen",
+    "open": "felis öffnen",
     "switchInstance": "Instanz wechseln…",
     "settings": "Einstellungen…",
-    "quit": "chagent beenden"
+    "quit": "felis beenden"
   },
   "menu": {
     "file": "Datei",
@@ -87,11 +87,11 @@
     "view": "Ansicht",
     "window": "Fenster",
     "help": "Hilfe",
-    "about": "Über chagent",
-    "hide": "chagent ausblenden",
+    "about": "Über felis",
+    "hide": "felis ausblenden",
     "hideOthers": "Andere ausblenden",
     "showAll": "Alle einblenden",
-    "quit": "chagent beenden",
+    "quit": "felis beenden",
     "switchInstance": "Instanz wechseln…",
     "signOut": "Von dieser Instanz abmelden",
     "settings": "Einstellungen…",
@@ -110,7 +110,7 @@
     "minimize": "Minimieren",
     "zoom": "Zoomen",
     "front": "Alle nach vorne bringen",
-    "docs": "chagent-Dokumentation",
+    "docs": "felis-Dokumentation",
     "openFolder": "Ordner öffnen…"
   }
 }

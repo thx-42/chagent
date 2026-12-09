@@ -3,7 +3,7 @@ import type {
   MachineUsage,
   SpawnerRequest,
   SpawnerResult,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { machine } from "../db/schema.ts";

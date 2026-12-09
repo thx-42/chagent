@@ -1,8 +1,4 @@
-import type {
-  Provider,
-  ProviderUsage,
-  ProviderUsageList,
-} from "@chagent/shared";
+import type { Provider, ProviderUsage, ProviderUsageList } from "@felis/shared";
 import {
   compactTokens,
   dollars,

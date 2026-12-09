@@ -1,4 +1,4 @@
-import type { RegistryDraft, RegistryEntry } from "@chagent/shared";
+import type { RegistryDraft, RegistryEntry } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
 import { errorText } from "../errors.ts";

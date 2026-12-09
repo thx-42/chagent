@@ -2,7 +2,7 @@ import type {
   WorkflowGraph,
   WorkflowNode,
   WorkflowNodeType,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 /** The config of a fresh node, valid with zod's defaults applied. */
 function defaultConfig(

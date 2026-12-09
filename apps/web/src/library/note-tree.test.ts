@@ -1,4 +1,4 @@
-import type { NoteSummary } from "@chagent/shared";
+import type { NoteSummary } from "@felis/shared";
 import { expect, test } from "vitest";
 import { buildTree, type NoteTreeNode } from "./note-tree.ts";
 

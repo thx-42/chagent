@@ -1,4 +1,4 @@
-import type { SaveWorkflow, WorkflowGraph } from "@chagent/shared";
+import type { SaveWorkflow, WorkflowGraph } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

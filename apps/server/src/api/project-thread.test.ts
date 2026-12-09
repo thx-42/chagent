@@ -9,7 +9,7 @@ import {
   sidebarSchema,
   threadProjectSchema,
   threadStateSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";

@@ -1,4 +1,4 @@
-import { memoriesSchema, memorySchema, type SaveMemory } from "@chagent/shared";
+import { memoriesSchema, memorySchema, type SaveMemory } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 

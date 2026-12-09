@@ -4,7 +4,7 @@ import {
   type SafeFieldsView,
   secretFieldsSchema,
   type TypedFields,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import type { Sealed } from "../vault/vault.ts";
 

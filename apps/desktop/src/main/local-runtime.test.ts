@@ -28,11 +28,11 @@ const files = new Map<string, Buffer>();
 let served = 0;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-runtime-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-runtime-"));
   // A real archive shaped like the release's: the server's entry inside.
   const source = join(dir, "source");
   await mkdir(join(source, "apps", "server", "src"), { recursive: true });
-  await writeFile(serverEntry(source), "// chagent");
+  await writeFile(serverEntry(source), "// felis");
   const archive = join(dir, "server.tar.gz");
   execFileSync("tar", ["-czf", archive, "-C", source, "."]);
   files.set("/server.tar.gz", await readFile(archive));
@@ -80,7 +80,7 @@ test("the server is fetched once, checked, and only this version kept", async ()
     source("ours.sig"),
     (done) => seen.push(done),
   );
-  expect(await readFile(serverEntry(root), "utf8")).toBe("// chagent");
+  expect(await readFile(serverEntry(root), "utf8")).toBe("// felis");
   expect(seen.at(-1)).toBe(files.get("/server.tar.gz")?.length);
   expect(await readdir(runtimes)).toEqual(["1.3.0"]);
   await installRuntime(runtimes, "1.3.0", source("ours.sig"), () => undefined);
@@ -91,6 +91,6 @@ test("an archive signed by another key is refused and nothing is kept", async ()
   const runtimes = join(dir, "runtimes");
   await expect(
     installRuntime(runtimes, "1.3.0", source("theirs.sig"), () => undefined),
-  ).rejects.toThrow("not signed by chagent");
+  ).rejects.toThrow("not signed by felis");
   expect(await readdir(runtimes)).toEqual([]);
 });

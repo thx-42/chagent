@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { constants } from "node:os";
-import type { SpawnerResult } from "@chagent/shared";
+import type { SpawnerResult } from "@felis/shared";
 import { DriverError, MAX_OUTPUT_BYTES } from "./docker-runtime.ts";
 import { hostPath } from "./folder-paths.ts";
 import type { FolderRoots } from "./folder-roots.ts";

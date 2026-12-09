@@ -2,7 +2,7 @@ import {
   type DictationEngine,
   type LocalDictationModel,
   localDictationModelSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { VoiceSource } from "../voice/voice-api.ts";

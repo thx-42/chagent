@@ -4,7 +4,7 @@ import {
   machinesSchema,
   projectsSchema,
   projectThreadSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { Page } from "playwright";
 import { expect, test } from "vitest";
 import { initRepository, sh } from "../../api/project-git-testing.ts";
@@ -23,7 +23,7 @@ function idsOf(page: Page): { workspaceId: string; projectId: string } {
 /** The server restarts with a spawner; the test one joins and the machine comes online. */
 async function startsTheMachine(world: World): Promise<TestSpawner> {
   const tokenFile = join(world.dataDir, "spawner.token");
-  await world.restart(undefined, { CHAGENT_SPAWNER_TOKEN_FILE: tokenFile });
+  await world.restart(undefined, { FELIS_SPAWNER_TOKEN_FILE: tokenFile });
   const spawner = await startTestSpawner({
     url: `ws://127.0.0.1:${world.server.port}/spawner`,
     tokenFile,
@@ -167,7 +167,7 @@ async function startsASession(world: World): Promise<void> {
   const sent =
     fake.calls.findLast((call) => call.body?.includes("Commence par"))?.body ??
     "";
-  expect(sent).toContain(".chagent/sessions/");
+  expect(sent).toContain(".felis/sessions/");
   await shot(page, "86-code-session");
 }
 

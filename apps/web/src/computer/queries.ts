@@ -4,7 +4,7 @@ import {
   type ComputerSettings,
   computerListSchema,
   computerStatusSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   type QueryClient,
   useMutation,

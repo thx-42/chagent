@@ -4,7 +4,7 @@ import {
   threadStateSchema,
   uploadSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { APICallError, simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, expect, test } from "vitest";

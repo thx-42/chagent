@@ -1,4 +1,4 @@
-import { totpNow } from "@chagent/shared";
+import { totpNow } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

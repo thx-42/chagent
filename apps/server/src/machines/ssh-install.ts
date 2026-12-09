@@ -1,12 +1,12 @@
-import { defaultLocale, type InstallStep } from "@chagent/shared";
+import { defaultLocale, type InstallStep } from "@felis/shared";
 import type { Client, SFTPWrapper } from "ssh2";
 import { AppError } from "../errors.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { shellQuote } from "../projects/project-clone.ts";
 
-export type { InstallStep } from "@chagent/shared";
+export type { InstallStep } from "@felis/shared";
 
-/** Node 22 pinned for chagent-node, by architecture (uname -m), with its official SHA-256. */
+/** Node 22 pinned for felis-node, by architecture (uname -m), with its official SHA-256. */
 export const nodeRelease = {
   version: "22.23.5",
   x86_64: {
@@ -32,9 +32,9 @@ const stepLabels: Record<StepKey, TextKey> = {
   service: "machines:install.service",
 };
 
-const nodePath = "~/.chagent-node/node/bin/node";
-const nodeDir = "~/.chagent-node/node";
-const downloadDir = "~/.chagent-node/tmp";
+const nodePath = "~/.felis-node/node/bin/node";
+const nodeDir = "~/.felis-node/node";
+const downloadDir = "~/.felis-node/tmp";
 
 /** A step's own failure: its message is the technical detail shown to the user. */
 class StepFailure extends Error {
@@ -170,24 +170,24 @@ async function upload(
   ensure(homeResult);
   const home = homeResult.stdout.trim();
   if (!home.startsWith("/")) throw new StepFailure(homeResult.stdout || home);
-  const dir = `${home}/.chagent-node`;
+  const dir = `${home}/.felis-node`;
   ensure(await run(connection, `mkdir -p ${shellQuote(dir)}`));
   const sftp = await openSftp(connection);
-  await writeFile(sftp, `${dir}/chagent-node.mjs`, bundle, 0o644);
+  await writeFile(sftp, `${dir}/felis-node.mjs`, bundle, 0o644);
   await writeFile(sftp, `${dir}/token`, token, 0o600);
   return home;
 }
 
-/** The systemd user unit that keeps chagent-node running. */
+/** The systemd user unit that keeps felis-node running. */
 export function systemdUnit(serverPort: number): string {
   return `[Unit]
-Description=chagent-node
+Description=felis-node
 After=network-online.target
 
 [Service]
-ExecStart=%h/.chagent-node/node/bin/node %h/.chagent-node/chagent-node.mjs
-Environment=CHAGENT_SPAWNER_URL=ws://127.0.0.1:${serverPort}/spawner
-Environment=CHAGENT_SPAWNER_TOKEN_FILE=%h/.chagent-node/token
+ExecStart=%h/.felis-node/node/bin/node %h/.felis-node/felis-node.mjs
+Environment=FELIS_SPAWNER_URL=ws://127.0.0.1:${serverPort}/spawner
+Environment=FELIS_SPAWNER_TOKEN_FILE=%h/.felis-node/token
 Restart=always
 RestartSec=5
 
@@ -206,14 +206,11 @@ async function installService(
   const sftp = await openSftp(connection);
   await writeFile(
     sftp,
-    `${dir}/chagent-node.service`,
+    `${dir}/felis-node.service`,
     systemdUnit(serverPort),
     0o644,
   );
-  const active = await run(
-    connection,
-    "systemctl --user is-active chagent-node",
-  );
+  const active = await run(connection, "systemctl --user is-active felis-node");
   const verb =
     active.code === 0 && active.stdout.trim() === "active"
       ? "restart"
@@ -221,7 +218,7 @@ async function installService(
   ensure(
     await run(
       connection,
-      `systemctl --user daemon-reload && systemctl --user ${verb} chagent-node`,
+      `systemctl --user daemon-reload && systemctl --user ${verb} felis-node`,
     ),
   );
 }
@@ -246,8 +243,8 @@ async function step<T>(
   }
 }
 
-/** Installs or updates chagent-node over an open SSH connection; each step reported. */
-export async function installChagentNode(
+/** Installs or updates felis-node over an open SSH connection; each step reported. */
+export async function installFelisNode(
   connection: Client,
   input: { bundle: Buffer; token: string; serverPort: number },
   onStep: (step: InstallStep) => void,

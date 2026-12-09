@@ -96,7 +96,7 @@ export const artifactBlob = sqliteTable("artifact_blob", {
   size: integer("size").notNull(),
 });
 
-/** What an app keeps with `chagent.storage` (D-122). */
+/** What an app keeps with `felis.storage` (D-122). */
 export const artifactDatum = sqliteTable(
   "artifact_datum",
   {

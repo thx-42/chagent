@@ -1,16 +1,16 @@
 // The preview's bridge (D-170): inserted in every HTML page of a project's
 // preview. It reports where the page is, obeys back, forward and reload, and
-// lets a human point at an element. It only talks to chagent's own window.
-import { finder } from "/__chagent/finder.js";
+// lets a human point at an element. It only talks to felis's own window.
+import { finder } from "/__felis/finder.js";
 
-const parentOrigin = "__CHAGENT_ORIGIN__";
+const parentOrigin = "__FELIS_ORIGIN__";
 const MAX_HTML = 2000;
 const MAX_TEXT = 500;
 
 function tell(message) {
   if (window.parent === window) return;
   window.parent.postMessage(
-    { source: "chagent-preview", ...message },
+    { source: "felis-preview", ...message },
     parentOrigin,
   );
 }
@@ -114,6 +114,6 @@ const commands = {
 addEventListener("message", (event) => {
   if (event.origin !== parentOrigin || event.source !== window.parent) return;
   const data = event.data;
-  if (data?.source !== "chagent") return;
+  if (data?.source !== "felis") return;
   commands[data.type]?.();
 });

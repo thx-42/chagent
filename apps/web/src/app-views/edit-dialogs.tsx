@@ -1,4 +1,4 @@
-import type { Sidebar, SidebarRoom } from "@chagent/shared";
+import type { Sidebar, SidebarRoom } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

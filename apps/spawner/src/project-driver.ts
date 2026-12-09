@@ -1,4 +1,4 @@
-import type { SpawnerRequest, SpawnerResult } from "@chagent/shared";
+import type { SpawnerRequest, SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
 import type { Container, ContainerCreateOptions } from "dockerode";
 import {

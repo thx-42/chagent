@@ -80,7 +80,7 @@ async function resume({
     launcher.prepare("next", new URL(current.origin).host);
   }
   view.showLauncher();
-  // Opened at login: chagent stays in the menu bar until the person opens it.
+  // Opened at login: felis stays in the menu bar until the person opens it.
   const atLogin = app.getLoginItemSettings().wasOpenedAtLogin;
   if (current === undefined || !atLogin) view.show();
   if (current === undefined) return;
@@ -112,7 +112,7 @@ async function start(): Promise<void> {
     signedIn: (origin, token) => shell.open(origin, token),
     localOrigin,
     startLocal: async (onBytes) => {
-      // The first time, chagent opens at login: its agents keep working (D-202).
+      // The first time, felis opens at login: its agents keep working (D-202).
       const first = (await localOrigin()) === undefined;
       const origin = await local.start(onBytes);
       if (first && app.isPackaged) {
@@ -144,7 +144,7 @@ async function start(): Promise<void> {
   installAppMenu(actions);
   installTray(actions, () => shell.host);
 
-  // Closing the window keeps chagent in the menu bar: the agents keep working.
+  // Closing the window keeps felis in the menu bar: the agents keep working.
   view.window.on("close", (event) => {
     if (quitting) return;
     event.preventDefault();

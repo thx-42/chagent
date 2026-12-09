@@ -1,4 +1,4 @@
-import type { Board, BoardColumn } from "@chagent/shared";
+import type { Board, BoardColumn } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, NameField } from "../app-views/form-dialog.tsx";

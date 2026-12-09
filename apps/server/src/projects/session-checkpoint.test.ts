@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ProjectSession, SpawnerRequest } from "@chagent/shared";
+import type { ProjectSession, SpawnerRequest } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { runGitOrFail } from "./project-git-exec.ts";
@@ -67,10 +67,10 @@ const session: ProjectSession = {
 const link = sessionLink(base, session.path);
 const sh = (command: string) => runGitOrFail(link, "p", command);
 const inSession = (command: string) =>
-  run(command, join(root, ".chagent/sessions/s1")).stdout;
+  run(command, join(root, ".felis/sessions/s1")).stdout;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-checkpoint-"));
+  root = await mkdtemp(join(tmpdir(), "felis-checkpoint-"));
   run(
     "git init -q -b main && echo one > a.txt && git add . && git commit -qm one",
     root,

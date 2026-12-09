@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { GoogleCalendarStart, GoogleGmailStart } from "@chagent/shared";
+import type { GoogleCalendarStart, GoogleGmailStart } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { fetchOauthTokens } from "tsdav";
 import { z } from "zod";

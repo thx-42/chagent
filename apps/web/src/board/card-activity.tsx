@@ -3,7 +3,7 @@ import type {
   CardAssignee,
   OrgGroup,
   SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

@@ -1,4 +1,4 @@
-import { projectPreviewSchema } from "@chagent/shared";
+import { projectPreviewSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../../lib/api.ts";
 

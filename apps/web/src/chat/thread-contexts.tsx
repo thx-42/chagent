@@ -1,4 +1,4 @@
-import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
+import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
 import { type ReactNode, useMemo } from "react";
 import { FilesContext } from "./attachments.tsx";
 import { MessageActionsContext } from "./message-actions.tsx";

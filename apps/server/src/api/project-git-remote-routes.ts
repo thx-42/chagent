@@ -1,4 +1,4 @@
-import { gitAccessDecisionSchema, gitAccessListSchema } from "@chagent/shared";
+import { gitAccessDecisionSchema, gitAccessListSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";

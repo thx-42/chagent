@@ -26,8 +26,8 @@ let vapid: VapidKeys;
 
 beforeEach(async () => {
   database = await createTestDatabase();
-  dataDir = await mkdtemp(join(tmpdir(), "chagent-vapid-"));
-  vapid = await loadVapid(dataDir, "https://chagent.example.test");
+  dataDir = await mkdtemp(join(tmpdir(), "felis-vapid-"));
+  vapid = await loadVapid(dataDir, "https://felis.example.test");
 });
 
 afterEach(async () => {
@@ -42,7 +42,7 @@ function seedUser(db: Database): string {
     .values({
       id: userId,
       name: "Teo",
-      email: "teo@users.chagent.invalid",
+      email: "teo@users.felis.invalid",
       handle: "teo",
       createdAt: now,
       updatedAt: now,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
-import type { LocalVoiceModel } from "@chagent/shared";
+import type { LocalVoiceModel } from "@felis/shared";
 
 export type ModelSource = {
   url: string;

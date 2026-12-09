@@ -1,4 +1,4 @@
-import type { ProjectSource } from "@chagent/shared";
+import type { ProjectSource } from "@felis/shared";
 import {
   index,
   integer,

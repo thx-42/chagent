@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createProjectSchema, type GitCredentialAsk } from "@chagent/shared";
+import { createProjectSchema, type GitCredentialAsk } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

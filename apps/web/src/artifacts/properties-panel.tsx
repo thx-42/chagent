@@ -1,4 +1,4 @@
-import type { DesignToken } from "@chagent/shared";
+import type { DesignToken } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

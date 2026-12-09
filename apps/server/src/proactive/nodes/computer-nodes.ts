@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { readSeatFile } from "../../agents/seat.ts";
 import type { ComputerAccess } from "../../computers/access.ts";
 import type { Database } from "../../db/database.ts";

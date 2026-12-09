@@ -1,4 +1,4 @@
-import { mcpServerNameSchema, type RegistryDraft } from "@chagent/shared";
+import { mcpServerNameSchema, type RegistryDraft } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
 import { AuthFields } from "./custom-auth.tsx";

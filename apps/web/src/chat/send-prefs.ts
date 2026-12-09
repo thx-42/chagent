@@ -1,6 +1,6 @@
-import { type Delivery, deliverySchema } from "@chagent/shared";
+import { type Delivery, deliverySchema } from "@felis/shared";
 
-const deliveryKey = "chagent.delivery";
+const deliveryKey = "felis.delivery";
 
 /** While an agent works, when it reads a message: after its task by default. */
 export function readDelivery(

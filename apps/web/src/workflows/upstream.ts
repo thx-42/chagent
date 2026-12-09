@@ -2,7 +2,7 @@ import {
   outputsOf,
   type WorkflowGraph,
   workflowAncestors,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type UpstreamField = { node: string; field: string };
 

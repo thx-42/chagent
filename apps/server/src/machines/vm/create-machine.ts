@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { CreateVmMachine, VmMachineStep, VmSize } from "@chagent/shared";
+import type { CreateVmMachine, VmMachineStep, VmSize } from "@felis/shared";
 import type { Logger } from "pino";
 import ssh2 from "ssh2";
 import type { Database } from "../../db/database.ts";
@@ -64,7 +64,7 @@ export function publicLineOf(privateKey: string): string {
       cause: key,
     });
   }
-  return `${key.type} ${key.getPublicSSH().toString("base64")} chagent`;
+  return `${key.type} ${key.getPublicSSH().toString("base64")} felis`;
 }
 
 /** A host key generated here: its fingerprint is known before the server exists (D-149). */
@@ -83,7 +83,7 @@ export function hostnameOf(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40)
     .replace(/-+$/, "");
-  return `chagent-${slug || "machine"}-${randomBytes(3).toString("hex")}`;
+  return `felis-${slug || "machine"}-${randomBytes(3).toString("hex")}`;
 }
 
 type Placed = {
@@ -148,8 +148,8 @@ async function bootStep(
 }
 
 /**
- * Creates a server at the account's provider, with chagent's user, key and
- * host key, then keeps it as an SSH machine and installs chagent-node
+ * Creates a server at the account's provider, with felis's user, key and
+ * host key, then keeps it as an SSH machine and installs felis-node
  * (D-149). Steps are reported like the installation's.
  */
 export async function createVmMachine(
@@ -187,7 +187,7 @@ export async function createVmMachine(
     { request, account, port, region, price },
     { ...created, fingerprint: hostKey.fingerprint },
   );
-  // chagent's own secret, in its internal vault: a wake reuses it (D-149).
+  // felis's own secret, in its internal vault: a wake reuses it (D-149).
   deps.vault.set(
     account.workspaceId,
     hostKeySecret(machineId),

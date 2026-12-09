@@ -17,7 +17,7 @@
     "send": "Envoyer la dictée",
     "hint": "⌥ Espace ou micro pour envoyer · Échap annule",
     "transcribing": "Transcription…",
-    "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise chagent dans les réglages de ton Mac.",
+    "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise felis dans les réglages de ton Mac.",
     "notInstalled": "Le modèle de dictée n’est pas installé. Installe-le dans Réglages › Voix.",
     "failed": "La dictée a échoué. Réessaie."
   },

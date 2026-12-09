@@ -73,9 +73,9 @@ async function sandboxUp(
   const size = boatSizeFor(row.project.cpus, row.project.memoryBytes);
   let id = row.machine.externalId;
   if (id === null) {
-    const labels = { "managed-by": "chagent", project: row.project.id };
+    const labels = { "managed-by": "felis", project: row.project.id };
     const name = hostnameOf(row.project.name);
-    const idempotencyKey = `chagent-${row.machine.id}`;
+    const idempotencyKey = `felis-${row.machine.id}`;
     id = (await boat.create({ name, size, labels, idempotencyKey })).id;
     saveSandboxId(deps.db, row.machine.id, id);
   } else {
@@ -94,7 +94,7 @@ async function sandboxUp(
 
 /**
  * Authorizes our key, trusts only the host key boat's API gives (D-136),
- * installs or updates chagent-node, then waits for it to connect back.
+ * installs or updates felis-node, then waits for it to connect back.
  */
 async function connectSandbox(
   deps: BoatDeps,

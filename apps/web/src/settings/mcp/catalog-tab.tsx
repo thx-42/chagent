@@ -3,7 +3,7 @@ import {
   type Official,
   officialCategories,
   type RegistryDraft,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";

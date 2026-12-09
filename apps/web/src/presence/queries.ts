@@ -3,7 +3,7 @@ import {
   myPresenceSchema,
   type PresenceChoice,
   statusesSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api } from "../lib/api.ts";

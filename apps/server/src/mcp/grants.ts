@@ -1,4 +1,4 @@
-import type { AgentMcp } from "@chagent/shared";
+import type { AgentMcp } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";

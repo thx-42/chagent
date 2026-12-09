@@ -18,17 +18,17 @@ const cipher = {
 };
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-local-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-local-"));
   server = spawn(
     process.execPath,
     [join(import.meta.dirname, "../../../server/src/main.ts")],
     {
       env: {
         ...process.env,
-        CHAGENT_LISTEN: `127.0.0.1:${port}`,
-        CHAGENT_ORIGIN: origin,
-        CHAGENT_DATA_DIR: join(dir, "data"),
-        CHAGENT_SETUP_TOKEN_FILE: join(dir, "setup.token"),
+        FELIS_LISTEN: `127.0.0.1:${port}`,
+        FELIS_ORIGIN: origin,
+        FELIS_DATA_DIR: join(dir, "data"),
+        FELIS_SETUP_TOKEN_FILE: join(dir, "setup.token"),
       },
       stdio: "ignore",
     },

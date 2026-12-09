@@ -1,5 +1,5 @@
 // The agenda gathers what is planned and what ran, in time order.
-import { agendaSchema, workflowGraphSchema } from "@chagent/shared";
+import { agendaSchema, workflowGraphSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { calendarEntry } from "../db/schema.ts";

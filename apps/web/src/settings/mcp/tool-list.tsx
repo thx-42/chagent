@@ -1,4 +1,4 @@
-import { type McpServerStatus, toolPermissionSchema } from "@chagent/shared";
+import { type McpServerStatus, toolPermissionSchema } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import {
   type AccessAgent,

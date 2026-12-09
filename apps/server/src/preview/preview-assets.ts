@@ -8,23 +8,23 @@ type Asset = { body: Buffer; type: string };
 
 /**
  * The bridge and its one dependency (D-170), read once. The bridge only
- * answers chagent's window: its origin is written into it here.
+ * answers felis's window: its origin is written into it here.
  */
 export function createPreviewAssets(origin: URL) {
   const bridge = readFileSync(new URL("./bridge.js", import.meta.url), "utf8");
   const script = "text/javascript; charset=utf-8";
   const assets = new Map<string, Asset>([
     [
-      "/__chagent/bridge.js",
+      "/__felis/bridge.js",
       {
         body: Buffer.from(
-          bridge.replace('"__CHAGENT_ORIGIN__"', JSON.stringify(origin.origin)),
+          bridge.replace('"__FELIS_ORIGIN__"', JSON.stringify(origin.origin)),
         ),
         type: script,
       },
     ],
     [
-      "/__chagent/finder.js",
+      "/__felis/finder.js",
       { body: readFileSync(require.resolve("@medv/finder")), type: script },
     ],
   ]);

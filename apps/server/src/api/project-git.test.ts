@@ -1,6 +1,6 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { gitLogSchema, gitStatusSchema } from "@chagent/shared";
+import { gitLogSchema, gitStatusSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { gitServer, initRepository } from "./project-git-testing.ts";
 

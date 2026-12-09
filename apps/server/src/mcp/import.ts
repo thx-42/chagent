@@ -1,4 +1,4 @@
-import { type McpServerConfig, mcpServerConfigSchema } from "@chagent/shared";
+import { type McpServerConfig, mcpServerConfigSchema } from "@felis/shared";
 import { type ParseError, parse } from "jsonc-parser";
 import { AppError } from "../errors.ts";
 import type { TextKey, TextParams } from "../i18n/i18n.ts";

@@ -1,4 +1,4 @@
-import type { ProviderLimits, ProviderUsage, RunUsage } from "@chagent/shared";
+import type { ProviderLimits, ProviderUsage, RunUsage } from "@felis/shared";
 import { and, eq, gte, sum } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

@@ -1,4 +1,4 @@
-import { type Locale, notePathSchema } from "@chagent/shared";
+import { type Locale, notePathSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { isOwnPrivateThread } from "../agents/seat.ts";

@@ -1,5 +1,5 @@
 import { createHash, randomInt } from "node:crypto";
-import type { DevicePair, DevicePaired } from "@chagent/shared";
+import type { DevicePair, DevicePaired } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { machine } from "../db/schema.ts";

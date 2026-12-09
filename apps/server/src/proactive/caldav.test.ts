@@ -3,7 +3,7 @@ import { eventsFromIcs } from "./caldav.ts";
 
 const weekly = `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//chagent//test//EN
+PRODID:-//felis//test//EN
 BEGIN:VEVENT
 UID:weekly@example.test
 DTSTAMP:20261201T000000Z

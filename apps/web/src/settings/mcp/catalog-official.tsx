@@ -1,4 +1,4 @@
-import type { AddOfficial, Official } from "@chagent/shared";
+import type { AddOfficial, Official } from "@felis/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";

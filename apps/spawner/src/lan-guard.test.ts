@@ -21,13 +21,13 @@ describe("lanRulesScript", () => {
 
   test("keeps the host unreachable from cut bridges but for replies", () => {
     const accept = lines.indexOf(
-      "iptables -A CHAGENT-LAN -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+      "iptables -A FELIS-LAN -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
     );
-    const drop = lines.indexOf("iptables -A CHAGENT-LAN -j DROP");
-    expect(accept).toBeGreaterThan(lines.indexOf("iptables -F CHAGENT-LAN"));
+    const drop = lines.indexOf("iptables -A FELIS-LAN -j DROP");
+    expect(accept).toBeGreaterThan(lines.indexOf("iptables -F FELIS-LAN"));
     expect(drop).toBeGreaterThan(accept);
     expect(lines).toContain(
-      "iptables -C INPUT -i chp+ -j CHAGENT-LAN 2>/dev/null || iptables -I INPUT -i chp+ -j CHAGENT-LAN",
+      "iptables -C INPUT -i chp+ -j FELIS-LAN 2>/dev/null || iptables -I INPUT -i chp+ -j FELIS-LAN",
     );
   });
 

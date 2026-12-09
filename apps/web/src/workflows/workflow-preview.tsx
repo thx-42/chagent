@@ -1,4 +1,4 @@
-import type { WorkflowProposalView } from "@chagent/shared";
+import type { WorkflowProposalView } from "@felis/shared";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";

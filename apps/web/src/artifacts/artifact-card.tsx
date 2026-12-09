@@ -2,7 +2,7 @@ import {
   type ArtifactShown,
   artifactShownSchema,
   type ToolCall,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";

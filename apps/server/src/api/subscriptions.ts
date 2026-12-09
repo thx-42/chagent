@@ -3,7 +3,7 @@ import {
   type ConnectClaude,
   connectClaudeSchema,
   providerSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";

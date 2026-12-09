@@ -1,4 +1,4 @@
-import { machinePairingSchema } from "@chagent/shared";
+import { machinePairingSchema } from "@felis/shared";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";

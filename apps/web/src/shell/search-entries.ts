@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@chagent/shared";
+import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@felis/shared";
 import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";
 import { presentIn } from "../app-views/present.ts";
 import {

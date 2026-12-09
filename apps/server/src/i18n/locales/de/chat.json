@@ -8,7 +8,7 @@
     "memberMentionInvalid": "Ein erwähntes Mitglied ist nicht in diesem Workspace. Wähle es aus der Liste, die @ anbietet.",
     "memberNotFound": "Mitglied nicht gefunden.",
     "answeringAgentNotInRoom": "Der Agent, der antwortet, muss Zugriff auf den Raum haben.",
-    "pageSendLength": "Eine Seite sendet einen Text von 1 bis {{max}} Zeichen über chagent.send(text).",
+    "pageSendLength": "Eine Seite sendet einen Text von 1 bis {{max}} Zeichen über felis.send(text).",
     "noInterface": "Diese Nachricht hat keine Oberfläche. Lade den Thread neu.",
     "messageNotFound": "Nachricht nicht gefunden.",
     "channelNotFound": "Unterhaltung nicht gefunden.",

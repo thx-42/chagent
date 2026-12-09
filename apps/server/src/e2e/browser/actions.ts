@@ -27,9 +27,9 @@ export async function answered(page: Page, text: string): Promise<void> {
   await conversation(page).getByText(text).first().waitFor();
 }
 
-/** Saves a screenshot for a human look, only when CHAGENT_SHOTS names a folder. */
+/** Saves a screenshot for a human look, only when FELIS_SHOTS names a folder. */
 export async function shot(page: Page, name: string): Promise<void> {
-  const folder = process.env.CHAGENT_SHOTS;
+  const folder = process.env.FELIS_SHOTS;
   if (folder) await page.screenshot({ path: `${folder}/${name}.png` });
 }
 

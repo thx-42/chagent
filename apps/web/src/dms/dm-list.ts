@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 
 export type DmEntry = { agent: AgentSummary; dm: Dm | undefined };
 

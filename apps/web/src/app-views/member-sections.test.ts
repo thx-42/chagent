@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { expect, test } from "vitest";
 import { memberSections } from "./members-list.tsx";
 

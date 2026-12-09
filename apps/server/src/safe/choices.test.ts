@@ -1,5 +1,5 @@
-// The keys a human picks for chagent itself (D-155): names only, no unlock.
-import { safeChoicesSchema, workspaceSchema } from "@chagent/shared";
+// The keys a human picks for felis itself (D-155): names only, no unlock.
+import { safeChoicesSchema, workspaceSchema } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

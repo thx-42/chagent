@@ -7,7 +7,7 @@ import {
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
@@ -33,7 +33,7 @@ async function setUp(
   computer = true,
   extra: Partial<AgentHeader> = {},
 ) {
-  root = await mkdtemp(join(tmpdir(), "chagent-computers-"));
+  root = await mkdtemp(join(tmpdir(), "felis-computers-"));
   const computers = folderComputers(root);
   let script = sequenceModel([{ text: "Salut." }]);
   server = await createSignedInApp({

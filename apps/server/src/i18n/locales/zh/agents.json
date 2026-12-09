@@ -27,10 +27,10 @@
       "invalidFieldHeader": "智能体文件无效：字段 \"header\" 无效；请修正该字段。"
     },
     "agentStore": {
-      "invalidWorkspaceId": "工作区 id \"{{workspaceId}}\" 不是有效的 UUID。请使用 chagent 提供的 id。",
+      "invalidWorkspaceId": "工作区 id \"{{workspaceId}}\" 不是有效的 UUID。请使用 felis 提供的 id。",
       "invalidHandle": "智能体 handle \"{{handle}}\" 无效。请使用 2 到 32 个字符：先是一个小写字母，其后为小写字母、数字或下划线。",
       "fileNotFound": "未找到智能体文件 \"{{filePath}}\"。请检查工作区和 handle，或重新创建该智能体。",
-      "fileReadFailed": "无法读取智能体文件 \"{{filePath}}\"。请确认该文件存在，且 chagent 具有读取权限。",
+      "fileReadFailed": "无法读取智能体文件 \"{{filePath}}\"。请确认该文件存在，且 felis 具有读取权限。",
       "fileWriteFailed": "无法写入智能体文件 \"{{filePath}}\"。请检查文件夹的写入权限和可用磁盘空间。"
     },
     "changeAgentGone": "该智能体已不存在：此变更无法应用。",

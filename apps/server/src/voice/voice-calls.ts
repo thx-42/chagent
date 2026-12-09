@@ -2,7 +2,7 @@ import { createElevenLabs } from "@ai-sdk/elevenlabs";
 import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, generateSpeech, transcribe } from "ai";
 import { AppError } from "../errors.ts";
-import { asChagent } from "../runs/model.ts";
+import { asFelis } from "../runs/model.ts";
 import type { VoicePreset } from "./voice-catalog.ts";
 
 export type VoiceAccess = {
@@ -41,7 +41,7 @@ function openAI(access: VoiceAccess) {
   return createOpenAI({
     baseURL: access.baseUrl,
     apiKey: access.apiKey,
-    fetch: asChagent,
+    fetch: asFelis,
   });
 }
 
@@ -58,7 +58,7 @@ function elevenLabsFetch(baseUrl: string): typeof fetch {
     const target = new URL(
       `${root}${original.pathname.replace(/^\/v1/, "")}${original.search}`,
     );
-    return asChagent(target, init);
+    return asFelis(target, init);
   };
 }
 

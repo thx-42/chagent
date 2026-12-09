@@ -1,4 +1,4 @@
-import { providerTestSchema } from "@chagent/shared";
+import { providerTestSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

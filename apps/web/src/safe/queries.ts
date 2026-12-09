@@ -8,7 +8,7 @@ import {
   safeMembersSchema,
   safeStateSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   type QueryClient,
   useMutation,
@@ -68,7 +68,7 @@ function lockedOut(queryClient: QueryClient, error: unknown): void {
   }
 }
 
-/** The keys the human may pick for chagent itself (D-155): no unlock, no value. */
+/** The keys the human may pick for felis itself (D-155): no unlock, no value. */
 export function useSafeChoices(workspaceId: string) {
   return useQuery({
     queryKey: ["safe-choices", workspaceId],

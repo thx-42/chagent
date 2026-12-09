@@ -1,4 +1,4 @@
-import type { TypedFields } from "@chagent/shared";
+import type { TypedFields } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, safe, user } from "../db/schema.ts";

@@ -1,4 +1,4 @@
-import type { ComputerStatus } from "@chagent/shared";
+import type { ComputerStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";

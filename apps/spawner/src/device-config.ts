@@ -3,9 +3,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 
-/** What `chagent-node pair` leaves for the next runs (D-174). */
+/** What `felis-node pair` leaves for the next runs (D-174). */
 const deviceConfigSchema = z.object({
-  /** The server's spawner socket, such as `wss://chagent.example/spawner`. */
+  /** The server's spawner socket, such as `wss://felis.example/spawner`. */
   url: z.url({ protocol: /^wss?$/ }),
   token: z.string().min(1),
 });
@@ -13,7 +13,7 @@ const deviceConfigSchema = z.object({
 export type DeviceConfig = z.infer<typeof deviceConfigSchema>;
 
 export function deviceDir(home = homedir()): string {
-  return join(home, ".chagent-node");
+  return join(home, ".felis-node");
 }
 
 function configPath(home: string): string {

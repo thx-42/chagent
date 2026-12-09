@@ -2,7 +2,7 @@ import {
   type EventInput,
   eventInputSchema,
   type PlannedEvent,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 /** The form's fields: dates as `datetime-local` writes them, in local time. */
 export type EventDraft = Omit<EventInput, "start" | "end"> & {

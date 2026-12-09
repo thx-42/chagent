@@ -1,5 +1,5 @@
-import type { AgentSummary } from "@chagent/shared";
-import { agentAppearanceSchema } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { filterAgents } from "./filter.ts";
 

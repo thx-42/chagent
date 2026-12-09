@@ -1,4 +1,4 @@
-import type { WorkflowRunView } from "@chagent/shared";
+import type { WorkflowRunView } from "@felis/shared";
 
 type Step = WorkflowRunView["steps"][number];
 

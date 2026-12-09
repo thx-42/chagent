@@ -7,7 +7,7 @@ import {
   sessionDiffSchema,
   sessionPullRequestSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 

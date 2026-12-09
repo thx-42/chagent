@@ -9,7 +9,7 @@ import {
   type SpawnerRequest,
   type SpawnerResult,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import pino from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -120,7 +120,7 @@ export function folderLink(
 export async function gitServer(
   options: { access?: boolean; modelFactory?: ModelFactory } = {},
 ) {
-  const dir = await mkdtemp(join(tmpdir(), "chagent-git-"));
+  const dir = await mkdtemp(join(tmpdir(), "felis-git-"));
   /** The answers to Git credential asks, as the spawner receives them. */
   const answers: LinkRequest[] = [];
   const link = folderLink(dir, answers);

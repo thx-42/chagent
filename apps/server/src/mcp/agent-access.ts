@@ -3,7 +3,7 @@ import type {
   McpRemoteConfig,
   McpServer,
   McpTool,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

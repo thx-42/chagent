@@ -1,4 +1,4 @@
-import type { Machine, VmSize } from "@chagent/shared";
+import type { Machine, VmSize } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   emptyVmMachineForm,

@@ -3,7 +3,7 @@ import {
   type Machine,
   machinesSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Logger } from "pino";
@@ -124,7 +124,7 @@ function saveSshMachine(
   return toMachine(row);
 }
 
-/** Instance administration: every machine of this chagent (D-136). */
+/** Instance administration: every machine of this felis (D-136). */
 export function machineRoutes(
   db: Database,
   vault: ReturnType<typeof createVault>,

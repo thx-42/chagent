@@ -10,8 +10,8 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createSpawnerLink, type SpawnerLink } from "./link.ts";
 import { mountSpawner } from "./spawner-route.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
-const image = "chagent-link-test";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
+const image = "felis-link-test";
 const computerId = `link-${process.pid}`;
 const main = fileURLToPath(
   new URL("../../../spawner/src/main.ts", import.meta.url),
@@ -46,11 +46,11 @@ function startSpawner(port: number, tokenFile: string): ChildProcess {
     stdio: "ignore",
     env: {
       ...process.env,
-      CHAGENT_SPAWNER_URL: `ws://127.0.0.1:${port}/spawner`,
-      CHAGENT_SPAWNER_TOKEN_FILE: tokenFile,
-      CHAGENT_COMPUTER_IMAGE: image,
-      CHAGENT_COMPUTER_NETWORK: "bridge",
-      CHAGENT_COMPUTER_MEMORY_MB: "256",
+      FELIS_SPAWNER_URL: `ws://127.0.0.1:${port}/spawner`,
+      FELIS_SPAWNER_TOKEN_FILE: tokenFile,
+      FELIS_COMPUTER_IMAGE: image,
+      FELIS_COMPUTER_NETWORK: "bridge",
+      FELIS_COMPUTER_MEMORY_MB: "256",
     },
   });
 }
@@ -72,7 +72,7 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
 
   beforeAll(async () => {
     await buildImage();
-    dir = await mkdtemp(join(tmpdir(), "chagent-spawner-"));
+    dir = await mkdtemp(join(tmpdir(), "felis-spawner-"));
     await writeFile(join(dir, "token"), "t0ken\n");
     const app = new Hono();
     const sockets = mountSpawner(app, { links: testLinks(link) });

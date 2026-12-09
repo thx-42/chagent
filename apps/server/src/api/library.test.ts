@@ -5,7 +5,7 @@ import {
   dmResponseSchema,
   libraryGraphSchema,
   noteSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";

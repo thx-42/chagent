@@ -1,4 +1,4 @@
-import type { Locale } from "@chagent/shared";
+import type { Locale } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { translate } from "../i18n/i18n.ts";
 import { budgets, injected, line } from "./memory-block.ts";

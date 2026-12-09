@@ -2,7 +2,7 @@ import {
   pushKeySchema,
   pushSubscriptionSchema,
   pushUnsubscribeSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
 import { api, apiVoid } from "../lib/api.ts";
 

@@ -1,4 +1,4 @@
-import type { SshProbeResult } from "@chagent/shared";
+import type { SshProbeResult } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
@@ -133,7 +133,7 @@ function ResultStep({ probe }: { probe: SshProbeResult }) {
 }
 
 /** Three steps: the server's details, the fingerprint the human confirms, then
- *  chagent-node's installation. */
+ *  felis-node's installation. */
 function SshMachineDialog({
   tabs,
   onClose,

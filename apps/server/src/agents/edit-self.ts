@@ -3,7 +3,7 @@ import {
   agentTaglineSchema,
   appearanceChangeSchema,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

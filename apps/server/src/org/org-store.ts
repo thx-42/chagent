@@ -1,4 +1,4 @@
-import type { Org, SetPlace } from "@chagent/shared";
+import type { Org, SetPlace } from "@felis/shared";
 import { and, asc, eq, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agentGroup, member, orgPlace } from "../db/schema.ts";

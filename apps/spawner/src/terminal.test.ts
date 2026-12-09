@@ -7,8 +7,8 @@ import { createLanGuard } from "./lan-guard.ts";
 import { createProjectDriver, type ProjectStart } from "./project-driver.ts";
 import { openTerminal, resizeTerminal } from "./terminal.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
-const image = "chagent-terminal-test";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
+const image = "felis-terminal-test";
 const id = `terminal-${process.pid}`;
 const sessionId = `session-${process.pid}`;
 
@@ -24,7 +24,7 @@ function startRequest(): ProjectStart {
   };
 }
 
-/** A tiny image with the `dev` user, its folders and `bash`, as `chagent-dev` has. */
+/** A tiny image with the `dev` user, its folders and `bash`, as `felis-dev` has. */
 async function buildImage(docker: Docker): Promise<void> {
   await docker
     .pull("debian:13-slim")

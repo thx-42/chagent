@@ -1,4 +1,4 @@
-import type { ProjectStarter } from "@chagent/shared";
+import type { ProjectStarter } from "@felis/shared";
 import { shellQuote } from "./project-clone.ts";
 
 const ignore = (...lines: string[]) => `${lines.join("\n")}\n`;
@@ -69,6 +69,6 @@ export function starterScript(starter: ProjectStarter): string {
       `printf %s ${shellQuote(content)} > ${shellQuote(path)}`,
     ]),
     "git add -A",
-    "git -c user.name=chagent -c user.email=chagent@localhost commit -qm 'Départ'",
+    "git -c user.name=felis -c user.email=felis@localhost commit -qm 'Départ'",
   ].join("\n");
 }

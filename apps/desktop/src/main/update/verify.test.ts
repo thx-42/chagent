@@ -12,7 +12,7 @@ const theirs = generateKeyPairSync("ed25519");
 const pem = ours.publicKey.export({ type: "spki", format: "pem" }).toString();
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-update-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-update-"));
 });
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -24,7 +24,7 @@ async function signed(path: string, key = ours.privateKey) {
 }
 
 test("only an archive signed by our key, unchanged, passes", async () => {
-  const archive = join(dir, "chagent-mac-arm64.zip");
+  const archive = join(dir, "felis-mac-arm64.zip");
   await writeFile(archive, "the 1.4.1 app");
   const signature = await signed(archive);
   expect(await signedByUs(archive, signature, pem)).toBe(true);
@@ -42,11 +42,11 @@ test("a newer release gives this Mac's archive and its signature", () => {
     body: "Dictée deux fois plus rapide.",
     assets: ["arm64", "x64"].flatMap((arch) => [
       {
-        name: `chagent-mac-${arch}.zip`,
+        name: `felis-mac-${arch}.zip`,
         browser_download_url: `https://example.org/${arch}.zip`,
       },
       {
-        name: `chagent-mac-${arch}.zip.sig`,
+        name: `felis-mac-${arch}.zip.sig`,
         browser_download_url: `https://example.org/${arch}.sig`,
       },
     ]),

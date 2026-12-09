@@ -1,9 +1,9 @@
 import type {
-  ChagentDesktop,
+  FelisDesktop,
   MacPermission,
   ScreenSession,
   ThisMac,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
@@ -109,12 +109,12 @@ function PermissionRow({
   );
 }
 
-/** The three macOS permissions chagent asks for, with their state. */
+/** The three macOS permissions felis asks for, with their state. */
 function PermissionsSection({
   bridge,
   permissions,
 }: {
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
   permissions: ThisMac["permissions"];
 }) {
   const { t } = useTranslation("settings");
@@ -277,7 +277,7 @@ export function ThisMacScreen({
   bridge,
 }: {
   mac: ThisMac;
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
 }) {
   return (
     <div className="grid gap-x-7 gap-y-6 xl:grid-cols-2">

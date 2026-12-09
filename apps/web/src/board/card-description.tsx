@@ -1,4 +1,4 @@
-import { checklistCount, toggleChecklistItem } from "@chagent/shared";
+import { checklistCount, toggleChecklistItem } from "@felis/shared";
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Components, Streamdown } from "streamdown";

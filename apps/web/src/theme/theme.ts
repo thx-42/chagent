@@ -1,6 +1,6 @@
 export type ThemeChoice = "light" | "dark" | "system";
 
-export const THEME_STORAGE_KEY = "chagent.theme";
+export const THEME_STORAGE_KEY = "felis.theme";
 
 const CHOICES: readonly ThemeChoice[] = ["light", "dark", "system"];
 

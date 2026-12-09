@@ -193,7 +193,7 @@ function initializeParams(language, root, tsserverPath) {
   const rootUri = pathToFileURL(root).href;
   const params = {
     processId: process.pid,
-    clientInfo: { name: "chagent", version: "1.0.0" },
+    clientInfo: { name: "felis", version: "1.0.0" },
     rootPath: root,
     rootUri,
     workspaceFolders: [{ uri: rootUri, name: path.basename(root) }],
@@ -209,9 +209,9 @@ function initializeParams(language, root, tsserverPath) {
 }
 
 function createLogger() {
-  const debug = process.env.CHAGENT_LSP_DEBUG === "1";
+  const debug = process.env.FELIS_LSP_DEBUG === "1";
   const write = (level) => (message) => {
-    if (debug) process.stderr.write(`[chagent-lsp ${level}] ${message}\n`);
+    if (debug) process.stderr.write(`[felis-lsp ${level}] ${message}\n`);
   };
   return {
     error: write("error"),

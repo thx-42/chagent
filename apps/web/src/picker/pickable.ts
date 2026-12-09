@@ -1,4 +1,4 @@
-import type { AgentSummary, SidebarMember } from "@chagent/shared";
+import type { AgentSummary, SidebarMember } from "@felis/shared";
 
 /** Someone a picker offers: an agent with its cat, a human with their photo. */
 export type Pickable = Pick<

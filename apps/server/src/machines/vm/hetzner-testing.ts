@@ -53,7 +53,7 @@ function serverJson(id: number, name: string, status: string, ip: string) {
       floating_ips: [],
       firewalls: [],
     },
-    labels: { "managed-by": "chagent" },
+    labels: { "managed-by": "felis" },
   };
 }
 
@@ -145,7 +145,7 @@ async function createServerReply(
     server: serverJson(id, String(body.name), "initializing", ip),
     action: action(1, "create_server", id),
     next_actions: [action(2, "start_server", id)],
-    root_password: "never-read-by-chagent",
+    root_password: "never-read-by-felis",
   };
 }
 
@@ -230,7 +230,7 @@ async function route(
       id: 7_700 + id,
       type: "snapshot",
       status: "creating",
-      description: "chagent",
+      description: "felis",
     };
     return [201, { image, action: action(4, "create_image", id) }];
   }

@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

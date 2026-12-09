@@ -1,4 +1,4 @@
-import { type ReadingEngine, supertonicSpeakers } from "@chagent/shared";
+import { type ReadingEngine, supertonicSpeakers } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { macVoices, whenVoicesReady } from "../voice/read-aloud.ts";

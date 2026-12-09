@@ -171,7 +171,7 @@
   },
   "card": {
     "title": "Add {{title}}?",
-    "official": "From the chagent catalog.",
+    "official": "From the felis catalog.",
     "remote": "Remote server: {{url}}",
     "local": "Command run in a computer: {{command}}",
     "agents": "Who may use it",

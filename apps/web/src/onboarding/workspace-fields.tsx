@@ -6,7 +6,7 @@ import {
   WORKSPACE_COLORS,
   type Workspace,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";

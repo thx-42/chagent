@@ -1,7 +1,7 @@
-# chagent for Mac (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
-appId: dev.chagent.desktop
-productName: chagent
-copyright: chagent
+# felis for Mac (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
+appId: dev.felis.desktop
+productName: felis
+copyright: felis
 directories:
   app: .stage
   output: release
@@ -26,10 +26,10 @@ mac:
   gatekeeperAssess: false
   notarize: false
   extendInfo:
-    NSMicrophoneUsageDescription: chagent écoute ta voix pour la dictée, sur ce Mac seulement.
-    NSAppleEventsUsageDescription: chagent ramène devant l'app que tu as confiée à un agent.
-    NSScreenCaptureUsageDescription: chagent montre ton écran à un agent quand tu l'autorises.
+    NSMicrophoneUsageDescription: felis écoute ta voix pour la dictée, sur ce Mac seulement.
+    NSAppleEventsUsageDescription: felis ramène devant l'app que tu as confiée à un agent.
+    NSScreenCaptureUsageDescription: felis montre ton écran à un agent quand tu l'autorises.
   # The update archive keeps a fixed name: the app finds it in each release.
-  artifactName: chagent-mac-${arch}.${ext}
+  artifactName: felis-mac-${arch}.${ext}
 dmg:
-  title: chagent
+  title: felis

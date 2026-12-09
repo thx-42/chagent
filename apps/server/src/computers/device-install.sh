@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs chagent-node on this computer and pairs it with chagent (D-174).
+# Installs felis-node on this computer and pairs it with felis (D-174).
 # Usage: curl -fsSL __SERVER__/spawner/install.sh | sh -s -- <code>
 set -eu
 
@@ -8,7 +8,7 @@ NODE_VERSION='__NODE_VERSION__'
 PTY_VERSION='__PTY_VERSION__'
 CODE="${1:-}"
 if [ -z "$CODE" ]; then
-  echo "Missing code. Open Settings > Machines > Add this computer in chagent and copy the command." >&2
+  echo "Missing code. Open Settings > Machines > Add this computer in felis and copy the command." >&2
   exit 2
 fi
 
@@ -19,7 +19,7 @@ case "$os-$machine" in
   Darwin-x86_64) file="node-v$NODE_VERSION-darwin-x64.tar.gz"; sha='__SHA_DARWIN_X64__' ;;
   Linux-x86_64) file="node-v$NODE_VERSION-linux-x64.tar.xz"; sha='__SHA_LINUX_X64__' ;;
   Linux-aarch64 | Linux-arm64) file="node-v$NODE_VERSION-linux-arm64.tar.xz"; sha='__SHA_LINUX_ARM64__' ;;
-  *) echo "chagent-node does not support $os on $machine yet." >&2; exit 1 ;;
+  *) echo "felis-node does not support $os on $machine yet." >&2; exit 1 ;;
 esac
 
 sha256_of() {
@@ -27,7 +27,7 @@ sha256_of() {
   else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
-dir="$HOME/.chagent-node"
+dir="$HOME/.felis-node"
 mkdir -p "$dir/tmp" "$dir/node"
 chmod 700 "$dir"
 
@@ -47,41 +47,41 @@ rm -rf "$dir/tmp"
 PATH="$dir/node/bin:$PATH"
 export PATH
 
-echo "Downloading chagent-node…"
-curl -fsSL -o "$dir/chagent-node.mjs" "$SERVER/spawner/chagent-node.mjs"
+echo "Downloading felis-node…"
+curl -fsSL -o "$dir/felis-node.mjs" "$SERVER/spawner/felis-node.mjs"
 [ -f "$dir/package.json" ] || echo '{"private":true}' > "$dir/package.json"
 (cd "$dir" && npm install --no-audit --no-fund --silent "@lydell/node-pty@$PTY_VERSION")
 
-node "$dir/chagent-node.mjs" pair "$CODE" --server "$SERVER"
+node "$dir/felis-node.mjs" pair "$CODE" --server "$SERVER"
 
 case "$os" in
   Darwin)
-    plist="$HOME/Library/LaunchAgents/dev.chagent.node.plist"
+    plist="$HOME/Library/LaunchAgents/dev.felis.node.plist"
     mkdir -p "$HOME/Library/LaunchAgents"
     cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>Label</key><string>dev.chagent.node</string>
-<key>ProgramArguments</key><array><string>$dir/node/bin/node</string><string>$dir/chagent-node.mjs</string></array>
+<key>Label</key><string>dev.felis.node</string>
+<key>ProgramArguments</key><array><string>$dir/node/bin/node</string><string>$dir/felis-node.mjs</string></array>
 <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
-<key>StandardOutPath</key><string>$dir/chagent-node.log</string>
-<key>StandardErrorPath</key><string>$dir/chagent-node.log</string>
+<key>StandardOutPath</key><string>$dir/felis-node.log</string>
+<key>StandardErrorPath</key><string>$dir/felis-node.log</string>
 </dict></plist>
 PLIST
     launchctl bootout "gui/$(id -u)" "$plist" >/dev/null 2>&1 || true
     launchctl bootstrap "gui/$(id -u)" "$plist"
     ;;
   Linux)
-    unit="$HOME/.config/systemd/user/chagent-node.service"
+    unit="$HOME/.config/systemd/user/felis-node.service"
     mkdir -p "$HOME/.config/systemd/user"
     cat > "$unit" <<UNIT
 [Unit]
-Description=chagent-node
+Description=felis-node
 After=network-online.target
 
 [Service]
-ExecStart=$dir/node/bin/node $dir/chagent-node.mjs
+ExecStart=$dir/node/bin/node $dir/felis-node.mjs
 Restart=always
 RestartSec=5
 
@@ -89,8 +89,8 @@ RestartSec=5
 WantedBy=default.target
 UNIT
     systemctl --user daemon-reload
-    systemctl --user enable --now chagent-node
+    systemctl --user enable --now felis-node
     loginctl enable-linger "$USER" >/dev/null 2>&1 || true
     ;;
 esac
-echo "Done. This computer now appears in chagent under Settings > Machines."
+echo "Done. This computer now appears in felis under Settings > Machines."

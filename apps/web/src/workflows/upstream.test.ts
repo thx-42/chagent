@@ -1,5 +1,5 @@
-import type { WorkflowGraph, WorkflowNode } from "@chagent/shared";
-import { workflowGraphSchema } from "@chagent/shared";
+import type { WorkflowGraph, WorkflowNode } from "@felis/shared";
+import { workflowGraphSchema } from "@felis/shared";
 import { describe, expect, test } from "vitest";
 import { upstreamFields } from "./upstream.ts";
 

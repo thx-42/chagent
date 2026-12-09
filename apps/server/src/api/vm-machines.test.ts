@@ -5,7 +5,7 @@ import {
   vmAccountSchema,
   vmMachineCreatedSchema,
   vmSizesSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -70,7 +70,7 @@ let logs: string[];
 let accountId: string;
 let sshKeyRef: string;
 
-/** The fake server "boots" with the host key chagent put in its cloud-init. */
+/** The fake server "boots" with the host key felis put in its cloud-init. */
 async function bootFromCloudInit(body: Record<string, unknown>, other = false) {
   const document = parse(String(body.user_data));
   const hostKey = other
@@ -82,7 +82,7 @@ async function bootFromCloudInit(body: Record<string, unknown>, other = false) {
   ssh = await startTestSshServer({
     hostKey,
     clientKey,
-    home: "/home/chagent",
+    home: "/home/felis",
   });
   deps.vm.sshPort = ssh.port;
 }
@@ -118,9 +118,9 @@ async function setUp(provider: Provider, otherHostKey: boolean) {
 }
 
 beforeEach(async () => {
-  bundleDir = await mkdtemp(join(tmpdir(), "chagent-bundle-"));
-  const bundlePath = join(bundleDir, "chagent-node.mjs");
-  await writeFile(bundlePath, "console.log('chagent-node');\n");
+  bundleDir = await mkdtemp(join(tmpdir(), "felis-bundle-"));
+  const bundlePath = join(bundleDir, "felis-node.mjs");
+  await writeFile(bundlePath, "console.log('felis-node');\n");
   logs = [];
   const logger = pino({ level: "debug" }, { write: (line) => logs.push(line) });
   deps = { bundlePath, vm: { pollMs: 20, bootTimeoutMs: 3_000 } };
@@ -206,7 +206,7 @@ test.each(providers)(
     expect(result.machine).toMatchObject({
       kind: "ssh",
       host: "127.0.0.1",
-      username: "chagent",
+      username: "felis",
       state: "online",
       hostKeyFingerprint: ssh?.fingerprint,
       vmAccountId: accountId,
@@ -223,7 +223,7 @@ test.each(providers)(
       externalId: provider.externalId,
     });
     expect(ssh?.commands).toContain("cloud-init status --wait");
-    expect(ssh?.files.has("/home/chagent/.chagent-node/token")).toBe(true);
+    expect(ssh?.files.has("/home/felis/.felis-node/token")).toBe(true);
     expect(logs.join("\n")).not.toContain(apiKey);
   },
 );

@@ -10,7 +10,7 @@ const notFound = () =>
   new AppError("SECRET_NOT_FOUND", "common:errors.vault.secretNotFound");
 
 /**
- * The fields of a vault item a human uses for chagent itself (D-155): a Git
+ * The fields of a vault item a human uses for felis itself (D-155): a Git
  * key, an SSH key. The item is named by `{{vault:name}}` and must be one the
  * person may use: from a shared vault they have a role in, or their own.
  */

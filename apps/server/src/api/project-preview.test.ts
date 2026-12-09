@@ -6,7 +6,7 @@ import {
   type SpawnerRequest,
   type SpawnerResult,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { pino } from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
@@ -120,7 +120,7 @@ test("opens a preview of a running project on its own origin", async () => {
   );
   expect(opened.origin).toMatch(/^http:\/\/p-[a-z2-7]{26}\.localhost:8787$/);
   expect(opened.url).toMatch(
-    new RegExp(`^${opened.origin}/__chagent/enter\\?t=[\\w-]{43}$`),
+    new RegExp(`^${opened.origin}/__felis/enter\\?t=[\\w-]{43}$`),
   );
   expect((await send(`/${id}/preview`, { port: 0 })).status).toBe(400);
 });

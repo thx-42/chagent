@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { homeMemberOf, seatOf } from "../../agents/seat.ts";
 import { allowedIn } from "../../chat/access.ts";

@@ -1,4 +1,4 @@
-import type { SkillRevision } from "@chagent/shared";
+import type { SkillRevision } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { dateLabel } from "./skill-format.ts";

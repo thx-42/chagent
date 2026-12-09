@@ -32,7 +32,7 @@ test("waits for the human when the server asks to confirm a call", async () => {
   const { threadId, pending } = await ask();
   expect(pending).toMatchObject({
     status: "pending",
-    confirmation: "Let chagent read your mail?",
+    confirmation: "Let felis read your mail?",
   });
   expect((await harness.state(threadId)).runs.at(-1)?.status).toBe("waiting");
   expect(remote.seen).toEqual([]);

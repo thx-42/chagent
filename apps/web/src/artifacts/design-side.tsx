@@ -1,4 +1,4 @@
-import type { Canvas } from "@chagent/shared";
+import type { Canvas } from "@felis/shared";
 import { useReactFlow } from "@xyflow/react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";

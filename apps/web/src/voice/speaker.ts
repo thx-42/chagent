@@ -1,4 +1,4 @@
-import { maxSpokenChars } from "@chagent/shared";
+import { maxSpokenChars } from "@felis/shared";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { speakWithMac, stopMacVoice } from "./read-aloud.ts";

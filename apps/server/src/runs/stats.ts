@@ -4,7 +4,7 @@ import {
   subscriptionPresetSchema,
   type ThreadStats,
   type TokenTotals,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, count, eq, gte } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";

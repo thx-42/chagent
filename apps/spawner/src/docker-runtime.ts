@@ -1,5 +1,5 @@
 import { type Duplex, Writable } from "node:stream";
-import type { ComputerState } from "@chagent/shared";
+import type { ComputerState } from "@felis/shared";
 import type Docker from "dockerode";
 import type { Container, ContainerInspectInfo } from "dockerode";
 

@@ -3,13 +3,13 @@ import {
   dictationEngineSchema,
   type ReadingEngine,
   readingEngineSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 /** Where the voice preferences live in this browser (D-200). */
-export const VOICE_STORAGE_KEY = "chagent.voice";
-const changed = "chagent:voice-settings";
+export const VOICE_STORAGE_KEY = "felis.voice";
+const changed = "felis:voice-settings";
 
 export const readAloudRates = [1, 1.25, 1.5] as const;
 

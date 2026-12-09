@@ -4,7 +4,7 @@
   "at": "2026-12-07T15:37:23Z",
   "v": 1
  },
- "title": "chagent — inventaire complet des écrans",
+ "title": "felis — inventaire complet des écrans",
  "launch": {
   "view": "canvas",
   "page": "mac"
@@ -708,13 +708,13 @@
    "page": "code3",
    "title": "Revue : diff, points de retour, Git"
   },
-  "Code-tout-chagent.dc.html": {
+  "Code-tout-felis.dc.html": {
    "x": 0,
    "y": 1020,
    "w": 1440,
    "h": 900,
    "page": "code3",
-   "title": "Tout chagent dans la session"
+   "title": "Tout felis dans la session"
   },
   "Code-tout-session.dc.html": {
    "x": 1520,
@@ -912,7 +912,7 @@
   "Code-tout-espace.dc.html",
   "Code-tout-qui.dc.html",
   "Code-tout-revue.dc.html",
-  "Code-tout-chagent.dc.html",
+  "Code-tout-felis.dc.html",
   "Code-tout-session.dc.html",
   "Code-tout-carte.dc.html",
   "Code-tout-telephone.dc.html",

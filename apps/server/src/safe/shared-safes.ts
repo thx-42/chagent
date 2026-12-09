@@ -1,4 +1,4 @@
-import type { SafeMember } from "@chagent/shared";
+import type { SafeMember } from "@felis/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

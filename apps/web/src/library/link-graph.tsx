@@ -1,4 +1,4 @@
-import type { LibraryGraph } from "@chagent/shared";
+import type { LibraryGraph } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { newHref, noteHref } from "./wiki-markdown.ts";
 

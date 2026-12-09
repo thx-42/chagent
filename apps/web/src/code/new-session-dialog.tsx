@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@chagent/shared";
+import type { Project, ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";

@@ -3,7 +3,7 @@ import {
   type SidebarMember,
   type SidebarRoom,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

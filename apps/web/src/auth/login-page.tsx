@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { type AnyRoute, createRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -86,7 +86,7 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
           <p className="text-warn">{t("login.noAccount")}</p>
           <p className="t3">{t("login.installLinkHint")}</p>
           <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
-            docker compose logs chagent
+            docker compose logs felis
           </code>
         </aside>
       ) : null}

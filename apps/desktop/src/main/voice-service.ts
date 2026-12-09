@@ -6,7 +6,7 @@ import {
   type SpokenAudio,
   type VoiceModels,
   type VoiceState,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type UtilityProcess, utilityProcess } from "electron";
 import {
   type VoiceReply,
@@ -193,7 +193,7 @@ export class VoiceService {
     const worker = utilityProcess.fork(
       join(import.meta.dirname, "voice-worker.cjs"),
       [],
-      { serviceName: "chagent-voice" },
+      { serviceName: "felis-voice" },
     );
     worker.on("message", (message: unknown) => {
       const reply = voiceReplySchema.safeParse(message);

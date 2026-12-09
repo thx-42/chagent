@@ -3,7 +3,7 @@ import {
   type CreateProject,
   type ProjectCard,
   projectSizes,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";

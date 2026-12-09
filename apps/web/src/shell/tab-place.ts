@@ -22,7 +22,7 @@ export type TabPlace =
   | { type: "other" };
 
 export function tabPlace(href: string): TabPlace {
-  const url = new URL(href, "http://chagent.invalid");
+  const url = new URL(href, "http://felis.invalid");
   const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
   const [first, second, third, fourth] = parts;
   if (first === "w" && second !== undefined) {

@@ -2,7 +2,7 @@ import {
   type Locale,
   type WorkflowGraph,
   workflowDestinationSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { allowedIn } from "../chat/access.ts";

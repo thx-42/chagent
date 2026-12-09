@@ -1,4 +1,4 @@
-import type { CreateGroup, OrgGroup, UpdateGroup } from "@chagent/shared";
+import type { CreateGroup, OrgGroup, UpdateGroup } from "@felis/shared";
 import { and, eq, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

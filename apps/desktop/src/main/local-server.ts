@@ -10,7 +10,7 @@ import { logger } from "./log.ts";
 import { updateKey } from "./update/key.ts";
 
 /** Where each release keeps its files, the server for this Mac among them. */
-const releaseDownloads = "https://github.com/thx-42/chagent/releases/download";
+const releaseDownloads = "https://github.com/thx-42/felis/releases/download";
 
 const settingsSchema = z.object({ port: z.number().int().min(1024) });
 const firstDelayMs = 2_000;
@@ -45,7 +45,7 @@ async function serverRoot(dir: string, onBytes: Progress): Promise<string> {
     );
   }
   const version = app.getVersion();
-  const archiveUrl = `${releaseDownloads}/v${version}/chagent-server-mac-${process.arch}.tar.gz`;
+  const archiveUrl = `${releaseDownloads}/v${version}/felis-server-mac-${process.arch}.tar.gz`;
   return installRuntime(
     dir,
     version,
@@ -58,7 +58,7 @@ function serverPaths(root: string) {
   return {
     entry: serverEntry(root),
     web: join(root, "apps", "web", "dist"),
-    nodeBundle: join(import.meta.dirname, "chagent-node.mjs"),
+    nodeBundle: join(import.meta.dirname, "felis-node.mjs"),
   };
 }
 
@@ -90,7 +90,7 @@ async function portOf(settings: string): Promise<number> {
 }
 
 /**
- * chagent itself, run by the app for whoever uses it without a server (D-201):
+ * felis itself, run by the app for whoever uses it without a server (D-201):
  * on 127.0.0.1 only, while the app runs, restarted after a crash.
  */
 export class LocalServer {
@@ -154,19 +154,19 @@ export class LocalServer {
     const paths = serverPaths(root);
     const port = new URL(origin).port;
     const child = utilityProcess.fork(paths.entry, [], {
-      serviceName: "chagent-server",
+      serviceName: "felis-server",
       stdio: "pipe",
       env: {
         ...process.env,
         NODE_ENV: "production",
-        CHAGENT_LISTEN: `127.0.0.1:${port}`,
-        CHAGENT_ORIGIN: origin,
-        CHAGENT_DATA_DIR: this.#files.data,
-        CHAGENT_WEB_DIR: paths.web,
-        CHAGENT_NODE_BUNDLE: paths.nodeBundle,
-        CHAGENT_SETUP_TOKEN_FILE: this.#files.setupToken,
+        FELIS_LISTEN: `127.0.0.1:${port}`,
+        FELIS_ORIGIN: origin,
+        FELIS_DATA_DIR: this.#files.data,
+        FELIS_WEB_DIR: paths.web,
+        FELIS_NODE_BUNDLE: paths.nodeBundle,
+        FELIS_SETUP_TOKEN_FILE: this.#files.setupToken,
         // Machines and their pairing: this Mac links itself through them (D-202).
-        CHAGENT_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
+        FELIS_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
       },
     });
     this.#child = child;
@@ -178,7 +178,7 @@ export class LocalServer {
       log.end();
       if (this.#child !== child) return;
       this.#child = undefined;
-      logger.warn({ code }, "the local chagent server stopped");
+      logger.warn({ code }, "the local felis server stopped");
       this.#timer = setTimeout(() => this.#spawn(origin, root), this.#delayMs);
       this.#delayMs = Math.min(this.#delayMs * 2, longestDelayMs);
     });

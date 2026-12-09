@@ -8,7 +8,7 @@
     "memberMentionInvalid": "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
     "memberNotFound": "Membre introuvable.",
     "answeringAgentNotInRoom": "L’agent qui répond doit avoir accès au salon.",
-    "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par chagent.send(texte).",
+    "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par felis.send(texte).",
     "noInterface": "Ce message n’a pas d’interface. Recharge le fil.",
     "messageNotFound": "Message introuvable.",
     "channelNotFound": "Conversation introuvable.",

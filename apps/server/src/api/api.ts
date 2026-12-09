@@ -89,7 +89,7 @@ export type ApiDeps = {
   gitAccess?: GitAccess | undefined;
   /** Agents at work in projects: their writes, for the IDE (D-141). */
   projectAgents?: ProjectAgents | undefined;
-  /** Installing chagent-node on an SSH machine: token, tunnel and bundle. */
+  /** Installing felis-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
   /** A computer pairs itself by exchanging an administrator's code (D-174). */
   pairing?: Pick<DevicePairing, "open"> | undefined;
@@ -97,7 +97,7 @@ export type ApiDeps = {
   codex?: CodexPool | undefined;
   workflows: WorkflowService;
   vapid: VapidKeys;
-  /** Answers an artifact's `chagent.ask` (D-124). */
+  /** Answers an artifact's `felis.ask` (D-124). */
   modelFactory: ModelFactory;
   /** Signs the addresses of artifacts' files (D-120). */
   artifactKey: Buffer;

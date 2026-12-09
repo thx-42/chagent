@@ -1,4 +1,4 @@
-import type { Profile } from "@chagent/shared";
+import type { Profile } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";

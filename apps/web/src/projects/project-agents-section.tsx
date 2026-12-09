@@ -3,7 +3,7 @@ import {
   type ProjectLead,
   projectAgentRightSchema,
   type SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createLanGuard } from "./lan-guard.ts";
 import { createProjectDriver } from "./project-driver.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
 const id = `editor-${process.pid}`;
 
 /** Real rules are never set by tests: they would change the host's firewall. */
@@ -19,7 +19,7 @@ describe.skipIf(!enabled)("project editor, on a real Docker", () => {
   beforeAll(async () => {
     await driver.start({
       projectId: id,
-      image: "chagent-dev",
+      image: "felis-dev",
       cpus: 1,
       memoryBytes: 1024 ** 3,
       pids: 512,

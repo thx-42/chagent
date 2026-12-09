@@ -1,5 +1,5 @@
 import { Duplex } from "node:stream";
-import type { SpawnerRequest } from "@chagent/shared";
+import type { SpawnerRequest } from "@felis/shared";
 import type { Logger } from "pino";
 import type { ScreenRelay } from "../computers/screen-relay.ts";
 

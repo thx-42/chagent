@@ -1,4 +1,4 @@
-import type { AgentTalk, SidebarMember, ThreadState } from "@chagent/shared";
+import type { AgentTalk, SidebarMember, ThreadState } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";

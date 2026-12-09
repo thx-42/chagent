@@ -1,9 +1,9 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 
 const errorSchema = z.object({ code: z.string(), message: z.string() });
 
-/** An error returned by chagent or by better-auth, with its user message. */
+/** An error returned by felis or by better-auth, with its user message. */
 export class ApiError extends Error {
   readonly code: string;
   readonly status: number;

@@ -1,4 +1,4 @@
-import type { AgendaItem } from "@chagent/shared";
+import type { AgendaItem } from "@felis/shared";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

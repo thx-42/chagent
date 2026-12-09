@@ -4,8 +4,8 @@ import { createDockerDriver } from "./docker-driver.ts";
 import { createLanGuard } from "./lan-guard.ts";
 import { containerName, mcpVolumeName, volumeName } from "./names.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
-const image = "chagent-spawner-test";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
+const image = "felis-spawner-test";
 const id = `test-${process.pid}`;
 
 /** A tiny image with the `agent` and `mcp` users the driver runs commands as. */

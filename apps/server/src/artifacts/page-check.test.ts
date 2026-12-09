@@ -41,7 +41,7 @@ test("a working page with modules, an import map and its own files passes", () =
       path: "app.js",
       content: `import * as THREE from "three";
 const shapes = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json");
-await chagent.storage.set("seen", new THREE.Vector3().x);`,
+await felis.storage.set("seen", new THREE.Vector3().x);`,
     },
     {
       path: "style.css",

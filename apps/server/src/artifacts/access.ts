@@ -1,4 +1,4 @@
-import type { ArtifactSummary } from "@chagent/shared";
+import type { ArtifactSummary } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";

@@ -1,8 +1,4 @@
-import type {
-  AgentSummary,
-  MemberStatus,
-  SidebarMember,
-} from "@chagent/shared";
+import type { AgentSummary, MemberStatus, SidebarMember } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

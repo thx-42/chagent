@@ -10,22 +10,22 @@ import {
   sidebarSchema,
   workspaceSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { Browser } from "../../auth/testing/passkey-client.ts";
 import { type RunningServer, startServer, waitFor } from "../harness.ts";
 import { install, ok, say, state } from "../journey-helpers.ts";
 
 const env = z
   .object({
-    CHAGENT_TEST_API_KEY: z
-      .string({ error: "Donnez CHAGENT_TEST_API_KEY (clé OpenCode Go)." })
+    FELIS_TEST_API_KEY: z
+      .string({ error: "Donnez FELIS_TEST_API_KEY (clé OpenCode Go)." })
       .min(1),
-    CHAGENT_TEST_MODEL: z.string().default("deepseek-v4.1-flash"),
+    FELIS_TEST_MODEL: z.string().default("deepseek-v4.1-flash"),
   })
   .parse(process.env);
 
-export const apiKey = env.CHAGENT_TEST_API_KEY;
-export const model = env.CHAGENT_TEST_MODEL;
+export const apiKey = env.FELIS_TEST_API_KEY;
+export const model = env.FELIS_TEST_MODEL;
 
 export type Live = {
   dataDir: string;
@@ -108,7 +108,7 @@ async function createAgent(
 
 /** A real server with one workspace, the real provider and one agent. */
 export async function createLive(): Promise<Live> {
-  const dataDir = await mkdtemp(join(tmpdir(), "chagent-live-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-live-"));
   const server = await startServer({ dataDir, expectLink: true });
   const browser = await install(server);
   const workspaceId = await createWorkspace(browser);

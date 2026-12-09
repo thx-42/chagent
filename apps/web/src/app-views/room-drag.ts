@@ -1,8 +1,8 @@
 import type { DragEvent } from "react";
 
 const types = {
-  room: "application/x-chagent-room",
-  category: "application/x-chagent-category",
+  room: "application/x-felis-room",
+  category: "application/x-felis-category",
 } as const;
 
 type Kind = keyof typeof types;

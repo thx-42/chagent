@@ -17,7 +17,7 @@ const element: PickedElement = {
 test("the bridge's three messages are accepted", () => {
   expect(
     previewMessageSchema.safeParse({
-      source: "chagent-preview",
+      source: "felis-preview",
       type: "location",
       path: "/form",
       title: "Formulaire",
@@ -25,14 +25,14 @@ test("the bridge's three messages are accepted", () => {
   ).toBe(true);
   expect(
     previewMessageSchema.safeParse({
-      source: "chagent-preview",
+      source: "felis-preview",
       type: "picked",
       element,
     }).success,
   ).toBe(true);
   expect(
     previewMessageSchema.safeParse({
-      source: "chagent-preview",
+      source: "felis-preview",
       type: "pickCancelled",
     }).success,
   ).toBe(true);
@@ -47,7 +47,7 @@ test("another source or an oversized element is refused", () => {
   ).toBe(false);
   expect(
     previewMessageSchema.safeParse({
-      source: "chagent-preview",
+      source: "felis-preview",
       type: "picked",
       element: { ...element, html: "x".repeat(2001) },
     }).success,

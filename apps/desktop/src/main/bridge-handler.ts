@@ -1,4 +1,4 @@
-import type { DesktopErrorCode } from "@chagent/shared";
+import type { DesktopErrorCode } from "@felis/shared";
 import { type IpcMainInvokeEvent, ipcMain, type WebContents } from "electron";
 import type { BridgeResult } from "../bridge-api.ts";
 import { logger } from "./log.ts";

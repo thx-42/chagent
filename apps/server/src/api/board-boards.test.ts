@@ -4,7 +4,7 @@ import {
   boardsSchema,
   cardDetailSchema,
   cardIndexSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp } from "./testing.ts";

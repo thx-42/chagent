@@ -2,8 +2,8 @@ import { type DragEvent, useState } from "react";
 
 /** Types of their own, so a dragged file or text never lands in the chart. */
 const types = {
-  agent: "application/x-chagent-agent",
-  group: "application/x-chagent-group",
+  agent: "application/x-felis-agent",
+  group: "application/x-felis-group",
 } as const;
 
 export type Dragged = { kind: keyof typeof types; id: string };

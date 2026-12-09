@@ -1,4 +1,4 @@
-/** chagent's cat, 16 x 12 units: b body, p pink, l belly, d dark, w white. */
+/** felis's cat, 16 x 12 units: b body, p pink, l belly, d dark, w white. */
 type Shade = "b" | "p" | "l" | "d" | "w";
 
 const rects: [Shade, number, number, number, number][] = [

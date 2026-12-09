@@ -1,10 +1,4 @@
 import type {
-  Board,
-  BoardColumn as ColumnData,
-  OrgGroup,
-  SidebarMember,
-} from "@chagent/shared";
-import type {
   DraggableAttributes,
   DraggableSyntheticListeners,
 } from "@dnd-kit/core";
@@ -14,6 +8,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type {
+  Board,
+  BoardColumn as ColumnData,
+  OrgGroup,
+  SidebarMember,
+} from "@felis/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";

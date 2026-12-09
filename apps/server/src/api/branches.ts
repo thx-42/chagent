@@ -2,7 +2,7 @@ import {
   forkMessageSchema,
   newThreadSchema,
   threadTitleSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Hono } from "hono";
 import {
   deleteMessage,

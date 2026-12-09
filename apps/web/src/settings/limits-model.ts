@@ -1,4 +1,4 @@
-import type { ProviderUsage } from "@chagent/shared";
+import type { ProviderUsage } from "@felis/shared";
 
 const gibibyte = 1024 ** 3;
 

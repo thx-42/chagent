@@ -1,17 +1,13 @@
-import {
-  type HtmlCard,
-  htmlSendMaxLength,
-  messageSchema,
-} from "@chagent/shared";
+import { type HtmlCard, htmlSendMaxLength, messageSchema } from "@felis/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { ApiError, api } from "../lib/api.ts";
 
-/** What a page may say to chagent; anything else is ignored. */
-const pageMessageSchema = z.discriminatedUnion("chagent", [
-  z.object({ chagent: z.literal("send"), text: z.string() }),
-  z.object({ chagent: z.literal("height"), height: z.number() }),
+/** What a page may say to felis; anything else is ignored. */
+const pageMessageSchema = z.discriminatedUnion("felis", [
+  z.object({ felis: z.literal("send"), text: z.string() }),
+  z.object({ felis: z.literal("height"), height: z.number() }),
 ]);
 
 const themeTokens = [
@@ -83,7 +79,7 @@ function useSend(messageId: string) {
   return { status, send };
 }
 
-/** Free HTML from an agent, in a sandboxed frame served by chagent (D-047). */
+/** Free HTML from an agent, in a sandboxed frame served by felis (D-047). */
 export function HtmlCardView({
   card,
   messageId,
@@ -103,7 +99,7 @@ export function HtmlCardView({
       if (event.source !== frame.current?.contentWindow) return;
       const parsed = pageMessageSchema.safeParse(event.data);
       if (!parsed.success) return;
-      if (parsed.data.chagent === "height") {
+      if (parsed.data.felis === "height") {
         setHeight(frameHeight(parsed.data.height));
       } else {
         void sendRef.current(parsed.data.text);
@@ -128,7 +124,7 @@ export function HtmlCardView({
         className="w-full max-w-3xl rounded-md border border-line bg-surface"
         onLoad={() =>
           frame.current?.contentWindow?.postMessage(
-            { chagent: "theme", vars: themeVars() },
+            { felis: "theme", vars: themeVars() },
             "*",
           )
         }

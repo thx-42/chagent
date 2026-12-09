@@ -14,7 +14,7 @@ let dir: string;
 
 beforeEach(async () => {
   server = await createSignedInApp({ pairDevice: true });
-  dir = await mkdtemp(join(tmpdir(), "chagent-mac-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-mac-"));
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     const headers = new Headers(init?.headers);
     headers.set("x-forwarded-for", "203.0.113.9");
@@ -43,7 +43,7 @@ async function appToken(): Promise<string> {
   return token;
 }
 
-test("linking makes this Mac a machine and leaves its token for chagent-node only", async () => {
+test("linking makes this Mac a machine and leaves its token for felis-node only", async () => {
   const link = await linkMac({
     dir,
     origin: testOrigin,
@@ -76,8 +76,8 @@ test("without the person's session, no Mac is linked", async () => {
 });
 
 test("the spawner socket follows the instance's scheme", () => {
-  expect(spawnerUrl("https://chagent.example")).toBe(
-    "wss://chagent.example/spawner",
+  expect(spawnerUrl("https://felis.example")).toBe(
+    "wss://felis.example/spawner",
   );
   expect(spawnerUrl("http://localhost:4710")).toBe(
     "ws://localhost:4710/spawner",

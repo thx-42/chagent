@@ -1,4 +1,4 @@
-import type { AgendaItem } from "@chagent/shared";
+import type { AgendaItem } from "@felis/shared";
 import { expect, test } from "vitest";
 import { itemsByDay, layoutDay, rangeOf, shiftCursor } from "./range.ts";
 

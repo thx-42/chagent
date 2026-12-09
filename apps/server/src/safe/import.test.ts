@@ -1,4 +1,4 @@
-import { workspaceSchema } from "@chagent/shared";
+import { workspaceSchema } from "@felis/shared";
 import { afterEach, expect, it } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { newId } from "../db/id.ts";

@@ -143,7 +143,7 @@ export const createProjectSchema = z
     vm: z
       .strictObject({
         accountId: z.string().min(1),
-        /** The SSH key chagent connects with, from the clicker's vault. */
+        /** The SSH key felis connects with, from the clicker's vault. */
         keyRef: vaultReference,
       })
       .optional(),

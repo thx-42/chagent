@@ -2,7 +2,7 @@ import {
   type ArtifactSummary,
   type ArtifactVisibility,
   artifactVisibilities,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

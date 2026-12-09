@@ -1,5 +1,5 @@
 // An agent makes an app in a private conversation; the human shares it by link.
-import { artifactSummarySchema, dmResponseSchema } from "@chagent/shared";
+import { artifactSummarySchema, dmResponseSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { z } from "zod";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -82,7 +82,7 @@ test("Moka's app is private to its human and served sandboxed under a token", as
   expect(policy).toContain("sandbox allow-scripts");
   expect(policy).toContain(`connect-src ${testOrigin}${contentUrl}`);
   const html = await index.text();
-  expect(html.indexOf("window.chagent")).toBeLessThan(html.indexOf("app.js"));
+  expect(html.indexOf("window.felis")).toBeLessThan(html.indexOf("app.js"));
   const script = await server.app.request(`${contentUrl}app.js`);
   expect(script.headers.get("content-type")).toContain("text/javascript");
   // Loaded from the frame's opaque origin: cross-origin, without credentials.

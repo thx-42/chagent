@@ -1,4 +1,4 @@
-import type { Canvas } from "@chagent/shared";
+import type { Canvas } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";

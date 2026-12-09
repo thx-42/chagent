@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
 import type { QuarantineDeps } from "../quarantine-engines.ts";
 import { readInQuarantine } from "../quarantine-engines.ts";

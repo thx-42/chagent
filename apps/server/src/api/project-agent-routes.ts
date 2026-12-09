@@ -5,7 +5,7 @@ import {
   projectThreadSchema,
   setProjectAgentRightSchema,
   setProjectLeadSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";

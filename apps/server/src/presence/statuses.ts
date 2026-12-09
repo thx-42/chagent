@@ -1,4 +1,4 @@
-import type { MemberStatus } from "@chagent/shared";
+import type { MemberStatus } from "@felis/shared";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
 import type { Computers } from "../computers/service.ts";

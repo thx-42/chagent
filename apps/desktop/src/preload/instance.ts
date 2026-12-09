@@ -1,12 +1,12 @@
 import {
-  type ChagentDesktop,
+  type FelisDesktop,
   pickedFolderSchema,
   spokenAudioSchema,
   type ThisMac,
   thisMacSchema,
   updateStateSchema,
   voiceModelsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { z } from "zod";
 import { type BridgeResult, bridgeChannels } from "../bridge-api.ts";
@@ -23,8 +23,8 @@ async function call<T>(
 
 const pickedOrNull = pickedFolderSchema.nullable();
 
-/** `window.chagentDesktop`: the instance's page asks the Mac (D-196). */
-const bridge: ChagentDesktop = {
+/** `window.felisDesktop`: the instance's page asks the Mac (D-196). */
+const bridge: FelisDesktop = {
   thisMac: () => call(thisMacSchema, bridgeChannels.thisMac),
   link: () => call(thisMacSchema, bridgeChannels.link),
   setOpenAtLogin: (on) => call(thisMacSchema, bridgeChannels.openAtLogin, on),
@@ -94,4 +94,4 @@ const bridge: ChagentDesktop = {
   },
 };
 
-contextBridge.exposeInMainWorld("chagentDesktop", bridge);
+contextBridge.exposeInMainWorld("felisDesktop", bridge);

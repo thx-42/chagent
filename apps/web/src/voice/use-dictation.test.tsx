@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ChagentDesktop } from "@chagent/shared";
+import type { FelisDesktop } from "@felis/shared";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
@@ -15,11 +15,11 @@ afterEach(() => {
   act(() => {
     for (const root of mounted.splice(0)) root.unmount();
   });
-  delete window.chagentDesktop;
+  delete window.felisDesktop;
   document.body.replaceChildren();
 });
 
-function fakeBridge(overrides: Partial<ChagentDesktop> = {}): ChagentDesktop {
+function fakeBridge(overrides: Partial<FelisDesktop> = {}): FelisDesktop {
   return {
     ...quietBridge(),
     voice: async () => voiceModelsIn({ state: "installed", bytes: 1 }),
@@ -73,7 +73,7 @@ async function flush(): Promise<void> {
 }
 
 test("keeps the mic hidden when the Mac has no dictation model", async () => {
-  window.chagentDesktop = fakeBridge({
+  window.felisDesktop = fakeBridge({
     voice: async () => voiceModelsIn({ state: "absent", bytes: 0 }),
   });
   const root = mount(() => undefined, fakeRecording());
@@ -82,7 +82,7 @@ test("keeps the mic hidden when the Mac has no dictation model", async () => {
 });
 
 test("a second click sends what the Mac transcribed", async () => {
-  window.chagentDesktop = fakeBridge({
+  window.felisDesktop = fakeBridge({
     transcribe: async () => " Réserve le train de 7 h 52 ",
   });
   const said: string[] = [];
@@ -101,7 +101,7 @@ test("a second click sends what the Mac transcribed", async () => {
 });
 
 test("Escape while listening cancels and sends nothing", async () => {
-  window.chagentDesktop = fakeBridge();
+  window.felisDesktop = fakeBridge();
   const said: string[] = [];
   let cancelled = 0;
   const root = mount(
@@ -125,7 +125,7 @@ test("Escape while listening cancels and sends nothing", async () => {
 
 test("⌥Space starts the dictation, a second one sends it", async () => {
   let dictate: (() => void) | undefined;
-  window.chagentDesktop = fakeBridge({
+  window.felisDesktop = fakeBridge({
     transcribe: async () => "Ajoute le dentiste jeudi à 9 h",
     onDictate: (listener) => {
       dictate = listener;

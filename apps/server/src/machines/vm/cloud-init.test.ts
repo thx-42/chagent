@@ -13,7 +13,7 @@ test("the cloud-init document sets the user, our host key, Docker and linger", (
   const document = parse(text);
   expect(document.users).toEqual([
     expect.objectContaining({
-      name: "chagent",
+      name: "felis",
       lock_passwd: true,
       ssh_authorized_keys: [client.public],
     }),
@@ -30,7 +30,7 @@ test("the cloud-init document sets the user, our host key, Docker and linger", (
   );
   expect(commands.some((line) => line.includes("docker-ce "))).toBe(true);
   expect(commands.slice(-2)).toEqual([
-    "usermod -aG docker chagent",
-    "loginctl enable-linger chagent",
+    "usermod -aG docker felis",
+    "loginctl enable-linger felis",
   ]);
 });

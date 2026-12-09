@@ -2,7 +2,7 @@ import {
   type SafeState,
   safeStateSchema,
   safeUnlockSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { jsonBody } from "../api/validate.ts";

@@ -1,4 +1,4 @@
-import { calendarEventNodeSchema } from "@chagent/shared";
+import { calendarEventNodeSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../../api/testing.ts";
 import type { CaldavConnection, NewCalendarEvent } from "../caldav.ts";

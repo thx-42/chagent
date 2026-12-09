@@ -1,10 +1,5 @@
 import { lstat, stat } from "node:fs/promises";
-import type {
-  LibraryGraph,
-  Note,
-  NoteLink,
-  NoteSummary,
-} from "@chagent/shared";
+import type { LibraryGraph, Note, NoteLink, NoteSummary } from "@felis/shared";
 import { z } from "zod";
 import {
   deleteNoteFile,

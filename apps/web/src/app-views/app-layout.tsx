@@ -1,4 +1,4 @@
-import type { Workspace } from "@chagent/shared";
+import type { Workspace } from "@felis/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";

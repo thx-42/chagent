@@ -1,4 +1,4 @@
-import { saveWorkflowSchema } from "@chagent/shared";
+import { saveWorkflowSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { blankWorkflow } from "./new-workflow.tsx";
 

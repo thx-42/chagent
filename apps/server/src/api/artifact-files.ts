@@ -1,4 +1,4 @@
-import { artifactPathSchema, artifactTypes } from "@chagent/shared";
+import { artifactPathSchema, artifactTypes } from "@felis/shared";
 import { Hono } from "hono";
 import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { markElements } from "../artifacts/design-dom.ts";

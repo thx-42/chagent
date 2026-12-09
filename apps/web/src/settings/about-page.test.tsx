@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { ChagentDesktop, UpdateState } from "@chagent/shared";
+import type { FelisDesktop, UpdateState } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -17,7 +17,7 @@ afterEach(() => {
     for (const root of roots.splice(0)) root.unmount();
   });
   document.body.replaceChildren();
-  delete window.chagentDesktop;
+  delete window.felisDesktop;
 });
 
 function update(overrides: Partial<UpdateState> = {}): UpdateState {
@@ -39,7 +39,7 @@ function fakeBridge(initial: UpdateState) {
     current = { ...current, auto };
     return current;
   });
-  const bridge: ChagentDesktop = {
+  const bridge: FelisDesktop = {
     ...quietBridge(),
     update: async () => current,
     restartToUpdate,
@@ -104,10 +104,10 @@ test("a ready update shows its version and restarts when asked", async () => {
       next: { version: "1.4.1", notes: "Plus rapide.", state: "ready" },
     }),
   );
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show();
   await waitFor(
-    () => root.textContent?.includes("chagent 1.4.1 est prête") ?? false,
+    () => root.textContent?.includes("felis 1.4.1 est prête") ?? false,
   );
   expect(root.textContent).toContain(
     "Téléchargée et vérifiée. Ton travail reprend où il était.",
@@ -120,7 +120,7 @@ test("a ready update shows its version and restarts when asked", async () => {
 
 test("turning the switch off asks the app to stop installing on its own", async () => {
   const fake = fakeBridge(update());
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show();
   await waitFor(() => root.querySelector('[role="switch"]') !== null);
   await act(async () => {
@@ -131,7 +131,7 @@ test("turning the switch off asks the app to stop installing on its own", async 
 
 test("a development build says it cannot update itself", async () => {
   const fake = fakeBridge(update({ updatable: false }));
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show();
   await waitFor(
     () =>

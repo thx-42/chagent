@@ -1,4 +1,4 @@
-import type { ProjectAgentRights, SidebarMember } from "@chagent/shared";
+import type { ProjectAgentRights, SidebarMember } from "@felis/shared";
 
 /**
  * Who is in a project's conversation (D-141): every human, and the agents

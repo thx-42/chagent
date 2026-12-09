@@ -1,5 +1,5 @@
 import "@xyflow/react/dist/style.css";
-import type { WorkflowGraph } from "@chagent/shared";
+import type { WorkflowGraph } from "@felis/shared";
 import {
   Background,
   BackgroundVariant,

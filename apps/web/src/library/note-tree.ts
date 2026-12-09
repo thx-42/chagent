@@ -1,4 +1,4 @@
-import type { NoteSummary } from "@chagent/shared";
+import type { NoteSummary } from "@felis/shared";
 
 export type NoteTreeNote = {
   kind: "note";

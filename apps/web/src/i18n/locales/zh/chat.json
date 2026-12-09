@@ -17,7 +17,7 @@
     "send": "发送听写内容",
     "hint": "⌥ Space 或麦克风发送 · Escape 取消",
     "transcribing": "正在转写…",
-    "micDenied": "无法打开麦克风。请在 Mac 设置中允许 chagent。",
+    "micDenied": "无法打开麦克风。请在 Mac 设置中允许 felis。",
     "notInstalled": "听写模型尚未安装。请在“设置 › 语音”中安装。",
     "failed": "听写失败。请重试。"
   },

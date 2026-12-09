@@ -1,4 +1,4 @@
-import type { HandoverOutcome } from "@chagent/shared";
+import type { HandoverOutcome } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

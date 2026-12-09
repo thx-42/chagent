@@ -1,5 +1,5 @@
 // Which agent words reach the human's phone: private messages and approvals.
-import { dmResponseSchema } from "@chagent/shared";
+import { dmResponseSchema } from "@felis/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

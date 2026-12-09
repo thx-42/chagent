@@ -1,10 +1,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import {
-  httpNodeSchema,
-  ifNodeSchema,
-  type WorkflowNode,
-} from "@chagent/shared";
+import { httpNodeSchema, ifNodeSchema, type WorkflowNode } from "@felis/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppError } from "../../errors.ts";
 import { createSecretRegistry } from "../../secret-registry.ts";
@@ -128,7 +124,7 @@ describe("http node", () => {
     expect(outcome.output.body).toContain("[Redacted]");
     expect(outcome.output.body).not.toContain(secret);
     expect(received[0]?.headers.authorization).toBe(`Bearer ${secret}`);
-    expect(received[0]?.headers["user-agent"]).toBe("chagent");
+    expect(received[0]?.headers["user-agent"]).toBe("felis");
     expect(received[0]?.body).toContain("42%");
   });
 

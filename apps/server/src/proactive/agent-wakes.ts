@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile } from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";

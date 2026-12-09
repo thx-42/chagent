@@ -1,4 +1,4 @@
-import type { ProjectSession, SessionResponder } from "@chagent/shared";
+import type { ProjectSession, SessionResponder } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";

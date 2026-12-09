@@ -1,4 +1,4 @@
-import { type Locale, oneLine, type Thread } from "@chagent/shared";
+import { type Locale, oneLine, type Thread } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

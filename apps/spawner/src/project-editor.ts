@@ -1,4 +1,4 @@
-import { EDITOR_PORT, type Locale } from "@chagent/shared";
+import { EDITOR_PORT, type Locale } from "@felis/shared";
 import type Docker from "dockerode";
 import { DriverError } from "./docker-runtime.ts";
 import { execInProject } from "./project-files.ts";
@@ -34,9 +34,9 @@ if [ "${locale}" != en ] && ! code-server --list-extensions 2>/dev/null | grep -
 fi
 setsid code-server --bind-addr 127.0.0.1:${EDITOR_PORT} --auth none \\
   --disable-telemetry --disable-update-check --disable-workspace-trust \\
-  --locale ${locale} /workspace </dev/null >"$data/chagent.log" 2>&1 &
+  --locale ${locale} /workspace </dev/null >"$data/felis.log" 2>&1 &
 for i in $(seq 150); do curl -sf "$url" >/dev/null && exit 0; sleep 0.2; done
-tail -n 20 "$data/chagent.log" >&2
+tail -n 20 "$data/felis.log" >&2
 exit 1
 `;
 }

@@ -6,7 +6,7 @@ import {
   messageSchema,
   plainLabel,
   type UiCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";

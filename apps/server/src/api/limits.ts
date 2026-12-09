@@ -3,7 +3,7 @@ import {
   providerUsageListSchema,
   workspaceLimitsSchema,
   workspaceLimitsViewSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";

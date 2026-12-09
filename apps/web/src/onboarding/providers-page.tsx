@@ -3,7 +3,7 @@ import {
   type Provider,
   type ProviderPreset,
   providerSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";

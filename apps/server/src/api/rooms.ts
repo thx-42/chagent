@@ -5,7 +5,7 @@ import {
   moveRoomCategorySchema,
   moveRoomSchema,
   renameSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import {
   createRoomCategory,

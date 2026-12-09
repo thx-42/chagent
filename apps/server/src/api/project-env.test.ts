@@ -6,7 +6,7 @@ import {
   type SpawnerRequest,
   type SpawnerResult,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";

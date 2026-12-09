@@ -1,4 +1,4 @@
-import { localDictationModelSchema } from "@chagent/shared";
+import { localDictationModelSchema } from "@felis/shared";
 import { z } from "zod";
 
 /** Between the main process and the voice process (D-197, D-200). */

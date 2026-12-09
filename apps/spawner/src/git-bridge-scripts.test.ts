@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const scripts = join(import.meta.dirname, "../../../docker/dev/chagent");
+const scripts = join(import.meta.dirname, "../../../docker/dev/felis");
 // An absolute, unquoted path, as in the image: Git reads anything else, such
 // as a bare `node`, as the name of a `git credential-…` command.
 const helper = `${process.execPath} ${join(scripts, "git-credential.mjs")}`;
@@ -16,7 +16,7 @@ let socket: string;
 let relay: ChildProcess | undefined;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-git-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-git-"));
   socket = join(dir, "run", "git.sock");
 });
 
@@ -28,7 +28,7 @@ afterEach(async () => {
 
 const env = () => ({
   ...process.env,
-  CHAGENT_GIT_SOCKET: socket,
+  FELIS_GIT_SOCKET: socket,
   GIT_TERMINAL_PROMPT: "0",
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_CONFIG_GLOBAL: "/dev/null",

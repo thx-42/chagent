@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { api } from "../lib/api.ts";

@@ -2,7 +2,7 @@ import {
   devicePairedSchema,
   machinePairingSchema,
   machinesSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { hashPassword } from "better-auth/crypto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { accountEmail } from "../auth/registration.ts";

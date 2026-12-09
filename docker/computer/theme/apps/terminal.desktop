@@ -2,4 +2,4 @@
 Type=Application
 Name=Terminal
 Exec=lxterminal
-Icon=/usr/share/chagent/icons/terminal.png
+Icon=/usr/share/felis/icons/terminal.png

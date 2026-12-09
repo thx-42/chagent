@@ -9,7 +9,7 @@ import {
   type WorkspaceEvent,
   workspaceEventSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";

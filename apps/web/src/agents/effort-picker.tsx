@@ -3,7 +3,7 @@ import {
   effortSchema,
   type FixedEffort,
   fixedEffortSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 
 const selectClass = "input max-md:min-h-[var(--touch)]";

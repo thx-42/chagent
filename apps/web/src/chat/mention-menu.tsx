@@ -4,7 +4,7 @@ import type {
   OrgGroup,
   SidebarMember,
   Upload,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

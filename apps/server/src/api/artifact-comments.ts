@@ -1,4 +1,4 @@
-import { type ArtifactSummary, artifactPathSchema } from "@chagent/shared";
+import { type ArtifactSummary, artifactPathSchema } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";

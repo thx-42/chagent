@@ -1,4 +1,4 @@
-import type { ProjectLead } from "@chagent/shared";
+import type { ProjectLead } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";

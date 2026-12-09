@@ -1,4 +1,4 @@
-import type { DesignToken, Tweak } from "@chagent/shared";
+import type { DesignToken, Tweak } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   colorTokens,

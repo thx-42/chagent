@@ -1,4 +1,4 @@
-import type { ToolCallStatus } from "@chagent/shared";
+import type { ToolCallStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 

@@ -1,4 +1,4 @@
-import { type Locale, workflowDraftSchema } from "@chagent/shared";
+import { type Locale, workflowDraftSchema } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { isRoom } from "../chat/room-kind.ts";

@@ -1,4 +1,4 @@
-import type { DesignToken, Tweak } from "@chagent/shared";
+import type { DesignToken, Tweak } from "@felis/shared";
 
 /**
  * What a setting shows now, in the words it is written with: a colour or an

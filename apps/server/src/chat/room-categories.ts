@@ -1,4 +1,4 @@
-import type { CreateRoomCategory, RoomCategory } from "@chagent/shared";
+import type { CreateRoomCategory, RoomCategory } from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";

@@ -1,4 +1,4 @@
-import { type AgentAppearance, catPalette } from "@chagent/shared";
+import { type AgentAppearance, catPalette } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";

@@ -8,7 +8,7 @@ export const machineDescriptionSchema =
 /** What a machine uses now, sampled by the spawner. */
 export const machineUsageSchema = spawnerResultSchemas["machine.usage"];
 
-/** The VM providers chagent knows (D-149). */
+/** The VM providers felis knows (D-149). */
 export const vmProviderKindSchema = z.enum(["hetzner", "digitalocean", "boat"]);
 
 /** A place where projects' environments run, such as this server. */
@@ -45,7 +45,7 @@ export const machinePairingSchema = z.object({
   expiresAt: z.string(),
 });
 
-/** What a computer running chagent-node sends to exchange its code for a token. */
+/** What a computer running felis-node sends to exchange its code for a token. */
 export const devicePairSchema = z.strictObject({
   code: z.string().min(1).max(20),
   name: z.string().trim().min(1).max(100),
@@ -59,7 +59,7 @@ export const devicePairedSchema = z.object({
   token: z.string(),
 });
 
-/** One step of chagent-node's installation, as it happens. */
+/** One step of felis-node's installation, as it happens. */
 export const installStepSchema = z.object({
   key: z.enum(["system", "linger", "docker", "node", "upload", "service"]),
   state: z.enum(["running", "done", "failed"]),

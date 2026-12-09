@@ -1,4 +1,4 @@
-import { eventRepeatSchema, type SidebarMember } from "@chagent/shared";
+import { eventRepeatSchema, type SidebarMember } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../picker/agent-select.tsx";

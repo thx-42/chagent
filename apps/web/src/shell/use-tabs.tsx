@@ -39,7 +39,7 @@ const TabsContext = createContext<TabsApi | null>(null);
 
 const newId = () => crypto.randomUUID();
 
-const storageKey = (userId: string) => `chagent.tabs.${userId}`;
+const storageKey = (userId: string) => `felis.tabs.${userId}`;
 
 /**
  * The open tabs of one person, kept in step with the router and saved locally.

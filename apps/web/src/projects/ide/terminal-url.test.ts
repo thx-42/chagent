@@ -7,10 +7,10 @@ test("builds a secure WebSocket address with the terminal's size", () => {
       "w1",
       "p/1",
       { cols: 120, rows: 30 },
-      { protocol: "https:", host: "chagent.example" },
+      { protocol: "https:", host: "felis.example" },
     ),
   ).toBe(
-    "wss://chagent.example/api/workspaces/w1/projects/p%2F1/terminal?cols=120&rows=30",
+    "wss://felis.example/api/workspaces/w1/projects/p%2F1/terminal?cols=120&rows=30",
   );
 });
 

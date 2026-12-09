@@ -6,7 +6,7 @@ import {
   type VoiceProvider,
   voiceProviderSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQueries } from "@tanstack/react-query";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { ApiError, api, apiBinary } from "../lib/api.ts";

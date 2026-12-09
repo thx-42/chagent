@@ -1,4 +1,4 @@
-import { muteSchema, type RoomUnread } from "@chagent/shared";
+import { muteSchema, type RoomUnread } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { inChannel } from "../chat/access.ts";

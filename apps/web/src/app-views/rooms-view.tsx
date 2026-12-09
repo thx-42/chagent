@@ -1,4 +1,4 @@
-import type { Sidebar, Workspace } from "@chagent/shared";
+import type { Sidebar, Workspace } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";

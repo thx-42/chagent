@@ -1,4 +1,4 @@
-import type { CaldavSensorConfig, WorkflowNode } from "@chagent/shared";
+import type { CaldavSensorConfig, WorkflowNode } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { sensor } from "../../db/schema.ts";

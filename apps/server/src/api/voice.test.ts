@@ -3,7 +3,7 @@ import {
   transcriptSchema,
   voiceProviderSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   afterAll,
   afterEach,
@@ -214,7 +214,7 @@ test.each([
   expect(transcriptSchema.parse(await response.json())).toEqual({ text });
   expect(fake.seen.map((request) => request.url)).toContain(path);
   expect(fake.seen.every((request) => request.bytes > 0)).toBe(true);
-  expect(fake.seen.every((request) => request.agent === "chagent")).toBe(true);
+  expect(fake.seen.every((request) => request.agent === "felis")).toBe(true);
 });
 
 test.each([

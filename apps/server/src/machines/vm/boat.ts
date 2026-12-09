@@ -1,4 +1,4 @@
-import { type VmSize, z } from "@chagent/shared";
+import { type VmSize, z } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 
 /**
@@ -99,7 +99,7 @@ const errorSchema = z.object({
 
 const anyReply = z.object({ ok: z.literal(true) }).loose();
 
-/** Where chagent's SSH reaches a sandbox, and the host key the API vouches for. */
+/** Where felis's SSH reaches a sandbox, and the host key the API vouches for. */
 export type BoatSsh = {
   host: string;
   port: number;
@@ -160,7 +160,7 @@ function caller(options: BoatOptions) {
         headers: {
           authorization: `Bearer ${options.apiKey}`,
           "content-type": "application/json",
-          "user-agent": "chagent",
+          "user-agent": "felis",
           ...request.headers,
         },
         ...(request.body !== undefined && {
@@ -210,7 +210,7 @@ export function boatClient(options: BoatOptions) {
   const call = caller(options);
   const at = (id: string) => `/sandboxes/${encodeURIComponent(id)}`;
   return {
-    /** A sandbox that never stops by itself: chagent stops it (D-136). */
+    /** A sandbox that never stops by itself: felis stops it (D-136). */
     async create(input: {
       name: string;
       size: BoatSize;

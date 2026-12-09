@@ -1,4 +1,4 @@
-import { type AgentTalk, type SidebarMember, z } from "@chagent/shared";
+import { type AgentTalk, type SidebarMember, z } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

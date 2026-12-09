@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { Mentions } from "@chagent/shared";
+import type { Mentions } from "@felis/shared";
 import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { cardsText } from "../board/card-mention.ts";
 import { contextMessages } from "../chat/lineage.ts";

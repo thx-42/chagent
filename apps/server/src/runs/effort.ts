@@ -2,7 +2,7 @@ import {
   type AgentHeader,
   type FixedEffort,
   fixedEfforts,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ModelMessage } from "ai";
 
 function textOf(message: ModelMessage | undefined): string {

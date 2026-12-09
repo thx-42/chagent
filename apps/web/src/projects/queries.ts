@@ -6,7 +6,7 @@ import {
   projectsSchema,
   type UpdateProject,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
 

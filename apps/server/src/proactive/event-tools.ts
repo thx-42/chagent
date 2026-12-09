@@ -1,4 +1,4 @@
-import { eventInputSchema, type Locale } from "@chagent/shared";
+import { eventInputSchema, type Locale } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

@@ -4,7 +4,7 @@ import {
   mcpServerListSchema,
   mcpServerStatusSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider, vaultSecret } from "../db/schema.ts";

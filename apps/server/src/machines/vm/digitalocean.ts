@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { type VmSize, z } from "@chagent/shared";
+import { type VmSize, z } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import {
   type Call,
@@ -14,10 +14,10 @@ import type {
   VmStatus,
 } from "./provider.ts";
 
-/** The system image chagent's cloud-init is written for. */
+/** The system image felis's cloud-init is written for. */
 const systemImage = "ubuntu-24-04-x64";
 
-/** How long a snapshot may take before chagent gives up on it. */
+/** How long a snapshot may take before felis gives up on it. */
 const snapshotTimeoutMs = 2 * 60 * 60_000;
 
 const dropletSchema = z.object({
@@ -113,7 +113,7 @@ export function md5FingerprintOf(publicLine: string): string {
   return hex.match(/../g)?.join(":") ?? hex;
 }
 
-/** chagent's key on the account: reused when already there, added otherwise. */
+/** felis's key on the account: reused when already there, added otherwise. */
 async function accountKeyId(call: Call, publicLine: string): Promise<number> {
   const found = await call(
     {
@@ -128,7 +128,7 @@ async function accountKeyId(call: Call, publicLine: string): Promise<number> {
     {
       method: "POST",
       path: "/account/keys",
-      body: { name: "chagent", public_key: publicLine.trim() },
+      body: { name: "felis", public_key: publicLine.trim() },
     },
     sshKeyReplySchema,
   );
@@ -152,7 +152,7 @@ async function createDroplet(
         ...(input.region !== undefined && { region: input.region }),
         ssh_keys: [keyId],
         user_data: input.userData,
-        tags: ["managed-by-chagent"],
+        tags: ["managed-by-felis"],
       },
     },
     dropletReplySchema,
@@ -166,7 +166,7 @@ async function snapshotOf(
   externalId: string,
   pollMs: number,
 ): Promise<{ imageId: string }> {
-  const name = `chagent-${externalId}-${Date.now()}`;
+  const name = `felis-${externalId}-${Date.now()}`;
   let { action } = await call(
     {
       method: "POST",

@@ -1,4 +1,4 @@
-import type { CardSession } from "@chagent/shared";
+import type { CardSession } from "@felis/shared";
 import { desc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { project, projectSession, thread } from "../db/schema.ts";

@@ -1,4 +1,4 @@
-import { type Profile, profileSchema } from "@chagent/shared";
+import { type Profile, profileSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { type ChangeEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

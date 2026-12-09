@@ -2,7 +2,7 @@ import {
   type MyPresence,
   presenceBeatSchema,
   presenceChangeSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Hono } from "hono";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";

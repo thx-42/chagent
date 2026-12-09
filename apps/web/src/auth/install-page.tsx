@@ -1,4 +1,4 @@
-import { handleSchema } from "@chagent/shared";
+import { handleSchema } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -5,7 +5,7 @@ import {
   workflowProposalSchema,
   workflowRunsSchema,
   workflowsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";

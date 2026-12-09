@@ -3,7 +3,7 @@ import {
   agentHierarchySchema,
   createAgentResponseSchema,
   orgSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, schedule } from "../db/schema.ts";

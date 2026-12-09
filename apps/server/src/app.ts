@@ -1,4 +1,4 @@
-import type { Health } from "@chagent/shared";
+import type { Health } from "@felis/shared";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
@@ -50,7 +50,7 @@ export function createApp({
   const frameSource = api?.preview?.frameSource();
   app.use(securityHeaders(frameSource === undefined ? [] : [frameSource]));
   app.get("/api/health", (context) =>
-    context.json({ status: "ok", name: "chagent" } satisfies Health),
+    context.json({ status: "ok", name: "felis" } satisfies Health),
   );
   app.route("/", macInstallRoutes());
   const toAuth: ToAuth = (context, request) =>

@@ -21,7 +21,7 @@ const own = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
 };
 writeFileSync(
   join(stage, "package.json"),
-  `${JSON.stringify({ name: "chagent", productName: "chagent", version: process.env.CHAGENT_VERSION ?? own.version, description: own.description, main: "dist/main.cjs", author: "chagent" }, null, 2)}\n`,
+  `${JSON.stringify({ name: "felis", productName: "felis", version: process.env.FELIS_VERSION ?? own.version, description: own.description, main: "dist/main.cjs", author: "felis" }, null, 2)}\n`,
 );
 cpSync(join(root, "dist"), join(stage, "dist"), { recursive: true });
 cpSync(join(root, "assets"), join(stage, "assets"), { recursive: true });
@@ -31,7 +31,7 @@ cpSync(join(root, "src", "renderer"), join(stage, "src", "renderer"), {
   filter: (path) => !path.endsWith(".ts"),
 });
 // The release writes our update key into the app (D-199); a local build has none.
-const updateKey = process.env.CHAGENT_UPDATE_PUBLIC_KEY;
+const updateKey = process.env.FELIS_UPDATE_PUBLIC_KEY;
 if (updateKey)
   writeFileSync(join(stage, "dist", "update-key.pem"), `${updateKey.trim()}\n`);
 process.stdout.write(`staged the app in ${stage}\n`);

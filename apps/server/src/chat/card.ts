@@ -1,4 +1,4 @@
-import { type Card, cardSchema } from "@chagent/shared";
+import { type Card, cardSchema } from "@felis/shared";
 
 /** Reads the card column, which only this server writes. */
 export function readCard(stored: unknown): Card | null {

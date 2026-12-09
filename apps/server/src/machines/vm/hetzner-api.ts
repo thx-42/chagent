@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 
 /** Hetzner Cloud's API (docs.hetzner.cloud, OpenAPI cloud.spec.json, read 2026-12-08). */
@@ -61,7 +61,7 @@ export function caller(options: HetznerOptions) {
         headers: {
           authorization: `Bearer ${options.apiKey}`,
           "content-type": "application/json",
-          "user-agent": "chagent",
+          "user-agent": "felis",
         },
         ...(request.body !== undefined && {
           body: JSON.stringify(request.body),

@@ -3,7 +3,7 @@ import {
   artifactPathSchema,
   canvasNoteSchema,
   canvasSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Hono } from "hono";
 import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";

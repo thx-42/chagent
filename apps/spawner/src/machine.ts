@@ -1,6 +1,6 @@
 import { statfs } from "node:fs/promises";
 import { freemem, loadavg } from "node:os";
-import type { SpawnerResult } from "@chagent/shared";
+import type { SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
 import { z } from "zod";
 import { failed } from "./docker-runtime.ts";

@@ -1,4 +1,4 @@
-import type { CardAssignee, CreateCard, UpdateCard } from "@chagent/shared";
+import type { CardAssignee, CreateCard, UpdateCard } from "@felis/shared";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
 import type { Database } from "../db/database.ts";

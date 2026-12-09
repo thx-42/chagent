@@ -1,4 +1,4 @@
-import type { ChoicesCard, Message, Upload } from "@chagent/shared";
+import type { ChoicesCard, Message, Upload } from "@felis/shared";
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -58,7 +58,7 @@ export function Composer({
   onSkip?: (() => Promise<void>) | undefined;
   /** Who and what / @ # $ can name; absent, the menu stays closed. */
   suggest?: SuggestSource | undefined;
-  /** /usage and /stats, answered by chagent itself (D-050). */
+  /** /usage and /stats, answered by felis itself (D-050). */
   onCommand?: ((command: "usage" | "stats") => void) | undefined;
   /** `/new`; absent where no thread can be opened. */
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;

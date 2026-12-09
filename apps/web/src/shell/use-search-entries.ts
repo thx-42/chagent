@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";

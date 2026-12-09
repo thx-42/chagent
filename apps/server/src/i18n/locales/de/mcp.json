@@ -11,11 +11,11 @@
     "unauthorized": "Der MCP-Server „{{name}}“ hat die Authentifizierung abgelehnt. Prüfe das Token oder den Authorization-Header im Vault und speichere den Server dann erneut.",
     "toolGone": "Das Tool „{{name}}“ ist für diesen Agenten nicht mehr verfügbar. Prüfe seinen MCP-Zugriff und bitte ihn dann, es erneut zu versuchen.",
     "noOauth": "Der Server „{{name}}“ verwendet kein OAuth: Es gibt nichts zu verbinden.",
-    "oauthNeedsClient": "„{{name}}“ hat nicht zugestimmt, chagent selbst zu registrieren. Erstelle eine OAuth-App bei diesem Dienst und füge den Server dann mit Client-ID und Secret hinzu.",
+    "oauthNeedsClient": "„{{name}}“ hat nicht zugestimmt, felis selbst zu registrieren. Erstelle eine OAuth-App bei diesem Dienst und füge den Server dann mit Client-ID und Secret hinzu.",
     "oauthFailed": "Die Verbindung zu „{{name}}“ ist fehlgeschlagen. Prüfe Client-ID und Secret und klicke dann erneut auf „Verbinden“.",
     "oauthExpired": "Diese Verbindungsanfrage ist abgelaufen. Klicke erneut auf „Verbinden“.",
     "noHolder": "Um die Tools von „{{name}}“ zu lesen, gib ihn zuerst einem Agenten, der einen Computer hat.",
-    "unsupportedQuestion": "Der Server stellt eine Frage, die chagent nicht beantworten kann: Führe diese Aktion direkt im Dienst aus.",
+    "unsupportedQuestion": "Der Server stellt eine Frage, die felis nicht beantworten kann: Führe diese Aktion direkt im Dienst aus.",
     "cardApplied": "Dieser Vorschlag wurde bereits hinzugefügt."
   },
   "fields": {

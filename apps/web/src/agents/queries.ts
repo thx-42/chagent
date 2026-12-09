@@ -6,7 +6,7 @@ import {
   delegateSettingsSchema,
   type UpdateAgent,
   updateAgentSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, apiBinary } from "../lib/api.ts";
 

@@ -32,7 +32,7 @@ export function boatMachineOf(
 /**
  * The machine of a new project on boat: kept from the start, so the
  * project always has one, but without a sandbox until it first starts.
- * The whole VM is the project's: nothing is set aside for chagent.
+ * The whole VM is the project's: nothing is set aside for felis.
  */
 export function createBoatMachine(
   db: Database,
@@ -104,7 +104,7 @@ export function saveBoatAddress(
 
 /**
  * A stopped sandbox: offline, and its spawner token is void, so no tunnel
- * is opened to it at the next start of chagent. A resume installs anew.
+ * is opened to it at the next start of felis. A resume installs anew.
  */
 export function markBoatStopped(db: Database, machineId: string): void {
   db.update(machine)

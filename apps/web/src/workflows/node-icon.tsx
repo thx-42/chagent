@@ -1,6 +1,6 @@
 import "@material-symbols/font-400/outlined.css";
 import "./workflow-blocks.css";
-import type { WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowNodeType } from "@felis/shared";
 import { cn } from "../lib/cn.ts";
 import type { NodeFamily } from "./flow-model.ts";
 

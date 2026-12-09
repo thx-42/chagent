@@ -6,7 +6,7 @@ import {
   type SpawnerResult,
   workspaceLimitsViewSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";

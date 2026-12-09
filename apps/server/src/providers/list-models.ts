@@ -1,4 +1,4 @@
-import type { ApiKeyPreset } from "@chagent/shared";
+import type { ApiKeyPreset } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 
@@ -36,7 +36,7 @@ async function call(
     response = await fetch(url, {
       headers: {
         ...authHeaders(access),
-        "user-agent": "chagent",
+        "user-agent": "felis",
         ...(body !== undefined && { "content-type": "application/json" }),
       },
       ...(body !== undefined && {

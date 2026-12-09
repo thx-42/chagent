@@ -1,4 +1,4 @@
-import { handleSchema, type Locale } from "@chagent/shared";
+import { handleSchema, type Locale } from "@felis/shared";
 import { and, desc, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";

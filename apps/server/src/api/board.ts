@@ -9,7 +9,7 @@ import {
   updateBoardSchema,
   updateCardSchema,
   updateColumnSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import {
   boardsOf,

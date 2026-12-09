@@ -1,4 +1,4 @@
-import { agentAppearanceSchema } from "@chagent/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { cardFromCall } from "../runs/tools.ts";
 

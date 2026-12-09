@@ -19,8 +19,8 @@ export function AuthBackdrop() {
 export function AuthBrand() {
   return (
     <div className="flex items-center justify-center gap-2.5">
-      <CatAvatar seed="chagent" kind="human" size={30} />
-      <span className="text-xl font-semibold tracking-tight">chagent</span>
+      <CatAvatar seed="felis" kind="human" size={30} />
+      <span className="text-xl font-semibold tracking-tight">felis</span>
     </div>
   );
 }

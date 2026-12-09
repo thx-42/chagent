@@ -3,7 +3,7 @@ import {
   type ProjectResources,
   type ProjectSize,
   projectSizes,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 const mebibyte = 1024 ** 2;
 const gibibyte = 1024 ** 3;

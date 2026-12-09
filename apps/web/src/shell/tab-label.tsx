@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
@@ -133,6 +133,6 @@ export function useTabFace(href: string): TabFace {
         t("search.crumbs.settings"),
       );
     default:
-      return plain(<Glyph name="workspace" />, "chagent");
+      return plain(<Glyph name="workspace" />, "felis");
   }
 }

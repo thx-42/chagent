@@ -4,7 +4,7 @@ import {
   providerModelsSchema,
   subscriptionStatusSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "./testing.ts";
 

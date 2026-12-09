@@ -1,4 +1,4 @@
-const key = "chagent:arrival";
+const key = "felis:arrival";
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 

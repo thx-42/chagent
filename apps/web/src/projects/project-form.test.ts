@@ -3,7 +3,7 @@ import {
   type Project,
   projectSizes,
   type VmAccount,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   cardActions,

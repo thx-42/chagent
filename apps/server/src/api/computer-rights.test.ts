@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { computerStatusSchema } from "@chagent/shared";
+import { computerStatusSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { readAgentFile } from "../agents/agent-store.ts";
@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 test("a human gives and takes a computer, written in the agent file", async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-rights-"));
+  root = await mkdtemp(join(tmpdir(), "felis-rights-"));
   server = await createSignedInApp({ computers: folderComputers(root) });
   const { ws } = await workspaceWithMoka(server);
   const moka = server.db

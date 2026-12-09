@@ -1,4 +1,4 @@
-import type { HostInput, Locale } from "@chagent/shared";
+import type { HostInput, Locale } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

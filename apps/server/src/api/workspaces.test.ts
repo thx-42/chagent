@@ -1,4 +1,4 @@
-import { meSchema, workspaceSchema } from "@chagent/shared";
+import { meSchema, workspaceSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import { workspace } from "../db/schema.ts";

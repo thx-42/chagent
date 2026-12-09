@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { arch, hostname, type as osType, release } from "node:os";
 import { join } from "node:path";
-import { devicePairedSchema, machinePairingSchema } from "@chagent/shared";
+import { devicePairedSchema, machinePairingSchema } from "@felis/shared";
 import { z } from "zod";
 
 /** What linking left for the next launches (D-196). */
@@ -22,7 +22,7 @@ export class LinkError extends Error {
   }
 }
 
-/** One folder per instance: its link, the token chagent-node reads, the chosen folders. */
+/** One folder per instance: its link, the token felis-node reads, the chosen folders. */
 export function macDir(userData: string, origin: string): string {
   const key = createHash("sha256").update(origin).digest("hex").slice(0, 16);
   return join(userData, "macs", key);
@@ -68,7 +68,7 @@ async function post(
 }
 
 /**
- * Makes this Mac a machine of the instance, as `chagent-node pair` does
+ * Makes this Mac a machine of the instance, as `felis-node pair` does
  * (D-174), but with the person's session instead of a pasted code.
  */
 export async function linkMac(input: {

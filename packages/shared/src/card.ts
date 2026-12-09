@@ -87,7 +87,7 @@ export const uiCardSchema = z.object({
 /** Beyond this, generated HTML is too big to keep in a message. */
 export const htmlMaxLength = 100_000;
 
-/** What `chagent.send(text)` may send from generated HTML (D-047). */
+/** What `felis.send(text)` may send from generated HTML (D-047). */
 export const htmlSendMaxLength = 2_000;
 
 /** Free HTML an agent shows, run in a sandboxed frame (D-047). */

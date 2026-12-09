@@ -3,7 +3,7 @@ import type {
   SkillAuthor,
   SkillMeta,
   SkillRevision,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { SkillDetail } from "./skill-detail.tsx";

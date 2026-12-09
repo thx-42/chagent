@@ -5,7 +5,7 @@ import type { Actions } from "./actions.ts";
 
 let tray: Tray | undefined;
 
-/** The cat in the menu bar: chagent stays there when its window is closed. */
+/** The cat in the menu bar: felis stays there when its window is closed. */
 export function installTray(
   actions: Actions,
   host: () => string | undefined,

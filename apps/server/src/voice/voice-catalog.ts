@@ -1,8 +1,8 @@
-import type { VoiceProvider } from "@chagent/shared";
+import type { VoiceProvider } from "@felis/shared";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
-import { asChagent } from "../runs/model.ts";
+import { asFelis } from "../runs/model.ts";
 
 export type VoicePreset = "openai" | "elevenlabs";
 export type VoiceDescription = VoiceProvider["voices"][number];
@@ -72,7 +72,7 @@ export async function listElevenLabsVoices(
 ): Promise<VoiceDescription[]> {
   try {
     const url = `${baseUrl.replace(/\/+$/, "")}/voices`;
-    const response = await asChagent(url, {
+    const response = await asFelis(url, {
       headers: { "xi-api-key": apiKey },
       signal: AbortSignal.timeout(10_000),
     });

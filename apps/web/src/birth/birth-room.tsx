@@ -2,7 +2,7 @@ import {
   agentAppearanceSchema,
   type SidebarMember,
   type ThreadState,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

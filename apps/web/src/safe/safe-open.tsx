@@ -3,7 +3,7 @@ import type {
   SafeItemSummary,
   SafeView,
   SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

@@ -1,9 +1,9 @@
 {
-  "name": "@chagent/desktop",
+  "name": "@felis/desktop",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "chagent pour Mac : un client de ton instance",
+  "description": "felis pour Mac : un client de ton instance",
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node scripts/build.ts",
@@ -17,7 +17,7 @@
     "sherpa-onnx-node": "2.0.3"
   },
   "devDependencies": {
-    "@chagent/shared": "workspace:*",
+    "@felis/shared": "workspace:*",
     "electron": "^45.6.1",
     "electron-builder": "26.18.0",
     "esbuild": "^0.25.12",

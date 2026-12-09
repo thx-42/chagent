@@ -3,7 +3,7 @@ import {
   orgSchema,
   type SetPlace,
   type UpdateGroup,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

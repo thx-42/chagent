@@ -36,7 +36,7 @@ function withIssuer<T extends object>(
 }
 
 /**
- * What OAuth gives chagent for one server of a workspace: its client
+ * What OAuth gives felis for one server of a workspace: its client
  * registration and its tokens, kept in the vault.
  */
 export function oauthStore(

@@ -1,5 +1,5 @@
 import { arch, hostname, type as osType, release } from "node:os";
-import { devicePairedSchema } from "@chagent/shared";
+import { devicePairedSchema } from "@felis/shared";
 import { type DeviceConfig, saveDeviceConfig } from "./device-config.ts";
 
 export type PairInput = {
@@ -26,7 +26,7 @@ export function spawnerUrlOf(server: string): string {
 
 /**
  * Exchanges an administrator's code for this computer's token and keeps it
- * in ~/.chagent-node (D-174). Returns what was saved.
+ * in ~/.felis-node (D-174). Returns what was saved.
  */
 export async function pairDevice(input: PairInput): Promise<DeviceConfig> {
   const url = new URL("/spawner/pair", input.server);

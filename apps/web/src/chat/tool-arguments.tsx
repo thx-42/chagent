@@ -1,4 +1,4 @@
-import type { ToolCall } from "@chagent/shared";
+import type { ToolCall } from "@felis/shared";
 import { humanize } from "./tool-view.ts";
 
 function shown(value: unknown): string {

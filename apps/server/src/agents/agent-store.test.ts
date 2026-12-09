@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serializeAgentFile } from "./agent-file.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
@@ -14,7 +14,7 @@ let dataDir: string;
 let workspaceId: string;
 
 beforeEach(async () => {
-  dataDir = await mkdtemp(join(tmpdir(), "chagent-agents-"));
+  dataDir = await mkdtemp(join(tmpdir(), "felis-agents-"));
   workspaceId = randomUUID();
 });
 

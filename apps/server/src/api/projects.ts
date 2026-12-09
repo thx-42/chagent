@@ -2,7 +2,7 @@ import {
   createProjectSchema,
   deleteProjectSchema,
   updateProjectSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

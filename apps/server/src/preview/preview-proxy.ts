@@ -5,7 +5,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { Duplex } from "node:stream";
-import { toLocale } from "@chagent/shared";
+import { toLocale } from "@felis/shared";
 import { parse as parseCookies } from "hono/utils/cookie";
 import { createProxyServer, type ProxyServer } from "http-proxy-3";
 import type { Logger } from "pino";
@@ -15,11 +15,11 @@ import type { PreviewAccess, PreviewTarget } from "./preview-access.ts";
 import { createPreviewAssets } from "./preview-assets.ts";
 import { openTunnel, type TunnelDeps } from "./tunnel.ts";
 
-export const PREVIEW_COOKIE = "chagent_preview";
+export const PREVIEW_COOKIE = "felis_preview";
 
 export type PreviewProxyDeps = TunnelDeps & {
   access: PreviewAccess;
-  /** chagent's own origin: the only page allowed to frame a preview. */
+  /** felis's own origin: the only page allowed to frame a preview. */
   origin: URL;
   logger: Logger;
 };
@@ -73,7 +73,7 @@ function unreachable(request: IncomingMessage): string {
   return translate(localeOf(request), "projects:preview.unreachable");
 }
 
-/** A relative place in the same preview, so `/__chagent/enter` cannot send elsewhere. */
+/** A relative place in the same preview, so `/__felis/enter` cannot send elsewhere. */
 function localPath(value: string | null): string {
   return value?.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
@@ -110,7 +110,7 @@ function wire(proxy: ProxyServer, deps: PreviewProxyDeps): void {
   });
 }
 
-/** `/__chagent/enter?t=…`: trades a one-minute token for this preview's cookie. */
+/** `/__felis/enter?t=…`: trades a one-minute token for this preview's cookie. */
 function enter(
   deps: PreviewProxyDeps,
   label: string,
@@ -167,7 +167,7 @@ export function createPreviewProxy(deps: PreviewProxyDeps) {
       response: ServerResponse,
     ): void {
       const path = (request.url ?? "/").split("?")[0] ?? "/";
-      if (path === "/__chagent/enter") {
+      if (path === "/__felis/enter") {
         enter(deps, label, request, response);
         return;
       }
@@ -204,7 +204,7 @@ export type PreviewProxy = ReturnType<typeof createPreviewProxy>;
 
 /**
  * Passes a response on: HTML gets the bridge, absolute redirects to the dev
- * server become relative, and only chagent may frame the page.
+ * server become relative, and only felis may frame the page.
  */
 function relayResponse(
   upstream: IncomingMessage,

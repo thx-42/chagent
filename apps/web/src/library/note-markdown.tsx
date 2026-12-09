@@ -1,4 +1,4 @@
-import type { NoteLink } from "@chagent/shared";
+import type { NoteLink } from "@felis/shared";
 import type { ComponentProps } from "react";
 import { type Components, Streamdown } from "streamdown";
 import { linkWikilinks, parseLibraryHref } from "./wiki-markdown.ts";

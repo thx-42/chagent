@@ -4,7 +4,7 @@ import {
   officialsSchema,
   registryDraftSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";

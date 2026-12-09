@@ -3,7 +3,7 @@ import type {
   Locale,
   Project,
   ProjectCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { postMessage } from "../chat/post-message.ts";

@@ -1,4 +1,4 @@
-import { delegateToolName, isMcpToolName } from "@chagent/shared";
+import { delegateToolName, isMcpToolName } from "@felis/shared";
 import { isMacTool } from "../mac/mac-tools.ts";
 import { isComputerTool } from "../runs/computer-inputs.ts";
 import { isProjectTool } from "../runs/project-inputs.ts";

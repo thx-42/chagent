@@ -28,7 +28,7 @@
   },
   "enroll": {
     "title": "Activa el 2FA para abrir la bóveda",
-    "why": "Solo una vez: escanea el código QR con una app de autenticación y luego escribe el código. Guarda tus códigos de respaldo fuera de chagent.",
+    "why": "Solo una vez: escanea el código QR con una app de autenticación y luego escribe el código. Guarda tus códigos de respaldo fuera de felis.",
     "start": "Activar 2FA",
     "failed": "No se pudo activar el 2FA: vuelve a iniciar sesión y reinténtalo."
   },

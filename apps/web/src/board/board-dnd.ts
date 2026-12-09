@@ -1,9 +1,9 @@
-import type { Board, BoardCard } from "@chagent/shared";
 import {
   type CollisionDetection,
   closestCenter,
   pointerWithin,
 } from "@dnd-kit/core";
+import type { Board, BoardCard } from "@felis/shared";
 
 function cardsOf(board: Board, columnId: string, exceptId?: string) {
   return board.cards.filter(

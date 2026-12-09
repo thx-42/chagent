@@ -2,7 +2,7 @@ import {
   gitCheckoutSchema,
   gitCommitBodySchema,
   gitPathsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { shellQuote } from "./project-clone.ts";
 import {

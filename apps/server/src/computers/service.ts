@@ -1,4 +1,4 @@
-import type { ComputerState } from "@chagent/shared";
+import type { ComputerState } from "@felis/shared";
 import { and, eq, lt } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

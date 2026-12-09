@@ -1,4 +1,4 @@
-import type { ChoicesCard } from "@chagent/shared";
+import type { ChoicesCard } from "@felis/shared";
 
 function toggled(picked: string[], option: string, multiple: boolean) {
   if (picked.includes(option)) return picked.filter((item) => item !== option);

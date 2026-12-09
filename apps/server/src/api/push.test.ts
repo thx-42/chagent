@@ -1,4 +1,4 @@
-import { pushKeySchema } from "@chagent/shared";
+import { pushKeySchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { pushSubscription } from "../db/schema.ts";
 import { createSignedInApp } from "./testing.ts";

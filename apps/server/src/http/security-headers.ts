@@ -5,7 +5,7 @@ const none = ["'none'"];
 
 /**
  * A route that sets its own header keeps it: files and generated pages are
- * sandboxed by their own policy. `frameSources` are the origins chagent's own
+ * sandboxed by their own policy. `frameSources` are the origins felis's own
  * pages may frame: the project previews and its editor, each on an origin of
  * its own (D-170, D-171); without them the frames stay blocked.
  */

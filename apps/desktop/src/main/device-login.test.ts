@@ -15,7 +15,7 @@ let server: Awaited<ReturnType<typeof createSignedInApp>>;
 
 beforeEach(async () => {
   server = await createSignedInApp();
-  // The app talks to a real chagent server, from one address like a Mac would.
+  // The app talks to a real felis server, from one address like a Mac would.
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     const headers = new Headers(init?.headers);
     headers.set("x-forwarded-for", "203.0.113.9");
@@ -36,11 +36,11 @@ async function elapse(ms: number): Promise<void> {
   }
 }
 
-test("a chagent instance answers the probe, another site does not", async () => {
+test("a felis instance answers the probe, another site does not", async () => {
   await expect(probeInstance(testOrigin)).resolves.toBeUndefined();
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("<html>")));
   await expect(probeInstance(testOrigin)).rejects.toMatchObject({
-    reason: "not-chagent",
+    reason: "not-felis",
   });
 });
 

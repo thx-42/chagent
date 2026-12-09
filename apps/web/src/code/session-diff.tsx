@@ -1,4 +1,4 @@
-import type { ProjectSession, SessionDiffScope } from "@chagent/shared";
+import type { ProjectSession, SessionDiffScope } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInbox } from "../chat/composer-inbox.ts";

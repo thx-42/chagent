@@ -1,4 +1,4 @@
-import type { ProjectSession } from "@chagent/shared";
+import type { ProjectSession } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

@@ -101,11 +101,11 @@ export const createVmMachineSchema = z.strictObject({
   name: z.string().trim().min(1).max(100),
   size: z.string().trim().min(1).max(64),
   region: z.string().trim().min(1).max(64).optional(),
-  /** The SSH key chagent connects with, from the clicker's vault. */
+  /** The SSH key felis connects with, from the clicker's vault. */
   keyRef: vaultReference,
 });
 
-/** One step of a provider's server becoming a machine, then chagent-node's install. */
+/** One step of a provider's server becoming a machine, then felis-node's install. */
 export const vmMachineStepSchema = z.object({
   key: z.union([z.enum(["create", "boot"]), installStepSchema.shape.key]),
   state: installStepSchema.shape.state,

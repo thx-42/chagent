@@ -1,10 +1,10 @@
 {
-  "name": "@chagent/computer-lsp",
+  "name": "@felis/computer-lsp",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "bin": {
-    "chagent-lsp": "chagent-lsp.mjs"
+    "felis-lsp": "felis-lsp.mjs"
   },
   "engines": {
     "node": ">=20"

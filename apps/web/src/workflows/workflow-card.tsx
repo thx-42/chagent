@@ -1,4 +1,4 @@
-import type { WorkflowCard } from "@chagent/shared";
+import type { WorkflowCard } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

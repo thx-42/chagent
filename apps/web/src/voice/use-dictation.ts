@@ -1,4 +1,4 @@
-import type { ChagentDesktop } from "@chagent/shared";
+import type { FelisDesktop } from "@felis/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
@@ -10,7 +10,7 @@ export type DictationState = "idle" | "listening" | "transcribing";
 
 /** What a test may stand in for: the bridge, the microphone, the time limit. */
 export type DictationDeps = {
-  bridge?: () => ChagentDesktop | undefined;
+  bridge?: () => FelisDesktop | undefined;
   startRecording?: () => Promise<Recording>;
   limitMs?: number;
 };
@@ -34,7 +34,7 @@ function messageOf(failure: unknown): string {
 
 /** An API listens anywhere; a model of the Mac, once it is installed there. */
 function useDictationAvailability(
-  bridge: ChagentDesktop | undefined,
+  bridge: FelisDesktop | undefined,
   engine: DictationEngine,
 ): boolean {
   const [installed, setInstalled] = useState(false);
@@ -66,7 +66,7 @@ function useDictationAvailability(
 /** What was said, as text, by the chosen engine. */
 async function transcribeWith(
   engine: DictationEngine,
-  bridge: ChagentDesktop | undefined,
+  bridge: FelisDesktop | undefined,
   samples: Float32Array,
 ): Promise<string | undefined> {
   if (engine.kind === "api") return transcribeByApi(engine, samples);
@@ -78,7 +78,7 @@ async function transcribeWith(
 }
 
 type DictationOptions = {
-  bridge: () => ChagentDesktop | undefined;
+  bridge: () => FelisDesktop | undefined;
   engine: () => DictationEngine;
   start: () => Promise<Recording>;
   limitMs: number;

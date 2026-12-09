@@ -1,4 +1,4 @@
-import type { WorkflowGraph, WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowGraph, WorkflowNodeType } from "@felis/shared";
 import { type DragEvent, type JSX, useEffect, useRef, useState } from "react";
 import { type CanvasTool, CanvasTools } from "./canvas-tools.tsx";
 import { addNode } from "./graph-edit.ts";

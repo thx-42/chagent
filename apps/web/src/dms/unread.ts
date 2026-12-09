@@ -1,4 +1,4 @@
-import type { Dm } from "@chagent/shared";
+import type { Dm } from "@felis/shared";
 
 /** Unread total per workspace, the value shown on each rail icon. */
 export function unreadByWorkspace(

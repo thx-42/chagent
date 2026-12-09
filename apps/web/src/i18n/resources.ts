@@ -1,4 +1,4 @@
-import { type Locale, locales } from "@chagent/shared";
+import { type Locale, locales } from "@felis/shared";
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };

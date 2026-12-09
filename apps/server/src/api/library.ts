@@ -4,7 +4,7 @@ import {
   notePathSchema,
   noteSchema,
   noteSummarySchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { z } from "zod";

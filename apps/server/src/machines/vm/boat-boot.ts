@@ -96,13 +96,13 @@ export async function waitForDocker(
   }
 }
 
-/** Waits for chagent-node to connect back through the tunnel. */
+/** Waits for felis-node to connect back through the tunnel. */
 export async function waitForLink(
   link: Pick<SpawnerLink, "connected">,
   wait: BoatWait,
 ): Promise<void> {
   while (!link.connected()) {
-    if (late(wait)) throw new BootFailure("chagent-node did not connect");
+    if (late(wait)) throw new BootFailure("felis-node did not connect");
     await sleep(Math.min(wait.pollMs, 500));
   }
 }

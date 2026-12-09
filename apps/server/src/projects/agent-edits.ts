@@ -1,4 +1,4 @@
-import type { AgentEdit } from "@chagent/shared";
+import type { AgentEdit } from "@felis/shared";
 
 /** How many writes are kept per project: the IDE shows the latest. */
 const kept = 50;

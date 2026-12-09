@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** The repository the releases come from. */
 export const releasesUrl =
-  "https://api.github.com/repos/thx-42/chagent/releases/latest";
+  "https://api.github.com/repos/thx-42/felis/releases/latest";
 
 const releaseSchema = z.object({
   tag_name: z.string(),
@@ -45,7 +45,7 @@ export function updateIn(
 ): Update | undefined {
   const release = releaseSchema.parse(raw);
   if (!isNewer(release.tag_name, current)) return undefined;
-  const name = `chagent-mac-${arch}.zip`;
+  const name = `felis-mac-${arch}.zip`;
   const archive = release.assets.find((asset) => asset.name === name);
   const signature = release.assets.find(
     (asset) => asset.name === `${name}.sig`,

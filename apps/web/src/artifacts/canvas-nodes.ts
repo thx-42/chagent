@@ -1,4 +1,4 @@
-import type { Canvas, CanvasNote } from "@chagent/shared";
+import type { Canvas, CanvasNote } from "@felis/shared";
 import type { BoardData, BoardNode } from "./board-node.tsx";
 import type { DesignComment } from "./design-queries.ts";
 import type { NoteNode } from "./note-node.tsx";

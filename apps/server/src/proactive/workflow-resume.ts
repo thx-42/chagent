@@ -1,4 +1,4 @@
-import type { WorkflowGraph, WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowGraph, WorkflowNodeType } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { workflowRun, workflowStep } from "../db/schema.ts";

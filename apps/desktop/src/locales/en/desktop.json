@@ -5,28 +5,28 @@
     "syncing": "Syncing your spaces",
     "reconnecting": "Reconnecting to {{host}}",
     "ready": "Ready",
-    "startingLocal": "Starting chagent on this Mac",
+    "startingLocal": "Starting felis on this Mac",
     "account": "Getting your account ready",
-    "downloading": "Downloading chagent · {{done}} of {{total}} MB",
-    "downloadingNoSize": "Downloading chagent · {{done}} MB"
+    "downloading": "Downloading felis · {{done}} of {{total}} MB",
+    "downloadingNoSize": "Downloading felis · {{done}} MB"
   },
   "address": {
     "tagline": "Your agents, your instance, on this Mac.",
     "title": "Connect your instance",
-    "hint": "The address where you open chagent in your browser.",
+    "hint": "The address where you open felis in your browser.",
     "label": "Address",
-    "placeholder": "chagent.example.com",
-    "found": "chagent found",
+    "placeholder": "felis.example.com",
+    "found": "felis found",
     "checking": "Checking…",
     "continue": "Continue",
     "recent": "Already used on this Mac",
     "signedIn": "Signed in",
     "signedOut": "Sign in again",
     "noInstance": "No instance yet?",
-    "install": "Install chagent on a server",
+    "install": "Install felis on a server",
     "or": "or",
-    "local": "Use chagent on this Mac",
-    "localHint": "No server: the app runs chagent itself.",
+    "local": "Use felis on this Mac",
+    "localHint": "No server: the app runs felis itself.",
     "localName": "This Mac"
   },
   "code": {
@@ -62,24 +62,24 @@
     "invalid": "This doesn’t look like a web address.",
     "insecure": "Use https: the app only connects over http to this Mac or the local network.",
     "unreachable": "This address can’t be reached. Check that it’s right and that the instance is running.",
-    "not-chagent": "No chagent instance answers at this address.",
+    "not-felis": "No felis instance answers at this address.",
     "denied": "The connection was refused in the browser.",
     "expired": "The code expired. Start the connection again.",
     "cancelled": "Connection cancelled.",
     "signedOut": "Your session on {{host}} ended. Sign in again.",
-    "local": "chagent could not start on this Mac. Try again in a moment."
+    "local": "felis could not start on this Mac. Try again in a moment."
   },
   "titlebar": {
     "online": "Connected",
     "offline": "Offline"
   },
   "tray": {
-    "tooltip": "chagent",
+    "tooltip": "felis",
     "connected": "Connected to {{host}}",
-    "open": "Open chagent",
+    "open": "Open felis",
     "switchInstance": "Switch instance…",
     "settings": "Settings…",
-    "quit": "Quit chagent"
+    "quit": "Quit felis"
   },
   "menu": {
     "file": "File",
@@ -87,11 +87,11 @@
     "view": "View",
     "window": "Window",
     "help": "Help",
-    "about": "About chagent",
-    "hide": "Hide chagent",
+    "about": "About felis",
+    "hide": "Hide felis",
     "hideOthers": "Hide Others",
     "showAll": "Show All",
-    "quit": "Quit chagent",
+    "quit": "Quit felis",
     "switchInstance": "Switch Instance…",
     "signOut": "Sign Out of This Instance",
     "settings": "Settings…",
@@ -110,7 +110,7 @@
     "minimize": "Minimize",
     "zoom": "Zoom",
     "front": "Bring All to Front",
-    "docs": "chagent Documentation",
+    "docs": "felis Documentation",
     "openFolder": "Open a folder…"
   }
 }

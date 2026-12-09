@@ -1,4 +1,4 @@
-import { workflowGraphSchema } from "@chagent/shared";
+import { workflowGraphSchema } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";

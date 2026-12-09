@@ -3,7 +3,7 @@ import {
   mcpServersSchema,
   registrySearchSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { mcpRegistry } from "../db/mcp-schema.ts";

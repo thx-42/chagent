@@ -3,7 +3,7 @@ import {
   type HostInput,
   type ScreenSession,
   screenSessionSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { globalShortcut, systemPreferences } from "electron";
 import { z } from "zod";
 import { logger } from "../log.ts";
@@ -107,9 +107,7 @@ export class HostScreen {
     }
     const front = await frontmostApp().catch(() => "");
     const app =
-      front === "" || front === "chagent" || front === "Electron"
-        ? null
-        : front;
+      front === "" || front === "felis" || front === "Electron" ? null : front;
     const choice = await askConsent({
       ...request,
       locale: this.#locale(),

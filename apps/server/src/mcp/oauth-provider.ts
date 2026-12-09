@@ -1,4 +1,4 @@
-import type { McpRemoteConfig, McpServer } from "@chagent/shared";
+import type { McpRemoteConfig, McpServer } from "@felis/shared";
 import type {
   OAuthClientMetadata,
   OAuthClientProvider,
@@ -38,7 +38,7 @@ function adjusted(url: URL): URL {
 
 function metadata(redirectUrl: string, secret: boolean): OAuthClientMetadata {
   return {
-    client_name: "chagent",
+    client_name: "felis",
     redirect_uris: [redirectUrl],
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],

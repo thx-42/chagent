@@ -1,5 +1,5 @@
 const BRIDGE_SCRIPT =
-  '<script src="/__chagent/bridge.js" type="module"></script>';
+  '<script src="/__felis/bridge.js" type="module"></script>';
 const HEAD_OPEN = /<head(?:\s[^>]*)?>/i;
 const HTML_OPEN = /<html(?:\s[^>]*)?>/i;
 

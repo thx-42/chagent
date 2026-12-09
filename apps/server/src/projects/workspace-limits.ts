@@ -1,4 +1,4 @@
-import type { WorkspaceLimits } from "@chagent/shared";
+import type { WorkspaceLimits } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { project, workspaceLimit } from "../db/schema.ts";

@@ -14,10 +14,10 @@ afterEach(async () => {
 });
 
 const input = {
-  name: "chagent-build-a1b2c3",
+  name: "felis-build-a1b2c3",
   size: "cpx22",
   region: "fsn1",
-  sshPublicKey: "ssh-ed25519 AAAA chagent",
+  sshPublicKey: "ssh-ed25519 AAAA felis",
   hostKey: "ssh-ed25519 BBBB",
   userData: "#cloud-config\n",
 };

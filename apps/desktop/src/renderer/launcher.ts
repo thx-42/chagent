@@ -55,7 +55,7 @@ async function signIn(origin: string): Promise<void> {
   }
 }
 
-/** chagent on this Mac: the app starts it and signs in by itself (D-201). */
+/** felis on this Mac: the app starts it and signs in by itself (D-201). */
 async function useLocal(): Promise<void> {
   if (busy) return;
   busy = true;

@@ -1,4 +1,4 @@
-import type { ArtifactSummary, Locale } from "@chagent/shared";
+import type { ArtifactSummary, Locale } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";

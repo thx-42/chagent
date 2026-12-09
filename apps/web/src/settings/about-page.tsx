@@ -1,4 +1,4 @@
-import type { ChagentDesktop, UpdateState } from "@chagent/shared";
+import type { FelisDesktop, UpdateState } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,10 +9,10 @@ import { Button } from "../ui/button.tsx";
 import { RowIcon } from "./section.tsx";
 
 const updateKey = ["desktop", "update"] as const;
-const releasesUrl = "https://github.com/thx-42/chagent/releases";
-const sourceUrl = "https://github.com/thx-42/chagent";
+const releasesUrl = "https://github.com/thx-42/felis/releases";
+const sourceUrl = "https://github.com/thx-42/felis";
 
-function useUpdateState(bridge: ChagentDesktop | undefined) {
+function useUpdateState(bridge: FelisDesktop | undefined) {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: updateKey,
@@ -100,7 +100,7 @@ function AppIdentity({ state }: { state: UpdateState }) {
   return (
     <div className="flex flex-col items-center gap-3 py-2">
       <span className="glow grid size-24 flex-none place-items-center rounded-[22px]">
-        <CatAvatar seed="chagent" kind="human" size={60} still />
+        <CatAvatar seed="felis" kind="human" size={60} still />
       </span>
       <h2 className="h1">{t("about.app.name")}</h2>
       <p className="mono t3 text-[13px]">
@@ -168,7 +168,7 @@ function TrustAndAuto({
 
 /** The latest release's disk image for each kind of Mac (D-202). */
 const dmgUrl = (arch: "arm64" | "x64") =>
-  `https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-${arch}.dmg`;
+  `https://github.com/thx-42/felis/releases/latest/download/felis-mac-${arch}.dmg`;
 
 function InstallRow() {
   const { t } = useTranslation("settings");
@@ -238,7 +238,7 @@ function AboutContent({
   state,
   publish,
 }: {
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
   state: UpdateState;
   publish: (next: UpdateState) => void;
 }) {

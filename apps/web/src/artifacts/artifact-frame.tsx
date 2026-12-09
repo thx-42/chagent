@@ -54,10 +54,7 @@ export function ArtifactFrame({
       const call = bridgeCallSchema.safeParse(event.data);
       if (!call.success) return;
       const reply = (answer: { value?: unknown; error?: string }) =>
-        page.postMessage(
-          { chagent: "reply", id: call.data.id, ...answer },
-          "*",
-        );
+        page.postMessage({ felis: "reply", id: call.data.id, ...answer }, "*");
       answerCall(slug, signedIn, call.data).then(
         (value) => reply({ value }),
         (error: unknown) =>
@@ -75,7 +72,7 @@ export function ArtifactFrame({
       sandbox={sandbox}
       onLoad={() =>
         frame.current?.contentWindow?.postMessage(
-          { chagent: "theme", theme: viewerTheme() },
+          { felis: "theme", theme: viewerTheme() },
           "*",
         )
       }

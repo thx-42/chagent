@@ -1,4 +1,4 @@
-import type { ChoicesCard, Mentions, Upload } from "@chagent/shared";
+import type { ChoicesCard, Mentions, Upload } from "@felis/shared";
 import { useCallback, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";

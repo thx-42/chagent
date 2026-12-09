@@ -1,4 +1,4 @@
-import type { HostInput, SpawnerResult } from "@chagent/shared";
+import type { HostInput, SpawnerResult } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -16,7 +16,7 @@ export type MacStart = {
   goal: string;
 };
 
-/** The first linked Mac whose chagent-node runs inside the app, and is online. */
+/** The first linked Mac whose felis-node runs inside the app, and is online. */
 function hostMachine(input: {
   db: Database;
   links: Pick<MachineLinks, "of">;

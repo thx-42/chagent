@@ -1,4 +1,4 @@
-import type { BoardSummary } from "@chagent/shared";
+import type { BoardSummary } from "@felis/shared";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

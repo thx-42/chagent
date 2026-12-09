@@ -1,4 +1,4 @@
-import type { AgentHeader } from "@chagent/shared";
+import type { AgentHeader } from "@felis/shared";
 import { readSeatFile, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

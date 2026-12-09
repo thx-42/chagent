@@ -1,4 +1,4 @@
-import { notePathSchema } from "@chagent/shared";
+import { notePathSchema } from "@felis/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";

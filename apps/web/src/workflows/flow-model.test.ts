@@ -1,4 +1,4 @@
-import { workflowGraphSchema } from "@chagent/shared";
+import { workflowGraphSchema } from "@felis/shared";
 import type { Node } from "@xyflow/react";
 import { describe, expect, test } from "vitest";
 import { type FlowData, familyOf, graphToFlow } from "./flow-model.ts";

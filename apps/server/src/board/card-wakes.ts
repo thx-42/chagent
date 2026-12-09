@@ -1,4 +1,4 @@
-import type { CardAssignee } from "@chagent/shared";
+import type { CardAssignee } from "@felis/shared";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

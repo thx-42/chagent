@@ -1,4 +1,4 @@
-import type { Locale } from "@chagent/shared";
+import type { Locale } from "@felis/shared";
 import type { z } from "zod";
 import { editSelfInputFor } from "../agents/edit-self.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";

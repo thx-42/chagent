@@ -1,4 +1,4 @@
-import type { Dm, DmResponse, DmThread } from "@chagent/shared";
+import type { Dm, DmResponse, DmThread } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { loadAgentForUser } from "../agents/create-agent.ts";

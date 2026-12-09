@@ -1,4 +1,4 @@
-import { delegateToolName, subscriptionPresetSchema } from "@chagent/shared";
+import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";

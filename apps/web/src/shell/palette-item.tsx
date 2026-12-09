@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";

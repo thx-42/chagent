@@ -8,7 +8,7 @@
     "memberMentionInvalid": "提及的成员不在此工作区中。请从 @ 提供的列表中选择。",
     "memberNotFound": "未找到成员。",
     "answeringAgentNotInRoom": "负责回答的 agent 必须有权访问该房间。",
-    "pageSendLength": "页面通过 chagent.send(text) 发送 1 到 {{max}} 个字符的文本。",
+    "pageSendLength": "页面通过 felis.send(text) 发送 1 到 {{max}} 个字符的文本。",
     "noInterface": "此消息没有界面。请重新加载线程。",
     "messageNotFound": "未找到消息。",
     "channelNotFound": "未找到会话。",

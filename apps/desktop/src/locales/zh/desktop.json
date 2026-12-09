@@ -5,28 +5,28 @@
     "syncing": "正在同步你的空间",
     "reconnecting": "正在重新连接 {{host}}",
     "ready": "就绪",
-    "startingLocal": "正在此 Mac 上启动 chagent",
+    "startingLocal": "正在此 Mac 上启动 felis",
     "account": "正在准备你的账户",
-    "downloading": "正在下载 chagent · 已完成 {{done}}/{{total}} MB",
-    "downloadingNoSize": "正在下载 chagent · 已完成 {{done}} MB"
+    "downloading": "正在下载 felis · 已完成 {{done}}/{{total}} MB",
+    "downloadingNoSize": "正在下载 felis · 已完成 {{done}} MB"
   },
   "address": {
     "tagline": "你的代理，你的实例，就在这台 Mac 上。",
     "title": "连接你的实例",
-    "hint": "你在浏览器中打开 chagent 所用的地址。",
+    "hint": "你在浏览器中打开 felis 所用的地址。",
     "label": "地址",
-    "placeholder": "chagent.example.com",
-    "found": "已找到 chagent",
+    "placeholder": "felis.example.com",
+    "found": "已找到 felis",
     "checking": "正在检查…",
     "continue": "继续",
     "recent": "已在此 Mac 上使用过",
     "signedIn": "已登录",
     "signedOut": "重新登录",
     "noInstance": "还没有实例？",
-    "install": "在服务器上安装 chagent",
+    "install": "在服务器上安装 felis",
     "or": "或",
-    "local": "在此 Mac 上使用 chagent",
-    "localHint": "无需服务器：应用会自行运行 chagent。",
+    "local": "在此 Mac 上使用 felis",
+    "localHint": "无需服务器：应用会自行运行 felis。",
     "localName": "此 Mac"
   },
   "code": {
@@ -62,24 +62,24 @@
     "invalid": "这看起来不像一个网址。",
     "insecure": "请使用 https：应用仅通过 http 连接此 Mac 或本地网络。",
     "unreachable": "无法访问此地址。请检查地址是否正确，以及实例是否在运行。",
-    "not-chagent": "此地址没有 chagent 实例响应。",
+    "not-felis": "此地址没有 felis 实例响应。",
     "denied": "浏览器中的连接被拒绝。",
     "expired": "代码已过期。请重新开始连接。",
     "cancelled": "连接已取消。",
     "signedOut": "你在 {{host}} 上的会话已结束。请重新登录。",
-    "local": "chagent 无法在此 Mac 上启动。请稍后再试。"
+    "local": "felis 无法在此 Mac 上启动。请稍后再试。"
   },
   "titlebar": {
     "online": "已连接",
     "offline": "离线"
   },
   "tray": {
-    "tooltip": "chagent",
+    "tooltip": "felis",
     "connected": "已连接到 {{host}}",
-    "open": "打开 chagent",
+    "open": "打开 felis",
     "switchInstance": "切换实例…",
     "settings": "设置…",
-    "quit": "退出 chagent"
+    "quit": "退出 felis"
   },
   "menu": {
     "file": "文件",
@@ -87,11 +87,11 @@
     "view": "显示",
     "window": "窗口",
     "help": "帮助",
-    "about": "关于 chagent",
-    "hide": "隐藏 chagent",
+    "about": "关于 felis",
+    "hide": "隐藏 felis",
     "hideOthers": "隐藏其他",
     "showAll": "全部显示",
-    "quit": "退出 chagent",
+    "quit": "退出 felis",
     "switchInstance": "切换实例…",
     "signOut": "退出此实例",
     "settings": "设置…",
@@ -110,7 +110,7 @@
     "minimize": "最小化",
     "zoom": "缩放",
     "front": "全部置于前面",
-    "docs": "chagent 文档",
+    "docs": "felis 文档",
     "openFolder": "打开文件夹…"
   }
 }

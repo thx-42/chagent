@@ -1,4 +1,4 @@
-import { groupColors } from "@chagent/shared";
+import { groupColors } from "@felis/shared";
 import {
   integer,
   sqliteTable,

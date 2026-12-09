@@ -3,7 +3,7 @@ import {
   type AgentHeader,
   isMcpToolName,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -82,7 +82,7 @@ function cardResult(
 }
 
 /**
- * The results chagent gives itself, with no computer and no human: skills,
+ * The results felis gives itself, with no computer and no human: skills,
  * cards, and calls of tools it does not have. Only the computer and `ask_user`
  * are left open, so that no run waits for something nobody can give.
  */

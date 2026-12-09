@@ -3,7 +3,7 @@ import {
   type SafeItemSummary,
   type SafeView,
   safeItemKinds,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { useSafeName } from "./safe-labels.tsx";

@@ -22,17 +22,17 @@ import { dockerLanGuard } from "./lan-guard.ts";
 import { pairDevice } from "./pair-command.ts";
 
 const envSchema = z.object({
-  /** Set by chagent for a server it installed (D-152); a paired computer has neither. */
-  CHAGENT_SPAWNER_URL: z.url({ protocol: /^wss?$/ }).optional(),
-  CHAGENT_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
-  /** Where folder-mode projects live; defaults to ~/chagent (D-174). */
-  CHAGENT_FOLDER_BASE: z.string().min(1).optional(),
+  /** Set by felis for a server it installed (D-152); a paired computer has neither. */
+  FELIS_SPAWNER_URL: z.url({ protocol: /^wss?$/ }).optional(),
+  FELIS_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
+  /** Where folder-mode projects live; defaults to ~/felis (D-174). */
+  FELIS_FOLDER_BASE: z.string().min(1).optional(),
   /** Which project lives in which folder; written by the Mac app (D-196). */
-  CHAGENT_FOLDERS_FILE: z.string().min(1).optional(),
-  CHAGENT_COMPUTER_IMAGE: z.string().default("chagent-computer"),
-  CHAGENT_COMPUTER_NETWORK: z.string().default("chagent-computers"),
-  CHAGENT_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
-  CHAGENT_COMPUTER_CPUS: z.coerce.number().min(0.25).default(1),
+  FELIS_FOLDERS_FILE: z.string().min(1).optional(),
+  FELIS_COMPUTER_IMAGE: z.string().default("felis-computer"),
+  FELIS_COMPUTER_NETWORK: z.string().default("felis-computers"),
+  FELIS_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
+  FELIS_COMPUTER_CPUS: z.coerce.number().min(0.25).default(1),
 });
 type Config = z.infer<typeof envSchema>;
 
@@ -54,7 +54,7 @@ async function waitForToken(path: string): Promise<string> {
   }
 }
 
-/** `chagent-node pair <code> --server <url> [--name <name>]` (D-174). */
+/** `felis-node pair <code> --server <url> [--name <name>]` (D-174). */
 async function pairCommand(args: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args,
@@ -67,7 +67,7 @@ async function pairCommand(args: string[]): Promise<void> {
   const [code] = positionals;
   if (code === undefined || values.server === undefined) {
     log(
-      "Usage: chagent-node pair <code> --server <https://your-chagent> [--name <name>]. Get the code in Settings > Machines > Add this computer.",
+      "Usage: felis-node pair <code> --server <https://your-felis> [--name <name>]. Get the code in Settings > Machines > Add this computer.",
     );
     process.exit(2);
   }
@@ -77,7 +77,7 @@ async function pairCommand(args: string[]): Promise<void> {
       code,
       name: values.name,
     });
-    log(`Paired. Start chagent-node to connect to ${saved.url}.`);
+    log(`Paired. Start felis-node to connect to ${saved.url}.`);
   } catch (error) {
     log("Pairing failed.", error);
     process.exit(1);
@@ -109,10 +109,10 @@ async function dockerSetup(
   const driver = createDockerDriver(
     docker,
     {
-      image: config.CHAGENT_COMPUTER_IMAGE,
-      network: config.CHAGENT_COMPUTER_NETWORK,
-      memoryBytes: config.CHAGENT_COMPUTER_MEMORY_MB * 1024 * 1024,
-      nanoCpus: Math.round(config.CHAGENT_COMPUTER_CPUS * 1e9),
+      image: config.FELIS_COMPUTER_IMAGE,
+      network: config.FELIS_COMPUTER_NETWORK,
+      memoryBytes: config.FELIS_COMPUTER_MEMORY_MB * 1024 * 1024,
+      nanoCpus: Math.round(config.FELIS_COMPUTER_CPUS * 1e9),
     },
     lan,
   );
@@ -128,16 +128,16 @@ async function dockerSetup(
 
 /** Where to connect: the installed server's files, else the pairing's. */
 async function linkOf(config: Config): Promise<{ url: string; token: string }> {
-  if (config.CHAGENT_SPAWNER_URL && config.CHAGENT_SPAWNER_TOKEN_FILE) {
+  if (config.FELIS_SPAWNER_URL && config.FELIS_SPAWNER_TOKEN_FILE) {
     return {
-      url: config.CHAGENT_SPAWNER_URL,
-      token: await waitForToken(config.CHAGENT_SPAWNER_TOKEN_FILE),
+      url: config.FELIS_SPAWNER_URL,
+      token: await waitForToken(config.FELIS_SPAWNER_TOKEN_FILE),
     };
   }
   const device = await loadDeviceConfig();
   if (device) return device;
   log(
-    "This computer is not paired: run chagent-node pair <code> --server <url>, or set CHAGENT_SPAWNER_URL and CHAGENT_SPAWNER_TOKEN_FILE.",
+    "This computer is not paired: run felis-node pair <code> --server <url>, or set FELIS_SPAWNER_URL and FELIS_SPAWNER_TOKEN_FILE.",
   );
   process.exit(1);
 }
@@ -151,15 +151,14 @@ async function run(): Promise<void> {
   const config = env.data;
   const link = await linkOf(config);
   const docker = new Docker();
-  const base = config.CHAGENT_FOLDER_BASE ?? join(homedir(), "chagent");
+  const base = config.FELIS_FOLDER_BASE ?? join(homedir(), "felis");
   // A chosen-folders file means the Mac app drives this node: always folder mode.
   const folderMode =
-    config.CHAGENT_FOLDERS_FILE !== undefined ||
-    (config.CHAGENT_SPAWNER_URL === undefined &&
-      !(await dockerAnswers(docker)));
+    config.FELIS_FOLDERS_FILE !== undefined ||
+    (config.FELIS_SPAWNER_URL === undefined && !(await dockerAnswers(docker)));
   if (folderMode) {
     log(
-      config.CHAGENT_FOLDERS_FILE === undefined
+      config.FELIS_FOLDERS_FILE === undefined
         ? "Docker is not available: projects run as folders of this computer."
         : "The Mac app chose folders: projects run as folders of this computer.",
     );
@@ -168,7 +167,7 @@ async function run(): Promise<void> {
     ? {
         driver: createFolderDriver(
           base,
-          folderRoots(base, config.CHAGENT_FOLDERS_FILE),
+          folderRoots(base, config.FELIS_FOLDERS_FILE),
         ),
         git: noGitBridges,
       }

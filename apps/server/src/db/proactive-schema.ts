@@ -1,4 +1,4 @@
-import type { SensorConfig } from "@chagent/shared";
+import type { SensorConfig } from "@felis/shared";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { workspace } from "./schema.ts";

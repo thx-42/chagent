@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ProjectSession, SpawnerRequest } from "@chagent/shared";
+import type { ProjectSession, SpawnerRequest } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { runGitOrFail } from "./project-git-exec.ts";
@@ -78,7 +78,7 @@ async function sh(command: string, at = "/workspace") {
 }
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-session-"));
+  root = await mkdtemp(join(tmpdir(), "felis-session-"));
   run(
     "git init -q -b main && echo 'hello' > a.txt && git add . && git commit -qm one",
     root,

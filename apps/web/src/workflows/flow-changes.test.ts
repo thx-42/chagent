@@ -1,4 +1,4 @@
-import { type WorkflowGraph, workflowGraphSchema } from "@chagent/shared";
+import { type WorkflowGraph, workflowGraphSchema } from "@felis/shared";
 import type { Connection, Edge, NodeChange } from "@xyflow/react";
 import { describe, expect, test } from "vitest";
 import { applyConnection, applyDeletions, applyMoves } from "./flow-changes.ts";

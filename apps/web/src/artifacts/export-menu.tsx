@@ -1,4 +1,4 @@
-import type { ArtifactFile } from "@chagent/shared";
+import type { ArtifactFile } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";

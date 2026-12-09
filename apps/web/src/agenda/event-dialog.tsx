@@ -1,4 +1,4 @@
-import type { PlannedEvent } from "@chagent/shared";
+import type { PlannedEvent } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";

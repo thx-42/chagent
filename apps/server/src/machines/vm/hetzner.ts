@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { type VmSize, z } from "@chagent/shared";
+import { type VmSize, z } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import { type Call, caller, type HetznerOptions } from "./hetzner-api.ts";
 import type {
@@ -9,7 +9,7 @@ import type {
   VmStatus,
 } from "./provider.ts";
 
-/** The system image chagent's cloud-init is written for. */
+/** The system image felis's cloud-init is written for. */
 const systemImage = "ubuntu-24.04";
 
 const serverSchema = z.object({
@@ -120,7 +120,7 @@ async function createServer(
         image,
         ...(input.region !== undefined && { location: input.region }),
         user_data: input.userData,
-        labels: { "managed-by": "chagent" },
+        labels: { "managed-by": "felis" },
       },
     },
     serverReplySchema,
@@ -165,7 +165,7 @@ async function snapshotOf(
     {
       method: "POST",
       path: `/servers/${externalId}/actions/create_image`,
-      body: { type: "snapshot", description: "chagent" },
+      body: { type: "snapshot", description: "felis" },
     },
     imageReplySchema,
   );

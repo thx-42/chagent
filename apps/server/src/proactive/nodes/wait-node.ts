@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { workspace } from "../../db/schema.ts";

@@ -1,5 +1,5 @@
 // A workflow's agent node: a hidden run, its reply, or silence (D-081).
-import { workflowGraphSchema } from "@chagent/shared";
+import { workflowGraphSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../../api/testing.ts";

@@ -1,5 +1,5 @@
-import type { SidebarMember } from "@chagent/shared";
-import { agentAppearanceSchema } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";

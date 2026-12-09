@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, type WorkspaceComputer } from "@chagent/shared";
+import { agentAppearanceSchema, type WorkspaceComputer } from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { pickableAgent } from "../picker/pickable.ts";

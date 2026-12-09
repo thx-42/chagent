@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { readAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";

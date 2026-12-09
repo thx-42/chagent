@@ -3,7 +3,7 @@ import {
   roomUnreadSchema,
   sidebarSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { postMessage } from "../chat/post-message.ts";

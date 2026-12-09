@@ -1,4 +1,4 @@
-# Openbox theme for the agents' desktop, in chagent's dark tokens.
+# Openbox theme for the agents' desktop, in felis's dark tokens.
 border.width: 1
 padding.width: 8
 padding.height: 5
@@ -7,74 +7,74 @@ window.client.padding.width: 0
 window.client.padding.height: 0
 menu.overlap: 0
 
-border.color: #2E2B26
-window.active.border.color: #4A453C
-window.inactive.border.color: #2E2B26
-window.active.client.color: #1B1A17
-window.inactive.client.color: #1B1A17
+border.color: #25252a
+window.active.border.color: #34343a
+window.inactive.border.color: #25252a
+window.active.client.color: #161618
+window.inactive.client.color: #161618
 
 window.active.title.bg: flat solid
-window.active.title.bg.color: #1B1A17
+window.active.title.bg.color: #161618
 window.active.label.bg: parentrelative
-window.active.label.text.color: #EEE8DC
+window.active.label.text.color: #ededef
 window.active.label.text.font: shadow=n
 window.inactive.title.bg: flat solid
-window.inactive.title.bg.color: #12110F
+window.inactive.title.bg.color: #0b0b0d
 window.inactive.label.bg: parentrelative
-window.inactive.label.text.color: #A39C8E
+window.inactive.label.text.color: #a6a6ae
 window.inactive.label.text.font: shadow=n
 window.label.text.justify: left
 
 window.active.button.unpressed.bg: parentrelative
-window.active.button.unpressed.image.color: #A39C8E
+window.active.button.unpressed.image.color: #a6a6ae
 window.active.button.hover.bg: flat solid
-window.active.button.hover.bg.color: #2E2B26
-window.active.button.hover.image.color: #FF7A33
+window.active.button.hover.bg.color: #25252a
+window.active.button.hover.image.color: #7b93ff
 window.active.button.pressed.bg: flat solid
-window.active.button.pressed.bg.color: #FF7A33
-window.active.button.pressed.image.color: #1C0E05
+window.active.button.pressed.bg.color: #7b93ff
+window.active.button.pressed.image.color: #0b0b0d
 window.active.button.disabled.bg: parentrelative
-window.active.button.disabled.image.color: #4A453C
+window.active.button.disabled.image.color: #34343a
 window.active.button.toggled.bg: parentrelative
-window.active.button.toggled.image.color: #FF7A33
+window.active.button.toggled.image.color: #7b93ff
 window.inactive.button.unpressed.bg: parentrelative
-window.inactive.button.unpressed.image.color: #615B50
+window.inactive.button.unpressed.image.color: #5c5c64
 window.inactive.button.hover.bg: flat solid
-window.inactive.button.hover.bg.color: #2E2B26
-window.inactive.button.hover.image.color: #EEE8DC
+window.inactive.button.hover.bg.color: #25252a
+window.inactive.button.hover.image.color: #ededef
 window.inactive.button.pressed.bg: flat solid
-window.inactive.button.pressed.bg.color: #FF7A33
-window.inactive.button.pressed.image.color: #1C0E05
+window.inactive.button.pressed.bg.color: #7b93ff
+window.inactive.button.pressed.image.color: #0b0b0d
 window.inactive.button.disabled.bg: parentrelative
-window.inactive.button.disabled.image.color: #2E2B26
+window.inactive.button.disabled.image.color: #25252a
 window.inactive.button.toggled.bg: parentrelative
-window.inactive.button.toggled.image.color: #A39C8E
+window.inactive.button.toggled.image.color: #a6a6ae
 
-menu.border.color: #2E2B26
+menu.border.color: #25252a
 menu.border.width: 1
 menu.title.bg: flat solid
-menu.title.bg.color: #12110F
-menu.title.text.color: #A39C8E
+menu.title.bg.color: #0b0b0d
+menu.title.text.color: #a6a6ae
 menu.title.text.justify: left
 menu.items.bg: flat solid
-menu.items.bg.color: #1B1A17
-menu.items.text.color: #EEE8DC
-menu.items.disabled.text.color: #615B50
+menu.items.bg.color: #161618
+menu.items.text.color: #ededef
+menu.items.disabled.text.color: #5c5c64
 menu.items.active.bg: flat solid
-menu.items.active.bg.color: #FF7A33
-menu.items.active.text.color: #1C0E05
-menu.items.active.disabled.text.color: #615B50
-menu.separator.color: #2E2B26
+menu.items.active.bg.color: #7b93ff
+menu.items.active.text.color: #0b0b0d
+menu.items.active.disabled.text.color: #5c5c64
+menu.separator.color: #25252a
 menu.separator.width: 1
 menu.separator.padding.width: 6
 menu.separator.padding.height: 3
 
 osd.bg: flat solid
-osd.bg.color: #1B1A17
-osd.border.color: #2E2B26
+osd.bg.color: #161618
+osd.border.color: #25252a
 osd.label.bg: parentrelative
-osd.label.text.color: #EEE8DC
+osd.label.text.color: #ededef
 osd.hilight.bg: flat solid
-osd.hilight.bg.color: #FF7A33
+osd.hilight.bg.color: #7b93ff
 osd.unhilight.bg: flat solid
-osd.unhilight.bg.color: #2E2B26
+osd.unhilight.bg.color: #25252a

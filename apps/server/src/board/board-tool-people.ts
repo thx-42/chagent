@@ -3,7 +3,7 @@ import type {
   CardAssignee,
   CardDetail,
   Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, agentGroup, handle, member } from "../db/schema.ts";

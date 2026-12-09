@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@chagent/shared";
+import type { Project, ProjectSession } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,7 +94,7 @@ function Panels({
   const { t } = useTranslation("projects");
   const [inbox] = useState(createComposerInbox);
   const layout = useDefaultLayout({
-    id: "chagent-code-space",
+    id: "felis-code-space",
     storage: localStorage,
   });
   return (

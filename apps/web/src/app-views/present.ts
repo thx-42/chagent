@@ -1,4 +1,4 @@
-import type { Sidebar, SidebarMember, SidebarRoom } from "@chagent/shared";
+import type { Sidebar, SidebarMember, SidebarRoom } from "@felis/shared";
 
 /** The room a conversation belongs to, if it is a room's. */
 export function roomOf(

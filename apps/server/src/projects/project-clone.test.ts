@@ -1,4 +1,4 @@
-import type { Project, SpawnerRequest, SpawnerResult } from "@chagent/shared";
+import type { Project, SpawnerRequest, SpawnerResult } from "@felis/shared";
 import { expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { cloneIfNeeded } from "./project-clone.ts";

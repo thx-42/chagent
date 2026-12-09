@@ -4,7 +4,7 @@ import type { Database } from "../db/database.ts";
 import { artifactDatum } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
-/** Limits of `chagent.storage` (D-122). */
+/** Limits of `felis.storage` (D-122). */
 export const dataLimits = { valueBytes: 64_000, keys: 1000 } as const;
 
 const keySchema = z.string().min(1).max(200);

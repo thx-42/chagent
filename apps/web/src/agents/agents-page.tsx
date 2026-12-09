@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { type Card, defaultLocale, type Locale } from "@chagent/shared";
+import { type Card, defaultLocale, type Locale } from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { authorize } from "../permissions/authorize.ts";

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ChagentDesktop, Message } from "@chagent/shared";
+import type { FelisDesktop, Message } from "@felis/shared";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -16,7 +16,7 @@ beforeEach(() => {
   spoken = [];
   // The Mac's voices are not in the test DOM: only what is asked of them is checked.
   Object.assign(window, {
-    chagentDesktop: {} as ChagentDesktop,
+    felisDesktop: {} as FelisDesktop,
     speechSynthesis: {
       cancel: () => undefined,
       getVoices: () => [],
@@ -38,7 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   localStorage.clear();
-  delete window.chagentDesktop;
+  delete window.felisDesktop;
 });
 
 function message(id: string, authorMemberId: string, bodyMd: string): Message {

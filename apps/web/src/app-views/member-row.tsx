@@ -1,4 +1,4 @@
-import type { MemberStatus, SidebarMember } from "@chagent/shared";
+import type { MemberStatus, SidebarMember } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

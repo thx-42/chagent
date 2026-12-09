@@ -1,4 +1,4 @@
-import type { WorkspaceComputer } from "@chagent/shared";
+import type { WorkspaceComputer } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

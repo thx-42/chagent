@@ -3,7 +3,7 @@ import type {
   BoardSummary,
   CreateBoard,
   UpdateBoard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
 import type { Database } from "../db/database.ts";

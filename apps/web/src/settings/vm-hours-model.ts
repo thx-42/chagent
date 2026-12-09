@@ -1,4 +1,4 @@
-import type { Machine, VmUsage } from "@chagent/shared";
+import type { Machine, VmUsage } from "@felis/shared";
 
 /** "31", "4,5": hours at most to the tenth, in the reader's format. */
 export function hoursText(hours: number, locale: string): string {

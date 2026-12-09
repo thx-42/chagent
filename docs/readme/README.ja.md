@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/logo.svg" alt="chagent のピクセルキャット" width="120" height="120">
+<img src="../assets/logo.svg" alt="felis のピクセルキャット" width="120" height="120">
 
-# chagent
+# felis
 
 **自分の環境で動く、能動的な AI エージェントのチーム。**
 
@@ -16,9 +16,9 @@
 
 ---
 
-## なぜ chagent なのか
+## なぜ felis なのか
 
-多くのアシスタントはメッセージを待ち、答え、そして忘れます。chagent は逆の発想です。エージェントは**同僚**です。Discord のようなチャット空間に住み、メールの受信、時刻、イベントなどで自ら目を覚まし、自分のコンピューターで作業し、記憶を持ち、重要なことの前にはあなたの承認を求めます。すべてあなたの手元に残ります。コンテナ 1 つ、SQLite ファイル 1 つ、保存時に暗号化されたシークレット。
+多くのアシスタントはメッセージを待ち、答え、そして忘れます。felis は逆の発想です。エージェントは**同僚**です。Discord のようなチャット空間に住み、メールの受信、時刻、イベントなどで自ら目を覚まし、自分のコンピューターで作業し、記憶を持ち、重要なことの前にはあなたの承認を求めます。すべてあなたの手元に残ります。コンテナ 1 つ、SQLite ファイル 1 つ、保存時に暗号化されたシークレット。
 
 ## 機能
 
@@ -37,14 +37,14 @@
 
 ### Mac で、サーバーなし
 
-アプリをダウンロード: [Apple シリコン Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg) または [Intel Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg)。chagent を「アプリケーション」にドラッグし、初回起動時に システム設定 › プライバシーとセキュリティ ›「このまま開く」で確認します。その後「この Mac で chagent を使う」を選ぶと、アプリが chagent をダウンロードして自分で動かします。別の場所でホストされているインスタンスにも接続できます。
+アプリをダウンロード: [Apple シリコン Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg) または [Intel Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-x64.dmg)。felis を「アプリケーション」にドラッグし、初回起動時に システム設定 › プライバシーとセキュリティ ›「このまま開く」で確認します。その後「この Mac で felis を使う」を選ぶと、アプリが felis をダウンロードして自分で動かします。別の場所でホストされているインスタンスにも接続できます。
 
 ### サーバーで
 
-前提: Compose 付きの Docker。`ghcr.io` で公開されるイメージ（`chagent` と `chagent-computer`、amd64 と arm64）は、`main` の更新とリリースのたびに GitHub がビルドします。各リリースは [releases](https://github.com/thx-42/chagent/releases) で `chagent-node`（macOS と Linux）も公開します: `./chagent-node pair <コード> --server <URL>`。
+前提: Compose 付きの Docker。`ghcr.io` で公開されるイメージ（`felis` と `felis-computer`、amd64 と arm64）は、`main` の更新とリリースのたびに GitHub がビルドします。各リリースは [releases](https://github.com/thx-42/felis/releases) で `felis-node`（macOS と Linux）も公開します: `./felis-node pair <コード> --server <URL>`。
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
 docker compose -f compose.release.yaml up -d
 ```
 
@@ -52,25 +52,25 @@ docker compose -f compose.release.yaml up -d
 
 | 変数 | 役割 | 既定値 |
 | --- | --- | --- |
-| `CHAGENT_ORIGIN` | 公開 URL（パスなし。パスキーの識別子） | `http://localhost:8787` |
-| `CHAGENT_TRUST_PROXY` | `none`、`cloudflare`、または `x-forwarded-for:<n>` | `none` |
-| `CHAGENT_TAG` | `latest`、またはバージョンを固定するコミット（`sha-abc1234`） | `latest` |
-| `CHAGENT_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
+| `FELIS_ORIGIN` | 公開 URL（パスなし。パスキーの識別子） | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`、`cloudflare`、または `x-forwarded-for:<n>` | `none` |
+| `FELIS_TAG` | `latest`、またはバージョンを固定するコミット（`sha-abc1234`） | `latest` |
+| `FELIS_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
 
 更新: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`。
 
 #### 自分でビルドする
 
 ```sh
-git clone https://github.com/thx-42/chagent.git && cd chagent
+git clone https://github.com/thx-42/felis.git && cd felis
 docker compose up --build
 ```
 
 ### インスタンスを使う
 
-- **外出先から**: chagent はトンネルもプロキシも同梱しません。パスキーには HTTPS が必要です。Cloudflare Tunnel と Caddy の例: [docs/exposer.md](../exposer.md)（フランス語）。
-- **パスキーを紛失したとき**: `docker compose exec chagent pnpm admin:recovery-link`。
-- **バックアップ**: すべての状態はボリューム `chagent-data` にあります。
+- **外出先から**: felis はトンネルもプロキシも同梱しません。パスキーには HTTPS が必要です。Cloudflare Tunnel と Caddy の例: [docs/exposer.md](../exposer.md)（フランス語）。
+- **パスキーを紛失したとき**: `docker compose exec felis pnpm admin:recovery-link`。
+- **バックアップ**: すべての状態はボリューム `felis-data` にあります。
 - サーバーは既定で `127.0.0.1` のみで待ち受けます。`spawner` コンテナは Docker ソケットをマウントします。コンピューターを作れるのが `spawner` だけなのはそのためです。
 
 ## アーキテクチャ
@@ -81,7 +81,7 @@ apps/web         React, Vite, TanStack Router / Query, Tailwind
 apps/spawner     Docker と対話する唯一のプロセス
 packages/shared  zod
 docker/computer  エージェントのデスクトップイメージ
-data/            chagent.db, agents/, vault.key
+data/            felis.db, agents/, vault.key
 ```
 
 全面的に TypeScript（Node 26 が `.ts` を直接実行）、Drizzle 経由の SQLite、Better Auth、Vercel AI SDK、あらゆる境界で zod。基本方針は [docs/charpente.md](../charpente.md)、その理由は [docs/decisions.md](../decisions.md) にあります（フランス語）。

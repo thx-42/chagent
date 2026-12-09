@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale, locales, toLocale } from "@chagent/shared";
+import { defaultLocale, type Locale, locales, toLocale } from "@felis/shared";
 import type { Context, MiddlewareHandler } from "hono";
 import { languageDetector } from "hono/language";
 

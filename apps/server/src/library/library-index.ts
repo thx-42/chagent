@@ -2,7 +2,7 @@ import {
   type LibrarySearchHit,
   notePathSchema,
   noteTitleSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type BetterSqlite3 from "better-sqlite3";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

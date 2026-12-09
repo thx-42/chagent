@@ -5,7 +5,7 @@ import type {
   CreateAgent,
   CreateAgentResponse,
   UpdateAgent,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";

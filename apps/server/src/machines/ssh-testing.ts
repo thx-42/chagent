@@ -98,13 +98,13 @@ function answer(
   if (command.startsWith("docker info")) {
     return { output: "27.3.1\n", code: 0 };
   }
-  if (command === "~/.chagent-node/node/bin/node --version") {
+  if (command === "~/.felis-node/node/bin/node --version") {
     return {
       output: state.nodeInstalled ? `v${nodeRelease.version}\n` : "",
       code: state.nodeInstalled ? 0 : 127,
     };
   }
-  if (command === "systemctl --user is-active chagent-node") {
+  if (command === "systemctl --user is-active felis-node") {
     const active = options.serviceActive ?? false;
     return { output: active ? "active\n" : "", code: active ? 0 : 3 };
   }

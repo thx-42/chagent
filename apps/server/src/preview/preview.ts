@@ -47,7 +47,7 @@ export function createPreview(
   deps: TunnelDeps & {
     origin: URL;
     domain: string | undefined;
-    /** Where previews are served when it differs from chagent's (dev: Vite). */
+    /** Where previews are served when it differs from felis's (dev: Vite). */
     port: number | undefined;
   },
 ) {
@@ -67,12 +67,12 @@ export function createPreview(
       }
       const { label, enterToken } = access.open(target);
       const origin = previewOriginOf(publicOrigin.href, domain, label);
-      const url = new URL("/__chagent/enter", origin);
+      const url = new URL("/__felis/enter", origin);
       url.searchParams.set("t", enterToken);
       return { url: url.href, origin };
     },
     /**
-     * What a page of chagent's must allow to frame any preview, as a CSP
+     * What a page of felis's must allow to frame any preview, as a CSP
      * source: `http://*.localhost:8787`. Undefined without a domain.
      */
     frameSource(): string | undefined {

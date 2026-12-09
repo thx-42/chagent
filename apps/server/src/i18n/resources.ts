@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Locale, locales } from "@chagent/shared";
+import { type Locale, locales } from "@felis/shared";
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_api from "./locales/fr/api.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import type { HostInput } from "@chagent/shared";
+import type { HostInput } from "@felis/shared";
 import { type Frame, toScreen } from "./capture.ts";
 
 type Robot = {

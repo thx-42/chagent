@@ -1,4 +1,4 @@
-import type { AgentHeader, Locale, ProjectToolName } from "@chagent/shared";
+import type { AgentHeader, Locale, ProjectToolName } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";

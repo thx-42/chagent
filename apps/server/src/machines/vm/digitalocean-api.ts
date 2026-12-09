@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 
 /**
@@ -68,7 +68,7 @@ export function caller(options: DigitaloceanOptions) {
         headers: {
           authorization: `Bearer ${options.apiKey}`,
           "content-type": "application/json",
-          "user-agent": "chagent",
+          "user-agent": "felis",
         },
         ...(request.body !== undefined && {
           body: JSON.stringify(request.body),

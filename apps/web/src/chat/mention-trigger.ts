@@ -1,4 +1,4 @@
-import { oneLine } from "@chagent/shared";
+import { oneLine } from "@felis/shared";
 /** The characters that open the menu in the input (D-048 to D-050). */
 export type TriggerChar = "/" | "@" | "#" | "$";
 
@@ -41,10 +41,10 @@ export function applyToken(
   return { text: `${head}${text.slice(caret)}`, caret: head.length };
 }
 
-/** Commands handled by chagent, not sent to the model as such (D-050). */
+/** Commands handled by felis, not sent to the model as such (D-050). */
 export const commands = ["new", "temp", "plan", "usage", "stats"] as const;
 
-/** A command typed alone that chagent answers itself. */
+/** A command typed alone that felis answers itself. */
 export function localCommand(text: string): "usage" | "stats" | undefined {
   const typed = text.trim();
   if (typed === "/usage") return "usage";

@@ -1,6 +1,6 @@
-// Packs chagent-node for the computer this runs on (D-190): the bundle, the Node
+// Packs felis-node for the computer this runs on (D-190): the bundle, the Node
 // that runs it and the terminal module, in one archive that needs nothing else.
-// Usage: node scripts/package-node.ts <label> <outDir>   (after `pnpm --filter @chagent/spawner bundle`)
+// Usage: node scripts/package-node.ts <label> <outDir>   (after `pnpm --filter @felis/spawner bundle`)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -23,10 +23,10 @@ if (!label || !outArgument) {
   );
 }
 
-const bundle = join(root, "apps/spawner/dist/chagent-node.mjs");
+const bundle = join(root, "apps/spawner/dist/felis-node.mjs");
 if (!existsSync(bundle)) {
   throw new Error(
-    "apps/spawner/dist/chagent-node.mjs is missing: run `pnpm --filter @chagent/spawner bundle` first.",
+    "apps/spawner/dist/felis-node.mjs is missing: run `pnpm --filter @felis/spawner bundle` first.",
   );
 }
 
@@ -53,13 +53,13 @@ function ptyVersion(): string {
   return version;
 }
 
-const name = `chagent-node-${label}-${process.platform}-${process.arch}`;
+const name = `felis-node-${label}-${process.platform}-${process.arch}`;
 const out = resolve(outArgument);
 const stage = join(out, name);
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 
-copyFileSync(bundle, join(stage, "chagent-node.mjs"));
+copyFileSync(bundle, join(stage, "felis-node.mjs"));
 copyFileSync(process.execPath, join(stage, "node"));
 chmodSync(join(stage, "node"), 0o755);
 // A Node that leans on a shared library (Homebrew's, a distribution's) does not travel.
@@ -85,10 +85,10 @@ execFileSync(
   { cwd: stage, stdio: "inherit" },
 );
 writeFileSync(
-  join(stage, "chagent-node"),
-  '#!/bin/sh\ndir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$dir/node" "$dir/chagent-node.mjs" "$@"\n',
+  join(stage, "felis-node"),
+  '#!/bin/sh\ndir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$dir/node" "$dir/felis-node.mjs" "$@"\n',
 );
-chmodSync(join(stage, "chagent-node"), 0o755);
+chmodSync(join(stage, "felis-node"), 0o755);
 
 const archive = join(out, `${name}.tar.gz`);
 execFileSync("tar", ["-czf", archive, "-C", out, name], { stdio: "inherit" });

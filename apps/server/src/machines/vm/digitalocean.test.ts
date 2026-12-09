@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 const input = {
-  name: "chagent-build-a1b2c3",
+  name: "felis-build-a1b2c3",
   size: "s-2vcpu-4gb",
   region: "fra1",
   sshPublicKey: newEd25519Pair().public,
@@ -74,7 +74,7 @@ test("a key already on the account is reused, not added again", async () => {
   const digitalocean = provider();
 
   await digitalocean.create(input);
-  await digitalocean.create({ ...input, name: "chagent-other-d4e5f6" });
+  await digitalocean.create({ ...input, name: "felis-other-d4e5f6" });
 
   expect(fake.keys.size).toBe(1);
   const posts = fake.calls.filter(

@@ -45,7 +45,7 @@ function shellOf(env: NodeJS.ProcessEnv): string {
 
 /**
  * Opens an interactive shell in the project's folder, as the person running
- * chagent-node, and joins it to the socket the server waits for (D-174).
+ * felis-node, and joins it to the socket the server waits for (D-174).
  */
 export async function openFolderTerminal(
   launch: Launch,

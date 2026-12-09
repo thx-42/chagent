@@ -1,9 +1,9 @@
 {
-  "name": "@chagent/spawner",
+  "name": "@felis/spawner",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@chagent/shared": "workspace:*",
+    "@felis/shared": "workspace:*",
     "@lydell/node-pty": "1.2.0-beta.18",
     "dockerode": "^5.0.1",
     "pino": "^10.4.0",
@@ -11,7 +11,7 @@
     "zod": "^4.6.7"
   },
   "scripts": {
-    "bundle": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/chagent-node.mjs --external:cpu-features --external:@lydell/node-pty --define:__dirname=import.meta.dirname --define:__filename=import.meta.filename --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "bundle": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/felis-node.mjs --external:cpu-features --external:@lydell/node-pty --define:__dirname=import.meta.dirname --define:__filename=import.meta.filename --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

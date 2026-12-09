@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 
 /** Which agents the availability filter keeps. */
 export type Availability = "all" | "available" | "busy";

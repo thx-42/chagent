@@ -4,7 +4,7 @@ import {
   type GitCredentialAsk,
   type SpawnerRequest,
   spawnerMessageSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type Docker from "dockerode";
 import { z } from "zod";
 import type { Log } from "./connection.ts";
@@ -46,7 +46,7 @@ export function dockerRelay(docker: Docker): OpenRelay {
   return async (projectId) => {
     const container = docker.getContainer(projectContainerName(projectId));
     const exec = await container.exec({
-      Cmd: ["node", "/usr/local/lib/chagent/git-bridge.mjs"],
+      Cmd: ["node", "/usr/local/lib/felis/git-bridge.mjs"],
       User: "dev",
       WorkingDir: "/workspace",
       AttachStdin: true,

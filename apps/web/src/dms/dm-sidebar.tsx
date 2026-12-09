@@ -1,4 +1,4 @@
-import type { AgentSummary, MemberStatus } from "@chagent/shared";
+import type { AgentSummary, MemberStatus } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

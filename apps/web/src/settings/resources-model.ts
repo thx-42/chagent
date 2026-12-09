@@ -1,4 +1,4 @@
-import type { Project, WorkspaceLimitsView } from "@chagent/shared";
+import type { Project, WorkspaceLimitsView } from "@felis/shared";
 
 const gibibyte = 1024 ** 3;
 

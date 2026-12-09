@@ -1,4 +1,4 @@
-import type { Locale } from "@chagent/shared";
+import type { Locale } from "@felis/shared";
 import type { ComputerAccess } from "../computers/access.ts";
 import { translate } from "../i18n/i18n.ts";
 import { runLsp, runPython } from "./code-tools.ts";

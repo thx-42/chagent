@@ -10,11 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import {
-  type Skill,
-  type SkillSummary,
-  skillNameSchema,
-} from "@chagent/shared";
+import { type Skill, type SkillSummary, skillNameSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { parseSkillFile, serializeSkillFile } from "./skill-file.ts";

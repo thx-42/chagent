@@ -4,7 +4,7 @@ import {
   providerSchema,
   providerTestSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   afterAll,
   afterEach,

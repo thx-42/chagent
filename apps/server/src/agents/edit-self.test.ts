@@ -1,5 +1,5 @@
 // An agent rewrites its own text zone, never its powers; a human can undo it.
-import { agentChangesSchema, dmResponseSchema } from "@chagent/shared";
+import { agentChangesSchema, dmResponseSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

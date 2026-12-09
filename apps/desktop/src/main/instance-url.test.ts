@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { displayHost, instanceOrigin } from "./instance-url.ts";
 
 test.each([
-  ["chagent.teo.dev", "https://chagent.teo.dev"],
-  ["  https://chagent.teo.dev/w/abc?x=1 ", "https://chagent.teo.dev"],
+  ["felis.teo.dev", "https://felis.teo.dev"],
+  ["  https://felis.teo.dev/w/abc?x=1 ", "https://felis.teo.dev"],
   ["localhost:3000", "http://localhost:3000"],
   ["http://192.168.1.20:3000", "http://192.168.1.20:3000"],
   ["mac-mini.local", "http://mac-mini.local"],
@@ -14,14 +14,14 @@ test.each([
 test.each([
   ["", "empty"],
   ["not a url", "invalid"],
-  ["ftp://chagent.teo.dev", "invalid"],
-  ["https://me:pw@chagent.teo.dev", "invalid"],
+  ["ftp://felis.teo.dev", "invalid"],
+  ["https://me:pw@felis.teo.dev", "invalid"],
   ["intranet", "invalid"],
-  ["http://chagent.teo.dev", "insecure"],
+  ["http://felis.teo.dev", "insecure"],
 ])("%j is refused as %s", (input, error) => {
   expect(instanceOrigin(input)).toEqual({ error });
 });
 
 test("the shown host drops the scheme", () => {
-  expect(displayHost("https://chagent.teo.dev")).toBe("chagent.teo.dev");
+  expect(displayHost("https://felis.teo.dev")).toBe("felis.teo.dev");
 });

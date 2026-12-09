@@ -3,7 +3,7 @@ import {
   agendaSchema,
   type EventInput,
   plannedEventsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";

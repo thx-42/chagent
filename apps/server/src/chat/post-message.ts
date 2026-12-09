@@ -1,4 +1,4 @@
-import type { Card, Delivery, Mentions, Message } from "@chagent/shared";
+import type { Card, Delivery, Mentions, Message } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

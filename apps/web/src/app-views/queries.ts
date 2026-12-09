@@ -2,7 +2,7 @@ import {
   roomUnreadSchema,
   sidebarSchema,
   threadProjectSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

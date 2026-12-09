@@ -4,7 +4,7 @@ import {
   boardsSchema,
   cardDetailSchema,
   orgSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createCard, updateCard } from "../board/board-cards.ts";

@@ -7,25 +7,25 @@
     "linger": "Sesión persistente",
     "docker": "Docker",
     "node": "Node.js",
-    "upload": "chagent-node",
+    "upload": "felis-node",
     "service": "Servicio"
   },
   "errors": {
     "adminOnly": "Solo el administrador de la instancia puede ver las máquinas.",
-    "bundleMissing": "chagent-node no está compilado: ejecuta pnpm --filter @chagent/spawner bundle y luego apunta CHAGENT_NODE_BUNDLE al archivo.",
+    "bundleMissing": "felis-node no está compilado: ejecuta pnpm --filter @felis/spawner bundle y luego apunta FELIS_NODE_BUNDLE al archivo.",
     "hostChanged": "La huella de este servidor ha cambiado: comprueba que realmente sea él antes de volver a conectarte.",
     "installFailed": "La instalación en el servidor falló ({{step}}): {{detail}}",
     "unreachable": "Falló la conexión SSH: comprueba la dirección, el puerto, el usuario y la clave.",
     "vmAccountNotFound": "Esta cuenta de proveedor no existe en este workspace.",
     "vmAccountOwnersOnly": "Solo los propietarios del workspace gestionan cuentas de proveedor.",
     "vmAccountInUse": "Aún hay máquinas usando esta cuenta: elimínalas primero.",
-    "vmProviderUnsupported": "chagent todavía no puede crear máquinas en este proveedor.",
+    "vmProviderUnsupported": "felis todavía no puede crear máquinas en este proveedor.",
     "vmProviderRefused": "El proveedor rechaza la clave de API: comprueba el elemento de la bóveda y sus permisos (lectura y escritura).",
     "vmProviderFailed": "El proveedor respondió con un error ({{status}}): {{detail}}",
     "vmProviderUnreachable": "El proveedor no responde: inténtalo de nuevo en un momento.",
     "vmBootFailed": "La VM del proyecto no arrancó: {{detail}}. Se detuvo; vuelve a intentar iniciar el proyecto.",
     "vmSizeTooBig": "Ningún tamaño de VM de este proveedor admite este proyecto: elige menos procesadores o menos memoria.",
     "machineInUse": "Aún hay proyectos usando esta máquina ({{projects}}): elimínalos primero.",
-    "localMachine": "Este servidor no se puede eliminar: chagent se ejecuta en él."
+    "localMachine": "Este servidor no se puede eliminar: felis se ejecuta en él."
   }
 }

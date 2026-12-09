@@ -7,7 +7,7 @@ import { createLanGuard } from "./lan-guard.ts";
 import { openPortTunnel } from "./port-tunnel.ts";
 import { createProjectDriver } from "./project-driver.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
 const id = `tunnel-${process.pid}`;
 
 /** Real rules are never set by tests: they would change the host's firewall. */
@@ -40,7 +40,7 @@ describe.skipIf(!enabled)("port tunnel, on a real Docker", () => {
   beforeAll(async () => {
     await driver.start({
       projectId: id,
-      image: "chagent-dev",
+      image: "felis-dev",
       cpus: 1,
       memoryBytes: 512 * 1024 * 1024,
       pids: 256,

@@ -1,4 +1,4 @@
-import type { MemberStatus } from "@chagent/shared";
+import type { MemberStatus } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

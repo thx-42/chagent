@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { signedByUs } from "./update/verify.ts";
 
-/** Where a release keeps chagent's server for this Mac, and our key to check it. */
+/** Where a release keeps felis's server for this Mac, and our key to check it. */
 export type RuntimeSource = {
   archiveUrl: string;
   signatureUrl: string;
@@ -16,7 +16,7 @@ export type RuntimeSource = {
 
 export class RuntimeError extends Error {}
 
-const headers = { "user-agent": "chagent-desktop" };
+const headers = { "user-agent": "felis-desktop" };
 
 /** The server's entry, inside an unpacked runtime. */
 export const serverEntry = (root: string) =>
@@ -48,7 +48,7 @@ async function download(
 }
 
 /**
- * chagent's server for this version of the app, fetched the first time chagent
+ * felis's server for this version of the app, fetched the first time felis
  * runs on this Mac (D-202): checked against our key before it is unpacked, and
  * the only version kept.
  */
@@ -73,7 +73,7 @@ export async function installRuntime(
     if (
       !(await signedByUs(archive, await signature.text(), source.publicKey))
     ) {
-      throw new RuntimeError("the server archive is not signed by chagent");
+      throw new RuntimeError("the server archive is not signed by felis");
     }
     await mkdir(unpacking);
     await promisify(execFile)("tar", ["-xzf", archive, "-C", unpacking]);

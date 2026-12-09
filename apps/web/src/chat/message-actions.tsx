@@ -1,4 +1,4 @@
-import type { Message } from "@chagent/shared";
+import type { Message } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,

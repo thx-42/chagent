@@ -1,4 +1,4 @@
-import { type Project, spawnerRequestSchema } from "@chagent/shared";
+import { type Project, spawnerRequestSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { createTestDatabase } from "../db/testing.ts";

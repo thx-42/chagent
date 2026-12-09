@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createLeases, type Leases } from "../computers/leases.ts";
 import type { SpawnerLink } from "../computers/link.ts";

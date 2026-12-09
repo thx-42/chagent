@@ -1,4 +1,4 @@
-import { projectTasksSchema } from "@chagent/shared";
+import { projectTasksSchema } from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

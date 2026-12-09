@@ -1,4 +1,4 @@
-import { agentTalksSchema } from "@chagent/shared";
+import { agentTalksSchema } from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

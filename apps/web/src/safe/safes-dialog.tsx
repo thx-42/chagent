@@ -1,4 +1,4 @@
-import type { SafeView, SidebarMember } from "@chagent/shared";
+import type { SafeView, SidebarMember } from "@felis/shared";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { SafesManager } from "./safes-manager.tsx";

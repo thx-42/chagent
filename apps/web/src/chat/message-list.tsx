@@ -1,4 +1,4 @@
-import type { Message, Run, SidebarMember, ToolCall } from "@chagent/shared";
+import type { Message, Run, SidebarMember, ToolCall } from "@felis/shared";
 import { type ComponentProps, Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";

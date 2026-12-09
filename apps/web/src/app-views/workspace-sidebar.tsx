@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { wovenClass } from "../ui/woven.ts";

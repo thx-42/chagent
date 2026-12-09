@@ -1,4 +1,4 @@
-import type { Sidebar, SidebarRoom } from "@chagent/shared";
+import type { Sidebar, SidebarRoom } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";

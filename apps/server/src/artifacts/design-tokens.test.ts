@@ -1,4 +1,4 @@
-import { tweakSchema } from "@chagent/shared";
+import { tweakSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { AppError } from "../errors.ts";
 import { readTokens, setToken, tweakValues } from "./design-tokens.ts";

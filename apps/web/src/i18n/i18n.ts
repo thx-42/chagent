@@ -1,10 +1,10 @@
-import { defaultLocale, type Locale, locales, toLocale } from "@chagent/shared";
+import { defaultLocale, type Locale, locales, toLocale } from "@felis/shared";
 import i18next from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import { namespaces, resources } from "./resources.ts";
 
-const storageKey = "chagent.locale";
+const storageKey = "felis.locale";
 
 /** The front's single i18next instance; components use `useTranslation`. */
 export const i18n = i18next.createInstance();

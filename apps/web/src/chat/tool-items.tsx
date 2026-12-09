@@ -3,7 +3,7 @@ import {
   type Run,
   type SidebarMember,
   type ToolCall,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ReactNode } from "react";
 import { ArtifactCallCard } from "../artifacts/artifact-card.tsx";
 import { ArtifactBeginCard } from "../artifacts/begin-card.tsx";

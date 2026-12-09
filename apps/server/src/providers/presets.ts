@@ -1,4 +1,4 @@
-import type { ApiKeyPreset, ProviderPreset } from "@chagent/shared";
+import type { ApiKeyPreset, ProviderPreset } from "@felis/shared";
 import { AppError } from "../errors.ts";
 
 const presetBaseUrls: Record<ApiKeyPreset, string | null> = {

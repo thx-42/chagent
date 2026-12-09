@@ -1,4 +1,4 @@
-import { isMcpToolName, type Run, type SidebarMember } from "@chagent/shared";
+import { isMcpToolName, type Run, type SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";

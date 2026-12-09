@@ -23,14 +23,14 @@ et un agent ACP personnalisé ; des clés API en plus.
 ### OpenCode : coupure prouvée (2026-12-04, binaire 2.4.3, `opencode acp`)
 
 Méthode, à rejouer pour chaque CLI : dossiers `HOME` et `XDG_*` temporaires, faux modèle
-compatible OpenAI sur la boucle locale qui note les outils reçus, faux serveur MCP `chagent`.
+compatible OpenAI sur la boucle locale qui note les outils reçus, faux serveur MCP `felis`.
 Aucun compte ni crédit.
 
 | Règles de permission | Outils reçus par le modèle |
 |---|---|
 | aucune | `edit`, `glob`, `grep`, `question`, `read`, `shell`, `skill`, `subagent`, `webfetch`, `websearch`, `write`, `execute` |
 | `*` refusé | aucun (nos outils MCP disparaissent aussi) |
-| `*` refusé, `chagent_*` autorisé | `chagent_bash` seul |
+| `*` refusé, `felis_*` autorisé | `felis_bash` seul |
 
 Pour le moteur : `mcpCapabilities.http` et `loadSession`/`resume` sont annoncés ; la
 configuration et le dossier de travail doivent être à nous (une config de projet peut ajouter des

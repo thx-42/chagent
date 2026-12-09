@@ -3,7 +3,7 @@ import {
   agentAppearanceSchema,
   defaultLocale,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { translate } from "../i18n/i18n.ts";
 
 export function createDefaultAgent(

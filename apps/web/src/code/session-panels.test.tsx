@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ProjectSession } from "@chagent/shared";
+import type { ProjectSession } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -20,7 +20,7 @@ const session: ProjectSession = {
   title: "Créneaux",
   branch: "session/creneaux-s1",
   baseBranch: "main",
-  path: "/workspace/.chagent/sessions/s1",
+  path: "/workspace/.felis/sessions/s1",
   state: "closed",
   responder: { kind: "agent" },
   mode: "edits",

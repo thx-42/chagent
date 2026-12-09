@@ -49,7 +49,7 @@ until xdpyinfo -display :1 >/dev/null 2>&1; do
   sleep 0.2
 done
 
-hsetroot -fill /usr/share/chagent/wallpaper.png
+hsetroot -fill /usr/share/felis/wallpaper.png
 
 # Restart openbox whenever it exits; the subshell stops its child on SIGTERM.
 (

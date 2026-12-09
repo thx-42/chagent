@@ -1,4 +1,4 @@
-import type { OrgGroup, SidebarMember } from "@chagent/shared";
+import type { OrgGroup, SidebarMember } from "@felis/shared";
 import {
   type ComponentProps,
   createContext,

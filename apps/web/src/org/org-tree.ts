@@ -4,7 +4,7 @@ import type {
   Org,
   OrgGroup,
   SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 export type MemberCardData = {
   kind: "member";

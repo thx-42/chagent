@@ -1,4 +1,4 @@
-import { agentTalksSchema } from "@chagent/shared";
+import { agentTalksSchema } from "@felis/shared";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { Hono } from "hono";

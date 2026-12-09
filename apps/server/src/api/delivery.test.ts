@@ -3,7 +3,7 @@ import {
   messageSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider, run } from "../db/schema.ts";

@@ -2,7 +2,7 @@ import {
   mcpAccessSchema,
   mcpConnectSchema,
   mcpServerListSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { startMcpHttpServer } from "../mcp/testing/http-server.ts";
 import { startMcpOAuthServer } from "../mcp/testing/oauth-server.ts";

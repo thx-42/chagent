@@ -1,5 +1,5 @@
 import type { SDKRateLimitInfo } from "@anthropic-ai/claude-agent-sdk";
-import type { QuotaWindow, SubscriptionQuotas } from "@chagent/shared";
+import type { QuotaWindow, SubscriptionQuotas } from "@felis/shared";
 
 /** Claude plan windows, as the SDK reports them during turns (D-040). */
 const quotas = new Map<string, SubscriptionQuotas>();

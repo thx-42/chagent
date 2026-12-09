@@ -128,7 +128,7 @@ it.each(["clé-collée", "{{vault:INVALID}}", "{{vault:api}}\n", "{{vault:}}"])(
 );
 
 it("uses the supplied key or creates and reloads vault.key", async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "chagent-vault-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-vault-"));
   try {
     const path = join(dataDir, "vault.key");
     const env = { dataDir, vaultKey: undefined };

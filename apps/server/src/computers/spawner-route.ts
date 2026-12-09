@@ -1,4 +1,4 @@
-import { devicePairedSchema, devicePairSchema } from "@chagent/shared";
+import { devicePairedSchema, devicePairSchema } from "@felis/shared";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { type Context, Hono, type Next } from "hono";
 import type { UpgradeWebSocket } from "hono/ws";
@@ -52,7 +52,7 @@ export function mountSpawner(
     processes?: ProcessRelay;
     /** A computer pairs itself by exchanging an administrator's code (D-174). */
     pairing?: Pick<DevicePairing, "redeem">;
-    /** Where a computer downloads the install script and chagent-node (D-174). */
+    /** Where a computer downloads the install script and felis-node (D-174). */
     install?: { origin: string; bundlePath: string };
   },
 ) {

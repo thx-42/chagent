@@ -4,7 +4,7 @@ import {
   meSchema,
   sidebarSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { message } from "../db/schema.ts";

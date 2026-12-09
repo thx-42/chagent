@@ -1,4 +1,4 @@
-import { type SpawnerMessage, spawnerRequestSchema } from "@chagent/shared";
+import { type SpawnerMessage, spawnerRequestSchema } from "@felis/shared";
 import WebSocket from "ws";
 import { dispatch, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";

@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, type BirthResponse } from "@chagent/shared";
+import { agentAppearanceSchema, type BirthResponse } from "@felis/shared";
 import { openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import type { Database } from "../db/database.ts";

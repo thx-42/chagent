@@ -1,4 +1,4 @@
-import type { WorkflowDetail, WorkflowGraph } from "@chagent/shared";
+import type { WorkflowDetail, WorkflowGraph } from "@felis/shared";
 import { useEffect, useMemo, useState } from "react";
 import { errorText } from "../settings/errors.ts";
 import { graphIssues } from "./graph-edit.ts";

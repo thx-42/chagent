@@ -1,4 +1,4 @@
-import { apiKeyPresetSchema } from "@chagent/shared";
+import { apiKeyPresetSchema } from "@felis/shared";
 import {
   type ModelMessage,
   streamText,

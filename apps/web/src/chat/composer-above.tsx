@@ -1,4 +1,4 @@
-import type { ChoicesCard } from "@chagent/shared";
+import type { ChoicesCard } from "@felis/shared";
 import type { ReactNode } from "react";
 import { Attachments } from "./attachments.tsx";
 import { ChoicePicker } from "./choice-picker.tsx";

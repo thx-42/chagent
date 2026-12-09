@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
-const hiddenKey = "chagent.hiddenSpaces";
+const hiddenKey = "felis.hiddenSpaces";
 const listeners = new Set<() => void>();
 const hiddenSchema = z.array(z.string()).catch([]);
 

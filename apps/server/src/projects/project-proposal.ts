@@ -5,7 +5,7 @@ import {
   type ProjectCard,
   projectCardSchema,
   projectSizeSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import type { ToolSpec } from "../runs/tools.ts";

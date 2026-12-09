@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
 import {

@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { GIT_DIFF_PAGE_LINES, gitDiffLinesSchema } from "@chagent/shared";
+import { GIT_DIFF_PAGE_LINES, gitDiffLinesSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { gitServer, initRepository } from "./project-git-testing.ts";
 

@@ -2,7 +2,7 @@ import {
   type WorkflowGraph,
   type WorkflowNode,
   workflowGraphSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 type Move = { x: number; y: number };
 type Link = { from: string; to: string; branch?: "yes" | "no" };

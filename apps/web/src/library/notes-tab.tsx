@@ -1,4 +1,4 @@
-import type { Note } from "@chagent/shared";
+import type { Note } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

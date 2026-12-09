@@ -69,9 +69,9 @@ test("opens with WAL and foreign keys enforced", async () => {
 });
 
 test("keeps data across a close and reopen", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "chagent-test-"));
+  const directory = await mkdtemp(join(tmpdir(), "felis-test-"));
   try {
-    const filePath = join(directory, "chagent.db");
+    const filePath = join(directory, "felis.db");
     const id = newId();
     const first = openDatabase(filePath);
     first.db
@@ -184,7 +184,7 @@ test("increments event sequence", async () => {
 });
 
 test("reports an impossible path as DATABASE_OPEN_FAILED", () => {
-  const open = () => openDatabase("/dev/null/chagent.db");
+  const open = () => openDatabase("/dev/null/felis.db");
   expect(open).toThrow(AppError);
   try {
     open();

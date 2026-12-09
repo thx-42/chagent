@@ -20,8 +20,8 @@ export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
         </p>
         <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
           {isSetup
-            ? "docker compose restart chagent && docker compose logs chagent"
-            : "docker compose exec chagent pnpm admin:recovery-link"}
+            ? "docker compose restart felis && docker compose logs felis"
+            : "docker compose exec felis pnpm admin:recovery-link"}
         </code>
       </div>
     </AuthLayout>

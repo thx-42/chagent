@@ -1,4 +1,4 @@
-import { type Mentions, mentionsSchema } from "@chagent/shared";
+import { type Mentions, mentionsSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agentGroup, member } from "../db/schema.ts";

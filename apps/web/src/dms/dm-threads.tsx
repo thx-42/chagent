@@ -1,4 +1,4 @@
-import type { Dm } from "@chagent/shared";
+import type { Dm } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { UnreadBadge } from "./unread-badge.tsx";
 

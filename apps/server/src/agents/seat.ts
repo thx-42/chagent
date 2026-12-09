@@ -1,4 +1,4 @@
-import type { AgentFile, AgentHeader } from "@chagent/shared";
+import type { AgentFile, AgentHeader } from "@felis/shared";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

@@ -1,4 +1,4 @@
-import { type Upload, uploadSchema, uploadsSchema } from "@chagent/shared";
+import { type Upload, uploadSchema, uploadsSchema } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { api, apiBinary } from "../lib/api.ts";

@@ -1,14 +1,14 @@
-import type { VmSize } from "@chagent/shared";
+import type { VmSize } from "@felis/shared";
 
-/** What a new server needs: its size and place, and how chagent will reach it. */
+/** What a new server needs: its size and place, and how felis will reach it. */
 export type VmCreateInput = {
   /** A valid host name (RFC 1123). */
   name: string;
   size: string;
   region?: string | undefined;
-  /** The OpenSSH public line of the key chagent connects with. */
+  /** The OpenSSH public line of the key felis connects with. */
   sshPublicKey: string;
-  /** The OpenSSH public line of the host key chagent generated (D-149). */
+  /** The OpenSSH public line of the host key felis generated (D-149). */
   hostKey: string;
   /** The cloud-init document, for providers that run it. */
   userData: string;
@@ -24,7 +24,7 @@ export type VmStatus = {
 };
 
 /**
- * A VM provider, as chagent uses it (D-149): every server it creates ends up
+ * A VM provider, as felis uses it (D-149): every server it creates ends up
  * an SSH machine. Each call resolves the account's key only for itself.
  */
 export type VmProvider = {

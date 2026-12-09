@@ -14,7 +14,7 @@
     "codexUnavailable": "Codex n’est pas disponible sur ce serveur.",
     "chatgptExists": "Un abonnement ChatGPT existe déjà. Reconnectez-le depuis sa carte.",
     "notASubscription": "Ce fournisseur n’est pas un abonnement.",
-    "noSpawner": "Aucun spawner n’est configuré : lancez chagent avec docker compose pour donner des ordinateurs aux agents.",
+    "noSpawner": "Aucun spawner n’est configuré : lancez felis avec docker compose pour donner des ordinateurs aux agents.",
     "providerNotFound": "Fournisseur introuvable.",
     "providerExists": "Un fournisseur porte déjà ce nom. Choisissez-en un autre.",
     "runNotFound": "Réponse introuvable.",

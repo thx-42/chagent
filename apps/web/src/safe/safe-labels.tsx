@@ -1,4 +1,4 @@
-import type { SafeItemKind, SafeView } from "@chagent/shared";
+import type { SafeItemKind, SafeView } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 
 const marks: Record<SafeItemKind, string> = {

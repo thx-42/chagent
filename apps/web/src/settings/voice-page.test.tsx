@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ChagentDesktop, Me, VoiceModels } from "@chagent/shared";
+import type { FelisDesktop, Me, VoiceModels } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -23,7 +23,7 @@ afterEach(() => {
     for (const root of roots.splice(0)) root.unmount();
   });
   document.body.replaceChildren();
-  delete window.chagentDesktop;
+  delete window.felisDesktop;
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -84,7 +84,7 @@ function stubFetch(providers: unknown[]): void {
 
 function bridgeWith(models: VoiceModels) {
   const installVoice = vi.fn(async () => models);
-  const bridge: ChagentDesktop = {
+  const bridge: FelisDesktop = {
     ...quietBridge(),
     voice: async () => models,
     installVoice,
@@ -149,7 +149,7 @@ test("the Mac app lists the three models and installs Canary", async () => {
   const { bridge, installVoice } = bridgeWith(
     voiceModelsIn({ state: "absent", bytes: 0 }),
   );
-  window.chagentDesktop = bridge;
+  window.felisDesktop = bridge;
   stubFetch([]);
   const root = await show(<VoicePage />);
   const dictation = card(root, "Dicter");
@@ -171,7 +171,7 @@ test("Canary installed and chosen is remembered", async () => {
       { "canary-180m": { state: "installed", bytes: 400_000_000 } },
     ),
   );
-  window.chagentDesktop = bridge;
+  window.felisDesktop = bridge;
   stubFetch([]);
   const root = await show(<VoicePage />);
   const dictation = card(root, "Dicter");

@@ -3,7 +3,7 @@ import {
   projectProblemsSchema,
   projectRunCommandSchema,
   projectTasksSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";

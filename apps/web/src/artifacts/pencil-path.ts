@@ -1,4 +1,4 @@
-import type { DesignToken } from "@chagent/shared";
+import type { DesignToken } from "@felis/shared";
 
 export type Point = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };

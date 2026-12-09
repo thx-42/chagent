@@ -1,5 +1,5 @@
 // A provider that stops sending fails the run instead of holding it.
-import { workspaceSchema } from "@chagent/shared";
+import { workspaceSchema } from "@felis/shared";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

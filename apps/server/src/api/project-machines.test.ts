@@ -7,7 +7,7 @@ import {
   type SpawnerRequest,
   type SpawnerResult,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";
 import type { SpawnerLink } from "../computers/link.ts";

@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";

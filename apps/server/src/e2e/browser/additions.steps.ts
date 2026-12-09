@@ -21,7 +21,7 @@ async function openDm(page: Page, origin: string): Promise<void> {
   await page.waitForURL(/\/t\//);
 }
 
-/** Slice 3, additions: the `/` menu, and `/stats` answered by chagent alone. */
+/** Slice 3, additions: the `/` menu, and `/stats` answered by felis alone. */
 export async function offersCommands(world: World): Promise<void> {
   const { page } = world;
   await openDm(page, world.server.origin);

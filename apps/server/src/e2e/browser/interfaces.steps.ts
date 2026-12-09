@@ -86,7 +86,7 @@ async function settled(locator: Locator): Promise<void> {
 export const pageProbe = "/api/me";
 
 const dice = `<p id="state">Page prête</p>
-<button onclick="chagent.send('J’ai fait 6')">Lancer</button>
+<button onclick="felis.send('J’ai fait 6')">Lancer</button>
 <script>
   fetch("${pageProbe}").then(
     () => { document.getElementById("state").textContent = "fuite"; },
@@ -94,7 +94,7 @@ const dice = `<p id="state">Page prête</p>
   );
 </script>`;
 
-/** An isolated free page: no network, it answers through chagent.send. */
+/** An isolated free page: no network, it answers through felis.send. */
 export async function showsAFreePage(world: World): Promise<void> {
   const { page, fake } = world;
   fake.queue({

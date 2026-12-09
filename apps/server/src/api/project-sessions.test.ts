@@ -1,9 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  projectSessionSchema,
-  sessionCheckpointsSchema,
-} from "@chagent/shared";
+import { projectSessionSchema, sessionCheckpointsSchema } from "@felis/shared";
 import { isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, toolCall } from "../db/schema.ts";

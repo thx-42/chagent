@@ -16,7 +16,7 @@ const privateRanges = [
 
 const privateRangesV6 = ["fc00::/7", "fe80::/10"];
 
-const inputChain = "CHAGENT-LAN";
+const inputChain = "FELIS-LAN";
 
 /** Adds a rule unless it is already there: running twice changes nothing. */
 function idempotent(tool: string, chain: string, rule: string): string {
@@ -50,7 +50,7 @@ export function lanRulesScript(): string {
   return ["set -e", ...forward, ...input, ...v6].join("\n");
 }
 
-const helperImage = "chagent-dev";
+const helperImage = "felis-dev";
 
 const waitSchema = z.object({ StatusCode: z.number().int() });
 
@@ -73,7 +73,7 @@ async function applyRules(docker: Docker): Promise<void> {
     container = await docker.createContainer({
       Image: helperImage,
       User: "root",
-      Labels: { "chagent.lan-guard": "1" },
+      Labels: { "felis.lan-guard": "1" },
       Cmd: [
         "nsenter",
         "-t",

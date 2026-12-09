@@ -1,4 +1,4 @@
-import type { Message, ThreadState } from "@chagent/shared";
+import type { Message, ThreadState } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";

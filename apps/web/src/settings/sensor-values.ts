@@ -2,7 +2,7 @@ import type {
   GoogleCalendarStart,
   GoogleGmailStart,
   SaveSensor,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 /** Gmail is never saved by hand: signing in to Google creates it. */
 export type ManualKind = Exclude<SaveSensor["config"]["kind"], "gmail">;

@@ -5,7 +5,7 @@ import {
   type ArtifactSummary,
   type ArtifactVisibility,
   artifactSummarySchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import {
   artifact,

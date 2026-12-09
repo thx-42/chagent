@@ -3,10 +3,10 @@
     "internal": "サーバーエラーです。ログを確認してください。",
     "noteNotFound": "ノート「{{path}}」が見つかりません。パスを確認するか、作成してください。",
     "noteExists": "「{{path}}」にはすでにノートが存在します。別のパスを選ぶか、既存のノートを編集してください。",
-    "noteInvalidWorkspace": "ワークスペース ID「{{path}}」は有効な UUID ではありません。chagent が提供する ID を使用してください。",
+    "noteInvalidWorkspace": "ワークスペース ID「{{path}}」は有効な UUID ではありません。felis が提供する ID を使用してください。",
     "noteInvalidPath": "ノートのパス「{{path}}」が無効です。「.md」を付けず、1〜8 個のフォルダーからなる相対パスを使用し、予約文字 \\ : * ? \" < > | # ^ [ ] を含めないでください。",
     "noteInvalidAuthor": "ノート「{{path}}」の作成者が無効です。1〜200 文字の名前を指定してください。",
-    "noteUnreadable": "ノート「{{path}}」を読み取れません。ノートが存在し、chagent が読み取れることを確認してください。",
+    "noteUnreadable": "ノート「{{path}}」を読み取れません。ノートが存在し、felis が読み取れることを確認してください。",
     "noteWriteFailed": "ノート「{{path}}」を書き込めません。フォルダーの書き込み権限と空きディスク容量を確認してください。",
     "noteUnclosedHeader": "ノート「{{path}}」の YAML ヘッダーが閉じられていません。ヘッダーの後に「---」行を追加するか、ヘッダーを削除してください。",
     "noteInvalidYaml": "ノート「{{path}}」の YAML ヘッダーが無効です: {{detail}}。「---」行の間の構文を修正してください。",
@@ -36,7 +36,7 @@
       "invalidRef": "1〜64 文字の名前を持つ {{example}} 参照を使用してください。先頭は小文字の ASCII 文字または数字にし、それ以降は小文字の ASCII 文字、数字、ハイフン、アンダースコアのみを使用してください。"
     },
     "recovery": {
-      "notInstalled": "復元するアカウントがありません。chagent を再起動し、ログのインストールリンクを使用してください。",
+      "notInstalled": "復元するアカウントがありません。felis を再起動し、ログのインストールリンクを使用してください。",
       "link": "復元リンク（1 回限り、30 分間有効）:\n{{link}}\n"
     },
     "invalidEnv": "設定が無効です。{{details}}",
@@ -46,19 +46,19 @@
     "vapidKeyFailed": "Web Push キーを準備できません。Node が WebCrypto を提供していることを確認してください。"
   },
   "env": {
-    "CHAGENT_CODEX_COMMAND": "JSON 形式の文字列の配列（テスト専用。空のままにしてください）",
-    "CHAGENT_LISTEN": "host:port 形式（例: 127.0.0.1:8787）。ポートは 1〜65535",
-    "CHAGENT_DATA_DIR": "データフォルダーのパス",
-    "CHAGENT_ORIGIN": "パスを含まない公開 URL（例: https://chagent.example.com）",
-    "CHAGENT_VAULT_KEY": "base64 で 32 バイト（openssl rand -base64 32）、または削除",
-    "CHAGENT_TRUST_PROXY": "none、cloudflare、または x-forwarded-for:<n>（n は 1〜9 の信頼済みプロキシ数）",
-    "CHAGENT_WEB_DIR": "ビルド済みのフロントエンドフォルダー（apps/web/dist）、または削除",
-    "CHAGENT_NODE_BUNDLE": "SSHサーバーにインストールされているchagent-node.mjsファイル（デフォルトは/app/chagent-node.mjs）を指定してください",
-    "CHAGENT_SPAWNER_TOKEN_FILE": "spawnerと共有するトークンのパスを指定するか、削除してください",
-    "CHAGENT_MCP_REGISTRY_URL": "MCPレジストリのURL（デフォルトはhttps://registry.modelcontextprotocol.io）を指定するか、同期を無効にする場合は空文字列を指定してください",
+    "FELIS_CODEX_COMMAND": "JSON 形式の文字列の配列（テスト専用。空のままにしてください）",
+    "FELIS_LISTEN": "host:port 形式（例: 127.0.0.1:8787）。ポートは 1〜65535",
+    "FELIS_DATA_DIR": "データフォルダーのパス",
+    "FELIS_ORIGIN": "パスを含まない公開 URL（例: https://felis.example.com）",
+    "FELIS_VAULT_KEY": "base64 で 32 バイト（openssl rand -base64 32）、または削除",
+    "FELIS_TRUST_PROXY": "none、cloudflare、または x-forwarded-for:<n>（n は 1〜9 の信頼済みプロキシ数）",
+    "FELIS_WEB_DIR": "ビルド済みのフロントエンドフォルダー（apps/web/dist）、または削除",
+    "FELIS_NODE_BUNDLE": "SSHサーバーにインストールされているfelis-node.mjsファイル（デフォルトは/app/felis-node.mjs）を指定してください",
+    "FELIS_SPAWNER_TOKEN_FILE": "spawnerと共有するトークンのパスを指定するか、削除してください",
+    "FELIS_MCP_REGISTRY_URL": "MCPレジストリのURL（デフォルトはhttps://registry.modelcontextprotocol.io）を指定するか、同期を無効にする場合は空文字列を指定してください",
     "unknown": "有効な値に設定してください",
-    "CHAGENT_PREVIEW_DOMAIN": "すべてのサブドメインがchagentに振り分けられる小文字のドメイン名（例: preview.example.com）を指定するか、削除してください",
-    "CHAGENT_PREVIEW_PORT": "1〜65535の範囲のポート番号を指定するか、削除してください",
-    "CHAGENT_SETUP_TOKEN_FILE": "セットアップトークンの書き込み先パスを指定するか、削除してください"
+    "FELIS_PREVIEW_DOMAIN": "すべてのサブドメインがfelisに振り分けられる小文字のドメイン名（例: preview.example.com）を指定するか、削除してください",
+    "FELIS_PREVIEW_PORT": "1〜65535の範囲のポート番号を指定するか、削除してください",
+    "FELIS_SETUP_TOKEN_FILE": "セットアップトークンの書き込み先パスを指定するか、削除してください"
   }
 }

@@ -23,7 +23,7 @@ const COMMANDS = new Set([
 ]);
 const POSITION_COMMANDS = new Set(["definition", "references", "hover"]);
 
-const USAGE = `Usage: chagent-lsp <diagnostics|definition|references|hover|symbols> <file> [<line> <column>]
+const USAGE = `Usage: felis-lsp <diagnostics|definition|references|hover|symbols> <file> [<line> <column>]
 
   diagnostics   Report the diagnostics of <file>.
   definition    Show the definition at <line> <column>.
@@ -134,7 +134,7 @@ main(process.argv.slice(2)).catch((error) => {
     error instanceof CliError
       ? error
       : new CliError(error instanceof Error ? error.message : String(error));
-  process.stderr.write(`chagent-lsp: ${failure.message}\n`);
+  process.stderr.write(`felis-lsp: ${failure.message}\n`);
   if (failure.exitCode === 2) process.stderr.write(`${USAGE}\n`);
   process.exitCode = failure.exitCode;
 });

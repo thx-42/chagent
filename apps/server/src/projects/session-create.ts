@@ -3,7 +3,7 @@ import type {
   ProjectSession,
   SessionMode,
   SessionResponder,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";
 import { requireMember } from "../api/session.ts";

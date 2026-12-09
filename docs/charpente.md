@@ -19,7 +19,7 @@ arrive. Les raisons détaillées sont dans `decisions.md`.
 apps/server     Hono : API, auth, runs, sert aussi le front compilé
 apps/web        React (navigateur, plus tard app Mac et mini-apps iPhone)
 packages/shared schémas zod et types partagés
-data/           volume : chagent.db, agents/, vault.key   (jamais commité)
+data/           volume : felis.db, agents/, vault.key   (jamais commité)
 ```
 
 En tranche 1, **un seul conteneur** : le serveur sert le front. Le `spawner` et les computers
@@ -92,7 +92,7 @@ le reste est refusé.
 ## 6. Secrets : des références au coffre
 
 - Les secrets sont chiffrés (AES-256-GCM, `node:crypto`) dans la table `vault_secret`, avec une
-  clé maîtresse dans `data/vault.key` (créée au premier démarrage) ou `CHAGENT_VAULT_KEY`.
+  clé maîtresse dans `data/vault.key` (créée au premier démarrage) ou `FELIS_VAULT_KEY`.
 - Partout ailleurs (config, en-tête d'agent, base) on ne stocke que `{{vault:nom}}`. La valeur
   n'est résolue qu'au moment de l'appel réseau, et **ne passe jamais** par le contexte d'un modèle.
 - Le logger (pino) masque les champs sensibles et toute valeur du coffre chargée en mémoire.
@@ -131,7 +131,7 @@ Pas d'ombre sous les boutons ni les cartes, **un seul rayon** (3 px) partout : u
 
 | Token | Valeur |
 |---|---|
-| Polices | `IBM Plex Sans` (variable) pour presque tout (texte, noms, titres, méta), choisie par Teo. `Departure Mono` (pixel) **avec parcimonie** : logo, badges (`AGENT`), indicateur d'étape, chiffres de run, code. Les deux en licence OFL, embarquées, sans CDN |
+| Polices | `Geist` (variable) pour le texte et `Geist Mono` pour le code et les chiffres (tranche 15 : Departure Mono et IBM Plex Sans retirées). Licence OFL, embarquées, sans CDN |
 | Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
 | Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
 | Rayons | `--r-sm` 3 px pour toutes les boîtes et commandes, `--r-full` (avatars, pastilles) |

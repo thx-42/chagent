@@ -2,7 +2,7 @@ import type {
   SDKMessage,
   SDKRateLimitInfo,
 } from "@anthropic-ai/claude-agent-sdk";
-import { defaultLocale, type Locale, type RunUsage } from "@chagent/shared";
+import { defaultLocale, type Locale, type RunUsage } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 
@@ -57,7 +57,7 @@ export async function followClaude(
         event.type === "content_block_start" &&
         event.content_block.type === "tool_use"
       ) {
-        handlers.tool(event.content_block.name.replace("mcp__chagent__", ""));
+        handlers.tool(event.content_block.name.replace("mcp__felis__", ""));
       }
       if (
         event.type === "content_block_delta" &&

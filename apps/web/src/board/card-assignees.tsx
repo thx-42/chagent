@@ -1,4 +1,4 @@
-import type { CardAssignee, OrgGroup, SidebarMember } from "@chagent/shared";
+import type { CardAssignee, OrgGroup, SidebarMember } from "@felis/shared";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
 import "../org/org-tree.css";

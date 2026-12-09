@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";

@@ -1,7 +1,7 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { ApiKeyPreset } from "@chagent/shared";
+import type { ApiKeyPreset } from "@felis/shared";
 import type { LanguageModel } from "ai";
 import { AppError } from "../errors.ts";
 
@@ -22,12 +22,12 @@ export type ModelFactory = (input: {
 }) => LanguageModel;
 
 /**
- * We announce ourselves as chagent. Set on the request itself: the SDK's own
+ * We announce ourselves as felis. Set on the request itself: the SDK's own
  * per-call user agent would otherwise replace the provider's header.
  */
-export const asChagent: typeof fetch = (url, init) => {
+export const asFelis: typeof fetch = (url, init) => {
   const headers = new Headers(init?.headers);
-  headers.set("user-agent", "chagent");
+  headers.set("user-agent", "felis");
   return fetch(url, { ...init, headers });
 };
 
@@ -44,7 +44,7 @@ export const apiKeyModel: ModelFactory = (input) => {
     baseURL,
     apiKey,
     headers: { ...input.headers },
-    fetch: asChagent,
+    fetch: asFelis,
   };
   if (preset === "openai") {
     return createOpenAI(common)(modelId);

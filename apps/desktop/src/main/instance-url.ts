@@ -5,8 +5,8 @@ const localHost =
 export type InstanceUrlError = "empty" | "invalid" | "insecure";
 
 /**
- * The instance origin from what a person types: `chagent.teo.dev`,
- * `https://chagent.teo.dev/w/abc` or `localhost:3000`. Https is assumed;
+ * The instance origin from what a person types: `felis.teo.dev`,
+ * `https://felis.teo.dev/w/abc` or `localhost:3000`. Https is assumed;
  * plain http is only accepted on this Mac or the local network.
  */
 export function instanceOrigin(
@@ -35,7 +35,7 @@ export function instanceOrigin(
   return { origin: url.origin };
 }
 
-/** The origin without its scheme, as the app shows it: `chagent.teo.dev`. */
+/** The origin without its scheme, as the app shows it: `felis.teo.dev`. */
 export function displayHost(origin: string): string {
   return new URL(origin).host;
 }

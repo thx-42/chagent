@@ -22,7 +22,7 @@ export async function captureScreen(area?: Bounds): Promise<Shot> {
   });
   if (source === undefined || source.thumbnail.isEmpty()) {
     throw new Error(
-      "The screen could not be captured: allow chagent in System Settings › Privacy & Security › Screen Recording.",
+      "The screen could not be captured: allow felis in System Settings › Privacy & Security › Screen Recording.",
     );
   }
   const region = area ?? {

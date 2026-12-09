@@ -1,4 +1,4 @@
-import type { AgentChangeView, Org, SidebarMember } from "@chagent/shared";
+import type { AgentChangeView, Org, SidebarMember } from "@felis/shared";
 import { expect, test } from "vitest";
 import { type OrgNode, orgForest } from "./org-tree.ts";
 

@@ -2,7 +2,7 @@ import {
   type ProjectSearch,
   type ProjectSearchMatch,
   projectPathSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";

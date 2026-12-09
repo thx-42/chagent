@@ -1,4 +1,4 @@
-import type { ProjectSession } from "@chagent/shared";
+import type { ProjectSession } from "@felis/shared";
 import { requireMember } from "../api/session.ts";
 import { addComment, updateCard } from "../board/board-cards.ts";
 import { columnsOf, requireColumn } from "../board/board-columns.ts";

@@ -1,4 +1,4 @@
-import type { EventInput, EventRepeat } from "@chagent/shared";
+import type { EventInput, EventRepeat } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

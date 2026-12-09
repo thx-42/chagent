@@ -1,4 +1,4 @@
-import { machinePairingSchema } from "@chagent/shared";
+import { machinePairingSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,8 +19,8 @@ function usePairingCode() {
 
 /**
  * « Cet ordinateur »: a command to paste in a terminal of the computer, which
- * installs chagent-node there and pairs it with a code. No port to open, no
- * SSH: the computer dials chagent itself (D-174).
+ * installs felis-node there and pairs it with a code. No port to open, no
+ * SSH: the computer dials felis itself (D-174).
  */
 export function DeviceMachineDialog({
   tabs,

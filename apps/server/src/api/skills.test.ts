@@ -5,7 +5,7 @@ import {
   skillSchema,
   skillsSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import {

@@ -1,4 +1,4 @@
-import { projectSchema } from "@chagent/shared";
+import { projectSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { project } from "../db/schema.ts";
@@ -13,7 +13,7 @@ import {
 
 const app = useBoatApp();
 
-test("starting creates the VM, authorizes the key, installs chagent-node and starts the project", async () => {
+test("starting creates the VM, authorizes the key, installs felis-node and starts the project", async () => {
   const { created, post } = await boatProject();
 
   const response = await post("/start");
@@ -28,7 +28,7 @@ test("starting creates the VM, authorizes the key, installs chagent-node and sta
     expect.objectContaining({ type: "small", ttlSeconds: null }),
   ]);
   const box = onlySandbox();
-  expect(box.ssh?.files.has("/home/dev/.chagent-node/token")).toBe(true);
+  expect(box.ssh?.files.has("/home/dev/.felis-node/token")).toBe(true);
   expect(machineOf(created.machineId)).toMatchObject({
     externalId: box.id,
     state: "online",

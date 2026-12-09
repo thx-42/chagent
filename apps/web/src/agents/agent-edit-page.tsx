@@ -1,4 +1,4 @@
-import type { AgentDetail } from "@chagent/shared";
+import type { AgentDetail } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { type ChangeEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { CatAvatar } from "./cat-avatar.tsx";
 
 /** A member's photo when they have one, their cat otherwise. */

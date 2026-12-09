@@ -49,7 +49,7 @@ test("plainText turns a Markdown message into readable text", () => {
   const markdown = [
     "# Bilan de la nuit",
     "",
-    "Trois mails **importants** t’attendent, voir [les factures](https://chagent.example/factures).",
+    "Trois mails **importants** t’attendent, voir [les factures](https://felis.example/factures).",
     "",
     "```ts",
     "const total = 42;",

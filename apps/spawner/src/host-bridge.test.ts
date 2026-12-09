@@ -1,5 +1,5 @@
 import { MessageChannel } from "node:worker_threads";
-import type { SpawnerRequest } from "@chagent/shared";
+import type { SpawnerRequest } from "@felis/shared";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { dispatch, type Handlers, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";
@@ -17,7 +17,7 @@ afterEach(() => {
   channel.port2.removeAllListeners();
 });
 
-/** chagent-node's side of a real message channel, shaped like Electron's parentPort. */
+/** felis-node's side of a real message channel, shaped like Electron's parentPort. */
 function childPort(): ParentPort {
   return {
     postMessage: (message) => channel.port1.postMessage(message),

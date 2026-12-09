@@ -13,7 +13,7 @@ let sockets: WebSocketServer;
 let tcp: Server | undefined;
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(join(tmpdir(), "chagent-term-")));
+  dir = await realpath(await mkdtemp(join(tmpdir(), "felis-term-")));
   sockets = new WebSocketServer({ port: 0 });
 });
 

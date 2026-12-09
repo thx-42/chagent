@@ -1,4 +1,4 @@
-import type { AgentHeartbeat } from "@chagent/shared";
+import type { AgentHeartbeat } from "@felis/shared";
 import { and, asc, eq, lte } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

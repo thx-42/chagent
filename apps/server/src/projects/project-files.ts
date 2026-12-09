@@ -8,7 +8,7 @@ import {
   type SavedProjectFile,
   type SaveProjectFile,
   savedProjectFileSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { merge } from "node-diff3";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";

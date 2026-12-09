@@ -7,7 +7,7 @@ import { Client } from "ssh2";
 import { afterEach, expect, test } from "vitest";
 import {
   type InstallStep,
-  installChagentNode,
+  installFelisNode,
   systemdUnit,
 } from "./ssh-install.ts";
 import {
@@ -44,15 +44,15 @@ function connect(ssh: TestSshServer): Promise<Client> {
   });
 }
 
-const bundle = Buffer.from("console.log('chagent-node');\n");
+const bundle = Buffer.from("console.log('felis-node');\n");
 const token = "token-that-never-leaks";
 
-test("installs chagent-node, its token and its user service", async () => {
+test("installs felis-node, its token and its user service", async () => {
   const ssh = await start();
   const client = await connect(ssh);
   const steps: InstallStep[] = [];
   try {
-    await installChagentNode(
+    await installFelisNode(
       client,
       { bundle, token, serverPort: 8765 },
       (step) => steps.push(step),
@@ -75,13 +75,13 @@ test("installs chagent-node, its token and its user service", async () => {
     ["service", "running"],
     ["service", "done"],
   ]);
-  const binary = ssh.files.get("/home/dev/.chagent-node/chagent-node.mjs");
+  const binary = ssh.files.get("/home/dev/.felis-node/felis-node.mjs");
   expect(binary?.data).toEqual(bundle);
-  const secret = ssh.files.get("/home/dev/.chagent-node/token");
+  const secret = ssh.files.get("/home/dev/.felis-node/token");
   expect(secret?.data.toString()).toBe(token);
   expect(secret?.mode).toBe(0o600);
   const unit = ssh.files
-    .get("/home/dev/.config/systemd/user/chagent-node.service")
+    .get("/home/dev/.config/systemd/user/felis-node.service")
     ?.data.toString();
   expect(unit).toBe(systemdUnit(8765));
   expect(unit).toContain("ws://127.0.0.1:8765/spawner");
@@ -94,7 +94,7 @@ test("stops before uploading when the session is not persistent", async () => {
   const steps: InstallStep[] = [];
   try {
     await expect(
-      installChagentNode(client, { bundle, token, serverPort: 8765 }, (step) =>
+      installFelisNode(client, { bundle, token, serverPort: 8765 }, (step) =>
         steps.push(step),
       ),
     ).rejects.toMatchObject({ code: "SSH_INSTALL_FAILED" });
@@ -117,7 +117,7 @@ test("installs nothing when the Node tarball checksum differs", async () => {
   const steps: InstallStep[] = [];
   try {
     await expect(
-      installChagentNode(client, { bundle, token, serverPort: 8765 }, (step) =>
+      installFelisNode(client, { bundle, token, serverPort: 8765 }, (step) =>
         steps.push(step),
       ),
     ).rejects.toMatchObject({ code: "SSH_INSTALL_FAILED" });
@@ -135,8 +135,8 @@ test("installs nothing when the Node tarball checksum differs", async () => {
 
 test("the spawner bundles into one file node accepts", async () => {
   const spawner = join(import.meta.dirname, "../../../spawner");
-  const directory = await mkdtemp(join(tmpdir(), "chagent-node-bundle-"));
-  const outfile = join(directory, "chagent-node.mjs");
+  const directory = await mkdtemp(join(tmpdir(), "felis-node-bundle-"));
+  const outfile = join(directory, "felis-node.mjs");
   try {
     await run(
       join(spawner, "node_modules/.bin/esbuild"),

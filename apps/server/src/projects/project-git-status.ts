@@ -3,7 +3,7 @@ import {
   type GitFileStatus,
   type GitStatus,
   gitFileStatusSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { GIT, type Link, runGitOrFail } from "./project-git-exec.ts";
 
 const changeByLetter: Record<string, GitChange> = {

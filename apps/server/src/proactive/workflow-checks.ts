@@ -1,4 +1,4 @@
-import type { Locale, WorkflowGraph, WorkflowNode } from "@chagent/shared";
+import type { Locale, WorkflowGraph, WorkflowNode } from "@felis/shared";
 import { and, eq, or } from "drizzle-orm";
 import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";

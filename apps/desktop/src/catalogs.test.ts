@@ -1,4 +1,4 @@
-import { catalogDifferences, locales } from "@chagent/shared";
+import { catalogDifferences, locales } from "@felis/shared";
 import { expect, test } from "vitest";
 import { resources } from "./i18n.ts";
 

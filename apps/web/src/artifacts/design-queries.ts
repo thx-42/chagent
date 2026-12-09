@@ -4,7 +4,7 @@ import {
   designTokenSchema,
   tweakSchema,
   z,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   keepPreviousData,
   useMutation,

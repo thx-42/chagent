@@ -3,7 +3,7 @@ import {
   type SaveWorkflow,
   triggerTypes,
   type WorkflowGraph,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { workflow } from "../db/schema.ts";

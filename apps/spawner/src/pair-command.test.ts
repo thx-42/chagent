@@ -10,7 +10,7 @@ let home: string;
 let server: Server;
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "chagent-pair-"));
+  home = await mkdtemp(join(tmpdir(), "felis-pair-"));
 });
 
 afterEach(async () => {
@@ -47,8 +47,8 @@ function serve(answer: { status: number; body: unknown }): Promise<string> {
 }
 
 test("the spawner socket is derived from the server's address", () => {
-  expect(spawnerUrlOf("https://chagent.example")).toBe(
-    "wss://chagent.example/spawner",
+  expect(spawnerUrlOf("https://felis.example")).toBe(
+    "wss://felis.example/spawner",
   );
   expect(spawnerUrlOf("http://192.168.1.5:8787/x?y=1")).toBe(
     "ws://192.168.1.5:8787/spawner",
@@ -72,7 +72,7 @@ test("a good code leaves the token, readable by this user only", async () => {
   expect(saved.token).toBe("tok-123");
   expect(await loadDeviceConfig(home)).toEqual(saved);
   const mode =
-    (await stat(join(home, ".chagent-node", "device.json"))).mode & 0o777;
+    (await stat(join(home, ".felis-node", "device.json"))).mode & 0o777;
   expect(mode).toBe(0o600);
 });
 

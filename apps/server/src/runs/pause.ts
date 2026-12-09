@@ -1,4 +1,4 @@
-import type { Card } from "@chagent/shared";
+import type { Card } from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

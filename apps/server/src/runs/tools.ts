@@ -9,7 +9,7 @@ import {
   isMcpToolName,
   type Locale,
   projectToolNames,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { Schema } from "ai";
 import type { z } from "zod";
 import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";

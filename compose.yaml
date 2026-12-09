@@ -1,36 +1,36 @@
 services:
-  chagent:
-    image: chagent
+  felis:
+    image: felis
     build: .
     restart: unless-stopped
     ports:
       - "127.0.0.1:8787:8787"
     volumes:
-      - chagent-data:/data
-      - spawner-token:/run/chagent-spawner
+      - felis-data:/data
+      - spawner-token:/run/felis-spawner
     environment:
-      CHAGENT_ORIGIN: ${CHAGENT_ORIGIN:-http://localhost:8787}
-      CHAGENT_TRUST_PROXY: ${CHAGENT_TRUST_PROXY:-none}
-      CHAGENT_SPAWNER_TOKEN_FILE: /run/chagent-spawner/token
+      FELIS_ORIGIN: ${FELIS_ORIGIN:-http://localhost:8787}
+      FELIS_TRUST_PROXY: ${FELIS_TRUST_PROXY:-none}
+      FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
 
   # The only process that talks to Docker: it creates the agents' computers.
   spawner:
-    image: chagent
+    image: felis
     restart: unless-stopped
     command: ["node", "apps/spawner/src/main.ts"]
     # The Docker socket is root's: whoever holds it controls the host's Docker.
     user: root
     depends_on:
-      chagent:
+      felis:
         condition: service_healthy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - spawner-token:/run/chagent-spawner:ro
+      - spawner-token:/run/felis-spawner:ro
     environment:
-      CHAGENT_SPAWNER_URL: ws://chagent:8787/spawner
-      CHAGENT_SPAWNER_TOKEN_FILE: /run/chagent-spawner/token
-      CHAGENT_COMPUTER_IMAGE: chagent-computer
-      CHAGENT_COMPUTER_NETWORK: chagent-computers
+      FELIS_SPAWNER_URL: ws://felis:8787/spawner
+      FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
+      FELIS_COMPUTER_IMAGE: felis-computer
+      FELIS_COMPUTER_NETWORK: felis-computers
     healthcheck:
       disable: true
     # It reaches the computers' screens on their own network.
@@ -40,7 +40,7 @@ services:
 
   # Builds the computers' image; the service itself exits at once.
   computer-image:
-    image: chagent-computer
+    image: felis-computer
     build: docker/computer
     entrypoint: ["true"]
     restart: "no"
@@ -48,10 +48,10 @@ services:
       disable: true
 
 volumes:
-  chagent-data:
+  felis-data:
   spawner-token:
 
 networks:
-  # The computers' network: internet, but neither chagent nor the spawner.
+  # The computers' network: internet, but neither felis nor the spawner.
   computers:
-    name: chagent-computers
+    name: felis-computers

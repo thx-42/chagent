@@ -1,4 +1,4 @@
-import type { SensorHook, SensorView } from "@chagent/shared";
+import type { SensorHook, SensorView } from "@felis/shared";
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

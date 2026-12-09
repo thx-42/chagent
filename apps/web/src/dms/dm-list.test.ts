@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
 import { expect, test } from "vitest";
 import { dmEntries } from "./dm-list.ts";
 

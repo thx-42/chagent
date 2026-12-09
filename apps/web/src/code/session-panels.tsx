@@ -1,4 +1,4 @@
-import type { ProjectSession } from "@chagent/shared";
+import type { ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

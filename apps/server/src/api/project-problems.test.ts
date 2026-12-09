@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { projectProblemsSchema } from "@chagent/shared";
+import { projectProblemsSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { gitServer } from "./project-git-testing.ts";
 

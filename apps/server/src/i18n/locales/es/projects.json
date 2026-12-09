@@ -29,7 +29,7 @@
     "vmHoursCap": "Este workspace ha alcanzado su tope de {{limit}} horas de máquina de proveedor este mes ({{used}} h ya contabilizadas): ningún proyecto puede iniciar ni despertar una máquina de un proveedor hasta el próximo mes. Aumenta el tope en Ajustes › Proveedores.",
     "leadGroupNotFound": "Este grupo no existe en este workspace. Elige un grupo de la lista.",
     "cardApplied": "Este proyecto ya se creó a partir de esta tarjeta. Ábrelo desde la lista de proyectos.",
-    "previewUnavailable": "La vista previa no está disponible: chagent no se sirve desde esta máquina y no hay ningún dominio de vista previa configurado. Configura CHAGENT_PREVIEW_DOMAIN (consulta docs/exposer.md).",
+    "previewUnavailable": "La vista previa no está disponible: felis no se sirve desde esta máquina y no hay ningún dominio de vista previa configurado. Configura FELIS_PREVIEW_DOMAIN (consulta docs/exposer.md).",
     "sessionEnded": "Esta sesión ya ha terminado: inicia una nueva.",
     "sessionAgentNoRight": "Este agente no puede editar el proyecto. Dale el derecho de edición en los ajustes del proyecto y vuelve a intentarlo.",
     "sessionNoBranch": "Esta sesión trabaja en la rama actual: no hay nada que fusionar.",
@@ -43,7 +43,7 @@
     "diffScope": "Ámbito de diff desconocido: elige “turn”, “uncommitted”, “commits” o “branch”, y un número de turno entero a partir de 1."
   },
   "preview": {
-    "expired": "Esta vista previa ha caducado. Ábrela de nuevo desde el navegador del proyecto en chagent.",
+    "expired": "Esta vista previa ha caducado. Ábrela de nuevo desde el navegador del proyecto en felis.",
     "unreachable": "Nada responde en este puerto del proyecto. Inicia el servidor de desarrollo (botón Run o terminal) y vuelve a cargar."
   },
   "cards": {

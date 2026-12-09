@@ -3,7 +3,7 @@ import {
   googleCalendarStartedSchema,
   sensorsSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { sensor } from "../db/schema.ts";
 import { connectionOf } from "../proactive/caldav.ts";

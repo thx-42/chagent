@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { SubscriptionQuotas } from "@chagent/shared";
+import type { SubscriptionQuotas } from "@felis/shared";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../../errors.ts";

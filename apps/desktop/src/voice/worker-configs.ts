@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { LocalDictationModel } from "@chagent/shared";
+import type { LocalDictationModel } from "@felis/shared";
 
 const common = { numThreads: 2, provider: "cpu" } as const;
 

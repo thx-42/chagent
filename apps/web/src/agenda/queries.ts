@@ -3,7 +3,7 @@ import {
   agendaSchema,
   type EventInput,
   plannedEventsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

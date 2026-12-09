@@ -13,7 +13,7 @@ function ChosenPhoto({ file, handle }: { file: File; handle: string }) {
   }, [file]);
   return url === undefined ? (
     <CatAvatar
-      seed={handle.length > 0 ? `@${handle}` : "chagent"}
+      seed={handle.length > 0 ? `@${handle}` : "felis"}
       kind="human"
       size={44}
     />

@@ -4,7 +4,7 @@ import {
   type GitLog,
   gitBranchesSchema,
   gitCommitSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { GIT, gitFailed, type Link, runGit } from "./project-git-exec.ts";
 
 const DEFAULT_LOG_LIMIT = 200;

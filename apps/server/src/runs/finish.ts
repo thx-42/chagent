@@ -1,4 +1,4 @@
-import type { Card, RunUsage } from "@chagent/shared";
+import type { Card, RunUsage } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";

@@ -1,12 +1,12 @@
 import { stringify } from "yaml";
 
-/** The user chagent connects as on the servers it creates. */
-export const vmUsername = "chagent";
+/** The user felis connects as on the servers it creates. */
+export const vmUsername = "felis";
 
 export type CloudInitInput = {
-  /** The OpenSSH public line of chagent's key. */
+  /** The OpenSSH public line of felis's key. */
   sshPublicKey: string;
-  /** The ed25519 host key chagent generated: its fingerprint is known in advance (D-149). */
+  /** The ed25519 host key felis generated: its fingerprint is known in advance (D-149). */
   hostKey: { private: string; public: string };
 };
 
@@ -21,9 +21,9 @@ const installDocker = [
 ];
 
 /**
- * The cloud-init user data of a server chagent creates (Ubuntu): its user
- * with chagent's key, the host key chagent generated and no other, Docker,
- * and a lasting session for chagent-node's user service.
+ * The cloud-init user data of a server felis creates (Ubuntu): its user
+ * with felis's key, the host key felis generated and no other, Docker,
+ * and a lasting session for felis-node's user service.
  */
 export function cloudInit(input: CloudInitInput): string {
   const document = {

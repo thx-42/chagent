@@ -4,7 +4,7 @@ import {
   sidebarSchema,
   threadSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { allowedIn } from "../chat/access.ts";

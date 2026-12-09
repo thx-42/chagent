@@ -3,7 +3,7 @@ import {
   boardsSchema,
   cardDetailSchema,
   projectSessionSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member } from "../db/schema.ts";

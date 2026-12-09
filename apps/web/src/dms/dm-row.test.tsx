@@ -1,5 +1,5 @@
-import type { AgentSummary, Dm } from "@chagent/shared";
-import { agentAppearanceSchema } from "@chagent/shared";
+import type { AgentSummary, Dm } from "@felis/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import {
   createMemoryHistory,
   createRootRoute,

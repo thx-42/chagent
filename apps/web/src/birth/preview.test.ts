@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, type Message } from "@chagent/shared";
+import { agentAppearanceSchema, type Message } from "@felis/shared";
 import { expect, test } from "vitest";
 import { givenAnswers, previewAppearance } from "./preview.ts";
 

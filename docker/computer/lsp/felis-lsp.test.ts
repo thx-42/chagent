@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const script = join(here, "chagent-lsp.mjs");
+const script = join(here, "felis-lsp.mjs");
 const path = `${join(here, "node_modules", ".bin")}${delimiter}${process.env.PATH}`;
 const slow = { timeout: 60_000 };
 
@@ -23,7 +23,7 @@ const files = {
 };
 
 beforeAll(async () => {
-  project = await mkdtemp(join(tmpdir(), "chagent-lsp-"));
+  project = await mkdtemp(join(tmpdir(), "felis-lsp-"));
   for (const [name, content] of Object.entries(files)) {
     await mkdir(dirname(join(project, name)), { recursive: true });
     await writeFile(join(project, name), content);

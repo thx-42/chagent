@@ -1,4 +1,4 @@
-import type { ProjectSession, ProjectSessionReview } from "@chagent/shared";
+import type { ProjectSession, ProjectSessionReview } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { shellQuote } from "./project-clone.ts";
 import {

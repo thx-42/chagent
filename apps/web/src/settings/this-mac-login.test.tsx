@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ThisMac } from "@chagent/shared";
+import type { ThisMac } from "@felis/shared";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";

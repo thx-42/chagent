@@ -1,4 +1,4 @@
-import type { AgentHeader, SessionMode, ToolPermission } from "@chagent/shared";
+import type { AgentHeader, SessionMode, ToolPermission } from "@felis/shared";
 
 export type AgentAction =
   | "choices.ask"

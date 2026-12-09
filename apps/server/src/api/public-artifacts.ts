@@ -31,7 +31,7 @@ type PublicDeps = {
   auth: Auth;
   key: Buffer;
   origin: string;
-  /** Whose models answer `chagent.ask`. */
+  /** Whose models answer `felis.ask`. */
   models: ToollessDeps;
 };
 
@@ -123,7 +123,7 @@ export function publicArtifactRoutes(deps: PublicDeps) {
           visibility: found.visibility,
         },
         signedIn: userId !== undefined,
-        // Only a member learns where it was made, to open it in chagent.
+        // Only a member learns where it was made, to open it in felis.
         place:
           reach === "manage"
             ? { workspaceId: found.workspaceId, threadId: found.threadId }

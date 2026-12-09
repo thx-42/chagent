@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { ThisMac } from "@chagent/shared";
+import type { ThisMac } from "@felis/shared";
 import { type UtilityProcess, utilityProcess } from "electron";
 import { logger } from "./log.ts";
 import { macFiles, spawnerUrl } from "./mac-link.ts";
@@ -10,12 +10,12 @@ const firstDelayMs = 2_000;
 const longestDelayMs = 60_000;
 
 /**
- * Runs chagent-node while the app is open, so the agents can work in the
+ * Runs felis-node while the app is open, so the agents can work in the
  * chosen folders (D-196). It restarts after a crash, a little later each time.
  */
 export class NodeService {
   readonly #onState: (state: NodeState) => void;
-  /** The Mac's screen, answering chagent-node's `host.*` requests (D-198). */
+  /** The Mac's screen, answering felis-node's `host.*` requests (D-198). */
   readonly #onMessage: (message: unknown) => Promise<unknown>;
   #child: UtilityProcess | undefined;
   #timer: NodeJS.Timeout | undefined;
@@ -51,17 +51,17 @@ export class NodeService {
     if (wanted === undefined) return;
     const files = macFiles(wanted.dir);
     const child = utilityProcess.fork(
-      join(import.meta.dirname, "chagent-node.mjs"),
+      join(import.meta.dirname, "felis-node.mjs"),
       [],
       {
-        serviceName: "chagent-node",
+        serviceName: "felis-node",
         stdio: "pipe",
         env: {
           ...process.env,
-          CHAGENT_SPAWNER_URL: spawnerUrl(wanted.origin),
-          CHAGENT_SPAWNER_TOKEN_FILE: files.token,
-          CHAGENT_FOLDERS_FILE: files.folders,
-          CHAGENT_FOLDER_BASE: files.projects,
+          FELIS_SPAWNER_URL: spawnerUrl(wanted.origin),
+          FELIS_SPAWNER_TOKEN_FILE: files.token,
+          FELIS_FOLDERS_FILE: files.folders,
+          FELIS_FOLDER_BASE: files.projects,
         },
       },
     );
@@ -75,17 +75,17 @@ export class NodeService {
         }
       });
     });
-    // Read both pipes: a full pipe would stall chagent-node.
+    // Read both pipes: a full pipe would stall felis-node.
     child.stdout?.on("data", (chunk: Buffer) =>
-      logger.info({ node: chunk.toString().trim() }, "chagent-node"),
+      logger.info({ node: chunk.toString().trim() }, "felis-node"),
     );
     child.stderr?.on("data", (chunk: Buffer) =>
-      logger.warn({ node: chunk.toString().trim() }, "chagent-node"),
+      logger.warn({ node: chunk.toString().trim() }, "felis-node"),
     );
     child.on("exit", (code) => {
       if (this.#child !== child) return;
       this.#child = undefined;
-      logger.warn({ code }, "chagent-node stopped");
+      logger.warn({ code }, "felis-node stopped");
       this.#set("failed");
       this.#timer = setTimeout(() => this.#spawn(), this.#delayMs);
       this.#delayMs = Math.min(this.#delayMs * 2, longestDelayMs);

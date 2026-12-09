@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

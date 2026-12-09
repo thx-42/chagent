@@ -7,7 +7,7 @@ import {
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
@@ -66,7 +66,7 @@ async function addProviders(workspaceId: string): Promise<string> {
  * answer with the next step of one script.
  */
 export async function setUp(steps: ScriptedStep[], access?: "ask") {
-  root = await mkdtemp(join(tmpdir(), "chagent-delegation-"));
+  root = await mkdtemp(join(tmpdir(), "felis-delegation-"));
   let script = sequenceModel([{ text: "Salut." }]);
   const computers = folderComputers(root);
   server = await createSignedInApp({

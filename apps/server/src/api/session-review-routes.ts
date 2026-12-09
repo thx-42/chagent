@@ -4,7 +4,7 @@ import {
   sessionDiffSchema,
   sessionDiffScopeSchema,
   sessionPullRequestSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

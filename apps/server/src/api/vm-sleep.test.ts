@@ -1,4 +1,4 @@
-import { projectSchema } from "@chagent/shared";
+import { projectSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { vmRun } from "../db/schema.ts";

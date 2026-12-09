@@ -10,7 +10,7 @@ import { bridge, closeClient } from "./machine-tunnel-bridge.ts";
 import { sshPrivateKey } from "./ssh-key.ts";
 import { openSsh, type SshTarget } from "./ssh-probe.ts";
 
-/** The port chagent-node reaches on its own machine, forwarded back to this server (D-153). */
+/** The port felis-node reaches on its own machine, forwarded back to this server (D-153). */
 export const nodeTunnelPort = 47_870;
 
 export type MachineTunnels = {

@@ -1,4 +1,4 @@
-import type { AgentDetail } from "@chagent/shared";
+import type { AgentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
 import { AgentTools } from "../settings/mcp/agent-tools.tsx";

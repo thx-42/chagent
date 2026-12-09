@@ -8,7 +8,7 @@ import {
   type VmMachineStep,
   type VmProviderKind,
   type VmSize,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { installStepKeys } from "./add-machine-model.ts";
 
 /** How a provider's prices are given: Hetzner with VAT (D-162), DigitalOcean
@@ -171,7 +171,7 @@ export function vmStepStates(
 }
 
 /** Where the creation stopped: at the provider (nothing to retry here) or
- *  during chagent-node's installation (which can be run again). */
+ *  during felis-node's installation (which can be run again). */
 export function vmFailure(
   steps: readonly VmMachineStep[],
 ): { step: VmMachineStep; retryInstall: boolean } | null {

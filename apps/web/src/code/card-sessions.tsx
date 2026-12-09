@@ -1,4 +1,4 @@
-import type { CardDetail, Project } from "@chagent/shared";
+import type { CardDetail, Project } from "@felis/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

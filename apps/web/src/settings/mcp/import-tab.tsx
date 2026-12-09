@@ -1,4 +1,4 @@
-import type { PreviewMcpImport } from "@chagent/shared";
+import type { PreviewMcpImport } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";

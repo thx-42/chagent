@@ -1,5 +1,5 @@
 // A run cut by a restart goes on where it stopped (tranche 8).
-import { type WorkflowGraph, workflowGraphSchema } from "@chagent/shared";
+import { type WorkflowGraph, workflowGraphSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import type { Database } from "../db/database.ts";

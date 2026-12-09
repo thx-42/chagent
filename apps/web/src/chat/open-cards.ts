@@ -1,4 +1,4 @@
-import type { Card, ThreadState } from "@chagent/shared";
+import type { Card, ThreadState } from "@felis/shared";
 
 /** The card of an agent handing its computer to a human. */
 export type HandoverCard = Extract<Card, { kind: "handover" }>;

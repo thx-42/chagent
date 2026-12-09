@@ -1,4 +1,4 @@
-import { type Profile, profileSchema } from "@chagent/shared";
+import { type Profile, profileSchema } from "@felis/shared";
 import { apiBinary } from "../lib/api.ts";
 import { toAvatarImage } from "./avatar-file.ts";
 import type { CropRect } from "./crop.ts";

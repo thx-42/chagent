@@ -3,7 +3,7 @@ import {
   defaultLocale,
   type Locale,
   lspActions,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import type { AgentAction } from "../permissions/authorize.ts";

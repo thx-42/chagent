@@ -1,5 +1,5 @@
 // An agent drafts a workflow, is told what to fix, then proposes it (D-081).
-import { createAgentResponseSchema, workspaceSchema } from "@chagent/shared";
+import { createAgentResponseSchema, workspaceSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";

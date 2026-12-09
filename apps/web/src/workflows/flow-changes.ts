@@ -1,4 +1,4 @@
-import type { WorkflowGraph } from "@chagent/shared";
+import type { WorkflowGraph } from "@felis/shared";
 import type { Connection, Edge, NodeChange } from "@xyflow/react";
 import { connect, disconnect, moveItems, removeItems } from "./graph-edit.ts";
 

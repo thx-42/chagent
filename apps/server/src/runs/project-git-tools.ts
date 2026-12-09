@@ -1,4 +1,4 @@
-import type { Locale } from "@chagent/shared";
+import type { Locale } from "@felis/shared";
 import type { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

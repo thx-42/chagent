@@ -7,7 +7,7 @@ test("the instance serves the Mac app's install script, valid for sh", async () 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/x-shellscript");
   const script = await response.text();
-  expect(script).toContain("releases/latest/download/chagent-mac-$arch.zip");
+  expect(script).toContain("releases/latest/download/felis-mac-$arch.zip");
   // `sh -n` parses without running anything.
   execFileSync("sh", ["-n"], { input: script });
 });

@@ -1,4 +1,4 @@
-import type { ChatgptLogin } from "@chagent/shared";
+import type { ChatgptLogin } from "@felis/shared";
 import { type ComponentProps, type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { BrandLogo } from "../models/brand-logo.tsx";

@@ -1,4 +1,4 @@
-import { totpNow } from "@chagent/shared";
+import { totpNow } from "@felis/shared";
 import type { Page } from "playwright";
 import { button, sees, shot } from "./actions.ts";
 import type { World } from "./world.ts";

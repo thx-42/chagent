@@ -1,4 +1,4 @@
-import type { SensorView } from "@chagent/shared";
+import type { SensorView } from "@felis/shared";
 import { useParams } from "@tanstack/react-router";
 import { useSensors } from "../settings/sensors-queries.ts";
 

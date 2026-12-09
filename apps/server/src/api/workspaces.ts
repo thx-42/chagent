@@ -1,8 +1,4 @@
-import {
-  createWorkspaceSchema,
-  type Me,
-  type Workspace,
-} from "@chagent/shared";
+import { createWorkspaceSchema, type Me, type Workspace } from "@felis/shared";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

@@ -1,4 +1,4 @@
-import type { InstallStep } from "@chagent/shared";
+import type { InstallStep } from "@felis/shared";
 
 export type SshForm = {
   name: string;

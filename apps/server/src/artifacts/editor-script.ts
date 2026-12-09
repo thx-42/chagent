@@ -21,7 +21,7 @@ const screenshot = readFileSync(
 const editor = `(() => {
   const mark = ${JSON.stringify(markAttribute)};
   const shown = ${JSON.stringify(editableProperties)};
-  const tell = (message) => parent.postMessage({ chagent: "design", ...message }, "*");
+  const tell = (message) => parent.postMessage({ felis: "design", ...message }, "*");
   const style = document.createElement("style");
   style.textContent = "[data-cg-hover]{outline:1px solid #7b93ff99!important}[data-cg-same]{outline:1.5px dashed #7b93ff!important;outline-offset:2px}[data-cg-picked]{outline:2px solid #7b93ff!important;outline-offset:2px}[contenteditable]{cursor:text;outline:2px solid #2f6e73!important}";
   const marked = (node) => node instanceof Element ? node.closest("[" + mark + "]") : null;
@@ -75,7 +75,7 @@ const editor = `(() => {
   const at = (data) => marked(document.elementFromPoint(Number(data.x), Number(data.y)));
   addEventListener("message", (event) => {
     const data = event.data;
-    if (event.source !== parent || !data || data.chagent !== "design") return;
+    if (event.source !== parent || !data || data.felis !== "design") return;
     if (data.kind === "hoverAt") {
       clear("data-cg-hover");
       const node = data.x === null ? null : at(data);
@@ -132,7 +132,7 @@ const editor = `(() => {
   };
   addEventListener("message", (event) => {
     const data = event.data;
-    if (event.source === parent && data && data.chagent === "design" && data.kind === "png") png(data);
+    if (event.source === parent && data && data.felis === "design" && data.kind === "png") png(data);
   });
   addEventListener("scroll", frame, { capture: true, passive: true });
   addEventListener("resize", frame);

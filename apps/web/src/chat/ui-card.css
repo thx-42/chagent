@@ -1,4 +1,4 @@
-/* A2UI basic catalog theme: every variable maps to a chagent token (docs/charpente.md § 8). */
+/* A2UI basic catalog theme: every variable maps to a felis token (docs/charpente.md § 8). */
 :root {
   --a2ui-color-background: var(--bg);
   --a2ui-color-on-background: var(--ink);

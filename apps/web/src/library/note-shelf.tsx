@@ -1,4 +1,4 @@
-import type { LibrarySearchHit, NoteSummary } from "@chagent/shared";
+import type { LibrarySearchHit, NoteSummary } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

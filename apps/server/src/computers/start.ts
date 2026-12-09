@@ -1,4 +1,4 @@
-import type { GitCredentialAsk } from "@chagent/shared";
+import type { GitCredentialAsk } from "@felis/shared";
 import type { Hono } from "hono";
 import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
@@ -22,7 +22,7 @@ import { mountTerminal } from "./terminal-route.ts";
 
 const sweepEveryMs = 15_000;
 
-/** Where computers download chagent-node, when the bundle is configured (D-174). */
+/** Where computers download felis-node, when the bundle is configured (D-174). */
 function installOf(input: {
   nodeBundle?: string | undefined;
   preview: { origin: string };
@@ -76,9 +76,9 @@ export async function startComputers(input: {
   notify(workspaceId: string): void;
   logger: Logger;
   onGitAsk?(machineId: string, ask: GitCredentialAsk): void;
-  /** The chagent-node bundle computers download to join (D-174). */
+  /** The felis-node bundle computers download to join (D-174). */
   nodeBundle?: string | undefined;
-  /** chagent's origin and where projects' previews are served (D-170). */
+  /** felis's origin and where projects' previews are served (D-170). */
   preview: {
     origin: string;
     domain?: string | undefined;

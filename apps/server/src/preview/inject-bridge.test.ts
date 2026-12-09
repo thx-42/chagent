@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { injectBridge, isHtml } from "./inject-bridge.ts";
 
-const BRIDGE = '<script src="/__chagent/bridge.js" type="module"></script>';
+const BRIDGE = '<script src="/__felis/bridge.js" type="module"></script>';
 
 function countOf(text: string, part: string): number {
   return text.split(part).length - 1;

@@ -9,7 +9,7 @@ import {
 const LABEL = "mfrggzdfmztwq2lknnwg23tpob";
 
 describe("preview domain", () => {
-  it("falls back to localhost for a local chagent origin", () => {
+  it("falls back to localhost for a local felis origin", () => {
     expect(previewDomainOf("http://localhost:3000", undefined)).toBe(
       "localhost",
     );
@@ -21,13 +21,13 @@ describe("preview domain", () => {
 
   it("reports no preview for a public origin without a domain", () => {
     expect(
-      previewDomainOf("https://chagent.example.com", undefined),
+      previewDomainOf("https://felis.example.com", undefined),
     ).toBeUndefined();
   });
 
   it("uses the configured domain", () => {
     expect(
-      previewDomainOf("https://chagent.example.com", "preview.example.com"),
+      previewDomainOf("https://felis.example.com", "preview.example.com"),
     ).toBe("preview.example.com");
   });
 });
@@ -58,13 +58,13 @@ describe("preview label", () => {
 });
 
 describe("preview origin", () => {
-  it("keeps chagent's protocol and port", () => {
+  it("keeps felis's protocol and port", () => {
     expect(previewOriginOf("http://localhost:3000", "localhost", LABEL)).toBe(
       `http://p-${LABEL}.localhost:3000`,
     );
     expect(
       previewOriginOf(
-        "https://chagent.example.com",
+        "https://felis.example.com",
         "preview.example.com",
         LABEL,
       ),

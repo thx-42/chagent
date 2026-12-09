@@ -3,7 +3,7 @@ import {
   projectSchema,
   projectsSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";

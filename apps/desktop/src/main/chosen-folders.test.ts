@@ -10,7 +10,7 @@ let folders: ChosenFolders;
 const file = () => join(dir, "folders.json");
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-folders-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-folders-"));
   folders = new ChosenFolders(file());
 });
 
@@ -18,14 +18,14 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test("a picked folder runs its project in chagent-node once attached", async () => {
+test("a picked folder runs its project in felis-node once attached", async () => {
   const code = join(dir, "Factures 2026");
   await mkdir(code);
   const picked = await folders.pick(code);
   expect(picked.name).toBe("Factures 2026");
 
   await folders.attach(picked.ticket, "p1");
-  // What chagent-node reads from the same file.
+  // What felis-node reads from the same file.
   expect(folderRoots(join(dir, "base"), file()).rootOf("p1")).toBe(code);
   expect(await folders.list()).toEqual([
     { projectId: "p1", path: code, name: "Factures 2026" },

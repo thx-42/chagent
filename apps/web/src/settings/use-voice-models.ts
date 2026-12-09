@@ -1,13 +1,9 @@
-import type {
-  ChagentDesktop,
-  LocalVoiceModel,
-  VoiceModels,
-} from "@chagent/shared";
+import type { FelisDesktop, LocalVoiceModel, VoiceModels } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /** The models of this Mac and what they are doing; nothing outside the Mac app. */
-export function useVoiceModels(bridge: ChagentDesktop | undefined) {
+export function useVoiceModels(bridge: FelisDesktop | undefined) {
   const { t } = useTranslation("settings");
   const [models, setModels] = useState<VoiceModels | undefined>(undefined);
   const [busy, setBusy] = useState(false);

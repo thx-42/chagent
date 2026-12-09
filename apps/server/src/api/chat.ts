@@ -6,7 +6,7 @@ import {
   postMessageSchema,
   threadProjectSchema,
   toolDecisionSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";

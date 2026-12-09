@@ -1,16 +1,16 @@
-import type { ChagentDesktop, ThisMac } from "@chagent/shared";
+import type { FelisDesktop, ThisMac } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
-/** « Ouvrir chagent à l'ouverture de session », for agents that work all day (D-202). */
+/** « Ouvrir felis à l'ouverture de session », for agents that work all day (D-202). */
 export function OpenAtLoginRow({
   mac,
   bridge,
   onChanged,
 }: {
   mac: ThisMac;
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
   onChanged: (mac: ThisMac) => void;
 }) {
   const { t } = useTranslation("settings");

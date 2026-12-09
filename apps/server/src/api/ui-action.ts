@@ -1,4 +1,4 @@
-import { uiActionSchema } from "@chagent/shared";
+import { uiActionSchema } from "@felis/shared";
 import { Hono } from "hono";
 import { loadPage, pageDocument, pagePolicy } from "../chat/html-page.ts";
 import { sendUiAction } from "../chat/ui-action.ts";

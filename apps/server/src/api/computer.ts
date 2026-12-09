@@ -5,7 +5,7 @@ import {
   computerControlSchema,
   computerSettingsSchema,
   delegateSettingsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";

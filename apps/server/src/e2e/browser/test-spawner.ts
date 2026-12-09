@@ -6,7 +6,7 @@ import {
   type SpawnerMessage,
   type SpawnerRequest,
   spawnerRequestSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import WebSocket from "ws";
 import { folderLink } from "../../api/project-git-testing.ts";
 
@@ -40,7 +40,7 @@ export async function startTestSpawner(input: {
   url: string;
   tokenFile: string;
 }): Promise<TestSpawner> {
-  const dir = await mkdtemp(join(tmpdir(), "chagent-spawner-"));
+  const dir = await mkdtemp(join(tmpdir(), "felis-spawner-"));
   const link = folderLink(dir);
   const token = (await readFile(input.tokenFile, "utf8")).trim();
   const socket = new WebSocket(input.url, {

@@ -1,16 +1,16 @@
-import type { ChagentDesktop } from "@chagent/shared";
+import type { FelisDesktop } from "@felis/shared";
 
 declare global {
   interface Window {
     /** Set by the Mac app's window only; absent everywhere else. */
-    chagentDesktop?: ChagentDesktop;
+    felisDesktop?: FelisDesktop;
   }
 }
 
 /** The Mac app's bridge, or undefined in a browser. */
-export function desktopBridge(): ChagentDesktop | undefined {
+export function desktopBridge(): FelisDesktop | undefined {
   if (typeof window === "undefined") return undefined;
-  return window.chagentDesktop;
+  return window.felisDesktop;
 }
 
 /** A folder name as a valid project name: lowercase, ASCII, 60 characters at most. */

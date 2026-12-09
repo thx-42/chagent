@@ -1,8 +1,4 @@
-import {
-  type ApplyMcpCard,
-  type McpCard,
-  mcpCardSchema,
-} from "@chagent/shared";
+import { type ApplyMcpCard, type McpCard, mcpCardSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

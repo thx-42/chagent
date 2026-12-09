@@ -1,6 +1,6 @@
 // The voice process: dictation and reading through sherpa-onnx, each model loaded on first use (D-197, D-200).
 import { createRequire } from "node:module";
-import type { LocalDictationModel } from "@chagent/shared";
+import type { LocalDictationModel } from "@felis/shared";
 import {
   type VoiceReply,
   type VoiceRequest,

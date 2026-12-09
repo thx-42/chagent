@@ -1,10 +1,10 @@
 import {
-  type ChagentDesktop,
   type CreateProject,
   desktopErrorCodeSchema,
+  type FelisDesktop,
   type Project,
   type ThisMac,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -105,7 +105,7 @@ function ThisMacContent({
   onChanged,
 }: ThisMacPanelProps & {
   mac: ThisMac;
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
   onChanged: (mac: ThisMac) => void;
 }) {
   const { t } = useTranslation("settings");

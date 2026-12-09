@@ -2,7 +2,7 @@ import {
   type AgentAppearance,
   type Profile,
   profileSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

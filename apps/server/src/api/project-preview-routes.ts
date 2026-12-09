@@ -1,4 +1,4 @@
-import { EDITOR_PORT, projectPreviewOpenSchema } from "@chagent/shared";
+import { EDITOR_PORT, projectPreviewOpenSchema } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import type { TFunction } from "i18next";
 
 /** An element a human pointed at in the preview page (D-170). */
@@ -15,21 +15,21 @@ export const pickedElementSchema = z.object({
   path: z.string().max(2000),
 });
 
-/** What the preview's bridge says to chagent's window (D-170). */
+/** What the preview's bridge says to felis's window (D-170). */
 export const previewMessageSchema = z.discriminatedUnion("type", [
   z.object({
-    source: z.literal("chagent-preview"),
+    source: z.literal("felis-preview"),
     type: z.literal("location"),
     path: z.string().max(2000),
     title: z.string().max(500),
   }),
   z.object({
-    source: z.literal("chagent-preview"),
+    source: z.literal("felis-preview"),
     type: z.literal("picked"),
     element: pickedElementSchema,
   }),
   z.object({
-    source: z.literal("chagent-preview"),
+    source: z.literal("felis-preview"),
     type: z.literal("pickCancelled"),
   }),
 ]);

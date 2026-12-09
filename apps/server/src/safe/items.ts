@@ -2,7 +2,7 @@ import type {
   SafeItemDetail,
   SafeItemSummary,
   SaveSafeItem,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, count, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

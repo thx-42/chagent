@@ -11,11 +11,11 @@
     "unauthorized": "MCP 服务器 “{{name}}” 拒绝了身份验证。请检查保险库中的令牌或授权标头，然后重新保存该服务器。",
     "toolGone": "工具 “{{name}}” 已不再对该代理可用。请检查它的 MCP 访问权限，然后让它重试。",
     "noOauth": "服务器 “{{name}}” 不使用 OAuth：无需连接。",
-    "oauthNeedsClient": "“{{name}}” 未接受自行注册 chagent。请在该服务上创建 OAuth 应用，然后使用其客户端 ID 和密钥添加服务器。",
+    "oauthNeedsClient": "“{{name}}” 未接受自行注册 felis。请在该服务上创建 OAuth 应用，然后使用其客户端 ID 和密钥添加服务器。",
     "oauthFailed": "连接 “{{name}}” 失败。请检查客户端 ID 和密钥，然后再次点击 “Connect”。",
     "oauthExpired": "此连接请求已过期。请再次点击 “Connect”。",
     "noHolder": "要读取 “{{name}}” 的工具，请先将其交给有电脑的代理。",
-    "unsupportedQuestion": "服务器提出了 chagent 无法回答的问题：请在该服务中自行执行此操作。",
+    "unsupportedQuestion": "服务器提出了 felis 无法回答的问题：请在该服务中自行执行此操作。",
     "cardApplied": "此提案已添加。"
   },
   "fields": {

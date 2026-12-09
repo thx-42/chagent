@@ -3,10 +3,10 @@
     "internal": "Serverfehler. Prüfe das Log.",
     "noteNotFound": "Die Notiz „{{path}}“ wurde nicht gefunden. Prüfe ihren Pfad oder erstelle sie.",
     "noteExists": "Unter „{{path}}“ existiert bereits eine Notiz. Wähle einen anderen Pfad oder bearbeite die vorhandene Notiz.",
-    "noteInvalidWorkspace": "Die Workspace-ID „{{path}}“ ist keine gültige UUID. Verwende die ID, die chagent bereitstellt.",
+    "noteInvalidWorkspace": "Die Workspace-ID „{{path}}“ ist keine gültige UUID. Verwende die ID, die felis bereitstellt.",
     "noteInvalidPath": "Der Notizpfad „{{path}}“ ist ungültig. Verwende einen relativen Pfad ohne „.md“, mit 1 bis 8 Ordnern und ohne die reservierten Zeichen \\ : * ? \" < > | # ^ [ ].",
     "noteInvalidAuthor": "Der Autor der Notiz „{{path}}“ ist ungültig. Gib einen Namen mit 1 bis 200 Zeichen an.",
-    "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob chagent sie lesen kann.",
+    "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob felis sie lesen kann.",
     "noteWriteFailed": "Die Notiz „{{path}}“ kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
     "noteUnclosedHeader": "Der YAML-Header der Notiz „{{path}}“ ist nicht geschlossen. Füge nach dem Header eine Zeile „---“ hinzu oder entferne ihn.",
     "noteInvalidYaml": "Der YAML-Header der Notiz „{{path}}“ ist ungültig: {{detail}}. Korrigiere die Syntax zwischen den Zeilen „---“.",
@@ -36,7 +36,7 @@
       "invalidRef": "Verwende eine Referenz {{example}} mit einem Namen von 1 bis 64 Zeichen. Beginne mit einem kleingeschriebenen ASCII-Buchstaben oder einer Ziffer und verwende danach nur kleingeschriebene ASCII-Buchstaben, Ziffern, Bindestriche oder Unterstriche."
     },
     "recovery": {
-      "notInstalled": "Kein Konto zum Wiederherstellen. Starte chagent neu und verwende den Installationslink aus dem Log.",
+      "notInstalled": "Kein Konto zum Wiederherstellen. Starte felis neu und verwende den Installationslink aus dem Log.",
       "link": "Wiederherstellungslink (einmalig verwendbar, 30 Minuten):\n{{link}}\n"
     },
     "invalidEnv": "Ungültige Konfiguration. {{details}}",
@@ -46,19 +46,19 @@
     "vapidKeyFailed": "Die Web-Push-Schlüssel können nicht vorbereitet werden. Prüfe, ob Node WebCrypto bereitstellt."
   },
   "env": {
-    "CHAGENT_CODEX_COMMAND": "als JSON, ein Array von Strings (nur für Tests reserviert; lass es leer)",
-    "CHAGENT_LISTEN": "auf host:port (zum Beispiel 127.0.0.1:8787), mit einem Port von 1 bis 65535",
-    "CHAGENT_DATA_DIR": "auf den Pfad des Datenordners",
-    "CHAGENT_ORIGIN": "auf die öffentliche URL, ohne Pfad (zum Beispiel https://chagent.example.com)",
-    "CHAGENT_VAULT_KEY": "auf 32 Bytes in base64 (openssl rand -base64 32), oder entferne sie",
-    "CHAGENT_TRUST_PROXY": "auf none, cloudflare oder x-forwarded-for:<n> (n von 1 bis 9 vertrauenswürdigen Proxys)",
-    "CHAGENT_WEB_DIR": "auf den gebauten Frontend-Ordner (apps/web/dist) oder entferne sie",
-    "CHAGENT_NODE_BUNDLE": "auf die auf SSH-Servern installierte Datei chagent-node.mjs (standardmäßig /app/chagent-node.mjs)",
-    "CHAGENT_SPAWNER_TOKEN_FILE": "auf den Pfad des mit dem Spawner geteilten Tokens oder entferne ihn",
-    "CHAGENT_MCP_REGISTRY_URL": "auf die MCP-Registry-URL (standardmäßig https://registry.modelcontextprotocol.io) oder auf einen leeren String, um die Synchronisierung zu deaktivieren",
+    "FELIS_CODEX_COMMAND": "als JSON, ein Array von Strings (nur für Tests reserviert; lass es leer)",
+    "FELIS_LISTEN": "auf host:port (zum Beispiel 127.0.0.1:8787), mit einem Port von 1 bis 65535",
+    "FELIS_DATA_DIR": "auf den Pfad des Datenordners",
+    "FELIS_ORIGIN": "auf die öffentliche URL, ohne Pfad (zum Beispiel https://felis.example.com)",
+    "FELIS_VAULT_KEY": "auf 32 Bytes in base64 (openssl rand -base64 32), oder entferne sie",
+    "FELIS_TRUST_PROXY": "auf none, cloudflare oder x-forwarded-for:<n> (n von 1 bis 9 vertrauenswürdigen Proxys)",
+    "FELIS_WEB_DIR": "auf den gebauten Frontend-Ordner (apps/web/dist) oder entferne sie",
+    "FELIS_NODE_BUNDLE": "auf die auf SSH-Servern installierte Datei felis-node.mjs (standardmäßig /app/felis-node.mjs)",
+    "FELIS_SPAWNER_TOKEN_FILE": "auf den Pfad des mit dem Spawner geteilten Tokens oder entferne ihn",
+    "FELIS_MCP_REGISTRY_URL": "auf die MCP-Registry-URL (standardmäßig https://registry.modelcontextprotocol.io) oder auf einen leeren String, um die Synchronisierung zu deaktivieren",
     "unknown": "auf einen gültigen Wert",
-    "CHAGENT_PREVIEW_DOMAIN": "mit einem Domainnamen in Kleinbuchstaben (z. B. preview.example.com), dessen jede Subdomain zu chagent führt, oder entferne ihn",
-    "CHAGENT_PREVIEW_PORT": "mit einer Portnummer zwischen 1 und 65535 oder entferne ihn",
-    "CHAGENT_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn"
+    "FELIS_PREVIEW_DOMAIN": "mit einem Domainnamen in Kleinbuchstaben (z. B. preview.example.com), dessen jede Subdomain zu felis führt, oder entferne ihn",
+    "FELIS_PREVIEW_PORT": "mit einer Portnummer zwischen 1 und 65535 oder entferne ihn",
+    "FELIS_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn"
   }
 }

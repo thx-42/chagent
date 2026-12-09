@@ -3,7 +3,7 @@ import {
   isMcpToolName,
   type ToolCall,
   type ToolDecision,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";

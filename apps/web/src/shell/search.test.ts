@@ -1,5 +1,5 @@
-import type { AgentSummary, Dm, Sidebar } from "@chagent/shared";
-import { agentAppearanceSchema } from "@chagent/shared";
+import type { AgentSummary, Dm, Sidebar } from "@felis/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { settingsSections } from "../settings/settings-sections.ts";
 import {

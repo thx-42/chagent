@@ -4,7 +4,7 @@ import {
   query,
   type SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { claudeEnv } from "./env.ts";

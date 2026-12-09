@@ -37,7 +37,7 @@ import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
 
-export const testOrigin = "https://chagent.example.test";
+export const testOrigin = "https://felis.example.test";
 
 function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   const logger = pino({ level: "silent" });
@@ -166,7 +166,7 @@ type AppOptions = {
   pairDevice?: boolean;
   /** Projects' previews (D-170). */
   preview?: Preview;
-  /** Installing chagent-node on an SSH machine; mutable, filled after startup. */
+  /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
@@ -204,7 +204,7 @@ export async function createSignedInApp({
   mount,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
-  const dataDir = await mkdtemp(join(tmpdir(), "chagent-data-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
   const { db } = database;
   const { setup, auth } = testAuth(db);
   const devicePairing = pairDevice ? testPairing(db) : undefined;

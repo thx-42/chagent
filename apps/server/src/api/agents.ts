@@ -5,7 +5,7 @@ import {
   type Sidebar,
   type SidebarRoom,
   updateAgentSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";

@@ -1,4 +1,4 @@
-import { groupColors, type Org, type SidebarMember } from "@chagent/shared";
+import { groupColors, type Org, type SidebarMember } from "@felis/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

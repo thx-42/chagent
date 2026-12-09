@@ -1,4 +1,4 @@
-import type { DictationEngine, ReadingEngine } from "@chagent/shared";
+import type { DictationEngine, ReadingEngine } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";

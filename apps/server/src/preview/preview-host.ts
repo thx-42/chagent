@@ -3,7 +3,7 @@ const LABEL_PREFIX = /^p-([a-z2-7]{26})$/;
 
 /**
  * The domain previews live under (D-170): the configured one, else
- * `localhost` for a local chagent origin, else none at all.
+ * `localhost` for a local felis origin, else none at all.
  */
 export function previewDomainOf(
   origin: string,
@@ -30,7 +30,7 @@ export function previewLabelOf(
   return LABEL_PREFIX.exec(prefix)?.[1];
 }
 
-/** A preview's public origin: chagent's protocol and port, its own host. */
+/** A preview's public origin: felis's protocol and port, its own host. */
 export function previewOriginOf(
   origin: string,
   domain: string,

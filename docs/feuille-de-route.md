@@ -60,7 +60,7 @@ le redesign, dès que la maquette est validée.
 
 - Un `version` dans le `package.json` racine et ceux des applications, toujours identiques.
 - Une étiquette git `v1.0.0`, `v1.1.0`… posée sur `main` après la fusion validée par Teo.
-- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/chagent:1.1.0`, `:1.1`),
+- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/felis:1.1.0`, `:1.1`),
   en plus de `latest` et du hash. Le workflow `docker.yml` réagit aux étiquettes `v*`.
 - `docs/versions.md` : ce qui change pour l'utilisateur dans chaque version, en quelques lignes.
 - Correctif : `1.1.1`, sur une branche `correctif-1.1` créée depuis l'étiquette, puis fusionné
@@ -70,6 +70,6 @@ le redesign, dès que la maquette est validée.
 
 La maquette v1.1 remplace `vision.html` comme référence. Elle vit dans Claude Design (https://claude.ai/artifact/9C1tDzX5FfZksPACbWnFzm) et sa
 copie figée est dans `docs/maquettes/v1.1/`. Chaque `*.dc.html` s'ouvre dans un navigateur ; la
-feuille `ds/chagent-ds.css` et les masques de dithering sont à côté. Un délégué lit la planche de
+feuille `ds/felis-ds.css` et les masques de dithering sont à côté. Un délégué lit la planche de
 son écran dans ce dossier. Si Teo retouche la maquette en ligne, la copie est rafraîchie avant la
 tâche concernée.

@@ -2,7 +2,7 @@ import {
   type AgentHeader,
   delegateToolName,
   isMcpToolName,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { readSeatFile } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";

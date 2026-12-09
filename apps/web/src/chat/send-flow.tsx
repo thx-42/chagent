@@ -1,4 +1,4 @@
-import type { Delivery, Mentions, Message } from "@chagent/shared";
+import type { Delivery, Mentions, Message } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { readDelivery } from "./send-prefs.ts";

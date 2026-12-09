@@ -1,4 +1,4 @@
-import type { Provider } from "@chagent/shared";
+import type { Provider } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelIcon } from "../models/model-label.tsx";

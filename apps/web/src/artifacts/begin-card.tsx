@@ -1,4 +1,4 @@
-import { artifactBegunSchema, type ToolCall } from "@chagent/shared";
+import { artifactBegunSchema, type ToolCall } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { ToolLine } from "../chat/tool-line.tsx";
 import { cn } from "../lib/cn.ts";

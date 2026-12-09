@@ -136,7 +136,7 @@ export function InstallFailure({
   );
 }
 
-/** Installs chagent-node on an added machine as soon as it opens; a failure can be retried. */
+/** Installs felis-node on an added machine as soon as it opens; a failure can be retried. */
 export function InstallMachineDialog({
   machineId,
   title,

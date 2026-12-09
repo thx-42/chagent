@@ -3,7 +3,7 @@ import {
   sensorsSchema,
   sensorViewSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { sensor } from "../db/schema.ts";

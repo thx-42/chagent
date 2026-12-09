@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentAppearanceSchema } from "@chagent/shared";
+import { agentAppearanceSchema } from "@felis/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { agentFilePath, writeAgentFile } from "../agents/agent-store.ts";
 import { newId } from "../db/id.ts";
@@ -60,7 +60,7 @@ afterEach(() => cleanup());
 /** An agent on an API key whose model answers `reply`; returns what it was sent. */
 async function setUp(reply: unknown) {
   const base = await createTestDatabase();
-  const dataDir = await mkdtemp(join(tmpdir(), "chagent-quarantine-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-quarantine-"));
   cleanup = async () => {
     await base.cleanup();
     await rm(dataDir, { recursive: true, force: true });

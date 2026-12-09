@@ -11,7 +11,7 @@ test("uses the loopback address by default", () => {
 });
 
 test("parses a configured listen address", () => {
-  expect(parseEnv({ CHAGENT_LISTEN: "0.0.0.0:9000" })).toMatchObject({
+  expect(parseEnv({ FELIS_LISTEN: "0.0.0.0:9000" })).toMatchObject({
     listen: { host: "0.0.0.0", port: 9000 },
   });
 });
@@ -19,40 +19,38 @@ test("parses a configured listen address", () => {
 test.each(["localhost:no", "localhost:0", "localhost:65536", "localhost"])(
   "rejects an invalid listen address (%s)",
   (address) => {
-    const parse = () => parseEnv({ CHAGENT_LISTEN: address });
+    const parse = () => parseEnv({ FELIS_LISTEN: address });
     expect(parse).toThrow(AppError);
-    expect(parse).toThrow(/CHAGENT_LISTEN/);
+    expect(parse).toThrow(/FELIS_LISTEN/);
   },
 );
 
 test("keeps only the origin of the public URL", () => {
-  const env = parseEnv({ CHAGENT_ORIGIN: "https://chagent.exemple.fr/" });
-  expect(env.origin).toBe("https://chagent.exemple.fr");
+  const env = parseEnv({ FELIS_ORIGIN: "https://felis.exemple.fr/" });
+  expect(env.origin).toBe("https://felis.exemple.fr");
 });
 
-test.each(["chagent.exemple.fr", "ftp://exemple.fr", "https://exemple.fr/app"])(
+test.each(["felis.exemple.fr", "ftp://exemple.fr", "https://exemple.fr/app"])(
   "rejects an invalid public URL (%s)",
   (origin) => {
-    expect(() => parseEnv({ CHAGENT_ORIGIN: origin })).toThrow(
-      /CHAGENT_ORIGIN/,
-    );
+    expect(() => parseEnv({ FELIS_ORIGIN: origin })).toThrow(/FELIS_ORIGIN/);
   },
 );
 
 test("decodes the vault key without ever quoting it", () => {
   const key = Buffer.alloc(32, 7).toString("base64");
-  expect(parseEnv({ CHAGENT_VAULT_KEY: key }).vaultKey).toHaveLength(32);
-  const parse = () => parseEnv({ CHAGENT_VAULT_KEY: "c2hvcnQ=" });
-  expect(parse).toThrow(/CHAGENT_VAULT_KEY/);
+  expect(parseEnv({ FELIS_VAULT_KEY: key }).vaultKey).toHaveLength(32);
+  const parse = () => parseEnv({ FELIS_VAULT_KEY: "c2hvcnQ=" });
+  expect(parse).toThrow(/FELIS_VAULT_KEY/);
   expect(parse).not.toThrow(/c2hvcnQ/);
 });
 
 test("reads how far to trust the proxy", () => {
   expect(parseEnv({}).trustProxy).toEqual({ kind: "none" });
   expect(
-    parseEnv({ CHAGENT_TRUST_PROXY: "x-forwarded-for:2" }).trustProxy,
+    parseEnv({ FELIS_TRUST_PROXY: "x-forwarded-for:2" }).trustProxy,
   ).toEqual({ kind: "x-forwarded-for", hops: 2 });
-  expect(() => parseEnv({ CHAGENT_TRUST_PROXY: "all" })).toThrow(
-    /CHAGENT_TRUST_PROXY/,
+  expect(() => parseEnv({ FELIS_TRUST_PROXY: "all" })).toThrow(
+    /FELIS_TRUST_PROXY/,
   );
 });

@@ -2,7 +2,7 @@ import {
   type ComputerList,
   computerControlSchema,
   computerNameSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { asc, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { addComputer } from "../computers/rows.ts";

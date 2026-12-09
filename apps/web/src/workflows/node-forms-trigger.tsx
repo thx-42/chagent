@@ -1,4 +1,4 @@
-import type { SensorView } from "@chagent/shared";
+import type { SensorView } from "@felis/shared";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import {

@@ -1,4 +1,4 @@
-import type { Profile } from "@chagent/shared";
+import type { Profile } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 
 /** Applies a saved profile everywhere it is shown. */

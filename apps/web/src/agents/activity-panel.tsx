@@ -1,4 +1,4 @@
-import type { AgentSummary, Dm, MemberStatus } from "@chagent/shared";
+import type { AgentSummary, Dm, MemberStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";

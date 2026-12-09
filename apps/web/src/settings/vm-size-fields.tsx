@@ -1,4 +1,4 @@
-import type { VmAccount } from "@chagent/shared";
+import type { VmAccount } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
 import { currentLocale } from "../i18n/i18n.ts";

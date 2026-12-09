@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/logo.svg" alt="Die Pixel-Katze von chagent" width="120" height="120">
+<img src="../assets/logo.svg" alt="Die Pixel-Katze von felis" width="120" height="120">
 
-# chagent
+# felis
 
 **Ein Team proaktiver KI-Agenten, bei Ihnen zu Hause.**
 
@@ -16,9 +16,9 @@ Agenten mit Namen, Rolle, Gedächtnis und eigenem Computer, die nicht darauf war
 
 ---
 
-## Warum chagent
+## Warum felis
 
-Die meisten Assistenten warten auf eine Nachricht, antworten und vergessen. chagent geht vom Gegenteil aus: Ihre Agenten sind **Kollegen**. Sie leben in einem Chat-Raum à la Discord, wachen von selbst auf (eingehende Mail, Zeitplan, Ereignis), arbeiten auf ihrem eigenen Computer, erinnern sich und holen Ihre Freigabe ein, bevor es ernst wird. Alles bleibt bei Ihnen: ein Container, eine SQLite-Datei, im Ruhezustand verschlüsselte Geheimnisse.
+Die meisten Assistenten warten auf eine Nachricht, antworten und vergessen. felis geht vom Gegenteil aus: Ihre Agenten sind **Kollegen**. Sie leben in einem Chat-Raum à la Discord, wachen von selbst auf (eingehende Mail, Zeitplan, Ereignis), arbeiten auf ihrem eigenen Computer, erinnern sich und holen Ihre Freigabe ein, bevor es ernst wird. Alles bleibt bei Ihnen: ein Container, eine SQLite-Datei, im Ruhezustand verschlüsselte Geheimnisse.
 
 ## Funktionen
 
@@ -37,14 +37,14 @@ Die meisten Assistenten warten auf eine Nachricht, antworten und vergessen. chag
 
 ### Auf dem Mac, ohne Server
 
-App herunterladen: [Apple-Silicon-Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg) oder [Intel-Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg). chagent in „Programme“ ziehen; beim ersten Start unter Systemeinstellungen › Datenschutz & Sicherheit › „Trotzdem öffnen“ bestätigen. Dann „chagent auf diesem Mac verwenden“. Die App kann sich auch mit einer anderswo gehosteten Instanz verbinden.
+App herunterladen: [Apple-Silicon-Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg) oder [Intel-Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-x64.dmg). felis in „Programme“ ziehen; beim ersten Start unter Systemeinstellungen › Datenschutz & Sicherheit › „Trotzdem öffnen“ bestätigen. Dann „felis auf diesem Mac verwenden“. Die App kann sich auch mit einer anderswo gehosteten Instanz verbinden.
 
 ### Auf einem Server
 
-Voraussetzung: Docker mit Compose. Die veröffentlichten Images auf `ghcr.io` (`chagent` und `chagent-computer`, amd64 und arm64) werden bei jedem Update von `main` und jedem Release gebaut. Jedes Release veröffentlicht außerdem `chagent-node` (macOS und Linux) unter [Releases](https://github.com/thx-42/chagent/releases): `./chagent-node pair <Code> --server <URL>`.
+Voraussetzung: Docker mit Compose. Die veröffentlichten Images auf `ghcr.io` (`felis` und `felis-computer`, amd64 und arm64) werden bei jedem Update von `main` und jedem Release gebaut. Jedes Release veröffentlicht außerdem `felis-node` (macOS und Linux) unter [Releases](https://github.com/thx-42/felis/releases): `./felis-node pair <Code> --server <URL>`.
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
 docker compose -f compose.release.yaml up -d
 ```
 
@@ -52,25 +52,25 @@ docker compose -f compose.release.yaml up -d
 
 | Variable | Zweck | Standard |
 | --- | --- | --- |
-| `CHAGENT_ORIGIN` | Öffentliche URL ohne Pfad (Passkey-Kennung) | `http://localhost:8787` |
-| `CHAGENT_TRUST_PROXY` | `none`, `cloudflare` oder `x-forwarded-for:<n>` | `none` |
-| `CHAGENT_TAG` | `latest` oder ein Commit (`sha-abc1234`), um eine Version festzulegen | `latest` |
-| `CHAGENT_OWNER` | GitHub-Konto, das die Images veröffentlicht | `thx-42` |
+| `FELIS_ORIGIN` | Öffentliche URL ohne Pfad (Passkey-Kennung) | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`, `cloudflare` oder `x-forwarded-for:<n>` | `none` |
+| `FELIS_TAG` | `latest` oder ein Commit (`sha-abc1234`), um eine Version festzulegen | `latest` |
+| `FELIS_OWNER` | GitHub-Konto, das die Images veröffentlicht | `thx-42` |
 
 Aktualisieren: `docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`.
 
 #### Selbst bauen
 
 ```sh
-git clone https://github.com/thx-42/chagent.git && cd chagent
+git clone https://github.com/thx-42/felis.git && cd felis
 docker compose up --build
 ```
 
 ### Die Instanz nutzen
 
-- **Von unterwegs**: chagent liefert weder Tunnel noch Proxy mit; Passkeys erfordern HTTPS. Beispiele mit Cloudflare Tunnel und Caddy: [docs/exposer.md](../exposer.md) (auf Französisch).
-- **Passkey verloren**: `docker compose exec chagent pnpm admin:recovery-link`.
-- **Backup**: Der gesamte Zustand liegt im Volume `chagent-data`.
+- **Von unterwegs**: felis liefert weder Tunnel noch Proxy mit; Passkeys erfordern HTTPS. Beispiele mit Cloudflare Tunnel und Caddy: [docs/exposer.md](../exposer.md) (auf Französisch).
+- **Passkey verloren**: `docker compose exec felis pnpm admin:recovery-link`.
+- **Backup**: Der gesamte Zustand liegt im Volume `felis-data`.
 - Der Server lauscht standardmäßig nur auf `127.0.0.1`. Der `spawner`-Container bindet den Docker-Socket ein: Deshalb erzeugt nur er die Computer.
 
 ## Architektur
@@ -81,7 +81,7 @@ apps/web         React, Vite, TanStack Router / Query, Tailwind
 apps/spawner     der einzige Prozess, der mit Docker spricht
 packages/shared  zod
 docker/computer  das Desktop-Image der Agenten
-data/            chagent.db, agents/, vault.key
+data/            felis.db, agents/, vault.key
 ```
 
 Überall TypeScript (Node 26 führt `.ts` direkt aus), SQLite mit Drizzle, Better Auth, Vercel AI SDK, zod an jeder Grenze. Die Grundsatzentscheidungen stehen in [docs/charpente.md](../charpente.md) und [docs/decisions.md](../decisions.md) (auf Französisch).

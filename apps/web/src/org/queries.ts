@@ -2,7 +2,7 @@ import {
   type AgentHierarchy,
   agentChangesSchema,
   agentHierarchySchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   useMutation,
   useQueries,

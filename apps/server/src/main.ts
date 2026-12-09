@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { defaultLocale } from "@chagent/shared";
+import { defaultLocale } from "@felis/shared";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { announceSetup } from "./auth/announce-setup.ts";
@@ -69,7 +69,7 @@ try {
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
-  const { db, close } = openDatabase(join(dataDir, "chagent.db"));
+  const { db, close } = openDatabase(join(dataDir, "felis.db"));
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const vault = createVault({
     db,

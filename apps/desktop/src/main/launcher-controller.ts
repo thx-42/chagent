@@ -123,7 +123,7 @@ export class LauncherController {
     }
   }
 
-  /** chagent on this Mac: no address, no code to approve (D-201). */
+  /** felis on this Mac: no address, no code to approve (D-201). */
   async #useLocal(): Promise<void> {
     this.#hooks.send(channels.connecting, "");
     // About every percent: enough for the progress line.
@@ -160,7 +160,7 @@ export class LauncherController {
     });
     handle(channels.useLocal, () => {
       this.#useLocal().catch((error: unknown) => {
-        logger.error({ err: error }, "chagent could not start on this Mac");
+        logger.error({ err: error }, "felis could not start on this Mac");
         this.#hooks.send(channels.failed, "local");
       });
     });

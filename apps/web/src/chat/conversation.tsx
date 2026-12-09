@@ -1,4 +1,4 @@
-import type { SidebarMember, ThreadState, Upload } from "@chagent/shared";
+import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCardIndex } from "../board/board-queries.ts";

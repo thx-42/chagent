@@ -1,4 +1,4 @@
-import { type Birth, birthResponseSchema, birthSchema } from "@chagent/shared";
+import { type Birth, birthResponseSchema, birthSchema } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

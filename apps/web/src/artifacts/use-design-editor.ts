@@ -1,4 +1,4 @@
-import { type CanvasNote, z } from "@chagent/shared";
+import { type CanvasNote, z } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type RefObject,

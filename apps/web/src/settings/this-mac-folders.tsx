@@ -1,11 +1,11 @@
 import type {
-  ChagentDesktop,
   ChosenFolder,
   CreateProject,
+  FelisDesktop,
   PickedFolder,
   Project,
   ThisMac,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectNameOf } from "../desktop/bridge.ts";
@@ -17,7 +17,7 @@ import { RowIcon, Section } from "./section.tsx";
 type FolderInput = {
   mac: ThisMac & { machineId: string };
   workspaceId: string | undefined;
-  bridge: ChagentDesktop;
+  bridge: FelisDesktop;
   createProject: (body: CreateProject) => Promise<Project>;
   deleteProject: (projectId: string) => Promise<void>;
   startProject: (projectId: string) => Promise<void>;
@@ -106,7 +106,7 @@ function useFolderActions(input: FolderInput) {
     if (!window.confirm(question)) return;
     setError(null);
     try {
-      // The project goes first, while chagent-node still knows the folder.
+      // The project goes first, while felis-node still knows the folder.
       await input.deleteProject(folder.projectId);
       input.onChanged(await input.bridge.forgetFolder(folder.projectId));
     } catch {

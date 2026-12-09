@@ -3,7 +3,7 @@ import {
   canvasSchema,
   type DesignToken,
   type Tweak,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { readFile } from "../artifacts/artifact-store.ts";
 import { type Layer, layersOf } from "../artifacts/design-structure.ts";

@@ -172,7 +172,7 @@
   },
   "card": {
     "title": "Ajouter {{title}} ?",
-    "official": "Depuis le catalogue chagent.",
+    "official": "Depuis le catalogue felis.",
     "remote": "Serveur distant : {{url}}",
     "local": "Commande lancée dans un computer : {{command}}",
     "agents": "Qui peut s’en servir",

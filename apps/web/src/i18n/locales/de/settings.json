@@ -11,8 +11,8 @@
   "notifications": {
     "title": "Benachrichtigungen",
     "messages": "Private Nachrichten und Genehmigungsanfragen",
-    "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Füge chagent auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne es dann von dort.",
-    "blocked": "Benachrichtigungen sind für chagent in den Browsereinstellungen blockiert.",
+    "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Füge felis auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne es dann von dort.",
+    "blocked": "Benachrichtigungen sind für felis in den Browsereinstellungen blockiert.",
     "refused": "Benachrichtigungen wurden nicht erlaubt."
   },
   "account": {
@@ -46,7 +46,7 @@
     "title": "Nächste Schritte",
     "photo": "<link>Füge ein Profilfoto hinzu</link>, damit man dich in Gesprächen erkennt.",
     "passkey": "<link>Füge einen Passkey hinzu</link> auf einem anderen Gerät: Wenn du ein Gerät oder dein Passwort verlierst, kannst du dich trotzdem anmelden.",
-    "install": "<bold>Installiere auf dem Home-Bildschirm deines iPhones:</bold> Öffne chagent in Safari, tippe auf die Teilen-Taste und dann auf „Zum Home-Bildschirm“. Die App öffnet sich dann im Vollbild, wie eine native App."
+    "install": "<bold>Installiere auf dem Home-Bildschirm deines iPhones:</bold> Öffne felis in Safari, tippe auf die Teilen-Taste und dann auf „Zum Home-Bildschirm“. Die App öffnet sich dann im Vollbild, wie eine native App."
   },
   "sections": {
     "profile": "Profil",
@@ -171,7 +171,7 @@
       }
     },
     "codex": {
-      "hint": "chagent gibt dir einen Code, den du bei OpenAI eingibst; danach erscheint die Karte hier.",
+      "hint": "felis gibt dir einen Code, den du bei OpenAI eingibst; danach erscheint die Karte hier.",
       "connecting": "Wird verbunden…",
       "connect": "Anmelden"
     }
@@ -221,7 +221,7 @@
     "copy": "Code kopieren",
     "openPage": "Seite öffnen",
     "waiting": "Warte auf deine Anmeldung bei OpenAI…",
-    "privacy": "chagent sieht dein Passwort nie. Die Verbindung bleibt im Volume des Servers: Kein Agent und kein Computer kann sie lesen."
+    "privacy": "felis sieht dein Passwort nie. Die Verbindung bleibt im Volume des Servers: Kein Agent und kein Computer kann sie lesen."
   },
   "claudeSetup": {
     "warningTitle": "Achtung",
@@ -358,14 +358,14 @@
       "fingerprintCheck": "Prüfe, ob dies der Fingerprint deines Servers ist (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
     },
     "install": {
-      "title": "chagent-node auf {{name}} installieren",
-      "running": "chagent-node wird installiert…",
+      "title": "felis-node auf {{name}} installieren",
+      "running": "felis-node wird installiert…",
       "steps": {
         "system": "System",
         "linger": "Dauerhafte Sitzung",
         "docker": "Docker",
         "node": "Node.js",
-        "upload": "chagent-node",
+        "upload": "felis-node",
         "service": "Dienst",
         "create": "Server wird erstellt",
         "boot": "Wird gestartet"
@@ -381,7 +381,7 @@
       "retry": "Erneut versuchen",
       "finish": "Abschließen",
       "close": "Schließen",
-      "done": "chagent-node ist installiert; die Maschine ist in wenigen Sekunden online.",
+      "done": "felis-node ist installiert; die Maschine ist in wenigen Sekunden online.",
       "install": "Installieren",
       "reinstall": "Neu installieren",
       "failedAt": "Die Installation blieb beim Schritt „{{step}}“ stehen."
@@ -399,7 +399,7 @@
       "asleep": "Ruhezustand"
     },
     "system": "{{os}} {{arch}} · {{cpus}} Kerne · Docker {{docker}}",
-    "reserved": "Für chagent reserviert · {{memory}}",
+    "reserved": "Für felis reserviert · {{memory}}",
     "lanOpen": "Lokales Netzwerk nicht isoliert",
     "cpu": "Prozessor",
     "memory": "Arbeitsspeicher",
@@ -431,7 +431,7 @@
     "device": {
       "done": "Fertig",
       "close": "Schließen",
-      "intro": "Füge diesen Befehl in einem Terminal des Computers ein (Mac oder Linux). Er verbindet sich selbst mit chagent: kein Port zu öffnen, nichts zu konfigurieren.",
+      "intro": "Füge diesen Befehl in einem Terminal des Computers ein (Mac oder Linux). Er verbindet sich selbst mit felis: kein Port zu öffnen, nichts zu konfigurieren.",
       "making": "Code wird erstellt…",
       "copy": "Kopieren",
       "copied": "Kopiert",
@@ -441,7 +441,7 @@
     }
   },
   "mac": {
-    "appVersion": "chagent für Mac {{version}}",
+    "appVersion": "felis für Mac {{version}}",
     "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "Online",
@@ -465,10 +465,10 @@
       "openCode": "Öffnen",
       "showInFinder": "Im Finder zeigen",
       "remove": "Entfernen",
-      "removeConfirm": "„{{name}}“ aus chagent entfernen? Der Ordner und seine Dateien bleiben auf diesem Mac.",
+      "removeConfirm": "„{{name}}“ aus felis entfernen? Der Ordner und seine Dateien bleiben auf diesem Mac.",
       "empty": "Noch kein Ordner anvertraut.",
       "pickFailed": "Der Ordner konnte nicht ausgewählt werden. Versuch es gleich noch einmal.",
-      "attachFailed": "Der Ordner wurde ausgewählt, konnte aber nicht an chagent anvertraut werden.",
+      "attachFailed": "Der Ordner wurde ausgewählt, konnte aber nicht an felis anvertraut werden.",
       "showFailed": "Der Finder konnte nicht geöffnet werden.",
       "removeFailed": "Der Ordner konnte nicht entfernt werden."
     },
@@ -504,7 +504,7 @@
       "empty": "Noch kein Agent hat den Bildschirm genutzt."
     },
     "login": {
-      "title": "chagent bei der Anmeldung öffnen",
+      "title": "felis bei der Anmeldung öffnen",
       "hint": "Die App bleibt in der Menüleiste: Deine Agenten arbeiten weiter.",
       "failed": "Die Einstellung konnte nicht geändert werden. Versuch es gleich noch einmal."
     }
@@ -564,19 +564,19 @@
   },
   "about": {
     "update": {
-      "readyTitle": "chagent {{version}} ist bereit",
+      "readyTitle": "felis {{version}} ist bereit",
       "readyText": "Heruntergeladen und geprüft. Deine Arbeit macht dort weiter, wo sie aufgehört hat.",
       "restart": "Neu starten",
-      "downloadingTitle": "chagent {{version}} wird heruntergeladen…",
+      "downloadingTitle": "felis {{version}} wird heruntergeladen…",
       "failedText": "Das Update {{version}} konnte nicht geprüft werden: Es wurde nicht installiert."
     },
     "notesTitle": "Neu in {{version}}",
     "app": {
-      "name": "chagent für Mac",
+      "name": "felis für Mac",
       "version": "{{version}} · {{arch}}",
       "appleSilicon": "Apple Silicon",
       "intel": "Intel",
-      "signed": "Von chagent signiert",
+      "signed": "Von felis signiert",
       "signedHint": "Jedes Update wird vor der Installation verifiziert",
       "development": "Entwicklungsversion: keine automatischen Updates"
     },
@@ -588,7 +588,7 @@
       "title": "Auf einem anderen Mac installieren",
       "appleSilicon": "Download für Mac mit Apple Silicon",
       "intel": "Download für Intel-Mac",
-      "firstOpen": "Öffne die Datei und ziehe chagent in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."
+      "firstOpen": "Öffne die Datei und ziehe felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."
     },
     "links": {
       "releases": "Alle Versionen",

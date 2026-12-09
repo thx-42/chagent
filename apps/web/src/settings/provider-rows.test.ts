@@ -1,4 +1,4 @@
-import type { Provider } from "@chagent/shared";
+import type { Provider } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { providerRows } from "./provider-rows.ts";
 

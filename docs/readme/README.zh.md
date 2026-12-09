@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/logo.svg" alt="chagent 的像素猫" width="120" height="120">
+<img src="../assets/logo.svg" alt="felis 的像素猫" width="120" height="120">
 
-# chagent
+# felis
 
 **在你自己的机器上运行的一支主动式 AI 智能体团队。**
 
@@ -16,9 +16,9 @@
 
 ---
 
-## 为什么选择 chagent
+## 为什么选择 felis
 
-大多数助手等一条消息、回答、然后忘记。chagent 的出发点正相反：你的智能体是**同事**。它们住在类似 Discord 的聊天空间里，会自己醒来（收到邮件、到了时间、发生事件），在自己的电脑上工作，会记住事情，并在重要操作之前征求你的同意。一切都留在你手里：一个容器、一个 SQLite 文件、静态加密的密钥。
+大多数助手等一条消息、回答、然后忘记。felis 的出发点正相反：你的智能体是**同事**。它们住在类似 Discord 的聊天空间里，会自己醒来（收到邮件、到了时间、发生事件），在自己的电脑上工作，会记住事情，并在重要操作之前征求你的同意。一切都留在你手里：一个容器、一个 SQLite 文件、静态加密的密钥。
 
 ## 功能
 
@@ -37,14 +37,14 @@
 
 ### 在 Mac 上，无需服务器
 
-下载应用：[Apple 芯片 Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-arm64.dmg) 或 [Intel Mac](https://github.com/thx-42/chagent/releases/latest/download/chagent-mac-x64.dmg)。把 chagent 拖到“应用程序”；首次启动时，在 系统设置 › 隐私与安全性 › “仍要打开” 中确认。然后选择“在这台 Mac 上使用 chagent”：应用会自行下载并运行 chagent。它也可以连接到托管在别处的实例。
+下载应用：[Apple 芯片 Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg) 或 [Intel Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-x64.dmg)。把 felis 拖到“应用程序”；首次启动时，在 系统设置 › 隐私与安全性 › “仍要打开” 中确认。然后选择“在这台 Mac 上使用 felis”：应用会自行下载并运行 felis。它也可以连接到托管在别处的实例。
 
 ### 在服务器上
 
-前提：带 Compose 的 Docker。`ghcr.io` 上发布的镜像（`chagent` 和 `chagent-computer`，amd64 和 arm64）会在 `main` 每次更新和每次发版时由 GitHub 构建。每个版本还会在 [releases](https://github.com/thx-42/chagent/releases) 中发布 `chagent-node`（macOS 和 Linux）：`./chagent-node pair <代码> --server <URL>`。
+前提：带 Compose 的 Docker。`ghcr.io` 上发布的镜像（`felis` 和 `felis-computer`，amd64 和 arm64）会在 `main` 每次更新和每次发版时由 GitHub 构建。每个版本还会在 [releases](https://github.com/thx-42/felis/releases) 中发布 `felis-node`（macOS 和 Linux）：`./felis-node pair <代码> --server <URL>`。
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/thx-42/chagent/main/compose.release.yaml
+curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.release.yaml
 docker compose -f compose.release.yaml up -d
 ```
 
@@ -52,25 +52,25 @@ docker compose -f compose.release.yaml up -d
 
 | 变量 | 作用 | 默认值 |
 | --- | --- | --- |
-| `CHAGENT_ORIGIN` | 公开 URL，不含路径（通行密钥的标识） | `http://localhost:8787` |
-| `CHAGENT_TRUST_PROXY` | `none`、`cloudflare` 或 `x-forwarded-for:<n>` | `none` |
-| `CHAGENT_TAG` | `latest`，或用于固定版本的提交（`sha-abc1234`） | `latest` |
-| `CHAGENT_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
+| `FELIS_ORIGIN` | 公开 URL，不含路径（通行密钥的标识） | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`、`cloudflare` 或 `x-forwarded-for:<n>` | `none` |
+| `FELIS_TAG` | `latest`，或用于固定版本的提交（`sha-abc1234`） | `latest` |
+| `FELIS_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
 
 更新：`docker compose -f compose.release.yaml pull && docker compose -f compose.release.yaml up -d`。
 
 #### 自行构建
 
 ```sh
-git clone https://github.com/thx-42/chagent.git && cd chagent
+git clone https://github.com/thx-42/felis.git && cd felis
 docker compose up --build
 ```
 
 ### 使用你的实例
 
-- **在外面使用**：chagent 不附带隧道或代理；通行密钥要求 HTTPS。Cloudflare Tunnel 与 Caddy 示例见 [docs/exposer.md](../exposer.md)（法语）。
-- **丢失通行密钥**：`docker compose exec chagent pnpm admin:recovery-link`。
-- **备份**：全部状态都在卷 `chagent-data` 中。
+- **在外面使用**：felis 不附带隧道或代理；通行密钥要求 HTTPS。Cloudflare Tunnel 与 Caddy 示例见 [docs/exposer.md](../exposer.md)（法语）。
+- **丢失通行密钥**：`docker compose exec felis pnpm admin:recovery-link`。
+- **备份**：全部状态都在卷 `felis-data` 中。
 - 服务器默认只监听 `127.0.0.1`。`spawner` 容器挂载 Docker 套接字：这就是只有它能创建电脑的原因。
 
 ## 架构
@@ -81,7 +81,7 @@ apps/web         React, Vite, TanStack Router / Query, Tailwind
 apps/spawner     唯一与 Docker 通信的进程
 packages/shared  zod
 docker/computer  智能体桌面镜像
-data/            chagent.db, agents/, vault.key
+data/            felis.db, agents/, vault.key
 ```
 
 全栈 TypeScript（Node 26 直接运行 `.ts`）、Drizzle 驱动的 SQLite、Better Auth、Vercel AI SDK、每个边界都用 zod。核心决策见 [docs/charpente.md](../charpente.md)，其理由见 [docs/decisions.md](../decisions.md)（法语）。

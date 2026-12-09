@@ -1,9 +1,4 @@
-import type {
-  Skill,
-  SkillMeta,
-  SkillRevision,
-  SkillUser,
-} from "@chagent/shared";
+import type { Skill, SkillMeta, SkillRevision, SkillUser } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";

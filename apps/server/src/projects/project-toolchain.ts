@@ -10,10 +10,10 @@ const LAUNCH_TIMEOUT_MS = 10_000;
  * else the ones its files suggest (Rust, Go), installed for the project's
  * user, never written into the repository. It runs in the background: the
  * project is usable at once, the terminal finds each tool once installed.
- * What it did is in ~/.local/share/chagent/toolchain.log.
+ * What it did is in ~/.local/share/felis/toolchain.log.
  */
 const script = `
-log="$HOME/.local/share/chagent/toolchain.log"
+log="$HOME/.local/share/felis/toolchain.log"
 mkdir -p "$(dirname "$log")"
 setsid bash -c '
   if [ -f mise.toml ] || [ -f .mise.toml ] || [ -f .tool-versions ]; then

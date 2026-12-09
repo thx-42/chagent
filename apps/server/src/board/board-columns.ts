@@ -4,7 +4,7 @@ import type {
   DeleteColumn,
   Locale,
   UpdateColumn,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
 import type { Database } from "../db/database.ts";

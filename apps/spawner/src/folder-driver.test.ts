@@ -9,7 +9,7 @@ import { folderRoots } from "./folder-roots.ts";
 let base: string;
 
 beforeEach(async () => {
-  base = await mkdtemp(join(tmpdir(), "chagent-folder-driver-"));
+  base = await mkdtemp(join(tmpdir(), "felis-folder-driver-"));
 });
 
 afterEach(async () => {

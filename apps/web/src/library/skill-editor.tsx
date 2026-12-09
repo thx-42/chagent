@@ -1,4 +1,4 @@
-import { type Skill, saveSkillSchema, skillNameSchema } from "@chagent/shared";
+import { type Skill, saveSkillSchema, skillNameSchema } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";

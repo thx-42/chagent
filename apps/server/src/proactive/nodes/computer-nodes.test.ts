@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type AgentHeader, agentAppearanceSchema } from "@chagent/shared";
+import { type AgentHeader, agentAppearanceSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { agentFilePath, writeAgentFile } from "../../agents/agent-store.ts";
 import { folderComputers } from "../../computers/testing.ts";
@@ -19,7 +19,7 @@ type Powers = Pick<AgentHeader, "computer" | "access">;
 /** Three agents: one with its computer, one that asks first, one without. */
 async function setUp() {
   const base = await createTestDatabase();
-  const root = await mkdtemp(join(tmpdir(), "chagent-nodes-"));
+  const root = await mkdtemp(join(tmpdir(), "felis-nodes-"));
   cleanup = async () => {
     await base.cleanup();
     await rm(root, { recursive: true, force: true });

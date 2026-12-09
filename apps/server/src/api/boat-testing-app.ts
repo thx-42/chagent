@@ -9,7 +9,7 @@ import {
   type SpawnerResult,
   vmAccountSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { utils } from "ssh2";
@@ -42,7 +42,7 @@ const description: MachineDescription = {
   isolation: "container",
 };
 
-/** What a boat test sees: the app, boat's fake, and what chagent-node was asked. */
+/** What a boat test sees: the app, boat's fake, and what felis-node was asked. */
 export type BoatApp = {
   server: Awaited<ReturnType<typeof createSignedInApp>>;
   fake: FakeBoat;
@@ -57,7 +57,7 @@ let bundleDir: string;
 let clientPrivateKey: string;
 const app = {} as BoatApp;
 
-/** chagent-node as the server sees it once connected back: it answers. */
+/** felis-node as the server sees it once connected back: it answers. */
 const link = {
   connected: () => true,
   async request<R extends LinkRequest>(
@@ -79,9 +79,9 @@ export function useBoatApp(): BoatApp {
   beforeEach(async () => {
     const clientKey = utils.generateKeyPairSync("ed25519");
     app.fake = await startFakeBoat({ apiKey: boatApiKey, clientKey });
-    bundleDir = await mkdtemp(join(tmpdir(), "chagent-boat-"));
-    const bundlePath = join(bundleDir, "chagent-node.mjs");
-    await writeFile(bundlePath, "console.log('chagent-node');\n");
+    bundleDir = await mkdtemp(join(tmpdir(), "felis-boat-"));
+    const bundlePath = join(bundleDir, "felis-node.mjs");
+    await writeFile(bundlePath, "console.log('felis-node');\n");
     app.requests = [];
     app.tunnels = [];
     app.logs = [];

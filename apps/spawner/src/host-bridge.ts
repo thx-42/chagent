@@ -1,4 +1,4 @@
-import type { SpawnerRequest } from "@chagent/shared";
+import type { SpawnerRequest } from "@felis/shared";
 import { z } from "zod";
 import { DriverError } from "./docker-runtime.ts";
 
@@ -64,7 +64,7 @@ export function hostBridgeOver(port: ParentPort): HostBridge {
   };
 }
 
-/** The bridge when this chagent-node runs inside the Mac app, else undefined. */
+/** The bridge when this felis-node runs inside the Mac app, else undefined. */
 export function appHostBridge(): HostBridge | undefined {
   const { parentPort } = process as { parentPort?: ParentPort };
   return parentPort === undefined ? undefined : hostBridgeOver(parentPort);

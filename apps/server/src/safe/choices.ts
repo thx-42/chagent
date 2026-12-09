@@ -1,4 +1,4 @@
-import type { SafeChoices } from "@chagent/shared";
+import type { SafeChoices } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { type ItemCrypto, openFields } from "./fields.ts";
 import { itemsIn } from "./items.ts";
@@ -7,7 +7,7 @@ import { visibleSafes } from "./safes.ts";
 type Who = { workspaceId: string; userId: string; memberId: string };
 
 /**
- * The items a human may use for chagent itself (D-155): those of the vaults
+ * The items a human may use for felis itself (D-155): those of the vaults
  * they have a role in, as `humanItemFields` allows. Names and kinds only; a
  * secret is opened here for its genre, which never leaves the server.
  */

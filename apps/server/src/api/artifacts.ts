@@ -2,7 +2,7 @@ import {
   type ArtifactSummary,
   artifactLimits,
   artifactVisibilitySchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";

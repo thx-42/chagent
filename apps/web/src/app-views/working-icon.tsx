@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 
 /** Three dots that beat while an agent writes or thinks in a conversation. */

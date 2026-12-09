@@ -3,7 +3,7 @@ import {
   registrationContextSchema,
   type SetupStatus,
   setupStatusSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
 import { authClient } from "./client.ts";

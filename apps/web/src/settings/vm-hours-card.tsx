@@ -1,4 +1,4 @@
-import type { VmUsage, WorkspaceLimitsView } from "@chagent/shared";
+import type { VmUsage, WorkspaceLimitsView } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";

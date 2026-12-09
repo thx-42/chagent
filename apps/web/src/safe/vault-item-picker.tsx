@@ -105,7 +105,7 @@ function Typed(props: Props & { onList: (() => void) | undefined }) {
 }
 
 /**
- * Picks a key of the vault for chagent itself (D-155): the items the person
+ * Picks a key of the vault for felis itself (D-155): the items the person
  * may open, under their vault, kept to those fit for the use. Typing the
  * reference stays possible.
  */

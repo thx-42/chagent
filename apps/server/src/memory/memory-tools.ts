@@ -4,7 +4,7 @@ import {
   memoryTextSchema,
   memoryTypeSchema,
   type SaveMemory,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { isOwnPrivateThread } from "../agents/seat.ts";

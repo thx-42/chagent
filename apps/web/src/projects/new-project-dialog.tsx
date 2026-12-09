@@ -1,4 +1,4 @@
-import { projectStarterSchema } from "@chagent/shared";
+import { projectStarterSchema } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";

@@ -1,4 +1,4 @@
-import { type ProjectSession, sessionModeSchema } from "@chagent/shared";
+import { type ProjectSession, sessionModeSchema } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useSetMode } from "./sessions-queries.ts";
 

@@ -1,4 +1,4 @@
-import type { Machine } from "@chagent/shared";
+import type { Machine } from "@felis/shared";
 
 export function machineName(
   machines: readonly Machine[],

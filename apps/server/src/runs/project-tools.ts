@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { Locale, Project, ProjectToolName } from "@chagent/shared";
+import type { Locale, Project, ProjectToolName } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";

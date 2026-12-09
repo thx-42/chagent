@@ -21,7 +21,7 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { notePathSchema } from "@chagent/shared";
+import { notePathSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { invalid, isNotFound, notFound } from "./note-errors.ts";

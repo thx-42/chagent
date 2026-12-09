@@ -1,4 +1,4 @@
-import { applyProfileSchema, birthSchema } from "@chagent/shared";
+import { applyProfileSchema, birthSchema } from "@felis/shared";
 import { Hono } from "hono";
 import { applyProfile } from "../agents/apply-profile.ts";
 import { giveBirth } from "../agents/birth.ts";

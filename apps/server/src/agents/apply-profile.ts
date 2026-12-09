@@ -4,7 +4,7 @@ import type {
   ApplyProfile,
   Locale,
   ProfileCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { isRoom } from "../chat/room-kind.ts";

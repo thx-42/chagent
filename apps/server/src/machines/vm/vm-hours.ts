@@ -1,4 +1,4 @@
-import type { VmMachineHours, VmUsage } from "@chagent/shared";
+import type { VmMachineHours, VmUsage } from "@felis/shared";
 import { and, eq, gt, isNull, lt, or } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";

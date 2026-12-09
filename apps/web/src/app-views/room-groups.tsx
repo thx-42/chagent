@@ -1,4 +1,4 @@
-import type { RoomCategory, Sidebar } from "@chagent/shared";
+import type { RoomCategory, Sidebar } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

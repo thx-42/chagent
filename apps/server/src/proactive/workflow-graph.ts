@@ -1,8 +1,4 @@
-import type {
-  WorkflowEdge,
-  WorkflowGraph,
-  WorkflowNode,
-} from "@chagent/shared";
+import type { WorkflowEdge, WorkflowGraph, WorkflowNode } from "@felis/shared";
 
 /** What one node left for the others: `{{ node.field }}` reads it. */
 export type NodeValues = ReadonlyMap<string, Readonly<Record<string, string>>>;

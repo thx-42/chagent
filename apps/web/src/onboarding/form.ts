@@ -5,7 +5,7 @@ import {
   createWorkspaceSchema,
   graphemes,
   type ProviderPreset,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
 
 /** Time zones offered by the picker, UTC first then alphabetical. */

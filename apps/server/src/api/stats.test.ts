@@ -4,7 +4,7 @@ import {
   createAgentResponseSchema,
   threadStatsSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";

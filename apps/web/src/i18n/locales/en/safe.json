@@ -28,7 +28,7 @@
   },
   "enroll": {
     "title": "Turn on 2FA to open the vault",
-    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside chagent.",
+    "why": "Once only: scan the QR code with an authenticator app, then type the code. Keep your backup codes outside felis.",
     "start": "Turn on 2FA",
     "failed": "2FA could not be turned on: sign in again, then retry."
   },

@@ -1,4 +1,4 @@
-import { isMcpToolName } from "@chagent/shared";
+import { isMcpToolName } from "@felis/shared";
 import { guardSecret } from "../guard/guard.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";

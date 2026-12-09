@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import { eq, inArray } from "drizzle-orm";
 import { seatOf } from "../../agents/seat.ts";
 import { openDm } from "../../chat/dms.ts";

@@ -1,4 +1,4 @@
-import type { SaveMemory } from "@chagent/shared";
+import type { SaveMemory } from "@felis/shared";
 import { and, desc, eq, isNull, like, or } from "drizzle-orm";
 import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";

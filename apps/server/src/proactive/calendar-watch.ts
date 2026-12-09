@@ -1,4 +1,4 @@
-import type { CaldavSensorConfig } from "@chagent/shared";
+import type { CaldavSensorConfig } from "@felis/shared";
 import { and, eq, gte, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

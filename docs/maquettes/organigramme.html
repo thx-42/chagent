@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>chagent · maquette organigramme et groupes</title>
+<title>felis · maquette organigramme et groupes</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
   * { box-sizing: border-box; min-width: 0; }
@@ -260,7 +260,7 @@
 <script src="commun.js"></script>
 <script>
   document.querySelectorAll('[data-cat]').forEach((slot, index) =>
-    window.chagentAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index));
+    window.felisAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index));
 
   const colours = ['blue', 'pink', 'green', 'gold', 'violet', 'red', 'teal', 'grey'];
   const pop = document.getElementById('group-pop');

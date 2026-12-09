@@ -1,4 +1,4 @@
-import type { SubscriptionStatus } from "@chagent/shared";
+import type { SubscriptionStatus } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MenuEntry } from "../app-views/menu.tsx";

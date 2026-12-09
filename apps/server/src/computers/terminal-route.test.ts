@@ -3,7 +3,7 @@ import {
   defaultLocale,
   type SpawnerRequest,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type ServerType, serve } from "@hono/node-server";
 import { eq } from "drizzle-orm";
 import pino from "pino";

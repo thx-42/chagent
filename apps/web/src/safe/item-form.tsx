@@ -3,7 +3,7 @@ import type {
   SafeView,
   SidebarMember,
   TypedFields,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";

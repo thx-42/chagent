@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 /** The label that tells which variables a project's container was made with. */
-export const ENV_LABEL = "chagent.env";
+export const ENV_LABEL = "felis.env";
 
 /**
  * A fingerprint of the variables, to see they changed without comparing

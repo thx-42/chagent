@@ -44,7 +44,7 @@ if (isAbsolute(store) && existsSync(store)) {
   process.stdout.write(`Store pnpm introuvable (${store}).\n`);
 }
 
-process.stdout.write("\nImages Docker chagent\n");
+process.stdout.write("\nImages Docker felis\n");
 const docker = spawnSync(
   "docker",
   [
@@ -52,7 +52,7 @@ const docker = spawnSync(
     "ls",
     "--format",
     "table {{.Repository}}:{{.Tag}}\t{{.Size}}",
-    "chagent",
+    "felis",
   ],
   {
     encoding: "utf8",
@@ -62,7 +62,7 @@ const docker = spawnSync(
 if (docker.status === 0) {
   const images = docker.stdout.trim();
   process.stdout.write(
-    images.includes("\n") ? `${images}\n` : "Aucune image chagent.\n",
+    images.includes("\n") ? `${images}\n` : "Aucune image felis.\n",
   );
 } else {
   const detail = docker.error?.message ?? docker.stderr?.trim();

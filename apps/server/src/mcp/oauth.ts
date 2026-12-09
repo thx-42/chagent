@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { McpServer } from "@chagent/shared";
+import type { McpServer } from "@felis/shared";
 import { auth } from "@modelcontextprotocol/client";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

@@ -1,4 +1,4 @@
-import type { WorkflowNode } from "@chagent/shared";
+import type { WorkflowNode } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 

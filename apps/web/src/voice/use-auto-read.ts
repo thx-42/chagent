@@ -1,4 +1,4 @@
-import type { Message } from "@chagent/shared";
+import type { Message } from "@felis/shared";
 import { useContext, useEffect, useRef } from "react";
 import { MessageActionsContext } from "../chat/message-actions.tsx";
 import { plainText } from "./read-aloud.ts";

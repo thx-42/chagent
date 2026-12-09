@@ -152,7 +152,7 @@ export const safeMembersSchema = z.object({
 export type SafeMember = z.infer<typeof safeMemberSchema>;
 
 /**
- * An item a human may pick for chagent itself (D-155), without opening the
+ * An item a human may pick for felis itself (D-155), without opening the
  * vault: its name and what it is, never a value.
  */
 export const safeChoiceSchema = z.object({

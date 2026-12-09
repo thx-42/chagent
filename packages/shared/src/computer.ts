@@ -150,7 +150,7 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
    */
   /**
    * The Mac app's screen (D-198): the person at the Mac grants it per session,
-   * for one app or the whole screen. Only a chagent-node run by the app has it.
+   * for one app or the whole screen. Only a felis-node run by the app has it.
    */
   requestOf("host.session.open", {
     sessionId: hostSessionId,
@@ -279,7 +279,7 @@ export const spawnerMessageSchema = z.union([
     type: z.literal("hello"),
     version: z.literal(1),
     computers: z.array(z.object({ computerId, state: computerStateSchema })),
-    /** This chagent-node runs inside the Mac app and can reach its screen (D-198). */
+    /** This felis-node runs inside the Mac app and can reach its screen (D-198). */
     host: z.boolean().optional(),
   }),
   /** Git in a project's container needs a credential: a human must allow it (D-154). */

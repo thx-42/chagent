@@ -1,4 +1,4 @@
-import type { ProjectTasks } from "@chagent/shared";
+import type { ProjectTasks } from "@felis/shared";
 import { z } from "zod";
 import { shellQuote } from "./project-clone.ts";
 import { type Link, runGit } from "./project-git-exec.ts";

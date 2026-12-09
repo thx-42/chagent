@@ -1,4 +1,4 @@
-import { designTokenSchema, z } from "@chagent/shared";
+import { designTokenSchema, z } from "@felis/shared";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.ts";

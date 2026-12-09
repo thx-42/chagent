@@ -1,9 +1,9 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { ApiError, api } from "../lib/api.ts";
 
 /** A call from an artifact's page, as its bridge posts it (D-120, D-122). */
 export const bridgeCallSchema = z.object({
-  chagent: z.literal("call"),
+  felis: z.literal("call"),
   id: z.number(),
   method: z.enum([
     "storage.get",
@@ -24,13 +24,13 @@ export type BridgeCall = z.infer<typeof bridgeCallSchema>;
 
 /** What went wrong in a page, as its bridge tells it (D-125). */
 export const pageProblemSchema = z.object({
-  chagent: z.literal("problem"),
+  felis: z.literal("problem"),
   kind: z.enum(["error", "load", "policy"]),
   detail: z.string().max(500),
 });
 export type PageProblem = z.infer<typeof pageProblemSchema>;
 
-const prefixOf = (slug: string) => `chagent.artifact.${slug}.`;
+const prefixOf = (slug: string) => `felis.artifact.${slug}.`;
 
 /**
  * A visitor's own data stays in this browser, under the artifact's prefix:

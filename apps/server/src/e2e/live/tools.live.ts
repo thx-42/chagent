@@ -8,7 +8,7 @@ import {
   skillListSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../../agents/agent-store.ts";
@@ -55,7 +55,7 @@ async function createAgent() {
 }
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-live-tools-"));
+  root = await mkdtemp(join(tmpdir(), "felis-live-tools-"));
   server = await createSignedInApp({
     modelFactory: apiKeyModel,
     computers: folderComputers(root),

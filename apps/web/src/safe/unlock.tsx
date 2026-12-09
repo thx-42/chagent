@@ -1,4 +1,4 @@
-import type { SafeState } from "@chagent/shared";
+import type { SafeState } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

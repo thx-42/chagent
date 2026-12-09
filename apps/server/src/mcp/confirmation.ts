@@ -1,4 +1,4 @@
-import type { ToolDecision } from "@chagent/shared";
+import type { ToolDecision } from "@felis/shared";
 import { z } from "zod";
 
 /**
@@ -52,7 +52,7 @@ const resultSchema = z.object({
 
 /**
  * Reads an `input_required` result as an allow-or-deny question; undefined
- * for anything else a server could ask, which chagent cannot answer.
+ * for anything else a server could ask, which felis cannot answer.
  */
 export function readConfirmation(result: unknown): McpConfirmation | undefined {
   const parsed = resultSchema.safeParse(result);

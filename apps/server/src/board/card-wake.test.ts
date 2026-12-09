@@ -1,5 +1,5 @@
 // An agent given a card, or told of a human's comment, works on it and answers on the card.
-import { type Board, cardDetailSchema } from "@chagent/shared";
+import { type Board, cardDetailSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";

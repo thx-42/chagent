@@ -17,7 +17,7 @@ export const agentTaglineSchema = z
 /** Reasoning effort levels, lightest first. */
 export const fixedEfforts = ["low", "medium", "high", "xhigh"] as const;
 export const fixedEffortSchema = z.enum(fixedEfforts);
-/** A fixed level, or chosen per step by chagent up to `effortMax`. */
+/** A fixed level, or chosen per step by felis up to `effortMax`. */
 export const effortSchema = z.enum([...fixedEfforts, "auto"]);
 export type FixedEffort = z.infer<typeof fixedEffortSchema>;
 export type Effort = z.infer<typeof effortSchema>;

@@ -1,8 +1,4 @@
-import type {
-  Project,
-  ProjectSession,
-  SessionCheckpoint,
-} from "@chagent/shared";
+import type { Project, ProjectSession, SessionCheckpoint } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { shellQuote } from "./project-clone.ts";
@@ -20,7 +16,7 @@ import { sessionLink } from "./session-link.ts";
 /** Exit code of the restore script when the checkpoint does not exist. */
 const UNKNOWN = 3;
 
-const refDir = (sessionId: string) => `refs/chagent/turns/${sessionId}`;
+const refDir = (sessionId: string) => `refs/felis/turns/${sessionId}`;
 
 /**
  * Keeps the session's files as they are: a commit of the whole working tree
@@ -38,7 +34,7 @@ export function snapshotScript(sessionId: string, runId: string): string {
     `${GIT} read-tree HEAD`,
     `${GIT} add -A`,
     `tree=$(${GIT} write-tree)`,
-    `commit=$(${GIT} -c user.name=chagent -c user.email=chagent@localhost commit-tree "$tree" -p HEAD -m "turn $n ${runId}")`,
+    `commit=$(${GIT} -c user.name=felis -c user.email=felis@localhost commit-tree "$tree" -p HEAD -m "turn $n ${runId}")`,
     `${GIT} update-ref ${shellQuote(`${refDir(sessionId)}/`)}"$n" "$commit"`,
     'echo "$n"',
   ].join("\n");

@@ -1,4 +1,4 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import type { Run, SidebarMember } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

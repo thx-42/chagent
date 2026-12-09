@@ -1,9 +1,9 @@
 import {
-  type ChagentDesktop,
+  type FelisDesktop,
   localVoiceModelSchema,
   type VoiceModels,
   type VoiceState,
-} from "@chagent/shared";
+} from "@felis/shared";
 
 /** Every model of the catalog in one state; `changed` sets some apart. */
 export function voiceModelsIn(
@@ -19,7 +19,7 @@ export function voiceModelsIn(
 }
 
 /** A Mac app bridge where nothing happens: tests override what they look at. */
-export function quietBridge(): ChagentDesktop {
+export function quietBridge(): FelisDesktop {
   const never = async (): Promise<never> => {
     throw new Error("not in this test");
   };

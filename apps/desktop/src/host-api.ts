@@ -7,7 +7,7 @@ export const consentRequestSchema = z.object({
   workspace: z.string(),
   title: z.string(),
   goal: z.string(),
-  /** The app in front when the agent asked; null when it is chagent itself. */
+  /** The app in front when the agent asked; null when it is felis itself. */
   app: z.string().nullable(),
 });
 

@@ -1,4 +1,4 @@
-import type { ToolCall } from "@chagent/shared";
+import type { ToolCall } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgentTalks } from "../agent-talks/queries.ts";

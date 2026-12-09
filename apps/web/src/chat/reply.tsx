@@ -1,4 +1,4 @@
-import type { Message, SidebarMember } from "@chagent/shared";
+import type { Message, SidebarMember } from "@felis/shared";
 import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";

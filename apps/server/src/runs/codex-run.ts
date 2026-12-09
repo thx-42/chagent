@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AgentFile, Locale } from "@chagent/shared";
+import type { AgentFile, Locale } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";

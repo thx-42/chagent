@@ -1,4 +1,4 @@
-import type { Locale, Org } from "@chagent/shared";
+import type { Locale, Org } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, handle, member } from "../db/schema.ts";

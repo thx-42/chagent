@@ -123,19 +123,19 @@ test("a session's branch keeps a readable slug of its title", () => {
   expect(sessionBranch("  Été — déjà vu  ", "zzzz")).toBe(
     "session/ete-deja-vu-zzzz",
   );
-  expect(sessionPath("s1")).toBe("/workspace/.chagent/sessions/s1");
+  expect(sessionPath("s1")).toBe("/workspace/.felis/sessions/s1");
 });
 
-test("the worktree script ignores .chagent and quotes every value", () => {
+test("the worktree script ignores .felis and quotes every value", () => {
   const script = worktreeScript({
     branch: "session/l'ete-abcd",
-    path: "/workspace/.chagent/sessions/s1",
+    path: "/workspace/.felis/sessions/s1",
     base: "main",
   });
   expect(script.startsWith("set -e")).toBe(true);
-  expect(script).toContain('grep -qxF ".chagent/" "$exclude"');
+  expect(script).toContain('grep -qxF ".felis/" "$exclude"');
   expect(script).toContain(`'session/l'\\''ete-abcd'`);
-  expect(script).toContain(`'.chagent/sessions/s1'`);
+  expect(script).toContain(`'.felis/sessions/s1'`);
   expect(script).not.toContain("/workspace");
   expect(script).toContain(`'main'`);
 });

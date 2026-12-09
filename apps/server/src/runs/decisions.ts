@@ -3,7 +3,7 @@ import {
   type HandoverOutcome,
   isMcpToolName,
   type ToolDecision,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { readSeatFile, seatOf } from "../agents/seat.ts";

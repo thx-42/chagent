@@ -11,7 +11,7 @@ const projectId = "proj-1";
 let base: string;
 
 beforeEach(async () => {
-  base = await mkdtemp(join(tmpdir(), "chagent-folder-paths-"));
+  base = await mkdtemp(join(tmpdir(), "felis-folder-paths-"));
 });
 
 afterEach(async () => {

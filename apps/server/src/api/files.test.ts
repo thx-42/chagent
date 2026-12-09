@@ -4,7 +4,7 @@ import {
   uploadSchema,
   uploadsSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { createArtifact } from "../artifacts/artifact-store.ts";
 import { newId } from "../db/id.ts";

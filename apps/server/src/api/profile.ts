@@ -1,4 +1,4 @@
-import { updateAppearanceSchema, updateProfileSchema } from "@chagent/shared";
+import { updateAppearanceSchema, updateProfileSchema } from "@felis/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";

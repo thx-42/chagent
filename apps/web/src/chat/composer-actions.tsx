@@ -1,4 +1,4 @@
-import type { Upload } from "@chagent/shared";
+import type { Upload } from "@felis/shared";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";

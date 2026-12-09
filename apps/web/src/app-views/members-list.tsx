@@ -3,7 +3,7 @@ import type {
   MemberStatus,
   Org,
   SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org/org-queries.ts";

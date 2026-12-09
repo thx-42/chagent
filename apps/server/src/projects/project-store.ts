@@ -7,7 +7,7 @@ import {
   projectSchema,
   projectSizes,
   type UpdateProject,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

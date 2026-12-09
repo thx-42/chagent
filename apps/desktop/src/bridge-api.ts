@@ -1,6 +1,6 @@
-import type { DesktopErrorCode } from "@chagent/shared";
+import type { DesktopErrorCode } from "@felis/shared";
 
-/** The channels behind `window.chagentDesktop` (D-196). */
+/** The channels behind `window.felisDesktop` (D-196). */
 export const bridgeChannels = {
   thisMac: "desktop:this-mac",
   link: "desktop:link",

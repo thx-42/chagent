@@ -3,7 +3,7 @@ import {
   projectSessionSchema,
   type SessionMode,
   type SessionResponder,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { desc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { projectSession, run, thread } from "../db/schema.ts";
@@ -28,7 +28,7 @@ export function sessionBranch(title: string, id: string): string {
 
 /** Where a session works in the container: a Git worktree of its own. */
 export function sessionPath(id: string): string {
-  return `/workspace/.chagent/sessions/${id}`;
+  return `/workspace/.felis/sessions/${id}`;
 }
 
 /** The bash script that makes a session's worktree, ignoring it in Git. */
@@ -51,7 +51,7 @@ export function worktreeScript(input: {
     'exclude=".git/info/exclude"',
     "mkdir -p .git/info",
     'touch "$exclude"',
-    'grep -qxF ".chagent/" "$exclude" || echo ".chagent/" >> "$exclude"',
+    'grep -qxF ".felis/" "$exclude" || echo ".felis/" >> "$exclude"',
     `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(inRepository(input.path))} ${shellQuote(input.base)}`,
   ].join("\n");
 }

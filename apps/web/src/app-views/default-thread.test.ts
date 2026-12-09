@@ -1,4 +1,4 @@
-import type { Sidebar } from "@chagent/shared";
+import type { Sidebar } from "@felis/shared";
 import { expect, test } from "vitest";
 import { firstThread } from "./default-thread.ts";
 

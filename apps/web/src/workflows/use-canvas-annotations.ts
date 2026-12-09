@@ -1,4 +1,4 @@
-import type { WorkflowGraph } from "@chagent/shared";
+import type { WorkflowGraph } from "@felis/shared";
 import type { Node } from "@xyflow/react";
 import {
   type Dispatch,

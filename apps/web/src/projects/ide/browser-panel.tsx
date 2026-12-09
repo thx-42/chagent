@@ -105,7 +105,7 @@ function usePreview(
   const send = (command: Command) => {
     const target = frame.current?.contentWindow;
     if (target === null || target === undefined || origin === undefined) return;
-    target.postMessage({ source: "chagent", type: command }, origin);
+    target.postMessage({ source: "felis", type: command }, origin);
   };
   const go = (next: string) => {
     if (origin === undefined || !next.startsWith("/")) return;

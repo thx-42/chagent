@@ -3,7 +3,7 @@ import {
   type SafeItemDetail,
   type SidebarMember,
   totpNow,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

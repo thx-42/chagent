@@ -2,7 +2,7 @@ import {
   type ChatgptLogin,
   chatgptLoginSchema,
   type SubscriptionQuotas,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { quotasOf } from "./quotas.ts";
 import type { RpcConnection } from "./rpc.ts";

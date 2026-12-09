@@ -3,7 +3,7 @@ import {
   type Locale,
   type SkillSummary,
   toLocale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { translate } from "../i18n/i18n.ts";

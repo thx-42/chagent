@@ -7,25 +7,25 @@
     "linger": "永続セッション",
     "docker": "Docker",
     "node": "Node.js",
-    "upload": "chagent-node",
+    "upload": "felis-node",
     "service": "サービス"
   },
   "errors": {
     "adminOnly": "マシンを表示できるのはインスタンス管理者のみです。",
-    "bundleMissing": "chagent-node がビルドされていません。pnpm --filter @chagent/spawner bundle を実行し、CHAGENT_NODE_BUNDLE をそのファイルに設定してください。",
+    "bundleMissing": "felis-node がビルドされていません。pnpm --filter @felis/spawner bundle を実行し、FELIS_NODE_BUNDLE をそのファイルに設定してください。",
     "hostChanged": "このサーバーのフィンガープリントが変更されました。本当にそのサーバーであることを確認してから、再接続してください。",
     "installFailed": "サーバーへのインストールに失敗しました（{{step}}）: {{detail}}",
     "unreachable": "SSH 接続に失敗しました。アドレス、ポート、ユーザー、キーを確認してください。",
     "vmAccountNotFound": "このプロバイダーアカウントはこのワークスペースに存在しません。",
     "vmAccountOwnersOnly": "プロバイダーアカウントを管理できるのはワークスペースのオーナーのみです。",
     "vmAccountInUse": "このアカウントはまだマシンで使用されています。先にそれらを削除してください。",
-    "vmProviderUnsupported": "chagent はこのプロバイダーではまだマシンを作成できません。",
+    "vmProviderUnsupported": "felis はこのプロバイダーではまだマシンを作成できません。",
     "vmProviderRefused": "プロバイダーが API キーを拒否しました。Vault の項目とその権限（読み取りと書き込み）を確認してください。",
     "vmProviderFailed": "プロバイダーがエラーを返しました（{{status}}）: {{detail}}",
     "vmProviderUnreachable": "プロバイダーが応答しません。しばらくしてからもう一度お試しください。",
     "vmBootFailed": "プロジェクトの VM が起動しませんでした: {{detail}}。VM は停止されました。プロジェクトをもう一度起動してみてください。",
     "vmSizeTooBig": "このプロバイダーにはこのプロジェクトを収容できる VM サイズがありません。プロセッサ数を減らすか、メモリを小さくしてください。",
     "machineInUse": "このマシンはまだプロジェクトで使用されています（{{projects}}）。先にそれらを削除してください。",
-    "localMachine": "このサーバーは削除できません。chagent がそこで実行されています。"
+    "localMachine": "このサーバーは削除できません。felis がそこで実行されています。"
   }
 }

@@ -15,7 +15,7 @@ const contextSchema = z.object({ context: z.string() });
 
 type Files = { setupToken: string; account: string };
 
-/** A handle chagent accepts, made from the Mac's account name: `Teo Babou` gives `teo_babou`. */
+/** A handle felis accepts, made from the Mac's account name: `Teo Babou` gives `teo_babou`. */
 export function handleOf(name: string): string {
   const cleaned = name
     .normalize("NFD")

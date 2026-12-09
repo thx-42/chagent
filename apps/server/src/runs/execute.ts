@@ -5,7 +5,7 @@ import {
   type Card,
   type FixedEffort,
   type RunUsage,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";

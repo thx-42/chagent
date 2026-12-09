@@ -1,11 +1,11 @@
-// Git credential helper of chagent-dev (D-154). On `get`, it asks the relay
+// Git credential helper of felis-dev (D-154). On `get`, it asks the relay
 // of the container, through a Unix socket, whether a human allows this Git
 // command to use the project's credential. Anything else: nothing to do.
 // Without an answer, it writes nothing and Git fails cleanly.
 import { readFileSync } from "node:fs";
 import { createConnection } from "node:net";
 
-const socketPath = process.env.CHAGENT_GIT_SOCKET ?? "/run/chagent/git.sock";
+const socketPath = process.env.FELIS_GIT_SOCKET ?? "/run/felis/git.sock";
 const answerTimeoutMs = 130_000;
 const maxCommandLength = 300;
 

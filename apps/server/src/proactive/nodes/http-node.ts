@@ -1,4 +1,4 @@
-import { httpOriginIsLiteral, type WorkflowNode } from "@chagent/shared";
+import { httpOriginIsLiteral, type WorkflowNode } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import { fillWithSecrets } from "../workflow-graph.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
@@ -25,7 +25,7 @@ function fillHeaders(
   for (const [name, value] of Object.entries(run.node.config.headers)) {
     headers.set(name, fillWithSecrets(value, run.values, resolve));
   }
-  if (!headers.has("user-agent")) headers.set("user-agent", "chagent");
+  if (!headers.has("user-agent")) headers.set("user-agent", "felis");
   return headers;
 }
 

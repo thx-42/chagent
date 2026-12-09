@@ -1,4 +1,4 @@
-import type { ArtifactFile, ArtifactKind } from "@chagent/shared";
+import type { ArtifactFile, ArtifactKind } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   artifact,

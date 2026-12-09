@@ -2,7 +2,7 @@ import type {
   Project,
   ProjectAgentRight,
   ProjectAgentRights,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, project, projectAgentRight } from "../db/schema.ts";

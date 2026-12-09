@@ -41,7 +41,7 @@ it("masks resolved values in messages, fields and serialized errors", async () =
     expect(lines).toHaveLength(2);
     const records = lines.map((line) => JSON.parse(line) as unknown);
     expect(records[0]).toMatchObject({
-      name: "chagent",
+      name: "felis",
       detail: "[Redacted]",
       msg: "Appel [Redacted]",
       err: {

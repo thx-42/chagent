@@ -7,7 +7,7 @@ import {
   type ProjectAgentRight,
   projectSessionSchema,
   threadStateSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
@@ -102,7 +102,7 @@ test("an editor runs commands and edits files; each write is recorded with its l
 });
 
 test("an agent branches, pushes on the asking human's behalf, and never resets pushed commits", async () => {
-  const bare = await mkdtemp(join(tmpdir(), "chagent-bare-"));
+  const bare = await mkdtemp(join(tmpdir(), "felis-bare-"));
   extra.push(bare);
   const { say } = await withAgent("edit", [
     call("git_branch", { branch: "feature", create: true }),

@@ -1,4 +1,4 @@
-import { meSchema } from "@chagent/shared";
+import { meSchema } from "@felis/shared";
 import {
   createRootRoute,
   createRoute,

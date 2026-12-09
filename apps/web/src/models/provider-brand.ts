@@ -1,4 +1,4 @@
-import type { ProviderPreset } from "@chagent/shared";
+import type { ProviderPreset } from "@felis/shared";
 import type { Brand } from "./brand-logo.tsx";
 
 type ProviderBrand = {

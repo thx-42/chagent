@@ -2,7 +2,7 @@ import type {
   AgentChangeView,
   AgentHierarchy,
   SidebarMember,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../picker/agent-select.tsx";

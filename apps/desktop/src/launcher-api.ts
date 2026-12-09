@@ -1,20 +1,19 @@
 import { z } from "zod";
 
-/** Where installing chagent on a server is explained. */
-export const installGuideUrl =
-  "https://github.com/thx-42/chagent#d%C3%A9marrer";
+/** Where installing felis on a server is explained. */
+export const installGuideUrl = "https://github.com/thx-42/felis#d%C3%A9marrer";
 
 export const failureSchema = z.enum([
   "empty",
   "invalid",
   "insecure",
   "unreachable",
-  "not-chagent",
+  "not-felis",
   "denied",
   "expired",
   "cancelled",
   "signedOut",
-  /** chagent could not start on this Mac. */
+  /** felis could not start on this Mac. */
   "local",
 ]);
 export type Failure = z.infer<typeof failureSchema>;
@@ -51,7 +50,7 @@ export type LauncherApi = {
   state(): Promise<LauncherState>;
   probe(input: string): Promise<{ origin: string } | { failure: Failure }>;
   signIn(origin: string): Promise<void>;
-  /** chagent on this Mac, without a server: the app runs it (D-201). */
+  /** felis on this Mac, without a server: the app runs it (D-201). */
   useLocal(): Promise<void>;
   reopen(): Promise<void>;
   cancel(): Promise<void>;
@@ -60,7 +59,7 @@ export type LauncherApi = {
   onCode(listener: (code: DeviceCodeShown) => void): void;
   onFailed(listener: (failure: Failure) => void): void;
   onConnecting(listener: (host: string) => void): void;
-  /** chagent being fetched for this Mac, the first time (D-202). */
+  /** felis being fetched for this Mac, the first time (D-202). */
   onDownload(
     listener: (progress: { done: number; total: number }) => void,
   ): void;

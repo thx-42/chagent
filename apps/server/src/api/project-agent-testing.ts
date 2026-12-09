@@ -2,7 +2,7 @@ import {
   createAgentResponseSchema,
   type ProjectAgentRight,
   threadStateSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { expect } from "vitest";
 import { newId } from "../db/id.ts";

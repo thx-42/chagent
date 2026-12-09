@@ -1,4 +1,4 @@
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile } from "@felis/shared";
 import { rosterNote } from "../agents/roster.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";

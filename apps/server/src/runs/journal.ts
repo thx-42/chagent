@@ -1,4 +1,4 @@
-import { type WorkspaceEvent, workspaceEventSchema } from "@chagent/shared";
+import { type WorkspaceEvent, workspaceEventSchema } from "@felis/shared";
 import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";

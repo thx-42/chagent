@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from "node:util";
-import type { ProjectProblem } from "@chagent/shared";
+import type { ProjectProblem } from "@felis/shared";
 
 /** The most problems kept from one run of the check command. */
 export const MAX_PROBLEMS = 500;

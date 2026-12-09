@@ -1,4 +1,4 @@
-import type { AgentHeartbeat } from "@chagent/shared";
+import type { AgentHeartbeat } from "@felis/shared";
 import { Cron } from "croner";
 import { AppError } from "../errors.ts";
 

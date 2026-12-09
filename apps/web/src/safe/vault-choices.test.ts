@@ -1,4 +1,4 @@
-import type { SafeChoices } from "@chagent/shared";
+import type { SafeChoices } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { choiceGroups, refName, vaultRef } from "./vault-choices.ts";
 

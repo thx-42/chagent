@@ -2,7 +2,7 @@ import { isIP } from "node:net";
 import type { TrustProxy } from "../env.ts";
 
 /** Header read by Better Auth. Whatever a client sends in it is discarded. */
-export const clientIpHeader = "x-chagent-client-ip";
+export const clientIpHeader = "x-felis-client-ip";
 
 function forwardedIp(headers: Headers, trust: TrustProxy): string | undefined {
   if (trust.kind === "cloudflare") {

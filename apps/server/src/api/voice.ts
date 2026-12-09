@@ -4,7 +4,7 @@ import {
   transcriptSchema,
   type VoiceProvider,
   voiceProviderSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Logger } from "pino";

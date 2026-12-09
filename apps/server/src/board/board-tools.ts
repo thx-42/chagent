@@ -4,7 +4,7 @@ import type {
   CardDetail,
   Locale,
   UpdateCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

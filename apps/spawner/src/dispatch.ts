@@ -2,7 +2,7 @@ import type {
   SpawnerErrorCode,
   SpawnerMessage,
   SpawnerRequest,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
 import { type HostBridge, isHostRequest } from "./host-bridge.ts";
@@ -30,7 +30,7 @@ export type Handlers = {
   driver: DockerDriver;
   openers: Openers;
   git: GitBridges;
-  /** The Mac app's screen, when this chagent-node runs inside the app. */
+  /** The Mac app's screen, when this felis-node runs inside the app. */
   host?: HostBridge | undefined;
 };
 
@@ -125,7 +125,7 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
       if (handlers.host === undefined) {
         throw new DriverError(
           "BAD_REQUEST",
-          "This chagent-node does not run inside the Mac app: it has no screen to share.",
+          "This felis-node does not run inside the Mac app: it has no screen to share.",
         );
       }
       return handlers.host.request(request);

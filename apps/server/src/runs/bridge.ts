@@ -1,4 +1,4 @@
-import type { AgentHeader, Card } from "@chagent/shared";
+import type { AgentHeader, Card } from "@felis/shared";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";

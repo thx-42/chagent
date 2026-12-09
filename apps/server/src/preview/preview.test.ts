@@ -110,7 +110,7 @@ async function enter(): Promise<{ host: string; cookie: string }> {
 beforeAll(async () => {
   upstream = startUpstream();
   upstreamPort = await listen(upstream);
-  front = createServer((_req, res) => res.end("chagent"));
+  front = createServer((_req, res) => res.end("felis"));
   frontPort = await listen(front);
   preview = createPreview({
     links,
@@ -134,7 +134,7 @@ describe("project preview", () => {
     const { host, cookie } = await enter();
     const reply = await get("/", host, `${cookie}; theme=dark`);
     expect(reply.status).toBe(200);
-    expect(reply.body).toContain('<script src="/__chagent/bridge.js"');
+    expect(reply.body).toContain('<script src="/__felis/bridge.js"');
     expect(reply.body).toContain("<body>hi</body>");
     expect(reply.headers["content-security-policy"]).toBe(
       "frame-ancestors http://localhost:3000",
@@ -159,10 +159,10 @@ describe("project preview", () => {
     expect(again.status).toBe(403);
   });
 
-  it("leaves other hosts to chagent and serves the bridge for chagent only", async () => {
-    expect((await get("/", `localhost:${frontPort}`)).body).toBe("chagent");
+  it("leaves other hosts to felis and serves the bridge for felis only", async () => {
+    expect((await get("/", `localhost:${frontPort}`)).body).toBe("felis");
     const { host, cookie } = await enter();
-    const bridge = await get("/__chagent/bridge.js", host, cookie);
+    const bridge = await get("/__felis/bridge.js", host, cookie);
     expect(bridge.body).toContain('"http://localhost:3000"');
   });
 
@@ -189,6 +189,6 @@ describe("project preview", () => {
   });
 });
 
-it("the pages of chagent are told which origins they may frame: any preview, on the serving port", () => {
+it("the pages of felis are told which origins they may frame: any preview, on the serving port", () => {
   expect(preview.frameSource()).toBe(`http://*.localhost:${frontPort}`);
 });

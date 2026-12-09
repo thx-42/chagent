@@ -8,7 +8,7 @@ import {
   type CardSession,
   cardActivitySchema,
   checklistCount,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {

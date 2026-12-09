@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import type { Hashed } from "./card-mention.tsx";
 

@@ -11,7 +11,7 @@ import {
   type UpdateBoard,
   type UpdateCard,
   type UpdateColumn,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { type PushNotice, pushNoticeSchema } from "@chagent/shared";
+import { type PushNotice, pushNoticeSchema } from "@felis/shared";
 
 declare const self: ServiceWorkerGlobalScope;
 

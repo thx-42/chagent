@@ -1,4 +1,4 @@
-import type { Locale } from "@chagent/shared";
+import type { Locale } from "@felis/shared";
 import { translate } from "../i18n/i18n.ts";
 import type { MemoryRow } from "./memory-store.ts";
 

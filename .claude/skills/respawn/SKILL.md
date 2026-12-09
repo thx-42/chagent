@@ -1,9 +1,9 @@
 ---
 name: respawn
-description: Reprend la construction de chagent là où elle s'était arrêtée, dans une session neuve. À lancer au début de chaque nouvelle session (après /clear) quand Teo tape /respawn, ou quand il demande de continuer, reprendre ou poursuivre le projet.
+description: Reprend la construction de felis là où elle s'était arrêtée, dans une session neuve. À lancer au début de chaque nouvelle session (après /clear) quand Teo tape /respawn, ou quand il demande de continuer, reprendre ou poursuivre le projet.
 ---
 
-# /respawn : reprendre le travail sur chagent
+# /respawn : reprendre le travail sur felis
 
 Tu reprends un projet en cours **sans rien savoir de la session précédente**. Tout ce qu'il
 faut est dans le dépôt. Ne refais rien qui est marqué fait. Va vite : une session courte coûte

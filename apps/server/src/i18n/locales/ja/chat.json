@@ -8,7 +8,7 @@
     "memberMentionInvalid": "メンションされたメンバーはこのワークスペースにいません。@ で表示される一覧から選択してください。",
     "memberNotFound": "メンバーが見つかりません。",
     "answeringAgentNotInRoom": "回答するエージェントは、そのルームにアクセスできる必要があります。",
-    "pageSendLength": "ページは chagent.send(text) を通じて 1～{{max}} 文字のテキストを送信します。",
+    "pageSendLength": "ページは felis.send(text) を通じて 1～{{max}} 文字のテキストを送信します。",
     "noInterface": "このメッセージにはインターフェースがありません。スレッドを再読み込みしてください。",
     "messageNotFound": "メッセージが見つかりません。",
     "channelNotFound": "会話が見つかりません。",

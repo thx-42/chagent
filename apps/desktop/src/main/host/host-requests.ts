@@ -1,4 +1,4 @@
-import { spawnerRequestSchema } from "@chagent/shared";
+import { spawnerRequestSchema } from "@felis/shared";
 import { z } from "zod";
 import { logger } from "../log.ts";
 import { HostError, type HostScreen } from "./host-screen.ts";
@@ -31,7 +31,7 @@ async function answer(
 }
 
 /**
- * A message from chagent-node: `{ hostRequest }` gets `{ hostReply }` back
+ * A message from felis-node: `{ hostRequest }` gets `{ hostReply }` back
  * (D-198); anything else is not for the screen and is ignored.
  */
 export async function hostReplyTo(

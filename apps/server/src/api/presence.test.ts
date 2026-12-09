@@ -1,5 +1,5 @@
 // Statuses as others see them: humans by their pages, agents by what they do.
-import { myPresenceSchema, statusesSchema } from "@chagent/shared";
+import { myPresenceSchema, statusesSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, provider } from "../db/schema.ts";

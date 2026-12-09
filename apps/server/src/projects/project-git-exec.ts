@@ -1,4 +1,4 @@
-import type { SpawnerResult } from "@chagent/shared";
+import type { SpawnerResult } from "@felis/shared";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
 

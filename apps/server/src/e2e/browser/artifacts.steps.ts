@@ -14,17 +14,17 @@ import { type World, watch } from "./world.ts";
 
 const title = "Quittances de loyer";
 
-/** A small app that counts its receipts with `chagent.storage`. */
+/** A small app that counts its receipts with `felis.storage`. */
 const app = `<!doctype html><html><head><meta name="viewport" content="width=device-width">
 <title>${title}</title></head><body><h1>${title}</h1>
 <p id="count">…</p><button id="add">Ajouter</button>
 <script src="app.js"></script></body></html>`;
 const script = `const shown = document.getElementById("count");
 const show = (n) => { shown.textContent = "Quittances : " + n; };
-chagent.storage.get("count").then((n) => show(n ?? 0));
+felis.storage.get("count").then((n) => show(n ?? 0));
 document.getElementById("add").onclick = async () => {
-  const n = ((await chagent.storage.get("count")) ?? 0) + 1;
-  await chagent.storage.set("count", n);
+  const n = ((await felis.storage.get("count")) ?? 0) + 1;
+  await felis.storage.set("count", n);
   show(n);
 };`;
 

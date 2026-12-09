@@ -5,7 +5,7 @@ import {
   type ThreadState,
   type TokenTotals,
   threadStatsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
@@ -148,7 +148,7 @@ function Usage({ agent }: { agent: SidebarMember }) {
   );
 }
 
-/** `/usage` and `/stats`: answered by chagent, seen by the asker only. */
+/** `/usage` and `/stats`: answered by felis, seen by the asker only. */
 export function InsightsPanel({
   insight,
   threadId,

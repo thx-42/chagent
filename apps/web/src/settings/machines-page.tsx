@@ -1,4 +1,4 @@
-import type { Machine } from "@chagent/shared";
+import type { Machine } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
@@ -24,7 +24,7 @@ function Meter({
   label: string;
   value: string;
   share: number;
-  /** The part reserved to chagent, as a share of the bar. */
+  /** The part reserved to felis, as a share of the bar. */
   reserved?: number;
 }) {
   return (

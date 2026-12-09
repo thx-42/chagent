@@ -4,7 +4,7 @@ import {
   machinesSchema,
   sshMachineCreatedSchema,
   sshProbeResultSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
 
@@ -56,7 +56,7 @@ export function useAddSshMachine() {
   });
 }
 
-/** Installs chagent-node on a machine already added; answers once every step is over. */
+/** Installs felis-node on a machine already added; answers once every step is over. */
 export function useInstallMachine() {
   const client = useQueryClient();
   return useMutation({

@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import type { ComputerState, GitCredentialAsk } from "@chagent/shared";
+import type { ComputerState, GitCredentialAsk } from "@felis/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { createSpawnerLink, type SpawnerLink } from "../computers/link.ts";

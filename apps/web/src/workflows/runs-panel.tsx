@@ -2,7 +2,7 @@ import type {
   WorkflowGraph,
   WorkflowNode,
   WorkflowRunView,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";

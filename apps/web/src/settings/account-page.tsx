@@ -1,4 +1,4 @@
-import type { Profile } from "@chagent/shared";
+import type { Profile } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";

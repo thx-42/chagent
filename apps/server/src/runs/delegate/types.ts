@@ -1,4 +1,4 @@
-import type { AgentDelegate, Locale } from "@chagent/shared";
+import type { AgentDelegate, Locale } from "@felis/shared";
 import type { provider } from "../../db/schema.ts";
 import type { CliResult } from "../bridge.ts";
 import type { ExecuteDeps, Job } from "../execute.ts";

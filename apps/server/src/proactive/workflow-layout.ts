@@ -1,5 +1,5 @@
-import type { WorkflowGraph } from "@chagent/shared";
 import dagre from "@dagrejs/dagre";
+import type { WorkflowGraph } from "@felis/shared";
 
 /** The size of a node in the canvas, as the front draws it. */
 const nodeWidth = 220;

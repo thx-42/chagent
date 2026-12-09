@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { claudeQuotas, noteClaudeLimit } from "../providers/claude/quotas.ts";
 import { followClaude } from "./claude-stream.ts";
 
-/** What the CLI streams; only the fields chagent reads are filled. */
+/** What the CLI streams; only the fields felis reads are filled. */
 async function* stream(...items: object[]): AsyncIterable<SDKMessage> {
   // The SDK's message types carry many fields the reader ignores.
   for (const item of items) yield item as SDKMessage;

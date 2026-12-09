@@ -4,7 +4,7 @@ import type {
   OrgGroup,
   SidebarMember,
   UpdateCard,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

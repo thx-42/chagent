@@ -1,4 +1,4 @@
-import type { AgentDetail } from "@chagent/shared";
+import type { AgentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { ModelLabel } from "../models/model-label.tsx";

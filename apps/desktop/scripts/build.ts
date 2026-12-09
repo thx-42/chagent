@@ -65,11 +65,11 @@ await Promise.all([
     outfile: out("voice-worker.cjs"),
     external: ["electron", "sherpa-onnx-node"],
   }),
-  // chagent-node, run by the app for the chosen folders (D-196).
+  // felis-node, run by the app for the chosen folders (D-196).
   build({
     ...node,
     entryPoints: [join(root, "..", "spawner", "src", "main.ts")],
-    outfile: out("chagent-node.mjs"),
+    outfile: out("felis-node.mjs"),
     format: "esm",
     external: ["cpu-features", "@lydell/node-pty"],
     define: {

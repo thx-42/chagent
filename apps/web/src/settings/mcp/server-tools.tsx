@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@chagent/shared";
+import type { McpServerStatus } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";

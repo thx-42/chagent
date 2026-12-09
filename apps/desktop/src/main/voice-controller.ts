@@ -3,7 +3,7 @@ import {
   localDictationModelSchema,
   localVoiceModelSchema,
   maxSpokenChars,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { app, globalShortcut, type WebContents } from "electron";
 import { z } from "zod";
 import { bridgeChannels } from "../bridge-api.ts";
@@ -43,7 +43,7 @@ export class VoiceController {
     );
   }
 
-  /** ⌥Space brings chagent forward and starts dictating, or sends. */
+  /** ⌥Space brings felis forward and starts dictating, or sends. */
   install(show: () => void): void {
     const handle = (
       channel: string,

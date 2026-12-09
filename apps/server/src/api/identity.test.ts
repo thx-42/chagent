@@ -5,7 +5,7 @@ import {
   sidebarSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { agentFilePath } from "../agents/agent-store.ts";

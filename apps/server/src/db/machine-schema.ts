@@ -1,4 +1,4 @@
-import type { MachineDescription, MachineUsage } from "@chagent/shared";
+import type { MachineDescription, MachineUsage } from "@felis/shared";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { workspace } from "./schema.ts";
@@ -60,7 +60,7 @@ export const machine = sqliteTable("machine", {
   currency: text("currency"),
   /** The disk image of an asleep server, deleted once it is awake again. */
   imageId: text("image_id"),
-  /** Kept for chagent itself, never given to a project (D-138). */
+  /** Kept for felis itself, never given to a project (D-138). */
   reservedMemoryBytes: integer("reserved_memory_bytes")
     .notNull()
     .default(2_147_483_648),

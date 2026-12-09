@@ -4,8 +4,8 @@ import { cdnHosts, fontHosts } from "./script-check.ts";
 const cdns = cdnHosts.map((host) => `https://${host}`);
 
 /**
- * An artifact runs scripts in an opaque origin: no cookies, no chagent API,
- * no network but the CDNs and its own files, framed by chagent only. The
+ * An artifact runs scripts in an opaque origin: no cookies, no felis API,
+ * no network but the CDNs and its own files, framed by felis only. The
  * CDNs serve data and textures too: a script from them could already reach
  * them, so this opens no new way out (D-125). A design's board also reads
  * its fonts' files, to put them in its PNG export (D-135).
@@ -30,9 +30,9 @@ export function filesPolicy(prefix: string, design = false): string {
 }
 
 /**
- * The bridge to the frame around the page: `chagent.storage`, `.shared`
- * beside it, `chagent.ask` (D-124), the viewer's theme as `data-theme`, and
- * what goes wrong in the page (D-125). Opened alone, outside chagent, its
+ * The bridge to the frame around the page: `felis.storage`, `.shared`
+ * beside it, `felis.ask` (D-124), the viewer's theme as `data-theme`, and
+ * what goes wrong in the page (D-125). Opened alone, outside felis, its
  * calls fail at once instead of waiting forever.
  */
 const bridge = `(() => {
@@ -40,18 +40,18 @@ const bridge = `(() => {
   const waiting = new Map();
   let last = 0;
   const call = (method, args) => new Promise((resolve, reject) => {
-    if (!framed) return reject(new Error("chagent is not around this page"));
+    if (!framed) return reject(new Error("felis is not around this page"));
     last += 1;
     waiting.set(last, { resolve, reject });
-    parent.postMessage({ chagent: "call", id: last, method, args }, "*");
+    parent.postMessage({ felis: "call", id: last, method, args }, "*");
   });
   addEventListener("message", (event) => {
     if (!framed || event.source !== parent) return;
     const data = event.data || {};
-    if (data.chagent === "theme") {
+    if (data.felis === "theme") {
       document.documentElement.dataset.theme = String(data.theme);
     }
-    if (data.chagent !== "reply") return;
+    if (data.felis !== "reply") return;
     const pending = waiting.get(data.id);
     if (!pending) return;
     waiting.delete(data.id);
@@ -70,7 +70,7 @@ const bridge = `(() => {
   const tell = (kind, detail) => {
     if (!framed || told >= 10) return;
     told += 1;
-    parent.postMessage({ chagent: "problem", kind, detail: String(detail).slice(0, 500) }, "*");
+    parent.postMessage({ felis: "problem", kind, detail: String(detail).slice(0, 500) }, "*");
   };
   addEventListener("error", (event) => {
     if (event.message) {
@@ -87,7 +87,7 @@ const bridge = `(() => {
   addEventListener("securitypolicyviolation", (event) => {
     tell("policy", event.blockedURI + " (" + event.effectiveDirective + ")");
   });
-  window.chagent = Object.freeze({
+  window.felis = Object.freeze({
     storage: Object.freeze({ ...scope("me"), shared: scope("shared") }),
     ask: (prompt) => call("ask", { prompt: String(prompt) }),
   });

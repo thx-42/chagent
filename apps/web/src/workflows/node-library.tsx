@@ -1,4 +1,4 @@
-import type { WorkflowNodeType } from "@chagent/shared";
+import type { WorkflowNodeType } from "@felis/shared";
 import {
   type CSSProperties,
   type DragEvent,
@@ -14,7 +14,7 @@ import { familyGlyph, Glyph, NodeIcon } from "./node-icon.tsx";
 
 export const NODE_LIBRARY_ID = "workflow-node-library";
 /** The drag payload a library entry carries onto the canvas. */
-export const NODE_DRAG_TYPE = "application/x-chagent-node";
+export const NODE_DRAG_TYPE = "application/x-felis-node";
 
 /** In the order a workflow reads: what starts it, what it does, what it tells. */
 const FAMILIES: readonly {

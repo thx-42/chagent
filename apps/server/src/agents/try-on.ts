@@ -3,7 +3,7 @@ import {
   agentAppearanceSchema,
   appearanceChangeSchema,
   type Card,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";

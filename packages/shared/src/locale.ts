@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** The languages chagent speaks. The first one is the reference catalog. */
+/** The languages felis speaks. The first one is the reference catalog. */
 export const locales = ["fr", "en", "es", "de", "ja", "zh"] as const;
 
 export const localeSchema = z.enum(locales);

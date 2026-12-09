@@ -1,4 +1,4 @@
-import { toLocale } from "@chagent/shared";
+import { toLocale } from "@felis/shared";
 import {
   APIError,
   createAuthMiddleware,

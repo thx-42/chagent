@@ -8,7 +8,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { SpawnerResult } from "@chagent/shared";
+import type { SpawnerResult } from "@felis/shared";
 import { DriverError } from "./docker-runtime.ts";
 import { type ExecInput, killGroup, runCommand } from "./folder-exec.ts";
 import { hostPath } from "./folder-paths.ts";

@@ -3,9 +3,9 @@ import { DriverError } from "./docker-runtime.ts";
 /** Only lowercase letters, digits and dashes, so names stay safe for Docker. */
 export const COMPUTER_ID_PATTERN = /^[a-z0-9-]{1,64}$/;
 
-export const COMPUTER_LABEL = "chagent.computer";
+export const COMPUTER_LABEL = "felis.computer";
 
-const prefix = "chagent-computer-";
+const prefix = "felis-computer-";
 
 export function isValidComputerId(id: string): boolean {
   return COMPUTER_ID_PATTERN.test(id);

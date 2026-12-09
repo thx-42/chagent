@@ -1,9 +1,9 @@
-import type { Board, OrgGroup, SidebarMember } from "@chagent/shared";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import {
   horizontalListSortingStrategy,
   SortableContext,
 } from "@dnd-kit/sortable";
+import type { Board, OrgGroup, SidebarMember } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

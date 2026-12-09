@@ -1,4 +1,4 @@
-import { computerRightSchema } from "@chagent/shared";
+import { computerRightSchema } from "@felis/shared";
 import { Hono } from "hono";
 import type { Computers } from "../computers/service.ts";
 import { setComputerRight } from "../computers/set-rights.ts";

@@ -1,4 +1,4 @@
-import { projectPathSchema } from "@chagent/shared";
+import { projectPathSchema } from "@felis/shared";
 import { AppError } from "../errors.ts";
 
 /**

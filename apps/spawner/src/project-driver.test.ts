@@ -14,8 +14,8 @@ import {
 } from "./project-names.ts";
 import { projectBridgeName, projectNetworkConfig } from "./project-network.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
-const image = "chagent-project-test";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
+const image = "felis-project-test";
 const id = `test-${process.pid}`;
 
 function startRequest(overrides: Partial<ProjectStart> = {}): ProjectStart {
@@ -31,7 +31,7 @@ function startRequest(overrides: Partial<ProjectStart> = {}): ProjectStart {
   };
 }
 
-/** A tiny image with the `dev` user and its folders, as `chagent-dev` has. */
+/** A tiny image with the `dev` user and its folders, as `felis-dev` has. */
 async function buildImage(docker: Docker): Promise<void> {
   await docker
     .pull("debian:13-slim")
@@ -68,17 +68,17 @@ describe("projectContainerConfig", () => {
   test("gives the project its two volumes, network and resources", () => {
     const config = projectContainerConfig(id, startRequest());
     expect(config).toEqual({
-      name: `chagent-project-${id}`,
+      name: `felis-project-${id}`,
       Image: image,
       User: "dev",
       WorkingDir: "/workspace",
-      Labels: { "chagent.project": id },
+      Labels: { "felis.project": id },
       HostConfig: {
         Binds: [
-          `chagent-project-${id}-workspace:/workspace`,
-          `chagent-project-${id}-home:/home/dev`,
+          `felis-project-${id}-workspace:/workspace`,
+          `felis-project-${id}-home:/home/dev`,
         ],
-        NetworkMode: `chagent-project-${id}`,
+        NetworkMode: `felis-project-${id}`,
         Memory: 512 * 1024 * 1024,
         NanoCpus: 1_500_000_000,
         PidsLimit: 256,
@@ -111,7 +111,7 @@ describe("projectContainerConfig", () => {
     expect(envChanged(made, {})).toBe(true);
     // Nobody started it (idle stop, an agent): the container keeps its own.
     expect(envChanged(made, undefined)).toBe(false);
-    const older = { Config: { Labels: { "chagent.project": id } } };
+    const older = { Config: { Labels: { "felis.project": id } } };
     expect(envChanged(older, {})).toBe(false);
   });
 
@@ -178,7 +178,7 @@ describe.skipIf(!enabled)("project driver, on a real Docker", () => {
   });
 
   test("makes the container again when its variables change", async () => {
-    const container = docker.getContainer(`chagent-project-${id}`);
+    const container = docker.getContainer(`felis-project-${id}`);
     await driver.start(startRequest({ env: { API_KEY: "one" } }));
     const first = await container.inspect();
     await driver.start(startRequest({ env: { API_KEY: "one" } }));
@@ -210,9 +210,9 @@ describe("project network", () => {
 
   test("creates the network with the bridge its switch asks for", () => {
     expect(projectNetworkConfig(id, false)).toEqual({
-      Name: `chagent-project-${id}`,
+      Name: `felis-project-${id}`,
       Driver: "bridge",
-      Labels: { "chagent.project": id },
+      Labels: { "felis.project": id },
       CheckDuplicate: true,
       Options: {
         "com.docker.network.bridge.name": projectBridgeName(id, false),

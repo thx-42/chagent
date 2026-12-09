@@ -17,7 +17,7 @@
     "send": "Diktat senden",
     "hint": "⌥ Leertaste oder das Mikrofon zum Senden · Escape bricht ab",
     "transcribing": "Wird transkribiert…",
-    "micDenied": "Das Mikrofon konnte nicht geöffnet werden. Erlaube chagent in deinen Mac-Einstellungen.",
+    "micDenied": "Das Mikrofon konnte nicht geöffnet werden. Erlaube felis in deinen Mac-Einstellungen.",
     "notInstalled": "Das Diktatmodell ist nicht installiert. Installiere es unter Einstellungen › Stimme.",
     "failed": "Diktat fehlgeschlagen. Versuche es erneut."
   },

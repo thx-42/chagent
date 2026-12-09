@@ -8,8 +8,8 @@ import { projectsOfRun } from "./project-actions.ts";
 import { type ToolSpec, toolsFor } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
 
-/** The MCP server name: Claude sees our tools as `mcp__chagent__<name>`. */
-export const claudeServerName = "chagent";
+/** The MCP server name: Claude sees our tools as `mcp__felis__<name>`. */
+export const claudeServerName = "felis";
 
 export function claudeTurnTools(deps: ExecuteDeps, turn: CliTurn) {
   return toolsFor({

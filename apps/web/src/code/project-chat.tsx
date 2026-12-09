@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { useSidebar } from "../app-views/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
 import {

@@ -28,7 +28,7 @@ const call = (
   method: BridgeCall["method"],
   args: Omit<BridgeCall["args"], "scope">,
 ): BridgeCall => ({
-  chagent: "call",
+  felis: "call",
   id: 1,
   method,
   args: { scope: "me", ...args },

@@ -1,9 +1,9 @@
 import { DriverError } from "./docker-runtime.ts";
 import { COMPUTER_ID_PATTERN } from "./names.ts";
 
-export const PROJECT_LABEL = "chagent.project";
+export const PROJECT_LABEL = "felis.project";
 
-const prefix = "chagent-project-";
+const prefix = "felis-project-";
 
 export function isValidProjectId(id: string): boolean {
   return COMPUTER_ID_PATTERN.test(id);
@@ -33,7 +33,7 @@ export function projectHomeVolume(id: string): string {
   return `${projectContainerName(id)}-home`;
 }
 
-/** A network of its own, so a project never reaches chagent's. */
+/** A network of its own, so a project never reaches felis's. */
 export function projectNetwork(id: string): string {
   return projectContainerName(id);
 }

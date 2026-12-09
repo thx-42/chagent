@@ -1,4 +1,4 @@
-import type { QuotaWindow } from "@chagent/shared";
+import type { QuotaWindow } from "@felis/shared";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 

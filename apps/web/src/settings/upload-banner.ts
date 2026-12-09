@@ -1,4 +1,4 @@
-import { type Profile, profileSchema } from "@chagent/shared";
+import { type Profile, profileSchema } from "@felis/shared";
 import { apiBinary } from "../lib/api.ts";
 
 /** Sends the wide image as chosen: no crop, no resize. */

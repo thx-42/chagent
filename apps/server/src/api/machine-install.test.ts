@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { installResultSchema } from "@chagent/shared";
+import { installResultSchema } from "@felis/shared";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import pino from "pino";
@@ -46,9 +46,9 @@ function adminItem(workspaceId: string, key: string, name = "deploy"): string {
 
 beforeEach(async () => {
   ssh = await startTestSshServer();
-  bundleDir = await mkdtemp(join(tmpdir(), "chagent-bundle-"));
-  const bundlePath = join(bundleDir, "chagent-node.mjs");
-  await writeFile(bundlePath, "console.log('chagent-node');\n");
+  bundleDir = await mkdtemp(join(tmpdir(), "felis-bundle-"));
+  const bundlePath = join(bundleDir, "felis-node.mjs");
+  await writeFile(bundlePath, "console.log('felis-node');\n");
   deps = { bundlePath };
   ensured = [];
   server = await createSignedInApp({ machineInstall: deps });
@@ -133,7 +133,7 @@ async function signInSecondAccount() {
   return browser;
 }
 
-test("the admin installs chagent-node and its token is recognised", async () => {
+test("the admin installs felis-node and its token is recognised", async () => {
   const response = await server.browser.post(
     "/api/instance/machines/build/install",
     {},
@@ -144,7 +144,7 @@ test("the admin installs chagent-node and its token is recognised", async () => 
   expect(
     steps.filter((step) => step.state === "done").map((step) => step.key),
   ).toEqual(["system", "linger", "docker", "node", "upload", "service"]);
-  const token = ssh.files.get("/home/dev/.chagent-node/token")?.data.toString();
+  const token = ssh.files.get("/home/dev/.felis-node/token")?.data.toString();
   expect(token).toBeDefined();
   expect(links.machineOfToken(token ?? "")).toBe("build");
   expect(ensured).toEqual(["build"]);

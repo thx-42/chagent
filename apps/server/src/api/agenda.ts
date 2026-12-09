@@ -2,7 +2,7 @@ import {
   type AgentHeartbeat,
   agendaQuerySchema,
   agendaSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";

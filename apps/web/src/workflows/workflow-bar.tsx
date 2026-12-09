@@ -2,7 +2,7 @@ import type {
   WorkflowDetail,
   WorkflowRunView,
   WorkflowSummary,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";

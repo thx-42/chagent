@@ -1,4 +1,4 @@
-import type { Board, BoardCard } from "@chagent/shared";
+import type { Board, BoardCard } from "@felis/shared";
 import { describe, expect, test } from "vitest";
 import { columnDropOf, dropOf } from "./board-dnd.ts";
 

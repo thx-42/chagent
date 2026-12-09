@@ -1,5 +1,5 @@
-import type { McpServer, McpServerConfig } from "@chagent/shared";
-import { mcpServerSchema } from "@chagent/shared";
+import type { McpServer, McpServerConfig } from "@felis/shared";
+import { mcpServerSchema } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

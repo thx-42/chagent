@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import type {
-  ChagentDesktop,
   ChosenFolder,
+  FelisDesktop,
   Project,
   ThisMac,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -16,7 +16,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 afterEach(() => {
   document.body.replaceChildren();
-  delete window.chagentDesktop;
+  delete window.felisDesktop;
 });
 
 const gibibyte = 1024 ** 3;
@@ -53,14 +53,14 @@ function fakeBridge(initial: ThisMac) {
   const listeners = new Set<(mac: ThisMac) => void>();
   const forgotten: string[] = [];
   const openPermission = vi.fn(
-    async (_kind: Parameters<ChagentDesktop["openPermission"]>[0]) => undefined,
+    async (_kind: Parameters<FelisDesktop["openPermission"]>[0]) => undefined,
   );
   let links = 0;
   const publish = (next: ThisMac) => {
     current = next;
     for (const listener of listeners) listener(next);
   };
-  const bridge: ChagentDesktop = {
+  const bridge: FelisDesktop = {
     ...quietBridge(),
     thisMac: async () => current,
     link: async () => {
@@ -152,7 +152,7 @@ async function waitFor(check: () => boolean): Promise<void> {
 
 test("an unlinked Mac can be linked, then shows its folders", async () => {
   const fake = fakeBridge(mac());
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show(
     <ThisMacPanel
       workspaceId="w1"
@@ -181,7 +181,7 @@ test("a linked Mac lists the name and path of each folder", async () => {
       ],
     }),
   );
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show(
     <ThisMacPanel
       workspaceId="w1"
@@ -208,7 +208,7 @@ test("removing a folder deletes its project, then forgets the folder", async () 
       ],
     }),
   );
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const confirmed = window.confirm;
   window.confirm = () => true;
   try {
@@ -246,7 +246,7 @@ test("a denied screen permission offers Autoriser, which opens Settings", async 
       permissions: permissions("denied"),
     }),
   );
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show(panel());
   await waitFor(
     () => root.textContent?.includes("Enregistrement de l’écran") ?? false,
@@ -285,7 +285,7 @@ test("screen sessions show their outcome and length", async () => {
       ],
     }),
   );
-  window.chagentDesktop = fake.bridge;
+  window.felisDesktop = fake.bridge;
   const root = await show(panel());
   await waitFor(() => root.textContent?.includes("4 min") ?? false);
   expect(root.textContent).toContain("Refusée");

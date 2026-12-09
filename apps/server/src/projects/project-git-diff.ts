@@ -3,7 +3,7 @@ import {
   type GitDiffLine,
   type GitDiffLines,
   gitDiffLineSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { shellQuote } from "./project-clone.ts";
 import { GIT, type Link, runGit } from "./project-git-exec.ts";
 

@@ -7,7 +7,7 @@ import {
 
 /**
  * What the Mac app tells the instance's page about this Mac (D-196). Only the
- * Mac app's window has it, as `window.chagentDesktop`.
+ * Mac app's window has it, as `window.felisDesktop`.
  */
 export const chosenFolderSchema = z.object({
   projectId: z.string(),
@@ -16,7 +16,7 @@ export const chosenFolderSchema = z.object({
   name: z.string(),
 });
 
-/** What macOS lets chagent do (D-198), as System Settings shows it. */
+/** What macOS lets felis do (D-198), as System Settings shows it. */
 export const macPermissionSchema = z.enum([
   "granted",
   "denied",
@@ -48,7 +48,7 @@ export const thisMacSchema = z.object({
   machineId: z.string().nullable(),
   /** The app opens, in the menu bar, when the person logs in (D-202). */
   openAtLogin: z.boolean(),
-  /** chagent-node, which runs the projects of the chosen folders. */
+  /** felis-node, which runs the projects of the chosen folders. */
   node: z.enum(["off", "starting", "running", "failed"]),
   folders: z.array(chosenFolderSchema),
   permissions: z.object({
@@ -136,10 +136,10 @@ export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
 export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
 
-/** `window.chagentDesktop`, in the Mac app only. Failures reject with an Error whose message is a DesktopErrorCode. */
-export type ChagentDesktop = {
+/** `window.felisDesktop`, in the Mac app only. Failures reject with an Error whose message is a DesktopErrorCode. */
+export type FelisDesktop = {
   thisMac(): Promise<ThisMac>;
-  /** Makes this Mac a machine of the instance and starts chagent-node. */
+  /** Makes this Mac a machine of the instance and starts felis-node. */
   link(): Promise<ThisMac>;
   /** Opens the app, in the menu bar, at each login; or no longer. */
   setOpenAtLogin(on: boolean): Promise<ThisMac>;

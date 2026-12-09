@@ -24,7 +24,7 @@ let dataDir: string;
 let workspaceId: string;
 
 beforeEach(async () => {
-  dataDir = await mkdtemp(join(tmpdir(), "chagent-library-"));
+  dataDir = await mkdtemp(join(tmpdir(), "felis-library-"));
   workspaceId = randomUUID();
 });
 

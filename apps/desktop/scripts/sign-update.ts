@@ -1,6 +1,6 @@
 // Signs an update archive for the app's updater (D-199): writes <zip>.sig, the
 // ed25519 signature of the archive's SHA-256, in base64.
-// Usage: CHAGENT_UPDATE_PRIVATE_KEY=<pem> node scripts/sign-update.ts <zip>...
+// Usage: FELIS_UPDATE_PRIVATE_KEY=<pem> node scripts/sign-update.ts <zip>...
 //        node scripts/sign-update.ts --public   (prints the matching public key)
 import {
   createHash,
@@ -10,10 +10,10 @@ import {
 } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
-const pem = process.env.CHAGENT_UPDATE_PRIVATE_KEY;
+const pem = process.env.FELIS_UPDATE_PRIVATE_KEY;
 if (!pem) {
   process.stderr.write(
-    "CHAGENT_UPDATE_PRIVATE_KEY is not set: run scripts/mac-release-keys.sh once.\n",
+    "FELIS_UPDATE_PRIVATE_KEY is not set: run scripts/mac-release-keys.sh once.\n",
   );
   process.exit(1);
 }

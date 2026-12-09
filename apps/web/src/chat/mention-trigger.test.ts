@@ -1,4 +1,4 @@
-import type { Upload } from "@chagent/shared";
+import type { Upload } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   applyToken,
@@ -56,7 +56,7 @@ test("only mentions still written are sent, with the attachments", () => {
   });
 });
 
-test("/usage et /stats seuls restent dans chagent", () => {
+test("/usage et /stats seuls restent dans felis", () => {
   expect(localCommand(" /usage ")).toBe("usage");
   expect(localCommand("/stats")).toBe("stats");
   expect(localCommand("/plan range le garage")).toBeUndefined();

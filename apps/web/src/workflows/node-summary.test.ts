@@ -1,4 +1,4 @@
-import { workflowNodeSchema } from "@chagent/shared";
+import { workflowNodeSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { i18n } from "../i18n/i18n.ts";
 import { nodeSummary } from "./node-summary.ts";

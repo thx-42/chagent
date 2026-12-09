@@ -1,4 +1,4 @@
-import type { Project } from "@chagent/shared";
+import type { Project } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import {
   gigabytes,

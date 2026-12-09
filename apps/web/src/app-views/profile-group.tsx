@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org/org-queries.ts";
 import { useSidebar } from "./queries.ts";

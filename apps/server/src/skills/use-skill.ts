@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale, type SkillSummary } from "@chagent/shared";
+import { defaultLocale, type Locale, type SkillSummary } from "@felis/shared";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

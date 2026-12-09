@@ -1,4 +1,4 @@
-import type { Workspace } from "@chagent/shared";
+import type { Workspace } from "@felis/shared";
 import { asc, eq, getTableColumns } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
 import type { Database } from "./db/database.ts";

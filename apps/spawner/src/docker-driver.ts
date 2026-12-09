@@ -1,4 +1,4 @@
-import type { ComputerState, SpawnerResult } from "@chagent/shared";
+import type { ComputerState, SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
 import type {
   Container,

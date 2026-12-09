@@ -1,8 +1,4 @@
-import {
-  type AgentHeader,
-  delegateToolName,
-  type Locale,
-} from "@chagent/shared";
+import { type AgentHeader, delegateToolName, type Locale } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../../i18n/i18n.ts";
 

@@ -1,5 +1,5 @@
 // An agent reads and writes the agenda in the name of the human it talks to.
-import { dmResponseSchema, eventInputSchema } from "@chagent/shared";
+import { dmResponseSchema, eventInputSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

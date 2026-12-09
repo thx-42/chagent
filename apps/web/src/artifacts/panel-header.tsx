@@ -1,4 +1,4 @@
-import { artifactFileSchema, z } from "@chagent/shared";
+import { artifactFileSchema, z } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { currentLocale } from "../i18n/i18n.ts";

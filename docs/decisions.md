@@ -46,15 +46,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
     `account/login/start` (navigateur ou code d'appareil) ; quotas par `account/rateLimits/read`.
   - **Gemini, OpenCode, Kimi, Copilot, Grok** : leur mode ACP natif, via `@agentclientprotocol/sdk`.
   - Binaires officiels à version fixée (fichier de verrou avec empreintes), comme OpenBot.
-  - On s'annonce comme `chagent` (`clientInfo`) ; on ne lit **jamais** les fichiers de jetons des CLI.
+  - On s'annonce comme `felis` (`clientInfo`) ; on ne lit **jamais** les fichiers de jetons des CLI.
 - **Raison** : les adaptateurs ACP de Claude et Codex (renommés `@agentclientprotocol/claude-agent-acp`
   et `codex-acp`, les anciens paquets `@zed-industries/*` sont dépréciés) ne donnent ni la connexion,
   ni les quotas, ni la voix. Une différence avec OpenBot : leurs outils intégrés sont coupés au profit des nôtres (D-036).
 - **Point de vigilance (Claude)** : la doc d'Anthropic autorise un utilisateur à se connecter avec son
   propre abonnement au binaire Claude Code non modifié, mais interdit aux développeurs tiers d'offrir
   la connexion claude.ai dans leurs produits et leur demande une clé API, y compris avec l'Agent SDK.
-  Usage personnel auto-hébergé : chacun lance lui-même le login du CLI officiel, chagent ne touche
-  jamais aux identifiants. Si chagent est un jour distribué, le mode abonnement Claude devra être
+  Usage personnel auto-hébergé : chacun lance lui-même le login du CLI officiel, felis ne touche
+  jamais aux identifiants. Si felis est un jour distribué, le mode abonnement Claude devra être
   présenté comme tel et la clé API recommandée.
 
 ## D-007 · Voix : `codex app-server`, pas avant sa tranche (2026-12-03)
@@ -85,8 +85,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-011 · Pas de tunnel ni de proxy embarqué (2026-12-03)
 - **Contexte** : Teo expose son instance par Cloudflare Tunnel ; d'autres utiliseront autre chose.
-- **Décision** : chagent n'embarque aucun service d'accès. Il se configure pour vivre derrière
-  (`CHAGENT_ORIGIN`, `CHAGENT_LISTEN`, `CHAGENT_TRUST_PROXY`) ; `docs/exposer.md` donne des exemples.
+- **Décision** : felis n'embarque aucun service d'accès. Il se configure pour vivre derrière
+  (`FELIS_ORIGIN`, `FELIS_LISTEN`, `FELIS_TRUST_PROXY`) ; `docs/exposer.md` donne des exemples.
 - **Raison** : c'est l'infrastructure de l'utilisateur, pas la nôtre ; empreinte minimale.
 
 ## D-012 · Git : Conventional Commits, worktrees, squash par tâche (2026-12-03)
@@ -110,7 +110,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** :
   - **Catalogue** : le **registre MCP officiel** (`registry.modelcontextprotocol.io`, API REST v0.1
     publique, fichiers `server.json` qui décrivent les installations `remotes` et `packages` npm,
-    PyPI ou OCI, avec leurs variables et en-têtes). chagent en garde une copie locale synchronisée
+    PyPI ou OCI, avec leurs variables et en-têtes). felis en garde une copie locale synchronisée
     (la doc du registre demande aux hôtes de ne pas l'interroger en direct à chaque recherche).
     Au-dessus, une courte liste **d'officiels** maintenue par nous (GitHub, Google Workspace,
     Notion, Linear, Playwright…), car le registre contient beaucoup d'entrées tierces.
@@ -118,7 +118,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
     les secrets détectés partent au coffre et sont remplacés par des références.
   - **Personnalisé** : serveur distant (URL ; aucune auth, OAuth, ou en-tête avec `{{vault:…}}`) ou
     local (commande, arguments, variables).
-  - **Exécution** : les serveurs distants sont appelés par le serveur chagent (SDK MCP officiel,
+  - **Exécution** : les serveurs distants sont appelés par le serveur felis (SDK MCP officiel,
     client HTTP avec OAuth) ; les serveurs locaux (npm, PyPI, image) tournent **dans le computer**
     de l'agent, jamais dans le serveur (seul le spawner parle à Docker).
   - **Accès** : serveurs attribués par agent (zone de pouvoir), liste blanche d'outils, chaque appel
@@ -147,7 +147,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   bibliothèque en Markdown au format Obsidian, consultée par outils, indexée par SQLite FTS5
   (inclus dans SQLite, aucune dépendance).
 - **Raison** : le prompt reste petit et stable ; le savoir long ne coûte que quand on le cherche.
-  Le format Obsidian rend la bibliothèque lisible et modifiable hors de chagent.
+  Le format Obsidian rend la bibliothèque lisible et modifiable hors de felis.
 
 ## D-017 · Logos des services : SVG Logos via Iconify (2026-12-03)
 - **Décision** : `@iconify-json/logos` (CC0, ~2 300 logos officiels en couleur, dont Gmail, GitHub,
@@ -176,7 +176,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Contexte** : risque noté en T4, l'inscription sans mot de passe avec Better Auth 1.7.
 - **Décision** : l'extension passkey le permet (`registration.requireSession: false`,
   `resolveUser`, `afterVerification`). Une `RegistrationGate` dit qui a le droit de créer un
-  compte ; fermée par défaut. E-mail synthétique `<id>@users.chagent.invalid` (Better Auth en
+  compte ; fermée par défaut. E-mail synthétique `<id>@users.felis.invalid` (Better Auth en
   exige un). `/update-user` désactivé : le profil passe par notre API.
 - **Dépendances** : `better-auth` et `@better-auth/passkey` 1.7 (MIT) ; `@simplewebauthn/server`
   en développement, pour les tests de cérémonie.
@@ -207,7 +207,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-024 · Image Docker : taille et commande d'administration (2026-12-04)
 - **Constat** : `node:26-slim` pèse à elle seule 378 Mo décompressée sur arm64 (`docker image
-  inspect`) ; l'image `chagent` en fait 491. L'objectif « < 300 Mo » n'est donc pas atteignable
+  inspect`) ; l'image `felis` en fait 491. L'objectif « < 300 Mo » n'est donc pas atteignable
   décompressé avec cette base.
 - **Décision** : garder la base ; retirer les dépendances jamais chargées (outils de build,
   React) et remplacer pnpm par un script `pnpm admin:recovery-link`.
@@ -235,8 +235,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   x-opencode-session »). La doc demande aux clients tiers un user-agent propre, un
   `x-opencode-session` stable par conversation et un trafic « typique d'un agent de code ».
 - **Décision** : adresse `https://opencode.ai/inference/go/openai/v1` ; en-tête
-  `x-opencode-session` = identifiant du fil, envoyé à OpenCode Go seulement ; on reste `chagent`.
-- **Risque** : Go est « conçu pour OpenCode et d'autres agents de code » ; chagent est plus large.
+  `x-opencode-session` = identifiant du fil, envoyé à OpenCode Go seulement ; on reste `felis`.
+- **Risque** : Go est « conçu pour OpenCode et d'autres agents de code » ; felis est plus large.
 - **Modèles gratuits** : réservés à OpenCode (HTTP 403 ailleurs, même avec une clé).
 
 ## D-029 · L'agent propose son identité, l'humain confirme (2026-12-04)
@@ -287,7 +287,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   CLI) tourne dans le serveur ; le computer n'est qu'un outil pour agir sur sa machine.
 - **Raison** : un agent ne peut ni lire ni faire fuiter ses jetons, même en accès complet.
 - **Conséquences** : les outils intégrés des CLI doivent être coupés, sinon leurs commandes
-  s'exécuteraient dans le conteneur de chagent, à côté de la base et de `vault.key`. Claude Agent
+  s'exécuteraient dans le conteneur de felis, à côté de la base et de `vault.key`. Claude Agent
   SDK le permet (liste d'outils et serveur MCP en processus) ; pour `codex app-server`, à vérifier
   en tranche 3. Chaque CLI lancé pèse sur la mémoire du serveur.
 
@@ -330,7 +330,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   n'est envoyé), un niveau fixe (faible, moyen, élevé, très élevé), ou **Auto** avec un plafond.
   Il passe par l'option `reasoning` du Vercel AI SDK, que chaque fournisseur traduit (`reasoning_effort`
   pour les API compatibles OpenAI).
-- **Auto** : chagent choisit à chaque étape, par une règle simple et lisible : faible après le
+- **Auto** : felis choisit à chaque étape, par une règle simple et lisible : faible après le
   résultat d'un outil ou pour une demande courte, moyen pour une demande de plusieurs lignes,
   élevé pour une longue demande, du code ou une demande d'analyse, de plan ou de débogage ;
   jamais au-dessus du plafond (élevé par défaut).
@@ -352,7 +352,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   outils par MCP en processus, `settingSources: []`.
 - **Exception** : le SDK est admis malgré sa licence (seule exception à la liste d'`AGENTS.md`).
 - **Quotas** : le SDK émet lui-même des `rate_limit_event` (utilisation et remise à zéro par
-  fenêtre : 5 h, 7 jours) pendant les tours ; chagent les garde en mémoire et les affiche.
+  fenêtre : 5 h, 7 jours) pendant les tours ; felis les garde en mémoire et les affiche.
 - **Rejeté** : lire les identifiants pour interroger les quotas d'Anthropic à côté du SDK (ce que
   fait OpenMausBot).
 - **Vérification du jeton** : un tour d'un mot sur Haiku à la connexion (un faux jeton n'est pas
@@ -361,14 +361,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-041 · Codex par `codex app-server`, shell retiré, nos outils dynamiques (2026-12-04, tranche 3)
 
 - **Choix** : un `app-server` par connexion, `CODEX_HOME` à lui dans le volume, `config.toml`
-  écrit par chagent (`features.shell_tool = false`, `view_image = false`,
+  écrit par felis (`features.shell_tool = false`, `view_image = false`,
   `web_search = "disabled"`, plugins, skills et MCP coupés). `apply_patch`, qui ne se retire
   pas, est neutralisé : bac à sable `read-only`, politique `on-request`, toute demande
   `item/fileChange/requestApproval` refusée. Nos outils passent par `dynamicTools` et
   `item/tool/call` (API expérimentale : version de Codex épinglée). Connexion par code
   d'appareil, quotas par `account/rateLimits/*`.
 - **Binaires** : Codex et le binaire du SDK de Claude (~410 Mo chacun décompressés) vont dans
-  l'image `chagent`, en version épinglée. L'objectif de 300 Mo est suspendu ; Teo : « on verra
+  l'image `felis`, en version épinglée. L'objectif de 300 Mo est suspendu ; Teo : « on verra
   plus tard ».
 
 ## D-042 · Un logo partout où l'on nomme une marque ou un modèle (2026-12-04)
@@ -431,7 +431,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   (standard de Google) rendus par **`@a2ui/react` et `@a2ui/web_core`** (Apache-2.0), habillés
   par nos jetons ; un bouton d'action renvoie à l'agent l'action et les données du formulaire.
   `show_html` : HTML généré dans une iframe `sandbox="allow-scripts"` sans même origine, CSP
-  sans réseau (scripts de cdn.jsdelivr.net seulement), pont `chagent.send(texte)` limité.
+  sans réseau (scripts de cdn.jsdelivr.net seulement), pont `felis.send(texte)` limité.
 - **Pourquoi pas CopilotKit** : son rendu exige son runtime (AG-UI, provider, middleware) et un
   agent qui passe par lui ; nos trois moteurs (clé API, Codex, Claude) passent par nos outils.
   A2UI est le format sur lequel CopilotKit s'appuie lui-même.
@@ -471,14 +471,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   (`// @vitest-environment happy-dom`). Les Custom Elements du catalogue A2UI ne s'y dessinent
   pas : leur rendu est vérifié dans Chromium (`pnpm test:browser`).
 
-## D-052 · Pages générées servies par chagent, pas en `srcdoc` (2026-12-04, tranche 3)
+## D-052 · Pages générées servies par felis, pas en `srcdoc` (2026-12-04, tranche 3)
 
 - **Contexte** : une iframe `srcdoc` hérite de la CSP de l'application (`default-src 'self'`),
   qui bloque les scripts en ligne et jsDelivr.
 - **Choix** : `show_html` garde le HTML dans le message ; `GET /api/messages/:id/page` le sert
   avec sa propre CSP (`sandbox allow-scripts`, aucun réseau sauf scripts, styles et polices de
   cdn.jsdelivr.net, `frame-ancestors 'self'`) ; l'iframe a `sandbox="allow-scripts"`, donc une
-  origine opaque : ni cookies, ni API. Le thème est passé par `postMessage` ; `chagent.send`
+  origine opaque : ni cookies, ni API. Le thème est passé par `postMessage` ; `felis.send`
   passe par la même route que les actions A2UI (2 000 caractères, un envoi par seconde).
 - **Trouvé en route** : le middleware des en-têtes de Hono écrasait ceux d'une route ; il ne
   les remplace plus (`overwrite: false`), ce qui rend aussi aux fichiers envoyés leur CSP
@@ -491,7 +491,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Choix** : le serveur passe chaque `show_ui` dans le même validateur que le navigateur
   (`@a2ui/web_core`, ajouté au serveur) ; un refus revient au modèle avec sa raison, et il
   corrige dans le même tour. Les noms d'icônes sont écrits dans le guide de l'outil. La police
-  des icônes vient de `@material-symbols/font-400` (Apache-2.0, servie par chagent).
+  des icônes vient de `@material-symbols/font-400` (Apache-2.0, servie par felis).
 - **Skills** : un outil `list_skills` les donne avec leur description, pour que l'agent ne les
   cherche pas par des commandes.
 
@@ -517,7 +517,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Contexte** : le catalogue de Codex met tous les modèles GPT en `tool_mode: code_mode_only`.
   L'agent voyait `exec`, `wait`, les sous-agents, les skills et le prompt de Codex ; nos outils
   n'étaient joignables que depuis `exec`, dont l'hôte est coupé (D-041).
-- **Choix** : au démarrage de l'`app-server`, chagent relit le catalogue (`codex debug models`),
+- **Choix** : au démarrage de l'`app-server`, felis relit le catalogue (`codex debug models`),
   le réécrit (`tool_mode: direct`, ni shell, ni `apply_patch`, ni sous-agents, ni prompt de base)
   et le donne par `model_catalog_json`. `config.toml` coupe aussi les skills de Codex, ses blocs
   de contexte et `request_user_input`. Un test lit la requête envoyée par le vrai binaire.
@@ -596,7 +596,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Demande de Teo** : créer un compte avec un simple mot de passe ; la passkey reste recommandée,
   pas obligatoire ; double authentification par TOTP.
 - **Décision** : tout vient de Better Auth (`emailAndPassword`, plugin `twoFactor`, émetteur
-  « chagent ») ; on n'écrit que la colle. On se connecte par `@handle` : `POST
+  « felis ») ; on n'écrit que la colle. On se connecte par `@handle` : `POST
   /api/sign-in/password` retrouve l'e-mail synthétique du handle et passe la requête au
   routeur de Better Auth, pour que sa limite d'essais (10 par minute) et l'étape du code
   s'appliquent. `/api/auth/sign-in/email` reste fermé de l'extérieur.
@@ -713,7 +713,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-073 · OAuth des serveurs MCP (2026-12-04, tranche 4)
 
-- Le flux est celui du SDK MCP ; chagent s'enregistre sous son nom. Client (enregistré ou saisi)
+- Le flux est celui du SDK MCP ; felis s'enregistre sous son nom. Client (enregistré ou saisi)
   et jetons vivent au coffre (`mcp-<serveur>_oauth-client`, `…_oauth-tokens`), effacés avec le
   serveur ; une autorisation en cours ne reste qu'en mémoire, 10 minutes, liée à son utilisateur.
 - Un run renouvelle un jeton mais ne demande jamais rien : le serveur passe « À reconnecter ».
@@ -799,7 +799,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Outils** : `edit_file` remplace un texte exact (refusé s'il est absent, ambigu, ou si le
   fichier n'est pas du texte) ; `python` lance un interpréteur neuf à chaque appel, avec la
   permission de `bash`.
-- **LSP** : un appel de `chagent-lsp` (script de l'image) démarre le serveur de langage, pose une
+- **LSP** : un appel de `felis-lsp` (script de l'image) démarre le serveur de langage, pose une
   question et s'arrête. Pas de serveur de langage qui dure ni de changement du spawner ; le prix
   est quelques secondes par question. Le tsserver est celui de l'image, jamais celui du projet.
 - **Sous-agent** : un tour de nos moteurs (clé API, SDK Claude, `codex app-server`) avec les
@@ -822,7 +822,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   Maquette : `vision.html`, « Onglets et recherche ».
 - **Décision** : un onglet est une **adresse** de l'application ; en changer, c'est y naviguer
   (le routeur reste seul maître de l'écran). L'onglet actif suit chaque navigation. Les onglets
-  sont gardés dans `localStorage` par personne (`chagent.tabs.<id>`), lus par un schéma zod qui
+  sont gardés dans `localStorage` par personne (`felis.tabs.<id>`), lus par un schéma zod qui
   n'accepte que des chemins de l'application (`/…`, jamais `//…` ni une URL). 20 onglets au plus.
 - Recherche : les entrées viennent des données déjà chargées (workspaces, barres latérales,
   MP, agents, sections des paramètres et onglets d'un agent). Tri à nous (accents ignorés,
@@ -901,7 +901,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Script et lecture** : dans l'ordinateur de l'agent nommé, par `authorize()`
   (`computer.exec`, `computer.read`). Un code de sortie non nul est un résultat, pas une erreur.
 - **HTTP** : les `{{vault:…}}` sont résolus à l'appel seulement ; la réponse est masquée par le
-  registre des secrets avant d'aller plus loin ; on s'annonce `user-agent: chagent`.
+  registre des secrets avant d'aller plus loin ; on s'annonce `user-agent: felis`.
 - **Champs laissés** par chaque type de nœud (`workflow-outputs.ts`) : une référence vers un
   champ inconnu est refusée dès l'enregistrement.
 
@@ -998,7 +998,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Lecture** : `tsdav` 2.5.2 (MIT) parle CalDAV en Basic ; `node-ical` 0.27.7 (Apache-2.0) lit
   chaque VEVENT et développe les récurrences dans la fenêtre de deux semaines. L'écriture passe
   par `ical-generator` 11.1.4 (MIT), puis `createCalendarObject` sur le premier calendrier
-  retenu. On s'annonce `chagent` (nom du calendrier généré), jamais comme un client officiel.
+  retenu. On s'annonce `felis` (nom du calendrier généré), jamais comme un client officiel.
 - **Stockage** : `calendar_entry` garde les événements lus (`uid`, début, fin, description) et
   `calendar_fire` note chaque couple entrée/workflow/nœud déjà déclenché, pour ne jamais lancer
   deux fois. Les entrées futures non déclenchées sont remplacées à chaque relève ; celles qui
@@ -1030,8 +1030,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-093 · Essai réel sur le Mac sans toucher à l'instance de Teo (2026-12-05)
 
-- Instance de test : `docker compose -p chagent-test` avec un fichier de surcharge hors dépôt
-  (images `chagent-test` et `chagent-computer-test`, port 8797, volumes et réseau à part),
+- Instance de test : `docker compose -p felis-test` avec un fichier de surcharge hors dépôt
+  (images `felis-test` et `felis-computer-test`, port 8797, volumes et réseau à part),
   supprimée après l'essai (`down -v`, plus les conteneurs et volumes des computers qu'elle a
   créés, reconnus à leur image de test). Pilotée par Playwright avec une passkey virtuelle ; IA
   jouée par un faux fournisseur sur le Mac (`host.docker.internal`) : aucun crédit consommé.
@@ -1089,7 +1089,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   les identifiants du workspace ; plus de surveillance des autres actions.
 - **Coffre des agents** (⚙ › Coffre, table `agent_secret`, migration 0030) : nom, usage, sites,
   valeur au coffre sous `agent-<nom>`. La valeur entre et ne ressort jamais. Les clés et jetons
-  de chagent (fournisseurs, abonnements, OAuth, capteurs, webhooks) restent hors de portée : un
+  de felis (fournisseurs, abonnements, OAuth, capteurs, webhooks) restent hors de portée : un
   `{{vault:nom}}` d'agent ne désigne qu'un identifiant de ce coffre (charpente §7).
 - **Usage** : l'agent écrit `{{vault:nom}}` dans un argument d'un outil MCP (navigateur compris) ;
   `list_secrets` lui donne noms, usages et sites. La valeur n'est mise qu'à l'appel
@@ -1194,7 +1194,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   chaque caractère part en keysym X11 (Latin-1 tel quel, le reste en keysym Unicode
   `0x01000000 | code`), sans dépendre de la table interne de noVNC.
 
-## D-101 · Taille de l'image `chagent` (2026-12-05, tranche 8)
+## D-101 · Taille de l'image `felis` (2026-12-05, tranche 8)
 
 - Mesure : 1,84 Go, dont ~810 Mo pour les deux moteurs embarqués (binaire Codex 300 Mo et son
   hôte « code mode » 64 Mo ; binaire Claude 400 Mo) et 150 Mo pour Node. L'objectif de 300 Mo
@@ -1221,7 +1221,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-103 · Google Agenda par OAuth (2026-12-05, tranche 8)
 
-- Google n'accepte CalDAV qu'en OAuth. chagent n'a pas de client Google à lui (ce serait imiter
+- Google n'accepte CalDAV qu'en OAuth. felis n'a pas de client Google à lui (ce serait imiter
   un client, ou exiger une validation de Google) : l'utilisateur crée son propre client OAuth
   « Application Web » dans Google Cloud, avec l'API Google Calendar et l'adresse de retour
   `<origine>/api/google-calendar/callback`.
@@ -1393,7 +1393,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `base_version` (comme claude.ai) : deux agents ne s'écrasent pas.
 - Fichiers texte seulement (HTML, CSS, JS, JSON, SVG, Markdown, CSV, TXT), 100 fichiers et
   2 Mo par version ; les images sont en `data:` ou en SVG. Dans la base plutôt que sur disque :
-  versions et contrôle de concurrence transactionnels, sauvegardés avec `chagent.db`.
+  versions et contrôle de concurrence transactionnels, sauvegardés avec `felis.db`.
 
 ## D-120 · Les artefacts sont servis sous jeton signé, dans une origine opaque (2026-12-06, tranche 10)
 
@@ -1404,15 +1404,15 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   (une origine opaque n'en enverrait pas de façon fiable).
 - En-tête `content-security-policy` : `sandbox allow-scripts allow-forms allow-modals
   allow-downloads allow-popups allow-popups-to-escape-sandbox` (origine opaque : ni cookies, ni
-  API de chagent, ni `localStorage`), scripts et styles en ligne, de jsDelivr, cdnjs, unpkg,
+  API de felis, ni `localStorage`), scripts et styles en ligne, de jsDelivr, cdnjs, unpkg,
   Google Fonts et du **préfixe du jeton seulement** (`connect-src` aussi : `fetch` d'un JSON de
   l'artefact, rien d'autre), images en `data:`, `blob:` et préfixe, `frame-ancestors 'self'`.
   Pas d'images distantes : elles laisseraient sortir les données d'un visiteur.
-- Un petit script (le pont) est inséré en tête de chaque HTML servi : `chagent.storage`, et
+- Un petit script (le pont) est inséré en tête de chaque HTML servi : `felis.storage`, et
   le thème du lecteur dans `data-theme` ; le cadre parent ne répond qu'à `event.source` de son
   propre `<iframe>`.
 - Pas de domaine séparé pour l'instant : l'origine opaque suffit. Une variable
-  `CHAGENT_ARTIFACT_ORIGIN` pourra venir si un besoin le montre.
+  `FELIS_ARTIFACT_ORIGIN` pourra venir si un besoin le montre.
 
 ## D-121 · L'agent crée, modifie, lit et liste ; seul un humain partage (2026-12-06, tranche 10)
 
@@ -1428,11 +1428,11 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-122 · Le stockage d'une application : des clés, à soi ou partagées (2026-12-06, tranche 10)
 
-- `chagent.storage.get/set/delete/list(prefix)`, portée `me` (défaut) ou `shared`. Table
+- `felis.storage.get/set/delete/list(prefix)`, portée `me` (défaut) ou `shared`. Table
   `artifact_datum` (artefact, propriétaire `shared` ou id d'humain, clé, valeur JSON). 64 Ko par
   valeur, 1 000 clés par portée.
 - Un membre connecté écrit les deux ; un visiteur anonyme du lien public lit `shared` et garde
-  `me` dans le `localStorage` de la page `/a/:slug` (même origine que chagent, clés préfixées
+  `me` dans le `localStorage` de la page `/a/:slug` (même origine que felis, clés préfixées
   par l'artefact), jamais sur le serveur.
 - Les agents ne lisent pas ces données (rien ne le demande encore).
 
@@ -1447,14 +1447,14 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   « réglé » dès qu'une version plus récente que celle où il a été fait existe (pas de
   marquage par l'agent : rien à retenir pour lui, et l'humain voit sur quelle version il porte).
 - La page publique `/a/<slug>` ne dit où l'artefact est né (workspace, conversation) qu'à un
-  membre qui le gère, pour son bouton « Ouvrir dans chagent » ; un visiteur n'apprend rien.
+  membre qui le gère, pour son bouton « Ouvrir dans felis » ; un visiteur n'apprend rien.
 
-## D-124 · `chagent.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
+## D-124 · `felis.ask` : l'application questionne le modèle de son agent, pour ses membres (2026-12-06, tranche 10)
 
 - Tranché par Teo côté usage : seuls les **membres connectés** qui gèrent l'artefact peuvent
   faire répondre l'IA ; un visiteur du lien public reçoit un refus (401, « connectez-vous »),
   un connecté hors du workspace un 403. Sinon n'importe qui dépenserait les crédits du workspace.
-- `await chagent.ask(question)` passe par le pont (`postMessage`) au cadre parent, qui appelle
+- `await felis.ask(question)` passe par le pont (`postMessage`) au cadre parent, qui appelle
   `POST /api/public/artifacts/:slug/ask` (même contrôle CSRF que le stockage). Le serveur
   réutilise `askWithoutTools` (D-081, D-094) : le modèle et le fournisseur de l'**agent auteur**,
   **sans aucun outil**, réponse JSON `{ answer }` vérifiée par zod, délai de 120 s. Une question
@@ -1474,7 +1474,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   « Mode création d'artefact », qui affiche le plan.
 - **Le guide** (`artifacts:model.guide`) revient comme résultat de `begin_artifact` : code
   complet (plusieurs fichiers plutôt que tronquer), CDN seulement, versions exactes, import map,
-  bibliothèques et données vérifiées pour un globe, `chagent.storage`/`ask`, clair et sombre,
+  bibliothèques et données vérifiées pour un globe, `felis.storage`/`ask`, clair et sombre,
   utilisable à 360 px, format du canevas, honnêteté sur le résultat.
 - **Vérification statique avant toute publication par un agent** (`artifacts/page-check.ts`,
   `script-check.ts`) : HTML lu avec **htmlparser2** (MIT), scripts analysés avec **acorn** (MIT),
@@ -1525,7 +1525,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 ## D-126 · L'artefact en grande fenêtre et l'éditeur de design à la main (2026-12-06, tranche 10)
 
 - Validé par Teo sur maquette (https://claude.ai/artifact/7BVuAmKarvN8tSmyHqYEWY), sur le
-  modèle de fonctionnement de Claude Design, avec l'apparence de chagent.
+  modèle de fonctionnement de Claude Design, avec l'apparence de felis.
 - **Grande fenêtre** : un artefact (application ou design) s'ouvre par-dessus l'app, presque
   plein écran, sa conversation à gauche (la même, `Conversation` reçoit `around` pour se
   laisser envelopper). « Ouvrir en pleine page » ajoute `full=true` à l'adresse
@@ -1570,7 +1570,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - L'agent reçoit, comme pour un fichier, l'en-tête (titre, type, slug, version) et les
   fichiers de la **version courante** au moment du tour, coupés à 100 000 caractères, avec
   l'indication de passer par `edit_artifact` et ce slug pour le modifier.
-- `/a/<slug>` n'affiche plus « Ouvrir dans chagent » ni « Fait avec chagent » : l'artefact
+- `/a/<slug>` n'affiche plus « Ouvrir dans felis » ni « Fait avec felis » : l'artefact
   seul, plein écran (demande de Teo).
 
 ## D-130 · Activité, non lu par tâche et sourdine (2026-12-06, tranche 9)
@@ -1602,7 +1602,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - Les refus restants (`beginFirst`, problèmes de page) et la description de `create_artifact`
   disent de corriger et de rappeler l'outil dans le même tour, sans attendre l'humain.
 - Le guide précise que les photos d'Unsplash ou d'autres sites sont bloquées (pistage possible
-  depuis une page qui lit `chagent.storage`) : illustrations en SVG ou en CSS.
+  depuis une page qui lit `felis.storage`) : illustrations en SVG ou en CSS.
 
 ## D-131 · La place dans l'organigramme appartient au siège, pas à la fiche (2026-12-06, tranche 11)
 
@@ -1693,7 +1693,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   on note où en est la boîte, les anciens mails ne déclenchent jamais. Aucune dépendance ajoutée
   (`fetch` natif).
 - **Pas de push Gmail (Pub/Sub)** : il exigerait une adresse publique et un sujet Google Cloud à
-  configurer ; le sondage garde chagent auto-hébergeable derrière n'importe quel réseau. Reportable.
+  configurer ; le sondage garde felis auto-hébergeable derrière n'importe quel réseau. Reportable.
 - **Pas de réutilisation du jeton du serveur MCP Gmail** : ses portées sont celles du serveur MCP,
   pas garanties pour l'API REST ; un capteur a son propre accès, en lecture seule.
 - Le déclencheur « Mail » d'un workflow propose les capteurs IMAP et Gmail ; la sortie est la même
@@ -1731,16 +1731,16 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `data-name`).
 - **Tâche 8 (côté front)** : **fflate** (MIT, sans dépendance) ajouté à `apps/web` pour le zip « tout le design en HTML » ; Annuler/Rétablir = pile côté client des versions de la session, restaurées par `POST /api/artifacts/:id/restore` ; « Demander à l'agent » réutilise `POST /api/artifacts/:id/comments`.
 
-## D-136 · Machines : le spawner devient chagent-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
+## D-136 · Machines : le spawner devient felis-node, et toute machine distante passe par SSH (2026-12-07, tranche 14)
 
-- Dépendance `ssh2` (MIT) et `@types/ssh2` (MIT) : le client SSH, pour l'empreinte de l'hôte, la détection du système et de Docker et, plus tard, l'installation de `chagent-node`.
+- Dépendance `ssh2` (MIT) et `@types/ssh2` (MIT) : le client SSH, pour l'empreinte de l'hôte, la détection du système et de Docker et, plus tard, l'installation de `felis-node`.
 - Table `machine` : `kind` = `local | ssh | boat`, état, capacités (OS, architecture, cœurs,
   mémoire, disque, Docker, runtime gVisor), usage toutes les 15 s, accès par référence au coffre.
   Le spawner local est « Ce serveur », créée au démarrage.
 - **SSH** (`ssh2`, MIT) : clé du coffre ; **empreinte de l'hôte** enregistrée à la première
   connexion (montrée à l'écran), refus si elle change. Node téléchargé par la machine (version
-  fixée, SHA-256 vérifié) : rien n'alourdit l'image `chagent` (D-024). `chagent-node` (un fichier
-  JS) déposé dans `~/.chagent-node`, lancé en service systemd utilisateur (`enable-linger`
+  fixée, SHA-256 vérifié) : rien n'alourdit l'image `felis` (D-024). `felis-node` (un fichier
+  JS) déposé dans `~/.felis-node`, lancé en service systemd utilisateur (`enable-linger`
   vérifié). La liaison WebSocket passe par une **redirection inverse de la connexion SSH** : aucun
   port à ouvrir. Docker est exigé ; l'utilisateur dans le groupe `docker` a des droits root, ce
   que l'installation dit.
@@ -1762,28 +1762,28 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   `.devcontainer` par `devcontainer build` (**@devcontainers/cli**, MIT), **jamais `up`** : nous
   lançons le conteneur avec notre `HostConfig` et n'appliquons jamais `runArgs`, `mounts`,
   `privileged`, `capAdd`, `securityOpt` ni `init` du dépôt (un dépôt piégé ne sort pas du
-  conteneur). Sans `.devcontainer` : image `chagent-dev` (Debian, git, Node, Python,
+  conteneur). Sans `.devcontainer` : image `felis-dev` (Debian, git, Node, Python,
   build-essential, ripgrep, inotify-tools).
 - Deux volumes nommés par projet : `/workspace` (le dépôt) et `/home/dev`. Ce qui est installé
   ailleurs est perdu à l'archivage et à la reconstruction ; l'installation se déclare
   (`postCreateCommand`).
 - Limites Docker : `Memory` (réservée), `NanoCpus` (plafond, non réservé), `PidsLimit` ; runtime
   `runsc` (gVisor) si la machine l'a.
-- **Réseau** : un réseau Docker par projet, sans route vers celui de chagent. **Réseau local
+- **Réseau** : un réseau Docker par projet, sans route vers celui de felis. **Réseau local
   bloqué par défaut** (plages privées refusées par une règle `DOCKER-USER`, posée par un conteneur
-  d'aide `NET_ADMIN` lancé par `chagent-node`) ; un interrupteur « Réseau local » par projet le
+  d'aide `NET_ADMIN` lancé par `felis-node`) ; un interrupteur « Réseau local » par projet le
   rouvre (ex. homelab). Une machine où la règle ne peut pas être posée (Docker sans root) affiche
   « réseau local non isolé ».
 - Fichiers par l'API Docker (`getArchive`/`putArchive`) ou exec ; terminaux par exec TTY sur le
   relais de processus existant ; changements par `inotifywait` (sinon `git status` toutes les 3 s),
-  poussés par le flux SSE. Rien de chagent n'est injecté dans le conteneur.
+  poussés par le flux SSE. Rien de felis n'est injecté dans le conteneur.
 - Archive : `tar.zst` des deux volumes sur la machine, conteneur et volumes supprimés ; sur boat,
   la VM reste arrêtée. Suppression : tout, après avoir retapé le nom du projet.
 
 ## D-138 · Ressources et limites (2026-12-07, tranche 14)
 
 - Seule la **mémoire** est réservée par un projet allumé (et un ordinateur, ~1 Go, et le
-  navigateur d'un projet) : démarrer est refusé si la machine (moins la part réservée à chagent)
+  navigateur d'un projet) : démarrer est refusé si la machine (moins la part réservée à felis)
   ou le workspace n'a plus la place, avec ce qui bloque et ce qu'on peut éteindre. Les processeurs
   sont un plafond par projet ; la limite de processeurs d'un workspace porte sur la somme des
   plafonds des projets allumés.
@@ -1802,7 +1802,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   **considérée comme exposée aux agents du projet** ; l'interface le dit (« Visibles par les
   agents du projet ») et conseille des clés de test. Le coffre reste fermé à tout le reste.
 - **Identifiants Git** jamais stockés dans l'environnement. Un assistant d'identifiants
-  (`git credential` helper, script shell déposé avec l'image) demande à `chagent-node` ; chaque
+  (`git credential` helper, script shell déposé avec l'image) demande à `felis-node` ; chaque
   usage est **validé par un clic humain** dans l'IDE (« Accès à github.com · git push · terminal
   dev »), sauf `git_push` d'un agent déjà autorisé par `authorize()`. Option par projet
   « Demander à chaque envoi » (allumée par défaut). Risque résiduel : le jeton passe dans la
@@ -1841,13 +1841,13 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-142 · Le navigateur d'un projet (2026-12-07, tranche 14)
 
-- Un conteneur `chagent-computer` qui partage l'**espace réseau du projet**
+- Un conteneur `felis-computer` qui partage l'**espace réseau du projet**
   (`network_mode: container:<projet>`) : `localhost:5173` marche comme en local. Allumé à
   l'ouverture du panneau, compté dans les limites. L'humain le voit par le flux d'écran (noVNC),
   l'agent le pilote par CDP (D-105) : un seul navigateur pour les deux.
 - **Aperçu direct** en option (partie 14c) si l'instance a un domaine joker
-  (`CHAGENT_PREVIEW_DOMAIN`) : `p-<jeton>.<domaine>` relayé vers le port, sur une autre origine,
-  sans jamais transmettre les cookies de chagent. Le flux VNC reste le défaut.
+  (`FELIS_PREVIEW_DOMAIN`) : `p-<jeton>.<domaine>` relayé vers le port, sur une autre origine,
+  sans jamais transmettre les cookies de felis. Le flux VNC reste le défaut.
 
 ## D-143 · Paramètres en trois groupes (2026-12-07, tranche 14, interface soumise à Teo)
 
@@ -1858,7 +1858,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-144 · Jetons du redesign 1.1 (2026-12-07, tranche 15)
 
-- `apps/web/src/theme/tokens.css` est réécrit d'après `docs/maquettes/v1.1/ds/chagent-ds.css` :
+- `apps/web/src/theme/tokens.css` est réécrit d'après `docs/maquettes/v1.1/ds/felis-ds.css` :
   fonds `bg`, `panel`, `surface`, `raised`, `hover` ; traits `line`, `line-2` ; encres `ink`,
   `ink-2`, `ink-3` ; `accent` (`#7b93ff`), `accent-strong`, `navy` ; `ok`, `warn`, `danger` ;
   rayons 8, 12, 16, 20 (rien au-delà sauf pastilles et points) ; ombres.
@@ -1870,7 +1870,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 
 ## D-145 · Geist remplace la police pixel (2026-12-07, tranche 15)
 
-- Geist et Geist Mono (OFL-1.1), en `woff2` dans `theme/fonts/`, servies par chagent (aucun CDN).
+- Geist et Geist Mono (OFL-1.1), en `woff2` dans `theme/fonts/`, servies par felis (aucun CDN).
   Departure Mono et IBM Plex Sans sont supprimées à la fin de la tranche.
 
 ## D-146 · Le dithering en dégradés (2026-12-07, tranche 15)
@@ -1914,7 +1914,7 @@ machine SSH (D-136) ; seul change qui la crée, l'arrête et la facture.
     (24 h par défaut), il est **mis en sommeil** : image disque, puis suppression ; le réveil le
     recrée depuis l'image (quelques minutes).
 - **Empreinte d'hôte connue d'avance** : boat la donne par son API (`hostKey`) ; pour Hetzner et
-  DigitalOcean, chagent génère la clé d'hôte et la dépose par cloud-init. Aucune confiance à la
+  DigitalOcean, felis génère la clé d'hôte et la dépose par cloud-init. Aucune confiance à la
   première connexion. Docker est installé par cloud-init depuis le dépôt officiel de Docker.
 - API appelées en `fetch` avec des schémas zod, sans SDK. Clés API dans le coffre, résolues à
   l'appel. Prix lus dans l'API du fournisseur quand elle les donne (types de serveur chez
@@ -1927,10 +1927,10 @@ machine SSH (D-136) ; seul change qui la crée, l'arrête et la facture.
 
 ## D-150 · Le spawner garde son nom (2026-12-07, tranche 14a)
 
-D-136 prévoyait de renommer le `spawner` en `chagent-node`. Le nom reste `spawner` : la règle 6
+D-136 prévoyait de renommer le `spawner` en `felis-node`. Le nom reste `spawner` : la règle 6
 d'AGENTS.md (« seul le spawner parle à Docker »), l'image, le service et les tests le citent, et
 le renommer n'apporte rien à l'usage. Sur une machine SSH, le programme installé s'appelle
-toujours `chagent-node` (dossier `~/.chagent-node`, service systemd) : c'est le même spawner,
+toujours `felis-node` (dossier `~/.felis-node`, service systemd) : c'est le même spawner,
 démarré là-bas. Le protocole gagne `machine.describe` et `machine.usage`.
 
 ## D-151 · L'administrateur de l'instance est le premier compte (2026-12-07, tranche 14a)
@@ -1938,7 +1938,7 @@ démarré là-bas. Le protocole gagne `machine.describe` et `machine.usage`.
 Les paramètres « Instance » (D-143) et la liste des machines demandent un administrateur, qui
 n'existait pas. C'est le **premier compte créé** à l'installation (le plus ancien `user`, puis
 l'id pour départager). Pas de rôle stocké ni de transfert pour l'instant : un seul humain
-installe chagent, et il en est l'administrateur. Un transfert viendra avec plusieurs humains.
+installe felis, et il en est l'administrateur. Un transfert viendra avec plusieurs humains.
 
 ## D-152 · Un lien par machine (2026-12-07, tranche 14d)
 
@@ -1949,24 +1949,24 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 
 ## D-153 · Le réseau des machines SSH passe par un tunnel inverse (2026-12-07, tranche 14d)
 
-- chagent ouvre une connexion SSH par machine installée et y demande une redirection inverse (`forwardIn("127.0.0.1", 47870)`).
-- Chaque connexion reçue sur ce port distant est reliée à `127.0.0.1:<port HTTP de chagent>` ; `chagent-node` est installé avec ce port (`nodeTunnelPort`).
-- Aucun port n'est ouvert sur Internet, ni chez chagent ni sur le serveur.
+- felis ouvre une connexion SSH par machine installée et y demande une redirection inverse (`forwardIn("127.0.0.1", 47870)`).
+- Chaque connexion reçue sur ce port distant est reliée à `127.0.0.1:<port HTTP de felis>` ; `felis-node` est installé avec ce port (`nodeTunnelPort`).
+- Aucun port n'est ouvert sur Internet, ni chez felis ni sur le serveur.
 - Reconnexion à 5 s, 10 s, 20 s… plafonnée à 60 s ; l'empreinte enregistrée reste exigée, et son changement arrête la reconnexion et se journalise.
-- Tout processus du serveur distant peut joindre chagent par ce port, comme depuis Internet : l'authentification reste la seule barrière, aucune confiance n'est donnée à une connexion venue du tunnel.
+- Tout processus du serveur distant peut joindre felis par ce port, comme depuis Internet : l'authentification reste la seule barrière, aucune confiance n'est donnée à une connexion venue du tunnel.
 
 ## D-154 · L'accès Git d'un projet, par clic (2026-12-08, tranche 14c)
 
-- L'image `chagent-dev` déclare un assistant d'identifiants Git (`credential.helper`, script Node) : sur `get`, il envoie la demande (protocole, hôte, chemin, commande Git qui demande) à un relais du conteneur par un socket Unix interne (`/run/chagent/git.sock`).
-- Ce relais est un processus que le spawner lance dans le conteneur par `docker exec` au démarrage du projet (comme le terminal), stdin et stdout attachés : il écrit chaque demande sur stdout et lit les réponses sur stdin. Rien n'est monté depuis l'hôte : le même chemin marche pour « Ce serveur » (spawner dans un conteneur) et pour `chagent-node`.
+- L'image `felis-dev` déclare un assistant d'identifiants Git (`credential.helper`, script Node) : sur `get`, il envoie la demande (protocole, hôte, chemin, commande Git qui demande) à un relais du conteneur par un socket Unix interne (`/run/felis/git.sock`).
+- Ce relais est un processus que le spawner lance dans le conteneur par `docker exec` au démarrage du projet (comme le terminal), stdin et stdout attachés : il écrit chaque demande sur stdout et lit les réponses sur stdin. Rien n'est monté depuis l'hôte : le même chemin marche pour « Ce serveur » (spawner dans un conteneur) et pour `felis-node`.
 - Le spawner transmet la demande au serveur (`git.credential.ask`), attend la réponse (`project.git.answer`) au plus 2 minutes, puis la passe au relais. Aucune valeur n'est journalisée ni gardée.
 - Le serveur garde les demandes en mémoire ; l'IDE les affiche (« Accès à github.com · git push ») avec « Refuser » et « Autoriser une fois ». Ce n'est qu'au clic que la clé du coffre est résolue (`project.source.credential`), et pour cette seule demande.
 - Récupérer, tirer ou pousser lancés depuis le panneau Git sont déjà un clic humain : la demande qui suit, dans les 60 s, est accordée sans seconde question.
 - Valeur du coffre : `utilisateur:jeton`, ou un jeton seul (utilisateur `x-access-token`, accepté par GitHub). Sans clé, la demande est refusée et l'IDE dit d'en ajouter une dans les réglages du projet.
 
-## D-155 · Les clés de chagent viennent du coffre-fort de la personne (2026-12-08, tranche 14)
+## D-155 · Les clés de felis viennent du coffre-fort de la personne (2026-12-08, tranche 14)
 
-- Le coffre que voient les humains est le coffre-fort (`safe_item`, D-097) ; le coffre interne (`vault_secret`) n'appartient qu'à chagent. La clé Git d'un projet (D-154) et la clé SSH d'une machine (D-136) sont donc des **éléments du coffre-fort**, nommés par `{{vault:nom}}`.
+- Le coffre que voient les humains est le coffre-fort (`safe_item`, D-097) ; le coffre interne (`vault_secret`) n'appartient qu'à felis. La clé Git d'un projet (D-154) et la clé SSH d'une machine (D-136) sont donc des **éléments du coffre-fort**, nommés par `{{vault:nom}}`.
 - On ne les ouvre que pour **la personne qui clique** (« Autoriser une fois », Récupérer, Pousser, Installer, Brancher), avec ses droits d'ouverture du coffre : un coffre partagé où elle a un rôle, ou son coffre personnel. Une reconnexion de tunnel, que personne ne clique, se fait au nom de l'administrateur.
 - Pas de déverrouillage demandé : la valeur ne s'affiche jamais à l'humain, elle part seulement vers Git ou SSH (comme pour les agents, D-097).
 - Élément de type identifiant : son utilisateur et son mot de passe ; secret : `utilisateur:jeton` ou un jeton seul (Git), la clé privée (SSH).
@@ -1976,13 +1976,13 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 ## D-156 · Le réseau local d'un projet, coupé par une règle sur son pont (2026-12-08, tranche 14a)
 
 - Le pont Docker d'un projet porte un nom d'interface fixé à sa création (`com.docker.network.bridge.name`) : `chp` + 12 caractères hex du SHA-256 de l'id quand le réseau local est coupé, `chl…` quand il est ouvert. Changer l'interrupteur demande un projet éteint ; au démarrage suivant, réseau et conteneur sont recréés, les volumes gardés.
-- Une seule série de règles couvre tous les projets, sur l'iptables de l'hôte : `DOCKER-USER -i chp+` refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 ; `INPUT -i chp+` renvoie vers la chaîne `CHAGENT-LAN` (réponses acceptées, le reste refusé), pour que la machine elle-même ne soit pas joignable. Chaque règle est posée par `-C … || -I …` ; IPv6 (fc00::/7, fe80::/10) seulement si `ip6tables` répond.
-- Elles sont posées par un conteneur d'aide éphémère (`chagent-dev`, `--privileged --pid=host --network=host`, `nsenter -t 1 -m -n`) que le spawner lance au démarrage, puis à chaque `project.start` tant qu'elles n'ont pas tenu.
+- Une seule série de règles couvre tous les projets, sur l'iptables de l'hôte : `DOCKER-USER -i chp+` refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 ; `INPUT -i chp+` renvoie vers la chaîne `FELIS-LAN` (réponses acceptées, le reste refusé), pour que la machine elle-même ne soit pas joignable. Chaque règle est posée par `-C … || -I …` ; IPv6 (fc00::/7, fe80::/10) seulement si `ip6tables` répond.
+- Elles sont posées par un conteneur d'aide éphémère (`felis-dev`, `--privileged --pid=host --network=host`, `nsenter -t 1 -m -n`) que le spawner lance au démarrage, puis à chaque `project.start` tant qu'elles n'ont pas tenu.
 - Échec (Docker sans root, pas d'iptables, image absente) : le projet démarre quand même, `machine.describe` renvoie `lanIsolated: false` et la page des machines affiche « réseau local non isolé ».
 
 ## D-157 · Le navigateur d'un projet, en pratique (2026-12-08, tranche 14c)
 
-- Le conteneur du navigateur (`chagent-project-<id>-browser`) n'a pas de fichiers à lui : il repart à zéro à chaque ouverture du panneau, et compte 1 Go dans les réservations tant qu'il tourne (en mémoire du serveur : un redémarrage l'oublie jusqu'à l'arrêt du projet).
+- Le conteneur du navigateur (`felis-project-<id>-browser`) n'a pas de fichiers à lui : il repart à zéro à chaque ouverture du panneau, et compte 1 Go dans les réservations tant qu'il tourne (en mémoire du serveur : un redémarrage l'oublie jusqu'à l'arrêt du projet).
 - La barre d'adresse relance Chromium en fenêtre d'application (`--app=<url>`) ; « Téléphone » ne change que la largeur (390 px), sans emprunter le user-agent d'un téléphone (règle 7).
 - Le spawner ne joint pas le réseau du projet : l'écran passe par un `docker exec` qui relaie `127.0.0.1:5900` du navigateur. Le VNC sans mot de passe écoute donc dans l'espace réseau du projet : le code du projet peut le joindre, ce qui ne lui donne que son propre navigateur.
 - Essayé sur un vrai Docker : un serveur sur `localhost:5173` du projet s'affiche dans le navigateur, et le relais rend la poignée de main VNC.
@@ -2019,13 +2019,13 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 
 ## D-161 · Choisir une clé du coffre sans le déverrouiller (2026-12-08, tranche 14)
 
-- `GET /api/workspaces/:ws/safe-choices` liste, sans déverrouillage, les éléments que la personne pourrait faire servir à chagent (mêmes droits que D-155) : nom, type, genre et coffre, jamais une valeur. Il sert au menu « Clé du coffre » (clé Git, variables, clé SSH).
+- `GET /api/workspaces/:ws/safe-choices` liste, sans déverrouillage, les éléments que la personne pourrait faire servir à felis (mêmes droits que D-155) : nom, type, genre et coffre, jamais une valeur. Il sert au menu « Clé du coffre » (clé Git, variables, clé SSH).
 - Le genre d'un secret est chiffré avec sa valeur : la route l'ouvre côté serveur pour ne renvoyer que le genre. Si la liste devient longue, le genre passera en colonne claire.
 
 ## D-162 · Hetzner Cloud, en pratique (2026-12-08, tranche 14e)
 
-- API lue dans la spécification OpenAPI officielle (`docs.hetzner.cloud/cloud.spec.json`) ; `fetch` et zod, `user-agent: chagent`. Image `ubuntu-24.04`, nom `chagent-<slug>-<6 hex>`.
-- La clé SSH de chagent est un élément du coffre de qui crée la machine (`keyRef`, comme un serveur SSH) ; la clé d'hôte est générée par chagent et seule présente (`ssh_genkeytypes: []`), mot de passe SSH coupé.
+- API lue dans la spécification OpenAPI officielle (`docs.hetzner.cloud/cloud.spec.json`) ; `fetch` et zod, `user-agent: felis`. Image `ubuntu-24.04`, nom `felis-<slug>-<6 hex>`.
+- La clé SSH de felis est un élément du coffre de qui crée la machine (`keyRef`, comme un serveur SSH) ; la clé d'hôte est générée par felis et seule présente (`ssh_genkeytypes: []`), mot de passe SSH coupé.
 - La machine est enregistrée dès la création du serveur : un serveur facturé n'est jamais perdu de vue ; un échec de démarrage la laisse hors ligne, réinstallable.
 - Prix affichés TVA comprise (`gross`) ; arrêter fait un arrêt propre (`shutdown`).
 
@@ -2033,20 +2033,20 @@ installe chagent, et il en est l'administrateur. Un transfert viendra avec plusi
 
 Comme Hetzner (D-162), sauf :
 - API lue dans la spécification OpenAPI officielle (`github.com/digitalocean/openapi`, dossier `specification/`) ; base `https://api.digitalocean.com/v2`, image `ubuntu-24-04-x64`, même cloud-init.
-- La clé SSH de chagent doit être **enregistrée sur le compte** avant d'être donnée au Droplet : chagent cherche son empreinte MD5 (`GET /account/keys/<empreinte>`), sinon l'ajoute (`POST /account/keys`, nom `chagent`), puis passe son id dans `ssh_keys`. Elle reste sur le compte après suppression des Droplets.
+- La clé SSH de felis doit être **enregistrée sur le compte** avant d'être donnée au Droplet : felis cherche son empreinte MD5 (`GET /account/keys/<empreinte>`), sinon l'ajoute (`POST /account/keys`, nom `felis`), puis passe son id dans `ssh_keys`. Elle reste sur le compte après suppression des Droplets.
 - Prix en dollars, **hors taxes** (l'API ne donne pas de TVA) ; une taille vaut le même prix dans toutes ses régions ; seules les tailles `available` sont proposées. Pas de Droplet ARM : tout est `x86_64`.
-- Le snapshot ne renvoie qu'une action : chagent attend qu'elle se termine (`GET /actions/<id>`), puis retrouve l'image par son nom dans `GET /droplets/<id>/snapshots`.
+- Le snapshot ne renvoie qu'une action : felis attend qu'elle se termine (`GET /actions/<id>`), puis retrouve l'image par son nom dans `GET /droplets/<id>/snapshots`.
 ## D-164 · boat.dev, en pratique (2026-12-08, tranche 14e)
 
-- **Représentation** : un projet créé sur un compte boat (`vm: { accountId, keyRef }` au lieu de `machineId`) reçoit dès sa création **sa propre machine `ssh`**, reliée au compte (`vmAccountId`), sans sandbox (`externalId` vide) jusqu'au premier allumage. `project.machineId` reste obligatoire et tout le reste (lien, tunnel, installation, conteneur) marche comme pour un serveur SSH. Cette machine n'est choisissable par aucun autre projet ; rien n'y est réservé pour chagent (toute la VM est au projet, la vérification de mémoire est sautée). La clé SSH est un élément du coffre de qui crée le projet (comme pour Hetzner, D-162).
-- **Allumer** : création (`type` selon la taille, `ttlSeconds: null`, `Idempotency-Key` = id de la machine, contre un double clic) ou `resume` (avec le `type` et `ttlSeconds: null`), attente de `ready|idle|running`, `sshkey`, empreinte = `hostKey` de la réponse, attente de `docker info` en SSH, installation de chagent-node (jeton neuf, tunnel rouvert), attente de sa connexion, puis le conteneur. Un échec arrête la VM (elle facturerait sinon) et répond `VM_BOOT_FAILED`.
-- **Éteindre** : le conteneur, puis le tunnel est fermé, le jeton du spawner effacé (pas de tunnel vers une VM arrêtée au redémarrage de chagent) et `stop`. L'extinction pour inactivité le fait aussi, au nom de l'administrateur (D-155). **Supprimer** : `DELETE` de la sandbox, puis le projet et sa machine, sans passer par le spawner. L'archivage : voir D-165.
+- **Représentation** : un projet créé sur un compte boat (`vm: { accountId, keyRef }` au lieu de `machineId`) reçoit dès sa création **sa propre machine `ssh`**, reliée au compte (`vmAccountId`), sans sandbox (`externalId` vide) jusqu'au premier allumage. `project.machineId` reste obligatoire et tout le reste (lien, tunnel, installation, conteneur) marche comme pour un serveur SSH. Cette machine n'est choisissable par aucun autre projet ; rien n'y est réservé pour felis (toute la VM est au projet, la vérification de mémoire est sautée). La clé SSH est un élément du coffre de qui crée le projet (comme pour Hetzner, D-162).
+- **Allumer** : création (`type` selon la taille, `ttlSeconds: null`, `Idempotency-Key` = id de la machine, contre un double clic) ou `resume` (avec le `type` et `ttlSeconds: null`), attente de `ready|idle|running`, `sshkey`, empreinte = `hostKey` de la réponse, attente de `docker info` en SSH, installation de felis-node (jeton neuf, tunnel rouvert), attente de sa connexion, puis le conteneur. Un échec arrête la VM (elle facturerait sinon) et répond `VM_BOOT_FAILED`.
+- **Éteindre** : le conteneur, puis le tunnel est fermé, le jeton du spawner effacé (pas de tunnel vers une VM arrêtée au redémarrage de felis) et `stop`. L'extinction pour inactivité le fait aussi, au nom de l'administrateur (D-155). **Supprimer** : `DELETE` de la sandbox, puis le projet et sa machine, sans passer par le spawner. L'archivage : voir D-165.
 - **Doc lue** (docs.boat.dev/api/v1, /openapi/boat-v1.yaml, /machines, /pricing, /readiness, /ssh-access, le 2026-12-08). Confirmé : `type` small/default/large, `ttlSeconds: null`, `sshkey` (`{ key }`) rend `hostKey`, `machineIp`, `sshEndpoint`, nouvelle machine, IP et clé d'hôte à chaque reprise, utilisateur `user`, Docker, Ubuntu 24.04, x86_64, `large` réservé au plan de 100 $. Précisé : `sshEndpoint` (`hôte:port`) n'existe que sans IPv4 publique, sinon `machineIp` sur le port 22, qui peut être une IPv6 ; Docker arrive quelques secondes après `ready` ; `DELETE` exige l'en-tête `X-Ascii-Confirm-Delete` ; l'arrêt d'une sandbox se lit `archived`. Contredit : le stockage d'une VM arrêtée n'est pas « inconnu » (D-136) mais **gratuit**, garanti seulement **14 jours** après l'arrêt, puis supprimable par la rétention (pas encore active) : un projet boat éteint plus de 14 jours peut perdre son disque. Les disques font 51 Go (Petit, Moyen) et 111 Go (Grand). Aucune route ne liste les tailles : tableau tiré de /machines.
 
 ## D-165 · Sommeil, heures et archivage boat, en pratique (2026-12-08, tranche 14e)
 
 - **Sommeil** (Hetzner, DigitalOcean) : une surveillance toutes les 5 min (`vm-sleep.ts`) endort un serveur sans projet allumé depuis `sleep_after_hours` (colonne du compte, 24 h par défaut, modifiable par `PATCH …/vm-accounts/:id`). « Depuis » = le dernier changement d'un de ses projets, ou le début de sa période de marche. Ordre : hors ligne tout de suite (tunnel fermé, jeton du spawner effacé : rien ne démarre dessus), `shutdown`, attente de l'arrêt (sinon image à chaud), snapshot (Hetzner : on attend la fin de l'action, le serveur est verrouillé avant), suppression du serveur, machine `asleep` avec `image_id`. Un sommeil interrompu reprend sans refaire l'image. Au nom de l'administrateur (D-155).
-- **Réveil** : démarrer un projet d'une machine endormie la recrée depuis l'image, au nom de qui clique, avec **le même cloud-init et la même clé d'hôte** : la clé privée d'hôte générée à la création est gardée dans le **coffre interne** de chagent (`machine-host-<id>`, jamais montrée ni journalisée) ; l'empreinte enregistrée reste exigée. Puis cloud-init, chagent-node **réinstallé** (jeton neuf, tunnel rouvert), attente de sa connexion, projet démarré, ancienne image supprimée. Un réveil raté supprime le nouveau serveur et garde l'image (la machine se rendort, le clic suivant réessaie). Deux clics partagent un seul réveil.
+- **Réveil** : démarrer un projet d'une machine endormie la recrée depuis l'image, au nom de qui clique, avec **le même cloud-init et la même clé d'hôte** : la clé privée d'hôte générée à la création est gardée dans le **coffre interne** de felis (`machine-host-<id>`, jamais montrée ni journalisée) ; l'empreinte enregistrée reste exigée. Puis cloud-init, felis-node **réinstallé** (jeton neuf, tunnel rouvert), attente de sa connexion, projet démarré, ancienne image supprimée. Un réveil raté supprime le nouveau serveur et garde l'image (la machine se rendort, le clic suivant réessaie). Deux clics partagent un seul réveil.
 - **Projets « en sommeil »** : indication dérivée, pas de nouvel état de projet. Le projet reste `stopped` ; c'est sa machine qui est `asleep` (nouvel état de machine, « En sommeil »).
 - **Heures** : table `vm_run`, une ligne par période de marche facturée (création ou réveil → sommeil pour Hetzner et DigitalOcean ; allumage → arrêt pour boat), avec le prix horaire de la taille copié au début (lu dans l'API à la création, tableau de la doc pour boat) ; gardée si la machine disparaît. Les heures d'un mois sont le recouvrement des périodes avec le mois calendaire (heure du serveur) ; coût = heures × prix, total par devise (EUR chez Hetzner, USD ailleurs). Lecture : `GET /api/workspaces/:ws/vm-usage?month=AAAA-MM`, par machine et total. Les heures vont au workspace de la machine (celui du compte).
 - **Plafond** : `workspace_limit.vm_hours` (heures par mois, vide = sans plafond), réglé par la même route que les autres limites. Atteint, tout démarrage d'un projet sur une machine de fournisseur (donc tout réveil et toute VM boat) est refusé avant d'appeler le fournisseur : `VM_HOURS_CAP`, qui dit le plafond et où le relever (Réglages › Fournisseurs).
@@ -2100,23 +2100,23 @@ doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient ch
 Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : trop lourd).
 
 - Plus de conteneur navigateur : la page du projet s'affiche dans une `iframe` du front, servie
-  par un **relais d'aperçu** du serveur chagent (HTTP et WebSocket, pour le rechargement à chaud).
-- **Autre origine** : `p-<étiquette>.<CHAGENT_PREVIEW_DOMAIN>` sur le même port que chagent, aiguillé
-  par l'en-tête `Host` avant Hono. Par défaut le domaine vaut `localhost` quand l'origine de chagent
+  par un **relais d'aperçu** du serveur felis (HTTP et WebSocket, pour le rechargement à chaud).
+- **Autre origine** : `p-<étiquette>.<FELIS_PREVIEW_DOMAIN>` sur le même port que felis, aiguillé
+  par l'en-tête `Host` avant Hono. Par défaut le domaine vaut `localhost` quand l'origine de felis
   est locale (Chrome et Firefox résolvent `*.localhost`) ; ailleurs, sans domaine joker déclaré,
   l'aperçu est indisponible et l'interface le dit. L'étiquette (128 bits aléatoires, base32 en
   minuscules) désigne (personne, projet, port), en mémoire, 12 h.
 - Entrée par un lien signé (HMAC, 60 s, usage unique) qui pose un cookie propre au sous-domaine
-  (`HttpOnly`, hôte seul) ; chaque requête le revérifie. Les cookies de chagent ne sont jamais
-  relayés. Comme l'aperçu est du même site que chagent, l'API refuse désormais toute écriture dont
-  l'`Origin` n'est pas celle de chagent (`hono/csrf`).
+  (`HttpOnly`, hôte seul) ; chaque requête le revérifie. Les cookies de felis ne sont jamais
+  relayés. Comme l'aperçu est du même site que felis, l'API refuse désormais toute écriture dont
+  l'`Origin` n'est pas celle de felis (`hono/csrf`).
 - Transport : une connexion TCP de l'aperçu = un `docker exec socat - TCP:127.0.0.1:<port>` dans le
-  conteneur du projet (`socat` ajouté à `chagent-dev`), relié au serveur par une socket du spawner
+  conteneur du projet (`socat` ajouté à `felis-dev`), relié au serveur par une socket du spawner
   comme l'écran (D-157). Le serveur relaie avec `http-proxy-3` (MIT, successeur maintenu de
   `http-proxy`), dont l'agent ouvre ce tunnel au lieu d'un socket. `Host` et `Origin` sont réécrits
   en `localhost:<port>` (Vite refuse les hôtes inconnus).
 - Le relais insère dans chaque page HTML (et seulement là) un script, le **pont**, servi sous
-  `/__chagent/` : adresse courante, précédent, suivant, recharger, et le **pointage d'élément**
+  `/__felis/` : adresse courante, précédent, suivant, recharger, et le **pointage d'élément**
   (sélecteur unique par `@medv/finder`, MIT, servi tel quel depuis `node_modules`). Il ne parle au
   parent que par `postMessage`, origine vérifiée des deux côtés. La réponse amont est demandée sans
   compression pour pouvoir insérer le pont.
@@ -2127,7 +2127,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 ## D-171 · L'éditeur d'un projet est code-server (2026-12-08, tranche 16d)
 
 - Choix de Teo (voie A de la tranche 16) : le vrai VS Code plutôt que notre IDE Monaco.
-  `code-server` (Coder, MIT, maintenu) est installé dans `chagent-dev` (version épinglée, empreinte
+  `code-server` (Coder, MIT, maintenu) est installé dans `felis-dev` (version épinglée, empreinte
   vérifiée), lancé dans le conteneur à l'allumage sur `127.0.0.1`, sans mot de passe, et servi par
   le relais d'aperçu (D-170) : son origine et son cookie le protègent.
 - Réglages imposés au premier démarrage : thème Dark Modern, langue française (pack de langue
@@ -2139,14 +2139,14 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   anglais). Il vit dans la mémoire du projet : un projet de 256 Mo ne peut pas l'ouvrir, le refus
   le dit. `POST …/projects/:id/editor` démarre puis rend l'adresse d'entrée de l'aperçu.
 - Notre explorateur, recherche, terminal, Git, Problèmes et l'éditeur Monaco du front sont retirés
-  une fois code-server en place. Restent côté chagent : conversation, sessions, aperçu, Lancer,
+  une fois code-server en place. Restent côté felis : conversation, sessions, aperçu, Lancer,
   Ports, accès Git par clic (son relais d'identifiants dans le conteneur sert aussi à VS Code).
 
 ## D-172 · Les sessions d'un projet (2026-12-08, tranche 16c)
 
 - Une session = un fil du salon du projet (D-160) et une ligne `project_session` (fil, agent,
   branche, chemin, état). Par défaut elle travaille dans **sa propre branche**, dans un worktree Git
-  sous `/workspace/.chagent/sessions/<id>` (ignoré par Git) ; à la création on peut choisir la
+  sous `/workspace/.felis/sessions/<id>` (ignoré par Git) ; à la création on peut choisir la
   branche courante. Le bail d'un projet (D-158) devient un bail par session.
 - « Fusionner » montre le diff de la branche puis la fusionne dans sa branche de départ ; un
   conflit est rendu à la session (l'agent ou l'humain le résout).
@@ -2162,7 +2162,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 
 ## D-173 · Les outils de langage d'un projet, par mise (2026-12-08, tranche 16e)
 
-- `chagent-dev` n'impose plus de langage : `mise` (MIT, très adopté, version épinglée et vérifiée)
+- `felis-dev` n'impose plus de langage : `mise` (MIT, très adopté, version épinglée et vérifiée)
   installe ce que le projet déclare (`mise.toml` ou `.tool-versions`) dans le volume du projet.
   C et C++ viennent de l'image (`build-essential`, `clang`, `cmake`, `gdb`). Node reste dans l'image
   le temps que code-server (qui apporte le sien) et nos relais n'en dépendent plus.
@@ -2173,7 +2173,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 - À chaque allumage, en arrière-plan (le projet est utilisable aussitôt) : `mise install` si le
   dépôt a un fichier `mise`, sinon `mise use --global` des outils que ses fichiers suggèrent
   (`Cargo.toml` → Rust, `go.mod` → Go), jamais écrit dans le dépôt ; trace dans
-  `~/.local/share/chagent/toolchain.log`. Un échec est journalisé, jamais bloquant.
+  `~/.local/share/felis/toolchain.log`. Un échec est journalisé, jamais bloquant.
 - « Lancer » et « Vérifier » devinent après `package.json` : `cargo run` / `cargo check
   --message-format=short`, `go run .` / `go vet ./...`, CMake (construire), `make` / `make -k`. Les
   erreurs de rustc (format court) et de Go sont lues dans la vue Problèmes.
@@ -2187,10 +2187,10 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
     expire au bout de 10 minutes.
   - Seule son empreinte SHA-256 est gardée, en mémoire.
   - Au-delà de 10 essais faux par minute, l'échange est refusé pendant une minute.
-  - `chagent-node pair <code>` échange le code contre un jeton de machine (`POST /spawner/pair`).
-    Le jeton est rangé en 0600 dans `~/.chagent-node`.
+  - `felis-node pair <code>` échange le code contre un jeton de machine (`POST /spawner/pair`).
+    Le jeton est rangé en 0600 dans `~/.felis-node`.
   - Le serveur crée alors une machine de type `device`.
-  - Ensuite, chagent-node se connecte comme sur un serveur SSH (D-152) : WebSocket sortant,
+  - Ensuite, felis-node se connecte comme sur un serveur SSH (D-152) : WebSocket sortant,
     jeton haché, aucun port ouvert.
   - Le plugin d'autorisation d'appareil de Better Auth n'est pas pris : il connecte une
     *personne* ; ici c'est une machine qu'on enregistre, comme le jeton d'un serveur SSH.
@@ -2203,16 +2203,16 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 - **Deux isolations**, annoncées par `machine.describe` (`isolation`) :
   - `container` : Docker, comme aujourd'hui ;
   - `folder` : le projet est un dossier de l'ordinateur, et ses commandes s'exécutent avec les
-    droits de la personne. chagent-node choisit Docker s'il répond, sinon le mode dossier.
+    droits de la personne. felis-node choisit Docker s'il répond, sinon le mode dossier.
 - **Pseudo-terminal en mode dossier** : `@lydell/node-pty` (MIT), car il a des binaires
   précompilés pour macOS, Linux et Windows. `node-pty` 1.1.0 n'en a pas pour Linux. C'est celui
   de Gemini CLI. Version épinglée `1.2.0-beta.18` (la seule qui a des binaires Linux). Il est
-  natif : chargé à la demande (`import()`) et exclu du paquet `chagent-node.mjs`, que l'installation
+  natif : chargé à la demande (`import()`) et exclu du paquet `felis-node.mjs`, que l'installation
   SSH (Docker) n'a donc pas à embarquer.
-- **Ordre au démarrage de `chagent-node`** : sans `CHAGENT_SPAWNER_URL`, il lit
-  `~/.chagent-node/device.json` (jeton en 0600, écrit par `chagent-node pair <code> --server <url>`).
-  Un ordinateur appairé choisit Docker s'il répond, sinon le mode dossier (`~/chagent`, ou
-  `CHAGENT_FOLDER_BASE`). Un serveur installé par chagent reste en Docker.
+- **Ordre au démarrage de `felis-node`** : sans `FELIS_SPAWNER_URL`, il lit
+  `~/.felis-node/device.json` (jeton en 0600, écrit par `felis-node pair <code> --server <url>`).
+  Un ordinateur appairé choisit Docker s'il répond, sinon le mode dossier (`~/felis`, ou
+  `FELIS_FOLDER_BASE`). Un serveur installé par felis reste en Docker.
 - **Ce que le mode dossier n'a pas** :
   - pas d'ordinateur de bureau (`computer.*` refusé) ;
   - pas de relais Git (Git prend les identifiants de la personne) ;
@@ -2220,9 +2220,9 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   - pas de code-server tant que l'app native ne l'embarque pas.
 - **Ce qui s'affiche** : une session sur une machine `folder` démarre en mode Supervisé, et
   l'interface marque la machine « non isolé ».
-- **Installation d'un ordinateur** : `GET /spawner/install.sh` et `GET /spawner/chagent-node.mjs`
+- **Installation d'un ordinateur** : `GET /spawner/install.sh` et `GET /spawner/felis-node.mjs`
   (publics, sans secret : le code d'appairage est tapé par la personne, jamais servi). Le script
-  porte l'adresse de `CHAGENT_ORIGIN` (jamais l'en-tête `Host`) et télécharge Node 22 épinglé
+  porte l'adresse de `FELIS_ORIGIN` (jamais l'en-tête `Host`) et télécharge Node 22 épinglé
   par SHA-256 (macOS et Linux, x64 et arm64), puis `@lydell/node-pty`, appaire, et installe un
   service launchd (macOS) ou systemd utilisateur (Linux). La commande à copier est
   `curl -fsSL <origine>/spawner/install.sh | sh -s -- <code>`. Pas encore exécuté en entier sur un
@@ -2271,9 +2271,9 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 
 ## D-177 · Les points de retour d'une session (2026-12-08, tranche 17c)
 
-- À la fin de chaque tour d'une session d'un projet allumé, chagent garde l'état des fichiers :
+- À la fin de chaque tour d'une session d'un projet allumé, felis garde l'état des fichiers :
   un commit de tout l'arbre de travail (fichiers nouveaux compris, fichiers ignorés exclus), bâti
-  dans un index temporaire, rangé sous `refs/chagent/turns/<session>/<n>`. L'index, la branche et
+  dans un index temporaire, rangé sous `refs/felis/turns/<session>/<n>`. L'index, la branche et
   les validations de la personne ne bougent pas. Le sujet du commit porte `turn <n> <runId>` :
   l'écran retrouve le message du tour, sans table de plus.
 - Revenir (`POST …/checkpoints/:n/restore`) remet l'arbre de travail comme il était
@@ -2297,7 +2297,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
   personne (`gitCommit` du panneau Git : mêmes refus, « rien à valider » = 409). `POST …/push`
   pousse la branche de la session depuis son dossier, avec le même accord d'identifiants Git que
   le panneau (D-154) : un humain clique, jamais l'agent.
-- La pull request n'est pas créée par chagent : `GET …/pull-request` nomme la page de comparaison
+- La pull request n'est pas créée par felis : `GET …/pull-request` nomme la page de comparaison
   GitHub (`…/compare/<base>...<branche>?expand=1`) d'après `origin`, en https ou en ssh, ou rend
   `null` pour un autre hébergeur ou une session sans branche à elle. Aucun secret, aucun appel
   réseau ; la création directe par l'API GitHub (jeton du coffre) viendra si Teo la veut.
@@ -2347,7 +2347,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 
 - Un projet vide choisit un **langage** : `source: { kind: "empty", starter }`, `starter` parmi `web`,
   `python`, `rust`, `c`, `go` (« Vide » = pas de `starter`). Pas de colonne de plus : la source est
-  déjà un JSON. Au **premier démarrage**, après `git init`, chagent écrit dans un dossier qui ne
+  déjà un JSON. Au **premier démarrage**, après `git init`, felis écrit dans un dossier qui ne
   contient que `.git` : un `mise.toml` quand l'image n'apporte pas déjà l'outil (Node, Python, Rust,
   Go ; C et C++ viennent de l'image, D-173), un petit programme qui se construit et se lance avec les
   commandes que « Lancer » et « Vérifier » devinent déjà, un `.gitignore`, puis fait le **premier
@@ -2379,7 +2379,7 @@ Remplace D-157 et la partie « conteneur Chromium » de D-142 (retour de Teo : t
 ## D-184 · Le mode code est une fonction du workspace, jamais une obligation (2026-12-08, tranche 17)
 
 Retour de Teo sur la maquette R1 : elle lui convient, mais le mode code doit rester **une partie**
-de chagent, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
+de felis, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
 s'utiliser sans lui, sans rien de superflu à l'écran.
 
 - **Réglage par workspace** : `workspace.code_enabled`, **éteint** pour tout nouveau workspace (et
@@ -2394,7 +2394,7 @@ s'utiliser sans lui, sans rien de superflu à l'écran.
   sont conservés, seulement cachés).
 - **Retour au mode normal, toujours à un clic** : une session n'est qu'un fil du salon de son projet
   (D-160, D-172). L'en-tête de l'espace Code offre « Ouvrir comme conversation » qui mène à la vue
-  ordinaire de ce fil (`/w/:ws/t/:fil`), avec le composeur de chagent ; le rail de chagent reste
+  ordinaire de ce fil (`/w/:ws/t/:fil`), avec le composeur de felis ; le rail de felis reste
   entier (replié en icônes, jamais retiré). Le mode code ne remplace aucun écran existant.
 - **`/new` dans une session** : `POST …/sessions/:id/next` ouvre une autre session du même projet
   avec les **mêmes réglages** (qui répond, mode, branche à soi si celle-ci en a une), titre
@@ -2451,25 +2451,25 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
   session). Un lien vers son fil l'ouvre directement.
 - Ce que fait VS Code à la place : explorateur, recherche, Git (indexer, valider, historique,
   branches), diff, problèmes, Ctrl+clic. Perdus pour de bon : les lignes marquées « écrit par l'agent »
-  dans l'éditeur (une petite extension plus tard, D-171) et les vues Problèmes et Ports de chagent.
+  dans l'éditeur (une petite extension plus tard, D-171) et les vues Problèmes et Ports de felis.
 
-## D-189 — Les pages de chagent peuvent cadrer l'aperçu et VS Code
+## D-189 — Les pages de felis peuvent cadrer l'aperçu et VS Code
 
 - **Défaut trouvé par le parcours navigateur** : depuis D-170, l'aperçu et VS Code s'affichent dans
   des cadres d'une origine à part (`p-<label>.<domaine>`), mais la politique de sécurité des pages
-  de chagent (`default-src 'self'`, sans `frame-src`) les bloquait. Le panneau restait vide.
+  de felis (`default-src 'self'`, sans `frame-src`) les bloquait. Le panneau restait vide.
 - **Décision** : `securityHeaders(frameSources)` ajoute à `frame-src` le seul motif
   `<protocole>//*.<domaine>[:port]` du relais d'aperçu (`preview.frameSource()`), et rien sans domaine
   d'aperçu configuré. Aucune autre origine n'est autorisée.
 
-## D-190 — GitHub construit les images et `chagent-node` à chaque version
+## D-190 — GitHub construit les images et `felis-node` à chaque version
 
 - **Déclencheur** : un tag `v*`. `docker.yml` publie alors les deux images sous `X.Y.Z` et `X.Y`
-  (en plus de `latest` et du hash, sur `main`) ; `release.yml` empaquette `chagent-node` sur quatre
+  (en plus de `latest` et du hash, sur `main`) ; `release.yml` empaquette `felis-node` sur quatre
   machines (macOS Apple et Intel, Linux amd64 et arm64) et crée la release GitHub avec les archives
   et leur somme SHA-256.
 - **Contenu d'une archive** (`scripts/package-node.ts`) : le bundle, le Node officiel de la machine
-  de construction, `@lydell/node-pty` installé pour cette plateforme et un lanceur `chagent-node`.
+  de construction, `@lydell/node-pty` installé pour cette plateforme et un lanceur `felis-node`.
   Rien à télécharger à côté. Le script refuse un Node qui dépend d'une bibliothèque partagée
   (Homebrew, distribution) : il ne marcherait pas ailleurs.
 - **Pas une app native** : il n'y a pas encore d'application Mac (fenêtre, icône, mise à jour). Ce
@@ -2482,10 +2482,10 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
 
 ## D-191 — L'application Mac est une coquille Electron autour du web
 
-- **Décision** : Electron charge l'interface de l'instance et expose un pont `window.chagentDesktop`
+- **Décision** : Electron charge l'interface de l'instance et expose un pont `window.felisDesktop`
   que le web détecte. Une seule interface à maintenir ; les fonctions du Mac (voix, ordinateur,
   dossiers) s'y branchent par le pont.
-- **Pourquoi Electron et pas Tauri** : `chagent-node`, `node-pty` et le pilote dossier sont du
+- **Pourquoi Electron et pas Tauri** : `felis-node`, `node-pty` et le pilote dossier sont du
   Node. Electron les embarque tels quels ; Tauri aurait demandé un processus Node à côté, pour
   gagner une taille (5 à 10 Mo contre 80 à 100 Mo) qui ne compte pas ici.
 - **Coût côté Teo** : signer et notariser l'app, donc les mises à jour automatiques, demandent le
@@ -2499,10 +2499,10 @@ si on n'en veut pas. Un workspace d'entreprise n'a rien à régler.
   profil de signature. Une instance auto-hébergée ne peut pas non plus déclarer son domaine à Apple.
 - **Décision** : l'app suit le flux « autorisation d'appareil » (RFC 8628) du plugin officiel de
   Better Auth, plus le plugin `bearer`. L'app demande un code (`POST /api/auth/device/code`, seul
-  le client `chagent-desktop` est admis), ouvre la page de vérification dans le navigateur de Teo
+  le client `felis-desktop` est admis), ouvre la page de vérification dans le navigateur de Teo
   (où ses passkeys marchent), puis attend. Teo y approuve ; l'app, qui interroge toutes les
   3 secondes, reçoit un jeton de session et l'envoie en `Authorization: Bearer` (la fenêtre
-  l'ajoute à chaque requête vers l'instance). Pas de lien `chagent://` à enregistrer.
+  l'ajoute à chaque requête vers l'instance). Pas de lien `felis://` à enregistrer.
 - **Garde-fous** : le code expire en 10 minutes, la page doit d'abord le réclamer pour l'utilisateur
   connecté avant qu'il l'approuve, les essais sont limités (`/device/*`, 10 par minute), et
   l'approbation sans session répond 401. Table `device_code` (migration 0067).
@@ -2527,7 +2527,7 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
   pas de stable : à chaque version, macOS la prend pour une autre app et oublie Enregistrement de
   l'écran, Accessibilité et Micro, donc la voix et le computer use. Le trousseau redemanderait
   aussi l'accès au jeton. **Correction** : l'app est signée par un **certificat auto-signé
-  chagent**, créé une fois, rangé dans les secrets GitHub, le même pour toutes les versions.
+  felis**, créé une fois, rangé dans les secrets GitHub, le même pour toutes les versions.
   Gratuit, sans compte Apple. Son exigence désignée (identifiant et empreinte du certificat) reste
   la même d'une version à l'autre. À vérifier sur deux builds successifs (`codesign -d -r-`).
 - **Erreur 2 : le clic droit › Ouvrir n'existe plus.** Depuis macOS 15, une app non notarisée
@@ -2537,20 +2537,20 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
   sans avertissement (à vérifier sur un Mac neuf). Les mises à jour, téléchargées par l'app
   elle-même, ne sont pas marquées non plus.
 - **Oubli 1 : le pont entre une page distante et le Mac.** La fenêtre affiche une page servie par
-  l'instance ; si l'instance ou une page est compromise, le pont `chagentDesktop` ne doit rien
+  l'instance ; si l'instance ou une page est compromise, le pont `felisDesktop` ne doit rien
   donner de dangereux. Règles : `contextIsolation`, `sandbox`, pas de `nodeIntegration` ; le pont
   n'existe que dans le cadre principal et pour l'origine exacte de l'instance (jamais dans les
   cadres d'aperçu, de VS Code ou d'artefacts) ; toute autre navigation part dans le navigateur.
   Le pont ne fait que ce que Teo déclenche lui-même : dicter, lire à voix haute, choisir un dossier
   (le sélecteur natif vaut accord), notifier. Le computer use et les actions dans les dossiers ne
-  passent **pas** par la page : ils vont du serveur à `chagent-node` par sa propre connexion,
+  passent **pas** par la page : ils vont du serveur à `felis-node` par sa propre connexion,
   après `authorize()`.
 - **Oubli 2 : le jeton.** Rangé chiffré par le trousseau (`safeStorage`). Ajouté en
   `Authorization` seulement aux requêtes vers l'origine exacte de l'instance (WebSocket compris),
   jamais ailleurs. Sur la page d'approbation, Teo voit d'où vient la demande (heure, adresse, nom
   de l'appareil annoncé) et un avertissement : n'autoriser que si on vient de lancer l'app. C'est la
   parade à l'hameçonnage par code d'appareil.
-- **Précision** : `chagent-node` tourne tant que l'app est ouverte ; fermer la fenêtre laisse
+- **Précision** : `felis-node` tourne tant que l'app est ouverte ; fermer la fenêtre laisse
   l'app dans la barre des menus (les agents continuent dans les dossiers du Mac), la quitter les
   arrête.
 
@@ -2564,7 +2564,7 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
   de l'instance (WebSocket compris) et retiré partout ailleurs. Une autre adresse s'ouvre dans le
   navigateur. Seules les notifications, le presse-papiers et le plein écran peuvent être accordés,
   et seulement à l'instance. Les appels IPC de l'écran de lancement ne sont acceptés que de lui.
-- **Pas encore de pont `chagentDesktop`** : rien ne s'en sert en 18a (règle 2). Il arrive avec le
+- **Pas encore de pont `felisDesktop`** : rien ne s'en sert en 18a (règle 2). Il arrive avec le
   premier usage (18b, dossiers du Mac).
 - **Fin de session** : quand l'instance renvoie vers `/login`, l'app oublie le jeton et réaffiche
   l'écran de connexion. « Se déconnecter » ferme aussi la session côté serveur.
@@ -2589,32 +2589,32 @@ Relecture critique de D-191 à D-193 (2026-12-09). Deux erreurs, deux oublis.
   administrateur, comme « Ajouter cet ordinateur ») et l'échange aussitôt (`POST /spawner/pair`).
   Plus de commande à copier. Le jeton de machine est rangé en 0600 dans le dossier de l'app, un
   dossier par instance.
-- **`chagent-node` tourne dans l'app**, comme processus utilitaire d'Electron
+- **`felis-node` tourne dans l'app**, comme processus utilitaire d'Electron
   (`utilityProcess.fork`), tant que l'app est ouverte et relancé après un arrêt (2 s, puis le
   double à chaque fois, 60 s au plus). Il est construit avec l'app (même paquet esbuild que
-  `chagent-node.mjs`). `@lydell/node-pty` est N-API : le même binaire sert à Node et à Electron.
-- **Toujours en mode dossier.** Le `chagent-node` de l'app ne prend jamais Docker : un dossier
+  `felis-node.mjs`). `@lydell/node-pty` est N-API : le même binaire sert à Node et à Electron.
+- **Toujours en mode dossier.** Le `felis-node` de l'app ne prend jamais Docker : un dossier
   choisi sur le Mac tourne directement sur le Mac, « non isolé », en mode Supervisé. Docker pour
   ces dossiers (montage du dossier dans un conteneur) viendra seulement si on en a besoin.
 - **Seule la personne choisit un dossier.** Le sélecteur natif ou un dépôt dans la page donnent
   un ticket à usage unique ; la page crée le projet (machine = ce Mac), puis rattache le ticket
   au projet. L'instance ne nomme jamais un chemin. L'app écrit la correspondance projet →
-  dossier dans un fichier (`CHAGENT_FOLDERS_FILE`), relu par `chagent-node` à chaque appel.
-  Un dossier choisi n'est jamais créé ni supprimé par `chagent-node` : supprimer le projet laisse
+  dossier dans un fichier (`FELIS_FOLDERS_FILE`), relu par `felis-node` à chaque appel.
+  Un dossier choisi n'est jamais créé ni supprimé par `felis-node` : supprimer le projet laisse
   le dossier et ses fichiers. Un dossier sans Git reçoit un `git init` au premier démarrage
   (les sessions et la revue en ont besoin).
-- **Le pont `window.chagentDesktop`** (contrat dans `packages/shared/src/desktop.ts`) : exposé par
+- **Le pont `window.felisDesktop`** (contrat dans `packages/shared/src/desktop.ts`) : exposé par
   le preload de la vue de l'instance (cadre principal seulement). Le processus principal ne répond
   qu'au cadre principal de cette vue, et seulement si son origine est celle de l'instance
   connectée. Les erreurs traversent comme des codes. Un chemin déposé n'existe que pour un vrai
   fichier du disque (`webUtils.getPathForFile`) : une page ne peut pas en inventer.
 - **Menu** : Fichier › « Ouvrir un dossier… » (⌘O) ouvre Réglages › Ce Mac.
 - **Ouvrir, c'est allumer** : après « Ouvrir un dossier », le projet est démarré avant d'ouvrir
-  l'espace Code. « Retirer » supprime d'abord le projet (pendant que `chagent-node` sait encore
+  l'espace Code. « Retirer » supprime d'abord le projet (pendant que `felis-node` sait encore
   que le dossier est à la personne), puis oublie le dossier.
 - **Correction de D-174** : la ronde de 15 s ne regardait que les machines SSH ; un ordinateur
   appairé restait « hors ligne » et ses projets ne démarraient pas. Elle couvre maintenant les
-  deux, et une machine est interrogée dès que son `chagent-node` se connecte.
+  deux, et une machine est interrogée dès que son `felis-node` se connecte.
 
 ## D-197 — La voix de l'app Mac (18c)
 
@@ -2663,11 +2663,11 @@ nouveau jeu d'outils.
 - **« Une app seulement »** : les captures sont recadrées sur la fenêtre de cette app, les
   coordonnées des clics sont relatives à elle, et une action est refusée si une autre app est au
   premier plan (l'app est d'abord ramenée devant).
-- **Chemin** : serveur → `chagent-node` du Mac (requêtes `host.*` du protocole, annoncées par la
+- **Chemin** : serveur → `felis-node` du Mac (requêtes `host.*` du protocole, annoncées par la
   capacité `host` de `hello`) → processus principal de l'app (messages du processus utilitaire),
   qui seul montre l'accord et le bandeau, capture l'écran (`desktopCapturer`) et agit
   (`@jitsi/robotjs`, MIT, binaires N-API, publié en octobre 2026 ; c'est la commande à distance
-  de Jitsi Meet). `chagent-node` lancé hors de l'app n'a pas la capacité `host`.
+  de Jitsi Meet). `felis-node` lancé hors de l'app n'a pas la capacité `host`.
 - **Autorisations de macOS** : Enregistrement de l'écran et Accessibilité, demandées à la première
   session ; leur état est affiché dans Réglages › Ce Mac.
 - **Quel Mac** : le premier Mac relié et en ligne qui a la capacité `host` (en pratique, un Mac
@@ -2686,16 +2686,16 @@ nouveau jeu d'outils.
   bundles, les pages, les ressources). Les seules dépendances de l'app sont ses trois modules
   natifs (`@jitsi/robotjs`, `@lydell/node-pty`, `sherpa-onnx-node`) avec leurs binaires ; tout le
   reste est déjà dans les bundles esbuild. Résultat : environ 130 Mo par architecture.
-  `.dmg` pour installer, `.zip` pour les mises à jour (`chagent-mac-<arch>.<ext>`). Une machine
+  `.dmg` pour installer, `.zip` pour les mises à jour (`felis-mac-<arch>.<ext>`). Une machine
   Apple et une machine Intel de GitHub construisent chacune la leur.
-- **Signature** : notre certificat auto-signé « chagent », créé une fois par
+- **Signature** : notre certificat auto-signé « felis », créé une fois par
   `scripts/mac-release-keys.sh` (que Teo lance, les clés ne passent par personne d'autre) et
   rangé dans les secrets GitHub. L'app est signée par `codesign` dans un crochet d'
-  electron-builder ; essayé ici : l'exigence désignée est `identifier "dev.chagent.desktop" and
+  electron-builder ; essayé ici : l'exigence désignée est `identifier "dev.felis.desktop" and
   certificate leaf = H"…"`, la même pour toutes les versions signées par ce certificat. Sans les
   secrets (fork, avant le script), l'app est construite sans signature ni mises à jour.
 - **Mises à jour** : l'app lit la dernière release GitHub toutes les 6 heures. Elle télécharge
-  `chagent-mac-<arch>.zip` et `.zip.sig`. Elle n'installe rien si la signature ed25519 de
+  `felis-mac-<arch>.zip` et `.zip.sig`. Elle n'installe rien si la signature ed25519 de
   l'empreinte SHA-256 de l'archive ne vérifie pas avec la clé publique que la release a mise dans
   l'app. L'archive vérifiée est décompressée à part (`ditto`), puis remplace l'app au
   redémarrage (bouton « Redémarrer ») ou quand l'app se ferme (« Installer les mises à jour
@@ -2704,7 +2704,7 @@ nouveau jeu d'outils.
   L'instance sert un script fixe qui prend la dernière release sur GitHub et l'installe dans
   Applications.
 - **Perdre la clé de mise à jour**, c'est obliger chaque Mac à réinstaller l'app à la main : le
-  script garde une copie dans `~/chagent-release-keys`, à ranger dans un gestionnaire de mots de
+  script garde une copie dans `~/felis-release-keys`, à ranger dans un gestionnaire de mots de
   passe.
 
 ## D-200 — Choisir ses modèles de voix, et la voix par API (19a)
@@ -2740,12 +2740,12 @@ pouvoir passer par une API comme ElevenLabs.
 - Non testé avec un vrai compte ElevenLabs (Teo ne veut pas payer pour l'essai) : les tests
   passent par un faux serveur HTTP qui répond comme ElevenLabs et OpenAI.
 
-## D-201 — chagent sur ce Mac, sans serveur (19b)
+## D-201 — felis sur ce Mac, sans serveur (19b)
 
-Demande de Teo : utiliser chagent directement sur le Mac, sans serveur distant, le serveur
+Demande de Teo : utiliser felis directement sur le Mac, sans serveur distant, le serveur
 tournant en arrière-plan.
 
-- **L'app fait tourner le vrai serveur chagent** dans un processus utilitaire d'Electron
+- **L'app fait tourner le vrai serveur felis** dans un processus utilitaire d'Electron
   (`utilityProcess`), avec le Node d'Electron 45 (Node 24) qui exécute le TypeScript du serveur
   tel quel. Essai : le serveur démarre, `better-sqlite3` compris, sans recompilation. Rien n'est
   réécrit ni dupliqué.
@@ -2753,13 +2753,13 @@ tournant en arrière-plan.
     `http://localhost:<port>`, ne change pas). Ses données vont dans le dossier de l'app
     (`local/data`), son journal dans `local/server.log`.
   - Il tourne tant que l'app tourne (elle reste dans la barre des menus quand on ferme la
-    fenêtre) et redémarre après un plantage, comme `chagent-node`.
+    fenêtre) et redémarre après un plantage, comme `felis-node`.
 - **Aucune saisie pour la personne** : au premier lancement, l'app crée le compte elle-même, avec
   le nom du compte macOS et un mot de passe aléatoire de 32 octets scellé par le trousseau
   (`safeStorage`). Elle se connecte ensuite par le flux d'appareil habituel (D-195), qu'elle
   approuve elle-même avec ce mot de passe.
   - Pour cela, le serveur écrit le jeton d'installation dans un fichier lisible par son seul
-    propriétaire (`CHAGENT_SETUP_TOKEN_FILE`). L'app le supprime une fois le compte créé.
+    propriétaire (`FELIS_SETUP_TOKEN_FILE`). L'app le supprime une fois le compte créé.
   - On peut ajouter une passkey ou changer le mot de passe dans Réglages › Sécurité, pour ouvrir
     la même instance dans un navigateur du Mac.
 - **Empaquetage** : `scripts/stage-server.ts` prépare le serveur comme l'image Docker (dépendances
@@ -2772,28 +2772,28 @@ tournant en arrière-plan.
     télécharger). Codex et Claude Code en font près de 750 Mo : ils servent aux abonnements
     ChatGPT et Claude, gardés.
 
-## D-202 — App Mac légère : chagent téléchargé au premier usage, DMG (19c)
+## D-202 — App Mac légère : felis téléchargé au premier usage, DMG (19c)
 
-Retour de Teo : alléger l'app en ne téléchargeant le nécessaire qu'à l'usage, ouvrir chagent à
+Retour de Teo : alléger l'app en ne téléchargeant le nécessaire qu'à l'usage, ouvrir felis à
 l'ouverture de session, relier ce Mac tout seul, et installer par un DMG plutôt que par une
 commande.
 
 - **Le serveur n'est plus dans l'app** (qui revient à 319 Mo). Chaque release publie
-  `chagent-server-mac-<arch>.tar.gz` (environ 350 Mo), signé comme les mises à jour (D-199 :
-  ed25519 sur le SHA-256). L'app le télécharge au premier « Utiliser chagent sur ce Mac » et le
+  `felis-server-mac-<arch>.tar.gz` (environ 350 Mo), signé comme les mises à jour (D-199 :
+  ed25519 sur le SHA-256). L'app le télécharge au premier « Utiliser felis sur ce Mac » et le
   vérifie avec la clé qu'elle embarque avant de le décompresser. Elle garde seulement la version
   qui correspond à la sienne. Après une mise à jour de l'app, le serveur de la nouvelle version
   est téléchargé au lancement suivant. Le lanceur montre la progression.
   - Une app construite sans la clé de release (en local) ne peut pas le télécharger. En
     développement, l'app prend le serveur du dépôt.
 - **Rien d'autre n'est téléchargé d'avance** : les modèles de voix l'étaient déjà à la demande
-  (D-197, D-200). chagent sur le Mac n'utilise pas Docker : les projets tournent dans les dossiers
+  (D-197, D-200). felis sur le Mac n'utilise pas Docker : les projets tournent dans les dossiers
   du Mac (D-196).
-- **Ouverture de session** : `app.setLoginItemSettings`, activée la première fois que chagent
+- **Ouverture de session** : `app.setLoginItemSettings`, activée la première fois que felis
   tourne sur ce Mac (app empaquetée seulement). Ouverte à la session, l'app reste dans la barre
   des menus. Un interrupteur dans Réglages › Ce Mac l'arrête.
 - **Ce Mac se relie tout seul** à sa propre instance, par le même appairage que « Relier ce Mac »
-  (D-196). Le serveur local reçoit pour cela son `CHAGENT_SPAWNER_TOKEN_FILE` : sans lui, les
+  (D-196). Le serveur local reçoit pour cela son `FELIS_SPAWNER_TOKEN_FILE` : sans lui, les
   routes d'appairage n'existent pas, et « Relier ce Mac » échouait aussi en 19b.
 - **Installation par DMG** : Réglages › À propos et le README proposent le DMG de la dernière
   release, pour Mac à puce Apple et pour Mac Intel. Le DMG est déjà produit par chaque release
@@ -2804,7 +2804,7 @@ commande.
 
 ## D-203 — Quatre langues de plus et un sélecteur à portée de main (espagnol, allemand, japonais, chinois)
 
-Demande de Teo : ajouter dans chagent les langues du README et rendre le changement de langue
+Demande de Teo : ajouter dans felis les langues du README et rendre le changement de langue
 plus simple.
 
 - **Langues** : `es`, `de`, `ja`, `zh` (chinois simplifié) s'ajoutent à `fr` et `en`, pour le front,
@@ -2819,3 +2819,15 @@ plus simple.
   remplace les boutons côte à côte, qui ne tiennent plus à six langues. Il est en haut à droite des
   écrans de connexion et de premier lancement, donc réglable avant même d'avoir un compte, et dans
   Paramètres › Apparence.
+
+## Renommage du projet en felis (2026-12-09)
+
+- Le projet s'appelle **felis** : paquets (`@felis/*`), variables `FELIS_*`, images Docker
+  (`felis`, `felis-computer`), commandes (`felis-node`, `felis-browser`, `felis-lsp`), chemins
+  (`~/.felis-node`, `/run/felis-spawner`), URL GitHub (`thx-42/felis`), application de bureau.
+  Aucune mention de l'ancien nom ne subsiste dans le dépôt.
+- Le bureau de l'agent (`felis-computer`) reprend le thème sombre : tokens gris quasi noir et
+  accent bleu de `apps/web/src/theme/tokens.css`, polices Geist / Geist Mono (Departure Mono et
+  IBM Plex Sans retirées), fond d'écran et icônes redessinés (chat bleu, dégradé en dithering).
+- Impact pour l'usage : les instances existantes doivent renommer leurs variables
+  d'environnement (`CHAGENT_*` → `FELIS_*`), volumes et images ; le dépôt GitHub doit être renommé.

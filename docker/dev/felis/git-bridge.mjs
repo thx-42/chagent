@@ -1,4 +1,4 @@
-// Relay of chagent-dev for Git credentials (D-154). The spawner runs it with
+// Relay of felis-dev for Git credentials (D-154). The spawner runs it with
 // `docker exec`, stdin and stdout attached. Each ask of the credential helper,
 // read on the Unix socket, becomes a JSON line on stdout; each answer read on
 // stdin goes back to the helper that waits for it. No value is ever logged.
@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 
-const socketPath = process.env.CHAGENT_GIT_SOCKET ?? "/run/chagent/git.sock";
+const socketPath = process.env.FELIS_GIT_SOCKET ?? "/run/felis/git.sock";
 const maxLineBytes = 8192;
 
 /** The helpers waiting for an answer, by ask. */

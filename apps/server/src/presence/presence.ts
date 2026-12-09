@@ -1,4 +1,4 @@
-import type { MemberStatus, PresenceChoice } from "@chagent/shared";
+import type { MemberStatus, PresenceChoice } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { presenceChoice } from "../db/schema.ts";

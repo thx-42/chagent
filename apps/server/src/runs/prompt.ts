@@ -3,7 +3,7 @@ import {
   type Locale,
   type SkillSummary,
   toLocale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
 import { allowedIn } from "../chat/access.ts";

@@ -6,7 +6,7 @@ import {
   threadSchema,
   threadStateSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { contextMessages } from "../chat/lineage.ts";
 import { postMessage } from "../chat/post-message.ts";

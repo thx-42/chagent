@@ -1,4 +1,4 @@
-import type { AgentHeader, Locale } from "@chagent/shared";
+import type { AgentHeader, Locale } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { McpUnreachable } from "../mcp/agent-access.ts";

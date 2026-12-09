@@ -1,5 +1,5 @@
 import { arch, hostname, totalmem } from "node:os";
-import type { PickedFolder, ThisMac } from "@chagent/shared";
+import type { PickedFolder, ThisMac } from "@felis/shared";
 import {
   app,
   dialog,
@@ -56,7 +56,7 @@ export class ThisMacController {
   }
 
   /**
-   * On sign-in: the Mac's link to this instance, and chagent-node if linked.
+   * On sign-in: the Mac's link to this instance, and felis-node if linked.
    * This Mac's own instance links itself: there is nothing to choose (D-202).
    */
   async open(origin: string, linkItself = false): Promise<void> {

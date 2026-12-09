@@ -24,7 +24,7 @@ function Refused({ error }: { error: Error }) {
 }
 
 /**
- * `/a/<slug>` (D-120): the artifact alone, full screen, without chagent's
+ * `/a/<slug>` (D-120): the artifact alone, full screen, without felis's
  * interface around it; a visitor needs no account for a public one.
  */
 export function PublicArtifactPage({ slug }: { slug: string }) {

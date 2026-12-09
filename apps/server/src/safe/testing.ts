@@ -1,4 +1,4 @@
-import { totpNow } from "@chagent/shared";
+import { totpNow } from "@felis/shared";
 import type { Browser } from "../auth/testing/passkey-client.ts";
 
 /** A passkey account turns two-factor on, as the vault asks the first time. */

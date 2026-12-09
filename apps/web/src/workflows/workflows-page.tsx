@@ -3,8 +3,8 @@ import type {
   WorkflowGraph,
   WorkflowRunView,
   WorkflowSummary,
-} from "@chagent/shared";
-import { z } from "@chagent/shared";
+} from "@felis/shared";
+import { z } from "@felis/shared";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";

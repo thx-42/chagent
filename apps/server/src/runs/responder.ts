@@ -1,4 +1,4 @@
-import type { AgentFile } from "@chagent/shared";
+import type { AgentFile } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readSeatFile } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";

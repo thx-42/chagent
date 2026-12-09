@@ -1,4 +1,4 @@
-import type { AgentAppearance } from "@chagent/shared";
+import type { AgentAppearance } from "@felis/shared";
 import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";
 
 const gold = "oklch(.83 .16 85)";

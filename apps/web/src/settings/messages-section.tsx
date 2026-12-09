@@ -1,4 +1,4 @@
-import type { Delivery } from "@chagent/shared";
+import type { Delivery } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readDelivery, writeDelivery } from "../chat/send-prefs.ts";

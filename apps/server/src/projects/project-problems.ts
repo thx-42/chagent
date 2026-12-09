@@ -1,4 +1,4 @@
-import type { ProjectProblems } from "@chagent/shared";
+import type { ProjectProblems } from "@felis/shared";
 import type { SpawnerLink } from "../computers/link.ts";
 import { parseProblems } from "./problems-parse.ts";
 

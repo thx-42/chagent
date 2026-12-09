@@ -2,7 +2,7 @@ import type {
   WorkflowGraph,
   WorkflowNode,
   WorkflowNodeType,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

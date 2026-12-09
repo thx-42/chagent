@@ -1,4 +1,4 @@
-import type { McpCardField } from "@chagent/shared";
+import type { McpCardField } from "@felis/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input.tsx";

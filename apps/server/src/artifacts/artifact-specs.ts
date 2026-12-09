@@ -5,7 +5,7 @@ import {
   artifactLimits,
   artifactPathSchema,
   type Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { z } from "zod";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 

@@ -1,4 +1,4 @@
-import type { WorkspaceEvent } from "@chagent/shared";
+import type { WorkspaceEvent } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { streamSSE } from "hono/streaming";

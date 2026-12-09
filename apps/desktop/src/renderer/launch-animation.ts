@@ -77,7 +77,7 @@ export class LaunchAnimation {
     g.fillStyle = "#ededef";
     g.font = "600 64px Geist, Inter, system-ui, sans-serif";
     g.textBaseline = "middle";
-    const text = "chagent";
+    const text = "felis";
     const x0 = (420 - g.measureText(text).width) / 2;
     g.fillText(text, x0, 46);
     const edges = [...Array(text.length + 1).keys()].map(

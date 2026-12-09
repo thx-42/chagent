@@ -3,7 +3,7 @@ import {
   chatgptLoginSchema,
   providerSchema,
   subscriptionStatusSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   type QueryClient,
   useMutation,

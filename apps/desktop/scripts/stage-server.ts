@@ -1,6 +1,6 @@
-// Assembles chagent's server for the Mac app in .stage-server/ (D-201): the same
+// Assembles felis's server for the Mac app in .stage-server/ (D-201): the same
 // layout as the Docker image, run by the app with Electron's own Node.
-// Usage: pnpm --filter @chagent/web build && node scripts/stage-server.ts
+// Usage: pnpm --filter @felis/web build && node scripts/stage-server.ts
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -21,7 +21,7 @@ rmSync(out, { recursive: true, force: true });
 
 const web = join(repo, "apps", "web", "dist");
 if (!existsSync(join(web, "index.html"))) {
-  throw new Error("Build the web app first: pnpm --filter @chagent/web build");
+  throw new Error("Build the web app first: pnpm --filter @felis/web build");
 }
 
 // The workspace's manifests, so pnpm installs exactly the server's locked dependencies.
@@ -45,14 +45,14 @@ execFileSync(
     "--frozen-lockfile",
     "--ignore-scripts",
     "--filter",
-    "@chagent/server...",
+    "@felis/server...",
     "--config.node-linker=hoisted",
   ],
   { cwd: out, stdio: "inherit" },
 );
 
 // Node runs no TypeScript inside node_modules: the shared package goes in as one JS file.
-const shared = join(out, "node_modules", "@chagent", "shared");
+const shared = join(out, "node_modules", "@felis", "shared");
 rmSync(shared, { recursive: true, force: true });
 mkdirSync(shared, { recursive: true });
 await build({
@@ -65,7 +65,7 @@ await build({
 });
 writeFileSync(
   join(shared, "package.json"),
-  `${JSON.stringify({ name: "@chagent/shared", type: "module", exports: { ".": "./index.js" } })}\n`,
+  `${JSON.stringify({ name: "@felis/shared", type: "module", exports: { ".": "./index.js" } })}\n`,
 );
 
 // The server's code, without its tests, and the pages it serves.
@@ -89,7 +89,7 @@ cpSync(web, join(out, "apps", "web", "dist"), { recursive: true });
 rmSync(join(out, "packages"), { recursive: true, force: true });
 
 // What the Docker image drops too: build tools, types, the workspace's own links,
-// and Codex's voice files, which chagent does not use.
+// and Codex's voice files, which felis does not use.
 const modules = join(out, "node_modules");
 for (const path of [
   "esbuild",
@@ -99,9 +99,9 @@ for (const path of [
   "react",
   "react-dom",
   "better-sqlite3/deps",
-  "@chagent/server",
-  "@chagent/spawner",
-  "@chagent/web",
+  "@felis/server",
+  "@felis/spawner",
+  "@felis/web",
 ]) {
   rmSync(join(modules, path), { recursive: true, force: true });
 }

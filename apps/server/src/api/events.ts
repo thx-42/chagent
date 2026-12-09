@@ -2,7 +2,7 @@ import {
   eventInputSchema,
   type PlannedEvent,
   plannedEventsSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

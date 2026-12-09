@@ -1,4 +1,4 @@
-import type { Machine, VmUsage } from "@chagent/shared";
+import type { Machine, VmUsage } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
   capBar,
@@ -85,7 +85,7 @@ const machine = (patch: Partial<Machine>): Machine => ({
   usage: null,
   host: "203.0.113.4",
   port: 22,
-  username: "chagent",
+  username: "felis",
   hostKeyFingerprint: null,
   workspaceId: "w1",
   reservedMemoryBytes: 0,

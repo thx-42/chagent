@@ -1,4 +1,4 @@
-/* chagent pour Mac — macOS chrome around the v1.1 design system (load after chagent-ds.css). */
+/* felis pour Mac — macOS chrome around the v1.1 design system (load after felis-ds.css). */
 
 /* Desktop: near-black with a navy glow that dissolves in dither, like the app's banners. */
 .desk { position: relative; overflow: hidden; width: 1440px; height: 900px; background: radial-gradient(90% 70% at 50% 38%, #18224a 0%, #0e1328 42%, #08090d 100%); color: var(--ink); font-family: var(--font); }

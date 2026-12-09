@@ -3,7 +3,7 @@ import type {
   CreateRoom,
   EditRoom,
   MoveRoom,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";

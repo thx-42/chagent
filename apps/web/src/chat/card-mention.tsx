@@ -1,4 +1,4 @@
-import type { CardIndex } from "@chagent/shared";
+import type { CardIndex } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 
 export type IndexedCard = CardIndex["cards"][number];

@@ -1,5 +1,5 @@
 // Shared by the workflow tests: a workspace with an agent on a fake model.
-import { createAgentResponseSchema, workspaceSchema } from "@chagent/shared";
+import { createAgentResponseSchema, workspaceSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { createSignedInApp } from "../api/testing.ts";
 import { newId } from "../db/id.ts";

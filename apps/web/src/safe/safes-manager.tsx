@@ -1,4 +1,4 @@
-import type { SafeMember, SafeView, SidebarMember } from "@chagent/shared";
+import type { SafeMember, SafeView, SidebarMember } from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";

@@ -4,7 +4,7 @@ import {
   safeItemDetailSchema,
   totpNow,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { enableTwoFactor, openSafe } from "./testing.ts";

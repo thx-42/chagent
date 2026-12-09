@@ -14,7 +14,7 @@ import {
 } from "./testing/passkey-client.ts";
 import { createSoftwareAuthenticator } from "./testing/software-authenticator.ts";
 
-const origin = "https://chagent.example.test:8787";
+const origin = "https://felis.example.test:8787";
 const sessionPath = "/api/auth/get-session";
 
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;

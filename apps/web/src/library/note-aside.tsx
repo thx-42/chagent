@@ -1,4 +1,4 @@
-import type { Note } from "@chagent/shared";
+import type { Note } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { LinkGraph } from "./link-graph.tsx";

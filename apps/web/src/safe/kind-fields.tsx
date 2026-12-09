@@ -1,4 +1,4 @@
-import { secretGenres, type TypedFields } from "@chagent/shared";
+import { secretGenres, type TypedFields } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";

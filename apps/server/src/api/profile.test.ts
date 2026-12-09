@@ -8,7 +8,7 @@ import {
   profileSchema,
   sidebarSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createBrowser } from "../auth/testing/passkey-client.ts";

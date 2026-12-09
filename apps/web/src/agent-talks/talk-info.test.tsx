@@ -1,4 +1,4 @@
-import type { AgentTalk, SidebarMember } from "@chagent/shared";
+import type { AgentTalk, SidebarMember } from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { TalkInfo } from "./talk-info.tsx";

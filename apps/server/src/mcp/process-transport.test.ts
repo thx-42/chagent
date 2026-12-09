@@ -34,7 +34,7 @@ test("speaks MCP with a process joined through the relay", async () => {
     process.execPath,
     echoServer,
   ]);
-  const client = new Client({ name: "chagent", version: "0.0.0" });
+  const client = new Client({ name: "felis", version: "0.0.0" });
   await client.connect(transport);
 
   const { tools } = await client.listTools();

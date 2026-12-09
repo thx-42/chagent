@@ -68,7 +68,7 @@ const dropletJson = (id: number, status: string, ip: string) => ({
     ],
     v6: [],
   },
-  tags: ["managed-by-chagent"],
+  tags: ["managed-by-felis"],
 });
 
 const size = (slug: string, extra: Record<string, unknown>) => ({
@@ -126,12 +126,12 @@ function keyRoute(
     const fingerprint = md5FingerprintOf(publicKey);
     const key = { id: 512_000 + state.keys.size, public_key: publicKey };
     state.keys.set(fingerprint, key);
-    return [201, { ssh_key: { ...key, fingerprint, name: "chagent" } }];
+    return [201, { ssh_key: { ...key, fingerprint, name: "felis" } }];
   }
   const fingerprint = /^\/account\/keys\/(.+)$/.exec(path)?.[1] ?? "";
   const key = state.keys.get(decodeURIComponent(fingerprint));
   if (method !== "GET" || !key) return notFound;
-  return [200, { ssh_key: { ...key, fingerprint, name: "chagent" } }];
+  return [200, { ssh_key: { ...key, fingerprint, name: "felis" } }];
 }
 
 async function createDroplet(

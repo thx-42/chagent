@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename } from "node:path";
-import type { ChosenFolder, PickedFolder } from "@chagent/shared";
+import type { ChosenFolder, PickedFolder } from "@felis/shared";
 import { z } from "zod";
 
-/** The file chagent-node reads: which project lives in which folder (D-196). */
+/** The file felis-node reads: which project lives in which folder (D-196). */
 const chosenFoldersSchema = z.object({
   folders: z.record(z.string(), z.string()),
 });
@@ -90,7 +90,7 @@ export class ChosenFolders {
     return chosenFoldersSchema.parse(JSON.parse(raw)).folders;
   }
 
-  /** Written whole then renamed: chagent-node never reads half a file. */
+  /** Written whole then renamed: felis-node never reads half a file. */
   async #write(folders: Record<string, string>): Promise<void> {
     const temporary = `${this.#file}.${process.pid}.tmp`;
     await writeFile(temporary, `${JSON.stringify({ folders })}\n`, {

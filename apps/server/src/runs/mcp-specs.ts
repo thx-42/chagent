@@ -1,4 +1,4 @@
-import { foundToolCaller, type Locale } from "@chagent/shared";
+import { foundToolCaller, type Locale } from "@felis/shared";
 import { jsonSchema, type Schema } from "ai";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
@@ -14,7 +14,7 @@ const foundLimit = 10;
 export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 
 /** The command of the browser server shipped in the computer image. */
-const browserCommand = "chagent-browser-mcp";
+const browserCommand = "felis-browser-mcp";
 
 /** The browser of the agent's own computer: what its screen shows. */
 function isBrowser({ server }: McpRunTool): boolean {

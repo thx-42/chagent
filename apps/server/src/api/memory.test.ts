@@ -1,5 +1,5 @@
 // A human reads, writes and erases memories from the library (D-092).
-import { memoriesSchema, memorySchema } from "@chagent/shared";
+import { memoriesSchema, memorySchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp } from "./testing.ts";

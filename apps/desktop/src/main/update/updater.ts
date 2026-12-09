@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { UpdateState } from "@chagent/shared";
+import type { UpdateState } from "@felis/shared";
 import { app } from "electron";
 import { z } from "zod";
 import { logger } from "../log.ts";
@@ -18,7 +18,7 @@ const settingsSchema = z.object({ auto: z.boolean() });
 
 async function download(url: string, path: string): Promise<void> {
   const response = await fetch(url, {
-    headers: { "user-agent": "chagent-desktop" },
+    headers: { "user-agent": "felis-desktop" },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   await writeFile(path, Buffer.from(await response.arrayBuffer()));
@@ -89,7 +89,7 @@ export class Updater {
     const key = this.#key;
     if (key === undefined || this.#next?.state === "downloading") return;
     const response = await fetch(releasesUrl, {
-      headers: { "user-agent": "chagent-desktop" },
+      headers: { "user-agent": "felis-desktop" },
     });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const update = updateIn(
@@ -115,16 +115,16 @@ export class Updater {
     const folder = join(this.#dir, update.version);
     await rm(folder, { recursive: true, force: true });
     await mkdir(folder, { recursive: true });
-    const archive = join(folder, "chagent.zip");
+    const archive = join(folder, "felis.zip");
     await download(update.archiveUrl, archive);
     await download(update.signatureUrl, `${archive}.sig`);
     const signature = await readFile(`${archive}.sig`, "utf8");
     if (!(await signedByUs(archive, signature, key))) {
-      throw new Error("the archive is not signed by chagent's key");
+      throw new Error("the archive is not signed by felis's key");
     }
     await run("ditto", ["-x", "-k", archive, join(folder, "app")]);
     await rm(archive, { force: true });
-    return join(folder, "app", "chagent.app");
+    return join(folder, "app", "felis.app");
   }
 
   /** Swaps the app bundle for the checked one; it runs at the next start. */
@@ -139,7 +139,7 @@ export class Updater {
     try {
       await rename(staged, bundle);
     } catch (error) {
-      // Never leave the Mac without chagent: the old version goes back.
+      // Never leave the Mac without felis: the old version goes back.
       await rename(old, bundle);
       throw error;
     }

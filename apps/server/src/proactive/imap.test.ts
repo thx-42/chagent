@@ -12,7 +12,7 @@ import {
 } from "./imap.ts";
 
 const run = promisify(execFile);
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
 const image = "greenmail/standalone:2.1.3";
 const greenmailOptions = [
   "-Dgreenmail.setup.test.imap",

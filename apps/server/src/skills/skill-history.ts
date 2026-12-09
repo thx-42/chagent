@@ -3,7 +3,7 @@ import type {
   SkillMeta,
   SkillRevision,
   SkillRevisionAction,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

@@ -8,7 +8,7 @@ import {
   vmAccountSchema,
   vmMachineCreatedSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach } from "vitest";
@@ -81,7 +81,7 @@ export const vmProviders = [
 
 export type VmProviderCase = (typeof vmProviders)[number];
 
-/** What a provider test sees: the app, the fake, booted servers, chagent-node's requests. */
+/** What a provider test sees: the app, the fake, booted servers, felis-node's requests. */
 export type VmApp = {
   server: Awaited<ReturnType<typeof createSignedInApp>>;
   fake: Fake | undefined;
@@ -93,7 +93,7 @@ export type VmApp = {
 const app = {} as VmApp;
 let bundleDir: string;
 
-/** chagent-node, connected back once installed: it answers. */
+/** felis-node, connected back once installed: it answers. */
 const link = {
   connected: () => true,
   async request(request: { type: string }) {
@@ -117,7 +117,7 @@ async function bootFromCloudInit(body: Record<string, unknown>) {
       public: document.ssh_keys.ed25519_public,
     },
     clientKey,
-    home: "/home/chagent",
+    home: "/home/felis",
   });
   app.booted.push(ssh);
   app.deps.vm.sshPort = ssh.port;
@@ -126,9 +126,9 @@ async function bootFromCloudInit(body: Record<string, unknown>) {
 /** Starts a fresh app around each test of the file; the fake starts with the test. */
 export function useVmApp(): VmApp {
   beforeEach(async () => {
-    bundleDir = await mkdtemp(join(tmpdir(), "chagent-bundle-"));
-    const bundlePath = join(bundleDir, "chagent-node.mjs");
-    await writeFile(bundlePath, "console.log('chagent-node');\n");
+    bundleDir = await mkdtemp(join(tmpdir(), "felis-bundle-"));
+    const bundlePath = join(bundleDir, "felis-node.mjs");
+    await writeFile(bundlePath, "console.log('felis-node');\n");
     app.booted = [];
     app.asked = [];
     app.deps = { bundlePath, vm: { pollMs: 10, bootTimeoutMs: 3_000 } };

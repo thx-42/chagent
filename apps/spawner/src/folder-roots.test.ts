@@ -11,7 +11,7 @@ let base: string;
 let chosenFile: string;
 
 beforeEach(async () => {
-  base = await mkdtemp(join(tmpdir(), "chagent-folder-roots-"));
+  base = await mkdtemp(join(tmpdir(), "felis-folder-roots-"));
   chosenFile = join(base, "folders.json");
 });
 

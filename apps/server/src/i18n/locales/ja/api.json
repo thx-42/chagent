@@ -14,7 +14,7 @@
     "codexUnavailable": "このサーバーでは Codex を利用できません。",
     "chatgptExists": "ChatGPT のサブスクリプションはすでに存在します。カードから再接続してください。",
     "notASubscription": "このプロバイダーはサブスクリプションではありません。",
-    "noSpawner": "spawner が設定されていません。エージェントにコンピューターを持たせるには、docker compose で chagent を実行してください。",
+    "noSpawner": "spawner が設定されていません。エージェントにコンピューターを持たせるには、docker compose で felis を実行してください。",
     "providerNotFound": "プロバイダーが見つかりません。",
     "providerExists": "この名前のプロバイダーはすでに存在します。別の名前を選んでください。",
     "runNotFound": "回答が見つかりません。",

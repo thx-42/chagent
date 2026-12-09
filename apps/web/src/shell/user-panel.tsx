@@ -1,4 +1,4 @@
-import { presenceChoiceSchema } from "@chagent/shared";
+import { presenceChoiceSchema } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";

@@ -1,4 +1,4 @@
-import type { Card, Locale, RunUsage } from "@chagent/shared";
+import type { Card, Locale, RunUsage } from "@felis/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { rosterNote } from "../agents/roster.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";

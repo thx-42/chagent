@@ -6,7 +6,7 @@ import {
   agentAppearanceSchema,
   type Profile,
   type UpdateProfile,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";

@@ -1,4 +1,4 @@
-import type { AgendaItem } from "@chagent/shared";
+import type { AgendaItem } from "@felis/shared";
 
 /** More repeats than this of one entry in a day are shown as one series (D-134). */
 const perDay = 4;

@@ -11,7 +11,7 @@ let dir: string;
 let db: Awaited<ReturnType<typeof createTestDatabase>>;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-setup-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-setup-"));
   db = await createTestDatabase();
 });
 

@@ -1,5 +1,5 @@
 // "Send that to the room": an agent moves where its own workflow message goes.
-import { dmResponseSchema, workflowGraphSchema } from "@chagent/shared";
+import { dmResponseSchema, workflowGraphSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";

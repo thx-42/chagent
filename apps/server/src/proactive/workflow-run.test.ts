@@ -1,4 +1,4 @@
-import { type WorkflowGraph, workflowGraphSchema } from "@chagent/shared";
+import { type WorkflowGraph, workflowGraphSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { newId } from "../db/id.ts";

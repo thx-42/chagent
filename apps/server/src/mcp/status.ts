@@ -1,4 +1,4 @@
-import type { McpServer, McpServerStatus } from "@chagent/shared";
+import type { McpServer, McpServerStatus } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { mcpServer } from "../db/mcp-schema.ts";

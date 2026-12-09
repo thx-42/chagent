@@ -1,4 +1,4 @@
-import type { OrgGroup } from "@chagent/shared";
+import type { OrgGroup } from "@felis/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agentGroup, member, orgPlace } from "../db/schema.ts";

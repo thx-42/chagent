@@ -1,7 +1,4 @@
-import {
-  acceptedProjectCardSchema,
-  createProjectSchema,
-} from "@chagent/shared";
+import { acceptedProjectCardSchema, createProjectSchema } from "@felis/shared";
 import { Hono } from "hono";
 import {
   acceptProjectCard,

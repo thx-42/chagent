@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { projectSourceSchema, projectStarterSchema } from "@chagent/shared";
+import { projectSourceSchema, projectStarterSchema } from "@felis/shared";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { starterFiles, starterScript } from "./project-starter.ts";
 
@@ -17,7 +17,7 @@ function run(command: string) {
 }
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-starter-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-starter-"));
   run("git init -q -b main");
 });
 afterEach(async () => {

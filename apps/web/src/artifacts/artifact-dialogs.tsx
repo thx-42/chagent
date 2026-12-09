@@ -1,4 +1,4 @@
-import type { ArtifactSummary } from "@chagent/shared";
+import type { ArtifactSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";

@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 import { Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";

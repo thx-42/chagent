@@ -15,7 +15,7 @@ const accepted = z.object({
 
 function createTestServer(seen: string[]): McpServer {
   const server = new McpServer({
-    name: "chagent-confirm-test",
+    name: "felis-confirm-test",
     version: "0.0.0",
   });
   server.registerTool(
@@ -40,7 +40,7 @@ function createTestServer(seen: string[]): McpServer {
       return inputRequired({
         inputRequests: {
           approval_choice: inputRequired.elicit({
-            message: "Let chagent read your mail?",
+            message: "Let felis read your mail?",
             requestedSchema: {
               type: "object",
               required: ["approval_choice"],

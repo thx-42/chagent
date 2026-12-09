@@ -1,23 +1,23 @@
-# Image `chagent-computer`
+# Image `felis-computer`
 
 Le bureau Linux d'un agent : un conteneur Debian minimal dont l'écran X11 est
-visible à distance par VNC. L'image ne contient aucun code de chagent.
+visible à distance par VNC. L'image ne contient aucun code de felis.
 
 ## Contenu
 
 - Xvfb sur `:1`, 1280×800×24 ;
-- openbox avec le thème `chagent`, un menu clic droit et le dock `tint2` :
+- openbox avec le thème `felis`, un menu clic droit et le dock `tint2` :
   Terminal, Fichiers, Navigateur ;
-- lxterminal (couleurs de chagent, police Departure Mono), pcmanfm et Chromium
-  (`chagent-browser` : sans sandbox, profil dans le home, page d'accueil et
-  réglages imposés par `/etc/chromium/policies/managed/chagent.json`) ;
+- lxterminal (couleurs de felis, police Geist Mono), pcmanfm et Chromium
+  (`felis-browser` : sans sandbox, profil dans le home, page d'accueil et
+  réglages imposés par `/etc/chromium/policies/managed/felis.json`) ;
 - x11vnc sur le port 5900, sans mot de passe ;
 - les polices DejaVu, Liberation et Noto Emoji, plus bash, curl, git, python3,
   procps, less, unzip et tini.
 - Node (`npx`) et `uv` (`uvx`) pour les serveurs MCP locaux, et Playwright MCP
-  (`chagent-browser-mcp`, sur le Chromium de l'image et l'écran `:1`) ;
+  (`felis-browser-mcp`, sur le Chromium de l'image et l'écran `:1`) ;
 - les serveurs de langage TypeScript et Python (pyright), interrogés par
-  `chagent-lsp` (`lsp/`) pour l'outil `lsp` de l'agent ;
+  `felis-lsp` (`lsp/`) pour l'outil `lsp` de l'agent ;
 - l'utilisateur `mcp` (uid 1001), sous lequel le spawner lance les serveurs MCP :
   son dossier (`/home/mcp`, 0700, volume à part) et ses processus sont illisibles
   pour l'agent, qui ne voit donc ni leurs secrets ni le profil du navigateur.
@@ -25,10 +25,11 @@ visible à distance par VNC. L'image ne contient aucun code de chagent.
 ## Habillage (`theme/`)
 
 Fond d'écran, icônes du dock et page d'accueil du navigateur reprennent le chat et
-les couleurs de chagent ; les polices IBM Plex Sans et Departure Mono sont
-copiées depuis `apps/web/src/theme/fonts`. `wallpaper.png` et les icônes sont des
-images dessinées à partir du chat de l'application (`drawCat`) ; pour les
-refaire, rendre leur HTML dans un navigateur à 1280×800 (fond) et 32×32 (icônes).
+les couleurs du thème sombre de felis (gris quasi noir, accent bleu, dégradé en
+dithering) ; les polices Geist et Geist Mono sont copiées depuis `@fontsource-variable`.
+`wallpaper.png` et les icônes sont rendus par Chromium (1280×800 pour le fond, 32×32 pour
+les icônes) à partir du chat de l'application (`drawCat`, teinte 245) et des masques
+`apps/web/src/theme/dither` ; pour les refaire, rendre un HTML équivalent dans Chromium.
 
 ## Ports
 
@@ -45,4 +46,4 @@ refaire, rendre leur HTML dans un navigateur à 1280×800 (fond) et 32×32 (icô
 ## Construction
 
 Le contexte de build est ce dossier :
-`docker build -t chagent-computer docker/computer`.
+`docker build -t felis-computer docker/computer`.

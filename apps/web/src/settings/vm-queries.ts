@@ -8,7 +8,7 @@ import {
   vmMachineCreatedSchema,
   vmSizesSchema,
   vmUsageSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
 
@@ -86,7 +86,7 @@ export function useDeleteVmAccount(workspaceId: string) {
   });
 }
 
-/** Creates the server, waits for it, then installs chagent-node: one long request. */
+/** Creates the server, waits for it, then installs felis-node: one long request. */
 export function useCreateVmMachine() {
   const client = useQueryClient();
   return useMutation({

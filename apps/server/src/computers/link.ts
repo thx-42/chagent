@@ -6,7 +6,7 @@ import {
   type SpawnerResult,
   spawnerMessageSchema,
   spawnerResultSchemas,
-} from "@chagent/shared";
+} from "@felis/shared";
 import type { Logger } from "pino";
 import { AppError } from "../errors.ts";
 

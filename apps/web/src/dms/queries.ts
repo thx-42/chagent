@@ -1,4 +1,4 @@
-import { dmResponseSchema, dmsSchema } from "@chagent/shared";
+import { dmResponseSchema, dmsSchema } from "@felis/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 

@@ -1,5 +1,5 @@
 // The agent wakes on its own: a silent or talking heartbeat, a reminder (D-087).
-import { dmResponseSchema } from "@chagent/shared";
+import { dmResponseSchema } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";

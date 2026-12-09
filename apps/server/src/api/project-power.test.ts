@@ -7,7 +7,7 @@ import {
   type SpawnerRequest,
   type SpawnerResult,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";
@@ -181,7 +181,7 @@ test("starts a medium project with the machine's resources", async () => {
     requests.find((request) => request.type === "project.start"),
   ).toMatchObject({
     projectId: created.id,
-    image: "chagent-dev",
+    image: "felis-dev",
     cpus: 4,
     memoryBytes: 8 * gibibyte,
     gvisor: true,

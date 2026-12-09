@@ -33,7 +33,7 @@ export function deviceInstallScript(origin: string): string {
 }
 
 /**
- * The script and the bundle a computer downloads to join chagent. Neither holds
+ * The script and the bundle a computer downloads to join felis. Neither holds
  * a secret: the pairing code is typed by the person, never served (D-174).
  */
 export function deviceInstallRoutes(input: {
@@ -46,7 +46,7 @@ export function deviceInstallRoutes(input: {
         "content-type": "text/x-shellscript; charset=utf-8",
       }),
     )
-    .get("/spawner/chagent-node.mjs", async (context) => {
+    .get("/spawner/felis-node.mjs", async (context) => {
       try {
         const bundle = await readFile(input.bundlePath);
         return context.body(new Uint8Array(bundle), 200, {
@@ -58,7 +58,7 @@ export function deviceInstallRoutes(input: {
           {
             code: "NODE_BUNDLE_MISSING",
             message:
-              "Le paquet chagent-node n’est pas construit sur ce serveur : lancez pnpm --filter @chagent/spawner bundle.",
+              "Le paquet felis-node n’est pas construit sur ce serveur : lancez pnpm --filter @felis/spawner bundle.",
           },
           404,
         );

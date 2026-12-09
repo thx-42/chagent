@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@chagent/shared";
+import type { SidebarMember } from "@felis/shared";
 import { useArtifacts } from "../artifacts/queries.ts";
 import { useCardIndex } from "../board/board-queries.ts";
 import { useNoteChoices } from "../library/queries.ts";

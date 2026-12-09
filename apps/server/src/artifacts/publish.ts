@@ -5,7 +5,7 @@ import {
   artifactFileSchema,
   artifactLimits,
   canvasSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { artifact, artifactVersion } from "../db/artifact-schema.ts";

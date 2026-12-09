@@ -1,4 +1,4 @@
-import { workflowRunSchema } from "@chagent/shared";
+import { workflowRunSchema } from "@felis/shared";
 import { describe, expect, test } from "vitest";
 import { cellOf, excerptOf } from "./run-cells.ts";
 

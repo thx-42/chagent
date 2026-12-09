@@ -1,4 +1,4 @@
-import { sessionCheckpointsSchema } from "@chagent/shared";
+import { sessionCheckpointsSchema } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";

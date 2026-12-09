@@ -4,7 +4,7 @@ import {
   dmResponseSchema,
   sidebarSchema,
   workspaceSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";

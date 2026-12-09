@@ -8,8 +8,8 @@ import {
   writeProjectFile,
 } from "./project-files.ts";
 
-const enabled = process.env.CHAGENT_TEST_DOCKER === "1";
-const image = "chagent-project-files-test";
+const enabled = process.env.FELIS_TEST_DOCKER === "1";
+const image = "felis-project-files-test";
 const id = `files-${process.pid}`;
 
 function startRequest(): ProjectStart {
@@ -24,7 +24,7 @@ function startRequest(): ProjectStart {
   };
 }
 
-/** A tiny image with the `dev` user and /workspace, as `chagent-dev` has. */
+/** A tiny image with the `dev` user and /workspace, as `felis-dev` has. */
 async function buildImage(docker: Docker): Promise<void> {
   await docker
     .pull("debian:13-slim")

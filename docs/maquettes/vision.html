@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>chagent · vision</title>
+<title>felis · vision</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
   * { box-sizing: border-box; }
@@ -485,7 +485,7 @@
 <body>
 <header class="masthead">
   <div>
-    <h1><span class="pixel">chagent</span> · vision</h1>
+    <h1><span class="pixel">felis</span> · vision</h1>
     <select id="theme" aria-label="Thème">
       <option value="system">Système</option>
       <option value="light">Clair</option>
@@ -1206,7 +1206,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
           </table>
           <details><summary>Enrôler une machine</summary>
             <p class="muted">Commande d’exemple à lancer sur la machine à enrôler.</p>
-            <div class="command"><code>chagent spawner enroll --server https://chagent.exemple.fr --token JETON_EXEMPLE</code><button type="button" data-copy>Copier</button></div>
+            <div class="command"><code>felis spawner enroll --server https://felis.exemple.fr --token JETON_EXEMPLE</code><button type="button" data-copy>Copier</button></div>
           </details>
         </article>
         <article class="setting-card">
@@ -1214,8 +1214,8 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
           <table class="setting-table">
             <thead><tr><th>Computer</th><th>Machine</th><th>Image</th><th>État</th><th>Agent attribué</th><th>Mémoire</th><th>Action</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><a class="wiki" href="#computer"><code>arch-01</code></a></th><td>Ce Mac</td><td><code>chagent:desktop</code></td><td><span class="badge ok">En cours</span></td><td><span class="person"><span class="avatar" data-cat="@archiviste"></span>Archiviste</span></td><td><code>1,3 / 4 Gio</code></td><td><button type="button" data-power>Arrêter</button></td></tr>
-              <tr><th scope="row"><code>minou-01</code></th><td>NAS salon</td><td><code>chagent:desktop</code></td><td><span class="badge">Arrêté</span></td><td><span class="person"><span class="avatar" data-cat="@minou"></span>Minou</span></td><td><code>0 / 2 Gio</code></td><td><button type="button" data-power>Démarrer</button></td></tr>
+              <tr><th scope="row"><a class="wiki" href="#computer"><code>arch-01</code></a></th><td>Ce Mac</td><td><code>felis:desktop</code></td><td><span class="badge ok">En cours</span></td><td><span class="person"><span class="avatar" data-cat="@archiviste"></span>Archiviste</span></td><td><code>1,3 / 4 Gio</code></td><td><button type="button" data-power>Arrêter</button></td></tr>
+              <tr><th scope="row"><code>minou-01</code></th><td>NAS salon</td><td><code>felis:desktop</code></td><td><span class="badge">Arrêté</span></td><td><span class="person"><span class="avatar" data-cat="@minou"></span>Minou</span></td><td><code>0 / 2 Gio</code></td><td><button type="button" data-power>Démarrer</button></td></tr>
             </tbody>
           </table>
         </article>
@@ -1331,7 +1331,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
         </div>
         <article class="setting-card">
           <div class="setting-row"><h5>Webhooks</h5><span class="badge ok">Actif</span></div>
-          <div class="command"><code>https://chagent.exemple.fr/webhooks/maison</code><button type="button" data-copy>Copier l’URL</button></div>
+          <div class="command"><code>https://felis.exemple.fr/webhooks/maison</code><button type="button" data-copy>Copier l’URL</button></div>
           <p>Secret · <code>{{vault:webhooks-maison}}</code></p>
         </article>
       </div>
@@ -1603,7 +1603,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
       source.textContent = entry.source;
     }
     const avatar = card.querySelector('[data-cat]');
-    window.chagentAvatars.paintAvatar(avatar, { seed: avatar.dataset.cat }, 0);
+    window.felisAvatars.paintAvatar(avatar, { seed: avatar.dataset.cat }, 0);
     if (!editable) return card;
     const actions = document.createElement('div');
     actions.className = 'task-row';
@@ -2319,7 +2319,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
     let newTabMode = false;
     let opener = null;
     const paint = (root) => root.querySelectorAll('[data-cat]').forEach((slot, index) => {
-      window.chagentAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index);
+      window.felisAvatars.paintAvatar(slot, { seed: slot.dataset.cat }, index);
     });
 
     function render() {
@@ -2460,7 +2460,7 @@ Demande les informations manquantes avant de finaliser un dossier. Consigne les 
   document.querySelectorAll('[data-brand]').forEach((slot) => {
     slot.outerHTML = brand(slot.dataset.brand, Number(slot.dataset.size));
   });
-  const { paintAvatar } = window.chagentAvatars;
+  const { paintAvatar } = window.felisAvatars;
   document.querySelectorAll('[data-cat]').forEach((slot, index) => {
     if (slot.hasAttribute('data-writing')) slot.classList.add('is-writing');
     paintAvatar(slot, { seed: slot.dataset.cat }, index);

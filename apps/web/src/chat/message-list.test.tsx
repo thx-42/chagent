@@ -1,4 +1,4 @@
-import type { Run, SidebarMember } from "@chagent/shared";
+import type { Run, SidebarMember } from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MessageList } from "./message-list.tsx";

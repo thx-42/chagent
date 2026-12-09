@@ -1,4 +1,4 @@
-import type { GmailSensorConfig, ImapSensorConfig } from "@chagent/shared";
+import type { GmailSensorConfig, ImapSensorConfig } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";

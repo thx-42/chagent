@@ -1,5 +1,5 @@
 // A human edits a design by hand and comments a style group (D-126).
-import { artifactSummarySchema, dmResponseSchema } from "@chagent/shared";
+import { artifactSummarySchema, dmResponseSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { z } from "zod";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -121,7 +121,7 @@ test("a board's elements are numbered, and a hand edit is a new version", async 
   expect(served).toContain(
     'data-style="Bouton principal" style="border-radius: 10px" data-cg="3"',
   );
-  expect(served).toContain('chagent: "design"');
+  expect(served).toContain('felis: "design"');
   const edit = (body: object) =>
     server.browser.post(`/api/artifacts/${made.id}/edits`, body);
   const saved = await edit({

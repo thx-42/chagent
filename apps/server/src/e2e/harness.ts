@@ -95,11 +95,11 @@ export async function startServer(input: {
   const child = spawn(process.execPath, [mainPath], {
     env: {
       ...process.env,
-      CHAGENT_DATA_DIR: input.dataDir,
-      CHAGENT_LISTEN: `127.0.0.1:${port}`,
-      CHAGENT_ORIGIN: origin,
+      FELIS_DATA_DIR: input.dataDir,
+      FELIS_LISTEN: `127.0.0.1:${port}`,
+      FELIS_ORIGIN: origin,
       // No test reaches the public MCP registry.
-      CHAGENT_MCP_REGISTRY_URL: "",
+      FELIS_MCP_REGISTRY_URL: "",
       ...input.env,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -176,8 +176,8 @@ export async function runRecoveryLink(input: {
     recoveryPath,
     {
       ...process.env,
-      CHAGENT_DATA_DIR: input.dataDir,
-      CHAGENT_ORIGIN: input.origin,
+      FELIS_DATA_DIR: input.dataDir,
+      FELIS_ORIGIN: input.origin,
     },
     10_000,
   );

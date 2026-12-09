@@ -29,7 +29,7 @@
     "vmHoursCap": "此工作空间本月已达到提供商机器小时上限 {{limit}} 小时（已计入 {{used}} 小时）：在下个月前，任何项目都无法启动或唤醒提供商的机器。请在 设置 › 提供商 中提高上限。",
     "leadGroupNotFound": "此工作空间中不存在该组。请从列表中选择一个组。",
     "cardApplied": "此项目已从此卡片创建。请从项目列表中打开。",
-    "previewUnavailable": "预览不可用：chagent 并非由此机器提供，且未设置预览域名。请设置 CHAGENT_PREVIEW_DOMAIN（见 docs/exposer.md）。",
+    "previewUnavailable": "预览不可用：felis 并非由此机器提供，且未设置预览域名。请设置 FELIS_PREVIEW_DOMAIN（见 docs/exposer.md）。",
     "sessionEnded": "此会话已结束：请新建一个会话。",
     "sessionAgentNoRight": "此智能体无权编辑项目。请在项目设置中授予其编辑权限，然后重试。",
     "sessionNoBranch": "此会话在当前分支上工作：没有可合并的内容。",
@@ -43,7 +43,7 @@
     "diffScope": "未知的 diff 范围：请选择“turn”“uncommitted”“commits”或“branch”，并指定从 1 开始的完整轮次编号。"
   },
   "preview": {
-    "expired": "此预览已过期。请在 chagent 中从项目的浏览器重新打开。",
+    "expired": "此预览已过期。请在 felis 中从项目的浏览器重新打开。",
     "unreachable": "项目的此端口上没有响应。请启动开发服务器（Run 按钮或终端），然后重新加载。"
   },
   "cards": {

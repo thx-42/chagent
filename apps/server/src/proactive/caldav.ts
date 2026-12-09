@@ -1,4 +1,4 @@
-import type { CaldavSensorConfig } from "@chagent/shared";
+import type { CaldavSensorConfig } from "@felis/shared";
 import ical from "ical-generator";
 import {
   expandRecurringEvent,
@@ -221,7 +221,7 @@ export async function addEvent(
   const uid = newId();
   const start = event.start;
   const end = new Date(start.getTime() + event.durationMinutes * 60_000);
-  const calendarText = ical({ name: "chagent" });
+  const calendarText = ical({ name: "felis" });
   calendarText.createEvent({ id: uid, start, end, summary: event.title });
   try {
     const response = await client.createCalendarObject({

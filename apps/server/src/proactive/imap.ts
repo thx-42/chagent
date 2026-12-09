@@ -1,4 +1,4 @@
-import type { ImapSensorConfig } from "@chagent/shared";
+import type { ImapSensorConfig } from "@felis/shared";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { AppError } from "../errors.ts";
@@ -38,7 +38,7 @@ function createClient(connection: ImapConnection): ImapFlow {
     port: connection.port,
     secure: connection.secure,
     auth: { user: connection.user, pass: connection.password },
-    clientInfo: { name: "chagent" },
+    clientInfo: { name: "felis" },
     // imapflow must never log: its traces can carry the password.
     logger: false,
   });

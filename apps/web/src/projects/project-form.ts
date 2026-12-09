@@ -1,4 +1,4 @@
-import type { ProjectStarter } from "@chagent/shared";
+import type { ProjectStarter } from "@felis/shared";
 import {
   type CreateProject,
   createProjectSchema,
@@ -9,7 +9,7 @@ import {
   type UpdateProject,
   updateProjectSchema,
   type VmAccount,
-} from "@chagent/shared";
+} from "@felis/shared";
 import {
   type ResourcesDraft,
   resourcesBody,

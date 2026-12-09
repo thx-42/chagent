@@ -1,4 +1,4 @@
-import type { FixedEffort, RunUsage } from "@chagent/shared";
+import type { FixedEffort, RunUsage } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import type { CodexLink } from "../providers/codex/pool.ts";

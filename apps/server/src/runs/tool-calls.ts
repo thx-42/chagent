@@ -1,5 +1,5 @@
-import type { ToolCall } from "@chagent/shared";
-import { defaultLocale, delegateToolName } from "@chagent/shared";
+import type { ToolCall } from "@felis/shared";
+import { defaultLocale, delegateToolName } from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

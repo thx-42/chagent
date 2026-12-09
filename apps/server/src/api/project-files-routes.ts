@@ -5,7 +5,7 @@ import {
   projectTreeSchema,
   savedProjectFileSchema,
   saveProjectFileSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { SpawnerLink } from "../computers/link.ts";

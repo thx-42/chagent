@@ -1,4 +1,4 @@
-import type { NoteLink } from "@chagent/shared";
+import type { NoteLink } from "@felis/shared";
 
 const wikilinkPattern = /\[\[([^\]\n]+)\]\]/g;
 const inlineCodePattern = /(`+)[\s\S]*?\1/g;

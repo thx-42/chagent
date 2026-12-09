@@ -1,4 +1,4 @@
-import type { AgendaItem, AgentHeartbeat } from "@chagent/shared";
+import type { AgendaItem, AgentHeartbeat } from "@felis/shared";
 import { and, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {

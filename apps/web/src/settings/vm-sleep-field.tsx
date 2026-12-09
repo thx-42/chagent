@@ -1,4 +1,4 @@
-import type { VmAccount } from "@chagent/shared";
+import type { VmAccount } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input.tsx";

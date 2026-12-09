@@ -1,4 +1,4 @@
-import { type Locale, toLocale } from "@chagent/shared";
+import { type Locale, toLocale } from "@felis/shared";
 import i18next from "i18next";
 import de from "./locales/de/desktop.json" with { type: "json" };
 import en from "./locales/en/desktop.json" with { type: "json" };

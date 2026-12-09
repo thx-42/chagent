@@ -27,7 +27,7 @@ let sha256: string;
 const folder = "tiny-model";
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "chagent-voice-"));
+  dir = await mkdtemp(join(tmpdir(), "felis-voice-"));
   // A real .tar.bz2 shaped like sherpa-onnx's, with its examples to drop.
   const source = join(dir, "source", folder);
   await mkdir(join(source, "test_wavs"), { recursive: true });

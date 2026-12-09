@@ -1,4 +1,4 @@
-import type { SafeRole, SafeView } from "@chagent/shared";
+import type { SafeRole, SafeView } from "@felis/shared";
 import { and, count, eq, isNull, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

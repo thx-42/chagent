@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { RecoveryRequest, SetupRequest } from "@chagent/shared";
+import type { RecoveryRequest, SetupRequest } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";

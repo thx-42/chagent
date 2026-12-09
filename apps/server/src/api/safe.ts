@@ -5,7 +5,7 @@ import {
   safeMembersSchema,
   saveSafeItemSchema,
   saveSharedSafeSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Database } from "../db/database.ts";
@@ -151,7 +151,7 @@ function sharedSafeRoutes(db: Database) {
 }
 
 /** The vault space (D-097): every route needs the vault open, but the
- *  choice of a key for chagent itself (D-155), which shows no value. */
+ *  choice of a key for felis itself (D-155), which shows no value. */
 export function safeRoutes(db: Database, crypto: ItemCrypto, unlocks: Unlocks) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/safe-choices", (context) =>

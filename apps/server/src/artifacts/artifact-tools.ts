@@ -4,7 +4,7 @@ import type {
   ArtifactSummary,
   ArtifactVisibility,
   Locale,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";

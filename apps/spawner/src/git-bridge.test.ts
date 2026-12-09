@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
 import { PassThrough } from "node:stream";
-import type { GitCredentialAsk } from "@chagent/shared";
+import type { GitCredentialAsk } from "@felis/shared";
 import { expect, test, vi } from "vitest";
 import { createGitBridges, type Relay } from "./git-bridge.ts";
 

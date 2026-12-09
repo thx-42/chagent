@@ -12,7 +12,7 @@ import {
   renameSchema,
   roomCategorySchema,
   threadTitleSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 

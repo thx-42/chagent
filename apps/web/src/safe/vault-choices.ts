@@ -1,4 +1,4 @@
-import type { SafeChoice, SafeChoices } from "@chagent/shared";
+import type { SafeChoice, SafeChoices } from "@felis/shared";
 
 /** What the key is for: a Git remote, an SSH machine, or any variable. */
 export type KeyUse = "git" | "ssh" | "any";

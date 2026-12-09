@@ -5,7 +5,7 @@ import {
   type Locale,
   type UiCard,
   workflowNodeOutputs,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 
 const tools: TextKey[] = [

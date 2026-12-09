@@ -1,4 +1,4 @@
-import type { Machine, Project, VmUsage } from "@chagent/shared";
+import type { Machine, Project, VmUsage } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";

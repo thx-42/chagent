@@ -1,4 +1,4 @@
-import type { SpawnerRequest } from "@chagent/shared";
+import type { SpawnerRequest } from "@felis/shared";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { machine } from "../db/schema.ts";
@@ -31,7 +31,7 @@ afterEach(async () => {
   await database.cleanup();
 });
 
-/** The Mac's chagent-node on the other end of the link: it says hello, then answers. */
+/** The Mac's felis-node on the other end of the link: it says hello, then answers. */
 function linkedMac(host: boolean, granted = true) {
   const links = createMachineLinks({
     db: database.db,
@@ -102,7 +102,7 @@ test("a refusal opens nothing", async () => {
   });
 });
 
-test("a chagent-node outside the Mac app has no screen to offer", () => {
+test("a felis-node outside the Mac app has no screen to offer", () => {
   expect(linkedMac(false).available()).toBe(false);
 });
 

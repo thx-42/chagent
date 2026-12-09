@@ -3,7 +3,7 @@ import {
   type ApplyProfile,
   agentDetailSchema,
   applyProfileSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

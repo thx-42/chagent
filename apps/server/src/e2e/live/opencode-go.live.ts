@@ -14,7 +14,7 @@ import {
   settled,
 } from "./setup.ts";
 
-/** A real model (CHAGENT_TEST_MODEL on OpenCode Go): spends real credits. */
+/** A real model (FELIS_TEST_MODEL on OpenCode Go): spends real credits. */
 let live: Live;
 
 beforeAll(async () => {

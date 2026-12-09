@@ -1,4 +1,4 @@
-import { projectSessionSchema, z } from "@chagent/shared";
+import { projectSessionSchema, z } from "@felis/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, run } from "../db/schema.ts";

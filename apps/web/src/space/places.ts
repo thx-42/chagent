@@ -1,4 +1,4 @@
-import type { Workspace } from "@chagent/shared";
+import type { Workspace } from "@felis/shared";
 import { useMe } from "../onboarding/queries.ts";
 import { useSpace } from "./queries.ts";
 

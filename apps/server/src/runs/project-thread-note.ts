@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { Locale, Project } from "@chagent/shared";
+import type { Locale, Project } from "@felis/shared";
 import { threadProject } from "../chat/project-thread.ts";
 import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";

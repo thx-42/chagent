@@ -1,4 +1,4 @@
-import type { RoomCategory, Sidebar, SidebarRoom } from "@chagent/shared";
+import type { RoomCategory, Sidebar, SidebarRoom } from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
 import type { MenuEntry } from "./menu.tsx";
 import { moveCategory, moveRoom, setMuted, type Target } from "./room-api.ts";

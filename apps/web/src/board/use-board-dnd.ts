@@ -1,4 +1,3 @@
-import type { Board, BoardCard } from "@chagent/shared";
 import {
   type DragEndEvent,
   type DragStartEvent,
@@ -8,6 +7,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import type { Board, BoardCard } from "@felis/shared";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {

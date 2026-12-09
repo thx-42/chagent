@@ -1,4 +1,4 @@
-import type { ArtifactSummary, Sidebar } from "@chagent/shared";
+import type { ArtifactSummary, Sidebar } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

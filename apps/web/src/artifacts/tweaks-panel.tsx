@@ -1,4 +1,4 @@
-import type { DesignToken, Tweak } from "@chagent/shared";
+import type { DesignToken, Tweak } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

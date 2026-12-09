@@ -1,4 +1,4 @@
-import type { VoiceState } from "@chagent/shared";
+import type { VoiceState } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";

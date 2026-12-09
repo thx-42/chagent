@@ -4,7 +4,7 @@ import {
   type WorkflowNodeType,
   workflowGraphSchema,
   workflowNodeSchema,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { describe, expect, test } from "vitest";
 import {
   addComment,

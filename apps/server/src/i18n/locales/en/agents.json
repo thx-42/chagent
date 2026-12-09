@@ -27,10 +27,10 @@
       "invalidFieldHeader": "Invalid agent file: the field \"header\" is invalid; fix this field."
     },
     "agentStore": {
-      "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id provided by chagent.",
+      "invalidWorkspaceId": "The workspace id \"{{workspaceId}}\" is not a valid UUID. Use the id provided by felis.",
       "invalidHandle": "The agent handle \"{{handle}}\" is invalid. Use 2 to 32 characters: a lowercase letter, then lowercase letters, digits or underscores.",
       "fileNotFound": "The agent file \"{{filePath}}\" was not found. Check the workspace and handle, or recreate the agent.",
-      "fileReadFailed": "Cannot read the agent file \"{{filePath}}\". Check that it exists and that chagent has read permission.",
+      "fileReadFailed": "Cannot read the agent file \"{{filePath}}\". Check that it exists and that felis has read permission.",
       "fileWriteFailed": "Cannot write the agent file \"{{filePath}}\". Check the folder's write permissions and the available disk space."
     },
     "changeAgentGone": "This agent no longer exists: the change cannot apply.",

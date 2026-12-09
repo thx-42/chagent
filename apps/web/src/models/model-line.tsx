@@ -1,4 +1,4 @@
-import type { AgentSummary } from "@chagent/shared";
+import type { AgentSummary } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useProviders } from "../onboarding/queries.ts";
 import { BrandLogo } from "./brand-logo.tsx";

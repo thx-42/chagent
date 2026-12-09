@@ -1,5 +1,5 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { apiKeyPresetSchema, type Locale } from "@chagent/shared";
+import { apiKeyPresetSchema, type Locale } from "@felis/shared";
 import { generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";

@@ -5,7 +5,7 @@ import { filesPolicy } from "./page.ts";
 test("a board carries the screenshot build before the editor, before </body>", () => {
   const page = withEditor("<html><body><p>Hi</p></body></html>");
   const library = page.indexOf("modernScreenshot");
-  const editor = page.indexOf('chagent: "design"');
+  const editor = page.indexOf('felis: "design"');
   expect(library).toBeGreaterThan(0);
   expect(editor).toBeGreaterThan(library);
   expect(page.endsWith("</script></body></html>")).toBe(true);

@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /** Must match the server's `desktopClientId` (apps/server/src/auth/auth.ts). */
-export const desktopClientId = "chagent-desktop";
+export const desktopClientId = "felis-desktop";
 
 const healthSchema = z.object({
   status: z.literal("ok"),
-  name: z.literal("chagent"),
+  name: z.literal("felis"),
 });
 
 const codeSchema = z.object({
@@ -32,7 +32,7 @@ const tokenErrorSchema = z.object({
 /** Why a sign-in stopped; each maps to a message in the app's catalog. */
 export type LoginFailure =
   | "unreachable"
-  | "not-chagent"
+  | "not-felis"
   | "denied"
   | "expired"
   | "cancelled";
@@ -57,12 +57,12 @@ async function call(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-/** Whether a chagent instance answers at this origin. */
+/** Whether a felis instance answers at this origin. */
 export async function probeInstance(origin: string): Promise<void> {
   const response = await call(`${origin}/api/health`, { method: "GET" });
   const body: unknown = await response.json().catch(() => undefined);
   if (!response.ok || !healthSchema.safeParse(body).success) {
-    throw new LoginError("not-chagent");
+    throw new LoginError("not-felis");
   }
 }
 
@@ -79,7 +79,7 @@ export async function requestCode(origin: string): Promise<DeviceCode> {
     await response.json().catch(() => undefined),
   );
   if (!response.ok || !parsed.success)
-    throw new LoginError("not-chagent", parsed.error);
+    throw new LoginError("not-felis", parsed.error);
   return parsed.data;
 }
 
@@ -135,7 +135,7 @@ export async function waitForApproval(
       continue;
     }
     const failure = tokenErrorSchema.safeParse(body);
-    if (!failure.success) throw new LoginError("not-chagent", failure.error);
+    if (!failure.success) throw new LoginError("not-felis", failure.error);
     if (failure.data.error === "slow_down") interval += 5000;
     else if (failure.data.error === "access_denied")
       throw new LoginError("denied");

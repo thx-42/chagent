@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ProjectSession, SpawnerRequest } from "@chagent/shared";
+import type { ProjectSession, SpawnerRequest } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { runGitOrFail } from "./project-git-exec.ts";
@@ -77,7 +77,7 @@ const paths = async (
     .sort();
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "chagent-diff-"));
+  root = await mkdtemp(join(tmpdir(), "felis-diff-"));
   run(
     "git init -q -b main && echo one > a.txt && git add . && git commit -qm one",
     root,

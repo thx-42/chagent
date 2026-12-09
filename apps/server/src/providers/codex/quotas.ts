@@ -1,4 +1,4 @@
-import type { QuotaWindow, SubscriptionQuotas } from "@chagent/shared";
+import type { QuotaWindow, SubscriptionQuotas } from "@felis/shared";
 import { z } from "zod";
 
 const windowSchema = z

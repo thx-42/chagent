@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { InstallResult, InstallStep } from "@chagent/shared";
+import type { InstallResult, InstallStep } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -8,23 +8,23 @@ import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { MachineLinks } from "./machine-links.ts";
 import { type MachineTunnels, nodeTunnelPort } from "./machine-tunnels.ts";
-import { installChagentNode } from "./ssh-install.ts";
+import { installFelisNode } from "./ssh-install.ts";
 import { sshPrivateKey } from "./ssh-key.ts";
 import { openSsh, type SshTarget } from "./ssh-probe.ts";
 import type { VmOptions } from "./vm/accounts.ts";
 
-/** What installing chagent-node on an SSH machine needs; absent means offline. */
+/** What installing felis-node on an SSH machine needs; absent means offline. */
 export type MachineInstallDeps = {
   links?: Pick<MachineLinks, "issueToken">;
   tunnels?: Pick<MachineTunnels, "ensure"> &
     Partial<Pick<MachineTunnels, "forget">>;
-  /** The chagent-node bundle uploaded to the machine. */
+  /** The felis-node bundle uploaded to the machine. */
   bundlePath?: string;
   /** Where VM providers are called and how long a new server may take. */
   vm?: VmOptions;
 };
 
-/** Reads chagent-node's bundle; a missing file tells the operator how to build it. */
+/** Reads felis-node's bundle; a missing file tells the operator how to build it. */
 async function readBundle(path: string): Promise<Buffer> {
   try {
     return await readFile(path);
@@ -40,7 +40,7 @@ async function readBundle(path: string): Promise<Buffer> {
   }
 }
 
-/** Uploads chagent-node, issues its token, then asks for the reverse tunnel; a failed step ends the report. */
+/** Uploads felis-node, issues its token, then asks for the reverse tunnel; a failed step ends the report. */
 export async function installOnMachine(input: {
   db: Database;
   vault: ReturnType<typeof createVault>;
@@ -97,7 +97,7 @@ export async function installOnMachine(input: {
   const steps: InstallStep[] = [];
   try {
     const token = links.issueToken(input.machineId);
-    await installChagentNode(
+    await installFelisNode(
       client,
       { bundle, token, serverPort: nodeTunnelPort },
       (step) => steps.push(step),
@@ -109,7 +109,7 @@ export async function installOnMachine(input: {
     }
     input.logger?.warn(
       { err: error, machineId: input.machineId },
-      "chagent-node installation stopped at a step",
+      "felis-node installation stopped at a step",
     );
     return { steps };
   } finally {

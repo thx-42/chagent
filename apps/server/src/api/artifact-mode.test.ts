@@ -1,5 +1,5 @@
 // Creation mode (D-125): say it, announce it, then create; a broken page goes back to fix.
-import { artifactSummarySchema, dmResponseSchema } from "@chagent/shared";
+import { artifactSummarySchema, dmResponseSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { z } from "zod";
 import { workspaceWithMoka } from "../proactive/testing.ts";

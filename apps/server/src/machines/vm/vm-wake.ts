@@ -1,4 +1,4 @@
-import { z } from "@chagent/shared";
+import { z } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { machine, vmAccount } from "../../db/schema.ts";
@@ -95,7 +95,7 @@ async function recreate(
   return created.externalId;
 }
 
-/** Boots the recreated server, trusting only its known host key, then chagent-node. */
+/** Boots the recreated server, trusting only its known host key, then felis-node. */
 async function bootAgain(
   deps: WakeDeps,
   input: { asleep: Asleep; provider: VmProvider; externalId: string },

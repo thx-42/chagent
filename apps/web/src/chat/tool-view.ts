@@ -3,7 +3,7 @@ import {
   isMcpToolName,
   providerPresetSchema,
   type ToolCall,
-} from "@chagent/shared";
+} from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
 import { providerBrand } from "../models/provider-brand.ts";
 

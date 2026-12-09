@@ -1,4 +1,4 @@
-import type { WorkflowGraph, WorkflowNode } from "@chagent/shared";
+import type { WorkflowGraph, WorkflowNode } from "@felis/shared";
 import type { Edge, Node } from "@xyflow/react";
 
 export type NodeFamily = "trigger" | "action" | "logic" | "ai" | "output";

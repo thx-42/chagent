@@ -1,4 +1,4 @@
-import { agentChangesSchema } from "@chagent/shared";
+import { agentChangesSchema } from "@felis/shared";
 import { desc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { parseAgentFile } from "../agents/agent-file.ts";

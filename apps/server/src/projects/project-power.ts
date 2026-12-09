@@ -1,4 +1,4 @@
-import type { Project, ProjectState } from "@chagent/shared";
+import type { Project, ProjectState } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
@@ -34,7 +34,7 @@ function setState(db: Database, projectId: string, state: ProjectState): void {
     .run();
 }
 
-/** What the machine has left for this project: memory minus chagent's share and every started project's. */
+/** What the machine has left for this project: memory minus felis's share and every started project's. */
 export function roomOn(
   db: Database,
   machineId: string,
@@ -111,7 +111,7 @@ export async function startProject(
     const result = await link.request({
       type: "project.start",
       projectId: row.id,
-      image: "chagent-dev",
+      image: "felis-dev",
       cpus: row.cpus,
       memoryBytes: row.memoryBytes,
       pids: 4096,

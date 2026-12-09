@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Build context is this directory:
-#   docker build -t chagent-dev docker/dev
+#   docker build -t felis-dev docker/dev
 FROM debian:13-slim
 
 # Debian 13 ships Node.js 20, below the 22 a modern project expects, so Node
@@ -69,7 +69,7 @@ RUN set -eux; \
     printf '%s\n' 'eval "$(mise activate bash)"' > /etc/profile.d/mise.sh
 
 # The project's editor is VS Code itself (D-171): code-server, pinned and
-# checked, started on demand on the project's loopback, behind chagent.
+# checked, started on demand on the project's loopback, behind felis.
 ARG CODE_SERVER_VERSION=4.149.0
 RUN set -eux; \
     case "$TARGETARCH" in \
@@ -86,14 +86,14 @@ RUN set -eux; \
     rm "${cs_tar}"; \
     ln -s /opt/code-server/bin/code-server /usr/local/bin/code-server
 
-# Git asks chagent for a credential, and a human allows each use (D-154): the
+# Git asks felis for a credential, and a human allows each use (D-154): the
 # helper talks to a relay that the spawner runs in the container, through a
-# socket in /run/chagent.
-COPY chagent/git-credential.mjs chagent/git-bridge.mjs /usr/local/lib/chagent/
-RUN mkdir -p /run/chagent \
- && chown dev:dev /run/chagent \
+# socket in /run/felis.
+COPY felis/git-credential.mjs felis/git-bridge.mjs /usr/local/lib/felis/
+RUN mkdir -p /run/felis \
+ && chown dev:dev /run/felis \
  && git config --system credential.helper \
-      '/usr/local/bin/node /usr/local/lib/chagent/git-credential.mjs' \
+      '/usr/local/bin/node /usr/local/lib/felis/git-credential.mjs' \
  && git config --system credential.useHttpPath true
 
 # Every command, a login shell or not (agents' tools), finds the tools mise

@@ -1,4 +1,4 @@
-import { agentAppearanceSchema, updateAgentSchema } from "@chagent/shared";
+import { agentAppearanceSchema, updateAgentSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { buildUpdateInput } from "./form.ts";
 

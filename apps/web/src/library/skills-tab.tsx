@@ -1,4 +1,4 @@
-import type { SkillListItem, SkillRevision } from "@chagent/shared";
+import type { SkillListItem, SkillRevision } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

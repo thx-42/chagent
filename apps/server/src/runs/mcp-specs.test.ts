@@ -1,4 +1,4 @@
-import type { McpServer } from "@chagent/shared";
+import type { McpServer } from "@felis/shared";
 import { expect, test } from "vitest";
 import { codexToolsKey } from "./codex-run.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -51,7 +51,7 @@ test("always lists the browser of the computer, whatever hides", () => {
       title: "Navigateur",
       config: {
         kind: "local",
-        command: "chagent-browser-mcp",
+        command: "felis-browser-mcp",
         args: [],
         env: {},
       },

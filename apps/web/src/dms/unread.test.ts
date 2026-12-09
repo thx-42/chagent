@@ -1,4 +1,4 @@
-import type { Dm } from "@chagent/shared";
+import type { Dm } from "@felis/shared";
 import { expect, test } from "vitest";
 import { totalUnread, unreadByWorkspace } from "./unread.ts";
 
