@@ -87,10 +87,10 @@ function useRefresh(workspaceId: string) {
 export function useSaveNote(workspaceId: string) {
   const refresh = useRefresh(workspaceId);
   return useMutation({
-    mutationFn: (input: { path: string; body: string }) =>
+    mutationFn: (input: { path: string; body: string; create?: boolean }) =>
       api(noteUrl(workspaceId, input.path), noteSummarySchema, {
         method: "PUT",
-        body: { body: input.body },
+        body: { body: input.body, ...(input.create && { create: true }) },
       }),
     onSettled: refresh,
   });

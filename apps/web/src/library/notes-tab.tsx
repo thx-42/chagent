@@ -203,7 +203,7 @@ function useNoteActions(workspaceId: string) {
   const create = async (path: string): Promise<boolean> => {
     save.reset();
     try {
-      await save.mutateAsync({ path, body: "" });
+      await save.mutateAsync({ path, body: "", create: true });
       go(path);
       return true;
     } catch {

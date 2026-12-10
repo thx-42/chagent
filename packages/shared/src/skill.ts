@@ -17,6 +17,8 @@ export const skillsSchema = z.object({ skills: z.array(skillSummarySchema) });
 export const saveSkillSchema = z.strictObject({
   description: z.string().trim().min(1).max(1024),
   body: z.string().max(50000),
+  /** A new skill: an existing one must not be replaced. */
+  create: z.boolean().optional(),
 });
 
 /** Who wrote a revision, or used a skill. */

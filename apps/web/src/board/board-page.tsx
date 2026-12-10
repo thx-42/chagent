@@ -209,6 +209,8 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
         )}
         {openCard === undefined ? null : (
           <CardPanel
+            // A draft belongs to its card: another card starts clean.
+            key={openCard}
             workspaceId={workspaceId}
             cardId={openCard}
             onClose={() => setOpenCard(undefined)}
