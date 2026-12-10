@@ -2,7 +2,7 @@
 import { bayer } from "./pixel-art.ts";
 
 const text = "Felis";
-const block = 3;
+const block = 2;
 export const wordBox = { width: 420, height: 90 };
 
 type WordPoint = { x: number; y: number; letter: number; t: number };
@@ -26,7 +26,7 @@ export function wordPoints(): WordPoint[] {
   const points: WordPoint[] = [];
   for (let y = 0; y < height; y += block) {
     for (let x = 0; x < width; x += block) {
-      if ((data[(y * width + x) * 4 + 3] ?? 0) <= 110) continue;
+      if ((data[((y + 1) * width + x + 1) * 4 + 3] ?? 0) <= 110) continue;
       let letter = 0;
       while (letter < text.length - 1 && x > (edges[letter + 1] ?? 0)) letter++;
       const t = bayer[((y / block) % 4) * 4 + ((x / block) % 4)] ?? 0;
