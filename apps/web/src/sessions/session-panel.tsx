@@ -13,6 +13,7 @@ import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { useSessions } from "./queries.ts";
 import { ByAge, whenSaid } from "./session-list.tsx";
+import { searchSessions, useSideView } from "./side-view.ts";
 
 function Row({
   workspaceId,
@@ -91,7 +92,7 @@ export function SessionPanel({
   threadId: string;
 }) {
   const { t } = useTranslation("chat");
-  const [query, setQuery] = useState("");
+  const { query } = useSideView();
   const [request, setRequest] = useState<RoomDialogRequest>();
   const enter = useEnterThread(workspaceId);
   const found = useSessions(workspaceId, { channelId, query, at: threadId });
@@ -115,7 +116,7 @@ export function SessionPanel({
         aria-label={t("sessions.search")}
         placeholder={t("sessions.search")}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => searchSessions(event.target.value)}
       />
       <ByAge
         sessions={sessions}

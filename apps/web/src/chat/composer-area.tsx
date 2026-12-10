@@ -11,6 +11,7 @@ import {
   threadAgents,
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
+import type { SessionCommand } from "./mention-trigger.ts";
 import { asking, openChoices, openHandover } from "./open-cards.ts";
 import type { useReplying } from "./reply.tsx";
 import type { useThread } from "./use-thread.ts";
@@ -27,10 +28,12 @@ export function ComposerArea({
   threadId,
   onNewThread,
   onTemporary,
+  onSession,
   replying,
 }: {
   replying: ReturnType<typeof useReplying>;
   onTemporary: (() => Promise<void>) | undefined;
+  onSession: ((command: SessionCommand) => Promise<void>) | undefined;
   onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
   state: ThreadState;
   threadId: string;
@@ -104,6 +107,7 @@ export function ComposerArea({
         onCommand={setInsight}
         onNewThread={onNewThread}
         onTemporary={onTemporary}
+        onSession={onSession}
       />
     </>
   );

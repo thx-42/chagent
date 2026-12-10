@@ -1,48 +1,38 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import type { SidebarMember } from "@felis/shared";
+import { MembersList } from "../app-views/members-list.tsx";
 import { DmProfile } from "../dms/dm-profile.tsx";
-import { cn } from "../lib/cn.ts";
 import { SessionPanel } from "./session-panel.tsx";
+import { useSideView } from "./side-view.ts";
 
-/** Beside a conversation: its sessions and, with an agent, who it is. */
+/** Beside a conversation: its sessions, or the agents one talks with. */
 export function SessionColumn({
   workspaceId,
   channelId,
   threadId,
   agentId,
+  members,
 }: {
   workspaceId: string;
   channelId: string;
   threadId: string;
   /** In a private chat. */
   agentId?: string | undefined;
+  /** In a room. */
+  members: readonly SidebarMember[];
 }) {
-  const { t } = useTranslation(["chat", "dms"]);
-  const [profile, setProfile] = useState(false);
-  const panel = (
-    <SessionPanel
-      workspaceId={workspaceId}
-      channelId={channelId}
-      threadId={threadId}
-    />
-  );
-  if (agentId === undefined) return panel;
-  return (
-    <>
-      <div className="seg m-3 mb-0 self-start">
-        {[false, true].map((entry) => (
-          <button
-            key={String(entry)}
-            type="button"
-            aria-pressed={profile === entry}
-            className={cn(profile === entry && "on")}
-            onClick={() => setProfile(entry)}
-          >
-            {entry ? t("dms:space.profile") : t("chat:sessions.title")}
-          </button>
-        ))}
-      </div>
-      {profile ? <DmProfile agentId={agentId} /> : panel}
-    </>
+  const { view } = useSideView();
+  if (view === "sessions") {
+    return (
+      <SessionPanel
+        workspaceId={workspaceId}
+        channelId={channelId}
+        threadId={threadId}
+      />
+    );
+  }
+  return agentId === undefined ? (
+    <MembersList members={members} workspaceId={workspaceId} />
+  ) : (
+    <DmProfile agentId={agentId} />
   );
 }

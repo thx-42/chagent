@@ -76,5 +76,10 @@
       "dnd": "请勿打扰（静音通知）",
       "invisible": "隐身"
     }
+  },
+  "side": {
+    "label": "侧栏",
+    "sessions": "会话",
+    "agents": "智能体"
   }
 }

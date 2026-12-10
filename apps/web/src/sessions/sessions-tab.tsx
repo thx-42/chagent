@@ -10,9 +10,16 @@ import { whenSaid } from "./session-list.tsx";
 const kinds = ["all", "room", "dm"] as const;
 
 /** Every conversation one may read, searched in what was said. */
-export function SessionsTab({ workspaceId }: { workspaceId: string }) {
+export function SessionsTab({
+  workspaceId,
+  searched = "",
+}: {
+  workspaceId: string;
+  /** What the search at the top asked for. */
+  searched?: string | undefined;
+}) {
   const { t } = useTranslation("chat");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(searched);
   const [kind, setKind] = useState<(typeof kinds)[number]>("all");
   const agents = useAgents().data?.agents ?? [];
   const found = useSessions(workspaceId, { query });

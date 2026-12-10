@@ -76,5 +76,10 @@
       "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
       "invisible": "Unsichtbar"
     }
+  },
+  "side": {
+    "label": "Seitenleiste",
+    "sessions": "Sitzungen",
+    "agents": "Agenten"
   }
 }

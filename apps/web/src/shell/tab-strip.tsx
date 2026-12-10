@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Glyph } from "./glyphs.tsx";
 import { shortcutLabel } from "./shortcut.ts";
+import { SideSwitch } from "./side-switch.tsx";
 import { useTabFace } from "./tab-label.tsx";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
 import { useTabs } from "./use-tabs.tsx";
@@ -169,6 +170,7 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
         {t("search.open")}
         <kbd className="ml-auto">{shortcutLabel("K")}</kbd>
       </button>
+      <SideSwitch />
     </div>
   );
 }

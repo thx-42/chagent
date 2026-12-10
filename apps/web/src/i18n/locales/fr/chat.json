@@ -261,11 +261,15 @@
     "failed": "Je n’y arrive pas"
   },
   "commands": {
-    "new": "Un nouveau fil ici ; son nom peut suivre",
+    "new": "Une nouvelle session ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
-    "stats": "Les chiffres de ce fil (vu par toi seul)"
+    "stats": "Les chiffres de ce fil (vu par toi seul)",
+    "clear": "Repartir de zéro dans une nouvelle session",
+    "sessions": "Chercher parmi les sessions",
+    "summary": "Résumer cette session",
+    "rename": "Renommer cette session : le nom suit"
   },
   "workflowCard": {
     "label": "Workflow proposé",

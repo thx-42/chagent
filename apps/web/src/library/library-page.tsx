@@ -15,6 +15,8 @@ export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
   skill: z.string().optional().catch(undefined),
+  /** What to look for in the sessions. */
+  q: z.string().optional().catch(undefined),
 });
 
 function TabLink({
@@ -46,11 +48,13 @@ export function LibraryPage({
   tab,
   note,
   skill,
+  q,
 }: {
   workspaceId: string;
   tab: LibraryTab;
   note: string | undefined;
   skill: string | undefined;
+  q?: string | undefined;
 }) {
   const { t } = useTranslation("rooms");
   return (
@@ -69,7 +73,7 @@ export function LibraryPage({
         </nav>
       </header>
       {tab === "sessions" ? (
-        <SessionsTab workspaceId={workspaceId} />
+        <SessionsTab key={q} workspaceId={workspaceId} searched={q} />
       ) : tab === "memory" ? (
         <MemoryTab workspaceId={workspaceId} />
       ) : tab === "skills" ? (

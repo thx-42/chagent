@@ -1,4 +1,4 @@
-import type { SidebarRoom, Workspace } from "@felis/shared";
+import type { Sidebar, Workspace } from "@felis/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { ModeSwitch } from "./mode-switch.tsx";
+import { presentIn } from "./present.ts";
 import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -132,11 +133,11 @@ function useWhere(pathname: string) {
 /** The column at the right: the sessions of the room or agent one is with. */
 function rightColumn(
   where: ReturnType<typeof useWhere>,
-  rooms: readonly SidebarRoom[],
+  sidebar: Sidebar | undefined,
 ) {
   const { dm, threadId, workspaceId } = where;
   if (threadId === undefined) return undefined;
-  const room = rooms.find(
+  const room = sidebar?.rooms.find(
     (entry) =>
       entry.mainThreadId === threadId ||
       entry.threads.some((candidate) => candidate.id === threadId),
@@ -150,6 +151,7 @@ function rightColumn(
       channelId={channelId}
       threadId={threadId}
       agentId={dm?.agentId}
+      members={presentIn(room, sidebar?.members ?? [])}
     />
   );
 }
@@ -185,7 +187,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const right =
     "artifact" in search && search.artifact
       ? undefined
-      : rightColumn(where, sidebar.data?.rooms ?? []);
+      : rightColumn(where, sidebar.data);
   return (
     <AppShell
       rail={

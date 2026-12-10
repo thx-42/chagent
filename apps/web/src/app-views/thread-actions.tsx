@@ -21,7 +21,10 @@ export function ThreadActions({
   return (
     <>
       {members === undefined ? null : (
-        <MemberStack members={members} workspaceId={workspaceId} />
+        // Wider screens show them beside the conversation, from the top bar.
+        <span className="lg:hidden">
+          <MemberStack members={members} workspaceId={workspaceId} />
+        </span>
       )}
       {channelId === undefined ? null : (
         <SessionDrawer

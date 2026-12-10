@@ -76,5 +76,10 @@
       "dnd": "No molestar (silencia las notificaciones)",
       "invisible": "Invisible"
     }
+  },
+  "side": {
+    "label": "Panel",
+    "sessions": "Sesiones",
+    "agents": "Agentes"
   }
 }

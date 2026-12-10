@@ -76,5 +76,10 @@
       "dnd": "Do not disturb (silences notifications)",
       "invisible": "Invisible"
     }
+  },
+  "side": {
+    "label": "Side panel",
+    "sessions": "Sessions",
+    "agents": "Agents"
   }
 }

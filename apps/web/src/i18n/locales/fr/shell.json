@@ -76,5 +76,10 @@
       "dnd": "Ne pas déranger (coupe les notifications)",
       "invisible": "Invisible"
     }
+  },
+  "side": {
+    "label": "Panneau",
+    "sessions": "Sessions",
+    "agents": "Agents"
   }
 }

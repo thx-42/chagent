@@ -4,23 +4,17 @@ import type {
   SidebarMember,
   Upload,
 } from "@felis/shared";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
-import { ApiError } from "../lib/api.ts";
 import { useDictation } from "../voice/use-dictation.ts";
 import { ComposerAbove } from "./composer-above.tsx";
 import { ComposerActions, DictationError } from "./composer-actions.tsx";
+import { ComposerField } from "./composer-field.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
-import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
-import { localCommand, newThreadCommand } from "./mention-trigger.ts";
+import { useInput } from "./composer-input.ts";
+import type { SuggestSource } from "./mention-menu.tsx";
+import type { SessionCommand } from "./mention-trigger.ts";
 import { QuestionPanel } from "./question-panel.tsx";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
 import { useDraft } from "./use-draft.ts";
@@ -36,22 +30,7 @@ function placeholder(
     : i18n.t("chat:composer.placeholder", { label });
 }
 
-export function Composer({
-  label,
-  choices,
-  asker,
-  approval,
-  onSend,
-  reply,
-  onReply = () => undefined,
-  onAttach,
-  onSkip,
-  suggest,
-  onCommand,
-  onNewThread,
-  onTemporary,
-  draftKey,
-}: {
+type ComposerProps = {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
   choices?: ChoicesCard | undefined;
@@ -75,16 +54,37 @@ export function Composer({
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
   /** `/temp`; absent where no thread can be opened. */
   onTemporary?: (() => Promise<void>) | undefined;
+  /** `/sessions`, `/summary`, `/rename`; absent outside conversations. */
+  onSession?: ((command: SessionCommand) => Promise<void>) | undefined;
   /** The thread whose unsent text is kept when one leaves it. */
   draftKey?: string | undefined;
-}) {
+};
+
+export function Composer({
+  label,
+  choices,
+  asker,
+  approval,
+  onSend,
+  reply,
+  onReply = () => undefined,
+  onAttach,
+  onSkip,
+  suggest,
+  onCommand,
+  onNewThread,
+  onTemporary,
+  onSession,
+  draftKey,
+}: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
-  const { field, setCaret, mention, submit } = useInput(draft, suggest, {
-    onCommand,
-    onNewThread,
-    onTemporary,
-  });
+  const handled = { onCommand, onNewThread, onTemporary, onSession };
+  const { field, setCaret, mention, submit } = useInput(
+    draft,
+    suggest,
+    handled,
+  );
   const dictation = useVoiceAndInbox(draft, field);
   const attach = attacher(draft, onAttach);
   const onKeyDown = keyHandler({
@@ -125,20 +125,14 @@ export function Composer({
             send={flow.send}
           />
         )}
-        <textarea
-          rows={1}
-          value={draft.text}
-          ref={field}
-          onChange={(event) => {
-            draft.setText(event.target.value);
-            setCaret(event.target.selectionStart);
-          }}
-          onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+        <ComposerField
+          field={field}
+          draft={draft}
+          setCaret={setCaret}
           onKeyDown={onKeyDown}
-          onPaste={(event) => attach([...event.clipboardData.files])}
-          aria-label={label}
+          attach={attach}
+          label={label}
           placeholder={placeholder(label, choices, approval !== undefined)}
-          className="block max-h-60 min-h-[26px] w-full resize-none bg-transparent px-1.5 pb-2 text-[14.5px] leading-normal text-ink outline-none placeholder:text-ink-3"
         />
         <ComposerActions
           attach={attach}
@@ -221,74 +215,4 @@ function keyHandler(input: {
       input.submit();
     }
   };
-}
-
-/** The text field's caret, its / @ # $ menu and what Enter does. */
-function useInput(
-  draft: ReturnType<typeof useDraft>,
-  suggest: SuggestSource | undefined,
-  {
-    onCommand,
-    onNewThread,
-    onTemporary,
-  }: Pick<
-    Parameters<typeof Composer>[0],
-    "onCommand" | "onNewThread" | "onTemporary"
-  >,
-) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  const [caret, setCaret] = useState(0);
-  const pendingCaret = useRef<number | null>(null);
-  const mention = useMentionMenu({
-    source: suggest,
-    text: draft.text,
-    caret,
-    onApply(next, pick) {
-      draft.setText(next.text);
-      if (pick) draft.addPick(pick);
-      setCaret(next.caret);
-      pendingCaret.current = next.caret;
-    },
-  });
-  // Placed right after the new text renders, before any further key: a later
-  // frame would pull back the caret past what was typed meanwhile.
-  useLayoutEffect(() => {
-    const at = pendingCaret.current;
-    if (at === null) return;
-    pendingCaret.current = null;
-    field.current?.setSelectionRange(at, at);
-  });
-  /** The typed command stays until the thread exists. */
-  async function open(create: () => Promise<void>): Promise<void> {
-    draft.setError(undefined);
-    try {
-      await create();
-      draft.setText("");
-    } catch (failure) {
-      draft.setError(
-        failure instanceof ApiError
-          ? failure.message
-          : i18n.t("chat:composer.createFailed"),
-      );
-    }
-  }
-  function submit(): void {
-    const created = newThreadCommand(draft.text);
-    if (created && onNewThread) {
-      void open(() => onNewThread(created.title));
-      return;
-    }
-    if (draft.text.trim() === "/temp" && onTemporary) {
-      void open(onTemporary);
-      return;
-    }
-    const command = localCommand(draft.text);
-    if (command && onCommand) {
-      onCommand(command);
-      draft.setText("");
-      return;
-    }
-    void draft.submit();
-  }
-  return { field, setCaret, mention, submit };
 }

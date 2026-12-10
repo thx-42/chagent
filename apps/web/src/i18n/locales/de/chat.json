@@ -259,11 +259,15 @@
     "failed": "Das kann ich nicht"
   },
   "commands": {
-    "new": "Ein neuer Thread hier; der Name kann folgen",
+    "new": "Eine neue Sitzung; ihr Name kann folgen",
     "temp": "Ein temporärer Thread, gelöscht, wenn du ihn verlässt",
     "plan": "Erst ein Plan: Der Agent handelt erst, wenn er gestartet ist",
     "usage": "Die Kontingente und Tokens des Agenten (nur für dich sichtbar)",
-    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)"
+    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)",
+    "clear": "In einer neuen Sitzung neu beginnen",
+    "sessions": "Sitzungen durchsuchen",
+    "summary": "Diese Sitzung zusammenfassen",
+    "rename": "Diese Sitzung umbenennen: der Name folgt"
   },
   "workflowCard": {
     "label": "Vorgeschlagener Workflow",
