@@ -584,9 +584,17 @@
     "chat": "Chat",
     "code": "Code"
   },
-  "photo": {
-    "title": "Foto des Workspace",
+  "face": {
+    "title": "Workspace-Symbol",
     "submit": "Speichern",
-    "remove": "Foto entfernen"
+    "use": "Verwenden",
+    "hint": "Klicke, um ein Bild, eine Katze oder ein Emoji zu wählen.",
+    "initials": "Initialen",
+    "image": "Bild",
+    "cat": "Katze",
+    "emoji": "Emoji",
+    "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
+    "otherEmoji": "Ein anderes Emoji",
+    "background": "Hintergrundfarbe"
   }
 }

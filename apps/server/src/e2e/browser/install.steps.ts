@@ -55,8 +55,15 @@ export async function createWorkspaceAndProvider(world: World): Promise<void> {
   await shot(page, "02a-workspace-intro");
   await button(page, "Créer un workspace").click();
   await page.locator("#workspace-name").fill("Maison");
+  await button(page, "Icône du workspace").click();
+  await page.getByRole("tab", { name: "Emoji" }).click();
+  await shot(page, "02b-face-emoji");
+  await page.getByRole("tab", { name: "Chat" }).click();
+  await shot(page, "02c-face-cat");
+  await page.getByRole("tab", { name: "Image" }).click();
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
   await button(page, "Valider").click();
+  await button(page, "Choisir").click();
   await page.locator("img[src^='blob:']").waitFor();
   await shot(page, "02b-workspace");
   await button(page, "Créer le workspace").click();

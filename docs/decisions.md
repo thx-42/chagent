@@ -2939,3 +2939,12 @@ proposées : elle s'affiche dans un encadré dans le fil et en titre du champ de
 réponse ; le chat choisi, ou composé par l'humain (`look` sur le message), est porté dès la
 réponse par l'agent qui naît. Le texte d'un modèle par abonnement est vidé dans le journal avant
 chaque appel d'outil, sinon la phrase en cours était coupée.
+
+## D-212 : le visage d'un workspace
+
+Par ordre de priorité : une photo, un chat habillé (colonne `cat`), un emoji (`icon`), sinon les
+initiales (deux au plus). `icon` peut être vide ; une lettre choisie avant ne vaut plus rien et
+laisse les initiales, sans migration de données. `PUT /workspaces/:ws/look` remplace la photo.
+Pas de bibliothèque d'emojis : une grille courte et un champ pour tous les autres (clavier emoji
+de macOS), les bibliothèques chargeant leurs données depuis un CDN que la politique de contenu
+refuse.

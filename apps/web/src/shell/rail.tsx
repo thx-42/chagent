@@ -1,3 +1,4 @@
+import type { AgentAppearance } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,7 @@ export type RailWorkspace = {
   icon?: string;
   /** The workspace's hue, faded behind its letter (D-146). */
   color?: string;
+  cat?: AgentAppearance | null;
   avatarUrl?: string | null;
 };
 

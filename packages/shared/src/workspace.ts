@@ -17,9 +17,24 @@ export const WORKSPACE_COLORS = [
 
 export const workspaceColorSchema = z.enum(WORKSPACE_COLORS);
 
+/** An emoji, or nothing: the workspace then shows its initials. */
+const iconSchema = z
+  .string()
+  .trim()
+  .refine((icon) => icon === "" || isSingleIcon(icon), "one emoji");
+
+/** What stands for a workspace, once chosen; a photo gives way to it. */
+export const workspaceLookSchema = z.strictObject({
+  icon: iconSchema,
+  color: workspaceColorSchema,
+  cat: agentAppearanceSchema.nullable(),
+});
+
 export const createWorkspaceSchema = z.strictObject({
   name: z.string().trim().min(1).max(64),
-  icon: z.string().trim().refine(isSingleIcon, "one letter or emoji"),
+  icon: iconSchema,
+  /** A dressed cat standing for the workspace, instead of its initials. */
+  cat: agentAppearanceSchema.optional(),
   locale: z.string().min(2).max(35),
   timezone: z.string().refine(isTimeZone, "unknown time zone"),
   color: workspaceColorSchema.default("#7b93ff"),
@@ -32,6 +47,7 @@ export const workspaceSchema = z.object({
   name: z.string(),
   icon: z.string(),
   color: z.string(),
+  cat: agentAppearanceSchema.nullable(),
   locale: z.string(),
   timezone: z.string(),
   /** Photo standing for the workspace in place of its icon. */
@@ -74,6 +90,7 @@ function isTimeZone(value: string): boolean {
 }
 
 export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
+export type WorkspaceLook = z.infer<typeof workspaceLookSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 export type UpdateAppearance = z.infer<typeof updateAppearanceSchema>;
 export type Profile = z.infer<typeof profileSchema>;

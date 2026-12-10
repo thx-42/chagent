@@ -33,7 +33,6 @@ export function OwnCat({
         ? null
         : createPortal(
             // The dialog's form stays out of the composer's.
-            // biome-ignore lint/a11y/noStaticElementInteractions: it only stops the event
             <div onSubmit={(event) => event.stopPropagation()}>
               <FormDialog
                 large

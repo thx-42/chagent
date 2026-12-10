@@ -1,7 +1,14 @@
-import { createWorkspaceSchema, type Me, type Workspace } from "@felis/shared";
+import {
+  createWorkspaceSchema,
+  type Me,
+  type Workspace,
+  workspaceLookSchema,
+} from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
+import { workspace } from "../db/schema.ts";
 import { userProfile } from "../profile/avatar.ts";
 import {
   removeWorkspaceAvatar,
@@ -32,10 +39,25 @@ export function workspaceRoutes(db: Database, vault: Vault, dataDir: string) {
     .post("/workspaces", jsonBody(createWorkspaceSchema), (context) => {
       const { takeSpaceProviders, ...input } = context.req.valid("json");
       const { userId } = context.var;
-      const created: Workspace = { id: newId(), ...input, avatarUrl: null };
+      const created: Workspace = {
+        id: newId(),
+        ...input,
+        cat: input.cat ?? null,
+        avatarUrl: null,
+      };
       db.transaction((tx) => insertWorkspace(tx, created, userId));
       if (takeSpaceProviders) moveSpaceProviders(db, vault, userId, created.id);
       return context.json(created, 201);
+    })
+    .put("/workspaces/:ws/look", jsonBody(workspaceLookSchema), async (c) => {
+      const workspaceId = c.req.param("ws");
+      requireMember(db, c.var.userId, workspaceId);
+      db.update(workspace)
+        .set(c.req.valid("json"))
+        .where(eq(workspace.id, workspaceId))
+        .run();
+      await removeWorkspaceAvatar(db, dataDir, workspaceId);
+      return c.json(me(db, c.var.userId));
     })
     .put("/workspaces/:ws/avatar", avatarLimit, async (context) => {
       const workspaceId = context.req.param("ws");

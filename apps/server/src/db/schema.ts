@@ -1,3 +1,4 @@
+import type { AgentAppearance } from "@felis/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -47,6 +48,8 @@ export const workspace = sqliteTable("workspace", {
   name: text("name").notNull(),
   icon: text("icon").notNull(),
   color: text("color").notNull().default("#7b93ff"),
+  /** The cat standing for the workspace, when one was dressed. */
+  cat: text("cat", { mode: "json" }).$type<AgentAppearance>(),
   /** Bare file name of the workspace's photo, under `avatars/`. */
   image: text("avatar_path"),
   locale: text("locale").notNull(),

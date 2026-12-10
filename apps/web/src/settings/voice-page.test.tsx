@@ -44,6 +44,7 @@ const me: Me = {
       name: "Maison",
       icon: "🏠",
       color: "#7b93ff",
+      cat: null,
       locale: "fr",
       timezone: "Europe/Paris",
       avatarUrl: null,

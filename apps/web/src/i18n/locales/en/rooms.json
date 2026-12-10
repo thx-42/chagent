@@ -584,9 +584,17 @@
     "chat": "Chat",
     "code": "Code"
   },
-  "photo": {
-    "title": "Workspace photo",
+  "face": {
+    "title": "Workspace icon",
     "submit": "Save",
-    "remove": "Remove photo"
+    "use": "Use this",
+    "hint": "Click to choose an image, a cat or an emoji.",
+    "initials": "Initials",
+    "image": "Image",
+    "cat": "Cat",
+    "emoji": "Emoji",
+    "pickImage": "Click to choose an image on your computer.",
+    "otherEmoji": "Another emoji",
+    "background": "Background colour"
   }
 }

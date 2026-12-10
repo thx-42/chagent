@@ -28,7 +28,7 @@ test("creates a workspace and lists it for its owner", async () => {
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.user).toMatchObject({ handle: "teo", displayName: "Teo" });
   expect(me.workspaces).toEqual([
-    { id, ...input, color: "#7b93ff", avatarUrl: null },
+    { id, ...input, color: "#7b93ff", cat: null, avatarUrl: null },
   ]);
 });
 
@@ -42,7 +42,7 @@ test("keeps the colour given at creation", async () => {
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.workspaces).toEqual([
-    { id, ...input, color: "#34d399", avatarUrl: null },
+    { id, ...input, color: "#34d399", cat: null, avatarUrl: null },
   ]);
 });
 
@@ -106,4 +106,28 @@ test("takes a photo for a workspace and gives it back", async () => {
   const url = me.workspaces[0]?.avatarUrl ?? "";
   const served = await server.browser.get(url);
   expect(Buffer.from(await served.arrayBuffer())).toEqual(png);
+});
+
+test("takes a look for a workspace in place of its photo", async () => {
+  const created = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  );
+  const response = await server.browser.get(
+    `/api/workspaces/${created.id}/look`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ icon: "🏠", color: "#34d399", cat: null }),
+    },
+  );
+  expect(meSchema.parse(await response.json()).workspaces).toMatchObject([
+    { icon: "🏠", color: "#34d399", cat: null, avatarUrl: null },
+  ]);
 });

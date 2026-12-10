@@ -6,7 +6,7 @@ import { SpaceLinks } from "../workflows/space-links.tsx";
 import { CreateMenu } from "./create-menu.tsx";
 import { ModeSwitch } from "./mode-switch.tsx";
 import { RoomGroups } from "./room-groups.tsx";
-import { WorkspacePhotoButton } from "./workspace-photo-button.tsx";
+import { WorkspaceFaceButton } from "./workspace-face-button.tsx";
 
 export function WorkspaceSidebar({
   workspaceId,
@@ -31,7 +31,7 @@ export function WorkspaceSidebar({
       <header
         className={`${wovenClass} flex h-[76px] flex-none items-center gap-2.5 border-b border-line pl-[18px] pr-3.5`}
       >
-        <WorkspacePhotoButton workspaceId={workspaceId} />
+        <WorkspaceFaceButton workspaceId={workspaceId} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold tracking-[-0.01em]">
             {workspaceName}
