@@ -59,6 +59,7 @@
     "roomTitle": "Discusión"
   },
   "sessions": {
-    "summarize": "Resume esta conversación para quien la retome más tarde: un título corto (6 palabras como mucho) y un resumen de 3 frases como mucho (lo decidido y lo pendiente). Escribe en español."
+    "summarize": "Resume esta conversación para quien la retome más tarde: un título corto (6 palabras como mucho) y un resumen de 3 frases como mucho (lo decidido y lo pendiente). Escribe en español.",
+    "nameIt": "Da a esta conversación un título de 6 palabras como mucho, en español, sin comillas ni punto final, para poder encontrarla. Responde {\"sessionTitle\": \"…\"}."
   }
 }

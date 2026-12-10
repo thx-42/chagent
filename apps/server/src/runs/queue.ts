@@ -169,6 +169,12 @@ function runToEnd(
   });
 }
 
+/** What follows a run: its session is named, its computer may go. */
+function ended(deps: RunServiceDeps, job: Job): void {
+  deps.naming?.after(job.threadId);
+  deps.onRunEnded?.(job.agentMemberId);
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
@@ -194,7 +200,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       .then((named) => enqueue(threadId, named, false))
       .finally(() => {
         active.delete(threadId);
-        deps.onRunEnded?.(job.agentMemberId);
+        ended(deps, job);
         next(threadId);
       });
     active.set(threadId, { job, controller, done });

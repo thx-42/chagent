@@ -167,6 +167,7 @@ try {
     pusher: createPusher({ db, vapid, logger }),
   });
   const runs = createRunService({
+    namesSessions: true,
     onTurn: notices.onTurn,
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);

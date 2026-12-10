@@ -15,6 +15,7 @@ import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
+import { createNaming } from "./naming.ts";
 import type { Peers } from "./peers.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
@@ -161,7 +162,10 @@ export function createRunService(given: RunServiceDeps) {
     wakeups: createWakeups(),
     notify: signals.notify,
   };
-  const queue = createRunQueue(deps, execution);
+  const naming = deps.namesSessions
+    ? createNaming(deps, signals.notify)
+    : undefined;
+  const queue = createRunQueue({ ...deps, naming }, execution);
   const peers: Peers = {
     async work(threadId, agentMemberId) {
       const runId = queue.start(threadId, agentMemberId);
@@ -200,7 +204,10 @@ export function createRunService(given: RunServiceDeps) {
     handover(input: Parameters<typeof answerHandover>[1]): void {
       signals.notify(answerHandover(deps.db, input, queue.resume));
     },
-    idle: queue.idle,
+    async idle(): Promise<void> {
+      await queue.idle();
+      await naming?.idle();
+    },
     /** A workflow's agent node: the run, once it stopped (D-081). */
     work: peers.work,
     stopThread: (threadId: string) =>

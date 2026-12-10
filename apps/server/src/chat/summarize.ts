@@ -56,7 +56,7 @@ export async function summarizeSession(
   deps.db
     .update(thread)
     // The room's own conversation keeps its name.
-    .set({ summary, ...(!place.thread.isMain && { title }) })
+    .set({ summary, ...(!place.thread.isMain && { title, titled: true }) })
     .where(and(eq(thread.id, threadId)))
     .run();
   return { title, summary };

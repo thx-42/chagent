@@ -79,7 +79,7 @@ function described(
   // asked in it names it.
   const first = said.find((row) => row.userId !== null);
   const title =
-    place.thread.isMain && first
+    place.thread.isMain && !place.thread.titled && first
       ? excerpt(first.body).slice(0, 60)
       : place.thread.title;
   const { summary } = place.thread;

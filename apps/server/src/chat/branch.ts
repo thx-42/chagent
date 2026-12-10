@@ -229,7 +229,7 @@ export function renameThread(
 ): void {
   const { workspaceId } = subThread(db, input.userId, input.threadId);
   db.update(thread)
-    .set({ title: input.title })
+    .set({ title: input.title, titled: true })
     .where(eq(thread.id, input.threadId))
     .run();
   runs.signals.notify(workspaceId);

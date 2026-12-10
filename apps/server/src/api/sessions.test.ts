@@ -6,6 +6,7 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
+import { nameSession } from "../chat/auto-title.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { sequenceModel } from "../runs/testing.ts";
@@ -15,13 +16,16 @@ let server: Awaited<ReturnType<typeof createSignedInApp>>;
 
 afterEach(() => server.cleanup());
 
-async function setUp() {
+async function setUp(
+  read: object = { title: "Voyage au Japon", summary: "Départ le 12 avril." },
+) {
   // The summary is read without a stream: the model's second argument.
   const script = sequenceModel(
     [{ text: "Salut." }, { text: "Vol du 12 avril retenu." }],
-    { title: "Voyage au Japon", summary: "Départ le 12 avril." },
+    read,
   );
-  server = await createSignedInApp({ modelFactory: () => script.model });
+  const modelFactory = () => script.model;
+  server = await createSignedInApp({ modelFactory });
   const workspaceId = workspaceSchema.parse(
     await (
       await server.browser.post("/api/workspaces", {
@@ -65,7 +69,7 @@ async function setUp() {
         )
       ).json(),
     ).sessions;
-  return { threadId: created.threadId ?? "", list };
+  return { threadId: created.threadId ?? "", list, modelFactory };
 }
 
 test("a session takes its name from its first words and is found again", async () => {
@@ -95,4 +99,27 @@ test("a session takes its name from its first words and is found again", async (
   expect(await list("?q=12 avril")).toMatchObject([
     { title: "Voyage au Japon", summary: "Départ le 12 avril." },
   ]);
+});
+
+test("a session is named by its agent after the first exchange, once", async () => {
+  const read = { sessionTitle: "Vols pour Kyoto" };
+  const { threadId, list, modelFactory } = await setUp(read);
+  const opened = threadSchema.parse(
+    await (
+      await server.browser.post(`/api/threads/${threadId}/new`, {})
+    ).json(),
+  );
+  await server.browser.post(`/api/threads/${opened.id}/messages`, {
+    bodyMd: "Cherche un vol pour Kyoto",
+  });
+  await server.runs.idle();
+  const deps = {
+    db: server.db,
+    vault: server.vault,
+    modelFactory,
+    dataDir: server.dataDir,
+  };
+  await nameSession(deps, opened.id);
+  expect(await nameSession(deps, opened.id)).toBeUndefined();
+  expect(await list("?q=kyoto")).toMatchObject([{ title: "Vols pour Kyoto" }]);
 });
