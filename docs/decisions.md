@@ -2923,5 +2923,10 @@ premier agent y naît, forcément personnel, et l'on arrive dans sa conversation
 ## D-210 — L'application Mac commence aussi par soi
 
 Sur « ce Mac », le compte est créé par l'application (D-201) : l'étape 1 y est un écran de profil
-(`/welcome/me` : photo, nom, pseudo), sans mot de passe. Le pseudo pouvant changer, l'application
+(`/welcome/me` : photo, nom, pseudo, mot de passe). Le mot de passe généré est remplacé par celui
+choisi, que l’application garde scellé par le trousseau (et suit quand il change dans les réglages). Le pseudo pouvant changer, l'application
 le relit dans la base de son instance avant de se connecter.
+
+Le nom affiché de l'application devient « Felis » (`productName` d'electron-builder). Son nom
+interne (`scripts/stage.ts`) reste `felis` : le dossier de données et l'entrée du trousseau ne
+bougent pas.

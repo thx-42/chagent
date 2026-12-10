@@ -39,8 +39,7 @@ export async function testsAProvider(world: World): Promise<void> {
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
   await button(page, "Tester et enregistrer").click();
-  await sees(page, /est enregistré · 1 modèle\b/);
-  await sees(page, /\{\{vault:/);
+  await sees(page, /1 modèle\b/);
   await shot(page, "02-provider");
   await button(page, "Continuer").click();
   await page.waitForURL(/\/welcome\/workspace$/);
@@ -49,6 +48,9 @@ export async function testsAProvider(world: World): Promise<void> {
 export async function createWorkspaceAndProvider(world: World): Promise<void> {
   const { page } = world;
   await testsAProvider(world);
+  await button(page, "Créer un workspace").waitFor();
+  await shot(page, "02a-workspace-intro");
+  await button(page, "Créer un workspace").click();
   await page.locator("#workspace-name").fill("Maison");
   await page.locator('input[type="file"]').setInputFiles(await photo(page));
   await button(page, "Valider").click();

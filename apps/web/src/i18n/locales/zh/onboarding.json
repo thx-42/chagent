@@ -15,7 +15,7 @@
     "change": "更改",
     "intro": "工作区是一个独立的空间，有自己的房间、智能体、任务和资料库。家庭一个，工作一个，每个项目一个……",
     "create": "创建工作区",
-    "later": "以后再说",
+    "later": "暂时跳过",
     "photo": "工作区照片",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "互不混淆",
         "text": "每个工作区都有自己的服务商、机密和文件。"
       }
-    }
+    },
+    "examples": {
+      "home": "家庭",
+      "work": "工作",
+      "project": "项目"
+    },
+    "start": "创建工作区",
+    "back": "返回",
+    "formTitle": "你的工作区"
   },
   "agent": {
     "title": "一个新智能体",
@@ -93,14 +101,8 @@
     "testFailed": "密钥测试失败，请检查后重试。",
     "testing": "测试中…",
     "submit": "测试并保存",
-    "created": {
-      "saved": "✓ {{name}} 已保存。",
-      "savedWithModels_one": "✓ {{name}} 已保存 · {{count}} 个模型。",
-      "savedWithModels_other": "✓ {{name}} 已保存 · {{count}} 个模型。",
-      "keyStored": "密钥已存储在保险库中："
-    },
     "missingWorkspace": "未找到工作区，请返回上一步。",
-    "existing": "已配置",
+    "existing": "你的服务商",
     "loadFailed": "无法加载提供商列表。",
     "continue": "继续",
     "search": "搜索服务商",
@@ -110,6 +112,13 @@
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
       "claude": "Claude Pro 或 Max"
+    },
+    "state": {
+      "connected": "已连接",
+      "waiting": "等待下方的验证码",
+      "disconnected": "未连接",
+      "models_one": "{{count}} 个模型",
+      "models_other": "{{count}} 个模型"
     }
   },
   "form": {
@@ -118,6 +127,7 @@
     "invalidApiKey": "请粘贴有效的 API 密钥，然后重试。"
   },
   "profile": {
-    "title": "关于你"
+    "title": "关于你",
+    "failed": "保存失败，请重试。"
   }
 }

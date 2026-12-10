@@ -12,6 +12,8 @@ import type { Cipher } from "./instances.ts";
 const accountSchema = z.object({
   handle: z.string(),
   sealedPassword: z.string(),
+  /** Whether the person chose the password, rather than this app. */
+  chosen: z.boolean().default(false),
 });
 const contextSchema = z.object({ context: z.string() });
 
@@ -98,6 +100,64 @@ async function install(origin: string, files: Files, cipher: Cipher) {
   return { handle, password };
 }
 
+async function stored(files: Files, cipher: Cipher) {
+  const saved = accountSchema.parse(
+    JSON.parse(await readFile(files.account, "utf8")),
+  );
+  return {
+    ...saved,
+    password: cipher.decrypt(Buffer.from(saved.sealedPassword, "base64")),
+  };
+}
+
+/** Whether the person has yet to choose a password for this Mac's instance. */
+export async function needsPassword(
+  files: Files,
+  cipher: Cipher,
+): Promise<boolean> {
+  return !(await stored(files, cipher)).chosen;
+}
+
+/** Keeps the password the person chose, sealed, to sign in with from now on. */
+export async function rememberPassword(
+  files: Files,
+  cipher: Cipher,
+  password: string,
+): Promise<void> {
+  const { handle } = await stored(files, cipher);
+  const saved = {
+    handle,
+    sealedPassword: cipher.encrypt(password).toString("base64"),
+    chosen: true,
+  };
+  await writeFile(files.account, JSON.stringify(saved), { mode: 0o600 });
+}
+
+async function signIn(origin: string, handle: string, password: string) {
+  const response = await post(origin, "/api/sign-in/password", {
+    handle,
+    password,
+  });
+  return response.headers
+    .getSetCookie()
+    .map((line) => line.split(";")[0])
+    .join("; ");
+}
+
+/** Replaces the password this app generated with the person's own. */
+export async function setPassword(
+  origin: string,
+  files: Files,
+  cipher: Cipher,
+  next: string,
+): Promise<void> {
+  const { password } = await stored(files, cipher);
+  const cookie = await signIn(origin, currentHandle(files), password);
+  const body = { currentPassword: password, newPassword: next };
+  await post(origin, "/api/auth/change-password", body, cookie);
+  await rememberPassword(files, cipher, next);
+}
+
 async function account(origin: string, files: Files, cipher: Cipher) {
   const stored = await readFile(files.account, "utf8").then(
     (text) => accountSchema.parse(JSON.parse(text)),
@@ -120,14 +180,7 @@ export async function localSession(
   cipher: Cipher,
 ): Promise<string> {
   const { handle, password } = await account(origin, files, cipher);
-  const signedIn = await post(origin, "/api/sign-in/password", {
-    handle,
-    password,
-  });
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((line) => line.split(";")[0])
-    .join("; ");
+  const cookie = await signIn(origin, handle, password);
   const code = await requestCode(origin);
   const claim = await fetch(
     `${origin}/api/auth/device?user_code=${encodeURIComponent(code.user_code)}`,

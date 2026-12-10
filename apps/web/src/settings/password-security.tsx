@@ -9,6 +9,7 @@ import {
   NewPasswordFields,
   PasswordInput,
 } from "../auth/password-fields.tsx";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
@@ -43,6 +44,8 @@ async function savePassword(input: {
   if (result.error) {
     throw authError(result.error, i18n.t("settings:password.changeFailed"));
   }
+  // The Mac app signs in to its own instance with it.
+  await desktopBridge()?.rememberPassword(input.password);
 }
 
 export function PasswordSettings() {

@@ -15,7 +15,7 @@
     "change": "Ändern",
     "intro": "Ein Workspace ist ein eigener Ort mit eigenen Räumen, Agenten, Aufgaben und Bibliothek. Einer für zu Hause, einer für die Arbeit, einer pro Projekt…",
     "create": "Workspace erstellen",
-    "later": "Später",
+    "later": "Vorerst überspringen",
     "photo": "Foto des Workspace",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "Nichts vermischt sich",
         "text": "Jeder Workspace hat eigene Anbieter, Geheimnisse und Dateien."
       }
-    }
+    },
+    "examples": {
+      "home": "Zuhause",
+      "work": "Arbeit",
+      "project": "Projekt"
+    },
+    "start": "Workspace erstellen",
+    "back": "Zurück",
+    "formTitle": "Dein Workspace"
   },
   "agent": {
     "title": "Ein neuer Agent",
@@ -93,14 +101,8 @@
     "testFailed": "Der Schlüssel-Test ist fehlgeschlagen. Prüf ihn und versuch es erneut.",
     "testing": "Wird getestet…",
     "submit": "Testen und speichern",
-    "created": {
-      "saved": "✓ {{name}} ist gespeichert.",
-      "savedWithModels_one": "✓ {{name}} ist gespeichert · {{count}} Modell.",
-      "savedWithModels_other": "✓ {{name}} ist gespeichert · {{count}} Modelle.",
-      "keyStored": "Schlüssel im Tresor gespeichert unter"
-    },
     "missingWorkspace": "Workspace nicht gefunden. Geh zum vorherigen Schritt zurück.",
-    "existing": "Bereits konfiguriert",
+    "existing": "Deine Anbieter",
     "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
     "continue": "Weiter",
     "search": "Anbieter suchen",
@@ -110,6 +112,13 @@
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
       "claude": "Claude Pro oder Max"
+    },
+    "state": {
+      "connected": "Verbunden",
+      "waiting": "Wartet auf den Code unten",
+      "disconnected": "Getrennt",
+      "models_one": "{{count}} Modell",
+      "models_other": "{{count}} Modelle"
     }
   },
   "form": {
@@ -118,6 +127,7 @@
     "invalidApiKey": "Füg einen gültigen API-Schlüssel ein und versuch es dann erneut."
   },
   "profile": {
-    "title": "Über dich"
+    "title": "Über dich",
+    "failed": "Speichern fehlgeschlagen. Versuche es erneut."
   }
 }

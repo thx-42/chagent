@@ -26,7 +26,7 @@ describe("first run, workspace skipped", () => {
     await page.waitForURL(/\/welcome$/);
     await shot(page, "mac-providers");
     await install.testsAProvider(world);
-    await button(page, "Plus tard").click();
+    await button(page, "Passer pour l’instant").click();
     await page.waitForURL(/\/agent$/);
     await shot(page, "skip-agent");
     await install.createFirstAgent(world);

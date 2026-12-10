@@ -15,7 +15,7 @@
     "change": "変更",
     "intro": "ワークスペースは独立した場所で、専用のルーム、エージェント、タスク、ライブラリがあります。自宅用、仕事用、プロジェクトごとなど。",
     "create": "ワークスペースを作成",
-    "later": "あとで",
+    "later": "今はスキップ",
     "photo": "ワークスペースの写真",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "混ざらない",
         "text": "プロバイダー、シークレット、ファイルはワークスペースごとです。"
       }
-    }
+    },
+    "examples": {
+      "home": "自宅",
+      "work": "仕事",
+      "project": "企画"
+    },
+    "start": "ワークスペースを作成",
+    "back": "戻る",
+    "formTitle": "あなたのワークスペース"
   },
   "agent": {
     "title": "新しいエージェント",
@@ -93,14 +101,8 @@
     "testFailed": "キーのテストに失敗しました。確認してもう一度お試しください。",
     "testing": "テスト中…",
     "submit": "テストして保存",
-    "created": {
-      "saved": "✓ {{name}} を保存しました。",
-      "savedWithModels_one": "✓ {{name}} を保存しました · {{count}} 個のモデル",
-      "savedWithModels_other": "✓ {{name}} を保存しました · {{count}} 個のモデル",
-      "keyStored": "キーは保管庫に保存されました:"
-    },
     "missingWorkspace": "ワークスペースが見つかりません。前のステップに戻ってください。",
-    "existing": "設定済み",
+    "existing": "あなたのプロバイダー",
     "loadFailed": "プロバイダー一覧を読み込めませんでした。",
     "continue": "続ける",
     "search": "プロバイダーを検索",
@@ -110,6 +112,13 @@
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
       "claude": "Claude Pro または Max"
+    },
+    "state": {
+      "connected": "接続済み",
+      "waiting": "下のコードの入力待ち",
+      "disconnected": "未接続",
+      "models_one": "{{count}} モデル",
+      "models_other": "{{count}} モデル"
     }
   },
   "form": {
@@ -118,6 +127,7 @@
     "invalidApiKey": "有効な API キーを貼り付けて、もう一度お試しください。"
   },
   "profile": {
-    "title": "あなた"
+    "title": "あなた",
+    "failed": "保存できませんでした。もう一度お試しください。"
   }
 }

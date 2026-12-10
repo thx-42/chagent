@@ -5,7 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { probeInstance } from "./device-login.ts";
-import { handleOf, localSession } from "./local-account.ts";
+import {
+  handleOf,
+  localSession,
+  needsPassword,
+  setPassword,
+} from "./local-account.ts";
 
 const port = 4790 + Math.floor(Math.random() * 100);
 const origin = `http://localhost:${port}`;
@@ -94,4 +99,27 @@ test("signs in again after the person changed their handle", async () => {
   });
   expect(renamed.status).toBe(200);
   await expect(localSession(origin, files, cipher)).resolves.toBeTruthy();
+});
+
+test("signs in with the password the person chose", async () => {
+  const files = {
+    setupToken: join(dir, "setup.token"),
+    account: join(dir, "account.json"),
+    data: join(dir, "data"),
+  };
+  await localSession(origin, files, cipher);
+  expect(await needsPassword(files, cipher)).toBe(true);
+
+  await setPassword(origin, files, cipher, "a password of mine");
+
+  expect(await needsPassword(files, cipher)).toBe(false);
+  expect(await readFile(files.account, "utf8")).not.toContain("of mine");
+  // The new password is the one the instance now accepts. No second session
+  // here: the instance limits how often a device code is claimed.
+  const typed = await fetch(`${origin}/api/sign-in/password`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ handle: "renamed", password: "a password of mine" }),
+  });
+  expect(typed.status).toBe(200);
 });

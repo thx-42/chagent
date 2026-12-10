@@ -7,9 +7,10 @@ import { installAppMenu } from "./app-menu.ts";
 import { AppWindow } from "./app-window.ts";
 import { HostScreen } from "./host/host-screen.ts";
 import { InstanceShell } from "./instance-shell.ts";
-import { InstanceStore } from "./instances.ts";
+import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
 import { localSession } from "./local-account.ts";
+import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { ThisMacController } from "./this-mac.ts";
@@ -27,6 +28,8 @@ function installMacFeatures(
   view: AppWindow,
   shell: InstanceShell,
   isLocal: (origin: string) => Promise<boolean>,
+  local: LocalServer,
+  cipher: Cipher,
 ): void {
   const page = view.instance.webContents;
   const screen = new HostScreen(
@@ -37,6 +40,7 @@ function installMacFeatures(
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
   installUpdates(page, () => shell.signed);
+  installLocalPassword(page, () => shell.signed, local, cipher);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
     if (origin === undefined) thisMac.close();
@@ -126,6 +130,8 @@ async function start(): Promise<void> {
     view,
     shell,
     async (origin) => origin === (await localOrigin()),
+    local,
+    cipher,
   );
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");

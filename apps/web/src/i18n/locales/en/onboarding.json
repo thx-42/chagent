@@ -15,7 +15,7 @@
     "change": "Change",
     "intro": "A workspace is a place of its own: its rooms, agents, tasks and library. One for home, one for work, one per project…",
     "create": "Create the workspace",
-    "later": "Later",
+    "later": "Skip for now",
     "photo": "Workspace photo",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "Nothing gets mixed up",
         "text": "Each workspace keeps its own providers, secrets and files."
       }
-    }
+    },
+    "examples": {
+      "home": "Home",
+      "work": "Work",
+      "project": "Project"
+    },
+    "start": "Create a workspace",
+    "back": "Back",
+    "formTitle": "Your workspace"
   },
   "agent": {
     "title": "A new agent",
@@ -93,14 +101,8 @@
     "testFailed": "The key test failed. Check it and try again.",
     "testing": "Testing…",
     "submit": "Test and save",
-    "created": {
-      "saved": "✓ {{name}} is saved.",
-      "savedWithModels_one": "✓ {{name}} is saved · {{count}} model.",
-      "savedWithModels_other": "✓ {{name}} is saved · {{count}} models.",
-      "keyStored": "Key stored in the vault under"
-    },
     "missingWorkspace": "Workspace not found. Go back to the previous step.",
-    "existing": "Already configured",
+    "existing": "Your providers",
     "loadFailed": "The provider list could not be loaded.",
     "continue": "Continue",
     "search": "Search a provider",
@@ -110,6 +112,13 @@
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
       "claude": "Claude Pro or Max"
+    },
+    "state": {
+      "connected": "Connected",
+      "waiting": "Waiting for the code below",
+      "disconnected": "Disconnected",
+      "models_one": "{{count}} model",
+      "models_other": "{{count}} models"
     }
   },
   "form": {
@@ -118,6 +127,7 @@
     "invalidApiKey": "Paste a valid API key, then try again."
   },
   "profile": {
-    "title": "About you"
+    "title": "About you",
+    "failed": "Saving failed. Try again."
   }
 }

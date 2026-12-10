@@ -1,9 +1,14 @@
 import { handleSchema, profileSchema } from "@felis/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IdentityFields } from "../auth/identity-fields.tsx";
+import {
+  checkNewPassword,
+  NewPasswordFields,
+} from "../auth/password-fields.tsx";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { api } from "../lib/api.ts";
 import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
@@ -11,10 +16,20 @@ import { Button } from "../ui/button.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 import { useMe } from "./queries.ts";
 
+/** Asked only where the Mac app made the account with a password of its own. */
+function useNeedsPassword() {
+  return useQuery({
+    queryKey: ["needs-password"],
+    queryFn: async () => (await desktopBridge()?.needsPassword()) ?? false,
+  }).data;
+}
+
 function ProfileForm({
   initial,
+  needsPassword,
 }: {
   initial: Record<"name" | "handle", string>;
+  needsPassword: boolean;
 }) {
   const { t } = useTranslation("onboarding");
   const { t: tAuth } = useTranslation("auth");
@@ -23,6 +38,9 @@ function ProfileForm({
   const [displayName, setDisplayName] = useState(initial.name);
   const [handle, setHandle] = useState(initial.handle);
   const [photo, setPhoto] = useState<{ file: File; area: CropRect }>();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [invalid, setInvalid] = useState<string>();
   const save = useMutation({
     mutationFn: async () => {
       await api("/api/me", profileSchema, {
@@ -30,6 +48,7 @@ function ProfileForm({
         body: { displayName: displayName.trim(), handle },
       });
       if (photo !== undefined) await uploadAvatar(photo.file, photo.area);
+      if (needsPassword) await desktopBridge()?.setPassword(password);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -41,7 +60,11 @@ function ProfileForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (valid) save.mutate();
+    const problem = needsPassword
+      ? checkNewPassword(password, confirmation)
+      : undefined;
+    setInvalid(problem);
+    if (valid && problem === undefined) save.mutate();
   }
 
   return (
@@ -57,9 +80,18 @@ function ProfileForm({
       {valid ? null : (
         <p className="t3 text-xs">{tAuth("install.handleHint")}</p>
       )}
-      {save.error === null ? null : (
+      {needsPassword ? (
+        <NewPasswordFields
+          idPrefix="profile"
+          password={password}
+          confirmation={confirmation}
+          onPassword={setPassword}
+          onConfirmation={setConfirmation}
+        />
+      ) : null}
+      {invalid === undefined && save.error === null ? null : (
         <p role="alert" className="text-sm text-danger">
-          {save.error.message}
+          {invalid ?? t("profile.failed")}
         </p>
       )}
       <Button
@@ -82,11 +114,13 @@ function ProfileForm({
 export function ProfilePage() {
   const { t } = useTranslation("onboarding");
   const user = useMe().data?.user;
+  const needsPassword = useNeedsPassword();
   return (
     <OnboardingLayout step={1} title={t("profile.title")}>
-      {user === undefined ? null : (
+      {user === undefined || needsPassword === undefined ? null : (
         <ProfileForm
           initial={{ name: user.displayName, handle: user.handle }}
+          needsPassword={needsPassword}
         />
       )}
     </OnboardingLayout>

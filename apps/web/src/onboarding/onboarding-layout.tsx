@@ -44,8 +44,8 @@ export function OnboardingLayout({
   /** Absent once past the first run. */
   step: number | undefined;
   title: string;
-  /** A content that lays itself out in a wider card. */
-  wide?: boolean;
+  /** A content that lays itself out in a wider card, or a wider one still. */
+  wide?: boolean | "xl";
   children: ReactNode;
 }) {
   return (
@@ -55,7 +55,11 @@ export function OnboardingLayout({
       <div
         className={cn(
           "relative flex w-full flex-col gap-5 py-4",
-          wide ? "max-w-[540px]" : "max-w-[420px]",
+          wide === "xl"
+            ? "max-w-[760px]"
+            : wide
+              ? "max-w-[540px]"
+              : "max-w-[420px]",
         )}
       >
         <AuthBrand />

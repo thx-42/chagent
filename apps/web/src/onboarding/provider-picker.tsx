@@ -20,35 +20,46 @@ function Item({
   preset,
   label,
   selected,
+  configured,
   onSelect,
 }: {
   preset: ProviderPreset;
   label: string;
   selected: boolean;
+  configured: boolean;
   onSelect: () => void;
 }) {
   const { brand } = providerBrand(preset);
+  const { t } = useTranslation("onboarding");
   return (
     <Command.Item
       value={preset}
       keywords={[label]}
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm data-[selected=true]:bg-hover"
+      aria-current={selected}
+      className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm data-[selected=true]:bg-raised aria-[current=true]:bg-hover aria-[current=true]:font-semibold"
     >
       <span aria-hidden="true" className="mono grid size-5 place-items-center">
         {brand === null ? "{}" : <BrandLogo brand={brand} />}
       </span>
       <span className="flex-1">{label}</span>
-      {selected ? <span className="text-accent">✓</span> : null}
+      {configured ? (
+        <span className="text-ok" title={t("providers.state.connected")}>
+          ✓
+        </span>
+      ) : null}
     </Command.Item>
   );
 }
 
 export function ProviderPicker({
   value,
+  configured,
   onChange,
 }: {
   value: Choice;
+  /** Presets already added, ticked in the list. */
+  configured: readonly ProviderPreset[];
   onChange: (choice: Choice) => void;
 }) {
   const { t } = useTranslation("onboarding");
@@ -64,6 +75,7 @@ export function ProviderPicker({
           preset={preset}
           label={label(preset)}
           selected={value === preset}
+          configured={configured.includes(preset)}
           onSelect={() => onChange(preset)}
         />
       ))}

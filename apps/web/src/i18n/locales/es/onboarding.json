@@ -15,7 +15,7 @@
     "change": "Cambiar",
     "intro": "Un workspace es un lugar aparte: sus salas, sus agentes, sus tareas y su biblioteca. Uno para casa, otro para el trabajo, uno por proyecto…",
     "create": "Crear el workspace",
-    "later": "Más tarde",
+    "later": "Saltar por ahora",
     "photo": "Foto del workspace",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "Nada se mezcla",
         "text": "Cada workspace tiene sus proveedores, secretos y archivos."
       }
-    }
+    },
+    "examples": {
+      "home": "Casa",
+      "work": "Trabajo",
+      "project": "Proyecto"
+    },
+    "start": "Crear un workspace",
+    "back": "Volver",
+    "formTitle": "Tu workspace"
   },
   "agent": {
     "title": "Un agente nuevo",
@@ -93,14 +101,8 @@
     "testFailed": "La prueba de la clave ha fallado. Revísala e inténtalo de nuevo.",
     "testing": "Probando…",
     "submit": "Probar y guardar",
-    "created": {
-      "saved": "✓ {{name}} está guardado.",
-      "savedWithModels_one": "✓ {{name}} está guardado · {{count}} modelo.",
-      "savedWithModels_other": "✓ {{name}} está guardado · {{count}} modelos.",
-      "keyStored": "Clave guardada en la bóveda bajo"
-    },
     "missingWorkspace": "No se encontró el espacio de trabajo. Vuelve al paso anterior.",
-    "existing": "Ya configurado",
+    "existing": "Tus proveedores",
     "loadFailed": "No se pudo cargar la lista de proveedores.",
     "continue": "Continuar",
     "search": "Buscar un proveedor",
@@ -110,6 +112,13 @@
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
       "claude": "Claude Pro o Max"
+    },
+    "state": {
+      "connected": "Conectado",
+      "waiting": "Esperando el código de abajo",
+      "disconnected": "Desconectado",
+      "models_one": "{{count}} modelo",
+      "models_other": "{{count}} modelos"
     }
   },
   "form": {
@@ -118,6 +127,7 @@
     "invalidApiKey": "Pega una clave de API válida, e inténtalo de nuevo."
   },
   "profile": {
-    "title": "Tú"
+    "title": "Tú",
+    "failed": "No se ha podido guardar. Inténtalo de nuevo."
   }
 }

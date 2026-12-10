@@ -15,7 +15,7 @@
     "change": "Modifier",
     "intro": "Un workspace est un lieu à part : ses salons, ses agents, ses tâches et sa bibliothèque. Un pour la maison, un pour le travail, un par projet…",
     "create": "Créer le workspace",
-    "later": "Plus tard",
+    "later": "Passer pour l’instant",
     "photo": "Photo du workspace",
     "benefits": {
       "team": {
@@ -30,7 +30,15 @@
         "title": "Rien ne se mélange",
         "text": "Chaque workspace garde ses fournisseurs, ses secrets et ses fichiers."
       }
-    }
+    },
+    "examples": {
+      "home": "Maison",
+      "work": "Travail",
+      "project": "Projet"
+    },
+    "start": "Créer un workspace",
+    "back": "Retour",
+    "formTitle": "Ton workspace"
   },
   "agent": {
     "title": "Un nouvel agent",
@@ -93,15 +101,8 @@
     "testFailed": "Le test de la clé a échoué. Vérifiez-la puis réessayez.",
     "testing": "Test en cours…",
     "submit": "Tester et enregistrer",
-    "created": {
-      "saved": "✓ {{name}} est enregistré.",
-      "savedWithModels_one": "✓ {{name}} est enregistré · {{count}} modèle.",
-      "savedWithModels_many": "✓ {{name}} est enregistré · {{count}} modèles.",
-      "savedWithModels_other": "✓ {{name}} est enregistré · {{count}} modèles.",
-      "keyStored": "Clé rangée dans le coffre sous"
-    },
     "missingWorkspace": "Workspace introuvable. Revenez à l’étape précédente.",
-    "existing": "Déjà configurés",
+    "existing": "Tes fournisseurs",
     "loadFailed": "La liste des fournisseurs n’a pas pu être chargée.",
     "continue": "Continuer",
     "search": "Chercher un fournisseur",
@@ -111,6 +112,14 @@
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
       "claude": "Claude Pro ou Max"
+    },
+    "state": {
+      "connected": "Connecté",
+      "waiting": "En attente du code ci-dessous",
+      "disconnected": "Déconnecté",
+      "models_many": "{{count}} modèles",
+      "models_one": "{{count}} modèle",
+      "models_other": "{{count}} modèles"
     }
   },
   "form": {
@@ -119,6 +128,7 @@
     "invalidApiKey": "Collez une clé API valide, puis réessayez."
   },
   "profile": {
-    "title": "Toi"
+    "title": "Toi",
+    "failed": "L’enregistrement a échoué. Réessaie."
   }
 }

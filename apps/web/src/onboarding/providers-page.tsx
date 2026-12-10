@@ -11,17 +11,17 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
-import { ModelLabel } from "../models/model-label.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { ChatgptConnect } from "./chatgpt-connect.tsx";
+import { ConfiguredProviders } from "./configured-providers.tsx";
 import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
-import { ChatgptConnect, ConfiguredProviders } from "./provider-kinds.tsx";
 import { type Choice, ProviderPicker } from "./provider-picker.tsx";
-import { useModels, useProviders } from "./queries.ts";
+import { useProviders } from "./queries.ts";
 
 const fieldClass = "field label";
 
@@ -74,11 +74,9 @@ function ProviderFields({
 function ProviderForm({
   workspaceId,
   preset,
-  onCreated,
 }: {
   workspaceId: string;
   preset: ApiKeyPreset;
-  onCreated: (provider: Provider) => void;
 }) {
   const { t } = useTranslation("onboarding");
   const [baseUrl, setBaseUrl] = useState("");
@@ -92,10 +90,9 @@ function ProviderForm({
         providerSchema,
         { body },
       ),
-    onSuccess: (provider) => {
+    onSuccess: () => {
       setApiKey("");
       setError(undefined);
-      onCreated(provider);
       return queryClient.invalidateQueries({
         queryKey: ["providers", workspaceId],
       });
@@ -148,41 +145,6 @@ function ProviderForm({
   );
 }
 
-function CreatedProvider({
-  provider,
-  models,
-}: {
-  provider: Provider;
-  models: string[] | undefined;
-}) {
-  const { t } = useTranslation("onboarding");
-  return (
-    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-3 text-sm">
-      <p role="status" className="font-semibold text-ok">
-        {models === undefined
-          ? t("providers.created.saved", { name: provider.name })
-          : t("providers.created.savedWithModels", {
-              name: provider.name,
-              count: models.length,
-            })}
-      </p>
-      <p className="t3">
-        {t("providers.created.keyStored")}{" "}
-        <code className="mono break-all">{provider.apiKeyRef}</code>
-      </p>
-      {models === undefined ? null : (
-        <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto text-xs">
-          {models.map((model) => (
-            <li key={model} className="break-all">
-              <ModelLabel model={model} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /** Whether at least one provider can answer: a pending login cannot yet. */
 function useReady(providers: Provider[]): boolean {
   const chatgpt = providers.find((entry) => entry.preset === "chatgpt");
@@ -205,8 +167,6 @@ function ProviderSetup({
   const { t } = useTranslation("onboarding");
   const providers = useProviders(workspaceId);
   const [choice, setChoice] = useState<Choice>("opencode-go");
-  const [created, setCreated] = useState<Provider>();
-  const models = useModels(created?.id);
   const existing = providers.data ?? [];
   const has = (preset: string) =>
     existing.some((entry) => entry.preset === preset);
@@ -214,7 +174,11 @@ function ProviderSetup({
 
   return (
     <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
-      <ProviderPicker value={choice} onChange={setChoice} />
+      <ProviderPicker
+        value={choice}
+        configured={existing.map((entry) => entry.preset)}
+        onChange={setChoice}
+      />
       {choice === "chatgpt" ? (
         <ChatgptConnect workspaceId={workspaceId} existing={has("chatgpt")} />
       ) : choice === "claude" ? (
@@ -222,15 +186,7 @@ function ProviderSetup({
           <ClaudeSetup workspaceId={workspaceId} />
         )
       ) : (
-        <ProviderForm
-          key={choice}
-          workspaceId={workspaceId}
-          preset={choice}
-          onCreated={setCreated}
-        />
-      )}
-      {created === undefined ? null : (
-        <CreatedProvider provider={created} models={models.data?.models} />
+        <ProviderForm key={choice} workspaceId={workspaceId} preset={choice} />
       )}
       <ConfiguredProviders workspaceId={workspaceId} providers={existing} />
       {providers.isError ? (
