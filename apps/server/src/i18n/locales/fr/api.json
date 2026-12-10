@@ -69,7 +69,7 @@
     "limitsOwnersOnly": "Seuls les propriétaires du workspace peuvent changer ses limites.",
     "pairingInvalid": "Ce code d’appairage est inconnu ou expiré. Demandez-en un nouveau dans Réglages › Machines.",
     "pairingLocked": "Trop d’essais. Attendez une minute puis recommencez.",
-    "originRefused": "Connexion refusée : elle doit venir de la page de felis. Vérifiez que l'adresse ouverte est celle de l'instance (FELIS_ORIGIN)."
+    "originRefused": "Connexion refusée : elle doit venir de la page de Felis. Vérifiez que l'adresse ouverte est celle de l'instance (FELIS_ORIGIN)."
   },
   "board": {
     "defaultName": "Général",

@@ -1,4 +1,5 @@
-import { bayer, catCells, catColors, roundRect } from "./pixel-art.ts";
+import { catSprite } from "./cat-sprite.ts";
+import { bayer, roundRect } from "./pixel-art.ts";
 
 const clamp = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
 const ease = (v: number) => 1 - (1 - clamp(v)) ** 3;
@@ -19,6 +20,7 @@ export class LaunchAnimation {
   #readyAt: number | undefined;
   #lines: string[] = [];
   #readyLabel = "";
+  readonly #sprite = catSprite();
   #word: WordPoint[] = [];
   #wordImage: HTMLCanvasElement | undefined;
   #frame = 0;
@@ -77,7 +79,7 @@ export class LaunchAnimation {
     g.fillStyle = "#ededef";
     g.font = "600 64px Geist, Inter, system-ui, sans-serif";
     g.textBaseline = "middle";
-    const text = "felis";
+    const text = "Felis";
     const x0 = (420 - g.measureText(text).width) / 2;
     g.fillText(text, x0, 46);
     const edges = [...Array(text.length + 1).keys()].map(
@@ -210,33 +212,25 @@ export class LaunchAnimation {
     const blink = [2.2, 5.9, 9.6].some((b) => t > b && t < b + 0.14);
     const ear = t > 2.9 && t < 3.08;
     const glint = (t - 1.75) / 0.55;
-    for (const cell of catCells) {
+    for (const cell of this.#sprite.cells) {
       const dx = (cell.x + 0.5 - 8) * U;
       const dy = (cell.y + 0.5 - 6) * U;
-      let color = catColors[cell.c];
-      if (blink && cell.y === 6 && (cell.c === "d" || cell.c === "w"))
-        color = catColors.b;
-      if (blink && cell.y === 7 && cell.c === "d") color = catColors.d;
       const band = glint - (cell.x + cell.y) / 26;
-      const bright =
-        band > 0 && band < 0.07 && (cell.c === "b" || cell.c === "l");
       const shown = clamp((t - 0.7 - (Math.hypot(dx, dy) / 150) * 0.6) / 0.5);
-      const lift = ear && cell.x <= 4 && cell.y <= 2 ? -U : 0;
+      const lifted = ear && cell.x <= 4 && cell.y <= 2;
+      const size = U * scale;
       const x = ox + (dx - U / 2) * scale;
-      const y = oy + (dy - U / 2 + lift) * scale;
-      const s = U * scale;
-      g.fillStyle = bright ? "#dfe5ff" : color;
-      if (shown >= 1) {
-        g.fillRect(x, y, s + 0.5, s + 0.5);
-        continue;
-      }
-      const q = s / 3;
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-          if (shown > (bayer[(j % 4) * 4 + ((i + cell.x) % 4)] ?? 1)) {
-            g.fillRect(x + i * q, y + j * q, q, q);
-          }
-        }
+      const y = oy + (dy - U / 2) * scale;
+      const draw = (top: number) =>
+        this.#sprite.cell(g, cell, { x, y: top, size }, shown, blink);
+      draw(lifted ? y - size : y);
+      // The ear's lowest row also stays: the twitch must not open a gap.
+      if (lifted && cell.y === 2) draw(y);
+      if (band > 0 && band < 0.07 && shown >= 1) {
+        g.globalAlpha = 0.3;
+        g.fillStyle = "#dfe5ff";
+        g.fillRect(x, y, size + 0.5, size + 0.5);
+        g.globalAlpha = 1;
       }
     }
   }
