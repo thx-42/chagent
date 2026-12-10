@@ -406,7 +406,9 @@
         "monthly": "Jeden Monat"
       },
       "hint": "Zum Start wird der Agent nach der Beschreibung gefragt und antwortet dir in deinem privaten Gespräch.",
-      "notMine": "Nur wer ihn erstellt hat, darf diesen Termin ändern."
+      "notMine": "Nur wer ihn erstellt hat, darf diesen Termin ändern.",
+      "deleteConfirm": "Löschen bestätigen",
+      "deleteSeries": "Ganze Serie löschen"
     },
     "series": {
       "times": "{{count}}×",

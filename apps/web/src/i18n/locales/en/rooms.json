@@ -406,7 +406,9 @@
         "monthly": "Every month"
       },
       "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
-      "notMine": "Only its author may change this event."
+      "notMine": "Only its author may change this event.",
+      "deleteConfirm": "Confirm deletion",
+      "deleteSeries": "Delete the whole series"
     },
     "series": {
       "times": "{{count}}×",
