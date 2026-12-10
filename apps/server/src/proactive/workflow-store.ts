@@ -4,6 +4,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { workflow, workflowProposal, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { nextCronTime } from "./schedule-times.ts";
 import { removeSchedules, setCronSchedule } from "./scheduler.ts";
 
 function timezoneOf(db: Database, workspaceId: string): string {
@@ -63,6 +64,11 @@ export function saveWorkflow(
 ) {
   const id = input.id ?? newId();
   const fields = { ...data, updatedByMemberId: input.memberId, updatedAt: now };
+  // Checked before writing: a refused workflow must not be half saved.
+  const timezone = timezoneOf(db, input.workspaceId);
+  for (const node of data.graph.nodes) {
+    if (node.type === "schedule") nextCronTime(node.config.cron, timezone, now);
+  }
   if (input.id) {
     workflowIn(db, input.workspaceId, id);
     db.update(workflow).set(fields).where(eq(workflow.id, id)).run();

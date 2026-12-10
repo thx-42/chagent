@@ -205,3 +205,21 @@ test("a proposal is read, accepted once, and another is declined", async () => {
   );
   expect(after.status).toBe("declined");
 });
+
+test("refuses an invalid schedule with its reason, and saves nothing", async () => {
+  const { ws } = await startServer();
+  const scheduled = workflowGraphSchema.parse({
+    nodes: [{ id: "at", type: "schedule", config: { cron: "pas valide" } }],
+    edges: [],
+  });
+
+  const refused = await server.browser.post(`/api/workspaces/${ws}/workflows`, {
+    ...draft,
+    graph: scheduled,
+  });
+
+  expect(refused.status).toBe(422);
+  expect(await refused.json()).toMatchObject({ code: "INVALID_CRON" });
+  const listed = await server.browser.get(`/api/workspaces/${ws}/workflows`);
+  expect(workflowsSchema.parse(await listed.json()).workflows).toEqual([]);
+});
