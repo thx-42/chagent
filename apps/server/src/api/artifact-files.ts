@@ -35,7 +35,12 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
     const path = artifactPathSchema.safeParse(
       rest === "" ? "index.html" : decoded(rest),
     );
+    // Taking the public link back cuts the addresses it handed out.
+    const revoked =
+      grant?.public === true &&
+      getArtifact(db, grant.artifactId)?.visibility !== "public";
     const content =
+      !revoked &&
       grant &&
       path.success &&
       readFile(db, grant.artifactId, grant.version, path.data);

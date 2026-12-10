@@ -40,8 +40,13 @@ export function contentUrl(
   key: Buffer,
   artifact: ArtifactSummary,
   version = artifact.version,
+  audience: "member" | "public" = "member",
 ): string {
-  const token = signFiles(key, { artifactId: artifact.id, version });
+  const token = signFiles(key, {
+    artifactId: artifact.id,
+    version,
+    ...(audience === "public" && { public: true }),
+  });
   return `${filesRoot}/${token}/`;
 }
 
