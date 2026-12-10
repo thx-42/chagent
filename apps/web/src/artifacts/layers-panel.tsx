@@ -49,7 +49,8 @@ function RenameField({
       className="input h-6 min-w-0 flex-1 px-1.5 text-[13px]"
       onBlur={(event) => finish(event.currentTarget.value.trim())}
       onKeyDown={(event) => {
-        if (event.key === "Enter") finish(event.currentTarget.value.trim());
+        if (event.key === "Enter" && !event.nativeEvent.isComposing)
+          finish(event.currentTarget.value.trim());
         if (event.key === "Escape") finish(undefined);
       }}
     />

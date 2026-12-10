@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "Ein Workflow beginnt mit einem Auslöser.",
+    "loop": "Verbindungen dürfen nicht zu einem früheren Block zurückführen.",
+    "duplicateNodeId": "Jeder Block braucht eine eigene Kennung.",
+    "annotationIds": "Kommentare, Gruppen und Zeichnungen brauchen unterschiedliche Kennungen.",
+    "missingNodes": "Die Verbindung {{from}} → {{to}} verweist auf einen fehlenden Block.",
+    "duplicateLink": "Die Verbindung {{from}} → {{to}} existiert bereits.",
+    "triggerTarget": "{{to}} ist ein Auslöser: Nichts darf dorthin führen.",
+    "branch": "Verbindung {{from}} → {{to}}: eine Verzweigung nur nach einem „wenn“-Block angeben.",
+    "externalSource": "{{from}} bringt externen Inhalt: verbinde ihn mit einem Quarantäne-Block, nicht mit {{to}}.",
+    "absoluteUrl": "{{node}}: Schreibe https://Host der URL vollständig; eine Referenz darf nur Pfad oder Abfrage füllen.",
+    "referenceOrder": "{{node}} nutzt {{from}}.{{field}}: {{before}} muss vorher laufen.",
+    "referenceDirect": "{{node}} liest {{from}} direkt: nur ein Quarantäne-Block darf das.",
+    "unknownOutput": "{{node}} nutzt {{from}}.{{field}}: {{target}} liefert nur {{known}}.",
+    "missingGroupNode": "Gruppe {{group}} nennt einen fehlenden Block: {{node}}.",
+    "duplicateGroupNode": "Block {{node}} ist in zwei Gruppen.",
+    "generic": "Dieser Graph kann so nicht gespeichert werden.",
     "more_one": "+ {{count}} weiterer",
     "more_other": "+ {{count}} weitere"
   },

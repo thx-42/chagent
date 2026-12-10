@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import WebSocket from "ws";
-import { createSignedInApp } from "../api/testing.ts";
+import { createSignedInApp, testOrigin } from "../api/testing.ts";
 import { project } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
@@ -58,6 +58,7 @@ beforeEach(async () => {
       const sockets = mountSpawner(app, { links, processes });
       mountTerminal(app, sockets.upgradeWebSocket, {
         auth,
+        origin: testOrigin,
         db,
         links,
         processes,
@@ -102,8 +103,18 @@ async function terminalUrl(state: "running" | "stopped") {
   return `ws://127.0.0.1:${port}/api/workspaces/${workspaceId}/projects/${id}/terminal?cols=100&rows=30`;
 }
 
-function connect(url: string) {
-  return new WebSocket(url, { headers: { cookie: server.browser.cookie() } });
+function connect(url: string, origin = testOrigin) {
+  return new WebSocket(url, {
+    headers: { cookie: server.browser.cookie(), origin },
+  });
+}
+
+function refusedStatus(socket: WebSocket) {
+  return new Promise<number>((done) =>
+    socket.once("unexpected-response", (_request, response) =>
+      done(response.statusCode ?? 0),
+    ),
+  );
 }
 
 test("relays the typed bytes to the shell and its output back", async () => {
@@ -132,11 +143,20 @@ test("a resize message reaches the spawner", async () => {
 
 test("a stopped project is refused", async () => {
   const socket = connect(await terminalUrl("stopped"));
-  const status = await new Promise<number>((done) =>
-    socket.once("unexpected-response", (_request, response) =>
-      done(response.statusCode ?? 0),
-    ),
-  );
+  const status = await refusedStatus(socket);
   expect(status).toBeGreaterThanOrEqual(400);
   expect(requests).toEqual([]);
 });
+
+test("refuses a page of another origin, and closes once the person signs out", async () => {
+  const url = await terminalUrl("running");
+  const foreign = connect(url, "http://localhost:3000");
+  expect(await refusedStatus(foreign)).toBe(403);
+  expect(requests).toEqual([]);
+
+  const socket = connect(url);
+  await new Promise((done) => socket.once("open", done));
+  const closed = new Promise<number>((done) => socket.once("close", done));
+  await server.browser.post("/api/auth/sign-out", {});
+  expect(await closed).toBe(1008);
+}, 10_000);

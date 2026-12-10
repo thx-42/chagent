@@ -25,7 +25,11 @@ import { jsonBody } from "./validate.ts";
 
 type LibraryContext = Context<SessionEnv>;
 
-const bodySchema = z.strictObject({ body: z.string().max(200_000) });
+const bodySchema = z.strictObject({
+  body: z.string().max(200_000),
+  /** A new note: an existing one must not be replaced. */
+  create: z.boolean().optional(),
+});
 const renameSchema = z.strictObject({
   from: notePathSchema,
   to: notePathSchema,
@@ -92,6 +96,7 @@ export function libraryRoutes(db: Database, dataDir: string) {
         const saved = await writeNote(dataDir, ws, {
           path: pathOf(context),
           body: context.req.valid("json").body,
+          create: context.req.valid("json").create === true,
           by: handleOf(db, context.var.userId),
         });
         return context.json(noteSummarySchema.parse(saved));

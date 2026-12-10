@@ -29,7 +29,8 @@
   },
   "edit": {
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo en un momento.",
-    "invalid": "Revisa el nombre, el título, la descripción (120 caracteres, una línea), el proveedor y el modelo."
+    "invalid": "Revisa el nombre, el título, la descripción (120 caracteres, una línea), el proveedor y el modelo.",
+    "notFound": "No se encontró este agente."
   },
   "list": {
     "title": "Agentes",

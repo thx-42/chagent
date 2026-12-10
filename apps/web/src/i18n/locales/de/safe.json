@@ -21,7 +21,8 @@
     "open": "Tresor öffnen",
     "useBackup": "Backup-Code verwenden",
     "useCode": "Code der App verwenden",
-    "back": "Zurück zu Schritt 1"
+    "back": "Zurück zu Schritt 1",
+    "invalidPassword": "Falsches Passwort. Versuch es noch einmal."
   },
   "enroll": {
     "title": "2FA aktivieren, um den Tresor zu öffnen",

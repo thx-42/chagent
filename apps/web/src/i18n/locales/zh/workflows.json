@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "工作流以触发器开始。",
+    "loop": "链接不能回到更早的节点。",
+    "duplicateNodeId": "每个节点都需要自己的标识。",
+    "annotationIds": "评论、分组和绘图需要使用不同的标识。",
+    "missingNodes": "链接 {{from}} → {{to}} 指向不存在的节点。",
+    "duplicateLink": "链接 {{from}} → {{to}} 已存在。",
+    "triggerTarget": "{{to}} 是触发器：不能有任何内容指向它。",
+    "branch": "链接 {{from}} → {{to}}：只能在「如果」节点后指定分支。",
+    "externalSource": "{{from}} 带来外部内容：请把它连接到隔离节点，而不是 {{to}}。",
+    "absoluteUrl": "{{node}}：请完整填写 URL 的 https://主机部分；引用只能填入路径或查询参数。",
+    "referenceOrder": "{{node}} 使用 {{from}}.{{field}}：{{before}} 必须先运行。",
+    "referenceDirect": "{{node}} 直接读取 {{from}}：只有隔离节点可以这样做。",
+    "unknownOutput": "{{node}} 使用 {{from}}.{{field}}：{{target}} 只输出 {{known}}。",
+    "missingGroupNode": "分组 {{group}} 指向不存在的节点 {{node}}。",
+    "duplicateGroupNode": "节点 {{node}} 属于两个分组。",
+    "generic": "此图无法按现状保存。",
     "more_one": "+ {{count}} 个其他项",
     "more_other": "+ {{count}} 个其他项"
   },

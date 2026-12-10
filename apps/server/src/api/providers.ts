@@ -96,6 +96,26 @@ function listProviders(db: Database, context: ProviderContext) {
   return context.json(rows.map(publicProvider));
 }
 
+/** A name no provider in this workspace has: "preset", then "preset-2"… */
+function freeProviderName(
+  db: Database,
+  workspaceId: string,
+  base: string,
+): string {
+  const taken = new Set(
+    db
+      .select({ name: provider.name })
+      .from(provider)
+      .where(eq(provider.workspaceId, workspaceId))
+      .all()
+      .map((row) => row.name),
+  );
+  if (!taken.has(base)) return base;
+  let suffix = 2;
+  while (taken.has(`${base}-${suffix}`)) suffix += 1;
+  return `${base}-${suffix}`;
+}
+
 async function createProvider(
   db: Database,
   vault: Vault,
@@ -104,12 +124,11 @@ async function createProvider(
 ) {
   const workspaceId = requiredParam(context, "ws");
   requireMember(db, context.var.userId, workspaceId);
+  const name = input.name ?? freeProviderName(db, workspaceId, input.preset);
   const duplicate = db
     .select({ id: provider.id })
     .from(provider)
-    .where(
-      and(eq(provider.workspaceId, workspaceId), eq(provider.name, input.name)),
-    )
+    .where(and(eq(provider.workspaceId, workspaceId), eq(provider.name, name)))
     .get();
   if (duplicate) {
     throw new AppError("PROVIDER_EXISTS", "api:errors.providerExists");
@@ -129,7 +148,7 @@ async function createProvider(
         id,
         workspaceId,
         preset: input.preset,
-        name: input.name,
+        name,
         baseUrl,
         apiKeyRef,
       })
@@ -141,7 +160,7 @@ async function createProvider(
   const created = providerSchema.parse({
     id,
     preset: input.preset,
-    name: input.name,
+    name,
     baseUrl,
     apiKeyRef,
   });

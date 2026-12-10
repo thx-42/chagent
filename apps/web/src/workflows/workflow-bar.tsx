@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { useOnce } from "../lib/use-once.ts";
 import { errorText } from "../settings/errors.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
@@ -65,6 +66,7 @@ export function WorkflowBar({
   onToggleRuns: () => void;
 }) {
   const { t } = useTranslation("workflows");
+  const once = useOnce();
   const launch = useLaunchWorkflow(workspaceId, selectedId);
   const save = useSaveWorkflow(workspaceId, selectedId);
   const error = launch.error ?? save.error;
@@ -114,7 +116,7 @@ export function WorkflowBar({
           )}
         </Button>
         <Button
-          onClick={() => launch.mutate()}
+          onClick={() => once(() => launch.mutate())}
           disabled={workflow === undefined || launch.isPending}
           size="sm"
         >

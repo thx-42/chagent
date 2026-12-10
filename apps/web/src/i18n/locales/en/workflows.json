@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "A workflow starts with a trigger.",
+    "loop": "Links may not loop back to an earlier node.",
+    "duplicateNodeId": "Each node needs its own id.",
+    "annotationIds": "Comments, groups and drawings need distinct ids.",
+    "missingNodes": "Link {{from}} → {{to}} joins a node that does not exist.",
+    "duplicateLink": "Link {{from}} → {{to}} is there twice.",
+    "triggerTarget": "{{to}} is a trigger: nothing may lead to it.",
+    "branch": "Link {{from}} → {{to}}: set a branch after an if node, and only there.",
+    "externalSource": "{{from}} brings outside content: link it to a quarantine node, not to {{to}}.",
+    "absoluteUrl": "{{node}}: write the https://host of the URL in full; a reference may only fill its path or query.",
+    "referenceOrder": "{{node}} uses {{from}}.{{field}}: {{before}} must run before it.",
+    "referenceDirect": "{{node}} reads {{from}} directly: only a quarantine node may.",
+    "unknownOutput": "{{node}} uses {{from}}.{{field}}: {{target}} leaves only {{known}}.",
+    "missingGroupNode": "Group {{group}} names a missing node {{node}}.",
+    "duplicateGroupNode": "Node {{node}} is in two groups.",
+    "generic": "This graph cannot be saved as it is.",
     "more_one": "+ {{count}} other",
     "more_other": "+ {{count}} others"
   },

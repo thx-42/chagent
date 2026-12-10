@@ -333,7 +333,10 @@
       },
       "commentLabel": "Kommentar zu {{path}}, Zeile {{line}}",
       "attach": "An die nächste Nachricht anhängen",
-      "commentNote": "Kommentar zu {{path}}, Zeile {{line}} („{{code}}“): {{comment}}"
+      "commentNote": "Kommentar zu {{path}}, Zeile {{line}} („{{code}}“): {{comment}}",
+      "restoreTitle": "Zurück zu Zug {{n}}?",
+      "restoreBody": "Der Ordner der Sitzung erhält wieder den Stand vom Ende von Zug {{n}}. Alles seither Geänderte wird gelöscht, auch deine eigenen Änderungen. Commits bleiben erhalten.",
+      "restoreConfirm": "Zurück"
     },
     "who": {
       "title": "Wer antwortet",
@@ -379,7 +382,8 @@
       "dropBranch": "Den Branch nach dem Merge löschen und die Sitzung schließen",
       "pushed": "Gepusht.",
       "working": "…",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "uncommitted": "Nicht committete Arbeit in der Sitzung: {{files}}. Committe sie vor dem Merge."
     },
     "editor": {
       "starting": "VS Code startet…",

@@ -50,12 +50,22 @@ export function useWorkflowDraft(
 
   function saveDraft(): void {
     if (workflow === undefined || graph === undefined) return;
-    save.mutate({
-      name: workflow.name,
-      description: workflow.description,
-      graph,
-      active: workflow.active,
-    });
+    save.mutate(
+      {
+        name: workflow.name,
+        description: workflow.description,
+        graph,
+        active: workflow.active,
+      },
+      {
+        // Once saved, the server's copy is the truth again: a draft kept here
+        // would look unsaved, and overwrite what changes elsewhere.
+        onSuccess: () =>
+          setDraft((current) =>
+            current?.graph === graph ? undefined : current,
+          ),
+      },
+    );
   }
 
   return {

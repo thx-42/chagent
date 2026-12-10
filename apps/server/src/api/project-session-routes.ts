@@ -3,8 +3,10 @@ import {
   endProjectSessionSchema,
   type ProjectSession,
 } from "@felis/shared";
+import { and, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
+import { run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { endSession, sessionsOf } from "../projects/project-sessions.ts";
@@ -25,6 +27,15 @@ type Resolve = (context: Context<SessionEnv>) => string;
 
 const base = "/workspaces/:workspaceId/projects/:projectId/sessions";
 
+function isWorking(db: Database, threadId: string): boolean {
+  const found = db
+    .select({ id: run.id })
+    .from(run)
+    .where(and(eq(run.threadId, threadId), eq(run.status, "running")))
+    .get();
+  return found !== undefined;
+}
+
 /** Merges the session, ends it, and finishes its card (D-172, D-179). */
 async function merged(
   db: Database,
@@ -37,6 +48,10 @@ async function merged(
   input: { link: Parameters<typeof mergeSession>[0]; session: ProjectSession },
 ): Promise<void> {
   const { link, session } = input;
+  // A merge takes the folder away, under the feet of a turn at work in it.
+  if (isWorking(db, session.threadId)) {
+    throw new AppError("SESSION_WORKING", "projects:errors.sessionWorking");
+  }
   await mergeSession(link, session, context.req.valid("json").dropBranch);
   endSession(db, session.id, "merged", new Date());
   finishSessionCard(db, {

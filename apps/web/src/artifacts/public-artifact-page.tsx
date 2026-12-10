@@ -4,7 +4,7 @@ import { ApiError } from "../lib/api.ts";
 import { ArtifactPreview } from "./artifact-preview.tsx";
 import { usePublicArtifact } from "./queries.ts";
 
-function Refused({ error }: { error: Error }) {
+function Refused({ error, slug }: { error: Error; slug: string }) {
   const { t } = useTranslation("artifacts");
   const signIn = error instanceof ApiError && error.status === 401;
   return (
@@ -14,7 +14,11 @@ function Refused({ error }: { error: Error }) {
           {signIn ? t("public.signIn") : t("public.notFound")}
         </p>
         {signIn ? (
-          <Link to="/login" className="btn btn-accent no-underline">
+          <Link
+            to="/login"
+            search={{ redirect: `/a/${slug}` }}
+            className="btn btn-accent no-underline"
+          >
             {t("public.signInAction")}
           </Link>
         ) : null}
@@ -30,7 +34,7 @@ function Refused({ error }: { error: Error }) {
 export function PublicArtifactPage({ slug }: { slug: string }) {
   const { t } = useTranslation("artifacts");
   const query = usePublicArtifact(slug);
-  if (query.error) return <Refused error={query.error} />;
+  if (query.error) return <Refused error={query.error} slug={slug} />;
   const shown = query.data;
   if (shown === undefined) {
     return <p className="t3 p-4 text-sm">{t("panel.loading")}</p>;

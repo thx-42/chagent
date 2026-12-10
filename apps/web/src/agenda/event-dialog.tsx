@@ -24,6 +24,7 @@ export function EventDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
+  const [confirming, setConfirming] = useState(false);
   const event = "event" in target ? target.event : undefined;
   const [draft, setDraft] = useState<EventDraft>(() =>
     "event" in target
@@ -50,9 +51,19 @@ export function EventDialog({
           <Button
             variant="danger"
             disabled={change.isPending}
-            onClick={() => change.mutate({ ...id }, { onSuccess: onClose })}
+            // A second click confirms: a series goes with all its occurrences.
+            onClick={() => {
+              if (!confirming) return setConfirming(true);
+              change.mutate({ ...id }, { onSuccess: onClose });
+            }}
           >
-            {t("agenda.event.delete")}
+            {t(
+              confirming
+                ? event.repeat === "none"
+                  ? "agenda.event.deleteConfirm"
+                  : "agenda.event.deleteSeries"
+                : "agenda.event.delete",
+            )}
           </Button>
         ) : null
       }

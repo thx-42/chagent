@@ -78,6 +78,11 @@ async function save(
   const { workspaceId, memberId } = workspaceOf(db, context);
   const name = routeName(context);
   const existed = await skillExists(dataDir, workspaceId, name);
+  if (input.create && existed) {
+    throw new AppError("ALREADY_EXISTS", "skills:errors.exists", {
+      params: { name },
+    });
+  }
   const skill = { name, description: input.description, body: input.body };
   await writeSkill(dataDir, workspaceId, skill);
   recordRevision(db, {

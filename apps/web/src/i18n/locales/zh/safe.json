@@ -21,7 +21,8 @@
     "open": "打开保管库",
     "useBackup": "使用备份码",
     "useCode": "使用应用验证码",
-    "back": "返回第 1 步"
+    "back": "返回第 1 步",
+    "invalidPassword": "密码不正确，请重试。"
   },
   "enroll": {
     "title": "开启 2FA 以打开保管库",

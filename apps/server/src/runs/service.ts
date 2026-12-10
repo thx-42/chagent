@@ -13,6 +13,7 @@ import {
 } from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
+import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import type { Peers } from "./peers.ts";
 import { createRunQueue } from "./queue.ts";
@@ -134,6 +135,10 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
         "runs:errors.interruptedRestart",
       ),
     });
+    // The queue lived in memory: what waited for this turn is answered now.
+    if (releaseHeld(deps.db, id)) {
+      queue.respond(job.threadId, [job.agentMemberId]);
+    }
   }
 }
 

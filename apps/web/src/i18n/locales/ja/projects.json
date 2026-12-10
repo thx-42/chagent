@@ -333,7 +333,10 @@
       },
       "commentLabel": "{{path}} の {{line}} 行目にコメント",
       "attach": "次のメッセージに添付",
-      "commentNote": "{{path}} の {{line}} 行目（「{{code}}」）へのコメント：{{comment}}"
+      "commentNote": "{{path}} の {{line}} 行目（「{{code}}」）へのコメント：{{comment}}",
+      "restoreTitle": "ターン {{n}} に戻しますか？",
+      "restoreBody": "セッションのフォルダーはターン {{n}} 終了時の状態に戻ります。それ以降の変更は、ご自身の編集も含めてすべて削除されます。コミットは残ります。",
+      "restoreConfirm": "戻す"
     },
     "who": {
       "title": "応答する相手",
@@ -379,7 +382,8 @@
       "dropBranch": "マージ後にブランチを削除してセッションを閉じる",
       "pushed": "プッシュしました。",
       "working": "…",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "uncommitted": "セッションに未コミットの作業があります：{{files}}。マージする前にコミットしてください。"
     },
     "editor": {
       "starting": "VS Code を起動しています…",

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { projectSessionSchema, sessionCheckpointsSchema } from "@felis/shared";
 import { isNotNull } from "drizzle-orm";
@@ -54,6 +54,21 @@ test("a session's agent works in its own worktree; the repository waits for the 
   await expect(
     readFile(join(setup.dir, "slots.txt"), "utf8"),
   ).rejects.toThrow();
+
+  // Work nobody committed would be destroyed with the folder: refused.
+  const draft = join(inSession, "draft.txt");
+  await writeFile(draft, "brouillon");
+  const review = await setup.server.browser.get(
+    `${base}/sessions/${created.id}/review`,
+  );
+  expect(await review.json()).toMatchObject({ uncommitted: ["draft.txt"] });
+  const refused = await setup.server.browser.post(
+    `${base}/sessions/${created.id}/merge`,
+    { dropBranch: true },
+  );
+  expect(await refused.json()).toMatchObject({ code: "SESSION_UNCOMMITTED" });
+  expect(await readFile(draft, "utf8")).toBe("brouillon");
+  await rm(draft);
 
   const merged = await setup.server.browser.post(
     `${base}/sessions/${created.id}/merge`,

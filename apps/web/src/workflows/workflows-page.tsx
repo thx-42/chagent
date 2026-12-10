@@ -12,6 +12,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import type { StepState } from "./flow-model.ts";
+import type { GraphIssue } from "./graph-edit.ts";
 import { NoWorkflow } from "./new-workflow.tsx";
 import type { RoomOption } from "./node-forms.tsx";
 import { useWorkflow, useWorkflowRuns, useWorkflows } from "./queries.ts";
@@ -48,15 +49,20 @@ function Centered({
   );
 }
 
-function IssueBanner({ issues }: { issues: readonly string[] }) {
+function IssueBanner({ issues }: { issues: readonly GraphIssue[] }) {
   const { t } = useTranslation("workflows");
-  if (issues.length === 0) return null;
+  const first = issues[0];
+  if (first === undefined) return null;
   return (
     <div
       role="status"
       className="flex-none border-b border-warn bg-warn/10 px-3 py-1 text-xs text-warn"
     >
-      {issues[0]}
+      {/* The key varies with the rule, and its values come with it. */}
+      {(t as (key: string, values: Record<string, string>) => string)(
+        `issues.${first.key}`,
+        first.values,
+      )}
       {issues.length > 1 ? (
         <span className="ml-2 font-semibold">
           {t("issues.more", { count: issues.length - 1 })}
@@ -212,6 +218,7 @@ function WorkflowEditor(props: EditorProps) {
       <UnsavedBar
         dirty={props.draft.dirty}
         saving={props.draft.saving}
+        blocked={props.draft.issues.length > 0}
         error={props.draft.error}
         onReset={props.draft.reset}
         onSave={props.draft.saveDraft}

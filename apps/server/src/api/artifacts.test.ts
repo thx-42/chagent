@@ -152,6 +152,17 @@ test("a public link opens without an account; a private one does not", async () 
     }),
   });
   expect(write.status).toBe(401);
+
+  // Taking the link back also cuts the file address already handed out.
+  const view = await (await anonymous(publicPath)).json();
+  const { contentUrl } = z.object({ contentUrl: z.string() }).parse(view);
+  expect((await server.app.request(contentUrl)).status).toBe(200);
+  await server.browser.get(`/api/artifacts/${made.id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ visibility: "private" }),
+  });
+  expect((await server.app.request(contentUrl)).status).toBe(404);
 });
 
 test("a member keeps their own data and shares some with everyone", async () => {

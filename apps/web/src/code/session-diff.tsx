@@ -1,6 +1,7 @@
 import type { ProjectSession, SessionDiffScope } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { useInbox } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
 import {
@@ -150,6 +151,48 @@ function Lines({
   );
 }
 
+/** Goes back to the end of a turn, once told what that deletes. */
+function RestoreTurn({
+  workspaceId,
+  session,
+  turn,
+}: {
+  workspaceId: string;
+  session: ProjectSession;
+  turn: number;
+}) {
+  const { t } = useTranslation("projects");
+  const restore = useRestoreCheckpoint(workspaceId, session);
+  // The turn asked for: it must not move while the dialog is read.
+  const [asked, setAsked] = useState<number | undefined>(undefined);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled={restore.isPending}
+        onClick={() => setAsked(turn)}
+      >
+        {t("code.diff.restore", { n: turn })}
+      </button>
+      {asked === undefined ? null : (
+        <FormDialog
+          title={t("code.diff.restoreTitle", { n: asked })}
+          submitLabel={t("code.diff.restoreConfirm")}
+          canSubmit
+          state={restore}
+          onClose={() => setAsked(undefined)}
+          onSubmit={() =>
+            restore.mutate(asked, { onSuccess: () => setAsked(undefined) })
+          }
+        >
+          <p className="text-sm">{t("code.diff.restoreBody", { n: asked })}</p>
+        </FormDialog>
+      )}
+    </>
+  );
+}
+
 /**
  * A session's work to review (D-178): what the last turn, the uncommitted
  * files, the commits or the whole branch changed, file by file, and a way
@@ -178,7 +221,6 @@ export function SessionDiff({
     last,
     active && live,
   );
-  const restore = useRestoreCheckpoint(workspaceId, session);
   const files = diff.data?.files ?? [];
   if (!live) return <p className="t3 p-4 text-sm">{t("code.diff.over")}</p>;
   return (
@@ -200,22 +242,14 @@ export function SessionDiff({
             </button>
           ))}
         </div>
-        {scope === "turn" && checkpoints.data?.length ? (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={restore.isPending}
-            onClick={() => restore.mutate(last)}
-          >
-            {t("code.diff.restore", { n: last })}
-          </button>
+        {scope === "turn" && last > 1 ? (
+          <RestoreTurn
+            workspaceId={workspaceId}
+            session={session}
+            turn={last - 1}
+          />
         ) : null}
       </div>
-      {restore.isError ? (
-        <p role="alert" className="px-3 py-2 text-sm text-danger">
-          {restore.error.message}
-        </p>
-      ) : null}
       {files.length === 0 ? (
         <p className="t3 p-4 text-sm">{t("code.diff.empty")}</p>
       ) : null}

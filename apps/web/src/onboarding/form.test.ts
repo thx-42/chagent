@@ -39,7 +39,7 @@ describe("buildWorkspaceBody", () => {
 });
 
 describe("buildProviderBody", () => {
-  it("names a preset provider after its preset", () => {
+  it("leaves the provider's name to the server", () => {
     const body: CreateProvider = buildProviderBody({
       preset: "deepseek",
       baseUrl: "https://ignored.example/v1",
@@ -47,7 +47,6 @@ describe("buildProviderBody", () => {
     });
     expect(body).toEqual({
       preset: "deepseek",
-      name: "deepseek",
       apiKey: "sk-test",
     });
   });

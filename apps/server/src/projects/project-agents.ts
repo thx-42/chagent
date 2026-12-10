@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { Project } from "@felis/shared";
+import { isGitMetadataPath, type Project } from "@felis/shared";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createLeases, type Leases } from "../computers/leases.ts";
 import type { SpawnerLink } from "../computers/link.ts";
@@ -32,7 +32,7 @@ const waitEnded = () =>
  * must not edit those, whatever the session lets it do unasked (D-176).
  */
 function refuseGitFolder(path: string): void {
-  if (posix.normalize(path).split("/").includes(".git")) {
+  if (isGitMetadataPath(posix.normalize(path))) {
     throw new AppError("PROJECT_PATH_REFUSED", "projects:errors.pathRefused");
   }
 }

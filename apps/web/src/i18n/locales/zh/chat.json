@@ -10,7 +10,8 @@
     "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",
     "skip": "跳过此问题",
     "skipTitle": "跳过此问题（Escape）",
-    "createFailed": "无法创建话题。请重试。"
+    "createFailed": "无法创建话题。请重试。",
+    "tooManyFiles": "最多只能附加 {{max}} 个文件。"
   },
   "dictation": {
     "start": "听写",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} MB"
   },
   "draft": {
-    "sendFailed": "发送失败。请检查网络连接后重试。"
+    "sendFailed": "发送失败。请检查网络连接后重试。",
+    "tooLong": "消息过长：最多 {{max}} 个字符。"
   },
   "insights": {
     "calculating": "正在计算…",

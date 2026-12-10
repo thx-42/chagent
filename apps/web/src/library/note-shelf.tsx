@@ -131,7 +131,7 @@ export function NoteShelf({
     return done;
   };
   return (
-    <aside className="flex w-64 flex-none flex-col gap-3 overflow-y-auto border-r border-line bg-panel px-3 py-4">
+    <aside className="flex max-h-[45vh] w-full flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-panel px-3 py-4 md:max-h-none md:w-64 md:border-r md:border-b-0">
       <div className="flex gap-2">
         {search}
         <button

@@ -333,7 +333,10 @@
       },
       "commentLabel": "评论 {{path}} 第 {{line}} 行",
       "attach": "附加到下一条消息",
-      "commentNote": "关于 {{path}} 第 {{line}} 行（“{{code}}”）的评论：{{comment}}"
+      "commentNote": "关于 {{path}} 第 {{line}} 行（“{{code}}”）的评论：{{comment}}",
+      "restoreTitle": "返回到第 {{n}} 回合？",
+      "restoreBody": "会话文件夹将恢复到第 {{n}} 回合结束时的状态。此后更改的所有内容都会被删除，包括你自己的修改。提交会保留。",
+      "restoreConfirm": "返回"
     },
     "who": {
       "title": "谁来回答",
@@ -379,7 +382,8 @@
       "dropBranch": "合并后删除分支并关闭会话",
       "pushed": "已推送。",
       "working": "…",
-      "cancel": "取消"
+      "cancel": "取消",
+      "uncommitted": "会话中有未提交的工作：{{files}}。请在合并前提交。"
     },
     "editor": {
       "starting": "VS Code 正在启动…",

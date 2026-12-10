@@ -11,10 +11,15 @@ export const newThreadSchema = z.strictObject({
   title: lineSchema(1, 120).optional(),
 });
 
+export const messageBodyMaxLength = 20_000;
+
+/** How many files one message may carry. */
+export const messageFilesMaxCount = 10;
+
 const messageBodySchema = z
   .string()
   .min(1)
-  .max(20000)
+  .max(messageBodyMaxLength)
   .refine((value) => value.trim().length > 0, { message: "empty body" });
 
 /** One's message asked again in a new thread, rewritten when `bodyMd` is set. */
@@ -27,7 +32,7 @@ export const mentionsSchema = z.strictObject({
   /** Members: a named agent is woken up. */
   members: z.array(z.string().min(1)).max(10).default([]),
   /** Files sent earlier in the workspace, given to the agent. */
-  files: z.array(z.string().min(1)).max(10).default([]),
+  files: z.array(z.string().min(1)).max(messageFilesMaxCount).default([]),
   /** Artifacts (apps, designs) the agent reads and may change. */
   artifacts: z.array(z.string().min(1)).max(10).default([]),
   /** Cards of the task board the agent reads, by id (D-133). */

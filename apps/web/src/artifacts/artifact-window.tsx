@@ -24,10 +24,16 @@ export function ArtifactWindow({
   const { t } = useTranslation("artifacts");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // A dialog of its own (rename, delete) closes first.
-      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
-        onClose();
-      }
+      if (event.key !== "Escape") return;
+      // Escape first belongs to what is closest: a dialog of its own, or the
+      // field being written in (a comment must not be lost with the window).
+      const target = event.target;
+      const editing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select") !== null);
+      if (editing || document.querySelector("dialog[open]")) return;
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

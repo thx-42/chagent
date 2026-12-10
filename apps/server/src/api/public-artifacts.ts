@@ -128,7 +128,13 @@ export function publicArtifactRoutes(deps: PublicDeps) {
           reach === "manage"
             ? { workspaceId: found.workspaceId, threadId: found.threadId }
             : null,
-        contentUrl: contentUrl(key, found),
+        // A visitor without rights keeps access only while it stays public.
+        contentUrl: contentUrl(
+          key,
+          found,
+          found.version,
+          reach === "manage" ? "member" : "public",
+        ),
       });
     });
 }

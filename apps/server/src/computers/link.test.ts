@@ -5,6 +5,7 @@ import { afterEach, expect, test } from "vitest";
 import WebSocket from "ws";
 import { createSpawnerLink, type SpawnerLink } from "./link.ts";
 import { mountSpawner } from "./spawner-route.ts";
+import { turnSignal } from "./turn-signal.ts";
 
 let server: ServerType | undefined;
 let spawner: WebSocket | undefined;
@@ -132,4 +133,41 @@ test("fails pending requests when the spawner goes away", async () => {
   await expect(
     link.request({ type: "computer.start", computerId: "c1" }),
   ).rejects.toThrow("spawner n’est pas connecté");
+});
+
+test("stopping a turn asks the spawner to kill its command", async () => {
+  const { link, url } = await listen();
+  const heard: { id: string; type: string; target?: string }[] = [];
+  await connect(url, "s3cret", (request) => {
+    heard.push(request);
+    // The command itself only answers once it was told to stop.
+    if (request.type !== "exec.cancel") return {};
+    const result = {
+      exitCode: 137,
+      stdout: "",
+      stderr: "",
+      truncated: false,
+      timedOut: false,
+      durationMs: 1,
+    };
+    return { id: heard[0]?.id, ok: true, result };
+  });
+  await connected(link);
+  const turn = new AbortController();
+
+  const running = turnSignal.run(turn.signal, () =>
+    link.request({
+      type: "project.exec",
+      projectId: "p",
+      command: "sleep 30",
+      timeoutMs: 60_000,
+    }),
+  );
+  setTimeout(() => turn.abort(), 100);
+
+  expect((await running).exitCode).toBe(137);
+  expect(heard[1]).toMatchObject({
+    type: "exec.cancel",
+    target: heard[0]?.id,
+  });
 });

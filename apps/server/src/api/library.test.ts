@@ -107,3 +107,31 @@ test("a human writes, renames (links follow), searches and sees the graph", asyn
   ).json();
   expect(JSON.stringify(search)).toContain("Krung Thep");
 });
+
+test("creating a note or a skill never replaces one of the same name", async () => {
+  const { base, note, ws } = await withMoka();
+  const put = (path: string, body: unknown) =>
+    server.browser.get(path, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const url = `${base}/note?path=Courses`;
+  const create = { body: "", create: true };
+  expect((await put(url, create)).status).toBe(200);
+  await put(url, { body: "Du pain." });
+
+  const again = await put(url, create);
+  expect(again.status).toBe(409);
+  expect((await note("Courses")).body).toContain("Du pain.");
+
+  const skill = `/api/workspaces/${ws}/skills/courses`;
+  const input = { description: "Faire les courses", body: "Du pain." };
+  await put(skill, { ...input, create: true });
+  const replaced = await put(skill, {
+    ...input,
+    body: "",
+    create: true,
+  });
+  expect(replaced.status).toBe(409);
+});

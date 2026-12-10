@@ -21,7 +21,8 @@
     "open": "Abrir la bóveda",
     "useBackup": "Usar un código de respaldo",
     "useCode": "Usar el código de la app",
-    "back": "Volver al paso 1"
+    "back": "Volver al paso 1",
+    "invalidPassword": "Contraseña incorrecta. Inténtalo de nuevo."
   },
   "enroll": {
     "title": "Activa el 2FA para abrir la bóveda",

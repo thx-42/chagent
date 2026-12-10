@@ -3,6 +3,9 @@ import {
   type WorkflowNode,
   workflowGraphSchema,
 } from "@felis/shared";
+import { type GraphIssue, graphIssue } from "./graph-issue-keys.ts";
+
+export type { GraphIssue, GraphIssueKey } from "./graph-issue-keys.ts";
 
 type Move = { x: number; y: number };
 type Link = { from: string; to: string; branch?: "yes" | "no" };
@@ -262,12 +265,9 @@ export function updateNode(
   };
 }
 
-/** Every rule the graph breaks, as readable lines; empty when it is valid. */
-export function graphIssues(graph: WorkflowGraph): string[] {
+/** Every rule the graph breaks, as keys for the catalog; empty when valid. */
+export function graphIssues(graph: WorkflowGraph): GraphIssue[] {
   const result = workflowGraphSchema.safeParse(graph);
   if (result.success) return [];
-  return result.error.issues.map((issue) => {
-    const path = issue.path.map(String).join(".");
-    return path ? `${path}: ${issue.message}` : issue.message;
-  });
+  return result.error.issues.map((issue) => graphIssue(issue.message));
 }

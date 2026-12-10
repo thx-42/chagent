@@ -77,6 +77,8 @@ export const projectSessionReviewSchema = z.object({
   commits: z.number(),
   /** Files that would conflict with the base branch; empty when it merges cleanly. */
   conflicts: z.array(z.string()),
+  /** Work in the session's folder that a merge would not bring. */
+  uncommitted: z.array(z.string()),
 });
 
 /** The state of a session's files after one of its turns, kept to go back to (D-177). */

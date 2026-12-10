@@ -115,6 +115,8 @@ function PaneView({
   const { t } = useTranslation("safe");
   return pane.show === "item" ? (
     <ItemView
+      // What was revealed of one item must not stay revealed on the next.
+      key={pane.id}
       workspaceId={workspaceId}
       itemId={pane.id}
       members={members}

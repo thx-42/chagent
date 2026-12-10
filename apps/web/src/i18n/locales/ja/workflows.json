@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "ワークフローはトリガーから始まります。",
+    "loop": "リンクは前のブロックに戻ることはできません。",
+    "duplicateNodeId": "各ブロックには固有の ID が必要です。",
+    "annotationIds": "コメント、グループ、描画には重複しない ID が必要です。",
+    "missingNodes": "リンク {{from}} → {{to}} は存在しないブロックにつながっています。",
+    "duplicateLink": "リンク {{from}} → {{to}} はすでにあります。",
+    "triggerTarget": "{{to}} はトリガーです。ここへつなぐことはできません。",
+    "branch": "リンク {{from}} → {{to}}：「もし」ブロックの後だけに分岐を指定してください。",
+    "externalSource": "{{from}} は外部の内容を取り込みます。検疫ブロックにつないでください（{{to}} ではなく）。",
+    "absoluteUrl": "{{node}}：URL の https://ホスト部分はすべて入力してください。参照で埋められるのはパスとクエリだけです。",
+    "referenceOrder": "{{node}} は {{from}}.{{field}} を使います。{{before}} が先に実行される必要があります。",
+    "referenceDirect": "{{node}} が {{from}} を直接読みます。できるのは検疫ブロックだけです。",
+    "unknownOutput": "{{node}} は {{from}}.{{field}} を使います。{{target}} が出すのは {{known}} だけです。",
+    "missingGroupNode": "グループ {{group}} が存在しないブロック {{node}} を指しています。",
+    "duplicateGroupNode": "ブロック {{node}} が二つのグループに入っています。",
+    "generic": "このグラフはこのままでは保存できません。",
     "more_one": "+ 他 {{count}} 件",
     "more_other": "+ 他 {{count}} 件"
   },

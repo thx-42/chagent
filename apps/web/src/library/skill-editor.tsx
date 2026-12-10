@@ -189,6 +189,7 @@ function SkillEditorFields({
     const body = saveSkillSchema.safeParse({
       description: draft.description,
       body: draft.body,
+      ...(name === undefined && { create: true }),
     });
     const skillName = name ?? draft.name;
     if (!body.success || !skillNameSchema.safeParse(skillName).success) {

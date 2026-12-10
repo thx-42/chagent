@@ -10,7 +10,8 @@
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",
     "skip": "Passer la question",
     "skipTitle": "Passer la question (Échap)",
-    "createFailed": "Le fil n’a pas pu être créé. Réessayez."
+    "createFailed": "Le fil n’a pas pu être créé. Réessayez.",
+    "tooManyFiles": "Pas plus de {{max}} fichiers joints."
   },
   "dictation": {
     "start": "Dicter",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} Mo"
   },
   "draft": {
-    "sendFailed": "L’envoi a échoué. Vérifiez votre connexion puis réessayez."
+    "sendFailed": "L’envoi a échoué. Vérifiez votre connexion puis réessayez.",
+    "tooLong": "Le message est trop long : {{max}} caractères au maximum."
   },
   "insights": {
     "calculating": "Calcul…",

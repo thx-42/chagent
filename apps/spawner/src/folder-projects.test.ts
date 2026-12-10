@@ -13,6 +13,7 @@ import { MAX_OUTPUT_BYTES } from "./docker-runtime.ts";
 import { createFolderProjects } from "./folder-projects.ts";
 import { folderRoots } from "./folder-roots.ts";
 import type { ProjectStart } from "./project-driver.ts";
+import { cancelCommand } from "./running-commands.ts";
 
 const projectId = "test-project";
 
@@ -242,3 +243,21 @@ describe("folder project chosen folders", () => {
     });
   });
 });
+
+test("a cancelled command is killed, with all it started", async () => {
+  const projects = folderProjects();
+  await projects.start(startRequest());
+  const started = Date.now();
+  const running = projects.exec({
+    id: "run-1",
+    projectId,
+    command: "sh -c 'sleep 30; touch late.txt' & wait",
+    timeoutMs: 60_000,
+  });
+  setTimeout(() => cancelCommand("run-1"), 500);
+
+  const result = await running;
+
+  expect(result.exitCode).not.toBe(0);
+  expect(Date.now() - started).toBeLessThan(10_000);
+}, 20_000);

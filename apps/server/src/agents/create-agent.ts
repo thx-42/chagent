@@ -227,8 +227,12 @@ export async function updateAgent(
   input: UpdateAgent,
 ): Promise<AgentDetail> {
   const row = loadAgentForUser(db, userId, agentId);
-  assertProvider(db, row.workspaceId, input.provider);
-  const file = updatedFile(await readAgentFile(row.filePath), input);
+  const current = await readAgentFile(row.filePath);
+  // A provider since deleted must not stop the rest from being changed.
+  if (input.provider !== current.header.provider) {
+    assertProvider(db, row.workspaceId, input.provider);
+  }
+  const file = updatedFile(current, input);
   await writeAgentFile(row.filePath, file);
   return { id: row.id, workspaceId: row.workspaceId, file };
 }

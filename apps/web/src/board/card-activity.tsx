@@ -7,6 +7,7 @@ import type {
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { markdownRehypePlugins } from "../chat/markdown-plugins.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 
 function whenOf(iso: string): string {
@@ -21,7 +22,7 @@ function whenOf(iso: string): string {
 function CommentBody({ body }: { body: string }) {
   return (
     <div className="streamdown mt-0.5 min-w-0 text-sm">
-      <Streamdown mode="static" skipHtml>
+      <Streamdown rehypePlugins={markdownRehypePlugins} mode="static" skipHtml>
         {body}
       </Streamdown>
     </div>

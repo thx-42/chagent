@@ -47,15 +47,20 @@ function SettingsNav({ current }: { current: SettingsSection }) {
     >
       {groups.map((group) => (
         <div key={group} className="flex gap-0.5 md:flex-col">
-          <h2 className="eyebrow hidden items-center gap-2 px-2.5 pb-2 md:flex">
+          <h2 className="eyebrow hidden min-w-0 items-center gap-2 px-2.5 pb-2 md:flex">
             {group === "workspace" && workspace ? (
               <>
                 <i
                   aria-hidden="true"
-                  className="size-2 rounded-[3px] bg-[var(--ws)]"
+                  className="size-2 shrink-0 rounded-[3px] bg-[var(--ws)]"
                   style={{ "--ws": workspace.color } as CSSProperties}
                 />
-                {t("groups.workspaceNamed", { name: workspace.name })}
+                <span
+                  className="truncate"
+                  title={t("groups.workspaceNamed", { name: workspace.name })}
+                >
+                  {t("groups.workspaceNamed", { name: workspace.name })}
+                </span>
               </>
             ) : (
               t(`groups.${group}`)

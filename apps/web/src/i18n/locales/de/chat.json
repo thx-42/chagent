@@ -10,7 +10,8 @@
     "skipHint": "Eine Frage wartet. Drücke Escape, um sie zu überspringen: der Agent bekommt das mit.",
     "skip": "Frage überspringen",
     "skipTitle": "Frage überspringen (Escape)",
-    "createFailed": "Der Thread konnte nicht erstellt werden. Versuche es erneut."
+    "createFailed": "Der Thread konnte nicht erstellt werden. Versuche es erneut.",
+    "tooManyFiles": "Höchstens {{max}} Dateien anhängen."
   },
   "dictation": {
     "start": "Diktieren",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} MB"
   },
   "draft": {
-    "sendFailed": "Senden fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
+    "sendFailed": "Senden fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+    "tooLong": "Die Nachricht ist zu lang: höchstens {{max}} Zeichen."
   },
   "insights": {
     "calculating": "Wird berechnet…",

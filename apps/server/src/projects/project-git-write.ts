@@ -7,6 +7,7 @@ import { AppError } from "../errors.ts";
 import { shellQuote } from "./project-clone.ts";
 import {
   GIT,
+  GIT_PATHS,
   gitFailed,
   type Link,
   runGit,
@@ -23,7 +24,11 @@ export async function gitStage(
   projectId: string,
   paths: string[],
 ): Promise<void> {
-  await runGitOrFail(link, projectId, `${GIT} add -A -- ${quotedPaths(paths)}`);
+  await runGitOrFail(
+    link,
+    projectId,
+    `${GIT_PATHS} add -A -- ${quotedPaths(paths)}`,
+  );
 }
 
 /** Takes files back out of the index; before the first commit, there is no HEAD to restore from. */
@@ -36,7 +41,7 @@ export async function gitUnstage(
   await runGitOrFail(
     link,
     projectId,
-    `if ${GIT} rev-parse -q --verify HEAD >/dev/null; then ${GIT} restore --staged -- ${quoted}; else ${GIT} rm --cached -r -q -- ${quoted}; fi`,
+    `if ${GIT} rev-parse -q --verify HEAD >/dev/null; then ${GIT_PATHS} restore --staged -- ${quoted}; else ${GIT_PATHS} rm --cached -r -q -- ${quoted}; fi`,
   );
 }
 

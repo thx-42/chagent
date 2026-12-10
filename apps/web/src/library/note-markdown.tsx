@@ -1,6 +1,7 @@
 import type { NoteLink } from "@felis/shared";
 import type { ComponentProps } from "react";
 import { type Components, Streamdown } from "streamdown";
+import { markdownRehypePlugins } from "../chat/markdown-plugins.ts";
 import { linkWikilinks, parseLibraryHref } from "./wiki-markdown.ts";
 
 type AnchorProps = ComponentProps<"a"> & {
@@ -69,6 +70,7 @@ export function NoteMarkdown({
   return (
     <div className="streamdown min-w-0 text-[15px] leading-[1.75] text-ink-2">
       <Streamdown
+        rehypePlugins={markdownRehypePlugins}
         mode="static"
         skipHtml
         linkSafety={{ enabled: false }}

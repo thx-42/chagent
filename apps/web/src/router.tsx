@@ -127,7 +127,10 @@ const appRoute = createRoute({
   beforeLoad: async ({ location }) => {
     const session = await authClient.getSession();
     if (!session.data) {
-      throw redirect({ to: "/login", search: { redirect: location.href } });
+      throw redirect({
+        to: "/login",
+        search: { redirect: location.pathname + location.searchStr },
+      });
     }
   },
   component: AppLayout,

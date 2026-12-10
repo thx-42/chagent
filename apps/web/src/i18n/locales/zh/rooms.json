@@ -406,7 +406,9 @@
         "monthly": "每月"
       },
       "hint": "事件开始时，系统会把描述交给智能体，由它在你的私密对话中回复你。",
-      "notMine": "只有创建者才能更改此事件。"
+      "notMine": "只有创建者才能更改此事件。",
+      "deleteConfirm": "确认删除",
+      "deleteSeries": "删除整个系列"
     },
     "series": {
       "times": "{{count}}×",

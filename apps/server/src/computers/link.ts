@@ -9,6 +9,7 @@ import {
 } from "@felis/shared";
 import type { Logger } from "pino";
 import { AppError } from "../errors.ts";
+import { turnSignal } from "./turn-signal.ts";
 
 /** The spawner's end of the socket, whatever the WebSocket library. */
 export type SpawnerSocket = { send(data: string): void; close(): void };
@@ -86,6 +87,25 @@ function receive(
     );
 }
 
+const isCommand = (type: SpawnerRequest["type"]) =>
+  type === "exec" || type === "project.exec";
+
+/** Tells the spawner to kill the command if the turn is stopped meanwhile. */
+function cancellable<T>(
+  reply: Promise<T>,
+  signal: AbortSignal,
+  socket: SpawnerSocket,
+  target: string,
+): Promise<T> {
+  // The reply of a killed command still comes, with its exit code.
+  const cancel = () =>
+    socket.send(
+      JSON.stringify({ type: "exec.cancel", id: randomUUID(), target }),
+    );
+  signal.addEventListener("abort", cancel, { once: true });
+  return reply.finally(() => signal.removeEventListener("abort", cancel));
+}
+
 /** A link to one machine's spawner: requests out, replies and states back. */
 export function createSpawnerLink(options: LinkOptions) {
   let socket: SpawnerSocket | undefined;
@@ -136,7 +156,10 @@ export function createSpawnerLink(options: LinkOptions) {
       if (!current) return Promise.reject(offline());
       const id = randomUUID();
       const limit = "timeoutMs" in request ? request.timeoutMs : 0;
-      return new Promise((resolve, reject) => {
+      const signal = turnSignal.getStore();
+      const killing = isCommand(request.type) ? signal : undefined;
+      if (killing?.aborted) return Promise.reject(killing.reason);
+      const reply = new Promise<SpawnerResult<R["type"]>>((resolve, reject) => {
         const timer = setTimeout(() => {
           waiting.delete(id);
           reject(new AppError("SPAWNER_TIMEOUT", "computers:errors.timeout"));
@@ -150,6 +173,7 @@ export function createSpawnerLink(options: LinkOptions) {
         });
         current.send(JSON.stringify({ ...request, id }));
       });
+      return killing ? cancellable(reply, killing, current, id) : reply;
     },
   };
 }

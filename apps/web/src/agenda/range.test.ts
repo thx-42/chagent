@@ -48,6 +48,30 @@ test("items fall in their day, sorted", () => {
   ).not.toContain("next week");
 });
 
+test("an item crossing midnight shows on each day it covers, clipped", () => {
+  const { days } = rangeOf("week", new Date(2026, 11, 11));
+  const trip: AgendaItem = {
+    ...at(new Date(2026, 11, 11, 10), "trip"),
+    end: new Date(2026, 11, 13, 12).toISOString(),
+  };
+  const result = itemsByDay(days, [trip]);
+  const counts = result.map((entry) => entry.items.length);
+  expect(counts).toEqual([0, 0, 0, 0, 1, 1, 1]);
+  expect(result[4]?.items[0]?.title).toBe("trip");
+  expect(layoutDay(days[4] as Date, result[4]?.items ?? [])[0]).toMatchObject({
+    top: 600,
+    height: 840,
+  });
+  expect(layoutDay(days[5] as Date, result[5]?.items ?? [])[0]).toMatchObject({
+    top: 0,
+    height: 1440,
+  });
+  expect(layoutDay(days[6] as Date, result[6]?.items ?? [])[0]).toMatchObject({
+    top: 0,
+    height: 720,
+  });
+});
+
 test("overlapping items share the width, others keep it whole", () => {
   const day = new Date(2026, 11, 11);
   const placed = layoutDay(day, [

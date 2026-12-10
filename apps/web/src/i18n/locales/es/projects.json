@@ -333,7 +333,10 @@
       },
       "commentLabel": "Comentar en {{path}}, línea {{line}}",
       "attach": "Adjuntar al siguiente mensaje",
-      "commentNote": "Comentario en {{path}}, línea {{line}} («{{code}}»): {{comment}}"
+      "commentNote": "Comentario en {{path}}, línea {{line}} («{{code}}»): {{comment}}",
+      "restoreTitle": "¿Volver al turno {{n}}?",
+      "restoreBody": "La carpeta de la sesión vuelve al estado del final del turno {{n}}. Se borra todo lo cambiado desde entonces, incluidas tus modificaciones. Los commits se conservan.",
+      "restoreConfirm": "Volver"
     },
     "who": {
       "title": "Quién responde",
@@ -379,7 +382,8 @@
       "dropBranch": "Eliminar la rama y cerrar la sesión después de fusionar",
       "pushed": "Push hecho.",
       "working": "…",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "uncommitted": "Trabajo sin confirmar en la sesión: {{files}}. Confírmalo antes de fusionar."
     },
     "editor": {
       "starting": "VS Code se está iniciando…",

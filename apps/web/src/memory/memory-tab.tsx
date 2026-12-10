@@ -33,10 +33,10 @@ export function MemoryTab({ workspaceId }: { workspaceId: string }) {
   const [owner, setOwner] = useState<string | null>(null);
   const current = agents.find((member) => member.id === owner);
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <nav
         aria-label={t("memory.scopes")}
-        className="flex w-[244px] flex-none flex-col gap-px overflow-y-auto border-r border-line bg-panel px-3 py-4"
+        className="flex max-h-[45vh] w-full flex-none flex-col gap-px overflow-y-auto border-b border-line bg-panel px-3 py-4 md:max-h-none md:w-[244px] md:border-r md:border-b-0"
       >
         <ScopeButton selected={owner === null} onClick={() => setOwner(null)}>
           <span>{t("memory.shared")}</span>

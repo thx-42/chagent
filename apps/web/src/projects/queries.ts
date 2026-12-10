@@ -17,6 +17,7 @@ export function useProjects(workspaceId: string) {
   return useQuery({
     queryKey: ["projects", workspaceId],
     queryFn: () => api(base(workspaceId), projectsSchema),
+    enabled: workspaceId !== "",
   });
 }
 

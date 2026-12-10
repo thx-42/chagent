@@ -89,7 +89,7 @@ export async function readNote(
 export async function writeNote(
   dataDir: string,
   workspaceId: string,
-  input: { path: string; body: string; by: string },
+  input: { path: string; body: string; by: string; create?: boolean },
 ): Promise<NoteSummary> {
   const root = libraryRoot(dataDir, workspaceId);
   const filePath = noteFilePath(root, input.path);
@@ -98,6 +98,10 @@ export async function writeNote(
   }
   if (!authorSchema.safeParse(input.by).success) {
     throw invalid("noteInvalidAuthor", { path: input.path });
+  }
+  // The disk decides what "the same name" is: it ignores case on macOS.
+  if (input.create && (await stat(filePath).catch(() => undefined))) {
+    throw exists(input.path);
   }
   const header = {
     ...(await readExistingHeader(root, input.path)),

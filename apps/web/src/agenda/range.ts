@@ -56,19 +56,40 @@ export function splitSeries(items: readonly AgendaItem[]) {
   };
 }
 
-/** Each day's items, in time order. */
+/**
+ * The instants an item covers on one day, clipped to that day. A point (no
+ * end, or an empty span) keeps its start, so an item spanning several days
+ * shows up, shortened, on each day it crosses.
+ */
+function spanOn(item: AgendaItem, day: Date) {
+  const start = new Date(item.start).getTime();
+  const dayStart = day.getTime();
+  const dayEnd = addDays(day, 1).getTime();
+  const end = item.end === null ? start : new Date(item.end).getTime();
+  if (end <= start) return { from: start, to: start, point: true };
+  return {
+    from: Math.max(start, dayStart),
+    to: Math.min(end, dayEnd),
+    point: false,
+  };
+}
+
+/** Each day's items, in time order; an item running past midnight appears on each day. */
 export function itemsByDay(
   days: readonly Date[],
   items: readonly AgendaItem[],
 ) {
   const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start));
   return days.map((day) => {
-    const next = addDays(day, 1);
+    const dayStart = day.getTime();
+    const dayEnd = addDays(day, 1).getTime();
     return {
       day,
       items: sorted.filter((item) => {
-        const at = new Date(item.start);
-        return at >= day && at < next;
+        const span = spanOn(item, day);
+        return span.point
+          ? span.from >= dayStart && span.from < dayEnd
+          : span.from < dayEnd && span.to > span.from;
       }),
     };
   });
@@ -96,13 +117,12 @@ export function layoutDay(day: Date, items: readonly AgendaItem[]): Placed[] {
     cluster = [];
   };
   for (const item of items) {
+    const { from, to, point } = spanOn(item, day);
     const top = Math.min(
       dayMinutes - minimumMinutes,
-      Math.max(0, (new Date(item.start).getTime() - day.getTime()) / 60_000),
+      Math.max(0, (from - day.getTime()) / 60_000),
     );
-    const length = item.end
-      ? (new Date(item.end).getTime() - new Date(item.start).getTime()) / 60_000
-      : 0;
+    const length = point ? 0 : (to - from) / 60_000;
     const height = Math.min(dayMinutes - top, Math.max(minimumMinutes, length));
     if (cluster.length > 0 && top >= clusterEnd) flush();
     let lane = 0;

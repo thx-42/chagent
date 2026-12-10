@@ -21,7 +21,8 @@
     "open": "Ouvrir le coffre",
     "useBackup": "Utiliser un code de secours",
     "useCode": "Utiliser le code de l’application",
-    "back": "Revenir à l’étape 1"
+    "back": "Revenir à l’étape 1",
+    "invalidPassword": "Mot de passe incorrect. Réessayez."
   },
   "enroll": {
     "title": "Activez l’A2F pour ouvrir le coffre",

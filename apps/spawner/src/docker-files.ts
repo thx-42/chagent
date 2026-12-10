@@ -10,6 +10,7 @@ import {
   stderrText,
 } from "./docker-runtime.ts";
 import { containerName } from "./names.ts";
+import { trackCommand } from "./running-commands.ts";
 
 /** Where a file operation runs: the container, its user and the folder paths start at. */
 export type FilesContext = {
@@ -19,11 +20,40 @@ export type FilesContext = {
   cwd: string;
 };
 
+const MARK = "FELIS_EXEC";
+
+/**
+ * Docker cannot kill an exec, so the command carries a mark in its environment,
+ * inherited by all it starts: cancelling kills every process that has it.
+ */
+function trackExec(context: FilesContext, id: string | undefined) {
+  if (id === undefined) return undefined;
+  // The id travels as an argument, never inside the script.
+  const script = `for p in /proc/[0-9]*; do grep -qzxF -- "$1" "$p/environ" 2>/dev/null && kill -KILL "\${p#/proc/}"; done; true`;
+  return trackCommand(id, () => {
+    runCommand(context.docker, {
+      container: context.container,
+      cmd: ["sh", "-c", script, "sh", `${MARK}=${id}`],
+      user: context.user,
+      cwd: context.cwd,
+      stdoutLimit: MAX_OUTPUT_BYTES,
+    }).catch((error: unknown) => {
+      process.stderr.write(`Command not cancelled: ${String(error)}\n`);
+    });
+  });
+}
+
 /** Runs a command as the context's user; the container is already known to exist. */
 export async function execIn(
   context: FilesContext,
-  input: { command: string; cwd?: string | undefined; timeoutMs: number },
+  input: {
+    id?: string | undefined;
+    command: string;
+    cwd?: string | undefined;
+    timeoutMs: number;
+  },
 ): Promise<SpawnerResult<"exec">> {
+  const forget = trackExec(context, input.id);
   const seconds = String(Math.ceil(input.timeoutMs / 1000));
   const outcome = await runCommand(context.docker, {
     container: context.container,
@@ -31,7 +61,8 @@ export async function execIn(
     user: context.user,
     cwd: input.cwd ?? context.cwd,
     stdoutLimit: MAX_OUTPUT_BYTES,
-  });
+    ...(input.id !== undefined && { env: [`${MARK}=${input.id}`] }),
+  }).finally(() => forget?.());
   return {
     exitCode: outcome.exitCode,
     stdout: outcome.stdout.bytes.toString("utf8"),

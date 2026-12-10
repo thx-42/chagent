@@ -15,7 +15,8 @@
     "listFailed": "Impossible de lister les skills du dossier « {{directory}} ». Vérifiez les droits de lecture.",
     "writeFailed": "Impossible d'écrire le fichier de skill « {{filePath}} ». Vérifiez les droits d'écriture du dossier et l'espace disque disponible.",
     "deleteFailed": "Impossible de supprimer la skill « {{name}} ». Vérifiez les droits d'écriture du dossier.",
-    "revisionNotFound": "La version « {{revisionId}} » de la skill « {{name}} » est introuvable. Rechargez l'historique et choisissez une autre version."
+    "revisionNotFound": "La version « {{revisionId}} » de la skill « {{name}} » est introuvable. Rechargez l'historique et choisissez une autre version.",
+    "exists": "Le skill « {{name}} » existe déjà. Choisis un autre nom, ou ouvre-le pour le modifier."
   },
   "model": {
     "nameDescription": "Le nom de la skill, tel que listé",

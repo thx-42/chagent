@@ -11,6 +11,9 @@ const DETAIL_LENGTH = 300;
 /** Git with paths printed as they are (accents included), not octal-escaped. */
 export const GIT = "git -c core.quotepath=off";
 
+/** Git for a command given paths: `app/[id]/page.tsx` is a file, not a pattern. */
+export const GIT_PATHS = `${GIT} --literal-pathspecs`;
+
 /** Runs a shell command in /workspace; a folder without a repository is a known error. */
 export async function runGit(
   link: Link,

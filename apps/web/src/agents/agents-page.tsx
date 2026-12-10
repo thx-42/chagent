@@ -169,8 +169,8 @@ export function AgentsPage() {
       <Banner
         online={all.filter((a) => statuses?.[a.id] !== "offline").length}
       />
-      <div className="min-h-0 flex-1 overflow-auto md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:overflow-hidden">
-        <div className="flex min-w-0 flex-col gap-4 p-4 md:overflow-auto md:p-6">
+      <div className="min-h-0 flex-1 overflow-auto lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+        <div className="flex min-w-0 flex-col gap-4 p-4 lg:overflow-auto lg:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <Input
               type="search"
@@ -205,7 +205,7 @@ export function AgentsPage() {
             })}
           />
         </div>
-        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 md:flex">
+        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 lg:flex">
           {selected === undefined ? (
             <ActivityPanel
               agents={all}

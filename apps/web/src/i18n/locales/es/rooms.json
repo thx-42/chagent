@@ -406,7 +406,9 @@
         "monthly": "Todos los meses"
       },
       "hint": "Cuando empieza, se le pide al agente la descripción y te responde en tu conversación privada.",
-      "notMine": "Solo su autor puede cambiar este evento."
+      "notMine": "Solo su autor puede cambiar este evento.",
+      "deleteConfirm": "Confirmar la eliminación",
+      "deleteSeries": "Eliminar toda la serie"
     },
     "series": {
       "times": "{{count}}×",

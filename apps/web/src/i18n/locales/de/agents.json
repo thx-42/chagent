@@ -29,7 +29,8 @@
   },
   "edit": {
     "saveFailed": "Speichern fehlgeschlagen. Versuch es gleich noch einmal.",
-    "invalid": "Prüfe den Namen, den Titel, die Beschreibung (120 Zeichen, eine Zeile), den Anbieter und das Modell."
+    "invalid": "Prüfe den Namen, den Titel, die Beschreibung (120 Zeichen, eine Zeile), den Anbieter und das Modell.",
+    "notFound": "Dieser Agent wurde nicht gefunden."
   },
   "list": {
     "title": "Agenten",

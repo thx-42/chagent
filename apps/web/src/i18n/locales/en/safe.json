@@ -21,7 +21,8 @@
     "open": "Open the vault",
     "useBackup": "Use a backup code",
     "useCode": "Use the app's code",
-    "back": "Back to step 1"
+    "back": "Back to step 1",
+    "invalidPassword": "Incorrect password. Try again."
   },
   "enroll": {
     "title": "Turn on 2FA to open the vault",

@@ -10,6 +10,7 @@ import { AppError } from "../errors.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ScreenRelay } from "./screen-relay.ts";
 import type { Computers } from "./service.ts";
+import { closeWithSession, requireOwnOrigin } from "./socket-guard.ts";
 
 /** Binary frames, as the WebSocket libraries hand them over. */
 export function bytesOf(data: unknown): Uint8Array<ArrayBuffer> | undefined {
@@ -28,6 +29,8 @@ export function screenEnd(socket: WSContext) {
 
 type Deps = {
   auth: Auth;
+  /** The only page allowed to open a socket. */
+  origin: string;
   db: Database;
   link: SpawnerLink;
   relay: ScreenRelay;
@@ -64,12 +67,15 @@ export function mountScreen(
   const screens = new Hono<
     SessionEnv & { Variables: { computerId: string } }
   >();
-  screens.use("*", requireUser(deps.auth));
+  screens.use("*", requireOwnOrigin(deps.origin), requireUser(deps.auth));
   const handler = upgrade((context) => {
     const computerId = context.var.computerId;
     let sessionId = "";
+    let unwatch = () => {};
+    const headers = context.req.raw.headers;
     return {
       async onOpen(_event, socket) {
+        unwatch = closeWithSession(deps.auth, headers, socket);
         open.set(computerId, (open.get(computerId) ?? 0) + 1);
         sessionId = deps.relay.open(screenEnd(socket));
         try {
@@ -89,6 +95,7 @@ export function mountScreen(
         if (bytes) deps.relay.fromBrowser(sessionId, bytes);
       },
       onClose() {
+        unwatch();
         deps.relay.end(sessionId);
         const left = (open.get(computerId) ?? 1) - 1;
         open.set(computerId, left);

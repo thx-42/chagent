@@ -109,6 +109,7 @@ test("a session works in its own worktree, and merges into its base", async () =
   const review = await reviewSession(link, first);
   expect(review).toEqual({
     files: [{ path: "b.txt", added: 1, removed: 0 }],
+    uncommitted: [],
     commits: 1,
     conflicts: [],
   });

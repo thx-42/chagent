@@ -29,7 +29,8 @@
   },
   "edit": {
     "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
-    "invalid": "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle."
+    "invalid": "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
+    "notFound": "Cet agent est introuvable."
   },
   "list": {
     "title": "Agents",

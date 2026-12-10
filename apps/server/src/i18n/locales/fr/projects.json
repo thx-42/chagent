@@ -40,7 +40,9 @@
     "sessionProviderUnknown": "Ce fournisseur n’existe pas dans l’espace de travail : « {{name}} ». Ajoute-le dans les réglages des fournisseurs, ou choisis-en un autre.",
     "pathRefused": "Les fichiers de .git (configuration, hooks) ne se modifient pas par cet outil : Git y lit des commandes à exécuter. Utilise les commandes git pour ce qui doit changer.",
     "checkpointUnknown": "Le point de retour {{n}} n’existe pas : choisis-en un dans la liste des tours de la session.",
-    "diffScope": "La portée du diff est inconnue : choisis « turn », « uncommitted », « commits » ou « branch », et un numéro de tour entier à partir de 1."
+    "diffScope": "La portée du diff est inconnue : choisis « turn », « uncommitted », « commits » ou « branch », et un numéro de tour entier à partir de 1.",
+    "sessionUncommitted": "La session contient du travail non validé : la fusion le détruirait. Valide-le d'abord avec « Valider », puis fusionne.",
+    "sessionWorking": "L'agent travaille encore dans cette session. Attends la fin de son tour, ou arrête-le, puis fusionne."
   },
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans Felis.",
