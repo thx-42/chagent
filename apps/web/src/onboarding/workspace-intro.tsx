@@ -42,7 +42,7 @@ function Examples() {
             key === "work" && "pt-7 shadow-[var(--shadow-pop)]",
           )}
         >
-          <span className="fade fade-down long o-40 h-28 [--fade:var(--ws)]" />
+          <span className="fade fade-down long o-40 h-full [--fade:var(--ws)]" />
           <span className="relative grid size-11 place-items-center rounded-md bg-raised text-lg font-semibold shadow-[inset_0_0_0_1.5px_var(--ws)]">
             {t(`workspace.examples.${key}`).slice(0, 1)}
           </span>
