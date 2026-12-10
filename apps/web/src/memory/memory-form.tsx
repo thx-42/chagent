@@ -8,9 +8,9 @@ import {
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { expiryDay, expiryIso } from "./expiry.ts";
 
 const confidences = ["sure", "likely", "guess"] as const;
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
 
 function ExpiryField(props: {
   value: string;
@@ -50,7 +50,7 @@ export function MemoryForm({
   const [confidence, setConfidence] = useState<MemoryConfidence>(
     initial?.confidence ?? "likely",
   );
-  const [expires, setExpires] = useState(day(initial?.expiresAt ?? null));
+  const [expires, setExpires] = useState(expiryDay(initial?.expiresAt ?? null));
   const ready = text.trim() !== "" && (type !== "temporary" || expires !== "");
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -61,10 +61,7 @@ export function MemoryForm({
       confidence: type === "inferred" ? confidence : null,
       pinned: initial?.pinned ?? false,
       text: text.trim(),
-      expiresAt:
-        type === "temporary"
-          ? new Date(`${expires}T23:59:00`).toISOString()
-          : null,
+      expiresAt: type === "temporary" ? expiryIso(expires) : null,
     });
   };
   return (
