@@ -67,6 +67,8 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   /** Runs a command in the project's environment, as `dev`, from /workspace. */
   /** Starts the project's editor, code-server, on its loopback (D-171). */
   requestOf("project.editor.start", { projectId, locale: localeSchema }),
+  /** Kills the command of an earlier `exec` or `project.exec`, if still running. */
+  requestOf("exec.cancel", { target: requestId }),
   requestOf("project.exec", {
     projectId,
     command: z.string().min(1).max(20_000),
@@ -230,6 +232,7 @@ export const spawnerResultSchemas = {
   }),
   "project.editor.start": z.object({}),
   "project.exec": execResult,
+  "exec.cancel": z.object({}),
   "project.file.read": fileReadResult,
   "project.file.write": fileWriteResult,
   "project.terminal.open": z.object({}),

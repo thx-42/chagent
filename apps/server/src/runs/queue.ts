@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { tryOn } from "../agents/try-on.ts";
 import { allowedIn } from "../chat/access.ts";
+import { turnSignal } from "../computers/turn-signal.ts";
 import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -161,7 +162,8 @@ function runToEnd(
   signal: AbortSignal,
   answer: string | undefined,
 ): Promise<string[]> {
-  return drive(deps, execution, job, signal, answer).catch((error: unknown) => {
+  const turn = () => drive(deps, execution, job, signal, answer);
+  return turnSignal.run(signal, turn).catch((error: unknown) => {
     deps.logger?.error({ err: error, runId: job.runId }, "Run not closed");
     return [];
   });

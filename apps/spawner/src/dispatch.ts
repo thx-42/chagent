@@ -6,6 +6,7 @@ import type {
 import { type DockerDriver, DriverError } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
 import { type HostBridge, isHostRequest } from "./host-bridge.ts";
+import { cancelCommand } from "./running-commands.ts";
 
 type ProcessRequest = Extract<SpawnerRequest, { type: "process.open" }>;
 type ScreenRequest = Extract<SpawnerRequest, { type: "screen.open" }>;
@@ -108,6 +109,9 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
       return driver.projects.remove(request.projectId, request.keepFiles);
     case "project.editor.start":
       return driver.projects.startEditor(request);
+    case "exec.cancel":
+      cancelCommand(request.target);
+      return {};
     case "project.exec":
       return driver.projects.exec(request);
     case "project.file.read":

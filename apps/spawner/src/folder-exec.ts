@@ -4,12 +4,15 @@ import type { SpawnerResult } from "@felis/shared";
 import { DriverError, MAX_OUTPUT_BYTES } from "./docker-runtime.ts";
 import { hostPath } from "./folder-paths.ts";
 import type { FolderRoots } from "./folder-roots.ts";
+import { trackCommand } from "./running-commands.ts";
 
 const WORKSPACE = "/workspace";
 const KILL_DELAY_MS = 2000;
 
 /** What a project.exec asks, without the protocol envelope. */
 export type ExecInput = {
+  /** The request's id: what `exec.cancel` names. */
+  id?: string | undefined;
   projectId: string;
   command: string;
   cwd?: string | undefined;
@@ -111,6 +114,11 @@ export async function runCommand(
   child.stdout?.on("data", (chunk: Buffer) => stdout.push(chunk));
   child.stderr?.on("data", (chunk: Buffer) => stderr.push(chunk));
   input.children.add(child);
+  // The person stopped the turn: no grace, the whole group goes at once.
+  const forget =
+    input.id === undefined
+      ? undefined
+      : trackCommand(input.id, () => killGroup(child, "SIGKILL"));
   try {
     const exit = await waitForExit(child, input.timeoutMs);
     const out = stdout.output();
@@ -125,5 +133,6 @@ export async function runCommand(
     };
   } finally {
     input.children.delete(child);
+    forget?.();
   }
 }

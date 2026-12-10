@@ -32,6 +32,7 @@ type RunInput = {
   cwd: string;
   stdoutLimit: number;
   stdin?: string;
+  env?: string[];
 };
 
 export type RunOutcome = {
@@ -165,6 +166,7 @@ export async function runCommand(
     Cmd: input.cmd,
     User: input.user,
     WorkingDir: input.cwd,
+    ...(input.env && { Env: input.env }),
     AttachStdout: true,
     AttachStderr: true,
     ...(input.stdin === undefined ? {} : { AttachStdin: true }),
