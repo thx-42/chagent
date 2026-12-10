@@ -50,7 +50,8 @@ export function FormDialog({
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      // A dialog opened inside this one closes without closing this one.
+      onClose={(event) => event.target === event.currentTarget && onClose()}
       aria-labelledby={titleId}
       className={cn(
         "pop m-auto rounded-xl p-6 text-ink backdrop:bg-bg/70",

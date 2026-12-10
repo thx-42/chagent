@@ -583,5 +583,10 @@
     "label": "Mode",
     "chat": "Conversation",
     "code": "Code"
+  },
+  "photo": {
+    "title": "Photo du workspace",
+    "submit": "Enregistrer",
+    "remove": "Retirer la photo"
   }
 }

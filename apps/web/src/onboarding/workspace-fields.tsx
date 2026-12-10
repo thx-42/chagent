@@ -8,10 +8,11 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
+import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
 import { Input } from "../ui/input.tsx";
 import {
   buildWorkspaceBody,
@@ -20,6 +21,7 @@ import {
   iconInput,
   timeZones,
 } from "./form.ts";
+import { type PickedPhoto, WorkspacePhoto } from "./workspace-photo.tsx";
 
 const zones = timeZones();
 
@@ -105,7 +107,10 @@ function ColorChoice({
 }
 
 /** What is typed for a new workspace, and its creation. */
-export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
+export function useWorkspaceForm(
+  onCreated: (workspace: Workspace) => unknown,
+  options: { takeSpaceProviders?: boolean } = {},
+) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("");
   const [locale, setLocale] = useState<string>(currentLocale);
@@ -113,16 +118,31 @@ export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
   const [color, setColor] = useState<string>(WORKSPACE_COLORS[0]);
   const queryClient = useQueryClient();
   const preview = icon.trim() || defaultIcon(name);
+  const [photo, setPhoto] = useState<PickedPhoto>();
+  // A photo that fails to upload is retried on the workspace already created.
+  const created = useRef<Workspace>(undefined);
   const mutation = useMutation({
     mutationFn: async () => {
-      const body: CreateWorkspace = buildWorkspaceBody({
-        name,
-        icon: preview,
-        locale,
-        timezone,
-        color,
-      });
-      return api("/api/workspaces", workspaceSchema, { body });
+      if (created.current === undefined) {
+        const body: CreateWorkspace = {
+          ...buildWorkspaceBody({
+            name,
+            icon: preview,
+            locale,
+            timezone,
+            color,
+          }),
+          ...options,
+        };
+        created.current = await api("/api/workspaces", workspaceSchema, {
+          body,
+        });
+      }
+      const workspace = created.current;
+      if (photo !== undefined) {
+        await uploadWorkspacePhoto(workspace.id, photo.file, photo.area);
+      }
+      return workspace;
     },
     onSuccess: async (workspace) => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -141,6 +161,8 @@ export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
     color,
     setColor,
     preview,
+    photo,
+    setPhoto,
     mutation,
   };
 }
@@ -156,14 +178,13 @@ export function WorkspaceFields({
   return (
     <>
       <div className="flex items-end gap-3">
-        <span
-          aria-hidden="true"
-          style={{ "--ws": form.color } as CSSProperties}
-          className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-raised text-2xl font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--ws)]"
-        >
-          <span className="fade fade-down o-40 h-14 [--fade:var(--ws)]" />
-          <span className="relative">{preview}</span>
-        </span>
+        <div style={{ "--ws": form.color } as CSSProperties}>
+          <WorkspacePhoto
+            fallback={preview}
+            photo={form.photo}
+            onPhoto={form.setPhoto}
+          />
+        </div>
         <label htmlFor="workspace-icon" className={`${fieldClass} flex-1`}>
           {t("workspace.iconLabel")}
           <Input

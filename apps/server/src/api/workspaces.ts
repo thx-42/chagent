@@ -3,9 +3,18 @@ import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { userProfile } from "../profile/avatar.ts";
+import {
+  removeWorkspaceAvatar,
+  saveWorkspaceAvatar,
+} from "../profile/workspace-avatar.ts";
+import { moveSpaceProviders } from "../providers/adopt.ts";
 import { ensureSpace, insertWorkspace, sharedWorkspaces } from "../spaces.ts";
-import type { SessionEnv } from "./session.ts";
+import type { createVault } from "../vault/vault.ts";
+import { avatarLimit } from "./profile.ts";
+import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
+
+type Vault = ReturnType<typeof createVault>;
 
 function me(db: Database, userId: string): Me {
   return {
@@ -14,18 +23,39 @@ function me(db: Database, userId: string): Me {
   };
 }
 
-export function workspaceRoutes(db: Database) {
+export function workspaceRoutes(db: Database, vault: Vault, dataDir: string) {
   return new Hono<SessionEnv>()
     .get("/me", (context) => context.json(me(db, context.var.userId)))
     .post("/me/space", (context) =>
       context.json(ensureSpace(db, context.var.userId)),
     )
     .post("/workspaces", jsonBody(createWorkspaceSchema), (context) => {
-      const created: Workspace = {
-        id: newId(),
-        ...context.req.valid("json"),
-      };
-      db.transaction((tx) => insertWorkspace(tx, created, context.var.userId));
+      const { takeSpaceProviders, ...input } = context.req.valid("json");
+      const { userId } = context.var;
+      const created: Workspace = { id: newId(), ...input, avatarUrl: null };
+      db.transaction((tx) => insertWorkspace(tx, created, userId));
+      if (takeSpaceProviders) moveSpaceProviders(db, vault, userId, created.id);
       return context.json(created, 201);
+    })
+    .put("/workspaces/:ws/avatar", avatarLimit, async (context) => {
+      const workspaceId = context.req.param("ws");
+      requireMember(db, context.var.userId, workspaceId);
+      const bytes = new Uint8Array(await context.req.arrayBuffer());
+      return context.json(
+        await saveWorkspaceAvatar(
+          db,
+          dataDir,
+          workspaceId,
+          context.req.header("content-type") ?? "",
+          bytes,
+        ),
+      );
+    })
+    .delete("/workspaces/:ws/avatar", async (context) => {
+      const workspaceId = context.req.param("ws");
+      requireMember(db, context.var.userId, workspaceId);
+      return context.json(
+        await removeWorkspaceAvatar(db, dataDir, workspaceId),
+      );
     });
 }

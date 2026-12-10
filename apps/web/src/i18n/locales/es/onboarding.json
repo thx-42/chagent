@@ -1,19 +1,36 @@
 {
   "layout": {
-    "step": "Paso {{step}} de 3"
+    "step": "Paso {{step}} de 4"
   },
   "workspace": {
-    "title": "Tu espacio de trabajo",
+    "title": "¿Un workspace?",
     "localeLabel": "Idioma",
     "timezoneLabel": "Zona horaria",
     "iconLabel": "Icono (una letra o un emoji)",
     "nameLabel": "Nombre del espacio de trabajo",
     "createFailed": "No se pudo crear.",
     "creating": "Creando…",
-    "continue": "Continuar",
     "colorLabel": "Color",
     "detected": "Detectado: {{locale}}, {{timezone}}",
-    "change": "Cambiar"
+    "change": "Cambiar",
+    "intro": "Un workspace es un lugar aparte: sus salas, sus agentes, sus tareas y su biblioteca. Uno para casa, otro para el trabajo, uno por proyecto…",
+    "create": "Crear el workspace",
+    "later": "Más tarde",
+    "photo": "Foto del workspace",
+    "benefits": {
+      "team": {
+        "title": "Trabajar en equipo",
+        "text": "Las personas y los agentes de un workspace comparten sus salas."
+      },
+      "agents": {
+        "title": "Agentes al servicio de todos",
+        "text": "Lo que saben y sus ajustes se quedan en este workspace."
+      },
+      "separate": {
+        "title": "Nada se mezcla",
+        "text": "Cada workspace tiene sus proveedores, secretos y archivos."
+      }
+    }
   },
   "agent": {
     "title": "Un agente nuevo",

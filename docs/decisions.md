@@ -2906,3 +2906,16 @@ plus simple.
 - **Limites connues** : une machine appairée avec un ancien `felis-node` ignore `exec.cancel` ;
   les commandes lancées via le pont des moteurs en ligne de commande (Claude Code, Codex) ne
   portent sans doute pas le signal (non vérifié).
+
+## D-209 — Première configuration : soi, les fournisseurs, puis un workspace facultatif
+
+L'ordre devient : compte, fournisseurs, workspace (expliqué, « Plus tard » possible), premier
+agent. Le workspace peut porter une photo (`workspace.avatar_path`), choisie à sa création puis
+changée depuis l'en-tête de sa barre latérale. L'écran des fournisseurs accepte aussi les
+abonnements ChatGPT et Claude.
+
+Un fournisseur appartient à un workspace. Avant qu'il en existe un, il est rangé dans l'espace
+personnel (D-118), puis **déplacé** dans le workspace créé à l'étape suivante
+(`takeSpaceProviders`) : une connexion d'abonnement, dont le jeton tourne, ne peut pas vivre en
+deux exemplaires. Rien ne bouge dès qu'un agent habite l'espace personnel. Sans workspace, le
+premier agent y naît, forcément personnel, et l'on arrive dans sa conversation.

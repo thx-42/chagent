@@ -174,3 +174,30 @@ test("answers 404 for an unknown workspace", async () => {
   expect(response.status).toBe(404);
   expect(server.db.select().from(provider).all()).toHaveLength(0);
 });
+
+test("moves the providers set up before the first workspace into it", async () => {
+  const space = workspaceSchema.parse(
+    await (await server.browser.post("/api/me/space", {})).json(),
+  );
+  const added = await addProvider(space.id);
+  const { id: providerId } = providerSchema.parse(added.body);
+
+  const response = await server.browser.post("/api/workspaces", {
+    name: "Maison",
+    icon: "M",
+    locale: "fr",
+    timezone: "Europe/Paris",
+    takeSpaceProviders: true,
+  });
+  const { id } = workspaceSchema.parse(await response.json());
+
+  const listed = await server.browser.get(`/api/workspaces/${id}/providers`);
+  expect(await listed.json()).toMatchObject([{ id: providerId }]);
+  // The key followed: it still opens the provider's models.
+  const found = await server.browser.get(`/api/providers/${providerId}/models`);
+  expect(providerModelsSchema.parse(await found.json()).models).toEqual(models);
+  const left = await server.browser.get(
+    `/api/workspaces/${space.id}/providers`,
+  );
+  expect(await left.json()).toEqual([]);
+});

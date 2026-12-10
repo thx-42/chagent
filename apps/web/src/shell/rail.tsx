@@ -5,6 +5,7 @@ import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
+import { WorkspaceFace } from "../ui/workspace-face.tsx";
 
 export type RailWorkspace = {
   id: string;
@@ -12,6 +13,7 @@ export type RailWorkspace = {
   icon?: string;
   /** The workspace's hue, faded behind its letter (D-146). */
   color?: string;
+  avatarUrl?: string | null;
 };
 
 /** A line icon of the rail, 24×24 at 1.7 (D-147). */
@@ -105,7 +107,7 @@ function WorkspaceTile({
           active ? "text-ink" : "text-ink-2",
         )}
       >
-        {workspace.icon ?? workspace.name.slice(0, 1).toUpperCase()}
+        <WorkspaceFace workspace={workspace} />
       </span>
       <span className="absolute -right-0.5 -top-0.5">
         <UnreadBadge count={unread} />

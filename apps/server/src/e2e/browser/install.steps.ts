@@ -33,10 +33,8 @@ export async function createAccount(world: World): Promise<void> {
   await page.waitForURL(/\/welcome$/);
 }
 
-export async function createWorkspaceAndProvider(world: World): Promise<void> {
+export async function testsAProvider(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("#workspace-name").fill("Maison");
-  await button(page, "Continuer").click();
   await page.getByRole("button", { name: /Compatible OpenAI/ }).click();
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
@@ -45,6 +43,19 @@ export async function createWorkspaceAndProvider(world: World): Promise<void> {
   await sees(page, /\{\{vault:/);
   await shot(page, "02-provider");
   await button(page, "Continuer").click();
+  await page.waitForURL(/\/welcome\/workspace$/);
+}
+
+export async function createWorkspaceAndProvider(world: World): Promise<void> {
+  const { page } = world;
+  await testsAProvider(world);
+  await page.locator("#workspace-name").fill("Maison");
+  await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  await button(page, "Valider").click();
+  await page.locator("img[src^='blob:']").waitFor();
+  await shot(page, "02b-workspace");
+  await button(page, "Créer le workspace").click();
+  await page.waitForURL(/\/agent$/);
 }
 
 const question = {

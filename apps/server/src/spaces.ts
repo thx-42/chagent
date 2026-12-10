@@ -6,6 +6,15 @@ import { newId } from "./db/id.ts";
 import { member, workspace } from "./db/schema.ts";
 import { translate } from "./i18n/i18n.ts";
 import { workspaceLocale } from "./i18n/workspace-locale.ts";
+import { toAvatarUrl } from "./profile/avatar.ts";
+
+/** A workspace as the app sees it, from its stored columns. */
+function toWorkspace({
+  image,
+  ...row
+}: Omit<Workspace, "avatarUrl"> & { image: string | null }): Workspace {
+  return { ...row, avatarUrl: toAvatarUrl(image) };
+}
 
 const {
   createdAt: _,
@@ -22,7 +31,9 @@ export function sharedWorkspaces(db: Database, userId: string): Workspace[] {
     .where(eq(member.userId, userId))
     .orderBy(asc(workspace.id))
     .all()
-    .flatMap(({ ownerUserId, ...row }) => (ownerUserId ? [] : [row]));
+    .flatMap(({ ownerUserId, ...row }) =>
+      ownerUserId ? [] : [toWorkspace(row)],
+    );
 }
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -34,8 +45,9 @@ export function insertWorkspace(
   userId: string,
   ownerUserId?: string,
 ): void {
+  const { avatarUrl: _, ...values } = created;
   tx.insert(workspace)
-    .values({ ...created, ownerUserId, createdAt: new Date() })
+    .values({ ...values, ownerUserId, createdAt: new Date() })
     .run();
   tx.insert(member)
     .values({
@@ -73,7 +85,7 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       .from(workspace)
       .where(eq(workspace.ownerUserId, userId))
       .get();
-    if (found) return found;
+    if (found) return toWorkspace(found);
     const first = sharedWorkspaces(db, userId)[0];
     const locale = workspaceLocale(db, first?.id ?? "");
     const created: Workspace = {
@@ -83,6 +95,7 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       color: "#7b93ff",
       locale,
       timezone: first?.timezone ?? "UTC",
+      avatarUrl: null,
     };
     insertWorkspace(tx, created, userId, userId);
     return created;

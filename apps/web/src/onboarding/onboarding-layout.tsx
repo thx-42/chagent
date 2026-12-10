@@ -5,10 +5,10 @@ import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { Card } from "../ui/card.tsx";
 
-const steps = [1, 2, 3] as const;
+const steps = [1, 2, 3, 4] as const;
 
-/** Three small segments and "n/3": where the first run stands. */
-function Steps({ step }: { step: number }) {
+/** Four small segments and "n/4": where the first run stands. */
+export function Steps({ step }: { step: number }) {
   const { t } = useTranslation("onboarding");
   return (
     <div
@@ -28,7 +28,7 @@ function Steps({ step }: { step: number }) {
         ))}
       </div>
       <span className="num t2 text-xs" aria-hidden="true">
-        {step}/3
+        {step}/{steps.length}
       </span>
     </div>
   );

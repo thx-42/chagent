@@ -13,11 +13,19 @@ import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
-import { Badge } from "../ui/badge.tsx";
+import { ClaudeSetup } from "../settings/subscription-connection.tsx";
+import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
+import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
+import {
+  ChatgptConnect,
+  ConfiguredProviders,
+  type Kind,
+  KindTabs,
+} from "./provider-kinds.tsx";
 import { useModels, useProviders } from "./queries.ts";
 
 const presets = [
@@ -230,44 +238,49 @@ function CreatedProvider({
   );
 }
 
-export function ProvidersPage() {
+/** Whether at least one provider can answer: a pending login cannot yet. */
+function useReady(providers: Provider[]): boolean {
+  const chatgpt = providers.find((entry) => entry.preset === "chatgpt");
+  const status = useSubscriptionStatus(chatgpt?.id);
+  return (
+    providers.some((entry) => entry.preset !== "chatgpt") ||
+    status.data?.state === "connected"
+  );
+}
+
+function ProviderSetup({
+  workspaceId,
+  step,
+  onContinue,
+}: {
+  workspaceId: string;
+  step: number | undefined;
+  onContinue: () => void;
+}) {
   const { t } = useTranslation("onboarding");
-  const params = useParams({ strict: false });
-  const workspaceId = params.workspaceId ?? "";
-  const navigate = useNavigate();
   const providers = useProviders(workspaceId);
+  const [kind, setKind] = useState<Kind>("key");
   const [created, setCreated] = useState<Provider>();
   const models = useModels(created?.id);
   const existing = providers.data ?? [];
-  const ready = existing.length > 0 || created !== undefined;
-
-  if (workspaceId === "") {
-    return (
-      <OnboardingLayout step={2} title={t("providers.title")}>
-        <p className="text-sm text-danger">{t("providers.missingWorkspace")}</p>
-      </OnboardingLayout>
-    );
-  }
+  const has = (preset: string) =>
+    existing.some((entry) => entry.preset === preset);
+  const ready = useReady(existing);
 
   return (
-    <OnboardingLayout step={2} title={t("providers.titleOwned")} wide>
-      <ProviderForm workspaceId={workspaceId} onCreated={setCreated} />
+    <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
+      <KindTabs kind={kind} onChange={setKind} />
+      {kind === "key" ? (
+        <ProviderForm workspaceId={workspaceId} onCreated={setCreated} />
+      ) : kind === "chatgpt" ? (
+        <ChatgptConnect workspaceId={workspaceId} existing={has("chatgpt")} />
+      ) : has("claude") ? null : (
+        <ClaudeSetup workspaceId={workspaceId} />
+      )}
       {created === undefined ? null : (
         <CreatedProvider provider={created} models={models.data?.models} />
       )}
-      {existing.length === 0 ? null : (
-        <section className="flex flex-col gap-2">
-          <h2 className="eyebrow">{t("providers.existing")}</h2>
-          <ul className="flex flex-col gap-1">
-            {existing.map((provider) => (
-              <li key={provider.id} className="flex items-center gap-2 text-sm">
-                <Badge>{provider.preset}</Badge>
-                <span>{provider.name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ConfiguredProviders workspaceId={workspaceId} providers={existing} />
       {providers.isError ? (
         <p role="alert" className="text-sm text-danger">
           {t("providers.loadFailed")}
@@ -278,12 +291,7 @@ export function ProvidersPage() {
         size="sm"
         className="self-end"
         disabled={!ready}
-        onClick={() =>
-          navigate({
-            to: "/welcome/$workspaceId/agent",
-            params: { workspaceId },
-          })
-        }
+        onClick={onContinue}
       >
         {t("providers.continue")}
         <svg
@@ -301,5 +309,46 @@ export function ProvidersPage() {
         </svg>
       </Button>
     </OnboardingLayout>
+  );
+}
+
+/** The first run: before any workspace, in one's own space (D-209). */
+export function FirstProvidersPage() {
+  const navigate = useNavigate();
+  const space = useSpace();
+  if (space === undefined) return null;
+  return (
+    <ProviderSetup
+      workspaceId={space.id}
+      step={2}
+      onContinue={() => void navigate({ to: "/welcome/workspace" })}
+    />
+  );
+}
+
+/** The providers of a workspace added later, or of one reached from settings. */
+export function ProvidersPage() {
+  const { t } = useTranslation("onboarding");
+  const params = useParams({ strict: false });
+  const workspaceId = params.workspaceId ?? "";
+  const navigate = useNavigate();
+  if (workspaceId === "") {
+    return (
+      <OnboardingLayout step={undefined} title={t("providers.title")}>
+        <p className="text-sm text-danger">{t("providers.missingWorkspace")}</p>
+      </OnboardingLayout>
+    );
+  }
+  return (
+    <ProviderSetup
+      workspaceId={workspaceId}
+      step={undefined}
+      onContinue={() =>
+        void navigate({
+          to: "/welcome/$workspaceId/agent",
+          params: { workspaceId },
+        })
+      }
+    />
   );
 }

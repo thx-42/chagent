@@ -30,8 +30,8 @@ function param(value: unknown): string | undefined {
 }
 
 function railWorkspace(entry: Workspace) {
-  const { id, name, icon, color } = entry;
-  return { id, name, icon, color };
+  const { id, name, icon, color, avatarUrl } = entry;
+  return { id, name, icon, color, avatarUrl };
 }
 
 /** Rooms, an agent's settings, or the settings, by the page. */

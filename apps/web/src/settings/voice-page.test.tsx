@@ -46,6 +46,7 @@ const me: Me = {
       color: "#7b93ff",
       locale: "fr",
       timezone: "Europe/Paris",
+      avatarUrl: null,
     },
   ],
 };

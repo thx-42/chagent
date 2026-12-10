@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { Steps } from "../onboarding/onboarding-layout.tsx";
 import { AvatarCropDialog } from "../settings/avatar-crop-dialog.tsx";
 import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
@@ -293,7 +294,10 @@ export function InstallPage({ token }: { token: string | null }) {
       {step === "welcome" ? (
         <Welcome onStart={() => setStep("account")} />
       ) : (
-        <AccountStep token={token} />
+        <>
+          <Steps step={1} />
+          <AccountStep token={token} />
+        </>
       )}
     </AuthLayout>
   );

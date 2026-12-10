@@ -23,6 +23,8 @@ export const createWorkspaceSchema = z.strictObject({
   locale: z.string().min(2).max(35),
   timezone: z.string().refine(isTimeZone, "unknown time zone"),
   color: workspaceColorSchema.default("#7b93ff"),
+  /** The first run: the providers set up before this workspace follow into it. */
+  takeSpaceProviders: z.boolean().optional(),
 });
 
 export const workspaceSchema = z.object({
@@ -32,6 +34,8 @@ export const workspaceSchema = z.object({
   color: z.string(),
   locale: z.string(),
   timezone: z.string(),
+  /** Photo standing for the workspace in place of its icon. */
+  avatarUrl: z.string().nullable(),
 });
 
 /** What a person changes on their profile; at least one field (D-043). */
