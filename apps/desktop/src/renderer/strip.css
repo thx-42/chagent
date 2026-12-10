@@ -20,6 +20,16 @@ body {
   border-bottom: 1px solid #1d1d21;
   box-sizing: border-box;
 }
+/* Its place is `dock` in pixel-art.ts: the launch animation lands on it. */
+#cat {
+  position: absolute;
+  left: 77px;
+  top: 4px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  /* A black cat needs something lighter behind it to be seen. */
+  background: rgb(237 237 239 / 0.16);
+}
 #host {
   font-weight: 600;
 }

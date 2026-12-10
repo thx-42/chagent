@@ -101,12 +101,6 @@ body {
   position: relative;
   z-index: 1;
 }
-.wordmark {
-  font-size: 34px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
 .form {
   flex: 1;
   min-width: 0;

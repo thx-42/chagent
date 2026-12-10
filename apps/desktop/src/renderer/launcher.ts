@@ -10,6 +10,7 @@ import {
   translatePage,
 } from "./launcher-screens.ts";
 import { drawCat } from "./pixel-art.ts";
+import { drawWord } from "./pixel-word.ts";
 
 declare global {
   interface Window {
@@ -144,6 +145,8 @@ async function start(): Promise<void> {
   wire();
   drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
   drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
+  await document.fonts.ready;
+  drawWord(byId<HTMLCanvasElement>("side-word"));
   showRecent(state.recent, (item) =>
     item.local ? void useLocal() : void signIn(item.origin),
   );

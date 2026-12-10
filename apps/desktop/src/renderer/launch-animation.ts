@@ -1,15 +1,14 @@
 import { catSprite } from "./cat-sprite.ts";
-import { bayer, roundRect } from "./pixel-art.ts";
+import { bayer, dock, roundRect } from "./pixel-art.ts";
+import { paintWord, wordBox, wordPoints } from "./pixel-word.ts";
 
 const clamp = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
 const ease = (v: number) => 1 - (1 - clamp(v)) ** 3;
 
-type WordPoint = { x: number; y: number; letter: number; t: number };
-
 /**
  * The launch animation of the mockup (docs/maquettes/v1.1/Mac-lancement), driven
  * by real events: the intro plays once, the status follows the connection,
- * and the cat leaves for the app's rail when the instance is ready.
+ * and the cat goes up to the title bar when the instance is ready.
  */
 export class LaunchAnimation {
   readonly #canvas: HTMLCanvasElement;
@@ -21,16 +20,16 @@ export class LaunchAnimation {
   #lines: string[] = [];
   #readyLabel = "";
   readonly #sprite = catSprite();
-  #word: WordPoint[] = [];
-  #wordImage: HTMLCanvasElement | undefined;
+  #word = wordPoints();
   #frame = 0;
   #onLeft: (() => void) | undefined;
 
   constructor(canvas: HTMLCanvasElement, first: boolean) {
     this.#canvas = canvas;
     this.#first = first;
-    this.#buildWord();
-    void document.fonts.ready.then(() => this.#buildWord());
+    void document.fonts.ready.then(() => {
+      this.#word = wordPoints();
+    });
     const loop = (now: number) => {
       this.#draw(now);
       this.#frame = requestAnimationFrame(loop);
@@ -68,37 +67,6 @@ export class LaunchAnimation {
 
   stop(): void {
     cancelAnimationFrame(this.#frame);
-  }
-
-  #buildWord(): void {
-    const off = document.createElement("canvas");
-    off.width = 420;
-    off.height = 90;
-    const g = off.getContext("2d");
-    if (!g) return;
-    g.fillStyle = "#ededef";
-    g.font = "600 64px Geist, Inter, system-ui, sans-serif";
-    g.textBaseline = "middle";
-    const text = "Felis";
-    const x0 = (420 - g.measureText(text).width) / 2;
-    g.fillText(text, x0, 46);
-    const edges = [...Array(text.length + 1).keys()].map(
-      (i) => x0 + g.measureText(text.slice(0, i)).width,
-    );
-    const data = g.getImageData(0, 0, 420, 90).data;
-    const points: WordPoint[] = [];
-    for (let y = 0; y < 90; y += 3) {
-      for (let x = 0; x < 420; x += 3) {
-        if ((data[(y * 420 + x) * 4 + 3] ?? 0) <= 110) continue;
-        let letter = 0;
-        while (letter < text.length - 1 && x > (edges[letter + 1] ?? 0))
-          letter++;
-        const t = bayer[((y / 3) % 4) * 4 + ((x / 3) % 4)] ?? 0;
-        points.push({ x, y, letter, t });
-      }
-    }
-    this.#word = points;
-    this.#wordImage = off;
   }
 
   /** How far the cat has gone towards the app (0 to 1). */
@@ -153,13 +121,15 @@ export class LaunchAnimation {
     }
     this.#cat(g, cx, cy, t, leave);
     const gone = clamp(1 - leave * 2.5);
-    this.#wordmark(
+    g.globalAlpha = gone;
+    paintWord(
       g,
-      cx,
-      cy + 140,
+      this.#word,
+      cx - wordBox.width / 2,
+      cy + 140 - wordBox.height / 2,
       (i) => ease((t - 2 - i * 0.09) / 0.45),
-      gone,
     );
+    g.globalAlpha = 1;
     this.#status(g, cx, cy + 212, gone);
   }
 
@@ -206,9 +176,10 @@ export class LaunchAnimation {
     leave: number,
   ): void {
     const U = 14;
-    const scale = 1 - leave * 0.84;
-    const ox = cx + (34 - cx) * leave;
-    const oy = cy + (74 - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
+    // It lands exactly on the title bar's cat, which stays.
+    const scale = 1 - leave * (1 - dock.unit / U);
+    const ox = cx + (dock.x - cx) * leave;
+    const oy = cy + (dock.y - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
     const blink = [2.2, 5.9, 9.6].some((b) => t > b && t < b + 0.14);
     const ear = t > 2.9 && t < 3.08;
     const glint = (t - 1.75) / 0.55;
@@ -233,29 +204,6 @@ export class LaunchAnimation {
         g.globalAlpha = 1;
       }
     }
-  }
-
-  #wordmark(
-    g: CanvasRenderingContext2D,
-    cx: number,
-    y: number,
-    progress: (letter: number) => number,
-    alpha: number,
-  ): void {
-    if (!this.#wordImage || alpha <= 0) return;
-    const x0 = cx - 210;
-    const y0 = y - 45;
-    g.globalAlpha = alpha;
-    if (progress(6) >= 1) {
-      g.drawImage(this.#wordImage, x0, y0);
-    } else {
-      g.fillStyle = "#ededef";
-      for (const p of this.#word) {
-        const q = progress(p.letter);
-        if (q > p.t) g.fillRect(x0 + p.x, y0 + p.y - (1 - q) * 8, 3, 3);
-      }
-    }
-    g.globalAlpha = 1;
   }
 
   #status(
