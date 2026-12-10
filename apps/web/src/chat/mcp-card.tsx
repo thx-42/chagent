@@ -12,6 +12,7 @@ import { useMcpAccess, useReloadMcp } from "../settings/mcp/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { ServiceLogo } from "../ui/service-logo.tsx";
+import { markdownRehypePlugins } from "./markdown-plugins.ts";
 import { McpCardFields } from "./mcp-card-fields.tsx";
 import { McpCardServers } from "./mcp-card-servers.tsx";
 
@@ -124,7 +125,12 @@ export function McpCardView(props: Props) {
       <Destination card={card} />
       {card.guide ? (
         <div className="streamdown min-w-0 text-sm">
-          <Streamdown mode="static" skipHtml components={{ img: () => null }}>
+          <Streamdown
+            rehypePlugins={markdownRehypePlugins}
+            mode="static"
+            skipHtml
+            components={{ img: () => null }}
+          >
             {card.guide}
           </Streamdown>
         </div>

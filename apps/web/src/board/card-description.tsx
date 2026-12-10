@@ -2,6 +2,7 @@ import { checklistCount, toggleChecklistItem } from "@felis/shared";
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Components, Streamdown } from "streamdown";
+import { markdownRehypePlugins } from "../chat/markdown-plugins.ts";
 import { MarkdownEditor } from "../library/markdown-editor.tsx";
 import { Button } from "../ui/button.tsx";
 
@@ -45,7 +46,12 @@ function DescriptionMarkdown({
         if (index >= 0) onToggle(index);
       }}
     >
-      <Streamdown mode="static" skipHtml components={components}>
+      <Streamdown
+        rehypePlugins={markdownRehypePlugins}
+        mode="static"
+        skipHtml
+        components={components}
+      >
         {description}
       </Streamdown>
     </div>

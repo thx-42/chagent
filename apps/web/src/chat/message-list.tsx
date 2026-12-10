@@ -5,6 +5,7 @@ import { Streamdown } from "streamdown";
 import { useAutoRead } from "../voice/use-auto-read.ts";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
+import { markdownRehypePlugins } from "./markdown-plugins.ts";
 import {
   linkMentions,
   MarkdownLink,
@@ -60,6 +61,7 @@ export function Markdown({
   return (
     <div className="streamdown min-w-0 break-words text-[14.5px] leading-[1.6]">
       <Streamdown
+        rehypePlugins={markdownRehypePlugins}
         mode={streaming ? "streaming" : "static"}
         skipHtml
         components={markdownComponents}
