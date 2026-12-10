@@ -41,6 +41,9 @@ export async function testsAProvider(world: World): Promise<void> {
   await button(page, "Tester et enregistrer").click();
   await sees(page, /1 modèle\b/);
   await shot(page, "02-provider");
+  // Its card took the list's place; the list is one step back.
+  await button(page, "Retour aux fournisseurs").click();
+  await page.getByRole("option", { name: /Compatible OpenAI/ }).waitFor();
   await button(page, "Continuer").click();
   await page.waitForURL(/\/welcome\/workspace$/);
 }

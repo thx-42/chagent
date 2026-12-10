@@ -102,6 +102,7 @@
     "testing": "Probando…",
     "submit": "Probar y guardar",
     "missingWorkspace": "No se encontró el espacio de trabajo. Vuelve al paso anterior.",
+    "back": "Volver a los proveedores",
     "existing": "Tus proveedores",
     "loadFailed": "No se pudo cargar la lista de proveedores.",
     "continue": "Continuar",

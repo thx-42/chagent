@@ -102,6 +102,7 @@
     "testing": "Wird getestet…",
     "submit": "Testen und speichern",
     "missingWorkspace": "Workspace nicht gefunden. Geh zum vorherigen Schritt zurück.",
+    "back": "Zurück zu den Anbietern",
     "existing": "Deine Anbieter",
     "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
     "continue": "Weiter",

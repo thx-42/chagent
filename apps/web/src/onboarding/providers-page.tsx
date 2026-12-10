@@ -10,7 +10,6 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
-import { BrandLogo } from "../models/brand-logo.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
@@ -74,9 +73,11 @@ function ProviderFields({
 function ProviderForm({
   workspaceId,
   preset,
+  onAdded,
 }: {
   workspaceId: string;
   preset: ApiKeyPreset;
+  onAdded: (providerId: string) => void;
 }) {
   const { t } = useTranslation("onboarding");
   const [baseUrl, setBaseUrl] = useState("");
@@ -90,12 +91,13 @@ function ProviderForm({
         providerSchema,
         { body },
       ),
-    onSuccess: () => {
+    onSuccess: async (provider) => {
       setApiKey("");
       setError(undefined);
-      return queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: ["providers", workspaceId],
       });
+      onAdded(provider.id);
     },
   });
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -145,6 +147,59 @@ function ProviderForm({
   );
 }
 
+/** The list to pick from, then what that choice needs to be added. */
+function ProviderChooser({
+  workspaceId,
+  providers,
+  choice,
+  onChoice,
+  onOpen,
+}: {
+  workspaceId: string;
+  providers: Provider[];
+  choice: Choice;
+  onChoice: (choice: Choice) => void;
+  onOpen: (providerId: string) => void;
+}) {
+  const subscription = (preset: Choice) =>
+    preset === "chatgpt" || preset === "claude"
+      ? providers.find((entry) => entry.preset === preset)
+      : undefined;
+  const added = subscription(choice);
+  /** A subscription is added once: picking it again opens its card. */
+  function pick(next: Choice) {
+    onChoice(next);
+    const existing = subscription(next);
+    if (existing !== undefined) onOpen(existing.id);
+  }
+  return (
+    <>
+      <ProviderPicker
+        value={choice}
+        configured={providers.map((entry) => entry.preset)}
+        onChange={pick}
+      />
+      {added !== undefined ? null : choice === "chatgpt" ? (
+        <ChatgptConnect workspaceId={workspaceId} onConnected={onOpen} />
+      ) : choice === "claude" ? (
+        <ClaudeSetup workspaceId={workspaceId} onConnected={onOpen} />
+      ) : (
+        <ProviderForm
+          key={choice}
+          workspaceId={workspaceId}
+          preset={choice}
+          onAdded={onOpen}
+        />
+      )}
+      <ConfiguredProviders
+        workspaceId={workspaceId}
+        providers={providers}
+        onOpen={onOpen}
+      />
+    </>
+  );
+}
+
 /** Whether at least one provider can answer: a pending login cannot yet. */
 function useReady(providers: Provider[]): boolean {
   const chatgpt = providers.find((entry) => entry.preset === "chatgpt");
@@ -168,27 +223,34 @@ function ProviderSetup({
   const providers = useProviders(workspaceId);
   const [choice, setChoice] = useState<Choice>("opencode-go");
   const existing = providers.data ?? [];
-  const has = (preset: string) =>
-    existing.some((entry) => entry.preset === preset);
+  const [openId, setOpenId] = useState<string>();
+  const open = existing.find((entry) => entry.id === openId);
   const ready = useReady(existing);
 
   return (
     <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
-      <ProviderPicker
-        value={choice}
-        configured={existing.map((entry) => entry.preset)}
-        onChange={setChoice}
-      />
-      {choice === "chatgpt" ? (
-        <ChatgptConnect workspaceId={workspaceId} existing={has("chatgpt")} />
-      ) : choice === "claude" ? (
-        has("claude") ? null : (
-          <ClaudeSetup workspaceId={workspaceId} />
-        )
+      {open === undefined ? (
+        <ProviderChooser
+          workspaceId={workspaceId}
+          providers={existing}
+          choice={choice}
+          onChoice={setChoice}
+          onOpen={setOpenId}
+        />
       ) : (
-        <ProviderForm key={choice} workspaceId={workspaceId} preset={choice} />
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            onClick={() => setOpenId(undefined)}
+          >
+            <span aria-hidden="true">←</span>
+            {t("providers.back")}
+          </Button>
+          <ConfiguredProviders workspaceId={workspaceId} providers={[open]} />
+        </>
       )}
-      <ConfiguredProviders workspaceId={workspaceId} providers={existing} />
       {providers.isError ? (
         <p role="alert" className="text-sm text-danger">
           {t("providers.loadFailed")}

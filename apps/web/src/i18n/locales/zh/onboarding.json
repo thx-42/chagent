@@ -102,6 +102,7 @@
     "testing": "测试中…",
     "submit": "测试并保存",
     "missingWorkspace": "未找到工作区，请返回上一步。",
+    "back": "返回提供商列表",
     "existing": "你的服务商",
     "loadFailed": "无法加载提供商列表。",
     "continue": "继续",

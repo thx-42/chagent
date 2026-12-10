@@ -18,50 +18,75 @@ function Row({
   provider,
   tone,
   state,
+  onOpen,
   children,
 }: {
   provider: Provider;
   tone: Tone;
   state: string;
+  /** In the list: the row opens its card, which holds the details. */
+  onOpen: (() => void) | undefined;
   children?: React.ReactNode;
 }) {
   const { brand, label } = providerBrand(provider.preset);
   const named = [provider.preset, label].includes(provider.name);
+  const head = (
+    <>
+      <span
+        aria-hidden="true"
+        className="mono grid size-9 flex-none place-items-center rounded-[9px] bg-raised text-base"
+      >
+        {brand === null ? "{}" : <BrandLogo brand={brand} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">
+          {named ? label : `${label} · ${provider.name}`}
+        </span>
+        <span className="t3 block truncate text-xs">{state}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-2 flex-none rounded-full",
+          tone === "ok" ? "bg-ok" : tone === "wait" ? "bg-warn" : "bg-line-2",
+        )}
+      />
+    </>
+  );
   return (
     <li className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="mono grid size-9 flex-none place-items-center rounded-[9px] bg-raised text-base"
+      {onOpen === undefined ? (
+        <>
+          <div className="flex items-center gap-3">{head}</div>
+          {children}
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex cursor-pointer items-center gap-3 text-left"
         >
-          {brand === null ? "{}" : <BrandLogo brand={brand} />}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">
-            {named ? label : `${label} · ${provider.name}`}
-          </span>
-          <span className="t3 block truncate text-xs">{state}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "size-2 flex-none rounded-full",
-            tone === "ok" ? "bg-ok" : tone === "wait" ? "bg-warn" : "bg-line-2",
-          )}
-        />
-      </div>
-      {children}
+          {head}
+        </button>
+      )}
     </li>
   );
 }
 
 /** A provider reached by a key, or Claude: usable as soon as it is saved. */
-function SavedRow({ provider }: { provider: Provider }) {
+function SavedRow({
+  provider,
+  onOpen,
+}: {
+  provider: Provider;
+  onOpen: (() => void) | undefined;
+}) {
   const { t } = useTranslation("onboarding");
   const models = useModels(provider.id).data?.models;
   return (
     <Row
       provider={provider}
+      onOpen={onOpen}
       tone="ok"
       state={
         models === undefined
@@ -76,9 +101,11 @@ function SavedRow({ provider }: { provider: Provider }) {
 function ChatgptRow({
   workspaceId,
   provider,
+  onOpen,
 }: {
   workspaceId: string;
   provider: Provider;
+  onOpen: (() => void) | undefined;
 }) {
   const { t } = useTranslation("onboarding");
   const { t: tSettings } = useTranslation("settings");
@@ -91,6 +118,7 @@ function ChatgptRow({
   return (
     <Row
       provider={provider}
+      onOpen={onOpen}
       tone={connected ? "ok" : broken ? "off" : "wait"}
       state={
         connected
@@ -123,10 +151,13 @@ function ChatgptRow({
 export function ConfiguredProviders({
   workspaceId,
   providers,
+  onOpen,
 }: {
   workspaceId: string;
   providers: Provider[];
+  onOpen?: (providerId: string) => void;
 }) {
+  const open = (id: string) => onOpen && (() => onOpen(id));
   const { t } = useTranslation("onboarding");
   if (providers.length === 0) return null;
   return (
@@ -139,9 +170,14 @@ export function ConfiguredProviders({
               key={provider.id}
               workspaceId={workspaceId}
               provider={provider}
+              onOpen={open(provider.id)}
             />
           ) : (
-            <SavedRow key={provider.id} provider={provider} />
+            <SavedRow
+              key={provider.id}
+              provider={provider}
+              onOpen={open(provider.id)}
+            />
           ),
         )}
       </ul>

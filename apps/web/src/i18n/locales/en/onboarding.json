@@ -102,6 +102,7 @@
     "testing": "Testing…",
     "submit": "Test and save",
     "missingWorkspace": "Workspace not found. Go back to the previous step.",
+    "back": "Back to providers",
     "existing": "Your providers",
     "loadFailed": "The provider list could not be loaded.",
     "continue": "Continue",

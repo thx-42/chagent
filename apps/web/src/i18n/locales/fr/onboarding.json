@@ -102,6 +102,7 @@
     "testing": "Test en cours…",
     "submit": "Tester et enregistrer",
     "missingWorkspace": "Workspace introuvable. Revenez à l’étape précédente.",
+    "back": "Retour aux fournisseurs",
     "existing": "Tes fournisseurs",
     "loadFailed": "La liste des fournisseurs n’a pas pu être chargée.",
     "continue": "Continuer",

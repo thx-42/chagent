@@ -5,21 +5,24 @@ import { Button } from "../ui/button.tsx";
 
 export function ChatgptConnect({
   workspaceId,
-  existing,
+  onConnected,
 }: {
   workspaceId: string;
-  existing: boolean;
+  onConnected: (providerId: string) => void;
 }) {
   const { t } = useTranslation("settings");
   const connect = useConnectChatgpt(workspaceId);
-  if (existing) return null;
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm">{t("addProvider.codex.hint")}</p>
       <Button
         variant="accent"
         size="lg"
-        onClick={() => connect.mutate()}
+        onClick={() =>
+          connect.mutate(undefined, {
+            onSuccess: (connection) => onConnected(connection.providerId),
+          })
+        }
         disabled={connect.isPending}
       >
         {connect.isPending
