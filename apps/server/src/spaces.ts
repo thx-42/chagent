@@ -1,6 +1,7 @@
 import type { Workspace } from "@felis/shared";
 import { asc, eq, getTableColumns } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
+import { createGeneralRoom } from "./chat/general-room.ts";
 import type { Database } from "./db/database.ts";
 import { newId } from "./db/id.ts";
 import { member, workspace } from "./db/schema.ts";
@@ -49,9 +50,10 @@ export function insertWorkspace(
   tx.insert(workspace)
     .values({ ...values, ownerUserId, createdAt: new Date() })
     .run();
+  const memberId = newId();
   tx.insert(member)
     .values({
-      id: newId(),
+      id: memberId,
       workspaceId: created.id,
       userId,
       role: "owner",
@@ -59,6 +61,15 @@ export function insertWorkspace(
     })
     .run();
   seatPersonalAgents(tx, userId, created.id);
+  // One's own space has no room: it is no place to gather.
+  if (!ownerUserId) {
+    const { id: workspaceId } = created;
+    createGeneralRoom(tx, {
+      workspaceId,
+      locale: workspaceLocale(tx, workspaceId),
+      memberId,
+    });
+  }
 }
 
 export function isSpaceOf(

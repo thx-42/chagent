@@ -7,6 +7,7 @@ import type {
   UpdateAgent,
 } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
+import { leadSilentRoom } from "../chat/general-room.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -99,36 +100,6 @@ async function discardFile(filePath: string, cause: unknown): Promise<never> {
   });
 }
 
-function createWorkspaceRoom(
-  db: Transaction,
-  workspaceId: string,
-  memberId: string,
-): { channelId: string; threadId: string } {
-  const locale = workspaceLocale(db, workspaceId);
-  const channelId = newId();
-  const threadId = newId();
-  db.insert(channel)
-    .values({
-      id: channelId,
-      workspaceId,
-      kind: "room",
-      name: translate(locale, "agents:defaults.roomName"),
-      principalAgentMemberId: memberId,
-    })
-    .run();
-  db.insert(thread)
-    .values({
-      id: threadId,
-      channelId,
-      title: translate(locale, "agents:defaults.welcomeThread"),
-      isMain: true,
-      createdByMemberId: memberId,
-      createdAt: new Date(),
-    })
-    .run();
-  return { channelId, threadId };
-}
-
 async function writeAndInsert(
   db: Database,
   dataDir: string,
@@ -171,13 +142,7 @@ async function writeAndInsert(
       for (const other of ownerUserId ? workspacesOf(tx, ownerUserId) : []) {
         if (other !== workspaceId) insertSeat(tx, other, id);
       }
-      const hasRoom = tx
-        .select({ id: channel.id })
-        .from(channel)
-        .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
-        .get();
-      if (hasRoom) return { id };
-      return { id, ...createWorkspaceRoom(tx, workspaceId, memberId) };
+      return { id, ...leadSilentRoom(tx, workspaceId, memberId) };
     });
   } catch (cause) {
     return discardFile(filePath, cause);

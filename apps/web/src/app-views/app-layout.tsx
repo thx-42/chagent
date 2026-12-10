@@ -22,6 +22,7 @@ import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
+import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -149,6 +150,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
     (entry) => entry.id === workspaceId,
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
+  useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
   // The code space takes the sidebar's place; the rail stays.
   const isIde = /^\/w\/[^/]+\/code$/.test(pathname);

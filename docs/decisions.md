@@ -2958,3 +2958,11 @@ propre compte du même fournisseur (même adresse), sinon le run dit quoi faire.
 compte est le dernier à avoir parlé dans ce que l'agent lit ; sans humain (tâche planifiée, agents
 entre eux), c'est le propriétaire. Les plafonds restent ceux du workspace. Le premier lancement
 prête ses comptes au workspace créé au lieu de les y déplacer (remplace ce point de D-209).
+
+## D-214 : la couleur du workspace, son salon de départ, ses tuiles
+
+Dans un workspace, sa couleur remplace l'accent (variables posées sur la racine, pour que les
+dialogues la portent) ; les boutons principaux la prennent, les boutons gris restent. Un
+workspace naît avec le salon « général », sans agent ; le premier agent né dans le workspace en
+prend la tête et s'y présente. La barre de gauche montre le visage du workspace, son nom au
+survol.
