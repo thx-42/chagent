@@ -15,6 +15,7 @@ export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./computer.ts";
 export * from "./computer-settings.ts";
+export * from "./git-path.ts";
 export * from "./library.ts";
 export * from "./limits.ts";
 export * from "./locale.ts";
