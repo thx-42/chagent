@@ -16,6 +16,7 @@ import {
 import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
+import { toggleInbox } from "./inbox-fold.ts";
 import { NewSessionDialog } from "./new-session-dialog.tsx";
 import { PhoneCode } from "./phone-code.tsx";
 import { ProjectChat } from "./project-chat.tsx";
@@ -47,10 +48,7 @@ function toggle(panel: ReturnType<typeof usePanelRef>): void {
 }
 
 /** Ctrl or Cmd + B folds the sessions, with Alt the right column (VS Code's own). */
-function useFoldShortcuts(
-  inbox: ReturnType<typeof usePanelRef>,
-  side: ReturnType<typeof usePanelRef>,
-) {
+function useFoldShortcuts(side: ReturnType<typeof usePanelRef>) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -60,15 +58,15 @@ function useFoldShortcuts(
         return;
       }
       event.preventDefault();
-      toggle(event.altKey ? side : inbox);
+      if (event.altKey) toggle(side);
+      else toggleInbox();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inbox, side]);
+  }, [side]);
 }
 
 type Refs = {
-  inbox: ReturnType<typeof usePanelRef>;
   side: ReturnType<typeof usePanelRef>;
 };
 
@@ -94,7 +92,7 @@ function Panels({
   const { t } = useTranslation("projects");
   const [inbox] = useState(createComposerInbox);
   const layout = useDefaultLayout({
-    id: "felis-code-space",
+    id: "felis-code-panels",
     storage: localStorage,
   });
   return (
@@ -105,27 +103,6 @@ function Panels({
         onLayoutChanged={layout.onLayoutChanged}
         className="min-h-0 flex-1"
       >
-        <Panel
-          id="inbox"
-          panelRef={refs.inbox}
-          defaultSize="20"
-          minSize="14"
-          maxSize="35"
-          collapsible
-          collapsedSize="0"
-        >
-          <SessionInbox
-            workspaceId={workspaceId}
-            activeId={target?.session?.id}
-            activeProjectId={
-              target?.session === undefined ? target?.project.id : undefined
-            }
-            onOpen={onOpen}
-            onProject={onProject}
-            onNew={onNew}
-          />
-        </Panel>
-        <Separator className={cn(handle)} />
         <Panel id="session" minSize="25">
           {target === undefined ? (
             <p className="t3 p-6 text-sm">{t("code.pick")}</p>
@@ -187,10 +164,9 @@ export function CodeSpace({
   const target: Target | undefined =
     project === undefined ? undefined : { project, session };
   const [creating, setCreating] = useState<Project | null>(null);
-  const inboxPanel = usePanelRef();
   const sidePanel = usePanelRef();
   const wide = useWide();
-  useFoldShortcuts(inboxPanel, sidePanel);
+  useFoldShortcuts(sidePanel);
   const go = (search: { project: string; session?: string }) =>
     void navigate({
       to: "/w/$workspaceId/code",
@@ -205,14 +181,14 @@ export function CodeSpace({
       <CodeBar
         workspaceId={workspaceId}
         folds={wide}
-        onFoldInbox={() => toggle(inboxPanel)}
+        onFoldInbox={toggleInbox}
         onFoldSide={() => toggle(sidePanel)}
       />
       {wide ? (
         <Panels
           workspaceId={workspaceId}
           target={target}
-          refs={{ inbox: inboxPanel, side: sidePanel }}
+          refs={{ side: sidePanel }}
           onOpen={open}
           onProject={openProject}
           onNew={setCreating}

@@ -8,6 +8,8 @@ import {
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
+import { CodeSidebar } from "../code/code-sidebar.tsx";
+import { useInboxFolded } from "../code/inbox-fold.ts";
 import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
@@ -23,7 +25,6 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
-import { ModeSwitch } from "./mode-switch.tsx";
 import { presentIn } from "./present.ts";
 import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
@@ -58,8 +59,18 @@ function LayoutSidebar(props: {
   if (props.messages || workspaceId === undefined) {
     return <DmSidebar threadId={props.threadId} />;
   }
+  // The code space keeps the column, with its projects in place of the rooms.
+  if (/^\/w\/[^/]+\/code$/.test(pathname)) {
+    return (
+      <CodeSidebar
+        workspaceId={workspaceId}
+        workspaceName={props.workspaceName}
+      />
+    );
+  }
   return (
     <WorkspaceSidebar
+      mode={/^\/w\/[^/]+\/projects/.test(pathname) ? "code" : "chat"}
       workspaceId={workspaceId}
       workspaceName={props.workspaceName}
       workspaceColor={props.workspaceColor}
@@ -156,14 +167,6 @@ function rightColumn(
   );
 }
 
-/** The rail's « Conversation | Code », inside a workspace. */
-function railMode(workspaceId: string | undefined, code: boolean) {
-  if (workspaceId === undefined) return undefined;
-  return (
-    <ModeSwitch workspaceId={workspaceId} mode={code ? "code" : "chat"} rail />
-  );
-}
-
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const { t } = useTranslation("chat");
@@ -180,8 +183,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
-  const isProjects = /^\/w\/[^/]+\/projects/.test(pathname);
-  // The code space takes the sidebar's place; the rail stays.
+  const inboxFolded = useInboxFolded();
   const isIde = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
@@ -196,7 +198,6 @@ function LayoutShell({ pathname }: { pathname: string }) {
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
-          mode={railMode(workspaceId, isIde || isProjects)}
           unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
@@ -205,7 +206,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         />
       }
       sidebar={
-        isIde ? undefined : (
+        isIde && inboxFolded ? undefined : (
           <LayoutSidebar
             pathname={pathname}
             search={search}
