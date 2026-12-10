@@ -2948,3 +2948,13 @@ laisse les initiales, sans migration de données. `PUT /workspaces/:ws/look` rem
 Pas de bibliothèque d'emojis : une grille courte et un champ pour tous les autres (clavier emoji
 de macOS), les bibliothèques chargeant leurs données depuis un CDN que la politique de contenu
 refuse.
+
+## D-213 : prêter un compte personnel à un workspace
+
+Une ligne `provider` du workspace pointe le compte de l'espace personnel (`lent_from_id`) sans
+rien copier : un abonnement dont la connexion tourne ne peut pas vivre deux fois. `owner_only`,
+coché par défaut, réserve le compte à son propriétaire ; un autre humain pense alors avec son
+propre compte du même fournisseur (même adresse), sinon le run dit quoi faire. L'humain pris en
+compte est le dernier à avoir parlé dans ce que l'agent lit ; sans humain (tâche planifiée, agents
+entre eux), c'est le propriétaire. Les plafonds restent ceux du workspace. Le premier lancement
+prête ses comptes au workspace créé au lieu de les y déplacer (remplace ce point de D-209).

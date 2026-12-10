@@ -175,7 +175,7 @@ test("answers 404 for an unknown workspace", async () => {
   expect(server.db.select().from(provider).all()).toHaveLength(0);
 });
 
-test("moves the providers set up before the first workspace into it", async () => {
+test("lends the providers set up before the first workspace to it", async () => {
   const space = workspaceSchema.parse(
     await (await server.browser.post("/api/me/space", {})).json(),
   );
@@ -192,12 +192,17 @@ test("moves the providers set up before the first workspace into it", async () =
   const { id } = workspaceSchema.parse(await response.json());
 
   const listed = await server.browser.get(`/api/workspaces/${id}/providers`);
-  expect(await listed.json()).toMatchObject([{ id: providerId }]);
-  // The key followed: it still opens the provider's models.
-  const found = await server.browser.get(`/api/providers/${providerId}/models`);
+  const [lent] = providerSchema.array().parse(await listed.json());
+  expect(lent?.lent).toMatchObject({
+    sourceId: providerId,
+    mine: true,
+    ownerOnly: true,
+  });
+  // The loan opens the same models; the account stays in the space.
+  const found = await server.browser.get(`/api/providers/${lent?.id}/models`);
   expect(providerModelsSchema.parse(await found.json()).models).toEqual(models);
   const left = await server.browser.get(
     `/api/workspaces/${space.id}/providers`,
   );
-  expect(await left.json()).toEqual([]);
+  expect(await left.json()).toMatchObject([{ id: providerId }]);
 });

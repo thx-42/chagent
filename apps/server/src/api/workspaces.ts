@@ -14,14 +14,11 @@ import {
   removeWorkspaceAvatar,
   saveWorkspaceAvatar,
 } from "../profile/workspace-avatar.ts";
-import { moveSpaceProviders } from "../providers/adopt.ts";
+import { lendSpaceAccounts } from "../providers/lend.ts";
 import { ensureSpace, insertWorkspace, sharedWorkspaces } from "../spaces.ts";
-import type { createVault } from "../vault/vault.ts";
 import { avatarLimit } from "./profile.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
-
-type Vault = ReturnType<typeof createVault>;
 
 function me(db: Database, userId: string): Me {
   return {
@@ -30,7 +27,7 @@ function me(db: Database, userId: string): Me {
   };
 }
 
-export function workspaceRoutes(db: Database, vault: Vault, dataDir: string) {
+export function workspaceRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .get("/me", (context) => context.json(me(db, context.var.userId)))
     .post("/me/space", (context) =>
@@ -46,7 +43,7 @@ export function workspaceRoutes(db: Database, vault: Vault, dataDir: string) {
         avatarUrl: null,
       };
       db.transaction((tx) => insertWorkspace(tx, created, userId));
-      if (takeSpaceProviders) moveSpaceProviders(db, vault, userId, created.id);
+      if (takeSpaceProviders) lendSpaceAccounts(db, userId, created.id);
       return context.json(created, 201);
     })
     .put("/workspaces/:ws/look", jsonBody(workspaceLookSchema), async (c) => {

@@ -142,7 +142,7 @@ export function apiRoutes(
   const routes = new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
-    .route("/", workspaceRoutes(db, vault, dataDir))
+    .route("/", workspaceRoutes(db, dataDir))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", presenceRoutes(db, createPresence(db), deps.computers))

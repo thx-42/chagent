@@ -20,7 +20,7 @@ export async function connectsChatgpt(world: World): Promise<void> {
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Paramètres" }).click();
   await page.getByRole("link", { name: "Fournisseurs", exact: true }).click();
-  await button(page, "+ Ajouter").click();
+  await button(page, "+ Ajouter").first().click();
   await page.getByRole("button", { name: /Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");

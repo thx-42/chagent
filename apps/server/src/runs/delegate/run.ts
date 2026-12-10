@@ -4,6 +4,7 @@ import { provider } from "../../db/schema.ts";
 import { AppError } from "../../errors.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { workspaceLocale } from "../../i18n/workspace-locale.ts";
+import { accountFor, speakerIn } from "../../providers/account.ts";
 import type { ExecuteDeps, Job } from "../execute.ts";
 import { cut, plain, type ToolOutcome } from "../tool-outcome.ts";
 import { subActor } from "./act.ts";
@@ -34,7 +35,10 @@ async function targetOf(deps: ExecuteDeps, job: Job, name: string) {
       params: { name },
     });
   }
-  return { delegate, source };
+  return {
+    delegate,
+    source: accountFor(deps.db, source, speakerIn(deps.db, job.threadId)),
+  };
 }
 
 /**

@@ -7,6 +7,7 @@ import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
+import { LentAccounts } from "./lent-accounts.tsx";
 import { useProviderUsage } from "./limits-queries.ts";
 import { ProviderRow } from "./provider-row.tsx";
 import { providerGrid } from "./provider-row-parts.tsx";
@@ -27,7 +28,8 @@ function WorkspaceProviders({
   const providers = useProviders(workspaceId);
   const usage = useProviderUsage(workspaceId).data;
   const [adding, setAdding] = useState(false);
-  const list = providers.data ?? [];
+  // Accounts lent by people show apart, under the workspace's own.
+  const list = (providers.data ?? []).filter((entry) => !entry.lent);
   return (
     <Section
       title={
@@ -53,7 +55,7 @@ function WorkspaceProviders({
           {errorText(providers.error)}
         </p>
       ) : null}
-      {providers.isSuccess && list.length === 0 ? (
+      {providers.isSuccess && providers.data.length === 0 ? (
         <p className="t3 text-sm">{t("providersPage.empty")}</p>
       ) : null}
       {list.length === 0 ? null : (
@@ -79,6 +81,7 @@ function WorkspaceProviders({
           ))}
         </div>
       )}
+      <LentAccounts workspaceId={workspaceId} />
     </Section>
   );
 }

@@ -10,6 +10,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
+import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
@@ -161,9 +162,10 @@ function ProviderChooser({
   onChoice: (choice: Choice) => void;
   onOpen: (providerId: string) => void;
 }) {
+  const own = providers.filter((entry) => !entry.lent);
   const subscription = (preset: Choice) =>
     preset === "chatgpt" || preset === "claude"
-      ? providers.find((entry) => entry.preset === preset)
+      ? own.find((entry) => entry.preset === preset)
       : undefined;
   const added = subscription(choice);
   /** A subscription is added once: picking it again opens its card. */
@@ -193,9 +195,10 @@ function ProviderChooser({
       )}
       <ConfiguredProviders
         workspaceId={workspaceId}
-        providers={providers}
+        providers={own}
         onOpen={onOpen}
       />
+      <LentAccounts workspaceId={workspaceId} />
     </>
   );
 }
