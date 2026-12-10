@@ -3,7 +3,6 @@ import {
   apiKeyPresetSchema,
   type CreateProvider,
   createProviderSchema,
-  type Provider,
   providerModelsSchema,
   providerSchema,
   providerTestSchema,

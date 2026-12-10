@@ -11,7 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member, provider, run } from "../db/schema.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
