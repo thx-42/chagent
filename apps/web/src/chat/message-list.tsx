@@ -58,7 +58,7 @@ export function Markdown({
   const cards = useCards();
   const projects = useProjects();
   return (
-    <div className="streamdown min-w-0 text-[14.5px] leading-[1.6]">
+    <div className="streamdown min-w-0 break-words text-[14.5px] leading-[1.6]">
       <Streamdown
         mode={streaming ? "streaming" : "static"}
         skipHtml

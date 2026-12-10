@@ -70,8 +70,13 @@ function Who({ agent, status, workspaceName }: CardProps) {
         {agent.description}
       </span>
       <span className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className={cn("chip", agent.personal && "accent")}>
-          {agent.personal ? t("list.personal") : workspaceName}
+        <span
+          className={cn("chip max-w-full min-w-0", agent.personal && "accent")}
+          title={agent.personal ? t("list.personal") : workspaceName}
+        >
+          <span className="truncate">
+            {agent.personal ? t("list.personal") : workspaceName}
+          </span>
         </span>
         <ModelLabel model={agent.model} className="chip" />
       </span>

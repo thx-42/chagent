@@ -64,9 +64,12 @@ function Details({ agent }: { agent: AgentSummary }) {
           <ModelLine agent={agent} />
         </dd>
       </div>
-      <div>
+      <div className="min-w-0">
         <dt>{t("space.workspace")}</dt>
-        <dd>
+        <dd
+          className="truncate"
+          title={agent.personal ? undefined : workspace?.name}
+        >
           {agent.personal ? t("space.everywhere") : (workspace?.name ?? "")}
         </dd>
       </div>

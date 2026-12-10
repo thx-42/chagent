@@ -79,7 +79,9 @@ function CardBody({
     checklist.total > 0 ? (checklist.done / checklist.total) * 100 : 0;
   return (
     <>
-      <span className="text-sm font-medium leading-[1.35]">{card.title}</span>
+      <span className="w-full min-w-0 text-sm font-medium leading-[1.35] [overflow-wrap:anywhere]">
+        {card.title}
+      </span>
       {checklist.total > 0 ? (
         <span
           title={t("board.card.checklist", {
@@ -203,7 +205,9 @@ export function ArchivedCards({
             className="card flex flex-col gap-2.5 rounded-md px-3.5 py-3"
           >
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-sm font-medium">{card.title}</h2>
+              <h2 className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
+                {card.title}
+              </h2>
               {column ? (
                 <small className="t3 text-xs">{column.name}</small>
               ) : null}
