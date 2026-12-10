@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { userInfo } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import { z } from "zod";
 import { requestCode, waitForApproval } from "./device-login.ts";
@@ -13,7 +15,7 @@ const accountSchema = z.object({
 });
 const contextSchema = z.object({ context: z.string() });
 
-type Files = { setupToken: string; account: string };
+type Files = { setupToken: string; account: string; data: string };
 
 /** A handle felis accepts, made from the Mac's account name: `Teo Babou` gives `teo_babou`. */
 export function handleOf(name: string): string {
@@ -25,6 +27,20 @@ export function handleOf(name: string): string {
     .replace(/^[^a-z]+/, "")
     .slice(0, 32);
   return cleaned.length >= 2 ? cleaned : "moi";
+}
+
+/**
+ * The handle the person has now: they may change it after the installation.
+ * Read from the instance's own database, which this app keeps and updates.
+ */
+function currentHandle(files: Files): string {
+  const db = new DatabaseSync(join(files.data, "felis.db"), { readOnly: true });
+  try {
+    const row = db.prepare("select handle from user limit 1").get();
+    return accountSchema.shape.handle.parse(row?.["handle"]);
+  } finally {
+    db.close();
+  }
 }
 
 /** The person's full name, as macOS knows it. */
@@ -89,7 +105,7 @@ async function account(origin: string, files: Files, cipher: Cipher) {
   );
   if (stored === undefined) return install(origin, files, cipher);
   return {
-    handle: stored.handle,
+    handle: currentHandle(files),
     password: cipher.decrypt(Buffer.from(stored.sealedPassword, "base64")),
   };
 }

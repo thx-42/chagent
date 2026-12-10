@@ -102,11 +102,22 @@
     "missingWorkspace": "未找到工作区，请返回上一步。",
     "existing": "已配置",
     "loadFailed": "无法加载提供商列表。",
-    "continue": "继续"
+    "continue": "继续",
+    "search": "搜索服务商",
+    "noMatch": "没有找到该服务商。",
+    "subscriptions": "订阅",
+    "apiKeys": "API 密钥",
+    "subscription": {
+      "chatgpt": "ChatGPT（Codex）",
+      "claude": "Claude Pro 或 Max"
+    }
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",
     "invalidBaseUrl": "请输入有效的 Base URL（https…），然后重试。",
     "invalidApiKey": "请粘贴有效的 API 密钥，然后重试。"
+  },
+  "profile": {
+    "title": "关于你"
   }
 }

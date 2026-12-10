@@ -58,6 +58,7 @@ test("the app installs this Mac's instance, then signs in again by itself", asyn
   const files = {
     setupToken: join(dir, "setup.token"),
     account: join(dir, "account.json"),
+    data: join(dir, "data"),
   };
   const first = await localSession(origin, files, cipher);
   const me = await fetch(`${origin}/api/me`, {
@@ -74,3 +75,23 @@ test("the app installs this Mac's instance, then signs in again by itself", asyn
   const again = await localSession(origin, files, cipher);
   expect(again).not.toBe(first);
 }, 60_000);
+
+test("signs in again after the person changed their handle", async () => {
+  const files = {
+    setupToken: join(dir, "setup.token"),
+    account: join(dir, "account.json"),
+    data: join(dir, "data"),
+  };
+  const token = await localSession(origin, files, cipher);
+  const renamed = await fetch(`${origin}/api/me`, {
+    method: "PATCH",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      origin,
+    },
+    body: JSON.stringify({ handle: "renamed" }),
+  });
+  expect(renamed.status).toBe(200);
+  await expect(localSession(origin, files, cipher)).resolves.toBeTruthy();
+});

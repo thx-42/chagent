@@ -103,11 +103,22 @@
     "missingWorkspace": "Workspace introuvable. Revenez à l’étape précédente.",
     "existing": "Déjà configurés",
     "loadFailed": "La liste des fournisseurs n’a pas pu être chargée.",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "search": "Chercher un fournisseur",
+    "noMatch": "Aucun fournisseur à ce nom.",
+    "subscriptions": "Abonnements",
+    "apiKeys": "Clés API",
+    "subscription": {
+      "chatgpt": "ChatGPT (Codex)",
+      "claude": "Claude Pro ou Max"
+    }
   },
   "form": {
     "invalidWorkspace": "Vérifiez le nom, l’icône, la langue et le fuseau horaire, puis réessayez.",
     "invalidBaseUrl": "Indiquez une adresse de base valide (https…) puis réessayez.",
     "invalidApiKey": "Collez une clé API valide, puis réessayez."
+  },
+  "profile": {
+    "title": "Toi"
   }
 }

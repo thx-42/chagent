@@ -1,7 +1,5 @@
 import type { Provider } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
-import { type Brand, BrandLogo } from "../models/brand-logo.tsx";
 import { errorText } from "../settings/errors.ts";
 import { PendingLogin } from "../settings/subscription-connection.tsx";
 import {
@@ -11,49 +9,6 @@ import {
 } from "../settings/subscription-queries.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
-
-export type Kind = "key" | "chatgpt" | "claude";
-
-const kinds: { id: Kind; brand: Brand | null }[] = [
-  { id: "key", brand: null },
-  { id: "chatgpt", brand: "openai" },
-  { id: "claude", brand: "claude" },
-];
-
-/** An API key, or one of the two subscriptions. */
-export function KindTabs({
-  kind,
-  onChange,
-}: {
-  kind: Kind;
-  onChange: (kind: Kind) => void;
-}) {
-  const { t } = useTranslation("settings");
-  return (
-    <div className="grid gap-2 sm:grid-cols-3">
-      {kinds.map((entry) => (
-        <button
-          key={entry.id}
-          type="button"
-          aria-pressed={kind === entry.id}
-          onClick={() => onChange(entry.id)}
-          className={cn(
-            "card flex flex-col items-start gap-1 p-3 text-left hover:bg-hover",
-            kind === entry.id && "bg-hover",
-          )}
-        >
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            {entry.brand === null ? null : <BrandLogo brand={entry.brand} />}
-            {t(`addProvider.kinds.${entry.id}.title`)}
-          </span>
-          <span className="t3 text-xs">
-            {t(`addProvider.kinds.${entry.id}.hint`)}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function ChatgptConnect({
   workspaceId,

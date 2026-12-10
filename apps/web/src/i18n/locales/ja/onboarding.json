@@ -102,11 +102,22 @@
     "missingWorkspace": "ワークスペースが見つかりません。前のステップに戻ってください。",
     "existing": "設定済み",
     "loadFailed": "プロバイダー一覧を読み込めませんでした。",
-    "continue": "続ける"
+    "continue": "続ける",
+    "search": "プロバイダーを検索",
+    "noMatch": "該当するプロバイダーはありません。",
+    "subscriptions": "サブスクリプション",
+    "apiKeys": "API キー",
+    "subscription": {
+      "chatgpt": "ChatGPT（Codex）",
+      "claude": "Claude Pro または Max"
+    }
   },
   "form": {
     "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",
     "invalidBaseUrl": "有効なベース URL（https…）を入力して、もう一度お試しください。",
     "invalidApiKey": "有効な API キーを貼り付けて、もう一度お試しください。"
+  },
+  "profile": {
+    "title": "あなた"
   }
 }

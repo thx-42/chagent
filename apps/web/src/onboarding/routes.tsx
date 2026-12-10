@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { authClient } from "../auth/client.ts";
 import { BirthPage } from "../birth/birth-page.tsx";
 import { AgentPage } from "./agent-page.tsx";
+import { ProfilePage } from "./profile-page.tsx";
 import { FirstProvidersPage, ProvidersPage } from "./providers-page.tsx";
 import { WorkspacePage } from "./workspace-page.tsx";
 
@@ -30,6 +31,7 @@ export function onboardingRoutes<Parent extends AnyRoute>(parent: Parent) {
     });
   return layout.addChildren([
     page("/welcome", FirstProvidersPage),
+    page("/welcome/me", ProfilePage),
     page("/welcome/workspace", WorkspacePage),
     page("/welcome/$workspaceId/providers", ProvidersPage),
     page("/welcome/$workspaceId/agent", AgentPage),

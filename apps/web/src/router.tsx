@@ -142,7 +142,7 @@ const indexRoute = createRoute({
     if (first === undefined) {
       // Without a workspace: the first run, unless it ended without one.
       const { agents } = await api("/api/agents", agentsSchema);
-      throw redirect({ to: agents.length > 0 ? "/messages" : "/welcome" });
+      throw redirect({ to: agents.length > 0 ? "/messages" : "/welcome/me" });
     }
     throw redirect({
       to: "/w/$workspaceId",

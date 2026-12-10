@@ -1,4 +1,5 @@
 import {
+  type ApiKeyPreset,
   type CreateProvider,
   type Provider,
   type ProviderPreset,
@@ -9,10 +10,8 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
-import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
-import { providerBrand } from "../models/provider-brand.ts";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
@@ -20,65 +19,11 @@ import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
-import {
-  ChatgptConnect,
-  ConfiguredProviders,
-  type Kind,
-  KindTabs,
-} from "./provider-kinds.tsx";
+import { ChatgptConnect, ConfiguredProviders } from "./provider-kinds.tsx";
+import { type Choice, ProviderPicker } from "./provider-picker.tsx";
 import { useModels, useProviders } from "./queries.ts";
 
-const presets = [
-  "opencode-go",
-  "deepseek",
-  "openai",
-  "anthropic",
-  "openrouter",
-  "inception",
-  "openai-compatible",
-] as const;
-
 const fieldClass = "field label";
-
-function PresetPicker({
-  preset,
-  onChange,
-}: {
-  preset: ProviderPreset;
-  onChange: (preset: ProviderPreset) => void;
-}) {
-  const { t } = useTranslation("onboarding");
-  return (
-    <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="sr-only">{t("providers.legend")}</legend>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {presets.map((option) => {
-          const { brand } = providerBrand(option);
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={preset === option}
-              onClick={() => onChange(option)}
-              className={cn(
-                "card flex items-center gap-2.5 p-2.5 text-left text-[13px] font-semibold hover:bg-hover",
-                preset === option && "bg-hover",
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className="mono grid size-[30px] flex-none place-items-center rounded-[9px] bg-raised text-[13px] text-ink"
-              >
-                {brand === null ? "{}" : <BrandLogo brand={brand} />}
-              </span>
-              {t(`providers.preset.${option}.label`)}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 function ProviderFields({
   preset,
@@ -128,13 +73,14 @@ function ProviderFields({
 
 function ProviderForm({
   workspaceId,
+  preset,
   onCreated,
 }: {
   workspaceId: string;
+  preset: ApiKeyPreset;
   onCreated: (provider: Provider) => void;
 }) {
   const { t } = useTranslation("onboarding");
-  const [preset, setPreset] = useState<ProviderPreset>("opencode-go");
   const [baseUrl, setBaseUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [error, setError] = useState<string>();
@@ -175,7 +121,6 @@ function ProviderForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <PresetPicker preset={preset} onChange={setPreset} />
       <div className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3.5">
         <ProviderFields
           preset={preset}
@@ -259,7 +204,7 @@ function ProviderSetup({
 }) {
   const { t } = useTranslation("onboarding");
   const providers = useProviders(workspaceId);
-  const [kind, setKind] = useState<Kind>("key");
+  const [choice, setChoice] = useState<Choice>("opencode-go");
   const [created, setCreated] = useState<Provider>();
   const models = useModels(created?.id);
   const existing = providers.data ?? [];
@@ -269,13 +214,20 @@ function ProviderSetup({
 
   return (
     <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
-      <KindTabs kind={kind} onChange={setKind} />
-      {kind === "key" ? (
-        <ProviderForm workspaceId={workspaceId} onCreated={setCreated} />
-      ) : kind === "chatgpt" ? (
+      <ProviderPicker value={choice} onChange={setChoice} />
+      {choice === "chatgpt" ? (
         <ChatgptConnect workspaceId={workspaceId} existing={has("chatgpt")} />
-      ) : has("claude") ? null : (
-        <ClaudeSetup workspaceId={workspaceId} />
+      ) : choice === "claude" ? (
+        has("claude") ? null : (
+          <ClaudeSetup workspaceId={workspaceId} />
+        )
+      ) : (
+        <ProviderForm
+          key={choice}
+          workspaceId={workspaceId}
+          preset={choice}
+          onCreated={setCreated}
+        />
       )}
       {created === undefined ? null : (
         <CreatedProvider provider={created} models={models.data?.models} />

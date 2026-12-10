@@ -35,7 +35,7 @@ export async function createAccount(world: World): Promise<void> {
 
 export async function testsAProvider(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.getByRole("button", { name: /Compatible OpenAI/ }).click();
+  await page.getByRole("option", { name: /Compatible OpenAI/ }).click();
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
   await button(page, "Tester et enregistrer").click();

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { button, sees, shot } from "./actions.ts";
 import * as install from "./install.steps.ts";
 import { createWorld, type World } from "./world.ts";
@@ -17,6 +17,14 @@ describe("first run, workspace skipped", () => {
   test("account, provider, « Plus tard », then an agent of one's own", async () => {
     const { page } = world;
     await install.createAccount(world);
+    // The Mac app opens "/" with its account already made: that is step 1.
+    await page.goto(new URL("/", page.url()).href);
+    await page.waitForURL(/\/welcome\/me$/);
+    expect(await page.locator("#install-handle").inputValue()).toBe("teo");
+    await shot(page, "mac-profile");
+    await button(page, "Continuer").click();
+    await page.waitForURL(/\/welcome$/);
+    await shot(page, "mac-providers");
     await install.testsAProvider(world);
     await button(page, "Plus tard").click();
     await page.waitForURL(/\/agent$/);

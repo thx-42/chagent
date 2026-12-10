@@ -2919,3 +2919,9 @@ personnel (D-118), puis **déplacé** dans le workspace créé à l'étape suiva
 (`takeSpaceProviders`) : une connexion d'abonnement, dont le jeton tourne, ne peut pas vivre en
 deux exemplaires. Rien ne bouge dès qu'un agent habite l'espace personnel. Sans workspace, le
 premier agent y naît, forcément personnel, et l'on arrive dans sa conversation.
+
+## D-210 — L'application Mac commence aussi par soi
+
+Sur « ce Mac », le compte est créé par l'application (D-201) : l'étape 1 y est un écran de profil
+(`/welcome/me` : photo, nom, pseudo), sans mot de passe. Le pseudo pouvant changer, l'application
+le relit dans la base de son instance avant de se connecter.
