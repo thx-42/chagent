@@ -40,7 +40,12 @@ export function SharePopover({
     <div
       role="dialog"
       aria-label={t("share.title")}
-      onKeyDown={(event) => event.key === "Escape" && onClose()}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        // Escape closes this dialog only, not the artifact window behind it.
+        event.stopPropagation();
+        onClose();
+      }}
       className="pop absolute top-14 right-5 z-30 grid w-[min(92vw,340px)] gap-1 p-2 text-sm"
     >
       <b className="px-2.5 pt-1 pb-2 font-semibold">{t("share.title")}</b>

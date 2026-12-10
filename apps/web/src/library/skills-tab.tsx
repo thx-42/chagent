@@ -121,7 +121,7 @@ function SkillShelf({
   return (
     <nav
       aria-label={t("library.skills.listLabel")}
-      className="flex w-[300px] flex-none flex-col gap-3 overflow-y-auto border-r border-line bg-panel px-3 py-4"
+      className="flex max-h-[45vh] w-full flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-panel px-3 py-4 md:max-h-none md:w-[300px] md:border-r md:border-b-0"
     >
       <div className="relative">
         <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
@@ -271,7 +271,7 @@ export function SkillsTab({
   };
   const item = list.data?.find((entry) => entry.name === open);
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <SkillShelf
         skills={list.data}
         error={list.error}

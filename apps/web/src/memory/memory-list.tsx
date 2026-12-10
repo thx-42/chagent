@@ -69,7 +69,7 @@ export function MemoryList({
     .map((type) => ({ type, entries: rows.filter((row) => row.type === type) }))
     .filter((group) => group.entries.length > 0);
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-9 pt-7 pb-8">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-9 pt-7 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="h2 text-xl">{title}</h2>
         <Button onClick={() => setAdding(true)}>{t("memory.add")}</Button>

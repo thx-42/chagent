@@ -228,7 +228,7 @@ export function NotesTab({
   const search = useNoteSearch(workspaceId, query);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <NoteShelf
           notes={notes.data?.notes}
           hits={search.data?.hits}
@@ -246,7 +246,7 @@ export function NotesTab({
           onOpen={go}
           onCreate={create}
         />
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
           <CreateBanner
             target={pendingCreate}
             busy={save.isPending}
