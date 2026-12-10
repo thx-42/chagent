@@ -4,6 +4,7 @@ import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { markElements } from "../artifacts/design-dom.ts";
 import { withEditor } from "../artifacts/editor-script.ts";
 import { filesPolicy, withBridge } from "../artifacts/page.ts";
+import { publicCanvas } from "../artifacts/public-canvas.ts";
 import { verifyFiles } from "../artifacts/token.ts";
 import type { Database } from "../db/database.ts";
 
@@ -52,7 +53,9 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
     // A design's boards can be picked apart in the editor (D-126).
     const design = getArtifact(db, grant.artifactId)?.kind === "design";
     const page = html && design ? withEditor(markElements(content)) : content;
-    return context.body(html ? withBridge(page) : page, 200, {
+    const hidden = design && grant.public && path.data === "canvas.json";
+    const body = hidden ? publicCanvas(content.toString()) : page;
+    return context.body(html ? withBridge(page) : body, 200, {
       "content-type": artifactTypes[extension] ?? "text/plain; charset=utf-8",
       "content-security-policy": filesPolicy(
         filesPrefix(origin, token),
