@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "Un flujo de trabajo empieza por un desencadenador.",
+    "loop": "Los enlaces no pueden volver a un bloque anterior.",
+    "duplicateNodeId": "Cada bloque necesita su propio identificador.",
+    "annotationIds": "Los comentarios, grupos y dibujos deben tener identificadores distintos.",
+    "missingNodes": "El enlace {{from}} → {{to}} une un bloque que no existe.",
+    "duplicateLink": "El enlace {{from}} → {{to}} ya existe.",
+    "triggerTarget": "{{to}} es un desencadenador: nada puede llevar a él.",
+    "branch": "Enlace {{from}} → {{to}}: indica una rama solo después de un bloque «si».",
+    "externalSource": "{{from}} aporta contenido externo: enlázalo a un bloque de cuarentena, no a {{to}}.",
+    "absoluteUrl": "{{node}}: escribe completo el https://host de la URL; una referencia solo puede rellenar la ruta o la consulta.",
+    "referenceOrder": "{{node}} usa {{from}}.{{field}}: {{before}} debe ejecutarse antes.",
+    "referenceDirect": "{{node}} lee {{from}} directamente: solo puede un bloque de cuarentena.",
+    "unknownOutput": "{{node}} usa {{from}}.{{field}}: {{target}} solo deja {{known}}.",
+    "missingGroupNode": "El grupo {{group}} nombra un bloque inexistente: {{node}}.",
+    "duplicateGroupNode": "El bloque {{node}} está en dos grupos.",
+    "generic": "Este grafo no se puede guardar tal cual.",
     "more_one": "+ {{count}} otro",
     "more_other": "+ {{count}} otros"
   },

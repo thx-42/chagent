@@ -5,7 +5,7 @@ import type {
   SidebarMember,
   UpdateCard,
 } from "@felis/shared";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardSessions } from "../code/card-sessions.tsx";
@@ -19,7 +19,7 @@ import {
 } from "./board-queries.ts";
 import { CardActivity } from "./card-activity.tsx";
 import { CardAssignees } from "./card-assignees.tsx";
-import { CardDescription } from "./card-description.tsx";
+import { CardDescription, type DescriptionEdit } from "./card-description.tsx";
 import { CardPanelFooter } from "./card-panel-footer.tsx";
 
 const closeIcon = (
@@ -129,6 +129,7 @@ function PanelContent({
   remove,
   error,
   onClose,
+  onDescriptionEdit,
 }: {
   workspaceId: string;
   card: CardDetail;
@@ -141,6 +142,7 @@ function PanelContent({
   remove: ReturnType<typeof useDeleteCard>;
   error: Error | null;
   onClose: () => void;
+  onDescriptionEdit: (state: DescriptionEdit | null) => void;
 }) {
   const update = (body: UpdateCard) =>
     change.mutate({ kind: "update", cardId: card.id, body });
@@ -169,6 +171,7 @@ function PanelContent({
         <CardDescription
           description={card.description}
           onChange={(description) => update({ description })}
+          onEditingChange={onDescriptionEdit}
         />
         <CardSessions workspaceId={workspaceId} card={card} />
         <CardActivity
@@ -201,6 +204,24 @@ function PanelContent({
   );
 }
 
+/** Closing the panel, without losing a description being written. */
+function useKeptDescription(onClose: () => void) {
+  const edit = useRef<DescriptionEdit | null>(null);
+  const report = useCallback((state: DescriptionEdit | null) => {
+    edit.current = state;
+  }, []);
+  /** The veil: a changed draft stays. */
+  const dismiss = () => {
+    if (edit.current?.dirty !== true) onClose();
+  };
+  /** Escape closes an untouched editor first, then the panel. */
+  const onEscape = () => {
+    if (edit.current === null) onClose();
+    else if (!edit.current.dirty) edit.current.cancel();
+  };
+  return { report, dismiss, onEscape };
+}
+
 /** A card's detail, over the board, closing on the veil, × or Escape (D-132). */
 export function CardPanel({
   workspaceId,
@@ -220,6 +241,7 @@ export function CardPanel({
   const comment = useChangeCard(workspaceId);
   const remove = useDeleteCard(workspaceId);
   const panel = useRef<HTMLElement>(null);
+  const kept = useKeptDescription(onClose);
   useEffect(() => {
     panel.current?.focus();
   }, []);
@@ -230,7 +252,7 @@ export function CardPanel({
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        onClick={onClose}
+        onClick={kept.dismiss}
         className="absolute inset-0 z-10 cursor-default bg-bg/70"
       />
       <aside
@@ -242,7 +264,7 @@ export function CardPanel({
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
           event.stopPropagation();
-          onClose();
+          kept.onEscape();
         }}
         className="pop absolute inset-y-0 right-0 z-20 flex w-[min(640px,100%)] flex-col rounded-l-lg rounded-r-none border-r-0 bg-panel focus-visible:outline-none"
       >
@@ -258,6 +280,7 @@ export function CardPanel({
             remove={remove}
             error={error}
             onClose={onClose}
+            onDescriptionEdit={kept.report}
           />
         ) : (
           <header className="flex items-center gap-2 px-6 py-4">

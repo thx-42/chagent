@@ -146,6 +146,26 @@ test("lists models, then deletes the provider and its secret", async () => {
   ).toThrow(expect.objectContaining({ code: "SECRET_NOT_FOUND" }));
 });
 
+test("names a provider after its preset when the name is left out", async () => {
+  const workspaceId = await createWorkspace();
+  const add = () =>
+    server.browser.post(`/api/workspaces/${workspaceId}/providers`, {
+      preset: "openai-compatible",
+      baseUrl,
+      apiKey,
+    });
+
+  const first = providerSchema.parse(await (await add()).json());
+  const second = providerSchema.parse(await (await add()).json());
+  const third = providerSchema.parse(await (await add()).json());
+
+  expect([first.name, second.name, third.name]).toEqual([
+    "openai-compatible",
+    "openai-compatible-2",
+    "openai-compatible-3",
+  ]);
+});
+
 test("answers 404 for an unknown workspace", async () => {
   const response = await server.browser.post(
     "/api/workspaces/inconnu/providers",

@@ -13,6 +13,7 @@ export function UnsavedBar({
   dirty,
   saving,
   error,
+  blocked = false,
   onReset,
   onSave,
   stays = () => false,
@@ -20,6 +21,8 @@ export function UnsavedBar({
   dirty: boolean;
   saving: boolean;
   error?: string | undefined;
+  /** True while a rule is broken: saving is refused. */
+  blocked?: boolean;
   onReset: () => void;
   onSave: () => void;
   stays?: (next: { pathname: string; search: unknown }) => boolean;
@@ -59,7 +62,7 @@ export function UnsavedBar({
         >
           {t("unsaved.reset")}
         </Button>
-        <Button onClick={onSave} disabled={saving}>
+        <Button onClick={onSave} disabled={saving || blocked}>
           {t(saving ? "unsaved.saving" : "unsaved.save")}
         </Button>
       </div>

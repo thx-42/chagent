@@ -47,8 +47,7 @@ export const createProviderSchema = z
         message: "only allowed for openai-compatible",
       });
     }
-  })
-  .transform((value) => ({ ...value, name: value.name ?? value.preset }));
+  });
 
 export const providerSchema = z.strictObject({
   id: z.string(),

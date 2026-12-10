@@ -123,9 +123,7 @@ test("does not add the same link twice", () => {
 
 test("reports a loop made by a link", () => {
   const looped = connect(makeGraph(), { from: "message", to: "manual" });
-  expect(graphIssues(looped)).toContain(
-    "Links may not loop back to an earlier node.",
-  );
+  expect(graphIssues(looped).map((issue) => issue.key)).toContain("loop");
 });
 
 test("removes a grouped node, its links and its emptied group", () => {

@@ -119,6 +119,22 @@
     }
   },
   "issues": {
+    "noTrigger": "Un workflow commence par un déclencheur.",
+    "loop": "Les liens ne peuvent pas revenir à un bloc précédent.",
+    "duplicateNodeId": "Chaque bloc doit avoir son propre identifiant.",
+    "annotationIds": "Les commentaires, groupes et dessins doivent avoir des identifiants distincts.",
+    "missingNodes": "Le lien {{from}} → {{to}} relie un bloc qui n’existe pas.",
+    "duplicateLink": "Le lien {{from}} → {{to}} existe déjà.",
+    "triggerTarget": "{{to}} est un déclencheur : rien ne peut y mener.",
+    "branch": "Lien {{from}} → {{to}} : indique une branche seulement après un bloc « si ».",
+    "externalSource": "{{from}} apporte du contenu externe : relie-le à un bloc de quarantaine, pas à {{to}}.",
+    "absoluteUrl": "{{node}} : écris l’adresse https://hôte en entier ; une référence ne peut remplir que le chemin ou la requête.",
+    "referenceOrder": "{{node}} utilise {{from}}.{{field}} : {{before}} doit s’exécuter avant.",
+    "referenceDirect": "{{node}} lit {{from}} directement : seul un bloc de quarantaine peut le faire.",
+    "unknownOutput": "{{node}} utilise {{from}}.{{field}} : {{target}} ne produit que {{known}}.",
+    "missingGroupNode": "Le groupe {{group}} nomme un bloc absent : {{node}}.",
+    "duplicateGroupNode": "Le bloc {{node}} appartient à deux groupes.",
+    "generic": "Ce graphe ne peut pas être enregistré tel quel.",
     "more_one": "+ {{count}} autre",
     "more_many": "+ {{count}} autres",
     "more_other": "+ {{count}} autres"

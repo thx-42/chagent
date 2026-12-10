@@ -1,5 +1,5 @@
 import { checklistCount, toggleChecklistItem } from "@felis/shared";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Components, Streamdown } from "streamdown";
 import { markdownRehypePlugins } from "../chat/markdown-plugins.ts";
@@ -7,6 +7,9 @@ import { MarkdownEditor } from "../library/markdown-editor.tsx";
 import { Button } from "../ui/button.tsx";
 
 type InputProps = ComponentProps<"input"> & { node?: unknown };
+
+/** What the panel needs to know while a description is being edited. */
+export type DescriptionEdit = { dirty: boolean; cancel: () => void };
 
 /** A checklist box that stays clickable: the container tells which one it is. */
 function ChecklistInput(props: InputProps) {
@@ -111,14 +114,24 @@ function EmptyDescription() {
 export function CardDescription({
   description,
   onChange,
+  onEditingChange,
 }: {
   description: string;
   onChange: (description: string) => void;
+  /** Told while the editor is open, so the panel may keep the draft. */
+  onEditingChange?: (state: DescriptionEdit | null) => void;
 }) {
   const { t } = useTranslation("rooms");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(description);
   const count = checklistCount(description);
+  const cancel = useCallback(() => setEditing(false), []);
+  useEffect(() => {
+    onEditingChange?.(
+      editing ? { dirty: draft !== description, cancel } : null,
+    );
+  }, [editing, draft, description, cancel, onEditingChange]);
+  useEffect(() => () => onEditingChange?.(null), [onEditingChange]);
   return (
     <section>
       <div className="flex items-center justify-between gap-2">
