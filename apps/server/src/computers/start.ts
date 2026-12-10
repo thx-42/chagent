@@ -129,6 +129,7 @@ export async function startComputers(input: {
       });
       mountScreen(app, sockets.upgradeWebSocket, {
         auth: input.auth,
+        origin: input.preview.origin,
         db: input.db,
         link: links.of(localMachineId),
         relay,
@@ -137,6 +138,7 @@ export async function startComputers(input: {
       });
       mountTerminal(app, sockets.upgradeWebSocket, {
         auth: input.auth,
+        origin: input.preview.origin,
         db: input.db,
         links,
         processes,

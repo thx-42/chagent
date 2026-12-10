@@ -11,9 +11,12 @@ import { projectOf } from "../projects/project-store.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ProcessInput, ProcessRelay } from "./process-relay.ts";
 import { bytesOf, screenEnd } from "./screen-route.ts";
+import { closeWithSession, requireOwnOrigin } from "./socket-guard.ts";
 
 type Deps = {
   auth: Auth;
+  /** The only page allowed to open a socket. */
+  origin: string;
   db: Database;
   links: Pick<MachineLinks, "of">;
   processes: ProcessRelay;
@@ -43,8 +46,10 @@ function terminalSession(
   link: Pick<SpawnerLink, "request">,
   projectId: string,
   size: Size,
+  headers: Headers,
 ) {
   let sessionId = "";
+  let unwatch = () => {};
   let ready: Promise<ProcessInput | undefined> = Promise.resolve(undefined);
   const resize = async (cols: number, rows: number) => {
     try {
@@ -61,6 +66,7 @@ function terminalSession(
   };
   return {
     onOpen(_event: unknown, socket: WSContext) {
+      unwatch = closeWithSession(deps.auth, headers, socket);
       const end = screenEnd(socket);
       const opened = deps.processes.open({
         output: (data) => end.send(data),
@@ -100,6 +106,7 @@ function terminalSession(
       if (bytes) (await ready)?.write(bytes);
     },
     onClose() {
+      unwatch();
       deps.processes.end(sessionId);
     },
   };
@@ -117,7 +124,7 @@ export function mountTerminal(
   const terminals = new Hono<
     SessionEnv & { Variables: { projectId: string; machineId: string } }
   >();
-  terminals.use("*", requireUser(deps.auth));
+  terminals.use("*", requireOwnOrigin(deps.origin), requireUser(deps.auth));
   const handler = upgrade((context) =>
     terminalSession(
       deps,
@@ -127,6 +134,7 @@ export function mountTerminal(
         cols: context.req.query("cols"),
         rows: context.req.query("rows"),
       }),
+      context.req.raw.headers,
     ),
   );
   terminals.get(
