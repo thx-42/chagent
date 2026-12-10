@@ -155,7 +155,7 @@ test("a folder named with brackets is a path, not a pattern", async () => {
     start: 0,
   });
   expect(diff.lines.filter((line) => line.kind === "add")).toEqual([
-    { kind: "add", oldLine: null, newLine: 2, text: "next" },
+    { kind: "add", oldLine: null, newLine: 1, text: "next" },
   ]);
 
   // Staging the same path stages that file only.
