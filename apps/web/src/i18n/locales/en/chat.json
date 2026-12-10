@@ -10,7 +10,8 @@
     "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",
     "skip": "Skip the question",
     "skipTitle": "Skip the question (Escape)",
-    "createFailed": "The thread could not be created. Try again."
+    "createFailed": "The thread could not be created. Try again.",
+    "tooManyFiles": "No more than {{max}} attached files."
   },
   "dictation": {
     "start": "Dictate",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} MB"
   },
   "draft": {
-    "sendFailed": "Sending failed. Check your connection and try again."
+    "sendFailed": "Sending failed. Check your connection and try again.",
+    "tooLong": "The message is too long: {{max}} characters at most."
   },
   "insights": {
     "calculating": "Calculating…",

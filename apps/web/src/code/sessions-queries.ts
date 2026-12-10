@@ -26,6 +26,7 @@ export function useProjectSessions(workspaceId: string, projectId: string) {
     queryKey: key(workspaceId, projectId),
     queryFn: async () =>
       (await api(base(workspaceId, projectId), listSchema)).sessions,
+    enabled: workspaceId !== "" && projectId !== "",
     refetchInterval: 20_000,
   });
 }

@@ -10,7 +10,8 @@
     "skipHint": "質問が届いています。Escapeキーでスキップできます。エージェントに伝わります。",
     "skip": "質問をスキップ",
     "skipTitle": "質問をスキップ（Escape）",
-    "createFailed": "スレッドを作成できませんでした。もう一度お試しください。"
+    "createFailed": "スレッドを作成できませんでした。もう一度お試しください。",
+    "tooManyFiles": "添付できるファイルは最大{{max}}件です。"
   },
   "dictation": {
     "start": "音声入力",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} MB"
   },
   "draft": {
-    "sendFailed": "送信に失敗しました。接続を確認して、もう一度お試しください。"
+    "sendFailed": "送信に失敗しました。接続を確認して、もう一度お試しください。",
+    "tooLong": "メッセージが長すぎます。最大{{max}}文字です。"
   },
   "insights": {
     "calculating": "計算中…",

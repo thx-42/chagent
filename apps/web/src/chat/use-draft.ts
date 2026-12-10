@@ -1,5 +1,11 @@
-import type { ChoicesCard, Mentions, Upload } from "@felis/shared";
-import { useCallback, useState } from "react";
+import {
+  type ChoicesCard,
+  type Mentions,
+  messageBodyMaxLength,
+  messageFilesMaxCount,
+  type Upload,
+} from "@felis/shared";
+import { useCallback, useRef, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
@@ -53,18 +59,30 @@ export function mentionsOf(
 }
 
 function useAttachments() {
-  const [attached, setAttached] = useState<Upload[]>([]);
+  const [attached, setAttachedState] = useState<Upload[]>([]);
+  const attachedRef = useRef<Upload[]>([]);
   const [uploading, setUploading] = useState(0);
+  const setAttached = useCallback((list: Upload[]) => {
+    attachedRef.current = list;
+    setAttachedState(list);
+  }, []);
   async function attach(
     files: File[],
     upload: (file: File) => Promise<Upload>,
     onError: (text: string) => void,
   ): Promise<void> {
-    setUploading((count) => count + files.length);
-    for (const file of files) {
+    const room = messageFilesMaxCount - attachedRef.current.length;
+    if (files.length > room) {
+      onError(
+        i18n.t("chat:composer.tooManyFiles", { max: messageFilesMaxCount }),
+      );
+    }
+    const accepted = room > 0 ? files.slice(0, room) : [];
+    setUploading((count) => count + accepted.length);
+    for (const file of accepted) {
       try {
         const sent = await upload(file);
-        setAttached((list) => [...list, sent]);
+        setAttached([...attachedRef.current, sent]);
       } catch (failure) {
         onError(errorMessage(failure));
       } finally {
@@ -73,7 +91,7 @@ function useAttachments() {
     }
   }
   const remove = (id: string) =>
-    setAttached((list) => list.filter((file) => file.id !== id));
+    setAttached(attachedRef.current.filter((file) => file.id !== id));
   return { attached, setAttached, uploading, attach, remove };
 }
 
@@ -106,6 +124,10 @@ function useDraftSender(onSend: Send) {
   const [error, setError] = useState<string | undefined>(undefined);
   async function run(input: Sending): Promise<void> {
     if (input.body.length === 0 || sending || input.uploading > 0) return;
+    if (input.body.length > messageBodyMaxLength) {
+      setError(i18n.t("chat:draft.tooLong", { max: messageBodyMaxLength }));
+      return;
+    }
     setSending(true);
     setError(undefined);
     input.clear();

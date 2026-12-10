@@ -10,7 +10,8 @@
     "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",
     "skip": "Omitir la pregunta",
     "skipTitle": "Omitir la pregunta (Escape)",
-    "createFailed": "No se pudo crear el hilo. Inténtalo de nuevo."
+    "createFailed": "No se pudo crear el hilo. Inténtalo de nuevo.",
+    "tooManyFiles": "No se pueden adjuntar más de {{max}} archivos."
   },
   "dictation": {
     "start": "Dictar",
@@ -41,7 +42,8 @@
     "megabytes": "{{size}} MB"
   },
   "draft": {
-    "sendFailed": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo."
+    "sendFailed": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.",
+    "tooLong": "El mensaje es demasiado largo: {{max}} caracteres como máximo."
   },
   "insights": {
     "calculating": "Calculando…",
