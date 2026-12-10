@@ -335,7 +335,10 @@
       },
       "commentLabel": "Commenter {{path}}, ligne {{line}}",
       "attach": "Joindre au prochain message",
-      "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}"
+      "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}",
+      "restoreTitle": "Revenir au tour {{n}} ?",
+      "restoreBody": "Le dossier de la session reprend l'état de la fin du tour {{n}}. Tout ce qui a changé depuis est supprimé, tes propres modifications comprises. Les commits restent.",
+      "restoreConfirm": "Revenir"
     },
     "who": {
       "title": "Qui répond",
@@ -381,7 +384,8 @@
       "dropBranch": "Supprimer la branche et clore la session après la fusion",
       "pushed": "Poussé.",
       "working": "…",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "uncommitted": "Travail non validé dans la session : {{files}}. Valide-le avant de fusionner."
     },
     "editor": {
       "starting": "VS Code démarre…",

@@ -53,11 +53,16 @@ function MergeDialog({
   const [drop, setDrop] = useState(true);
   const found = review.data;
   const conflicts = found?.conflicts ?? [];
+  const uncommitted = found?.uncommitted ?? [];
   return (
     <FormDialog
       title={t("code.git.mergeTitle", { title: session.title })}
       submitLabel={t("code.git.merge")}
-      canSubmit={found !== undefined && conflicts.length === 0}
+      canSubmit={
+        found !== undefined &&
+        conflicts.length === 0 &&
+        uncommitted.length === 0
+      }
       state={merge}
       onClose={onClose}
       onSubmit={() => merge.mutate(drop, { onSuccess: onClose })}
@@ -87,6 +92,11 @@ function MergeDialog({
               </li>
             ))}
           </ul>
+          {uncommitted.length === 0 ? null : (
+            <p role="alert" className="text-sm text-danger">
+              {t("code.git.uncommitted", { files: uncommitted.join(", ") })}
+            </p>
+          )}
           <p
             role={conflicts.length === 0 ? undefined : "alert"}
             className={

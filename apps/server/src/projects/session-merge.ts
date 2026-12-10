@@ -14,6 +14,8 @@ import { inRepository } from "./project-sessions.ts";
 const NOT_ON_BASE = 3;
 const BASE_CHANGED = 4;
 const CONFLICT = 5;
+const WORK_UNCOMMITTED = 6;
+const MERGE_FAILED = 7;
 
 type Branched = ProjectSession & { branch: string };
 
@@ -65,6 +67,11 @@ export async function reviewSession(
   );
   if (tree.exitCode !== 0 && tree.exitCode !== 1) throw gitFailed(tree);
   // On a conflict, the tree's id comes first, then the files, then a blank line.
+  const pending = await runGitOrFail(
+    link,
+    projectId,
+    `${GIT} -C ${shellQuote(inRepository(session.path))} status --porcelain --untracked-files=all`,
+  );
   const conflicts =
     tree.exitCode === 1
       ? (tree.stdout.split("\n\n")[0] ?? "")
@@ -76,13 +83,18 @@ export async function reviewSession(
     files: filesOf(diff.stdout),
     commits: Number.parseInt(count.stdout.trim(), 10) || 0,
     conflicts,
+    uncommitted: pending.stdout
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => line.slice(3)),
   };
 }
 
 /**
  * Merges the session's branch into its base, in the repository, then takes
  * its worktree away, and its branch when asked. The repository must be on the
- * base branch with nothing left uncommitted; a conflict leaves it as it was.
+ * base branch, and neither it nor the worktree may hold uncommitted work, which
+ * removing the worktree would destroy; a conflict leaves everything as it was.
  */
 export async function mergeSession(
   link: Link,
@@ -91,11 +103,15 @@ export async function mergeSession(
 ): Promise<void> {
   const { branch, baseBranch, path, projectId } = branched(session);
   const [base, head] = [shellQuote(baseBranch), shellQuote(branch)];
+  const worktree = shellQuote(inRepository(path));
   const script = [
     `[ "$(git branch --show-current)" = ${base} ] || exit ${NOT_ON_BASE}`,
     `git diff --quiet && git diff --cached --quiet || exit ${BASE_CHANGED}`,
-    `${GIT} merge --no-ff --no-edit ${head} || { git merge --abort; exit ${CONFLICT}; }`,
-    `${GIT} worktree remove --force ${shellQuote(inRepository(path))}`,
+    `[ -z "$(${GIT} -C ${worktree} status --porcelain)" ] || exit ${WORK_UNCOMMITTED}`,
+    // Only unmerged files make a conflict: an untracked file in the way is
+    // reported with git's own words.
+    `${GIT} merge --no-ff --no-edit ${head} || { u=$(git ls-files -u); git merge --abort 2>/dev/null; [ -n "$u" ] && exit ${CONFLICT}; exit ${MERGE_FAILED}; }`,
+    `${GIT} worktree remove --force ${worktree}`,
     ...(dropBranch ? [`${GIT} branch -D ${head}`] : []),
   ].join("\n");
   const result = await runGit(link, projectId, script, 60_000);
@@ -113,6 +129,12 @@ export async function mergeSession(
       "SESSION_BASE_CHANGED",
       "projects:errors.sessionBaseChanged",
       { params },
+    );
+  }
+  if (result.exitCode === WORK_UNCOMMITTED) {
+    throw new AppError(
+      "SESSION_UNCOMMITTED",
+      "projects:errors.sessionUncommitted",
     );
   }
   if (result.exitCode === CONFLICT) {
