@@ -59,6 +59,7 @@ function PowerControl({
   return (
     <Button
       size="sm"
+      variant="secondary"
       disabled={busy}
       onClick={() => {
         onError(null);
@@ -180,8 +181,10 @@ export function ProjectCard({
         {t("sessionCount", { count: sessions.length })}
         {waiting > 0 ? ` · ${t("waitingCount", { count: waiting })}` : ""}
       </p>
-      <div className="flex min-h-7 items-center gap-3">
+      <div className="t3 text-xs">
         <SizeLine project={project} />
+      </div>
+      <div className="flex min-h-7 items-center gap-2">
         <span className="flex-1" />
         <Button variant="ghost" size="sm" onClick={onSettings}>
           {t("menu.settings")}

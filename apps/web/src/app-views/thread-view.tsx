@@ -1,9 +1,4 @@
-import {
-  type DmThread,
-  type SidebarMember,
-  type SidebarRoom,
-  z,
-} from "@felis/shared";
+import { type SidebarMember, type SidebarRoom, z } from "@felis/shared";
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,13 +7,13 @@ import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
-import { i18n } from "../i18n/i18n.ts";
 import { useSessions } from "../sessions/queries.ts";
-import { SessionActions, SessionRecap } from "../sessions/session-actions.tsx";
-import { MemberStack } from "./member-stack.tsx";
+import { SessionRecap } from "../sessions/session-actions.tsx";
 import { presentIn } from "./present.ts";
 import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
+import { ThreadActions } from "./thread-actions.tsx";
+import { BackLink, heading } from "./thread-heading.tsx";
 
 type ScreenAgent = { id: string; name: string };
 
@@ -61,6 +56,7 @@ function AgentConversation({
   workspaceId: string;
   threadId: string;
   title: string;
+  to: string;
   subtitle: string;
   members: SidebarMember[];
   present: SidebarMember[];
@@ -123,45 +119,6 @@ function AgentConversation({
   );
 }
 
-/** The name at the top, and what says where one is under it. */
-function heading(
-  room: SidebarRoom | undefined,
-  thread: { title: string } | undefined,
-  dmName = i18n.t("rooms:heading.dm"),
-  dmThread: DmThread | undefined,
-): { title: string; subtitle: string } {
-  if (room !== undefined) {
-    const name = `# ${room.name ?? i18n.t("rooms:unnamed")}`;
-    return thread === undefined
-      ? { title: name, subtitle: room.description }
-      : {
-          title: thread.title,
-          subtitle: i18n.t("rooms:heading.threadOf", { name }),
-        };
-  }
-  return dmThread === undefined || dmThread.main
-    ? { title: dmName, subtitle: "" }
-    : {
-        title: dmThread.title,
-        subtitle: i18n.t("rooms:heading.threadWith", { name: dmName }),
-      };
-}
-
-/** Back from a conversation, on a phone. */
-function BackLink({ workspaceId, dm }: { workspaceId: string; dm: boolean }) {
-  const { t } = useTranslation("rooms");
-  const className = "text-sm font-semibold text-accent";
-  return dm ? (
-    <Link to="/messages" className={className}>
-      {t("thread.messages")}
-    </Link>
-  ) : (
-    <Link to="/w/$workspaceId" params={{ workspaceId }} className={className}>
-      {t("thread.rooms")}
-    </Link>
-  );
-}
-
 /**
  * A thread outside the sidebar: a project's conversation opens in the code
  * space (D-160, D-185); any other is not found.
@@ -207,6 +164,17 @@ function ThreadElsewhere({
   );
 }
 
+/** What the open session came to, once someone asked. */
+function useSummaryOf(
+  workspaceId: string,
+  channelId: string | undefined,
+  threadId: string,
+) {
+  const input = { channelId, query: "", at: threadId };
+  const sessions = useSessions(workspaceId, input).data?.sessions;
+  return sessions?.find((entry) => entry.threadId === threadId)?.summary;
+}
+
 export function ThreadView({
   workspaceId,
   threadId,
@@ -234,17 +202,12 @@ export function ThreadView({
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
   const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
   const { screen, artifact, full } = useSearch({ strict: false });
-  const temporary =
-    (thread?.temporary ?? false) || (dmThread?.temporary ?? false);
+  const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
   const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
-  const summary = useSessions(workspaceId, {
-    channelId,
-    query: "",
-    at: threadId,
-  }).data?.sessions.find((entry) => entry.threadId === threadId)?.summary;
+  const summary = useSummaryOf(workspaceId, channelId, threadId);
 
   if (loaded && room === undefined && dm === undefined) {
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
@@ -272,17 +235,19 @@ export function ThreadView({
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}
+          to={
+            room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
+          }
           {...(summary ? { lead: <SessionRecap summary={summary} /> } : {})}
           members={data?.members ?? []}
           actions={
-            <>
-              {room === undefined ? null : (
-                <MemberStack members={present} workspaceId={workspaceId} />
-              )}
-              {temporary ? null : (
-                <SessionActions workspaceId={workspaceId} threadId={threadId} />
-              )}
-            </>
+            <ThreadActions
+              workspaceId={workspaceId}
+              threadId={threadId}
+              channelId={channelId}
+              members={room === undefined ? undefined : present}
+              temporary={temporary}
+            />
           }
         />
       )}

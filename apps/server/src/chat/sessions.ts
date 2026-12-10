@@ -59,8 +59,13 @@ function described(
   query: string,
 ): Session | undefined {
   const said = db
-    .select({ body: message.bodyMd, at: message.createdAt })
+    .select({
+      body: message.bodyMd,
+      at: message.createdAt,
+      userId: member.userId,
+    })
     .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
     .where(
       and(eq(message.threadId, place.thread.id), eq(message.hidden, false)),
     )
@@ -70,8 +75,9 @@ function described(
   const last = said.at(-1);
   // A conversation nothing was said in is only worth listing as a room's own.
   if (!last && !place.thread.isMain) return undefined;
-  // The room's own conversation has no title of its own: its first words do.
-  const first = said[0];
+  // The room's own conversation has no title of its own: what was first
+  // asked in it names it.
+  const first = said.find((row) => row.userId !== null);
   const title =
     place.thread.isMain && first
       ? excerpt(first.body).slice(0, 60)

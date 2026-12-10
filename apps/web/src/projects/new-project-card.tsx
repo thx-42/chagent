@@ -17,6 +17,7 @@ export function NewProjectCard({
     <>
       <button
         type="button"
+        aria-label={t("new")}
         onClick={() => setCreating(true)}
         className={cn(
           "flex flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-line-2 border-dashed p-4 text-center text-ink-2 hover:border-accent hover:text-ink",

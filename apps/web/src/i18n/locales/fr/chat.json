@@ -327,6 +327,7 @@
       "all": "Toutes",
       "room": "Salons",
       "dm": "Messages privés"
-    }
+    },
+    "close": "Fermer"
   }
 }

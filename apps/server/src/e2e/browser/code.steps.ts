@@ -54,7 +54,7 @@ async function createsTheProject(world: World): Promise<void> {
   await openWorkspace(page);
   // The projects page is reached from the code space (D-185).
   await page.getByRole("link", { name: "Code", exact: true }).click();
-  await page.getByRole("link", { name: "Gérer les projets" }).click();
+  await page.getByRole("link", { name: "Tous les projets" }).click();
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");

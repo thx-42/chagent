@@ -325,6 +325,7 @@
       "all": "Alle",
       "room": "Räume",
       "dm": "Private Nachrichten"
-    }
+    },
+    "close": "Schließen"
   }
 }

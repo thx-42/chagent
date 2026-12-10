@@ -55,9 +55,8 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await write(page, "Bonjour Codex");
   await answered(page, "Codex répond.");
   // Its profile beside the conversation: the provider by the model.
-  await page
-    .getByRole("complementary", { name: "Profil" })
-    .getByText("via")
-    .waitFor();
+  const beside = page.getByRole("complementary", { name: "Sessions" });
+  await beside.getByRole("button", { name: "Profil" }).click();
+  await beside.getByText("via").waitFor();
   await shot(page, "t3-04-agent-profile");
 }
