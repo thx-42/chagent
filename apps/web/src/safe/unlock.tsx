@@ -2,8 +2,10 @@ import type { SafeState } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { authMessage } from "../auth/auth-messages.ts";
 import { authClient } from "../auth/client.ts";
 import { PasswordInput } from "../auth/password-fields.tsx";
+import { ApiError } from "../lib/api.ts";
 import { errorText } from "../settings/errors.ts";
 import { Enroll, type Enrollment } from "../settings/two-factor-settings.tsx";
 import { Button } from "../ui/button.tsx";
@@ -18,6 +20,18 @@ function Failure({ error }: { error: string | undefined }) {
       {error}
     </p>
   );
+}
+
+/** A wrong password speaks for itself; anything else keeps the generic path. */
+function failureText(
+  error: unknown,
+  invalidPassword: string,
+): string | undefined {
+  if (error === null || error === undefined) return undefined;
+  if (error instanceof ApiError && error.code === "INVALID_PASSWORD") {
+    return invalidPassword;
+  }
+  return errorText(error);
 }
 
 /** Step 1: the password, asked again each time. */
@@ -90,7 +104,9 @@ function Code({ password, onBack }: { password: string; onBack: () => void }) {
             }
           />
         </div>
-        <Failure error={unlock.error ? errorText(unlock.error) : undefined} />
+        <Failure
+          error={failureText(unlock.error, t("unlock.invalidPassword"))}
+        />
         <Button
           type="submit"
           variant="accent"
@@ -117,7 +133,11 @@ function TurnOnTwoFactor({ password }: { password: string }) {
     setError(undefined);
     const result = await authClient.twoFactor.enable({ password });
     if (result.error || !("totpURI" in result.data)) {
-      setError(result.error?.message ?? t("enroll.failed"));
+      setError(
+        result.error
+          ? authMessage(result.error, t("enroll.failed"))
+          : t("enroll.failed"),
+      );
       return;
     }
     setEnrollment(result.data);

@@ -505,10 +505,10 @@
   },
   "voice": {
     "withSize": "{{line}} · {{size}} MB",
-    "byApi": "API経由、Providersのキーを使用",
+    "byApi": "API経由、プロバイダーのキーを使用",
     "modelLabel": "モデル",
     "noProvider": "ElevenLabsまたはOpenAIを使うには、以下で追加してください",
-    "providersLink": "Providers",
+    "providersLink": "プロバイダー",
     "model": {
       "installed": "インストール済み",
       "install": "インストール",

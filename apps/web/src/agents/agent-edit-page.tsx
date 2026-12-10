@@ -205,13 +205,14 @@ export function AgentEditPage({
   tab: AgentTab;
 }) {
   const query = useAgent(agentId);
+  const { t } = useTranslation(["agents", "common"]);
   if (query.isPending) {
-    return <p className="t3 p-6 text-center text-sm">Chargement…</p>;
+    return <p className="t3 p-6 text-center text-sm">{t("common:loading")}</p>;
   }
   if (query.isError) {
     return (
       <p role="alert" className="p-6 text-center text-sm text-danger">
-        Cet agent est introuvable.
+        {t("edit.notFound")}
       </p>
     );
   }

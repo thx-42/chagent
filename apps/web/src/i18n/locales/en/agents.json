@@ -29,7 +29,8 @@
   },
   "edit": {
     "saveFailed": "Saving failed. Try again in a moment.",
-    "invalid": "Check the name, the title, the description (120 characters, one line), the provider and the model."
+    "invalid": "Check the name, the title, the description (120 characters, one line), the provider and the model.",
+    "notFound": "This agent could not be found."
   },
   "list": {
     "title": "Agents",
