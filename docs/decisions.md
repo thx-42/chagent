@@ -2893,3 +2893,16 @@ plus simple.
   `docs/releases.md`.
 - **Limite connue** : la distinction « modification » / « ajustement » repose sur le type de
   commit (`refactor`/`perf` contre `style`).
+
+## D-208 — Durcissements issus de la chasse aux bugs
+
+- **WebSockets du terminal et de l'écran** : ils échappent à la protection CSRF de l'API. Ils
+  exigent désormais l'`Origin` de felis et se ferment quand la session se termine.
+- **Liens publics** : retirer le partage d'un élément révoque aussi les accès à ses fichiers. Le
+  lien public d'un design est servi sans les notes de son canevas (D-120).
+- **« Arrêter »** : le signal du tour suit les appels par `AsyncLocalStorage` jusqu'au lien avec
+  la machine, qui envoie `exec.cancel` au `spawner`. Dossier : le groupe de processus est tué ;
+  Docker : les processus marqués `FELIS_EXEC=<id>` sont tués dans le conteneur.
+- **Limites connues** : une machine appairée avec un ancien `felis-node` ignore `exec.cancel` ;
+  les commandes lancées via le pont des moteurs en ligne de commande (Claude Code, Codex) ne
+  portent sans doute pas le signal (non vérifié).
