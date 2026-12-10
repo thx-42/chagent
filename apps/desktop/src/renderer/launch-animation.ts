@@ -1,5 +1,5 @@
 import { catSprite } from "./cat-sprite.ts";
-import { bayer, dock, roundRect } from "./pixel-art.ts";
+import { bayer, dockUnit, roundRect } from "./pixel-art.ts";
 import { paintWord, wordBox, wordPoints } from "./pixel-word.ts";
 
 const clamp = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
@@ -17,6 +17,7 @@ export class LaunchAnimation {
   #start = performance.now();
   #statusAt: number | undefined;
   #readyAt: number | undefined;
+  #dock = { x: 0, y: 0 };
   #lines: string[] = [];
   #readyLabel = "";
   readonly #sprite = catSprite();
@@ -60,7 +61,8 @@ export class LaunchAnimation {
   }
 
   /** The instance is loaded: "Ready", then the cat leaves for the app. */
-  ready(onLeft: () => void): void {
+  ready(dock: { x: number; y: number }, onLeft: () => void): void {
+    this.#dock = dock;
     this.#readyAt = this.#time(performance.now());
     this.#onLeft = onLeft;
   }
@@ -177,9 +179,10 @@ export class LaunchAnimation {
   ): void {
     const U = 14;
     // It lands exactly on the title bar's cat, which stays.
-    const scale = 1 - leave * (1 - dock.unit / U);
-    const ox = cx + (dock.x - cx) * leave;
-    const oy = cy + (dock.y - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
+    const scale = 1 - leave * (1 - dockUnit / U);
+    const ox = cx + (this.#dock.x - cx) * leave;
+    const oy =
+      cy + (this.#dock.y - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
     const blink = [2.2, 5.9, 9.6].some((b) => t > b && t < b + 0.14);
     const ear = t > 2.9 && t < 3.08;
     const glint = (t - 1.75) / 0.55;

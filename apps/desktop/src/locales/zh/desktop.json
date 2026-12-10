@@ -70,6 +70,8 @@
     "local": "Felis 无法在此 Mac 上启动。请稍后再试。"
   },
   "titlebar": {
+    "local": "本地",
+    "cloud": "云端",
     "online": "已连接",
     "offline": "离线"
   },

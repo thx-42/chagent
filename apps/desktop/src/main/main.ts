@@ -108,7 +108,8 @@ async function start(): Promise<void> {
   const localOrigin = async () =>
     existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();
-  const shell = new InstanceShell(view, store);
+  const isLocal = async (origin: string) => origin === (await localOrigin());
+  const shell = new InstanceShell(view, store, isLocal);
   const launcher = new LauncherController(store, {
     send: (channel, value) => view.launcher?.webContents.send(channel, value),
     isLauncher: (sender) => view.launcher?.webContents === sender,
@@ -125,14 +126,9 @@ async function start(): Promise<void> {
       return { origin, token: await localSession(origin, local.files, cipher) };
     },
     left: () => view.hideLauncher(),
+    dock: () => view.catCentre(),
   });
-  installMacFeatures(
-    view,
-    shell,
-    async (origin) => origin === (await localOrigin()),
-    local,
-    cipher,
-  );
+  installMacFeatures(view, shell, isLocal, local, cipher);
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();

@@ -30,8 +30,9 @@ function fail(failure: Failure): void {
   byId("address-error").textContent = i18next.t(`errors.${failure}`, { host });
 }
 
-function leave(): void {
-  animation?.ready(() => void api.left());
+async function leave(): Promise<void> {
+  const dock = await api.dock();
+  animation?.ready(dock, () => void api.left());
 }
 
 /** Plays the cat with the connection lines, until the app is ready. */
@@ -135,18 +136,23 @@ function wire(): void {
     );
   });
   api.onReady(() => {
-    if (connecting) leave();
+    if (connecting) void leave();
   });
+}
+
+/** The still pictures of the screens: the cats and the name. */
+async function drawArt(): Promise<void> {
+  drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
+  drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
+  await document.fonts.ready;
+  drawWord(byId<HTMLCanvasElement>("side-word"));
 }
 
 async function start(): Promise<void> {
   const state = await api.state();
   translatePage(await setUpI18n(state.locale));
   wire();
-  drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
-  drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
-  await document.fonts.ready;
-  drawWord(byId<HTMLCanvasElement>("side-word"));
+  await drawArt();
   showRecent(state.recent, (item) =>
     item.local ? void useLocal() : void signIn(item.origin),
   );
@@ -154,7 +160,7 @@ async function start(): Promise<void> {
   if (state.failure !== undefined) fail(state.failure);
   if (state.mode === "next") {
     connect([i18next.t("launch.reconnecting", { host })], false);
-    if (state.ready) leave();
+    if (state.ready) void leave();
     return;
   }
   if (state.mode === "signin") {

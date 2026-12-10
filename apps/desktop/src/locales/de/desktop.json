@@ -70,6 +70,8 @@
     "local": "Felis konnte auf diesem Mac nicht gestartet werden. Versuche es gleich noch einmal."
   },
   "titlebar": {
+    "local": "Lokal",
+    "cloud": "Cloud",
     "online": "Verbunden",
     "offline": "Offline"
   },
