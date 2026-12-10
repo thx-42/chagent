@@ -2,7 +2,9 @@ import type { Sidebar, Workspace } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { SpaceLinks } from "../workflows/space-links.tsx";
 import { AddWorkspace } from "./add-workspace.tsx";
+import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
@@ -51,9 +53,11 @@ export function RoomsView({
             ))}
           </select>
         </label>
+        <CreateMenu workspaceId={workspaceId} />
         <AddWorkspace className="icon-btn !size-[var(--touch)] flex-none text-accent" />
       </div>
-      <nav aria-label={t("navLabel")} className="px-3 pt-4">
+      <nav aria-label={t("navLabel")} className="flex flex-col gap-4 px-3 pt-4">
+        <SpaceLinks workspaceId={workspaceId} />
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
       <div className="px-3 pb-4">

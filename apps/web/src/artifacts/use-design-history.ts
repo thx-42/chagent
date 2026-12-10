@@ -14,6 +14,25 @@ const restored = z.object({
   artifact: z.object({ version: z.number().int().positive() }),
 });
 
+/** ⌘Z and ⇧⌘Z, outside the fields that have their own. */
+function useUndoKeys(busy: boolean, undo: () => void, redo: () => void) {
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => {
+      if (
+        event.key.toLowerCase() !== "z" ||
+        !(event.metaKey || event.ctrlKey)
+      ) {
+        return;
+      }
+      if (isTyping(event.target)) return;
+      event.preventDefault();
+      if (!busy) (event.shiftKey ? redo : undo)();
+    };
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, [busy, undo, redo]);
+}
+
 /**
  * Undo and redo of a design's hand retouches in this session: each restores
  * a version through the existing route, which makes a new one (D-135).
@@ -31,6 +50,8 @@ export function useDesignHistory(
   const [error, setError] = useState<string | undefined>(undefined);
   const latest = useRef(history);
   latest.current = history;
+  const shown = useRef(version);
+  shown.current = version;
   useEffect(() => {
     if (version !== undefined) dispatch({ kind: "seen", version });
   }, [version]);
@@ -50,7 +71,13 @@ export function useDesignHistory(
         const result = await api(
           `/api/artifacts/${encodeURIComponent(artifactId)}/restore`,
           restored,
-          { body: { version: target } },
+          // Refused if the design changed elsewhere: going back would erase it.
+          {
+            body: {
+              version: target,
+              ...(shown.current !== undefined && { base: shown.current }),
+            },
+          },
         );
         dispatch({ kind, to: result.artifact.version });
         setError(undefined);
@@ -66,21 +93,7 @@ export function useDesignHistory(
   const undo = useCallback(() => void move("undone"), [move]);
   const redo = useCallback(() => void move("redone"), [move]);
 
-  useEffect(() => {
-    const listen = (event: KeyboardEvent) => {
-      if (
-        event.key.toLowerCase() !== "z" ||
-        !(event.metaKey || event.ctrlKey)
-      ) {
-        return;
-      }
-      if (isTyping(event.target)) return;
-      event.preventDefault();
-      if (!busy) (event.shiftKey ? redo : undo)();
-    };
-    window.addEventListener("keydown", listen);
-    return () => window.removeEventListener("keydown", listen);
-  }, [busy, undo, redo]);
+  useUndoKeys(busy, undo, redo);
 
   return {
     canUndo: history.undo.length > 0 && !busy,

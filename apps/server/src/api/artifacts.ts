@@ -29,7 +29,11 @@ const changeSchema = z
     title: z.string().trim().min(1).max(artifactLimits.titleLength).optional(),
   })
   .refine((change) => change.visibility ?? change.title);
-const restoreSchema = z.strictObject({ version: z.number().int().positive() });
+const restoreSchema = z.strictObject({
+  version: z.number().int().positive(),
+  /** The version the caller was looking at: refused if it moved since. */
+  base: z.number().int().positive().optional(),
+});
 
 /** The relative address a frame loads a version from, granted for a while. */
 export function contentUrl(
@@ -97,7 +101,12 @@ export function artifactRoutes(db: Database, key: Buffer) {
     })
     .post("/artifacts/:id/restore", jsonBody(restoreSchema), (context) => {
       const found = managed(db, context);
-      const { version } = context.req.valid("json");
+      const { version, base } = context.req.valid("json");
+      if (base !== undefined && base !== found.version) {
+        throw new AppError("ARTIFACT_CONFLICT", "artifacts:errors.conflict", {
+          params: { base, current: found.version },
+        });
+      }
       const artifact = restoreVersion(db, found.id, version, null);
       return context.json({ artifact });
     })
