@@ -42,6 +42,7 @@ export function Composer({
   onCommand,
   onNewThread,
   onTemporary,
+  draftKey,
 }: {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
@@ -64,10 +65,12 @@ export function Composer({
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
   /** `/temp`; absent where no thread can be opened. */
   onTemporary?: (() => Promise<void>) | undefined;
+  /** The thread whose unsent text is kept when one leaves it. */
+  draftKey?: string | undefined;
 }) {
   const { t } = useTranslation("chat");
   const flow = useSendFlow({ onSend, reply, onReply });
-  const draft = useDraft(choices, flow.send);
+  const draft = useDraft(choices, flow.send, draftKey);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
     onCommand,
     onNewThread,

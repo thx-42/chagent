@@ -5,7 +5,7 @@ import {
   messageFilesMaxCount,
   type Upload,
 } from "@felis/shared";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { replyBody } from "./choice-picker.tsx";
@@ -58,9 +58,12 @@ export function mentionsOf(
   };
 }
 
-function useAttachments() {
-  const [attached, setAttachedState] = useState<Upload[]>([]);
-  const attachedRef = useRef<Upload[]>([]);
+/** What was being written in each thread, kept while the app stays open. */
+const kept = new Map<string, { text: string; attached: Upload[] }>();
+
+function useAttachments(initial: Upload[] = []) {
+  const [attached, setAttachedState] = useState<Upload[]>(initial);
+  const attachedRef = useRef<Upload[]>(initial);
   const [uploading, setUploading] = useState(0);
   const setAttached = useCallback((list: Upload[]) => {
     attachedRef.current = list;
@@ -92,7 +95,8 @@ function useAttachments() {
   }
   const remove = (id: string) =>
     setAttached(attachedRef.current.filter((file) => file.id !== id));
-  return { attached, setAttached, uploading, attach, remove };
+  const current = () => attachedRef.current;
+  return { attached, current, setAttached, uploading, attach, remove };
 }
 
 /** What leaves: the ticked answers, the text, the files, then the notes. */
@@ -143,16 +147,40 @@ function useDraftSender(onSend: Send) {
   return { sending, error, setError, run };
 }
 
-export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
-  const [text, setText] = useState("");
+/** A refused message, followed by what was typed while it was being sent. */
+function after(refused: string, typed: string): string {
+  return typed === "" ? refused : `${refused}\n\n${typed}`;
+}
+
+function useKeep(
+  key: string | undefined,
+  text: string,
+  attached: Upload[],
+): void {
+  useEffect(() => {
+    if (key === undefined) return;
+    if (text === "" && attached.length === 0) kept.delete(key);
+    else kept.set(key, { text, attached });
+  }, [key, text, attached]);
+}
+
+export function useDraft(
+  choices: ChoicesCard | undefined,
+  onSend: Send,
+  /** The thread the draft belongs to; none keeps nothing. */
+  key?: string,
+) {
+  const saved = kept.get(key ?? "");
+  const [text, setText] = useState(saved?.text ?? "");
+  // Ticks only count for the question they were made on.
   const [ticked, setTicked] = useState<string[]>([]);
   const [picks, setPicks] = useState<Pick[]>([]);
-  const files = useAttachments();
+  const files = useAttachments(saved?.attached);
   const [chips, setChips] = useState<InboxChip[]>([]);
   const { sending, error, setError, run } = useDraftSender(onSend);
-  // Ticks only count for the question they were made on.
   const picked = ticked.filter((item) => choices?.options.includes(item));
   const bodyMd = bodyOf(picked, text, files.attached, chips);
+  useKeep(key, text, files.attached);
 
   function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
     setText(draft.text);
@@ -171,15 +199,13 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
         setChips([]);
       },
       restore: () => {
-        fill({ text: written, ticked, picks });
-        files.setAttached(files.attached);
+        setText((typed) => after(written, typed));
+        setTicked(ticked);
+        setPicks(picks);
+        files.setAttached([...files.attached, ...files.current()]);
         setChips(chips);
       },
     });
-  }
-
-  function submit(): Promise<void> {
-    return send(text, bodyMd);
   }
 
   /** Sends what was dictated, after what is already written. */
@@ -206,7 +232,7 @@ export function useDraft(choices: ChoicesCard | undefined, onSend: Send) {
     error,
     setError,
     ready,
-    submit,
+    submit: () => send(text, bodyMd),
     submitDictation,
   };
 }

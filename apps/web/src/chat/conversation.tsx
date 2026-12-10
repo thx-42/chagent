@@ -102,6 +102,9 @@ function ComposerArea({
         />
       )}
       <Composer
+        // One composer per thread: a draft never follows to another one.
+        key={threadId}
+        draftKey={threadId}
         label={t("conversation.composerLabel", { title })}
         choices={openChoices(state)}
         onSkip={
