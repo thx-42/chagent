@@ -110,7 +110,8 @@ function TabNameInput({
       onBlur={(event) => onDone(event.currentTarget.value)}
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (event.key === "Enter") onDone(event.currentTarget.value);
+        if (event.key === "Enter" && !event.nativeEvent.isComposing)
+          onDone(event.currentTarget.value);
         if (event.key === "Escape") onDone();
       }}
       className="input mx-1 h-7 min-w-0 flex-1 px-2"

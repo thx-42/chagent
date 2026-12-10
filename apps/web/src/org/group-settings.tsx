@@ -35,7 +35,7 @@ function NameField({ group, change }: { group: OrgGroup; change: Change }) {
         onChange={(event) => setName(event.target.value)}
         onBlur={rename}
         onKeyDown={(event) => {
-          if (event.key === "Enter") rename();
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) rename();
         }}
       />
     </label>

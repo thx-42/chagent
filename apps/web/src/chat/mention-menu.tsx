@@ -237,7 +237,10 @@ export function useMentionMenu(input: {
     const move = moves[event.key];
     if (move !== undefined) {
       setActive((current + move + items.length) % items.length);
-    } else if (event.key === "Enter" || event.key === "Tab") {
+    } else if (
+      (event.key === "Enter" && !event.nativeEvent.isComposing) ||
+      event.key === "Tab"
+    ) {
       choose(items[current]);
     } else if (event.key === "Escape") {
       setClosedAt(text);

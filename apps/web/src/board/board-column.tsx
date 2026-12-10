@@ -125,7 +125,7 @@ function AddCard({
           maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
               event.preventDefault();
               commit();
             } else if (event.key === "Escape") {
@@ -194,7 +194,7 @@ export function AddColumn({
         disabled={pending}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
             commit();
           } else if (event.key === "Escape") {
