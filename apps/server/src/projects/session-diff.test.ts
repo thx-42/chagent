@@ -6,6 +6,7 @@ import type { ProjectSession, SpawnerRequest } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { runGitOrFail } from "./project-git-exec.ts";
+import { gitStage } from "./project-git-write.ts";
 import { sessionPath, worktreeScript } from "./project-sessions.ts";
 import { takeCheckpoint } from "./session-checkpoint.ts";
 import {
@@ -113,6 +114,56 @@ test("four scopes look at the last turn, what is not committed, the commits, and
   expect(
     await sessionDiffFiles(link, session, { scope: "turn", n: 2 }),
   ).toEqual([{ path: "c.txt", added: 1, removed: 0 }]);
+});
+
+test("a renamed file is a deletion and an addition, with lines to show", async () => {
+  await sh("git mv a.txt b.txt && git commit -qm rename");
+
+  const files = await sessionDiffFiles(link, session, { scope: "commits" });
+  expect([...files].sort((x, y) => x.path.localeCompare(y.path))).toEqual([
+    { path: "a.txt", added: 0, removed: 1 },
+    { path: "b.txt", added: 1, removed: 0 },
+  ]);
+  const diff = await sessionDiffLines(link, session, {
+    scope: "commits",
+    path: "b.txt",
+    start: 0,
+  });
+  expect(diff.lines.filter((line) => line.kind === "add")).toEqual([
+    { kind: "add", oldLine: null, newLine: 1, text: "one" },
+  ]);
+});
+
+test("a folder named with brackets is a path, not a pattern", async () => {
+  await sh(
+    [
+      "mkdir -p 'app/[id]' app/i app/d",
+      "printf 'one\\n' > 'app/[id]/page.tsx'",
+      "printf 'one\\n' > app/i/page.tsx",
+      "printf 'one\\n' > app/d/page.tsx",
+      "git add -A && git commit -qm pages",
+      "printf 'next\\n' > 'app/[id]/page.tsx'",
+      "printf 'inner\\n' > app/i/page.tsx",
+      "printf 'dear\\n' > app/d/page.tsx",
+      "git commit -qam pages-again",
+    ].join("\n"),
+  );
+
+  const diff = await sessionDiffLines(link, session, {
+    scope: "commits",
+    path: "app/[id]/page.tsx",
+    start: 0,
+  });
+  expect(diff.lines.filter((line) => line.kind === "add")).toEqual([
+    { kind: "add", oldLine: null, newLine: 2, text: "next" },
+  ]);
+
+  // Staging the same path stages that file only.
+  await sh("printf 'third\\n' > 'app/[id]/page.tsx'");
+  await gitStage(link, "p", ["app/[id]/page.tsx"]);
+  expect((await sh("git diff --cached --name-only")).stdout).toBe(
+    "app/[id]/page.tsx\n",
+  );
 });
 
 test("a file's lines come back numbered for the scope asked", async () => {

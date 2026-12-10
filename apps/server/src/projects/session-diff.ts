@@ -5,7 +5,7 @@ import type {
 } from "@felis/shared";
 import { shellQuote } from "./project-clone.ts";
 import { gitDiffWindow } from "./project-git-diff.ts";
-import { GIT, type Link, runGitOrFail } from "./project-git-exec.ts";
+import { GIT, GIT_PATHS, type Link, runGitOrFail } from "./project-git-exec.ts";
 
 export type DiffTarget = { scope: SessionDiffScope; n?: number | undefined };
 
@@ -44,7 +44,10 @@ export function rangeScript(
   return `set -e\n${snapshotFunction}\nfrom=${from}\nto=${to}`;
 }
 
-const DIFF = `${GIT} diff --no-color --no-ext-diff`;
+// A rename stays a deletion and an addition: the window then has lines to show.
+const DIFF = `${GIT} diff --no-color --no-ext-diff --no-renames`;
+// The same, for one file: `app/[id]/page.tsx` is a path, not a pattern.
+const FILE_DIFF = `${GIT_PATHS} diff --no-color --no-ext-diff --no-renames`;
 
 /** The files a scope changed, with their lines added and removed. */
 export async function sessionDiffFiles(
@@ -79,7 +82,7 @@ export function sessionDiffLines(
   input: DiffTarget & { path: string; start: number },
 ): Promise<GitDiffLines> {
   return gitDiffWindow(link, session.projectId, {
-    command: `${rangeScript(session, input)}\n${DIFF} -U3 "$from" "$to" -- ${shellQuote(input.path)}`,
+    command: `${rangeScript(session, input)}\n${FILE_DIFF} -U3 "$from" "$to" -- ${shellQuote(input.path)}`,
     path: input.path,
     start: input.start,
   });
