@@ -216,6 +216,7 @@ function ConversationBody({
   present = members,
   temporary = false,
   aside,
+  lead,
   around,
   actions,
   onApplied = () => undefined,
@@ -233,6 +234,8 @@ function ConversationBody({
   present?: SidebarMember[];
   /** No file and no message menu: nothing of it may stay. */
   temporary?: boolean;
+  /** Above the messages, such as what a session came to. */
+  lead?: ReactNode;
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** What holds the messages instead of the page: a window over the app. */
@@ -282,6 +285,7 @@ function ConversationBody({
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <div ref={contentRef}>
+          {lead}
           <ThreadContexts
             files={files}
             state={state}

@@ -82,7 +82,6 @@
     "editHint": "The edited version goes into a new thread; this message stays.",
     "cancel": "Cancel",
     "sendInThread": "Send in a thread",
-    "createThread": "Create a thread",
     "edit": "Edit",
     "fork": "Fork",
     "delete": "Delete",
@@ -306,5 +305,26 @@
     "read": "Read aloud",
     "stop": "Stop reading",
     "failed": "Could not read this aloud. Check the voice chosen in Settings › Voice."
+  },
+  "sessions": {
+    "title": "Sessions",
+    "new": "New session",
+    "search": "Search sessions",
+    "summarize": "Summarize",
+    "summarizing": "Summarizing…",
+    "recap": "Summary",
+    "none": "No session.",
+    "all": "See all in the Library",
+    "actions": "Actions for “{{name}}”",
+    "age": {
+      "today": "Today",
+      "week": "This week",
+      "older": "Earlier"
+    },
+    "kinds": {
+      "all": "All",
+      "room": "Rooms",
+      "dm": "Private messages"
+    }
   }
 }

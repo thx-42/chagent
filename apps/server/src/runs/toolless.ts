@@ -27,6 +27,8 @@ export type ToollessAsk = {
   workspaceId: string;
   /** Whose provider and model answer. */
   agentMemberId: string;
+  /** Who asked, when someone did: it decides whose account pays. */
+  userId?: string;
   instructions: string;
   message: string;
   schema: z.ZodType;
@@ -70,8 +72,8 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
   return {
     ...ask,
     deps,
-    // Nobody speaks to this reading: a lent account is its owner's call.
-    source: accountFor(deps.db, source, undefined),
+    // When nobody asked, a lent account is its owner's call.
+    source: accountFor(deps.db, source, ask.userId),
     model: header.model,
     timeZone: place.timezone,
   };

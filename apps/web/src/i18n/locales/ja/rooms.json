@@ -256,8 +256,8 @@
   },
   "heading": {
     "dm": "ダイレクトメッセージ",
-    "threadOf": "{{name}} のスレッド",
-    "threadWith": "{{name}} とのスレッド"
+    "threadOf": "{{name}} のセッション",
+    "threadWith": "{{name}} とのセッション"
   },
   "thread": {
     "notFound": "このスレッドは見つかりません。削除された可能性があります。",
@@ -517,7 +517,8 @@
     "tabs": {
       "notes": "ノート",
       "memory": "メモリ",
-      "skills": "スキル"
+      "skills": "スキル",
+      "sessions": "セッション"
     },
     "skills": {
       "listLabel": "スキル一覧",

@@ -293,7 +293,6 @@
   },
   "code": {
     "inbox": "Sessions",
-    "noProject": "No project yet. Create one from the Projects page.",
     "newIn": "New session in {{name}}",
     "newTitle": "New session · {{name}}",
     "start": "Start",
@@ -319,7 +318,7 @@
     },
     "foldInbox": "Fold or open the sessions (Ctrl+B)",
     "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
-    "manage": "Manage projects",
+    "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
       "over": "The session is over: its folder is gone.",
@@ -402,5 +401,11 @@
       "review": "Review"
     },
     "projectChat": "Project conversation"
-  }
+  },
+  "newHint": "A Git repository or an empty folder",
+  "search": "Search projects",
+  "sessionCount_one": "{{count}} session",
+  "sessionCount_other": "{{count}} sessions",
+  "waitingCount_one": "{{count}} waiting for you",
+  "waitingCount_other": "{{count}} waiting for you"
 }

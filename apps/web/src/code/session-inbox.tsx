@@ -2,6 +2,7 @@ import type { Project, ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { NewProjectCard } from "../projects/new-project-card.tsx";
 import { useProjects } from "../projects/queries.ts";
 import { useProjectSessions } from "./sessions-queries.ts";
 
@@ -154,9 +155,6 @@ export function SessionInbox({
       className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto bg-panel p-2"
     >
       <h2 className="eyebrow px-1 pt-1">{t("code.inbox")}</h2>
-      {projects.length === 0 ? (
-        <p className="t3 px-1 text-sm">{t("code.noProject")}</p>
-      ) : null}
       {projects.map((project) => (
         <ProjectGroup
           key={project.id}
@@ -169,6 +167,7 @@ export function SessionInbox({
           onNew={onNew}
         />
       ))}
+      <NewProjectCard workspaceId={workspaceId} className="flex-none" />
     </nav>
   );
 }

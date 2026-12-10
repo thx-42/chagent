@@ -82,7 +82,6 @@
     "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
     "cancel": "Cancelar",
     "sendInThread": "Enviar en un hilo",
-    "createThread": "Crear un hilo",
     "edit": "Editar",
     "fork": "Bifurcar",
     "delete": "Eliminar",
@@ -306,5 +305,26 @@
     "read": "Leer en voz alta",
     "stop": "Detener la lectura",
     "failed": "No se pudo leer en voz alta. Revisa la voz elegida en Ajustes › Voz."
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "new": "Nueva sesión",
+    "search": "Buscar en las sesiones",
+    "summarize": "Resumir",
+    "summarizing": "Resumiendo…",
+    "recap": "Resumen",
+    "none": "Ninguna sesión.",
+    "all": "Ver todas en la Biblioteca",
+    "actions": "Acciones de «{{name}}»",
+    "age": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Antes"
+    },
+    "kinds": {
+      "all": "Todas",
+      "room": "Salas",
+      "dm": "Mensajes privados"
+    }
   }
 }

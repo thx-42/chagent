@@ -293,7 +293,6 @@
   },
   "code": {
     "inbox": "Sitzungen",
-    "noProject": "Noch kein Projekt. Erstelle eines auf der Seite Projekte.",
     "newIn": "Neue Sitzung in {{name}}",
     "newTitle": "Neue Sitzung · {{name}}",
     "start": "Starten",
@@ -319,7 +318,7 @@
     },
     "foldInbox": "Sitzungen ein- oder ausklappen (Strg+B)",
     "foldSide": "Rechte Spalte ein- oder ausklappen (Strg+Alt+B)",
-    "manage": "Projekte verwalten",
+    "manage": "Alle Projekte",
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
       "over": "Die Sitzung ist beendet: Ihr Ordner ist weg.",
@@ -402,5 +401,11 @@
       "review": "Prüfen"
     },
     "projectChat": "Projektunterhaltung"
-  }
+  },
+  "newHint": "Git-Repository oder leerer Ordner",
+  "search": "Projekte suchen",
+  "sessionCount_one": "{{count}} Sitzung",
+  "sessionCount_other": "{{count}} Sitzungen",
+  "waitingCount_one": "{{count}} wartet auf dich",
+  "waitingCount_other": "{{count}} warten auf dich"
 }

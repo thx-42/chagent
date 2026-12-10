@@ -293,7 +293,6 @@
   },
   "code": {
     "inbox": "Sesiones",
-    "noProject": "Aún no hay ningún proyecto. Crea uno desde la página Proyectos.",
     "newIn": "Nueva sesión en {{name}}",
     "newTitle": "Nueva sesión · {{name}}",
     "start": "Iniciar",
@@ -319,7 +318,7 @@
     },
     "foldInbox": "Plegar o abrir las sesiones (Ctrl+B)",
     "foldSide": "Plegar o abrir la columna derecha (Ctrl+Alt+B)",
-    "manage": "Gestionar proyectos",
+    "manage": "Todos los proyectos",
     "diff": {
       "binary": "Archivo binario: no hay líneas que mostrar.",
       "over": "La sesión ha terminado: su carpeta ya no existe.",
@@ -402,5 +401,11 @@
       "review": "Revisar"
     },
     "projectChat": "Conversación del proyecto"
-  }
+  },
+  "newHint": "Repositorio Git o carpeta vacía",
+  "search": "Buscar un proyecto",
+  "sessionCount_one": "{{count}} sesión",
+  "sessionCount_other": "{{count}} sesiones",
+  "waitingCount_one": "{{count}} te espera",
+  "waitingCount_other": "{{count}} te esperan"
 }

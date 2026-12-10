@@ -1,4 +1,4 @@
-import { type Locale, oneLine, type Thread } from "@felis/shared";
+import type { Thread } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -18,9 +18,8 @@ import { allowedIn, threadPlace } from "./access.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
 import { postMessage } from "./post-message.ts";
 import { eraseThread } from "./temporary.ts";
+import { nextTitle, titleOf } from "./thread-titles.ts";
 import { threadMember } from "./threads.ts";
-
-const titleMax = 60;
 
 /** The message and where it sits, if the user belongs to its workspace. */
 function messageFor(db: Database, userId: string, messageId: string) {
@@ -35,13 +34,6 @@ function assertKept(db: Database, threadId: string): void {
   if (threadPlace(db, threadId)?.thread.temporary) {
     throw new AppError("FORBIDDEN", "chat:errors.temporaryThreadFork");
   }
-}
-
-function titleOf(body: string, locale: Locale): string {
-  // No final punctuation: the title is read inside other sentences.
-  const line = oneLine(body).replace(/[.…:;,]+$/, "");
-  if (line === "") return translate(locale, "chat:threads.untitled");
-  return line.length > titleMax ? `${line.slice(0, titleMax - 1)}…` : line;
 }
 
 type Origin = { parentMessageId: string; forked: boolean };
@@ -93,36 +85,6 @@ function insertThread(
   return { id, title: input.title, createdAt: createdAt.toISOString() };
 }
 
-/** The number in a title made from this template, or 0. */
-function numberOf(title: string, prefix: string, suffix: string): number {
-  if (!title.startsWith(prefix) || !title.endsWith(suffix)) return 0;
-  const middle = title.slice(prefix.length, title.length - suffix.length);
-  return /^\d{1,9}$/.test(middle) ? Number(middle) : 0;
-}
-
-/** "New thread N", after the highest number of the channel. */
-function nextTitle(db: Database, threadId: string): string {
-  const place = threadPlace(db, threadId);
-  const locale = workspaceLocale(db, place?.channel.workspaceId ?? "");
-  const marker = "\u0000";
-  const template = translate(locale, "chat:threads.newThreadTitle", {
-    number: marker,
-  });
-  const [prefix = "", suffix = ""] = template.split(marker);
-  const titles = db
-    .select({ title: thread.title })
-    .from(thread)
-    .where(eq(thread.channelId, place?.channel.id ?? ""))
-    .all();
-  const highest = titles.reduce(
-    (max, row) => Math.max(max, numberOf(row.title, prefix, suffix)),
-    0,
-  );
-  return translate(locale, "chat:threads.newThreadTitle", {
-    number: highest + 1,
-  });
-}
-
 /** `/new`: an empty thread beside the conversation being read. */
 export function newThread(
   db: Database,
@@ -134,21 +96,6 @@ export function newThread(
   return insertThread(db, threadId, {
     memberId: member.id,
     title: title ?? nextTitle(db, threadId),
-  });
-}
-
-/** An empty thread under a message; nothing runs until someone writes. */
-export function openThread(
-  db: Database,
-  userId: string,
-  messageId: string,
-): Thread {
-  const { row, member } = messageFor(db, userId, messageId);
-  assertKept(db, row.threadId);
-  return insertThread(db, row.threadId, {
-    memberId: member.id,
-    title: titleOf(row.bodyMd, workspaceLocale(db, member.workspaceId)),
-    origin: { parentMessageId: row.id, forked: false },
   });
 }
 

@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 import {
   deleteMessage,
   forkMessage,
-  openThread,
   useEnterThread,
 } from "../app-views/branch-api.ts";
 import { FormDialog } from "../app-views/form-dialog.tsx";
@@ -126,10 +125,6 @@ function Menu({
   const [deleting, setDeleting] = useState(false);
   const { branch, removal } = useActions(place);
   const own = message.authorMemberId === place.selfMemberId;
-  const thread: MenuEntry = {
-    label: t("messageActions.createThread"),
-    onSelect: () => branch.mutate(() => openThread(message.id)),
-  };
   const mine: MenuEntry[] = [
     { label: t("messageActions.edit"), onSelect: () => setEditing(true) },
     {
@@ -148,7 +143,6 @@ function Menu({
         ]
       : []),
     ...(own ? mine : []),
-    thread,
     {
       label: t("messageActions.delete"),
       danger: true,

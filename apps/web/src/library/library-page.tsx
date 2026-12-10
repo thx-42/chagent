@@ -3,13 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
+import { SessionsTab } from "../sessions/sessions-tab.tsx";
 import { NotesTab } from "./notes-tab.tsx";
 import { SkillsTab } from "./skills-tab.tsx";
 
-const tabs = ["notes", "memory", "skills"] as const;
+const tabs = ["notes", "memory", "skills", "sessions"] as const;
 export type LibraryTab = (typeof tabs)[number];
 
-/** `tab`: notes, memory or skills; `note`/`skill`: what is open. */
+/** `tab`: notes, memory, skills or sessions; `note`/`skill`: what is open. */
 export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
@@ -67,7 +68,9 @@ export function LibraryPage({
           ))}
         </nav>
       </header>
-      {tab === "memory" ? (
+      {tab === "sessions" ? (
+        <SessionsTab workspaceId={workspaceId} />
+      ) : tab === "memory" ? (
         <MemoryTab workspaceId={workspaceId} />
       ) : tab === "skills" ? (
         <SkillsTab workspaceId={workspaceId} skill={skill} />

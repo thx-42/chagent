@@ -256,8 +256,8 @@
   },
   "heading": {
     "dm": "Direct message",
-    "threadOf": "Thread in {{name}}",
-    "threadWith": "Thread with {{name}}"
+    "threadOf": "Session in {{name}}",
+    "threadWith": "Session with {{name}}"
   },
   "thread": {
     "notFound": "This thread cannot be found. It may have been deleted.",
@@ -517,7 +517,8 @@
     "tabs": {
       "notes": "Notes",
       "memory": "Memory",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Skills list",

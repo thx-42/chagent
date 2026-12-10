@@ -134,6 +134,7 @@ export function Rail({
   unreadByWorkspace = {},
   unreadAgents = [],
   account,
+  mode,
 }: {
   workspaces: readonly RailWorkspace[];
   activeWorkspaceId?: string;
@@ -143,6 +144,8 @@ export function Rail({
   inAgents?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
+  /** Conversation or code, where one is in a workspace. */
+  mode?: ReactNode;
   /** Oneself, at the bottom: photo and status. */
   account?: ReactNode;
 }) {
@@ -175,6 +178,7 @@ export function Rail({
         )}
       />
       <span className="flex-1" />
+      {mode}
       <IconLink to="/agents" label={t("rail.agents")} current={inAgents}>
         <LineIcon d={agentsIcon} />
       </IconLink>

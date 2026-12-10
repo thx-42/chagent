@@ -295,7 +295,6 @@
   },
   "code": {
     "inbox": "Sessions",
-    "noProject": "Aucun projet. Crée-en un depuis la page Projets.",
     "newIn": "Nouvelle session dans {{name}}",
     "newTitle": "Nouvelle session · {{name}}",
     "start": "Démarrer",
@@ -321,7 +320,7 @@
     },
     "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
     "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
-    "manage": "Gérer les projets",
+    "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
       "over": "La session est finie : son dossier n’existe plus.",
@@ -404,5 +403,11 @@
       "review": "Revue"
     },
     "projectChat": "Conversation du projet"
-  }
+  },
+  "newHint": "Dépôt Git ou dossier vide",
+  "search": "Chercher un projet",
+  "sessionCount_one": "{{count}} session",
+  "sessionCount_other": "{{count}} sessions",
+  "waitingCount_one": "{{count}} t’attend",
+  "waitingCount_other": "{{count}} t’attendent"
 }

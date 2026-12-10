@@ -1,4 +1,4 @@
-import type { Workspace } from "@felis/shared";
+import type { SidebarRoom, Workspace } from "@felis/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,13 +8,13 @@ import {
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
-import { DmProfile } from "../dms/dm-profile.tsx";
 import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
+import { SessionColumn } from "../sessions/session-column.tsx";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
@@ -23,6 +23,7 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
+import { ModeSwitch } from "./mode-switch.tsx";
 import { useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
@@ -128,17 +129,42 @@ function useWhere(pathname: string) {
   };
 }
 
-/** The column at the right: the agent one writes to, in the private messages. */
-function rightColumn(where: ReturnType<typeof useWhere>) {
-  // A room's members open from the pile of photos in its header (MemberStack).
-  return where.dm === undefined ? undefined : (
-    <DmProfile agentId={where.dm.agentId} />
+/** The column at the right: the sessions of the room or agent one is with. */
+function rightColumn(
+  where: ReturnType<typeof useWhere>,
+  rooms: readonly SidebarRoom[],
+) {
+  const { dm, threadId, workspaceId } = where;
+  if (threadId === undefined) return undefined;
+  const room = rooms.find(
+    (entry) =>
+      entry.mainThreadId === threadId ||
+      entry.threads.some((candidate) => candidate.id === threadId),
+  );
+  const channelId = dm?.channelId ?? room?.id;
+  const home = dm?.workspaceId ?? workspaceId;
+  if (channelId === undefined || home === undefined) return undefined;
+  return (
+    <SessionColumn
+      workspaceId={home}
+      channelId={channelId}
+      threadId={threadId}
+      agentId={dm?.agentId}
+    />
+  );
+}
+
+/** The rail's « Conversation | Code », inside a workspace. */
+function railMode(workspaceId: string | undefined, code: boolean) {
+  if (workspaceId === undefined) return undefined;
+  return (
+    <ModeSwitch workspaceId={workspaceId} mode={code ? "code" : "chat"} rail />
   );
 }
 
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
-  const { t } = useTranslation("dms");
+  const { t } = useTranslation("chat");
   const where = useWhere(pathname);
   const { dms, workspaceId, messages } = where;
   const me = useMe();
@@ -152,11 +178,14 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
+  const isProjects = /^\/w\/[^/]+\/projects/.test(pathname);
   // The code space takes the sidebar's place; the rail stays.
   const isIde = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
-    "artifact" in search && search.artifact ? undefined : rightColumn(where);
+    "artifact" in search && search.artifact
+      ? undefined
+      : rightColumn(where, sidebar.data?.rooms ?? []);
   return (
     <AppShell
       rail={
@@ -165,6 +194,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
+          mode={railMode(workspaceId, isIde || isProjects)}
           unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           {...(workspaceId === undefined
@@ -195,7 +225,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         ? {}
         : {
             members: right,
-            ...(where.dm && { membersLabel: t("space.profile") }),
+            membersLabel: t("sessions.title"),
           })}
       tabBar={
         isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />

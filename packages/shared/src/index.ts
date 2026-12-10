@@ -34,6 +34,7 @@ export * from "./run.ts";
 export * from "./safe.ts";
 export * from "./sensor.ts";
 export * from "./sensor-api.ts";
+export * from "./session.ts";
 export * from "./setup.ts";
 export * from "./sidebar.ts";
 export * from "./skill.ts";

@@ -256,8 +256,8 @@
   },
   "heading": {
     "dm": "Mensaje directo",
-    "threadOf": "Hilo en {{name}}",
-    "threadWith": "Hilo con {{name}}"
+    "threadOf": "Sesión de {{name}}",
+    "threadWith": "Sesión con {{name}}"
   },
   "thread": {
     "notFound": "No se encuentra este hilo. Es posible que se haya eliminado.",
@@ -517,7 +517,8 @@
     "tabs": {
       "notes": "Notas",
       "memory": "Memoria",
-      "skills": "Habilidades"
+      "skills": "Habilidades",
+      "sessions": "Sesiones"
     },
     "skills": {
       "listLabel": "Lista de habilidades",

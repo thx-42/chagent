@@ -256,8 +256,8 @@
   },
   "heading": {
     "dm": "私信",
-    "threadOf": "{{name}} 中的线程",
-    "threadWith": "与 {{name}} 的线程"
+    "threadOf": "{{name}} 的会话",
+    "threadWith": "与 {{name}} 的会话"
   },
   "thread": {
     "notFound": "找不到此线程。它可能已被删除。",
@@ -517,7 +517,8 @@
     "tabs": {
       "notes": "笔记",
       "memory": "记忆",
-      "skills": "技能"
+      "skills": "技能",
+      "sessions": "会话"
     },
     "skills": {
       "listLabel": "技能列表",

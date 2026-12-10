@@ -26,7 +26,8 @@
     "noProposal": "Esta propuesta ya no existe.",
     "groupMentionInvalid": "Este grupo ya no existe en este espacio de trabajo: elimina la mención y elige uno de la lista.",
     "cardMentionInvalid": "Esta tarjeta ya no existe en este espacio de trabajo: quítala del mensaje y vuelve a enviarlo.",
-    "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo."
+    "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo.",
+    "nothingToSummarize": "Nada que resumir aquí: escribe primero unos mensajes a un agente."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -52,9 +53,12 @@
   },
   "threads": {
     "untitled": "Hilo",
-    "newThreadTitle": "Nuevo hilo {{number}}",
+    "newThreadTitle": "Sesión {{number}}",
     "temporaryTitle": "Hilo temporal",
     "dmTitle": "Conversación",
     "roomTitle": "Discusión"
+  },
+  "sessions": {
+    "summarize": "Resume esta conversación para quien la retome más tarde: un título corto (6 palabras como mucho) y un resumen de 3 frases como mucho (lo decidido y lo pendiente). Escribe en español."
   }
 }

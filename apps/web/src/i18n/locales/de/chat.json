@@ -82,7 +82,6 @@
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",
     "sendInThread": "In einem Thread senden",
-    "createThread": "Thread erstellen",
     "edit": "Bearbeiten",
     "fork": "Fork",
     "delete": "Löschen",
@@ -306,5 +305,26 @@
     "read": "Vorlesen",
     "stop": "Vorlesen beenden",
     "failed": "Vorlesen nicht möglich. Prüfe die Stimmauswahl unter Einstellungen › Stimme."
+  },
+  "sessions": {
+    "title": "Sitzungen",
+    "new": "Neue Sitzung",
+    "search": "Sitzungen durchsuchen",
+    "summarize": "Zusammenfassen",
+    "summarizing": "Wird zusammengefasst…",
+    "recap": "Zusammenfassung",
+    "none": "Keine Sitzung.",
+    "all": "Alle in der Bibliothek ansehen",
+    "actions": "Aktionen für „{{name}}“",
+    "age": {
+      "today": "Heute",
+      "week": "Diese Woche",
+      "older": "Früher"
+    },
+    "kinds": {
+      "all": "Alle",
+      "room": "Räume",
+      "dm": "Private Nachrichten"
+    }
   }
 }

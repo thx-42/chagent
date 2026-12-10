@@ -2966,3 +2966,13 @@ dialogues la portent) ; les boutons principaux la prennent, les boutons gris res
 workspace naît avec le salon « général », sans agent ; le premier agent né dans le workspace en
 prend la tête et s'y présente. La barre de gauche montre le visage du workspace, son nom au
 survol.
+
+## D-215 : des sessions à la place des fils
+
+Une session est un fil, à plat : plus de « créer un fil » sous un message, seul « forker » garde le
+lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
+à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
+titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
+« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
+colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+celui de ses premiers mots.

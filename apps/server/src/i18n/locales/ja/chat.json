@@ -26,7 +26,8 @@
     "noProposal": "この提案はもう存在しません。",
     "groupMentionInvalid": "このグループはもうこのワークスペースに存在しません。メンションを削除し、一覧から選択してください。",
     "cardMentionInvalid": "このカードはもうこのワークスペースに存在しません。メッセージから削除して、もう一度送信してください。",
-    "projectMentionInvalid": "このプロジェクトはもうこのワークスペースに存在しません。メッセージから削除して、もう一度送信してください。"
+    "projectMentionInvalid": "このプロジェクトはもうこのワークスペースに存在しません。メッセージから削除して、もう一度送信してください。",
+    "nothingToSummarize": "要約する内容がありません。先にエージェントへ何か送ってください。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -52,9 +53,12 @@
   },
   "threads": {
     "untitled": "スレッド",
-    "newThreadTitle": "新しいスレッド {{number}}",
+    "newThreadTitle": "セッション {{number}}",
     "temporaryTitle": "一時スレッド",
     "dmTitle": "会話",
     "roomTitle": "ディスカッション"
+  },
+  "sessions": {
+    "summarize": "後で戻ってくる人のためにこの会話をまとめる：短いタイトル（6語以内）と3文以内の要約（決まったこと、残っていること）。日本語で書くこと。"
   }
 }

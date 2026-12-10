@@ -116,6 +116,8 @@ export const thread = sqliteTable("thread", {
     .notNull()
     .references(() => channel.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /** What the conversation came to, once asked for (D-215). */
+  summary: text("summary"),
   /** The channel's own conversation; every other row is a thread of it. */
   isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
   /** Where a thread comes from: a message of another conversation (D-056). */

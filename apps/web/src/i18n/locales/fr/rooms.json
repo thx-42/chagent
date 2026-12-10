@@ -256,8 +256,8 @@
   },
   "heading": {
     "dm": "Message privé",
-    "threadOf": "Fil de {{name}}",
-    "threadWith": "Fil avec {{name}}"
+    "threadOf": "Session de {{name}}",
+    "threadWith": "Session avec {{name}}"
   },
   "thread": {
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
@@ -517,7 +517,8 @@
     "tabs": {
       "notes": "Notes",
       "memory": "Mémoire",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Liste des skills",

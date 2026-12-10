@@ -13,6 +13,8 @@ import { Conversation } from "../chat/conversation.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
 import { i18n } from "../i18n/i18n.ts";
+import { useSessions } from "../sessions/queries.ts";
+import { SessionActions, SessionRecap } from "../sessions/session-actions.tsx";
 import { MemberStack } from "./member-stack.tsx";
 import { presentIn } from "./present.ts";
 import { useSidebar, useThreadProject } from "./queries.ts";
@@ -63,6 +65,7 @@ function AgentConversation({
   members: SidebarMember[];
   present: SidebarMember[];
   temporary: boolean;
+  lead?: ReactNode;
   actions?: ReactNode;
 }) {
   const navigate = useNavigate();
@@ -236,6 +239,12 @@ export function ThreadView({
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
   const loaded = data !== undefined && dms.data !== undefined;
+  const channelId = dm?.channelId ?? room?.id;
+  const summary = useSessions(workspaceId, {
+    channelId,
+    query: "",
+    at: threadId,
+  }).data?.sessions.find((entry) => entry.threadId === threadId)?.summary;
 
   if (loaded && room === undefined && dm === undefined) {
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
@@ -263,14 +272,18 @@ export function ThreadView({
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}
+          {...(summary ? { lead: <SessionRecap summary={summary} /> } : {})}
           members={data?.members ?? []}
-          {...(room === undefined
-            ? {}
-            : {
-                actions: (
-                  <MemberStack members={present} workspaceId={workspaceId} />
-                ),
-              })}
+          actions={
+            <>
+              {room === undefined ? null : (
+                <MemberStack members={present} workspaceId={workspaceId} />
+              )}
+              {temporary ? null : (
+                <SessionActions workspaceId={workspaceId} threadId={threadId} />
+              )}
+            </>
+          }
         />
       )}
     </div>

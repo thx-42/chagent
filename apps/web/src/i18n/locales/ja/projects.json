@@ -293,7 +293,6 @@
   },
   "code": {
     "inbox": "セッション",
-    "noProject": "プロジェクトがまだありません。プロジェクトページから作成してください。",
     "newIn": "{{name}} で新規セッション",
     "newTitle": "新規セッション · {{name}}",
     "start": "開始",
@@ -319,7 +318,7 @@
     },
     "foldInbox": "セッションを折りたたむ／開く (Ctrl+B)",
     "foldSide": "右カラムを折りたたむ／開く (Ctrl+Alt+B)",
-    "manage": "プロジェクトを管理",
+    "manage": "すべてのプロジェクト",
     "diff": {
       "binary": "バイナリファイル：表示できる行はありません。",
       "over": "セッションは終了しました。フォルダーは削除されています。",
@@ -402,5 +401,9 @@
       "review": "レビュー"
     },
     "projectChat": "プロジェクトの会話"
-  }
+  },
+  "newHint": "Git リポジトリまたは空のフォルダー",
+  "search": "プロジェクトを検索",
+  "sessionCount_other": "セッション {{count}} 件",
+  "waitingCount_other": "{{count}} 件があなた待ち"
 }

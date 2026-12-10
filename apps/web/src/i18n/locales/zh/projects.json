@@ -293,7 +293,6 @@
   },
   "code": {
     "inbox": "会话",
-    "noProject": "还没有项目。请在项目页面创建一个。",
     "newIn": "在 {{name}} 中新建会话",
     "newTitle": "新建会话 · {{name}}",
     "start": "开始",
@@ -319,7 +318,7 @@
     },
     "foldInbox": "折叠或展开会话列表（Ctrl+B）",
     "foldSide": "折叠或展开右栏（Ctrl+Alt+B）",
-    "manage": "管理项目",
+    "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
       "over": "会话已结束：其文件夹已不存在。",
@@ -402,5 +401,9 @@
       "review": "审查"
     },
     "projectChat": "项目对话"
-  }
+  },
+  "newHint": "Git 仓库或空文件夹",
+  "search": "搜索项目",
+  "sessionCount_other": "{{count}} 个会话",
+  "waitingCount_other": "{{count}} 个在等你"
 }

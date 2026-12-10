@@ -43,7 +43,7 @@ export function WorkspaceSidebar({
       <ModeSwitch
         workspaceId={workspaceId}
         mode="chat"
-        className="mx-2.5 mt-3 w-auto self-stretch"
+        className="mx-2.5 mt-3 w-auto self-stretch md:hidden"
       />
       <nav
         aria-label={t("navLabel")}

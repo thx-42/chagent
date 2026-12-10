@@ -29,12 +29,12 @@ export function CodeBar({
           ◧
         </button>
       ) : null}
-      <ModeSwitch workspaceId={workspaceId} mode="code" />
+      <ModeSwitch workspaceId={workspaceId} mode="code" className="md:hidden" />
       <span className="flex-1" />
       <Link
         to="/w/$workspaceId/projects"
         params={{ workspaceId }}
-        className="btn btn-ghost btn-sm"
+        className="btn btn-sm"
       >
         {t("code.manage")}
       </Link>

@@ -60,6 +60,7 @@ import { runRoutes } from "./runs.ts";
 import { safeRoutes } from "./safe.ts";
 import { sensorRoutes } from "./sensors.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
+import { sessionRoutes } from "./sessions.ts";
 import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
@@ -166,6 +167,7 @@ export function apiRoutes(
     .route("/", chatRoutes(db, runs))
     .route("/", threadProjectRoutes(db))
     .route("/", branchRoutes(db, runs))
+    .route("/", sessionRoutes(deps, runs))
     .route("/", roomRoutes(db, runs))
     .route(
       "/",
