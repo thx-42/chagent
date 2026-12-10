@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Frage",
+    "skipped": "Übersprungen",
+    "skip": "Überspringen",
+    "makeMine": "Eigene Katze gestalten",
+    "studioTitle": "Die Katze gestalten",
+    "use": "Diese Katze verwenden",
+    "myCat": "Ich habe deine Katze selbst gestaltet."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",

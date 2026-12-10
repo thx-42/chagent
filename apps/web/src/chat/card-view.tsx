@@ -5,6 +5,7 @@ import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
+import { QuestionBlock } from "./question-block.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
 export type CardContext = {
@@ -25,10 +26,8 @@ export function CardView({
   context: CardContext;
 }) {
   const { t } = useTranslation("chat");
-  // The answers sit on the input: the message only keeps the question.
-  if (card.kind === "choices") {
-    return <p className="mt-1 text-md">{card.question}</p>;
-  }
+  // The answers sit on the input: the message only shows the question.
+  if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text; the hand-over sits on the input.
   if (card.kind === "handover") return null;
   if (card.kind === "ui") {

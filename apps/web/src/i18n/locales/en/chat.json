@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Question",
+    "skipped": "Skipped",
+    "skip": "Skip",
+    "makeMine": "Make my own",
+    "studioTitle": "Dress the cat",
+    "use": "Use this cat",
+    "myCat": "I dressed your cat myself."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",

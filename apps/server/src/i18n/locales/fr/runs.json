@@ -3,7 +3,6 @@
     "actionNotFound": "Action introuvable.",
     "alreadyDecided": "Cette action a déjà été décidée.",
     "noQuestion": "Aucune question à passer dans ce fil.",
-    "questionRequired": "Les questions de la naissance d’un agent ne se passent pas : réponds-y pour finir sa configuration.",
     "tooLong": "(Arrêté après {{maxSteps}} étapes : relance un tour pour continuer.)",
     "noComputer": "Aucun ordinateur n’est disponible.",
     "agentNotFound": "Agent introuvable.",
@@ -251,14 +250,15 @@
     "noteMissing": "Note « {{path}} » demandée, mais introuvable : {{error}}"
   },
   "tools": {
-    "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message.",
+    "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
     "proposeProfile": "Propose ton nom, ton handle, ton rôle et ton apparence. Rien ne change tant que l’humain n’a pas cliqué sur « Appliquer ».",
     "showUi": "Affiche sous ton message une interface faite de composants A2UI 1.0 (formulaire, choix, curseurs, onglets, cartes). Un bouton avec une `action` te renvoie son événement et les données liées.",
     "showHtml": "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `felis.send(texte)` y envoie un message de l’humain.",
     "useSkill": "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",
     "writeSkill": "Écrit ou améliore une skill du workspace : donne son nom, sa description et son corps Markdown. Elle sera proposée aux agents.",
     "listSkills": "Liste les skills du workspace avec leur description. C’est le seul moyen de les consulter.",
-    "askUser": "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`.",
+    "askUser": "Pose une question à l’humain au milieu d’une tâche et attends sa réponse, puis continue. Pour une question qui ne bloque pas ta tâche, préfère `ask_choices`. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
+    "looks": "Pour une question sur ton apparence : un chat par option, dans le même ordre. L’humain voit chaque chat dessiné à côté de son nom.",
     "lookHue": "Couleur du pelage, en degrés (roux 45, bleu 240)",
     "lookAccent": "Couleur des accessoires, en degrés",
     "look": "Seulement les traits de ton chat à changer",
@@ -410,8 +410,8 @@
       "send": "Dans la page, `felis.send(texte)` t’envoie un texte comme un message de l’humain (2 000 caractères au plus, un envoi par seconde) : termine ton tour juste après `show_html` si tu attends une réponse."
     },
     "birth": {
-      "steps": "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (remplis `appearance` pour qu’il voie l’aperçu), puis comment t’appeler. Le chat montré avec une question devient aussitôt le tien : si l’humain n’en veut pas, repropose-en un autre ou le précédent.",
-      "answers": "L’humain peut cocher, écrire, ou les deux. Pour une question ouverte, comme ce que tu dois savoir sur lui, écris-la simplement sans `ask_choices`. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout."
+      "steps": "Tu viens de naître : tu n’as ni nom ni rôle. Configure-toi avec l’humain, une question à la fois avec `ask_choices`, dans cet ordre : à quoi l’aider (plusieurs réponses), ton ton, ta façon de lui parler, ce que tu dois savoir sur lui, ton apparence (propose au moins trois chats avec `looks`), puis comment t’appeler. Chaque question peut être passée : continue avec la suivante. Quand il te dit quelque chose sur lui, enregistre-le avec `remember` avant de répondre.",
+      "answers": "L’humain peut cocher, écrire, ou les deux. Pose aussi les questions ouvertes avec `ask_choices`, en proposant quelques réponses courantes. Une fois le nom choisi, appelle `propose_profile` avec des `instructions` qui résument tout."
     },
     "opening": {
       "nascent": "(Tu viens de naître. Dis bonjour en une phrase puis pose ta première question avec ask_choices.)",
@@ -495,7 +495,7 @@
     "deny": "Refuser"
   },
   "memory": {
-    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici. Bibliothèque (second cerveau, notes Markdown liées, jamais chargée d’office) : avant de répondre sur un sujet suivi, cherche avec `search_library` ; range les savoirs longs avec `write_note`, reliés par [[Titre]].",
+    "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (préférence ou fait durable, que la personne demande de retenir ou qui compte toujours), mentioned (dit une fois, en passant), inferred (ce que tu déduis toi-même, avec ta confiance), temporary (valable un temps, avec expiresInDays). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque, pas ici. Bibliothèque (second cerveau, notes Markdown liées, jamais chargée d’office) : avant de répondre sur un sujet suivi, cherche avec `search_library` ; range les savoirs longs avec `write_note`, reliés par [[Titre]]. Ne dis jamais que tu retiens ou notes quelque chose sans avoir appelé `remember` dans ce même tour.",
     "shared": "[Mémoire globale, partagée par tous les agents]",
     "own": "[Ta mémoire]",
     "empty": "(vide)",

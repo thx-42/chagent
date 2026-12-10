@@ -47,14 +47,12 @@ async function askUser(deps: ExecuteDeps, turn: CliTurn, input: unknown) {
   const { options = [], multiple = false } = question.data;
   pauseRun(deps.db, turn.job, {
     question: question.data.question,
-    ...(options.length > 0 && {
-      card: {
-        kind: "choices",
-        question: question.data.question,
-        options,
-        multiple,
-      },
-    }),
+    card: {
+      kind: "choices",
+      question: question.data.question,
+      options,
+      multiple,
+    },
   });
   const answer = await waitForHuman(deps, turn);
   return answer ?? translate(locale, "runs:model.noAnswer");

@@ -41,6 +41,11 @@ export function buildAskInput(locale: Locale) {
     options: z.array(z.string().min(1).max(80)).min(1).max(12),
     multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
     appearance: buildLookInput(locale).optional(),
+    looks: z
+      .array(buildLookInput(locale))
+      .max(12)
+      .optional()
+      .describe(translate(locale, "runs:tools.looks")),
   });
 }
 

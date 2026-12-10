@@ -12,6 +12,7 @@ import { Hono } from "hono";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
 import { allowedIn } from "../chat/access.ts";
+import { wearAnswer } from "../chat/answer-look.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
@@ -96,6 +97,18 @@ export function postHumanMessage(
   return posted;
 }
 
+/** A message from the app: a newborn first wears the cat it was answered with. */
+async function received(
+  db: Database,
+  runs: RunService,
+  input: PostMessage & { userId: string; threadId: string },
+): Promise<Message> {
+  const { look, ...sent } = input;
+  threadMember(db, sent.userId, sent.threadId);
+  await wearAnswer(db, sent.threadId, { bodyMd: sent.bodyMd, look });
+  return postHumanMessage(db, runs, sent);
+}
+
 export function chatRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
     .get("/threads/:id/messages", (context) =>
@@ -103,13 +116,13 @@ export function chatRoutes(db: Database, runs: RunService) {
         threadState(db, context.var.userId, context.req.param("id")),
       ),
     )
-    .post("/threads/:id/messages", jsonBody(postMessageSchema), (context) => {
-      const posted = postHumanMessage(db, runs, {
-        userId: context.var.userId,
-        threadId: context.req.param("id"),
-        ...context.req.valid("json"),
+    .post("/threads/:id/messages", jsonBody(postMessageSchema), async (c) => {
+      const posted = await received(db, runs, {
+        userId: c.var.userId,
+        threadId: c.req.param("id"),
+        ...c.req.valid("json"),
       });
-      return context.json(posted, 201);
+      return c.json(posted, 201);
     })
     .post("/messages/:id/now", (context) => {
       const messageId = context.req.param("id");

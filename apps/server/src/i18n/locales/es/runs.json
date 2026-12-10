@@ -3,7 +3,6 @@
     "actionNotFound": "Acción no encontrada.",
     "alreadyDecided": "Esta acción ya se ha decidido.",
     "noQuestion": "No hay ninguna pregunta que omitir en este hilo.",
-    "questionRequired": "Las preguntas del nacimiento de un agente no se pueden omitir: respóndelas para terminar su configuración.",
     "tooLong": "(Se detuvo tras {{maxSteps}} pasos: inicia otro turno para continuar.)",
     "noComputer": "No hay ninguna computadora disponible.",
     "agentNotFound": "Agente no encontrado.",
@@ -251,14 +250,15 @@
     "noteMissing": "Se solicitó la nota «{{path}}», pero no se encontró: {{error}}"
   },
   "tools": {
-    "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje.",
+    "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
     "proposeProfile": "Propón tu nombre, identificador, rol y aspecto. Nada cambia hasta que la persona haga clic en \"Aplicar\".",
     "showUi": "Muestra una interfaz hecha de componentes A2UI 1.0 bajo tu mensaje (formulario, opciones, deslizadores, pestañas, tarjetas). Un botón con una `action` te envía su evento y los datos vinculados.",
     "showHtml": "Muestra una página independiente bajo tu mensaje (HTML, CSS, JavaScript) en un marco aislado: demo, gráfico, pequeña app. `felis.send(text)` entrega un mensaje de la persona desde ahí.",
     "useSkill": "Carga una skill del espacio de trabajo (enumerada en tus instrucciones) y devuelve sus instrucciones.",
     "writeSkill": "Escribe o mejora una skill del espacio de trabajo: indica su nombre, descripción y cuerpo en Markdown. Se ofrecerá a los agentes.",
     "listSkills": "Enumera las skills del espacio de trabajo con sus descripciones. Es la única forma de verlas.",
-    "askUser": "Haz una pregunta a la persona en medio de una tarea y espera su respuesta, y luego continúa. Para una pregunta que no bloquea tu tarea, prefiere `ask_choices`.",
+    "askUser": "Haz una pregunta a la persona en medio de una tarea y espera su respuesta, y luego continúa. Para una pregunta que no bloquea tu tarea, prefiere `ask_choices`. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
+    "looks": "Para una pregunta sobre tu aspecto: un gato por opción, en el mismo orden. La persona ve cada gato dibujado junto a su nombre.",
     "lookHue": "Color del pelaje, en grados (naranja 45, azul 240)",
     "lookAccent": "Color del accesorio, en grados",
     "look": "Solo los rasgos del gato que quieres cambiar",
@@ -410,8 +410,8 @@
       "send": "En la página, `felis.send(text)` te envía un texto como mensaje de la persona (2.000 caracteres como máximo, un envío por segundo): termina tu turno justo después de `show_html` si esperas una respuesta."
     },
     "birth": {
-      "steps": "Acabas de nacer: no tienes ni nombre ni rol. Configúrate con la persona, una pregunta a la vez con `ask_choices`, en este orden: en qué ayudarla (varias respuestas), tu tono, cómo te diriges a ella, qué deberías saber sobre ella, tu apariencia (rellena `appearance` para que vea la vista previa) y, por último, cómo llamarte. El gato que aparece con una pregunta pasa a ser tuyo al instante: si la persona no lo quiere, ofrece otro o el anterior.",
-      "answers": "La persona puede marcar, escribir o ambas cosas. Para una pregunta abierta, como qué deberías saber sobre ella, simplemente escríbela sin `ask_choices`. Una vez elegido el nombre, llama a `propose_profile` con `instructions` que lo resuma todo."
+      "steps": "Acabas de nacer: no tienes nombre ni papel. Configúrate con la persona, una pregunta cada vez con `ask_choices`, en este orden: en qué ayudarle (varias respuestas), tu tono, cómo hablarle, qué debes saber sobre ella, tu aspecto (propón al menos tres gatos con `looks`) y cómo llamarte. Cada pregunta se puede saltar: sigue con la siguiente. Cuando te cuente algo sobre sí, guárdalo con `remember` antes de responder.",
+      "answers": "La persona puede marcar, escribir o ambas cosas. Haz también las preguntas abiertas con `ask_choices`, proponiendo algunas respuestas comunes. Una vez elegido el nombre, llama a `propose_profile` con unas `instructions` que lo resuman todo."
     },
     "opening": {
       "nascent": "(Acabas de nacer. Saluda en una frase y luego haz tu primera pregunta con ask_choices.)",
@@ -494,7 +494,7 @@
     "deny": "Denegar"
   },
   "memory": {
-    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]].",
+    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]]. Nunca digas que recordarás o anotas algo sin haber llamado a `remember` en ese mismo turno.",
     "shared": "[Memoria compartida, leída por todos los agentes]",
     "own": "[Tu memoria]",
     "empty": "(vacía)",

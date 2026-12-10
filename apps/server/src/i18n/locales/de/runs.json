@@ -3,7 +3,6 @@
     "actionNotFound": "Aktion nicht gefunden.",
     "alreadyDecided": "Über diese Aktion wurde bereits entschieden.",
     "noQuestion": "In diesem Thread gibt es keine Frage zum Überspringen.",
-    "questionRequired": "Die Fragen zur Entstehung eines Agenten können nicht übersprungen werden: Beantworte sie, um seine Konfiguration abzuschließen.",
     "tooLong": "(Nach {{maxSteps}} Schritten gestoppt: Starte einen weiteren Durchlauf, um fortzufahren.)",
     "noComputer": "Kein Computer verfügbar.",
     "agentNotFound": "Agent nicht gefunden.",
@@ -251,14 +250,15 @@
     "noteMissing": "Notiz „{{path}}“ angefordert, aber nicht gefunden: {{error}}"
   },
   "tools": {
-    "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden.",
+    "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
     "proposeProfile": "Schlage deinen Namen, deinen Handle, deine Rolle und dein Aussehen vor. Nichts ändert sich, bis die Person auf „Übernehmen“ klickt.",
     "showUi": "Zeige unter deiner Nachricht eine Oberfläche aus Komponenten von A2UI 1.0 an (Formular, Auswahlmöglichkeiten, Schieberegler, Tabs, Karten). Ein Button mit einer `action` sendet dir sein Ereignis und die gebundenen Daten.",
     "showHtml": "Zeige unter deiner Nachricht eine eigenständige Seite (HTML, CSS, JavaScript) in einem isolierten Frame an: Demo, Diagramm, kleine App. `felis.send(text)` übermittelt dir von dort eine Nachricht der Person.",
     "useSkill": "Lade einen Workspace-Skill (in deinen Anweisungen aufgeführt) und gib seine Anweisungen zurück.",
     "writeSkill": "Schreibe einen Workspace-Skill oder verbessere ihn: Gib seinen Namen, seine Beschreibung und seinen Markdown-Body an. Er wird Agenten angeboten.",
     "listSkills": "Liste die Skills des Workspace mit ihren Beschreibungen auf. Nur so kannst du sie sehen.",
-    "askUser": "Stelle der Person mitten in einer Aufgabe eine Frage, warte auf ihre Antwort und fahre dann fort. Für eine Frage, die deine Aufgabe nicht blockiert, bevorzuge `ask_choices`.",
+    "askUser": "Stelle der Person mitten in einer Aufgabe eine Frage, warte auf ihre Antwort und fahre dann fort. Für eine Frage, die deine Aufgabe nicht blockiert, bevorzuge `ask_choices`. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
+    "looks": "Für eine Frage zu deinem Aussehen: eine Katze pro Option, in derselben Reihenfolge. Der Mensch sieht jede Katze neben ihrem Namen gezeichnet.",
     "lookHue": "Fellfarbe in Grad (Ingwerrot 45, Blau 240)",
     "lookAccent": "Accessoire-Farbe in Grad",
     "look": "Nur die zu ändernden Katzenmerkmale",
@@ -410,8 +410,8 @@
       "send": "Auf der Seite sendet `felis.send(text)` dir einen Text als Nachricht vom Menschen (höchstens 2.000 Zeichen, ein Senden pro Sekunde): beende deinen Turn direkt nach `show_html`, wenn du eine Antwort erwartest."
     },
     "birth": {
-      "steps": "Du bist gerade geboren: du hast weder einen Namen noch eine Rolle. Richte dich mit dem Menschen ein, eine Frage nach der anderen mit `ask_choices`, in dieser Reihenfolge: wobei du helfen sollst (mehrere Antworten), dein Ton, wie du den Menschen ansprichst, was du über ihn wissen solltest, dein Aussehen (fülle `appearance` aus, damit der Mensch die Vorschau sieht), dann, wie du heißen sollst. Die Katze, die mit einer Frage angezeigt wird, wird sofort deine: wenn der Mensch sie nicht will, biete eine andere an oder die vorherige.",
-      "answers": "Der Mensch kann ankreuzen, schreiben oder beides. Bei einer offenen Frage, etwa was du über ihn wissen solltest, schreibe sie einfach ohne `ask_choices`. Sobald der Name gewählt ist, rufe `propose_profile` mit `instructions` auf, die alles zusammenfassen."
+      "steps": "Du bist gerade geboren: du hast weder Namen noch Rolle. Richte dich zusammen mit dem Menschen ein, eine Frage nach der anderen mit `ask_choices`, in dieser Reihenfolge: wobei du helfen sollst (mehrere Antworten), dein Ton, wie du ihn ansprichst, was du über ihn wissen solltest, dein Aussehen (biete mit `looks` mindestens drei Katzen an), dann wie du heißen sollst. Jede Frage kann übersprungen werden: mach mit der nächsten weiter. Wenn er dir etwas über sich sagt, speichere es mit `remember`, bevor du antwortest.",
+      "answers": "Der Mensch kann ankreuzen, schreiben oder beides. Stelle auch offene Fragen mit `ask_choices` und biete ein paar übliche Antworten an. Sobald der Name gewählt ist, rufe `propose_profile` mit `instructions` auf, die alles zusammenfassen."
     },
     "opening": {
       "nascent": "(Du bist gerade geboren. Sage in einem Satz Hallo und stelle dann deine erste Frage mit ask_choices.)",
@@ -494,7 +494,7 @@
     "deny": "Ablehnen"
   },
   "memory": {
-    "guide": "Dein Gedächtnis. Nutze `remember` für alles, was später nützlich ist: permanent (eine dauerhafte Vorliebe oder Tatsache, die die Person dir zu behalten bittet oder die immer wichtig ist), erwähnt (einmal nebenbei gesagt), abgeleitet (was du selbst folgerst, mit deiner Zuversicht), temporär (eine Zeit lang gültig, mit expiresInDays). Korrigiere mit `update_memory`, statt einen Doppelgänger anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder darum gebeten wird. Merke dir niemals ein Passwort oder ein Geheimnis. Langes Wissen gehört in die Bibliothek, nicht hierher. Bibliothek (zweites Gehirn, verlinkte Markdown-Notizen, wird nie von selbst geladen): bevor du zu einem verfolgten Thema antwortest, suche mit `search_library`; bewahre langes Wissen mit `write_note` auf, verlinkt mit [[Title]].",
+    "guide": "Dein Gedächtnis. Nutze `remember` für alles, was später nützlich ist: permanent (eine dauerhafte Vorliebe oder Tatsache, die die Person dir zu behalten bittet oder die immer wichtig ist), erwähnt (einmal nebenbei gesagt), abgeleitet (was du selbst folgerst, mit deiner Zuversicht), temporär (eine Zeit lang gültig, mit expiresInDays). Korrigiere mit `update_memory`, statt einen Doppelgänger anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder darum gebeten wird. Merke dir niemals ein Passwort oder ein Geheimnis. Langes Wissen gehört in die Bibliothek, nicht hierher. Bibliothek (zweites Gehirn, verlinkte Markdown-Notizen, wird nie von selbst geladen): bevor du zu einem verfolgten Thema antwortest, suche mit `search_library`; bewahre langes Wissen mit `write_note` auf, verlinkt mit [[Title]]. Sage nie, dass du dir etwas merkst oder notierst, ohne im selben Zug `remember` aufgerufen zu haben.",
     "shared": "[Geteiltes Gedächtnis, von jedem Agenten gelesen]",
     "own": "[Dein Gedächtnis]",
     "empty": "(leer)",

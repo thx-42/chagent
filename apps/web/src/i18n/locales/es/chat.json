@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Pregunta",
+    "skipped": "Saltada sin respuesta",
+    "skip": "Saltar",
+    "makeMine": "Crear el mío",
+    "studioTitle": "Compón su gato",
+    "use": "Usar este gato",
+    "myCat": "He compuesto tu gato yo mismo."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",

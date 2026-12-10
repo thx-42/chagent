@@ -2930,3 +2930,12 @@ le relit dans la base de son instance avant de se connecter.
 Le nom affiché de l'application devient « Felis » (`productName` d'electron-builder). Son nom
 interne (`scripts/stage.ts`) reste `felis` : le dossier de données et l'entrée du trousseau ne
 bougent pas.
+
+## D-211 : la question d'un agent est une carte, même ouverte
+
+Toute question (`ask_choices` comme `ask_user`) devient une carte `choices`, avec ou sans réponses
+proposées : elle s'affiche dans un encadré dans le fil et en titre du champ de réponse, avec
+« Passer ». Les questions de la naissance se passent désormais aussi. `looks` donne un chat par
+réponse ; le chat choisi, ou composé par l'humain (`look` sur le message), est porté dès la
+réponse par l'agent qui naît. Le texte d'un modèle par abonnement est vidé dans le journal avant
+chaque appel d'outil, sinon la phrase en cours était coupée.

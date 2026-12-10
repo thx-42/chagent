@@ -142,14 +142,12 @@ function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
   const { options = [], multiple = false } = question.data;
   pauseRun(deps.db, job, {
     question: question.data.question,
-    ...(options.length > 0 && {
-      card: {
-        kind: "choices",
-        question: question.data.question,
-        options,
-        multiple,
-      },
-    }),
+    card: {
+      kind: "choices",
+      question: question.data.question,
+      options,
+      multiple,
+    },
   });
   return { status: "waiting" };
 }

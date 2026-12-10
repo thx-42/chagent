@@ -1,9 +1,19 @@
-import type { Delivery, Mentions, Message } from "@felis/shared";
+import type {
+  AgentAppearance,
+  Delivery,
+  Mentions,
+  Message,
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { readDelivery } from "./send-prefs.ts";
 
-export type SendOptions = { replyToId?: string; delivery?: Delivery };
+export type SendOptions = {
+  replyToId?: string;
+  delivery?: Delivery;
+  /** The cat dressed to answer a question about the agent's look. */
+  look?: AgentAppearance;
+};
 
 export type SendWith = (
   bodyMd: string,
@@ -50,13 +60,18 @@ export function useSendFlow({
   reply: Reply | undefined;
   onReply: (message: Message | undefined) => void;
 }) {
-  async function send(bodyMd: string, mentions: Mentions): Promise<void> {
+  async function send(
+    bodyMd: string,
+    mentions: Mentions,
+    look?: AgentAppearance,
+  ): Promise<void> {
     const answering = reply?.message;
     onReply(undefined);
     try {
       await onSend(bodyMd, mentions, {
         ...(answering && { replyToId: answering.id }),
         delivery: readDelivery(),
+        ...(look && { look }),
       });
     } catch (failure) {
       // Refused: the draft comes back as it was, reply included.
