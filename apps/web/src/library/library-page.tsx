@@ -54,7 +54,7 @@ export function LibraryPage({
   const { t } = useTranslation("rooms");
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-16 flex-none items-center gap-5 border-b border-line px-7">
+      <header className="flex min-h-16 flex-none flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-4 py-2 md:px-7">
         <h1 className="h1 text-xl">{t("library.title")}</h1>
         <nav aria-label={t("library.tabsLabel")} className="seg">
           {tabs.map((entry) => (
