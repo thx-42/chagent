@@ -79,7 +79,9 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/felis.p12"
-          echo "FELIS_SIGN_IDENTITY=felis" >> "$GITHUB_ENV"
+          # The certificate in the secret was made before the rename: its name is still "chagent".
+          # Keeping it keeps the signature of the apps already installed (D-194).
+          echo "FELIS_SIGN_IDENTITY=chagent" >> "$GITHUB_ENV"
       - name: Build the app
         env:
           FELIS_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
