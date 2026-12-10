@@ -4,6 +4,7 @@ import {
   threadStateSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider, run } from "../db/schema.ts";
@@ -129,6 +130,25 @@ test("a message sent for later waits for the run's end, then gets its answer", a
   expect(held.prompts[1]).not.toContain("Ensuite, résume");
   expect(held.prompts[2]).toContain("@teo : Ensuite, résume");
   expect(server.db.select().from(run).all()).toHaveLength(3);
+});
+
+test("a message left waiting is answered even when the turn is stopped", async () => {
+  const held = heldModel();
+  const threadId = await setUp(() => held.model);
+  await say(threadId, { bodyMd: "Liste tes compétences" });
+  await held.started;
+  await say(threadId, { bodyMd: "Ensuite, résume" });
+  const [working] = server.db
+    .select({ id: run.id })
+    .from(run)
+    .where(eq(run.status, "running"))
+    .all();
+  const cancelled = server.browser.post(`/api/runs/${working?.id}/cancel`, {});
+  held.release();
+  await cancelled;
+  await server.runs.idle();
+
+  expect(held.prompts.at(-1)).toContain("@teo : Ensuite, résume");
 });
 
 test("a reply quotes the message it answers and wakes its agent", async () => {

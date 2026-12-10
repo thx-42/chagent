@@ -71,7 +71,8 @@ async function drive(
   finishRun(deps.db, job, outcome);
   const missed = releaseHeld(deps.db, job.runId);
   execution.notify(job.workspaceId);
-  if (outcome.status !== "done") return [];
+  // A message left unread is answered however the turn ended, stopped or failed.
+  if (outcome.status !== "done") return missed ? [job.agentMemberId] : [];
   await keepTurn(deps, job);
   deps.onTurn?.(job, "done");
   // The agents its message names by @handle answer after it; a message sent
