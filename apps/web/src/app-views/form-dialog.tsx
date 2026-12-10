@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { useOnce } from "../lib/use-once.ts";
 import { Button } from "../ui/button.tsx";
 
 export const fieldClass = "input max-md:min-h-[var(--touch)]";
@@ -40,6 +41,7 @@ export function FormDialog({
   const { t } = useTranslation("rooms");
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const once = useOnce();
 
   useEffect(() => {
     if (dialog.current?.open === false) dialog.current.showModal();
@@ -63,7 +65,7 @@ export function FormDialog({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (canSubmit && !state.isPending) onSubmit();
+          if (canSubmit && !state.isPending) once(onSubmit);
         }}
       >
         <h2 id={titleId} className="h2">
