@@ -53,10 +53,7 @@ export function SpaceLinks({
               aria-current={
                 pathname === space.to.replace("$workspaceId", workspaceId) ||
                 (space.key === "org" &&
-                  pathname === `/w/${workspaceId}/agent-talks`) ||
-                // The projects are managed from the code mode.
-                (space.key === "code" &&
-                  pathname.startsWith(`/w/${workspaceId}/projects`))
+                  pathname === `/w/${workspaceId}/agent-talks`)
                   ? "page"
                   : undefined
               }

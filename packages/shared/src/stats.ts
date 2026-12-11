@@ -19,6 +19,15 @@ export const threadStatsSchema = z.object({
   since: z.iso.datetime(),
 });
 
+/** A project in figures: its conversation and every session of it. */
+export const projectStatsSchema = z.object({
+  messages: z.number().int().nonnegative(),
+  totals: tokenTotalsSchema,
+  toolCalls: z.number().int().nonnegative(),
+  /** Time agents spent working, ended runs only. */
+  workMs: z.number().int().nonnegative(),
+});
+
 /** What `/usage` shows besides its provider's quotas (D-050). */
 export const agentUsageSchema = z.object({
   /** Null when the agent's provider is gone. */
@@ -33,4 +42,5 @@ export const agentUsageSchema = z.object({
 
 export type TokenTotals = z.infer<typeof tokenTotalsSchema>;
 export type ThreadStats = z.infer<typeof threadStatsSchema>;
+export type ProjectStats = z.infer<typeof projectStatsSchema>;
 export type AgentUsage = z.infer<typeof agentUsageSchema>;

@@ -3,6 +3,7 @@ import {
   type Machine,
   machinesSchema,
   projectSchema,
+  projectStatsSchema,
   projectsSchema,
   type UpdateProject,
   z,
@@ -18,6 +19,18 @@ export function useProjects(workspaceId: string) {
     queryKey: ["projects", workspaceId],
     queryFn: () => api(base(workspaceId), projectsSchema),
     enabled: workspaceId !== "",
+  });
+}
+
+/** Under the projects' key: starting or stopping one reads its figures again. */
+export function useProjectStats(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: ["projects", workspaceId, projectId, "stats"],
+    queryFn: () =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}/stats`,
+        projectStatsSchema,
+      ),
   });
 }
 

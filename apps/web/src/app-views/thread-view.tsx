@@ -138,7 +138,7 @@ function ThreadElsewhere({
       <Navigate
         to="/w/$workspaceId/code"
         params={{ workspaceId }}
-        search={{ project: projectId }}
+        search={{ project: projectId, view: "chat" }}
         replace
       />
     );

@@ -302,9 +302,9 @@
     "noEditor": "No agent may edit this project: give it that right in the project settings.",
     "ownBranch": "In its own branch",
     "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
-    "pick": "Pick a session on the left, or open one with +.",
+    "pick": "Pick a conversation or a session on the left.",
     "openAsChat": "Open as a conversation",
-    "stopped": "The project is off: turn it on from the Projects page to see its page and terminal.",
+    "stopped": "The project is off.",
     "state": {
       "merged": "merged",
       "closed": "closed",
@@ -400,12 +400,32 @@
       "chat": "Chat",
       "review": "Review"
     },
-    "projectChat": "Project conversation"
+    "projectChat": "Project conversation",
+    "back": "Back",
+    "fold": "Fold or unfold {{name}}",
+    "newSession": "New session",
+    "noSession": "No session yet."
   },
   "newHint": "A Git repository or an empty folder",
   "search": "Search projects",
   "sessionCount_one": "{{count}} session",
   "sessionCount_other": "{{count}} sessions",
   "waitingCount_one": "{{count}} waiting for you",
-  "waitingCount_other": "{{count}} waiting for you"
+  "waitingCount_other": "{{count}} waiting for you",
+  "stats": {
+    "activeSessions": "Open sessions",
+    "merged": "Merged sessions",
+    "messages": "Messages",
+    "turns": "Agent turns",
+    "toolCalls_one": "{{count}} tool call",
+    "toolCalls_other": "{{count}} tool calls",
+    "work": "Time at work",
+    "tokens": "Tokens",
+    "tokensSplit": "{{input}} in · {{output}} out",
+    "lastActive": "Last activity",
+    "never": "Never",
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}}"
+  }
 }

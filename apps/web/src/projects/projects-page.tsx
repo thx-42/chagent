@@ -25,7 +25,7 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
     (project) => project.name.toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
+    <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
       <header className="flex items-center gap-4">
         <h1 className="h1 mr-2">{t("title")}</h1>
         <div className="seg">

@@ -24,6 +24,7 @@ import {
   restoreProject,
 } from "../projects/project-life.ts";
 import { stopProject } from "../projects/project-power.ts";
+import { projectStats } from "../projects/project-stats.ts";
 import {
   createProject,
   projectOf,
@@ -123,6 +124,14 @@ function lifeRoutes(
     );
 }
 
+/** A project in figures, readable while it is off. */
+function statsRoutes(db: Database, projectIdOf: ProjectIdOf) {
+  return new Hono<SessionEnv>().get(
+    `${base}/projects/:projectId/stats`,
+    (context) => context.json(projectStats(db, projectIdOf(context))),
+  );
+}
+
 /** Starting and stopping a project; on boat, its VM with it (D-149). */
 function powerRoutes(
   deps: PowerDeps,
@@ -201,6 +210,7 @@ export function projectRoutes(deps: {
     )
     .route("/", powerRoutes(power, workspaceOf, projectIdOf))
     .route("/", lifeRoutes(db, links, projectIdOf, power.boat))
+    .route("/", statsRoutes(db, projectIdOf))
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))

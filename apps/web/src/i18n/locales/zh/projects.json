@@ -302,9 +302,9 @@
     "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
     "ownBranch": "在自己的分支中",
     "ownBranchHint": "在合并之前，它的改动与其他会话保持隔离。",
-    "pick": "在左侧选择一个会话，或用 + 打开一个。",
+    "pick": "请在左侧选择一个对话或会话。",
     "openAsChat": "以对话方式打开",
-    "stopped": "项目已关闭：请在项目页面将其开启，以查看它的页面和终端。",
+    "stopped": "项目已关闭。",
     "state": {
       "merged": "已合并",
       "closed": "已关闭",
@@ -400,10 +400,29 @@
       "chat": "对话",
       "review": "审查"
     },
-    "projectChat": "项目对话"
+    "projectChat": "项目对话",
+    "back": "返回",
+    "fold": "折叠或展开 {{name}}",
+    "newSession": "新会话",
+    "noSession": "还没有会话。"
   },
   "newHint": "Git 仓库或空文件夹",
   "search": "搜索项目",
   "sessionCount_other": "{{count}} 个会话",
-  "waitingCount_other": "{{count}} 个在等你"
+  "waitingCount_other": "{{count}} 个在等你",
+  "stats": {
+    "activeSessions": "进行中的会话",
+    "merged": "已合并的会话",
+    "messages": "消息",
+    "turns": "智能体轮次",
+    "toolCalls_other": "{{count}} 次工具调用",
+    "work": "工作时长",
+    "tokens": "Token",
+    "tokensSplit": "输入 {{input}} · 输出 {{output}}",
+    "lastActive": "最近活动",
+    "never": "从未",
+    "seconds": "{{seconds}} 秒",
+    "minutes": "{{minutes}} 分钟",
+    "hours": "{{hours}} 小时 {{minutes}} 分"
+  }
 }

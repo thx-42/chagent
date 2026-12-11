@@ -52,9 +52,8 @@ async function createsTheProject(world: World): Promise<void> {
   await page.goto(world.server.origin);
   // Maison, where Pixel lives: the last steps left the page in another workspace.
   await openWorkspace(page);
-  // The projects page is reached from the code space (D-185).
+  // The code space opens on the list of the projects (D-218).
   await page.getByRole("link", { name: "Code", exact: true }).click();
-  await page.getByRole("link", { name: "Tous les projets" }).click();
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
@@ -117,12 +116,15 @@ async function setsTheProject(world: World): Promise<void> {
   );
 }
 
-/** « Ouvrir » leads to the code space, on the project's own conversation. */
+/** A project opens on its figures, and its conversation is one click away. */
 async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
-  await sees(page, "Conversation du projet");
+  await sees(page, "Temps de travail");
+  await shot(page, "80b-code-overview");
+  await button(page, "Conversation du projet").first().click();
+  await page.waitForURL(/view=chat/);
   await shot(page, "81-code-space");
 }
 

@@ -302,9 +302,9 @@
     "noEditor": "Ningún agente puede editar este proyecto: dale ese permiso en los ajustes del proyecto.",
     "ownBranch": "En su propia rama",
     "ownBranchHint": "Sus cambios quedan aparte de los de las demás sesiones hasta que los fusiones.",
-    "pick": "Elige una sesión a la izquierda o abre una con +.",
+    "pick": "Elige una conversación o una sesión a la izquierda.",
     "openAsChat": "Abrir como conversación",
-    "stopped": "El proyecto está desactivado: actívalo desde la página Proyectos para ver su página y su terminal.",
+    "stopped": "El proyecto está apagado.",
     "state": {
       "merged": "fusionada",
       "closed": "cerrada",
@@ -400,12 +400,32 @@
       "chat": "Chat",
       "review": "Revisar"
     },
-    "projectChat": "Conversación del proyecto"
+    "projectChat": "Conversación del proyecto",
+    "back": "Volver",
+    "fold": "Plegar o desplegar {{name}}",
+    "newSession": "Nueva sesión",
+    "noSession": "Todavía no hay sesiones."
   },
   "newHint": "Repositorio Git o carpeta vacía",
   "search": "Buscar un proyecto",
   "sessionCount_one": "{{count}} sesión",
   "sessionCount_other": "{{count}} sesiones",
   "waitingCount_one": "{{count}} te espera",
-  "waitingCount_other": "{{count}} te esperan"
+  "waitingCount_other": "{{count}} te esperan",
+  "stats": {
+    "activeSessions": "Sesiones abiertas",
+    "merged": "Sesiones fusionadas",
+    "messages": "Mensajes",
+    "turns": "Turnos de agente",
+    "toolCalls_one": "{{count}} llamada a herramienta",
+    "toolCalls_other": "{{count}} llamadas a herramientas",
+    "work": "Tiempo de trabajo",
+    "tokens": "Tokens",
+    "tokensSplit": "{{input}} de entrada · {{output}} de salida",
+    "lastActive": "Última actividad",
+    "never": "Nunca",
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}}"
+  }
 }

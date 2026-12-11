@@ -2994,3 +2994,13 @@ ouvrent dans une fenêtre comme ⌘K (recherche, nouvelle session, renommer, sup
 ne montre que les agents, sur demande. « Code » est une entrée des espaces comme Bibliothèque : le
 sélecteur Conversation | Code disparaît, la page garde la colonne du workspace et porte elle-même
 sa liste de projets (remplace ces points de D-215 et D-216).
+
+## D-218 : la page Projets entre dans le mode Code
+
+Le mode Code ne renvoie plus vers une autre page. `/code` montre tous les projets, un projet choisi
+montre sa vue d’ensemble (statistiques, allumage, réglages, sessions), puis viennent sa conversation
+(`view=chat`) ou une session, avec la colonne de droite. `/projects` redirige vers `/code`. La
+colonne du workspace est masquée dans ce mode ; un bouton « ← workspace » y ramène (remplace les
+points de D-185 et D-217 sur la page Projets). Les statistiques viennent d’une route
+`GET …/projects/:id/stats`, calculée en base (conversation du projet et sessions), lisible projet
+éteint.

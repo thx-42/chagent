@@ -172,6 +172,8 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
+  // The code space brings its own column of projects (D-218).
+  const inCode = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     "artifact" in search && search.artifact
@@ -192,18 +194,22 @@ function LayoutShell({ pathname }: { pathname: string }) {
             : { activeWorkspaceId: workspaceId })}
         />
       }
-      sidebar={
-        <LayoutSidebar
-          pathname={pathname}
-          search={search}
-          messages={messages}
-          threadId={where.threadId}
-          workspaceId={workspaceId}
-          workspaceName={workspace?.name ?? ""}
-          workspaceColor={workspace?.color}
-          sidebar={sidebar.data}
-        />
-      }
+      {...(inCode
+        ? {}
+        : {
+            sidebar: (
+              <LayoutSidebar
+                pathname={pathname}
+                search={search}
+                messages={messages}
+                threadId={where.threadId}
+                workspaceId={workspaceId}
+                workspaceName={workspace?.name ?? ""}
+                workspaceColor={workspace?.color}
+                sidebar={sidebar.data}
+              />
+            ),
+          })}
       main={
         <div className="flex min-h-0 flex-1 flex-col">
           <Outlet />

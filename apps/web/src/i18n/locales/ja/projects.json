@@ -302,9 +302,9 @@
     "noEditor": "このプロジェクトを編集できるエージェントがありません。プロジェクト設定で権限を付与してください。",
     "ownBranch": "専用ブランチで",
     "ownBranchHint": "マージするまで、変更は他のセッションと分けて保持されます。",
-    "pick": "左側からセッションを選ぶか、+ で開いてください。",
+    "pick": "左の会話かセッションを選んでください。",
     "openAsChat": "会話として開く",
-    "stopped": "プロジェクトは停止しています。プロジェクトページからオンにすると、ページとターミナルを表示できます。",
+    "stopped": "プロジェクトは停止しています。",
     "state": {
       "merged": "マージ済み",
       "closed": "クローズ済み",
@@ -400,10 +400,29 @@
       "chat": "チャット",
       "review": "レビュー"
     },
-    "projectChat": "プロジェクトの会話"
+    "projectChat": "プロジェクトの会話",
+    "back": "戻る",
+    "fold": "{{name}} を開閉",
+    "newSession": "新しいセッション",
+    "noSession": "セッションはまだありません。"
   },
   "newHint": "Git リポジトリまたは空のフォルダー",
   "search": "プロジェクトを検索",
   "sessionCount_other": "セッション {{count}} 件",
-  "waitingCount_other": "{{count}} 件があなた待ち"
+  "waitingCount_other": "{{count}} 件があなた待ち",
+  "stats": {
+    "activeSessions": "進行中のセッション",
+    "merged": "マージ済みセッション",
+    "messages": "メッセージ",
+    "turns": "エージェントのターン",
+    "toolCalls_other": "ツール呼び出し {{count}} 回",
+    "work": "作業時間",
+    "tokens": "トークン",
+    "tokensSplit": "入力 {{input}} · 出力 {{output}}",
+    "lastActive": "最終アクティビティ",
+    "never": "なし",
+    "seconds": "{{seconds}} 秒",
+    "minutes": "{{minutes}} 分",
+    "hours": "{{hours}} 時間 {{minutes}} 分"
+  }
 }

@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { NewProjectCard } from "../projects/new-project-card.tsx";
+import { dotClass } from "../projects/project-card.tsx";
 import { useProjects } from "../projects/queries.ts";
 import { useProjectSessions } from "./sessions-queries.ts";
+import type { Target } from "./target.ts";
 
 /** Merged and closed say so by their colour; an open one by what its agent does. */
 function dotOf(session: ProjectSession): string {
@@ -15,7 +17,7 @@ function dotOf(session: ProjectSession): string {
   return "bg-ink-3/60";
 }
 
-function SessionRow({
+export function SessionRow({
   session,
   active,
   onOpen,
@@ -58,15 +60,17 @@ function ProjectGroup({
   active,
   onOpen,
   onProject,
+  onChat,
   onNew,
 }: {
   workspaceId: string;
   project: Project;
   activeId: string | undefined;
-  /** The project's own conversation is the open one. */
-  active: boolean;
+  /** Set when the project itself, or its conversation, is the open one. */
+  active: "overview" | "chat" | undefined;
   onOpen: (session: ProjectSession) => void;
   onProject: (project: Project) => void;
+  onChat: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -77,13 +81,25 @@ function ProjectGroup({
       <div className="flex h-7 items-center gap-1 px-1">
         <button
           type="button"
+          className="icon-btn size-6"
           aria-expanded={open}
+          aria-label={t("code.fold", { name: project.name })}
           onClick={() => setOpen(!open)}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-semibold text-ink-3"
         >
-          <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+          {open ? "▾" : "▸"}
+        </button>
+        <button
+          type="button"
+          onClick={() => onProject(project)}
+          aria-current={active === "overview" ? "true" : undefined}
+          className={cn(
+            "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left text-sm font-semibold text-ink-2 hover:bg-hover",
+            active === "overview" &&
+              "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
+          )}
+        >
+          <span className={cn("dot flex-none", dotClass[project.state])} />
           <span className="truncate">{project.name}</span>
-          <span className="font-normal">{sessions.length}</span>
         </button>
         <button
           type="button"
@@ -97,11 +113,11 @@ function ProjectGroup({
       {open ? (
         <button
           type="button"
-          onClick={() => onProject(project)}
-          aria-current={active ? "true" : undefined}
+          onClick={() => onChat(project)}
+          aria-current={active === "chat" ? "true" : undefined}
           className={cn(
             "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-ink-2 hover:bg-hover",
-            active &&
+            active === "chat" &&
               "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
           )}
         >
@@ -131,18 +147,18 @@ function ProjectGroup({
 /** Every project and its sessions, as an inbox (R1): one click opens one. */
 export function SessionInbox({
   workspaceId,
-  activeId,
-  activeProjectId,
+  target,
   onOpen,
   onProject,
+  onChat,
   onNew,
 }: {
   workspaceId: string;
-  activeId: string | undefined;
-  /** Set when a project's own conversation is the open one. */
-  activeProjectId: string | undefined;
+  /** What is open; absent on the list of all projects. */
+  target: Target | undefined;
   onOpen: (session: ProjectSession) => void;
   onProject: (project: Project) => void;
+  onChat: (project: Project) => void;
   onNew: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -154,20 +170,28 @@ export function SessionInbox({
       aria-label={t("code.inbox")}
       className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto bg-panel p-2"
     >
-      <h2 className="eyebrow px-1 pt-1">{t("code.inbox")}</h2>
+      <h2 className="eyebrow px-1 pt-1">{t("title")}</h2>
       {projects.map((project) => (
         <ProjectGroup
           key={project.id}
           workspaceId={workspaceId}
           project={project}
-          activeId={activeId}
-          active={project.id === activeProjectId}
+          activeId={target?.session?.id}
+          active={
+            project.id === target?.project.id && target.view !== "session"
+              ? target.view
+              : undefined
+          }
           onOpen={onOpen}
           onProject={onProject}
+          onChat={onChat}
           onNew={onNew}
         />
       ))}
-      <NewProjectCard workspaceId={workspaceId} className="flex-none" />
+      {/* The list of all projects has its own, larger one. */}
+      {target === undefined ? null : (
+        <NewProjectCard workspaceId={workspaceId} className="flex-none" />
+      )}
     </nav>
   );
 }

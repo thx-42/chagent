@@ -31,7 +31,7 @@ export function SizeLine({ project }: { project: Project }) {
 }
 
 /** The power button of a card: on, off, or the state in progress. */
-function PowerControl({
+export function PowerControl({
   project,
   workspaceId,
   onError,
@@ -71,8 +71,8 @@ function PowerControl({
   );
 }
 
-/** The « ⋯ » menu of a card; its entries depend on the project's state. */
-function CardMenu({
+/** The « ⋯ » menu of a project; its entries depend on the project's state. */
+export function CardMenu({
   project,
   workspaceId,
   onError,
@@ -156,8 +156,9 @@ export function ProjectCard({
       <div className="flex items-center gap-2">
         <h2 className="flex-1 truncate text-[15px] font-semibold">
           <Link
-            to="/w/$workspaceId/projects/$projectId"
-            params={{ workspaceId, projectId: project.id }}
+            to="/w/$workspaceId/code"
+            params={{ workspaceId }}
+            search={{ project: project.id }}
           >
             {project.name}
           </Link>
