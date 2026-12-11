@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust : Cargo",
       "c": "C / C++ : CMake, clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript : Vite",
+      "react-ts": "React + TypeScript : Vite",
+      "node": "Node.js : serveur simple"
     }
   },
   "power": {
@@ -429,6 +432,13 @@
       "new": "Nouvelle branche",
       "current": "Branche courante",
       "currentHint": "Directement sur ce que le projet a déjà."
+    },
+    "setup": {
+      "starting": "Démarrage du projet…",
+      "preparing": "Récupération du dépôt et mise en place du modèle…",
+      "dependencies": "Installation des paquets…",
+      "failed": "La mise en place a échoué.",
+      "failedHint": "Ouvre le terminal pour relancer l’installation (par exemple npm install)."
     }
   },
   "newHint": "Dépôt Git ou dossier vide",

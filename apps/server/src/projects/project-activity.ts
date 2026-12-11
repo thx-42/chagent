@@ -43,7 +43,7 @@ async function readLines(
   const result = await runGit(
     link,
     projectId,
-    `${GIT} log --all --since=${since} --format=@%ad --date=format:%Y-%m-%d --numstat`,
+    `TZ=UTC ${GIT} log --all --since=${since} --format=@%ad --date=format-local:%Y-%m-%d --numstat`,
     15_000,
   ).catch(() => null);
   return result?.exitCode === 0 ? parseNumstat(result.stdout) : null;

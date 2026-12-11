@@ -13,6 +13,16 @@ export type MenuOption = {
 const rowClass =
   "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1 text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
+function MaybePortal({
+  inline,
+  children,
+}: {
+  inline: boolean;
+  children: ReactNode;
+}) {
+  return inline ? children : <Menu.Portal>{children}</Menu.Portal>;
+}
+
 /**
  * A compact choice among a few: a chip that opens a list, in the style of the
  * agents' own menu. Never a native `select` (D-222).
@@ -25,6 +35,7 @@ export function MenuSelect({
   disabled = false,
   heading,
   side = "top",
+  inline = false,
   className,
 }: {
   /** What it picks, for the screen reader. */
@@ -37,6 +48,8 @@ export function MenuSelect({
   heading?: string;
   /** Which side of the chip the list opens on, where there is room. */
   side?: "top" | "bottom";
+  /** Not carried out of its parent: inside a modal dialog, which would hide it. */
+  inline?: boolean;
   className?: string;
 }) {
   const chosen = options.find((option) => option.id === value);
@@ -56,7 +69,7 @@ export function MenuSelect({
           ▾
         </span>
       </Menu.Trigger>
-      <Menu.Portal>
+      <MaybePortal inline={inline}>
         <Menu.Content
           align="start"
           side={side}
@@ -89,7 +102,7 @@ export function MenuSelect({
             ))}
           </Menu.RadioGroup>
         </Menu.Content>
-      </Menu.Portal>
+      </MaybePortal>
     </Menu.Root>
   );
 }

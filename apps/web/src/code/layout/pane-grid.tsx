@@ -6,6 +6,7 @@ import {
   Separator,
   useDefaultLayout,
 } from "react-resizable-panels";
+import { SetupBanner } from "../setup-banner.tsx";
 import type { CodeNav, Target } from "../target.ts";
 import { PaneContent } from "./pane-content.tsx";
 import { PaneFrame } from "./pane-frame.tsx";
@@ -96,11 +97,14 @@ export function PaneGrid(props: Omit<Context, "count">) {
   const { layout } = props;
   const notice = layout.notice;
   return (
-    <div className="relative h-full min-h-0 overflow-auto">
-      <NodeView
-        node={layout.tree}
-        context={{ ...props, count: leaves(layout.tree).length }}
-      />
+    <div className="relative flex h-full min-h-0 flex-col overflow-auto">
+      <SetupBanner workspaceId={props.workspaceId} project={props.project} />
+      <div className="min-h-0 flex-1">
+        <NodeView
+          node={layout.tree}
+          context={{ ...props, count: leaves(layout.tree).length }}
+        />
+      </div>
       {notice === undefined ? null : (
         <div
           role="status"

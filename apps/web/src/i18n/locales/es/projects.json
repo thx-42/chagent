@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust: Cargo",
       "c": "C / C++: CMake, clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript: Vite",
+      "react-ts": "React + TypeScript: Vite",
+      "node": "Node.js: servidor sencillo"
     }
   },
   "power": {
@@ -427,6 +430,13 @@
       "new": "Nueva rama",
       "current": "Rama actual",
       "currentHint": "Directamente sobre lo que el proyecto ya tiene."
+    },
+    "setup": {
+      "starting": "Iniciando el proyecto…",
+      "preparing": "Obteniendo el repositorio y preparando la plantilla…",
+      "dependencies": "Instalando paquetes…",
+      "failed": "La preparación ha fallado.",
+      "failedHint": "Abre el terminal para repetir la instalación (por ejemplo npm install)."
     }
   },
   "newHint": "Repositorio Git o carpeta vacía",

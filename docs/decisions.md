@@ -3053,3 +3053,15 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   écrit et installé, avec des étapes visibles et une vraie erreur à l'écran en cas d'échec.
 - **Ordre** : 1. volets et fusion conversation/session ; 2. saisie et harnais ; 3. premier démarrage et
   modèles. Chaque étape passe `pnpm check` et le parcours navigateur.
+
+## D-223 — Premier démarrage : modèle, paquets et état visible
+
+- Nouveaux modèles `vue-ts`, `react-ts` (Vite 7) et `node` ; Vite écoute hors de localhost pour que le
+  navigateur du projet l'ouvre.
+- Un seul script de fond (`setup.sh`, après `mise install`) installe les paquets (`npm install`) quand il y a
+  un `package.json` sans `node_modules`, et écrit son état dans `~/.local/share/felis/setup.status`
+  (`preparing`, `dependencies`, `done`, `failed` + la fin du journal). L'état vit dans la machine du projet,
+  pas dans le serveur : il survit à un redémarrage.
+- `GET .../projects/:id/setup` le relit ; la page affiche un bandeau d'avancement, ou l'erreur et quoi faire.
+  Un échec d'écriture du modèle n'est plus seulement journalisé : il est affiché.
+- Jours Git comptés en UTC (`TZ=UTC`) comme les tours et les messages (D-221), sinon un jour glissait.

@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust：Cargo",
       "c": "C / C++：CMake、clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript：Vite",
+      "react-ts": "React + TypeScript：Vite",
+      "node": "Node.js：シンプルなサーバー"
     }
   },
   "power": {
@@ -427,6 +430,13 @@
       "new": "新しいブランチ",
       "current": "現在のブランチ",
       "currentHint": "プロジェクトの今の状態にそのまま作業します。"
+    },
+    "setup": {
+      "starting": "プロジェクトを起動しています…",
+      "preparing": "リポジトリを取得し、テンプレートを設定しています…",
+      "dependencies": "パッケージをインストールしています…",
+      "failed": "セットアップに失敗しました。",
+      "failedHint": "ターミナルを開いてインストールをやり直してください（例：npm install）。"
     }
   },
   "newHint": "Git リポジトリまたは空のフォルダー",

@@ -13,6 +13,7 @@ import { errorText } from "../settings/errors.ts";
 import { DitherDefs } from "../ui/dither.tsx";
 import { SessionRow } from "./session-inbox.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
+import { SetupBanner } from "./setup-banner.tsx";
 import type { CodeNav } from "./target.ts";
 
 function Section({
@@ -50,6 +51,7 @@ export function ProjectOverview({
   return (
     <main className="flex h-full min-w-0 flex-col gap-7 overflow-auto px-6 py-6">
       <DitherDefs />
+      <SetupBanner workspaceId={workspaceId} project={project} />
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3.5">
           <h1 className="h1 min-w-0 truncate">{project.name}</h1>

@@ -32,12 +32,25 @@ const gitCredential = vaultReference.optional();
 
 /** The language a blank project starts with: its tools and a small program (D-182). */
 export const projectStarterSchema = z.enum([
+  "vue-ts",
+  "react-ts",
+  "node",
   "web",
   "python",
   "rust",
   "c",
   "go",
 ]);
+
+/**
+ * Where a project's first setup stands: its template, then its packages
+ * (D-223). `none` is a project that was never set up, or before any start.
+ */
+export const projectSetupSchema = z.object({
+  state: z.enum(["none", "preparing", "dependencies", "done", "failed"]),
+  /** What went wrong, from the tool's own output; empty otherwise. */
+  detail: z.string().max(2000),
+});
 
 /** Where the repository comes from: a blank project or a clone. */
 export const projectSourceSchema = z.discriminatedUnion("kind", [
@@ -268,4 +281,5 @@ export type DeleteProject = z.infer<typeof deleteProjectSchema>;
 export type ProjectRunCommand = z.infer<typeof projectRunCommandSchema>;
 export type ProjectPort = z.infer<typeof projectPortSchema>;
 export type ProjectPorts = z.infer<typeof projectPortsSchema>;
+export type ProjectSetup = z.infer<typeof projectSetupSchema>;
 export type ProjectPreview = z.infer<typeof projectPreviewSchema>;
