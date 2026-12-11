@@ -5,6 +5,9 @@ import { usePanelRef } from "react-resizable-panels";
 import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
 import { CodePanels } from "./code-panels.tsx";
+import type { PaneKind } from "./layout/pane-tree.ts";
+import { ToolButtons } from "./layout/tool-buttons.tsx";
+import { usePaneLayout } from "./layout/use-pane-layout.ts";
 import { PhoneCode } from "./phone-code.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
 import type { CodeNav, Target } from "./target.ts";
@@ -43,11 +46,8 @@ function toggle(panel: ReturnType<typeof usePanelRef>): void {
   else handle.collapse();
 }
 
-/** Ctrl or Cmd + B folds the sessions, with Alt the right column (VS Code's own). */
-function useFoldShortcuts(
-  inbox: ReturnType<typeof usePanelRef>,
-  side: ReturnType<typeof usePanelRef>,
-) {
+/** Ctrl or Cmd + B folds the conversations (VS Code's own shortcut). */
+function useFoldShortcut(inbox: ReturnType<typeof usePanelRef>) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -57,11 +57,11 @@ function useFoldShortcuts(
         return;
       }
       event.preventDefault();
-      toggle(event.altKey ? side : inbox);
+      toggle(inbox);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inbox, side]);
+  }, [inbox]);
 }
 
 /** Every move inside the code space is an address, so « back » works. */
@@ -87,11 +87,59 @@ function useCodeNav(workspaceId: string): CodeNav {
   };
 }
 
+/** The bar and the columns of one project; its panes are its own, so a new key resets them. */
+function CodeFrame({
+  workspaceId,
+  target,
+  nav,
+}: {
+  workspaceId: string;
+  target: Target | undefined;
+  nav: CodeNav;
+}) {
+  const inboxPanel = usePanelRef();
+  const wide = useWide();
+  const layout = usePaneLayout(target?.project.id);
+  useFoldShortcut(inboxPanel);
+  const project = target?.project;
+  const openTool = (kind: PaneKind) => {
+    // From the project's page there is no pane yet: go to its conversation first.
+    if (project !== undefined && target?.view === "overview")
+      nav.onChat(project);
+    layout.tool(kind);
+  };
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
+      <CodeBar
+        workspaceId={workspaceId}
+        folds={wide}
+        onFoldInbox={() => toggle(inboxPanel)}
+        tools={
+          project === undefined ? null : (
+            <ToolButtons tree={layout.tree} onTool={openTool} />
+          )
+        }
+      />
+      {wide ? (
+        <CodePanels
+          workspaceId={workspaceId}
+          target={target}
+          inboxPanel={inboxPanel}
+          layout={layout}
+          nav={nav}
+        />
+      ) : (
+        <PhoneCode workspaceId={workspaceId} target={target} nav={nav} />
+      )}
+    </div>
+  );
+}
+
 /**
- * The code mode (R1): the projects and their sessions on the left; in the
- * middle all of them, one project's figures, or a conversation with its page
- * and terminal on the right. Every edge is dragged and the layout is kept.
- * It takes the place of the workspace's column (D-218).
+ * The code mode (R1): the projects and their conversations on the left; in
+ * the middle all of them, one project's figures, or panes of conversation,
+ * page, editor, terminal and machine (D-222). It takes the place of the
+ * workspace's column (D-218).
  */
 export function CodeSpace({
   workspaceId,
@@ -113,29 +161,12 @@ export function CodeSpace({
     ...(cardId === undefined ? {} : { card: cardId }),
   });
   const nav = useCodeNav(workspaceId);
-  const inboxPanel = usePanelRef();
-  const sidePanel = usePanelRef();
-  const wide = useWide();
-  useFoldShortcuts(inboxPanel, sidePanel);
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
-      <CodeBar
-        workspaceId={workspaceId}
-        folds={wide}
-        sideFold={target?.view === "chat" || target?.view === "session"}
-        onFoldInbox={() => toggle(inboxPanel)}
-        onFoldSide={() => toggle(sidePanel)}
-      />
-      {wide ? (
-        <CodePanels
-          workspaceId={workspaceId}
-          target={target}
-          refs={{ inbox: inboxPanel, side: sidePanel }}
-          nav={nav}
-        />
-      ) : (
-        <PhoneCode workspaceId={workspaceId} target={target} nav={nav} />
-      )}
-    </div>
+    <CodeFrame
+      key={projectId ?? "all"}
+      workspaceId={workspaceId}
+      target={target}
+      nav={nav}
+    />
   );
 }

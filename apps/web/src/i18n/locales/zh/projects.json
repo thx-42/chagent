@@ -313,7 +313,6 @@
       "editor": "VS Code"
     },
     "foldInbox": "折叠或展开会话列表（Ctrl+B）",
-    "foldSide": "折叠或展开右栏（Ctrl+Alt+B）",
     "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
@@ -406,6 +405,26 @@
       "hint": "描述任务：会话会自动打开并命名。",
       "label": "要发送的消息",
       "send": "发送"
+    },
+    "layout": {
+      "tools": "窗格",
+      "kindOf": "窗格内容：{{kind}}",
+      "splitRow": "向右拆分",
+      "splitCol": "向下拆分",
+      "close": "关闭窗格",
+      "tooSmall": "此窗格太小，无法拆分：请先放大。",
+      "replaced": "空间不足：“{{from}}”窗格已变为“{{to}}”。",
+      "noVm": "此工作区没有电脑。",
+      "noReview": "更改会显示在代码对话中。",
+      "kind": {
+        "chat": "对话",
+        "browser": "浏览器",
+        "code": "VS Code",
+        "term": "终端",
+        "vm": "虚拟机",
+        "diff": "更改"
+      },
+      "dismiss": "关闭提示"
     }
   },
   "newHint": "Git 仓库或空文件夹",

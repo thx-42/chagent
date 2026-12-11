@@ -315,7 +315,6 @@
       "editor": "VS Code"
     },
     "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
-    "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
     "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
@@ -408,6 +407,26 @@
       "hint": "Décris la tâche : la session s’ouvre et se nomme toute seule.",
       "label": "Message à envoyer",
       "send": "Envoyer"
+    },
+    "layout": {
+      "tools": "Volets",
+      "kindOf": "Contenu du volet : {{kind}}",
+      "splitRow": "Couper à droite",
+      "splitCol": "Couper en dessous",
+      "close": "Fermer le volet",
+      "tooSmall": "Ce volet est trop petit pour être coupé : agrandis-le d’abord.",
+      "replaced": "Plus de place : le volet « {{from}} » est devenu « {{to}} ».",
+      "noVm": "Aucun ordinateur dans cet espace de travail.",
+      "noReview": "Les changements s’affichent dans une conversation de code.",
+      "kind": {
+        "chat": "Conversation",
+        "browser": "Navigateur",
+        "code": "VS Code",
+        "term": "Terminal",
+        "vm": "VM",
+        "diff": "Changements"
+      },
+      "dismiss": "Fermer le message"
     }
   },
   "newHint": "Dépôt Git ou dossier vide",

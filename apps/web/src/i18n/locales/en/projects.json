@@ -313,7 +313,6 @@
       "editor": "VS Code"
     },
     "foldInbox": "Fold or open the sessions (Ctrl+B)",
-    "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
     "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
@@ -406,6 +405,26 @@
       "hint": "Describe the task: the session opens and names itself.",
       "label": "Message to send",
       "send": "Send"
+    },
+    "layout": {
+      "tools": "Panes",
+      "kindOf": "Pane content: {{kind}}",
+      "splitRow": "Split to the right",
+      "splitCol": "Split below",
+      "close": "Close pane",
+      "tooSmall": "This pane is too small to split: make it larger first.",
+      "replaced": "No more room: the “{{from}}” pane became “{{to}}”.",
+      "noVm": "No computer in this workspace.",
+      "noReview": "Changes show in a code conversation.",
+      "kind": {
+        "chat": "Conversation",
+        "browser": "Browser",
+        "code": "VS Code",
+        "term": "Terminal",
+        "vm": "VM",
+        "diff": "Changes"
+      },
+      "dismiss": "Dismiss"
     }
   },
   "newHint": "A Git repository or an empty folder",

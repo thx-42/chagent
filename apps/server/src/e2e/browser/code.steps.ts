@@ -173,6 +173,26 @@ async function startsASession(world: World): Promise<void> {
   await shot(page, "86-code-session");
 }
 
+/** The panes are the human's: a tool opens beside the conversation, and goes away. */
+async function cutsThePanes(world: World): Promise<void> {
+  const { page } = world;
+  const tools = page.getByRole("toolbar", { name: "Volets" });
+  await tools.getByRole("button", { name: "Terminal" }).click();
+  await tools.getByRole("button", { name: "Navigateur" }).click();
+  const panes = page.locator("[data-pane]");
+  await expect.poll(() => panes.count()).toBe(3);
+  await shot(page, "88-code-panes");
+  // Each one keeps at least its minimum size, however many are open.
+  for (const box of await panes.all()) {
+    const size = await box.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(340);
+    expect(size?.height).toBeGreaterThanOrEqual(220);
+  }
+  await tools.getByRole("button", { name: "Navigateur" }).click();
+  await tools.getByRole("button", { name: "Terminal" }).click();
+  await expect.poll(() => panes.count()).toBe(1);
+}
+
 /** The conversation's own address (a notification, a copied link) opens the code space. */
 async function opensTheThreadByItsAddress(world: World): Promise<void> {
   const { page } = world;
@@ -220,6 +240,7 @@ export function codeSteps(world: () => World): void {
   });
   test("slice 17. a session in its own branch, and the conversation's address", async () => {
     await startsASession(world());
+    await cutsThePanes(world());
     await opensTheThreadByItsAddress(world());
   });
   test("slice 17. the project's page shows its days", () =>
