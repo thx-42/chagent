@@ -42,6 +42,7 @@ import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { createProjectAgents } from "./projects/project-agents.ts";
 import { watchIdleProjects } from "./projects/project-life.ts";
+import { watchProjectSamples } from "./projects/project-sample.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
@@ -117,11 +118,7 @@ try {
   const machineInstall =
     spawner === undefined || tunnels === undefined
       ? undefined
-      : {
-          links: spawner.links,
-          tunnels,
-          bundlePath: env.nodeBundle,
-        };
+      : { links: spawner.links, tunnels, bundlePath: env.nodeBundle };
   const stopMachineWatch =
     spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
   const stopRemoteWatch =
@@ -142,6 +139,8 @@ try {
         instanceAdminId(db) ?? "",
       ),
     );
+  const stopSampling =
+    spawner && watchProjectSamples(db, spawner.links, logger);
   // A rented server with nothing started sleeps after its account's delay (D-149).
   const stopSleepWatch =
     spawner &&
@@ -279,6 +278,7 @@ try {
     stopMachineWatch?.();
     stopRemoteWatch?.();
     stopIdleWatch?.();
+    stopSampling?.();
     stopSleepWatch?.();
     void tunnels?.stop();
   });

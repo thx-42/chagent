@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@felis/shared";
+import type { ProjectSession } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { usePanelRef } from "react-resizable-panels";

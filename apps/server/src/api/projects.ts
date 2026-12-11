@@ -1,6 +1,7 @@
 import {
   createProjectSchema,
   deleteProjectSchema,
+  projectSampleRangeSchema,
   updateProjectSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
@@ -16,6 +17,7 @@ import {
 } from "../machines/vm/boat-project.ts";
 import type { Preview } from "../preview/preview.ts";
 import type { GitAccess } from "../projects/git-access.ts";
+import { projectActivity } from "../projects/project-activity.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import {
   archiveBoatProject,
@@ -24,7 +26,7 @@ import {
   restoreProject,
 } from "../projects/project-life.ts";
 import { stopProject } from "../projects/project-power.ts";
-import { projectStats } from "../projects/project-stats.ts";
+import { samplesOf } from "../projects/project-sample.ts";
 import {
   createProject,
   projectOf,
@@ -124,12 +126,30 @@ function lifeRoutes(
     );
 }
 
-/** A project in figures, readable while it is off. */
-function statsRoutes(db: Database, projectIdOf: ProjectIdOf) {
-  return new Hono<SessionEnv>().get(
-    `${base}/projects/:projectId/stats`,
-    (context) => context.json(projectStats(db, projectIdOf(context))),
-  );
+/** A project in figures: readings of its machine, and its days. */
+function statsRoutes(
+  db: Database,
+  links: Links | undefined,
+  ids: { workspaceOf: WorkspaceOf; projectIdOf: ProjectIdOf },
+) {
+  const { workspaceOf, projectIdOf } = ids;
+  return new Hono<SessionEnv>()
+    .get(`${base}/projects/:projectId/samples`, (context) => {
+      const range = projectSampleRangeSchema
+        .catch("1h")
+        .parse(context.req.query("range"));
+      const samples = samplesOf(db, projectIdOf(context), range, new Date());
+      return context.json({ samples });
+    })
+    .get(`${base}/projects/:projectId/activity`, async (context) => {
+      const projectId = projectIdOf(context);
+      // Reading Git must not count as use: an idle project still stops.
+      const row = projectOf(db, workspaceOf(context), projectId);
+      const link =
+        row.state === "running" && links ? links.of(row.machineId) : undefined;
+      const now = new Date();
+      return context.json(await projectActivity(db, { projectId, link, now }));
+    });
 }
 
 /** Starting and stopping a project; on boat, its VM with it (D-149). */
@@ -210,7 +230,7 @@ export function projectRoutes(deps: {
     )
     .route("/", powerRoutes(power, workspaceOf, projectIdOf))
     .route("/", lifeRoutes(db, links, projectIdOf, power.boat))
-    .route("/", statsRoutes(db, projectIdOf))
+    .route("/", statsRoutes(db, links, { workspaceOf, projectIdOf }))
     .route("/", projectFileRoutes(db, links, projectIdOf))
     .route("/", projectGitRoutes(db, links, projectIdOf))
     .route("/", projectRunRoutes(db, links, projectIdOf))

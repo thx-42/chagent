@@ -413,18 +413,74 @@
   "sessionCount_other": "セッション {{count}} 件",
   "waitingCount_other": "{{count}} 件があなた待ち",
   "stats": {
-    "activeSessions": "進行中のセッション",
-    "merged": "マージ済みセッション",
-    "messages": "メッセージ",
-    "turns": "エージェントのターン",
-    "toolCalls_other": "ツール呼び出し {{count}} 回",
-    "work": "作業時間",
-    "tokens": "トークン",
-    "tokensSplit": "入力 {{input}} · 出力 {{output}}",
-    "lastActive": "最終アクティビティ",
-    "never": "なし",
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分",
     "hours": "{{hours}} 時間 {{minutes}} 分"
+  },
+  "overview": {
+    "newSession": "新しいセッション",
+    "chat": "会話",
+    "preview": "プレビュー"
+  },
+  "env": {
+    "title": "マシン",
+    "cpu": "プロセッサ",
+    "memory": "メモリ",
+    "disk": "ディスク",
+    "range": {
+      "1h": "1時間",
+      "24h": "24時間",
+      "7d": "7日"
+    },
+    "from": {
+      "1h": "1時間前",
+      "24h": "24時間前",
+      "7d": "7日前"
+    },
+    "now": "現在",
+    "stoppedAt": "{{time}} に停止",
+    "none": "まだ計測がありません。プロジェクトをオンにしてください。",
+    "ofCpus_other": "{{count}} CPU 中",
+    "ofGb": "{{gb}} GB 中",
+    "diskSay": "{{total}} GB のうち {{used}} GB 使用",
+    "diskFree": "空き {{free}} GB"
+  },
+  "activity": {
+    "title": "アクティビティ",
+    "daily": "日ごと、6か月間",
+    "metric": {
+      "messages": "メッセージ",
+      "lines": "コード行数",
+      "who": "作業した人",
+      "turns": "エージェントのターン",
+      "tokens": "トークン"
+    },
+    "total": {
+      "messages": "メッセージ",
+      "lines": "−{{removed}} 行",
+      "who": "このリポジトリのエージェント",
+      "turns": "エージェントのターン",
+      "tokens": "トークン"
+    },
+    "messages_other": "{{count}} 件のメッセージ",
+    "turns_other": "{{count}} ターン",
+    "tokens": "{{value}} トークン",
+    "record": "最も多い日：{{date}} に {{value}}",
+    "whoNote": "各マス目は、その日に最も作業した人の色になります。",
+    "linesOff": "行数を数えるにはプロジェクトをオンにしてください。",
+    "nothing": "なし",
+    "scaleFrom": "なし、その後 {{value}} から",
+    "scaleTo": "1日あたり {{value}} まで",
+    "tokensSmall": "トークン、14日間",
+    "fortnight": {
+      "turns": "エージェントのターン、14日間",
+      "tokens": "トークン、14日間",
+      "lines": "コード行数、14日間"
+    },
+    "added": "追加",
+    "removed": "削除",
+    "crew": "作業中の人",
+    "sessions": "セッション",
+    "sessionsOpen": "進行中"
   }
 }

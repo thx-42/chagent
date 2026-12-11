@@ -415,19 +415,77 @@
   "waitingCount_one": "{{count}} waiting for you",
   "waitingCount_other": "{{count}} waiting for you",
   "stats": {
-    "activeSessions": "Open sessions",
-    "merged": "Merged sessions",
-    "messages": "Messages",
-    "turns": "Agent turns",
-    "toolCalls_one": "{{count}} tool call",
-    "toolCalls_other": "{{count}} tool calls",
-    "work": "Time at work",
-    "tokens": "Tokens",
-    "tokensSplit": "{{input}} in · {{output}} out",
-    "lastActive": "Last activity",
-    "never": "Never",
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
+  },
+  "overview": {
+    "newSession": "New session",
+    "chat": "Conversation",
+    "preview": "Preview"
+  },
+  "env": {
+    "title": "Machine",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "disk": "Disk",
+    "range": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 d"
+    },
+    "from": {
+      "1h": "1 h ago",
+      "24h": "24 h ago",
+      "7d": "7 days ago"
+    },
+    "now": "now",
+    "stoppedAt": "off at {{time}}",
+    "none": "Nothing measured yet: turn the project on.",
+    "ofCpus_one": "of {{count}} CPU",
+    "ofCpus_other": "of {{count}} CPUs",
+    "ofGb": "of {{gb}} GB",
+    "diskSay": "{{used}} GB used of {{total}} GB",
+    "diskFree": "{{free}} GB free"
+  },
+  "activity": {
+    "title": "Activity",
+    "daily": "Day by day, over 6 months",
+    "metric": {
+      "messages": "Messages",
+      "lines": "Lines of code",
+      "who": "Who worked",
+      "turns": "Agent turns",
+      "tokens": "Tokens"
+    },
+    "total": {
+      "messages": "messages",
+      "lines": "−{{removed}} lines",
+      "who": "agents on this repository",
+      "turns": "agent turns",
+      "tokens": "tokens"
+    },
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
+    "turns_one": "{{count}} turn",
+    "turns_other": "{{count}} turns",
+    "tokens": "{{value}} tokens",
+    "record": "Busiest day: {{value}} on {{date}}",
+    "whoNote": "Each square takes the colour of whoever worked most that day.",
+    "linesOff": "Turn the project on to count lines.",
+    "nothing": "nothing",
+    "scaleFrom": "None, then from {{value}}",
+    "scaleTo": "to {{value}} a day",
+    "tokensSmall": "tokens, 14 days",
+    "fortnight": {
+      "turns": "Agent turns, 14 days",
+      "tokens": "Tokens, 14 days",
+      "lines": "Lines of code, 14 days"
+    },
+    "added": "Added",
+    "removed": "Removed",
+    "crew": "Who works",
+    "sessions": "Sessions",
+    "sessionsOpen": "Open"
   }
 }

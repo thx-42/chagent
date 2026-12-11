@@ -1,89 +1,36 @@
 import type { Project } from "@felis/shared";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSidebar } from "../app-views/queries.ts";
 import { cn } from "../lib/cn.ts";
 import { machineName } from "../projects/machine-name.ts";
-import {
-  CardMenu,
-  dotClass,
-  PowerControl,
-  SizeLine,
-} from "../projects/project-card.tsx";
-import { type CardDialog, CardDialogs } from "../projects/project-dialogs.tsx";
-import { ProjectFigures } from "../projects/project-figures.tsx";
-import { useMachines, useProjectStats } from "../projects/queries.ts";
+import { CrewCard, FortnightCards } from "../projects/overview/bars-cards.tsx";
+import { CalendarCard } from "../projects/overview/calendar-card.tsx";
+import { MachineSection } from "../projects/overview/machine-section.tsx";
+import { ProjectActions } from "../projects/overview/project-actions.tsx";
+import { dotClass, SizeLine } from "../projects/project-card.tsx";
+import { useMachines, useProjectActivity } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
+import { DitherDefs } from "../ui/dither.tsx";
 import { SessionRow } from "./session-inbox.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
 import type { CodeNav } from "./target.ts";
 
-/** Name, state and everything one does to the project itself. */
-function Header({
-  workspaceId,
-  project,
+function Section({
+  title,
+  children,
 }: {
-  workspaceId: string;
-  project: Project;
+  title: string;
+  children: React.ReactNode;
 }) {
-  const { t } = useTranslation("projects");
-  const machines = useMachines().data ?? [];
-  const [error, setError] = useState<Error | null>(null);
-  const [dialog, setDialog] = useState<CardDialog | null>(null);
   return (
-    <header className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <h1 className="h1 min-w-0 truncate">{project.name}</h1>
-        <span className={cn("dot", dotClass[project.state])} />
-        <span className="t2 text-sm">{t(`state.${project.state}`)}</span>
-        <span className="flex-1" />
-        <PowerControl
-          project={project}
-          workspaceId={workspaceId}
-          onError={setError}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setDialog({ kind: "settings", project })}
-        >
-          {t("menu.settings")}
-        </Button>
-        <CardMenu
-          project={project}
-          workspaceId={workspaceId}
-          onError={setError}
-          onSettings={() => setDialog({ kind: "settings", project })}
-          onArchive={() => setDialog({ kind: "archive", project })}
-          onDelete={() => setDialog({ kind: "delete", project })}
-        />
-      </div>
-      <div className="t3 flex flex-wrap items-center gap-2 text-xs">
-        <span>
-          {machineName(machines, project.machineId, t("machine.local"))}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>{t(`source.${project.source.kind}`)}</span>
-        <span aria-hidden="true">·</span>
-        <SizeLine project={project} />
-      </div>
-      {error === null ? null : (
-        <p role="alert" className="text-danger text-xs">
-          {errorText(error)}
-        </p>
-      )}
-      {dialog === null ? null : (
-        <CardDialogs
-          workspaceId={workspaceId}
-          dialog={dialog}
-          onClose={() => setDialog(null)}
-        />
-      )}
-    </header>
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[17px] font-semibold">{title}</h2>
+      {children}
+    </section>
   );
 }
 
-/** A project opened from the list: its figures, then where to work in it. */
+/** A project opened from the list: its state, its machine, its activity, its sessions. */
 export function ProjectOverview({
   workspaceId,
   project,
@@ -94,48 +41,69 @@ export function ProjectOverview({
   nav: CodeNav;
 }) {
   const { t } = useTranslation("projects");
+  const machines = useMachines().data ?? [];
   const sessions = useProjectSessions(workspaceId, project.id).data ?? [];
-  const stats = useProjectStats(workspaceId, project.id);
+  const activity = useProjectActivity(workspaceId, project.id);
+  const members = useSidebar(workspaceId).data?.members ?? [];
+  const names = (memberId: string) =>
+    members.find((member) => member.id === memberId)?.displayName ?? "?";
   return (
-    <main className="flex h-full min-w-0 flex-col gap-6 overflow-auto px-6 py-6">
-      <Header workspaceId={workspaceId} project={project} />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="primary" size="sm" onClick={() => nav.onNew(project)}>
-          {t("code.newSession")}
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => nav.onChat(project)}
-        >
-          {t("code.projectChat")}
-        </Button>
-      </div>
-      {stats.isError ? (
-        <p role="alert" className="text-danger text-sm">
-          {errorText(stats.error)}
+    <main className="flex h-full min-w-0 flex-col gap-7 overflow-auto px-6 py-6">
+      <DitherDefs />
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <h1 className="h1 min-w-0 truncate">{project.name}</h1>
+          <span className="inline-flex h-[30px] items-center gap-2 rounded-full border border-line-2 px-3 text-sm font-medium">
+            <span className={cn("dot", dotClass[project.state])} />
+            {t(`state.${project.state}`)}
+          </span>
+          <ProjectActions
+            workspaceId={workspaceId}
+            project={project}
+            nav={nav}
+          />
+        </div>
+        <p className="mono t3 text-[12.5px]">
+          {machineName(machines, project.machineId, t("machine.local"))} ·{" "}
+          {t(`source.${project.source.kind}`)} · <SizeLine project={project} />
         </p>
-      ) : null}
-      <ProjectFigures
-        project={project}
-        sessions={sessions}
-        stats={stats.data}
-      />
-      <section className="flex flex-col gap-1">
-        <h2 className="eyebrow pb-1">{t("code.inbox")}</h2>
+      </header>
+      <MachineSection workspaceId={workspaceId} project={project} />
+      <Section title={t("activity.title")}>
+        {activity.isError ? (
+          <p role="alert" className="text-danger text-sm">
+            {errorText(activity.error)}
+          </p>
+        ) : activity.data === undefined ? null : (
+          <>
+            <CalendarCard activity={activity.data} names={names} />
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-3.5">
+              <FortnightCards activity={activity.data} />
+              <CrewCard
+                activity={activity.data}
+                sessions={sessions}
+                names={names}
+              />
+            </div>
+          </>
+        )}
+      </Section>
+      <Section title={t("code.inbox")}>
         {sessions.length === 0 ? (
           <p className="t3 text-sm">{t("code.noSession")}</p>
         ) : (
-          sessions.map((session) => (
-            <SessionRow
-              key={session.id}
-              session={session}
-              active={false}
-              onOpen={() => nav.onOpen(session)}
-            />
-          ))
+          <div className="flex flex-col gap-1">
+            {sessions.map((session) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                active={false}
+                onOpen={() => nav.onOpen(session)}
+              />
+            ))}
+          </div>
         )}
-      </section>
+      </Section>
     </main>
   );
 }

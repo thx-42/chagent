@@ -121,7 +121,7 @@ async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
-  await sees(page, "Temps de travail");
+  await sees(page, "Jour par jour, sur 6 mois");
   await shot(page, "80b-code-overview");
   await button(page, "Conversation du projet").first().click();
   await page.waitForURL(/view=chat/);
@@ -190,6 +190,18 @@ async function opensTheThreadByItsAddress(world: World): Promise<void> {
   await sees(page, "Le premier jet est validé.");
 }
 
+/** After a few exchanges, the project's page has days to show. */
+async function showsTheProjectsDays(world: World): Promise<void> {
+  const { page } = world;
+  const { workspaceId, projectId } = idsOf(page);
+  await page.goto(
+    `${world.server.origin}/w/${workspaceId}/code?project=${projectId}`,
+  );
+  await sees(page, "Jour par jour, sur 6 mois");
+  await page.getByRole("button", { name: "Tours d’agent" }).click();
+  await shot(page, "87-code-overview-days");
+}
+
 /** Tranche 14: the code mode, on a test spawner whose project is a temporary folder. */
 export function codeSteps(world: () => World): void {
   let spawner: TestSpawner;
@@ -210,4 +222,6 @@ export function codeSteps(world: () => World): void {
     await startsASession(world());
     await opensTheThreadByItsAddress(world());
   });
+  test("slice 17. the project's page shows its days", () =>
+    showsTheProjectsDays(world()));
 }

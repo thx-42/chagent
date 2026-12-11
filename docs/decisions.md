@@ -3024,3 +3024,10 @@ choix de l’agent et la case « dans sa propre branche ». La session est cré�
 titrée avec sa première ligne (c’est aussi le nom de la branche), puis renommée par l’agent après le
 premier échange, comme une conversation (D-216). Une session ouverte depuis une tâche garde le titre
 de la tâche. La conversation d’un projet garde le nom du projet.
+
+## D-220 — La page projet : mesures de la machine et activité jour par jour
+
+- **Mesures de la machine** : le serveur lit toutes les minutes, par `project.exec`, le cgroup v2 du conteneur (`cpu.stat`, `memory.current`) et `df -Pk /workspace`, et garde les relevés 7 jours (table `project_sample`). Pas de nouveau protocole du `spawner`. Un projet en dossier (sans conteneur) n'a ni processeur ni mémoire : les cartes disent qu'il n'y a rien de mesuré. Le disque n'est montré qu'en utilisé / limite.
+- **Activité** : `/activity` rend, par jour (UTC), les messages, tours, tokens, temps de travail, qui a le plus travaillé, et les lignes ajoutées et retirées (`git log --all --numstat`, lisible seulement quand le projet tourne : `linesKnown: false` sinon). Lire cela n'appelle pas `requireRunning` : il touche `lastActiveAt` et empêcherait l'arrêt au repos.
+- **Graphes** : trames de Bayer 4×4 en SVG (aucune bibliothèque de graphes), palette validée sur fond sombre. Les nuances du calendrier s'étalent du jour le plus bas au plus haut.
+- **Supprimé** : `/stats` et `ProjectFigures`, remplacés par ces sections.

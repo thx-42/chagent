@@ -413,18 +413,74 @@
   "sessionCount_other": "{{count}} 个会话",
   "waitingCount_other": "{{count}} 个在等你",
   "stats": {
-    "activeSessions": "进行中的会话",
-    "merged": "已合并的会话",
-    "messages": "消息",
-    "turns": "智能体轮次",
-    "toolCalls_other": "{{count}} 次工具调用",
-    "work": "工作时长",
-    "tokens": "Token",
-    "tokensSplit": "输入 {{input}} · 输出 {{output}}",
-    "lastActive": "最近活动",
-    "never": "从未",
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分钟",
     "hours": "{{hours}} 小时 {{minutes}} 分"
+  },
+  "overview": {
+    "newSession": "新会话",
+    "chat": "对话",
+    "preview": "预览"
+  },
+  "env": {
+    "title": "机器",
+    "cpu": "处理器",
+    "memory": "内存",
+    "disk": "磁盘",
+    "range": {
+      "1h": "1 小时",
+      "24h": "24 小时",
+      "7d": "7 天"
+    },
+    "from": {
+      "1h": "1 小时前",
+      "24h": "24 小时前",
+      "7d": "7 天前"
+    },
+    "now": "现在",
+    "stoppedAt": "{{time}} 关闭",
+    "none": "还没有测量数据：请打开项目。",
+    "ofCpus_other": "共 {{count}} 个 CPU",
+    "ofGb": "共 {{gb}} GB",
+    "diskSay": "已用 {{used}} GB，共 {{total}} GB",
+    "diskFree": "空闲 {{free}} GB"
+  },
+  "activity": {
+    "title": "活动",
+    "daily": "逐日统计，近 6 个月",
+    "metric": {
+      "messages": "消息",
+      "lines": "代码行数",
+      "who": "谁工作过",
+      "turns": "智能体轮次",
+      "tokens": "Token"
+    },
+    "total": {
+      "messages": "条消息",
+      "lines": "−{{removed}} 行",
+      "who": "个智能体在此仓库",
+      "turns": "个智能体轮次",
+      "tokens": "Token"
+    },
+    "messages_other": "{{count}} 条消息",
+    "turns_other": "{{count}} 轮",
+    "tokens": "{{value}} Token",
+    "record": "最忙的一天：{{date}}，{{value}}",
+    "whoNote": "每个方块的颜色是当天工作最多的人。",
+    "linesOff": "请打开项目以统计行数。",
+    "nothing": "无",
+    "scaleFrom": "无，然后从 {{value}} 起",
+    "scaleTo": "至每天 {{value}}",
+    "tokensSmall": "Token，14 天",
+    "fortnight": {
+      "turns": "智能体轮次，14 天",
+      "tokens": "Token，14 天",
+      "lines": "代码行数，14 天"
+    },
+    "added": "新增",
+    "removed": "删除",
+    "crew": "谁在工作",
+    "sessions": "会话",
+    "sessionsOpen": "进行中"
   }
 }

@@ -417,19 +417,77 @@
   "waitingCount_one": "{{count}} t’attend",
   "waitingCount_other": "{{count}} t’attendent",
   "stats": {
-    "activeSessions": "Sessions en cours",
-    "merged": "Sessions fusionnées",
-    "messages": "Messages",
-    "turns": "Tours d’agent",
-    "toolCalls_one": "{{count}} appel d’outil",
-    "toolCalls_other": "{{count}} appels d’outils",
-    "work": "Temps de travail",
-    "tokens": "Tokens",
-    "tokensSplit": "{{input}} en entrée · {{output}} en sortie",
-    "lastActive": "Dernière activité",
-    "never": "Jamais",
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
+  },
+  "overview": {
+    "newSession": "Nouvelle session",
+    "chat": "Conversation",
+    "preview": "Aperçu"
+  },
+  "env": {
+    "title": "Machine",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "range": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 j"
+    },
+    "from": {
+      "1h": "il y a 1 h",
+      "24h": "il y a 24 h",
+      "7d": "il y a 7 jours"
+    },
+    "now": "maintenant",
+    "stoppedAt": "éteint à {{time}}",
+    "none": "Rien de mesuré pour l’instant : allume le projet.",
+    "ofCpus_one": "de {{count}} CPU",
+    "ofCpus_other": "de {{count}} CPU",
+    "ofGb": "sur {{gb}} Go",
+    "diskSay": "{{used}} Go utilisés sur {{total}} Go",
+    "diskFree": "{{free}} Go libres"
+  },
+  "activity": {
+    "title": "Activité",
+    "daily": "Jour par jour, sur 6 mois",
+    "metric": {
+      "messages": "Messages",
+      "lines": "Lignes de code",
+      "who": "Qui a travaillé",
+      "turns": "Tours d’agent",
+      "tokens": "Tokens"
+    },
+    "total": {
+      "messages": "messages",
+      "lines": "−{{removed}} lignes",
+      "who": "agents sur ce dépôt",
+      "turns": "tours d’agent",
+      "tokens": "tokens"
+    },
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
+    "turns_one": "{{count}} tour",
+    "turns_other": "{{count}} tours",
+    "tokens": "{{value}} tokens",
+    "record": "Plus grosse journée : {{value}} le {{date}}",
+    "whoNote": "Chaque carré prend la couleur de celui qui a le plus travaillé ce jour-là.",
+    "linesOff": "Allume le projet pour compter les lignes.",
+    "nothing": "rien",
+    "scaleFrom": "Rien, puis de {{value}}",
+    "scaleTo": "à {{value}} par jour",
+    "tokensSmall": "tokens, 14 jours",
+    "fortnight": {
+      "turns": "Tours d’agent, 14 jours",
+      "tokens": "Tokens, 14 jours",
+      "lines": "Lignes de code, 14 jours"
+    },
+    "added": "Ajoutées",
+    "removed": "Retirées",
+    "crew": "Qui travaille",
+    "sessions": "Sessions",
+    "sessionsOpen": "En cours"
   }
 }
