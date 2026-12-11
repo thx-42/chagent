@@ -6,7 +6,7 @@ import { latestSession } from "../sessions/latest.ts";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
 import { draggableAs, dropTarget } from "./room-drag.ts";
-import { type Actions, editing, roomEntries } from "./room-entries.ts";
+import { type Actions, roomEntries } from "./room-entries.ts";
 import { WorkingIcon } from "./working-icon.tsx";
 
 export const linkClass =

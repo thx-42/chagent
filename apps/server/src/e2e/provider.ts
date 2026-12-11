@@ -176,6 +176,8 @@ async function handleRequest(
     const body = call.body;
     // A session's name is read apart: it takes no scripted answer.
     if (body.includes("sessionTitle")) {
+      // Nor does it count as one of the turns the journey reads back.
+      control.calls.splice(control.calls.indexOf(call), 1);
       answerWithoutStream(response, '{"sessionTitle":""}');
       return;
     }

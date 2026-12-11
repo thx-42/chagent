@@ -8,20 +8,10 @@ import type {
 } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { leadSilentRoom } from "../chat/general-room.ts";
-import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  agent,
-  channel,
-  handle,
-  member,
-  provider,
-  thread,
-} from "../db/schema.ts";
+import { agent, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { translate } from "../i18n/i18n.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";

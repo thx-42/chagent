@@ -20,7 +20,6 @@ import { toggleInbox } from "./inbox-fold.ts";
 import { NewSessionDialog } from "./new-session-dialog.tsx";
 import { PhoneCode } from "./phone-code.tsx";
 import { ProjectChat } from "./project-chat.tsx";
-import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
 import { SessionView } from "./session-view.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";

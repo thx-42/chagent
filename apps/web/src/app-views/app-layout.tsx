@@ -16,7 +16,7 @@ import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
-import { SessionColumn } from "../sessions/session-column.tsx";
+import { SessionColumn, useSideLabel } from "../sessions/session-column.tsx";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
@@ -169,7 +169,7 @@ function rightColumn(
 
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
-  const { t } = useTranslation("chat");
+  const sideLabel = useSideLabel();
   const where = useWhere(pathname);
   const { dms, workspaceId, messages } = where;
   const me = useMe();
@@ -228,7 +228,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         ? {}
         : {
             members: right,
-            membersLabel: t("sessions.title"),
+            membersLabel: sideLabel,
           })}
       tabBar={
         isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />
