@@ -3010,3 +3010,9 @@ points de D-185 et D-217 sur la page Projets). Les statistiques viennent d’une
 Avant d’ouvrir la base et de lancer les planificateurs, le serveur vérifie que son adresse
 d’écoute est libre ; sinon il affiche qu’une instance semble déjà lancée et s’arrête. `pnpm dev`
 fait la même vérification avant de démarrer Vite.
+
+## D-220 : SubQ Savant passe par l’API Responses d’OpenCode Go
+
+La route `/chat/completions` d’OpenCode Go refuse tout résultat d’outil pour
+`subq-savant-1.4-free` (vérifié le 11/12/2026). Ce seul modèle est appelé par `/responses`, sans
+stockage côté fournisseur. On n’élargit la liste que sur un défaut vérifié.
