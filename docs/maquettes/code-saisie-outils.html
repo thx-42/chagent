@@ -10,7 +10,8 @@
 <style>
 body{overflow:hidden}
 button{cursor:pointer}
-button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mock{height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#050506;color:var(--ink-3);font-size:12px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
 .mock .seg>*{height:26px;padding:0 10px;font-size:12.5px}
 .app{height:calc(100vh - 44px);display:flex;flex-direction:column;min-height:620px}
@@ -20,72 +21,76 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);ou
 .shell{flex:1;display:flex;min-height:0}
 .rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
 .tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);flex:none;background:var(--raised)}
-.tile.dash{background:none;border:1px dashed var(--line-2)}.tile.on{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--ink)}
-.tile svg,.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tile.dash{background:none;border:1px dashed var(--line-2)}.tile.on{background:var(--hover);color:var(--ink)}.tile .ic{width:18px;height:18px}
 .side{width:274px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:0 8px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .col{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
 .split{flex:1;display:flex;min-height:0}
 .chat{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
-.panel{width:48%;min-width:380px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:none;flex-direction:column;min-height:0}
+.panel{width:46%;min-width:380px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:none;flex-direction:column;min-height:0}
 .panel.on{display:flex}
 .launch{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font-weight:500;font-size:13px}
-.launch:hover{background:var(--hover)}.launch[aria-pressed=true]{background:var(--hover);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.launch .ic{width:15px;height:15px}
+.launch:hover,.launch[aria-pressed=true]{background:var(--hover)}.launch[aria-pressed=true]{border-color:#4a4a52}
 .ptabs{height:40px;flex:none;display:flex;align-items:flex-end;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}
 .ptab{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px 8px 0 0;border:0;background:none;color:var(--ink-2);font-size:13px;font-weight:500}
-.ptab[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 2px 0 var(--accent)}
-.ptab i{font-style:normal;color:var(--ink-3);padding:0 2px;border-radius:4px}.ptab i:hover{background:var(--hover);color:var(--ink)}
+.ptab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.ptab i{font-style:normal;color:var(--ink-3);padding:0 3px;border-radius:4px}.ptab i:hover{background:var(--hover);color:var(--ink)}
 .pbody{flex:1;min-height:0;position:relative;background:var(--bg);overflow:auto}
 .sproj{display:flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 10px;border-radius:8px;font-weight:600}
 .sproj.on,.sitem.on{background:var(--hover)}
 .sitem{display:flex;align-items:center;gap:9px;height:32px;padding:0 10px 0 26px;border-radius:8px;color:var(--ink-2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sitem:hover{background:var(--hover)}.sitem.on{color:var(--ink)}
-.newp{margin-top:10px;border:1px dashed var(--line-2);border-radius:12px;padding:14px;text-align:center;color:var(--ink-2)}
-.newp b{display:block;color:var(--ink)}
+.newp{margin-top:10px;border:1px dashed var(--line-2);border-radius:12px;padding:14px;text-align:center;color:var(--ink-2)}.newp b{display:block;color:var(--ink)}
 .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;position:relative;overflow:hidden}
 .msgs{flex:1;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:16px}
-.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}
-.msg .av{width:34px;height:34px;margin-top:2px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}.msg .av{width:34px;height:34px;margin-top:2px}
 .msg.me{background:var(--surface);border-radius:12px;padding:12px 14px}
-.act{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13px;height:26px}
-.act b{color:var(--ink-2);font-weight:500}
+.act{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13px;height:26px}.act b{color:var(--ink-2);font-weight:500}
 .filecard{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
 .filecard div{display:flex;align-items:center;gap:10px;padding:8px 12px;font:12.5px var(--mono);color:var(--ink-2)}
-.filecard div+div{border-top:1px solid var(--line)}.filecard .p{color:var(--ok)}.filecard .m{color:var(--danger)}
-/* saisie */
-.compwrap{padding:0 24px 18px}
-.comp{container-type:inline-size;max-width:780px;margin:0 auto;position:relative;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);padding:12px 12px 10px}
-.comp:focus-within{box-shadow:0 0 0 3px var(--accent-soft);border-color:#4a4f66}
-.comp textarea{display:block;width:100%;min-height:58px;border:0;background:none;resize:none;outline:none;font-size:15px;padding:2px 4px 8px}
-.row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filecard div+div{border-top:1px solid var(--line)}.p{color:var(--ok)}.m{color:var(--danger)}
+/* saisie, dans l'esprit de 21st.dev ai-prompt-input */
+.compwrap{padding:0 24px 20px}
+.comp{container-type:inline-size;max-width:760px;margin:0 auto;position:relative;border:1px solid var(--line-2);border-radius:20px;background:var(--surface);padding:10px 10px 8px;box-shadow:0 10px 30px -18px #000}
+.comp:focus-within{border-color:#4a4a52}
+.atts{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+.att{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 6px 0 9px;border-radius:8px;background:var(--raised);border:1px solid var(--line);font:12.5px var(--mono);color:var(--ink-2)}
+.att i{font-style:normal;padding:0 4px;border-radius:4px;color:var(--ink-3)}.att i:hover{background:var(--hover);color:var(--ink)}
+.comp textarea{display:block;width:100%;min-height:52px;border:0;background:none;resize:none;outline:none;font-size:15px;line-height:1.5;padding:6px 8px 10px;color:var(--ink)}
+.tools{display:flex;align-items:center;gap:4px}
+.gap{flex:1}
 .cc{position:relative}
-.pick{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-size:13px;font-weight:500;white-space:nowrap}
-.pick:hover,.pick[aria-expanded=true]{background:var(--hover);color:var(--ink);border-color:var(--line-2)}
+.ib{width:32px;height:32px;border-radius:10px;border:0;background:none;color:var(--ink-3);display:grid;place-items:center}
+.ib:hover,.ib[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.kind{display:inline-flex;padding:2px;border-radius:10px;background:var(--raised);border:1px solid var(--line);margin:0 4px}
+.kind button{height:26px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--ink-3);font-size:13px;font-weight:500}
+.kind button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.pick{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 9px;border-radius:10px;border:0;background:none;color:var(--ink-2);font-size:13px;font-weight:500;white-space:nowrap}
+.pick:hover,.pick[aria-expanded=true]{background:var(--hover);color:var(--ink)}
 .pick .car{width:9px;height:9px;opacity:.6;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .pick .av{width:20px;height:20px;border-radius:6px}
 .lv{display:inline-flex;align-items:flex-end;gap:2px;height:13px}.lv i{width:3px;border-radius:1px;background:currentColor;opacity:.25}.lv i.on{opacity:1}
-@container (max-width:600px){.lab,.engn{display:none}}
-.sep{width:1px;height:18px;background:var(--line-2);margin:0 2px}
-.gap{flex:1}
-.send{width:34px;height:34px;border-radius:10px;border:0;display:grid;place-items:center;background:var(--ink);color:#0b0b0d}
-.menu{min-width:280px;position:absolute;bottom:calc(100% + 8px);left:0;z-index:20;display:none;padding:6px}
-.menu.on{display:block}
-.menu h5{margin:8px 10px 4px;font:500 11px var(--font);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase}
-.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:5px 10px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink)}
-.mi:hover,.mi.sel{background:var(--hover)}
-.mi .t{flex:1;min-width:0}.mi small{display:block;color:var(--ink-3);font-size:12px}
-.mi .ok{color:var(--accent);opacity:0}.mi[aria-checked=true] .ok{opacity:1}
-.mi.off{opacity:.7}.mi .lnk{color:var(--accent);font-size:12.5px}
-.eng{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 11px var(--font);color:#0b0b0d;flex:none}
-.menu.two{width:560px;padding:0}.menu.two.on{display:grid;grid-template-columns:230px 1fr}
-.two>div{padding:6px}.two>div:first-child{border-right:1px solid var(--line)}
-.find{display:flex;align-items:center;gap:8px;height:34px;margin:2px 4px 6px;padding:0 10px;border-radius:8px;background:var(--raised);color:var(--ink-3);font-size:13px}
-.hint{max-width:780px;margin:8px auto 0;color:var(--ink-3);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+.send{width:34px;height:34px;border-radius:11px;border:0;display:grid;place-items:center;background:var(--ink);color:#0b0b0d;margin-left:2px}
+.send:disabled{background:var(--hover);color:var(--ink-3)}
+@container (max-width:560px){.lab{display:none}}
+/* menus, comme celui des agents : .pop, rangees arrondies, coche */
+.menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;min-width:240px;max-height:340px;overflow:auto;padding:4px}
+.menu.w{width:340px}.menu.r{left:auto;right:0}.menu.d{bottom:auto;top:calc(100% + 6px)}
+.mh{margin:8px 10px 4px;font:500 11px var(--font);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:none;text-align:left;color:var(--ink)}
+.mi:hover{background:var(--hover)}.mi[aria-checked=true]{background:var(--hover)}
+.mi .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi small{display:block;color:var(--ink-3);font-size:12px}
+.mi .ok{color:var(--accent);visibility:hidden}.mi[aria-checked=true] .ok{visibility:visible}
+.mi .ic{color:var(--ink-3)}.mi .when{color:var(--ink-3);font-size:12px;flex:none}
+.mi .av{width:28px;height:28px;border-radius:8px}
+.find{display:flex;align-items:center;gap:8px;height:34px;margin:2px 2px 4px;padding:0 10px;border-radius:6px;background:var(--raised);color:var(--ink-3);font-size:13px}
+.find input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink)}
+.hr{height:1px;background:var(--line);margin:4px 0}
+.hint{max-width:760px;margin:8px auto 0;color:var(--ink-3);font-size:12.5px;padding:0 6px}
 /* panneaux */
-.url{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line);background:var(--panel)}
-.url .input{height:32px;flex:1}
-.site{margin:0;height:calc(100% - 53px);background:#fff;display:grid;place-items:center;text-align:center;color:#213547}
+.url{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.url .input{height:32px;flex:1}.url .cc{flex:none}
+.site{height:calc(100% - 49px);background:#fff;display:grid;place-items:center;text-align:center;color:#213547}
 .site h3{margin:10px 0 0;font-size:34px;color:#42b883}
 .ide{display:grid;grid-template-columns:190px 1fr;height:100%;background:#1e1e1e;color:#ccc;font:13px/1.55 var(--mono)}
 .ide .tree{background:#181818;padding:10px 12px;border-right:1px solid #2b2b2b;overflow:auto}
@@ -96,32 +101,31 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);ou
 .state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .state p{margin:0;color:var(--ink-2);max-width:360px}
 .steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:11px;text-align:left;color:var(--ink-3)}
-.steps li{display:flex;gap:10px;align-items:center}.steps li.d{color:var(--ink)}.steps li.n{color:var(--ink)}
+.steps li{display:flex;gap:10px;align-items:center}.steps li.d,.steps li.n{color:var(--ink)}
 .ck{width:18px;height:18px;border-radius:99px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:10px;flex:none}
-.d .ck{background:var(--ok);border-color:var(--ok);color:#0b0b0d}.n .ck{border-color:var(--accent);border-top-color:transparent;animation:sp 1s linear infinite}
+.d .ck{background:var(--ok);border-color:var(--ok);color:#0b0b0d}.n .ck{border-color:var(--ink-2);border-top-color:transparent;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.legend{display:flex;gap:20px;flex-wrap:wrap;margin:0 16px;color:var(--ink-3);font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="mock">
   <span>Maquette, données d’exemple.</span>
   <span>Écran <span class="seg" id="screens"><button data-s="new" class="on">Nouvelle session</button><button data-s="session">Session</button><button data-s="conv">Conversation du projet</button></span></span>
-  <span>Projet <span class="seg" id="states"><button data-p="on" class="on">allumé</button><button data-p="starting">démarrage</button><button data-p="off">éteint</button><button data-p="empty">dossier vide</button></span></span>
+  <span>Projet <span class="seg" id="states"><button data-p="on" class="on">allumé</button><button data-p="first">premier démarrage</button><button data-p="off">éteint</button></span></span>
 </div>
 <div class="app">
   <div class="tabbar"><div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Maison</div><svg class="ic" viewBox="0 0 24 24" style="color:var(--ink-3)"><path d="M12 5v14M5 12h14"/></svg><div class="search"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Rechercher<span class="kbd" style="margin-left:auto">⌘K</span></div></div>
   <div class="shell">
     <nav class="rail">
-      <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><hr class="divider" style="width:24px">
-      <div class="tile on" style="background:#2a3358;color:#b7c4ff;font-weight:600">B</div><div class="tile dash"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
-      <span style="flex:1"></span><div class="tile"><svg viewBox="0 0 24 24"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4"/></svg></div><div class="tile" style="background:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+      <div class="tile"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><hr class="divider" style="width:24px">
+      <div class="tile on" style="font-weight:600">B</div><div class="tile dash"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+      <span style="flex:1"></span><div class="tile"><svg class="ic" viewBox="0 0 24 24"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4"/></svg></div><div class="tile" style="background:none"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
     </nav>
     <aside class="side">
       <div style="height:44px;display:flex;align-items:center;padding:0 10px;color:var(--ink-3);font-size:12px;margin:0 -8px 4px;border-bottom:1px solid var(--line)">Projets</div>
       <div class="sproj on"><span class="dot" id="sdot"></span>homepage<span style="flex:1"></span><button class="icon-btn" style="width:26px;height:26px" aria-label="Nouvelle session dans homepage" data-go="new"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg></button></div>
-      <a class="sitem" data-go="conv" id="iconv">Conversation du projet</a>
-      <a class="sitem" data-go="session" id="isess"><span class="dot warn" style="width:7px;height:7px"></span>Ajoute un menu de navigation</a>
+      <a class="sitem" data-go="conv">Conversation du projet</a>
+      <a class="sitem" data-go="session"><span class="dot warn" style="width:7px;height:7px"></span>Ajoute un menu de navigation</a>
       <a class="sitem"><span class="dot busy" style="width:7px;height:7px"></span>Corrige le titre de l’accueil</a>
       <div class="newp"><b>+ Nouveau projet</b><span style="font-size:12.5px">Dépôt Git ou dossier vide</span></div>
     </aside>
@@ -141,88 +145,93 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);ou
     </main>
   </div>
 </div>
-
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const ic=d=>`<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="${d}"/></svg>`;
+const P={fork:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-12 2-12 5"/>',plus:'M12 5v14M5 12h14',clip:'M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',file:'M6 3h9l4 4v14H6z',mic:'M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3',up:'M12 19V5M6 11l6-6 6 6',find:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',bolt:'M13 3L5 14h6l-1 7 8-11h-6z'};
+const ic=(d,s=16)=>`<svg class="ic" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${d.startsWith("<")?d:`<path d="${d}"/>`}</svg>`;
 const cat=(c,s=20)=>`<svg viewBox="0 0 12 12" width="${s}" height="${s}" shape-rendering="crispEdges"><path fill="${c}" d="M1 1h1v1h1v1h1v1h1v1H1Z M9 2h2v5H7V4h1V3h1Z M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/><path fill="#0b0b0d" d="M3 6h1v2H3Zm5 0h1v2H8Z"/></svg>`;
 const car='<svg class="car" viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg>';
-const S={screen:'new',proj:'on',open:[],tab:null,agent:'Pixel',eng:'claude',model:'Opus 5.5',eff:2,mode:1,branch:true};
-const ENG={
- claude:{n:'Claude Code',d:'Abonnement Claude',c:'#e8a87c',l:'Cc',ok:1,m:[['Opus 5.5','le plus capable'],['Sonnet 5.5','rapide et solide'],['Haiku 5.5','le plus léger']]},
- codex:{n:'Codex',d:'Abonnement ChatGPT',c:'#9ee6c3',l:'Cx',ok:1,m:[['gpt-6.2-sol','recommandé'],['gpt-6.2-mini','léger']]},
- opencode:{n:'OpenCode Go',d:'Clé API · 14 modèles',c:'#b7c4ff',l:'Oc',ok:1,m:[['deepseek-v4.1-flash','rapide'],['kimi-k3','long contexte'],['glm-5','polyvalent']]},
- deepseek:{n:'DeepSeek',d:'Clé API',c:'#7dd3fc',l:'Ds',ok:1,m:[['deepseek-chat','général'],['deepseek-reasoner','raisonnement']]},
- gemini:{n:'Gemini',d:'Pas connecté',c:'#52525b',l:'Gm',ok:0,m:[]}
-};
-const EFF=['Bas','Moyen','Haut','Très haut'],MODES=[['Tout demander','chaque action attend ton accord'],['Éditions libres','demande pour les commandes'],['Automatique','demande seulement pour le risqué'],['Tout autorisé','aucune question']];
+const AG=[['Pixel','Développeur front','#2dd4bf'],['Kumo','Relecture et tests','#b7c4ff'],['Nova','Documentation','#fbbf24']];
+const MODELS=[['Opus 5.5','Le plus capable'],['Sonnet 5.5','Rapide et solide'],['Haiku 5.5','Le plus léger']];
+const THINK=['Bas','Moyen','Haut','Très haut'];
+const BRANCHES=[['main','il y a 2 h'],['feature/menu-nav','il y a 1 j'],['fix/titre-accueil','il y a 3 j']];
+const RECENT=[['src/components/Nav.vue','il y a 2 min'],['src/App.vue','il y a 2 min'],['package.json','il y a 1 h'],['vite.config.ts','hier']];
+const HOLD=['Ajoute un menu de navigation…','Corrige le titre de la page d’accueil…','Écris les tests de Nav.vue…','Passe le site en mode sombre…'];
+const S={screen:'new',proj:'on',open:[],tab:null,menu:null,kind:'agent',agent:0,model:0,think:2,branch:'new',atts:[],text:'',step:0,hold:0};
 const lv=n=>`<span class="lv">${[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}" style="height:${5+i*2.5}px"></i>`).join('')}</span>`;
+const car2=car;
+function mi(act,val,checked,inner){return `<button class="mi" role="menuitemradio" aria-checked="${checked}" data-act="${act}" data-v="${val}">${inner}<span class="ok">✓</span></button>`}
+function menu(key,cls,html){return S.menu===key?`<div class="menu pop ${cls||''}" role="menu">${html}</div>`:''}
+function trig(key,cls,inner,label){return `<button class="${cls}" data-menu="${key}" aria-haspopup="menu" aria-expanded="${S.menu===key}" aria-label="${label||''}">${inner}</button>`}
 
 /* saisie */
 function composer(){
- const e=ENG[S.eng];
- return `<div class="compwrap"><div class="comp" id="comp">
-  <textarea placeholder="${S.screen==='new'?'Décris la tâche pour homepage…':'Écris à '+(S.screen==='conv'?'homepage':'Pixel')+'… (@ cite un fichier, / une commande)'}" aria-label="Message"></textarea>
-  <div class="row2">
-   <button class="icon-btn" aria-label="Joindre"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-   <div class="cc"><button class="pick" data-m="agent"><span class="av av-cat">${cat('#2dd4bf')}</span>${S.agent}${car}</button><div class="menu pop" id="m-agent"></div></div>
-   <div class="cc"><button class="pick" data-m="engine"><span class="eng" style="background:${e.c};width:20px;height:20px;border-radius:6px;font-size:9px">${e.l}</span><span title="${e.n}"><span class="engn">${e.n} · </span>${S.model}</span>${car}</button><div class="menu pop two" id="m-engine"></div></div>
-   <div class="cc"><button class="pick" data-m="effort">${lv(S.eff)}<span class="lab">${EFF[S.eff]}</span>${car}</button><div class="menu pop" id="m-effort"></div></div>
-   <div class="cc"><button class="pick" data-m="mode"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lab">${MODES[S.mode][0]}</span>${car}</button><div class="menu pop" id="m-mode"></div></div>
-   <span class="gap"></span>
-   ${S.screen==='new'?`<label class="pick" style="cursor:pointer"><span class="switch ${S.branch?'on':''}" id="br" role="switch" aria-checked="${S.branch}"></span>Branche à part</label><span class="sep"></span>`:''}
-   <button class="icon-btn" aria-label="Dicter"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button>
-   <button class="send" aria-label="Envoyer"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-  </div></div>
-  <div class="hint"><span>${S.screen==='new'?'La session s’ouvre au premier message et se nomme toute seule.':'Moteur, modèle et effort s’appliquent au prochain message.'}</span><span><span class="kbd">⏎</span> envoyer · <span class="kbd">⇧⏎</span> ligne</span></div></div>`;
+ const nw=S.screen==='new';
+ const a=AG[S.agent];
+ const atts=S.atts.length?`<div class="atts">${S.atts.map((f,i)=>`<span class="att">${ic(f.startsWith('image')?P.cam:P.file,13)}${f}<i data-act="rm" data-v="${i}" role="button" aria-label="Retirer">×</i></span>`).join('')}</div>`:'';
+ const plus=`<div class="cc">${trig('plus','ib',ic(P.plus,18),'Ajouter')}${menu('plus','w',`<div class="find">${ic(P.find,14)}<input placeholder="Chercher un fichier du projet" aria-label="Chercher un fichier"></div>
+  <button class="mi" data-act="up" data-v="image-collee.png"><span class="t">${ic(P.clip,16)} &nbsp;Image ou fichier…<small style="margin-left:24px">Depuis cet ordinateur</small></span></button>
+  <button class="mi" data-act="up" data-v="image-apercu.png"><span class="t">${ic(P.cam,16)} &nbsp;Capture de l’aperçu<small style="margin-left:24px">Ce que montre la page en ce moment</small></span></button>
+  <div class="hr"></div><div class="mh">Modifiés récemment</div>${RECENT.map(f=>`<button class="mi" data-act="up" data-v="${f[0]}">${ic(P.file,15)}<span class="t mono" style="font-size:12.5px">${f[0]}</span><span class="when">${f[1]}</span></button>`).join('')}`)}</div>`;
+ const kind=`<div class="kind" role="group" aria-label="Qui répond"><button data-act="kind" data-v="agent" aria-pressed="${S.kind==='agent'}">Agent</button><button data-act="kind" data-v="cc" aria-pressed="${S.kind==='cc'}">Claude Code</button></div>`;
+ const who=S.kind==='agent'
+  ?`<div class="cc">${trig('agent','pick',`<span class="av av-cat">${cat(a[2],16)}</span>${a[0]}${car2}`,'Agent')}${menu('agent','',AG.map((g,i)=>mi('agent',i,i===S.agent,`<span class="av av-cat">${cat(g[2],22)}</span><span class="t">${g[0]}<small>${g[1]}</small></span>`)).join(''))}</div>`
+  :`<div class="cc">${trig('model','pick',`${MODELS[S.model][0]}${car2}`,'Modèle')}${menu('model','',MODELS.map((m,i)=>mi('model',i,i===S.model,`<span class="t">${m[0]}<small>${m[1]}</small></span>`)).join(''))}</div>
+   <div class="cc">${trig('think','pick',`${lv(S.think)}<span class="lab">${THINK[S.think]}</span>${car2}`,'Niveau de réflexion')}${menu('think','',`<div class="mh">Réflexion</div>`+THINK.map((t,i)=>mi('think',i,i===S.think,`${lv(i)}<span class="t">${t}</span>`)).join(''))}</div>`;
+ const bsel=S.branch==='new'?'Nouvelle branche':S.branch;
+ const branch=nw?`<div class="cc">${trig('branch','pick',`${ic(P.fork,15)}<span class="lab">${bsel}</span>${car2}`,'Branche')}${menu('branch','r',`<div class="find">${ic(P.find,14)}<input placeholder="Chercher une branche" aria-label="Chercher une branche"></div>
+  ${mi('branch','new',S.branch==='new',`${ic(P.fork,16)}<span class="t">Nouvelle branche<small>Créée depuis main, nommée toute seule</small></span>`)}<div class="hr"></div><div class="mh">Branches existantes</div>${BRANCHES.map(b=>mi('branch',b[0],S.branch===b[0],`${ic(P.fork,16)}<span class="t">${b[0]}</span><span class="when">${b[1]}</span>`)).join('')}`)}</div>`:'';
+ return `<div class="compwrap"><div class="comp" id="comp">${atts}
+  <textarea id="ta" rows="2" placeholder="${nw?HOLD[S.hold]:'Écris à '+(S.screen==='conv'?'homepage':(S.kind==='agent'?a[0]:'Claude Code'))+'…'}" aria-label="Message">${S.text}</textarea>
+  <div class="tools">${plus}${kind}${who}<span class="gap"></span>${branch}<button class="ib" aria-label="Dicter">${ic(P.mic,18)}</button><button class="send" aria-label="Envoyer">${ic(P.up,16)}</button></div>
+ </div><div class="hint">${nw?'La session s’ouvre au premier message et se nomme toute seule.':'Le choix s’applique au prochain message.'}</div></div>`;
 }
-function openMenu(k){
- const was=$('#m-'+k).classList.contains('on');closeMenus();if(was)return;
- const m=$('#m-'+k);m.classList.add('on');$(`[data-m=${k}]`).setAttribute('aria-expanded','true');
- const mi=(t,sub,chk,extra='',lead='')=>`<button class="mi ${extra}" role="menuitemradio" aria-checked="${chk}">${lead}<span class="t">${t}<small>${sub}</small></span><span class="ok">✓</span></button>`;
- if(k==='agent')m.innerHTML=`<h5>Qui répond</h5>`+['Pixel','Kumo','Nova'].map((a,i)=>mi(a,['Développeur front','Relecture et tests','Documentation'][i],a===S.agent,'',`<span class="av av-cat" style="width:28px;height:28px">${cat(['#2dd4bf','#b7c4ff','#fbbf24'][i],22)}</span>`).replace('class="mi','data-v="'+a+'" class="mi')).join('');
- if(k==='effort')m.innerHTML=`<h5>Effort de réflexion</h5>`+EFF.map((e,i)=>mi(e,['réponses rapides','équilibré','soigné, plus lent','le plus long, le plus de tokens'][i],i===S.eff,'',lv(i)).replace('class="mi','data-v="'+i+'" class="mi')).join('');
- if(k==='mode')m.innerHTML=`<h5>Ce que l’agent fait sans demander</h5>`+MODES.map((x,i)=>mi(x[0],x[1],i===S.mode).replace('class="mi','data-v="'+i+'" class="mi')).join('');
- if(k==='engine')drawEngine(m,S.eng);
- m.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('.mi');if(!b)return;
-  if(k==='agent')S.agent=b.dataset.v;if(k==='effort')S.eff=+b.dataset.v;if(k==='mode')S.mode=+b.dataset.v;
-  if(k==='engine'){if(b.dataset.e){if(!ENG[b.dataset.e].ok)return;drawEngine(m,b.dataset.e);return}S.eng=m.dataset.e;S.model=b.dataset.mo}
-  renderChat()}
-}
-function drawEngine(m,sel){m.dataset.e=sel;const e=ENG[sel];
- const row=id=>{const x=ENG[id];return `<button class="mi ${x.ok?'':'off'} ${id===sel?'sel':''}" data-e="${id}" role="menuitemradio" aria-checked="${id===S.eng}"><span class="eng" style="background:${x.c}">${x.l}</span><span class="t">${x.n}<small>${x.d}</small></span>${x.ok?'<span class="ok">✓</span>':'<span class="lnk">Connecter</span>'}</button>`};
- m.innerHTML=`<div><h5>Abonnements</h5>${row('claude')+row('codex')}<h5>Clés API</h5>${row('opencode')+row('deepseek')}<h5>Pas connecté</h5>${row('gemini')}</div><div><div class="find">${ic('M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4')}Chercher un modèle</div><h5>Modèles · ${e.n}</h5>${e.m.map(x=>`<button class="mi" data-mo="${x[0]}" role="menuitemradio" aria-checked="${sel===S.eng&&x[0]===S.model}"><span class="t">${x[0]}<small>${x[1]}</small></span><span class="ok">✓</span></button>`).join('')||'<p class="t3" style="padding:10px;margin:0;font-size:13px">Connecte ce moteur pour voir ses modèles.</p>'}</div>`}
-function closeMenus(){$$('.menu').forEach(m=>m.classList.remove('on'));$$('.pick').forEach(p=>p.removeAttribute('aria-expanded'))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){e.stopPropagation();openMenu(b.dataset.m);return}if(!e.target.closest('.menu'))closeMenus();
- if(e.target.id==='br'){S.branch=!S.branch;renderChat()}});
-
-/* écrans */
-const msg=(who,html,me)=>`<div class="msg ${me?'me':''}"><span class="av ${me?'av-human':'av-cat'}" style="${me?'':''}">${me?'T':cat('#2dd4bf',26)}</span><div style="flex:1;min-width:0"><div style="margin-bottom:2px"><b>${who}</b>${me?'':' <span class="tag-agent">AGENT</span>'} <span class="t3" style="font-size:12px">19:19</span></div>${html}</div></div>`;
+const msg=(who,html,me)=>`<div class="msg ${me?'me':''}"><span class="av ${me?'av-human':'av-cat'}">${me?'T':cat('#2dd4bf',26)}</span><div style="flex:1;min-width:0"><div style="margin-bottom:2px"><b>${who}</b>${me?'':' <span class="tag-agent">AGENT</span>'} <span class="t3" style="font-size:12px">19:19</span></div>${html}</div></div>`;
 function renderChat(){
  const c=$('#chat');let top='';
- if(S.screen==='new')top=`<div class="hero"><div class="fade fade-down long o-15" style="--fade:#7b93ff"></div><div style="position:relative"><span class="av av-cat av-lg" style="margin-bottom:8px">${cat('#2dd4bf',50)}</span><h1 class="h1" style="font-size:26px">Que faut-il faire dans homepage ?</h1><p class="t2" style="margin:6px 0 0">Choisis qui répond, avec quel moteur et quel modèle, puis décris la tâche.</p></div></div>`;
- if(S.screen==='session')top=`<div style="padding:12px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="font-size:15px">Ajoute un menu de navigation</b><div class="mono t3" style="font-size:12px;margin-top:3px">session/ajoute-un-menu-de-navigation-01a2 · 2 fichiers · <span style="color:var(--ok)">+20</span> <span style="color:var(--danger)">−1</span></div></div><button class="btn btn-sm">Valider</button><button class="btn btn-sm">Pousser</button><button class="btn btn-accent btn-sm">Fusionner</button></div>
- <div class="msgs">${msg('Théo','<p style="margin:2px 0 0">Ajoute un menu de navigation en haut de la page.</p>',1)}${msg('Pixel',`<p style="margin:2px 0 8px">Je crée un composant et je l’ajoute dans la page.</p><div class="act">${ic('M6 3h9l4 4v14H6z')}<b>Lit</b> src/App.vue</div><div class="act">${ic('M12 5v14M5 12h14')}<b>Écrit</b> src/components/Nav.vue</div><div class="filecard"><div><span class="p">+18</span>src/components/Nav.vue</div><div><span class="p">+2</span><span class="m">−1</span>src/App.vue</div></div><p style="margin:10px 0 0" class="t2">Le menu est en place. Regarde l’aperçu : dis-moi si tu veux d’autres liens.</p><div class="act" style="margin-top:6px"><span class="pix"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="shimmer">Lance les tests…</span></div>`)}</div>`;
+ if(S.screen==='new')top=`<div class="hero"><div class="fade fade-down long o-15" style="--fade:#5a5a62"></div><div style="position:relative"><h1 class="h1" style="font-size:26px">Que faut-il faire dans homepage ?</h1><p class="t2" style="margin:6px 0 0">Décris la tâche, la session s’ouvre et se nomme toute seule.</p></div></div>`;
+ if(S.screen==='session')top=`<div style="padding:12px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="font-size:15px">Ajoute un menu de navigation</b><div class="mono t3" style="font-size:12px;margin-top:3px;display:flex;align-items:center;gap:6px">${ic(P.fork,13)}session/ajoute-un-menu-de-navigation-01a2 · <span class="p">+20</span> <span class="m">−1</span></div></div><button class="btn btn-sm">Valider</button><button class="btn btn-sm">Pousser</button><button class="btn btn-accent btn-sm">Fusionner</button></div>
+ <div class="msgs">${msg('Théo','<p style="margin:2px 0 0">Ajoute un menu de navigation en haut de la page.</p>',1)}${msg('Pixel',`<p style="margin:2px 0 8px">Je crée un composant et je l’ajoute dans la page.</p><div class="act">${ic(P.file,14)}<b>Lit</b> src/App.vue</div><div class="act">${ic(P.plus,14)}<b>Écrit</b> src/components/Nav.vue</div><div class="filecard"><div><span class="p">+18</span>src/components/Nav.vue</div><div><span class="p">+2</span><span class="m">−1</span>src/App.vue</div></div><p style="margin:10px 0 0" class="t2">Le menu est en place : regarde l’aperçu et dis-moi si tu veux d’autres liens.</p>`)}</div>`;
  if(S.screen==='conv')top=`<div style="height:44px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);font-weight:600">homepage</div><div class="msgs">${msg('Théo','<p style="margin:2px 0 0">Où en est le site <span class="mono" style="color:var(--accent)">@pixel</span> ?</p>',1)}${msg('Pixel','<p style="margin:2px 0 0">Le menu est fait, il reste le pied de page. L’aperçu est à droite.</p>')}</div>`;
  c.innerHTML=top+composer();
+ const ta=$('#ta');ta.oninput=()=>{S.text=ta.value};
  $$('.sitem').forEach(a=>a.classList.toggle('on',a.dataset.go===S.screen));
 }
+function render(){renderChat();renderPanel()}
+
+/* clics */
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-menu]');
+ if(m){S.menu=S.menu===m.dataset.menu?null:m.dataset.menu;render();return}
+ const a=e.target.closest('[data-act]');
+ if(a){const v=a.dataset.v;switch(a.dataset.act){
+  case'kind':S.kind=v;S.menu=null;break;case'agent':S.agent=+v;S.menu=null;break;case'model':S.model=+v;S.menu=null;break;case'think':S.think=+v;S.menu=null;break;
+  case'branch':S.branch=v;S.menu=null;break;case'port':S.port=v;S.menu=null;break;
+  case'up':if(!S.atts.includes(v))S.atts.push(v);S.menu=null;break;case'rm':S.atts.splice(+v,1);break}
+  render();return}
+ if(e.target.closest('.menu'))return;
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ if(S.menu){S.menu=null;render()}
+});
 $('#screens').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a)go(a.dataset.go)});
-function go(s){S.screen=s;$$('#screens button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));renderChat();renderPanel()}
-$('#states').onclick=e=>{const b=e.target.closest('button');if(!b)return;setProj(b.dataset.p)};
-function setProj(p){S.proj=p;$$('#states button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#sdot').className='dot '+({on:'',starting:'warn',off:'off',empty:''}[p]);renderPanel()}
+function go(s){S.screen=s;S.menu=null;$$('#screens button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render()}
+$('#states').onclick=e=>{const b=e.target.closest('button');if(b)setProj(b.dataset.p)};
+let timer=null;
+function setProj(p){clearInterval(timer);S.proj=p;S.step=0;$$('#states button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#sdot').className='dot '+({on:'',first:'warn',off:'off'}[p]);
+ if(p==='first'){timer=setInterval(()=>{S.step++;if(S.step>=4){clearInterval(timer);setProj('on');return}renderPanel()},900)}renderPanel()}
+setInterval(()=>{if(S.screen==='new'&&!S.text&&!S.menu){S.hold=(S.hold+1)%HOLD.length;const t=$('#ta');if(t)t.placeholder=HOLD[S.hold]}},3200);
 
 /* panneau de droite : outils ouverts en onglets */
 const NAME={diff:'Diff',preview:'Aperçu',code:'VS Code',term:'Terminal'};
-function openTool(t){if(!S.open.includes(t))S.open.push(t);S.tab=t;if(S.proj==='off'&&t!=='diff'){setProj('starting');setTimeout(()=>{if(S.proj==='starting')setProj('on')},2400);return}renderPanel()}
+function openTool(t){if(!S.open.includes(t))S.open.push(t);S.tab=t;if(S.proj==='off'&&t!=='diff'){wake();return}renderPanel()}
 function closeTool(t){S.open=S.open.filter(x=>x!==t);if(S.tab===t)S.tab=S.open[S.open.length-1]||null;renderPanel()}
-$$('.launch').forEach(b=>b.onclick=()=>S.open.includes(b.dataset.tool)&&S.tab===b.dataset.tool?closeTool(b.dataset.tool):openTool(b.dataset.tool));
+function wake(){setProj('first')}
+$$('.launch').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.tool;S.open.includes(t)&&S.tab===t?closeTool(t):openTool(t)});
 const tree=`<div>▾ homepage</div><div>&nbsp;&nbsp;▸ node_modules</div><div>&nbsp;&nbsp;▾ src</div><div>&nbsp;&nbsp;&nbsp;&nbsp;▾ components</div><div class="sel">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nav.vue</div><div>&nbsp;&nbsp;&nbsp;&nbsp;App.vue</div><div>&nbsp;&nbsp;&nbsp;&nbsp;main.ts</div><div>&nbsp;&nbsp;index.html</div><div>&nbsp;&nbsp;package.json</div><div>&nbsp;&nbsp;vite.config.ts</div>`;
 const body={
  diff:()=>`<div style="padding:14px 16px"><div class="seg" style="margin-bottom:12px"><span>Dernier tour</span><span class="on">Non validé</span><span>Commits</span><span>Branche</span></div><div class="filecard"><div><span class="p">+18</span>src/components/Nav.vue</div><div><span class="p">+2</span><span class="m">−1</span>src/App.vue</div></div></div>`,
- preview:()=>`<div class="url"><button class="icon-btn">‹</button><button class="icon-btn">›</button><button class="icon-btn">↻</button><input class="input mono" value="/" aria-label="Adresse"><select class="input" style="width:90px"><option>5173</option></select><button class="icon-btn" aria-label="Pointer un élément">${ic('M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01')}</button></div><div class="site"><div><svg width="56" height="56" viewBox="0 0 24 24"><path fill="#42b883" d="M2 3h4l6 10 6-10h4L12 22z"/></svg><h3>Hello Vue + TypeScript</h3><p style="margin:6px 0 0;color:#667">homepage · port 5173</p></div></div>`,
- code:()=>`<div class="ide"><div class="tree">${tree}</div><div class="ed"><div><span class="n">1</span><span><span class="ty">&lt;script setup lang="ts"&gt;</span></span></div><div><span class="n">2</span><span><span class="k">import</span> { RouterLink } <span class="k">from</span> <span class="s">'vue-router'</span></span></div><div><span class="n">3</span><span class="ty">&lt;/script&gt;</span></div><div><span class="n">4</span></div><div><span class="n">5</span><span class="ty">&lt;template&gt;</span></div><div><span class="n">6</span>  &lt;nav class="nav"&gt;&lt;RouterLink to="/"&gt;Accueil&lt;/RouterLink&gt;&lt;/nav&gt;</div><div><span class="n">7</span><span class="ty">&lt;/template&gt;</span></div></div></div>`,
+ preview:()=>`<div class="url"><button class="icon-btn">‹</button><button class="icon-btn">›</button><button class="icon-btn">↻</button><input class="input mono" value="/" aria-label="Adresse"><div class="cc">${trig('port','btn btn-sm',`Port ${S.port||'5173'}${car}`,'Port')}${menu('port','r d',['5173','3000'].map(x=>mi('port',x,(S.port||'5173')===x,`<span class="t mono">${x}</span>`)).join(''))}</div></div><div class="site"><div><svg width="56" height="56" viewBox="0 0 24 24"><path fill="#42b883" d="M2 3h4l6 10 6-10h4L12 22z"/></svg><h3>Hello Vue + TypeScript</h3><p style="margin:6px 0 0;color:#667">homepage · port ${S.port||'5173'}</p></div></div>`,
+ code:()=>`<div class="ide"><div class="tree">${tree}</div><div class="ed"><div><span class="n">1</span><span class="ty">&lt;script setup lang="ts"&gt;</span></div><div><span class="n">2</span><span><span class="k">import</span> { RouterLink } <span class="k">from</span> <span class="s">'vue-router'</span></span></div><div><span class="n">3</span><span class="ty">&lt;/script&gt;</span></div><div><span class="n">4</span></div><div><span class="n">5</span><span class="ty">&lt;template&gt;</span></div><div><span class="n">6</span>  &lt;nav class="nav"&gt;&lt;RouterLink to="/"&gt;Accueil&lt;/RouterLink&gt;&lt;/nav&gt;</div><div><span class="n">7</span><span class="ty">&lt;/template&gt;</span></div></div></div>`,
  term:()=>`<div class="term"><b>homepage</b> $ npm run dev
 
   VITE v7.0.0  ready in 312 ms
@@ -232,14 +241,14 @@ const body={
 };
 function stateView(t){
  const what={preview:'l’aperçu',code:'VS Code',term:'le terminal'}[t];
- if(S.proj==='starting')return `<div class="state"><b style="font-size:17px">homepage démarre…</b><ul class="steps"><li class="d"><span class="ck">✓</span>Machine prête</li><li class="d"><span class="ck">✓</span>Fichiers du modèle écrits</li><li class="n"><span class="ck"></span>Installation des paquets</li><li><span class="ck"></span>Ouverture de ${what}</li></ul><p class="t3" style="font-size:12.5px">${what[0].toUpperCase()+what.slice(1)} s’ouvre tout seul.</p></div>`;
- if(S.proj==='off')return `<div class="state"><b style="font-size:17px">homepage est éteint</b><p>Ses fichiers sont gardés. Pour ouvrir ${what}, il faut allumer le projet (environ 20 secondes).</p><button class="btn btn-accent btn-lg" id="wake">${ic('M12 3v8M6.3 7a8 8 0 1 0 11.4 0')} Allumer et ouvrir ${what}</button></div>`;
- if(S.proj==='empty'&&t!=='term')return `<div class="state"><b style="font-size:17px">Le dossier est vide</b><p>Le modèle « Vue + TypeScript » n’a pas été écrit dans homepage. Tu peux l’écrire maintenant, ou demander à un agent de le faire.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-accent">Écrire le modèle Vue + TypeScript</button><button class="btn">Demander à Pixel</button></div></div>`;
+ if(S.proj==='first'){const L=['Dépôt récupéré depuis GitHub','Modèle Vue + TypeScript mis en place (8 fichiers)','Paquets installés (npm install)',`Ouverture de ${what}`];
+  return `<div class="state"><b style="font-size:17px">Premier démarrage de homepage</b><ul class="steps">${L.map((x,i)=>`<li class="${i<S.step?'d':i===S.step?'n':''}"><span class="ck">${i<S.step?'✓':''}</span>${x}</li>`).join('')}</ul><p class="t3" style="font-size:12.5px">Ça n’arrive qu’une fois. ${what[0].toUpperCase()+what.slice(1)} s’ouvre tout seul.</p></div>`}
+ if(S.proj==='off')return `<div class="state"><b style="font-size:17px">homepage est éteint</b><p>Ses fichiers sont gardés. Pour ouvrir ${what}, il faut allumer le projet (environ 20 secondes).</p><button class="btn btn-accent btn-lg" data-act="wake">${ic('M12 3v8M6.3 7a8 8 0 1 0 11.4 0')} Allumer et ouvrir ${what}</button></div>`;
  return null;
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=wake]')){e.stopPropagation();wake()}},true);
 function renderPanel(){
- const p=$('#panel');const tools=S.screen==='session'?['diff',...S.open.filter(x=>x!=='diff')]:S.open.filter(x=>x!=='diff');
- if(S.screen!=='session'&&S.tab==='diff')S.tab=tools[0]||null;
+ const p=$('#panel');
  if(S.screen==='session'&&!S.open.includes('diff')){S.open.unshift('diff');if(!S.tab)S.tab='diff'}
  const shown=S.screen==='session'?S.open:S.open.filter(x=>x!=='diff');
  p.classList.toggle('on',shown.length>0);
@@ -249,9 +258,8 @@ function renderPanel(){
  $('#ptabs').innerHTML=shown.map(t=>`<button class="ptab" role="tab" aria-selected="${t===S.tab}" data-t="${t}">${NAME[t]}${t==='diff'?'':'<i data-x="'+t+'" aria-label="Fermer">×</i>'}</button>`).join('');
  $('#ptabs').onclick=e=>{const x=e.target.closest('[data-x]');if(x){e.stopPropagation();closeTool(x.dataset.x);return}const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;renderPanel()}};
  $('#pbody').innerHTML=(S.tab==='diff'?null:stateView(S.tab))||body[S.tab]();
- const w=$('#wake');if(w)w.onclick=()=>{setProj('starting');setTimeout(()=>{if(S.proj==='starting')setProj('on')},2400)};
 }
-renderChat();
+render();
 </script>
 </body>
 </html>
