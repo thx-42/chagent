@@ -1,6 +1,5 @@
 import { threadTitleSchema } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
   newThread,
@@ -9,7 +8,7 @@ import {
 } from "../app-views/branch-api.ts";
 import { apiVoid } from "../lib/api.ts";
 import { useSummarize } from "../sessions/queries.ts";
-import { searchSessions } from "../sessions/side-view.ts";
+import { openFinder } from "../sessions/side-view.ts";
 import type { SessionCommand } from "./mention-trigger.ts";
 
 export function TemporaryNote() {
@@ -32,7 +31,6 @@ export const noOpening = {
 
 /** `/sessions`, `/summary` and `/rename`, from this conversation. */
 function useSessionCommands(workspaceId: string, threadId: string) {
-  const navigate = useNavigate();
   const summarize = useSummarize(workspaceId, threadId);
   const queryClient = useQueryClient();
   return async ({ name, arg }: SessionCommand) => {
@@ -48,15 +46,7 @@ function useSessionCommands(workspaceId: string, threadId: string) {
       await queryClient.invalidateQueries();
       return;
     }
-    searchSessions(arg);
-    // Too narrow for the column: the Library lists them.
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      await navigate({
-        to: "/w/$workspaceId/library",
-        params: { workspaceId },
-        search: { tab: "sessions", q: arg },
-      });
-    }
+    openFinder(arg);
   };
 }
 

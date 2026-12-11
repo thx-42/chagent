@@ -8,15 +8,14 @@ import {
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
-import { CodeSidebar } from "../code/code-sidebar.tsx";
-import { useInboxFolded } from "../code/inbox-fold.ts";
 import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
-import { SessionColumn, useSideLabel } from "../sessions/session-column.tsx";
+import { AgentsColumn } from "../sessions/agents-column.tsx";
+import { useSideView } from "../sessions/side-view.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
@@ -59,18 +58,8 @@ function LayoutSidebar(props: {
   if (props.messages || workspaceId === undefined) {
     return <DmSidebar threadId={props.threadId} />;
   }
-  // The code space keeps the column, with its projects in place of the rooms.
-  if (/^\/w\/[^/]+\/code$/.test(pathname)) {
-    return (
-      <CodeSidebar
-        workspaceId={workspaceId}
-        workspaceName={props.workspaceName}
-      />
-    );
-  }
   return (
     <WorkspaceSidebar
-      mode={/^\/w\/[^/]+\/projects/.test(pathname) ? "code" : "chat"}
       workspaceId={workspaceId}
       workspaceName={props.workspaceName}
       workspaceColor={props.workspaceColor}
@@ -141,7 +130,7 @@ function useWhere(pathname: string) {
   };
 }
 
-/** The column at the right: the sessions of the room or agent one is with. */
+/** The column at the right, when asked for: who one talks with. */
 function rightColumn(
   where: ReturnType<typeof useWhere>,
   sidebar: Sidebar | undefined,
@@ -153,14 +142,13 @@ function rightColumn(
       entry.mainThreadId === threadId ||
       entry.threads.some((candidate) => candidate.id === threadId),
   );
-  const channelId = dm?.channelId ?? room?.id;
   const home = dm?.workspaceId ?? workspaceId;
-  if (channelId === undefined || home === undefined) return undefined;
+  if ((dm === undefined && room === undefined) || home === undefined) {
+    return undefined;
+  }
   return (
-    <SessionColumn
+    <AgentsColumn
       workspaceId={home}
-      channelId={channelId}
-      threadId={threadId}
       agentId={dm?.agentId}
       members={presentIn(room, sidebar?.members ?? [])}
     />
@@ -169,7 +157,8 @@ function rightColumn(
 
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
-  const sideLabel = useSideLabel();
+  const { agents: agentsShown } = useSideView();
+  const { t } = useTranslation("shell");
   const where = useWhere(pathname);
   const { dms, workspaceId, messages } = where;
   const me = useMe();
@@ -183,8 +172,6 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
-  const inboxFolded = useInboxFolded();
-  const isIde = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     "artifact" in search && search.artifact
@@ -206,18 +193,16 @@ function LayoutShell({ pathname }: { pathname: string }) {
         />
       }
       sidebar={
-        isIde && inboxFolded ? undefined : (
-          <LayoutSidebar
-            pathname={pathname}
-            search={search}
-            messages={messages}
-            threadId={where.threadId}
-            workspaceId={workspaceId}
-            workspaceName={workspace?.name ?? ""}
-            workspaceColor={workspace?.color}
-            sidebar={sidebar.data}
-          />
-        )
+        <LayoutSidebar
+          pathname={pathname}
+          search={search}
+          messages={messages}
+          threadId={where.threadId}
+          workspaceId={workspaceId}
+          workspaceName={workspace?.name ?? ""}
+          workspaceColor={workspace?.color}
+          sidebar={sidebar.data}
+        />
       }
       main={
         <div className="flex min-h-0 flex-1 flex-col">
@@ -228,7 +213,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         ? {}
         : {
             members: right,
-            membersLabel: sideLabel,
+            membersLabel: t("side.agents"),
           })}
       tabBar={
         isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />

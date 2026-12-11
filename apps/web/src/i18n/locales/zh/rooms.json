@@ -117,7 +117,8 @@
     "pins": "显示或隐藏空间",
     "pinsHint": "已固定在侧边栏：",
     "pinned": "已固定",
-    "hidden": "已隐藏"
+    "hidden": "已隐藏",
+    "code": "代码"
   },
   "board": {
     "title": "任务",
@@ -579,11 +580,6 @@
         "deleteConfirm": "删除技能“{{name}}”？"
       }
     }
-  },
-  "mode": {
-    "label": "模式",
-    "chat": "对话",
-    "code": "代码"
   },
   "face": {
     "title": "工作区图标",

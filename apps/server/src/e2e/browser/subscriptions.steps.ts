@@ -61,5 +61,5 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .getByText("via")
     .waitFor();
   await shot(page, "t3-04-agent-profile");
-  await button(page, "Sessions").click();
+  await button(page, "Agents").click();
 }

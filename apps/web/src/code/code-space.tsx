@@ -16,10 +16,10 @@ import {
 import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
-import { toggleInbox } from "./inbox-fold.ts";
 import { NewSessionDialog } from "./new-session-dialog.tsx";
 import { PhoneCode } from "./phone-code.tsx";
 import { ProjectChat } from "./project-chat.tsx";
+import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
 import { SessionView } from "./session-view.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
@@ -47,7 +47,10 @@ function toggle(panel: ReturnType<typeof usePanelRef>): void {
 }
 
 /** Ctrl or Cmd + B folds the sessions, with Alt the right column (VS Code's own). */
-function useFoldShortcuts(side: ReturnType<typeof usePanelRef>) {
+function useFoldShortcuts(
+  inbox: ReturnType<typeof usePanelRef>,
+  side: ReturnType<typeof usePanelRef>,
+) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -57,15 +60,15 @@ function useFoldShortcuts(side: ReturnType<typeof usePanelRef>) {
         return;
       }
       event.preventDefault();
-      if (event.altKey) toggle(side);
-      else toggleInbox();
+      toggle(event.altKey ? side : inbox);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [side]);
+  }, [inbox, side]);
 }
 
 type Refs = {
+  inbox: ReturnType<typeof usePanelRef>;
   side: ReturnType<typeof usePanelRef>;
 };
 
@@ -91,7 +94,7 @@ function Panels({
   const { t } = useTranslation("projects");
   const [inbox] = useState(createComposerInbox);
   const layout = useDefaultLayout({
-    id: "felis-code-panels",
+    id: "felis-code-space",
     storage: localStorage,
   });
   return (
@@ -102,6 +105,27 @@ function Panels({
         onLayoutChanged={layout.onLayoutChanged}
         className="min-h-0 flex-1"
       >
+        <Panel
+          id="inbox"
+          panelRef={refs.inbox}
+          defaultSize="20"
+          minSize="14"
+          maxSize="35"
+          collapsible
+          collapsedSize="0"
+        >
+          <SessionInbox
+            workspaceId={workspaceId}
+            activeId={target?.session?.id}
+            activeProjectId={
+              target?.session === undefined ? target?.project.id : undefined
+            }
+            onOpen={onOpen}
+            onProject={onProject}
+            onNew={onNew}
+          />
+        </Panel>
+        <Separator className={cn(handle)} />
         <Panel id="session" minSize="25">
           {target === undefined ? (
             <p className="t3 p-6 text-sm">{t("code.pick")}</p>
@@ -145,7 +169,7 @@ function Panels({
  * The code mode (R1): sessions of every project on the left, the open
  * session's conversation in the middle, its page and terminal on the right.
  * Every edge is dragged, double-clicked to go back, and the layout is kept.
- * It takes the page beside the rail (D-185).
+ * A page of the workspace like the others (D-217).
  */
 export function CodeSpace({
   workspaceId,
@@ -163,9 +187,10 @@ export function CodeSpace({
   const target: Target | undefined =
     project === undefined ? undefined : { project, session };
   const [creating, setCreating] = useState<Project | null>(null);
+  const inboxPanel = usePanelRef();
   const sidePanel = usePanelRef();
   const wide = useWide();
-  useFoldShortcuts(sidePanel);
+  useFoldShortcuts(inboxPanel, sidePanel);
   const go = (search: { project: string; session?: string }) =>
     void navigate({
       to: "/w/$workspaceId/code",
@@ -180,14 +205,14 @@ export function CodeSpace({
       <CodeBar
         workspaceId={workspaceId}
         folds={wide}
-        onFoldInbox={toggleInbox}
+        onFoldInbox={() => toggle(inboxPanel)}
         onFoldSide={() => toggle(sidePanel)}
       />
       {wide ? (
         <Panels
           workspaceId={workspaceId}
           target={target}
-          refs={{ side: sidePanel }}
+          refs={{ inbox: inboxPanel, side: sidePanel }}
           onOpen={open}
           onProject={openProject}
           onNew={setCreating}

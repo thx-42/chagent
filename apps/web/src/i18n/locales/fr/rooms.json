@@ -117,7 +117,8 @@
     "pins": "Afficher ou masquer des espaces",
     "pinsHint": "Épinglés dans la barre :",
     "pinned": "épinglé",
-    "hidden": "masqué"
+    "hidden": "masqué",
+    "code": "Code"
   },
   "board": {
     "title": "Tâches",
@@ -579,11 +580,6 @@
         "deleteConfirm": "Supprimer la skill « {{name}} » ?"
       }
     }
-  },
-  "mode": {
-    "label": "Mode",
-    "chat": "Conversation",
-    "code": "Code"
   },
   "face": {
     "title": "Icône du workspace",

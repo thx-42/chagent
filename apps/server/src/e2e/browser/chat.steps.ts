@@ -93,10 +93,8 @@ async function leavesNothingBehind(world: World): Promise<void> {
 /** The room opens on its latest session: its first one is in the list. */
 async function firstSession(page: Page): Promise<void> {
   await room(page).click();
-  await page
-    .getByRole("complementary", { name: "Sessions" })
-    .getByRole("link", { name: /^Montre-moi du gras/ })
-    .click();
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await page.getByRole("option", { name: /^Montre-moi du gras/ }).click();
   await page.getByRole("heading", { name: "# général" }).waitFor();
 }
 
@@ -142,7 +140,7 @@ export async function opensPrivateThreads(world: World): Promise<void> {
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);
   // Private messages: no room, no member list, the agent's sessions beside.
-  await page.getByRole("complementary", { name: "Sessions" }).waitFor();
+  await page.getByRole("button", { name: "Sessions", exact: true }).waitFor();
   await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");

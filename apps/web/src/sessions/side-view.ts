@@ -1,25 +1,23 @@
 import { useSyncExternalStore } from "react";
 
-/** What the column beside a conversation shows, chosen at the top right. */
-export type SideView = "sessions" | "agents";
-
-const key = "felis-side-view";
+const key = "felis-agents-column";
 const listeners = new Set<() => void>();
-let state: { view: SideView; query: string } = {
-  view: localStorage.getItem(key) === "agents" ? "agents" : "sessions",
-  query: "",
-};
+let state: {
+  /** The agents show beside the conversation. */
+  agents: boolean;
+  /** The sessions' window, and what it starts searching for. */
+  finder: { query: string } | undefined;
+} = { agents: localStorage.getItem(key) === "shown", finder: undefined };
 
 function set(change: Partial<typeof state>): void {
   state = { ...state, ...change };
-  localStorage.setItem(key, state.view);
+  localStorage.setItem(key, state.agents ? "shown" : "hidden");
   for (const listener of listeners) listener();
 }
 
-export const showSide = (view: SideView) => set({ view });
-
-export const searchSessions = (query: string) =>
-  set({ view: "sessions", query });
+export const toggleAgents = () => set({ agents: !state.agents });
+export const openFinder = (query = "") => set({ finder: { query } });
+export const closeFinder = () => set({ finder: undefined });
 
 export function useSideView() {
   return useSyncExternalStore(

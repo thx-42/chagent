@@ -12,6 +12,7 @@ export const spaces = [
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },
+  { key: "code", to: "/w/$workspaceId/code" },
   { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
   { key: "org", to: "/w/$workspaceId/org" },
@@ -52,7 +53,10 @@ export function SpaceLinks({
               aria-current={
                 pathname === space.to.replace("$workspaceId", workspaceId) ||
                 (space.key === "org" &&
-                  pathname === `/w/${workspaceId}/agent-talks`)
+                  pathname === `/w/${workspaceId}/agent-talks`) ||
+                // The projects are managed from the code mode.
+                (space.key === "code" &&
+                  pathname.startsWith(`/w/${workspaceId}/projects`))
                   ? "page"
                   : undefined
               }

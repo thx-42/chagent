@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ModeSwitch } from "../app-views/mode-switch.tsx";
 
-/** The top of the code space: the mode switch and the two folds (D-185). */
+/** The top of the code space: the way to the projects and the two folds (D-185). */
 export function CodeBar({
   workspaceId,
   folds,
@@ -29,7 +28,6 @@ export function CodeBar({
           ◧
         </button>
       ) : null}
-      <ModeSwitch workspaceId={workspaceId} mode="code" className="md:hidden" />
       <span className="flex-1" />
       <Link
         to="/w/$workspaceId/projects"

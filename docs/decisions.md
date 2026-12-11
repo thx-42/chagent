@@ -2986,3 +2986,11 @@ Commandes : `/new`, `/clear` (nouvelle session sans nom), `/sessions [mots]`, `/
 conversation. ⌘K cherche aussi dans les sessions, projets, cartes, événements, artefacts et notes
 (listes lues à l'ouverture), puis propose la recherche dans les messages. « Conversation | Code »
 revient en haut de la colonne, au même endroit dans les deux modes ; le mode Code y met ses projets.
+
+## D-217 : les sessions dans une fenêtre, Code parmi les espaces
+
+La colonne de droite ne liste plus les sessions : `/sessions` et le bouton en haut à droite les
+ouvrent dans une fenêtre comme ⌘K (recherche, nouvelle session, renommer, supprimer). La colonne
+ne montre que les agents, sur demande. « Code » est une entrée des espaces comme Bibliothèque : le
+sélecteur Conversation | Code disparaît, la page garde la colonne du workspace et porte elle-même
+sa liste de projets (remplace ces points de D-215 et D-216).

@@ -319,7 +319,6 @@
     "recap": "Summary",
     "none": "No session.",
     "all": "See all in the Library",
-    "actions": "Actions for “{{name}}”",
     "age": {
       "today": "Today",
       "week": "This week",
@@ -330,6 +329,6 @@
       "room": "Rooms",
       "dm": "Private messages"
     },
-    "close": "Close"
+    "current": "open"
   }
 }

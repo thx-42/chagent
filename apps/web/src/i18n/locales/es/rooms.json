@@ -117,7 +117,8 @@
     "pins": "Mostrar u ocultar espacios",
     "pinsHint": "Fijados en la barra lateral:",
     "pinned": "fijados",
-    "hidden": "ocultos"
+    "hidden": "ocultos",
+    "code": "Código"
   },
   "board": {
     "title": "Tareas",
@@ -579,11 +580,6 @@
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
       }
     }
-  },
-  "mode": {
-    "label": "Modo",
-    "chat": "Chat",
-    "code": "Código"
   },
   "face": {
     "title": "Icono del workspace",

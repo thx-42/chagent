@@ -1,6 +1,9 @@
 import type { SidebarMember } from "@felis/shared";
+import { useTranslation } from "react-i18next";
 import { SessionActions } from "../sessions/session-actions.tsx";
-import { SessionDrawer } from "../sessions/session-drawer.tsx";
+import { SessionFinder } from "../sessions/session-finder.tsx";
+import { openFinder } from "../sessions/side-view.ts";
+import { Button } from "../ui/button.tsx";
 import { MemberStack } from "./member-stack.tsx";
 
 /** At the end of a conversation's header. */
@@ -18,6 +21,7 @@ export function ThreadActions({
   members: SidebarMember[] | undefined;
   temporary: boolean;
 }) {
+  const { t } = useTranslation("chat");
   return (
     <>
       {members === undefined ? null : (
@@ -27,11 +31,22 @@ export function ThreadActions({
         </span>
       )}
       {channelId === undefined ? null : (
-        <SessionDrawer
-          workspaceId={workspaceId}
-          channelId={channelId}
-          threadId={threadId}
-        />
+        <>
+          {/* A phone has no top bar to open the sessions from. */}
+          <Button
+            size="sm"
+            variant="secondary"
+            className="md:hidden"
+            onClick={() => openFinder()}
+          >
+            {t("sessions.title")}
+          </Button>
+          <SessionFinder
+            workspaceId={workspaceId}
+            channelId={channelId}
+            threadId={threadId}
+          />
+        </>
       )}
       {temporary ? null : (
         <SessionActions workspaceId={workspaceId} threadId={threadId} />

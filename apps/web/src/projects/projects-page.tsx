@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ModeSwitch } from "../app-views/mode-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Input } from "../ui/input.tsx";
@@ -28,11 +27,6 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
       <header className="flex items-center gap-4">
-        <ModeSwitch
-          workspaceId={workspaceId}
-          mode="code"
-          className="md:hidden"
-        />
         <h1 className="h1 mr-2">{t("title")}</h1>
         <div className="seg">
           {projectFilters.map((name) => (

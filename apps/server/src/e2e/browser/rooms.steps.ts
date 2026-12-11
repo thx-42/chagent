@@ -34,7 +34,7 @@ async function opensRightClickMenus(page: Page): Promise<void> {
   await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
   await shot(page, "20-ter-agent-menu");
   await page.keyboard.press("Escape");
-  await button(page, "Sessions").click();
+  await button(page, "Agents").click();
 }
 
 /** Rooms and categories: create, rename, move, drag, delete. */

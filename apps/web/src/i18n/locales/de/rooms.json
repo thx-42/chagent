@@ -117,7 +117,8 @@
     "pins": "Bereiche ein- oder ausblenden",
     "pinsHint": "In der Seitenleiste angeheftet:",
     "pinned": "angeheftet",
-    "hidden": "ausgeblendet"
+    "hidden": "ausgeblendet",
+    "code": "Code"
   },
   "board": {
     "title": "Aufgaben",
@@ -579,11 +580,6 @@
         "deleteConfirm": "Skill „{{name}}“ löschen?"
       }
     }
-  },
-  "mode": {
-    "label": "Modus",
-    "chat": "Chat",
-    "code": "Code"
   },
   "face": {
     "title": "Workspace-Symbol",

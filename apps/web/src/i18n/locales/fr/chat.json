@@ -321,7 +321,6 @@
     "recap": "Résumé",
     "none": "Aucune session.",
     "all": "Tout voir dans la Bibliothèque",
-    "actions": "Actions de « {{name}} »",
     "age": {
       "today": "Aujourd’hui",
       "week": "Cette semaine",
@@ -332,6 +331,6 @@
       "room": "Salons",
       "dm": "Messages privés"
     },
-    "close": "Fermer"
+    "current": "ouverte"
   }
 }
