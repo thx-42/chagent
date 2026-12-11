@@ -9,6 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { nameSession } from "../chat/auto-title.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
+import type { ModelFactory } from "../runs/model.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -113,13 +114,20 @@ test("a session is named by its agent after the first exchange, once", async () 
     bodyMd: "Cherche un vol pour Kyoto",
   });
   await server.runs.idle();
+  // OpenCode Go refuses a request without a session id.
+  server.db.update(provider).set({ preset: "opencode-go" }).run();
+  const sent: Array<Record<string, string> | undefined> = [];
   const deps = {
     db: server.db,
     vault: server.vault,
-    modelFactory,
+    modelFactory: (input: Parameters<ModelFactory>[0]) => {
+      sent.push(input.headers);
+      return modelFactory();
+    },
     dataDir: server.dataDir,
   };
   await nameSession(deps, opened.id);
   expect(await nameSession(deps, opened.id)).toBeUndefined();
   expect(await list("?q=kyoto")).toMatchObject([{ title: "Vols pour Kyoto" }]);
+  expect(sent).toEqual([{ "x-opencode-session": expect.any(String) }]);
 });
