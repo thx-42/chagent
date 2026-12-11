@@ -294,10 +294,6 @@
   "code": {
     "inbox": "Sesiones",
     "newIn": "Nueva sesión en {{name}}",
-    "newTitle": "Nueva sesión · {{name}}",
-    "start": "Iniciar",
-    "titleLabel": "Título",
-    "defaultTitle": "Nueva sesión",
     "agentLabel": "Quién trabaja",
     "noEditor": "Ningún agente puede editar este proyecto: dale ese permiso en los ajustes del proyecto.",
     "ownBranch": "En su propia rama",
@@ -404,7 +400,13 @@
     "back": "Volver",
     "fold": "Plegar o desplegar {{name}}",
     "newSession": "Nueva sesión",
-    "noSession": "Todavía no hay sesiones."
+    "noSession": "Todavía no hay sesiones.",
+    "draft": {
+      "heading": "¿Qué hay que hacer?",
+      "hint": "Describe la tarea: la sesión se abre y se nombra sola.",
+      "label": "Mensaje para enviar",
+      "send": "Enviar"
+    }
   },
   "newHint": "Repositorio Git o carpeta vacía",
   "search": "Buscar un proyecto",

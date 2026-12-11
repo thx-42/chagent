@@ -45,7 +45,10 @@ export function PhoneCode({
       nav.onChat(next);
       setShown("chat");
     },
-    onNew: nav.onNew,
+    onNew: (next, cardId) => {
+      nav.onNew(next, cardId);
+      setShown("chat");
+    },
   };
   return (
     <ComposerInboxContext.Provider value={inbox}>
@@ -72,7 +75,9 @@ export function PhoneCode({
             />
           ) : shown === "chat" ? (
             <CodeMain workspaceId={workspaceId} target={target} nav={picked} />
-          ) : target === undefined || target.view === "overview" ? (
+          ) : target === undefined ||
+            target.view === "overview" ||
+            target.view === "new" ? (
             <p className="t3 p-6 text-sm">{t("code.pick")}</p>
           ) : (
             <SessionPanels

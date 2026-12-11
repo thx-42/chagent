@@ -294,10 +294,6 @@
   "code": {
     "inbox": "Sitzungen",
     "newIn": "Neue Sitzung in {{name}}",
-    "newTitle": "Neue Sitzung · {{name}}",
-    "start": "Starten",
-    "titleLabel": "Titel",
-    "defaultTitle": "Neue Sitzung",
     "agentLabel": "Wer arbeitet",
     "noEditor": "Kein Agent darf dieses Projekt bearbeiten: Erteile ihm dieses Recht in den Projekteinstellungen.",
     "ownBranch": "In einem eigenen Branch",
@@ -404,7 +400,13 @@
     "back": "Zurück",
     "fold": "{{name}} ein- oder ausklappen",
     "newSession": "Neue Sitzung",
-    "noSession": "Noch keine Sitzung."
+    "noSession": "Noch keine Sitzung.",
+    "draft": {
+      "heading": "Was ist zu tun?",
+      "hint": "Beschreibe die Aufgabe: Die Sitzung öffnet und benennt sich selbst.",
+      "label": "Zu sendende Nachricht",
+      "send": "Senden"
+    }
   },
   "newHint": "Git-Repository oder leerer Ordner",
   "search": "Projekte suchen",

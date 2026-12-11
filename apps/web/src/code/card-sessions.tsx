@@ -1,10 +1,9 @@
-import type { CardDetail, Project } from "@felis/shared";
+import type { CardDetail } from "@felis/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
-import { NewSessionDialog } from "./new-session-dialog.tsx";
 
 const dot = {
   active: "bg-accent",
@@ -14,7 +13,8 @@ const dot = {
 
 /**
  * The sessions opened for a card (D-179), each a link into the code space,
- * and a way to start one: pick a project, then the usual dialog (D-185).
+ * and a way to start one: pick a project, then the blank
+ * page of a new session in the code space (D-219).
  */
 export function CardSessions({
   workspaceId,
@@ -29,7 +29,6 @@ export function CardSessions({
     (project) => project.state !== "archived",
   );
   const [chosen, setChosen] = useState<string | undefined>(undefined);
-  const [creating, setCreating] = useState<Project | null>(null);
   const project = projects.find(
     (entry) => entry.id === (chosen ?? projects[0]?.id),
   );
@@ -70,27 +69,17 @@ export function CardSessions({
           <button
             type="button"
             className="btn btn-sm"
-            onClick={() => setCreating(project)}
+            onClick={() =>
+              void navigate({
+                to: "/w/$workspaceId/code",
+                params: { workspaceId },
+                search: { project: project.id, view: "new", card: card.id },
+              })
+            }
           >
             {t("code.card.launch")}
           </button>
         </div>
-      )}
-      {creating === null ? null : (
-        <NewSessionDialog
-          workspaceId={workspaceId}
-          project={creating}
-          card={card}
-          onClose={() => setCreating(null)}
-          onCreated={(created) => {
-            setCreating(null);
-            void navigate({
-              to: "/w/$workspaceId/code",
-              params: { workspaceId },
-              search: { project: created.projectId, session: created.id },
-            });
-          }}
-        />
       )}
     </section>
   );

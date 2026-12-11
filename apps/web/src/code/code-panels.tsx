@@ -41,7 +41,7 @@ export function CodePanels({
 }) {
   const [inbox] = useState(createComposerInbox);
   const beside =
-    target === undefined || target.view === "overview" ? undefined : target;
+    target?.view === "chat" || target?.view === "session" ? target : undefined;
   const layout = useDefaultLayout({
     id: "felis-code-space",
     panelIds: beside ? ["inbox", "session", "side"] : ["inbox", "session"],

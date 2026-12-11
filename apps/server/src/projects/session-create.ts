@@ -97,7 +97,7 @@ async function requireCommit(link: Link, projectId: string, base: string) {
 function newThread(
   db: Database,
   who: Who,
-  input: { title: string; memberId: string },
+  input: { title: string; memberId: string; titled: boolean },
 ): string {
   const main = openProjectThread(db, who);
   const room = db
@@ -113,6 +113,7 @@ function newThread(
       channelId: room.channelId,
       title: input.title,
       isMain: false,
+      titled: input.titled,
       createdByMemberId: input.memberId,
       createdAt: new Date(),
     })
@@ -153,7 +154,13 @@ export async function createSession(
     );
   }
   const threadId = db.transaction(() => {
-    const created = newThread(db, who, { title: input.title, memberId });
+    // A card's session keeps the card's title; others are named by the exchange.
+    const titled = input.cardId !== undefined;
+    const created = newThread(db, who, {
+      title: input.title,
+      memberId,
+      titled,
+    });
     insertSession(db, {
       id,
       projectId: who.projectId,

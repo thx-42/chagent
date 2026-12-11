@@ -151,25 +151,24 @@ async function talksInTheProject(world: World): Promise<void> {
 async function startsASession(world: World): Promise<void> {
   const { page, fake } = world;
   await button(page, "Nouvelle session dans kumo-web").click();
-  const dialog = page.getByRole("dialog", {
-    name: "Nouvelle session · kumo-web",
-  });
-  await dialog.getByRole("textbox", { name: "Titre" }).fill("Choix du créneau");
-  await button(dialog, "Démarrer").click();
-  await dialog.waitFor({ state: "detached" });
+  await page.waitForURL(/view=new/);
+  const draft = page.getByRole("textbox", { name: "Message à envoyer" });
+  await page
+    .getByRole("checkbox", { name: "Dans sa propre branche" })
+    .waitFor();
+  fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
+  await shot(page, "86a-code-new-session");
+  await draft.fill("Commence par la page de réservation.");
+  await draft.press("Enter");
   await page.waitForURL(/session=/);
   await page
-    .getByRole("button", { name: /Choix du créneau/ })
+    .getByRole("button", { name: /Commence par la page/ })
     .first()
     .waitFor();
-  const composer = page.getByRole("textbox", { name: /^Écrire à / });
-  fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
-  await composer.fill("Commence par la page de réservation.");
-  await composer.press("Enter");
   await sees(page, "Session ouverte, je m'y mets.");
+  // The first call holding it is the turn; naming the session comes after.
   const sent =
-    fake.calls.findLast((call) => call.body?.includes("Commence par"))?.body ??
-    "";
+    fake.calls.find((call) => call.body?.includes("Commence par"))?.body ?? "";
   expect(sent).toContain(".felis/sessions/");
   await shot(page, "86-code-session");
 }

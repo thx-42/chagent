@@ -294,10 +294,6 @@
   "code": {
     "inbox": "Sessions",
     "newIn": "New session in {{name}}",
-    "newTitle": "New session · {{name}}",
-    "start": "Start",
-    "titleLabel": "Title",
-    "defaultTitle": "New session",
     "agentLabel": "Who works",
     "noEditor": "No agent may edit this project: give it that right in the project settings.",
     "ownBranch": "In its own branch",
@@ -404,7 +400,13 @@
     "back": "Back",
     "fold": "Fold or unfold {{name}}",
     "newSession": "New session",
-    "noSession": "No session yet."
+    "noSession": "No session yet.",
+    "draft": {
+      "heading": "What needs doing?",
+      "hint": "Describe the task: the session opens and names itself.",
+      "label": "Message to send",
+      "send": "Send"
+    }
   },
   "newHint": "A Git repository or an empty folder",
   "search": "Search projects",

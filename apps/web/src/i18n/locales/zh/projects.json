@@ -294,10 +294,6 @@
   "code": {
     "inbox": "会话",
     "newIn": "在 {{name}} 中新建会话",
-    "newTitle": "新建会话 · {{name}}",
-    "start": "开始",
-    "titleLabel": "标题",
-    "defaultTitle": "新建会话",
     "agentLabel": "谁来工作",
     "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
     "ownBranch": "在自己的分支中",
@@ -404,7 +400,13 @@
     "back": "返回",
     "fold": "折叠或展开 {{name}}",
     "newSession": "新会话",
-    "noSession": "还没有会话。"
+    "noSession": "还没有会话。",
+    "draft": {
+      "heading": "要做什么？",
+      "hint": "描述任务：会话会自动打开并命名。",
+      "label": "要发送的消息",
+      "send": "发送"
+    }
   },
   "newHint": "Git 仓库或空文件夹",
   "search": "搜索项目",

@@ -3016,3 +3016,11 @@ fait la même vérification avant de démarrer Vite.
 La route `/chat/completions` d’OpenCode Go refuse tout résultat d’outil pour
 `subq-savant-1.4-free` (vérifié le 11/12/2026). Ce seul modèle est appelé par `/responses`, sans
 stockage côté fournisseur. On n’élargit la liste que sur un défaut vérifié.
+
+## D-219 : une session s’ouvre sur son chat, sans fenêtre ni nom à donner
+
+« Nouvelle session » (et « Lancer » sur une tâche) ouvre une page de chat vide (`view=new`), avec le
+choix de l’agent et la case « dans sa propre branche ». La session est créée au premier message,
+titrée avec sa première ligne (c’est aussi le nom de la branche), puis renommée par l’agent après le
+premier échange, comme une conversation (D-216). Une session ouverte depuis une tâche garde le titre
+de la tâche. La conversation d’un projet garde le nom du projet.

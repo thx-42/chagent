@@ -1,17 +1,21 @@
 import type { Project, ProjectSession } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePanelRef } from "react-resizable-panels";
 import { useProjects } from "../projects/queries.ts";
 import { CodeBar } from "./code-bar.tsx";
 import { CodePanels } from "./code-panels.tsx";
-import { NewSessionDialog } from "./new-session-dialog.tsx";
 import { PhoneCode } from "./phone-code.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
 import type { CodeNav, Target } from "./target.ts";
 import { useWide } from "./use-wide.ts";
 
-type Search = { project?: string; session?: string; view?: "chat" };
+type Search = {
+  project?: string;
+  session?: string;
+  view?: "chat" | "new";
+  card?: string;
+};
 
 /** The project asked for, and what of it. */
 function useTarget(workspaceId: string, search: Search): Target | undefined {
@@ -21,6 +25,10 @@ function useTarget(workspaceId: string, search: Search): Target | undefined {
   if (project === undefined) return undefined;
   const session = sessions?.find((entry) => entry.id === search.session);
   if (session) return { view: "session", project, session };
+  if (search.view === "new") {
+    const card = search.card === undefined ? {} : { cardId: search.card };
+    return { view: "new", project, session: undefined, ...card };
+  }
   if (search.view === "chat") {
     return { view: "chat", project, session: undefined };
   }
@@ -57,10 +65,7 @@ function useFoldShortcuts(
 }
 
 /** Every move inside the code space is an address, so « back » works. */
-function useCodeNav(
-  workspaceId: string,
-  onNew: (project: Project) => void,
-): CodeNav {
+function useCodeNav(workspaceId: string): CodeNav {
   const navigate = useNavigate();
   const go = (search: Search) =>
     void navigate({
@@ -73,7 +78,12 @@ function useCodeNav(
       go({ project: next.projectId, session: next.id }),
     onProject: (project) => go({ project: project.id }),
     onChat: (project) => go({ project: project.id, view: "chat" }),
-    onNew,
+    onNew: (project, cardId) =>
+      go({
+        project: project.id,
+        view: "new",
+        ...(cardId === undefined ? {} : { card: cardId }),
+      }),
   };
 }
 
@@ -87,20 +97,22 @@ export function CodeSpace({
   workspaceId,
   projectId,
   sessionId,
-  chat,
+  view,
+  cardId,
 }: {
   workspaceId: string;
   projectId: string | undefined;
   sessionId: string | undefined;
-  chat: boolean;
+  view: "chat" | "new" | undefined;
+  cardId: string | undefined;
 }) {
   const target = useTarget(workspaceId, {
     ...(projectId === undefined ? {} : { project: projectId }),
     ...(sessionId === undefined ? {} : { session: sessionId }),
-    ...(chat ? { view: "chat" } : {}),
+    ...(view === undefined ? {} : { view }),
+    ...(cardId === undefined ? {} : { card: cardId }),
   });
-  const [creating, setCreating] = useState<Project | null>(null);
-  const nav = useCodeNav(workspaceId, setCreating);
+  const nav = useCodeNav(workspaceId);
   const inboxPanel = usePanelRef();
   const sidePanel = usePanelRef();
   const wide = useWide();
@@ -110,7 +122,7 @@ export function CodeSpace({
       <CodeBar
         workspaceId={workspaceId}
         folds={wide}
-        sideFold={target !== undefined && target.view !== "overview"}
+        sideFold={target?.view === "chat" || target?.view === "session"}
         onFoldInbox={() => toggle(inboxPanel)}
         onFoldSide={() => toggle(sidePanel)}
       />
@@ -123,17 +135,6 @@ export function CodeSpace({
         />
       ) : (
         <PhoneCode workspaceId={workspaceId} target={target} nav={nav} />
-      )}
-      {creating === null ? null : (
-        <NewSessionDialog
-          workspaceId={workspaceId}
-          project={creating}
-          onClose={() => setCreating(null)}
-          onCreated={(created) => {
-            setCreating(null);
-            nav.onOpen(created);
-          }}
-        />
       )}
     </div>
   );

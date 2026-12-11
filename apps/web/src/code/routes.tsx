@@ -10,21 +10,24 @@ import { CodeSpace } from "./code-space.tsx";
 const searchSchema = z.object({
   project: z.string().optional().catch(undefined),
   session: z.string().optional().catch(undefined),
-  view: z.literal("chat").optional().catch(undefined),
+  view: z.enum(["chat", "new"]).optional().catch(undefined),
+  /** The task card a new session is for (D-179). */
+  card: z.string().optional().catch(undefined),
 });
 
 function CodeRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { project, session, view } = useSearch({ strict: false }) as z.infer<
-    typeof searchSchema
-  >;
+  const { project, session, view, card } = useSearch({
+    strict: false,
+  }) as z.infer<typeof searchSchema>;
   if (workspaceId === undefined) return null;
   return (
     <CodeSpace
       workspaceId={workspaceId}
       projectId={project}
       sessionId={session}
-      chat={view === "chat"}
+      view={view}
+      cardId={card}
     />
   );
 }

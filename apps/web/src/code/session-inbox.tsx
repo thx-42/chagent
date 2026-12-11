@@ -178,7 +178,8 @@ export function SessionInbox({
           project={project}
           activeId={target?.session?.id}
           active={
-            project.id === target?.project.id && target.view !== "session"
+            project.id === target?.project.id &&
+            (target.view === "overview" || target.view === "chat")
               ? target.view
               : undefined
           }

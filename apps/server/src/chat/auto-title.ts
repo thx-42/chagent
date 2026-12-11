@@ -41,9 +41,10 @@ export async function nameSession(
   const place = threadPlace(deps.db, threadId);
   if (!place) return undefined;
   const { channel, thread: row } = place;
-  // Code sessions, workflows and passing notes name themselves or need none.
+  // Workflows and passing notes name themselves or need none.
   if (row.titled || row.temporary || row.hidden || row.workflowRunId) return;
-  if (channel.projectId !== null) return undefined;
+  // A project's own conversation keeps its name; its sessions get one (D-219).
+  if (channel.projectId !== null && row.isMain) return undefined;
   const first = opening(deps, threadId);
   if (!first) return undefined;
   const { workspaceId } = channel;
