@@ -3004,3 +3004,9 @@ colonne du workspace est masquée dans ce mode ; un bouton « ← workspace » y
 points de D-185 et D-217 sur la page Projets). Les statistiques viennent d’une route
 `GET …/projects/:id/stats`, calculée en base (conversation du projet et sessions), lisible projet
 éteint.
+
+## D-219 : une seule instance par adresse d’écoute
+
+Avant d’ouvrir la base et de lancer les planificateurs, le serveur vérifie que son adresse
+d’écoute est libre ; sinon il affiche qu’une instance semble déjà lancée et s’arrête. `pnpm dev`
+fait la même vérification avant de démarrer Vite.

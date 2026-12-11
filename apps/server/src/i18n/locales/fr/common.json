@@ -39,6 +39,7 @@
       "notInstalled": "Aucun compte à récupérer. Redémarrez Felis et utilisez le lien d’installation du journal.",
       "link": "Lien de récupération (usage unique, 30 minutes) :\n{{link}}\n"
     },
+    "instanceRunning": "Une instance de felis semble déjà lancée sur cette machine : {{address}} est déjà utilisé. Arrête-la (`pnpm dev` dans un autre terminal, ou `docker compose down`) avant d’en lancer une autre.",
     "invalidEnv": "Configuration invalide. {{details}}",
     "envVariable": "Définissez {{name}} {{help}}.",
     "keyFileUnreadable": "Le fichier de clé « {{path}} » est illisible. Restaurez-le depuis une sauvegarde.",

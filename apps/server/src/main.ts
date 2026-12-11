@@ -5,12 +5,13 @@ import { createApp } from "./app.ts";
 import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
 import { createSetup } from "./auth/setup.ts";
-import { abandonedMs, sweepTemporary } from "./chat/temporary.ts";
+import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
+import { assertAddressFree } from "./instance/address.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { instanceAdminId } from "./machines/admin.ts";
@@ -66,6 +67,8 @@ try {
     webDir,
     mcpRegistryUrl,
   } = env;
+  // Before the database and the schedulers: a second instance must not touch them.
+  await assertAddressFree(listen);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -228,12 +231,7 @@ try {
   if (mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
   }
-  setInterval(() => {
-    const before = new Date(Date.now() - abandonedMs);
-    sweepTemporary(db, runs, before).catch((error: unknown) => {
-      logger.error({ err: error }, "Temporary threads not deleted");
-    });
-  }, 60_000).unref();
+  watchAbandoned(db, runs, logger);
   if (!setup.isInstalled()) {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
