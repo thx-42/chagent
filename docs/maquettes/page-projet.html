@@ -177,33 +177,41 @@ function disk(){const s=document.getElementById("disk"),l=document.getElementByI
 // Contribution calendar: one square a day, denser dots for a busier day.
 let metric="messages";
 const crew=[["Pixel","#7b93ff","11,5 h","+2 604 −811","62 messages par jour actif"],["Néo","#1fa39a","5,2 h","+1 102 −322","28 messages par jour actif"],["Chef de projet","#b0489a","1,9 h","+206 −74","9 messages par jour actif"]];
+const nf=new Intl.NumberFormat("fr-FR"),short=new Intl.NumberFormat("fr-FR",{notation:"compact",maximumFractionDigits:1});
+const minutes=v=>v<60?`${v} min`:`${Math.floor(v/60)} h ${String(v%60).padStart(2,"0")}`;
+// Each measure: its example range, how a value reads, and the total above.
 const metrics={
-  messages:{total:"1 284 <span>messages</span>",note:"Série en cours : 9 jours · record : 87 messages le 2 déc.",steps:["Aucun","1 à 5","6 à 15","16 à 30","plus de 30"],say:l=>{const n=[0,3,11,24,42][l];return `${n} message${n>1?"s":""}`}},
-  lines:{total:"+18 430 <span>−6 212 lignes</span>",note:"Plus grosse journée : +1 840 −420 le 3 nov.",steps:["Aucune","1 à 50","51 à 200","201 à 600","plus de 600"],say:l=>["aucune ligne","+22 −6","+118 −41","+390 −120","+940 −310"][l]},
-  who:{total:"3 <span>agents sur ce dépôt</span>",note:"Chaque carré prend la couleur de celui qui a le plus travaillé ce jour-là.",steps:[],say:l=>["personne","12 min","45 min","1 h 30","3 h"][l]},
-  turns:{total:"1 906 <span>tours d’agent</span>",note:"168 h de travail",steps:["Aucun","1 à 3","4 à 10","11 à 20","plus de 20"],say:l=>["aucun tour","2 tours","7 tours","15 tours","27 tours"][l]},
-  tokens:{total:"38,6 M <span>tokens</span>",note:"Entrée et sortie cumulées",steps:["Aucun","moins de 50 k","50 à 200 k","200 à 600 k","plus de 600 k"],say:l=>["aucun token","24 k","130 k","410 k","820 k"][l]}};
+  messages:{min:1,max:87,fmt:v=>`${nf.format(v)} message${v>1?"s":""}`,total:n=>`${nf.format(n)} <span>messages</span>`},
+  lines:{min:4,max:2260,fmt:v=>`${nf.format(v)} lignes`,total:n=>`${nf.format(n)} <span>lignes ajoutées ou supprimées</span>`},
+  who:{min:5,max:240,fmt:minutes,total:()=>"3 <span>agents sur ce dépôt</span>",note:"Chaque carré prend la couleur de celui qui a le plus travaillé ce jour-là."},
+  turns:{min:1,max:41,fmt:v=>`${v} tour${v>1?"s":""}`,total:n=>`${nf.format(n)} <span>tours d’agent</span>`},
+  tokens:{min:3000,max:1240000,fmt:v=>`${short.format(v)} tokens`,total:n=>`${short.format(n)} <span>tokens, entrée et sortie</span>`}};
 const seeds={messages:1234,lines:88,who:1234,turns:402,tokens:77};
+// Four shades between the quietest and the busiest active day shown.
+const levelOf=(v,lo,hi)=>v===0?0:hi===lo?4:1+Math.min(3,Math.floor((v-lo)/(hi-lo)*4));
 const densities=[0,3,7,11,16];
 const fillOf=(c,l)=>l===0?css("--raised"):l===4?c:dither(c,densities[l]);
 const swatchCss=(c,l)=>l===0?"var(--raised)":l===4?c:`repeating-conic-gradient(${c} 0 25%,var(--raised) 0 50%) 0 0/${[0,6,4,3][l]}px ${[0,6,4,3][l]}px`;
 function heat(){seed=seeds[metric];const s=document.getElementById("heat");s.innerHTML="";const m=metrics[metric];
-  const start=new Date(2026,5,15);const months=new Set();
+  const start=new Date(2026,5,15),months=new Set(),list=[];
   for(let w=0;w<26;w++)for(let d=0;d<7;d++){const day=new Date(start);day.setDate(start.getDate()+w*7+d);if(day>new Date(2026,11,11))continue;
-    const r=rnd()*(0.45+w/30)*(d>4?.55:1.1),l=w>=24?Math.min(4,1+Math.floor(r*4)):r<.2?0:r<.4?1:r<.62?2:r<.85?3:4;
-    const pick=rnd(),who=crew[pick<.6?0:pick<.87?1:2];
-    const X=34+w*28.5,Y=18+d*15;
+    const busy=rnd()*(0.4+w/40)*(d>4?.5:1),v=busy<.12?0:Math.round(m.min+Math.pow(Math.min(1,busy),1.6)*(m.max-m.min));
+    const pick=rnd();list.push({w,d,day,v,who:crew[pick<.6?0:pick<.87?1:2]})}
+  const active=list.filter(x=>x.v>0).map(x=>x.v),lo=Math.min(...active),hi=Math.max(...active);
+  const date=day=>day.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+  for(const {w,d,day,v,who} of list){const l=levelOf(v,lo,hi),X=34+w*28.5,Y=18+d*15;
     el(s,"rect",{x:X,y:Y,width:25,height:12,rx:3,fill:css("--raised")});
     const c=el(s,"rect",{x:X,y:Y,width:25,height:12,rx:3,fill:fillOf(metric==="who"?who[1]:accent,l)});
-    const date=day.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
-    hover(c,metric==="who"&&l?`${date} : ${who[0]}, ${m.say(l)}`:`${date} : ${m.say(l)}`);
+    hover(c,v===0?`${date(day)} : rien`:metric==="who"?`${date(day)} : ${who[0]}, ${m.fmt(v)}`:`${date(day)} : ${m.fmt(v)}`);
     const mo=day.toLocaleDateString("fr-FR",{month:"short"});if(d===0&&!months.has(mo)){months.add(mo);el(s,"text",{x:X,y:11},mo)}}
   ["lun","mer","ven"].forEach((n,i)=>el(s,"text",{x:0,y:28+i*30},n));
-  document.getElementById("heatTotal").innerHTML=m.total;
-  document.getElementById("heatNote").textContent=m.note;
+  const record=list.find(x=>x.v===hi);
+  document.getElementById("heatTotal").innerHTML=m.total(active.reduce((x,y)=>x+y,0));
+  document.getElementById("heatNote").textContent=m.note??`Plus grosse journée : ${m.fmt(hi)} le ${date(record.day)}`;
+  const scale=c=>[0,1,2,3,4].map(i=>`<i style="background:${swatchCss(c,i)};margin:0"></i>`).join(" ");
   document.getElementById("heatL").innerHTML=metric==="who"
-    ?crew.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+"<span>Plus les points sont serrés, plus il y a eu de travail.</span>"
-    :m.steps.map((n,i)=>`<span><i style="background:${swatchCss(accent,i)}"></i>${n}</span>`).join("");
+    ?crew.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<span>Points serrés : de ${m.fmt(lo)} à ${m.fmt(hi)} par jour.</span>`
+    :`<span>Rien, puis de ${m.fmt(lo)}</span><span>${scale(accent)}</span><span>à ${m.fmt(hi)} par jour</span>`;
   const rank=document.getElementById("rank");rank.classList.toggle("on",metric==="who");
   rank.innerHTML=crew.map(([n,c,h,li,msg],i)=>`<li><b><i style="background:${c}"></i>${i+1}. ${n}</b><span>${h} de travail · ${li} lignes</span><span>${msg}</span></li>`).join("");
   const box=document.querySelector(".heat");box.scrollLeft=box.scrollWidth}
