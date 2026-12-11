@@ -21,17 +21,14 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:-.01em}
 .dot{width:9px;height:9px;border-radius:99px;background:var(--ok)}
 .off .pill .dot{background:var(--ink-3)}
 .meta{color:var(--ink-3);font-family:'Geist Mono',monospace;font-size:12.5px;margin-top:8px}
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.act{display:flex;align-items:center;gap:14px;min-height:76px;padding:0 20px;border-radius:14px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.act{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 18px;border-radius:14px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .act:hover{background:var(--hover);border-color:#4a4a52}
 .act:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .act svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.act b{display:block;font-size:16px}
-.act small{display:block;color:var(--ink-2);font-size:13px}
+.act b{display:block;font-size:17px;white-space:nowrap}
 .act.primary{border:0;background:linear-gradient(180deg,#8da2ff,#5b74f0);color:#fff;box-shadow:0 2px 0 #3346b8,0 12px 28px -10px rgb(91 116 240/.7)}
-.act.primary small{color:#e6eaff}
 .act.light{border:0;background:linear-gradient(180deg,#fff,#dcdce2);color:#0b0b0d;box-shadow:0 2px 0 #8f8f99}
-.act.light small{color:#3d3d44}
 .grid{display:grid;gap:14px}
 .three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
@@ -50,6 +47,13 @@ svg.chart{display:block;width:100%;margin-top:12px;overflow:visible}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:var(--ink-2);font-size:12.5px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .heat{overflow-x:auto;padding-bottom:4px}
+.seg.wrap{flex-wrap:wrap}
+.rank{display:none;list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.rank.on{display:grid}
+.rank li{background:var(--raised);border-radius:12px;padding:12px 14px}
+.rank b{display:flex;align-items:center;gap:8px;font-size:15px}
+.rank b i{width:12px;height:12px;border-radius:3px}
+.rank span{display:block;color:var(--ink-2);font-size:12.5px;margin-top:4px}
 .heat svg{min-width:760px}
 .donut{display:flex;align-items:center;gap:20px;margin-top:10px;flex-wrap:wrap}
 .donut svg{width:132px;height:132px;flex:none}
@@ -84,11 +88,11 @@ svg.chart{display:block;width:100%;margin-top:12px;overflow:visible}
   </header>
 
   <div class="actions">
-    <button class="act primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span><b>Nouvelle session</b><small>Décrire une tâche</small></span></button>
-    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>Conversation</b><small>Parler du projet</small></span></button>
-    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13l2 2-2 2M13 17h4"/></svg><span><b>Aperçu</b><small>Le site et le terminal</small></span></button>
-    <button class="act" id="power"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 7a8 8 0 1 0 11.4 0"/></svg><span><b id="powerT">Éteindre</b><small id="powerS">Les fichiers sont gardés</small></span></button>
-    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span><b>Réglages</b><small>Agents, commandes, clés</small></span></button>
+    <button class="act primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span><b>Nouvelle session</b></span></button>
+    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>Conversation</b></span></button>
+    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13l2 2-2 2M13 17h4"/></svg><span><b>Aperçu</b></span></button>
+    <button class="act" id="power"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 7a8 8 0 1 0 11.4 0"/></svg><span><b id="powerT">Éteindre</b></span></button>
+    <button class="act"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span><b>Réglages</b></span></button>
   </div>
 
   <section>
@@ -104,9 +108,11 @@ svg.chart{display:block;width:100%;margin-top:12px;overflow:visible}
   <section>
     <h2>Activité</h2>
     <div class="card">
-      <div class="row"><div><span class="label">Messages par jour</span><div class="big">1 284 <span>sur les 6 derniers mois</span></div></div><div class="sub">Série en cours : 9 jours · record : 87 messages le 2 déc.</div></div>
+      <div class="row"><span class="label">Jour par jour, sur 6 mois</span><div class="seg wrap" id="metric"><button data-m="messages" aria-pressed="true">Messages</button><button data-m="lines" aria-pressed="false">Lignes de code</button><button data-m="who" aria-pressed="false">Qui a travaillé</button><button data-m="turns" aria-pressed="false">Tours d’agent</button><button data-m="tokens" aria-pressed="false">Tokens</button></div></div>
+      <div class="row"><div class="big" id="heatTotal"></div><div class="sub" id="heatNote"></div></div>
       <div class="heat"><svg class="chart" id="heat" viewBox="0 0 780 124"></svg></div>
       <div class="legend" id="heatL"></div>
+      <ol class="rank" id="rank"></ol>
     </div>
     <div class="grid two" style="margin-top:14px">
       <div class="card"><div class="label">Tours d’agent, 14 jours</div><div class="big">212 <span>18 h 40 de travail</span></div><svg class="chart" id="turns"></svg></div>
@@ -169,18 +175,38 @@ function disk(){const s=document.getElementById("disk"),l=document.getElementByI
   el(s,"text",{x:60,y:58,"text-anchor":"middle",style:"fill:var(--ink);font:600 20px Geist"},"57 %");el(s,"text",{x:60,y:74,"text-anchor":"middle",style:"fill:var(--ink-3);font:11px Geist"},"sur 20 Go")}
 
 // Contribution calendar: one square a day, denser dots for a busier day.
-function heat(){seed=1234;const s=document.getElementById("heat");s.innerHTML="";const levels=[0,3,7,11,16],names=["Aucun","1 à 5","6 à 15","16 à 30","plus de 30"];
+let metric="messages";
+const crew=[["Pixel","#7b93ff","11,5 h","+2 604 −811","62 messages par jour actif"],["Néo","#1fa39a","5,2 h","+1 102 −322","28 messages par jour actif"],["Chef de projet","#b0489a","1,9 h","+206 −74","9 messages par jour actif"]];
+const metrics={
+  messages:{total:"1 284 <span>messages</span>",note:"Série en cours : 9 jours · record : 87 messages le 2 déc.",steps:["Aucun","1 à 5","6 à 15","16 à 30","plus de 30"],say:l=>{const n=[0,3,11,24,42][l];return `${n} message${n>1?"s":""}`}},
+  lines:{total:"+18 430 <span>−6 212 lignes</span>",note:"Plus grosse journée : +1 840 −420 le 3 nov.",steps:["Aucune","1 à 50","51 à 200","201 à 600","plus de 600"],say:l=>["aucune ligne","+22 −6","+118 −41","+390 −120","+940 −310"][l]},
+  who:{total:"3 <span>agents sur ce dépôt</span>",note:"Chaque carré prend la couleur de celui qui a le plus travaillé ce jour-là.",steps:[],say:l=>["personne","12 min","45 min","1 h 30","3 h"][l]},
+  turns:{total:"1 906 <span>tours d’agent</span>",note:"168 h de travail",steps:["Aucun","1 à 3","4 à 10","11 à 20","plus de 20"],say:l=>["aucun tour","2 tours","7 tours","15 tours","27 tours"][l]},
+  tokens:{total:"38,6 M <span>tokens</span>",note:"Entrée et sortie cumulées",steps:["Aucun","moins de 50 k","50 à 200 k","200 à 600 k","plus de 600 k"],say:l=>["aucun token","24 k","130 k","410 k","820 k"][l]}};
+const seeds={messages:1234,lines:88,who:1234,turns:402,tokens:77};
+const densities=[0,3,7,11,16];
+const fillOf=(c,l)=>l===0?css("--raised"):l===4?c:dither(c,densities[l]);
+const swatchCss=(c,l)=>l===0?"var(--raised)":l===4?c:`repeating-conic-gradient(${c} 0 25%,var(--raised) 0 50%) 0 0/${[0,6,4,3][l]}px ${[0,6,4,3][l]}px`;
+function heat(){seed=seeds[metric];const s=document.getElementById("heat");s.innerHTML="";const m=metrics[metric];
   const start=new Date(2026,5,15);const months=new Set();
-  const swatch=l=>l===0?css("--raised"):l===4?accent:dither(accent,levels[l]);
   for(let w=0;w<26;w++)for(let d=0;d<7;d++){const day=new Date(start);day.setDate(start.getDate()+w*7+d);if(day>new Date(2026,11,11))continue;
     const r=rnd()*(0.45+w/30)*(d>4?.55:1.1),l=w>=24?Math.min(4,1+Math.floor(r*4)):r<.2?0:r<.4?1:r<.62?2:r<.85?3:4;
+    const pick=rnd(),who=crew[pick<.6?0:pick<.87?1:2];
     const X=34+w*28.5,Y=18+d*15;
     el(s,"rect",{x:X,y:Y,width:25,height:12,rx:3,fill:css("--raised")});
-    const c=el(s,"rect",{x:X,y:Y,width:25,height:12,rx:3,fill:swatch(l)});
-    const n=[0,3,11,24,42][l];hover(c,`${day.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} : ${n} message${n>1?"s":""}`);
-    const m=day.toLocaleDateString("fr-FR",{month:"short"});if(d===0&&!months.has(m)){months.add(m);el(s,"text",{x:X,y:11},m)}}
+    const c=el(s,"rect",{x:X,y:Y,width:25,height:12,rx:3,fill:fillOf(metric==="who"?who[1]:accent,l)});
+    const date=day.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+    hover(c,metric==="who"&&l?`${date} : ${who[0]}, ${m.say(l)}`:`${date} : ${m.say(l)}`);
+    const mo=day.toLocaleDateString("fr-FR",{month:"short"});if(d===0&&!months.has(mo)){months.add(mo);el(s,"text",{x:X,y:11},mo)}}
   ["lun","mer","ven"].forEach((n,i)=>el(s,"text",{x:0,y:28+i*30},n));
-  const L=document.getElementById("heatL");L.innerHTML=levels.map((lv,i)=>`<span><i style="background:${i===0?"var(--raised)":i===4?"var(--accent)":`repeating-conic-gradient(${accent} 0 25%,var(--raised) 0 50%) 0 0/${[0,6,4,3][i]}px ${[0,6,4,3][i]}px`}"></i>${names[i]}</span>`).join("")}
+  document.getElementById("heatTotal").innerHTML=m.total;
+  document.getElementById("heatNote").textContent=m.note;
+  document.getElementById("heatL").innerHTML=metric==="who"
+    ?crew.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+"<span>Plus les points sont serrés, plus il y a eu de travail.</span>"
+    :m.steps.map((n,i)=>`<span><i style="background:${swatchCss(accent,i)}"></i>${n}</span>`).join("");
+  const rank=document.getElementById("rank");rank.classList.toggle("on",metric==="who");
+  rank.innerHTML=crew.map(([n,c,h,li,msg],i)=>`<li><b><i style="background:${c}"></i>${i+1}. ${n}</b><span>${h} de travail · ${li} lignes</span><span>${msg}</span></li>`).join("");
+  const box=document.querySelector(".heat");box.scrollLeft=box.scrollWidth}
 
 const days=["28","29","30","1","2","3","4","5","6","7","8","9","10","11"];
 const bar=(s,x,y,w,h,fill,line,up=true)=>{const r=Math.min(4,h,w/2),d=up?`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`:`M${x},${y}V${y+h-r}Q${x},${y+h} ${x+r},${y+h}H${x+w-r}Q${x+w},${y+h} ${x+w},${y+h-r}V${y}Z`;el(s,"path",{d,fill});el(s,"path",{d,fill:"none",stroke:line,"stroke-width":1})};
@@ -195,11 +221,12 @@ function who(){const[s,w]=fit("who",72);[["Pixel",11.5],["Néo",5.2],["Chef de p
 function states(){const[s,w]=fit("states",20);const list=[["T’attend",1,css("--warn"),16],["En cours",2,accent,9],["Fusionnées",14,css("--ok"),9],["Fermées",3,css("--ink-3"),6]],total=20;let x=0;
   list.forEach(([n,v,c,lv])=>{const len=v/total*w;const r=el(s,"rect",{x,y:0,width:Math.max(2,len-2),height:20,rx:4,fill:lv===16?c:dither(c,lv),stroke:c});hover(r,`${n} : ${v}`);x+=len});
   document.getElementById("statesL").innerHTML=list.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} ${v}</span>`).join("")}
-function draw(){machine();disk();heat();bars();who();states();const h=document.querySelector(".heat");h.scrollLeft=h.scrollWidth}
+function draw(){machine();disk();heat();bars();who();states()}
 draw();let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(draw,120)});
+document.querySelectorAll("#metric button").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("#metric button").forEach(o=>o.setAttribute("aria-pressed",o===b));heat()});
 document.querySelectorAll("#range button").forEach(b=>b.onclick=()=>{range=b.dataset.r;document.querySelectorAll("#range button").forEach(o=>o.setAttribute("aria-pressed",o===b));machine()});
 document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{const off=b.dataset.state==="off";document.querySelectorAll("[data-state]").forEach(o=>o.setAttribute("aria-pressed",o===b));document.getElementById("page").classList.toggle("off",off);
-  document.getElementById("state").textContent=off?"Éteint":"Allumé depuis 2 h 14";document.getElementById("powerT").textContent=off?"Allumer":"Éteindre";document.getElementById("powerS").textContent=off?"Prêt en quelques secondes":"Les fichiers sont gardés";document.getElementById("power").classList.toggle("light",off);
+  document.getElementById("state").textContent=off?"Éteint":"Allumé depuis 2 h 14";document.getElementById("powerT").textContent=off?"Allumer":"Éteindre";document.getElementById("power").classList.toggle("light",off);
   document.getElementById("cpuV").innerHTML=off?"– <span>éteint</span>":"38 % <span>de 4 CPU</span>";document.getElementById("ramV").innerHTML=off?"– <span>éteint</span>":"3,1 Go <span>sur 8 Go</span>"});
 </script>
 </body>
