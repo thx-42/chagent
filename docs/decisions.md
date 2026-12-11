@@ -3025,9 +3025,31 @@ titrée avec sa première ligne (c’est aussi le nom de la branche), puis renom
 premier échange, comme une conversation (D-216). Une session ouverte depuis une tâche garde le titre
 de la tâche. La conversation d’un projet garde le nom du projet.
 
-## D-220 — La page projet : mesures de la machine et activité jour par jour
+## D-221 — La page projet : mesures de la machine et activité jour par jour
 
 - **Mesures de la machine** : le serveur lit toutes les minutes, par `project.exec`, le cgroup v2 du conteneur (`cpu.stat`, `memory.current`) et `df -Pk /workspace`, et garde les relevés 7 jours (table `project_sample`). Pas de nouveau protocole du `spawner`. Un projet en dossier (sans conteneur) n'a ni processeur ni mémoire : les cartes disent qu'il n'y a rien de mesuré. Le disque n'est montré qu'en utilisé / limite.
 - **Activité** : `/activity` rend, par jour (UTC), les messages, tours, tokens, temps de travail, qui a le plus travaillé, et les lignes ajoutées et retirées (`git log --all --numstat`, lisible seulement quand le projet tourne : `linesKnown: false` sinon). Lire cela n'appelle pas `requireRunning` : il touche `lastActiveAt` et empêcherait l'arrêt au repos.
 - **Graphes** : trames de Bayer 4×4 en SVG (aucune bibliothèque de graphes), palette validée sur fond sombre. Les nuances du calendrier s'étalent du jour le plus bas au plus haut.
 - **Supprimé** : `/stats` et `ProjectFigures`, remplacés par ces sections.
+
+## D-222 — Espace de code : volets libres, conversation unique, saisie à harnais
+
+Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur le fond.
+
+- **Une conversation, pas deux notions** : une « session » est une conversation de code ; celle du projet
+  n'est que la première de la liste. L'interface n'emploie plus que « conversation ».
+- **Volets** : l'espace est un arbre de volets (`react-resizable-panels`, déjà dépendance) dont chaque
+  feuille est Conversation, Navigateur, VS Code, Terminal, VM ou Changements. On coupe un volet à
+  droite ou en dessous, on le ferme, on glisse les traits ; minimum 340 × 220 px (sinon le volet
+  d'outil le moins récent est remplacé, avec un message) ; le dernier volet ne se ferme pas. La
+  disposition est gardée par projet dans le navigateur.
+- **Qui répond** : un menu « Agent | Claude Code | Codex | OpenCode » (les harnais réellement connectés),
+  puis modèle et niveau de réflexion du harnais choisi, jamais de réglage de modèle pour un agent.
+  Étend `sessionResponderSchema` (D-175). Logos réels (`models/brand-logo.tsx`, lobehub).
+- **Saisie** : « + » (image, fichier, capture du navigateur, fichiers modifiés récemment), branche
+  (icône de fork, « nouvelle » ou existante) à la création seulement, menus Radix maison, jamais de
+  `select` natif.
+- **Premier démarrage** : le dépôt est cloné et le modèle (Vue + TypeScript, React + TypeScript…)
+  écrit et installé, avec des étapes visibles et une vraie erreur à l'écran en cas d'échec.
+- **Ordre** : 1. volets et fusion conversation/session ; 2. saisie et harnais ; 3. premier démarrage et
+  modèles. Chaque étape passe `pnpm check` et le parcours navigateur.
