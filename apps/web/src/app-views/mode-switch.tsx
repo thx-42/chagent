@@ -24,7 +24,7 @@ export function ModeSwitch({
   const entry = (name: "chat" | "code") => ({
     "aria-current": mode === name ? ("page" as const) : undefined,
     className: cn(
-      "flex h-9 flex-1 items-center justify-center gap-2 rounded-md text-sm font-medium text-ink-2 no-underline hover:text-ink",
+      "flex h-9 flex-auto items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-ink-2 no-underline hover:text-ink",
       mode === name &&
         "bg-accent font-semibold text-accent-ink hover:text-accent-ink",
     ),

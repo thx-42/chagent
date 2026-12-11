@@ -2976,3 +2976,13 @@ titres, résumés et messages, 100 au plus, sans les sessions de code, temporair
 « Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
 colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
 celui de ses premiers mots.
+
+## D-216 : sessions nommées, commandes et recherche reliée
+
+Après le premier échange d'une session, l'agent qui a répondu lui donne un titre (appel court sans
+outil, sur le compte de qui a demandé), une seule fois ; un titre choisi par quelqu'un reste.
+Commandes : `/new`, `/clear` (nouvelle session sans nom), `/sessions [mots]`, `/summary`,
+`/rename`. En haut à droite, à côté de la recherche, « Sessions | Agents » choisit la colonne de la
+conversation. ⌘K cherche aussi dans les sessions, projets, cartes, événements, artefacts et notes
+(listes lues à l'ouverture), puis propose la recherche dans les messages. « Conversation | Code »
+revient en haut de la colonne, au même endroit dans les deux modes ; le mode Code y met ses projets.
