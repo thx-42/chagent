@@ -70,11 +70,40 @@ svg.chart{display:block;width:100%;margin-top:12px;overflow:visible}
 .s small{color:var(--ink-3)}
 .s button{height:34px;padding:0 16px;border-radius:8px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font:500 13px Geist,system-ui,sans-serif;cursor:pointer}
 #tip{position:fixed;pointer-events:none;background:var(--raised);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 12px 30px -10px #000;opacity:0;white-space:nowrap;z-index:5}
+
+/* A: a toolbar beside the name, only the first one loud. */
+.head .actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.head .act{min-height:40px;padding:0 16px;gap:8px;border-radius:10px;background:var(--surface)}
+.head .act svg{width:18px;height:18px}
+.head .act b{font-size:14px;font-weight:500}
+.head .act.primary{background:var(--accent);box-shadow:none;color:#0b0b0d}
+.head .act.primary b{font-weight:600}
+.head .act.light{background:#ededef}
+.head .act:nth-child(n+4){width:40px;padding:0}
+.head .act:nth-child(n+4) span{display:none}
+.head .act.light:nth-child(4){width:auto;padding:0 16px}
+.head .act.light:nth-child(4) span{display:inline}
+/* B: tiles, the icon above its word. */
+.actions.b{grid-template-columns:repeat(5,minmax(0,1fr))}
+.actions.b .act{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:104px;padding:16px;border-color:var(--line);background:var(--surface)}
+.actions.b .act b{font-size:15px}
+.actions.b .act.primary{background:var(--accent);box-shadow:none;color:#0b0b0d}
+.actions.b .act.light{background:#ededef}
+@media(max-width:640px){.actions.b{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* C: one strip, split by hairlines. */
+.actions.c{display:flex;flex-wrap:wrap;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px}
+.actions.c .act{flex:1 1 170px;min-height:52px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--ink)}
+.actions.c .act+.act{border-left:1px solid var(--line)}
+.actions.c .act:hover{background:var(--hover)}
+.actions.c .act b{font-size:15px;font-weight:500}
+.actions.c .act.primary{background:var(--accent-soft,rgb(123 147 255/.16));color:var(--accent)}
+.actions.c .act.light{background:#ededef;color:#0b0b0d}
 </style>
 </head>
 <body>
 <div class="mock">
   <span>Maquette : données d’exemple, les boutons ne font rien.</span>
+  <span>Boutons du haut <button data-style="a" aria-pressed="true">A · barre</button> <button data-style="b" aria-pressed="false">B · tuiles</button> <button data-style="c" aria-pressed="false">C · bandeau</button> <button data-style="old" aria-pressed="false">actuel</button></span>
   <span>Voir le projet <button data-state="on" aria-pressed="true">allumé</button> <button data-state="off" aria-pressed="false">éteint</button></span>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
@@ -87,7 +116,7 @@ svg.chart{display:block;width:100%;margin-top:12px;overflow:visible}
     <div class="meta">Ce serveur · branche main · github.com/kumo/web · 4 CPU · 8 Go · 20 Go</div>
   </header>
 
-  <div class="actions">
+  <div class="actions" id="actions">
     <button class="act primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span><b>Nouvelle session</b></span></button>
     <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>Conversation</b></span></button>
     <button class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13l2 2-2 2M13 17h4"/></svg><span><b>Aperçu</b></span></button>
@@ -233,6 +262,14 @@ function draw(){machine();disk();heat();bars();who();states()}
 draw();let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(draw,120)});
 document.querySelectorAll("#metric button").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("#metric button").forEach(o=>o.setAttribute("aria-pressed",o===b));heat()});
 document.querySelectorAll("#range button").forEach(b=>b.onclick=()=>{range=b.dataset.r;document.querySelectorAll("#range button").forEach(o=>o.setAttribute("aria-pressed",o===b));machine()});
+const actions=document.getElementById("actions"),home=actions.nextElementSibling;
+function style(name){const head=document.querySelector("#page .head");actions.className="actions "+name;
+  if(name==="a")head.appendChild(actions);else home.parentNode.insertBefore(actions,home);
+  document.querySelectorAll("[data-style]").forEach(o=>o.setAttribute("aria-pressed",o.dataset.style===name));
+  document.querySelectorAll("#actions .act")[0].title="";
+  [["Réglages",4],["Éteindre ou allumer",3]].forEach(([t,i])=>document.querySelectorAll("#actions .act")[i].title=t);draw()}
+document.querySelectorAll("[data-style]").forEach(b=>b.onclick=()=>style(b.dataset.style));
+style("a");
 document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{const off=b.dataset.state==="off";document.querySelectorAll("[data-state]").forEach(o=>o.setAttribute("aria-pressed",o===b));document.getElementById("page").classList.toggle("off",off);
   document.getElementById("state").textContent=off?"Éteint":"Allumé depuis 2 h 14";document.getElementById("powerT").textContent=off?"Allumer":"Éteindre";document.getElementById("power").classList.toggle("light",off);
   document.getElementById("cpuV").innerHTML=off?"– <span>éteint</span>":"38 % <span>de 4 CPU</span>";document.getElementById("ramV").innerHTML=off?"– <span>éteint</span>":"3,1 Go <span>sur 8 Go</span>"});
