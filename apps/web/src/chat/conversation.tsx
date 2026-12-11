@@ -119,6 +119,7 @@ function ConversationBody({
   onApplied = () => undefined,
   skippable = true,
   headless = false,
+  composerTools,
   onNewSession,
 }: {
   workspaceId: string;
@@ -146,6 +147,8 @@ function ConversationBody({
   skippable?: boolean;
   /** No title bar: the column it sits in already names it. */
   headless?: boolean;
+  /** In the input, beside the attach button: who answers, for a code session. */
+  composerTools?: ReactNode;
   /** `/new` opens this instead of a thread, as in a code session (D-184). */
   onNewSession?: () => Promise<void>;
 }) {
@@ -219,6 +222,7 @@ function ConversationBody({
           runAction={runAction}
           onAttach={skippable && !temporary ? upload : undefined}
           suggest={source}
+          tools={composerTools}
           threadId={threadId}
           replying={replying}
           {...opening}

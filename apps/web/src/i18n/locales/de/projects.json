@@ -292,13 +292,12 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "Sitzungen",
-    "newIn": "Neue Sitzung in {{name}}",
+    "inbox": "Unterhaltungen",
+    "newIn": "Neue Unterhaltung in {{name}}",
     "agentLabel": "Wer arbeitet",
     "noEditor": "Kein Agent darf dieses Projekt bearbeiten: Erteile ihm dieses Recht in den Projekteinstellungen.",
-    "ownBranch": "In einem eigenen Branch",
     "ownBranchHint": "Seine Änderungen bleiben von denen anderer Sitzungen getrennt, bis du sie zusammenführst.",
-    "pick": "Wähle links eine Unterhaltung oder eine Sitzung.",
+    "pick": "Wähle links eine Unterhaltung.",
     "openAsChat": "Als Unterhaltung öffnen",
     "stopped": "Das Projekt ist aus.",
     "state": {
@@ -312,7 +311,7 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Sitzungen ein- oder ausklappen (Strg+B)",
+    "foldInbox": "Unterhaltungen ein- oder ausklappen (Strg+B)",
     "manage": "Alle Projekte",
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
@@ -335,8 +334,6 @@
     "who": {
       "title": "Wer antwortet",
       "agent": "Der Agent",
-      "model": "Ein reines Modell",
-      "apply": "Übernehmen",
       "effort": "Aufwand",
       "effortNone": "Standard",
       "effortLevels": {
@@ -345,8 +342,7 @@
         "high": "Hoch",
         "xhigh": "Max"
       },
-      "hint": "Ein reines Modell arbeitet ohne die Persona des Agenten, mit denselben Rechten.",
-      "as": "Antwortet: {{name}}"
+      "modelLabel": "Modell"
     },
     "mode": {
       "label": "Modus",
@@ -391,18 +387,18 @@
     },
     "actions": "Projektaktionen",
     "phone": {
-      "sessions": "Sitzungen",
+      "sessions": "Unterhaltungen",
       "chat": "Chat",
       "review": "Prüfen"
     },
     "projectChat": "Projektunterhaltung",
     "back": "Zurück",
     "fold": "{{name}} ein- oder ausklappen",
-    "newSession": "Neue Sitzung",
-    "noSession": "Noch keine Sitzung.",
+    "newSession": "Neue Unterhaltung",
+    "noSession": "Noch keine Unterhaltung.",
     "draft": {
       "heading": "Was ist zu tun?",
-      "hint": "Beschreibe die Aufgabe: Die Sitzung öffnet und benennt sich selbst.",
+      "hint": "Beschreibe die Aufgabe: Die Unterhaltung öffnet und benennt sich selbst.",
       "label": "Zu sendende Nachricht",
       "send": "Senden"
     },
@@ -425,6 +421,12 @@
         "diff": "Änderungen"
       },
       "dismiss": "Hinweis schließen"
+    },
+    "branch": {
+      "label": "Branch",
+      "new": "Neuer Branch",
+      "current": "Aktueller Branch",
+      "currentHint": "Direkt auf dem, was das Projekt schon hat."
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",

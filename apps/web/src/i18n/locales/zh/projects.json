@@ -292,13 +292,12 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "会话",
-    "newIn": "在 {{name}} 中新建会话",
+    "inbox": "对话",
+    "newIn": "在 {{name}} 中新建对话",
     "agentLabel": "谁来工作",
     "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
-    "ownBranch": "在自己的分支中",
     "ownBranchHint": "在合并之前，它的改动与其他会话保持隔离。",
-    "pick": "请在左侧选择一个对话或会话。",
+    "pick": "请在左侧选择一个对话。",
     "openAsChat": "以对话方式打开",
     "stopped": "项目已关闭。",
     "state": {
@@ -312,7 +311,7 @@
       "terminal": "终端",
       "editor": "VS Code"
     },
-    "foldInbox": "折叠或展开会话列表（Ctrl+B）",
+    "foldInbox": "折叠或展开对话列表（Ctrl+B）",
     "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
@@ -335,8 +334,6 @@
     "who": {
       "title": "谁来回答",
       "agent": "智能体",
-      "model": "直接使用模型",
-      "apply": "应用",
       "effort": "强度",
       "effortNone": "默认",
       "effortLevels": {
@@ -345,8 +342,7 @@
         "high": "高",
         "xhigh": "最大"
       },
-      "hint": "直接使用模型时不带智能体的人格设定，但权限相同。",
-      "as": "回答者：{{name}}"
+      "modelLabel": "模型"
     },
     "mode": {
       "label": "模式",
@@ -391,18 +387,18 @@
     },
     "actions": "项目操作",
     "phone": {
-      "sessions": "会话",
+      "sessions": "对话",
       "chat": "对话",
       "review": "审查"
     },
     "projectChat": "项目对话",
     "back": "返回",
     "fold": "折叠或展开 {{name}}",
-    "newSession": "新会话",
-    "noSession": "还没有会话。",
+    "newSession": "新对话",
+    "noSession": "还没有对话。",
     "draft": {
       "heading": "要做什么？",
-      "hint": "描述任务：会话会自动打开并命名。",
+      "hint": "描述任务：对话会自动打开并命名。",
       "label": "要发送的消息",
       "send": "发送"
     },
@@ -425,6 +421,12 @@
         "diff": "更改"
       },
       "dismiss": "关闭提示"
+    },
+    "branch": {
+      "label": "分支",
+      "new": "新分支",
+      "current": "当前分支",
+      "currentHint": "直接在项目现有内容上工作。"
     }
   },
   "newHint": "Git 仓库或空文件夹",

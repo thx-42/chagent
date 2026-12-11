@@ -3045,7 +3045,7 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   disposition est gardée par projet dans le navigateur.
 - **Qui répond** : un menu « Agent | Claude Code | Codex | OpenCode » (les harnais réellement connectés),
   puis modèle et niveau de réflexion du harnais choisi, jamais de réglage de modèle pour un agent.
-  Étend `sessionResponderSchema` (D-175). Logos réels (`models/brand-logo.tsx`, lobehub).
+  Pas d’extension serveur : `sessionResponderSchema` (D-175) nomme déjà un fournisseur, et son preset choisit le harnais (`claude` → Claude Code, `chatgpt` → Codex, sinon notre boucle, dont OpenCode Go). Logos réels (`models/brand-logo.tsx`, lobehub ; `chatgpt` prend le logo Codex).
 - **Saisie** : « + » (image, fichier, capture du navigateur, fichiers modifiés récemment), branche
   (icône de fork, « nouvelle » ou existante) à la création seulement, menus Radix maison, jamais de
   `select` natif.

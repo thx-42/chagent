@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { useProjects } from "../projects/queries.ts";
+import { MenuSelect } from "../ui/menu-select.tsx";
 
 const dot = {
   active: "bg-accent",
@@ -54,18 +55,17 @@ export function CardSessions({
       ))}
       {project === undefined ? null : (
         <div className="flex items-center gap-2">
-          <select
-            aria-label={t("code.card.project")}
-            className="input h-8 min-w-0 flex-1 text-[13px]"
+          <MenuSelect
+            label={t("code.card.project")}
+            side="bottom"
+            className="min-w-0 flex-1 border border-line-2 bg-raised"
             value={project.id}
-            onChange={(event) => setChosen(event.target.value)}
-          >
-            {projects.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
+            onChange={setChosen}
+            options={projects.map((entry) => ({
+              id: entry.id,
+              label: entry.name,
+            }))}
+          />
           <button
             type="button"
             className="btn btn-sm"

@@ -292,13 +292,12 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "Sessions",
-    "newIn": "New session in {{name}}",
+    "inbox": "Conversations",
+    "newIn": "New conversation in {{name}}",
     "agentLabel": "Who works",
     "noEditor": "No agent may edit this project: give it that right in the project settings.",
-    "ownBranch": "In its own branch",
     "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
-    "pick": "Pick a conversation or a session on the left.",
+    "pick": "Pick a conversation on the left.",
     "openAsChat": "Open as a conversation",
     "stopped": "The project is off.",
     "state": {
@@ -312,7 +311,7 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Fold or open the sessions (Ctrl+B)",
+    "foldInbox": "Fold or open the conversations (Ctrl+B)",
     "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
@@ -335,8 +334,6 @@
     "who": {
       "title": "Who answers",
       "agent": "The agent",
-      "model": "A bare model",
-      "apply": "Apply",
       "effort": "Effort",
       "effortNone": "Default",
       "effortLevels": {
@@ -345,8 +342,7 @@
         "high": "High",
         "xhigh": "Max"
       },
-      "hint": "A bare model works without the agent's persona, with the same rights.",
-      "as": "Answers: {{name}}"
+      "modelLabel": "Model"
     },
     "mode": {
       "label": "Mode",
@@ -391,18 +387,18 @@
     },
     "actions": "Project actions",
     "phone": {
-      "sessions": "Sessions",
+      "sessions": "Conversations",
       "chat": "Chat",
       "review": "Review"
     },
     "projectChat": "Project conversation",
     "back": "Back",
     "fold": "Fold or unfold {{name}}",
-    "newSession": "New session",
-    "noSession": "No session yet.",
+    "newSession": "New conversation",
+    "noSession": "No conversation yet.",
     "draft": {
       "heading": "What needs doing?",
-      "hint": "Describe the task: the session opens and names itself.",
+      "hint": "Describe the task: the conversation opens and names itself.",
       "label": "Message to send",
       "send": "Send"
     },
@@ -425,6 +421,12 @@
         "diff": "Changes"
       },
       "dismiss": "Dismiss"
+    },
+    "branch": {
+      "label": "Branch",
+      "new": "New branch",
+      "current": "Current branch",
+      "currentHint": "Straight on what the project already has."
     }
   },
   "newHint": "A Git repository or an empty folder",

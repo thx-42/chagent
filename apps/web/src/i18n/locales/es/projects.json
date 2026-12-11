@@ -292,13 +292,12 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "Sesiones",
-    "newIn": "Nueva sesión en {{name}}",
+    "inbox": "Conversaciones",
+    "newIn": "Nueva conversación en {{name}}",
     "agentLabel": "Quién trabaja",
     "noEditor": "Ningún agente puede editar este proyecto: dale ese permiso en los ajustes del proyecto.",
-    "ownBranch": "En su propia rama",
     "ownBranchHint": "Sus cambios quedan aparte de los de las demás sesiones hasta que los fusiones.",
-    "pick": "Elige una conversación o una sesión a la izquierda.",
+    "pick": "Elige una conversación a la izquierda.",
     "openAsChat": "Abrir como conversación",
     "stopped": "El proyecto está apagado.",
     "state": {
@@ -312,7 +311,7 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Plegar o abrir las sesiones (Ctrl+B)",
+    "foldInbox": "Plegar o abrir las conversaciones (Ctrl+B)",
     "manage": "Todos los proyectos",
     "diff": {
       "binary": "Archivo binario: no hay líneas que mostrar.",
@@ -335,8 +334,6 @@
     "who": {
       "title": "Quién responde",
       "agent": "El agente",
-      "model": "Un modelo suelto",
-      "apply": "Aplicar",
       "effort": "Esfuerzo",
       "effortNone": "Predeterminado",
       "effortLevels": {
@@ -345,8 +342,7 @@
         "high": "Alto",
         "xhigh": "Máximo"
       },
-      "hint": "Un modelo suelto funciona sin la personalidad del agente, con los mismos permisos.",
-      "as": "Responde: {{name}}"
+      "modelLabel": "Modelo"
     },
     "mode": {
       "label": "Modo",
@@ -391,18 +387,18 @@
     },
     "actions": "Acciones del proyecto",
     "phone": {
-      "sessions": "Sesiones",
+      "sessions": "Conversaciones",
       "chat": "Chat",
       "review": "Revisar"
     },
     "projectChat": "Conversación del proyecto",
     "back": "Volver",
     "fold": "Plegar o desplegar {{name}}",
-    "newSession": "Nueva sesión",
-    "noSession": "Todavía no hay sesiones.",
+    "newSession": "Nueva conversación",
+    "noSession": "Todavía no hay conversaciones.",
     "draft": {
       "heading": "¿Qué hay que hacer?",
-      "hint": "Describe la tarea: la sesión se abre y se nombra sola.",
+      "hint": "Describe la tarea: la conversación se abre y se nombra sola.",
       "label": "Mensaje para enviar",
       "send": "Enviar"
     },
@@ -425,6 +421,12 @@
         "diff": "Cambios"
       },
       "dismiss": "Cerrar el aviso"
+    },
+    "branch": {
+      "label": "Rama",
+      "new": "Nueva rama",
+      "current": "Rama actual",
+      "currentHint": "Directamente sobre lo que el proyecto ya tiene."
     }
   },
   "newHint": "Repositorio Git o carpeta vacía",

@@ -294,13 +294,12 @@
     "gbShort": "Go"
   },
   "code": {
-    "inbox": "Sessions",
-    "newIn": "Nouvelle session dans {{name}}",
+    "inbox": "Conversations",
+    "newIn": "Nouvelle conversation dans {{name}}",
     "agentLabel": "Qui travaille",
     "noEditor": "Aucun agent n’a le droit de modifier ce projet : donne-lui ce droit dans les réglages du projet.",
-    "ownBranch": "Dans sa propre branche",
     "ownBranchHint": "Ses changements ne touchent pas ceux des autres sessions ; tu les fusionnes quand ils te vont.",
-    "pick": "Choisis une conversation ou une session à gauche.",
+    "pick": "Choisis une conversation à gauche.",
     "openAsChat": "Ouvrir comme conversation",
     "stopped": "Le projet est éteint.",
     "state": {
@@ -314,7 +313,7 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
+    "foldInbox": "Replier ou ouvrir les conversations (Ctrl+B)",
     "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
@@ -337,8 +336,6 @@
     "who": {
       "title": "Qui répond",
       "agent": "L’agent",
-      "model": "Un modèle seul",
-      "apply": "Appliquer",
       "effort": "Effort",
       "effortNone": "Par défaut",
       "effortLevels": {
@@ -347,8 +344,7 @@
         "high": "Haut",
         "xhigh": "Max"
       },
-      "hint": "Un modèle seul travaille sans la personnalité de l’agent, avec les mêmes droits.",
-      "as": "Répond : {{name}}"
+      "modelLabel": "Modèle"
     },
     "mode": {
       "label": "Mode",
@@ -393,18 +389,18 @@
     },
     "actions": "Actions du projet",
     "phone": {
-      "sessions": "Sessions",
+      "sessions": "Conversations",
       "chat": "Conversation",
       "review": "Revue"
     },
     "projectChat": "Conversation du projet",
     "back": "Retour",
     "fold": "Replier ou ouvrir {{name}}",
-    "newSession": "Nouvelle session",
-    "noSession": "Aucune session pour l’instant.",
+    "newSession": "Nouvelle conversation",
+    "noSession": "Aucune conversation pour l’instant.",
     "draft": {
       "heading": "Que faut-il faire ?",
-      "hint": "Décris la tâche : la session s’ouvre et se nomme toute seule.",
+      "hint": "Décris la tâche : la conversation s’ouvre et se nomme toute seule.",
       "label": "Message à envoyer",
       "send": "Envoyer"
     },
@@ -427,6 +423,12 @@
         "diff": "Changements"
       },
       "dismiss": "Fermer le message"
+    },
+    "branch": {
+      "label": "Branche",
+      "new": "Nouvelle branche",
+      "current": "Branche courante",
+      "currentHint": "Directement sur ce que le projet a déjà."
     }
   },
   "newHint": "Dépôt Git ou dossier vide",

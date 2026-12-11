@@ -1,5 +1,5 @@
 import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
@@ -29,6 +29,7 @@ export function ComposerArea({
   onNewThread,
   onTemporary,
   onSession,
+  tools,
   replying,
 }: {
   replying: ReturnType<typeof useReplying>;
@@ -43,6 +44,7 @@ export function ComposerArea({
   runAction: (action: () => Promise<void>) => Promise<void>;
   onAttach: ((file: File) => Promise<Upload>) | undefined;
   suggest: SuggestSource;
+  tools: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
@@ -108,6 +110,7 @@ export function ComposerArea({
         onNewThread={onNewThread}
         onTemporary={onTemporary}
         onSession={onSession}
+        tools={tools}
       />
     </>
   );

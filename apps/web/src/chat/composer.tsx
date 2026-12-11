@@ -58,6 +58,8 @@ type ComposerProps = {
   onSession?: ((command: SessionCommand) => Promise<void>) | undefined;
   /** The thread whose unsent text is kept when one leaves it. */
   draftKey?: string | undefined;
+  /** Beside the attach button: what a surface adds to the input (a code session's model). */
+  tools?: ReactNode;
 };
 
 export function Composer({
@@ -76,6 +78,7 @@ export function Composer({
   onTemporary,
   onSession,
   draftKey,
+  tools,
 }: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
@@ -139,6 +142,7 @@ export function Composer({
           onAttach={onAttach}
           dictation={dictation}
           ready={draft.ready}
+          tools={tools}
         />
       </div>
       <ComposerStatus

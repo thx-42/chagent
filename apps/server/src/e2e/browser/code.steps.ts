@@ -150,12 +150,12 @@ async function talksInTheProject(world: World): Promise<void> {
 /** A session in its own branch: Pixel answers in it without being mentioned. */
 async function startsASession(world: World): Promise<void> {
   const { page, fake } = world;
-  await button(page, "Nouvelle session dans kumo-web").click();
+  await button(page, "Nouvelle conversation dans kumo-web").click();
   await page.waitForURL(/view=new/);
   const draft = page.getByRole("textbox", { name: "Message à envoyer" });
-  await page
-    .getByRole("checkbox", { name: "Dans sa propre branche" })
-    .waitFor();
+  // Who answers and where it works are chosen in menus under the field.
+  await button(page, "Branche : Nouvelle branche").waitFor();
+  await page.getByRole("button", { name: /^Qui répond/ }).waitFor();
   fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
   await shot(page, "86a-code-new-session");
   await draft.fill("Commence par la page de réservation.");
