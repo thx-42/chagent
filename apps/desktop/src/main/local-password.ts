@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { WebContents } from "electron";
 import { z } from "zod";
 import { bridgeChannels } from "../bridge-api.ts";
@@ -22,7 +23,11 @@ export function installLocalPassword(
   local: LocalServer,
   cipher: Cipher,
 ): void {
-  const isLocal = async () => signed()?.origin === (await local.origin());
+  // Never asks for the origin of an instance that was never started: that
+  // would choose its port and write into a folder that does not exist.
+  const isLocal = async () =>
+    existsSync(local.files.settings) &&
+    signed()?.origin === (await local.origin());
   const handle = (
     channel: string,
     run: (...args: unknown[]) => Promise<unknown>,

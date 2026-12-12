@@ -20,7 +20,12 @@ import { useMe } from "./queries.ts";
 function useNeedsPassword() {
   return useQuery({
     queryKey: ["needs-password"],
-    queryFn: async () => (await desktopBridge()?.needsPassword()) ?? false,
+    // An older Mac app has no such method: nothing to ask then.
+    queryFn: async () => {
+      const bridge = desktopBridge();
+      if (typeof bridge?.needsPassword !== "function") return false;
+      return await bridge.needsPassword();
+    },
   }).data;
 }
 

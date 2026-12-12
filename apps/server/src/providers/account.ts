@@ -71,6 +71,15 @@ function ownAccount(
     .get()?.row;
 }
 
+function othersIn(db: Database, workspaceId: string, ownerId: string) {
+  return db
+    .select({ userId: member.userId })
+    .from(member)
+    .where(eq(member.workspaceId, workspaceId))
+    .all()
+    .some((row) => row.userId !== null && row.userId !== ownerId);
+}
+
 /**
  * The credentials a provider is used with, for this human (D-213). A workspace
  * account serves everyone. A lent one serves everyone only if its owner allows
@@ -101,7 +110,15 @@ export function accountFor(
       params: { name: row.name },
     });
   }
-  if (!row.ownerOnly || userId === undefined || userId === owner.id) {
+  if (!row.ownerOnly || userId === owner.id) return source;
+  // Nobody speaks (agents on their own, a workflow): the owner's private
+  // account is not spent for others, so it serves only a space of one human.
+  if (userId === undefined) {
+    if (othersIn(db, row.workspaceId, owner.id)) {
+      throw new AppError("PROVIDER_PRIVATE", "providers:errors.private", {
+        params: { owner: owner.name, provider: row.name },
+      });
+    }
     return source;
   }
   const own = ownAccount(db, userId, source);

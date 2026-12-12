@@ -42,6 +42,8 @@ const structuredOutputTool = "StructuredOutput";
 type Asker = ToollessAsk & {
   deps: ToollessDeps;
   source: typeof provider.$inferSelect;
+  /** The workspace's own row of it: its cap counts the usage. */
+  named: typeof provider.$inferSelect;
   model: string;
   timeZone: string;
 };
@@ -73,6 +75,7 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
     ...ask,
     deps,
     // When nobody asked, a lent account is its owner's call.
+    named: source,
     source: accountFor(deps.db, source, ask.userId),
     model: header.model,
     timeZone: place.timezone,
@@ -97,7 +100,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
   });
-  recordProviderUsage(deps.db, source.id, result.totalUsage);
+  recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
   return result.output;
 }
 
@@ -153,7 +156,7 @@ async function withClaude(asker: Asker): Promise<unknown> {
       asker.timeZone,
       locale,
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, asker.named.id, usage);
     return output;
   } finally {
     asker.signal.removeEventListener("abort", stop);
@@ -204,7 +207,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, asker.named.id, usage);
     return JSON.parse(said);
   } finally {
     link.release();

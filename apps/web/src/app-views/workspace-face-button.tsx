@@ -16,15 +16,18 @@ import { FormDialog } from "./form-dialog.tsx";
 
 /** A photo is uploaded; anything else replaces it. */
 async function save(workspaceId: string, choice: FaceChoice): Promise<void> {
+  // The new photo takes the place of the old one: sending it first means a
+  // refused photo leaves the old one where it was.
+  if (choice.kind === "image" && choice.photo !== undefined) {
+    const { file, area } = choice.photo;
+    await uploadWorkspacePhoto(workspaceId, file, area);
+    return;
+  }
   await api(
     `/api/workspaces/${encodeURIComponent(workspaceId)}/look`,
     meSchema,
     { method: "PUT", body: lookOf(choice) },
   );
-  if (choice.kind === "image" && choice.photo !== undefined) {
-    const { file, area } = choice.photo;
-    await uploadWorkspacePhoto(workspaceId, file, area);
-  }
 }
 
 function FaceDialog({

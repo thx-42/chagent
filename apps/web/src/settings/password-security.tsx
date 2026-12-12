@@ -44,8 +44,11 @@ async function savePassword(input: {
   if (result.error) {
     throw authError(result.error, i18n.t("settings:password.changeFailed"));
   }
-  // The Mac app signs in to its own instance with it.
-  await desktopBridge()?.rememberPassword(input.password);
+  // The Mac app signs in to its own instance with it. The password is
+  // changed by now: an app that cannot keep it must not say the change failed.
+  const bridge = desktopBridge();
+  if (typeof bridge?.rememberPassword !== "function") return;
+  await bridge.rememberPassword(input.password).catch(() => undefined);
 }
 
 export function PasswordSettings() {

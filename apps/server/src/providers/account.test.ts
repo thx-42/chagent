@@ -84,13 +84,24 @@ const lend = (ownerOnly: boolean) =>
 test("an account lent to its owner alone sends others to their own", () => {
   const lent = lend(true);
   expect(accountFor(database.db, lent, "teo").id).toBe("teo-gpt");
-  // Work nobody asked for runs on the account of the one who lent it.
-  expect(accountFor(database.db, lent, undefined).id).toBe("teo-gpt");
+  // Work nobody asked for never spends it where others share the space.
+  expect(() => accountFor(database.db, lent, undefined)).toThrow(
+    expect.objectContaining({ code: "PROVIDER_PRIVATE" }),
+  );
   expect(() => accountFor(database.db, lent, "lea")).toThrow(
     expect.objectContaining({ code: "PROVIDER_PRIVATE" }),
   );
   connect("lea-gpt", "lea-space");
   expect(accountFor(database.db, lent, "lea").id).toBe("lea-gpt");
+});
+
+test("an account lent to its owner alone still serves a space of one human", () => {
+  place("den", ["teo"]);
+  const lent = lendAccount(database.db, "teo", "den", {
+    providerId: "teo-gpt",
+    ownerOnly: true,
+  });
+  expect(accountFor(database.db, lent, undefined).id).toBe("teo-gpt");
 });
 
 test("an account lent to everyone, or the workspace's own, serves all", () => {

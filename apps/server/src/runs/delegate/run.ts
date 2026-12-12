@@ -37,6 +37,7 @@ async function targetOf(deps: ExecuteDeps, job: Job, name: string) {
   }
   return {
     delegate,
+    named: source,
     source: accountFor(deps.db, source, speakerIn(deps.db, job.threadId)),
   };
 }

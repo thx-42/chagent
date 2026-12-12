@@ -31,7 +31,9 @@ function fail(failure: Failure): void {
 }
 
 async function leave(): Promise<void> {
-  const dock = await api.dock();
+  // Where the cat lands is cosmetic: a failed lookup must not keep the
+  // launcher over the app.
+  const dock = await api.dock().catch(() => ({ x: 40, y: 40 }));
   animation?.ready(dock, () => void api.left());
 }
 

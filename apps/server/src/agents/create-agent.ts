@@ -7,11 +7,13 @@ import type {
   UpdateAgent,
 } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
-import { leadSilentRoom } from "../chat/general-room.ts";
+import { createGeneralRoom, leadSilentRoom } from "../chat/general-room.ts";
+import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { agent, handle, member, provider } from "../db/schema.ts";
+import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";
@@ -90,6 +92,24 @@ async function discardFile(filePath: string, cause: unknown): Promise<never> {
   });
 }
 
+/** The silent room it leads, or a new one for a workspace that has none. */
+function roomLedBy(tx: Transaction, workspaceId: string, memberId: string) {
+  const silent = leadSilentRoom(tx, workspaceId, memberId);
+  if (silent) return silent;
+  const hasRoom = tx
+    .select({ id: channel.id })
+    .from(channel)
+    .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
+    .get();
+  if (hasRoom) return undefined;
+  createGeneralRoom(tx, {
+    workspaceId,
+    locale: workspaceLocale(tx, workspaceId),
+    memberId,
+  });
+  return leadSilentRoom(tx, workspaceId, memberId);
+}
+
 async function writeAndInsert(
   db: Database,
   dataDir: string,
@@ -132,7 +152,7 @@ async function writeAndInsert(
       for (const other of ownerUserId ? workspacesOf(tx, ownerUserId) : []) {
         if (other !== workspaceId) insertSeat(tx, other, id);
       }
-      return { id, ...leadSilentRoom(tx, workspaceId, memberId) };
+      return { id, ...roomLedBy(tx, workspaceId, memberId) };
     });
   } catch (cause) {
     return discardFile(filePath, cause);
