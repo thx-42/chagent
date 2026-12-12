@@ -237,7 +237,8 @@
     "temporaryThread": "Temporary thread",
     "edit": "Edit",
     "moveTo": "Move to",
-    "newRoomHere": "New room here"
+    "newRoomHere": "New room here",
+    "access": "Access"
   },
   "working": "is writing or thinking…",
   "muted": "Muted",
@@ -598,5 +599,23 @@
     "pickImage": "Click to choose an image on your computer.",
     "otherEmoji": "Another emoji",
     "background": "Background colour"
+  },
+  "access": {
+    "title": "Access to “{{name}}”",
+    "help": "With no rule, everyone sees the room, writes in it and sends files; only humans manage it. A rule on a person or an agent wins over one on a role.",
+    "who": "Who",
+    "right": {
+      "view": "View",
+      "write": "Write",
+      "upload": "Files",
+      "manage": "Manage"
+    },
+    "role": {
+      "owner": "Owners",
+      "member": "Members",
+      "agent": "Agents"
+    },
+    "add": "Add a rule…",
+    "remove": "Remove"
   }
 }

@@ -85,6 +85,10 @@ export function roomEntries(
       onSelect: () => actions.ask({ kind: "edit", roomId: id }),
     },
     {
+      label: i18n.t("rooms:entries.access"),
+      onSelect: () => actions.ask({ kind: "access", roomId: id }),
+    },
+    {
       label: i18n.t("rooms:entries.moveTo"),
       entries: places.map((place) => ({
         label: place.name,

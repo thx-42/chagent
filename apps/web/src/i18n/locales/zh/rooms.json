@@ -237,7 +237,8 @@
     "temporaryThread": "临时线程",
     "edit": "编辑",
     "moveTo": "移动到",
-    "newRoomHere": "在此新建房间"
+    "newRoomHere": "在此新建房间",
+    "access": "权限"
   },
   "working": "正在输入或思考…",
   "muted": "已静音",
@@ -598,5 +599,23 @@
     "pickImage": "点击从电脑中选择图片。",
     "otherEmoji": "其他表情",
     "background": "背景颜色"
+  },
+  "access": {
+    "title": "“{{name}}”的权限",
+    "help": "没有规则时，所有人都能查看房间、在其中发言并发送文件；只有人类可以管理。针对个人或智能体的规则优先于针对角色的规则。",
+    "who": "对象",
+    "right": {
+      "view": "查看",
+      "write": "发言",
+      "upload": "文件",
+      "manage": "管理"
+    },
+    "role": {
+      "owner": "所有者",
+      "member": "成员",
+      "agent": "智能体"
+    },
+    "add": "添加规则…",
+    "remove": "移除"
   }
 }

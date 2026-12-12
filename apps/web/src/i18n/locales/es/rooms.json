@@ -237,7 +237,8 @@
     "temporaryThread": "Hilo temporal",
     "edit": "Editar",
     "moveTo": "Mover a",
-    "newRoomHere": "Nueva sala aquí"
+    "newRoomHere": "Nueva sala aquí",
+    "access": "Permisos"
   },
   "working": "está escribiendo o pensando…",
   "muted": "Silenciado",
@@ -598,5 +599,23 @@
     "pickImage": "Haz clic para elegir una imagen de tu ordenador.",
     "otherEmoji": "Otro emoji",
     "background": "Color de fondo"
+  },
+  "access": {
+    "title": "Permisos de la sala «{{name}}»",
+    "help": "Sin reglas, todos ven la sala, escriben en ella y envían archivos; solo las personas la gestionan. Una regla sobre una persona o un agente gana a la de un rol.",
+    "who": "Quién",
+    "right": {
+      "view": "Ver",
+      "write": "Escribir",
+      "upload": "Archivos",
+      "manage": "Gestionar"
+    },
+    "role": {
+      "owner": "Propietarios",
+      "member": "Miembros",
+      "agent": "Agentes"
+    },
+    "add": "Añadir una regla…",
+    "remove": "Quitar"
   }
 }

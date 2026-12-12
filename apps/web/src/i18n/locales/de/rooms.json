@@ -237,7 +237,8 @@
     "temporaryThread": "Temporärer Thread",
     "edit": "Bearbeiten",
     "moveTo": "Verschieben nach",
-    "newRoomHere": "Neuer Raum hier"
+    "newRoomHere": "Neuer Raum hier",
+    "access": "Rechte"
   },
   "working": "schreibt oder denkt nach…",
   "muted": "Stummgeschaltet",
@@ -598,5 +599,23 @@
     "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
     "otherEmoji": "Ein anderes Emoji",
     "background": "Hintergrundfarbe"
+  },
+  "access": {
+    "title": "Rechte für „{{name}}“",
+    "help": "Ohne Regel sehen alle den Raum, schreiben darin und senden Dateien; nur Menschen verwalten ihn. Eine Regel für eine Person oder einen Agenten gewinnt gegen eine für eine Rolle.",
+    "who": "Wer",
+    "right": {
+      "view": "Sehen",
+      "write": "Schreiben",
+      "upload": "Dateien",
+      "manage": "Verwalten"
+    },
+    "role": {
+      "owner": "Eigentümer",
+      "member": "Mitglieder",
+      "agent": "Agenten"
+    },
+    "add": "Regel hinzufügen …",
+    "remove": "Entfernen"
   }
 }
