@@ -25,7 +25,7 @@ import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { presentIn } from "./present.ts";
-import { useRoomUnread, useSidebar } from "./queries.ts";
+import { usePrefetchSidebars, useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
 function param(value: unknown): string | undefined {
@@ -170,6 +170,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
     (entry) => entry.id === workspaceId,
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
+  usePrefetchSidebars(workspaces.map((entry) => entry.id));
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
   // The code space brings its own column of projects (D-218).
