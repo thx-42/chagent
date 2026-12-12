@@ -13,6 +13,7 @@ import {
 } from "../artifacts/artifact-tools.ts";
 import { boardTool, boardToolNames } from "../board/board-tools.ts";
 import { scheduleCardWakes } from "../board/card-wakes.ts";
+import { roomTool, roomToolNames } from "../chat/room-tools.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -62,6 +63,7 @@ export function isLookup(name: string): boolean {
     secretToolName,
     ...libraryToolNames,
     ...boardToolNames,
+    ...roomToolNames,
     ...artifactToolNames,
     findToolsName,
   ].includes(name);
@@ -138,6 +140,9 @@ async function answer(
       });
     }
     return { text: done.text, failed: done.failed };
+  }
+  if (roomToolNames.includes(call.toolName)) {
+    return roomTool(where, call.toolName, call.input);
   }
   if (artifactToolNames.includes(call.toolName)) {
     return artifactTool(where, call.toolName, call.input);

@@ -31,6 +31,8 @@ export type AgentAction =
   | "library.read"
   | "library.write"
   | "board.read"
+  | "room.read"
+  | "room.write"
   | "board.write"
   | "board.assign"
   | "artifact.read"
@@ -111,6 +113,7 @@ const harmless: readonly string[] = [
   "memory.read",
   "library.read",
   "board.read",
+  "room.read",
   "artifact.read",
   "message.post",
   // Names, uses and sites of the logins, never a value (D-096).
@@ -278,6 +281,7 @@ export function authorize(request: PermissionRequest): Verdict {
     action === "memory.write" ||
     action === "library.write" ||
     action === "board.write" ||
+    action === "room.write" ||
     action === "artifact.write" ||
     action === "skill.write" ||
     action === "self.edit"

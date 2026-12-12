@@ -255,7 +255,15 @@
     "projectRefused": "Proposal refused, nothing is shown. Fix it and call `propose_project` again.\n{{problem}}",
     "projectCustomMissing": "With size custom, give `custom` (cpus, memoryMb, diskGb).",
     "noteGiven": "Library note “{{path}}”, given by the human as a reference for this turn:\n\n{{body}}",
-    "noteMissing": "Note “{{path}}” requested, but not found: {{error}}"
+    "noteMissing": "Note “{{path}}” requested, but not found: {{error}}",
+    "rooms": {
+      "created": "Room “{{name}}” created (id {{id}}).",
+      "updated": "Room “{{name}}” updated.",
+      "moved": "Room “{{name}}” moved.",
+      "accessSet": "Rights of room “{{name}}” updated.",
+      "noCategory": "No category of that name in this workspace.",
+      "invalid": "Call refused. Fix it and call the tool again:\n{{issues}}"
+    }
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -409,7 +417,16 @@
       "access": "ask: it asks before each command or write; full: free access to its computer. Prefer ask to be safe",
       "computer": "true if it needs a computer of its own (browser, files, commands)",
       "model": "Provider and model; leave empty to take yours (`model` goes with `provider`)"
-    }
+    },
+    "roomRef": "Room name or id",
+    "roomCategory": "Category name or id; null for none",
+    "roomWho": "Who: the @handle of a human or an agent, group:<group name>, or role:owner, role:member, role:agent",
+    "roomGrants": "Rights per person, agent, group or role. The most specific wins (person or agent, then group, then role). Whoever is named nowhere keeps the room's default rights. view = see the room, write = write in it (or, for an agent, answer in it), upload = send files, manage = change it, move it and set these rights",
+    "roomList": "Lists the rooms you can see, with your rights in each.",
+    "roomCreate": "Creates a room (you keep managing it). `category`: a category's name or id. `principal`: the handle of the agent that answers when nobody is named; you by default.",
+    "roomUpdate": "Renames a room, changes its description or the agent that answers in it. You need the right to manage it.",
+    "roomMove": "Moves a room into a category (null: no category), before the room `before`, or last. You need the right to manage it.",
+    "roomAccessTool": "Replaces a room's rights (view, write, send files, manage), per person, agent, group or role. You need the right to manage it, and you cannot remove your own right to manage."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

@@ -255,7 +255,15 @@
     "projectRefused": "Proposition refusée, rien n’est affiché. Corrige et rappelle `propose_project`.\n{{problem}}",
     "projectCustomMissing": "Avec size custom, donne `custom` (cpus, memoryMb, diskGb).",
     "noteGiven": "Note de la bibliothèque « {{path}} », donnée par l’humain comme référence pour ce tour :\n\n{{body}}",
-    "noteMissing": "Note « {{path}} » demandée, mais introuvable : {{error}}"
+    "noteMissing": "Note « {{path}} » demandée, mais introuvable : {{error}}",
+    "rooms": {
+      "created": "Salon « {{name}} » créé (id {{id}}).",
+      "updated": "Salon « {{name}} » mis à jour.",
+      "moved": "Salon « {{name}} » déplacé.",
+      "accessSet": "Droits du salon « {{name}} » mis à jour.",
+      "noCategory": "Aucune catégorie de ce nom dans ce workspace.",
+      "invalid": "Appel refusé. Corrige puis rappelle l’outil :\n{{issues}}"
+    }
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -409,7 +417,16 @@
       "access": "ask : il demande avant chaque commande ou écriture ; full : accès libre à son computer. Préfère ask par prudence",
       "computer": "true s’il a besoin de son propre computer (navigateur, fichiers, commandes)",
       "model": "Fournisseur et modèle ; laisse vide pour reprendre les tiens (`model` va avec `provider`)"
-    }
+    },
+    "roomRef": "Nom ou id du salon",
+    "roomCategory": "Nom ou id de la catégorie ; null pour aucune",
+    "roomWho": "Qui : @handle d’un humain ou d’un agent, group:<nom du groupe>, ou role:owner, role:member, role:agent",
+    "roomGrants": "Droits par personne, agent, groupe ou rôle. Le plus précis l’emporte (personne ou agent, puis groupe, puis rôle). Qui n’est cité nulle part garde les droits par défaut du salon. view = voir le salon, write = y écrire (ou, pour un agent, y répondre), upload = envoyer des fichiers, manage = le modifier, le déplacer et régler ces droits",
+    "roomList": "Liste les salons que tu vois, avec tes droits dans chacun.",
+    "roomCreate": "Crée un salon (tu en gardes la gestion). `category` : nom ou id d’une catégorie. `principal` : handle de l’agent qui répond quand on ne nomme personne ; toi par défaut.",
+    "roomUpdate": "Renomme un salon, change sa description ou l’agent qui y répond. Il faut avoir le droit de le gérer.",
+    "roomMove": "Déplace un salon dans une catégorie (null : hors catégorie), avant le salon `before`, ou en dernier. Il faut avoir le droit de le gérer.",
+    "roomAccessTool": "Remplace les droits d’un salon (voir, écrire, envoyer des fichiers, gérer), par personne, agent, groupe ou rôle. Il faut avoir le droit de le gérer, et tu ne peux pas te retirer toi-même la gestion."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
