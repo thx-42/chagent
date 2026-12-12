@@ -3137,14 +3137,16 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   de serveur MCP qui n'est pas en lecture seule ; délégation ; écran du Mac. Les lectures ne passent jamais.
 - **Quand** : seulement si `authorize()` dit « oui » (un refus reste un refus, une demande à l'humain reste
   une demande) **et** si un texte extérieur est entré dans le run (page, sortie d'outil, message d'un autre
-  agent, entrée de workflow : `enteredRun`). Un run où seuls des humains ont parlé n'est pas lu : aucun appel
-  de plus. Les identifiants gardent leur contrôle propre (D-096), qui passe d'abord.
-- **Comment** : même mécanisme que D-096 (`guard/danger.ts`) : le modèle de l'agent, sans outil, lit la demande
-  de l'humain, l'action et les textes extérieurs entre balises à nonce ; il rend `allow` ou `doubt` avec une
-  raison. Un garde qui n'arrive pas à lire compte comme un doute.
-- **Doute** : si un humain est là, l'action devient une demande d'accord où la raison du garde s'affiche
-  (« Le garde a un doute »), sans « Toujours » ; sinon (workflow, heartbeat, run lancé par un autre agent) elle
-  est refusée, l'agent le sait et l'humain est prévenu (`guardBlocked`).
+  agent, entrée de workflow : `enteredRun`) ou si aucun humain n'a lancé le travail. Un run où seuls des humains
+  ont parlé n'est pas lu : aucun appel de plus. Les identifiants gardent leur contrôle propre (D-096), d'abord.
+- **Un avis extérieur** (correction de Teo : le garde ne refuse pas systématiquement) : il ne reçoit **ni la
+  conversation ni les textes lus**, seulement qui a lancé le travail, la demande de l'humain et l'action
+  (`guard/danger.ts`). Il ne peut donc pas être détourné par une injection. Le modèle de l'agent, sans outil,
+  rend `allow` ou `block` et une phrase ; il ne refuse pas par principe, une action ordinaire qui sert la
+  demande passe.
+- **Refus** : l'action n'est pas faite, l'agent reçoit la raison et peut faire autrement (`guard.danger.refused`),
+  l'humain est prévenu. Aucune demande d'accord : le garde tranche. Seul un garde qui n'arrive pas à répondre
+  passe la main à l'humain quand il y en a un (demande d'accord avec la raison, sans « Toujours »), sinon refus.
 - **Coût** : un appel au modèle de plus par action dangereuse, dans un run qui a lu le dehors seulement.
 - **Limite** : les outils qui ne passent pas par `actOnCall` (mémoire, bibliothèque, message à un agent, outils
   du chef) ne sont pas lus par le garde ; ils ont leurs propres règles (`authorize()`, D-226).
