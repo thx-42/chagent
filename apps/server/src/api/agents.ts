@@ -1,6 +1,7 @@
 import {
   type AgentDetail,
   type AgentSummary,
+  answersOthersSchema,
   createAgentSchema,
   type Sidebar,
   type SidebarRoom,
@@ -74,6 +75,7 @@ async function listAgents(
       workspaceId: agent.workspaceId,
       filePath: agent.filePath,
       ownerUserId: agent.ownerUserId,
+      answersOthers: agent.answersOthers,
       banner: agent.banner,
     })
     .from(agent)
@@ -105,7 +107,10 @@ async function listAgents(
         provider: file.header.provider,
         model: file.header.model,
         busy: members.get(row.id)?.busy ?? false,
-        ...(row.ownerUserId && { personal: true }),
+        ...(row.ownerUserId && {
+          personal: true,
+          answersOthers: row.answersOthers,
+        }),
         ...sinceOf(members.get(row.id)?.at ?? null),
       };
     }),
@@ -210,6 +215,22 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           context.req.valid("json"),
         ),
       ),
+    )
+    .put(
+      "/agents/:id/answers-others",
+      jsonBody(answersOthersSchema),
+      (context) => {
+        const row = loadAgentForUser(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
+        db.update(agent)
+          .set({ answersOthers: context.req.valid("json").answersOthers })
+          .where(eq(agent.id, row.id))
+          .run();
+        return context.body(null, 204);
+      },
     )
     .post(
       "/workspaces/:ws/agents",

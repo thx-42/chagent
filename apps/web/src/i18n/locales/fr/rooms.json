@@ -98,7 +98,11 @@
       "home": "Agent personnel : il te suit dans tous tes workspaces. Ses ordinateurs et ses outils restent dans celui-ci.",
       "away": "En visite : ici il n’a ni ordinateur ni outils, et ta conversation privée avec lui s’ouvre dans son workspace.",
       "theirs": "Agent personnel de quelqu’un d’autre : tu lui parles dans les salons."
-    }
+    },
+    "owner": "Propriétaire :",
+    "answersOthers": "Répond aussi aux autres personnes",
+    "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre.",
+    "ownerOnly": "Ne répond qu’à son propriétaire."
   },
   "navLabel": "Salons et fils",
   "spaces": {
@@ -288,6 +292,9 @@
     "agent": "Agent",
     "chief": "Chef",
     "urgent": "ligne directe @{{handle}}",
+    "personalNote": "Cet agent est personnel : seul son propriétaire peut accepter.",
+    "changeFrom": "Avant",
+    "changeTo": "Après",
     "proposedBy": "(proposé par {{name}})",
     "accept": "Accepter",
     "decline": "Refuser",

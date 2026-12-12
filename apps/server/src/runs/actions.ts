@@ -3,7 +3,7 @@ import {
   delegateToolName,
   isMcpToolName,
 } from "@felis/shared";
-import { readSeatFile } from "../agents/seat.ts";
+import { seatFileFor } from "../agents/personal-guard.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -169,7 +169,7 @@ async function perform(
     return runDelegation(deps, job, { id: callRowId, input, signal });
   }
   if (isMcpToolName(toolName)) {
-    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { header } = await seatFileFor(deps.db, job);
     const { images, ...outcome } = await runMcpTool(deps, job, {
       header,
       call,
@@ -179,7 +179,7 @@ async function perform(
     return outcome;
   }
   if (isMacTool(toolName) && deps.mac) {
-    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { header } = await seatFileFor(deps.db, job);
     const { images, ...outcome } = await runMacTool(
       { db: deps.db, mac: deps.mac },
       { ...job, toolName, input, agentName: header.name },

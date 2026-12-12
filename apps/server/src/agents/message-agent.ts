@@ -12,6 +12,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import type { Peers } from "../runs/peers.ts";
+import { mayAnswer, requesterOf } from "./personal-guard.ts";
 
 /** Messages between agents in a row, without a human, before it stops. */
 export const maxExchanges = 10;
@@ -32,6 +33,8 @@ type Where = {
   db: Database;
   workspaceId: string;
   agentMemberId: string;
+  /** The run that sends it: its requester stays behind the message. */
+  runId: string;
   peers?: Peers | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -138,6 +141,11 @@ export async function messageAgentTool(
   if (verdict !== "allow") {
     return fail(locale, "runs:model.peers.outOfReach", { handle: to });
   }
+  // Whoever asked the sender is who asks the target: an agent is no way round.
+  const requester = requesterOf(db, where.runId);
+  if (!mayAnswer(db, target.id, requester)) {
+    return fail(locale, "runs:model.peers.ownerOnly", { handle: to });
+  }
   const threadId = pairThread(db, {
     workspaceId,
     from: agentMemberId,
@@ -150,7 +158,10 @@ export async function messageAgentTool(
     return fail(locale, "runs:model.peers.tooMany", { max: maxExchanges });
   }
   postMessage(db, { threadId, authorMemberId: agentMemberId, bodyMd: text });
-  const done = runOutcome(db, await where.peers.work(threadId, target.id));
+  const done = runOutcome(
+    db,
+    await where.peers.work(threadId, target.id, requester),
+  );
   if (done.status === "waiting") {
     return {
       text: translate(locale, "runs:model.peers.waiting", { handle: to }),

@@ -98,7 +98,11 @@
       "home": "Personal agent: it follows you into all your workspaces. Its computers and tools stay in this one.",
       "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
-    }
+    },
+    "owner": "Owner:",
+    "answersOthers": "Also answers other people",
+    "answersOthersHint": "Unchecked, nobody else can write to it or mention it, even through another agent. It never touches your vault for anyone else.",
+    "ownerOnly": "Only answers its owner."
   },
   "navLabel": "Rooms and threads",
   "spaces": {
@@ -288,6 +292,9 @@
     "agent": "Agent",
     "chief": "Chief",
     "urgent": "direct line @{{handle}}",
+    "personalNote": "This agent is personal: only its owner can accept.",
+    "changeFrom": "Before",
+    "changeTo": "After",
     "proposedBy": "(proposed by {{name}})",
     "accept": "Accept",
     "decline": "Decline",

@@ -40,6 +40,8 @@ export const updateAgentSchema = z.strictObject({
 export const agentSummarySchema = z.object({
   /** One human's own agent, present in each of their workspaces. */
   personal: z.boolean().optional(),
+  /** For a personal agent: whether it answers humans other than its owner. */
+  answersOthers: z.boolean().optional(),
   /** Still working out who it is: its creation can be given up. */
   nascent: z.boolean().optional(),
   id: z.string(),
@@ -140,8 +142,23 @@ export const sidebarMemberSchema = z.object({
   away: z.literal(true).optional(),
   /** Someone else's personal agent: met in rooms, nowhere else. */
   theirs: z.literal(true).optional(),
+  /** Whose personal agent it is; the member id is theirs here, if they are in. */
+  owner: z
+    .object({
+      handle: z.string(),
+      name: z.string(),
+      memberId: z.string().optional(),
+    })
+    .optional(),
+  /** A personal agent also answers humans other than its owner. */
+  answersOthers: z.boolean().optional(),
   /** ISO date the member joined the workspace, when known. */
   memberSince: z.string().optional(),
+});
+
+/** What a personal agent's owner decides: whether it answers other humans. */
+export const answersOthersSchema = z.strictObject({
+  answersOthers: z.boolean(),
 });
 
 export const muteSchema = z.strictObject({ muted: z.boolean() });

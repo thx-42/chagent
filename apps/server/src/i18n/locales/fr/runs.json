@@ -129,7 +129,8 @@
       "failed": "@{{handle}} n’a pas pu répondre ({{error}}). Continue sans lui ou signale-le.",
       "reply": "Réponse de @{{handle}} :\n{{reply}}",
       "empty": "(aucun texte)",
-      "outOfReach": "@{{handle}} est hors de ta portée : les échanges suivent la hiérarchie. Écris à ton chef, à tes subordonnés ou à ton groupe, et demande-leur de transmettre."
+      "outOfReach": "@{{handle}} est hors de ta portée : les échanges suivent la hiérarchie. Écris à ton chef, à tes subordonnés ou à ton groupe, et demande-leur de transmettre.",
+      "ownerOnly": "@{{handle}} est un agent personnel qui ne répond pas à la personne que tu sers. N’insiste pas et ne passe pas par un autre agent."
     },
     "chief": {
       "refused": "Tu ne peux pas gérer @{{handle}} : seuls les agents placés sous toi le sont, jamais toi ni ton responsable.",
@@ -210,7 +211,8 @@
       "failed": "Le garde n’a pas pu vérifier cet usage ({{detail}}).",
       "refused": "Bloqué par le garde : {{reason}} L’humain est prévenu. Ne réessaie pas ; dis-le dans ta réponse.",
       "onlyTools": "Refusé : un identifiant `{{vault:nom}}` ne s’utilise que dans un outil du navigateur ou d’un serveur MCP (par exemple un champ de connexion), jamais dans une commande, un script ou un fichier, qui pourraient le révéler.",
-      "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues."
+      "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues.",
+      "notOwner": "Ce travail n’est pas pour le propriétaire de cet agent personnel : tu n’as pas accès au coffre, ni à ses identifiants."
     },
     "secrets": {
       "none": "Aucun élément du coffre-fort ne t’est confié. Pour en utiliser un, demande à l’humain de te le confier dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues.",

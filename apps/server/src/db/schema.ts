@@ -83,6 +83,9 @@ export const agent = sqliteTable(
     retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
     /** Wide image above the profile card, as on Discord. */
     banner: text("banner_path"),
+    answersOthers: integer("answers_others", { mode: "boolean" })
+      .notNull()
+      .default(true),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -163,6 +166,8 @@ export const run = sqliteTable(
       .$type<unknown[]>()
       .notNull()
       .default([]),
+    /** The human this run works for; none when no human asked (D-226). */
+    requesterUserId: text("requester_user_id"),
     /** How much of the run's text already went into messages. */
     postedChars: integer("posted_chars").notNull().default(0),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),

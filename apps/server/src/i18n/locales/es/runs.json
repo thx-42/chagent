@@ -129,7 +129,8 @@
       "failed": "@{{handle}} no pudo responder ({{error}}). Continúa sin él o dilo.",
       "reply": "Respuesta de @{{handle}}:\n{{reply}}",
       "empty": "(sin texto)",
-      "outOfReach": "@{{handle}} está fuera de tu alcance: los intercambios siguen la jerarquía. Escribe a tu jefe, a las personas a tu cargo o a tu grupo, y pídeles que lo transmitan."
+      "outOfReach": "@{{handle}} está fuera de tu alcance: los intercambios siguen la jerarquía. Escribe a tu jefe, a las personas a tu cargo o a tu grupo, y pídeles que lo transmitan.",
+      "ownerOnly": "@{{handle}} es un agente personal que no responde a la persona a la que sirves. No insistas ni pases por otro agente."
     },
     "chief": {
       "refused": "No puedes gestionar a @{{handle}}: solo los agentes que están bajo tu mando, nunca a ti mismo ni a tu propio jefe.",
@@ -210,7 +211,8 @@
       "failed": "El guard no pudo comprobar este uso ({{detail}}).",
       "refused": "Bloqueado por el guard: {{reason}} Se avisará a la persona. No lo intentes de nuevo; dilo en tu respuesta.",
       "onlyTools": "Rechazado: un inicio de sesión `{{vault:name}}` solo se usa en una herramienta de navegador o de servidor MCP (un campo de inicio de sesión, por ejemplo), nunca en un comando, un script o un archivo, que podrían revelarlo.",
-      "unknown": "Rechazado: no se te ha dado ningún elemento con ese nombre ({{names}}). `list_secrets` muestra los que puedes usar; si no, pide a la persona que te dé uno en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas."
+      "unknown": "Rechazado: no se te ha dado ningún elemento con ese nombre ({{names}}). `list_secrets` muestra los que puedes usar; si no, pide a la persona que te dé uno en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas.",
+      "notOwner": "Este trabajo no es para el propietario de este agente personal: no tienes acceso a la bóveda ni a sus credenciales."
     },
     "secrets": {
       "none": "No se te ha dado ningún elemento de la bóveda. Para usar uno, pide a la persona que te lo dé en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas.",

@@ -167,8 +167,8 @@ export function createRunService(given: RunServiceDeps) {
     : undefined;
   const queue = createRunQueue({ ...deps, naming }, execution);
   const peers: Peers = {
-    async work(threadId, agentMemberId) {
-      const runId = queue.start(threadId, agentMemberId);
+    async work(threadId, agentMemberId, requester) {
+      const runId = queue.start(threadId, agentMemberId, requester);
       await queue.stopped(threadId);
       return runId;
     },

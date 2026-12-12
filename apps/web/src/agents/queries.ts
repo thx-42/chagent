@@ -8,7 +8,7 @@ import {
   updateAgentSchema,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiBinary } from "../lib/api.ts";
+import { api, apiBinary, apiVoid } from "../lib/api.ts";
 
 export function useAgents() {
   return useQuery({
@@ -39,6 +39,22 @@ export function useUpdateAgent(agentId: string) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["agent", agentId] });
+      await queryClient.invalidateQueries({ queryKey: ["agents"] });
+      await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
+    },
+  });
+}
+
+/** The owner of a personal agent lets it answer other humans, or not. */
+export function useSetAnswersOthers(agentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (answersOthers: boolean) =>
+      apiVoid(`/api/agents/${encodeURIComponent(agentId)}/answers-others`, {
+        method: "PUT",
+        body: { answersOthers },
+      }),
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["agents"] });
       await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
     },

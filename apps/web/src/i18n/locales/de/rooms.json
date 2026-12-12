@@ -98,7 +98,11 @@
       "home": "Persönlicher Agent: Er folgt dir in alle deine Workspaces. Seine Computer und Tools bleiben in diesem hier.",
       "away": "Zu Besuch: Hier hat er weder Computer noch Tools; deine private Unterhaltung mit ihm öffnet sich in seinem eigenen Workspace.",
       "theirs": "Persönlicher Agent von jemand anderem: Du sprichst in Räumen mit ihm."
-    }
+    },
+    "owner": "Besitzer:",
+    "answersOthers": "Antwortet auch anderen Personen",
+    "answersOthersHint": "Ohne Haken kann niemand sonst ihm schreiben oder ihn erwähnen, auch nicht über einen anderen Agenten. Er berührt deinen Tresor nie für jemand anderen.",
+    "ownerOnly": "Antwortet nur seinem Besitzer."
   },
   "navLabel": "Räume und Threads",
   "spaces": {
@@ -288,6 +292,9 @@
     "agent": "Agent",
     "chief": "Chef",
     "urgent": "Direktleitung @{{handle}}",
+    "personalNote": "Dieser Agent ist persönlich: nur sein Besitzer kann annehmen.",
+    "changeFrom": "Vorher",
+    "changeTo": "Nachher",
     "proposedBy": "(vorgeschlagen von {{name}})",
     "accept": "Annehmen",
     "decline": "Ablehnen",

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { mayAnswer } from "../agents/personal-guard.ts";
 import { tryOn } from "../agents/try-on.ts";
 import { allowedIn } from "../chat/access.ts";
 import { turnSignal } from "../computers/turn-signal.ts";
@@ -8,6 +9,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
 import { keepSessionTurn } from "../projects/session-checkpoint.ts";
+import { speakerIn } from "../providers/account.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
@@ -134,7 +136,10 @@ function answering(
 ): string[] {
   const wanted =
     named.length > 0 || !principalByDefault ? named : principal(db, threadId);
-  return allowedIn(db, threadId, wanted).filter((id) => !retired(db, id));
+  const speaker = speakerIn(db, threadId) ?? null;
+  return allowedIn(db, threadId, wanted).filter(
+    (id) => !retired(db, id) && mayAnswer(db, id, speaker),
+  );
 }
 
 /** Agents already waiting keep their place; others go after them. */
@@ -178,12 +183,10 @@ function ended(deps: RunServiceDeps, job: Job): void {
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
-  /** Agents to answer next in each thread, in order (D-048). */
   const followUps = new Map<string, string[]>();
 
-  function start(threadId: string, agentMemberId: string): string {
-    return launch(createJob(deps.db, threadId, agentMemberId), undefined);
-  }
+  const start = (thread: string, agent: string, requester?: string | null) =>
+    launch(createJob(deps.db, thread, agent, requester), undefined);
 
   /** Starts the next agent waiting its turn in the thread. */
   function next(threadId: string): void {

@@ -129,7 +129,8 @@
       "failed": "@{{handle}} could not answer ({{error}}). Go on without it or say so.",
       "reply": "Answer from @{{handle}}:\n{{reply}}",
       "empty": "(no text)",
-      "outOfReach": "@{{handle}} is out of your reach: exchanges follow the hierarchy. Write to your chief, your reports or your group, and ask them to pass it on."
+      "outOfReach": "@{{handle}} is out of your reach: exchanges follow the hierarchy. Write to your chief, your reports or your group, and ask them to pass it on.",
+      "ownerOnly": "@{{handle}} is a personal agent that does not answer the person you serve. Do not insist and do not go through another agent."
     },
     "chief": {
       "refused": "You cannot manage @{{handle}}: only agents placed under you, never yourself or your own chief.",
@@ -210,7 +211,8 @@
       "failed": "The guard could not check this use ({{detail}}).",
       "refused": "Blocked by the guard: {{reason}} The human is told. Do not try again; say so in your answer.",
       "onlyTools": "Refused: a `{{vault:name}}` login is only used in a browser or MCP server tool (a login field, for instance), never in a command, a script or a file, which could reveal it.",
-      "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on."
+      "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on.",
+      "notOwner": "This work is not for the owner of this personal agent: you have no access to the vault or its logins."
     },
     "secrets": {
       "none": "No vault item is given to you. To use one, ask the human to give it to you in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on.",

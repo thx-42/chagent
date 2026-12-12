@@ -1,6 +1,12 @@
 import type { AgentSummary, MemberStatus, SidebarMember } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -16,6 +22,7 @@ import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { ProfileGroup } from "./profile-group.tsx";
+import { PersonalNote, useOwnerMember } from "./profile-personal.tsx";
 
 function InfoSection({
   title,
@@ -55,15 +62,10 @@ type ContentProps = {
   onSendDm: () => void;
   /** Opens the agent's screen, when it has a computer. */
   onScreen: (() => void) | undefined;
+  /** Opens the owner's profile, for a personal agent whose owner is here. */
+  onOwner: (() => void) | undefined;
   onClose: () => void;
 };
-
-/** What being someone's own agent changes, said where one meets it. */
-function PersonalNote({ member }: { member: SidebarMember }) {
-  const { t } = useTranslation("rooms");
-  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
-  return <p className="t3 text-xs">{t(`profileCard.personal.${key}`)}</p>;
-}
 
 /** Name with its tag, role and handle beside the avatar, as on Discord. */
 function Identity({ member, status, workspaceName }: ContentProps) {
@@ -182,7 +184,9 @@ function ProfileContent(props: ContentProps) {
           </InfoSection>
         )}
       </div>
-      {member.personal ? <PersonalNote member={member} /> : null}
+      {member.personal ? (
+        <PersonalNote member={member} onOwner={props.onOwner} />
+      ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -190,6 +194,24 @@ function ProfileContent(props: ContentProps) {
       )}
     </div>
   );
+}
+
+/** The agent as its owner sees it, and the name of the workspace it lives in. */
+function useAgentPlace(agentId: string | undefined) {
+  const me = useMe();
+  const agents = useAgents();
+  const agent = agents.data?.agents.find((item) => item.id === agentId);
+  const workspaceName = me.data?.workspaces.find(
+    (workspace) => workspace.id === agent?.workspaceId,
+  )?.name;
+  return { agent, workspaceName };
+}
+
+function useModalOpen(ref: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog !== null && !dialog.open) dialog.showModal();
+  }, [ref]);
 }
 
 export function ProfileCard({
@@ -209,61 +231,68 @@ export function ProfileCard({
   const computer = useComputer(member.theirs ? undefined : agentId).data;
   const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
-  const me = useMe();
-  const agents = useAgents();
-  const agent = agents.data?.agents.find((item) => item.id === agentId);
-  const workspaceName = me.data?.workspaces.find(
-    (workspace) => workspace.id === agent?.workspaceId,
-  )?.name;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog !== null && !dialog.open) dialog.showModal();
-  }, []);
+  const { agent, workspaceName } = useAgentPlace(agentId);
+  const [viewing, setViewing] = useState<SidebarMember>();
+  const ownerMember = useOwnerMember(member, workspaceId);
+  useModalOpen(dialogRef);
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-label={t("profileCard.label", { name: member.displayName })}
-      className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
-    >
-      {screen && agentId !== undefined ? (
-        <ScreenPanel
-          agentId={agentId}
-          agentName={member.displayName}
-          onClose={() => setScreen(false)}
-        />
-      ) : null}
-      <ProfileBanner
-        url={member.bannerUrl ?? null}
-        hue={member.appearance?.hue}
-        className="rounded-t-xl max-md:rounded-none"
-      />
-      <ProfileContent
-        member={member}
-        status={status}
-        agent={agent}
-        workspaceName={workspaceName}
-        workspaceId={workspaceId}
-        canSendDm={
-          member.kind === "agent" &&
-          agentId !== undefined &&
-          workspaceId !== undefined &&
-          !member.theirs
-        }
-        pending={pending}
-        error={error}
-        onSendDm={() => {
-          if (agentId !== undefined) void sendDm(agentId);
-        }}
-        onScreen={
-          computer?.enabled === true && !member.away
-            ? () => setScreen(true)
-            : undefined
-        }
+    <>
+      <dialog
+        ref={dialogRef}
         onClose={onClose}
-      />
-    </dialog>
+        aria-label={t("profileCard.label", { name: member.displayName })}
+        className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
+      >
+        {screen && agentId !== undefined ? (
+          <ScreenPanel
+            agentId={agentId}
+            agentName={member.displayName}
+            onClose={() => setScreen(false)}
+          />
+        ) : null}
+        <ProfileBanner
+          url={member.bannerUrl ?? null}
+          hue={member.appearance?.hue}
+          className="rounded-t-xl max-md:rounded-none"
+        />
+        <ProfileContent
+          member={member}
+          status={status}
+          agent={agent}
+          workspaceName={workspaceName}
+          workspaceId={workspaceId}
+          canSendDm={
+            member.kind === "agent" &&
+            agentId !== undefined &&
+            workspaceId !== undefined &&
+            !member.theirs
+          }
+          pending={pending}
+          error={error}
+          onSendDm={() => {
+            if (agentId !== undefined) void sendDm(agentId);
+          }}
+          onScreen={
+            computer?.enabled === true && !member.away
+              ? () => setScreen(true)
+              : undefined
+          }
+          onOwner={
+            ownerMember === undefined
+              ? undefined
+              : () => setViewing(ownerMember)
+          }
+          onClose={onClose}
+        />
+      </dialog>
+      {viewing === undefined ? null : (
+        <ProfileCard
+          member={viewing}
+          {...(workspaceId === undefined ? {} : { workspaceId })}
+          onClose={() => setViewing(undefined)}
+        />
+      )}
+    </>
   );
 }
