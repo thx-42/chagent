@@ -32,3 +32,10 @@ test("returns undefined without a room", () => {
   expect(firstThread(sidebar([]))).toBeUndefined();
   expect(firstThread(undefined)).toBeUndefined();
 });
+
+test("lands back in the session one left in the first room", () => {
+  const kept = (value: string) =>
+    ({ getItem: () => value }) as unknown as Storage;
+  expect(firstThread(sidebar(["r1"]), kept("sub-r1"))?.threadId).toBe("sub-r1");
+  expect(firstThread(sidebar(["r1"]), kept("gone"))?.threadId).toBe("main-r1");
+});

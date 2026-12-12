@@ -15,6 +15,7 @@ import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
 import { AgentsColumn } from "../sessions/agents-column.tsx";
+import { useRememberSession } from "../sessions/last-seen.ts";
 import { useSideView } from "../sessions/side-view.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
@@ -155,6 +156,16 @@ function rightColumn(
   );
 }
 
+/** What is kept ahead and behind: every sidebar loaded, each room's last session. */
+function useWorkspaceMemory(
+  sidebar: Sidebar | undefined,
+  threadId: string | undefined,
+  workspaces: readonly { id: string }[],
+): void {
+  useRememberSession(sidebar, threadId);
+  usePrefetchSidebars(workspaces.map((entry) => entry.id));
+}
+
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const { agents: agentsShown } = useSideView();
@@ -170,7 +181,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
     (entry) => entry.id === workspaceId,
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
-  usePrefetchSidebars(workspaces.map((entry) => entry.id));
+  useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
   // The code space brings its own column of projects (D-218).

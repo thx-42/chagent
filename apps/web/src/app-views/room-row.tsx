@@ -2,6 +2,7 @@ import type { Sidebar, SidebarRoom } from "@felis/shared";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
+import { lastSeen } from "../sessions/last-seen.ts";
 import { latestSession } from "../sessions/latest.ts";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
@@ -39,6 +40,7 @@ function RoomName({
         threadId: latestSession(
           [{ id: room.mainThreadId, unread: room.unread }, ...room.threads],
           room.mainThreadId,
+          lastSeen(room.id),
         ),
       }}
       draggable={false}

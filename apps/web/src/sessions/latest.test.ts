@@ -12,3 +12,12 @@ test("opens what waits to be read, else the newest session", () => {
   expect(latestSession([thread("a"), thread("b")], "main")).toBe("b");
   expect(latestSession([thread("t", 0, true)], "main")).toBe("main");
 });
+
+test("the session one left in comes first, if it still exists", () => {
+  const threads = [
+    { id: "a", unread: 2 },
+    { id: "b", unread: 0 },
+  ];
+  expect(latestSession(threads, "main", "b")).toBe("b");
+  expect(latestSession(threads, "main", "gone")).toBe("a");
+});
