@@ -3083,3 +3083,46 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - Titres : la migration 0072 marque tous les fils existants comme titrés (seuls les nouveaux sont nommés par
   le modèle) ; `/new <titre>` marque le fil comme titré. La création d'un fil depuis un message disparaît
   du menu avec sa route (seule la bifurcation garde le lien).
+
+## D-225 — Questions à réponse unique, agents personnels protégés, création d'agent proposée, mémoire courte
+
+- **Questions** (`ask_choices`, `ask_user`) : `details` optionnel, une phrase par option dans le même ordre ; avec
+  lui, le champ de saisie affiche une liste verticale (titre, description) au lieu de pastilles. Jusqu'à 20
+  options. La carte « Question » perd son liseré orange. L'indicateur d'activité prend toute la largeur du champ.
+- **Réponse prise pour un message en file** : un autre run actif dans le fil faisait traiter la réponse comme un
+  message « pendant un run ». Une question restée ouverte passe d'abord (`api/chat.ts`) ; si le fil est occupé,
+  la reprise du run en attente est gardée (`held-answers.ts`) et part dès que le fil se libère.
+- **Agent personnel** : un agent de workspace (chef) ne le modifie ni ne le retire jamais sans l'accord de son
+  propriétaire, quels que soient ses réglages `approve` (`personal-guard.ts`) ; seul le propriétaire accepte ou
+  annule (403 sinon) ; la demande montre l'avant et l'après. Dans l'autre sens (agent personnel vers workspace),
+  rien ne change.
+- **`propose_agent`** : une carte `agent` (nom, handle, rôle, prompt système, apparence, modèle, effort, computer,
+  accès) entièrement modifiable ; rien n'existe avant le clic. `POST /workspaces/:ws/agent-cards/:messageId` crée
+  l'agent (`createAgent`), puis écrit la zone de pouvoir choisie par l'humain (computer, accès). Action
+  `agent.propose` : inoffensive, comme `profile.propose`.
+- **Mémoire** : un souvenir d'agent tient en 160 caractères (500 pour un humain), une phrase sans nom ni @handle de
+  la personne ; la consigne dit de ne retenir que ce qui change une réponse future.
+- **Échanges entre agents** : un « @handle » réveille l'agent et lui coûte un tour. Le prompt (`roster.manners`) dit de ne
+  mentionner que pour confier une demande précise, jamais pour remercier, confirmer ou citer, et de ne pas
+  répondre à un simple accusé. La chaîne de réveils entre agents passe de 6 à 4 après un message humain
+  (`agentChainLimit`). Constaté dans le salon général d'une instance où les agents se renvoyaient des mentions.
+
+## D-226 — Un agent personnel sert son propriétaire ; mémoire par personne
+
+- **Demandeur d'un run** (`run.requester_user_id`) : l'humain pour qui l'agent travaille. Par défaut celui qui a parlé
+  en dernier dans le fil (`speakerIn`). Un message d'agent à agent (`message_agent`) **porte le demandeur de
+  l'expéditeur** : passer par un autre agent ne change pas pour qui l'on travaille. Aucun humain derrière : `null`.
+- **Un agent personnel ne travaille « pour son propriétaire » que si le demandeur est son propriétaire** (ou, sans
+  demandeur, dans sa propre conversation privée). Sinon le run est celui d'un étranger : fichier réduit à celui d'un
+  visiteur (ni ordinateur, ni MCP, ni délégations : `seatFileFor`), ni coffre ni `list_secrets`
+  (`actsForOwner` dans `gateSecrets`), aucun souvenir venu de sa conversation privée.
+- **Réglage du propriétaire** `agent.answers_others` (défaut : oui, comme avant). Fermé, un autre humain ne peut
+  ni lui écrire ni le mentionner (403 `AGENT_OWNER_ONLY`), et un agent ne peut ni le réveiller (`answering`) ni
+  lui écrire (`message_agent`) pour le compte de cet humain. `PUT /agents/:id/answers-others`, propriétaire seul.
+- **Profil** : le propriétaire s'affiche en `@handle` cliquable (ouvre son profil) ; la case « répond aussi aux
+  autres » est sur la carte de profil, pour le propriétaire.
+- **Mémoire par personne** : `memory.about_user_id` ; portée `person` de `remember`. Un tel souvenir n'est lu, cherché
+  ou modifié que lorsque cette personne parle ; il ne voyage jamais. Section « ce que tu sais de la personne » du
+  prompt (600 jetons).
+- Limite assumée : un run sans demandeur (workflow, réveil planifié) d'un agent personnel hors de sa conversation
+  privée est traité comme celui d'un étranger.
