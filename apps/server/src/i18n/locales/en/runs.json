@@ -267,6 +267,7 @@
     "proposeTitle": "Your role in a few words, shown under your name: \"Travel assistant\"",
     "profileDescription": "What you do, in one line, shown on your profile",
     "proposeInstructions": "Your Markdown file, in the second person: role, personality, what you know about the human",
+    "details": "One short sentence per answer, in the same order, shown under it: use it for a single-answer list of choices the human needs explained (`multiple` false)",
     "askOptions": "Answers to check, if the question has some; the human can also type",
     "showHtmlBody": "The content of <body>: HTML, <style> and <script>; no network, except scripts and styles from cdn.jsdelivr.net",
     "path": "Path inside your computer; relative to your home folder",

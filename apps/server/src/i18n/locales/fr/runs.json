@@ -267,6 +267,7 @@
     "proposeTitle": "Ton rôle en quelques mots, affiché sous ton nom : « Assistant voyages »",
     "profileDescription": "Ce que tu fais, en une ligne, affiché sur ton profil",
     "proposeInstructions": "Ton fichier en Markdown, à la deuxième personne : rôle, personnalité, ce que tu sais de l’humain",
+    "details": "Une courte phrase par réponse, dans le même ordre, affichée sous elle : à utiliser pour une liste de choix à réponse unique (`multiple` à false) que l’humain doit comprendre",
     "askOptions": "Réponses à cocher, si la question en a ; l’humain peut aussi écrire",
     "showHtmlBody": "Le contenu de <body> : HTML, <style> et <script> ; pas de réseau, sauf scripts et styles de cdn.jsdelivr.net",
     "path": "Chemin dans ton ordinateur ; relatif à ton dossier personnel",

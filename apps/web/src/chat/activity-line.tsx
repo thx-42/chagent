@@ -183,16 +183,16 @@ export function ActivityLine({
           );
         })}
       </span>
-      <span className="flex min-w-0 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
+      <span className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
         <PixLoader />
-        <span className="shimmer min-w-0 truncate font-medium">
+        <span className="shimmer min-w-0 font-medium">
           {activityText(agents)}
         </span>
       </span>
       <Button
         variant="ghost"
         size="sm"
-        className="ml-auto text-danger"
+        className="flex-none text-danger"
         onClick={() => {
           for (const run of active) void onCancel(run.id);
         }}

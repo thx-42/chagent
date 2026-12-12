@@ -17,6 +17,43 @@ function toggled(picked: string[], option: string, multiple: boolean) {
   return multiple ? [...picked, option] : [option];
 }
 
+/** A list of answers, each with a line saying what it means. */
+function DescribedOptions({
+  card,
+  picked,
+  onPick,
+}: {
+  card: ChoicesCard;
+  picked: string[];
+  onPick: (picked: string[]) => void;
+}) {
+  return (
+    <fieldset className="flex max-h-64 flex-col overflow-y-auto rounded-md border border-line">
+      <legend className="sr-only">{card.question}</legend>
+      {card.options.map((option, index) => {
+        const detail = card.details?.[index];
+        return (
+          <label
+            key={option}
+            className="flex cursor-pointer items-start gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-hover has-checked:bg-hover"
+          >
+            <input
+              type={card.multiple ? "checkbox" : "radio"}
+              checked={picked.includes(option)}
+              onChange={() => onPick(toggled(picked, option, card.multiple))}
+              className="mt-1 accent-accent"
+            />
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-semibold">{option}</span>
+              {detail ? <span className="t3 text-xs">{detail}</span> : null}
+            </span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 /** The answers on offer; each drawn as a cat when the question is about looks. */
 function Options({
   card,
@@ -29,6 +66,9 @@ function Options({
   picked: string[];
   onPick: (picked: string[]) => void;
 }) {
+  if (card.details !== undefined && card.looks === undefined) {
+    return <DescribedOptions card={card} picked={picked} onPick={onPick} />;
+  }
   return (
     <fieldset className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
       <legend className="sr-only">{card.question}</legend>

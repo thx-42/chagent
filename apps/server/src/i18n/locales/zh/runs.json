@@ -267,6 +267,7 @@
     "proposeTitle": "用几个词概括你的角色，显示在你的名称下方：“旅行助手”",
     "profileDescription": "用一句话说明你做什么，显示在你的资料中",
     "proposeInstructions": "你的 Markdown 文件，使用第二人称：角色、性格、你对人类的了解",
+    "details": "每个答案一句简短说明，顺序相同，显示在答案下方：用于需要向人解释的单选列表（`multiple` 为 false）",
     "askOptions": "可勾选的答案（如果问题有答案）；人类也可以输入",
     "showHtmlBody": "`<body>` 的内容：HTML、`<style>` 和 `<script>`；无网络访问，但来自 cdn.jsdelivr.net 的脚本和样式除外",
     "path": "你电脑内的路径；相对于你的主文件夹",

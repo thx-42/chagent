@@ -267,6 +267,7 @@
     "proposeTitle": "Tu rol en pocas palabras, mostrado bajo tu nombre: \"Asistente de viajes\"",
     "profileDescription": "Lo que haces, en una línea, mostrado en tu perfil",
     "proposeInstructions": "Tu archivo Markdown, en segunda persona: rol, personalidad, lo que sabes de la persona",
+    "details": "Una frase corta por respuesta, en el mismo orden, mostrada debajo: úsala para una lista de opciones de respuesta única (`multiple` en false) que la persona necesite entender",
     "askOptions": "Respuestas para marcar, si la pregunta las tiene; la persona también puede escribir",
     "showHtmlBody": "El contenido de <body>: HTML, <style> y <script>; sin red, excepto scripts y estilos de cdn.jsdelivr.net",
     "path": "Ruta dentro de tu ordenador; relativa a tu carpeta personal",

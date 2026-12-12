@@ -8,14 +8,22 @@ export function QuestionBlock({ card }: { card: ChoicesCard }) {
   return (
     <div
       className={cn(
-        "mt-2 w-fit max-w-full rounded-md border border-line border-l-2 border-l-accent bg-panel px-3.5 py-2.5",
-        card.dismissed && "border-l-line-2",
+        "mt-2 flex w-fit max-w-full items-start gap-2.5 rounded-lg bg-surface px-3.5 py-2.5",
+        card.dismissed && "t3",
       )}
     >
-      <p className="eyebrow">
-        {card.dismissed ? t("question.skipped") : t("question.label")}
-      </p>
-      <p className="text-md font-semibold">{card.question}</p>
+      <span
+        aria-hidden="true"
+        className="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-hover text-xs font-semibold"
+      >
+        ?
+      </span>
+      <div className="min-w-0">
+        <p className="t3 text-xs">
+          {card.dismissed ? t("question.skipped") : t("question.label")}
+        </p>
+        <p className="text-md font-semibold">{card.question}</p>
+      </div>
     </div>
   );
 }

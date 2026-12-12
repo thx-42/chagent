@@ -38,7 +38,12 @@ function buildLookInput(locale: Locale) {
 export function buildAskInput(locale: Locale) {
   return z.object({
     question: z.string().min(1).max(500),
-    options: z.array(z.string().min(1).max(80)).min(1).max(12),
+    options: z.array(z.string().min(1).max(80)).min(1).max(20),
+    details: z
+      .array(z.string().max(200))
+      .max(20)
+      .optional()
+      .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
     appearance: buildLookInput(locale).optional(),
     looks: z
@@ -74,9 +79,14 @@ export function buildAskUserInput(locale: Locale) {
     question: z.string().min(1).max(500),
     options: z
       .array(z.string().min(1).max(80))
-      .max(12)
+      .max(20)
       .optional()
       .describe(translate(locale, "runs:tools.askOptions")),
+    details: z
+      .array(z.string().max(200))
+      .max(20)
+      .optional()
+      .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().optional(),
   });
 }

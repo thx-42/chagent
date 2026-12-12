@@ -267,6 +267,7 @@
     "proposeTitle": "Deine Rolle in wenigen Worten, angezeigt unter deinem Namen: „Reiseassistent“",
     "profileDescription": "Was du machst, in einer Zeile, angezeigt auf deinem Profil",
     "proposeInstructions": "Deine Markdown-Datei in der Du-Form: Rolle, Persönlichkeit, was du über die Person weißt",
+    "details": "Ein kurzer Satz pro Antwort, in derselben Reihenfolge, darunter angezeigt: für eine Auswahlliste mit nur einer Antwort (`multiple` false), die die Person verstehen muss",
     "askOptions": "Antworten zum Ankreuzen, falls die Frage welche bietet; die Person kann auch selbst tippen",
     "showHtmlBody": "Der Inhalt von <body>: HTML, <style> und <script>; kein Netzwerkzugriff, außer Skripten und Styles von cdn.jsdelivr.net",
     "path": "Pfad auf deinem Computer; relativ zu deinem Home-Ordner",
