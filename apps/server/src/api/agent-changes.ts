@@ -7,6 +7,7 @@ import { ownerOfAgent } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { agentChange } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { agentCardRoutes } from "./agent-card.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 
 type Row = typeof agentChange.$inferSelect;
@@ -64,6 +65,7 @@ function forOwner(db: Database, id: string, answer: string, userId: string) {
 /** The org chart's history: what chiefs did or ask, and the human's answers. */
 export function agentChangeRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
+    .route("/", agentCardRoutes(db, dataDir))
     .get("/workspaces/:ws/agent-changes", (context) => {
       const { scope } = where(db, dataDir, context);
       const rows = db

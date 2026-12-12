@@ -11,6 +11,7 @@ import { type TextKey, translate } from "../i18n/i18n.ts";
 const tools: TextKey[] = [
   "runs:guide.cards",
   "runs:guide.proposeProfile",
+  "runs:guide.proposeAgent",
   "runs:guide.proposeMcp",
   "runs:guide.showUi.intro",
   "runs:guide.showUi.components",
@@ -87,6 +88,18 @@ export function cardAsText(card: Card, locale: Locale): string {
       state: translate(
         locale,
         card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
+  if (card.kind === "agent") {
+    return translate(locale, "runs:guide.card.agent", {
+      name: card.name,
+      handle: card.handle,
+      state: translate(
+        locale,
+        card.createdHandle
+          ? "runs:guide.card.applied"
+          : "runs:guide.card.pending",
       ),
     });
   }

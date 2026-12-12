@@ -397,6 +397,13 @@
       "custom": "Benutzerdefinierte Ressourcen: cpus in Viertelschritten (0,25 bis 32), memoryMb (256 bis 65536), diskGb (1 bis 500)",
       "idleMinutes": "Nach so vielen Minuten ohne Nutzung stoppen (15, 60 oder 240), null für nie; standardmäßig 60",
       "cloneUrl": "Adresse eines öffentlichen Git-Repositorys zum Klonen statt eines leeren Projekts"
+    },
+    "proposeAgent": {
+      "tool": "Schlage vor, einen neuen Agenten zu erstellen, auf einer Karte unter deiner Nachricht: Name, Rolle, Anweisungen (System-Prompt), Aussehen, Modell, Aufwand und Berechtigungen. Die Person kann alles ändern, bevor sie annimmt; vor ihrem Klick existiert nichts.",
+      "instructions": "Der System-Prompt des neuen Agenten: Rolle, Ton, was er tut und nicht tut, in Markdown, präzise und ohne Füllwörter",
+      "access": "ask: fragt vor jedem Befehl oder Schreibzugriff; full: freier Zugriff auf seinen Computer. Bevorzuge ask aus Vorsicht",
+      "computer": "true, wenn er einen eigenen Computer braucht (Browser, Dateien, Befehle)",
+      "model": "Anbieter und Modell; leer lassen, um deine zu übernehmen (`model` gehört zu `provider`)"
     }
   },
   "guide": {
@@ -436,10 +443,12 @@
       "mcp": "Ich habe vorgeschlagen, den MCP-Server „{{title}}“ hinzuzufügen ({{state}}).",
       "workflow": "Du hast einen Workflow vorgeschlagen (Entwurf {{id}}). `read_workflow` mit dieser ID sagt dir, ob der Mensch ihn angenommen hat.",
       "handover": "[Du hast deinen Computer an den Menschen übergeben: {{reason}}]",
-      "project": "Ich habe das Projekt „{{name}}“ vorgeschlagen ({{state}})."
+      "project": "Ich habe das Projekt „{{name}}“ vorgeschlagen ({{state}}).",
+      "agent": "Ich schlage vor, den Agenten {{name}} (@{{handle}}) zu erstellen ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: wenn du Zugang zu einem Dienst brauchst (Mail, Repositories, Notizen, Zahlungen…) oder gebeten wirst, einen MCP-Server hinzuzufügen. Bereite alles selbst vor. Frage niemals im Gespräch nach einem Schlüssel, Token oder Passwort: Der Mensch tippt sie auf der Karte ein. Sobald er akzeptiert, erhältst du den Status des Servers: Führe ihn, bis es funktioniert, und zeige dann mit einem ersten Versuch, wofür er gut ist.",
-    "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu."
+    "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu.",
+    "proposeAgent": "`propose_agent`: wenn du gebeten wirst, einen Agenten zu erstellen, oder ein eigener Agent klar helfen würde. Wähle alles: Name, Rolle, einen sorgfältigen System-Prompt, Aussehen, die engsten ausreichenden Berechtigungen. Die Person ändert und bestätigt auf der Karte: sage nie, dass der Agent existiert, bevor das geschehen ist."
   },
   "prompt": {
     "dm": "Direktnachricht",

@@ -397,6 +397,13 @@
       "custom": "Custom resources: cpus in quarters (0.25 to 32), memoryMb (256 to 65536), diskGb (1 to 500)",
       "idleMinutes": "Stop after this many minutes unused (15, 60 or 240), null for never; 60 by default",
       "cloneUrl": "Address of a public Git repository to clone instead of an empty project"
+    },
+    "proposeAgent": {
+      "tool": "Propose creating a new agent, on a card under your message: name, role, instructions (system prompt), look, model, effort and permissions. The human can change everything before accepting; nothing exists before they click.",
+      "instructions": "The new agent's system prompt: its role, tone, what it does and does not do, in Markdown, precise and without filler",
+      "access": "ask: it asks before each command or write; full: free access to its computer. Prefer ask to be safe",
+      "computer": "true if it needs a computer of its own (browser, files, commands)",
+      "model": "Provider and model; leave empty to take yours (`model` goes with `provider`)"
     }
   },
   "guide": {
@@ -436,10 +443,12 @@
       "mcp": "I proposed adding the MCP server “{{title}}” ({{state}}).",
       "workflow": "You proposed a workflow (draft {{id}}). `read_workflow` with this id tells whether the human accepted it.",
       "handover": "[You handed your computer over to the human: {{reason}}]",
-      "project": "I proposed the project “{{name}}” ({{state}})."
+      "project": "I proposed the project “{{name}}” ({{state}}).",
+      "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
-    "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields."
+    "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",
+    "proposeAgent": "`propose_agent`: when asked to create an agent, or when a dedicated agent would clearly help. Choose everything: name, role, a careful system prompt, look, the narrowest permissions that suffice. The human edits and accepts on the card: never say the agent exists before that."
   },
   "prompt": {
     "dm": "direct message",

@@ -397,6 +397,13 @@
       "custom": "Ressources sur mesure : cpus par quarts (0,25 à 32), memoryMb (256 à 65536), diskGb (1 à 500)",
       "idleMinutes": "Extinction après ces minutes sans usage (15, 60 ou 240), null pour jamais ; 60 par défaut",
       "cloneUrl": "Adresse d’un dépôt Git public à cloner au lieu d’un projet vide"
+    },
+    "proposeAgent": {
+      "tool": "Propose de créer un nouvel agent, sur une carte sous ton message : nom, rôle, consignes (prompt système), apparence, modèle, effort et autorisations. L’humain peut tout modifier avant de valider ; rien n’existe avant son clic.",
+      "instructions": "Le prompt système du nouvel agent : son rôle, son ton, ce qu’il fait et ne fait pas, en Markdown, précis et sans remplissage",
+      "access": "ask : il demande avant chaque commande ou écriture ; full : accès libre à son computer. Préfère ask par prudence",
+      "computer": "true s’il a besoin de son propre computer (navigateur, fichiers, commandes)",
+      "model": "Fournisseur et modèle ; laisse vide pour reprendre les tiens (`model` va avec `provider`)"
     }
   },
   "guide": {
@@ -437,10 +444,12 @@
       "mcp": "J’ai proposé d’ajouter le serveur MCP « {{title}} » ({{state}}).",
       "workflow": "Tu as proposé un workflow (brouillon {{id}}). `read_workflow` avec cet id dit si l’humain l’a accepté.",
       "handover": "[Tu as passé la main à l’humain sur ton ordinateur : {{reason}}]",
-      "project": "J’ai proposé le projet « {{name}} » ({{state}})."
+      "project": "J’ai proposé le projet « {{name}} » ({{state}}).",
+      "agent": "Je propose de créer l’agent {{name}} (@{{handle}}) ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
-    "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs."
+    "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs.",
+    "proposeAgent": "`propose_agent` : quand on te demande de créer un agent ou qu’un agent dédié servirait clairement. Choisis tout : nom, rôle, prompt système soigné, apparence, autorisations les plus restreintes qui suffisent. L’humain modifie et valide sur la carte : ne dis jamais que l’agent existe avant."
   },
   "prompt": {
     "dm": "message privé",

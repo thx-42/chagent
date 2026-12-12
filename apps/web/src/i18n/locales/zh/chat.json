@@ -331,5 +331,23 @@
       "dm": "私信"
     },
     "current": "当前"
+  },
+  "agentCard": {
+    "title": "新智能体：{{name}}",
+    "name": "名称",
+    "handle": "用户名",
+    "handleTaken": "此用户名已被占用。",
+    "role": "角色",
+    "description": "描述",
+    "instructions": "系统提示词",
+    "openStudio": "选择外观",
+    "closeStudio": "关闭外观",
+    "computer": "专属 computer",
+    "access": "访问权限",
+    "accessAsk": "行动前先询问",
+    "accessFull": "自由访问",
+    "create": "创建智能体",
+    "creating": "创建中…",
+    "created": "已创建智能体 @{{handle}}。"
   }
 }

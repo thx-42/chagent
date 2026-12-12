@@ -1,6 +1,7 @@
 import type { Card } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
+import { AgentCardView } from "./agent-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
@@ -54,6 +55,17 @@ export function CardView({
         card={card}
         workspaceId={context.workspaceId}
         messageId={context.messageId}
+      />
+    );
+  }
+  if (card.kind === "agent") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <AgentCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
+        proposerAgentId={context.agentId}
       />
     );
   }

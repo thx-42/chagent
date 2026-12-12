@@ -9,6 +9,7 @@ import {
   catPatterns,
   catTones,
   defaultLocale,
+  effortSchema,
   handleSchema,
   htmlMaxLength,
   type Locale,
@@ -71,6 +72,31 @@ export function buildProposeInput(locale: Locale) {
       .max(20000)
       .describe(translate(locale, "runs:tools.proposeInstructions")),
     appearance: buildLookInput(locale).optional(),
+  });
+}
+
+export function buildProposeAgentInput(locale: Locale) {
+  const say = (key: "instructions" | "access" | "computer" | "model") =>
+    translate(locale, `runs:tools.proposeAgent.${key}`);
+  return z.object({
+    handle: handleSchema.describe(
+      translate(locale, "runs:tools.proposeHandle"),
+    ),
+    name: z.string().min(1).max(64),
+    title: agentTitleSchema
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeTitle")),
+    description: agentTaglineSchema.describe(
+      translate(locale, "runs:tools.profileDescription"),
+    ),
+    instructions: z.string().max(20000).describe(say("instructions")),
+    appearance: buildLookInput(locale).optional(),
+    provider: z.string().min(1).optional().describe(say("model")),
+    model: z.string().min(1).optional(),
+    effort: effortSchema.optional(),
+    computer: z.boolean().describe(say("computer")),
+    access: z.enum(["ask", "full"]).describe(say("access")),
+    reason: z.string().max(280).optional(),
   });
 }
 

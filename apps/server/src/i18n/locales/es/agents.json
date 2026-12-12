@@ -35,6 +35,7 @@
     },
     "changeAgentGone": "Este agente ya no existe: el cambio no se puede aplicar.",
     "ownerOnly": "Este agente es personal: solo la persona a la que pertenece puede aceptar o deshacer este cambio.",
+    "cardApplied": "Este agente ya se creó desde esta tarjeta.",
     "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama."
   },
   "defaults": {

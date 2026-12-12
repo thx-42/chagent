@@ -36,6 +36,7 @@ export type AgentAction =
   | "artifact.read"
   | "artifact.write"
   | "agent.create"
+  | "agent.propose"
   | "agent.update"
   | "agent.retire"
   | "agent.message"
@@ -93,6 +94,7 @@ export type PermissionRequest = {
 const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
+  "agent.propose",
   "mcp.propose",
   "project.propose",
   "ui.show",
