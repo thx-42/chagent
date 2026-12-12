@@ -38,7 +38,6 @@
   "list": {
     "title": "エージェント",
     "new": "新しいエージェント",
-    "newIn": "{{workspace}} で新しいエージェント",
     "search": "エージェントを検索",
     "dm": "プライベートメッセージ",
     "dmError": "プライベートメッセージを開けませんでした。",
@@ -57,7 +56,8 @@
     "count_one": "{{count}} エージェント",
     "count_other": "{{count}} エージェント",
     "online_one": "{{count}} エージェントがオンライン",
-    "online_other": "{{count}} エージェントがオンライン"
+    "online_other": "{{count}} エージェントがオンライン",
+    "newWhere": "どこにエージェントを作りますか？"
   },
   "profilePanel": {
     "label": "エージェントプロフィール",
@@ -113,5 +113,10 @@
   "activity": {
     "title": "現在の状況",
     "quiet": "静かです"
+  },
+  "scope": {
+    "all": "すべて",
+    "personal": "個人用",
+    "label": "スペースで絞り込む"
   }
 }

@@ -38,7 +38,6 @@
   "list": {
     "title": "Agenten",
     "new": "Neuer Agent",
-    "newIn": "Neuer Agent in {{workspace}}",
     "search": "Agent suchen",
     "dm": "Private Nachricht",
     "dmError": "Die private Nachricht konnte nicht geöffnet werden.",
@@ -57,7 +56,8 @@
     "count_one": "{{count}} Agent",
     "count_other": "{{count}} Agenten",
     "online_one": "{{count}} Agent online",
-    "online_other": "{{count}} Agenten online"
+    "online_other": "{{count}} Agenten online",
+    "newWhere": "Wo soll der Agent entstehen?"
   },
   "profilePanel": {
     "label": "Agentenprofil",
@@ -113,5 +113,10 @@
   "activity": {
     "title": "Gerade jetzt",
     "quiet": "Alles ruhig"
+  },
+  "scope": {
+    "all": "Alle",
+    "personal": "Persönliche",
+    "label": "Nach Bereich filtern"
   }
 }

@@ -38,7 +38,6 @@
   "list": {
     "title": "Agents",
     "new": "Nouvel agent",
-    "newIn": "Nouvel agent dans {{workspace}}",
     "search": "Rechercher un agent",
     "dm": "Message privé",
     "dmError": "Le message privé n’a pas pu être ouvert.",
@@ -57,7 +56,8 @@
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent en ligne",
-    "online_other": "{{count}} agents en ligne"
+    "online_other": "{{count}} agents en ligne",
+    "newWhere": "Où créer l’agent ?"
   },
   "profilePanel": {
     "label": "Profil de l’agent",
@@ -113,5 +113,10 @@
   "activity": {
     "title": "En ce moment",
     "quiet": "Tout est calme"
+  },
+  "scope": {
+    "all": "Tous",
+    "personal": "Personnels",
+    "label": "Filtrer par espace"
   }
 }

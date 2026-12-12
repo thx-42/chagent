@@ -38,7 +38,6 @@
   "list": {
     "title": "Agents",
     "new": "New agent",
-    "newIn": "New agent in {{workspace}}",
     "search": "Search for an agent",
     "dm": "Private message",
     "dmError": "The private message could not be opened.",
@@ -57,7 +56,8 @@
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent online",
-    "online_other": "{{count}} agents online"
+    "online_other": "{{count}} agents online",
+    "newWhere": "Where to create the agent?"
   },
   "profilePanel": {
     "label": "Agent profile",
@@ -113,5 +113,10 @@
   "activity": {
     "title": "Right now",
     "quiet": "All quiet"
+  },
+  "scope": {
+    "all": "All",
+    "personal": "Personal",
+    "label": "Filter by space"
   }
 }

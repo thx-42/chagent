@@ -38,7 +38,6 @@
   "list": {
     "title": "智能体",
     "new": "新建智能体",
-    "newIn": "在 {{workspace}} 中新建智能体",
     "search": "搜索智能体",
     "dm": "私信",
     "dmError": "无法打开私信。",
@@ -57,7 +56,8 @@
     "count_one": "{{count}} 个智能体",
     "count_other": "{{count}} 个智能体",
     "online_one": "{{count}} 个智能体在线",
-    "online_other": "{{count}} 个智能体在线"
+    "online_other": "{{count}} 个智能体在线",
+    "newWhere": "在哪里创建智能体？"
   },
   "profilePanel": {
     "label": "智能体资料",
@@ -113,5 +113,10 @@
   "activity": {
     "title": "当前动态",
     "quiet": "暂无动态"
+  },
+  "scope": {
+    "all": "全部",
+    "personal": "个人",
+    "label": "按空间筛选"
   }
 }
