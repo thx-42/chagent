@@ -82,7 +82,6 @@
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",
     "sendInThread": "In einem Thread senden",
-    "createThread": "Thread erstellen",
     "edit": "Bearbeiten",
     "fork": "Fork",
     "delete": "Löschen",
@@ -260,11 +259,15 @@
     "failed": "Das kann ich nicht"
   },
   "commands": {
-    "new": "Ein neuer Thread hier; der Name kann folgen",
+    "new": "Eine neue Sitzung; ihr Name kann folgen",
     "temp": "Ein temporärer Thread, gelöscht, wenn du ihn verlässt",
     "plan": "Erst ein Plan: Der Agent handelt erst, wenn er gestartet ist",
     "usage": "Die Kontingente und Tokens des Agenten (nur für dich sichtbar)",
-    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)"
+    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)",
+    "clear": "In einer neuen Sitzung neu beginnen",
+    "sessions": "Sitzungen durchsuchen",
+    "summary": "Diese Sitzung zusammenfassen",
+    "rename": "Diese Sitzung umbenennen: der Name folgt"
   },
   "workflowCard": {
     "label": "Vorgeschlagener Workflow",
@@ -306,5 +309,26 @@
     "read": "Vorlesen",
     "stop": "Vorlesen beenden",
     "failed": "Vorlesen nicht möglich. Prüfe die Stimmauswahl unter Einstellungen › Stimme."
+  },
+  "sessions": {
+    "title": "Sitzungen",
+    "new": "Neue Sitzung",
+    "search": "Sitzungen durchsuchen",
+    "summarize": "Zusammenfassen",
+    "summarizing": "Wird zusammengefasst…",
+    "recap": "Zusammenfassung",
+    "none": "Keine Sitzung.",
+    "all": "Alle in der Bibliothek ansehen",
+    "age": {
+      "today": "Heute",
+      "week": "Diese Woche",
+      "older": "Früher"
+    },
+    "kinds": {
+      "all": "Alle",
+      "room": "Räume",
+      "dm": "Private Nachrichten"
+    },
+    "current": "offen"
   }
 }

@@ -2958,3 +2958,121 @@ propre compte du même fournisseur (même adresse), sinon le run dit quoi faire.
 compte est le dernier à avoir parlé dans ce que l'agent lit ; sans humain (tâche planifiée, agents
 entre eux), c'est le propriétaire. Les plafonds restent ceux du workspace. Le premier lancement
 prête ses comptes au workspace créé au lieu de les y déplacer (remplace ce point de D-209).
+
+## D-214 : la couleur du workspace, son salon de départ, ses tuiles
+
+Dans un workspace, sa couleur remplace l'accent (variables posées sur la racine, pour que les
+dialogues la portent) ; les boutons principaux la prennent, les boutons gris restent. Un
+workspace naît avec le salon « général », sans agent ; le premier agent né dans le workspace en
+prend la tête et s'y présente. La barre de gauche montre le visage du workspace, son nom au
+survol.
+
+## D-215 : des sessions à la place des fils
+
+Une session est un fil, à plat : plus de « créer un fil » sous un message, seul « forker » garde le
+lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
+à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
+titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
+« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
+colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+celui de ses premiers mots.
+
+## D-216 : sessions nommées, commandes et recherche reliée
+
+Après le premier échange d'une session, l'agent qui a répondu lui donne un titre (appel court sans
+outil, sur le compte de qui a demandé), une seule fois ; un titre choisi par quelqu'un reste.
+Commandes : `/new`, `/clear` (nouvelle session sans nom), `/sessions [mots]`, `/summary`,
+`/rename`. En haut à droite, à côté de la recherche, « Sessions | Agents » choisit la colonne de la
+conversation. ⌘K cherche aussi dans les sessions, projets, cartes, événements, artefacts et notes
+(listes lues à l'ouverture), puis propose la recherche dans les messages. « Conversation | Code »
+revient en haut de la colonne, au même endroit dans les deux modes ; le mode Code y met ses projets.
+
+## D-217 : les sessions dans une fenêtre, Code parmi les espaces
+
+La colonne de droite ne liste plus les sessions : `/sessions` et le bouton en haut à droite les
+ouvrent dans une fenêtre comme ⌘K (recherche, nouvelle session, renommer, supprimer). La colonne
+ne montre que les agents, sur demande. « Code » est une entrée des espaces comme Bibliothèque : le
+sélecteur Conversation | Code disparaît, la page garde la colonne du workspace et porte elle-même
+sa liste de projets (remplace ces points de D-215 et D-216).
+
+## D-218 : la page Projets entre dans le mode Code
+
+Le mode Code ne renvoie plus vers une autre page. `/code` montre tous les projets, un projet choisi
+montre sa vue d’ensemble (statistiques, allumage, réglages, sessions), puis viennent sa conversation
+(`view=chat`) ou une session, avec la colonne de droite. `/projects` redirige vers `/code`. La
+colonne du workspace est masquée dans ce mode ; un bouton « ← workspace » y ramène (remplace les
+points de D-185 et D-217 sur la page Projets). Les statistiques viennent d’une route
+`GET …/projects/:id/stats`, calculée en base (conversation du projet et sessions), lisible projet
+éteint.
+
+## D-219 : une seule instance par adresse d’écoute
+
+Avant d’ouvrir la base et de lancer les planificateurs, le serveur vérifie que son adresse
+d’écoute est libre ; sinon il affiche qu’une instance semble déjà lancée et s’arrête. `pnpm dev`
+fait la même vérification avant de démarrer Vite.
+
+## D-220 : SubQ Savant passe par l’API Responses d’OpenCode Go
+
+La route `/chat/completions` d’OpenCode Go refuse tout résultat d’outil pour
+`subq-savant-1.4-free` (vérifié le 11/12/2026). Ce seul modèle est appelé par `/responses`, sans
+stockage côté fournisseur. On n’élargit la liste que sur un défaut vérifié.
+
+## D-219 : une session s’ouvre sur son chat, sans fenêtre ni nom à donner
+
+« Nouvelle session » (et « Lancer » sur une tâche) ouvre une page de chat vide (`view=new`), avec le
+choix de l’agent et la case « dans sa propre branche ». La session est créée au premier message,
+titrée avec sa première ligne (c’est aussi le nom de la branche), puis renommée par l’agent après le
+premier échange, comme une conversation (D-216). Une session ouverte depuis une tâche garde le titre
+de la tâche. La conversation d’un projet garde le nom du projet.
+
+## D-221 — La page projet : mesures de la machine et activité jour par jour
+
+- **Mesures de la machine** : le serveur lit toutes les minutes, par `project.exec`, le cgroup v2 du conteneur (`cpu.stat`, `memory.current`) et `df -Pk /workspace`, et garde les relevés 7 jours (table `project_sample`). Pas de nouveau protocole du `spawner`. Un projet en dossier (sans conteneur) n'a ni processeur ni mémoire : les cartes disent qu'il n'y a rien de mesuré. Le disque n'est montré qu'en utilisé / limite.
+- **Activité** : `/activity` rend, par jour (UTC), les messages, tours, tokens, temps de travail, qui a le plus travaillé, et les lignes ajoutées et retirées (`git log --all --numstat`, lisible seulement quand le projet tourne : `linesKnown: false` sinon). Lire cela n'appelle pas `requireRunning` : il touche `lastActiveAt` et empêcherait l'arrêt au repos.
+- **Graphes** : trames de Bayer 4×4 en SVG (aucune bibliothèque de graphes), palette validée sur fond sombre. Les nuances du calendrier s'étalent du jour le plus bas au plus haut.
+- **Supprimé** : `/stats` et `ProjectFigures`, remplacés par ces sections.
+
+## D-222 — Espace de code : volets libres, conversation unique, saisie à harnais
+
+Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur le fond.
+
+- **Une conversation, pas deux notions** : une « session » est une conversation de code ; celle du projet
+  n'est que la première de la liste. L'interface n'emploie plus que « conversation ».
+- **Volets** : l'espace est un arbre de volets (`react-resizable-panels`, déjà dépendance) dont chaque
+  feuille est Conversation, Navigateur, VS Code, Terminal, VM ou Changements. On coupe un volet à
+  droite ou en dessous, on le ferme, on glisse les traits ; minimum 340 × 220 px (sinon le volet
+  d'outil le moins récent est remplacé, avec un message) ; le dernier volet ne se ferme pas. La
+  disposition est gardée par projet dans le navigateur.
+- **Qui répond** : un menu « Agent | Claude Code | Codex | OpenCode » (les harnais réellement connectés),
+  puis modèle et niveau de réflexion du harnais choisi, jamais de réglage de modèle pour un agent.
+  Pas d’extension serveur : `sessionResponderSchema` (D-175) nomme déjà un fournisseur, et son preset choisit le harnais (`claude` → Claude Code, `chatgpt` → Codex, sinon notre boucle, dont OpenCode Go). Logos réels (`models/brand-logo.tsx`, lobehub ; `chatgpt` prend le logo Codex).
+- **Saisie** : « + » (image, fichier, capture du navigateur, fichiers modifiés récemment), branche
+  (icône de fork, « nouvelle » ou existante) à la création seulement, menus Radix maison, jamais de
+  `select` natif.
+- **Premier démarrage** : le dépôt est cloné et le modèle (Vue + TypeScript, React + TypeScript…)
+  écrit et installé, avec des étapes visibles et une vraie erreur à l'écran en cas d'échec.
+- **Ordre** : 1. volets et fusion conversation/session ; 2. saisie et harnais ; 3. premier démarrage et
+  modèles. Chaque étape passe `pnpm check` et le parcours navigateur.
+
+## D-223 — Premier démarrage : modèle, paquets et état visible
+
+- Nouveaux modèles `vue-ts`, `react-ts` (Vite 7) et `node` ; Vite écoute hors de localhost pour que le
+  navigateur du projet l'ouvre.
+- Un seul script de fond (`setup.sh`, après `mise install`) installe les paquets (`npm install`) quand il y a
+  un `package.json` sans `node_modules`, et écrit son état dans `~/.local/share/felis/setup.status`
+  (`preparing`, `dependencies`, `done`, `failed` + la fin du journal). L'état vit dans la machine du projet,
+  pas dans le serveur : il survit à un redémarrage.
+- `GET .../projects/:id/setup` le relit ; la page affiche un bandeau d'avancement, ou l'erreur et quoi faire.
+  Un échec d'écriture du modèle n'est plus seulement journalisé : il est affiché.
+- Jours Git comptés en UTC (`TZ=UTC`) comme les tours et les messages (D-221), sinon un jour glissait.
+
+## D-224 — Saisie d'une nouvelle conversation : fichiers, fichiers récents, branche existante
+
+- Les fichiers joints sont envoyés dans le fil juste après sa création, puis cités par le premier message
+  (`mentions.files`) : le fil n'existe qu'au premier message (D-219).
+- `GET .../recent-files` : fichiers modifiés maintenant puis ceux des 30 derniers commits (existants, 8 au
+  plus). Choisi dans le « + », un fichier est nommé dans le texte (`chemin`) : l'agent le lit lui-même.
+- `createProjectSession.branch` : une branche locale existante, prise dans son propre worktree ; refusée si
+  elle n'existe pas ou si c'est celle que le projet a déjà dehors (Git n'en tient qu'un exemplaire).
+- Un lancement de mise en place refusé est maintenant inscrit comme échec (D-223), pour que le bandeau ne
+  reste pas sur « préparation ».

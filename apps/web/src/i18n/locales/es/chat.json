@@ -82,7 +82,6 @@
     "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
     "cancel": "Cancelar",
     "sendInThread": "Enviar en un hilo",
-    "createThread": "Crear un hilo",
     "edit": "Editar",
     "fork": "Bifurcar",
     "delete": "Eliminar",
@@ -260,11 +259,15 @@
     "failed": "No puedo hacerlo"
   },
   "commands": {
-    "new": "Un hilo nuevo aquí; su nombre puede venir después",
+    "new": "Una sesión nueva; su nombre puede seguir",
     "temp": "Un hilo temporal, se borra al salir",
     "plan": "Primero un plan: el agente solo actúa cuando se inicia",
     "usage": "Las cuotas y tokens del agente (solo los ves tú)",
-    "stats": "Las cifras de este hilo (solo las ves tú)"
+    "stats": "Las cifras de este hilo (solo las ves tú)",
+    "clear": "Empezar de cero en una sesión nueva",
+    "sessions": "Buscar entre las sesiones",
+    "summary": "Resumir esta sesión",
+    "rename": "Renombrar esta sesión: el nombre sigue"
   },
   "workflowCard": {
     "label": "Flujo de trabajo propuesto",
@@ -306,5 +309,26 @@
     "read": "Leer en voz alta",
     "stop": "Detener la lectura",
     "failed": "No se pudo leer en voz alta. Revisa la voz elegida en Ajustes › Voz."
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "new": "Nueva sesión",
+    "search": "Buscar en las sesiones",
+    "summarize": "Resumir",
+    "summarizing": "Resumiendo…",
+    "recap": "Resumen",
+    "none": "Ninguna sesión.",
+    "all": "Ver todas en la Biblioteca",
+    "age": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Antes"
+    },
+    "kinds": {
+      "all": "Todas",
+      "room": "Salas",
+      "dm": "Mensajes privados"
+    },
+    "current": "abierta"
   }
 }

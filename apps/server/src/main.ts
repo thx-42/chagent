@@ -5,12 +5,13 @@ import { createApp } from "./app.ts";
 import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
 import { createSetup } from "./auth/setup.ts";
-import { abandonedMs, sweepTemporary } from "./chat/temporary.ts";
+import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
+import { assertAddressFree } from "./instance/address.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { instanceAdminId } from "./machines/admin.ts";
@@ -41,6 +42,7 @@ import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { createProjectAgents } from "./projects/project-agents.ts";
 import { watchIdleProjects } from "./projects/project-life.ts";
+import { watchProjectSamples } from "./projects/project-sample.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
@@ -66,6 +68,8 @@ try {
     webDir,
     mcpRegistryUrl,
   } = env;
+  // Before the database and the schedulers: a second instance must not touch them.
+  await assertAddressFree(listen);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -114,11 +118,7 @@ try {
   const machineInstall =
     spawner === undefined || tunnels === undefined
       ? undefined
-      : {
-          links: spawner.links,
-          tunnels,
-          bundlePath: env.nodeBundle,
-        };
+      : { links: spawner.links, tunnels, bundlePath: env.nodeBundle };
   const stopMachineWatch =
     spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
   const stopRemoteWatch =
@@ -139,6 +139,8 @@ try {
         instanceAdminId(db) ?? "",
       ),
     );
+  const stopSampling =
+    spawner && watchProjectSamples(db, spawner.links, logger);
   // A rented server with nothing started sleeps after its account's delay (D-149).
   const stopSleepWatch =
     spawner &&
@@ -167,6 +169,7 @@ try {
     pusher: createPusher({ db, vapid, logger }),
   });
   const runs = createRunService({
+    namesSessions: true,
     onTurn: notices.onTurn,
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);
@@ -227,12 +230,7 @@ try {
   if (mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
   }
-  setInterval(() => {
-    const before = new Date(Date.now() - abandonedMs);
-    sweepTemporary(db, runs, before).catch((error: unknown) => {
-      logger.error({ err: error }, "Temporary threads not deleted");
-    });
-  }, 60_000).unref();
+  watchAbandoned(db, runs, logger);
   if (!setup.isInstalled()) {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
@@ -280,6 +278,7 @@ try {
     stopMachineWatch?.();
     stopRemoteWatch?.();
     stopIdleWatch?.();
+    stopSampling?.();
     stopSleepWatch?.();
     void tunnels?.stop();
   });

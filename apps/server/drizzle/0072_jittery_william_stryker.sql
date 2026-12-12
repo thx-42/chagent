@@ -1,0 +1,1 @@
+ALTER TABLE `thread` ADD `titled` integer DEFAULT false NOT NULL;

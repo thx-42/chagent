@@ -1,4 +1,4 @@
-import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
+import type { SidebarMember, ThreadState } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCardIndex } from "../board/board-queries.ts";
@@ -7,23 +7,13 @@ import { ApiError } from "../lib/api.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { ActivityLine } from "./activity-line.tsx";
-import { Approval } from "./approval.tsx";
-import { Composer } from "./composer.tsx";
-import { HandoverPanel } from "./handover-panel.tsx";
-import {
-  type Insight,
-  InsightsPanel,
-  threadAgents,
-} from "./insights-panel.tsx";
-import type { SuggestSource } from "./mention-menu.tsx";
+import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";
 import {
   type CardActions,
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
-import { asking, openChoices, openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
 import { useReplying } from "./reply.tsx";
 import { ThreadContexts } from "./thread-contexts.tsx";
@@ -49,100 +39,6 @@ function useActionError() {
   }
 
   return { actionError, runAction };
-}
-
-/** The activity line and the input, with what the agent waits for docked on it. */
-function ComposerArea({
-  state,
-  members,
-  title,
-  thread,
-  runAction,
-  onAttach,
-  suggest,
-  threadId,
-  onNewThread,
-  onTemporary,
-  replying,
-}: {
-  replying: ReturnType<typeof useReplying>;
-  onTemporary: (() => Promise<void>) | undefined;
-  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
-  state: ThreadState;
-  threadId: string;
-  members: readonly SidebarMember[];
-  title: string;
-  thread: ReturnType<typeof useThread>;
-  runAction: (action: () => Promise<void>) => Promise<void>;
-  onAttach: ((file: File) => Promise<Upload>) | undefined;
-  suggest: SuggestSource;
-}) {
-  const { t } = useTranslation("chat");
-  const [insight, setInsight] = useState<Insight | undefined>(undefined);
-  const pending = state.toolCalls.find((call) => call.status === "pending");
-  const run = state.runs.find((entry) => entry.id === pending?.runId);
-  const agent = members.find((member) => member.id === run?.agentMemberId);
-  const handover = openHandover(state);
-  const author = members.find(({ id }) => id === handover?.authorMemberId);
-  return (
-    <>
-      <ActivityLine
-        runs={state.runs}
-        members={members}
-        onCancel={(runId) => runAction(() => thread.cancel(runId))}
-      />
-      {insight === undefined ? null : (
-        <InsightsPanel
-          insight={insight}
-          threadId={threadId}
-          agents={threadAgents(state, members)}
-          onClose={() => setInsight(undefined)}
-        />
-      )}
-      <Composer
-        // One composer per thread: a draft never follows to another one.
-        key={threadId}
-        draftKey={threadId}
-        label={t("conversation.composerLabel", { title })}
-        choices={openChoices(state)}
-        asker={members.find(
-          ({ id }) => id === state.messages.at(-1)?.authorMemberId,
-        )}
-        onSkip={
-          asking(state) ? () => runAction(() => thread.skip()) : undefined
-        }
-        approval={
-          pending === undefined ? (
-            handover === undefined ? undefined : (
-              <HandoverPanel
-                card={handover.card}
-                agentId={author?.agentId}
-                agentName={
-                  author?.displayName ?? t("conversation.agentFallback")
-                }
-                onAnswer={thread.handover}
-              />
-            )
-          ) : (
-            <Approval
-              call={pending}
-              agentName={agent?.displayName ?? t("conversation.agentFallback")}
-              onDecide={(decision) =>
-                runAction(() => thread.decide(pending.id, decision))
-              }
-            />
-          )
-        }
-        onSend={thread.post}
-        {...replying}
-        onAttach={onAttach}
-        suggest={suggest}
-        onCommand={setInsight}
-        onNewThread={onNewThread}
-        onTemporary={onTemporary}
-      />
-    </>
-  );
 }
 
 function ThreadBody({
@@ -211,21 +107,26 @@ function ConversationBody({
   workspaceId,
   threadId,
   title,
+  to = title,
   subtitle = "",
   members,
   present = members,
   temporary = false,
   aside,
+  lead,
   around,
   actions,
   onApplied = () => undefined,
   skippable = true,
   headless = false,
+  composerTools,
   onNewSession,
 }: {
   workspaceId: string;
   threadId: string;
   title: string;
+  /** Whom the field writes to, when the title names the session. */
+  to?: string;
   /** Under the title: a room's description, where a thread comes from. */
   subtitle?: string;
   members: SidebarMember[];
@@ -233,6 +134,8 @@ function ConversationBody({
   present?: SidebarMember[];
   /** No file and no message menu: nothing of it may stay. */
   temporary?: boolean;
+  /** Above the messages, such as what a session came to. */
+  lead?: ReactNode;
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** What holds the messages instead of the page: a window over the app. */
@@ -244,6 +147,8 @@ function ConversationBody({
   skippable?: boolean;
   /** No title bar: the column it sits in already names it. */
   headless?: boolean;
+  /** In the input, beside the attach button: who answers, for a code session. */
+  composerTools?: ReactNode;
   /** `/new` opens this instead of a thread, as in a code session (D-184). */
   onNewSession?: () => Promise<void>;
 }) {
@@ -282,6 +187,7 @@ function ConversationBody({
         className="min-h-0 flex-1 overflow-y-auto"
       >
         <div ref={contentRef}>
+          {lead}
           <ThreadContexts
             files={files}
             state={state}
@@ -311,11 +217,12 @@ function ConversationBody({
         <ComposerArea
           state={state}
           members={members}
-          title={title}
+          title={to}
           thread={thread}
           runAction={runAction}
           onAttach={skippable && !temporary ? upload : undefined}
           suggest={source}
+          tools={composerTools}
           threadId={threadId}
           replying={replying}
           {...opening}

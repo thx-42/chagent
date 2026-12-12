@@ -15,6 +15,10 @@ export type RunServiceDeps = Omit<ExecuteDeps, "notify" | "wakeups"> & {
   onTurn?: ((job: Job, status: "done" | "waiting") => void) | undefined;
   /** A run stopped or waits for a human: its agent's computer may go. */
   onRunEnded?: ((agentMemberId: string) => void) | undefined;
+  /** Whether sessions are named by a model after their first exchange (D-216). */
+  namesSessions?: boolean | undefined;
+  /** Set by the run service when they are. */
+  naming?: { after(threadId: string): void } | undefined;
 };
 
 export function createJob(db: Database, threadId: string, agent: string): Job {

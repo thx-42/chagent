@@ -117,7 +117,8 @@
     "pins": "Mostrar u ocultar espacios",
     "pinsHint": "Fijados en la barra lateral:",
     "pinned": "fijados",
-    "hidden": "ocultos"
+    "hidden": "ocultos",
+    "code": "Código"
   },
   "board": {
     "title": "Tareas",
@@ -256,8 +257,8 @@
   },
   "heading": {
     "dm": "Mensaje directo",
-    "threadOf": "Hilo en {{name}}",
-    "threadWith": "Hilo con {{name}}"
+    "threadOf": "Sesión de {{name}}",
+    "threadWith": "Sesión con {{name}}"
   },
   "thread": {
     "notFound": "No se encuentra este hilo. Es posible que se haya eliminado.",
@@ -517,7 +518,8 @@
     "tabs": {
       "notes": "Notas",
       "memory": "Memoria",
-      "skills": "Habilidades"
+      "skills": "Habilidades",
+      "sessions": "Sesiones"
     },
     "skills": {
       "listLabel": "Lista de habilidades",
@@ -578,11 +580,6 @@
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
       }
     }
-  },
-  "mode": {
-    "label": "Modo",
-    "chat": "Chat",
-    "code": "Código"
   },
   "face": {
     "title": "Icono del workspace",

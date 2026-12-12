@@ -117,7 +117,8 @@
     "pins": "Bereiche ein- oder ausblenden",
     "pinsHint": "In der Seitenleiste angeheftet:",
     "pinned": "angeheftet",
-    "hidden": "ausgeblendet"
+    "hidden": "ausgeblendet",
+    "code": "Code"
   },
   "board": {
     "title": "Aufgaben",
@@ -256,8 +257,8 @@
   },
   "heading": {
     "dm": "Direktnachricht",
-    "threadOf": "Thread in {{name}}",
-    "threadWith": "Thread mit {{name}}"
+    "threadOf": "Sitzung in {{name}}",
+    "threadWith": "Sitzung mit {{name}}"
   },
   "thread": {
     "notFound": "Dieser Thread wurde nicht gefunden. Möglicherweise wurde er gelöscht.",
@@ -517,7 +518,8 @@
     "tabs": {
       "notes": "Notizen",
       "memory": "Gedächtnis",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sitzungen"
     },
     "skills": {
       "listLabel": "Skill-Liste",
@@ -578,11 +580,6 @@
         "deleteConfirm": "Skill „{{name}}“ löschen?"
       }
     }
-  },
-  "mode": {
-    "label": "Modus",
-    "chat": "Chat",
-    "code": "Code"
   },
   "face": {
     "title": "Workspace-Symbol",

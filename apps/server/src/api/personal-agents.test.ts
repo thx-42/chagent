@@ -212,7 +212,7 @@ test("answers in another workspace with the provider of its home", async () => {
     categoryId: null,
     principalAgentMemberId: pixel?.id,
   });
-  const room = (await sidebarOf(other)).rooms[0];
+  const room = (await sidebarOf(other)).rooms.find((r) => r.name === "salle");
   expect(created.status).toBe(201);
   await server.browser.post(`/api/threads/${room?.mainThreadId}/messages`, {
     bodyMd: "@pixel bonjour",

@@ -12,6 +12,7 @@ export const spaces = [
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },
+  { key: "code", to: "/w/$workspaceId/code" },
   { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
   { key: "org", to: "/w/$workspaceId/org" },

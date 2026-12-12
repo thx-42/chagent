@@ -117,7 +117,8 @@
     "pins": "Afficher ou masquer des espaces",
     "pinsHint": "Épinglés dans la barre :",
     "pinned": "épinglé",
-    "hidden": "masqué"
+    "hidden": "masqué",
+    "code": "Code"
   },
   "board": {
     "title": "Tâches",
@@ -256,8 +257,8 @@
   },
   "heading": {
     "dm": "Message privé",
-    "threadOf": "Fil de {{name}}",
-    "threadWith": "Fil avec {{name}}"
+    "threadOf": "Session de {{name}}",
+    "threadWith": "Session avec {{name}}"
   },
   "thread": {
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
@@ -517,7 +518,8 @@
     "tabs": {
       "notes": "Notes",
       "memory": "Mémoire",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Liste des skills",
@@ -578,11 +580,6 @@
         "deleteConfirm": "Supprimer la skill « {{name}} » ?"
       }
     }
-  },
-  "mode": {
-    "label": "Mode",
-    "chat": "Conversation",
-    "code": "Code"
   },
   "face": {
     "title": "Icône du workspace",

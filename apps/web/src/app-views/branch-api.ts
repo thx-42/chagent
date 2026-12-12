@@ -19,11 +19,6 @@ export const temporaryThread = (threadId: string) =>
     method: "POST",
   });
 
-export const openThread = (messageId: string) =>
-  api(`/api/messages/${encoded(messageId)}/thread`, threadSchema, {
-    method: "POST",
-  });
-
 export const forkMessage = (messageId: string, bodyMd?: string) =>
   api(`/api/messages/${encoded(messageId)}/fork`, threadSchema, {
     body: forkMessageSchema.parse(bodyMd === undefined ? {} : { bodyMd }),

@@ -8,7 +8,7 @@ import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { accountFor } from "../providers/account.ts";
-import { apiKeyRefOf } from "../providers/presets.ts";
+import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
@@ -27,6 +27,8 @@ export type ToollessAsk = {
   workspaceId: string;
   /** Whose provider and model answer. */
   agentMemberId: string;
+  /** Who asked, when someone did: it decides whose account pays. */
+  userId?: string;
   instructions: string;
   message: string;
   schema: z.ZodType;
@@ -70,8 +72,8 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
   return {
     ...ask,
     deps,
-    // Nobody speaks to this reading: a lent account is its owner's call.
-    source: accountFor(deps.db, source, undefined),
+    // When nobody asked, a lent account is its owner's call.
+    source: accountFor(deps.db, source, ask.userId),
     model: header.model,
     timeZone: place.timezone,
   };
@@ -87,6 +89,8 @@ async function withApiKey(asker: Asker): Promise<unknown> {
       apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
       modelId: asker.model,
       preset,
+      // No thread here: the agent is the stable session OpenCode Go asks for.
+      headers: conversationHeaders(preset, asker.agentMemberId),
     }),
     instructions: asker.instructions,
     messages: [{ role: "user", content: asker.message }],

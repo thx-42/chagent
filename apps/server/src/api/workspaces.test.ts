@@ -131,3 +131,12 @@ test("takes a look for a workspace in place of its photo", async () => {
     { icon: "🏠", color: "#34d399", cat: null, avatarUrl: null },
   ]);
 });
+
+test("starts with a room to talk in", async () => {
+  const created = await server.browser.post("/api/workspaces", input);
+  const { id } = workspaceSchema.parse(await created.json());
+  const sidebar = await server.browser.get(`/api/workspaces/${id}/sidebar`);
+  expect(await sidebar.json()).toMatchObject({
+    rooms: [{ name: "général" }],
+  });
+});

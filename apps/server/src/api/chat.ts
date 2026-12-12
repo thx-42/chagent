@@ -18,6 +18,7 @@ import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { checkProjects, threadProject } from "../chat/project-thread.ts";
+import { nameFromFirstWords } from "../chat/thread-titles.ts";
 import { markRead, threadMember } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
@@ -76,6 +77,7 @@ export function postHumanMessage(
   // its task is done. Only the other agents it names queue up.
   const runId = workingRun(db, runs.runningIn(threadId));
   const delivery = input.delivery ?? "later";
+  nameFromFirstWords(db, threadId, bodyMd);
   const posted = postMessage(db, {
     threadId,
     authorMemberId: author.id,
