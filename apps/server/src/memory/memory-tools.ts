@@ -7,6 +7,7 @@ import {
 } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { requesterOf } from "../agents/personal-guard.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
@@ -33,7 +34,9 @@ export const memoryToolNames = [
   "search_memory",
 ];
 
-const scope = z.enum(["shared", "own"]);
+const scope = z.enum(["shared", "own", "person"]);
+/** An agent notes short: a human may write longer ones in the app. */
+const shortText = memoryTextSchema.max(160);
 const days = z.int().min(1).max(730);
 
 const memorySpecs = perLocale((locale: Locale) => {
@@ -50,7 +53,7 @@ const memorySpecs = perLocale((locale: Locale) => {
     remember: {
       description: say("runs:tools.remember"),
       inputSchema: z.object({
-        text: memoryTextSchema.describe(say("runs:tools.memoryText")),
+        text: shortText.describe(say("runs:tools.memoryText")),
         scope: scope.describe(say("runs:tools.memoryScope")),
         ...fields,
       }),
@@ -59,7 +62,7 @@ const memorySpecs = perLocale((locale: Locale) => {
       description: say("runs:tools.updateMemory"),
       inputSchema: z.object({
         id: z.string().min(1).max(64),
-        text: memoryTextSchema.optional(),
+        text: shortText.optional(),
         type: fields.type.optional(),
         confidence: fields.confidence,
         expiresInDays: fields.expiresInDays,
@@ -86,6 +89,7 @@ type Where = {
   workspaceId: string;
   agentMemberId: string;
   threadId: string;
+  runId?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
 
@@ -105,9 +109,14 @@ const allowed = (where: Where, action: "memory.read" | "memory.write") =>
 
 /** An agent touches the shared memory and its own, never another's. */
 function reachable(where: Where, row: MemoryRow): boolean {
-  return (
-    row.ownerMemberId === null || row.ownerMemberId === where.agentMemberId
-  );
+  const mine =
+    row.ownerMemberId === null || row.ownerMemberId === where.agentMemberId;
+  return mine && (row.aboutUserId === null || row.aboutUserId === who(where));
+}
+
+/** The human the agent is talking to now, if any. */
+function who(where: Where): string | null {
+  return where.runId === undefined ? null : requesterOf(where.db, where.runId);
 }
 
 /** The last words a human said here: where the memory comes from. */
@@ -129,10 +138,14 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
   if (input.type === "temporary" && !input.expiresInDays) {
     return say(locale, "runs:model.memory.needsDays", {}, true);
   }
+  const about = input.scope === "person" ? who(where) : null;
+  if (input.scope === "person" && about === null) {
+    return say(locale, "runs:model.memory.noPerson", {}, true);
+  }
   // A private conversation has no shared memory: what is kept there is own.
   const kept =
     input.scope === "shared" && isOwnPrivateThread(where.db, where.threadId);
-  const own = kept || input.scope === "own";
+  const own = kept || input.scope !== "shared";
   const data: SaveMemory = {
     ownerMemberId: own ? where.agentMemberId : null,
     type: input.type,
@@ -148,6 +161,7 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
       authorMemberId: where.agentMemberId,
       sourceThreadId: where.threadId,
       sourceMessageId: source(where.db, where.threadId),
+      ...(about !== null && { aboutUserId: about }),
     },
     data,
   );
@@ -198,7 +212,7 @@ function found(where: Where, locale: Locale, raw: unknown): Answer {
   const outside = isOwnPrivateThread(where.db, where.threadId);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = [
-    ...searchMemories(where.db, { ...where, query }),
+    ...searchMemories(where.db, { ...where, query, requester: who(where) }),
     ...broughtMemories(where.db, where.agentMemberId).filter((row) =>
       words.every((word) => row.text.toLowerCase().includes(word)),
     ),

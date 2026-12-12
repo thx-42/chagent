@@ -121,6 +121,8 @@ export function addMemory(
     authorMemberId: string;
     sourceThreadId?: string | undefined;
     sourceMessageId?: string | undefined;
+    /** The person it is about: it then never leaves the conversations with them. */
+    aboutUserId?: string | undefined;
   },
   data: SaveMemory,
   now = new Date(),
@@ -129,7 +131,10 @@ export function addMemory(
     id: newId(),
     workspaceId: input.workspaceId,
     ...checked(db, input.workspaceId, data),
-    travels: mayTravel(db, data.ownerMemberId, input.sourceThreadId),
+    aboutUserId: input.aboutUserId ?? null,
+    travels:
+      input.aboutUserId === undefined &&
+      mayTravel(db, data.ownerMemberId, input.sourceThreadId),
     authorMemberId: input.authorMemberId,
     sourceThreadId: input.sourceThreadId ?? null,
     sourceMessageId: input.sourceMessageId ?? null,
@@ -168,7 +173,13 @@ export function forgetMemory(
 /** Words of the query, all of them, in the shared memory and one agent's. */
 export function searchMemories(
   db: Database,
-  input: { workspaceId: string; agentMemberId: string; query: string },
+  input: {
+    workspaceId: string;
+    agentMemberId: string;
+    query: string;
+    /** Who speaks: what the agent knows of others stays out of reach. */
+    requester?: string | null | undefined;
+  },
 ): MemoryRow[] {
   const words = input.query
     .split(/\s+/)
@@ -185,6 +196,10 @@ export function searchMemories(
         or(
           isNull(memory.ownerMemberId),
           eq(memory.ownerMemberId, input.agentMemberId),
+        ),
+        or(
+          isNull(memory.aboutUserId),
+          eq(memory.aboutUserId, input.requester ?? ""),
         ),
         ...words.map((word) => like(memory.text, `%${word}%`)),
       ),

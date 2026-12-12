@@ -154,7 +154,8 @@
       "notYours": "Diese Erinnerung gehört einem anderen Agenten: Du kannst sie nicht ändern.",
       "needsDays": "Für eine temporäre Erinnerung ist expiresInDays erforderlich.",
       "nothing": "Keine Erinnerung enthält „{{query}}“.",
-      "addedOwn": "Zu deinen eigenen Erinnerungen hinzugefügt [{{id}}]: {{text}}"
+      "addedOwn": "Zu deinen eigenen Erinnerungen hinzugefügt [{{id}}]: {{text}}",
+      "noPerson": "Gerade spricht niemand mit dir: nutze own oder shared."
     },
     "library": {
       "nothing": "Keine passende Notiz gefunden.",
@@ -351,8 +352,8 @@
     "updateMemory": "Korrigiert eine vorhandene Erinnerung (id angegeben in deiner Erinnerung oder durch search_memory).",
     "forgetMemory": "Löscht eine Erinnerung, die falsch oder veraltet ist oder deren Vergessen man dich bittet.",
     "searchMemory": "Durchsucht deine Erinnerung und die geteilte, einschließlich dessen, was nicht geladen ist.",
-    "memoryText": "Die Erinnerung, als ein oder zwei eigenständige Sätze (wer, was).",
-    "memoryScope": "own (Standard): deine Mission und wie man dich arbeiten lassen will; shared: eine Tatsache, die auch andere Agenten brauchen.",
+    "memoryText": "Die Erinnerung in einem kurzen Satz (höchstens 160 Zeichen), ohne Namen oder @Handle der Person und ohne Füllwörter: nur die Tatsache. Z. B. „Bevorzugt kurze Antworten“.",
+    "memoryScope": "own (Standard): deine Mission und wie man dich arbeiten lassen will; shared: eine Tatsache, die auch andere Agenten brauchen. person: eine Vorliebe oder Tatsache, die nur diese Person betrifft; du liest sie nur, wenn sie mit dir spricht. So passt du dich ihr an.",
     "memoryType": "permanent, mentioned, inferred oder temporary.",
     "memoryConfidence": "Für inferred: sure, likely oder guess.",
     "memoryDays": "Für temporary: in wie vielen Tagen sie abläuft.",
@@ -497,7 +498,7 @@
     "deny": "Ablehnen"
   },
   "memory": {
-    "guide": "Dein Gedächtnis. Nutze `remember` für alles, was später nützlich ist: permanent (eine dauerhafte Vorliebe oder Tatsache, die die Person dir zu behalten bittet oder die immer wichtig ist), erwähnt (einmal nebenbei gesagt), abgeleitet (was du selbst folgerst, mit deiner Zuversicht), temporär (eine Zeit lang gültig, mit expiresInDays). Korrigiere mit `update_memory`, statt einen Doppelgänger anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder darum gebeten wird. Merke dir niemals ein Passwort oder ein Geheimnis. Langes Wissen gehört in die Bibliothek, nicht hierher. Bibliothek (zweites Gehirn, verlinkte Markdown-Notizen, wird nie von selbst geladen): bevor du zu einem verfolgten Thema antwortest, suche mit `search_library`; bewahre langes Wissen mit `write_note` auf, verlinkt mit [[Title]]. Sage nie, dass du dir etwas merkst oder notierst, ohne im selben Zug `remember` aufgerufen zu haben.",
+    "guide": "Dein Gedächtnis. Nutze `remember` für alles, was später nützlich ist: permanent (eine dauerhafte Vorliebe oder Tatsache, die die Person dir zu behalten bittet oder die immer wichtig ist), erwähnt (einmal nebenbei gesagt), abgeleitet (was du selbst folgerst, mit deiner Zuversicht), temporär (eine Zeit lang gültig, mit expiresInDays). Korrigiere mit `update_memory`, statt einen Doppelgänger anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder darum gebeten wird. Merke dir niemals ein Passwort oder ein Geheimnis. Langes Wissen gehört in die Bibliothek, nicht hierher. Bibliothek (zweites Gehirn, verlinkte Markdown-Notizen, wird nie von selbst geladen): bevor du zu einem verfolgten Thema antwortest, suche mit `search_library`; bewahre langes Wissen mit `write_note` auf, verlinkt mit [[Title]]. Sage nie, dass du dir etwas merkst oder notierst, ohne im selben Zug `remember` aufgerufen zu haben. Schreibe jede Erinnerung als einen kurzen, effizienten Satz, ohne Namen oder @Handle der Person (es ist schon bekannt, wessen sie ist): nur die nützliche Tatsache. Merke dir nicht alles: nur, was eine künftige Antwort ändert, nie, was sich aus dem laufenden Gespräch oder einer vorhandenen Erinnerung ergibt. Nutze scope person für das, was nur für die Person gilt, die mit dir spricht (ihre Vorlieben, ihre Arbeitsweise): own ist für dich, shared für alle.",
     "shared": "[Geteiltes Gedächtnis, von jedem Agenten gelesen]",
     "own": "[Dein Gedächtnis]",
     "empty": "(leer)",
@@ -515,7 +516,8 @@
     },
     "until": "bis {{date}}",
     "private": "Privates Gespräch mit deinem Menschen: Du bist der persönliche Agent deines Menschen, außerhalb jedes Workspace. Was du hier erinnerst, gehört dir (eigener Scope) und folgt dir überallhin; das geteilte Gedächtnis und die Bibliothek sind nicht verfügbar.",
-    "scope": "Scope: standardmäßig own, für alles, was deine Mission betrifft: was von dir erwartet wird, wie du arbeiten oder sprechen sollst. shared nur für eine Tatsache über die Menschen, die auch andere Agenten brauchen (Vorname, Stadt, Allergie)."
+    "scope": "Scope: standardmäßig own, für alles, was deine Mission betrifft: was von dir erwartet wird, wie du arbeiten oder sprechen sollst. shared nur für eine Tatsache über die Menschen, die auch andere Agenten brauchen (Vorname, Stadt, Allergie).",
+    "person": "Was du über die Person weißt, die mit dir spricht (nur sie erhält es in deinen Antworten):"
   },
   "projectTools": {
     "bash": "Führt einen Bash-Befehl in der Umgebung des genannten Projekts aus (Ordner /workspace, Benutzer dev). Gibt die Ausgabe und den Exit-Code zurück.",

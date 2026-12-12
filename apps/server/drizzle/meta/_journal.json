@@ -519,6 +519,20 @@
       "when": 1797010864842,
       "tag": "0073_lazy_sheva_callister",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1797089962408,
+      "tag": "0074_loose_wilson_fisk",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1797090233277,
+      "tag": "0075_yielding_argent",
+      "breakpoints": true
     }
   ]
 }

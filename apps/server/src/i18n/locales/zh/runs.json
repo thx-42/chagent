@@ -154,7 +154,8 @@
       "notYours": "此记忆属于另一个智能体：你无法操作它。",
       "needsDays": "临时记忆需要 expiresInDays。",
       "nothing": "没有记忆包含“{{query}}”。",
-      "addedOwn": "已添加到你的记忆 [{{id}}]：{{text}}"
+      "addedOwn": "已添加到你的记忆 [{{id}}]：{{text}}",
+      "noPerson": "现在没有人与你交谈：请使用 own 或 shared。"
     },
     "library": {
       "nothing": "没有匹配的笔记。",
@@ -351,8 +352,8 @@
     "updateMemory": "更正已有记忆（id 来自你的记忆或 search_memory）。",
     "forgetMemory": "删除错误、过时或被要求忘记的记忆。",
     "searchMemory": "搜索你的记忆和共享记忆，包括尚未加载的内容。",
-    "memoryText": "记忆内容，用一两句独立的话表述（谁、什么）。",
-    "memoryScope": "own（默认）：你的使命以及期望你的工作方式；shared：其他 agent 也需要的事实。",
+    "memoryText": "一句简短的记忆（最多 160 个字符），不含此人的姓名或 @handle，也不要客套话：只写事实。例如：“偏好简短的回答”。",
+    "memoryScope": "own（默认）：你的使命以及期望你的工作方式；shared：其他 agent 也需要的事实。 person：只适用于正在与你交谈之人的偏好或事实；只有在对方与你交谈时你才会读到。用于适应对方。",
     "memoryType": "permanent、mentioned、inferred 或 temporary。",
     "memoryConfidence": "用于 inferred：sure、likely 或 guess。",
     "memoryDays": "用于 temporary：多少天后过期。",
@@ -497,7 +498,7 @@
     "deny": "拒绝"
   },
   "memory": {
-    "guide": "你的记忆。用 `remember` 记录以后会有用的内容：permanent（持久的偏好或事实，是对方要求你保留或始终重要的）、mentioned（曾顺带提及一次）、inferred（你自己推断的，附上你的置信度）、temporary（在一段时间内有效，带 expiresInDays）。用 `update_memory` 更正，而不是添加重复项；当内容有误或被要求时，用 `forget_memory` 删除。绝不要记住密码或机密。长期知识放入知识库，而不是这里。知识库（第二大脑，相互链接的 Markdown 笔记，从不自动加载）：在回答某个关注的议题之前，先用 `search_library` 查找；用 `write_note` 保存长期知识，并用 [[Title]] 建立链接。 如果本轮没有调用 `remember`，绝不要说你会记住或记下某件事。",
+    "guide": "你的记忆。用 `remember` 记录以后会有用的内容：permanent（持久的偏好或事实，是对方要求你保留或始终重要的）、mentioned（曾顺带提及一次）、inferred（你自己推断的，附上你的置信度）、temporary（在一段时间内有效，带 expiresInDays）。用 `update_memory` 更正，而不是添加重复项；当内容有误或被要求时，用 `forget_memory` 删除。绝不要记住密码或机密。长期知识放入知识库，而不是这里。知识库（第二大脑，相互链接的 Markdown 笔记，从不自动加载）：在回答某个关注的议题之前，先用 `search_library` 查找；用 `write_note` 保存长期知识，并用 [[Title]] 建立链接。 如果本轮没有调用 `remember`，绝不要说你会记住或记下某件事。 每条记忆写成一句简短有效的话，不含此人的姓名或 @handle（已经知道是谁的）：只写有用的事实。不要什么都记：只记会改变今后回答的内容，绝不记可从当前对话或已有记忆推出的内容。 只对正在与你交谈的人成立的内容（其偏好、工作方式）使用 scope person：own 是给你自己的，shared 是给所有人的。",
     "shared": "[共享记忆，每个 agent 都会读取]",
     "own": "[你的记忆]",
     "empty": "（空）",
@@ -515,7 +516,8 @@
     },
     "until": "直到 {{date}}",
     "private": "与你的用户的私人对话：你是他们的个人 agent，不属于任何 workspace。你在这里记住的一切都属于你（own 范围），并跟随你到任何地方；共享记忆和库不可用。",
-    "scope": "范围：默认 own，适用于任何与你的使命有关的内容：对你有什么期望、希望你如何工作或交流。仅当某个关于用户的事实其他 agent 也需要时（名字、城市、过敏）才用 shared。"
+    "scope": "范围：默认 own，适用于任何与你的使命有关的内容：对你有什么期望、希望你如何工作或交流。仅当某个关于用户的事实其他 agent 也需要时（名字、城市、过敏）才用 shared。",
+    "person": "你对正在与你交谈的人的了解（只有此人会在你的回答中受益）："
   },
   "projectTools": {
     "bash": "在指定项目的环境中运行 bash 命令（文件夹 /workspace，用户 dev）。返回输出和退出码。",

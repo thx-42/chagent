@@ -154,7 +154,8 @@
       "notYours": "Esta memoria pertenece a otro agente: no puedes tocarla.",
       "needsDays": "Una memoria temporal necesita expiresInDays.",
       "nothing": "Ninguna memoria contiene “{{query}}”.",
-      "addedOwn": "Añadida a tu propia memoria [{{id}}]: {{text}}"
+      "addedOwn": "Añadida a tu propia memoria [{{id}}]: {{text}}",
+      "noPerson": "Nadie te habla ahora: usa own o shared."
     },
     "library": {
       "nothing": "Ninguna nota coincide.",
@@ -351,8 +352,8 @@
     "updateMemory": "Corrige una memoria existente (id indicado en tu memoria o por search_memory).",
     "forgetMemory": "Borra una memoria incorrecta u obsoleta, o que te piden olvidar.",
     "searchMemory": "Busca en tu memoria y en la compartida, incluido lo que no está cargado.",
-    "memoryText": "La memoria, en una o dos frases independientes (quién, qué).",
-    "memoryScope": "own (predeterminado): tu misión y cómo quieren que trabajes; shared: un dato que otros agentes también necesitan.",
+    "memoryText": "El recuerdo en una frase corta (160 caracteres como máximo), sin nombre ni @handle de la persona ni relleno: solo el hecho. Ej.: «Prefiere respuestas cortas».",
+    "memoryScope": "own (predeterminado): tu misión y cómo quieren que trabajes; shared: un dato que otros agentes también necesitan. person: una preferencia o un hecho propio de la persona que te habla; solo lo lees cuando te habla. Sirve para adaptarte a ella.",
     "memoryType": "permanent, mentioned, inferred o temporary.",
     "memoryConfidence": "Para inferred: sure, likely o guess.",
     "memoryDays": "Para temporary: en cuántos días caduca.",
@@ -497,7 +498,7 @@
     "deny": "Denegar"
   },
   "memory": {
-    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]]. Nunca digas que recordarás o anotas algo sin haber llamado a `remember` en ese mismo turno.",
+    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]]. Nunca digas que recordarás o anotas algo sin haber llamado a `remember` en ese mismo turno. Escribe cada recuerdo en una frase corta y eficaz, sin el nombre ni el @handle de la persona (ya se sabe de quién es): solo el hecho útil. No retengas todo: solo lo que cambiará una respuesta futura, nunca lo que se deduce de la conversación actual o de un recuerdo ya existente. Usa scope person para lo que solo vale para la persona que te habla (sus preferencias, su forma de trabajar): own es para ti, shared para todos.",
     "shared": "[Memoria compartida, leída por todos los agentes]",
     "own": "[Tu memoria]",
     "empty": "(vacía)",
@@ -515,7 +516,8 @@
     },
     "until": "hasta {{date}}",
     "private": "Conversación privada con tu humano: eres su agente personal, fuera de cualquier espacio de trabajo. Lo que recuerdes aquí es tuyo (ámbito own) y te acompaña a todas partes; la memoria compartida y la biblioteca no están disponibles.",
-    "scope": "Ámbito: own por defecto, para todo lo relacionado con tu misión: qué se espera de ti, cómo quieren que trabajes o hables. shared solo para un dato sobre los humanos que otros agentes también necesiten (nombre, ciudad, alergia)."
+    "scope": "Ámbito: own por defecto, para todo lo relacionado con tu misión: qué se espera de ti, cómo quieren que trabajes o hables. shared solo para un dato sobre los humanos que otros agentes también necesiten (nombre, ciudad, alergia).",
+    "person": "Lo que sabes de la persona que te habla (solo ella lo recibe en tus respuestas):"
   },
   "projectTools": {
     "bash": "Ejecuta un comando bash en el entorno del proyecto indicado (carpeta /workspace, usuario dev). Devuelve la salida y el código de salida.",
