@@ -28,7 +28,7 @@ export type ToollessAsk = {
   /** Whose provider and model answer. */
   agentMemberId: string;
   /** Who asked, when someone did: it decides whose account pays. */
-  userId?: string;
+  userId?: string | undefined;
   instructions: string;
   message: string;
   schema: z.ZodType;
