@@ -136,7 +136,8 @@
     "always": "Cambiar a acceso total",
     "deny": "Denegar",
     "alwaysTool": "Permitir siempre esta herramienta",
-    "serverAsks": "El servicio también te pide que confirmes:"
+    "serverAsks": "El servicio también te pide que confirmes:",
+    "guardDoubts": "El guardián tiene una duda:"
   },
   "conversation": {
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",

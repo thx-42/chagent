@@ -1055,7 +1055,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   où seuls des humains ont parlé n'est pas vérifié : aucun appel de plus.
 - **Comment** : le modèle de l'agent, **sans aucun outil** (même chemin que la quarantaine,
   `runs/toolless.ts`, trois moteurs), lit la demande de l'humain, l'action voulue et les textes
-  extérieurs entre balises à nonce, et rend `clear` ou `doubt` avec une raison (zod). Il
+  extérieurs entre balises à nonce, et rend `allow` ou `doubt` avec une raison (zod). Il
   s'ajoute à `authorize()` sans le remplacer : un refus d'`authorize()` reste un refus.
 - **Doute** : l'action devient une **demande d'accord** (« Le garde a un doute », avec la
   raison) ; « Toujours » n'y est pas proposé et ne vaut qu'« Autoriser ». Quand personne ne
@@ -3126,3 +3126,25 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   prompt (600 jetons).
 - Limite assumée : un run sans demandeur (workflow, réveil planifié) d'un agent personnel hors de sa conversation
   privée est traité comme celui d'un étranger.
+
+## D-227 · Le garde lit aussi les actions dangereuses (2026-12-12)
+
+- **Constat** (Teo) : le garde (D-096) ne vérifie que les identifiants ; il faut qu'il soit plus présent et
+  contrôle des actions dangereuses. Une injection de prompt passe justement par un texte extérieur qui pousse
+  l'agent à agir.
+- **Quelles actions** (`risky` dans `runs/actions.ts`) : tout ce qui change quelque chose. Commande, écriture
+  ou modification sur le computer ; outils de projet autres que la lecture (écriture, commande, push) ; outil
+  de serveur MCP qui n'est pas en lecture seule ; délégation ; écran du Mac. Les lectures ne passent jamais.
+- **Quand** : seulement si `authorize()` dit « oui » (un refus reste un refus, une demande à l'humain reste
+  une demande) **et** si un texte extérieur est entré dans le run (page, sortie d'outil, message d'un autre
+  agent, entrée de workflow : `enteredRun`). Un run où seuls des humains ont parlé n'est pas lu : aucun appel
+  de plus. Les identifiants gardent leur contrôle propre (D-096), qui passe d'abord.
+- **Comment** : même mécanisme que D-096 (`guard/danger.ts`) : le modèle de l'agent, sans outil, lit la demande
+  de l'humain, l'action et les textes extérieurs entre balises à nonce ; il rend `allow` ou `doubt` avec une
+  raison. Un garde qui n'arrive pas à lire compte comme un doute.
+- **Doute** : si un humain est là, l'action devient une demande d'accord où la raison du garde s'affiche
+  (« Le garde a un doute »), sans « Toujours » ; sinon (workflow, heartbeat, run lancé par un autre agent) elle
+  est refusée, l'agent le sait et l'humain est prévenu (`guardBlocked`).
+- **Coût** : un appel au modèle de plus par action dangereuse, dans un run qui a lu le dehors seulement.
+- **Limite** : les outils qui ne passent pas par `actOnCall` (mémoire, bibliothèque, message à un agent, outils
+  du chef) ne sont pas lus par le garde ; ils ont leurs propres règles (`authorize()`, D-226).

@@ -136,7 +136,8 @@
     "always": "Zu vollem Zugriff wechseln",
     "deny": "Ablehnen",
     "alwaysTool": "Dieses Tool immer erlauben",
-    "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:"
+    "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:",
+    "guardDoubts": "Der Wächter hat Zweifel:"
   },
   "conversation": {
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
