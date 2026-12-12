@@ -21,7 +21,7 @@ import { isRoom } from "../chat/room-kind.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
-import { agent, channel, member, run, thread } from "../db/schema.ts";
+import { agent, channel, member, run, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
@@ -187,10 +187,28 @@ export async function agentDetail(
   agentId: string,
 ): Promise<AgentDetail> {
   const row = loadAgentForUser(db, userId, agentId);
+  const personal = db
+    .select({
+      owner: agent.ownerUserId,
+      answersOthers: agent.answersOthers,
+      handle: user.handle,
+      name: user.name,
+    })
+    .from(agent)
+    .innerJoin(user, eq(user.id, agent.ownerUserId))
+    .where(eq(agent.id, row.id))
+    .get();
   return {
     id: row.id,
     workspaceId: row.workspaceId,
     file: await readAgentFile(row.filePath),
+    ...(personal?.handle &&
+      personal.name && {
+        personal: {
+          owner: { handle: personal.handle, name: personal.name },
+          answersOthers: personal.answersOthers ?? true,
+        },
+      }),
   };
 }
 

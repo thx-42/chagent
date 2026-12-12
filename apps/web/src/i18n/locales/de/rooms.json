@@ -100,8 +100,6 @@
       "theirs": "Persönlicher Agent von jemand anderem: Du sprichst in Räumen mit ihm."
     },
     "owner": "Besitzer:",
-    "answersOthers": "Antwortet auch anderen Personen",
-    "answersOthersHint": "Ohne Haken kann niemand sonst ihm schreiben oder ihn erwähnen, auch nicht über einen anderen Agenten. Er berührt deinen Tresor nie für jemand anderen.",
     "ownerOnly": "Antwortet nur seinem Besitzer."
   },
   "navLabel": "Räume und Threads",

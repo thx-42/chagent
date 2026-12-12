@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "メッセージを送信",
-    "opening": "開いています…"
+    "opening": "開いています…",
+    "ownedBy": "@{{handle}} のエージェント"
   },
   "banner": {
     "choose": "バナーを変更",
@@ -10,7 +11,9 @@
   "profile": {
     "name": "名前",
     "title": "タイトル（役割）",
-    "description": "説明（1行）"
+    "description": "説明（1行）",
+    "answersOthers": "他の人にも返信する",
+    "answersOthersHint": "オフにすると、他のエージェント経由でも、ほかの誰もメッセージやメンションを送れません。他の人のためにあなたの金庫に触れることはありません。"
   },
   "instructions": {
     "label": ".md ファイル：役割、性格、指示"

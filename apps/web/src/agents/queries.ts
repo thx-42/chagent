@@ -55,6 +55,7 @@ export function useSetAnswersOthers(agentId: string) {
         body: { answersOthers },
       }),
     onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["agent", agentId] });
       await queryClient.invalidateQueries({ queryKey: ["agents"] });
       await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
     },

@@ -100,8 +100,6 @@
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
     },
     "owner": "Owner:",
-    "answersOthers": "Also answers other people",
-    "answersOthersHint": "Unchecked, nobody else can write to it or mention it, even through another agent. It never touches your vault for anyone else.",
     "ownerOnly": "Only answers its owner."
   },
   "navLabel": "Rooms and threads",

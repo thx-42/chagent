@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Envoyer un message",
-    "opening": "Ouverture…"
+    "opening": "Ouverture…",
+    "ownedBy": "Agent de @{{handle}}"
   },
   "banner": {
     "choose": "Changer la bannière",
@@ -10,7 +11,9 @@
   "profile": {
     "name": "Nom",
     "title": "Titre (son rôle)",
-    "description": "Description (une ligne)"
+    "description": "Description (une ligne)",
+    "answersOthers": "Répond aussi aux autres personnes",
+    "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre."
   },
   "instructions": {
     "label": "Son fichier .md : rôle, personnalité, consignes"

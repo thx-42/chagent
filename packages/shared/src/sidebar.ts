@@ -67,6 +67,13 @@ export const agentDetailSchema = z.object({
   id: z.string(),
   workspaceId: z.string(),
   file: agentFileSchema,
+  /** A personal agent: its owner (the reader, who alone may open it) and what they allow. */
+  personal: z
+    .object({
+      owner: z.object({ handle: z.string(), name: z.string() }),
+      answersOthers: z.boolean(),
+    })
+    .optional(),
 });
 
 /** The wide image above an agent's profile card. */

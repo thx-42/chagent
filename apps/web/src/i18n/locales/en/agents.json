@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Send a message",
-    "opening": "Opening…"
+    "opening": "Opening…",
+    "ownedBy": "@{{handle}}'s agent"
   },
   "banner": {
     "choose": "Change banner",
@@ -10,7 +11,9 @@
   "profile": {
     "name": "Name",
     "title": "Title (its role)",
-    "description": "Description (one line)"
+    "description": "Description (one line)",
+    "answersOthers": "Also answers other people",
+    "answersOthersHint": "Unchecked, nobody else can write to or mention it, even through another agent. It never touches your vault for anyone else."
   },
   "instructions": {
     "label": "Its .md file: role, personality, instructions"

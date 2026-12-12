@@ -31,6 +31,11 @@ export function AgentIdentity({
         <div className="flex flex-wrap items-center gap-x-2.5">
           <h1 className="h1 truncate text-[28px]">{header.name}</h1>
           <p className="t3 mono text-[13px]">@{header.handle}</p>
+          {detail.personal === undefined ? null : (
+            <p className="chip" title={detail.personal.owner.name}>
+              {t("identity.ownedBy", { handle: detail.personal.owner.handle })}
+            </p>
+          )}
           <ModelLabel model={header.model} className="chip ml-1" />
         </div>
         {header.title ? <p className="t2 mt-0.5">{header.title}</p> : null}

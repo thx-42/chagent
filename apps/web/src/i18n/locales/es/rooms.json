@@ -100,8 +100,6 @@
       "theirs": "Agente personal de otra persona: hablas con él en las salas."
     },
     "owner": "Propietario:",
-    "answersOthers": "Responde también a otras personas",
-    "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu bóveda para otra persona.",
     "ownerOnly": "Solo responde a su propietario."
   },
   "navLabel": "Salas e hilos",

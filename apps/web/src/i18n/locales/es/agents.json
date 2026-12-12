@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Enviar un mensaje",
-    "opening": "Abriendo…"
+    "opening": "Abriendo…",
+    "ownedBy": "Agente de @{{handle}}"
   },
   "banner": {
     "choose": "Cambiar banner",
@@ -10,7 +11,9 @@
   "profile": {
     "name": "Nombre",
     "title": "Título (su rol)",
-    "description": "Descripción (una línea)"
+    "description": "Descripción (una línea)",
+    "answersOthers": "Responde también a otras personas",
+    "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu caja fuerte para otra persona."
   },
   "instructions": {
     "label": "Su archivo .md: rol, personalidad, instrucciones"

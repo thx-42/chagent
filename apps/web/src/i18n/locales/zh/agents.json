@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "发送消息",
-    "opening": "正在打开…"
+    "opening": "正在打开…",
+    "ownedBy": "@{{handle}} 的智能体"
   },
   "banner": {
     "choose": "更换横幅",
@@ -10,7 +11,9 @@
   "profile": {
     "name": "名称",
     "title": "头衔（其角色）",
-    "description": "描述（一行）"
+    "description": "描述（一行）",
+    "answersOthers": "也回复其他人",
+    "answersOthersHint": "取消勾选后，其他人无法给它发消息或提及它，通过其他智能体也不行。它绝不会替别人动用你的保险库。"
   },
   "instructions": {
     "label": "其 .md 文件：角色、性格、指令"

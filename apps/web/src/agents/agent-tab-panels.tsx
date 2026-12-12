@@ -8,6 +8,7 @@ import { DelegatesSettings } from "./delegates-settings.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
+import { useSetAnswersOthers } from "./queries.ts";
 
 type FieldsProps = {
   detail: AgentDetail;
@@ -15,7 +16,31 @@ type FieldsProps = {
   update: (patch: Partial<AgentForm>) => void;
 };
 
-function ProfilePanel({ form, update }: FieldsProps) {
+/** A personal agent's owner decides whether it answers other humans. */
+function AnswersOthers({ detail }: { detail: AgentDetail }) {
+  const { t } = useTranslation("agents");
+  const set = useSetAnswersOthers(detail.id);
+  if (detail.personal === undefined) return null;
+  return (
+    <label className="flex items-start gap-2.5 text-sm">
+      <input
+        type="checkbox"
+        className="mt-1 accent-accent"
+        checked={detail.personal.answersOthers}
+        disabled={set.isPending}
+        onChange={(event) => set.mutate(event.target.checked)}
+      />
+      <span>
+        {t("profile.answersOthers")}
+        <small className="t3 mt-0.5 block text-xs">
+          {t("profile.answersOthersHint")}
+        </small>
+      </span>
+    </label>
+  );
+}
+
+function ProfilePanel({ detail, form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
   return (
     <>
@@ -42,6 +67,7 @@ function ProfilePanel({ form, update }: FieldsProps) {
         onChange={(description) => update({ description })}
         maxLength={120}
       />
+      <AnswersOthers detail={detail} />
     </>
   );
 }
