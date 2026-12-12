@@ -214,8 +214,8 @@ export function answerHandover(
 
 /**
  * A human passes the question that ends the thread: the card says so, and a
- * run waiting on it goes on with that news. The questions of an agent's birth
- * cannot be passed: they finish its configuration.
+ * run waiting on it goes on with that news. Every question can be passed,
+ * those of an agent's birth included.
  */
 export async function skipQuestion(
   db: Database,

@@ -1,5 +1,5 @@
 import { type Profile, profileSchema, z } from "@felis/shared";
-import { apiBinary, apiVoid } from "../lib/api.ts";
+import { apiBinary } from "../lib/api.ts";
 import { toAvatarImage } from "./avatar-file.ts";
 import type { CropRect } from "./crop.ts";
 
@@ -32,8 +32,4 @@ export async function uploadWorkspacePhoto(
     body: image.blob,
     contentType: image.contentType,
   });
-}
-
-export async function removeWorkspacePhoto(workspaceId: string): Promise<void> {
-  await apiVoid(workspacePhotoPath(workspaceId));
 }

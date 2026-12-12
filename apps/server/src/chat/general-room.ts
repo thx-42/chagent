@@ -36,8 +36,8 @@ export function createGeneralRoom(
 }
 
 /**
- * Hands the still silent, leaderless room to a first agent, which introduces
- * itself there.
+ * Hands the leaderless room to a first agent. Returns the room only when it
+ * is still silent, where the agent introduces itself.
  */
 export function leadSilentRoom(
   tx: Transaction,
@@ -60,15 +60,16 @@ export function leadSilentRoom(
     )
     .get();
   if (!room) return undefined;
+  // The agent leads the room even if people already wrote in it; it only
+  // introduces itself in a room that is still silent.
+  tx.update(channel)
+    .set({ principalAgentMemberId: agentMemberId })
+    .where(eq(channel.id, room.channelId))
+    .run();
   const spoken = tx
     .select({ id: message.id })
     .from(message)
     .where(eq(message.threadId, room.threadId))
     .get();
-  if (spoken) return undefined;
-  tx.update(channel)
-    .set({ principalAgentMemberId: agentMemberId })
-    .where(eq(channel.id, room.channelId))
-    .run();
-  return room;
+  return spoken ? undefined : room;
 }
