@@ -88,5 +88,6 @@
     "label": "Seitenleiste",
     "sessions": "Sitzungen",
     "agents": "Agenten"
-  }
+  },
+  "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist."
 }

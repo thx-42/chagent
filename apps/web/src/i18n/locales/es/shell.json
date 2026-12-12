@@ -88,5 +88,6 @@
     "label": "Panel",
     "sessions": "Sesiones",
     "agents": "Agentes"
-  }
+  },
+  "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie."
 }

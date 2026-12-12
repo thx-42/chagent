@@ -88,5 +88,6 @@
     "label": "Panneau",
     "sessions": "Sessions",
     "agents": "Agents"
-  }
+  },
+  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé."
 }

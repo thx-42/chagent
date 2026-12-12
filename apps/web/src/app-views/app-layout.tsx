@@ -19,6 +19,7 @@ import { useSideView } from "../sessions/side-view.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
+import { DockerBanner } from "../shell/docker-banner.tsx";
 import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
@@ -213,6 +214,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
           })}
       main={
         <div className="flex min-h-0 flex-1 flex-col">
+          <DockerBanner />
           <Outlet />
         </div>
       }

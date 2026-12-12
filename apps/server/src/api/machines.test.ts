@@ -1,9 +1,15 @@
-import { defaultLocale, machinesSchema, workspaceSchema } from "@felis/shared";
+import {
+  defaultLocale,
+  dockerStatusSchema,
+  machinesSchema,
+  workspaceSchema,
+} from "@felis/shared";
 import { hashPassword } from "better-auth/crypto";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { accountEmail } from "../auth/registration.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { account, user } from "../db/schema.ts";
+import { account, machine, user } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { instanceAdminId } from "../machines/admin.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
@@ -94,6 +100,20 @@ test("the first account lists the machines, starting with Ce serveur", async () 
       reservedMemoryBytes: 2_147_483_648,
     },
   ]);
+});
+
+test("anyone signed in learns whether Docker answers on this server", async () => {
+  const read = async () =>
+    dockerStatusSchema.parse(
+      await (await server.browser.get("/api/instance/docker")).json(),
+    );
+  expect(await read()).toEqual({ available: false });
+  server.db
+    .update(machine)
+    .set({ state: "online" })
+    .where(eq(machine.id, "local"))
+    .run();
+  expect(await read()).toEqual({ available: true });
 });
 
 test("another account is refused", async () => {

@@ -88,5 +88,6 @@
     "label": "侧栏",
     "sessions": "会话",
     "agents": "智能体"
-  }
+  },
+  "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。"
 }
