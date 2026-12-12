@@ -36,7 +36,10 @@ function RoomName({
       to="/w/$workspaceId/t/$threadId"
       params={{
         workspaceId,
-        threadId: latestSession(room.threads, room.mainThreadId),
+        threadId: latestSession(
+          [{ id: room.mainThreadId, unread: room.unread }, ...room.threads],
+          room.mainThreadId,
+        ),
       }}
       draggable={false}
       className={`${linkClass} flex-1 ${here ? "bg-hover !text-ink" : ""} ${unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}

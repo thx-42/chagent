@@ -312,6 +312,7 @@
   },
   "sessions": {
     "title": "Sesiones",
+    "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
     "new": "Nueva sesión",
     "search": "Buscar en las sesiones",
     "summarize": "Resumir",

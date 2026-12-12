@@ -314,6 +314,7 @@
   },
   "sessions": {
     "title": "Sessions",
+    "nameNeeded": "Donne un nom : /rename suivi du nouveau nom.",
     "new": "Nouvelle session",
     "search": "Chercher dans les sessions",
     "summarize": "Résumer",

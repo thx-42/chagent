@@ -88,9 +88,12 @@ export function useSidebarMutation<T>(
   return useMutation({
     mutationFn: (change: () => Promise<T>) => change(),
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({
-        queryKey: ["sidebar", workspaceId],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
+        // The sessions' window and the private chats list the same threads.
+        queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["dms"] }),
+      ]);
       await onDone?.(result);
     },
   });

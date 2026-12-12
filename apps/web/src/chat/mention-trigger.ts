@@ -67,7 +67,6 @@ export function sessionCommand(text: string): SessionCommand | undefined {
   if (!found) return undefined;
   const name = found[1] === "session" ? "sessions" : found[1];
   const arg = oneLine(found[2] ?? "");
-  if (name === "rename" && arg === "") return undefined;
   return { name: name as SessionCommand["name"], arg };
 }
 

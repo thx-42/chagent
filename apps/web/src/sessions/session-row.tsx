@@ -50,7 +50,8 @@ export function SessionRow({
         {whenSaid(session.lastAt)}
       </span>
       <span className="hidden flex-none gap-0.5 group-data-[selected=true]:flex">
-        {(["rename", "delete"] as const).map((kind) => (
+        {/* The conversation of the room or chat itself cannot go. */}
+        {(session.isMain ? [] : (["rename", "delete"] as const)).map((kind) => (
           <button
             key={kind}
             type="button"

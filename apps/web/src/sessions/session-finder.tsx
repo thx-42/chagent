@@ -1,6 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Command } from "cmdk";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import {
@@ -11,7 +12,7 @@ import { Glyph } from "../shell/glyphs.tsx";
 import { useSessions } from "./queries.ts";
 import { ByAge } from "./session-list.tsx";
 import { SessionRow } from "./session-row.tsx";
-import { closeFinder, useSideView } from "./side-view.ts";
+import { closeFinder, mountFinder, useSideView } from "./side-view.ts";
 
 type Place = { workspaceId: string; channelId: string; threadId: string };
 
@@ -26,6 +27,10 @@ function Search({
   const [request, setRequest] = useState<RoomDialogRequest>();
   const enter = useEnterThread(workspaceId);
   const found = useSessions(workspaceId, { channelId, query, at: threadId });
+  const fresh = useMutation({
+    mutationFn: async () => enter((await newThread(threadId)).id),
+    onSuccess: closeFinder,
+  });
   const sessions = found.data?.sessions ?? [];
   const open = (id: string) => {
     closeFinder();
@@ -49,10 +54,7 @@ function Search({
         <Command.List className="max-h-[min(420px,55dvh)] overflow-y-auto p-2">
           <Command.Item
             value="new-session"
-            onSelect={() => {
-              closeFinder();
-              void newThread(threadId).then((created) => enter(created.id));
-            }}
+            onSelect={() => fresh.mutate()}
             className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-accent data-[selected=true]:bg-hover"
           >
             <span aria-hidden="true" className="text-lg leading-none">
@@ -77,9 +79,9 @@ function Search({
               {t("sessions.none")}
             </p>
           ) : null}
-          {found.isError ? (
+          {found.isError || fresh.isError ? (
             <p role="alert" className="px-3 text-sm text-danger">
-              {found.error.message}
+              {(found.error ?? fresh.error)?.message}
             </p>
           ) : null}
         </Command.List>
@@ -108,6 +110,7 @@ function Search({
 export function SessionFinder(place: Place) {
   const { t } = useTranslation("chat");
   const { finder } = useSideView();
+  useEffect(mountFinder, []);
   if (finder === undefined) return null;
   return (
     <dialog

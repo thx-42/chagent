@@ -460,8 +460,7 @@
   },
   "overview": {
     "newSession": "新しいセッション",
-    "chat": "会話",
-    "preview": "プレビュー"
+    "chat": "会話"
   },
   "env": {
     "title": "マシン",

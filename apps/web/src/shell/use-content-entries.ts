@@ -40,7 +40,9 @@ function queriesOf(id: string, enabled: boolean) {
       api(`${base}/planned-events`, plannedEventsSchema),
     ),
     read(["artifacts", id], () => api(`${base}/artifacts`, artifactsSchema)),
-    read(["library", id, "notes"], () => api(`${base}/notes`, notesSchema)),
+    read(["library", id, "notes"], () =>
+      api(`${base}/library/notes`, notesSchema),
+    ),
   ];
 }
 

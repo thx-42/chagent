@@ -464,8 +464,7 @@
   },
   "overview": {
     "newSession": "Nouvelle session",
-    "chat": "Conversation",
-    "preview": "Aperçu"
+    "chat": "Conversation"
   },
   "env": {
     "title": "Machine",

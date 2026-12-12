@@ -1,5 +1,4 @@
 import type { Project } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CodeNav } from "../../code/target.ts";
@@ -11,7 +10,6 @@ import { useStartProject, useStopProject } from "../queries.ts";
 const icon = {
   plus: "M12 5v14M5 12h14",
   chat: "M4 5h16v11H9l-5 4z",
-  page: "M4 5h16v14H4zM4 9h16M8 13l2 2-2 2M13 17h4",
   power: "M12 3v8M6.3 7a8 8 0 1 0 11.4 0",
   settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",
 } as const;
@@ -76,15 +74,6 @@ export function ProjectActions({
           <Icon d={icon.chat} />
           {t("overview.chat")}
         </button>
-        <Link
-          to="/w/$workspaceId/code"
-          params={{ workspaceId }}
-          search={{ project: project.id, view: "chat" }}
-          className={key}
-        >
-          <Icon d={icon.page} />
-          {t("overview.preview")}
-        </Link>
         {project.state === "archived" ? null : (
           <button
             type="button"

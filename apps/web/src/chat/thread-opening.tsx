@@ -6,7 +6,7 @@ import {
   temporaryThread,
   useEnterThread,
 } from "../app-views/branch-api.ts";
-import { apiVoid } from "../lib/api.ts";
+import { ApiError, apiVoid } from "../lib/api.ts";
 import { useSummarize } from "../sessions/queries.ts";
 import { openFinder } from "../sessions/side-view.ts";
 import type { SessionCommand } from "./mention-trigger.ts";
@@ -31,6 +31,7 @@ export const noOpening = {
 
 /** `/sessions`, `/summary` and `/rename`, from this conversation. */
 function useSessionCommands(workspaceId: string, threadId: string) {
+  const { t } = useTranslation("chat");
   const summarize = useSummarize(workspaceId, threadId);
   const queryClient = useQueryClient();
   return async ({ name, arg }: SessionCommand) => {
@@ -39,6 +40,9 @@ function useSessionCommands(workspaceId: string, threadId: string) {
       return;
     }
     if (name === "rename") {
+      if (arg === "") {
+        throw new ApiError("nameNeeded", t("sessions.nameNeeded"), 400);
+      }
       await apiVoid(`/api/threads/${encodeURIComponent(threadId)}`, {
         method: "PATCH",
         body: threadTitleSchema.parse({ title: arg }),

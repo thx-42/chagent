@@ -312,6 +312,7 @@
   },
   "sessions": {
     "title": "セッション",
+    "nameNeeded": "名前を指定してください：/rename に続けて新しい名前を入力します。",
     "new": "新しいセッション",
     "search": "セッションを検索",
     "summarize": "要約",

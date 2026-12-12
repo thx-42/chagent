@@ -9,6 +9,8 @@ export const sessionSchema = z.object({
   place: z.string(),
   agentId: z.string().nullable(),
   title: z.string(),
+  /** The conversation of the room or private chat itself, not one opened later. */
+  isMain: z.boolean(),
   /** What it came to, once someone asked for it. */
   summary: z.string().nullable(),
   /** A line of it: the matching one when searched, else the latest. */

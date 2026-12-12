@@ -176,7 +176,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const inCode = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
-    "artifact" in search && search.artifact
+    !agentsShown || ("artifact" in search && search.artifact)
       ? undefined
       : rightColumn(where, sidebar.data);
   return (

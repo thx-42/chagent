@@ -312,6 +312,7 @@
   },
   "sessions": {
     "title": "会话",
+    "nameNeeded": "请提供名称：/rename 后面加上新名称。",
     "new": "新会话",
     "search": "搜索会话",
     "summarize": "总结",

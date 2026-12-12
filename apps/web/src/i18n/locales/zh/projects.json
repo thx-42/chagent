@@ -460,8 +460,7 @@
   },
   "overview": {
     "newSession": "新会话",
-    "chat": "对话",
-    "preview": "预览"
+    "chat": "对话"
   },
   "env": {
     "title": "机器",

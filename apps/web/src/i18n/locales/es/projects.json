@@ -462,8 +462,7 @@
   },
   "overview": {
     "newSession": "Nueva sesión",
-    "chat": "Conversación",
-    "preview": "Vista previa"
+    "chat": "Conversación"
   },
   "env": {
     "title": "Máquina",

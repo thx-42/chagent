@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { Button } from "../ui/button.tsx";
@@ -14,11 +15,15 @@ export function SessionActions({
   const { t } = useTranslation("chat");
   const summarize = useSummarize(workspaceId, threadId);
   const enter = useEnterThread(workspaceId);
+  const fresh = useMutation({
+    mutationFn: async () => enter((await newThread(threadId)).id),
+  });
+  const failure = summarize.error ?? fresh.error;
   return (
     <>
-      {summarize.error ? (
+      {failure ? (
         <p role="alert" className="max-w-64 truncate text-xs text-danger">
-          {summarize.error.message}
+          {failure.message}
         </p>
       ) : null}
       <Button
@@ -34,9 +39,8 @@ export function SessionActions({
       <Button
         size="sm"
         variant="accent"
-        onClick={() =>
-          void newThread(threadId).then((created) => enter(created.id))
-        }
+        disabled={fresh.isPending}
+        onClick={() => fresh.mutate()}
       >
         + {t("sessions.new")}
       </Button>

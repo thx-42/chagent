@@ -97,6 +97,7 @@ function described(
     place: dm ? "" : (place.channel.name ?? ""),
     agentId: dm ? agentOf(db, place.channel.principalAgentMemberId) : null,
     title,
+    isMain: place.thread.isMain,
     summary,
     excerpt: found ? around(found, query) : excerpt(last?.body ?? ""),
     lastAt: (last?.at ?? place.thread.createdAt).toISOString(),

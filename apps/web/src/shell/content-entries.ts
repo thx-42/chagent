@@ -85,7 +85,7 @@ export function contentEntries(
   const lists = found(content);
   return contentKinds.flatMap((kind) =>
     lists[kind].map((entry) => ({
-      id: `${kind}:${entry.id}`,
+      id: `${kind}:${workspace.id}:${entry.id}`,
       kind,
       crumbs: [workspace.name, labels[kind], entry.name],
       href: `/w/${encodeURIComponent(workspace.id)}/${entry.path}`,

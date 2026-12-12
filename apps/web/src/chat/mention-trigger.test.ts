@@ -79,5 +79,5 @@ test("reads the commands that move between sessions", () => {
     arg: "kyoto",
   });
   expect(sessionCommand("/summary")).toEqual({ name: "summary", arg: "" });
-  expect(sessionCommand("/rename")).toBeUndefined();
+  expect(sessionCommand("/rename")).toEqual({ name: "rename", arg: "" });
 });
