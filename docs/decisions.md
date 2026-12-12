@@ -3150,3 +3150,23 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Coût** : un appel au modèle de plus par action dangereuse, dans un run qui a lu le dehors seulement.
 - **Limite** : les outils qui ne passent pas par `actOnCall` (mémoire, bibliothèque, message à un agent, outils
   du chef) ne sont pas lus par le garde ; ils ont leurs propres règles (`authorize()`, D-226).
+
+## D-228 : droits des salons, par personne, agent, groupe ou rôle
+
+- **Table `room_grant`** (`channel_id`, `subject_kind` member|group|role, `subject_id`, quatre droits : voir,
+  écrire, envoyer des fichiers, gérer). Un salon sans règle garde le comportement d'avant : liste de membres si
+  privé, sinon tout le monde voit, écrit et envoie des fichiers.
+- **Résolution** (`chat/room-grants.ts`) : la règle la plus précise l'emporte (personne ou agent, puis groupe,
+  puis rôle) ; dans un même niveau les droits s'additionnent. Qui n'est nommé nulle part garde le défaut du
+  salon. Écrire, envoyer et gérer supposent de voir.
+- **Défaut** : les humains gèrent un salon, **pas les agents**, qui n'y touchent que si une règle le dit. Un
+  agent qui crée un salon en garde la gestion.
+- **Application** : `inChannel` (lecture) passe par `rightsOf` ; écrire (`postHumanMessage`, réponse des agents
+  dans la file), fichiers (`saveUpload`) et gestion (`managedRoom` : modifier, déplacer, supprimer, régler les
+  droits). Refus : `ROOM_FORBIDDEN` (403). On ne peut pas se retirer à soi-même la gestion (`grantsLockOut`).
+- **Outils des agents** (`chat/room-tools.ts`) : `list_rooms`, `create_room`, `update_room`, `move_room`,
+  `set_room_access`, via `authorize()` (`room.read`, `room.write`, refusé en plan) puis les mêmes fonctions que
+  l'API, avec les droits de l'agent. Les personnes se nomment `@handle`, les groupes `group:nom`, les rôles
+  `role:agent`.
+- **Interface** : entrée « Droits » dans le menu d'un salon (`room-access-dialog.tsx`), personnes et rôles ;
+  les groupes se règlent par les agents pour l'instant.
