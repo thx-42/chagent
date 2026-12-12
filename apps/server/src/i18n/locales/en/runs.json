@@ -480,7 +480,8 @@
       "chiefOf": " · chief of group {{group}}",
       "yourGroup": "You belong to group {{group}}, led by @{{handle}}.",
       "youLead": "You lead group {{group}}: a message to @{{group}} is for you; share the work among its members and report the result.",
-      "reach": "Exchanges follow the hierarchy: on your own, you may only reach {{handles}}. For anyone else, go through your chief."
+      "reach": "Exchanges follow the hierarchy: on your own, you may only reach {{handles}}. For anyone else, go through your chief.",
+      "manners": "Rules between agents. Writing \"@handle\" wakes that agent and costs it a turn: mention one only to hand it a precise request that needs its action. To talk about it, thank it, confirm, wrap up or cite it in passing, write its name without @. Answer another agent only if it asks you for something; a bare acknowledgement, thanks or \"ok\" gets no reply: stay silent. One short message per turn, without rephrasing what another just said. When the task is done, tell the human once and stop."
     },
     "projects": "Projects you can work in (project_* and git_* tools, one agent at a time per project):",
     "projectLine": "- {{name}} ({{right}}, {{state}}); run command: {{command}}",

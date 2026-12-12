@@ -480,7 +480,8 @@
       "chiefOf": " · jefe del grupo {{group}}",
       "yourGroup": "Perteneces al grupo {{group}}, liderado por @{{handle}}.",
       "youLead": "Lideras el grupo {{group}}: un mensaje a @{{group}} es para ti; reparte el trabajo entre sus miembros e informa del resultado.",
-      "reach": "Los intercambios siguen la jerarquía: por tu cuenta, solo puedes contactar con {{handles}}. Para cualquier otra persona, pasa por tu jefe."
+      "reach": "Los intercambios siguen la jerarquía: por tu cuenta, solo puedes contactar con {{handles}}. Para cualquier otra persona, pasa por tu jefe.",
+      "manners": "Reglas entre agentes. Escribir «@handle» despierta a ese agente y le cuesta un turno: menciona a uno solo para encargarle una petición precisa que requiera su acción. Para hablar de él, agradecerle, confirmar, cerrar o citarlo de pasada, escribe su nombre sin @. Responde a otro agente solo si te pide algo; un simple acuse, un gracias o un «ok» no se responde: guarda silencio. Un solo mensaje corto por turno, sin reformular lo que otro acaba de decir. Cuando la tarea esté hecha, díselo a la persona una vez y detente."
     },
     "projects": "Proyectos en los que puedes trabajar (herramientas project_* y git_*, un agente a la vez por proyecto):",
     "projectLine": "- {{name}} ({{right}}, {{state}}); comando de ejecución: {{command}}",

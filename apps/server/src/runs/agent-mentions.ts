@@ -4,7 +4,7 @@ import type { Database } from "../db/database.ts";
 import { agent, member, message } from "../db/schema.ts";
 
 /** Agents may wake each other this many times before a human speaks again. */
-export const agentChainLimit = 6;
+export const agentChainLimit = 4;
 
 const handlePattern = /(?<![\w@])@([a-z0-9][a-z0-9_-]{0,63})/gi;
 
