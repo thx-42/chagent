@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Question",
+    "skipped": "Passée sans réponse",
+    "skip": "Passer",
+    "makeMine": "Créer le mien",
+    "studioTitle": "Compose son chat",
+    "use": "Utiliser ce chat",
+    "myCat": "J’ai composé ton chat moi-même."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Ou réponds avec tes mots…",

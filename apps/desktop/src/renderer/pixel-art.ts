@@ -27,6 +27,9 @@ export function paintCat(
   g.restore();
 }
 
+/** The pixels of one cell of the cat that stays in the title bar. */
+export const dockUnit = 1.5;
+
 /** 4 x 4 ordered-dither thresholds, between 0 and 1. */
 export const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (v) => (v + 0.5) / 16,

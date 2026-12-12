@@ -6,7 +6,7 @@ import {
 } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
-import { readSeatFile, seatOf } from "../agents/seat.ts";
+import { seatOf } from "../agents/seat.ts";
 import { readCard } from "../chat/card.ts";
 import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -232,10 +232,6 @@ export async function skipQuestion(
     (card?.kind === "choices" || card?.kind === "handover") && !card.dismissed;
   if (!last || (!open && !asking)) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
-  }
-  const author = await readSeatFile(db, last.authorMemberId);
-  if (author.header.nascent) {
-    throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
   }
   if (open) closeCard(db, last.id, card);
   if (asking) {

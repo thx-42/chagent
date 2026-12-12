@@ -3,7 +3,6 @@
     "actionNotFound": "Action not found.",
     "alreadyDecided": "This action has already been decided.",
     "noQuestion": "There is no question to skip in this thread.",
-    "questionRequired": "The questions of an agent's birth cannot be skipped: answer them to finish its configuration.",
     "tooLong": "(Stopped after {{maxSteps}} steps: start another turn to continue.)",
     "noComputer": "No computer is available.",
     "agentNotFound": "Agent not found.",
@@ -251,14 +250,15 @@
     "noteMissing": "Note “{{path}}” requested, but not found: {{error}}"
   },
   "tools": {
-    "askChoices": "Ask a question with checkable answers, shown under your message.",
+    "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
     "proposeProfile": "Propose your name, handle, role and appearance. Nothing changes until the human clicks \"Apply\".",
     "showUi": "Show an interface made of A2UI 1.0 components under your message (form, choices, sliders, tabs, cards). A button with an `action` sends you its event and the bound data.",
     "showHtml": "Show a standalone page under your message (HTML, CSS, JavaScript) in an isolated frame: demo, chart, small app. `felis.send(text)` delivers a message from the human there.",
     "useSkill": "Load a workspace skill (listed in your instructions) and return its instructions.",
     "writeSkill": "Write or improve a workspace skill: give its name, description and Markdown body. Agents will be offered it.",
     "listSkills": "List the workspace's skills with their descriptions. This is the only way to see them.",
-    "askUser": "Ask the human a question in the middle of a task and wait for their answer, then continue. For a question that does not block your task, prefer `ask_choices`.",
+    "askUser": "Ask the human a question in the middle of a task and wait for their answer, then continue. For a question that does not block your task, prefer `ask_choices`. The question shows in a box of its own: do not repeat it in your text.",
+    "looks": "For a question about your look: one cat per option, in the same order. The human sees each cat drawn beside its name.",
     "lookHue": "Coat color, in degrees (ginger 45, blue 240)",
     "lookAccent": "Accessory color, in degrees",
     "look": "Only the cat traits to change",
@@ -410,8 +410,8 @@
       "send": "In the page, `felis.send(text)` sends you a text as a message from the human (2,000 characters at most, one send per second): end your turn right after `show_html` if you expect an answer."
     },
     "birth": {
-      "steps": "You have just been born: you have neither a name nor a role. Set yourself up with the human, one question at a time with `ask_choices`, in this order: what to help them with (several answers), your tone, how you address them, what you should know about them, your appearance (fill in `appearance` so they see the preview), then what to call you. The cat shown with a question becomes yours at once: if the human does not want it, offer another or the previous one.",
-      "answers": "The human can tick, write, or both. For an open question, such as what you should know about them, simply write it without `ask_choices`. Once the name is chosen, call `propose_profile` with `instructions` that sum everything up."
+      "steps": "You were just born: you have no name and no role. Set yourself up with the human, one question at a time with `ask_choices`, in this order: what to help with (several answers), your tone, how to address them, what you should know about them, your look (offer at least three cats with `looks`), then what to call you. Every question can be skipped: go on with the next one. When they tell you something about themselves, save it with `remember` before answering.",
+      "answers": "The human can tick, write, or both. Ask open questions with `ask_choices` too, offering a few common answers. Once the name is chosen, call `propose_profile` with `instructions` that sum everything up."
     },
     "opening": {
       "nascent": "(You have just been born. Say hello in one sentence, then ask your first question with ask_choices.)",
@@ -494,7 +494,7 @@
     "deny": "Deny"
   },
   "memory": {
-    "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here. Library (second brain, linked Markdown notes, never loaded by itself): before answering about a followed subject, look with `search_library`; keep long knowledge with `write_note`, linked with [[Title]].",
+    "guide": "Your memory. Use `remember` for what will serve later: permanent (a lasting preference or fact, which the person asks you to keep or which always matters), mentioned (said once, in passing), inferred (what you deduce yourself, with your confidence), temporary (valid for a while, with expiresInDays). Correct with `update_memory` rather than adding a duplicate; erase with `forget_memory` when wrong or asked. Never remember a password or a secret. Long knowledge goes to the library, not here. Library (second brain, linked Markdown notes, never loaded by itself): before answering about a followed subject, look with `search_library`; keep long knowledge with `write_note`, linked with [[Title]]. Never say you will remember or note something without having called `remember` in that same turn.",
     "shared": "[Shared memory, read by every agent]",
     "own": "[Your memory]",
     "empty": "(empty)",

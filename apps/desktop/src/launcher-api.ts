@@ -56,6 +56,8 @@ export type LauncherApi = {
   cancel(): Promise<void>;
   openInstallGuide(): Promise<void>;
   left(): Promise<void>;
+  /** Where the title bar's cat sits. */
+  dock(): Promise<{ x: number; y: number }>;
   onCode(listener: (code: DeviceCodeShown) => void): void;
   onFailed(listener: (failure: Failure) => void): void;
   onConnecting(listener: (host: string) => void): void;
@@ -75,6 +77,7 @@ export const channels = {
   cancel: "launcher:cancel",
   openInstallGuide: "launcher:install-guide",
   left: "launcher:left",
+  dock: "launcher:dock",
   code: "launcher:code",
   failed: "launcher:failed",
   connecting: "launcher:connecting",

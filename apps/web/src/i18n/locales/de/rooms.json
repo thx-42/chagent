@@ -583,5 +583,18 @@
     "label": "Modus",
     "chat": "Chat",
     "code": "Code"
+  },
+  "face": {
+    "title": "Workspace-Symbol",
+    "submit": "Speichern",
+    "use": "Verwenden",
+    "hint": "Klicke, um ein Bild, eine Katze oder ein Emoji zu wählen.",
+    "initials": "Initialen",
+    "image": "Bild",
+    "cat": "Katze",
+    "emoji": "Emoji",
+    "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
+    "otherEmoji": "Ein anderes Emoji",
+    "background": "Hintergrundfarbe"
   }
 }

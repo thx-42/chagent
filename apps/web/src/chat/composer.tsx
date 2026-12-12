@@ -1,7 +1,13 @@
-import type { ChoicesCard, Message, Upload } from "@felis/shared";
+import type {
+  ChoicesCard,
+  Message,
+  SidebarMember,
+  Upload,
+} from "@felis/shared";
 import {
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,6 +21,7 @@ import { ComposerActions, DictationError } from "./composer-actions.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
 import { localCommand, newThreadCommand } from "./mention-trigger.ts";
+import { QuestionPanel } from "./question-panel.tsx";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
 import { useDraft } from "./use-draft.ts";
 
@@ -32,6 +39,7 @@ function placeholder(
 export function Composer({
   label,
   choices,
+  asker,
   approval,
   onSend,
   reply,
@@ -47,6 +55,8 @@ export function Composer({
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
   choices?: ChoicesCard | undefined;
+  /** Who asks it, as it looks now. */
+  asker?: SidebarMember | undefined;
   /** A request waiting for a decision; a message then explains a refusal. */
   approval?: ReactNode;
   onSend: SendWith;
@@ -68,7 +78,6 @@ export function Composer({
   /** The thread whose unsent text is kept when one leaves it. */
   draftKey?: string | undefined;
 }) {
-  const { t } = useTranslation("chat");
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
   const { field, setCaret, mention, submit } = useInput(draft, suggest, {
@@ -76,15 +85,8 @@ export function Composer({
     onNewThread,
     onTemporary,
   });
-  const dictation = useDictation((spoken) => {
-    void draft.submitDictation(spoken);
-  });
-  useComposerInbox(draft.setText, field, draft.addChip);
-  const attach = (files: File[]) => {
-    if (onAttach && files.length > 0) {
-      void draft.files.attach(files, onAttach, draft.setError);
-    }
-  };
+  const dictation = useVoiceAndInbox(draft, field);
+  const attach = attacher(draft, onAttach);
   const onKeyDown = keyHandler({
     menu: mention.onKeyDown,
     submit,
@@ -108,12 +110,21 @@ export function Composer({
       <ComposerAbove
         draft={draft}
         approval={approval}
-        choices={choices}
-        skip={onSkip}
+        skip={choices ? undefined : onSkip}
         panel={flow.panel}
       />
       <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
+        {choices === undefined || approval ? null : (
+          <QuestionPanel
+            card={choices}
+            asker={asker}
+            picked={draft.picked}
+            onPick={draft.setTicked}
+            onSkip={onSkip}
+            send={flow.send}
+          />
+        )}
         <textarea
           rows={1}
           value={draft.text}
@@ -136,14 +147,56 @@ export function Composer({
           ready={draft.ready}
         />
       </div>
-      <DictationError message={dictation.error} />
-      {draft.files.uploading > 0 ? (
+      <ComposerStatus
+        error={dictation.error}
+        uploading={draft.files.uploading > 0}
+      />
+    </form>
+  );
+}
+
+/** What reaches the field besides typing: the voice and the other panels. */
+function useVoiceAndInbox(
+  draft: ReturnType<typeof useDraft>,
+  field: RefObject<HTMLTextAreaElement | null>,
+) {
+  useComposerInbox(draft.setText, field, draft.addChip);
+  return useDictation((spoken) => {
+    void draft.submitDictation(spoken);
+  });
+}
+
+/** Under the box: what went wrong, what is still on its way. */
+function ComposerStatus({
+  error,
+  uploading,
+}: {
+  error: string | undefined;
+  uploading: boolean;
+}) {
+  const { t } = useTranslation("chat");
+  return (
+    <>
+      <DictationError message={error} />
+      {uploading ? (
         <output className="text-xs text-ink-3">
           {t("composer.uploading")}
         </output>
       ) : null}
-    </form>
+    </>
   );
+}
+
+/** Dropped, pasted or picked files, where files are offered. */
+function attacher(
+  draft: ReturnType<typeof useDraft>,
+  onAttach: ((file: File) => Promise<Upload>) | undefined,
+) {
+  return (files: File[]) => {
+    if (onAttach && files.length > 0) {
+      void draft.files.attach(files, onAttach, draft.setError);
+    }
+  };
 }
 
 /** Enter sends, Escape gives up the reply; the / @ # $ menu comes first. */

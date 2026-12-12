@@ -61,8 +61,9 @@ export function catSprite() {
             from,
             to.x + i * size,
             to.y + j * size,
-            size + 0.5,
-            size + 0.5,
+            // Overlaps hide the seams, less as the cat gets small.
+            size + Math.min(0.5, size / 20),
+            size + Math.min(0.5, size / 20),
           );
         }
       }

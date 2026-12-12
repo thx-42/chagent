@@ -70,8 +70,8 @@ async function createPixel(world: World): Promise<void> {
     await page.request.get(
       `${world.server.origin}/api/workspaces/${ws}/providers`,
     )
-  ).json()) as { name: string; apiKeyRef: string | null }[];
-  const demo = listed.find((entry) => entry.apiKeyRef !== null);
+  ).json()) as { name: string; preset: string }[];
+  const demo = listed.find((entry) => entry.preset === "openai-compatible");
   const created = await page.request.post(
     `${world.server.origin}/api/workspaces/${ws}/agents`,
     {

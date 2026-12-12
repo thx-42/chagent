@@ -49,10 +49,13 @@ export function openingLine(file: AgentFile, locale: Locale): string {
 /** What a past card said, as the model should remember it. */
 export function cardAsText(card: Card, locale: Locale): string {
   if (card.kind === "choices") {
-    const asked = translate(locale, "runs:guide.card.choices", {
-      question: card.question,
-      options: card.options.join(", "),
-    });
+    const asked =
+      card.options.length === 0
+        ? card.question
+        : translate(locale, "runs:guide.card.choices", {
+            question: card.question,
+            options: card.options.join(", "),
+          });
     return card.dismissed
       ? translate(locale, "runs:guide.card.dismissed", { asked })
       : asked;

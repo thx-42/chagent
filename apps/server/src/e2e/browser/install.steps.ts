@@ -33,18 +33,41 @@ export async function createAccount(world: World): Promise<void> {
   await page.waitForURL(/\/welcome$/);
 }
 
-export async function createWorkspaceAndProvider(world: World): Promise<void> {
+export async function testsAProvider(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("#workspace-name").fill("Maison");
-  await button(page, "Continuer").click();
-  await page.getByRole("button", { name: /Compatible OpenAI/ }).click();
+  await page.getByRole("option", { name: /Compatible OpenAI/ }).click();
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
   await button(page, "Tester et enregistrer").click();
-  await sees(page, /est enregistré · 1 modèle\b/);
-  await sees(page, /\{\{vault:/);
+  await sees(page, /1 modèle\b/);
   await shot(page, "02-provider");
+  // Its card took the list's place; the list is one step back.
+  await button(page, "Retour aux fournisseurs").click();
+  await page.getByRole("option", { name: /Compatible OpenAI/ }).waitFor();
   await button(page, "Continuer").click();
+  await page.waitForURL(/\/welcome\/workspace$/);
+}
+
+export async function createWorkspaceAndProvider(world: World): Promise<void> {
+  const { page } = world;
+  await testsAProvider(world);
+  await button(page, "Créer un workspace").waitFor();
+  await shot(page, "02a-workspace-intro");
+  await button(page, "Créer un workspace").click();
+  await page.locator("#workspace-name").fill("Maison");
+  await button(page, "Icône du workspace").click();
+  await page.getByRole("tab", { name: "Emoji" }).click();
+  await shot(page, "02b-face-emoji");
+  await page.getByRole("tab", { name: "Chat" }).click();
+  await shot(page, "02c-face-cat");
+  await page.getByRole("tab", { name: "Image" }).click();
+  await page.locator('input[type="file"]').setInputFiles(await photo(page));
+  await button(page, "Valider").click();
+  await button(page, "Choisir").click();
+  await page.locator("img[src^='blob:']").waitFor();
+  await shot(page, "02b-workspace");
+  await button(page, "Créer le workspace").click();
+  await page.waitForURL(/\/agent$/);
 }
 
 const question = {

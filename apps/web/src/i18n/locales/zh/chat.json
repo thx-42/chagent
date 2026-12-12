@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "问题",
+    "skipped": "已跳过",
+    "skip": "跳过",
+    "makeMine": "自己设计",
+    "studioTitle": "装扮这只猫",
+    "use": "使用这只猫",
+    "myCat": "我自己设计了你的猫。"
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "或用自己的话回答…",

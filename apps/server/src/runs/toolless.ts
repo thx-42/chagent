@@ -7,6 +7,7 @@ import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
+import { accountFor } from "../providers/account.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
@@ -69,7 +70,8 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
   return {
     ...ask,
     deps,
-    source,
+    // Nobody speaks to this reading: a lent account is its owner's call.
+    source: accountFor(deps.db, source, undefined),
     model: header.model,
     timeZone: place.timezone,
   };

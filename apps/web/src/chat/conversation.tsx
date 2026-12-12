@@ -58,7 +58,6 @@ function ComposerArea({
   title,
   thread,
   runAction,
-  skippable,
   onAttach,
   suggest,
   threadId,
@@ -75,7 +74,6 @@ function ComposerArea({
   title: string;
   thread: ReturnType<typeof useThread>;
   runAction: (action: () => Promise<void>) => Promise<void>;
-  skippable: boolean;
   onAttach: ((file: File) => Promise<Upload>) | undefined;
   suggest: SuggestSource;
 }) {
@@ -107,10 +105,11 @@ function ComposerArea({
         draftKey={threadId}
         label={t("conversation.composerLabel", { title })}
         choices={openChoices(state)}
+        asker={members.find(
+          ({ id }) => id === state.messages.at(-1)?.authorMemberId,
+        )}
         onSkip={
-          skippable && asking(state)
-            ? () => runAction(() => thread.skip())
-            : undefined
+          asking(state) ? () => runAction(() => thread.skip()) : undefined
         }
         approval={
           pending === undefined ? (
@@ -241,7 +240,7 @@ function ConversationBody({
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
-  /** Whether a question may be passed; never during an agent's birth. */
+  /** Files and message menus; none during an agent's birth. */
   skippable?: boolean;
   /** No title bar: the column it sits in already names it. */
   headless?: boolean;
@@ -250,7 +249,7 @@ function ConversationBody({
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
-  // Files are not offered during an agent's birth, which cannot be skipped.
+  // Files are not offered during an agent's birth.
   const upload = useUploadFile(workspaceId, threadId);
   const { files, source } = useSuggestSource(workspaceId, present);
   const state = thread.state;
@@ -315,7 +314,6 @@ function ConversationBody({
           title={title}
           thread={thread}
           runAction={runAction}
-          skippable={skippable}
           onAttach={skippable && !temporary ? upload : undefined}
           suggest={source}
           threadId={threadId}

@@ -13,10 +13,13 @@ import {
 export const choicesCardSchema = z.object({
   kind: z.literal("choices"),
   question: z.string().min(1).max(500),
-  options: z.array(z.string().min(1).max(80)).min(1).max(12),
+  /** None: an open question, answered in one's own words. */
+  options: z.array(z.string().min(1).max(80)).max(12),
   multiple: z.boolean(),
   /** What the agent's cat would look like so far. */
   appearance: appearanceChangeSchema.optional(),
+  /** One cat per option, drawn beside it. */
+  looks: z.array(appearanceChangeSchema).max(12).optional(),
   /** The human passed it without answering; the agent is told so. */
   dismissed: z.boolean().optional(),
 });

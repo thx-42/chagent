@@ -70,6 +70,8 @@
     "local": "Felis n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
   },
   "titlebar": {
+    "local": "Local",
+    "cloud": "Cloud",
     "online": "Connecté",
     "offline": "Hors ligne"
   },

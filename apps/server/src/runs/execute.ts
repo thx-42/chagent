@@ -11,11 +11,12 @@ import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member, provider, run } from "../db/schema.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
+import { accountFor, speakerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { requireTurnAllowed } from "../providers/token-cap.ts";
@@ -71,7 +72,7 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
   const file = await runFileOf(db, job);
   const { provider: providerName, model: modelId } = file.header;
-  const source = db
+  const named = db
     .select()
     .from(provider)
     .where(
@@ -81,14 +82,15 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
       ),
     )
     .get();
-  if (!source) {
+  if (!named) {
     throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
       params: { name: providerName },
     });
   }
-  requireTurnAllowed(db, job.runId, source);
+  const source = accountFor(db, named, speakerIn(db, job.threadId));
+  requireTurnAllowed(db, job.runId, named);
   db.update(run)
-    .set({ providerId: source.id, model: modelId })
+    .set({ providerId: named.id, model: modelId })
     .where(eq(run.id, job.runId))
     .run();
   const { runId, threadId, agentMemberId, workspaceId } = job;

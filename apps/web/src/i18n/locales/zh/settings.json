@@ -658,5 +658,16 @@
       "total": "合计",
       "empty": "本月没有机器使用小时。"
     }
+  },
+  "loans": {
+    "title": "个人账户",
+    "mineAlone": "你的账户，仅你使用：其他人用自己的。",
+    "mineShared": "你的账户，与此工作区共享。",
+    "theirsAlone": "{{name}} 的账户，仅本人使用：你用自己的。",
+    "theirsShared": "{{name}} 的账户，与此工作区共享。",
+    "offered": "已在“我的空间”连接，这里尚未使用。",
+    "onlyMe": "仅我",
+    "use": "在此使用",
+    "withdraw": "移除"
   }
 }

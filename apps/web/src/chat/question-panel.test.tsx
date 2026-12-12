@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { replyBody } from "./choice-picker.tsx";
 import { Composer } from "./composer.tsx";
+import { replyBody } from "./reply-body.ts";
 
 // The composer reads the skills for `$` through the query client.
 function render(node: ReactNode): string {

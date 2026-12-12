@@ -583,5 +583,18 @@
     "label": "Modo",
     "chat": "Chat",
     "code": "Código"
+  },
+  "face": {
+    "title": "Icono del workspace",
+    "submit": "Guardar",
+    "use": "Usar",
+    "hint": "Haz clic para elegir una imagen, un gato o un emoji.",
+    "initials": "Iniciales",
+    "image": "Imagen",
+    "cat": "Gato",
+    "emoji": "Emoji",
+    "pickImage": "Haz clic para elegir una imagen de tu ordenador.",
+    "otherEmoji": "Otro emoji",
+    "background": "Color de fondo"
   }
 }

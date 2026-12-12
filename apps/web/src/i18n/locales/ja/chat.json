@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "質問",
+    "skipped": "スキップしました",
+    "skip": "スキップ",
+    "makeMine": "自分で作る",
+    "studioTitle": "猫をデザイン",
+    "use": "この猫にする",
+    "myCat": "あなたの猫は自分でデザインしました。"
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "またはご自身の言葉で回答…",

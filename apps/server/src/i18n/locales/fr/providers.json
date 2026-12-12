@@ -16,7 +16,8 @@
     "notVoiceProvider": "Ce fournisseur ne fait pas de voix. Choisissez un fournisseur OpenAI ou ElevenLabs.",
     "voiceOnly": "Ce fournisseur ne fait que la voix : il ne peut pas tenir une conversation.",
     "audioTooLarge": "L’enregistrement dépasse 6 Mo. Enregistrez un extrait plus court puis réessayez.",
-    "loginRefused": "Connexion refusée"
+    "loginRefused": "Connexion refusée",
+    "private": "{{owner}} garde ce compte {{provider}} pour soi. Connecte le tien dans Mon espace, Fournisseurs."
   },
   "prompts": {
     "replyOk": "Réponds seulement : ok"

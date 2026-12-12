@@ -658,5 +658,16 @@
       "total": "Gesamt",
       "empty": "Keine Maschinenstunden in diesem Monat."
     }
+  },
+  "loans": {
+    "title": "Persönliche Konten",
+    "mineAlone": "Dein Konto, nur für dich: andere nutzen ihr eigenes.",
+    "mineShared": "Dein Konto, mit diesem Workspace geteilt.",
+    "theirsAlone": "Konto von {{name}}, reserviert: du nutzt deines.",
+    "theirsShared": "Konto von {{name}}, mit diesem Workspace geteilt.",
+    "offered": "In Mein Bereich verbunden, hier noch nicht genutzt.",
+    "onlyMe": "Nur ich",
+    "use": "Hier nutzen",
+    "withdraw": "Entfernen"
   }
 }

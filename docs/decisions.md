@@ -2906,3 +2906,55 @@ plus simple.
 - **Limites connues** : une machine appairée avec un ancien `felis-node` ignore `exec.cancel` ;
   les commandes lancées via le pont des moteurs en ligne de commande (Claude Code, Codex) ne
   portent sans doute pas le signal (non vérifié).
+
+## D-209 — Première configuration : soi, les fournisseurs, puis un workspace facultatif
+
+L'ordre devient : compte, fournisseurs, workspace (expliqué, « Plus tard » possible), premier
+agent. Le workspace peut porter une photo (`workspace.avatar_path`), choisie à sa création puis
+changée depuis l'en-tête de sa barre latérale. L'écran des fournisseurs accepte aussi les
+abonnements ChatGPT et Claude.
+
+Un fournisseur appartient à un workspace. Avant qu'il en existe un, il est rangé dans l'espace
+personnel (D-118), puis **déplacé** dans le workspace créé à l'étape suivante
+(`takeSpaceProviders`) : une connexion d'abonnement, dont le jeton tourne, ne peut pas vivre en
+deux exemplaires. Rien ne bouge dès qu'un agent habite l'espace personnel. Sans workspace, le
+premier agent y naît, forcément personnel, et l'on arrive dans sa conversation.
+
+## D-210 — L'application Mac commence aussi par soi
+
+Sur « ce Mac », le compte est créé par l'application (D-201) : l'étape 1 y est un écran de profil
+(`/welcome/me` : photo, nom, pseudo, mot de passe). Le mot de passe généré est remplacé par celui
+choisi, que l’application garde scellé par le trousseau (et suit quand il change dans les réglages). Le pseudo pouvant changer, l'application
+le relit dans la base de son instance avant de se connecter.
+
+Le nom affiché de l'application devient « Felis » (`productName` d'electron-builder). Son nom
+interne (`scripts/stage.ts`) reste `felis` : le dossier de données et l'entrée du trousseau ne
+bougent pas.
+
+## D-211 : la question d'un agent est une carte, même ouverte
+
+Toute question (`ask_choices` comme `ask_user`) devient une carte `choices`, avec ou sans réponses
+proposées : elle s'affiche dans un encadré dans le fil et en titre du champ de réponse, avec
+« Passer ». Les questions de la naissance se passent désormais aussi. `looks` donne un chat par
+réponse ; le chat choisi, ou composé par l'humain (`look` sur le message), est porté dès la
+réponse par l'agent qui naît. Le texte d'un modèle par abonnement est vidé dans le journal avant
+chaque appel d'outil, sinon la phrase en cours était coupée.
+
+## D-212 : le visage d'un workspace
+
+Par ordre de priorité : une photo, un chat habillé (colonne `cat`), un emoji (`icon`), sinon les
+initiales (deux au plus). `icon` peut être vide ; une lettre choisie avant ne vaut plus rien et
+laisse les initiales, sans migration de données. `PUT /workspaces/:ws/look` remplace la photo.
+Pas de bibliothèque d'emojis : une grille courte et un champ pour tous les autres (clavier emoji
+de macOS), les bibliothèques chargeant leurs données depuis un CDN que la politique de contenu
+refuse.
+
+## D-213 : prêter un compte personnel à un workspace
+
+Une ligne `provider` du workspace pointe le compte de l'espace personnel (`lent_from_id`) sans
+rien copier : un abonnement dont la connexion tourne ne peut pas vivre deux fois. `owner_only`,
+coché par défaut, réserve le compte à son propriétaire ; un autre humain pense alors avec son
+propre compte du même fournisseur (même adresse), sinon le run dit quoi faire. L'humain pris en
+compte est le dernier à avoir parlé dans ce que l'agent lit ; sans humain (tâche planifiée, agents
+entre eux), c'est le propriétaire. Les plafonds restent ceux du workspace. Le premier lancement
+prête ses comptes au workspace créé au lieu de les y déplacer (remplace ce point de D-209).

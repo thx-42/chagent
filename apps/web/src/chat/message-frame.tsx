@@ -113,7 +113,11 @@ export function MessageFrame({
   return (
     <article
       id={anchor}
-      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-2 pr-12 md:pr-8"
+      className={cn(
+        "group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-2 pr-12 md:pr-8",
+        // What people wrote stands apart from what agents write.
+        member?.kind === "human" && "-mx-3 rounded-lg bg-surface px-3 py-3",
+      )}
       title={title}
     >
       {above === undefined ? null : <div className="col-span-2">{above}</div>}
