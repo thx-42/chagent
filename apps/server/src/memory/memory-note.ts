@@ -5,6 +5,9 @@ import { translate } from "../i18n/i18n.ts";
 import { budgets, injected, line } from "./memory-block.ts";
 import { broughtMemories, listMemories } from "./memory-store.ts";
 
+/** From how many own notes an agent is asked to sort them. */
+const tidyFrom = 12;
+
 /** The memory block of one agent's prompt: the shared memory, then its own. */
 export function memoryBlock(
   db: Database,
@@ -65,5 +68,13 @@ export function memoryBlock(
   parts.unshift(
     translate(locale, outside ? "runs:memory.private" : "runs:memory.scope"),
   );
-  return [translate(locale, "runs:memory.guide"), ...parts].join("\n");
+  // A long file of one's own is a cue to sort it, not to add to it.
+  const crowded =
+    listMemories(db, { workspaceId, ownerMemberId: agentMemberId }).length >=
+    tidyFrom;
+  return [
+    translate(locale, "runs:memory.guide"),
+    ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),
+    ...parts,
+  ].join("\n");
 }
