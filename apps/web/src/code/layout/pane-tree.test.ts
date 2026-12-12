@@ -5,10 +5,8 @@ import {
   closePane,
   leaves,
   minAlong,
-  type PaneNode,
   paneNodeSchema,
   roomFor,
-  setKind,
   splitPane,
   toggleTool,
 } from "./pane-tree.ts";

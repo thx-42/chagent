@@ -39,7 +39,7 @@ function currentHandle(files: Files): string {
   const db = new DatabaseSync(join(files.data, "felis.db"), { readOnly: true });
   try {
     const row = db.prepare("select handle from user limit 1").get();
-    return accountSchema.shape.handle.parse(row?.["handle"]);
+    return accountSchema.shape.handle.parse(row?.handle);
   } finally {
     db.close();
   }
