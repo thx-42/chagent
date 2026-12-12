@@ -339,17 +339,15 @@
     "name": "Nom",
     "handle": "Handle",
     "handleTaken": "Ce handle est déjà pris.",
-    "role": "Rôle",
     "description": "Description",
     "instructions": "Prompt système",
-    "openStudio": "Choisir son apparence",
-    "closeStudio": "Fermer l’apparence",
     "computer": "Son propre computer",
     "access": "Accès",
     "accessAsk": "Demande avant d’agir",
     "accessFull": "Accès libre",
     "create": "Créer l’agent",
     "creating": "Création…",
-    "created": "Agent @{{handle}} créé."
+    "created": "Agent @{{handle}} créé.",
+    "reroll": "Tirer un autre chat"
   }
 }

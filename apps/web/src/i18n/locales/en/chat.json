@@ -337,17 +337,15 @@
     "name": "Name",
     "handle": "Handle",
     "handleTaken": "This handle is already taken.",
-    "role": "Role",
     "description": "Description",
     "instructions": "System prompt",
-    "openStudio": "Choose its look",
-    "closeStudio": "Close the look",
     "computer": "Its own computer",
     "access": "Access",
     "accessAsk": "Asks before acting",
     "accessFull": "Free access",
     "create": "Create the agent",
     "creating": "Creating…",
-    "created": "Agent @{{handle}} created."
+    "created": "Agent @{{handle}} created.",
+    "reroll": "Roll another cat"
   }
 }

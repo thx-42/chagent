@@ -30,6 +30,7 @@ export * from "./project-agents.ts";
 export * from "./project-sessions.ts";
 export * from "./provider.ts";
 export * from "./push.ts";
+export * from "./random-appearance.ts";
 export * from "./room.ts";
 export * from "./run.ts";
 export * from "./safe.ts";

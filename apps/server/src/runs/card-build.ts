@@ -3,6 +3,7 @@ import {
   type Card,
   cardSchema,
   defaultLocale,
+  randomAppearance,
 } from "@felis/shared";
 import { reportAppearance } from "../agents/chief-changes.ts";
 import { changedLook } from "../agents/try-on.ts";
@@ -33,7 +34,11 @@ export function plainCard(
     return cardSchema.parse({
       kind: "agent",
       ...card,
-      appearance: changedLook(reportAppearance(card.handle), look),
+      // A proposal that draws no cat gets a random one, as a newborn would.
+      appearance:
+        look === undefined
+          ? randomAppearance()
+          : changedLook(reportAppearance(card.handle), look),
     });
   }
   if (name === "propose_workflow") {

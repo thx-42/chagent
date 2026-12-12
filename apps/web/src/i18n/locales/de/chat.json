@@ -337,17 +337,15 @@
     "name": "Name",
     "handle": "Handle",
     "handleTaken": "Dieses Handle ist schon vergeben.",
-    "role": "Rolle",
     "description": "Beschreibung",
     "instructions": "System-Prompt",
-    "openStudio": "Aussehen wählen",
-    "closeStudio": "Aussehen schließen",
     "computer": "Eigener Computer",
     "access": "Zugriff",
     "accessAsk": "Fragt vor dem Handeln",
     "accessFull": "Freier Zugriff",
     "create": "Agent erstellen",
     "creating": "Wird erstellt…",
-    "created": "Agent @{{handle}} erstellt."
+    "created": "Agent @{{handle}} erstellt.",
+    "reroll": "Andere Katze würfeln"
   }
 }

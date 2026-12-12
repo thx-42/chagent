@@ -337,17 +337,15 @@
     "name": "名前",
     "handle": "ハンドル",
     "handleTaken": "このハンドルはすでに使われています。",
-    "role": "役割",
     "description": "説明",
     "instructions": "システムプロンプト",
-    "openStudio": "外見を選ぶ",
-    "closeStudio": "外見を閉じる",
     "computer": "専用の computer",
     "access": "アクセス",
     "accessAsk": "実行前に確認",
     "accessFull": "自由にアクセス",
     "create": "エージェントを作成",
     "creating": "作成中…",
-    "created": "エージェント @{{handle}} を作成しました。"
+    "created": "エージェント @{{handle}} を作成しました。",
+    "reroll": "別の猫に変える"
   }
 }

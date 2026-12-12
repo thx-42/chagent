@@ -1,12 +1,12 @@
 import {
   type AgentAppearance,
   agentAppearanceSchema,
+  randomAppearance,
   WORKSPACE_COLORS,
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatStudio } from "../avatar/cat-studio.tsx";
-import { randomAppearance } from "../avatar/random-appearance.ts";
 import { cn } from "../lib/cn.ts";
 import {
   type PickedPhoto,

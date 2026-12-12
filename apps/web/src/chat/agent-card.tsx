@@ -6,6 +6,7 @@ import {
   createAgentResponseSchema,
   type Effort,
   type FixedEffort,
+  randomAppearance,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -13,13 +14,14 @@ import { useTranslation } from "react-i18next";
 import { EffortPicker } from "../agents/effort-picker.tsx";
 import { ModelPicker } from "../agents/model-picker.tsx";
 import { useAgent } from "../agents/queries.ts";
-import { CatStudio } from "../avatar/cat-studio.tsx";
+import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
+import { Select } from "../ui/select.tsx";
 
 type Props = {
   card: AgentCard;
@@ -114,20 +116,18 @@ function Powers({
         />
         {t("agentCard.computer")}
       </label>
-      <label className="flex items-center gap-2 text-sm">
-        {t("agentCard.access")}
-        <select
-          className="input w-auto"
-          value={draft.access}
-          disabled={!draft.computer}
-          onChange={(event) =>
-            set({ access: event.target.value === "ask" ? "ask" : "full" })
-          }
-        >
-          <option value="ask">{t("agentCard.accessAsk")}</option>
-          <option value="full">{t("agentCard.accessFull")}</option>
-        </select>
-      </label>
+      <Select
+        label={t("agentCard.access")}
+        placeholder={t("agentCard.access")}
+        value={draft.access}
+        disabled={!draft.computer}
+        className="w-auto min-w-52"
+        options={[
+          { id: "ask", label: t("agentCard.accessAsk") },
+          { id: "full", label: t("agentCard.accessFull") },
+        ]}
+        onChange={(id) => set({ access: id === "ask" ? "ask" : "full" })}
+      />
     </div>
   );
 }
@@ -143,57 +143,58 @@ function Fields({
   taken: boolean;
 }) {
   const { t } = useTranslation("chat");
-  const [studio, setStudio] = useState(false);
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="flex flex-col gap-3">
-        <TextField
-          label={t("agentCard.name")}
-          value={draft.name}
-          max={64}
-          onChange={(name) => set({ name })}
-        />
-        <TextField
-          label={t("agentCard.handle")}
-          value={draft.handle}
-          max={32}
-          onChange={(value) =>
-            set({ handle: value.replace(/^@/, "").toLowerCase() })
-          }
-        />
+        <div className="flex items-end gap-3">
+          <button
+            type="button"
+            title={t("agentCard.reroll")}
+            aria-label={t("agentCard.reroll")}
+            onClick={() => set({ appearance: randomAppearance() })}
+            className="grid size-16 flex-none place-items-center rounded-lg bg-raised hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <CatAvatar
+              seed={draft.handle}
+              kind="agent"
+              appearance={draft.appearance}
+              size={52}
+              still
+            />
+          </button>
+          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
+            <TextField
+              label={t("agentCard.name")}
+              value={draft.name}
+              max={64}
+              onChange={(name) => set({ name })}
+            />
+            <TextField
+              label={t("agentCard.handle")}
+              value={draft.handle}
+              max={32}
+              onChange={(value) =>
+                set({ handle: value.replace(/^@/, "").toLowerCase() })
+              }
+            />
+          </div>
+        </div>
         {taken ? (
           <p role="status" className="text-xs text-danger">
             {t("agentCard.handleTaken")}
           </p>
         ) : null}
         <TextField
-          label={t("agentCard.role")}
-          value={draft.title}
-          max={40}
-          onChange={(title) => set({ title })}
-        />
-        <TextField
           label={t("agentCard.description")}
           value={draft.description}
           max={120}
           onChange={(description) => set({ description })}
         />
-        <Button variant="ghost" onClick={() => setStudio((open) => !open)}>
-          {studio ? t("agentCard.closeStudio") : t("agentCard.openStudio")}
-        </Button>
-        {studio ? (
-          <CatStudio
-            seed={draft.handle}
-            kind="agent"
-            appearance={draft.appearance}
-            onChange={(appearance) => set({ appearance })}
-          />
-        ) : null}
       </div>
       <label className="field label">
         {t("agentCard.instructions")}
         <textarea
-          className="input min-h-64 flex-1 font-normal text-ink"
+          className="input min-h-48 flex-1 font-normal text-ink"
           value={draft.instructions}
           maxLength={20000}
           onChange={(event) => set({ instructions: event.target.value })}
@@ -245,17 +246,19 @@ export function AgentCardView({
       <CardTitle>{t("agentCard.title", { name: draft.name })}</CardTitle>
       {card.reason ? <p className="t3 text-sm">{card.reason}</p> : null}
       <Fields draft={draft} set={set} taken={taken} />
-      <ModelPicker
-        workspaceId={workspaceId}
-        provider={draft.provider}
-        model={draft.model}
-        onChange={set}
-      />
-      <EffortPicker
-        effort={draft.effort}
-        effortMax={draft.effortMax}
-        onChange={set}
-      />
+      <div className="grid gap-3 md:grid-cols-3">
+        <ModelPicker
+          workspaceId={workspaceId}
+          provider={draft.provider}
+          model={draft.model}
+          onChange={set}
+        />
+        <EffortPicker
+          effort={draft.effort}
+          effortMax={draft.effortMax}
+          onChange={set}
+        />
+      </div>
       <Powers draft={draft} set={set} />
       {create.error ? (
         <p role="alert" className="text-sm text-danger">

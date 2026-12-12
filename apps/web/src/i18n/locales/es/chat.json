@@ -337,17 +337,15 @@
     "name": "Nombre",
     "handle": "Handle",
     "handleTaken": "Este handle ya está en uso.",
-    "role": "Rol",
     "description": "Descripción",
     "instructions": "Prompt del sistema",
-    "openStudio": "Elegir su aspecto",
-    "closeStudio": "Cerrar el aspecto",
     "computer": "Su propio computer",
     "access": "Acceso",
     "accessAsk": "Pregunta antes de actuar",
     "accessFull": "Acceso libre",
     "create": "Crear el agente",
     "creating": "Creando…",
-    "created": "Agente @{{handle}} creado."
+    "created": "Agente @{{handle}} creado.",
+    "reroll": "Sortear otro gato"
   }
 }

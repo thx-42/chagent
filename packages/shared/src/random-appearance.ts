@@ -9,7 +9,7 @@ import {
   catPalette,
   catPatterns,
   catTones,
-} from "@felis/shared";
+} from "./appearance.ts";
 
 export function randomAppearance(
   random: () => number = Math.random,
