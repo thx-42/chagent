@@ -2,7 +2,7 @@ import type { Project } from "@felis/shared";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
-import { recordSetup } from "./project-setup.ts";
+import { noteSetup } from "./project-setup.ts";
 import { starterScript } from "./project-starter.ts";
 
 type Link = Pick<SpawnerLink, "request">;
@@ -90,7 +90,7 @@ async function starterIfNeeded(
     detail = error instanceof Error ? error.message : String(error);
     logger?.warn({ err: error, projectId: project.id }, "The starter failed");
   }
-  await recordSetup(link, project.id, "failed", detail);
+  await noteSetup(link, project.id, "failed", detail, logger);
 }
 
 /** The repository in /workspace, once: a public clone at the first start (D-139: private access comes with the Git helper). */

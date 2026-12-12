@@ -50,7 +50,7 @@ test("preparing, then a failure with what the tool said", async () => {
 test("a file with an unknown state reads as none", async () => {
   await link.request({
     command:
-      'mkdir -p "$HOME/.local/share/felis" && echo nonsense > "$HOME/.local/share/felis/setup.status"',
+      'mkdir -p "$HOME/.local/share/felis" && echo nonsense > "$HOME/.local/share/felis/setup-p1.status"',
   });
   expect(await readSetup(link, "p1")).toEqual({ state: "none", detail: "" });
 });

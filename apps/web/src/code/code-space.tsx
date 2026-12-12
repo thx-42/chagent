@@ -90,16 +90,18 @@ function useCodeNav(workspaceId: string): CodeNav {
 /** The bar and the columns of one project; its panes are its own, so a new key resets them. */
 function CodeFrame({
   workspaceId,
+  projectId,
   target,
   nav,
 }: {
   workspaceId: string;
+  projectId: string | undefined;
   target: Target | undefined;
   nav: CodeNav;
 }) {
   const inboxPanel = usePanelRef();
   const wide = useWide();
-  const layout = usePaneLayout(target?.project.id);
+  const layout = usePaneLayout(projectId);
   useFoldShortcut(inboxPanel);
   const project = target?.project;
   const openTool = (kind: PaneKind) => {
@@ -165,6 +167,7 @@ export function CodeSpace({
     <CodeFrame
       key={projectId ?? "all"}
       workspaceId={workspaceId}
+      projectId={projectId}
       target={target}
       nav={nav}
     />

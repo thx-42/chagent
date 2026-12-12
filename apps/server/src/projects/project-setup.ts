@@ -1,10 +1,19 @@
 import { type ProjectSetup, projectSetupSchema } from "@felis/shared";
+import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 
 type Link = Pick<SpawnerLink, "request">;
 
 const TIMEOUT_MS = 10_000;
-const FILE = '"$HOME/.local/share/felis/setup.status"';
+
+/** One file per project: machines in folder mode share a home (D-223). */
+export function setupKey(projectId: string): string {
+  return projectId.replaceAll(/[^\w-]/g, "_");
+}
+
+function fileOf(projectId: string): string {
+  return `"$HOME/.local/share/felis/setup-${setupKey(projectId)}.status"`;
+}
 
 /** Writes where the setup stands, for the page to read (D-223). */
 export async function recordSetup(
@@ -15,12 +24,28 @@ export async function recordSetup(
 ): Promise<void> {
   const text = detail === "" ? state : `${state}\n${detail.slice(-1500)}`;
   const quoted = `'${text.replaceAll("'", "'\\''")}'`;
+  const file = fileOf(projectId);
   await link.request({
     type: "project.exec",
     projectId,
-    command: `mkdir -p "$(dirname ${FILE})" && printf %s ${quoted} > ${FILE}`,
+    command: `mkdir -p "$(dirname ${file})" && printf %s ${quoted} > ${file}`,
     timeoutMs: TIMEOUT_MS,
   });
+}
+
+/** `recordSetup` for a project already on: a status that cannot be written is logged, never fatal. */
+export async function noteSetup(
+  link: Link,
+  projectId: string,
+  state: "preparing" | "failed",
+  detail: string,
+  logger?: Logger,
+): Promise<void> {
+  try {
+    await recordSetup(link, projectId, state, detail);
+  } catch (error) {
+    logger?.warn({ err: error, projectId }, "Setup state not written");
+  }
 }
 
 /** Where the setup stands: its file, first word the state, the rest what went wrong. */
@@ -31,7 +56,7 @@ export async function readSetup(
   const read = await link.request({
     type: "project.exec",
     projectId,
-    command: `cat ${FILE} 2>/dev/null; true`,
+    command: `cat ${fileOf(projectId)} 2>/dev/null; true`,
     timeoutMs: TIMEOUT_MS,
   });
   const [first = "", ...rest] = read.stdout.trim().split("\n");

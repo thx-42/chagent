@@ -3076,3 +3076,10 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   elle n'existe pas ou si c'est celle que le projet a déjà dehors (Git n'en tient qu'un exemplaire).
 - Un lancement de mise en place refusé est maintenant inscrit comme échec (D-223), pour que le bandeau ne
   reste pas sur « préparation ».
+- Mise en place (D-223), après revue : l'état s'écrit par projet (`setup-<id>.status`, script et journal
+  de même), car les machines en mode dossier partagent un `$HOME` ; une écriture d'état qui échoue est
+  journalisée sans faire échouer le démarrage ; un échec du modèle de départ n'est plus écrasé par le
+  script ; `npm install` ne part que sans verrou d'un autre gestionnaire (pnpm, yarn, bun).
+- Titres : la migration 0072 marque tous les fils existants comme titrés (seuls les nouveaux sont nommés par
+  le modèle) ; `/new <titre>` marque le fil comme titré. La création d'un fil depuis un message disparaît
+  du menu avec sa route (seule la bifurcation garde le lien).

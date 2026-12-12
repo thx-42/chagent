@@ -47,6 +47,7 @@ function insertThread(
     title: string;
     origin?: Origin;
     temporary?: boolean;
+    titled?: boolean;
   },
 ): Thread {
   const place = db
@@ -64,6 +65,7 @@ function insertThread(
         id,
         channelId: place.channelId,
         title: input.title,
+        ...(input.titled && { titled: true }),
         ...(input.origin && {
           parentThreadId: sourceThreadId,
           ...input.origin,
@@ -96,6 +98,7 @@ export function newThread(
   return insertThread(db, threadId, {
     memberId: member.id,
     title: title ?? nextTitle(db, threadId),
+    ...(title !== undefined && { titled: true }),
   });
 }
 
