@@ -31,7 +31,7 @@ const handoverAnswers = {
   failed: "runs:model.handoverFailed",
 } as const;
 
-function waitingRun(db: Database, threadId: string) {
+export function waitingRun(db: Database, threadId: string) {
   return db
     .select({ id: run.id })
     .from(run)

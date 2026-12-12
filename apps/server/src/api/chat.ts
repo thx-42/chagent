@@ -9,6 +9,7 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { mayAnswer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
 import { allowedIn } from "../chat/access.ts";
@@ -24,6 +25,7 @@ import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { waitingRun } from "../runs/decisions.ts";
 import { sendNow, workingRun } from "../runs/held.ts";
 import { jobOf } from "../runs/job.ts";
 import type { RunService } from "../runs/service.ts";
@@ -75,7 +77,16 @@ export function postHumanMessage(
   ];
   // While an agent works, the message waits for it: at its next step, or once
   // its task is done. Only the other agents it names queue up.
-  const runId = workingRun(db, runs.runningIn(threadId));
+  for (const id of agents) {
+    if (!mayAnswer(db, id, userId)) {
+      throw new AppError("AGENT_OWNER_ONLY", "api:errors.agentOwnerOnly");
+    }
+  }
+  // A question left open comes first: the message answers it, even while
+  // another agent of the room works.
+  const runId = waitingRun(db, threadId)
+    ? undefined
+    : workingRun(db, runs.runningIn(threadId));
   const delivery = input.delivery ?? "later";
   nameFromFirstWords(db, threadId, bodyMd);
   const posted = postMessage(db, {

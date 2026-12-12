@@ -16,6 +16,7 @@ import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
 import { releaseHeld } from "./held.ts";
+import { createHeldAnswers } from "./held-answers.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
 import { resumeRun } from "./pause.ts";
 
@@ -180,19 +181,27 @@ function ended(deps: RunServiceDeps, job: Job): void {
   deps.onRunEnded?.(job.agentMemberId);
 }
 
+/** Takes the agent next in line in the thread, in order (D-048). */
+function takeFirst(queues: Map<string, string[]>, threadId: string) {
+  const [agent, ...rest] = queues.get(threadId) ?? [];
+  if (rest.length > 0) queues.set(threadId, rest);
+  else queues.delete(threadId);
+  return agent;
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
   const followUps = new Map<string, string[]>();
+  const held = createHeldAnswers();
 
   const start = (thread: string, agent: string, requester?: string | null) =>
     launch(createJob(deps.db, thread, agent, requester), undefined);
 
   /** Starts the next agent waiting its turn in the thread. */
   function next(threadId: string): void {
-    const [agent, ...rest] = followUps.get(threadId) ?? [];
-    if (rest.length > 0) followUps.set(threadId, rest);
-    else followUps.delete(threadId);
+    if (held.release(threadId, resume)) return;
+    const agent = takeFirst(followUps, threadId);
     if (agent !== undefined) start(threadId, agent);
   }
 
@@ -220,7 +229,9 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       execution.wakeups.wake(runId, answer);
       return;
     }
-    if (active.has(job.threadId)) return;
+    if (active.has(job.threadId)) {
+      return void held.hold(job.threadId, runId, answer);
+    }
     resumeRun(deps.db, runId);
     launch(job, answer);
   }
