@@ -136,7 +136,9 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
     );
   };
   return (
-    <div className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 md:flex">
+    <div // The empty part of the strip moves the Mac app's window; what is on it stays clickable.
+      className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 [-webkit-app-region:drag] md:flex [&_button]:[-webkit-app-region:no-drag] [&_input]:[-webkit-app-region:no-drag]"
+    >
       <div
         role="tablist"
         aria-label={t("tabStrip.label")}
