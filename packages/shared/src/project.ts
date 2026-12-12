@@ -237,6 +237,11 @@ export const projectPortSchema = z.object({
   address: z.string(),
 });
 
+/** The files a person touched lately, to offer them in a message (D-224). */
+export const projectRecentFilesSchema = z.object({
+  files: z.array(z.string()).max(20),
+});
+
 export const projectPortsSchema = z.object({
   ports: z.array(projectPortSchema),
 });

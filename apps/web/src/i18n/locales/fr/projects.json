@@ -405,7 +405,11 @@
       "heading": "Que faut-il faire ?",
       "hint": "Décris la tâche : la conversation s’ouvre et se nomme toute seule.",
       "label": "Message à envoyer",
-      "send": "Envoyer"
+      "send": "Envoyer",
+      "example1": "Ajoute un menu de navigation en haut de la page",
+      "example2": "Corrige le titre de l’accueil",
+      "example3": "Écris des tests pour le formulaire",
+      "example4": "Explique-moi comment le projet est organisé"
     },
     "layout": {
       "tools": "Volets",
@@ -439,6 +443,12 @@
       "dependencies": "Installation des paquets…",
       "failed": "La mise en place a échoué.",
       "failedHint": "Ouvre le terminal pour relancer l’installation (par exemple npm install)."
+    },
+    "plus": {
+      "label": "Ajouter",
+      "upload": "Image ou fichier…",
+      "recent": "Modifiés récemment",
+      "remove": "Retirer {{name}}"
     }
   },
   "newHint": "Dépôt Git ou dossier vide",

@@ -403,7 +403,11 @@
       "heading": "What needs doing?",
       "hint": "Describe the task: the conversation opens and names itself.",
       "label": "Message to send",
-      "send": "Send"
+      "send": "Send",
+      "example1": "Add a navigation menu at the top of the page",
+      "example2": "Fix the home page title",
+      "example3": "Write tests for the form",
+      "example4": "Explain how the project is organized"
     },
     "layout": {
       "tools": "Panes",
@@ -437,6 +441,12 @@
       "dependencies": "Installing packages…",
       "failed": "The setup failed.",
       "failedHint": "Open the terminal to run the install again (for example npm install)."
+    },
+    "plus": {
+      "label": "Add",
+      "upload": "Image or file…",
+      "recent": "Recently modified",
+      "remove": "Remove {{name}}"
     }
   },
   "newHint": "A Git repository or an empty folder",

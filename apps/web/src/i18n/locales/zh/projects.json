@@ -403,7 +403,11 @@
       "heading": "要做什么？",
       "hint": "描述任务：对话会自动打开并命名。",
       "label": "要发送的消息",
-      "send": "发送"
+      "send": "发送",
+      "example1": "在页面顶部添加导航菜单",
+      "example2": "修正首页标题",
+      "example3": "为表单编写测试",
+      "example4": "说明一下这个项目是如何组织的"
     },
     "layout": {
       "tools": "窗格",
@@ -437,6 +441,12 @@
       "dependencies": "正在安装依赖包…",
       "failed": "设置失败。",
       "failedHint": "请打开终端重新安装（例如 npm install）。"
+    },
+    "plus": {
+      "label": "添加",
+      "upload": "图片或文件…",
+      "recent": "最近修改",
+      "remove": "移除 {{name}}"
     }
   },
   "newHint": "Git 仓库或空文件夹",

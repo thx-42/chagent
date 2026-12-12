@@ -403,7 +403,11 @@
       "heading": "Was ist zu tun?",
       "hint": "Beschreibe die Aufgabe: Die Unterhaltung öffnet und benennt sich selbst.",
       "label": "Zu sendende Nachricht",
-      "send": "Senden"
+      "send": "Senden",
+      "example1": "Füge oben auf der Seite ein Navigationsmenü hinzu",
+      "example2": "Korrigiere den Titel der Startseite",
+      "example3": "Schreibe Tests für das Formular",
+      "example4": "Erkläre mir, wie das Projekt aufgebaut ist"
     },
     "layout": {
       "tools": "Bereiche",
@@ -437,6 +441,12 @@
       "dependencies": "Pakete werden installiert …",
       "failed": "Die Einrichtung ist fehlgeschlagen.",
       "failedHint": "Öffne das Terminal, um die Installation erneut zu starten (z. B. npm install)."
+    },
+    "plus": {
+      "label": "Hinzufügen",
+      "upload": "Bild oder Datei …",
+      "recent": "Zuletzt geändert",
+      "remove": "{{name}} entfernen"
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",

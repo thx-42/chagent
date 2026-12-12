@@ -1,6 +1,7 @@
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { shellQuote } from "./project-clone.ts";
+import { recordSetup } from "./project-setup.ts";
 
 type Link = Pick<SpawnerLink, "request">;
 
@@ -61,9 +62,18 @@ export async function installToolchain(
     });
     if (launched.exitCode !== 0) {
       logger?.warn({ projectId, stderr: launched.stderr.slice(-300) }, advice);
+      await recordSetup(link, projectId, "failed", launched.stderr);
     }
   } catch (error) {
     // The project is on and usable: its start does not fail for its tools.
     logger?.warn({ err: error, projectId }, advice);
+    await recordSetup(
+      link,
+      projectId,
+      "failed",
+      error instanceof Error ? error.message : String(error),
+    ).catch((failure: unknown) =>
+      logger?.warn({ err: failure, projectId }, "Setup state not written"),
+    );
   }
 }

@@ -9,20 +9,16 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { useCardIndex } from "../board/board-queries.ts";
+import { sendFile } from "../chat/uploads.ts";
 import { api } from "../lib/api.ts";
 import {
   useProjectAgentRights,
   useProjectLead,
 } from "../projects/agent-queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { MenuSelect } from "../ui/menu-select.tsx";
+import { type BranchChoice, DraftBox } from "./draft-box.tsx";
 import { ProjectOff } from "./project-off.tsx";
-import {
-  agentDraft,
-  type ResponderDraft,
-  ResponderPicker,
-  responderOf,
-} from "./responder-picker.tsx";
+import { agentDraft, responderOf } from "./responder-picker.tsx";
 import { useCreateSession } from "./sessions-queries.ts";
 
 /** A title from what is asked, until the first answer gives a better one. */
@@ -56,7 +52,9 @@ type Draft = {
   text: string;
   agentMemberId: string;
   ownBranch: boolean;
+  branch?: string;
   responder?: SessionResponder;
+  files: File[];
   cardId: string | undefined;
 };
 
@@ -66,150 +64,69 @@ function useStartSession(workspaceId: string, projectId: string) {
   // A message refused after the session opened is retried in the same one.
   const opened = useRef<ProjectSession | null>(null);
   return useMutation({
-    mutationFn: async ({ text, cardId, ...input }: Draft) => {
+    mutationFn: async ({ text, cardId, files, ...input }: Draft) => {
       opened.current ??= await create.mutateAsync({
         ...input,
         title: draftTitle(text),
         ...(cardId === undefined ? {} : { cardId }),
       });
+      const { threadId } = opened.current;
+      const uploads = await Promise.all(
+        files.map((file) => sendFile(threadId, file)),
+      );
       await api(
-        `/api/threads/${encodeURIComponent(opened.current.threadId)}/messages`,
+        `/api/threads/${encodeURIComponent(threadId)}/messages`,
         messageSchema,
-        { method: "POST", body: { bodyMd: text, mentions: { members: [] } } },
+        {
+          method: "POST",
+          body: {
+            bodyMd: text,
+            mentions: {
+              members: [],
+              files: uploads.map((upload) => upload.id),
+            },
+          },
+        },
       );
       return opened.current;
     },
   });
 }
 
-function ForkIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-4 flex-none"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="6" cy="5" r="2.2" />
-      <circle cx="6" cy="19" r="2.2" />
-      <circle cx="18" cy="8" r="2.2" />
-      <path d="M6 7.2v9.6M18 10.2c0 4-6 3.4-12 6.6" />
-    </svg>
-  );
+/** What is picked around the message: where, with what, and who answers. */
+function useChoices() {
+  const [branch, setBranch] = useState<BranchChoice>({ kind: "new" });
+  const [files, setFiles] = useState<File[]>([]);
+  const [who, setWho] = useState(agentDraft);
+  return {
+    branch,
+    setBranch,
+    files,
+    setFiles,
+    who,
+    setWho,
+    responder: responderOf(who),
+  };
 }
 
-/** Where the session works: in a branch of its own, or on the project's current one. */
-function BranchSelect({
-  ownBranch,
-  onChange,
-}: {
-  ownBranch: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  const { t } = useTranslation("projects");
-  return (
-    <MenuSelect
-      label={t("code.branch.label")}
-      heading={t("code.branch.label")}
-      value={ownBranch ? "new" : "current"}
-      onChange={(id) => onChange(id === "new")}
-      options={[
-        {
-          id: "new",
-          label: t("code.branch.new"),
-          hint: t("code.ownBranchHint"),
-          icon: <ForkIcon />,
-        },
-        {
-          id: "current",
-          label: t("code.branch.current"),
-          hint: t("code.branch.currentHint"),
-          icon: <ForkIcon />,
-        },
-      ]}
-    />
-  );
-}
-
-/** The field and, under it, who works, who answers and where. */
-function DraftBox({
+/** What the page asks, and the switch of a project that is still off. */
+function DraftHeading({
   workspaceId,
-  text,
-  onText,
-  onSend,
-  canSend,
-  editors,
-  agentMemberId,
-  onAgent,
-  who,
-  onWho,
-  ownBranch,
-  onOwnBranch,
+  project,
 }: {
   workspaceId: string;
-  text: string;
-  onText: (text: string) => void;
-  onSend: () => void;
-  canSend: boolean;
-  editors: readonly { id: string; displayName: string }[];
-  agentMemberId: string | undefined;
-  onAgent: (id: string) => void;
-  who: ResponderDraft;
-  onWho: (next: ResponderDraft) => void;
-  ownBranch: boolean;
-  onOwnBranch: (value: boolean) => void;
+  project: Project;
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line-2 bg-surface p-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
-      <textarea
-        aria-label={t("code.draft.label")}
-        // The page exists to be typed in.
-        // biome-ignore lint/a11y/noAutofocus: asked for by opening a new session
-        autoFocus
-        rows={3}
-        maxLength={10_000}
-        value={text}
-        onChange={(event) => onText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.shiftKey) return;
-          if (event.nativeEvent.isComposing) return;
-          event.preventDefault();
-          onSend();
-        }}
-        className="min-w-0 resize-none bg-transparent outline-none"
-      />
-      <div className="flex flex-wrap items-center gap-1">
-        {editors.length > 1 ? (
-          <MenuSelect
-            label={t("code.agentLabel")}
-            value={agentMemberId ?? ""}
-            onChange={onAgent}
-            options={editors.map((member) => ({
-              id: member.id,
-              label: member.displayName,
-            }))}
-          />
-        ) : null}
-        <ResponderPicker
-          workspaceId={workspaceId}
-          agentName={
-            editors.find((member) => member.id === agentMemberId)
-              ?.displayName ?? ""
-          }
-          value={who}
-          onChange={onWho}
-        />
-        <span className="flex-1" />
-        <BranchSelect ownBranch={ownBranch} onChange={onOwnBranch} />
-        <button type="submit" className="btn btn-accent" disabled={!canSend}>
-          {t("code.draft.send")}
-        </button>
-      </div>
+    <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
+      <h2 className="h1">{t("code.draft.heading")}</h2>
+      <p className="t3 text-sm">{t("code.draft.hint")}</p>
+      {project.state === "running" ? null : (
+        <div className="flex flex-col pt-4">
+          <ProjectOff workspaceId={workspaceId} projectId={project.id} />
+        </div>
+      )}
     </div>
   );
 }
@@ -238,9 +155,8 @@ export function NewSession({
     project.id,
   );
   const [typed, setTyped] = useState<string | undefined>(undefined);
-  const [ownBranch, setOwnBranch] = useState(true);
-  const [who, setWho] = useState(agentDraft);
-  const responder = responderOf(who);
+  const { branch, setBranch, files, setFiles, who, setWho, responder } =
+    useChoices();
   const start = useStartSession(workspaceId, project.id);
   const text = typed ?? card?.title ?? "";
   const running = project.state === "running";
@@ -255,7 +171,9 @@ export function NewSession({
       {
         text: text.trim(),
         agentMemberId,
-        ownBranch,
+        ownBranch: branch.kind !== "current",
+        ...(branch.kind === "existing" && { branch: branch.name }),
+        files,
         cardId,
         ...(responder?.kind === "model" && { responder }),
       },
@@ -264,15 +182,7 @@ export function NewSession({
   };
   return (
     <section className="flex h-full min-h-0 flex-col justify-end gap-3 overflow-auto bg-bg px-6 pb-5">
-      <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-        <h2 className="h1">{t("code.draft.heading")}</h2>
-        <p className="t3 text-sm">{t("code.draft.hint")}</p>
-        {running ? null : (
-          <div className="flex flex-col pt-4">
-            <ProjectOff workspaceId={workspaceId} projectId={project.id} />
-          </div>
-        )}
-      </div>
+      <DraftHeading workspaceId={workspaceId} project={project} />
       <form
         className="mx-auto flex w-full max-w-[760px] flex-col gap-2"
         onSubmit={(event) => {
@@ -292,6 +202,7 @@ export function NewSession({
         ) : null}
         <DraftBox
           workspaceId={workspaceId}
+          project={project}
           text={text}
           onText={setTyped}
           onSend={send}
@@ -301,8 +212,13 @@ export function NewSession({
           onAgent={setChosen}
           who={who}
           onWho={setWho}
-          ownBranch={ownBranch}
-          onOwnBranch={setOwnBranch}
+          branch={branch}
+          onBranch={setBranch}
+          files={files}
+          onFiles={(added) => setFiles([...files, ...added])}
+          onRemoveFile={(gone) =>
+            setFiles(files.filter((file) => file !== gone))
+          }
         />
       </form>
     </section>

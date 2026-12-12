@@ -158,6 +158,10 @@ async function startsASession(world: World): Promise<void> {
   await page.getByRole("button", { name: /^Qui répond/ }).waitFor();
   fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
   await shot(page, "86a-code-new-session");
+  // The « + » offers a file from the computer, and the project's recent ones.
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await page.getByRole("menuitem", { name: "Image ou fichier…" }).waitFor();
+  await page.keyboard.press("Escape");
   await draft.fill("Commence par la page de réservation.");
   await draft.press("Enter");
   await page.waitForURL(/session=/);

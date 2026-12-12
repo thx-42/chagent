@@ -403,7 +403,11 @@
       "heading": "¿Qué hay que hacer?",
       "hint": "Describe la tarea: la conversación se abre y se nombra sola.",
       "label": "Mensaje para enviar",
-      "send": "Enviar"
+      "send": "Enviar",
+      "example1": "Añade un menú de navegación en la parte superior",
+      "example2": "Corrige el título de la página de inicio",
+      "example3": "Escribe pruebas para el formulario",
+      "example4": "Explícame cómo está organizado el proyecto"
     },
     "layout": {
       "tools": "Paneles",
@@ -437,6 +441,12 @@
       "dependencies": "Instalando paquetes…",
       "failed": "La preparación ha fallado.",
       "failedHint": "Abre el terminal para repetir la instalación (por ejemplo npm install)."
+    },
+    "plus": {
+      "label": "Añadir",
+      "upload": "Imagen o archivo…",
+      "recent": "Modificados recientemente",
+      "remove": "Quitar {{name}}"
     }
   },
   "newHint": "Repositorio Git o carpeta vacía",

@@ -93,6 +93,34 @@ async function requireCommit(link: Link, projectId: string, base: string) {
   }
 }
 
+/** A session may take a branch that exists, unless the project has it checked out. */
+async function requireExistingBranch(
+  link: Link,
+  projectId: string,
+  branch: string,
+  current: string,
+) {
+  const found = await runGit(
+    link,
+    projectId,
+    `${GIT} rev-parse --verify --quiet ${shellQuote(`refs/heads/${branch}`)}`,
+  );
+  if (found.exitCode !== 0) {
+    throw new AppError(
+      "SESSION_BRANCH_UNKNOWN",
+      "projects:errors.sessionBranchUnknown",
+      { params: { branch } },
+    );
+  }
+  if (branch === current) {
+    throw new AppError(
+      "SESSION_BRANCH_CURRENT",
+      "projects:errors.sessionBranchCurrent",
+      { params: { branch } },
+    );
+  }
+}
+
 /** A thread of the project's room, beside its main conversation. */
 function newThread(
   db: Database,
@@ -141,16 +169,26 @@ export async function createSession(
     `${GIT} branch --show-current`,
   );
   const base = current.stdout.trim() || "main";
-  if (input.ownBranch) await requireCommit(link, who.projectId, base);
+  if (input.branch !== undefined) {
+    await requireExistingBranch(link, who.projectId, input.branch, base);
+  } else if (input.ownBranch) {
+    await requireCommit(link, who.projectId, base);
+  }
   const id = newId();
-  const branch = input.ownBranch ? sessionBranch(input.title, id) : null;
+  const branch =
+    input.branch ?? (input.ownBranch ? sessionBranch(input.title, id) : null);
   const path = branch === null ? WORKSPACE_ROOT : sessionPath(id);
   // The worktree first: a refused one leaves no thread behind.
   if (branch !== null) {
     await runGitOrFail(
       link,
       who.projectId,
-      worktreeScript({ branch, path, base }),
+      worktreeScript({
+        branch,
+        path,
+        base,
+        existing: input.branch !== undefined,
+      }),
     );
   }
   const threadId = db.transaction(() => {

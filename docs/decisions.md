@@ -3065,3 +3065,14 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - `GET .../projects/:id/setup` le relit ; la page affiche un bandeau d'avancement, ou l'erreur et quoi faire.
   Un échec d'écriture du modèle n'est plus seulement journalisé : il est affiché.
 - Jours Git comptés en UTC (`TZ=UTC`) comme les tours et les messages (D-221), sinon un jour glissait.
+
+## D-224 — Saisie d'une nouvelle conversation : fichiers, fichiers récents, branche existante
+
+- Les fichiers joints sont envoyés dans le fil juste après sa création, puis cités par le premier message
+  (`mentions.files`) : le fil n'existe qu'au premier message (D-219).
+- `GET .../recent-files` : fichiers modifiés maintenant puis ceux des 30 derniers commits (existants, 8 au
+  plus). Choisi dans le « + », un fichier est nommé dans le texte (`chemin`) : l'agent le lit lui-même.
+- `createProjectSession.branch` : une branche locale existante, prise dans son propre worktree ; refusée si
+  elle n'existe pas ou si c'est celle que le projet a déjà dehors (Git n'en tient qu'un exemplaire).
+- Un lancement de mise en place refusé est maintenant inscrit comme échec (D-223), pour que le bandeau ne
+  reste pas sur « préparation ».
