@@ -85,7 +85,13 @@ function bridgeRoutes(deps: PublicDeps) {
       }
       const { prompt } = context.req.valid("json");
       const signal = context.req.raw.signal;
-      const text = await askForArtifact(deps.models, found, prompt, signal);
+      const text = await askForArtifact(
+        deps.models,
+        found,
+        prompt,
+        signal,
+        userId,
+      );
       return context.json({ text });
     });
 }

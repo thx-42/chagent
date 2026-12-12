@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { accountFor, sourceOf } from "../providers/account.ts";
+import { accountFor } from "../providers/account.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { speakWith, transcribeWith } from "../voice/voice-calls.ts";
@@ -117,7 +117,7 @@ async function listVoiceProviders(
   const providers: VoiceProvider[] = [];
   for (const row of rows) {
     if (!isVoicePreset(row.preset)) continue;
-    const account = sourceOf(db, row);
+    const account = accountFor(db, row, context.var.userId);
     providers.push(
       await voiceProvider(vault, logger, row, row.preset, account),
     );

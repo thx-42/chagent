@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { contextMessages } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
 import { member, provider, user, workspace } from "../db/schema.ts";
@@ -34,17 +34,25 @@ export function ownerOf(db: Database, source: ProviderRow) {
 
 /**
  * The human a thread is being answered for: whoever spoke last in what the
- * agent reads. Nobody when agents work on their own.
+ * agent reads. Hidden asks are written in a member's name without anyone
+ * typing them, so they do not count. Nobody when agents work on their own.
  */
 export function speakerIn(db: Database, threadId: string): string | undefined {
+  const spoken = contextMessages(db, threadId).filter((entry) => !entry.hidden);
+  if (spoken.length === 0) return undefined;
   const humans = new Map(
     db
       .select({ id: member.id, userId: member.userId })
       .from(member)
+      .where(
+        inArray(member.id, [
+          ...new Set(spoken.map((entry) => entry.authorMemberId)),
+        ]),
+      )
       .all()
       .flatMap((row) => (row.userId ? [[row.id, row.userId] as const] : [])),
   );
-  return contextMessages(db, threadId)
+  return spoken
     .map((entry) => humans.get(entry.authorMemberId))
     .findLast((userId) => userId !== undefined);
 }
@@ -69,15 +77,6 @@ function ownAccount(
       ),
     )
     .get()?.row;
-}
-
-function othersIn(db: Database, workspaceId: string, ownerId: string) {
-  return db
-    .select({ userId: member.userId })
-    .from(member)
-    .where(eq(member.workspaceId, workspaceId))
-    .all()
-    .some((row) => row.userId !== null && row.userId !== ownerId);
 }
 
 /**
@@ -111,16 +110,9 @@ export function accountFor(
     });
   }
   if (!row.ownerOnly || userId === owner.id) return source;
-  // Nobody speaks (agents on their own, a workflow): the owner's private
-  // account is not spent for others, so it serves only a space of one human.
-  if (userId === undefined) {
-    if (othersIn(db, row.workspaceId, owner.id)) {
-      throw new AppError("PROVIDER_PRIVATE", "providers:errors.private", {
-        params: { owner: owner.name, provider: row.name },
-      });
-    }
-    return source;
-  }
+  // Nobody speaks (scheduled work, agents on their own, a workflow): the
+  // owner's account serves it (D-213).
+  if (userId === undefined) return source;
   const own = ownAccount(db, userId, source);
   if (own) return own;
   throw new AppError("PROVIDER_PRIVATE", "providers:errors.private", {

@@ -13,7 +13,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { type ProviderRow, sourceOf } from "../providers/account.ts";
+import { accountFor, type ProviderRow } from "../providers/account.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { listCodexModels } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
@@ -182,7 +182,7 @@ async function testProvider(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const account = sourceOf(db, row);
+  const account = accountFor(db, row, context.var.userId);
   const models = await providerModels(vault, dataDir, claude, codex, account);
   return context.json(providerTestSchema.parse({ ok: true, models }));
 }
@@ -200,7 +200,7 @@ async function listProviderModels(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const account = sourceOf(db, row);
+  const account = accountFor(db, row, context.var.userId);
   const models = await providerModels(vault, dataDir, claude, codex, account);
   return context.json(providerModelsSchema.parse({ models }));
 }
