@@ -29,6 +29,8 @@ const envSchema = z.object({
   FELIS_FOLDER_BASE: z.string().min(1).optional(),
   /** Which project lives in which folder; written by the Mac app (D-196). */
   FELIS_FOLDERS_FILE: z.string().min(1).optional(),
+  /** The Mac app runs a second node for Docker only: it does not share the screen. */
+  FELIS_NO_HOST: z.string().optional(),
   FELIS_COMPUTER_IMAGE: z.string().default("felis-computer"),
   FELIS_COMPUTER_NETWORK: z.string().default("felis-computers"),
   FELIS_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
@@ -181,7 +183,7 @@ async function run(): Promise<void> {
     driver,
     git,
     log,
-    host: appHostBridge(),
+    host: config.FELIS_NO_HOST === undefined ? appHostBridge() : undefined,
     signal: stopping.signal,
   });
 }
