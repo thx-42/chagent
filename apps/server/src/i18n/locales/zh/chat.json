@@ -27,7 +27,12 @@
     "groupMentionInvalid": "此群组已不在此工作区中：请移除该提及，并从列表中选择一个。",
     "cardMentionInvalid": "此卡片已不在此工作区中：请将其从消息中移除后重新发送。",
     "projectMentionInvalid": "此项目已不在此工作区中：请将其从消息中移除后重新发送。",
-    "nothingToSummarize": "这里没有可总结的内容：请先给智能体发几条消息。"
+    "nothingToSummarize": "这里没有可总结的内容：请先给智能体发几条消息。",
+    "roomReadOnly": "你可以阅读此房间，但不能在其中发言。",
+    "roomNoFiles": "你不能在此房间发送文件。",
+    "roomNoManage": "你不能修改此房间。",
+    "grantSubjectNotFound": "列表中的某个人、智能体、群组或角色在此工作区中不存在。",
+    "grantsLockOut": "这些权限会让你无法管理此房间：请为你自己或你所在的群组保留管理权。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

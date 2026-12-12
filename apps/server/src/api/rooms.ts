@@ -5,8 +5,10 @@ import {
   moveRoomCategorySchema,
   moveRoomSchema,
   renameSchema,
+  roomAccessSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
+import { roomAccess, setRoomAccess } from "../chat/room-access.ts";
 import {
   createRoomCategory,
   deleteRoomCategory,
@@ -48,6 +50,15 @@ function roomOnlyRoutes(db: Database, runs: RunService) {
       const move = context.req.valid("json");
       const id = context.req.param("id");
       return changed(context, runs, moveRoom(db, context.var.userId, id, move));
+    })
+    .get("/rooms/:id/access", (context) =>
+      context.json(roomAccess(db, context.var.userId, context.req.param("id"))),
+    )
+    .put("/rooms/:id/access", jsonBody(roomAccessSchema), (context) => {
+      const id = context.req.param("id");
+      const access = context.req.valid("json");
+      const workspaceId = setRoomAccess(db, context.var.userId, id, access);
+      return changed(context, runs, workspaceId);
     })
     .delete("/rooms/:id", async (context) => {
       const id = context.req.param("id");

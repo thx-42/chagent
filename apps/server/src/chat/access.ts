@@ -8,6 +8,7 @@ import {
   thread,
   type upload,
 } from "../db/schema.ts";
+import { grantedRights, type Rights } from "./room-grants.ts";
 
 type Channel = typeof channel.$inferSelect;
 type Thread = typeof thread.$inferSelect;
@@ -55,6 +56,48 @@ export function inChannel(
   room: Channel,
   memberId: string,
 ): boolean {
+  return rightsOf(db, room, memberId).view;
+}
+
+/**
+ * What a member may do in a channel: the room's default (everyone, or the
+ * listed members), changed by the grants set on the room (D-228). Only rooms
+ * have grants; a private conversation or a project's keeps its own rules.
+ */
+export function rightsOf(
+  db: Database,
+  room: Channel,
+  memberId: string,
+): Rights {
+  const base = defaultView(db, room, memberId);
+  const own = room.kind === "room" && room.projectId === null;
+  const granted = own ? grantedRights(db, room.id, memberId) : undefined;
+  if (granted) return granted;
+  // Agents change a room only when a grant says so (D-228).
+  const human = !isAgent(db, memberId);
+  return {
+    view: base,
+    write: base,
+    upload: base,
+    manage: base && own && human,
+  };
+}
+
+function isAgent(db: Database, memberId: string): boolean {
+  const row = db
+    .select({ agentId: member.agentId })
+    .from(member)
+    .where(eq(member.id, memberId))
+    .get();
+  return row?.agentId != null;
+}
+
+/** Whether the member writes in the room: a human posting, an agent answering. */
+export function writesIn(db: Database, room: Channel, memberId: string) {
+  return rightsOf(db, room, memberId).write;
+}
+
+function defaultView(db: Database, room: Channel, memberId: string): boolean {
   if (room.projectId !== null) return inProject(db, room.projectId, memberId);
   if (room.kind === "dm") {
     if ([room.dmMemberId, room.principalAgentMemberId].includes(memberId)) {
@@ -94,6 +137,17 @@ export function threadPlace(db: Database, threadId: string) {
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, threadId))
     .get();
+}
+
+/** Of these members, those who may write in the thread's channel. */
+export function writersIn(
+  db: Database,
+  threadId: string,
+  memberIds: string[],
+): string[] {
+  const place = threadPlace(db, threadId);
+  if (!place) return [];
+  return memberIds.filter((id) => writesIn(db, place.channel, id));
 }
 
 /** Of these members, those who may be in the thread's channel. */

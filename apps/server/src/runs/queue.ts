@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { tryOn } from "../agents/try-on.ts";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import { turnSignal } from "../computers/turn-signal.ts";
 import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -138,7 +138,7 @@ function answering(
   const wanted =
     named.length > 0 || !principalByDefault ? named : principal(db, threadId);
   const speaker = speakerIn(db, threadId) ?? null;
-  return allowedIn(db, threadId, wanted).filter(
+  return writersIn(db, threadId, wanted).filter(
     (id) => !retired(db, id) && mayAnswer(db, id, speaker),
   );
 }

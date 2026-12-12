@@ -12,7 +12,7 @@ import { Hono } from "hono";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
-import { allowedIn } from "../chat/access.ts";
+import { allowedIn, threadPlace, writesIn } from "../chat/access.ts";
 import { wearAnswer } from "../chat/answer-look.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
@@ -60,6 +60,10 @@ export function postHumanMessage(
 ): Message {
   const { userId, threadId, bodyMd, mentions, replyToId } = input;
   const author = threadMember(db, userId, threadId);
+  const room = threadPlace(db, threadId)?.channel;
+  if (room && !writesIn(db, room, author.id)) {
+    throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomReadOnly");
+  }
   const named = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
